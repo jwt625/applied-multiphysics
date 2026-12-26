@@ -26,7 +26,7 @@ import type { CouplingImpl } from './core.ts';
 import { nCells, selectEntities } from '../common/mesh.ts';
 import { bcSelections, cellProps, eigenStudy, optionalCellProp, physicsNode, specScope } from '../common/ctx.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solution.ts';
-import { solveAxisymModes, nodalFields } from '../em-axisym/index.ts';
+import { solveAxisymModes, nodalFields, unnamedWallsNote } from '../em-axisym/index.ts';
 import { materialTensor, solidBcsOf } from './twoway.ts';
 import { STIFFNESS_COMPONENTS } from '../coupled/tensors.ts';
 import { isoD } from '../coupled/assemble.ts';
@@ -225,6 +225,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
     out.normalization = OPTOMECH_NORMALIZATION;
     out.notes = [
       `optomechanical '${node.id}': steps 0..${optical.length - 1} are optical modes (${node.to}), steps ${optical.length}..${optical.length + mech.length - 1} mechanical modes (${node.from})`,
+      ...[unnamedWallsNote(mesh, oMask, pec)].filter((x): x is string => !!x),
       ...notes,
     ];
     attachMesh(out, mesh);

@@ -1,0 +1,95 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-006",
+  "sims": [
+    "ln-rib-substrate-leakage"
+  ],
+  "title": "Lithium niobate rib on 1 and 2 um of oxide: leakage of light into the lithium niobate substrate",
+  "citation": "L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019), doi 10.1364/OE.27.009794; read as arXiv 1903.07567",
+  "doi": "10.1364/OE.27.009794",
+  "run": {
+    "date": "2026-12-26T14:22:17-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-006",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "loss_difference_w1",
+      "label": "loss with 1 um oxide minus loss with 2 um oxide, 1 um wide rib",
+      "sim": "ln-rib-substrate-leakage",
+      "params": {},
+      "study": null,
+      "unit": "dB/cm",
+      "measured": 2.23,
+      "measured_unc": 0.5,
+      "reference": "measured",
+      "simulated": 2.710793121334911,
+      "error_rel": 0.21560229656274027,
+      "limit": "0.892 to 5.575 dB/cm",
+      "gated": true,
+      "status": "pass",
+      "note": "Pass at +22 %; loose limit, a factor of 2.5 either way."
+    },
+    {
+      "id": "loss_w1_oxide1",
+      "label": "leakage calculated by the authors, 1 um oxide, 1 um wide rib",
+      "sim": "ln-rib-substrate-leakage",
+      "params": {
+        "w_rib": 1,
+        "t_box": 1,
+        "neff_guess": 1.871827
+      },
+      "study": "modes",
+      "unit": "dB/cm",
+      "measured": 2.5,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 2.7109393176897694,
+      "error_rel": 0.08437572707590775,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Not a measurement; comparison of two models. A second reading of the plot gives about 3 dB/cm; the verdict is the same."
+    },
+    {
+      "id": "loss_difference_w2",
+      "label": "loss with 1 um oxide minus loss with 2 um oxide, 2 um wide rib",
+      "sim": "ln-rib-substrate-leakage",
+      "params": {},
+      "study": null,
+      "unit": "dB/cm",
+      "measured": 1.48,
+      "measured_unc": 0.4,
+      "reference": "measured",
+      "simulated": 1.0200125757306622,
+      "error_rel": -0.31080231369549854,
+      "limit": "0.592 to 3.7 dB/cm",
+      "gated": true,
+      "status": "pass",
+      "note": "Pass at -31 %; loose limit, a factor of 2.5 either way. A uniform film without a rib also passes."
+    },
+    {
+      "id": "loss_w2_oxide1",
+      "label": "leakage calculated by the authors, 1 um oxide, 2 um wide rib",
+      "sim": "ln-rib-substrate-leakage",
+      "params": {
+        "w_rib": 2,
+        "t_box": 1,
+        "neff_guess": 1.94881
+      },
+      "study": "modes",
+      "unit": "dB/cm",
+      "measured": 1,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 1.0200353424111805,
+      "error_rel": 0.020035342411180546,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Not a measurement; comparison of two models. A uniform film without a rib also passes."
+    }
+  ],
+  "simple_formula": "The exact leakage of a uniform 500 nm film on the same oxide and substrate is 0.798 dB/cm. It passes both values at 2 um rib width and misses both at 1 um, so only the 1 um values test the two-dimensional solver.",
+  "known_issue": "The limit on the measured differences, a factor of 2.5 either way, is loose: 50 nm of oxide thickness already changes the leakage by a factor of 1.6 to 1.7."
+}

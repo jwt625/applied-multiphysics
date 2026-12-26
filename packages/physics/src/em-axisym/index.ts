@@ -32,6 +32,8 @@ export interface AxisymProblem {
   m: number;                      // azimuthal order
   order: 1 | 2;
   epsR: Float64Array; muR: Float64Array; mask?: Uint8Array;
+  /** loss tangent per cell: adds the first-order dielectric Q of each mode (scalars Q_<k>) */
+  tanDelta?: Float64Array;
   pec: string[];
   nModes: number;
   shiftHz: number;
@@ -105,7 +107,7 @@ function evalScalar(fn: Term[], l: number[], g: number[][], out: number[]): void
   }
 }
 
-export interface AxisymDetail { m: number; ezFraction: Float64Array; eigResidual: Float64Array; nNull: number; stats: Record<string, unknown> }
+export interface AxisymDetail { m: number; ezFraction: Float64Array; /** dielectric Q per mode (only with a loss tangent) */ Q?: Float64Array; eigResidual: Float64Array; nNull: number; stats: Record<string, unknown> }
 
 export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { detail: AxisymDetail; x: Float64Array[]; space: Space }> {
   const timer = new StageTimer();
@@ -118,6 +120,9 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   const pat = buildElementPattern(sp.nDof, sp.dofs, ndl) as Csr;
   const slots = elementSlots(pat, sp.dofs, ndl) as Int32Array;
   const K = new Float64Array(pat.nnz), M = new Float64Array(pat.nnz), Mz = new Float64Array(pat.nnz);
+  // loss form sum tan_delta eps_r int |E|^2 for the first-order dielectric Q (as in em3d)
+  const lossy = !!p.tanDelta && p.tanDelta.some((x) => x > 0);
+  const Ml = lossy ? new Float64Array(pat.nnz) : null;
   const rule = triRule(order === 1 ? 5 : 7);
   const V = new Float64Array(ndl * 2), C = new Float64Array(ndl), S = new Float64Array(ndl), Gw = new Float64Array(ndl * 2);
   const Ke = new Float64Array(ndl * ndl), Me = new Float64Array(ndl * ndl), Mze = new Float64Array(ndl * ndl);
@@ -154,6 +159,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
     for (let i = 0; i < ndl; i++) for (let j = 0; j < ndl; j++) {
       const a = i <= j ? i * ndl + j : j * ndl + i, s = slots[base + ndl * i + j]!;
       K[s]! += Ke[a]!; M[s]! += Me[a]!; Mz[s]! += Mze[a]!;
+      if (Ml) Ml[s]! += p.tanDelta![t]! * Me[a]!;
     }
   }
   // constraints
@@ -171,7 +177,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   for (let e = 0; e < sp.nE; e++) { const a = sp.edges[2 * e]!, b = sp.edges[2 * e + 1]!; if (onAxis(a) && onAxis(b)) fixEdge(a, b, m >= 1, true); }
   for (let i = 0; i < sp.nV; i++) if (onAxis(i)) free[sp.nEt + i] = 0;
   const R = restrict(pat, K, free);
-  const Mr = restrict(pat, M, free).val, Mzr = restrict(pat, Mz, free).val;
+  const Mr = restrict(pat, M, free).val, Mzr = restrict(pat, Mz, free).val, Mlr = Ml ? restrict(pat, Ml, free).val : null;
   const nf = R.pat.n;
   // discrete gradient G: scalar phi (vertex values, edge bubbles) -> (e_t, w): m >= 1: e_t = -grad(phi)/m, w = phi;
   // m = 0: e_t = grad(psi), w = 0. phi / psi constrained like the field (zero where the image dofs are fixed).
@@ -239,6 +245,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   const keep = Array.from(eig.lambda, (l, i) => [l, i] as const).filter(([l]) => l > 1e-8 * sigma).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
   const freqs = Float64Array.from(keep, (i) => (C0 * Math.sqrt(eig.lambda[i]!)) / (2 * Math.PI));
   const ezFraction = new Float64Array(keep.length);
+  const Q = Mlr ? new Float64Array(keep.length) : undefined;
   const xs: Float64Array[] = [];
   const fields: FieldData[] = [];
   const scalars: Solution['scalars'] = {};
@@ -248,6 +255,11 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
     csrMatVec(R.pat, Mzr, x, tmp); let ez = 0; for (let r = 0; r < nf; r++) ez += x[r]! * tmp[r]!;
     csrMatVec(R.pat, Mr, x, tmp); let tot = 0; for (let r = 0; r < nf; r++) tot += x[r]! * tmp[r]!;
     ezFraction[k] = ez / tot;
+    if (Mlr) {
+      csrMatVec(R.pat, Mlr, x, tmp); let loss = 0; for (let r = 0; r < nf; r++) loss += x[r]! * tmp[r]!;
+      Q![k] = tot / loss;
+      scalars[`Q_${k}`] = { value: Q![k]!, unit: '1' };
+    }
     const full = new Float64Array(sp.nDof);
     for (let r = 0; r < nf; r++) full[R.inv[r]!] = x[r]!;
     xs.push(full);
@@ -267,7 +279,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   attachMesh(sol, mesh);
   const chkNote = eigenCheckNote(eig.stats.check);
   if (chkNote) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), chkNote];
-  return Object.assign(sol, { detail: { m, ezFraction, eigResidual: Float64Array.from(keep, (i) => eig.residual[i]!), nNull: nH, stats: { ...eig.stats } }, x: xs, space: sp });
+  return Object.assign(sol, { detail: { m, ezFraction, ...(Q ? { Q } : {}), eigResidual: Float64Array.from(keep, (i) => eig.residual[i]!), nNull: nH, stats: { ...eig.stats } }, x: xs, space: sp });
 }
 
 /**
@@ -314,6 +326,30 @@ export function reconstruct3D(m: number, Erphiz: ArrayLike<number>, p: ArrayLike
   return [er * c - ep * s, er * s + ep * c, ez];
 }
 
+/**
+ * Warning that names the outer edges of the solved region without a boundary condition: they act as magnetic walls
+ * (tangential H = 0), which is right for a symmetry plane and wrong for an open or metal boundary. Edges on the axis
+ * r = 0 are left out. Null when every outer edge is named.
+ */
+export function unnamedWallsNote(m: Mesh, mask: Uint8Array | undefined, pec: readonly string[]): string | null {
+  const kf = NPC[m.facets.type], kc = NPC[m.cells.type], nV = m.nodes.length / 2, named = new Set(pec.length ? facetsOn(m, pec) : []);
+  const key = (a: number, b: number) => (a < b ? a * nV + b : b * nV + a);
+  const owners = new Map<number, number>();   // solved triangles on each side of an edge
+  for (let t = 0; t < nCells(m); t++) {
+    if (mask && !mask[t]) continue;
+    for (let i = 0; i < 3; i++) { const e = key(m.cells.conn[kc * t + i]!, m.cells.conn[kc * t + ((i + 1) % 3)]!); owners.set(e, (owners.get(e) ?? 0) + 1); }
+  }
+  let rmax = 0; for (let i = 0; i < nV; i++) rmax = Math.max(rmax, m.nodes[2 * i]!);
+  const ids = new Set<string>();
+  for (let f = 0; f < m.facets.conn.length / kf; f++) {
+    const a = m.facets.conn[kf * f]!, b = m.facets.conn[kf * f + 1]!;
+    if (named.has(f) || owners.get(key(a, b)) !== 1) continue;
+    if (Math.max(Math.abs(m.nodes[2 * a]!), Math.abs(m.nodes[2 * b]!)) <= 1e-12 * rmax) continue;
+    ids.add(m.entities.boundaries[m.facets.boundary[f]!]!.id);
+  }
+  return ids.size ? `warning: outer edge(s) ${[...ids].join(', ')} have no boundary condition and act as magnetic walls (tangential H = 0). That is right for a symmetry plane; for a metal wall or a distant outer boundary add a conducting wall (pec)` : null;
+}
+
 // ------------------------------------------------------------------------------------------------- spec binding
 
 export const emwAxisymModule: PhysicsModule = {
@@ -335,6 +371,10 @@ export const emwAxisymModule: PhysicsModule = {
     const { mask, values } = cellProps(ctx, ['eps_r']);
     const mu = optionalCellProp(ctx, 'mu_r', mask);
     for (let c = 0; c < mu.length; c++) if (mask[c] && !Number.isFinite(mu[c]!)) throw new Error('emw-axisym: mu_r required on every domain');
+    // dielectric Q from an override tan_delta (first order: Q = sum eps_r int |E|^2 / sum tan_delta eps_r int |E|^2)
+    const td = optionalCellProp(ctx, 'tan_delta', mask);
+    const lossy = td.some((v, c) => mask[c] === 1 && Number.isFinite(v));
+    if (lossy) for (let c = 0; c < td.length; c++) if (mask[c] && !Number.isFinite(td[c]!)) throw new Error('emw-axisym: tan_delta is given on some domains but not on all; override it on every domain (0 for a lossless one)');
     const { nModes, shiftHz } = eigenStudy(ctx);
     if (shiftHz === null) throw new Error('emw-axisym: eigen study needs a shift (Hz)');
     if (bcTypes(ctx.spec, ctx.physicsId).some((t) => t !== 'pec')) throw new Error('emw-axisym: pec only');
@@ -342,22 +382,29 @@ export const emwAxisymModule: PhysicsModule = {
     const orig = ctx.mesh;
     const mesh = orig.cells.type === 'tri6' ? toTri3(orig) : orig;
     const runs: Array<Awaited<ReturnType<typeof solveAxisymModes>>> = [];
-    for (const m of s.azimuthal) runs.push(await solveAxisymModes({ mesh, m, order: s.order ?? 2, epsR: values.eps_r!, muR: mu, mask, pec: bcSelections(ctx.spec, ctx.physicsId, 'pec'), nModes, shiftHz, spec: ctx.spec, signal: ctx.signal }));
+    for (const m of s.azimuthal) runs.push(await solveAxisymModes({ mesh, m, order: s.order ?? 2, epsR: values.eps_r!, muR: mu, ...(lossy ? { tanDelta: td } : {}), mask, pec: bcSelections(ctx.spec, ctx.physicsId, 'pec'), nModes, shiftHz, spec: ctx.spec, signal: ctx.signal }));
     // merge: steps sorted over all m, scalars f_<k>, m_<k>, ezFraction_<k>
     // nodal fields on the caller's mesh: on tri6 also at the mid nodes (H1P2 interpolant of the ND2 + P2 field)
     const six = orig.cells.type === 'tri6';
     const fieldOf = (r: (typeof runs)[number], k: number): FieldData => six
       ? { ...r.fields[k]!, space: 'H1P2', data: nodalFields(mesh, r.space, s.order ?? 2, r.x[k]!, orig.cells.conn) }
       : r.fields[k]!;
-    const all = runs.flatMap((r) => Array.from(r.steps!.values, (f, k) => ({ f, m: r.detail.m, ez: r.detail.ezFraction[k]!, field: fieldOf(r, k) })));
+    const all = runs.flatMap((r) => Array.from(r.steps!.values, (f, k) => ({ f, m: r.detail.m, ez: r.detail.ezFraction[k]!, Q: r.detail.Q?.[k], field: fieldOf(r, k) })));
     all.sort((a, b) => a.f - b.f);
     const sol = runs[0]!;
     const timing: Record<string, number> = {};
     for (const r of runs) for (const [k, v] of Object.entries(r.timing)) timing[k] = (timing[k] ?? 0) + v;
     const scalars: Solution['scalars'] = {};
-    all.forEach((a, k) => { scalars[`f_${k}`] = { value: a.f, unit: 'Hz' }; scalars[`m_${k}`] = { value: a.m, unit: '1' }; scalars[`ezFraction_${k}`] = { value: a.ez, unit: '1' }; });
+    all.forEach((a, k) => { scalars[`f_${k}`] = { value: a.f, unit: 'Hz' }; scalars[`m_${k}`] = { value: a.m, unit: '1' }; scalars[`ezFraction_${k}`] = { value: a.ez, unit: '1' }; if (a.Q !== undefined) scalars[`Q_${k}`] = { value: a.Q, unit: '1' }; });
     const out: Solution = { ...sol, fields: all.map((a, k) => ({ ...a.field, step: k })), steps: { kind: 'eigen', values: Float64Array.from(all, (a) => a.f), unit: 'Hz' }, scalars, timing,
       stats: { ...sol.stats, dof: runs.reduce((s2, r) => s2 + r.stats.dof, 0), solver: `axisym per m (${s.azimuthal.join(', ')})` } };
+    // notes of every azimuthal order (the merged solution starts from the first one)
+    const many = runs.length > 1;
+    const notes = [...new Set(runs.flatMap((r) => ((r as Solution & { notes?: string[] }).notes ?? []).map((x) => (many ? `azimuthal order ${r.detail.m}: ${x}` : x))))];
+    const walls = unnamedWallsNote(orig, mask, bcSelections(ctx.spec, ctx.physicsId, 'pec'));
+    if (walls) notes.unshift(walls);
+    if (notes.length) (out as Solution & { notes?: string[] }).notes = notes;
+    out.stats.residual = Math.max(...runs.map((r) => r.stats.residual ?? 0));
     out.meshHash = orig.hash; out.run = { ...out.run, meshHash: orig.hash };
     attachMesh(out, orig);
     return out;

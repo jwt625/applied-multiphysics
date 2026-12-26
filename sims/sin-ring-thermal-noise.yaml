@@ -1,0 +1,92 @@
+# Silicon nitride ring resonator: temperature response that sets the frequency noise from thermal fluctuations at the frequency f.
+# Core size, wall angle and nitride data from G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen,
+# T. J. Kippenberg, "Thermorefractive noise in silicon-nitride microresonators", Phys. Rev. A 99, 061801 (2019),
+# doi 10.1103/PhysRevA.99.061801, read as arXiv 1901.07112 (Table I, Fig. 4b). Method: heat with the shape of the mode oscillates at f;
+# the mode-weighted temperature in phase with it is the real part of the thermal impedance, and the noise density of the weighted
+# temperature is 4 kB T^2 times that (fluctuation-dissipation theorem). The mode is a Gaussian with the size of the calculated mode.
+# Assumed: core width 2 um for every ring, 3 um oxide below the core, straight guide, base of the silicon at a fixed temperature.
+# The tables give the raw integrals; the eval case turns them into a noise density in Hz per square root of Hz.
+schema: amp-spec/0
+id: sin-ring-thermal-noise
+title: Silicon nitride ring, heat response behind its thermal frequency noise
+description: 'Cross-section of the ring guide. Heat with the shape of the optical mode oscillates at frequency f; the in-phase part of the mode-weighted temperature gives the frequency noise caused by thermal fluctuations at f.'
+params:
+  f: {value: 1, unit: MHz, description: noise frequency}
+  periods: {value: 2, unit: '1', description: simulated periods of the heat}
+  WL: {value: 200, unit: um, description: model width left of the core}
+  WR: {value: 200, unit: um, description: model width right of the core}
+  w_top: {value: 2.0, unit: um, description: core width at the top}
+  t_wg: {value: 0.8, unit: um, description: core height}
+  ang: {value: 80, unit: deg, description: side-wall angle}
+  t_box: {value: 3, unit: um, description: oxide below the core}
+  t_sub: {value: 200, unit: um, description: silicon thickness}
+  wx: {value: 6, unit: um, description: width of the region heated by the mode}
+  wyb: {value: 1.8, unit: um, description: depth of that region below the core}
+  T0: {value: 300, unit: K, description: temperature}
+  n_sin: {value: 1.996, unit: '1', description: nitride index}
+  dndT_sin: {value: 2.45e-5, unit: 1/K, description: 'index slope, nitride'}
+  n_ox: {value: 1.4444232909003691, unit: '1', description: oxide index}
+  dndT_ox: {value: 1.0e-5, unit: 1/K, description: 'index slope, oxide (assumed)'}
+  sx: {value: 0.41035, unit: um, description: rms half width of the mode intensity across the core}
+  sy: {value: 0.22270, unit: um, description: rms half height of the mode intensity}
+  yc: {value: 0.37653, unit: um, description: centre height of the mode intensity above the core bottom}
+  Q0: {value: 1.0e+12, unit: W/m^3, description: 'heat amplitude; cancels in the result'}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: [WL + WR, t_sub], center: [(WR - WL)/2, -t_box - t_sub/2]}}
+    - {id: boxl, type: rect, settings: {size: [WL + WR, t_box], center: [(WR - WL)/2, -t_box/2]}}
+    - {id: sider, type: rect, settings: {size: [WL + WR, t_wg], center: [(WR - WL)/2, t_wg/2]}}
+    - {id: core, type: polygon, settings: {points: [[-(w_top/2 - t_wg/tan(ang)), 0 um], [w_top/2 - t_wg/tan(ang), 0 um], [w_top/2, t_wg], [-w_top/2, t_wg]]}}
+    - {id: side, type: difference, settings: {base: sider, tools: [core], keepTools: true}}
+    - {id: near, type: rect, settings: {size: [wx, wyb + t_wg], center: [0 um, (t_wg - wyb)/2]}}
+    - {id: all, type: fragment, settings: {inputs: [near, boxl, core, side]}}
+materials:
+  - {id: Si, override: {k: {value: 148, unit: W/(m*K)}, rho: {value: 2329, unit: kg/m^3}, cp: {value: 713.9, unit: J/(kg*K)}}, select: ['dom:sub']}
+  - {id: SiO2, override: {k: {value: 1.38, unit: W/(m*K)}, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:boxl', 'dom:side']}
+  - {id: SiN, override: {k: {value: 30, unit: W/(m*K)}, rho: {value: 3290, unit: kg/m^3}, cp: {value: 800, unit: J/(kg*K)}}, select: ['dom:core']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:sub', 'dom:boxl', 'dom:side', 'dom:core']
+    settings: {T0: T0}
+    bcs:
+      - {id: base, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T0}}
+      - {id: heat_core, type: heat-source, select: ['dom:core'], settings: {Q: 'Q0*cos(2*pi*f*t)*exp(-x^2/(2*sx^2) - (y - yc)^2/(2*sy^2))'}}
+      - {id: heat_oxide, type: heat-source, select: ['dom:near&boxl', 'dom:near&side'], settings: {Q: 'Q0*(n_ox*dndT_ox)/(n_sin*dndT_sin)*cos(2*pi*f*t)*exp(-x^2/(2*sx^2) - (y - yc)^2/(2*sy^2))'}}
+mesh:
+  size: {hmax: 20 um, grading: 0.25}
+  refine:
+    - {select: ['dom:near&boxl', 'dom:near&side'], h: 0.25 um}
+    - {select: ['dom:core'], h: 0.12 um}
+    - {select: ['bnd:core.e0', 'bnd:core.e1', 'bnd:core.e2', 'bnd:core.e3'], h: 0.08 um}
+studies: [{id: tr, type: time, physics: [ht], settings: {start: 0 s, stop: periods/f, dt: 1/(96*f), method: bdf2, output: [(periods - 1)/f, (periods - 0.5)/f, periods/f]}}]
+results:
+  datasets: [{id: sol, type: solution, data: tr}]
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: resp_core, type: integral, expr: 'exp(-x^2/(2*sx^2) - (y - yc)^2/(2*sy^2))*(ht.T - T0)', over: ['dom:core']}
+        - {id: resp_oxide, type: integral, expr: '(n_ox*dndT_ox)/(n_sin*dndT_sin)*exp(-x^2/(2*sx^2) - (y - yc)^2/(2*sy^2))*(ht.T - T0)', over: ['dom:near&boxl', 'dom:near&side']}
+        - {id: norm_core, type: integral, expr: 'exp(-x^2/(2*sx^2) - (y - yc)^2/(2*sy^2))', over: ['dom:core']}
+        - {id: norm_oxide, type: integral, expr: 'exp(-x^2/(2*sx^2) - (y - yc)^2/(2*sy^2))', over: ['dom:near&boxl', 'dom:near&side']}
+  plots:
+    - id: dT_map
+      type: plot2d
+      data: sol
+      steps: [1]
+      items:
+        - {id: dT_surf, type: surface, expr: ht.T - T0, unit: K}
+provenance:
+  values:
+    params.w_top: {basis: user, date: '2026-12-26', note: 'assumption for all rings; read from a microscope image that does not name the ring'}
+    params.t_wg: {basis: paper_model_input, source: 'Huang 2019, Fig. 4b', date: '2026-12-26'}
+    params.ang: {basis: paper_model_input, source: 'Huang 2019, Fig. 4b', date: '2026-12-26'}
+    params.t_box: {basis: user, date: '2026-12-26', note: 'assumption; 2 to 4 um changes the noise by up to 3 %'}
+    params.t_sub: {basis: user, date: '2026-12-26', note: 'assumption'}
+    params.dndT_sin: {basis: paper_model_input, source: 'Huang 2019, Table I', date: '2026-12-26'}
+    params.sx: {basis: derived, source: 'mode calculated for the same cross-section', date: '2026-12-26'}
+    params.sy: {basis: derived, source: 'mode calculated for the same cross-section', date: '2026-12-26'}
+    params.yc: {basis: derived, source: 'mode calculated for the same cross-section', date: '2026-12-26'}
+# eval: [MEAS-005]

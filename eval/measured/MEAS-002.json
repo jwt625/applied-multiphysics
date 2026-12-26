@@ -1,0 +1,188 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-002",
+  "sims": [
+    "cu-tsv-rc"
+  ],
+  "title": "Copper through-silicon via, 75 um long: measured resistance and liner capacitance at four diameters",
+  "citation": "D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637",
+  "doi": "10.1109/IEDM19573.2019.8993637",
+  "run": {
+    "date": "2026-12-26T14:49:23-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-002",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "R_7um",
+      "label": "via resistance, 7 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 7
+      },
+      "study": "std_r",
+      "unit": "mohm",
+      "measured": 58,
+      "measured_unc": 2,
+      "reference": "measured",
+      "simulated": 49.64184600649211,
+      "error_rel": -0.14410610333634294,
+      "limit": "18 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "R_9um",
+      "label": "via resistance, 9 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 9
+      },
+      "study": "std_r",
+      "unit": "mohm",
+      "measured": 28,
+      "measured_unc": 1,
+      "reference": "measured",
+      "simulated": 27.35194267372963,
+      "error_rel": -0.023144904509656023,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "R_11um",
+      "label": "via resistance, 11 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 11
+      },
+      "study": "std_r",
+      "unit": "mohm",
+      "measured": 19,
+      "measured_unc": 1,
+      "reference": "measured",
+      "simulated": 17.291099579728343,
+      "error_rel": -0.08994212738271881,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "R_13um",
+      "label": "via resistance, 13 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 13
+      },
+      "study": "std_r",
+      "unit": "mohm",
+      "measured": 12,
+      "measured_unc": 1,
+      "reference": "measured",
+      "simulated": 11.910073531170823,
+      "error_rel": -0.0074938724024313785,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "C_7um",
+      "label": "liner capacitance, 7 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 7
+      },
+      "study": "std_c",
+      "unit": "pF",
+      "measured": 0.1,
+      "measured_unc": 0.004,
+      "reference": "measured",
+      "simulated": 0.1031051361385427,
+      "error_rel": 0.031051361385426995,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "C_9um",
+      "label": "liner capacitance, 9 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 9
+      },
+      "study": "std_c",
+      "unit": "pF",
+      "measured": 0.136,
+      "measured_unc": 0.004,
+      "reference": "measured",
+      "simulated": 0.13500000919503033,
+      "error_rel": -0.007352873565953532,
+      "limit": "8 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not a test: the liner thickness was set from this diameter (135 fF in the text). The tolerance shown is not a limit."
+    },
+    {
+      "id": "C_11um",
+      "label": "liner capacitance, 11 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 11
+      },
+      "study": "std_c",
+      "unit": "pF",
+      "measured": 0.175,
+      "measured_unc": 0.004,
+      "reference": "measured",
+      "simulated": 0.1668755786404456,
+      "error_rel": -0.04642526491173931,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "C_13um",
+      "label": "liner capacitance, 13 um diameter",
+      "sim": "cu-tsv-rc",
+      "params": {
+        "D": 13
+      },
+      "study": "std_c",
+      "unit": "pF",
+      "measured": 0.217,
+      "measured_unc": 0.004,
+      "reference": "measured",
+      "simulated": 0.1987411402438336,
+      "error_rel": -0.08414221085790966,
+      "limit": "8 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: -8.4 % against 8 % on 2026-12-26. One liner thickness for all diameters does not explain the measured trend; taken one by one the four capacitances need 0.526, 0.507, 0.488 and 0.470 um."
+    },
+    {
+      "id": "C_ratio_13_7",
+      "label": "capacitance ratio, 13 um over 7 um",
+      "sim": "cu-tsv-rc",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 2.17,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.9275580993053971,
+      "error_rel": -0.1117243782002778,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: -11.2 % against 6 % on 2026-12-26, for the same reason as the 13 um capacitance. It misses for every liner and barrier thickness tried."
+    }
+  ],
+  "simple_formula": "The parallel resistance of two cylinders and the coaxial capacitance give the same numbers and the same verdicts. This case checks dimensions and materials, not the solver.",
+  "known_issue": "The capacitance at 13 um and the capacitance ratio miss. One liner thickness for all diameters does not explain the measured trend; taken one by one, the four capacitances need liners of 0.526, 0.507, 0.488 and 0.470 um. This was not a blind test: the measured values had been read before the model was set up. The limits were fixed before the run."
+}

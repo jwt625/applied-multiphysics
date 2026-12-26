@@ -1,0 +1,18 @@
+{
+  "schema": "amp-measured/0",
+  "case": "TEST-1",
+  "sims": ["model-a", "model-b"],
+  "title": "Test record, invented values",
+  "citation": "Test citation",
+  "doi": "10.1000/test",
+  "run": { "date": "2026-12-26T10:00:00-08:00", "command": "none", "harness": "none" },
+  "targets": [
+    { "id": "t1", "label": "first", "sim": "model-a", "params": { "w": 300 }, "study": "s1", "unit": "GHz", "measured": 10, "measured_unc": 0.1, "reference": "measured", "simulated": 10.2, "error_rel": 0.02, "limit": "3 %", "gated": true, "status": "pass", "note": null },
+    { "id": "t2", "label": "second", "sim": "model-a", "params": { "w": 400, "g": "2 um" }, "study": "s1", "unit": "GHz", "measured": 8, "measured_unc": null, "reference": "measured", "simulated": 9, "error_rel": 0.125, "limit": "3 %", "gated": true, "status": "fail", "note": "note" },
+    { "id": "t3", "label": "slope", "sim": "model-a", "params": {}, "study": null, "unit": "MHz/nm", "measured": 2, "measured_unc": null, "reference": "simulated_by_authors", "simulated": 2, "error_rel": 0, "limit": "10 %", "gated": true, "status": "pass", "note": null },
+    { "id": "t4", "label": "range", "sim": "model-b", "params": {}, "study": null, "unit": "dB/cm", "measured": null, "measured_unc": null, "reference": "measured", "simulated": 1, "error_rel": null, "limit": "0.9 to 5.6 dB/cm", "gated": true, "status": "pass", "note": null },
+    { "id": "t5", "label": "ratio", "sim": null, "params": {}, "study": null, "unit": "1", "measured": 3, "measured_unc": null, "reference": "measured", "simulated": null, "error_rel": null, "limit": "5 %", "gated": true, "status": "pending", "note": null }
+  ],
+  "simple_formula": null,
+  "known_issue": null
+}

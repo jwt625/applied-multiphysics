@@ -1,0 +1,423 @@
+# Measured overtone frequencies of one device, one paper, one shared model. The targets change only the frequency f_shift around
+# which eight neighbouring overtones are found.
+schema: amp-eval/0
+id: MEAS-008
+class: b
+title: 'Aluminium nitride on oxide and silicon: measured spacing of the acoustic overtones, 1 to 5 GHz'
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 2D
+units: SI
+source:
+  citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+  doi: 10.1038/s41467-020-16812-6
+  open_access: true
+  open_copy: {url: 'https://arxiv.org/abs/1907.10177', version: v1, note: 'free to read; arXiv non-exclusive distribution licence'}
+  note: All published values used here are measured, most of them read from one figure.
+geometry:
+  kind: analytic
+  spec: {aluminium_um: 0.1, aluminium_nitride_um: 1.0, molybdenum_um: 0.1, oxide_um: 5.4, silicon_um: 230, strip_width_um: 0.1, note: 'nominal thicknesses (p.5, Fig. 1b); the strip width is free, because nothing varies along it'}
+  symmetry: no motion along the strip width
+materials:
+  silicon: {C11_GPa: 165.64, C12_GPa: 63.94, C44_GPa: 79.51, rho_kg_m3: 2329, source: 'library (Hall 1967); film normal along [100], assumed'}
+  oxide: {E_GPa: 73, nu: 0.16, rho_kg_m3: 2200, source: 'E and nu: library, thermal oxide; density: library, bulk fused silica'}
+  aluminium: {E_GPa: 68.9, nu: 0.3, rho_kg_m3: 2702, source: library}
+  molybdenum: {C11_GPa: 449.172, rho_kg_m3: 10200, source: 'density and sound velocity of the paper (supplement Table 1, p.23)'}
+  aluminium_nitride: {C33_GPa: 376.747, e33_C_m2: 1.55, eps33: 10.3601, rho_kg_m3: 3300, source: 'density and velocity (supplement Table 1, p.23), coupling 6.5 % (p.22) and e33 (p.5) of the paper; stiffness and permittivity follow from them'}
+  fillers: {source: 'the other constants of molybdenum and aluminium nitride are fillers; they cannot enter a motion along the film normal'}
+bcs:
+  - {selection: top and bottom of the stack, type: free}
+  - {selection: strip sides, type: roller}
+  - {selection: bottom of the aluminium nitride, type: ground}
+  - {selection: top of the aluminium nitride, type: terminal, note: 'floating, no net charge'}
+initial: null
+study: {type: eigen, n: 8, note: eight neighbouring overtones per model}
+spec: {sim: sims/aln-stack-overtones.yaml, study: eig}
+references:
+  - id: maxima_worst_error
+    metric_id: maxima_worst_error
+    quantity: 'largest distance between measured and calculated maxima of the mode spacing, eight maxima from 1.35 to 4.58 GHz'
+    definition: 'the frequencies at which the spacing of neighbouring overtones peaks; all eight must be within 0.07 GHz'
+    value: null
+    unit: 'GHz'
+    tolerance: {rule: {type: range, range: [0, 0.07], note: limit on the worst of the eight}}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'max(abs(a - 1.35[GHz]), abs(b - 1.85[GHz]), abs(c - 2.35[GHz]), abs(d - 2.85[GHz]), abs(e - 3.35[GHz]), abs(f - 3.8[GHz]), abs(g - 4.2[GHz]), abs(h - 4.58[GHz]))', targets: {a: maximum_1, b: maximum_2, c: maximum_3, d: maximum_4, e: maximum_5, f: maximum_6, g: maximum_7, h: maximum_8}}
+    note: 'Known miss, not re-tuned: 0.189 GHz against 0.07 GHz on 2026-12-26. All eight maxima come out too high, one of them within the limit. Cause: the library value of the oxide sound velocity is 5 % above the one in the paper.'
+  - id: spacing_peak_to_peak
+    metric_id: spacing_peak_to_peak
+    quantity: 'swing of the mode spacing over the last full oscillation below 3.5 GHz'
+    definition: 'largest minus smallest spacing of neighbouring overtones, 17.8 minus 17.1 MHz'
+    value: 0.7
+    unit: 'MHz'
+    tolerance: {abs: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-0.1 MHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'max(a, b) - c', targets: {a: largest_spacing_3p0GHz, b: largest_spacing_3p5GHz, c: smallest_spacing_3p2GHz}}
+    note: 'Known miss, not re-tuned: 0.53 MHz against 0.70 +/- 0.15 MHz on 2026-12-26, mainly for the same reason as the maxima. The paper does not say which oscillation is meant; the one between the maxima near 3.0 and 3.5 GHz is used.'
+  - id: deviation_1p2GHz
+    metric_id: deviation_1p2GHz
+    quantity: 'distance from an equally spaced grid at 1.2 GHz'
+    definition: 'overtone frequency minus an equally spaced grid that starts at the overtone nearest 3.0 GHz; the calculated grid uses the calculated mean spacing'
+    value: -5.5
+    unit: 'MHz'
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-0.7 MHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3d, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: '(p - r - (68 - 170)*(z - a)/226) + ((q - p) - (z - a)/226)*(1.2[GHz] - p)/(q - p)', targets: {a: f_mode57, z: f_mode283, r: f_mode170, p: f_mode68, q: f_mode69}}
+    note: 'Pass at -0.9 MHz from the measured value. With the oxide velocity of the paper it would miss.'
+  - id: deviation_4p9GHz
+    metric_id: deviation_4p9GHz
+    quantity: 'distance from an equally spaced grid at 4.9 GHz'
+    definition: 'as above'
+    value: -9.5
+    unit: 'MHz'
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-0.7 MHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3d, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: '(p - r - (277 - 170)*(z - a)/226) + ((q - p) - (z - a)/226)*(4.9[GHz] - p)/(q - p)', targets: {a: f_mode57, z: f_mode283, r: f_mode170, p: f_mode277, q: f_mode278}}
+    note: 'Known miss, not re-tuned: -4.6 MHz against -9.5 +/- 2 MHz on 2026-12-26, mainly for the same reason as the maxima.'
+  - id: mean_spacing
+    metric_id: mean_spacing
+    quantity: 'mean spacing of the overtones, 1 to 5 GHz'
+    definition: 'last minus first overtone frequency between 1 and 5 GHz, divided by the number of steps'
+    value: 17.515
+    unit: 'MHz'
+    tolerance: {rel: 0.01, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'text'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3d caption, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: '(z - a)/226', targets: {a: f_mode57, z: f_mode283}}
+    note: 'Reported only: the layer thicknesses in the paper may have been adjusted to this number. The tolerance shown is not a limit.'
+  - id: maximum_1
+    metric_id: maximum_1
+    quantity: 'maximum 1 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 1.35
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 1.4207}, study: eig}
+  - id: maximum_2
+    metric_id: maximum_2
+    quantity: 'maximum 2 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 1.85
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 1.93435}, study: eig}
+  - id: maximum_3
+    metric_id: maximum_3
+    quantity: 'maximum 3 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 2.35
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 2.46596}, study: eig}
+  - id: maximum_4
+    metric_id: maximum_4
+    quantity: 'maximum 4 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 2.85
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 2.99743}, study: eig}
+  - id: maximum_5
+    metric_id: maximum_5
+    quantity: 'maximum 5 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 3.35
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 3.4925}, study: eig}
+  - id: maximum_6
+    metric_id: maximum_6
+    quantity: 'maximum 6 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 3.8
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 3.91423}, study: eig}
+  - id: maximum_7
+    metric_id: maximum_7
+    quantity: 'maximum 7 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 4.2
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 4.31696}, study: eig}
+  - id: maximum_8
+    metric_id: maximum_8
+    quantity: 'maximum 8 of the mode spacing'
+    definition: 'peak of the parabola through three neighbouring spacings'
+    value: 4.58
+    unit: 'GHz'
+    tolerance: {abs: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-0.05 GHz'
+    provenance:
+      citation: 'H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1'
+      locator: 'Fig. 3c, p.9'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: '(d + e)/2 + (e - d)*0.5*((d - c) - (f - e))/((d - c) - 2*(e - d) + (f - e))', terms: {c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}}}
+    note: 'Graded together with the other maxima.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 4.77556}, study: eig}
+  - id: largest_spacing_3p0GHz
+    metric_id: largest_spacing_3p0GHz
+    quantity: 'largest of seven neighbouring mode spacings near 3.0 GHz'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 'max(b - a, c - b, d - c, e - d, f - e, g - f, h - g)', terms: {a: {kind: scalar, name: f_0}, b: {kind: scalar, name: f_1}, c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}, g: {kind: scalar, name: f_6}, h: {kind: scalar, name: f_7}}}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 2.99743}, study: eig}
+  - id: largest_spacing_3p5GHz
+    metric_id: largest_spacing_3p5GHz
+    quantity: 'largest of seven neighbouring mode spacings near 3.5 GHz'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 'max(b - a, c - b, d - c, e - d, f - e, g - f, h - g)', terms: {a: {kind: scalar, name: f_0}, b: {kind: scalar, name: f_1}, c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}, g: {kind: scalar, name: f_6}, h: {kind: scalar, name: f_7}}}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 3.4925}, study: eig}
+  - id: smallest_spacing_3p2GHz
+    metric_id: smallest_spacing_3p2GHz
+    quantity: 'smallest of seven neighbouring mode spacings near 3.2 GHz'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 'min(b - a, c - b, d - c, e - d, f - e, g - f, h - g)', terms: {a: {kind: scalar, name: f_0}, b: {kind: scalar, name: f_1}, c: {kind: scalar, name: f_2}, d: {kind: scalar, name: f_3}, e: {kind: scalar, name: f_4}, f: {kind: scalar, name: f_5}, g: {kind: scalar, name: f_6}, h: {kind: scalar, name: f_7}}}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 3.24522}, study: eig}
+  - id: f_mode57
+    metric_id: f_mode57
+    quantity: 'frequency of overtone 57'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_3}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 1.01445}, study: eig}
+  - id: f_mode283
+    metric_id: f_mode283
+    quantity: 'frequency of overtone 283'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_6}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 4.95331}, study: eig}
+  - id: f_mode170
+    metric_id: f_mode170
+    quantity: 'frequency of overtone 170'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_4}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 2.99743}, study: eig}
+  - id: f_mode68
+    metric_id: f_mode68
+    quantity: 'frequency of overtone 68'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_3}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 1.20733}, study: eig}
+  - id: f_mode69
+    metric_id: f_mode69
+    quantity: 'frequency of overtone 69'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_4}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 1.20733}, study: eig}
+  - id: f_mode277
+    metric_id: f_mode277
+    quantity: 'frequency of overtone 277'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_3}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 4.90041}, study: eig}
+  - id: f_mode278
+    metric_id: f_mode278
+    quantity: 'frequency of overtone 278'
+    value: null
+    unit: 'MHz'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_4}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/aln-stack-overtones.yaml, params: {f_shift: 4.90041}, study: eig}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh. Earlier runs: against the one-dimensional formula the worst error of one mode spacing is 0.61 kHz here and 0.04 kHz with half the element size; the smallest limit is 150 kHz.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: arXiv non-exclusive distribution licence; licence of the journal version not checked; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: sound velocity of the oxide film, assumption: '5944 m/s from the library values; the model of the paper uses 5640 m/s, 5 % less'}
+  - {input: true layer thicknesses, assumption: 'nominal; the paper also lists a slightly different set that may be adjusted to the measurement'}
+  - {input: crystal direction of the silicon, assumption: 'film normal along [100]'}
+  - {input: damping, assumption: 'none; it is not part of the frequencies compared here'}
+assumptions:
+  - Motion only along the film normal, no lateral modes, no nitride waveguide in the oxide, constants at room temperature.
+  - The measured modes are taken as the parallel resonances, with no net charge on the top electrode.
+notes:
+  - 'Three of four targets miss, and nothing was tuned. The main cause is the oxide velocity. With the velocities of the model in the paper all eight maxima pass (worst 0.058 GHz), as do the swing and the 4.9 GHz point, while the 1.2 GHz point then misses. Those velocities may be adjusted to the data, so that agreement is weak evidence.'
+  - 'Simple formula: a one-dimensional formula for layered plates gives the same frequencies within 3e-6 and the same verdicts. This is a test of the inputs, not of the solver.'
+  - 'The numbers of the overtones (57 to 283 between 1 and 5 GHz) come from an earlier run that counted the sign changes of the motion and found no gap. The runner cannot count them, so each target relies on the position in the list of eight. The parabola of each maximum uses fixed overtones; if a maximum moved to other overtones, this case would not follow it.'
+  - 'The mean spacing of the measured points is not exactly the 17.515 MHz grid step of the paper, so the two grid targets compare curves with a slightly different tilt.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: 'A one-dimensional formula for layered plates gives the same frequencies within 3e-6 and the same verdicts. This case checks the inputs, not the solver.'
+  known_issue: 'Three of four graded values miss. The main cause is the sound velocity of the oxide: 5944 m/s from library values against 5640 m/s in the model of the paper. With the velocities of the paper three of the four pass, but those may have been adjusted to the measurement. Not strictly blind: a mean spacing near 17.5 MHz was vaguely remembered before the run and not used.'
+  unc: {maximum_1: 0.05, maximum_2: 0.05, maximum_3: 0.05, maximum_4: 0.05, maximum_5: 0.05, maximum_6: 0.05, maximum_7: 0.05, maximum_8: 0.05, spacing_peak_to_peak: 0.1, deviation_1p2GHz: 0.7, deviation_4p9GHz: 0.7}
+tags: [measured-paper, input-test]
+created: '2026-12-26'
+updated: '2026-12-26'

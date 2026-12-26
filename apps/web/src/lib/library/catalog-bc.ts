@@ -31,7 +31,7 @@ export const CATALOG_BC: CatalogEntry[] = [
 		analog: 'uniaxial substrate mapped to an isotropic layer (y scaled by sqrt(eps_perp / eps_par), eps = sqrt(eps_perp eps_par)), exact for planar interfaces',
 		tags: ['Palace', 'CPW', 'sapphire', 'anisotropic', 'Z0'] },
 	// wave optics / photonics
-	{ id: 'hadley-rib-wo02', title: 'Hadley rib waveguide (WO-02)', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-02'], evalClass: ['b'], caseStatus: 'unvalidated',
+	{ id: 'hadley-rib-wo02', title: 'Hadley rib waveguide', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-02'], evalClass: ['b'], caseStatus: 'unvalidated',
 		ref: { ...RUN, status: 'pending', targets: '7/8 thicknesses pass on 3 nested levels; t = 0 not modelled', note: 'levels non-monotone (Richardson unavailable); last-level change <= 2.5e-7, |finest - ref| <= 1.0e-6 (tol 5e-6); t 0.1 / 0.2 on a 2x coarser base mesh; pending only for the t = 0 point' },
 		tags: ['Hadley', 'femwell', 'rib', 'mode solver', 'sweep'] },
 	{ id: 'hadley-square-core', title: 'Square core in a metal box', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-41'], evalClass: ['b'], caseStatus: 'unvalidated',

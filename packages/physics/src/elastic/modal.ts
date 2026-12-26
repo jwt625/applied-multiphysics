@@ -11,7 +11,7 @@ import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
-import { eigenCheckNote, shiftInvertEigen } from '../common/eigen.ts';
+import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
 import type { ElasticProblem } from './index.ts';
@@ -154,7 +154,12 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   });
   attachMesh(sol, m);
   (sol as Solution & { normalization?: string }).normalization = ELASTIC_MODAL_NORMALIZATION;
-  const chkNote = eigenCheckNote(eig.stats.check);
-  if (chkNote) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), chkNote];
-  return Object.assign(sol, { detail: { eigResidual: eig.residual, stats: { ...eig.stats, sigma, lamScale } } });
+  const rr = rigidModeResiduals(freqs, eig.residual);
+  const loads = p.bcs.filter((b) => b.type === 'traction' || b.type === 'pressure').length;
+  const add = [
+    eigenCheckNote(eig.stats.check), rr.note,
+    loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
+  ].filter((x): x is string => !!x);
+  if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
+  return Object.assign(sol, { detail: { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
 }

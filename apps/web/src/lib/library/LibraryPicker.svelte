@@ -5,7 +5,7 @@
 	// trigger button that opens the panel under it; inline mode: the panel only. Picking calls `onpick(id)`; the host
 	// loads the model (e.g. Workbench goModel). Not mounted by this lane.
 	import { SIM_IDS } from '../sims';
-	import { CATALOG, CATEGORIES, entryTip, libraryFor, matches, type CatalogEntry, type Category, type Dim, type EvalClass, type RefStatus } from './catalog';
+	import { CATALOG, CATEGORIES, entryTip, EVIDENCE, libraryFor, matches, measuredTag, type CatalogEntry, type Category, type Dim, type EvalClass, type Evidence, type RefStatus } from './catalog';
 
 	let {
 		current = '',
@@ -41,6 +41,7 @@
 	let dims = $state<Dim[]>([]);
 	let classes = $state<EvalClass[]>([]);
 	let physics = $state('');
+	let evidence = $state<Evidence | null>(null);
 	let active = $state(0);
 	let root = $state<HTMLDivElement>();
 	let search = $state<HTMLInputElement>();
@@ -56,16 +57,17 @@
 
 	const lib = $derived(libraryFor(available, entries));
 	const physicsList = $derived([...new Set(lib.entries.flatMap((e) => e.physics))].sort());
-	const filters = $derived({ categories: cats, dims, classes, physics: physics ? [physics] : [] });
+	const filters = $derived({ categories: cats, dims, classes, physics: physics ? [physics] : [], evidence });
 	const shown = $derived(lib.entries.filter((e) => matches(e, query, filters)));
-	const anyFilter = $derived(!!(query || cats.length || dims.length || classes.length || physics));
+	const anyFilter = $derived(!!(query || cats.length || dims.length || classes.length || physics || evidence));
 	const groups = $derived(CATEGORIES.map((c) => ({ ...c, items: shown.filter((e) => e.category === c.id) })));
 	// uncatalogued files carry no metadata: hidden by any filter, matched by id against the search words
-	const others = $derived(cats.length || dims.length || classes.length || physics ? [] : lib.uncatalogued.filter((id) => query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => id.toLowerCase().includes(w))));
+	const others = $derived(cats.length || dims.length || classes.length || physics || evidence ? [] : lib.uncatalogued.filter((id) => query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => id.toLowerCase().includes(w))));
 	/** flat pick order (keyboard): grouped entries, then the uncatalogued ids */
 	const order = $derived([...groups.flatMap((g) => g.items.map((e) => e.id)), ...others]);
 	const cur = $derived(lib.entries.find((e) => e.id === current));
 	const isOpen = $derived(inline || open);
+	const hasMeasured = $derived(lib.entries.some((e) => e.measured !== undefined));
 
 	$effect(() => { void order.length; active = Math.min(active, Math.max(0, order.length - 1)); });
 	$effect(() => { if (open && !inline) queueMicrotask(() => search?.focus()); });
@@ -78,7 +80,7 @@
 
 	function toggle<T>(list: T[], v: T): T[] { return list.includes(v) ? list.filter((x) => x !== v) : [...list, v]; }
 	function pick(id: string) { onpick(id); if (!inline) open = false; }
-	function clearAll() { query = ''; cats = []; dims = []; classes = []; physics = ''; search?.focus(); }
+	function clearAll() { query = ''; cats = []; dims = []; classes = []; physics = ''; evidence = null; search?.focus(); }
 	function onkey(e: KeyboardEvent) {
 		if (e.key === 'Escape') { if (!inline) { open = false; e.stopPropagation(); } return; }
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -121,6 +123,12 @@
 				{#each CLASSES as k}
 					<button class="chip" class:on={classes.includes(k)} onclick={() => (classes = toggle(classes, k))} data-tip={`Eval class ${k} (eval/cases/${k})`}>{k}</button>
 				{/each}
+				{#if hasMeasured}
+					<span class="sep"></span>
+					{#each EVIDENCE as v (v.id)}
+						{#if v.id === 'measured' || evidence}<button class="chip" class:on={evidence === v.id} onclick={() => (evidence = evidence === v.id ? (v.id === 'measured' ? null : 'measured') : v.id)} data-tip={v.tip}>{v.label}</button>{/if}
+					{/each}
+				{/if}
 			</div>
 			<div class="list" bind:this={listEl} role="listbox" aria-label="Models">
 				{#each groups as g (g.id)}
@@ -128,13 +136,14 @@
 						<div class="grp">
 						<div class="gh" class:empty={!g.items.length} data-tip={g.tip}>{g.label}<span class="gn">{g.items.length}</span></div>
 						{#each g.items as e (e.id)}
+							{@const mt = measuredTag(e)}
 							<button class="it" class:act={idx(e.id) === active} class:cur={e.id === current} data-id={e.id} role="option" aria-selected={e.id === current} onclick={() => pick(e.id)} onpointermove={() => (active = idx(e.id))} data-tip={entryTip(e)}>
 								<span class="st {e.ref.status}" title={STATUS_TIP[e.ref.status]}></span>
 								<span class="id">{e.id}</span>
 								<span class="ti">{e.title}</span>
 								<span class="ph">{e.physics.join(', ')}</span>
 								<span class="dm">{e.dimension}</span>
-								<span class="cs">{e.evalCases.join(' ')}</span>
+								<span class="cs" class:has={!!mt}>{#if mt}<span class="mt {mt.kind}">{mt.text}</span>{:else}{e.evalCases.join(' ')}{/if}</span>
 								<span class="fl">{#if e.hero}<i data-tip="Has a Play view">P</i>{/if}{#if e.analog}<i data-tip={`Analog: ${e.analog}`}>A</i>{/if}</span>
 							</button>
 						{/each}
@@ -202,9 +211,13 @@
 	.st.info { background: var(--accent); }
 	.st.not-run { background: transparent; border: 1px solid var(--na); }
 	.none { padding: 8px; }
+	.mt { font-size: 10px; line-height: 14px; padding: 0 4px; display: inline-block; }
+	.mt.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
+	.mt.fail { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
+	.mt.pending, .mt.info { background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
 	@media (max-width: 640px) {
-		.it { grid-template-columns: 8px minmax(0, 1fr) 44px 22px; }
+		.it { grid-template-columns: 8px minmax(0, 1fr) 44px auto 22px; }
 		.it .ti, .it .ph { display: none; }
-		.it .cs { display: none; }
+		.it .cs:not(.has) { display: none; }
 	}
 </style>

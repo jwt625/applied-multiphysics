@@ -33,6 +33,9 @@ node packages/eval/src/cli.ts --timeout 120 --max-mem 1536   # per-case wall clo
 node packages/eval/src/cli.ts --class b --skip CP-43    # report listed cases as pending (not run), e.g. over a memory budget
 ```
 
+Locally held cases: `--private` runs the same harness on cases kept in `eval-private/eval/cases/{a,b,c}` (expected values in `eval-private/eval/expected/`), a folder ignored by git. Specs and materials still come from the repo.
+Files are written to `eval-private/logs/` only; an `--out` path outside `eval-private/` is refused. Without the option that folder is never read.
+
 Heavy runs: prefix `nice -n 10` and add `node --max-old-space-size=1536`.
 
 Exit codes: `0` every gated target passed (pending allowed unless `--strict`), `1` error (loader, run, usage, run record, a present but broken `@amp/physics` / `@amp/post`, a timeout), `2` a gated target missed. Errors take precedence over misses. The process exit code is 1 until the run completes, so a drained event loop never looks like a pass.
@@ -132,6 +135,21 @@ How a target is judged:
 - `references[].levels: [0, ...]`: mesh levels (0 = coarsest) the target is evaluated on, default all; a spec group runs only the union of its targets' levels (e.g. `levels: [0]` for an identity check).
 - Sequence rules (`rate`, `monotonic`) with a single value (one level, the expected self-check) are `pending`, not `fail`.
 - Never compare at a singular nodal maximum; use probes, integrals, ring means (atlas rule).
+
+## Measured papers
+
+`cases/b/MEAS-NNN.yaml` compare a model with published measurements. One paper is one case; all its targets use shared models in `sims/` and change only named parameters (`spec: {sim, params, study}` per target). Limits are fixed before the first run; misses stay in the case with a note.
+
+```sh
+node packages/eval/src/cli.ts --case MEAS-013                    # run and judge one case
+node packages/eval/scripts/measured-record.ts --case MEAS-013    # the same run, and write eval/measured/MEAS-013.json
+node packages/eval/scripts/measured-record.ts --all              # every measured case, one after the other
+```
+
+- The record (`amp-measured/0`) holds, per target, the model, parameters and study, the measured and simulated values, the limit and the verdict. It is generated: change the case and run again, never edit it. A run with an error writes nothing.
+- Text for the record comes from the case: `quantity` is the label, `note` the note, and `x-measured: {simple_formula, known_issue, unc}` says whether a textbook formula does as well, what is still open, and the measurement uncertainty per target.
+- `gate: false` marks values that are reported but not graded, for example a value the inputs were derived from. A target the model format cannot express is `spec: {status: pending, reason}`; put the reason in `note` too.
+- To add a paper: write the model (title, units, source and an `Assumed:` line in the header, `# eval: [MEAS-NNN]` at the end), then the case, then run the record command. `packages/eval/test/measured-record.test.ts` checks that case, model and record agree.
 
 ## Python reference adapter protocol
 

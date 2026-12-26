@@ -1,0 +1,80 @@
+# Copper through-silicon via: end-to-end resistance (study std_r) and liner capacitance (study std_c), axisymmetric (r, z).
+# Diameter and length from D. B. Ingerly et al., "Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic
+# Devices", IEEE IEDM 2019, paper 19.6, p.466, doi 10.1109/IEDM19573.2019.8993637 (design values, p.467). Barrier 0.11 um read from
+# an image without a scale bar (Fig. 8). Liner 0.511 um set by the coaxial formula from the 135 fF quoted at 9 um with permittivity
+# 3.9, so the capacitance at 9 um is an input, not a result. Copper is annealed bulk copper at 300 K from the library; the paper
+# gives no resistivity. Assumed: straight wall, the quoted diameter is the hole, silicon surface grounded, no contact resistance.
+schema: amp-spec/0
+id: cu-tsv-rc
+title: Copper through-silicon via, resistance and liner capacitance
+description: 'Copper cylinder with a tantalum barrier and an oxide liner, 75 um long. End-to-end resistance, and liner capacitance to grounded silicon.'
+params:
+  D: {value: 9, unit: um, description: hole diameter}
+  L: {value: 75, unit: um, description: via length}
+  t_ox: {value: 0.5110010590282265, unit: um, description: oxide liner thickness}
+  t_b: {value: 0.11, unit: um, description: tantalum barrier thickness}
+  r_h: {value: D/2, description: hole radius}
+  r_i: {value: D/2 - t_ox, description: inner radius of the liner}
+  r_cu: {value: D/2 - t_ox - t_b, description: copper radius}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: cu, type: rect, settings: {size: [r_cu, L], center: [r_cu/2, L/2]}}
+    - {id: bar, type: rect, settings: {size: [t_b, L], center: [r_cu + t_b/2, L/2]}}
+    - {id: liner, type: rect, settings: {size: [t_ox, L], center: [r_i + t_ox/2, L/2]}}
+materials:
+  - {id: copper, ref: materials/copper, T: {value: 300, unit: K}, select: ['dom:cu']}
+  - {id: tantalum, ref: materials/tantalum-film, select: ['dom:bar']}
+  - {id: oxide, ref: materials/sio2-thermal-oxide, select: ['dom:liner']}
+physics:
+  - {id: ec, type: currents, select: ['dom:cu', 'dom:bar'], bcs: [{id: bottom, type: ground, select: ['bnd:cu.bottom', 'bnd:bar.bottom']}, {id: via, type: terminal, select: ['bnd:cu.top', 'bnd:bar.top'], settings: {V: {value: 1, unit: V}}}, {id: wall, type: insulation, select: ['bnd:bar.right']}]}
+  - {id: es, type: electrostatics, select: ['dom:liner'], bcs: [{id: metal, type: terminal, select: ['bnd:liner.left']}, {id: silicon, type: ground, select: ['bnd:liner.right']}]}
+mesh: {size: {hmax: {value: 0.5, unit: um}}}
+studies:
+  - {id: std_r, type: stationary, physics: [ec]}
+  - {id: std_c, type: stationary, physics: [es]}
+results:
+  datasets:
+    - {id: sol_r, type: solution, data: std_r}
+    - {id: sol_c, type: solution, data: std_c}
+    - {id: axis, type: cutline, data: sol_r, from: ["0 um", "0 um"], to: ["0 um", "L"], n: 100}
+    - {id: across_liner, type: cutline, data: sol_c, from: ["r_i", "L/2"], to: ["D/2", "L/2"], n: 60}
+  evaluations:
+    - id: ev_r
+      data: sol_r
+      items:
+        - {id: R, type: global, expr: ec.R_via, unit: mohm, label: end-to-end resistance}
+    - id: ev_c
+      data: sol_c
+      items:
+        - {id: C, type: global, expr: es.C_metal_metal, unit: pF, label: liner capacitance}
+  tables:
+    - {id: tbl_r, from: ev_r}
+    - {id: tbl_c, from: ev_c}
+  plots:
+    - id: V_axis
+      type: plot1d
+      items:
+        - {id: V_axis_curve, type: linegraph, data: axis, x: z, expr: ec.V, unit: V}
+    - id: V_across
+      type: plot1d
+      items:
+        - {id: V_across_curve, type: linegraph, data: across_liner, x: r, expr: es.V, unit: V}
+    - id: V_map
+      type: plot2d
+      data: sol_r
+      items:
+        - {id: V_surf, type: surface, expr: ec.V, unit: V}
+    - id: V_liner
+      type: plot2d
+      data: sol_c
+      items:
+        - {id: V_liner_surf, type: surface, expr: es.V, unit: V}
+provenance:
+  values:
+    params.D: {basis: paper_model_input, source: 'Ingerly 2019, p.467 (7, 9, 11 and 13 um measured)', date: '2026-12-26'}
+    params.L: {basis: paper_model_input, source: 'Ingerly 2019, p.467', date: '2026-12-26'}
+    params.t_ox: {basis: derived, source: 'coaxial formula with 135 fF at 9 um (Ingerly 2019) and permittivity 3.9', date: '2026-12-26'}
+    params.t_b: {basis: paper_model_input, source: 'Ingerly 2019, Fig. 8, read from an image without a scale bar', date: '2026-12-26'}
+# eval: [MEAS-002]

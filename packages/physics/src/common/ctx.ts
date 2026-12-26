@@ -41,6 +41,7 @@ export function cellProps(ctx: RunContext, props: readonly string[]): { mask: Ui
     if (!rec) throw new Error(`material '${id}' not resolved in ctx.materials`);
     for (const p of props) {
       const v = rec[p];
+      if (v === undefined && Object.keys(rec).some((x) => x.startsWith(`${p}.`))) throw new Error(`material '${id}' gives '${p}' as a direction-dependent tensor; '${phys.type}' takes one scalar value here (override '${p}' with a number)`);
       if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`material '${id}' has no value for '${p}'`);
       values[p]![c] = v;
     }

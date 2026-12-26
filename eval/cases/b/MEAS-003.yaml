@@ -1,0 +1,360 @@
+# Measured values, one paper, two devices, one shared model each: the geometry differs (metal heater above a strip, doped strips
+# beside a rib). The targets change parameters only: the window of the paper, the thick die (t_sub, W, hmax_all), and a
+# cross-section warmed uniformly by 1 K (T_sink, P_h).
+schema: amp-eval/0
+id: MEAS-003
+class: b
+title: 'Two waveguide heaters, titanium nitride above and doped silicon beside the core: measured switching power'
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, optics-modes, coupled-heat-optics]
+dimension: 2D
+units: SI
+source:
+  citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+  doi: 10.1364/OE.27.010456
+  open_access: true
+  open_copy: {url: 'https://doi.org/10.1364/OE.27.010456', licence: Optica Open Access Publishing Agreement}
+  note: Reference values are measured, except two marked as simulated by the authors.
+geometry:
+  kind: analytic
+  spec:
+    window_um: [40, 18]
+    buried_oxide_um: 2
+    core_nm: [500, 220]
+    slab_nm: 90
+    heater_length_um: 320
+    tin_width_um: 7.5
+    tin_above_core_um: 2
+    tin_thickness_um: 0.12
+    oxide_above_heater_um: 1
+    doped_strip_width_um: 1.0
+    gap_rib_to_doped_strip_um: 0.8
+    note: from the paper (p.10458-10463, Fig. 4) except the heater thickness and the oxide above it, which are assumed
+  symmetry: none
+materials:
+  silicon: {k_W_mK: {substrate: 148, core: 90, slab: 55, doped: 25}, n: 3.476, n_doped: 3.072, dndT_1_K: 0.00018, source: Table 3 of the paper}
+  oxide: {k_W_mK: 1.38, n: 1.44442, dndT_1_K: 8.16187e-06, source: 'k: Table 3; index and its slope: materials/sio2-thermal-oxide'}
+  titanium_nitride: {k_W_mK: 28, source: Table 3}
+bcs:
+  - {selection: heater, type: heat-source, value: 10, unit: mW}
+  - {selection: bottom of the silicon, type: temperature, value: 300, unit: K}
+  - {selection: oxide surface, type: convection, value: 10, unit: W/(m^2*K)}
+  - {selection: sides, type: insulation}
+  - {selection: optical window, type: pec}
+initial: null
+study: {type: eigen, n: 2, note: 'steady heat conduction, then the optical mode with the temperature-dependent index; for the response times, heat conduction over 100 us after switching on'}
+spec: {sim: sims/tin-heater-si-strip.yaml, study: mode}
+references:
+  - id: Ppi_tin
+    metric_id: Ppi_tin
+    quantity: power for a half-wave phase shift, titanium nitride heater
+    definition: measured, arm pitch 200 um
+    value: 29.2
+    unit: mW
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10465, Fig. 8
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: Ppi_0}
+    note: 'Depends on the assumed 1 um of oxide above the heater: with 3 um it would miss.'
+    spec: {sim: sims/tin-heater-si-strip.yaml, params: {W: 40, P_h: 10, T_sink: 300}, study: mode}
+  - id: Ppi_tin_paper_model
+    metric_id: Ppi_tin_paper_model
+    quantity: power for a half-wave phase shift, titanium nitride heater, against the simulation in the paper
+    definition: simulated by the authors
+    value: 32.2
+    unit: mW
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10465, Fig. 8
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: Ppi_0}
+    note: Not a measurement; comparison of two models.
+    spec: {sim: sims/tin-heater-si-strip.yaml, params: {W: 40, P_h: 10, T_sink: 300}, study: mode}
+  - id: Ppi_npp
+    metric_id: Ppi_npp
+    quantity: power for a half-wave phase shift, doped-silicon heater
+    definition: measured, arm pitch 200 um
+    value: 22.8
+    unit: mW
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10465, Fig. 8
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: Ppi_0}
+    note: 'Depends on the assumed 1 um of oxide above the heater: with 3 um it would miss.'
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 40, P_h: 10, T_sink: 300}, study: mode}
+  - id: Ppi_npp_paper_model
+    metric_id: Ppi_npp_paper_model
+    quantity: power for a half-wave phase shift, doped-silicon heater, against the simulation in the paper
+    definition: simulated by the authors
+    value: 25.5
+    unit: mW
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10465, Fig. 8
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: Ppi_0}
+    note: Not a measurement; comparison of two models.
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 40, P_h: 10, T_sink: 300}, study: mode}
+  - id: die_Ppi_tin
+    metric_id: die_Ppi_tin
+    quantity: 'titanium nitride heater, thick-die model: switching power of the heated arm alone'
+    definition: input to the arm-pitch targets
+    value: null
+    unit: mW
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: Ppi_0}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/tin-heater-si-strip.yaml, params: {W: 4000, t_sub: '725[um]', P_h: 10, T_sink: 300, hmax_all: 40}, study: mode}
+  - id: die_ratio50_tin
+    metric_id: die_ratio50_tin
+    quantity: 'titanium nitride heater, thick-die model: temperature rise 50 um from the heater, at core height, per index change of the heated arm'
+    definition: input to the arm-pitch targets
+    value: null
+    unit: K
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: (T - T0) / dn, terms: {T: {kind: probe, field: T, point: [4.9999999999999996e-05, 1.1e-07]}, T0: {value: 300, unit: K}, dn: {kind: scalar, name: dneff_0}}}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/tin-heater-si-strip.yaml, params: {W: 4000, t_sub: '725[um]', P_h: 10, T_sink: 300, hmax_all: 40}, study: mode}
+  - id: die_ratio200_tin
+    metric_id: die_ratio200_tin
+    quantity: 'titanium nitride heater, thick-die model: temperature rise 200 um from the heater, at core height, per index change of the heated arm'
+    definition: input to the arm-pitch targets
+    value: null
+    unit: K
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: (T - T0) / dn, terms: {T: {kind: probe, field: T, point: [0.00019999999999999998, 1.1e-07]}, T0: {value: 300, unit: K}, dn: {kind: scalar, name: dneff_0}}}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/tin-heater-si-strip.yaml, params: {W: 4000, t_sub: '725[um]', P_h: 10, T_sink: 300, hmax_all: 40}, study: mode}
+  - id: dn_per_K_tin
+    metric_id: dn_per_K_tin
+    quantity: 'titanium nitride heater: effective-index change per kelvin, whole cross-section 1 K warmer'
+    definition: converts the temperature of the second arm to its index change
+    value: null
+    unit: 1/K
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: dn / (T - T0), terms: {dn: {kind: scalar, name: dneff_0}, T: {kind: probe, field: T, point: [0, 1.1e-07]}, T0: {value: 300, unit: K}}}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/tin-heater-si-strip.yaml, params: {W: 40, P_h: 1e-9, T_sink: 301}, study: mode}
+  - id: die_Ppi_npp
+    metric_id: die_Ppi_npp
+    quantity: 'doped-silicon heater, thick-die model: switching power of the heated arm alone'
+    definition: input to the arm-pitch targets
+    value: null
+    unit: mW
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: Ppi_0}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 4000, t_sub: '725[um]', P_h: 10, T_sink: 300, hmax_all: 40}, study: mode}
+  - id: die_ratio50_npp
+    metric_id: die_ratio50_npp
+    quantity: 'doped-silicon heater, thick-die model: temperature rise 50 um from the heater, at core height, per index change of the heated arm'
+    definition: input to the arm-pitch targets
+    value: null
+    unit: K
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: (T - T0) / dn, terms: {T: {kind: probe, field: T, point: [4.9999999999999996e-05, 1.1e-07]}, T0: {value: 300, unit: K}, dn: {kind: scalar, name: dneff_0}}}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 4000, t_sub: '725[um]', P_h: 10, T_sink: 300, hmax_all: 40}, study: mode}
+  - id: die_ratio200_npp
+    metric_id: die_ratio200_npp
+    quantity: 'doped-silicon heater, thick-die model: temperature rise 200 um from the heater, at core height, per index change of the heated arm'
+    definition: input to the arm-pitch targets
+    value: null
+    unit: K
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: (T - T0) / dn, terms: {T: {kind: probe, field: T, point: [0.00019999999999999998, 1.1e-07]}, T0: {value: 300, unit: K}, dn: {kind: scalar, name: dneff_0}}}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 4000, t_sub: '725[um]', P_h: 10, T_sink: 300, hmax_all: 40}, study: mode}
+  - id: dn_per_K_npp
+    metric_id: dn_per_K_npp
+    quantity: 'doped-silicon heater: effective-index change per kelvin, whole cross-section 1 K warmer'
+    definition: converts the temperature of the second arm to its index change
+    value: null
+    unit: 1/K
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: dn / (T - T0), terms: {dn: {kind: scalar, name: dneff_0}, T: {kind: probe, field: T, point: [0, 1.1e-07]}, T0: {value: 300, unit: K}}}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 40, P_h: 1e-9, T_sink: 301}, study: mode}
+  - id: pitch_tin
+    metric_id: pitch_tin
+    quantity: increase of switching power when the arm pitch goes from 200 to 50 um, titanium nitride heater
+    definition: measured difference; simulated with a 725 um thick, 4 mm wide die whose second arm is warmed through the die
+    value: 2.3
+    unit: mW
+    tolerance: {rule: {type: range, range: [1.15, 4.6], note: factor of 2 either way}}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: Fig. 8 caption; p.10465
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: p / (1 - k * a) - p / (1 - k * b), targets: {p: die_Ppi_tin, k: dn_per_K_tin, a: die_ratio50_tin, b: die_ratio200_tin}}
+    note: 'Known miss, not re-tuned: 0.73 mW, a factor of 3.1 low, on 2026-12-26. Cause not identified.'
+  - id: pitch_npp
+    metric_id: pitch_npp
+    quantity: increase of switching power when the arm pitch goes from 200 to 50 um, doped-silicon heater
+    definition: measured difference; simulated with a 725 um thick, 4 mm wide die whose second arm is warmed through the die
+    value: 0.5
+    unit: mW
+    tolerance: {rule: {type: range, range: [0.25, 1.2], note: factor of 2 either way}}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: Fig. 8 caption; p.10465
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: p / (1 - k * a) - p / (1 - k * b), targets: {p: die_Ppi_npp, k: dn_per_K_npp, a: die_ratio50_npp, b: die_ratio200_npp}}
+    note: Measured increase is 0.5 mW from the text values and 0.6 mW in the figure caption; the range is half the smaller to twice the larger.
+  - id: Ppi_die_tin
+    metric_id: Ppi_die_tin
+    quantity: power for a half-wave phase shift, titanium nitride heater, thick-die model at 200 um arm pitch
+    definition: measured, arm pitch 200 um
+    value: 29.2
+    unit: mW
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10465, Fig. 8
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: p / (1 - k * b), targets: {p: die_Ppi_tin, k: dn_per_K_tin, b: die_ratio200_tin}}
+    gate: false
+    note: Reported beside the graded model, which uses the 40 x 18 um window of the paper.
+  - id: Ppi_die_npp
+    metric_id: Ppi_die_npp
+    quantity: power for a half-wave phase shift, doped-silicon heater, thick-die model at 200 um arm pitch
+    definition: measured, arm pitch 200 um
+    value: 22.8
+    unit: mW
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10465, Fig. 8
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: p / (1 - k * b), targets: {p: die_Ppi_npp, k: dn_per_K_npp, b: die_ratio200_npp}}
+    gate: false
+    note: Reported beside the graded model, which uses the 40 x 18 um window of the paper.
+  - id: rise_npp
+    metric_id: rise_npp
+    quantity: 1/e rise time of the interferometer output, doped-silicon heater
+    definition: heater switched on, swing of half a wave
+    value: 2.2
+    unit: us
+    tolerance: {rel: 0.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10466, Fig. 10
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 't1 + (t2 - t1)*(1 - exp(-1) - sin(pi/2*d1/dend)^2)/(sin(pi/2*d2/dend)^2 - sin(pi/2*d1/dend)^2)', terms: {t1: {value: 3.4, unit: us}, t2: {value: 3.45, unit: us}, d1: {kind: result, node: dT_core, step: 0}, d2: {kind: result, node: dT_core, step: 1}, dend: {kind: result, node: dT_core, step: 2}}}
+    note: 'Known miss, not re-tuned: 3.42 us, +55 % against 50 %. The calculated rise and fall are equal, because heat conduction at constant power is linear. The measured response overshoots, which heat conduction cannot do.'
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 40, P_h: 10, T_sink: 300}, study: step}
+  - id: fall_npp
+    metric_id: fall_npp
+    quantity: 1/e fall time of the interferometer output, doped-silicon heater
+    definition: heater switched off, swing of half a wave
+    value: 2.0
+    unit: us
+    tolerance: {rel: 0.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456
+      locator: p.10466, Fig. 10
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 't1 + (t2 - t1)*(1 - exp(-1) - sin(pi/2*d1/dend)^2)/(sin(pi/2*d2/dend)^2 - sin(pi/2*d1/dend)^2)', terms: {t1: {value: 3.4, unit: us}, t2: {value: 3.45, unit: us}, d1: {kind: result, node: dT_core, step: 0}, d2: {kind: result, node: dT_core, step: 1}, dend: {kind: result, node: dT_core, step: 2}}}
+    note: 'Known miss, not re-tuned: 3.42 us, +71 % against 50 %. The calculated rise and fall are equal, because heat conduction at constant power is linear. The measured response overshoots, which heat conduction cannot do.'
+    spec: {sim: sims/doped-si-heater-rib.yaml, params: {W: 40, P_h: 10, T_sink: 300}, study: step}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh. Earlier runs on three nested meshes: switching power changes by under 0.02 %, and by under 0.02 % in the thick-die model; the smallest limit is 10 %.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: Optica Open Access Publishing Agreement (printed on the copy); numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: oxide above the heater, assumption: '1 um (possible range 0.5 to 3 um); 3 um would give 36.1 and 26.5 mW, and both measured powers would miss 15 %'}
+  - {input: titanium nitride thickness, assumption: '0.12 um (possible range 0.05 to 0.2 um: 31.3 to 33.1 mW)'}
+  - {input: die thickness and mounting, assumption: 725 um silicon on a 300 K chuck; used only for the arm-pitch targets}
+  - {input: metal wiring, assumption: left out; not described in the paper}
+assumptions:
+  - Oxide index 1.444 instead of the printed 1.55, which looks like a misprint.
+  - Both doped strips carry half the power, are as thick as the slab, and have the index slope of undoped silicon.
+  - Infinitely long heaters.
+  - The oxide surface is at the same height for both devices.
+notes:
+  - 'One-line formula: none passes. This is a solver test, narrowly for the metal heater: line heat sources in uniform oxide with mirror images (a series, not one line; fixed temperature at the bottom of the buried oxide, insulated surface, oxide index change left out) give 33.6 mW for titanium nitride (+15.1 %) and 31.2 mW for doped silicon (+37 %), computed for this case on 2026-12-26.'
+  - 'Response times: the output of the interferometer is computed from the mean core temperature for a swing of half a wave. Rise and fall are equal in a linear heat problem, so one solution serves both. The two outputs at 3.40 and 3.45 us were placed around the crossing found in the earlier run; the time is interpolated between them. An independently written solver gave the same time.'
+  - 'The measured frequency response has a peak and the measured step response overshoots. Heat conduction under constant power can do neither, so the measurement contains something besides the heater. The doped-silicon times stay graded with the 50 % limit set before the run, and they miss. For the metal heater no limit was set: 10.2 us calculated against 3.7 us (rise) and 7.2 us (fall) measured.'
+  - The increase with arm pitch combines three solutions; the optical mode of the second arm is not solved again.
+  - Setup and limits of the graded targets were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: 'None passes. Line heat sources in uniform oxide with mirror images give 33.6 mW for the metal heater (+15.1 %) and 31.2 mW for the doped silicon heater (+37 %).'
+  known_issue: 'Three graded values miss. Doped-silicon heater, response time: 3.42 us calculated against 2.2 us (rise, +55 %) and 2.0 us (fall, +71 %) measured, limit 50 %; the measured response overshoots, which heat conduction cannot do. Metal heater, increase of switching power with a smaller arm pitch: 0.73 mW against 2.3 mW; the cause is not identified. Both measured powers depend on the assumed 1 um of oxide above the heater; with 3 um they would miss.'
+tags: [measured-paper, solver-test]
+created: '2026-12-26'
+updated: '2026-12-26'

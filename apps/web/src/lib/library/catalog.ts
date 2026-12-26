@@ -10,6 +10,8 @@ import { CATALOG_MP } from './catalog-mp';
 import { CATALOG_DRIVEN } from './catalog-driven';
 import { CATALOG_MODES } from './catalog-modes';
 import { CATALOG_PKG } from './catalog-pkg';
+import { CATALOG_MEASURED } from './catalog-measured';
+import { countLabel, countTip, outcome, type MeasuredSummary } from '../measured/record';
 
 export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
 export type Dim = '2D' | 'axisym' | '3D';
@@ -52,6 +54,8 @@ export interface CatalogEntry {
 	analog?: string;
 	/** coupling chain of a multiphysics model (spec `couplings`, C11): coupling type and the physics types it links */
 	couplings?: Array<{ type: string; from: string; to: string }>;
+	/** checked against measured data from a publication: the outcome from eval/measured (withMeasured), null = no result record */
+	measured?: MeasuredSummary | null;
 }
 
 export const CATEGORIES: ReadonlyArray<{ id: Category; label: string; tip: string }> = [
@@ -96,10 +100,10 @@ export const CATALOG_A: CatalogEntry[] = [
 		ref: { ...BASE, status: 'pass', targets: '3/3 gated', via: 'harness', log: CLI_A }, tags: ['TEM', 'capacitance', 'Z0'] },
 	{ id: 'two-spheres', title: 'Two conducting spheres', category: 'em-static', physics: ['electrostatics'], dimension: 'axisym', evalCases: ['EM-02'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { ...BASE, status: 'pass', targets: '3/3 gated', via: 'harness', log: CLI_C }, tags: ['Palace', 'capacitance matrix'] },
-	{ id: 'helmholtz-em04', title: 'Helmholtz coil (EM-04 gate model)', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: ['EM-04'], evalClass: ['a'], caseStatus: 'unvalidated',
+	{ id: 'helmholtz-em04', title: 'Helmholtz coil, checked against the exact field', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: ['EM-04'], evalClass: ['a'], caseStatus: 'unvalidated',
 		ref: { ...BASE, status: 'pass', targets: '3/3 gated (2 pending)', via: 'harness', log: CLI_A }, tags: ['coil', 'B field'] },
 	{ id: 'helmholtz-coil', title: 'Helmholtz coil', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: ['EM-04'], evalClass: ['a'], caseStatus: 'unvalidated', hero: true,
-		ref: { status: 'not-run', note: 'showcase model; the EM-04 gate runs on helmholtz-em04' }, tags: ['showcase', 'coil', 'B field'] },
+		ref: { status: 'not-run', note: 'showcase model; the check against the exact field runs on the other Helmholtz coil model' }, tags: ['showcase', 'coil', 'B field'] },
 	{ id: 'coplanar-rings', title: 'Coplanar current rings', category: 'em-static', physics: ['magnetostatics'], dimension: 'axisym', evalCases: ['EM-03'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { ...BASE, status: 'pass', targets: '3/3 gated (+1 info)', via: 'harness', log: CLI_C }, tags: ['Palace', 'inductance matrix'] },
 	// RF / microwave
@@ -133,7 +137,7 @@ export const CATALOG_A: CatalogEntry[] = [
 /** Every catalog entry (class a + existing sims here, W4 class b / c in catalog-bc.ts, MX multiphysics in catalog-mp.ts); first entry per id wins. */
 export const CATALOG: CatalogEntry[] = (() => {
 	const seen = new Set<string>();
-	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_MEASURED].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
 })();
 
 /**
@@ -147,7 +151,36 @@ export const LISTED_ENTRIES: readonly CatalogEntry[] = CATALOG.filter((e) => !HI
 /** Sims ids the library lists (from the existing files, e.g. sims.ts SIM_IDS). */
 export const listedIds = (ids: readonly string[]): string[] => ids.filter((id) => !HIDDEN_ANALOGS.has(id));
 
+/** Entries with the outcome of their result records (measured/files.ts loadSummaries): pass state and counts are never typed in the catalog. */
+export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Record<string, MeasuredSummary>>): CatalogEntry[] {
+	return entries.map((e) => {
+		const m = sums[e.id];
+		if (!m) return e;
+		// a model with its own harness run against another reference keeps that run in `ref`
+		return { ...e, measured: m, ref: e.measured === undefined ? e.ref : { status: outcome(m), targets: countLabel(m), date: m.date, via: 'harness' } };
+	});
+}
+
+/** Evidence filter: every model checked against measured data, those within every limit, those with a value not reproduced. */
+export type Evidence = 'measured' | 'measured-pass' | 'measured-miss';
+export const EVIDENCE: ReadonlyArray<{ id: Evidence; label: string; tip: string }> = [
+	{ id: 'measured', label: 'Measured', tip: 'Models checked against measured values from published papers' },
+	{ id: 'measured-pass', label: 'all within limit', tip: 'Every graded measured value is reproduced within its limit' },
+	{ id: 'measured-miss', label: 'with misses', tip: 'At least one graded measured value is not reproduced within its limit' },
+];
+export function hasEvidence(e: CatalogEntry, ev: Evidence): boolean {
+	if (e.measured === undefined) return false;
+	return ev === 'measured' || (!!e.measured && outcome(e.measured) === (ev === 'measured-pass' ? 'pass' : 'fail'));
+}
+
+/** Tag of a measured entry: "3/4", tinted by the outcome; null for the other entries. */
+export function measuredTag(e: CatalogEntry): { text: string; kind: 'pass' | 'fail' | 'pending' | 'info' } | null {
+	if (e.measured === undefined) return null;
+	return e.measured ? { text: countLabel(e.measured), kind: outcome(e.measured) } : { text: 'no result', kind: 'pending' };
+}
+
 export interface Filters {
+	evidence?: Evidence | null;
 	categories?: readonly Category[];
 	physics?: readonly string[];
 	dims?: readonly Dim[];
@@ -160,10 +193,11 @@ export function matches(e: CatalogEntry, query: string, f: Filters = {}): boolea
 	if (f.physics?.length && !e.physics.some((p) => f.physics!.includes(p))) return false;
 	if (f.dims?.length && !f.dims.includes(e.dimension)) return false;
 	if (f.classes?.length && !e.evalClass.some((c) => f.classes!.includes(c))) return false;
+	if (f.evidence && !hasEvidence(e, f.evidence)) return false;
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 	if (!words.length) return true;
 	const cat = CATEGORIES.find((c) => c.id === e.category)?.label ?? '';
-	const hay = [e.id, e.title, cat, ...e.physics, ...e.evalCases, ...e.tags, e.analog ?? '', ...(e.couplings ?? []).map((c) => c.type)].join(' ').toLowerCase();
+	const hay = [e.id, e.title, cat, ...e.physics, ...e.evalCases, ...e.tags, e.analog ?? '', ...(e.measured !== undefined ? ['measured', ...(e.measured?.citations ?? [])] : []), ...(e.couplings ?? []).map((c) => c.type)].join(' ').toLowerCase();
 	return words.every((w) => hay.includes(w));
 }
 
@@ -177,7 +211,10 @@ export function libraryFor(available: readonly string[], entries: readonly Catal
 /** Tooltip text of an entry: eval case(s), reference, run status, physics. */
 export function entryTip(e: CatalogEntry): string {
 	const r = e.ref;
-	const lines = [
+	const lines = e.measured !== undefined ? [
+		e.title,
+		...(e.measured ? [countTip(e.measured), ...e.measured.citations] : ['No result record for this model yet']),
+	] : [
 		`${e.title} (sims/${e.id}.yaml)`,
 		`Eval: ${e.evalCases.join(', ') || 'none'}${e.evalClass.length ? ` (class ${e.evalClass.join(' / ')})` : ''}${e.caseStatus ? `, case ${e.caseStatus}` : ''}`,
 		`Reference: ${r.status}${r.targets ? `, ${r.targets}` : ''}${r.date ? `, ${r.date}` : ''}${r.via ? ` (${r.via})` : ''}`,

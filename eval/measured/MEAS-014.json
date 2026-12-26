@@ -1,0 +1,251 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-014",
+  "sims": [
+    "steel-bar-lengthwise"
+  ],
+  "title": "Free round steel bars: measured lengthwise resonances",
+  "citation": "S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014",
+  "doi": "10.6028/jres.064a.014",
+  "run": {
+    "date": "2026-12-26T14:52:00-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-014",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "f1_II_1r",
+      "label": "lengthwise resonance 1, bar II-1r",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 14.364,
+        "D": 3.1252,
+        "E": 211.3,
+        "rho": 7816
+      },
+      "study": "long_odd",
+      "unit": "Hz",
+      "measured": 18057,
+      "measured_unc": 4.51,
+      "reference": "measured",
+      "simulated": 18055.10664918554,
+      "error_rel": -0.00010485411831745277,
+      "limit": "0.15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "f2_II_1r",
+      "label": "lengthwise resonance 2, bar II-1r",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 14.364,
+        "D": 3.1252,
+        "E": 211.3,
+        "rho": 7816
+      },
+      "study": "long_even",
+      "unit": "Hz",
+      "measured": 35823,
+      "measured_unc": 8.96,
+      "reference": "measured",
+      "simulated": 35825.48780775212,
+      "error_rel": 0.00006944721972254462,
+      "limit": "0.15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "f3_II_1r",
+      "label": "lengthwise resonance 3, bar II-1r",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 14.364,
+        "D": 3.1252,
+        "E": 211.3,
+        "rho": 7816
+      },
+      "study": "long_odd",
+      "unit": "Hz",
+      "measured": 52884,
+      "measured_unc": 13.2,
+      "reference": "measured",
+      "simulated": 52902.119276261794,
+      "error_rel": 0.00034262302892734773,
+      "limit": "0.15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "f1_I_20",
+      "label": "lengthwise resonance 1, bar I-20",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 30.201,
+        "D": 2.5378,
+        "E": 208.4,
+        "rho": 7853
+      },
+      "study": "long_odd",
+      "unit": "Hz",
+      "measured": 8525,
+      "measured_unc": 2.13,
+      "reference": "measured",
+      "simulated": 8525.612902912453,
+      "error_rel": 0.0000718947697892243,
+      "limit": "0.15 %",
+      "gated": false,
+      "status": "info",
+      "note": "For comparison only; this bar is not graded."
+    },
+    {
+      "id": "f2_I_20",
+      "label": "lengthwise resonance 2, bar I-20",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 30.201,
+        "D": 2.5378,
+        "E": 208.4,
+        "rho": 7853
+      },
+      "study": "long_even",
+      "unit": "Hz",
+      "measured": 17027,
+      "measured_unc": 4.26,
+      "reference": "measured",
+      "simulated": 17032.852119396888,
+      "error_rel": 0.0003436964466369975,
+      "limit": "0.15 %",
+      "gated": false,
+      "status": "info",
+      "note": "For comparison only; this bar is not graded."
+    },
+    {
+      "id": "f3_I_20",
+      "label": "lengthwise resonance 3, bar I-20",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 30.201,
+        "D": 2.5378,
+        "E": 208.4,
+        "rho": 7853
+      },
+      "study": "long_odd",
+      "unit": "Hz",
+      "measured": 25491,
+      "measured_unc": 6.37,
+      "reference": "measured",
+      "simulated": 25502.24054867727,
+      "error_rel": 0.00044096146393901944,
+      "limit": "0.15 %",
+      "gated": false,
+      "status": "info",
+      "note": "For comparison only; this bar is not graded."
+    },
+    {
+      "id": "f4_I_20",
+      "label": "lengthwise resonance 4, bar I-20",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 30.201,
+        "D": 2.5378,
+        "E": 208.4,
+        "rho": 7853
+      },
+      "study": "long_even",
+      "unit": "Hz",
+      "measured": 33898,
+      "measured_unc": 8.47,
+      "reference": "measured",
+      "simulated": 33911.98889059872,
+      "error_rel": 0.00041267598674603995,
+      "limit": "0.15 %",
+      "gated": false,
+      "status": "info",
+      "note": "For comparison only; this bar is not graded."
+    },
+    {
+      "id": "f5_I_20",
+      "label": "lengthwise resonance 5, bar I-20",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 30.201,
+        "D": 2.5378,
+        "E": 208.4,
+        "rho": 7853
+      },
+      "study": "long_odd",
+      "unit": "Hz",
+      "measured": 42218,
+      "measured_unc": 10.6,
+      "reference": "measured",
+      "simulated": 42236.57350855371,
+      "error_rel": 0.0004399428810864788,
+      "limit": "0.15 %",
+      "gated": false,
+      "status": "info",
+      "note": "For comparison only; this bar is not graded."
+    },
+    {
+      "id": "f1_I_1",
+      "label": "lengthwise resonance 1, bar I-1",
+      "sim": "steel-bar-lengthwise",
+      "params": {
+        "L": 5.05,
+        "D": 2.5378,
+        "E": 208.4,
+        "rho": 7849
+      },
+      "study": "long_odd",
+      "unit": "Hz",
+      "measured": 50253,
+      "measured_unc": 12.6,
+      "reference": "measured",
+      "simulated": 50298.18037107611,
+      "error_rel": 0.0008990581870954712,
+      "limit": "0.15 %",
+      "gated": false,
+      "status": "info",
+      "note": "For comparison only; this bar is not graded."
+    },
+    {
+      "id": "ratio_f2_f1_II_1r",
+      "label": "ratio of lengthwise resonance 2 to resonance 1, bar II-1r",
+      "sim": "steel-bar-lengthwise",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.983884366173783,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.9842301961350195,
+      "error_rel": 0.00017431961616968036,
+      "limit": "0.15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ratio_f3_f1_II_1r",
+      "label": "ratio of lengthwise resonance 3 to resonance 1, bar II-1r",
+      "sim": "steel-bar-lengthwise",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 2.9287257019438444,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 2.930036377195711,
+      "error_rel": 0.00044752407198688816,
+      "limit": "0.15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    }
+  ],
+  "simple_formula": "The plain formula n/(2L) sqrt(E/density) misses all five graded values. With the first-order correction for the bar width it still misses the third frequency (+0.480 %) and its ratio (+0.485 %).",
+  "known_issue": "The modulus of elasticity is not independent of these measurements: the authors derived it from the first lengthwise resonance of long bars of the same two steels. The absolute frequencies are therefore a weak test; the two ratios and the higher resonances test the model."
+}

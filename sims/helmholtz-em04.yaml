@@ -3,7 +3,7 @@
 # a refinement-only core region around the centre, and a truncation box of half-size 100 R with n x A = 0.
 schema: amp-spec/0
 id: helmholtz-em04
-title: Helmholtz coil (EM-04 gate model)
+title: Helmholtz coil, checked against the exact field
 description: Two coaxial single-turn loops of radius R at z = +-R/2, 1 A each; B at the centre and at (0.02, 0.01) m.
 params:
   R: {value: 0.1, unit: m, description: loop radius}

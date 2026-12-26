@@ -74,12 +74,44 @@ let checkListener: ((c: EigenCheck) => void) | null = null;
 /** Diagnostics: called with stats.check of every shiftInvertEigen result (null: none); returns the previous listener. */
 export function setEigenCheckListener(fn: ((c: EigenCheck) => void) | null): ((c: EigenCheck) => void) | null { const p = checkListener; checkListener = fn; return p; }
 
-/** Solution note for a check that retried or missed (null when it passed or was skipped). */
+/** Plain-words reason of a skipped check; null when nothing needs saying (switched off on purpose, no eigenvalues). */
+function skipReason(c: EigenCheck): string | null {
+  const r = c.reason ?? '';
+  if (r === 'check off' || r === 'no computed eigenvalues') return null;
+  if (r.startsWith('factor ')) return 'the model is too large for it';
+  if (r.startsWith('iterative')) return 'it needs the direct solver, and this run used an iterative one';
+  if (r.startsWith('inertia at the shift')) return 'the factorization at the search frequency was numerically unreliable';
+  return r || 'no reason recorded';
+}
+
+/** Solution note for a check that retried, missed or was skipped (null when it passed or was switched off). */
 export function eigenCheckNote(c: EigenCheck | undefined): string | null {
-  if (!c || (c.status !== 'retried' && c.status !== 'missed')) return null;
+  if (!c) return null;
+  if (c.status === 'skipped') {
+    const why = skipReason(c);
+    return why === null ? null : `eigen: the check that no mode was missed did not run: ${why}. A mode may be absent from the list; compare with a coarser mesh or another search frequency`;
+  }
+  if (c.status !== 'retried' && c.status !== 'missed') return null;
   return c.status === 'retried'
     ? `eigen: the completeness check (Sylvester inertia) found a missed eigenvalue; the search was repeated with a larger subspace (${c.attempts} searches) and then passed`
     : `eigen: the completeness check (Sylvester inertia) still finds missed eigenvalues after ${c.attempts} searches (${c.reason ?? ''}); some modes may be missing`;
+}
+
+/**
+ * Residuals of a solid modal solve without its rigid-body modes (freqs exactly 0 Hz): the relative residual of a 0 Hz
+ * mode compares two round-off terms and is near 1 whatever the accuracy. `elastic` is the largest residual of the other
+ * modes (null when every mode is rigid); `note` explains a reported maximum that comes from a rigid-body mode.
+ */
+export function rigidModeResiduals(freqs: ArrayLike<number>, residual: ArrayLike<number>): { rigid: number; elastic: number | null; note: string | null } {
+  let rigid = 0, rMax = 0, eMax: number | null = null;
+  for (let i = 0; i < freqs.length; i++) {
+    if (freqs[i] === 0) { rigid++; rMax = Math.max(rMax, residual[i]!); }
+    else eMax = Math.max(eMax ?? 0, residual[i]!);
+  }
+  const note = rigid && rMax > 1e-6 && rMax > (eMax ?? 0)
+    ? `eigen: the reported residual ${rMax.toExponential(1)} belongs to the ${rigid} rigid-body mode(s) at 0 Hz, where a relative residual has no meaning${eMax === null ? '' : `; the largest residual of the other modes is ${eMax.toExponential(1)}`}`
+    : null;
+  return { rigid, elastic: eMax, note };
 }
 
 /** 'auto' completeness check limit on the stored L entries of K - sigma M (8 bytes each: 64 MiB). */

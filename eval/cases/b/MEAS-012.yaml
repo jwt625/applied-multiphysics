@@ -1,0 +1,176 @@
+# Radial resonances of argon in one steel sphere, one paper, one shared model. The targets change only the mode searched (x_mode).
+# The frequencies are reported only, because the sound speed was derived from them; the two ratios are graded.
+schema: amp-eval/0
+id: MEAS-012
+class: b
+title: 'Argon in a spherical resonator: measured ratios of radial resonances'
+status: unvalidated
+untestable_reason: null
+physics: [acoustics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+  doi: 10.6028/jres.093.010
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.093.010, licence: public domain (US government)}
+  note: All values are measured. The speed of sound used here comes from the same measurement.
+geometry:
+  kind: analytic
+  spec: {volume_cm3: 2943.1524, radius_mm: 88.9013, note: 'measured volume, radius of a sphere of the same volume'}
+  symmetry: axisymmetric, upper half
+materials: {argon: {T_K: 273.163, p_Pa: 100261, M_over_gamma_g_mol: 23.96868, source: from the paper; derived there from these resonances}}
+bcs: [{selection: wall, type: sound-hard}]
+initial: null
+study: {type: eigen, n: 6}
+spec: {sim: sims/argon-sphere-resonances.yaml, study: eig}
+references:
+  - id: f_mode2
+    metric_id: f_mode2
+    quantity: radial resonance 2 (the constant pressure counts as 1)
+    definition: argon, 100.261 kPa, 273.1630 K
+    value: 2476.0952
+    unit: Hz
+    tolerance: {rel: 0.0005, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    note: 'Reported only, not an independent test: the speed of sound was derived from these frequencies.'
+    spec: {sim: sims/argon-sphere-resonances.yaml, params: {x_mode: 4.493409457909064}, study: eig}
+  - id: f_mode3
+    metric_id: f_mode3
+    quantity: radial resonance 3 (the constant pressure counts as 1)
+    definition: argon, 100.261 kPa, 273.1630 K
+    value: 4257.1896
+    unit: Hz
+    tolerance: {rel: 0.0005, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_3}
+    note: 'Reported only, not an independent test: the speed of sound was derived from these frequencies.'
+    spec: {sim: sims/argon-sphere-resonances.yaml, params: {x_mode: 7.725251836937707}, study: eig}
+  - id: f_mode4
+    metric_id: f_mode4
+    quantity: radial resonance 4 (the constant pressure counts as 1)
+    definition: argon, 100.261 kPa, 273.1630 K
+    value: 6009.1145
+    unit: Hz
+    tolerance: {rel: 0.0005, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_3}
+    note: 'Reported only, not an independent test: the speed of sound was derived from these frequencies.'
+    spec: {sim: sims/argon-sphere-resonances.yaml, params: {x_mode: 10.904121659428899}, study: eig}
+  - id: f_mode5
+    metric_id: f_mode5
+    quantity: radial resonance 5 (the constant pressure counts as 1)
+    definition: argon, 100.261 kPa, 273.1630 K
+    value: 7751.788
+    unit: Hz
+    tolerance: {rel: 0.0005, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_3}
+    note: 'Reported only, not an independent test: the speed of sound was derived from these frequencies.'
+    spec: {sim: sims/argon-sphere-resonances.yaml, params: {x_mode: 14.066193912831473}, study: eig}
+  - id: f_mode6
+    metric_id: f_mode6
+    quantity: radial resonance 6 (the constant pressure counts as 1)
+    definition: argon, 100.261 kPa, 273.1630 K
+    value: 9490.3337
+    unit: Hz
+    tolerance: {rel: 0.0005, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_4}
+    note: 'Reported only, not an independent test: the speed of sound was derived from these frequencies.'
+    spec: {sim: sims/argon-sphere-resonances.yaml, params: {x_mode: 17.220755271930766}, study: eig}
+  - id: ratio_3_2
+    metric_id: ratio_3_2
+    quantity: ratio of radial resonance 3 to resonance 2
+    definition: does not depend on the speed of sound or the size
+    value: 1.71932
+    unit: '1'
+    tolerance: {rel: 0.0002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two table values
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: combine, expr: a / b, targets: {a: f_mode3, b: f_mode2}}
+  - id: ratio_6_2
+    metric_id: ratio_6_2
+    quantity: ratio of radial resonance 6 to resonance 2
+    definition: does not depend on the speed of sound or the size
+    value: 3.83278
+    unit: '1'
+    tolerance: {rel: 0.0002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two table values
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: Appendix 1, p.142
+      accessed: 2026-12-26
+    extract: {kind: combine, expr: a / b, targets: {a: f_mode6, b: f_mode2}}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.125]
+  note: Finest of four nested meshes, as in the run that fixed the prediction. Against the exact roots the frequencies are within 0.8 parts per million.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: heat exchange at the wall and losses
+    assumption: left out; the paper gives a shift of 0.009 to 0.018 %, which is the size of the errors found
+assumptions: ['Perfect sphere with a hard, resting wall.']
+notes:
+  - 'The half widths of the resonances are not a target: the engine has no heat exchange at the wall and no absorption in the gas.'
+  - Each radial mode is picked by position in the list of modes found near the exact root. The earlier run picked it by uniform pressure on the wall and found the same modes.
+  - The five frequencies all agree within 0.02 % (they were graded at 0.05 % in the earlier run and passed); they are reported only, because the speed of sound was derived from them.
+  - Limits were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: The exact roots for a hard sphere give the same values and the same verdicts. This case checks the accuracy of the solver, not the physics of the gas.
+  known_issue: 'The five frequencies are not graded, although all are within the 0.05 % limit set before the run: the speed of sound used here was derived from them. Only the two ratios are an independent test. Not strictly blind: a first resonance near 2.5 kHz was vaguely remembered before the run and not used.'
+  unc: {f_mode2: 0.005, f_mode3: 0.005, f_mode4: 0.005, f_mode5: 0.005, f_mode6: 0.005}
+tags: [measured-paper, accuracy-test]
+created: 2026-12-26
+updated: 2026-12-26

@@ -11,7 +11,7 @@
 
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, cellMask, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
-import { cellPattern, restrict, SpdSolver, cellOrder, matVec } from '../common/scalar.ts';
+import { cellPattern, restrict, pcgStats, SpdSolver, cellOrder, matVec } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable, shape, REF_DIM } from '../common/lagrange.ts';
 import { elementSlots } from '@amp/core/la/sparse';
 import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
@@ -167,7 +167,7 @@ export async function solveMagnetostatics(p: MagnetostaticsProblem): Promise<Sol
       { name: 'Bz', unit: 'T', space, components: 1, data: Bz },
       { name: 'normB', unit: 'T', space, components: 1, data: normB },
     ],
-    scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind }, timer,
+    scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...pcgStats(S) }, timer,
   });
   attachMesh(sol, m);
   void matVec;

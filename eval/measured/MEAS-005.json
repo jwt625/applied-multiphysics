@@ -1,0 +1,171 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-005",
+  "sims": [
+    "sin-ring-thermal-noise"
+  ],
+  "title": "Silicon nitride ring, 1 THz mode spacing: measured frequency noise from thermal fluctuations, 0.1 to 10 MHz",
+  "citation": "G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112",
+  "doi": "10.1103/PhysRevA.99.061801",
+  "run": {
+    "date": "2026-12-26T14:21:51-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-005",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "noise_1THz_0p1MHz",
+      "label": "frequency noise of the 1 THz ring at 0.1 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 0.1
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 112,
+      "measured_unc": 7.8,
+      "reference": "measured",
+      "simulated": 131.28831757755583,
+      "error_rel": 0.17221712122817706,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "noise_1THz_1MHz",
+      "label": "frequency noise of the 1 THz ring at 1 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 1
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 45,
+      "measured_unc": 3.2,
+      "reference": "measured",
+      "simulated": 42.17911738773064,
+      "error_rel": -0.0626862802726524,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "noise_1THz_3MHz",
+      "label": "frequency noise of the 1 THz ring at 3 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 3
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 23,
+      "measured_unc": 1.6,
+      "reference": "measured",
+      "simulated": 23.10782373333117,
+      "error_rel": 0.004687988405703034,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "noise_1THz_10MHz",
+      "label": "frequency noise of the 1 THz ring at 10 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 10
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 12,
+      "measured_unc": 0.84,
+      "reference": "measured",
+      "simulated": 13.357296180961166,
+      "error_rel": 0.11310801508009716,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "noise_88GHz_0p1MHz",
+      "label": "frequency noise of the 88 GHz ring at 0.1 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 0.1
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 26.5,
+      "measured_unc": 1.9,
+      "reference": "measured",
+      "simulated": 38.4971082125009,
+      "error_rel": 0.45272106462267536,
+      "limit": "30 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit."
+    },
+    {
+      "id": "noise_88GHz_1MHz",
+      "label": "frequency noise of the 88 GHz ring at 1 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 1
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 9.9,
+      "measured_unc": 0.69,
+      "reference": "measured",
+      "simulated": 12.368001025102892,
+      "error_rel": 0.2492930328386759,
+      "limit": "30 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit."
+    },
+    {
+      "id": "noise_99GHz_0p1MHz",
+      "label": "frequency noise of the 99 GHz ring at 0.1 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 0.1
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 38,
+      "measured_unc": 2.7,
+      "reference": "measured",
+      "simulated": 40.8562209986468,
+      "error_rel": 0.07516371049070521,
+      "limit": "30 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit."
+    },
+    {
+      "id": "noise_99GHz_1MHz",
+      "label": "frequency noise of the 99 GHz ring at 1 MHz",
+      "sim": "sin-ring-thermal-noise",
+      "params": {
+        "f": 1
+      },
+      "study": "tr",
+      "unit": "Hz^0.5",
+      "measured": 11.3,
+      "measured_unc": 0.79,
+      "reference": "measured",
+      "simulated": 13.125915338986637,
+      "error_rel": 0.16158542822890584,
+      "limit": "30 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit."
+    }
+  ],
+  "simple_formula": "A published closed formula for a ring does not pass: it misses three of the four points (+43 to +108 %) with the half height of the mode in its time constant, and two with the half width; the paper does not say which one is meant.",
+  "known_issue": "The 30 % limit is loose, because the width of the ring, the oxide thickness and the film properties are not all known."
+}

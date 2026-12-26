@@ -11,7 +11,7 @@
 
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { facetNodes, facetsOn, nCells, nNodes, cellMask } from '../common/mesh.ts';
-import { assembleCells, matVec, restrict, SpdSolver, cellOrder } from '../common/scalar.ts';
+import { assembleCells, matVec, restrict, pcgStats, SpdSolver, cellOrder } from '../common/scalar.ts';
 import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode } from '../common/ctx.ts';
@@ -97,10 +97,12 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   // capacitance of a body: F (axisymmetric, 3D); per unit length: F/m (2D planar)
   const unit = axi || m.dim === 3 ? 'F' : 'F/m';
   for (let i = 0; i < nt; i++) for (let j = 0; j < nt; j++) scalars[`C_${p.terminals[i]!.id}_${p.terminals[j]!.id}`] = scalar(C[i * nt + j]!, unit);
+  let S0used: SpdSolver | undefined;
   if (p.vacuum) {
     const A0 = timer.time('assemble', () => assembleCells(m, { k: Float64Array.from(mask, (v) => (v ? EPS0 : 0)), mask, weight: axi ? 'r' : 'none' }));
     const R0 = restrict(A0.pat, A0.K!, free);
     const S0 = new SpdSolver(R0.pat, p.solver ?? 'cholesky');
+    S0used = S0;
     timer.time('factor', () => S0.factor(R0.val));
     const V0 = Array.from({ length: nt }, (_, i) => solveFor(A0.K!, S0, i));
     C0 = capMatrix(A0.K!, V0);
@@ -116,7 +118,7 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'electrostatics', terminals: p.terminals.map((t) => t.id), n } }),
     fields, ...(nt > 1 ? { steps: { kind: 'param' as const, values: Float64Array.from({ length: nt }, (_, i) => i), unit: '1' } } : {}),
-    scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind }, timer,
+    scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...pcgStats(S, ...(S0used ? [S0used] : [])) }, timer,
   });
   attachMesh(sol, m);
   return Object.assign(sol, { C, ...(C0 ? { C0 } : {}) });

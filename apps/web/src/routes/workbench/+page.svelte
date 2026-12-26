@@ -6,9 +6,10 @@
 	import { loadWorkbench } from '../../lib/shell/lazy';
 	import Preload from '../../lib/shell/Preload.svelte';
 	import { DEFAULT_SIM, SIM_IDS } from '../../lib/sims';
+	import type { MeasuredSummary } from '../../lib/measured/record';
 
-	let { data }: { data: { preload: string[] } } = $props();
-	let Page = $state.raw<Component<{ simId: string; share?: string }> | null>(null);
+	let { data }: { data: { preload: string[]; measured: Record<string, MeasuredSummary> } } = $props();
+	let Page = $state.raw<Component<{ simId: string; share?: string; measured?: Record<string, MeasuredSummary> }> | null>(null);
 	let failed = $state('');
 	let simId = $state(DEFAULT_SIM);
 	let share = $state('');
@@ -24,7 +25,7 @@
 <svelte:head><title>Workbench | applied-multiphysics</title></svelte:head>
 <Preload modules={data.preload} />
 {#if Page}
-	<Page {simId} {share} />
+	<Page {simId} {share} measured={data.measured} />
 {:else if failed}
 	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => location.reload()}>Reload</button></div>
 {:else}

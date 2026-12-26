@@ -1,0 +1,83 @@
+# Free round steel bar, axisymmetric (r, z), upper half: lengthwise resonances. Dimensions and elastic data from
+# S. Spinner, T. W. Reichard, W. E. Tefft, "A Comparison of Experimental and Theoretical Relations Between
+# Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars", J. Res. Natl. Bur. Stand. 64A(2), 147 (1960),
+# doi 10.6028/jres.064a.014.
+# Study odd: mirror plane at mid-length, resonances 1, 3, 5, ... Study even: no radial motion at mid-length, resonances 2, 4, ...;
+# its first entry is 0 Hz, the free motion along the bar. cells sets the mesh: elements per radius.
+# Assumed: one uniform, isotropic steel; sharp edges; exact dimensions; no damping, air or supports.
+schema: amp-spec/0
+id: steel-bar-lengthwise
+title: Free round steel bar, lengthwise resonances
+description: Half section of a round steel bar with free surfaces. Lengthwise resonances, compared with bars measured in 1960.
+params:
+  L: {value: 14.364, unit: cm, description: bar length}
+  D: {value: 3.1252, unit: cm, description: bar diameter}
+  E: {value: 211.3, unit: GPa, description: modulus of elasticity}
+  nu: {value: 0.285, unit: '1', description: Poisson ratio}
+  rho: {value: 7816, unit: kg/m^3, description: density}
+  cells: {value: 32, unit: '1', description: mesh elements per radius}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: bar, type: rect, settings: {size: [D/2, L/2], center: [D/4, L/4]}}
+materials:
+  - {id: steel, override: {E: E, nu: nu, rho: rho}, select: ['dom:bar']}
+physics:
+  - id: odd
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: axisym}
+    bcs:
+      - {id: pz_odd, type: roller, select: ['bnd:bar.bottom']}
+      - {id: free_odd, type: free, select: ['bnd:bar.right', 'bnd:bar.top']}
+  - id: even
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: axisym}
+    bcs:
+      - {id: pz_even, type: displacement, select: ['bnd:bar.bottom'], settings: {ux: 0 m}}
+      - {id: free_even, type: free, select: ['bnd:bar.right', 'bnd:bar.top']}
+mesh: {size: {hmax: D/2/cells}}
+studies:
+  - {id: long_odd, type: eigen, physics: [odd], settings: {nModes: 12}}
+  - {id: long_even, type: eigen, physics: [even], settings: {nModes: 12}}
+results:
+  datasets:
+    - {id: sol_long_odd, type: solution, data: long_odd}
+    - {id: sol_long_even, type: solution, data: long_even}
+  evaluations:
+    - id: ev_long_odd
+      data: sol_long_odd
+      steps: first
+      items:
+        - {id: f_long_odd, type: global, expr: odd.f_0, unit: Hz, label: 'first lengthwise resonance'}
+    - id: ev_long_even
+      data: sol_long_even
+      steps: first
+      items:
+        - {id: f_long_even, type: global, expr: even.f_1, unit: Hz, label: 'second lengthwise resonance'}
+  tables:
+    - {id: tbl_long_odd, from: ev_long_odd}
+    - {id: tbl_long_even, from: ev_long_even}
+  plots:
+    - id: u_long_odd
+      type: plot2d
+      data: sol_long_odd
+      steps: [0]
+      items:
+        - {id: us_long_odd, type: surface, expr: 'odd.u.z', unit: nm}
+    - id: u_long_even
+      type: plot2d
+      data: sol_long_even
+      steps: [1]
+      items:
+        - {id: us_long_even, type: surface, expr: 'even.u.z', unit: nm}
+provenance:
+  values:
+    params.L: {basis: measured, source: 'Spinner 1960, Tables 1 to 3', date: '2026-12-26'}
+    params.D: {basis: measured, source: 'Spinner 1960, Tables 1 to 3', date: '2026-12-26'}
+    params.E: {basis: paper_model_input, source: 'Spinner 1960: 208.4 GPa (first steel), 211.3 GPa (second steel); for the twisting bars from G / rho of Tefft 1961', date: '2026-12-26'}
+    params.nu: {basis: paper_model_input, source: 'one of three published values (0.269, 0.285, 0.292)', date: '2026-12-26'}
+    params.rho: {basis: paper_model_input, source: 'given per bar or as a range; middle of the range where only the range was used', date: '2026-12-26'}
+# eval: [MEAS-014]

@@ -26,3 +26,10 @@ cache/
 # Claude Code local state
 .claude/*.lock
 .claude/settings.local.json
+
+# Source papers: local copies only (publisher rights); references/<paper_id>/source.json is committed
+references/*/*
+!references/*/source.json
+
+# Private evaluation set (DevLog-079): stays local on this machine, never committed or copied elsewhere
+/eval-private/

@@ -3,15 +3,15 @@
 // amp-eval CLI. Exit codes: 0 pass (pending allowed), 1 error (loader, run, usage), 2 a gated target missed.
 //   node packages/eval/src/cli.ts [--class a|b|c] [--case ID] [--tag physics] [--skip ID,ID] [--dry-run] [--speed] [--json]
 //                                 [--adapter engine|expected|python] [--fields python|ts] [--bench bp1|bp3 [--sizes 8,16,32]]
-//                                 [--root DIR] [--out DIR] [--no-log]
+//                                 [--root DIR] [--out DIR] [--no-log] [--private]
 
-import { writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { cpus, totalmem, platform, arch, release } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { formatIssue } from './loader.ts';
-import { REPO_ROOT, isoWithOffset, loadCases, logsDir, repoCommit, timestampStamp, writeUnique } from './node-io.ts';
+import { PRIVATE_DIR, REPO_ROOT, isInside, isoWithOffset, listCaseFiles, loadCases, logsDir, repoCommit, timestampStamp, writeUnique } from './node-io.ts';
 import { EngineSource, loadDefaultRegistry } from './registry.ts';
 import { ExpectedSource } from './adapters/expected.ts';
 import { PythonSource } from './adapters/python.ts';
@@ -23,7 +23,7 @@ import { importWorkspace } from './workspace.ts';
 const HARNESS_VERSION = '0.0.0';
 
 const USAGE = `usage: node packages/eval/src/cli.ts [--class a|b|c] [--case ID] [--tag physics] [--skip ID,ID] [--dry-run] [--speed] [--json]
-       [--adapter engine|expected|python] [--fields python|ts] [--bench bp1|bp3 [--sizes 8,16,32]] [--root DIR] [--out DIR] [--no-log]
+       [--adapter engine|expected|python] [--fields python|ts] [--bench bp1|bp3 [--sizes 8,16,32]] [--root DIR] [--out DIR] [--no-log] [--private]
 exit: 0 pass (pending allowed unless --strict), 1 error / timeout / engine load failure, 2 target missed`;
 
 export interface CliIO { out: (s: string) => void; err: (s: string) => void }
@@ -38,7 +38,7 @@ export async function main(argv: string[], io: CliIO = STDIO): Promise<number> {
         class: { type: 'string' }, case: { type: 'string' }, tag: { type: 'string' }, skip: { type: 'string' },
         'dry-run': { type: 'boolean' }, speed: { type: 'boolean' }, json: { type: 'boolean' },
         adapter: { type: 'string' }, fields: { type: 'string' }, timeout: { type: 'string' }, 'timeout-cap': { type: 'string' }, 'max-mem': { type: 'string' }, strict: { type: 'boolean' }, bench: { type: 'string' }, sizes: { type: 'string' },
-        root: { type: 'string' }, out: { type: 'string' }, 'no-log': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+        root: { type: 'string' }, out: { type: 'string' }, 'no-log': { type: 'boolean' }, private: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
       },
     }).values;
   } catch (e) {
@@ -50,7 +50,14 @@ export async function main(argv: string[], io: CliIO = STDIO): Promise<number> {
   const adapter = a.adapter ?? 'engine';
   if (!['engine', 'expected', 'python'].includes(adapter)) { io.err(`--adapter must be engine, expected or python\n`); return 1; }
   const root = a.root ? resolve(a.root) : REPO_ROOT;
-  const outDir = a.out ? resolve(a.out) : null;
+  const base = a.private ? join(root, PRIVATE_DIR) : root;
+  const outDir = a.out ? resolve(a.out) : a.private ? join(base, 'logs') : null;
+  if (a.private) {
+    if (!existsSync(base)) { io.err(`--private: no ${PRIVATE_DIR}/ folder in the repo root\n`); return 1; }
+    if (!isInside(base, outDir!)) { io.err(`--private: output must stay inside ${PRIVATE_DIR}/; refused ${a.out ? `--out ${a.out}` : `${PRIVATE_DIR}/logs, which links outside`}\n`); return 1; }
+    if (!a.bench && listCaseFiles(base).length === 0) { io.err(`--private: no case files in ${PRIVATE_DIR}/eval/cases/{a,b,c}\n`); return 1; }
+    if (!a['no-log']) mkdirSync(outDir!, { recursive: true });
+  }
   const log = (m: string) => { if (!a.json) io.err(`${isoWithOffset()} ${m}\n`); };
 
   if (a.bench) {
@@ -62,8 +69,8 @@ export async function main(argv: string[], io: CliIO = STDIO): Promise<number> {
   const skip = (a.skip ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const filter = { ...(a.class ? { class: a.class } : {}), ...(a.case ? { caseId: a.case } : {}), ...(a.tag ? { tag: a.tag } : {}), ...(skip.length ? { skip } : {}) };
   let cases;
-  try { cases = loadCases(filter, root); } catch (e) { io.err(`load failed: ${(e as Error).message}\n`); return 1; }
-  if (a.case && cases.length === 0) { io.err(`no case '${a.case}' under ${relative(process.cwd(), join(root, 'eval/cases')) || '.'}\n`); return 1; }
+  try { cases = loadCases(filter, root, base); } catch (e) { io.err(`load failed: ${(e as Error).message}\n`); return 1; }
+  if (a.case && cases.length === 0) { io.err(`no case '${a.case}' under ${relative(process.cwd(), join(base, 'eval/cases')) || '.'}\n`); return 1; }
 
   const numOpt = (k: 'timeout' | 'timeout-cap' | 'max-mem') => { const v = a[k]; if (v === undefined) return undefined; const x = Number(v); if (!(x > 0)) throw new Error(`--${k} must be a positive number`); return x; };
   let eo;

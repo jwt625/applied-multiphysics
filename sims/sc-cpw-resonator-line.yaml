@@ -1,0 +1,80 @@
+# Superconducting coplanar line on oxidised silicon, right half of the cross-section (mirror plane x = 0), at 20 mK. From
+# M. Goppl et al., "Coplanar waveguide resonators for circuit quantum electrodynamics", J. Appl. Phys. 104, 113904 (2008),
+# doi 10.1063/1.3010859 (dimensions Sec. II and p.2, permittivities Sec. III). The half-wave resonance of an open line of length l
+# follows from the capacitance with and without the dielectrics: eps_eff = C' L' c0^2, f = c0 / (2 l sqrt(eps_eff)).
+# The solution holds half of the line: its C_per_m is half of the full line value, its L_per_m twice the full line value.
+# Assumed: permittivities 11.6 and 3.78 hold at 20 mK; metal is a perfect conductor (no penetration of the field); oxide not etched;
+# couplers at the ends do not load the line; window of 2 mm with no charge on its outside.
+schema: amp-spec/0
+id: sc-cpw-resonator-line
+title: Superconducting coplanar resonator, line cross-section
+description: Half cross-section of an aluminium coplanar line on oxidised silicon. Effective permittivity and half-wave resonance of an open line.
+params:
+  l: {value: 28.449, unit: mm, description: resonator length}
+  w: {value: 10, unit: um, description: centre conductor width}
+  s: {value: 6.6, unit: um, description: gap}
+  tm: {value: 200, unit: nm, description: metal thickness}
+  tox: {value: 550, unit: nm, description: oxide thickness}
+  h: {value: 500, unit: um, description: silicon thickness}
+  eps_si: {value: 11.6, unit: '1', description: silicon relative permittivity}
+  eps_ox: {value: 3.78, unit: '1', description: oxide relative permittivity}
+  R: {value: 2, unit: mm, description: window half size (assumed)}
+  c0: {value: 299792458, unit: m/s, description: speed of light}
+geometry:
+  dim: 2
+  features:
+    - {id: airbox, type: rect, settings: {size: ["R", "R"], center: ["R/2", "R/2"]}}
+    - {id: sig, type: rect, settings: {size: ["w/2", "tm"], center: ["w/4", "tm/2"]}}
+    - {id: gnd, type: rect, settings: {size: ["R - w/2 - s", "tm"], center: ["(R + w/2 + s)/2", "tm/2"]}}
+    - {id: air, type: difference, settings: {base: airbox, tools: [sig, gnd]}}
+    - {id: ox, type: rect, settings: {size: ["R", "tox"], center: ["R/2", "-tox/2"]}}
+    - {id: si, type: rect, settings: {size: ["R", "h"], center: ["R/2", "-tox - h/2"]}}
+    - {id: below, type: rect, settings: {size: ["R", "R - h"], center: ["R/2", "-tox - (R + h)/2"]}}
+materials:
+  - {id: airm, override: {eps_r: 1}, select: ["dom:air", "dom:below"]}
+  - {id: oxide, override: {eps_r: "eps_ox"}, select: ["dom:ox"]}
+  - {id: silicon, override: {eps_r: "eps_si"}, select: ["dom:si"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:air", "dom:ox", "dom:si", "dom:below"]
+    bcs:
+      - {id: signal, type: terminal, select: ["bnd:sig.bottom", "bnd:sig.right", "bnd:sig.top"]}
+      - {id: grounds, type: ground, select: ["bnd:gnd.bottom", "bnd:gnd.left", "bnd:gnd.top"]}
+mesh:
+  size: {hmax: "0.2 mm", grading: 0.3}
+  refine:
+    - {select: ["bnd:sig.bottom", "bnd:sig.right", "bnd:sig.top", "bnd:gnd.left"], h: "0.05 um"}
+studies:
+  - {id: std1, type: stationary, physics: [es]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std1}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: eps_eff, type: global, expr: 'es.C_per_m*es.L_per_m*c0^2', unit: '1', label: effective permittivity}
+        - {id: f_res, type: global, expr: '1/(2*l*sqrt(es.C_per_m*es.L_per_m))', unit: GHz, label: half-wave resonance}
+        - {id: C_line, type: global, expr: '2*es.C_per_m', unit: pF/m, label: capacitance per length of the full line}
+        - {id: L_line, type: global, expr: 'es.L_per_m/2', unit: nH/m, label: inductance per length of the full line}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: V_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: V_surf, type: surface, expr: es.V, unit: V}
+provenance:
+  values:
+    params.l: {basis: paper_model_input, source: 'Goppl 2008, Table I (designed)', date: '2026-12-26'}
+    params.w: {basis: paper_model_input, source: 'Goppl 2008, Sec. II (designed)', date: '2026-12-26'}
+    params.s: {basis: paper_model_input, source: 'Goppl 2008, Sec. II (designed)', date: '2026-12-26'}
+    params.tm: {basis: measured, source: 'Goppl 2008, p.2, +/-5 nm', date: '2026-12-26'}
+    params.tox: {basis: measured, source: 'Goppl 2008, p.2, +/-50 nm', date: '2026-12-26'}
+    params.h: {basis: measured, source: 'Goppl 2008, p.2, +/-25 um', date: '2026-12-26'}
+    params.eps_si: {basis: paper_model_input, source: 'Goppl 2008, Sec. III', date: '2026-12-26'}
+    params.eps_ox: {basis: paper_model_input, source: 'Goppl 2008, Sec. III', date: '2026-12-26'}
+    params.R: {basis: user, date: '2026-12-26', note: 'assumption; twice the size changes the frequency by 0.0004 %'}
+# eval: [MEAS-016]

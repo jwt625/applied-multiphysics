@@ -186,14 +186,15 @@ async function encode(shots: Partial<Record<View, Buffer>>, crop = true): Promis
 interface Plan { last: string | null; pick: string | null; why: 'last' | 'first3d' | null; thin: boolean; aspect: number; plot1d: string | null; cutline: string | null; expr: string | null; unit: string | null; lo: number[]; hi: number[]; axisym: boolean }
 /** what the result view shows: the last physics of a one-way coupling chain (its first 2D plot group); thin 2D models a
  *  line plot; a 3D mesh its first 3D plot group with a surface or volume item (the last physics of a chain first) */
-function resultPlan(p: Page): Promise<Plan> {
+function resultPlan(p: Page, measured: boolean): Promise<Plan> {
 	return p.evaluate((a) => {
 		const s = (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session;
 		const d = (s.model.data ?? {}) as { couplings?: O[]; physics?: O[]; results?: { plots?: O[]; datasets?: O[] } };
-		const plots = d.results?.plots ?? [];
+		const plots = (d.results?.plots ?? []).filter((g) => g.enabled !== false);
 		const seq = (d.couplings ?? []).filter((c) => a.seqTypes.includes(String(c.type)));
 		const froms = new Set(seq.map((c) => String(c.from)));
-		const last = seq.length ? (seq.map((c) => String(c.to)).find((t) => !froms.has(t)) ?? String(seq.at(-1)!.to)) : null;
+		// checked against measured data: the model's own first plot shows the measured quantity or the closest field
+		const last = !a.measured && seq.length ? (seq.map((c) => String(c.to)).find((t) => !froms.has(t)) ?? String(seq.at(-1)!.to)) : null;
 		const m = s.mesh;
 		const three = !!m && m.dim === 3;
 		// 2D: the first surface item; 3D: the first surface or volume item (the 3D view colours a volume's exterior)
@@ -211,12 +212,12 @@ function resultPlan(p: Page): Promise<Plan> {
 		const expr = shown ? String(surf(shown)!.expr) : f0 && ph ? `${ph}.${f0.name}` : null;
 		const unit = shown && surf(shown)!.unit ? String(surf(shown)!.unit) : null;
 		return {
-			last, pick: pick ? String(pick.id) : three && p2[0] ? String(p2[0].id) : null, why: (pick ? 'last' : three && p2[0] ? 'first3d' : null) as 'last' | 'first3d' | null, thin: aspect > a.thin, aspect,
+			last, pick: pick ? String(pick.id) : three && p2[0] ? String(p2[0].id) : null, why: (pick ? 'last' : three && p2[0] ? 'first3d' : null) as 'last' | 'first3d' | null, thin: a.measured ? plots[0]?.type === 'plot1d' : aspect > a.thin, aspect,
 			plot1d: String(plots.find((g) => g.type === 'plot1d' && g.enabled !== false)?.id ?? '') || null,
 			cutline: String((d.results?.datasets ?? []).find((x) => x.type === 'cutline')?.id ?? '') || null,
 			expr, unit, lo, hi, axisym: !!m?.axisym,
 		};
-	}, { seqTypes: SEQUENTIAL, thin: THIN });
+	}, { seqTypes: SEQUENTIAL, thin: THIN, measured });
 }
 /** 1D line plot of a thin model: the spec's plot1d group, else a group over its cut line, else (capture only, never
  *  written to the sims file) a cut line along the long axis (axisymmetric: the radius) at mid-height of the mesh box */
@@ -314,7 +315,7 @@ for (const id of todo) {
 		}
 		rec.status = st.status; rec.solveMs = st.ms; rec.wallMs = st.wall;
 		if (st.status === 'solved') {
-			const plan = await resultPlan(p);
+			const plan = await resultPlan(p, /^# eval: \[MEAS-/m.test(text));
 			const ov = RESULT_VIEW[id];
 			if (ov) {
 				await p.evaluate(async (node) => { const s = (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session; await s.model.apply([{ op: 'add', path: '/results/plots/-', value: node }], 'preview capture: result view (not saved)'); }, ov.node);

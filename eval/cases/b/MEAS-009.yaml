@@ -1,0 +1,114 @@
+# Two measured voltages, one paper, one shared model. The two devices differ only in arm length, so one solution serves both.
+schema: amp-eval/0
+id: MEAS-009
+class: b
+title: 'Thin-film lithium niobate modulator, 7 um gap: measured half-wave voltage at two arm lengths'
+status: unvalidated
+untestable_reason: null
+physics: [electrostatics, optics-modes, coupled-eo]
+dimension: 2D
+units: SI
+source:
+  citation: M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nature Communications 11, 3911 (2020), doi 10.1038/s41467-020-17806-0
+  doi: 10.1038/s41467-020-17806-0
+  open_access: true
+  open_copy: {url: https://doi.org/10.1038/s41467-020-17806-0, licence: CC-BY-4.0}
+  note: Both graded values are measured. The supplement was not available.
+geometry:
+  kind: analytic
+  spec:
+    film_nm: 600
+    slab_nm: 300
+    rib_top_width_um: 4
+    side_wall_deg: 64
+    electrode_gap_um: 7
+    signal_width_um: 19.5
+    ground_width_um: 80
+    gold_um: 0.9
+    buried_oxide_um: 4.7
+    arm_length_mm: [7.5, 13]
+    note: from the paper (p.3, Fig. 1), except the buried oxide, which is assumed
+  symmetry: the second arm is the mirror image of the first
+materials:
+  lithium_niobate:
+    r_pm_V: {r13: 8.3, r22: 5.1, r33: 28.4, r51: 29}
+    eps_r: {across: 85.2, along: 28.7}
+    index: library, 1550 nm (Zelmon 1997)
+    source: free crystal at 1550 nm; chosen before the run, the paper gives no values
+  oxide: {ref: materials/sio2-thermal-oxide, source: library}
+  silicon: {ref: materials/silicon, source: 'library, 300 K'}
+bcs:
+  - {selection: signal electrode, type: terminal, value: 1, unit: V}
+  - {selection: both grounds, type: ground}
+  - {selection: outer box, type: zero-charge}
+  - {selection: optical window, type: pec}
+initial: null
+study: {type: eigen, n: 4, note: 'static field of 1 V, then the optical mode and its index change per volt'}
+spec: {sim: sims/tfln-mzm-7um-gap.yaml, study: std1}
+references:
+  - id: Vpi_7p5mm
+    metric_id: Vpi_7p5mm
+    quantity: half-wave voltage, 7.5 mm long arms
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, 100 kHz
+    value: 3.1
+    unit: V
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nature Communications 11, 3911 (2020), doi 10.1038/s41467-020-17806-0
+      locator: p.5, Fig. 3b
+      accessed: 2026-12-26
+    extract: {kind: expr, expr: VL / L, terms: {VL: {kind: scalar, name: VpiL_0}, L: {value: 7.5, unit: mm}}}
+    note: 'Known miss, not re-tuned: +24.8 % against 10 %. A second reading of the figure gives 3.2 V; it would still miss.'
+  - id: Vpi_13mm
+    metric_id: Vpi_13mm
+    quantity: half-wave voltage, 13 mm long arms
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, 100 kHz
+    value: 1.9
+    unit: V
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nature Communications 11, 3911 (2020), doi 10.1038/s41467-020-17806-0
+      locator: p.5, Fig. 3a
+      accessed: 2026-12-26
+    extract: {kind: expr, expr: VL / L, terms: {VL: {kind: scalar, name: VpiL_0}, L: {value: 13, unit: mm}}}
+    note: 'Known miss, not re-tuned: +17.5 % against 10 %.'
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: One mesh refinement changes the voltage by +0.12 %, a larger optical window by at most 0.03 %, a static domain half or twice the size by at most 0.01 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: CC-BY-4.0 (journal); numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: Pockels values and permittivity
+    assumption: r33 28.4 pm/V, free crystal; 27 to 29 pm/V gives +31 to +22 % at 7.5 mm; the library value for 633 nm (32.2 pm/V) gives +10.1 % and +3.6 %
+  - {input: buried oxide and substrate, assumption: 4.7 um on silicon; 2 um raises the voltage by 3.3 %}
+  - {input: cover in the gaps, assumption: air; 0.8 um of oxide lowers the voltage by 4.9 %}
+  - {input: true electrode gap, assumption: design value; 0.2 um less lowers the voltage by 3.8 %}
+  - {input: wavelength of the voltage measurement, assumption: 1550 nm; 1530 nm lowers the voltage by 1.5 %}
+  - {input: resistivity of the silicon, assumption: no conduction; a conducting silicon would raise the voltage by 2.4 %}
+assumptions:
+  - Voltage from signal to ground, length of one arm, no extra factor of 2.
+  - One modulator alone, straight electrode walls, ideal conductors for the static field.
+  - No conduction in film, oxide or silicon at 100 kHz.
+notes:
+  - 'Not strictly blind: about 3.1 V and 1.9 V were remembered from general knowledge before the run. No input was chosen to match them.'
+  - 'The measured bandwidths (above 67 GHz at 7.5 mm, above 48 GHz at 13 mm) are lower bounds and are not a target: the engine has no response of a travelling-wave modulator yet.'
+  - The two devices themselves differ by 6 % in voltage times length.
+  - 'The TE mode is picked by position: it is the mode with the highest index in every model here. The earlier run also checked that more than half of its field energy is TE; the runner cannot make that choice, so a change of mode order would show as a wrong voltage.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: 'Parallel-plate estimate with full overlap, wavelength times gap over (2 n^3 r33): 2.61 V (-16 %) and 1.50 V (-21 %). It misses both.'
+  known_issue: 'Both voltages come out too high and miss the 10 % limit. No single unknown input closes the gap. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them.'
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

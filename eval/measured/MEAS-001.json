@@ -1,0 +1,228 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-001",
+  "sims": [
+    "si-strip-ng-dispersion"
+  ],
+  "title": "Silicon strip waveguide, 525 x 226 nm: measured group index of both polarisations, 1250 to 1631 nm",
+  "citation": "E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853",
+  "doi": "10.1364/OE.14.003853",
+  "run": {
+    "date": "2026-12-26T14:21:15-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-001",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "ng_TE_1270",
+      "label": "TE group index at 1270 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.27
+      },
+      "study": "te",
+      "unit": "1",
+      "measured": 4.16,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 4.181308446531506,
+      "error_rel": 0.0051222227239195745,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ng_TE_1485",
+      "label": "TE group index at 1485 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.485
+      },
+      "study": "te",
+      "unit": "1",
+      "measured": 4.17,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 4.261313075023544,
+      "error_rel": 0.02189761990972284,
+      "limit": "2 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: +2.19 % against 2 % on 2026-12-26. The measured point is a low cluster at the edge of the laser range and its scatter (0.04) is half of the limit; the five other wavelengths pass."
+    },
+    {
+      "id": "ng_TE_1500",
+      "label": "TE group index at 1500 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.5
+      },
+      "study": "te",
+      "unit": "1",
+      "measured": 4.23,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 4.2692934614841604,
+      "error_rel": 0.009289234393418444,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ng_TE_1550",
+      "label": "TE group index at 1550 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.55
+      },
+      "study": "te",
+      "unit": "1",
+      "measured": 4.23,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 4.297592045516574,
+      "error_rel": 0.015979206977913458,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ng_TE_1620",
+      "label": "TE group index at 1620 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.62
+      },
+      "study": "te",
+      "unit": "1",
+      "measured": 4.33,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 4.342035945858647,
+      "error_rel": 0.002779664170588114,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ng_TE_1631",
+      "label": "TE group index at 1631 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.631
+      },
+      "study": "te",
+      "unit": "1",
+      "measured": 4.37,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 4.349411268839625,
+      "error_rel": -0.004711380128232257,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ng_TM_1250",
+      "label": "TM group index at 1250 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.25
+      },
+      "study": "tm",
+      "unit": "1",
+      "measured": 5,
+      "measured_unc": 0.2,
+      "reference": "measured",
+      "simulated": 5.03342634198718,
+      "error_rel": 0.006685268397436062,
+      "limit": "5 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Secondary target: looser limit because the measured scatter is 4 %."
+    },
+    {
+      "id": "ng_TM_1300",
+      "label": "TM group index at 1300 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.3
+      },
+      "study": "tm",
+      "unit": "1",
+      "measured": 5,
+      "measured_unc": 0.2,
+      "reference": "measured",
+      "simulated": 5.0482477230232075,
+      "error_rel": 0.009649544604641491,
+      "limit": "5 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Secondary target: looser limit because the measured scatter is 4 %."
+    },
+    {
+      "id": "ng_TM_1350",
+      "label": "TM group index at 1350 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.35
+      },
+      "study": "tm",
+      "unit": "1",
+      "measured": 5,
+      "measured_unc": 0.2,
+      "reference": "measured",
+      "simulated": 5.007935462632437,
+      "error_rel": 0.0015870925264874103,
+      "limit": "5 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Secondary target: looser limit because the measured scatter is 4 %."
+    },
+    {
+      "id": "ng_TM_1480",
+      "label": "TM group index at 1480 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.48
+      },
+      "study": "tm",
+      "unit": "1",
+      "measured": 4.2,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 4.466042199286661,
+      "error_rel": 0.06334338078253823,
+      "limit": "5 %",
+      "gated": false,
+      "status": "info",
+      "note": "Context only: the group index falls steeply here, and 5 nm of height moves it by up to 5 %. The tolerance shown is not a limit."
+    },
+    {
+      "id": "ng_TM_1510",
+      "label": "TM group index at 1510 nm",
+      "sim": "si-strip-ng-dispersion",
+      "params": {
+        "lambda0": 1.51
+      },
+      "study": "tm",
+      "unit": "1",
+      "measured": 4.2,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 4.239729206326058,
+      "error_rel": 0.009459334839537599,
+      "limit": "5 %",
+      "gated": false,
+      "status": "info",
+      "note": "Context only: the group index falls steeply here, and 5 nm of height moves it by up to 5 %. The tolerance shown is not a limit."
+    }
+  ],
+  "simple_formula": "None known for a strip with this index contrast. The limit is weak in the middle of the band: without material dispersion the 1550 nm point still passes, 1270 and 1631 nm do not.",
+  "known_issue": "The TE point at 1485 nm misses narrowly (+2.19 % against 2 %). It is a low cluster at the edge of the laser range, and its scatter is half of the limit; the five other TE wavelengths pass."
+}

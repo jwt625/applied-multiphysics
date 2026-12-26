@@ -1,0 +1,210 @@
+# Measured values, one paper, one shared model. The targets change the diameter D; the study chooses resistance or capacitance.
+schema: amp-eval/0
+id: MEAS-002
+class: b
+title: 'Copper through-silicon via, 75 um long: measured resistance and liner capacitance at four diameters'
+status: unvalidated
+untestable_reason: null
+physics: [currents, electrostatics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+  doi: 10.1109/IEDM19573.2019.8993637
+  open_access: false
+  open_copy: null
+  note: All gated reference values are measured.
+geometry:
+  kind: analytic
+  spec:
+    diameter_um: [7, 9, 11, 13]
+    length_um: 75
+    liner_um: 0.511
+    barrier_um: 0.11
+    note: diameter and length are design values (p.467); barrier read from an image without a scale bar (Fig. 8); liner set from 135 fF at 9 um
+  symmetry: axis r = 0
+materials:
+  copper: {ref: materials/copper, source: 'annealed bulk copper, 300 K; the paper gives no resistivity'}
+  barrier: {ref: materials/tantalum-film, source: library film value; the paper names tantalum only}
+  liner: {ref: materials/sio2-thermal-oxide, source: library static permittivity 3.9; the paper says oxide only}
+bcs: [{selection: via bottom, type: ground}, {selection: via top, type: terminal, value: 1, unit: V}, {selection: silicon side of the liner, type: ground}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/cu-tsv-rc.yaml, study: std_r}
+references:
+  - id: R_7um
+    metric_id: R_7um
+    quantity: via resistance, 7 um diameter
+    definition: median, end to end
+    value: 58
+    unit: mohm
+    tolerance: {rel: 0.18, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-2 mohm
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 11, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: R_via}
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 7}, study: std_r}
+  - id: R_9um
+    metric_id: R_9um
+    quantity: via resistance, 9 um diameter
+    definition: median, end to end
+    value: 28
+    unit: mohm
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 mohm
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 11, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: R_via}
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 9}, study: std_r}
+  - id: R_11um
+    metric_id: R_11um
+    quantity: via resistance, 11 um diameter
+    definition: median, end to end
+    value: 19
+    unit: mohm
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 mohm
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 11, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: R_via}
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 11}, study: std_r}
+  - id: R_13um
+    metric_id: R_13um
+    quantity: via resistance, 13 um diameter
+    definition: median, end to end
+    value: 12
+    unit: mohm
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 mohm
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 11, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: R_via}
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 13}, study: std_r}
+  - id: C_7um
+    metric_id: C_7um
+    quantity: liner capacitance, 7 um diameter
+    definition: median, low frequency
+    value: 0.1
+    unit: pF
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure in fF, +/-4 fF
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 13, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: C_metal_metal}
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 7}, study: std_c}
+  - id: C_9um
+    metric_id: C_9um
+    quantity: liner capacitance, 9 um diameter
+    definition: median, low frequency
+    value: 0.136
+    unit: pF
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure in fF, +/-4 fF
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 13, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: C_metal_metal}
+    gate: false
+    note: 'Not a test: the liner thickness was set from this diameter (135 fF in the text). The tolerance shown is not a limit.'
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 9}, study: std_c}
+  - id: C_11um
+    metric_id: C_11um
+    quantity: liner capacitance, 11 um diameter
+    definition: median, low frequency
+    value: 0.175
+    unit: pF
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure in fF, +/-4 fF
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 13, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: C_metal_metal}
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 11}, study: std_c}
+  - id: C_13um
+    metric_id: C_13um
+    quantity: liner capacitance, 13 um diameter
+    definition: median, low frequency
+    value: 0.217
+    unit: pF
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure in fF, +/-4 fF
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 13, p.469
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: C_metal_metal}
+    note: 'Known miss, not re-tuned: -8.4 % against 8 % on 2026-12-26. One liner thickness for all diameters does not explain the measured trend; taken one by one the four capacitances need 0.526, 0.507, 0.488 and 0.470 um.'
+    spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 13}, study: std_c}
+  - id: C_ratio_13_7
+    metric_id: C_ratio_13_7
+    quantity: capacitance ratio, 13 um over 7 um
+    definition: from the two medians; reuses two of the points above
+    value: 2.17
+    unit: '1'
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two figure readings, about 6 %
+    provenance:
+      citation: 'D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637'
+      locator: Fig. 13, p.469
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: c13 / c7, targets: {c13: C_13um, c7: C_7um}}
+    note: 'Known miss, not re-tuned: -11.2 % against 6 % on 2026-12-26, for the same reason as the 13 um capacitance. It misses for every liner and barrier thickness tried.'
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh (0.5 um). Earlier runs on three nested meshes: resistance changes by under 1e-8 %, capacitance by under 3e-5 %; the smallest limit is 6 %.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: IEEE copyright; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: liner thickness, assumption: '0.511 um, set by the coaxial formula from 135 fF at 9 um with permittivity 3.9'}
+  - {input: barrier thickness, assumption: 0.11 um; without a barrier the 7 um resistance misses (-20.5 %)}
+  - {input: end contacts, assumption: none; 3 mohm added by hand would make the 13 um resistance miss}
+  - {input: 'temperature, measured hole diameter, taper', assumption: '300 K, design diameters, straight wall'}
+assumptions:
+  - The quoted diameter is the hole. The silicon surface is grounded (accumulation, low frequency). No end fringing, no contact resistance.
+  - Plated copper is entered as annealed bulk copper.
+notes:
+  - 'One-line formula: the parallel resistance of two cylinders and the coaxial capacitance give the same numbers and the same verdicts. This is an input test: it checks dimensions and materials, not the solver.'
+  - Capacitance proportional to diameter would give the same verdicts at 7, 11 and 13 um.
+  - Not a blind test. The measured values had been read before the model was set up. Limits were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: 'The parallel resistance of two cylinders and the coaxial capacitance give the same numbers and the same verdicts. This case checks dimensions and materials, not the solver.'
+  known_issue: 'The capacitance at 13 um and the capacitance ratio miss. One liner thickness for all diameters does not explain the measured trend; taken one by one, the four capacitances need liners of 0.526, 0.507, 0.488 and 0.470 um. This was not a blind test: the measured values had been read before the model was set up. The limits were fixed before the run.'
+  unc: {R_7um: 2, R_9um: 1, R_11um: 1, R_13um: 1, C_7um: 0.004, C_9um: 0.004, C_11um: 0.004, C_13um: 0.004}
+tags: [measured-paper, input-test]
+created: '2026-12-26'
+updated: '2026-12-26'

@@ -1,0 +1,214 @@
+# Four measured frequencies, one paper, one shared model. The targets change only the width w and the height h.
+schema: amp-eval/0
+id: MEAS-004
+class: b
+title: 'Silicon wire on a narrow oxide pillar: measured frequency of the width-breathing vibration at four widths'
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 2D
+units: SI
+source:
+  citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+  doi: 10.1038/nphoton.2015.11
+  open_access: true
+  open_copy: {url: 'https://arxiv.org/abs/1407.4977', version: v1, note: free to read; licence not checked}
+  note: The four frequencies are measured; the two slopes are simulated by the authors.
+geometry:
+  kind: analytic
+  spec: {wire_width_nm: [364, 412, 454, 501], wire_height_nm: 230, pillar_width_nm: 15, pillar_height_nm: 100, note: 'sizes from p.2, Fig. 1c and Fig. 3b; the pillar height is assumed'}
+  symmetry: none
+materials:
+  silicon: {C11_GPa: 166, C12_GPa: 64, C44_GPa: 79, rho_kg_m3: 2329, source: 'stiffness: Methods p.5; density: materials/silicon'}
+  oxide_pillar: {ref: materials/fused-silica, source: library bulk fused silica}
+bcs: [{selection: pillar base, type: fixed}, {selection: wire and pillar sides, type: free}]
+initial: null
+study: {type: eigen, n: 20, note: 'plane strain; wire axis along a [110] crystal direction'}
+spec: {sim: sims/si-wire-on-pillar.yaml, study: eig}
+references:
+  - id: f_w364
+    metric_id: f_w364
+    quantity: frequency of the width-breathing vibration, 364 nm wide wire
+    definition: measured resonance of forward Brillouin scattering
+    value: 11.6
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.1 GHz; width +/-10 nm
+    provenance:
+      citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+      locator: Fig. 3b, p.4
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: f_5}
+    note: 'Narrow pass: -2.9 % against 3 %.'
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 364, h: 230}, study: eig}
+  - id: f_w412
+    metric_id: f_w412
+    quantity: frequency of the width-breathing vibration, 412 nm wide wire
+    definition: measured resonance of forward Brillouin scattering
+    value: 10.3
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.1 GHz; width +/-10 nm
+    provenance:
+      citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+      locator: Fig. 3b, p.4
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: f_5}
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 412, h: 230}, study: eig}
+  - id: f_w454
+    metric_id: f_w454
+    quantity: frequency of the width-breathing vibration, 454 nm wide wire
+    definition: measured resonance of forward Brillouin scattering
+    value: 9.2
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.1 GHz; width +/-10 nm
+    provenance:
+      citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+      locator: Fig. 3b, p.4
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: f_5}
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 454, h: 230}, study: eig}
+  - id: f_w501
+    metric_id: f_w501
+    quantity: frequency of the width-breathing vibration, 501 nm wide wire
+    definition: measured resonance of forward Brillouin scattering
+    value: 8.4
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.1 GHz; width +/-10 nm
+    provenance:
+      citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+      locator: Fig. 3b, p.4
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: f_5}
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 501, h: 230}, study: eig}
+  - id: f_width_440
+    metric_id: f_width_440
+    quantity: frequency of the same vibration, 440 x 230 nm wire
+    definition: input to a slope target
+    value: null
+    unit: GHz
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_5}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 440, h: 230}, study: eig}
+  - id: f_width_460
+    metric_id: f_width_460
+    quantity: frequency of the same vibration, 460 x 230 nm wire
+    definition: input to a slope target
+    value: null
+    unit: GHz
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_5}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 460, h: 230}, study: eig}
+  - id: f_height_220
+    metric_id: f_height_220
+    quantity: frequency of the same vibration, 450 x 220 nm wire
+    definition: input to a slope target
+    value: null
+    unit: GHz
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_5}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 450, h: 220}, study: eig}
+  - id: f_height_240
+    metric_id: f_height_240
+    quantity: frequency of the same vibration, 450 x 240 nm wire
+    definition: input to a slope target
+    value: null
+    unit: GHz
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_5}
+    note: Intermediate value; the only check is that it is positive.
+    spec: {sim: sims/si-wire-on-pillar.yaml, params: {w: 450, h: 240}, study: eig}
+  - id: slope_width
+    metric_id: slope_width
+    quantity: frequency drop per nanometre of width at 450 x 230 nm
+    definition: magnitude of the slope, simulated by the authors
+    value: 19.2
+    unit: MHz/nm
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance:
+      citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+      locator: p.3
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: '(a - b) / 20[nm]', targets: {a: f_width_440, b: f_width_460}}
+    note: Not a measurement; comparison of two models.
+  - id: slope_height
+    metric_id: slope_height
+    quantity: frequency drop per nanometre of height at 450 x 230 nm
+    definition: magnitude of the slope, simulated by the authors
+    value: 2.3
+    unit: MHz/nm
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance:
+      citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1
+      locator: p.3
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: '(a - b) / 20[nm]', targets: {a: f_height_220, b: f_height_240}}
+    note: Not a measurement; comparison of two models.
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh. Earlier runs on four nested meshes at 450 nm width: 9.28156 GHz here against 9.28143 GHz on the finest, 0.0014 %; the smallest limit is 3 %.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: arXiv copy free to read, licence not checked; journal version under publisher copyright; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: pillar height, assumption: 100 nm; 50 to 200 nm moves the frequency by +0.2 to -0.23 %}
+  - {input: side-wall angle and height at which the width was measured, assumption: vertical; taking the width at one face with 80 degree walls would make the 454 nm point miss}
+  - {input: mechanical loss against pillar width, assumption: 'not simulated: the engine has no elastic absorbing layer'}
+  - {input: Brillouin coupling strength, assumption: 'not simulated: the engine has no overlap of the vibration with a waveguide mode'}
+assumptions:
+  - Vertical side walls, straight pillar clamped at its base, no loss, width at mid-height.
+  - The electrostatics part of the model only gives access to the crystal stiffness; it has no effect on the frequencies.
+notes:
+  - 'One-line formula: the thin-plate formula f = sqrt(C / rho) / (2 w) passes all four measured frequencies (errors 0.5 to 2.1 %) and the width slope (+9.7 %), so these are input tests. It has no height in it and fails the height slope, which is the only solver test here.'
+  - 'The vibration is picked by position: the sixth lowest frequency at every width and height used here. A shape comparison (motion across the wire as sin(pi x / w)) made outside the runner on 2026-12-26 chose the sixth in all eight models of this case, with a score of 0.86 to 0.96 against 0.08 or less for the next one. The runner cannot compare shapes, so a change of mode order would show as a wrong frequency.'
+  - The earlier run interpolated the four widths from a 15 nm sweep; here each width is solved.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. The 9.2 GHz value was known when the setup was written; nothing was adjusted to it.
+x-measured:
+  simple_formula: 'Thin-plate formula, sound speed across the wire divided by twice the width: passes all four measured frequencies (errors 0.5 to 2.1 %) and the width slope (+9.7 %). It has no height in it, so it fails the height slope.'
+  known_issue: 'Not strictly blind: one measured value (9.2 GHz, the 454 nm wire) was known when the model was set up. Nothing was adjusted to it.'
+  unc: {f_w364: 0.1, f_w412: 0.1, f_w454: 0.1, f_w501: 0.1}
+tags: [measured-paper, input-test]
+created: '2026-12-26'
+updated: '2026-12-26'

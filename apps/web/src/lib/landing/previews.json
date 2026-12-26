@@ -18,6 +18,32 @@
    "solveMs": 431,
    "resultView": "1D plot p_axis (spec)"
   },
+  "aln-stack-overtones": {
+   "hash": "0a27a4656a02a2b4005cc32606f038d567d7ac9c4d7aab9ca0441dfe098c4888",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "aln-stack-overtones-geom.webp",
+    "mesh": "aln-stack-overtones-mesh.webp",
+    "result": "aln-stack-overtones-result.webp"
+   },
+   "status": "solved",
+   "cells": 13146,
+   "solveMs": 865,
+   "resultView": "1D plot u_depth (spec)"
+  },
+  "argon-sphere-resonances": {
+   "hash": "9b30be30ff5e41fd0af846c6a37930ea19b4f99668db92b5ab84752fca410336",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "argon-sphere-resonances-geom.webp",
+    "mesh": "argon-sphere-resonances-mesh.webp",
+    "result": "argon-sphere-resonances-result.webp"
+   },
+   "status": "solved",
+   "cells": 244,
+   "solveMs": 133,
+   "resultView": "default result view of the workbench"
+  },
   "au-air-spp": {
    "hash": "f3151ca58de881fc14015c2ae236cbc803275d49f9ce5c1d4a206b6602a782ff",
    "date": "2026-11-18",
@@ -187,6 +213,19 @@
    "solveMs": 245,
    "resultView": "default result view of the workbench"
   },
+  "cu-tsv-rc": {
+   "hash": "94e216aacd16eb0ce43c635a2222b255b1856b7e4ae84c2f1335dde65d7b190b",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "cu-tsv-rc-geom.webp",
+    "mesh": "cu-tsv-rc-mesh.webp",
+    "result": "cu-tsv-rc-result.webp"
+   },
+   "status": "solved",
+   "cells": 7338,
+   "solveMs": 220,
+   "resultView": "1D plot V_axis (spec)"
+  },
   "cylinder-cavity": {
    "hash": "aa1286b097ee46477b7343ac3b7bdd964b92473f0f12be9c8edfca7b27778757",
    "date": "2026-11-18",
@@ -239,6 +278,19 @@
    "solveMs": 458,
    "resultView": "plot warp_3d (last physics of the coupling chain: solid)"
   },
+  "doped-si-heater-rib": {
+   "hash": "c9a2e254a8bef6bf3e286c96f4da4a36d82c5c3ace38bcdb939c0da53bb351b9",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "doped-si-heater-rib-geom.webp",
+    "mesh": "doped-si-heater-rib-mesh.webp",
+    "result": "doped-si-heater-rib-result.webp"
+   },
+   "status": "solved",
+   "cells": 14827,
+   "solveMs": 1754,
+   "resultView": "default result view of the workbench"
+  },
   "floquet-slab-oblique": {
    "hash": "98c7ce5835a38d121d5cf0d4e72603596138607084e6c73e9dc4027055cfd0fd",
    "date": "2026-11-18",
@@ -264,6 +316,19 @@
    "cells": 2336,
    "solveMs": 863,
    "resultView": "default result view of the workbench"
+  },
+  "glass-panel-buildup-step": {
+   "hash": "4b24cf9a3e75dedfce24778ed9db66411979dcda6304ba0c5e428e7d7e73f613",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "glass-panel-buildup-step-geom.webp",
+    "mesh": "glass-panel-buildup-step-mesh.webp",
+    "result": "glass-panel-buildup-step-result.webp"
+   },
+   "status": "solved",
+   "cells": 957,
+   "solveMs": 505,
+   "resultView": "plot warp_3d (first 3D plot group)"
   },
   "hadley-rib-wo02": {
    "hash": "facff05ec510bd1b55c48683cbfbf76fe636b6d62bec12696bd0c93728b270bb",
@@ -471,6 +536,32 @@
    "status": "solved",
    "cells": 60838,
    "solveMs": 5414,
+   "resultView": "default result view of the workbench"
+  },
+  "ln-on-sapphire-mzm-4um": {
+   "hash": "2e4042d9765959c0de2d30afe065d01fc7e88e5f353285571934905dbef57037",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "ln-on-sapphire-mzm-4um-geom.webp",
+    "mesh": "ln-on-sapphire-mzm-4um-mesh.webp",
+    "result": "ln-on-sapphire-mzm-4um-result.webp"
+   },
+   "status": "solved",
+   "cells": 36892,
+   "solveMs": 3192,
+   "resultView": "default result view of the workbench"
+  },
+  "ln-rib-substrate-leakage": {
+   "hash": "bf9c9c3222bd5123d959a14a8cfaa60fb2e66edc0a45b3594df922cc50820947",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "ln-rib-substrate-leakage-geom.webp",
+    "mesh": "ln-rib-substrate-leakage-mesh.webp",
+    "result": "ln-rib-substrate-leakage-result.webp"
+   },
+   "status": "solved",
+   "cells": 6720,
+   "solveMs": 3614,
    "resultView": "default result view of the workbench"
   },
   "membrane-air": {
@@ -733,6 +824,19 @@
    "solveMs": 7913,
    "resultView": "default plot"
   },
+  "sc-cpw-resonator-line": {
+   "hash": "db3fa74517301fc427e95215bd81a4ee365c690949c66c8872c50943997ec7a8",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "sc-cpw-resonator-line-geom.webp",
+    "mesh": "sc-cpw-resonator-line-mesh.webp",
+    "result": "sc-cpw-resonator-line-result.webp"
+   },
+   "status": "solved",
+   "cells": 27320,
+   "solveMs": 529,
+   "resultView": "default result view of the workbench"
+  },
   "semi-infinite-convection": {
    "hash": "9420c0a48c701a0d7ddf3da967924c30e380322eaa2e4f47b1d5ffcfab8345aa",
    "date": "2026-11-18",
@@ -850,6 +954,19 @@
    "solveMs": 200,
    "resultView": "1D plot E_line (spec)"
   },
+  "si-strip-ng-dispersion": {
+   "hash": "2952e9da0f9cc9342bf7be0aa0aea03b0f793d20132914a9f495d5f3057e81e7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "si-strip-ng-dispersion-geom.webp",
+    "mesh": "si-strip-ng-dispersion-mesh.webp",
+    "result": "si-strip-ng-dispersion-result.webp"
+   },
+   "status": "solved",
+   "cells": 2922,
+   "solveMs": 382,
+   "resultView": "default result view of the workbench"
+  },
   "si-strip-te0": {
    "hash": "fbf0f6d891702378d984c5709a1c3581dedc09fabd8d2f464cac683b9a2591d1",
    "date": "2026-11-18",
@@ -889,6 +1006,32 @@
    "solveMs": 2542,
    "resultView": "default plot"
   },
+  "si-wire-on-pillar": {
+   "hash": "27fa73e24610503ccf377805ec0902c3dcb50d48eef34854daf9ea6be38323f5",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "si-wire-on-pillar-geom.webp",
+    "mesh": "si-wire-on-pillar-mesh.webp",
+    "result": "si-wire-on-pillar-result.webp"
+   },
+   "status": "solved",
+   "cells": 802,
+   "solveMs": 279,
+   "resultView": "default result view of the workbench"
+  },
+  "sin-ring-thermal-noise": {
+   "hash": "13b53ba13cfa09dc466deb949b467fdf9a86f233fd448ae489c2e06740c315e6",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "sin-ring-thermal-noise-geom.webp",
+    "mesh": "sin-ring-thermal-noise-mesh.webp",
+    "result": "sin-ring-thermal-noise-result.webp"
+   },
+   "status": "solved",
+   "cells": 6451,
+   "solveMs": 5034,
+   "resultView": "default result view of the workbench"
+  },
   "sin-strip": {
    "hash": "59197912e68e29e3030d741684b0238b3b7dde0b8afcffbc38a559cb78ce03c6",
    "date": "2026-11-18",
@@ -900,6 +1043,71 @@
    "status": "solved",
    "cells": 4377,
    "solveMs": 379,
+   "resultView": "default result view of the workbench"
+  },
+  "steel-bar-lengthwise": {
+   "hash": "37931a64b12daa0335b273da65c50e71ed22d5cd4c566cc2edd6f441b9bd7512",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "steel-bar-lengthwise-geom.webp",
+    "mesh": "steel-bar-lengthwise-mesh.webp",
+    "result": "steel-bar-lengthwise-result.webp"
+   },
+   "status": "solved",
+   "cells": 23603,
+   "solveMs": 1992,
+   "resultView": "default result view of the workbench"
+  },
+  "steel-bar-rectangular": {
+   "hash": "223d83d8a221cfd8dcdac315d75919295dd4c307885e8fc3c618f81cac2dc530",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "steel-bar-rectangular-geom.webp",
+    "mesh": "steel-bar-rectangular-mesh.webp",
+    "result": "steel-bar-rectangular-result.webp"
+   },
+   "status": "solved",
+   "cells": 864,
+   "solveMs": 2071,
+   "resultView": "plot u_bend_edge (first 3D plot group)"
+  },
+  "steel-bar-round": {
+   "hash": "ccf29c360a24d7cd4bea9ef7f540e2c9271e878bd95ad4a11813daa70afdd29d",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "steel-bar-round-geom.webp",
+    "mesh": "steel-bar-round-mesh.webp",
+    "result": "steel-bar-round-result.webp"
+   },
+   "status": "solved",
+   "cells": 3024,
+   "solveMs": 1536,
+   "resultView": "plot u_bend (first 3D plot group)"
+  },
+  "steel-shell-resonator": {
+   "hash": "791dca61aa970336dce045ccc9ad1d94681bd722fb2c44731ecd5f95f3007107",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "steel-shell-resonator-geom.webp",
+    "mesh": "steel-shell-resonator-mesh.webp",
+    "result": "steel-shell-resonator-result.webp"
+   },
+   "status": "solved",
+   "cells": 609,
+   "solveMs": 134,
+   "resultView": "default result view of the workbench"
+  },
+  "tfln-mzm-7um-gap": {
+   "hash": "a64d3b601078dc6e813f411da82ee59868e49df87f002781e282ab6c8baffe83",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "tfln-mzm-7um-gap-geom.webp",
+    "mesh": "tfln-mzm-7um-gap-mesh.webp",
+    "result": "tfln-mzm-7um-gap-result.webp"
+   },
+   "status": "solved",
+   "cells": 43551,
+   "solveMs": 3650,
    "resultView": "default result view of the workbench"
   },
   "tfln-mzm-eo": {
@@ -953,6 +1161,19 @@
    "cells": 9036,
    "solveMs": 602,
    "resultView": "default plot"
+  },
+  "tin-heater-si-strip": {
+   "hash": "82783a2fdc21c83a0ab0d2b301926b355c9e168d37f2ad95bb65863cdb0f369b",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "tin-heater-si-strip-geom.webp",
+    "mesh": "tin-heater-si-strip-mesh.webp",
+    "result": "tin-heater-si-strip-result.webp"
+   },
+   "status": "solved",
+   "cells": 11750,
+   "solveMs": 1115,
+   "resultView": "default result view of the workbench"
   },
   "tsv-stress-3d": {
    "hash": "4b37a8aa0640e0bed46e209d99f19e97153fd4e69b4f7635c527a5c8fb0681fd",

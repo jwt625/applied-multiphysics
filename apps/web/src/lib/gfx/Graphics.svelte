@@ -19,6 +19,7 @@
 	// arrow, mesh, deformation (displaced lattice and outline); height / streamline are listed as not drawn. Quick view:
 	// "Save as plot group" writes the toolbar state as one op. Draw tools create cut lines / cut points (one op each);
 	// the selected cut line shows end handles, dragged as one coalesced op without a re-mesh.
+	import { resolveEntityIds } from '@amp/geom';
 	import { onMount, untrack } from 'svelte';
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
@@ -383,7 +384,9 @@
 	const hasBands = $derived(!!wave?.bands?.distance.length);
 	const solverNotes = $derived(sol ? notesOf(sol) : []);
 	const drawable = $derived(drawableSpace(field));
-	const eigen = $derived(sol?.steps?.kind === 'eigen');
+	const eigenSol = $derived(sol?.steps?.kind === 'eigen');
+	/** a static field that comes with a mode solve (the temperature or voltage behind the modes) has one step and real values */
+	const eigen = $derived(eigenSol && !(field && (sol?.steps?.values.length ?? 0) > 1 && fieldList.filter((x) => keyOf(x.f) === keyOf(field)).length === 1));
 	/** the phase animation Re(u e^(i phase)) is meaningful for a signed component, not for a magnitude */
 	const signedField = $derived.by(() => {
 		if (!field || (field.components > 1 && comp < 0)) return false;
@@ -412,7 +415,7 @@
 		const u = resultUnits(resultsSpec).find((r) => exprIs(r.expr, field ? keyOf(field) : undefined))?.unit ?? field?.unit;
 		return { ...displayScale(u), note: '' };
 	});
-	const lu = $derived(lengthUnit(m2 ? Math.max(m2.bbox[2] - m2.bbox[0], m2.bbox[3] - m2.bbox[1]) : mesh ? bbox3(mesh.nodes).diag : 1));
+	const lu = $derived(lengthUnit(m2 && focus && !frameAll ? Math.max(focus[2] - focus[0], focus[3] - focus[1]) : m2 ? Math.max(m2.bbox[2] - m2.bbox[0], m2.bbox[3] - m2.bbox[1]) : mesh ? bbox3(mesh.nodes).diag : 1));
 
 	/** colour mapping from a value range: diverging when both signs carry >= 5 % of it */
 	/** manual colour range of the group's base item, in the display unit (null when not manual or unresolved) */
@@ -456,19 +459,32 @@
 		if (!m) { d1 = null; return; }
 		void s.post.display(1).then((d) => { if (s.m2 === m) d1 = d; });
 	});
+	/** per domain: 1 where the physics of the shown field is solved, 0 elsewhere (drawn as plain material, no value);
+	 *  null = solved everywhere or not known */
+	const solvedOn = $derived.by(() => {
+		if (!m2 || !mesh || !field) return null;
+		const ph = (s.model.data as { physics?: Array<{ id?: unknown; select?: unknown }> } | null)?.physics ?? [];
+		const ids = field.physics ? [field.physics] : physIds.filter((id) => typeof gBase?.expr === 'string' && gBase.expr.includes(`${id}.`));
+		if (ids.length !== 1) return null;
+		const sel = ph.find((p) => p.id === ids[0])?.select;
+		if (!Array.isArray(sel) || !sel.length || !sel.every((x) => typeof x === 'string')) return null;
+		const on = new Uint8Array(domains.length);
+		for (const i of resolveEntityIds(mesh.entities, 'domains', sel as string[]).indices) on[i] = 1;
+		return on.includes(0) && on.includes(1) ? on : null;
+	});
 	/** colour-range box: the region of interest unless the view frames the whole model */
 	const rangeBox = $derived(frameAll ? null : focus);
 	/** refined-lattice level, lowered on large meshes (nested accuracy levels) to keep the display near 3e5 sub-triangles */
 	// (audit S2: about 3e5 sub-triangles; a finer nested level needs fewer sub-triangles per element for the same look)
 	const lv = $derived(m2 ? Math.max(1, Math.min(level, Math.floor(Math.sqrt(3e5 / Math.max(1, m2.nT))))) : level);
-	const fkey = $derived(field && m2 ? `${m2.nT}:${sol?.run.startedAt}:${keyOf(field)}:${field.step ?? 0}:${comp}:${lv}:${rule}:${disp.a}:${rangeBox?.join(',')}:${rawField}:${gNodal?.key ?? ''}:${pair ? (cxLat ? `cx:${part}` : `${part}`) : ''}` : '');
+	const fkey = $derived(field && m2 ? `${m2.nT}:${sol?.run.startedAt}:${keyOf(field)}:${field.step ?? 0}:${comp}:${lv}:${rule}:${disp.a}:${rangeBox?.join(',')}:${rawField}:${solvedOn?.join('') ?? ''}:${gNodal?.key ?? ''}:${pair ? (cxLat ? `cx:${part}` : `${part}`) : ''}` : '');
 	$effect(() => {
 		const f = field, m = m2, key = fkey;
 		if (!f || !m || mode !== 'results' || !drawable) return;
 		const r = f.space === 'DG0' && rawField ? 1 : lv;
 		// plain copies: $state proxies cannot be posted to a worker
 		const a = disp.a, b = disp.b, c = f.components > 1 ? comp : 0, rl = rule, fc: [number, number, number, number] | null = rangeBox ? [rangeBox[0], rangeBox[1], rangeBox[2], rangeBox[3]] : null;
-		const P = pair, pt = part;
+		const P = pair, pt = part, on = solvedOn;
 		if (cxLat && P) {
 			// |u|, arg u, Re(u e^(j phi)): the exact Re and Im values at the lattice points, interpolated linearly and combined
 			// per fragment by the renderer (Layer2D.complex); the phase is a uniform, so the animation uploads nothing.
@@ -495,7 +511,7 @@
 			});
 			return;
 		}
-		void Promise.all([s.post.display(r), s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: c, r, a, b, psi: false, rule: rl, focus: fc, smooth: !rawField })])
+		void Promise.all([s.post.display(r), s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: c, r, a, b, psi: false, rule: rl, focus: fc, smooth: !rawField, on: on ? Uint8Array.from(on) : null })])
 			.then(([d, out]) => { if (s.m2 === m && fkey === key) lat = { key, d, out }; });
 	});
 	// deformation attribute (plot2d group): the displacement field (a vector field reference) at the lattice points and
@@ -628,6 +644,11 @@
 			// r A_phi is even across the axis: the mirrored lines are the reflected contours
 			const P = psi.out, n = 22, pl = Array.from({ length: n }, (_, i) => P.dataLo + ((i + 0.5) * (P.dataHi - P.dataLo)) / n);
 			layers.push({ kind: 'contour', disp: psi.d, values: P.values, coef: P.coef, range: { min: P.dataLo, max: P.dataHi }, colormap: mp.cm, levels: pl, uniform: '#f2f1ec', opacity: 0.8, mirror: copies([1, 1]) });
+		}
+		if (solvedOn) {
+			// outside the field's physics: the plain material, not the solver's zero fill
+			for (const l of layers) l.regionMask = solvedOn;
+			layers.unshift({ kind: 'region', disp: D, regionColors: domains.map(() => '#262624'), regionMask: Uint8Array.from(solvedOn, (x) => 1 - x), mirror: cp } as Layer2D);
 		}
 		const label = g2 && gBase ? `${gBase.label ?? gBase.expr}` : pair ? fieldLabel : field!.name + (field!.components > 1 ? (comp < 0 ? ' magnitude' : ` component ${comp}`) : '');
 		const cxNote = L.cx ? `${PART_TIP[part]}; Re and Im are the exact values at the refined lattice points, interpolated linearly and combined per pixel${inst ? `; colour range ±max |${pair?.base ?? ''}| over the mesh (fixed while the phase moves)` : ''}`
@@ -798,7 +819,7 @@
 	const dispField = $derived(is3d && sol ? (sol.fields.find((f) => f.components === 3 && f.unit === 'm' && (f.space === 'H1P1' || f.space === 'H1P2') && (f.step ?? 0) === (field?.step ?? 0)) ?? null) : null);
 	/** revolved magnitude of a real eigenmode: |E(t)| = |E| |cos(w t)| (exact for a lossless real mode) */
 	const animAbs = $derived(rev && eigen && comp < 0);
-	const canAnimate = $derived(drawable && ((eigen && (signedField || !!dispField || animAbs)) || !!pair || (!eigen && nSteps > 1)));
+	const canAnimate = $derived(drawable && ((eigen && (signedField || !!dispField || animAbs)) || !!pair || (!eigenSol && nSteps > 1)));
 	const autoScale = $derived(dispField && mesh ? autoDeformScale(bbox3(mesh.nodes).diag, dispField.data) : 0);
 	const deform = $derived(dispField && deformOn ? (deformUser ?? autoScale) : 0);
 	function pct(a: Float32Array): { lo: number; hi: number } {
@@ -913,7 +934,10 @@
 			else {
 				const v = sol.steps?.kind === 'eigen' ? sol.steps.values : null;
 				const ps = plotResult?.step;
-				const want = ps === 'last' ? (sol.steps?.values.length ?? 1) - 1 : (ps ?? (v ? v.findIndex((x) => x > 0) : 0));
+				// leaky modes: the guided one (lowest loss) instead of the first of the search, unless the plot names a step
+				const loss = v ? Array.from(v, (_, i) => sol.scalars[`lossDbPerM_${i}`]?.value ?? NaN) : [];
+				const low = loss.some((x) => x > 0) ? loss.reduce((m, x, i) => (x < loss[m]! || Number.isNaN(loss[m]!) ? i : m), 0) : null;
+				const want = ps === 'last' ? (sol.steps?.values.length ?? 1) - 1 : (ps ?? low ?? (v ? v.findIndex((x) => x > 0) : 0));
 				step = want > 0 ? want : 0;
 			}
 			// a complex field opens on the part the spec's plot names (`<u>_abs` -> |.|), unless the user chose one

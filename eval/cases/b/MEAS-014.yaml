@@ -1,0 +1,242 @@
+# Measured lengthwise resonances of three round steel bars, one paper, one shared model. Five values of one bar are graded
+# (three frequencies and two ratios), six values of two other bars are reported only.
+schema: amp-eval/0
+id: MEAS-014
+class: b
+title: 'Free round steel bars: measured lengthwise resonances'
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+  doi: 10.6028/jres.064a.014
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.064a.014, licence: public domain (US government)}
+  note: All values are measured; stated uncertainty better than 1 in 4000.
+geometry:
+  kind: analytic
+  spec: {length_cm: [14.364, 30.201, 5.05], diameter_cm: [3.1252, 2.5378, 2.5378], note: Tables 1 to 3}
+  symmetry: axisymmetric, upper half
+materials:
+  steel:
+    E_GPa: {first: 208.4, second: 211.3}
+    nu: 0.285
+    rho_kg_m3: [7816, 7853, 7849]
+    source: from the paper; Poisson ratio is the middle one of three published values
+bcs: [{selection: outer surface, type: free}, {selection: mid-length plane, type: mirror or antisymmetry}]
+initial: null
+study: {type: eigen, n: 12, note: 'one study for resonances 1, 3, 5 and one for 2, 4'}
+spec: {sim: sims/steel-bar-lengthwise.yaml, study: long_odd}
+references:
+  - id: f1_II_1r
+    metric_id: f1_II_1r
+    quantity: lengthwise resonance 1, bar II-1r
+    definition: free round bar at room temperature
+    value: 18057
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 14.364, D: 3.1252, E: 211.3, rho: 7816}, study: long_odd}
+  - id: f2_II_1r
+    metric_id: f2_II_1r
+    quantity: lengthwise resonance 2, bar II-1r
+    definition: free round bar at room temperature
+    value: 35823
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 14.364, D: 3.1252, E: 211.3, rho: 7816}, study: long_even}
+  - id: f3_II_1r
+    metric_id: f3_II_1r
+    quantity: lengthwise resonance 3, bar II-1r
+    definition: free round bar at room temperature
+    value: 52884
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 14.364, D: 3.1252, E: 211.3, rho: 7816}, study: long_odd}
+  - id: f1_I_20
+    metric_id: f1_I_20
+    quantity: lengthwise resonance 1, bar I-20
+    definition: free round bar at room temperature
+    value: 8525
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    note: For comparison only; this bar is not graded.
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 30.201, D: 2.5378, E: 208.4, rho: 7853}, study: long_odd}
+  - id: f2_I_20
+    metric_id: f2_I_20
+    quantity: lengthwise resonance 2, bar I-20
+    definition: free round bar at room temperature
+    value: 17027
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    note: For comparison only; this bar is not graded.
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 30.201, D: 2.5378, E: 208.4, rho: 7853}, study: long_even}
+  - id: f3_I_20
+    metric_id: f3_I_20
+    quantity: lengthwise resonance 3, bar I-20
+    definition: free round bar at room temperature
+    value: 25491
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    note: For comparison only; this bar is not graded.
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 30.201, D: 2.5378, E: 208.4, rho: 7853}, study: long_odd}
+  - id: f4_I_20
+    metric_id: f4_I_20
+    quantity: lengthwise resonance 4, bar I-20
+    definition: free round bar at room temperature
+    value: 33898
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    note: For comparison only; this bar is not graded.
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 30.201, D: 2.5378, E: 208.4, rho: 7853}, study: long_even}
+  - id: f5_I_20
+    metric_id: f5_I_20
+    quantity: lengthwise resonance 5, bar I-20
+    definition: free round bar at room temperature
+    value: 42218
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    note: For comparison only; this bar is not graded.
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 30.201, D: 2.5378, E: 208.4, rho: 7853}, study: long_odd}
+  - id: f1_I_1
+    metric_id: f1_I_1
+    quantity: lengthwise resonance 1, bar I-1
+    definition: free round bar at room temperature
+    value: 50253
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    note: For comparison only; this bar is not graded.
+    spec: {sim: sims/steel-bar-lengthwise.yaml, params: {L: 5.05, D: 2.5378, E: 208.4, rho: 7849}, study: long_odd}
+  - id: ratio_f2_f1_II_1r
+    metric_id: ratio_f2_f1_II_1r
+    quantity: ratio of lengthwise resonance 2 to resonance 1, bar II-1r
+    definition: does not depend on the modulus or the density
+    value: 1.983884366173783
+    unit: '1'
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two table values
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: combine, expr: a / b, targets: {a: f2_II_1r, b: f1_II_1r}}
+  - id: ratio_f3_f1_II_1r
+    metric_id: ratio_f3_f1_II_1r
+    quantity: ratio of lengthwise resonance 3 to resonance 1, bar II-1r
+    definition: does not depend on the modulus or the density
+    value: 2.9287257019438444
+    unit: '1'
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two table values
+    provenance:
+      citation: S. Spinner, T. W. Reichard, W. E. Tefft, A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960), doi 10.6028/jres.064a.014
+      locator: Tables 1, 2 and 3
+      accessed: 2026-12-26
+    extract: {kind: combine, expr: a / b, targets: {a: f3_II_1r, b: f1_II_1r}}
+reference_results: []
+convergence: {levels_min: 1, method: none, h_factors: [1], note: 'Finest of three meshes, 32 elements per radius. Estimated mesh error left: below 0.0001 %.'}
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing: [{input: Poisson ratio, assumption: 0.285; the published 0.269 and 0.292 shift the third resonance of II-1r by +0.25 to -0.11 %}]
+assumptions:
+  - Isotropic, uniform steel; sharp edges; exact dimensions.
+  - No damping, air or supports.
+  - Only motion symmetric about the bar axis, without twist.
+notes:
+  - Resonances are picked by position. The earlier run numbered them by the sign changes of the motion along the axis and found the same ones.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The plain formula n/(2L) sqrt(E/density) misses all five graded values. With the first-order correction for the bar width it still misses the third frequency (+0.480 %) and its ratio (+0.485 %).
+  known_issue: 'The modulus of elasticity is not independent of these measurements: the authors derived it from the first lengthwise resonance of long bars of the same two steels. The absolute frequencies are therefore a weak test; the two ratios and the higher resonances test the model.'
+  unc: {f1_II_1r: 4.51, f2_II_1r: 8.96, f3_II_1r: 13.2, f1_I_20: 2.13, f2_I_20: 4.26, f3_I_20: 6.37, f4_I_20: 8.47, f5_I_20: 10.6, f1_I_1: 12.6}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

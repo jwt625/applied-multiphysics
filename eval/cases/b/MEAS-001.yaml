@@ -1,0 +1,245 @@
+# Measured values, one paper, one shared model. The targets change the wavelength lambda0; the study chooses the polarisation.
+schema: amp-eval/0
+id: MEAS-001
+class: b
+title: 'Silicon strip waveguide, 525 x 226 nm: measured group index of both polarisations, 1250 to 1631 nm'
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+  doi: 10.1364/OE.14.003853
+  open_access: true
+  open_copy: {url: 'https://doi.org/10.1364/OE.14.003853', note: free to read at the publisher; no open licence found on the copy}
+  note: All gated reference values are measured.
+geometry:
+  kind: analytic
+  spec:
+    core_width_nm: 525
+    core_height_nm: 226
+    buried_oxide_um: 1
+    window_half_width_um: 2
+    window_above_um: 1.5
+    window_below_um: 2
+    note: width and height measured by electron microscope (p.3856); half cross-section
+  symmetry: 'mirror plane x = 0: conducting wall for TE, natural condition for TM'
+materials: {silicon: {ref: materials/silicon, source: 'Li 1980, 293 K'}, oxide: {ref: materials/sio2-thermal-oxide, source: Malitson 1965}, air: {ref: materials/air, source: Ciddor 1996}}
+bcs: [{selection: outer window, type: pec}, {selection: 'x = 0, TE runs only', type: pec}]
+initial: null
+study: {type: eigen, n: 3, note: one mode solve per wavelength and polarisation; the mode with the highest effective index is the target mode}
+spec: {sim: sims/si-strip-ng-dispersion.yaml, study: te}
+references:
+  - id: ng_TE_1270
+    metric_id: ng_TE_1270
+    quantity: TE group index at 1270 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.16
+    unit: '1'
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: p.3857 text; Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.27}, study: te}
+  - id: ng_TE_1485
+    metric_id: ng_TE_1485
+    quantity: TE group index at 1485 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.17
+    unit: '1'
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, scatter about 0.04
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3 inset
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    note: 'Known miss, not re-tuned: +2.19 % against 2 % on 2026-12-26. The measured point is a low cluster at the edge of the laser range and its scatter (0.04) is half of the limit; the five other wavelengths pass.'
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.485}, study: te}
+  - id: ng_TE_1500
+    metric_id: ng_TE_1500
+    quantity: TE group index at 1500 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.23
+    unit: '1'
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, scatter about 0.04
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3 inset
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.5}, study: te}
+  - id: ng_TE_1550
+    metric_id: ng_TE_1550
+    quantity: TE group index at 1550 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.23
+    unit: '1'
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, scatter about 0.04
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3 inset
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.55}, study: te}
+  - id: ng_TE_1620
+    metric_id: ng_TE_1620
+    quantity: TE group index at 1620 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.33
+    unit: '1'
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, scatter about 0.04
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3 inset
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.62}, study: te}
+  - id: ng_TE_1631
+    metric_id: ng_TE_1631
+    quantity: TE group index at 1631 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.37
+    unit: '1'
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: p.3857 text; Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.631}, study: te}
+  - id: ng_TM_1250
+    metric_id: ng_TM_1250
+    quantity: TM group index at 1250 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 5.0
+    unit: '1'
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, about 5.0 over 1250-1350 nm, scatter 0.2
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    note: 'Secondary target: looser limit because the measured scatter is 4 %.'
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.25}, study: tm}
+  - id: ng_TM_1300
+    metric_id: ng_TM_1300
+    quantity: TM group index at 1300 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 5.0
+    unit: '1'
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, about 5.0 over 1250-1350 nm, scatter 0.2
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    note: 'Secondary target: looser limit because the measured scatter is 4 %.'
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.3}, study: tm}
+  - id: ng_TM_1350
+    metric_id: ng_TM_1350
+    quantity: TM group index at 1350 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 5.0
+    unit: '1'
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, about 5.0 over 1250-1350 nm, scatter 0.2
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    note: 'Secondary target: looser limit because the measured scatter is 4 %.'
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.35}, study: tm}
+  - id: ng_TM_1480
+    metric_id: ng_TM_1480
+    quantity: TM group index at 1480 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.2
+    unit: '1'
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, about 4.2 over 1480-1510 nm, scatter 0.1
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    note: 'Context only: the group index falls steeply here, and 5 nm of height moves it by up to 5 %. The tolerance shown is not a limit.'
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.48}, study: tm}
+    gate: false
+  - id: ng_TM_1510
+    metric_id: ng_TM_1510
+    quantity: TM group index at 1510 nm
+    definition: measured from fringe spacing and arm-length difference of an interferometer
+    value: 4.2
+    unit: '1'
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, about 4.2 over 1480-1510 nm, scatter 0.1
+    provenance:
+      citation: E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006), doi 10.1364/OE.14.003853
+      locator: Fig. 3
+      accessed: '2026-12-26'
+    extract: {kind: scalar, name: ng_0}
+    note: 'Context only: the group index falls steeply here, and 5 nm of height moves it by up to 5 %. The tolerance shown is not a limit.'
+    spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.51}, study: tm}
+    gate: false
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh. Earlier convergence runs at six points: 20k, 81k and 326k unknowns agree within 0.006 %; the limits are 2 % and 5 %. The frozen run used the 81k mesh.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: publisher copy free to read; licence not stated on the copy; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: temperature, assumption: 293 K}
+  - {input: height at which 525 nm was measured, assumption: vertical walls; with 85 degree walls TE moves by up to 1.3 %}
+  - {input: oxide mask left on top, assumption: removed; 50 nm left would move TE by -0.2 % and TM by up to 1.5 % at 1250-1350 nm}
+  - {input: tolerance of the 80 um arm-length difference, assumption: none given; 1 % there is 1 % in every measured value}
+assumptions:
+  - Vertical side walls, air above, silicon substrate left out (it moves the TM group index by about 0.1 % or less).
+notes:
+  - 'One-line formula: none known for a strip with this index contrast; this is a solver test. The 2 % limit is weak mid-band: without material dispersion the 1550 nm point still passes, 1270 and 1631 nm do not.'
+  - 'Measured dispersion of the TE mode (4400 ps/nm/km, 1475-1630 nm) is not a target: the authors calculate about 2000, and the earlier run gave 1993.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: 'None known for a strip with this index contrast. The limit is weak in the middle of the band: without material dispersion the 1550 nm point still passes, 1270 and 1631 nm do not.'
+  known_issue: 'The TE point at 1485 nm misses narrowly (+2.19 % against 2 %). It is a low cluster at the edge of the laser range, and its scatter is half of the limit; the five other TE wavelengths pass.'
+  unc: {ng_TE_1485: 0.04, ng_TE_1500: 0.04, ng_TE_1550: 0.04, ng_TE_1620: 0.04, ng_TM_1250: 0.2, ng_TM_1300: 0.2, ng_TM_1350: 0.2, ng_TM_1480: 0.1, ng_TM_1510: 0.1}
+tags: [measured-paper, solver-test]
+created: '2026-12-26'
+updated: '2026-12-26'

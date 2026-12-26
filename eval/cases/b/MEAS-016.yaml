@@ -1,0 +1,207 @@
+# Superconducting coplanar resonators, one paper. The frequencies and the permittivity come from one shared cross-section model.
+# The quality factors need a 3D finger capacitor that the model format cannot mesh yet; they are pending with their measured values.
+schema: amp-eval/0
+id: MEAS-016
+class: b
+title: 'Superconducting coplanar resonators on silicon: measured resonance and quality factor'
+status: unvalidated
+untestable_reason: null
+physics: [electrostatics]
+dimension: 2D
+units: SI
+source:
+  citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+  doi: 10.1063/1.3010859
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/0807.4094v1, licence: not stated}
+  note: Frequencies and quality factors are measured, the permittivity is fitted to the measured frequencies.
+geometry:
+  kind: analytic
+  spec: {centre_width_um: 10, gap_um: 6.6, metal_nm: 200, oxide_nm: 550, silicon_um: 500, length_mm: [28.449, 14.22, 8.13], note: 'Sec. II, p.2 and Table I'}
+  symmetry: mirror plane through the centre conductor
+materials: {silicon: {eps_r: 11.6, source: from the paper (Sec. III)}, oxide: {eps_r: 3.78, source: from the paper (Sec. III)}}
+bcs:
+  - {selection: centre conductor, type: terminal, value: 1, unit: V}
+  - {selection: both grounds, type: ground}
+  - {selection: outer box, type: zero-charge}
+initial: null
+study: {type: stationary, note: capacitance with and without the dielectrics; the frequency follows from both}
+spec: {sim: sims/sc-cpw-resonator-line.yaml, study: std1}
+references:
+  - id: f_28p449mm
+    metric_id: f_28p449mm
+    quantity: fundamental resonance, 28.449 mm long resonator
+    definition: fit of the transmission peak, 20 mK, weak couplers (10 um gaps)
+    value: 2.343
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table I, p.3
+      accessed: 2026-12-26
+    extract: {kind: result, node: f_res}
+    spec: {sim: sims/sc-cpw-resonator-line.yaml, params: {l: 28.449}, study: std1}
+  - id: f_14p22mm
+    metric_id: f_14p22mm
+    quantity: fundamental resonance, 14.22 mm long resonator
+    definition: fit of the transmission peak, 20 mK, weak couplers (10 um gaps)
+    value: 4.6846
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table I, p.3
+      accessed: 2026-12-26
+    extract: {kind: result, node: f_res}
+    spec: {sim: sims/sc-cpw-resonator-line.yaml, params: {l: 14.22}, study: std1}
+  - id: f_8p13mm
+    metric_id: f_8p13mm
+    quantity: fundamental resonance, 8.13 mm long resonator
+    definition: fit of the transmission peak, 20 mK, weak couplers (10 um gaps)
+    value: 8.1778
+    unit: GHz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table I, p.3
+      accessed: 2026-12-26
+    extract: {kind: result, node: f_res}
+    spec: {sim: sims/sc-cpw-resonator-line.yaml, params: {l: 8.13}, study: std1}
+  - id: eps_eff
+    metric_id: eps_eff
+    quantity: effective permittivity fitted to the measured frequencies
+    definition: (c / (2 l f))^2 over six lengths, 20 mK
+    value: 5.05
+    unit: '1'
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Sec. III, p.3
+      accessed: 2026-12-26
+    extract: {kind: result, node: eps_eff}
+    note: Not independent of the three frequencies.
+  - id: eps_eff_authors
+    metric_id: eps_eff_authors
+    quantity: effective permittivity, simulated by the authors
+    value: 5.22
+    unit: '1'
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Sec. III, p.3
+      accessed: 2026-12-26
+    extract: {kind: result, node: eps_eff}
+    note: 'Reported only: a simulation of the authors, not a measurement.'
+  - id: Q_8_pairs
+    metric_id: Q_8_pairs
+    quantity: loaded quality factor, 8 finger pairs
+    definition: frequency over full width at half maximum, equal couplers at both ends, 20 mK
+    value: 370
+    unit: '1'
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table, two significant figures
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table II, p.3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: Q}
+    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 494 (+33.4 %), outside the 25 % limit.'
+    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+  - id: Q_6_pairs
+    metric_id: Q_6_pairs
+    quantity: loaded quality factor, 6 finger pairs
+    definition: frequency over full width at half maximum, equal couplers at both ends, 20 mK
+    value: 750
+    unit: '1'
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table, two significant figures
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table II, p.3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: Q}
+    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 900 (+20.0 %), inside the 25 % limit.'
+    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+  - id: Q_4_pairs
+    metric_id: Q_4_pairs
+    quantity: loaded quality factor, 4 finger pairs
+    definition: frequency over full width at half maximum, equal couplers at both ends, 20 mK
+    value: 1700
+    unit: '1'
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table, two significant figures
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table II, p.3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: Q}
+    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 2190 (+28.9 %), outside the 25 % limit.'
+    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+  - id: Q_2_pairs
+    metric_id: Q_2_pairs
+    quantity: loaded quality factor, 2 finger pairs
+    definition: frequency over full width at half maximum, equal couplers at both ends, 20 mK
+    value: 9800
+    unit: '1'
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table, two significant figures
+    provenance:
+      citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859
+      locator: Table II, p.3
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: Q}
+    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 11752 (+19.9 %), inside the 25 % limit.'
+    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: One mesh with 0.05 um elements at the metal edges, as in the earlier run. Two refinements change the frequency by +0.004 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated on the open copy; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: permittivities at 20 mK
+    assumption: 11.6 and 3.78 as used by the authors; silicon 11.45 to 11.7 shifts the frequency by +0.43 to -0.29 %
+  - {input: field inside the metal, assumption: left out; the 43 nm depth given in the paper would lower the frequency by about 0.9 % (estimate)}
+  - {input: oxide thickness, assumption: 550 nm; +/-50 nm shifts the frequency by +/-0.7 %}
+assumptions: [Perfect conductor; oxide not etched., The couplers do not load the line.]
+notes:
+  - 'Not strictly blind: some published values (resonance, permittivity, one quality factor and one capacitance) were remembered from general knowledge and listed before the run. No rule was chosen from them.'
+  - 'The quality factors were computed in the earlier run outside the runner. All four come out too high, by 20 to 33 %; two of them (8 and 4 pairs) miss the 25 % limit. The cause is open: no single input explains it.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: 'The usual closed formulas miss everything: the line formula is 7 % low in frequency, the finger formula 45 to 63 % low in quality factor.'
+  known_issue: 'The app cannot solve the four quality factors yet: the finger capacitor needs a 3D mesh refined at the metal edges. A separate run with its own mesh computed them with setup and limits fixed beforehand. All four came out too high, and two missed the 25 % limit: 8 finger pairs (+33 %) and 4 finger pairs (+29 %). The cause is open. Not strictly blind: some published values of this paper were remembered and listed before the run; none was used.'
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

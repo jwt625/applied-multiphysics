@@ -1,0 +1,53 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-009",
+  "sims": [
+    "tfln-mzm-7um-gap"
+  ],
+  "title": "Thin-film lithium niobate modulator, 7 um gap: measured half-wave voltage at two arm lengths",
+  "citation": "M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nature Communications 11, 3911 (2020), doi 10.1038/s41467-020-17806-0",
+  "doi": "10.1038/s41467-020-17806-0",
+  "run": {
+    "date": "2026-12-26T14:49:56-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-009",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "Vpi_7p5mm",
+      "label": "half-wave voltage, 7.5 mm long arms",
+      "sim": "tfln-mzm-7um-gap",
+      "params": {},
+      "study": "std1",
+      "unit": "V",
+      "measured": 3.1,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 3.870007723169529,
+      "error_rel": 0.24838958811920284,
+      "limit": "10 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: +24.8 % against 10 %. A second reading of the figure gives 3.2 V; it would still miss."
+    },
+    {
+      "id": "Vpi_13mm",
+      "label": "half-wave voltage, 13 mm long arms",
+      "sim": "tfln-mzm-7um-gap",
+      "params": {},
+      "study": "std1",
+      "unit": "V",
+      "measured": 1.9,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 2.2326967633670356,
+      "error_rel": 0.1751035596668609,
+      "limit": "10 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: +17.5 % against 10 %."
+    }
+  ],
+  "simple_formula": "Parallel-plate estimate with full overlap, wavelength times gap over (2 n^3 r33): 2.61 V (-16 %) and 1.50 V (-21 %). It misses both.",
+  "known_issue": "Both voltages come out too high and miss the 10 % limit. No single unknown input closes the gap. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them."
+}

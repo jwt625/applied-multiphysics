@@ -14,6 +14,7 @@ import type { CouplingNode, Mesh, RunContext, Solution, Spec } from '@amp/spec/t
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
+import { refuseUnusedStiffness } from '../elastic/index.ts';
 import { compileField, evalField, spaceOf } from '../common/field.ts';
 import { EPS0 } from '../electrostatics/index.ts';
 import { electrostaticsCrystals } from '../electrostatics/aniso.ts';
@@ -227,6 +228,7 @@ const acousticStructure: CouplingImpl & { readiness(spec: Spec, node: CouplingNo
     const bad = fsiReadiness(spec, a.node);
     if (bad.length) throw new Error(`acoustic-structure '${a.node.id}' not ready: ${bad.join('; ')}`);
     const model = solidModel(spec, a.node.from, m);
+    refuseUnusedStiffness(cE);
     const s = cellProps(cE, ['E', 'nu', 'rho']), f = cellProps(cA, ['c', 'rho']);
     const pz: string[] = [];
     for (const b of bcsOf(spec, a.node.to)) if (b.type === 'pressure') {

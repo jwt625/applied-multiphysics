@@ -13,6 +13,7 @@ import { defaultRule, gatherX, physGrad, shapeTable, facetJac, shape, REF_DIM, i
 import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode, optionalCellProp } from '../common/ctx.ts';
+import { selectEntities } from '../common/mesh.ts';
 import { compileField, spaceOf, evalField } from '../common/field.ts';
 import { eigenStudy, q } from '../common/ctx.ts';
 import { solveElasticModes } from './modal.ts';
@@ -234,7 +235,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
         let span = 0; for (let e = 0; e < dim; e++) { let l = Infinity, h = -Infinity; for (const v of ns) { const x = m.nodes[dim * v + e]!; l = Math.min(l, x); h = Math.max(h, x); } span = Math.max(span, h - l); }
         if (hi - lo <= 1e-12 * span) axis = d;
       }
-      if (axis < 0) throw new Error(`elastic: roller on ${b.select.join(', ')} needs a boundary normal to a coordinate axis`);
+      if (axis < 0) throw new Error(`elastic: roller on ${b.select.join(', ')} needs a boundary normal to a coordinate axis; opposite or perpendicular sides each need their own roller condition`);
       for (const v of ns) fixed[dim * v + axis] = 1;
     }
   }
@@ -499,6 +500,16 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
   return out;
 }
 
+/** Error when a spec override gives a stiffness tensor C that the isotropic solve (E, nu) would ignore. */
+export function refuseUnusedStiffness(ctx: RunContext): void {
+  const m = ctx.mesh, doms = new Set(selectEntities(m.entities, 'domains', physicsNode(ctx.spec, ctx.physicsId).select));
+  for (const mat of ctx.spec.materials ?? []) {
+    if (!('C' in ((mat as { override?: Record<string, unknown> }).override ?? {}))) continue;
+    if (selectEntities(m.entities, 'domains', mat.select).some((d) => doms.has(d)))
+      throw new Error(`elastic: material '${mat.id}' overrides the stiffness tensor C, but this study solves isotropic elasticity from E and nu and would ignore it. C is used only with a piezoelectric or optomechanical coupling; remove C or add the coupling`);
+  }
+}
+
 export const elasticModule: PhysicsModule = {
   type: 'elastic',
   dims: ['2d', '2d-axisym', '3d'],
@@ -513,6 +524,7 @@ export const elasticModule: PhysicsModule = {
   },
   async run(ctx) {
     // eigen study -> solid modal analysis; axisymmetric mesh -> axisym solve (lane MT, DevLog-033); else unchanged
+    refuseUnusedStiffness(ctx);
     const p = elasticProblemFromContext(ctx);
     if (ctx.study.type === 'eigen') {
       const { nModes, shiftHz } = eigenStudy(ctx);

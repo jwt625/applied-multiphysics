@@ -1,0 +1,117 @@
+# Three measured values of one steel shell, one paper, one shared model. The targets change the pressures or use the vibration study.
+schema: amp-eval/0
+id: MEAS-011
+class: b
+title: 'Steel spherical resonator: measured volume change under pressure and strongest vibration'
+status: unvalidated
+untestable_reason: null
+physics: [solid-linear, solid-modal]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+  doi: 10.6028/jres.093.010
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.093.010, licence: public domain (US government)}
+  note: All three values are measured.
+geometry:
+  kind: analytic
+  spec:
+    inner_radius_mm: 88.93
+    outer_radius_mm: 108
+    belt_outer_radius_mm: 107.96
+    belt_half_height_mm: 46
+    boss_diameter_mm: 50.8
+    boss_end_mm: 160
+    note: Tables 2 and 3, Fig. 2; solid bosses and sharp corners are assumed
+  symmetry: axisymmetric, upper half
+materials: {steel: {E_GPa: 197, nu: 0.297, rho_kg_m3: 7960, source: 'isotropic 316L, from the paper'}}
+bcs: [{selection: equator, type: roller}, {selection: inner or outer surface, type: pressure, value: 1, unit: Pa}]
+initial: null
+study: {type: stationary, note: 'stationary for the pressure values, 16 vibration modes for the frequency'}
+spec: {sim: sims/steel-shell-resonator.yaml, study: stat}
+references:
+  - id: dV_inside
+    metric_id: dV_inside
+    quantity: relative change of the enclosed volume per unit of inside pressure
+    definition: mercury level against pressure, corrected for the compression of mercury; 273.16 K, 50 to 250 kPa
+    value: 3.03e-11
+    unit: 1/Pa
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: section 6.8.3, p.120
+      accessed: 2026-12-26
+    extract: {kind: expr, expr: dV / V / p, terms: {dV: {kind: result, node: dV_half}, V: {kind: result, node: V_half}, p: {value: 1, unit: Pa}}}
+    note: 'Narrow pass: -3.7 % against 4 %.'
+    spec: {sim: sims/steel-shell-resonator.yaml, params: {pin: 1, pout: 0}, study: stat}
+  - id: dV_outside
+    metric_id: dV_outside
+    quantity: relative change of the enclosed volume per unit of outside pressure
+    definition: from the shift of gas resonances; 438 to 36 kPa outside
+    value: -3.85e-11
+    unit: 1/Pa
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: section 6.8.2, p.120
+      accessed: 2026-12-26
+    extract: {kind: expr, expr: dV / V / p, terms: {dV: {kind: result, node: dV_half}, V: {kind: result, node: V_half}, p: {value: 1, unit: Pa}}}
+    note: 'Known miss, not re-tuned: -8.2 % against 7 %.'
+    spec: {sim: sims/steel-shell-resonator.yaml, params: {pin: 0, pout: 1}, study: stat}
+  - id: f_shell
+    metric_id: f_shell
+    quantity: strongest vibration of the shell
+    definition: shaken shell with a needle pick-up, 22.5 degC
+    value: 13.22
+    unit: kHz
+    tolerance: {rel: 0.025, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance:
+      citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010
+      locator: section 3, p.104
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    note: Frequency only. At least three resonances were measured between 13.1 and 13.3 kHz; this model has one there.
+    spec: {sim: sims/steel-shell-resonator.yaml, study: eig}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.125]
+  note: 'Finest of four nested meshes, as in the run that fixed the prediction. Last change: 0.003 % for the pressure values, 0.005 % for the vibration.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: modulus at 273 K
+    assumption: 197 GPa for both temperatures; 2 % less would let the outside value pass, 2 % more would make the inside value miss
+  - {input: fillets, assumption: sharp corners; 6 mm fillets change the results by up to 0.2 %}
+  - {input: bosses, assumption: 'solid, equal on both poles; no ports, valve or blocks'}
+  - {input: joint of the two halves, assumption: bonded; the real joint is bolted}
+assumptions: ['Isotropic steel, small deformation.', Only motion symmetric about the axis and the equator.]
+notes:
+  - For any shape of one isotropic steel the inside and outside values must add up to -3 (1 - 2 nu) / E = -0.618e-11 per Pa. The measured ones add up to -0.82 +/- 0.13, so no change of the drawing can match both.
+  - 'The vibration is picked by position: the third symmetric mode, which changes the enclosed volume most in the earlier run (its neighbours reach 9 and 41 % of its volume change). The runner cannot pick a mode by volume change.'
+  - The volume change is the wall motion integrated over the inner surface.
+  - 'Not strictly blind: a vague memory of a shell mode near 13.6 kHz existed before the run. No input was set from it.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: 'The exact solution for a plain sphere without belt and bosses also passes two of three, but a different pair: both pressure values (-0.4 and -5.6 %) and not the vibration (13.61 kHz, +3.0 %).'
+  known_issue: 'The value for outside pressure misses. The two measured pressure values do not fit together for any shape made of one steel. The inside value and the outside value are both close to their limits. The limit for the vibration also asked for more than one resonance between 13.1 and 13.3 kHz, as measured; the model has only one there, so that part is not met. Not strictly blind: a shell resonance near 13.6 kHz was vaguely remembered before the run and not used.'
+  unc: {dV_inside: 3e-13, dV_outside: 1.3e-12}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

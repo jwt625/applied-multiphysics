@@ -1,0 +1,256 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-008",
+  "sims": [
+    "aln-stack-overtones"
+  ],
+  "title": "Aluminium nitride on oxide and silicon: measured spacing of the acoustic overtones, 1 to 5 GHz",
+  "citation": "H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6; read as arXiv 1907.10177v1",
+  "doi": "10.1038/s41467-020-16812-6",
+  "run": {
+    "date": "2026-12-26T14:49:36-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-008",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "maxima_worst_error",
+      "label": "largest distance between measured and calculated maxima of the mode spacing, eight maxima from 1.35 to 4.58 GHz",
+      "sim": "aln-stack-overtones",
+      "params": {},
+      "study": null,
+      "unit": "GHz",
+      "measured": null,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.1894006985826893,
+      "error_rel": null,
+      "limit": "0 to 0.07 GHz",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: 0.189 GHz against 0.07 GHz on 2026-12-26. All eight maxima come out too high, one of them within the limit. Cause: the library value of the oxide sound velocity is 5 % above the one in the paper."
+    },
+    {
+      "id": "spacing_peak_to_peak",
+      "label": "swing of the mode spacing over the last full oscillation below 3.5 GHz",
+      "sim": "aln-stack-overtones",
+      "params": {},
+      "study": null,
+      "unit": "MHz",
+      "measured": 0.7,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 0.5296355159273147,
+      "error_rel": -0.24337783438955035,
+      "limit": "0.15 MHz",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: 0.53 MHz against 0.70 +/- 0.15 MHz on 2026-12-26, mainly for the same reason as the maxima. The paper does not say which oscillation is meant; the one between the maxima near 3.0 and 3.5 GHz is used."
+    },
+    {
+      "id": "deviation_1p2GHz",
+      "label": "distance from an equally spaced grid at 1.2 GHz",
+      "sim": "aln-stack-overtones",
+      "params": {},
+      "study": null,
+      "unit": "MHz",
+      "measured": -5.5,
+      "measured_unc": 0.7,
+      "reference": "measured",
+      "simulated": -6.375694175613994,
+      "error_rel": -0.15921712283890796,
+      "limit": "2 MHz",
+      "gated": true,
+      "status": "pass",
+      "note": "Pass at -0.9 MHz from the measured value. With the oxide velocity of the paper it would miss."
+    },
+    {
+      "id": "deviation_4p9GHz",
+      "label": "distance from an equally spaced grid at 4.9 GHz",
+      "sim": "aln-stack-overtones",
+      "params": {},
+      "study": null,
+      "unit": "MHz",
+      "measured": -9.5,
+      "measured_unc": 0.7,
+      "reference": "measured",
+      "simulated": -4.568182958396544,
+      "error_rel": 0.5191386359582586,
+      "limit": "2 MHz",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: -4.6 MHz against -9.5 +/- 2 MHz on 2026-12-26, mainly for the same reason as the maxima."
+    },
+    {
+      "id": "mean_spacing",
+      "label": "mean spacing of the overtones, 1 to 5 GHz",
+      "sim": "aln-stack-overtones",
+      "params": {},
+      "study": null,
+      "unit": "MHz",
+      "measured": 17.515,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 17.66126628918237,
+      "error_rel": 0.008350915739787105,
+      "limit": "1 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only: the layer thicknesses in the paper may have been adjusted to this number. The tolerance shown is not a limit."
+    },
+    {
+      "id": "maximum_1",
+      "label": "maximum 1 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 1.4207
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 1.35,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 1.4162278551576035,
+      "error_rel": 0.04905767048711365,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_2",
+      "label": "maximum 2 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 1.93435
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 1.85,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 1.9427528247742558,
+      "error_rel": 0.05013666204013823,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_3",
+      "label": "maximum 3 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 2.46596
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 2.35,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 2.4713822249457222,
+      "error_rel": 0.051652010615200916,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_4",
+      "label": "maximum 4 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 2.99743
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 2.85,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 2.9929926315534368,
+      "error_rel": 0.050172853176644445,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_5",
+      "label": "maximum 5 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 3.4925
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 3.35,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 3.4861200962533325,
+      "error_rel": 0.04063286455323356,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_6",
+      "label": "maximum 6 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 3.91423
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 3.8,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 3.910338657136657,
+      "error_rel": 0.02903648872017293,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_7",
+      "label": "maximum 7 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 4.31696
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 4.2,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 4.30880959217962,
+      "error_rel": 0.025907045757052365,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    },
+    {
+      "id": "maximum_8",
+      "label": "maximum 8 of the mode spacing",
+      "sim": "aln-stack-overtones",
+      "params": {
+        "f_shift": 4.77556
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 4.58,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 4.76940069858269,
+      "error_rel": 0.04135386431936452,
+      "limit": "0.07 GHz",
+      "gated": false,
+      "status": "info",
+      "note": "Graded together with the other maxima."
+    }
+  ],
+  "simple_formula": "A one-dimensional formula for layered plates gives the same frequencies within 3e-6 and the same verdicts. This case checks the inputs, not the solver.",
+  "known_issue": "Three of four graded values miss. The main cause is the sound velocity of the oxide: 5944 m/s from library values against 5640 m/s in the model of the paper. With the velocities of the paper three of the four pass, but those may have been adjusted to the measurement. Not strictly blind: a mean spacing near 17.5 MHz was vaguely remembered before the run and not used."
+}

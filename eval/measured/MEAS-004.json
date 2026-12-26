@@ -1,0 +1,133 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-004",
+  "sims": [
+    "si-wire-on-pillar"
+  ],
+  "title": "Silicon wire on a narrow oxide pillar: measured frequency of the width-breathing vibration at four widths",
+  "citation": "R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1",
+  "doi": "10.1038/nphoton.2015.11",
+  "run": {
+    "date": "2026-12-26T14:49:16-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-004",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "f_w364",
+      "label": "frequency of the width-breathing vibration, 364 nm wide wire",
+      "sim": "si-wire-on-pillar",
+      "params": {
+        "w": 364,
+        "h": 230
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 11.6,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 11.264328555912163,
+      "error_rel": -0.02893719345584796,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Narrow pass: -2.9 % against 3 %."
+    },
+    {
+      "id": "f_w412",
+      "label": "frequency of the width-breathing vibration, 412 nm wide wire",
+      "sim": "si-wire-on-pillar",
+      "params": {
+        "w": 412,
+        "h": 230
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 10.3,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 10.077251413437468,
+      "error_rel": -0.02162607636529446,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "f_w454",
+      "label": "frequency of the width-breathing vibration, 454 nm wide wire",
+      "sim": "si-wire-on-pillar",
+      "params": {
+        "w": 454,
+        "h": 230
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 9.2,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 9.204433721006485,
+      "error_rel": 0.0004819261963570994,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "f_w501",
+      "label": "frequency of the width-breathing vibration, 501 nm wide wire",
+      "sim": "si-wire-on-pillar",
+      "params": {
+        "w": 501,
+        "h": 230
+      },
+      "study": "eig",
+      "unit": "GHz",
+      "measured": 8.4,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 8.38043018112912,
+      "error_rel": -0.0023297403417715536,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "slope_width",
+      "label": "frequency drop per nanometre of width at 450 x 230 nm",
+      "sim": "si-wire-on-pillar",
+      "params": {},
+      "study": null,
+      "unit": "MHz/nm",
+      "measured": 19.2,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 19.438495398901843,
+      "error_rel": 0.012421635359471014,
+      "limit": "10 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Not a measurement; comparison of two models."
+    },
+    {
+      "id": "slope_height",
+      "label": "frequency drop per nanometre of height at 450 x 230 nm",
+      "sim": "si-wire-on-pillar",
+      "params": {},
+      "study": null,
+      "unit": "MHz/nm",
+      "measured": 2.3,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 2.288091055864811,
+      "error_rel": -0.0051778017979081424,
+      "limit": "10 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Not a measurement; comparison of two models."
+    }
+  ],
+  "simple_formula": "Thin-plate formula, sound speed across the wire divided by twice the width: passes all four measured frequencies (errors 0.5 to 2.1 %) and the width slope (+9.7 %). It has no height in it, so it fails the height slope.",
+  "known_issue": "Not strictly blind: one measured value (9.2 GHz, the 454 nm wire) was known when the model was set up. Nothing was adjusted to it."
+}

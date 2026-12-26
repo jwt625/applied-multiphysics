@@ -24,7 +24,7 @@ export type ToPost =
 	| { type: 'evalAt'; req: number; field: Field2D; comp: number; points: number[] }
 	/** smooth (default true, DevLog-019): element coefficients for per-fragment evaluation (DG0 recovered to corners per
 	 *  domain) and lattice values of that smooth field; false: the raw element field (DG0 flat, H1 on the lattice) */
-	| { type: 'lattice'; req: number; field: Field2D; comp: number; r: number; a: number; b: number; psi: boolean; rule: RangeRule; focus: [number, number, number, number] | null; smooth?: boolean }
+	| { type: 'lattice'; req: number; field: Field2D; comp: number; r: number; a: number; b: number; psi: boolean; rule: RangeRule; focus: [number, number, number, number] | null; smooth?: boolean; /** per domain index: 0 = the field is not solved there (no value, no part in the range) */ on?: Uint8Array | null }
 	| { type: 'flux'; req: number; field: Field2D; n: number }
 	| { type: 'revolve'; req: number; nPhi: number; cut: [number, number] | null }
 	| { type: 'iso'; req: number; nodal: Float64Array; levels: number[]; disp: Float64Array | null }
@@ -158,7 +158,8 @@ function lattice(m2: Mesh2D, q: Extract<ToPost, { type: 'lattice' }>): Omit<Latt
 				+ (q.field.perCell ? '; nodal values averaged within each material domain (one value per side at interfaces)' : '');
 		coef = { ...pk, nc: sc.nc, mag: sc.mag, a: q.a, b: q.b, psi: q.psi, note };
 	}
-	const n = v.length;
+	const n = v.length, on = q.on;
+	if (on) for (let t = 0; t < m2.nT; t++) if (!on[m2.domain[t]!]) v.fill(NaN, t * pat.np, (t + 1) * pat.np);
 	let dataLo = Infinity, dataHi = -Infinity;
 	for (let i = 0; i < n; i++) {
 		let x = q.a * v[i]! + q.b;
@@ -186,7 +187,7 @@ function lattice(m2: Mesh2D, q: Extract<ToPost, { type: 'lattice' }>): Omit<Latt
 			const o = m2.npe * t;
 			let x = 0, y = 0;
 			for (let k = 0; k < 3; k++) { x += N[2 * c[o + k]!]! / 3; y += N[2 * c[o + k]! + 1]! / 3; }
-			sv[t] = q.a * evalElement(m2, q.field, t, 1 / 3, 1 / 3, 1 / 3, q.comp) + q.b;
+			sv[t] = on && !on[m2.domain[t]!] ? NaN : q.a * evalElement(m2, q.field, t, 1 / 3, 1 / 3, 1 / 3, q.comp) + q.b;
 			sx[t] = x; sy[t] = y; sw[t] = area[t]!;
 			if (sv[t]! < dataLo) dataLo = sv[t]!;
 			if (sv[t]! > dataHi) dataHi = sv[t]!;
@@ -217,5 +218,7 @@ function lattice(m2: Mesh2D, q: Extract<ToPost, { type: 'lattice' }>): Omit<Latt
 			if (acc >= 0.99 * W) { hi = x; break; }
 		}
 	}
+	// the drawing leaves these cells out by domain; readers of the lattice get finite values
+	if (on) for (let i = 0; i < n; i++) if (Number.isNaN(v[i]!)) v[i] = lo;
 	return { values: v, lo, hi, dataLo, dataHi, peak, coef, peakCell };
 }

@@ -146,7 +146,7 @@
 	.row { display: flex; align-items: center; gap: 4px; height: var(--row); cursor: default; white-space: nowrap; overflow: hidden; user-select: none; }
 	.row:hover { background: var(--hover); }
 	.sel, .sel:hover { background: var(--sel); }
-	.act .lab { box-shadow: inset 2px 0 0 var(--accent); padding-left: 4px; }
+	.act .lab { background: #2462b5; color: #ffffff; padding: 0 4px; }
 	.tw { width: 14px; height: 14px; padding: 0; line-height: 12px; font-size: 11px; border: 0; background: transparent; color: var(--ink-3); flex: none; text-align: center; }
 	.lab { overflow: hidden; text-overflow: ellipsis; }
 	.lab.off { color: var(--ink-3); text-decoration: line-through; }

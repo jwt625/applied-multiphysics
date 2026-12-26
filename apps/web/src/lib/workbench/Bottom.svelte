@@ -13,6 +13,8 @@
 	import ModesTab from './ModesTab.svelte';
 	import SweepPlot from './SweepPlot.svelte';
 	import { navTrail } from '../state/nav.svelte';
+	import MeasuredTab from '../measured/MeasuredTab.svelte';
+	import type { Loaded } from '../measured/files';
 	import MemoryTab from '../agent/MemoryTab.svelte';
 	import type { ProbeTable } from '../state/probes.svelte';
 	import { columns, toTsv } from '../post/probe';
@@ -22,8 +24,8 @@
 	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
 
-	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep';
-	let { s, tab = $bindable('messages'), onjump, probes = null, step = 0, onstep }: { s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void } = $props();
+	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured';
+	let { s, tab = $bindable('messages'), onjump, probes = null, step = 0, onstep, measured = undefined }: { s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
 	const hasSweep = $derived(!!s.sweep);
 	const prow = $derived(probes?.rows ?? []);
@@ -121,7 +123,7 @@
 
 <div class="bp">
 	<div class="tabs" role="tablist">
-		{#each [['messages', `Messages${nMsg ? ` (${nMsg})` : ''}`], ['log', 'Log'], ['progress', 'Progress'], ['timeline', `Timeline (${s.model.ops.length})`], ['navigation', `Navigation (${navTrail.entries.length})`], ['memory', 'Memory'], ['table', `Table${prow.length ? ` (${prow.length})` : ''}`], ...(hasModes || tab === 'modes' ? [['modes', `Modes${s.solution?.steps ? ` (${s.solution.steps.values.length})` : ''}`]] : []), ...(hasSweep || tab === 'sweep' ? [['sweep', 'Sweep']] : [])] as [k, l]}
+		{#each [...(measured !== undefined ? [['measured', 'Measured']] : []), ['messages', `Messages${nMsg ? ` (${nMsg})` : ''}`], ['log', 'Log'], ['progress', 'Progress'], ['timeline', `Timeline (${s.model.ops.length})`], ['navigation', `Navigation (${navTrail.entries.length})`], ['memory', 'Memory'], ['table', `Table${prow.length ? ` (${prow.length})` : ''}`], ...(hasModes || tab === 'modes' ? [['modes', `Modes${s.solution?.steps ? ` (${s.solution.steps.values.length})` : ''}`]] : []), ...(hasSweep || tab === 'sweep' ? [['sweep', 'Sweep']] : [])] as [k, l]}
 			<button role="tab" aria-selected={tab === k} class:on={tab === k} onclick={() => (tab = k as BottomTab)}>{l}</button>
 		{/each}
 	</div>
@@ -222,6 +224,8 @@
 			</div>
 		{:else if tab === 'modes'}
 			<div class="scroll"><ModesTab {s} {step} {onstep} /></div>
+		{:else if tab === 'measured'}
+			<MeasuredTab {s} loaded={measured ?? null} />
 		{:else if tab === 'sweep'}
 			<SweepPlot {s} />
 		{:else if tab === 'memory'}
@@ -241,9 +245,9 @@
 
 <style>
 	.bp { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
-	.tabs { display: flex; flex: none; border-bottom: 1px solid var(--line); }
-	.tabs button { border: 0; border-right: 1px solid var(--line); background: transparent; height: 24px; color: var(--ink-2); }
-	.tabs button.on { background: var(--surface-3); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+	.tabs { display: flex; flex: none; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+	.tabs button { flex: none; white-space: nowrap; border: 0; border-right: 1px solid var(--line); background: transparent; height: 24px; color: var(--ink-2); }
+	.tabs button.on { background: var(--sel); color: var(--ink); }
 	.body { position: relative; flex: 1; min-height: 0; }
 	.scroll { position: absolute; inset: 0; overflow: auto; padding: 2px 0; }
 	.m { padding: 1px 8px; font-size: 11px; }
@@ -259,7 +263,7 @@
 	.subs { display: flex; gap: 0; margin-right: 6px; overflow-x: auto; }
 	.subs button { height: 20px; border: 1px solid var(--line); border-right-width: 0; background: transparent; color: var(--ink-2); font-size: 11px; padding: 0 8px; white-space: nowrap; }
 	.subs button:last-child { border-right-width: 1px; }
-	.subs button.on { background: var(--surface-3); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+	.subs button.on { background: var(--sel); color: var(--ink); }
 	.pt tbody th { position: sticky; left: 0; background: var(--surface-3); color: var(--ink-2); font-weight: normal; text-align: left; padding: 0 10px 0 8px; white-space: nowrap; }
 	.pt td.na { color: var(--ink-3); }
 	.list { flex: 1; min-height: 0; overflow: auto; }

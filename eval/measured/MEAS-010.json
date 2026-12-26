@@ -1,0 +1,272 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-010",
+  "sims": [
+    "ln-on-sapphire-mzm-4um"
+  ],
+  "title": "Lithium niobate on sapphire modulators near 4 um: measured half-wave voltage times length",
+  "citation": "P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5",
+  "doi": "10.1038/s41467-026-69880-5",
+  "run": {
+    "date": "2026-12-26T14:50:04-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-010",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "VpiL_text",
+      "label": "voltage times length, 1.5 um film, 10.5 um gap, 4.00 um wavelength (value from the text)",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10.5,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 22.4,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 19.90688718130808,
+      "error_rel": -0.11129967940588928,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Pass at -11.1 % against 12 %. Same device as the two other values at 10.5 um and 4.0 um; three readings of one device are not three independent passes."
+    },
+    {
+      "id": "VpiL_g10",
+      "label": "voltage times length, 1.5 um film, 10 um gap, 4.00 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 18.5,
+      "measured_unc": 0.5,
+      "reference": "measured",
+      "simulated": 18.79786616849814,
+      "error_rel": 0.016100873972872375,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "VpiL_g10p5",
+      "label": "voltage times length, 1.5 um film, 10.5 um gap, 4.00 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10.5,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 20.5,
+      "measured_unc": 0.5,
+      "reference": "measured",
+      "simulated": 19.90688718130808,
+      "error_rel": -0.0289323326191181,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Same device as the value from the text (22.4 V cm); the two readings differ by 9 %."
+    },
+    {
+      "id": "VpiL_g11",
+      "label": "voltage times length, 1.5 um film, 11 um gap, 4.00 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 11,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 21.5,
+      "measured_unc": 0.5,
+      "reference": "measured",
+      "simulated": 21.021400349592533,
+      "error_rel": -0.022260448856161276,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "VpiL_g12",
+      "label": "voltage times length, 1.5 um film, 12 um gap, 4.00 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 12,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 24,
+      "measured_unc": 0.5,
+      "reference": "measured",
+      "simulated": 23.26414715319308,
+      "error_rel": -0.03066053528362171,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "VpiL_thin_g13p2",
+      "label": "voltage times length, 0.9 um film, 13.2 um gap, 4.00 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 0.9,
+        "t_slab": 0.5,
+        "w_top": 4,
+        "g": 13.2,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 31.4,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 27.299210038656945,
+      "error_rel": -0.13059840641219916,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Pass at -13.1 % against 15 %."
+    },
+    {
+      "id": "VpiL_thin_g15p6",
+      "label": "voltage times length, 0.9 um film, 15.6 um gap, 4.00 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 0.9,
+        "t_slab": 0.5,
+        "w_top": 4,
+        "g": 15.6,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 36,
+      "measured_unc": 0.5,
+      "reference": "measured",
+      "simulated": 33.146925240234985,
+      "error_rel": -0.0792520766601393,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "VpiL_l3p95",
+      "label": "voltage times length, 1.5 um film, 10.5 um gap, 3.95 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10.5,
+        "lambda0": 3.95
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 21,
+      "measured_unc": 0.7,
+      "reference": "measured",
+      "simulated": 19.494655880874,
+      "error_rel": -0.07168305329171432,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "VpiL_l4",
+      "label": "voltage times length, 1.5 um film, 10.5 um gap, 4.00 um wavelength (from the wavelength figure)",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10.5,
+        "lambda0": 4
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 22.5,
+      "measured_unc": 0.7,
+      "reference": "measured",
+      "simulated": 19.90688718130808,
+      "error_rel": -0.11524945860852982,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Narrow pass: -11.5 % against 12 %. Same device as the value from the text."
+    },
+    {
+      "id": "VpiL_l4p3",
+      "label": "voltage times length, 1.5 um film, 10.5 um gap, 4.30 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10.5,
+        "lambda0": 4.3
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 25,
+      "measured_unc": 0.7,
+      "reference": "measured",
+      "simulated": 22.628556589492447,
+      "error_rel": -0.0948577364203021,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "VpiL_l4p5",
+      "label": "voltage times length, 1.5 um film, 10.5 um gap, 4.50 um wavelength",
+      "sim": "ln-on-sapphire-mzm-4um",
+      "params": {
+        "t_film": 1.5,
+        "t_slab": 0.58,
+        "w_top": 2.5,
+        "g": 10.5,
+        "lambda0": 4.5
+      },
+      "study": "std1",
+      "unit": "V*cm",
+      "measured": 28,
+      "measured_unc": 0.7,
+      "reference": "measured",
+      "simulated": 24.734504043580806,
+      "error_rel": -0.11662485558639979,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Narrow pass: -11.7 % against 12 %."
+    }
+  ],
+  "simple_formula": "Parallel-plate estimate with full overlap: 8.8 V cm at 10.5 um gap, 55 to 65 % too low everywhere. With the field of flat coplanar strips still 28 to 44 % too low. It misses all eleven.",
+  "known_issue": "All eleven pass, three of them with almost no margin, and the verdict rests on the chosen Pockels value: with the library value for 633 nm all eleven would miss. Three of the eleven are readings of the same device, which differ by 9 %. Not strictly blind: about 22 V cm was remembered before the run. No input was chosen to match it."
+}

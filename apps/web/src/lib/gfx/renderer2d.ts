@@ -523,8 +523,8 @@ export class Renderer2D {
 			gl.bindTexture(gl.TEXTURE_2D, this.regTex);
 			gl.uniform1i(u.uRegions!, 1);
 			gl.uniform1i(u.uUseMask!, L.regionMask ? 1 : 0);
-			if (L.regionMask) this.uploadMask(L.regionMask);
 			gl.activeTexture(gl.TEXTURE2);
+			if (L.regionMask) this.uploadMask(L.regionMask);
 			gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
 			gl.uniform1i(u.uMask!, 2);
 			gl.uniform1f(u.uWire!, L.wire ? 1 : 0);
@@ -537,10 +537,11 @@ export class Renderer2D {
 			gl.uniform1f(u.uOpacity!, L.opacity ?? 1);
 			// per-fragment element basis (DevLog-019) when the layer carries coefficients for this element count
 			let C = scalar && L.coef && L.coef.width * L.coef.height >= L.disp.nT * L.coef.K ? L.coef : null;
+			// unit 3 before a new coefficient texture is made: its upload would replace the mask on unit 2
+			gl.activeTexture(gl.TEXTURE3);
 			const ct = C ? this.coefTexture(C) : null;
 			if (!ct) C = null;
 			gl.uniform1i(u.uCoefOn!, C ? 1 : 0);
-			gl.activeTexture(gl.TEXTURE3);
 			gl.bindTexture(gl.TEXTURE_2D, ct ?? this.coefTexture(WARM_COEF));
 			gl.uniform1i(u.uCoef!, 3);
 			if (C) {

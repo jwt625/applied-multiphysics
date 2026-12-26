@@ -1,0 +1,259 @@
+# Eleven measured voltage-length products, one paper, one shared model. The targets change the film (t_film, t_slab, w_top), the
+# electrode gap g and the wavelength lambda0. Three of the eleven are readings of the same device.
+schema: amp-eval/0
+id: MEAS-010
+class: b
+title: 'Lithium niobate on sapphire modulators near 4 um: measured half-wave voltage times length'
+status: unvalidated
+untestable_reason: null
+physics: [electrostatics, optics-modes, coupled-eo]
+dimension: 2D
+units: SI
+source:
+  citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+  doi: 10.1038/s41467-026-69880-5
+  open_access: true
+  open_copy: {url: https://doi.org/10.1038/s41467-026-69880-5, licence: CC-BY-4.0}
+  note: All values are measured.
+geometry:
+  kind: analytic
+  spec:
+    thick_film: {film_um: 1.5, etch_um: 0.92, rib_top_width_um: 2.5, gap_um: [10, 10.5, 11, 12]}
+    thin_film: {film_um: 0.9, etch_um: 0.4, rib_top_width_um: 4, gap_um: [13.2, 15.6]}
+    side_wall_deg: 65
+    gold_um: 0.9
+    signal_width_um: 20
+    ground_width_um: 100
+    note: from the paper (p.2-3, p.7), except the electrode widths, which are assumed
+  symmetry: the second arm is the mirror image of the first
+materials:
+  lithium_niobate:
+    r_pm_V: {r13: 8, r22: 4.9, r33: 27.6, r51: 29}
+    eps_r: {across: 85.2, along: 28.7}
+    index: library (Zelmon 1997)
+    source: free crystal near 4 um; chosen before the run
+  sapphire: {eps_r: {across: 9.3, along: 11.5}, index: 'Malitson and Dodge 1972, valid to 5 um', source: 'c-plane, assumed'}
+bcs:
+  - {selection: signal electrode, type: terminal, value: 1, unit: V}
+  - {selection: both grounds, type: ground}
+  - {selection: outer box, type: zero-charge}
+  - {selection: optical window, type: pec}
+initial: null
+study: {type: eigen, n: 4, note: 'static field of 1 V, then the optical mode and its index change per volt'}
+spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, study: std1}
+references:
+  - id: VpiL_text
+    metric_id: VpiL_text
+    quantity: voltage times length, 1.5 um film, 10.5 um gap, 4.00 um wavelength (value from the text)
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 22.4
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'text: 28 V times 0.8 cm'
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: p.3 text, Fig. 3b
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    note: Pass at -11.1 % against 12 %. Same device as the two other values at 10.5 um and 4.0 um; three readings of one device are not three independent passes.
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10.5, lambda0: 4}, study: std1}
+  - id: VpiL_g10
+    metric_id: VpiL_g10
+    quantity: voltage times length, 1.5 um film, 10 um gap, 4.00 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 18.5
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3c
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10, lambda0: 4}, study: std1}
+  - id: VpiL_g10p5
+    metric_id: VpiL_g10p5
+    quantity: voltage times length, 1.5 um film, 10.5 um gap, 4.00 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 20.5
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3c
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    note: Same device as the value from the text (22.4 V cm); the two readings differ by 9 %.
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10.5, lambda0: 4}, study: std1}
+  - id: VpiL_g11
+    metric_id: VpiL_g11
+    quantity: voltage times length, 1.5 um film, 11 um gap, 4.00 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 21.5
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3c
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 11, lambda0: 4}, study: std1}
+  - id: VpiL_g12
+    metric_id: VpiL_g12
+    quantity: voltage times length, 1.5 um film, 12 um gap, 4.00 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 24
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3c
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 12, lambda0: 4}, study: std1}
+  - id: VpiL_thin_g13p2
+    metric_id: VpiL_thin_g13p2
+    quantity: voltage times length, 0.9 um film, 13.2 um gap, 4.00 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 31.4
+    unit: V*cm
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text; reading error not stated
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: p.3 text, Fig. 3c
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    note: Pass at -13.1 % against 15 %.
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 0.9, t_slab: 0.5, w_top: 4, g: 13.2, lambda0: 4}, study: std1}
+  - id: VpiL_thin_g15p6
+    metric_id: VpiL_thin_g15p6
+    quantity: voltage times length, 0.9 um film, 15.6 um gap, 4.00 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 36
+    unit: V*cm
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3c
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 0.9, t_slab: 0.5, w_top: 4, g: 15.6, lambda0: 4}, study: std1}
+  - id: VpiL_l3p95
+    metric_id: VpiL_l3p95
+    quantity: voltage times length, 1.5 um film, 10.5 um gap, 3.95 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 21
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.7 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3d
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10.5, lambda0: 3.95}, study: std1}
+  - id: VpiL_l4
+    metric_id: VpiL_l4
+    quantity: voltage times length, 1.5 um film, 10.5 um gap, 4.00 um wavelength (from the wavelength figure)
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 22.5
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.7 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3d
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    note: 'Narrow pass: -11.5 % against 12 %. Same device as the value from the text.'
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10.5, lambda0: 4}, study: std1}
+  - id: VpiL_l4p3
+    metric_id: VpiL_l4p3
+    quantity: voltage times length, 1.5 um film, 10.5 um gap, 4.30 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 25
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.7 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3d
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10.5, lambda0: 4.3}, study: std1}
+  - id: VpiL_l4p5
+    metric_id: VpiL_l4p5
+    quantity: voltage times length, 1.5 um film, 10.5 um gap, 4.50 um wavelength
+    definition: signal-to-ground voltage between a transmission maximum and the next minimum, times the length of one arm
+    value: 28
+    unit: V*cm
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.7 V cm
+    provenance:
+      citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nature Communications 17, 3050 (2026), doi 10.1038/s41467-026-69880-5
+      locator: Fig. 3d
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: VpiL_0}
+    note: 'Narrow pass: -11.7 % against 12 %.'
+    spec: {sim: sims/ln-on-sapphire-mzm-4um.yaml, params: {t_film: 1.5, t_slab: 0.58, w_top: 2.5, g: 10.5, lambda0: 4.5}, study: std1}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: One mesh refinement changes the result by +0.10 % (1.5 um film) and +0.08 % (0.9 um film); a larger optical window or a different static domain by less than 0.005 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: CC-BY-4.0; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: Pockels values and permittivity
+    assumption: r33 27.6 pm/V, free crystal; the library value for 633 nm (32.2 pm/V) would make all eleven miss
+  - {input: etch depth of the 1.5 um film, assumption: '0.92 um; the same page also says about 1 um, which raises the result by 7.9 %'}
+  - {input: level of the electrodes, assumption: on the etched slab; on the sapphire lowers the result by 2.4 to 3.5 %}
+  - {input: electrode widths, assumption: 'signal 20 um, grounds 100 um; 10 to 60 um changes the result by up to 1.5 %'}
+  - {input: sapphire orientation, assumption: c-plane; r-plane changes the result by up to 1.1 %}
+assumptions:
+  - Voltage from signal to ground, length of one arm, no extra factor of 2.
+  - Ribs centred in the gaps, straight electrode walls, ideal conductors for the static field.
+  - No conduction in film or sapphire at 100 kHz, no optical loss.
+notes:
+  - 'Not strictly blind: an unchecked memory of about 22 V cm existed before the run. No input was chosen to match it.'
+  - Ten of eleven values come out too low, by 2 to 13 %.
+  - 'Straight lines against the gap: 1.5 um film, slope 2.23 V cm per um simulated against 2.66 +/- 0.34 measured; 0.9 um film, 2.44 against 1.92 +/- 0.29, with an intercept that disagrees by 2.6 standard deviations.'
+  - 'The TE mode is picked by position: it is the mode with the highest index in every model here. The earlier run also checked that more than half of its field energy is TE; the runner cannot make that choice, so a change of mode order would show as a wrong voltage.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: 'Parallel-plate estimate with full overlap: 8.8 V cm at 10.5 um gap, 55 to 65 % too low everywhere. With the field of flat coplanar strips still 28 to 44 % too low. It misses all eleven.'
+  known_issue: 'All eleven pass, three of them with almost no margin, and the verdict rests on the chosen Pockels value: with the library value for 633 nm all eleven would miss. Three of the eleven are readings of the same device, which differ by 9 %. Not strictly blind: about 22 V cm was remembered before the run. No input was chosen to match it.'
+  unc: {VpiL_g10: 0.5, VpiL_g10p5: 0.5, VpiL_g11: 0.5, VpiL_g12: 0.5, VpiL_thin_g15p6: 0.5, VpiL_l3p95: 0.7, VpiL_l4: 0.7, VpiL_l4p3: 0.7, VpiL_l4p5: 0.7}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

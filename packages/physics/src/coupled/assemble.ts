@@ -232,7 +232,7 @@ export function solidConstraints(m: Mesh, model: SolidModel, bcs: readonly { typ
       for (let d = 0; d < dim; d++) span = Math.max(span, hi[d]! - lo[d]!);
       let axis = -1;
       for (let d = 0; d < dim; d++) if (hi[d]! - lo[d]! <= 1e-12 * span) axis = d;
-      if (axis < 0) throw new Error(`elastic: roller on ${b.select.join(', ')} needs a boundary normal to a coordinate axis`);
+      if (axis < 0) throw new Error(`elastic: roller on ${b.select.join(', ')} needs a boundary normal to a coordinate axis; opposite or perpendicular sides each need their own roller condition`);
       for (const v of ns) fixed[dim * v + axis] = 1;
     }
   }

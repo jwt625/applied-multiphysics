@@ -377,6 +377,9 @@ export class SpdSolver {
   private amgBuild: ((A: Csr & { val: Float64Array }) => Preconditioner) | undefined;
   lastIterations = 0;
   lastResidual = 0;
+  /** worst iteration count and relative residual over all solves of this object (AMG-PCG only) */
+  maxIterations = 0;
+  maxResidual = 0;
   rtol: number;
   /** AMG hierarchy sizes of the last factor() (AMG-PCG only) */
   get amgLevels(): { n: number; nnz: number }[] { return this.amg ? this.amg.levels : []; }
@@ -445,10 +448,17 @@ export class SpdSolver {
       for (let i = 0; i < n; i++) p[i] = z[i]! + be * p[i]!;
     }
     this.lastIterations = it; this.lastResidual = rn / bn;
+    this.maxIterations = Math.max(this.maxIterations, it); this.maxResidual = Math.max(this.maxResidual, rn / bn);
     if (this.rec) { this.rec.iterations = Math.max(this.rec.iterations ?? 0, it); this.rec.residual = Math.max(this.rec.residual ?? 0, rn / bn); }
     if (rn > this.rtol * bn * PCG_ACCEPT_FACTOR) throw new Error(`AMG-PCG did not converge: relres ${rn / bn} after ${it} iterations`);
     return x;
   }
+}
+
+/** Solution.stats entries of iterative solves: worst iteration count and relative residual (empty for direct solves). */
+export function pcgStats(...solvers: SpdSolver[]): { iterations?: number; residual?: number } {
+  const it = solvers.filter((s) => s.kind === 'amg-pcg');
+  return it.length ? { iterations: Math.max(...it.map((s) => s.maxIterations)), residual: Math.max(...it.map((s) => s.maxResidual)) } : {};
 }
 
 /**

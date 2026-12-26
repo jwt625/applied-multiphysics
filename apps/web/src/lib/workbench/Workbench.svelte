@@ -42,19 +42,25 @@
 	import { FOCUS, MIRROR } from '../play/heroes';
 	import Tip from '../ui/Tip.svelte';
 	import LibraryPicker from '../library/LibraryPicker.svelte';
-	import { LISTED_ENTRIES, listedIds } from '../library/catalog';
+	import { CATALOG, LISTED_ENTRIES, listedIds, withMeasured } from '../library/catalog';
+	import { pairedCases } from '../cases';
+	import { isMeasuredCase, loadRecord, type Loaded } from '../measured/files';
+	import type { MeasuredSummary } from '../measured/record';
 	import Plot1D from '../gfx/Plot1D.svelte';
 	import { setCameraPreset } from '../gfx/camera';
 	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
 	import type { TreeAction } from './Tree.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, editTarget, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
-	import { plotGroupForStudy } from '../state/study-results';
+	import { firstPlotForStudy, plotGroupForStudy } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
 
-	let { simId, share = '' }: { simId: string; share?: string } = $props();
+	let { simId, share = '', measured = {} }: { simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
+	const LIB_ENTRIES = $derived(withMeasured(LISTED_ENTRIES, measured));
+	/** result records of the open model when it is checked against measured data; undefined = it is not */
+	let records = $state.raw<Loaded[] | null | undefined>(undefined);
 
 	let s = $state.raw<Session | null>(null);
 	let walker = $state.raw<SchemaWalker | null>(null);
@@ -174,6 +180,9 @@
 					try { await sess.model.apply(decodeShare(share), 'from share URL'); appLog.info('applied the shared spec diff'); }
 					catch (e) { appLog.error(`share URL: ${(e as Error).message}`); }
 				}
+				// checked against measured data: the comparison is the first bottom tab, records load after the model shows
+				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
+				if (cases.length) { records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
 				s = sess;
 				void sess.buildMesh();
 			} catch (e) {
@@ -217,6 +226,7 @@
 	let seenSolved = 0;
 	/** study of the previous solve (null = the default run): a solve of another study shows a plot group of that study */
 	let lastSolved: string | null = null;
+	let solvedOnce = false;
 	$effect(() => {
 		const n = s?.solvedSeq ?? 0;
 		if (n <= seenSolved || !s) return;
@@ -224,7 +234,12 @@
 		mode = 'results';
 		const st = s.solvedStudy, data = s.model.data;
 		untrack(() => {
-			if (st !== lastSolved || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; pane = '2d'; } }
+			// checked against measured data: the first solve of a study opens the study's first plot, a line plot included
+			const g0 = records !== undefined && (!solvedOnce || st !== lastSolved) ? firstPlotForStudy(data, st) : null;
+			solvedOnce = true;
+			if (g0?.type === 'plot1d') { plot2d = plotGroupForStudy(data, st, null); show(g0.id, g0.type); }
+			else if (g0) show(g0.id, g0.type);
+			else if (st !== lastSolved || plot2d) { const g = plotGroupForStudy(data, st, plot2d); if (g !== plot2d) { plot2d = g; pane = '2d'; } }
 			lastSolved = st;
 		});
 	});
@@ -388,7 +403,7 @@
 	<div class="wb" bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {agentOpen ? eff.agent : 0}px; --cs: {agentOpen ? 3 : 0}px">
 		<div class="tb">
 			<a class="home" href={resolve('/')} data-tip="Example library (landing page)">amp</a>
-			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LISTED_ENTRIES} />
+			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves (results of the other studies show as not evaluated):\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}${s.solution ? `\nshown solution: ${s.solvedStudy ?? studies[0]?.id ?? 'N/A'}` : ''}`}>
@@ -398,7 +413,7 @@
 			<button disabled={!s || s.status === 'solving'} onclick={() => s?.buildMesh()} data-tip="Build the mesh (geometry and mesh edits re-mesh automatically)">Mesh</button>
 			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip={`Mesh and run the physics of study ${runStudyId ?? 'N/A'}`}>Compute</button>
 			<button disabled={!s || (s.status !== 'solving' && s.status !== 'meshing')} onclick={() => s?.cancel()} data-tip="Cancel the run">Cancel</button>
-			{#if s?.caseInfo}
+			{#if s?.caseInfo && records === undefined}
 				<label class="case" data-tip={`Fill properties that are N/A in the model with the sourced inputs of eval case ${s.caseInfo.id}:\n${s.caseInfo.materials}\n${s.caseFilled.length ? `last run used: ${s.caseFilled.join(', ')}` : 'last run used no case value (materials from the model)'}`}><input type="checkbox" bind:checked={s.useCase} /> N/A from {s.caseInfo.id}{s.caseFilled.length ? ` (${s.caseFilled.length} used)` : ''}</label>
 			{/if}
 			<span class="gap"></span>
@@ -410,7 +425,7 @@
 			{#if highlight.length}<button onclick={() => (highlight = [])} data-tip={`Clear the highlight: ${highlight.join(' ')}`}>Clear highlight</button>{/if}
 			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'}>{statusText}</span>
 			<div class="mob">
-				{#each ['tree', 'settings', 'graphics', 'bottom'] as const as p}<button class:on={mobilePane === p} onclick={() => (mobilePane = p)}>{p === 'bottom' ? 'log' : p}</button>{/each}
+				{#each ['tree', 'settings', 'graphics', 'bottom'] as const as p}<button class:on={mobilePane === p} onclick={() => (mobilePane = p)}>{p === 'bottom' ? (records === undefined ? 'log' : 'measured') : p}</button>{/each}
 			</div>
 		</div>
 		<div class="main" bind:clientWidth={mainW}>
@@ -465,7 +480,7 @@
 		</div>
 		<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => resize('bottom', px)} onreset={() => reset('bottom')} onend={save} />
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
-			{#if s}<Bottom {s} bind:tab={bottomTab} onjump={jump} {probes} step={gstep} onstep={(k) => { gstep = k; mode = 'results'; pane = '2d'; }} />{/if}
+			{#if s}<Bottom {s} bind:tab={bottomTab} onjump={jump} {probes} step={gstep} onstep={(k) => { gstep = k; mode = 'results'; pane = '2d'; }} measured={records} />{/if}
 		</section>
 	</div>
 {/if}
@@ -492,7 +507,7 @@
 	.ph { display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 	.ph.tabs { padding: 0; }
 	.ph.tabs button { border: 0; border-right: 1px solid var(--line); background: transparent; height: 23px; font-size: 11px; text-transform: uppercase; color: var(--ink-2); }
-	.ph.tabs button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+	.ph.tabs button.on { color: var(--ink); background: var(--sel); }
 	.pb { position: relative; min-height: 0; overflow: auto; }
 	.scroll { position: absolute; inset: 0; overflow: auto; }
 	.graphics { display: block; position: relative; }
@@ -512,8 +527,8 @@
 	@media (max-width: 760px) {
 		.wb { grid-template-rows: auto minmax(0, 1fr) 0 0; }
 		/* fixed height (same in the route shell) so the page does not shift after mount (audit M1) */
-		.tb { flex-wrap: wrap; align-content: flex-start; padding: 3px 6px; height: 84px; row-gap: 3px; }
-		.tb .case, .tb .agentb { display: none; }
+		.tb { flex-wrap: wrap; align-content: flex-start; padding: 3px 6px; min-height: 84px; row-gap: 3px; }
+		.tb .case, .tb .agentb, .tb .phys { display: none; }
 		.mob { display: flex; margin-left: 0; width: 100%; }
 		.mob button { flex: 1; }
 		.st { display: none; }

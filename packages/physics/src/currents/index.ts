@@ -19,7 +19,7 @@
 
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes, selectEntities } from '../common/mesh.ts';
-import { assembleCells, matVec, restrict, SpdSolver, cellOrder } from '../common/scalar.ts';
+import { assembleCells, matVec, restrict, pcgStats, SpdSolver, cellOrder } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { makeSolution, StageTimer, scalar, attachMesh, checkAbort } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode, q as qty } from '../common/ctx.ts';
@@ -193,7 +193,7 @@ export async function solveCurrents(p: CurrentsProblem): Promise<Solution & { V:
   });
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'currents', terminals: p.terminals.map((t) => t.id), n } }),
-    fields, scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind }, timer,
+    fields, scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...pcgStats(S) }, timer,
   });
   attachMesh(sol, m);
   return Object.assign(sol, { V, G, I, Vt });

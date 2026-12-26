@@ -14,6 +14,8 @@ import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 
 const own = { owner: '@amp/physics' } as const;
+/** Permittivity source of the 3D and axisymmetric wave eigen solvers (prepareRun binds it; absent = eps_r as stored). */
+const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ description: "Which value a library material gives: 'low-frequency' (default) its permittivity eps_r, 'optical' the square of its refractive index at the wavelength of the search frequency. An eps_r override always wins" });
 
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0',
@@ -32,11 +34,11 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'em-modes', ...own, dims: ['2d'], description: 'Full-vector waveguide modes (Nedelec + Lagrange); optional material loss, PML (leaky modes), bends, material dispersion in n_g',
     settings: EM_MODES_SETTINGS },
   { kind: 'physics', type: 'emw', ...own, dims: ['3d'], description: 'Electromagnetic eigenmodes, Nedelec order 1-2',
-    settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional() }) },
+    settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY }) },
   { kind: 'physics', type: 'acoustics', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Pressure acoustics eigenfrequencies; order 2 (default) = P2 on tet10 / tri6, order 1 = P1 / Q1 hex',
     settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional() }) },
   { kind: 'physics', type: 'emw-axisym', ...own, dims: ['2d-axisym'], description: 'Electromagnetic eigenmodes of a body of revolution, per azimuthal order m (meridional Nedelec + Lagrange); the 3D emw path stays available',
-    settings: z.strictObject({ azimuthal: z.array(z.number().int().min(0).max(64)).min(1), order: z.union([z.literal(1), z.literal(2)]).optional() }) },
+    settings: z.strictObject({ azimuthal: z.array(z.number().int().min(0).max(1000)).min(1), order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY }) },
   { kind: 'bc', type: 'pec', ...own, for: ['emw-axisym'], select: ['bnd'], description: 'Perfect electric conductor, n x E = 0 (meridional boundary)' },
   { kind: 'bc', type: 'terminal', ...own, for: ['electrostatics'], select: ['bnd'], description: 'Conductor surface; one row/column of the capacitance matrix' },
   { kind: 'bc', type: 'ground', ...own, for: ['electrostatics'], select: ['bnd'], description: 'V = 0' },
@@ -70,7 +72,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB'], scalars: ['W_m', 'L_<i>_<j>'] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
   emw: { fields: ['E', 'E_nodal'], scalars: ['f_<k>', 'Q_<k>'] },
-  'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>'] },
+  'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>', 'Q_<k>'] },
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)

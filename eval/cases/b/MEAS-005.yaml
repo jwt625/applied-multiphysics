@@ -1,0 +1,210 @@
+# Measured values, one paper, one shared model. The targets change only the frequency f; the ring radius enters when the
+# temperature response is turned into a noise density.
+schema: amp-eval/0
+id: MEAS-005
+class: b
+title: 'Silicon nitride ring, 1 THz mode spacing: measured frequency noise from thermal fluctuations, 0.1 to 10 MHz'
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, heat-transient]
+dimension: 2D
+units: SI
+source:
+  citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+  doi: 10.1103/PhysRevA.99.061801
+  open_access: true
+  open_copy: {url: 'https://arxiv.org/abs/1901.07112', note: 'free to read; arXiv non-exclusive distribution licence'}
+  note: All published values used here are measured, read from one figure.
+geometry:
+  kind: analytic
+  spec:
+    core_top_width_um: 2.0
+    core_height_um: 0.8
+    side_wall_deg: 80
+    oxide_under_core_um: 3
+    silicon_um: 200
+    model_width_um: 400
+    ring_radius_um: {1 THz: 23, 99 GHz: 237.5, 88 GHz: 267.5}
+    note: 'core size and wall angle read from an electron microscope image (Fig. 4b), where the ring is not named; 2.0 um is assumed for all rings; oxide thickness and silicon thickness are assumed; the radius of the 1 THz ring is stated, the other two are scaled from the mode spacing'
+  symmetry: 'ring taken as a straight guide; heat spreads about 1.6 um in the oxide at 0.1 MHz against a radius of 23 um'
+materials:
+  silicon_nitride: {k_W_mK: 30, rho_kg_m3: 3290, cp_J_kgK: 800, n: 1.996, dndT_1_K: 2.45e-5, source: Table I of the paper}
+  oxide: {k_W_mK: 1.38, rho_kg_m3: 2200, cp_J_kgK: 770, n: 1.4444232909003691, dndT_1_K: 1.0e-5, source: 'k and index at 1550 nm: library, thermal oxide; density and heat capacity: library, bulk fused silica; slope of the index: assumed, 0.8e-5 to 1.2e-5 changes the noise by under 0.5 %'}
+  silicon: {k_W_mK: 148, rho_kg_m3: 2329, cp_J_kgK: 713.9, source: 'library, 300 K'}
+bcs:
+  - {selection: bottom of the silicon, type: temperature, value: 300, unit: K}
+  - {selection: core and nearby oxide, type: heat-source, note: 'shape of the optical mode, oscillating at the noise frequency'}
+  - {selection: all other sides, type: insulation}
+initial: {T_K: 300}
+study: {type: transient, note: 'two periods of the oscillating heat, 96 steps per period'}
+spec: {sim: sims/sin-ring-thermal-noise.yaml, study: tr}
+references:
+  - id: noise_1THz_0p1MHz
+    metric_id: noise_1THz_0p1MHz
+    quantity: 'frequency noise of the 1 THz ring at 0.1 MHz'
+    definition: 'square root of the one-sided spectral density, Hz per square root of Hz'
+    value: 112
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 23, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 0.1}, study: tr}
+  - id: noise_1THz_1MHz
+    metric_id: noise_1THz_1MHz
+    quantity: 'frequency noise of the 1 THz ring at 1 MHz'
+    definition: 'square root of the one-sided spectral density, Hz per square root of Hz'
+    value: 45
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 23, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 1}, study: tr}
+  - id: noise_1THz_3MHz
+    metric_id: noise_1THz_3MHz
+    quantity: 'frequency noise of the 1 THz ring at 3 MHz'
+    definition: 'square root of the one-sided spectral density, Hz per square root of Hz'
+    value: 23
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 23, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 3}, study: tr}
+  - id: noise_1THz_10MHz
+    metric_id: noise_1THz_10MHz
+    quantity: 'frequency noise of the 1 THz ring at 10 MHz'
+    definition: 'square root of the one-sided spectral density, Hz per square root of Hz'
+    value: 12
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'read from the figure, +/-7 %; Fig. 3 of the paper spans about 12 to 19 here'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 23, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 10}, study: tr}
+  - id: noise_88GHz_0p1MHz
+    metric_id: noise_88GHz_0p1MHz
+    quantity: 'frequency noise of the 88 GHz ring at 0.1 MHz'
+    definition: 'as above'
+    value: 26.5
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 267.5, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    note: 'Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit.'
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 0.1}, study: tr}
+  - id: noise_88GHz_1MHz
+    metric_id: noise_88GHz_1MHz
+    quantity: 'frequency noise of the 88 GHz ring at 1 MHz'
+    definition: 'as above'
+    value: 9.9
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 267.5, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    note: 'Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit.'
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 1}, study: tr}
+  - id: noise_99GHz_0p1MHz
+    metric_id: noise_99GHz_0p1MHz
+    quantity: 'frequency noise of the 99 GHz ring at 0.1 MHz'
+    definition: 'as above'
+    value: 38
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 237.5, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    note: 'Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit.'
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 0.1}, study: tr}
+  - id: noise_99GHz_1MHz
+    metric_id: noise_99GHz_1MHz
+    quantity: 'frequency noise of the 99 GHz ring at 1 MHz'
+    definition: 'as above'
+    value: 11.3
+    unit: 'Hz^0.5'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'read from the figure, +/-7 %'
+    provenance:
+      citation: 'G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019), doi 10.1103/PhysRevA.99.061801; read as arXiv 1901.07112'
+      locator: 'Fig. 4, p.4'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'c0/lam * n*dn / (n^2*nc + nox^2*no + (2*pi*sx*sy - nc - no)) * sqrt(4*kB*T0^2/(2*pi*R) * (rc0 + ro0 - 2*(rc1 + ro1) + rc2 + ro2)/4/Q0)', terms: {c0: {value: 299792458, unit: m/s}, lam: {value: 1.55, unit: um}, kB: {value: 1.380649e-23, unit: J/K}, T0: {value: 300, unit: K}, R: {value: 237.5, unit: um}, Q0: {value: 1.0e+12, unit: W/m^3}, n: {value: 1.996, unit: '1'}, dn: {value: 2.45e-5, unit: 1/K}, nox: {value: 1.4444232909003691, unit: '1'}, sx: {value: 0.41035, unit: um}, sy: {value: 0.22270, unit: um}, rc0: {kind: result, node: resp_core, step: 0}, ro0: {kind: result, node: resp_oxide, step: 0}, rc1: {kind: result, node: resp_core, step: 1}, ro1: {kind: result, node: resp_oxide, step: 1}, rc2: {kind: result, node: resp_core, step: 2}, ro2: {kind: result, node: resp_oxide, step: 2}, nc: {kind: result, node: norm_core}, no: {kind: result, node: norm_oxide}}}
+    note: 'Reported only: the core width of this ring is not stated in the paper. The tolerance shown is not a limit.'
+    spec: {sim: sims/sin-ring-thermal-noise.yaml, params: {f: 1}, study: tr}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh. Checked on 2026-12-26: half the element size changes the noise by under 0.01 %; twice the periods with half the time step changes it by up to 0.3 %. The limit is 30 %.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: arXiv non-exclusive distribution licence; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: core width of each ring, assumption: '2.0 um for all; for the 1 THz ring 1.5 um raises the noise by 4 to 16 % and makes the 0.1 MHz point miss, 3 um lowers it by 13 to 17 %'}
+  - {input: heat conductivity of the nitride film, assumption: '30 W/(m K) as in the paper; 2 W/(m K) makes the 0.1 MHz point miss'}
+  - {input: oxide thickness, assumption: '3 um under the core; 2 to 4 um changes the noise by up to 3 %'}
+  - {input: one-sided or two-sided density in the figure, assumption: 'one-sided; two-sided would lower the calculated values by 29 % and make the 1 MHz point miss'}
+  - {input: polarisation, assumption: 'TE; TM lowers the noise by 3 to 9 %'}
+  - {input: chip temperature, assumption: 300 K}
+assumptions:
+  - Straight guide, no heat into the air, base of the silicon at a fixed temperature, no noise from thermal expansion or absorbed light.
+  - 'The mode intensity is a two-dimensional Gaussian with the rms half widths (0.410 and 0.223 um) and centre height (0.377 um) of the mode calculated for the same cross-section. The earlier run used the calculated mode itself.'
+notes:
+  - 'Method: heat with the shape of the mode oscillates at frequency f. The part of the mode-weighted temperature in phase with the heat is the real part of the thermal impedance, Re Z. The one-sided noise density of the weighted temperature is 4 kB T^2 Re Z (fluctuation-dissipation theorem), and the index slope of each material turns it into a frequency. Re Z is read at three times half a period apart and averaged, which removes most of the switch-on transient.'
+  - 'Difference from the earlier run: that one used the calculated mode profile and transformed a step response into a spectrum, which the runner cannot do. It gave 131.9, 42.3, 23.0 and 13.0 at 0.1, 1, 3 and 10 MHz; this case gives 131.3, 42.2, 23.1 and 13.4, with the same verdicts.'
+  - 'Simple formula: a published closed formula for a ring does not pass. It misses three of the four points (+43 to +108 %) with the half height of the mode in its time constant, and two with the half width; the paper does not define which. This is a solver test.'
+  - 'The 30 % limit is loose: reading error 7 %, scatter with probe power about 10 %, and unknown width, oxide thickness and film properties for the rest. A Gaussian in uniform oxide passes it at 10 MHz.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: 'A published closed formula for a ring does not pass: it misses three of the four points (+43 to +108 %) with the half height of the mode in its time constant, and two with the half width; the paper does not say which one is meant.'
+  known_issue: 'The 30 % limit is loose, because the width of the ring, the oxide thickness and the film properties are not all known.'
+  unc: {noise_1THz_0p1MHz: 7.8, noise_1THz_1MHz: 3.2, noise_1THz_3MHz: 1.6, noise_1THz_10MHz: 0.84, noise_88GHz_0p1MHz: 1.9, noise_88GHz_1MHz: 0.69, noise_99GHz_0p1MHz: 2.7, noise_99GHz_1MHz: 0.79}   # 7 % reading error
+tags: [measured-paper, solver-test]
+created: '2026-12-26'
+updated: '2026-12-26'

@@ -204,7 +204,7 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
     timer,
   });
   attachMesh(solution, p.mesh);
-  const notes = [...(p.notes ?? []), ...(p.transform ? (res.warnings as string[]).map((w) => `em-modes: ${w}`) : [])];
+  const notes = [...(p.notes ?? []), ...(res.warnings as string[]).map((w) => `em-modes: ${w}`)];
   if (notes.length) (solution as Solution & { notes?: string[] }).notes = notes;
   p.progress?.('done', 1);
   return { solution, result: res, model };
@@ -283,12 +283,16 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
   // permittivity per domain index from materials (property n -> eps = n^2, else eps_r)
   const nDom = mesh.entities.domains.length;
   const eps: Array<DomainEps | undefined> = new Array(nDom).fill(undefined);
+  const epsNotes: string[] = [];
   const activeDoms = new Set(selectEntities(mesh.entities, 'domains', (ph.select ?? []) as string[]));
   for (const m of spec.materials ?? []) {
     const props = ctx.materials[m.id];
     if (!props) continue;
     const doms = selectEntities(mesh.entities, 'domains', m.select);
     const e = props.n !== undefined ? props.n * props.n : props.eps_r;
+    const ref = (m as { ref?: string }).ref, ov = ((m as { override?: AnyRec }).override ?? {}) as AnyRec;
+    if (ref && props.n === undefined && props['n.perp'] === undefined && props.eps_r !== undefined && !('eps_r' in ov) && doms.some((d) => activeDoms.has(d)))
+      epsNotes.push(`em-modes: material '${m.id}' (${ref}) has no refractive index at this wavelength and temperature; its library permittivity ${props.eps_r}, a low-frequency value, was used instead`);
     if (e === undefined || !Number.isFinite(e)) {
       // uniaxial index (n.perp, n.par; DevLog-032) with a crystal orientation from settings.crystals
       if (props['n.perp'] === undefined || props['n.par'] === undefined) continue;
@@ -310,7 +314,7 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
   for (const d of active) if (eps[d] === undefined) throw new Error(`em-modes: domain ${mesh.entities.domains[d]!.id} has no n / eps_r in RunContext.materials`);
   // DevLog-043 options (all off unless set): loss, dispersion, pml, bend
   const set = (ph.settings ?? {}) as AnyRec;
-  const notes: string[] = [];
+  const notes: string[] = [...epsNotes];
   const matsIn = (spec.materials ?? []).map((m) => ({ m, props: ctx.materials[m.id], doms: selectEntities(mesh.entities, 'domains', m.select).filter((d) => active.has(d)) }))
     .filter((r) => r.props && r.doms.length);
   let epsIm: DomainEps[] | undefined;
@@ -390,7 +394,10 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
         used.push(`${m.id} (n.perp ${P['n.perp']}, n.par ${P['n.par']}, dn/dlambda perp ${dp}, par ${de} 1/m)`);
       } else missing.push(`${m.id} (no n: eps_r-only materials have no dispersion data)`);
     }
-    if (missing.length) throw new Error(`em-modes dispersion: no dn/dlambda for material(s) ${missing.join(', ')} (settings.dispersion.dndlambda.<material> in 1/m, or a library dn_dlambda); no default is assumed`);
+    // the reason the library gave (e.g. a temperature that was not stated) sits in the preparation notes
+    const ids = missing.map((x) => x.split(' ')[0]!);
+    const why = ((ctx as { notes?: string[] }).notes ?? []).filter((x) => ids.some((id) => x.startsWith(`materials.${id} `)) && /\)\.(n|dn_dlambda)(\.(perp|par))?: /.test(x));
+    if (missing.length) throw new Error(`em-modes dispersion: no dn/dlambda for material(s) ${missing.join(', ')}${why.length ? ` [${why.join('; ')}]` : ''} (settings.dispersion.dndlambda.<material> in 1/m, or a library dn_dlambda); no default is assumed`);
     epsG = g.map((e) => e ?? 1);
     if (gIm) epsGIm = gIm;
     if (used.length) notes.push(`em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = ${lam} m for ${used.join('; ')}`);

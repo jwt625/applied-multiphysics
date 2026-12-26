@@ -1,0 +1,321 @@
+# Measured panel height range after each of five build-up layers, one paper, one shared model. The panel is calculated as a sum
+# of temperature steps; the steps change the number of films present and the two temperatures.
+schema: amp-eval/0
+id: MEAS-007
+class: b
+title: 'Glass panel, 100 mm square, with films on one side: measured warpage after one to five dielectric layers'
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, solid-thermal-stress]
+dimension: 3D
+units: SI
+source:
+  citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers, IEEE ECTC 2026, pp. 610-617, doi 10.1109/ECTC51846.2026.00103'
+  doi: 10.1109/ECTC51846.2026.00103
+  open_access: false
+  note: The five height ranges are measured.
+geometry:
+  kind: analytic
+  spec:
+    panel_mm: [100, 100]
+    glass_mm: 1.1
+    dielectric_um: 15
+    copper_um: 7
+    order: 'dielectric first, then copper and dielectric in turn; dielectric layer n lies on n - 1 copper layers'
+    note: design values from the paper (p.2-3)
+  symmetry: 'quarter plate, mirror planes x = 0 and y = 0'
+materials:
+  glass: {E_GPa: 77, nu: 0.22, alpha_ppm_K: 3.8, source: 'Table II, p.4'}
+  dielectric: {E_GPa: 13, nu: 0.29, alpha_ppm_K: {below_150_degC: 20, above_150_degC: 49}, source: 'Table II, p.4'}
+  copper: {E_GPa: 121.3, nu: 0.3, alpha_ppm_K: 17.1, source: 'Table II, p.4'}
+  heat_conductivity: {k_W_mK: 1, source: 'filler, because the temperature is uniform; nothing here comes from the library'}
+bcs:
+  - {selection: 'x = 0 and y = 0', type: roller}
+  - {selection: centre of the glass bottom, type: fixed}
+  - {selection: whole panel, type: temperature, note: 'uniform; steps between 180, 66.5 and 25 degC'}
+initial: null
+study: {type: stationary, note: 'one linear elastic solution per temperature step, thirteen steps'}
+spec: {sim: sims/glass-panel-buildup-step.yaml, params: {n_films: 1}, study: std1}
+references:
+  - id: warpage_1
+    metric_id: warpage_1
+    quantity: 'height range of the panel after dielectric layer 1'
+    definition: 'maximum minus minimum height over the panel at room temperature, optical height map'
+    value: 88.0
+    unit: 'um'
+    tolerance: {rel: 0.35, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'table; the paper states no uncertainty'
+    provenance:
+      citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers, IEEE ECTC 2026, pp. 610-617, doi 10.1109/ECTC51846.2026.00103'
+      locator: 'Table I, p.3'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'a', targets: {a: step_1films_room}}
+    note: 'Narrow pass: +33 % against 35 %. No copper is present here, so the dielectric, the glass or the measurement is the cause.'
+  - id: warpage_2
+    metric_id: warpage_2
+    quantity: 'height range of the panel after dielectric layer 2'
+    definition: 'maximum minus minimum height over the panel at room temperature, optical height map'
+    value: 238.0
+    unit: 'um'
+    tolerance: {rel: 0.35, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'table; the paper states no uncertainty'
+    provenance:
+      citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers, IEEE ECTC 2026, pp. 610-617, doi 10.1109/ECTC51846.2026.00103'
+      locator: 'Table I, p.3'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'a + b + c', targets: {a: step_1films_cool, b: step_2films_heat, c: step_3films_room}}
+    note: 'Narrow pass: +30 % against 35 %.'
+  - id: warpage_3
+    metric_id: warpage_3
+    quantity: 'height range of the panel after dielectric layer 3'
+    definition: 'maximum minus minimum height over the panel at room temperature, optical height map'
+    value: 566.4
+    unit: 'um'
+    tolerance: {rel: 0.35, after: finest}
+    basis: P
+    form: paper_measured
+    gate: false
+    extraction: 'table; the paper states no uncertainty'
+    provenance:
+      citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers, IEEE ECTC 2026, pp. 610-617, doi 10.1109/ECTC51846.2026.00103'
+      locator: 'Table I, p.3'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'a + b + c + d + e', targets: {a: step_1films_cool, b: step_2films_heat, c: step_3films_cool, d: step_4films_heat, e: step_5films_room}}
+    note: 'Reported only: the paper states trapped air bubbles from the third layer on. The tolerance shown is not a limit.'
+  - id: warpage_4
+    metric_id: warpage_4
+    quantity: 'height range of the panel after dielectric layer 4'
+    definition: 'maximum minus minimum height over the panel at room temperature, optical height map'
+    value: 638.0
+    unit: 'um'
+    tolerance: {rel: 0.35, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'table; the paper states no uncertainty'
+    provenance:
+      citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers, IEEE ECTC 2026, pp. 610-617, doi 10.1109/ECTC51846.2026.00103'
+      locator: 'Table I, p.3'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'a + b + c + d + e + f + g', targets: {a: step_1films_cool, b: step_2films_heat, c: step_3films_cool, d: step_4films_heat, e: step_5films_cool, f: step_6films_heat, g: step_7films_room}}
+    note: 'Pass at +2.9 %; loose limit.'
+  - id: warpage_5
+    metric_id: warpage_5
+    quantity: 'height range of the panel after dielectric layer 5'
+    definition: 'maximum minus minimum height over the panel at room temperature, optical height map'
+    value: 773.6
+    unit: 'um'
+    tolerance: {rel: 0.35, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: 'table; the paper states no uncertainty'
+    provenance:
+      citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers, IEEE ECTC 2026, pp. 610-617, doi 10.1109/ECTC51846.2026.00103'
+      locator: 'Table I, p.3'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: 'a + b + c + d + e + f + g + h + i', targets: {a: step_1films_cool, b: step_2films_heat, c: step_3films_cool, d: step_4films_heat, e: step_5films_cool, f: step_6films_heat, g: step_7films_cool, h: step_8films_heat, i: step_9films_room}}
+    note: 'Pass at +5.2 %; loose limit.'
+  - id: step_1films_cool
+    metric_id: step_1films_cool
+    quantity: 'corner height change, 1 film on the glass, 180 to 66.5 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 339.65, n_films: 1}, study: std1}
+  - id: step_2films_heat
+    metric_id: step_2films_heat
+    quantity: 'corner height change, 2 films on the glass, 66.5 to 180 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is negative.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 339.65, T_to: 453.15, n_films: 2}, study: std1}
+  - id: step_3films_cool
+    metric_id: step_3films_cool
+    quantity: 'corner height change, 3 films on the glass, 180 to 66.5 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 339.65, n_films: 3}, study: std1}
+  - id: step_4films_heat
+    metric_id: step_4films_heat
+    quantity: 'corner height change, 4 films on the glass, 66.5 to 180 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is negative.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 339.65, T_to: 453.15, n_films: 4}, study: std1}
+  - id: step_5films_cool
+    metric_id: step_5films_cool
+    quantity: 'corner height change, 5 films on the glass, 180 to 66.5 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 339.65, n_films: 5}, study: std1}
+  - id: step_6films_heat
+    metric_id: step_6films_heat
+    quantity: 'corner height change, 6 films on the glass, 66.5 to 180 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is negative.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 339.65, T_to: 453.15, n_films: 6}, study: std1}
+  - id: step_7films_cool
+    metric_id: step_7films_cool
+    quantity: 'corner height change, 7 films on the glass, 180 to 66.5 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 339.65, n_films: 7}, study: std1}
+  - id: step_8films_heat
+    metric_id: step_8films_heat
+    quantity: 'corner height change, 8 films on the glass, 66.5 to 180 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is negative.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 339.65, T_to: 453.15, n_films: 8}, study: std1}
+  - id: step_1films_room
+    metric_id: step_1films_room
+    quantity: 'corner height change, 1 film on the glass, 180 to 25 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 298.15, n_films: 1}, study: std1}
+  - id: step_3films_room
+    metric_id: step_3films_room
+    quantity: 'corner height change, 3 films on the glass, 180 to 25 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 298.15, n_films: 3}, study: std1}
+  - id: step_5films_room
+    metric_id: step_5films_room
+    quantity: 'corner height change, 5 films on the glass, 180 to 25 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 298.15, n_films: 5}, study: std1}
+  - id: step_7films_room
+    metric_id: step_7films_room
+    quantity: 'corner height change, 7 films on the glass, 180 to 25 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 298.15, n_films: 7}, study: std1}
+  - id: step_9films_room
+    metric_id: step_9films_room
+    quantity: 'corner height change, 9 films on the glass, 180 to 25 degC'
+    value: null
+    unit: 'um'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 2, point: [0.05, 0.05, 0]}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/glass-panel-buildup-step.yaml, params: {T_from: 453.15, T_to: 298.15, n_films: 9}, study: std1}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Coarsest mesh, 20 mm cells. Earlier runs with 20, 10 and 5 mm cells: 117.03, 117.01 and 117.00 um after one layer, 813.56, 813.43 and 813.33 um after five; this mesh is within 0.03 % of the finest at every layer. Twice the cells through every layer changes the result by under 0.005 %. The limit is 35 %.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: IEEE copyright; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: true thickness of each film, assumption: 'nominal; the thinnest films the paper allows for lower the warpage by 34 to 40 %'}
+  - {input: stress in the copper after reheating, assumption: 'elastic; copper held at its yield stress would make layers 2 and 5 miss'}
+  - {input: temperature at which the dielectric is free of stress, assumption: '180 degC; 150 degC lowers the warpage by 27 to 40 %'}
+  - {input: room temperature, assumption: '25 degC; 20 degC makes layers 1 and 2 miss'}
+  - {input: flatness of the bare glass, assumption: flat}
+  - {input: support of the panel during the height measurement, assumption: free plate without gravity}
+assumptions:
+  - Linear elastic films, full copper sheets, small deflection, no relaxation or cure shrinkage of the dielectric.
+  - 'Dielectric is free of stress at 180 degC and copper at 66.5 degC. Each new film is added free of stress, and the steps are summed, which is exact for linear elasticity.'
+  - The height range is the height of the corner above the centre on the glass bottom; the panel bends close to a spherical cap.
+notes:
+  - 'Simple formula: the multilayer plate formula with equal stress in both directions gives the same answers within 0.04 % and the same verdicts. This is a test of the inputs, not of the solver.'
+  - 'The 35 % limit is loose. It is about as wide as the effect of one wrong input, so a pass is weak evidence.'
+  - 'Good agreement at layers 4 and 5 can come from errors that cancel: elastic copper gives too little warpage; full copper sheets, small deflection and no relaxation give too much.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged; only the mesh is coarser.
+x-measured:
+  simple_formula: 'The multilayer plate formula with equal stress in both directions gives the same answers within 0.04 % and the same verdicts. This case checks the inputs, not the solver.'
+  known_issue: 'The 35 % limit is loose, about as wide as the effect of one wrong input, so a pass is weak evidence. Layers 1 and 2 pass narrowly.'
+tags: [measured-paper, input-test]
+created: '2026-12-26'
+updated: '2026-12-26'

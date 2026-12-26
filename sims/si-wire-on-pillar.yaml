@@ -1,0 +1,61 @@
+# Silicon wire on a narrow oxide pillar: mechanical modes of the cross-section. Geometry and crystal stiffness from
+# R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, "Interaction between light and highly confined hypersound in a silicon
+# photonic nanowire", Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11, read as arXiv 1407.4977v1: wire height
+# 230 nm and pillar width 15 nm (p.2, Fig. 1c), stiffness (Methods, p.5), wire along a [110] crystal direction. Assumed: pillar
+# height 100 nm (50 to 200 nm moves the frequency by +0.2 to -0.23 %), vertical side walls, no loss, pillar clamped at its base.
+# The mode seen in the experiment is the width-breathing vibration, the sixth lowest frequency (solid.f_5) at widths of 364 to
+# 501 nm; look at it again after a large change of size. The electrostatics part is there only because a rotated crystal
+# stiffness is entered through the piezoelectric coupling; it has no effect on the frequencies.
+schema: amp-spec/0
+id: si-wire-on-pillar
+title: Silicon wire on an oxide pillar, vibration modes
+description: Cross-section of a suspended silicon wire on a thin oxide pillar; frequency of the width-breathing vibration that couples to light in forward Brillouin scattering.
+params:
+  w: {value: 454, unit: nm, description: wire width at mid-height}
+  h: {value: 230, unit: nm, description: wire height}
+  wp: {value: 15, unit: nm, description: pillar width}
+  hp: {value: 100, unit: nm, description: pillar height (assumed)}
+  ins: {value: 0, unit: nm, description: 'side-wall slant, half the width difference between mid-height and top; 0 = vertical'}
+  v_plate: {value: 'sqrt(((166 + 64 + 2*79)/2 - 64^2/166)*1e9[Pa]/2329[kg/m^3])', description: 'sound speed across the wire in the thin-plate formula, from the stiffness and density used here'}
+  f_shift: {value: v_plate/(2*w), description: frequency around which modes are searched (thin-plate formula)}
+geometry:
+  dim: 2
+  features:
+    - {id: wire, type: polygon, settings: {points: [[-w/2 - ins, 0 nm], [w/2 + ins, 0 nm], [w/2 - ins, h], [-w/2 + ins, h]]}}
+    - {id: pillar, type: rect, settings: {size: [wp, hp], center: [0 nm, -hp/2]}}
+materials:
+  - {id: Si, ref: materials/silicon, override: {C: {symmetry: cubic, unit: GPa, components: {C11: 166, C12: 64, C44: 79}}, eps_r: 1}, select: ['dom:wire']}
+  - {id: Ox, ref: materials/fused-silica, override: {eps_r: 1}, select: ['dom:pillar']}
+physics:
+  - {id: solid, type: elastic, select: ['dom:wire', 'dom:pillar'], settings: {model: plane-strain}, bcs: [{id: base, type: fixed, select: ['bnd:pillar.bottom']}]}
+  - {id: es, type: electrostatics, select: ['dom:wire'], bcs: [{id: gnd, type: ground, select: ['bnd:wire.e2']}]}
+couplings: [{id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: {value: [3.141592653589793, 1.5707963267948966, 2.356194490192345], unit: '1'}}}]
+mesh: {size: {hmax: 40 nm, grading: 0.3}, refine: [{select: ['dom:pillar'], h: wp/3}]}
+studies: [{id: eig, type: eigen, physics: [solid, es], settings: {nModes: 20, shift: f_shift}}]
+results:
+  datasets:
+    - {id: sol_eig, type: solution, data: eig}
+  evaluations:
+    - id: ev_f
+      data: sol_eig
+      steps: first
+      items:
+        - {id: f_breathing, type: global, expr: solid.f_5, unit: GHz, label: width-breathing vibration (sixth lowest frequency)}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: u_mode
+      type: plot2d
+      data: sol_eig
+      steps: [5]
+      items:
+        - {id: ux_surf, type: surface, expr: solid.u.x, unit: nm}
+provenance:
+  values:
+    params.w: {basis: paper_model_input, source: 'Van Laer 2015, Fig. 3b (364, 412, 454 and 501 nm measured)', date: '2026-12-26'}
+    params.h: {basis: paper_model_input, source: 'Van Laer 2015, p.2', date: '2026-12-26'}
+    params.wp: {basis: paper_model_input, source: 'Van Laer 2015, p.2 and Fig. 1c', date: '2026-12-26'}
+    params.hp: {basis: user, date: '2026-12-26', note: assumption; not given in the paper}
+    params.f_shift: {basis: derived, source: 'thin-plate formula sqrt(C / rho) / (2 w)', date: '2026-12-26', note: search frequency only}
+    materials.Si.override.C: {basis: paper_model_input, source: 'Van Laer 2015, Methods p.5', date: '2026-12-26'}
+# eval: [MEAS-004]

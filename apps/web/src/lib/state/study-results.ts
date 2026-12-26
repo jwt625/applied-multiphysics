@@ -36,6 +36,20 @@ export function headlineSplit(data: unknown, solved: string | null | undefined):
 }
 
 /**
+ * First enabled plot group (2D, 3D or 1D, in the order of the model) that reads the solved study, or null. Models
+ * checked against measured data list the plot of the measured quantity, or the closest field, first.
+ */
+export function firstPlotForStudy(data: unknown, solved: string | null | undefined): { id: string; type: string } | null {
+	const studies = new Set(runStudies(data, solved));
+	const reads = (id: unknown) => { const st = datasetStudy(data, id); return st !== null && studies.has(st); };
+	for (const g of arr(isObj(data) && isObj(data.results) ? data.results.plots : undefined)) {
+		if (g.enabled === false || typeof g.id !== 'string') continue;
+		if (reads(g.data) || (g.type === 'plot1d' && arr(g.items).some((i) => reads(i.data)))) return { id: g.id, type: String(g.type) };
+	}
+	return null;
+}
+
+/**
  * Plot group to show after a solve of `solved`: the current one when it reads a study the run answers for (or reads
  * no study); else the first enabled 2D / 3D group that does; else null (the quick view of the solution).
  */

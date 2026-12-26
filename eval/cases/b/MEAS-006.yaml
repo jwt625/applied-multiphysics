@@ -1,0 +1,165 @@
+# Two measured loss differences and two values calculated by the authors, one paper, one shared model. The targets change the
+# rib width, the oxide thickness and the index at which the search starts.
+schema: amp-eval/0
+id: MEAS-006
+class: b
+title: 'Lithium niobate rib on 1 and 2 um of oxide: leakage of light into the lithium niobate substrate'
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: 'L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019), doi 10.1364/OE.27.009794; read as arXiv 1903.07567'
+  doi: 10.1364/OE.27.009794
+  open_access: true
+  open_copy: {url: 'https://arxiv.org/abs/1903.07567', note: 'free to read; arXiv non-exclusive distribution licence'}
+  note: The two loss differences are measured; the two leakage values at 1 um oxide are calculated by the authors.
+geometry:
+  kind: analytic
+  spec:
+    rib_width_um: [1, 2]
+    film_nm: 500
+    etch_depth_nm: 300
+    buried_oxide_um: [1, 2]
+    window_half_width_um: 3
+    window_above_film_bottom_um: 1.5
+    substrate_in_window_um: 0.8
+    absorbing_layer_um: {side_and_bottom: 1.5, top: 1}
+    note: 'sizes from the paper (Fig. 2a, Table 1); window and absorbing layers are modelling choices'
+  symmetry: 'mirror plane x = 0, conducting wall; half cross-section'
+materials:
+  lithium_niobate: {n_ordinary: 2.2111110086535737, n_extraordinary: 2.1375596497855565, source: 'library, congruent crystal at 1550 nm (Zelmon 1997)'}
+  oxide: {n: 1.4444232909003691, source: 'library, thermal oxide at 1550 nm (Malitson 1965)'}
+  air: {n: 1.0002732603157674, source: 'library, 1550 nm (Ciddor 1996)'}
+bcs:
+  - {selection: 'x = 0', type: pec}
+  - {selection: outer sides, type: pml, note: absorbing layers on all four sides of the full section}
+  - {selection: outside of the absorbing layers, type: pec}
+initial: null
+study: {type: eigen, n: 6, note: 'complex modes at 1550 nm; Y-cut film, light along the crystal Z axis; the guided mode is the one with the lowest loss of the six nearest'}
+spec: {sim: sims/ln-rib-substrate-leakage.yaml, params: {neff_guess: 1.871827}, study: modes}
+references:
+  - id: loss_difference_w1
+    metric_id: loss_difference_w1
+    quantity: 'loss with 1 um oxide minus loss with 2 um oxide, 1 um wide rib'
+    definition: 'difference of two measured losses, taken from racetracks of several lengths'
+    value: 2.23
+    unit: 'dB/cm'
+    tolerance: {rule: {type: range, range: [0.892, 5.575], note: factor of 2.5 either way}}
+    basis: P
+    form: paper_measured
+    extraction: 'table; uncertainty 0.5 dB/cm from the table errors'
+    provenance:
+      citation: 'L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019), doi 10.1364/OE.27.009794; read as arXiv 1903.07567'
+      locator: 'Table 1'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: a - b, targets: {a: loss_w1_oxide1, b: loss_w1_oxide2}}
+    note: 'Pass at +22 %; loose limit, a factor of 2.5 either way.'
+  - id: loss_w1_oxide1
+    metric_id: loss_w1_oxide1
+    quantity: 'leakage calculated by the authors, 1 um oxide, 1 um wide rib'
+    definition: 'calculated loss of a straight guide into the substrate'
+    value: 2.5
+    unit: 'dB/cm'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_sim
+    extraction: 'contour plot, read as 2 to 3 dB/cm'
+    provenance:
+      citation: 'L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019), doi 10.1364/OE.27.009794; read as arXiv 1903.07567'
+      locator: 'Fig. 2(c)'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'min(a, b, c, d, e, f)', terms: {a: {kind: scalar, name: lossDbPerM_0}, b: {kind: scalar, name: lossDbPerM_1}, c: {kind: scalar, name: lossDbPerM_2}, d: {kind: scalar, name: lossDbPerM_3}, e: {kind: scalar, name: lossDbPerM_4}, f: {kind: scalar, name: lossDbPerM_5}}}
+    note: 'Not a measurement; comparison of two models. A second reading of the plot gives about 3 dB/cm; the verdict is the same.'
+    spec: {sim: sims/ln-rib-substrate-leakage.yaml, params: {w_rib: 1, t_box: 1, neff_guess: 1.871827}, study: modes}
+  - id: loss_w1_oxide2
+    metric_id: loss_w1_oxide2
+    quantity: 'leakage with 2 um oxide, 1 um wide rib'
+    value: null
+    unit: 'dB/cm'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 'min(a, b, c, d, e, f)', terms: {a: {kind: scalar, name: lossDbPerM_0}, b: {kind: scalar, name: lossDbPerM_1}, c: {kind: scalar, name: lossDbPerM_2}, d: {kind: scalar, name: lossDbPerM_3}, e: {kind: scalar, name: lossDbPerM_4}, f: {kind: scalar, name: lossDbPerM_5}}}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/ln-rib-substrate-leakage.yaml, params: {w_rib: 1, t_box: 2, neff_guess: 1.871827}, study: modes}
+  - id: loss_difference_w2
+    metric_id: loss_difference_w2
+    quantity: 'loss with 1 um oxide minus loss with 2 um oxide, 2 um wide rib'
+    definition: 'difference of two measured losses, taken from racetracks of several lengths'
+    value: 1.48
+    unit: 'dB/cm'
+    tolerance: {rule: {type: range, range: [0.592, 3.7], note: factor of 2.5 either way}}
+    basis: P
+    form: paper_measured
+    extraction: 'table; uncertainty 0.4 dB/cm from the table errors'
+    provenance:
+      citation: 'L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019), doi 10.1364/OE.27.009794; read as arXiv 1903.07567'
+      locator: 'Table 1'
+      accessed: '2026-12-26'
+    extract: {kind: combine, expr: a - b, targets: {a: loss_w2_oxide1, b: loss_w2_oxide2}}
+    note: 'Pass at -31 %; loose limit, a factor of 2.5 either way. A uniform film without a rib also passes.'
+  - id: loss_w2_oxide1
+    metric_id: loss_w2_oxide1
+    quantity: 'leakage calculated by the authors, 1 um oxide, 2 um wide rib'
+    definition: 'calculated loss of a straight guide into the substrate'
+    value: 1.0
+    unit: 'dB/cm'
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_sim
+    extraction: 'contour plot, read as about 1 dB/cm'
+    provenance:
+      citation: 'L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019), doi 10.1364/OE.27.009794; read as arXiv 1903.07567'
+      locator: 'Fig. 2(c)'
+      accessed: '2026-12-26'
+    extract: {kind: expr, expr: 'min(a, b, c, d, e, f)', terms: {a: {kind: scalar, name: lossDbPerM_0}, b: {kind: scalar, name: lossDbPerM_1}, c: {kind: scalar, name: lossDbPerM_2}, d: {kind: scalar, name: lossDbPerM_3}, e: {kind: scalar, name: lossDbPerM_4}, f: {kind: scalar, name: lossDbPerM_5}}}
+    note: 'Not a measurement; comparison of two models. A uniform film without a rib also passes.'
+    spec: {sim: sims/ln-rib-substrate-leakage.yaml, params: {w_rib: 2, t_box: 1, neff_guess: 1.94881}, study: modes}
+  - id: loss_w2_oxide2
+    metric_id: loss_w2_oxide2
+    quantity: 'leakage with 2 um oxide, 2 um wide rib'
+    value: null
+    unit: 'dB/cm'
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 'min(a, b, c, d, e, f)', terms: {a: {kind: scalar, name: lossDbPerM_0}, b: {kind: scalar, name: lossDbPerM_1}, c: {kind: scalar, name: lossDbPerM_2}, d: {kind: scalar, name: lossDbPerM_3}, e: {kind: scalar, name: lossDbPerM_4}, f: {kind: scalar, name: lossDbPerM_5}}}
+    note: 'Intermediate value; the only check is that it is positive.'
+    spec: {sim: sims/ln-rib-substrate-leakage.yaml, params: {w_rib: 2, t_box: 2, neff_guess: 1.94881}, study: modes}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Earlier runs on four meshes (12k to 240k unknowns): the loss at 1 um oxide changes by under 0.2 % and the loss at 2 um oxide by up to 33 % on the coarsest and 1.3 % from this mesh (47k to 60k) on. The loss at 2 um oxide is under 0.01 % of the difference.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights: {source_license: arXiv non-exclusive distribution licence; numbers cited only, allowed: [cite_values, re_derive_setup], forbidden: [copy_text, copy_figures]}
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - {input: true oxide thickness, assumption: 'nominal; 50 nm less or more changes the leakage by a factor of 1.6 to 1.7 either way'}
+  - {input: side-wall angle, assumption: 'vertical; 60 degrees changes the leakage at 1 um width by a factor of 0.68 to 1.5, at 2 um width by up to 6 %'}
+  - {input: true film thickness, assumption: 'nominal; 20 nm less or more changes the leakage by a factor of 1.25 either way'}
+  - {input: refractive indices used by the authors, assumption: 'library values; +0.01 changes the leakage by up to 11 %'}
+assumptions:
+  - Straight guide, lossless materials, no roughness.
+  - The roughness loss is taken as equal on the wafers with 1 and 2 um oxide, so that it drops out of the measured difference. The measured losses suggest that it varies by about 0.2 dB/cm.
+notes:
+  - 'Simple formula: the exact leakage of a uniform 500 nm film on the same oxide and substrate is 0.798 dB/cm. It passes both targets at 2 um width and misses both at 1 um width, so only the 1 um targets test the two-dimensional solver.'
+  - 'The limit on the measured differences, a factor of 2.5 either way, is loose. It comes from the thickness errors above.'
+  - 'The crystal is hardly tested: along this axis both transverse field components see the ordinary index, and an isotropic film gives 3 to 9 % less.'
+  - 'The mode is picked by its loss. The earlier run used overlap with the rib; both rules pick the same mode in all four models. The other modes found lie in the absorbing layers and lose more than 30000 dB/cm.'
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged.
+x-measured:
+  simple_formula: 'The exact leakage of a uniform 500 nm film on the same oxide and substrate is 0.798 dB/cm. It passes both values at 2 um rib width and misses both at 1 um, so only the 1 um values test the two-dimensional solver.'
+  known_issue: 'The limit on the measured differences, a factor of 2.5 either way, is loose: 50 nm of oxide thickness already changes the leakage by a factor of 1.6 to 1.7.'
+  unc: {loss_difference_w1: 0.5, loss_difference_w2: 0.4}
+tags: [measured-paper, solver-test]
+created: '2026-12-26'
+updated: '2026-12-26'

@@ -1,0 +1,65 @@
+# Free round steel bar, one eighth of it (x, y, z >= 0): first bending resonance. Dimensions and elastic data from
+# S. Spinner, T. W. Reichard, W. E. Tefft, "A Comparison of Experimental and Theoretical Relations Between
+# Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars", J. Res. Natl. Bur. Stand. 64A(2), 147 (1960),
+# doi 10.6028/jres.064a.014.
+# Plane x = 0 lets only motion along x through (bending along x); y = 0 and z = 0 are mirror planes. The outer surface is free.
+# solid.f_0 is 0 Hz, the free motion along x; the bending resonance is solid.f_1. h_over_R sets the mesh.
+# Assumed: one uniform, isotropic steel; sharp edges; exact dimensions; no damping, air or supports.
+schema: amp-spec/0
+id: steel-bar-round
+title: Free round steel bar, first bending resonance
+description: One eighth of a round steel bar with free surfaces. First bending resonance, compared with bars measured in 1960.
+params:
+  L: {value: 10.117, unit: cm, description: bar length}
+  D: {value: 2.5378, unit: cm, description: bar diameter}
+  E: {value: 208.4, unit: GPa, description: modulus of elasticity}
+  nu: {value: 0.285, unit: '1', description: Poisson ratio}
+  rho: {value: 7849.5, unit: kg/m^3, description: density}
+  h_over_R: {value: 0.25, unit: '1', description: mesh element size over the bar radius}
+geometry:
+  dim: 3
+  features:
+    - {id: disc, type: circle, settings: {center: [0 cm, 0 cm], radius: D/2}}
+    - {id: quad, type: rect, settings: {size: [D, D], center: [D/2, D/2]}}
+    - {id: sec, type: intersection, settings: {inputs: [disc, quad]}}
+    - {id: bar, type: extrude, settings: {layers: [{id: l, thickness: L/2, sketch: [sec], dz: h_over_R*D/2}]}}
+materials:
+  - {id: steel, override: {E: E, nu: nu, rho: rho}, select: ['dom:bar']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: 3d}
+    bcs:
+      - {id: px, type: displacement, select: ['bnd:quad.left'], settings: {uy: 0 m, uz: 0 m}}
+      - {id: py, type: roller, select: ['bnd:quad.bottom']}
+      - {id: pz, type: roller, select: ['bnd:bar.bottom']}
+      - {id: free, type: free, select: ['bnd:disc.edge', 'bnd:bar.top']}
+mesh: {size: {hmax: h_over_R*D/2}}
+studies: [{id: bend, type: eigen, physics: [solid], settings: {nModes: 3}}]
+results:
+  datasets:
+    - {id: sol_bend, type: solution, data: bend}
+  evaluations:
+    - id: ev_bend
+      data: sol_bend
+      steps: first
+      items:
+        - {id: f_bend, type: global, expr: solid.f_1, unit: Hz, label: 'first bending resonance'}
+  tables:
+    - {id: tbl_bend, from: ev_bend}
+  plots:
+    - id: u_bend
+      type: plot3d
+      data: sol_bend
+      steps: [1]
+      items:
+        - {id: us_bend, type: volume, expr: 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', unit: nm}
+provenance:
+  values:
+    params.L: {basis: measured, source: 'Spinner 1960, Tables 1 and 2', date: '2026-12-26'}
+    params.D: {basis: measured, source: 'Spinner 1960, Tables 1 and 2', date: '2026-12-26'}
+    params.E: {basis: paper_model_input, source: 'Spinner 1960: 208.4 GPa (first steel), 211.3 GPa (second steel); for the twisting bars from G / rho of Tefft 1961', date: '2026-12-26'}
+    params.nu: {basis: paper_model_input, source: 'one of three published values (0.269, 0.285, 0.292)', date: '2026-12-26'}
+    params.rho: {basis: paper_model_input, source: 'given per bar or as a range; middle of the range where only the range was used', date: '2026-12-26'}
+# eval: [MEAS-013]

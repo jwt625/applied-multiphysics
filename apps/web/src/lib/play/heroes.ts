@@ -63,7 +63,23 @@ export const FOCUS: Record<string, (p: P) => [number, number, number, number]> =
 	'tfln-mzm-eo': (p) => { const g = si(p, 'g'); return [-g / 2, -si(p, 't_box') / 2, g / 2, si(p, 't_film') - si(p, 'h_rib') + 2 * si(p, 't_el')]; },
 	// LN film and both electrodes (lane LP, DevLog-030): out to the electrode outer edges, from one film thickness below
 	// the film to one electrode thickness above the electrodes
-	'ln-fbar-2d': (p) => { const x = si(p, 'w_gap') / 2 + si(p, 'w_metal'), t = si(p, 't_LN'); return [-x, -2 * t, x, si(p, 'g_metal') + 2 * si(p, 't_metal')]; }
+	'ln-fbar-2d': (p) => { const x = si(p, 'w_gap') / 2 + si(p, 'w_metal'), t = si(p, 't_LN'); return [-x, -2 * t, x, si(p, 'g_metal') + 2 * si(p, 't_metal')]; },
+	// models checked against measured data (DevLog-082): the feature that was measured, not the whole window
+	// heater and core, half a heater width to each side
+	'tin-heater-si-strip': (p) => { const wh = si(p, 'w_h'), up = si(p, 't_wg') + si(p, 'g_h') + si(p, 't_h') + si(p, 't_top'); return [-wh, -si(p, 't_box'), wh, up]; },
+	// core and both doped strips
+	'doped-si-heater-rib': (p) => { const x = 1.3 * (si(p, 'w_wg') / 2 + si(p, 'b') + si(p, 'w_n')); return [-x, -si(p, 't_box'), x, 0.8 * si(p, 't_box')]; },
+	// nitride core with one core width of oxide around it
+	'sin-ring-thermal-noise': (p) => { const w = si(p, 'w_top'), t = si(p, 't_wg'); return [-1.5 * w, -w, 1.5 * w, t + 0.2 * w]; },
+	// core and guided field (half model, mirror plane at x = 0)
+	'si-strip-ng-dispersion': (p) => { const w = si(p, 'w_core'), t = si(p, 't_core'); return [0, -2 * t, 1.6 * w, 3 * t]; },
+	// rib, oxide and top of the substrate, without the absorbing layers
+	'ln-rib-substrate-leakage': (p) => [0, -si(p, 't_box') - si(p, 'Ws'), si(p, 'Wx'), si(p, 'Wt')],
+	// signal electrode and both gaps with their ribs
+	'tfln-mzm-7um-gap': (p) => { const x = si(p, 'ws') / 2 + 1.6 * si(p, 'g'); return [-x, -0.45 * x, x, 0.45 * x]; },
+	'ln-on-sapphire-mzm-4um': (p) => { const x = si(p, 'ws') / 2 + 1.6 * si(p, 'g'); return [-x, -0.45 * x, x, 0.45 * x]; },
+	// centre conductor (right half) and gap
+	'sc-cpw-resonator-line': (p) => { const x = si(p, 'w') / 2 + 2 * si(p, 's'); return [0, -0.4 * x, x, 0.35 * x]; }
 };
 
 /**

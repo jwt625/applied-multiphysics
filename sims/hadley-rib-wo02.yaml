@@ -5,7 +5,7 @@
 # The t = 0 point needs a geometry without the slab feature (not in this file). Rights: cite_values + re_derive_setup.
 schema: amp-spec/0
 id: hadley-rib-wo02
-title: Hadley rib waveguide (WO-02)
+title: Hadley rib waveguide
 description: Rib 3 x 1 um, n 3.44 on a 3.40 substrate under air, window 18 x 13 um with PEC walls; fundamental n_eff at 1.15 um vs slab thickness.
 params:
   lambda0: {value: 1.15, unit: um, description: vacuum wavelength}

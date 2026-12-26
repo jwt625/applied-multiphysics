@@ -1,0 +1,417 @@
+# Twenty-one measured twisting resonances of five square steel bars, one paper, one shared model.
+# The targets change the length, the mesh setting and the set of symmetry planes (odd or even overtones).
+schema: amp-eval/0
+id: MEAS-015
+class: b
+title: 'Free square steel bars: measured twisting resonances of five lengths'
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 3D
+units: SI
+source:
+  citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+  doi: 10.6028/jres.065a.020
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.065a.020, licence: public domain (US government)}
+  note: All values are measured; stated uncertainty about 1 part in 10 000.
+geometry:
+  kind: analytic
+  spec: {thickness_cm: 3.495, thickness_over_length: [0.12225, 0.17497, 0.21609, 0.42339, 1], note: Table 1}
+  symmetry: one eighth of the bar
+materials:
+  steel:
+    G_over_rho_cm2_s2: 104117000000
+    nu: 0.285
+    rho_kg_m3: 7854.1
+    E_GPa: 210.1605497329
+    source: shear modulus over density from the paper; modulus of elasticity follows from it and the Poisson ratio
+bcs: [{selection: outer surface, type: free}, {selection: three symmetry planes, type: mirror or antisymmetry}]
+initial: null
+study: {type: eigen, n: 15, note: one study for odd and one for even overtones}
+spec: {sim: sims/steel-bar-rectangular.yaml, study: twist_odd}
+references:
+  - id: f1_A
+    metric_id: f1_A
+    quantity: twisting resonance 1, square bar A (thickness over length 0.12225)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 5182
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 28.588957055214724, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f2_A
+    metric_id: f2_A
+    quantity: twisting resonance 2, square bar A (thickness over length 0.12225)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 10362.7
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 28.588957055214724, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f3_A
+    metric_id: f3_A
+    quantity: twisting resonance 3, square bar A (thickness over length 0.12225)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 15542
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 28.588957055214724, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f4_A
+    metric_id: f4_A
+    quantity: twisting resonance 4, square bar A (thickness over length 0.12225)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 20719
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 28.588957055214724, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f5_A
+    metric_id: f5_A
+    quantity: twisting resonance 5, square bar A (thickness over length 0.12225)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 25892
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 28.588957055214724, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f6_A
+    metric_id: f6_A
+    quantity: twisting resonance 6, square bar A (thickness over length 0.12225)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 31058
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_3}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 28.588957055214724, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f1_A1
+    metric_id: f1_A1
+    quantity: twisting resonance 1, square bar A1 (thickness over length 0.17497)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 7417.9
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 19.974852831914045, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f2_A1
+    metric_id: f2_A1
+    quantity: twisting resonance 2, square bar A1 (thickness over length 0.17497)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 14832
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 19.974852831914045, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f3_A1
+    metric_id: f3_A1
+    quantity: twisting resonance 3, square bar A1 (thickness over length 0.17497)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 22241
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 19.974852831914045, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f4_A1
+    metric_id: f4_A1
+    quantity: twisting resonance 4, square bar A1 (thickness over length 0.17497)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 29637
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 19.974852831914045, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f1_A12
+    metric_id: f1_A12
+    quantity: twisting resonance 1, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 9161.5
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f2_A12
+    metric_id: f2_A12
+    quantity: twisting resonance 2, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 18315.6
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f3_A12
+    metric_id: f3_A12
+    quantity: twisting resonance 3, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 27456
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f4_A12
+    metric_id: f4_A12
+    quantity: twisting resonance 4, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 36573
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f5_A12
+    metric_id: f5_A12
+    quantity: twisting resonance 5, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 45653
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f6_A12
+    metric_id: f6_A12
+    quantity: twisting resonance 6, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 54700
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_4}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_even}
+  - id: f7_A12
+    metric_id: f7_A12
+    quantity: twisting resonance 7, square bar A12 (thickness over length 0.21609)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 63621
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_6}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 16.173816465361654, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 6}, study: twist_odd}
+  - id: f1_A2
+    metric_id: f1_A2
+    quantity: twisting resonance 1, square bar A2 (thickness over length 0.42339)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 17937
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 8.254800538510594, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 8}, study: twist_odd}
+  - id: f2_A2
+    metric_id: f2_A2
+    quantity: twisting resonance 2, square bar A2 (thickness over length 0.42339)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 35785
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_1}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 8.254800538510594, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 8}, study: twist_even}
+  - id: f3_A2
+    metric_id: f3_A2
+    quantity: twisting resonance 3, square bar A2 (thickness over length 0.42339)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 53430
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_2}
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 8.254800538510594, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 8}, study: twist_odd}
+  - id: f1_A11
+    metric_id: f1_A11
+    quantity: twisting resonance 1, cube A11 (thickness over length 1)
+    definition: free bar of square section, 25.0 +/- 0.5 degC
+    value: 41995
+    unit: Hz
+    tolerance: {rel: 0.001, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance:
+      citation: W. E. Tefft, S. Spinner, Torsional Resonance Vibrations of Uniform Bars of Square Cross Section, J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961), doi 10.6028/jres.065a.020
+      locator: Table 1
+      accessed: 2026-12-26
+    extract: {kind: scalar, name: f_0}
+    note: 'The first rule for finding this mode failed: it picked a higher mode at 108199 Hz, which would have been a miss. The rule was corrected before the comparison with the measured values.'
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 3.495, w: 3.495, d: 3.495, E: 210.1605497329, rho: 7854.1, cells: 8}, study: twist_odd}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: 'Finest mesh of the earlier run. Estimated mesh error left: below 0.035 % (largest for the seventh resonance of A12). For eight high overtones the last mesh step was 0.02 to 0.095 %, above the 0.02 % aimed for; finer meshes of the long bars need more than 2 GB.'
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing: [{input: Poisson ratio, assumption: 0.285; 0.269 to 0.292 shifts the results by 0.03 % at most}]
+assumptions: ['Isotropic, uniform steel; sharp edges; exact dimensions.', 'No damping, air or supports.']
+notes:
+  - Twisting modes are picked by position in a list that also holds modes that shear the square section. The earlier run found them by comparing each mode with its mirror image; the runner cannot do that, so a change of mode order would show as a wrong frequency.
+  - The rule for finding the mode was corrected for the cube before the comparison with the measured values; the first pick would have missed. In the cube two modes share one frequency.
+  - Setup and limits were fixed before the first run on 2026-12-26. Apart from the corrected mode rule for the cube, nothing was changed.
+x-measured:
+  simple_formula: 'The Saint-Venant formula for a square section passes 11 of 21. The simulation is only needed for the other 10: high overtones and short bars, where the formula is 0.10 to 0.95 % high.'
+  known_issue: 'The cube needed a corrected rule for finding the mode; the first pick would have missed. The ratio of shear modulus to density is not independent either: the authors derived it from two round bars of the same steel.'
+  unc:
+    f1_A: 0.518
+    f2_A: 1.04
+    f3_A: 1.55
+    f4_A: 2.07
+    f5_A: 2.59
+    f6_A: 3.11
+    f1_A1: 0.742
+    f2_A1: 1.48
+    f3_A1: 2.22
+    f4_A1: 2.96
+    f1_A12: 0.916
+    f2_A12: 1.83
+    f3_A12: 2.75
+    f4_A12: 3.66
+    f5_A12: 4.57
+    f6_A12: 5.47
+    f7_A12: 6.36
+    f1_A2: 1.79
+    f2_A2: 3.58
+    f3_A2: 5.34
+    f1_A11: 4.2
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

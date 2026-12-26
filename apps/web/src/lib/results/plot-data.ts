@@ -8,6 +8,7 @@
 // in crossing mode and separate chains of an edge are separate polylines (NaN between them), so the jumps of
 // discontinuous expressions (d(), DG0) stay visible.
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
+import { lengthUnit } from '../gfx/units.ts';
 import type { Mesh } from '@amp/spec/types';
 import type { ResultsClient, ResultsRun } from './api';
 import type { Series } from './LinePlot.svelte';
@@ -88,7 +89,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 			if (it.type === 'linegraph') {
 				const ds = str(it.data ?? g.data);
 				const step = stepOf(it);
-				const y = await rc.datasetValues(spec, ds, str(it.expr), run, { ...(step !== undefined ? { step } : {}), ...(it.unit ? { unit: it.unit } : {}) });
+				let y = await rc.datasetValues(spec, ds, str(it.expr), run, { ...(step !== undefined ? { step } : {}), ...(it.unit ? { unit: it.unit } : {}) });
 				if (y.error || !y.values) { fail(y.error ?? 'no values'); continue; }
 				let x: Float64Array, xl: string;
 				if (!it.x || it.x === 'arc') {
@@ -98,10 +99,18 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				} else {
 					const xv = await rc.datasetValues(spec, ds, str(it.x), run, { ...(step !== undefined ? { step } : {}), ...(typeof it.xunit === 'string' ? { unit: it.xunit } : {}) });
 					if (xv.error || !xv.values) { fail(`x: ${xv.error ?? 'no values'}`); continue; }
-					x = xv.values;
-					xl = `${it.x} (${unitText(xv.unit)})`;
+					// a coordinate without a unit of its own is read in the length unit of the view, like the arc length
+					const L = xv.unit === 'm' && typeof it.xunit !== 'string' ? lengthUnit(xv.values.reduce((m, v) => (Math.abs(v) > m ? Math.abs(v) : m), 0)) : null;
+					x = L ? xv.values.map((v) => v * L.f) : xv.values;
+					xl = `${it.x} (${L ? L.unit : unitText(xv.unit)})`;
 				}
-				const br = withBreaks(x, y.values, breaks(y.values.length, y.pieces, y.chains));
+				// the displacement of an eigenmode has no amplitude: normalized to its largest value on the line, as in the field view
+				if (run.solution.steps?.kind === 'eigen' && y.siUnit === 'm') {
+					let mx = 0;
+					for (const v of y.values) if (Math.abs(v) > mx) mx = Math.abs(v);
+					if (mx > 0) y = { ...y, values: y.values.map((v) => v / mx), unit: 'normalized' };
+				}
+				const br = withBreaks(x, y.values!, breaks(y.values!.length, y.pieces, y.chains));
 				out.series.push({ name, x: br.x, y: br.y, tip: `${it.id}: ${it.expr} [${unitText(y.unit)}] on ${ds} (${y.type}${y.pieces ? ', element-crossing points: 3 per element piece, pieces drawn apart' : y.chains && y.chains.length > 1 ? `, ${y.chains.length} chains drawn apart` : ''}${y.continuous ? '' : '; discontinuous across elements'})${y.outside.length ? `; ${y.outside.length} points outside the mesh (not drawn)` : ''}` });
 				yUnits.add(unitText(y.unit)); xLabels.add(xl);
 				if (y.length !== undefined && y.covered !== undefined && y.covered < y.length * (1 - 1e-9)) out.notes.push(`${ds}: ${((100 * y.covered) / y.length).toFixed(1)} % of the line inside the mesh`);

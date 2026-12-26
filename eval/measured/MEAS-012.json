@@ -1,0 +1,148 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-012",
+  "sims": [
+    "argon-sphere-resonances"
+  ],
+  "title": "Argon in a spherical resonator: measured ratios of radial resonances",
+  "citation": "M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010",
+  "doi": "10.6028/jres.093.010",
+  "run": {
+    "date": "2026-12-26T14:50:59-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-012",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "f_mode2",
+      "label": "radial resonance 2 (the constant pressure counts as 1)",
+      "sim": "argon-sphere-resonances",
+      "params": {
+        "x_mode": 4.493409457909064
+      },
+      "study": "eig",
+      "unit": "Hz",
+      "measured": 2476.0952,
+      "measured_unc": 0.005,
+      "reference": "measured",
+      "simulated": 2476.5492605385175,
+      "error_rel": 0.00018337765790156073,
+      "limit": "0.05 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only, not an independent test: the speed of sound was derived from these frequencies."
+    },
+    {
+      "id": "f_mode3",
+      "label": "radial resonance 3 (the constant pressure counts as 1)",
+      "sim": "argon-sphere-resonances",
+      "params": {
+        "x_mode": 7.725251836937707
+      },
+      "study": "eig",
+      "unit": "Hz",
+      "measured": 4257.1896,
+      "measured_unc": 0.005,
+      "reference": "measured",
+      "simulated": 4257.784056488051,
+      "error_rel": 0.00013963589689569783,
+      "limit": "0.05 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only, not an independent test: the speed of sound was derived from these frequencies."
+    },
+    {
+      "id": "f_mode4",
+      "label": "radial resonance 4 (the constant pressure counts as 1)",
+      "sim": "argon-sphere-resonances",
+      "params": {
+        "x_mode": 10.904121659428899
+      },
+      "study": "eig",
+      "unit": "Hz",
+      "measured": 6009.1145,
+      "measured_unc": 0.005,
+      "reference": "measured",
+      "simulated": 6009.823362686537,
+      "error_rel": 0.00011796458305745907,
+      "limit": "0.05 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only, not an independent test: the speed of sound was derived from these frequencies."
+    },
+    {
+      "id": "f_mode5",
+      "label": "radial resonance 5 (the constant pressure counts as 1)",
+      "sim": "argon-sphere-resonances",
+      "params": {
+        "x_mode": 14.066193912831473
+      },
+      "study": "eig",
+      "unit": "Hz",
+      "measured": 7751.788,
+      "measured_unc": 0.005,
+      "reference": "measured",
+      "simulated": 7752.605950076477,
+      "error_rel": 0.00010551760142011697,
+      "limit": "0.05 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only, not an independent test: the speed of sound was derived from these frequencies."
+    },
+    {
+      "id": "f_mode6",
+      "label": "radial resonance 6 (the constant pressure counts as 1)",
+      "sim": "argon-sphere-resonances",
+      "params": {
+        "x_mode": 17.220755271930766
+      },
+      "study": "eig",
+      "unit": "Hz",
+      "measured": 9490.3337,
+      "measured_unc": 0.005,
+      "reference": "measured",
+      "simulated": 9491.251871496042,
+      "error_rel": 0.00009674807283575441,
+      "limit": "0.05 %",
+      "gated": false,
+      "status": "info",
+      "note": "Reported only, not an independent test: the speed of sound was derived from these frequencies."
+    },
+    {
+      "id": "ratio_3_2",
+      "label": "ratio of radial resonance 3 to resonance 2",
+      "sim": "argon-sphere-resonances",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.71932,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.7192406080233629,
+      "error_rel": -0.00004617638173061952,
+      "limit": "0.02 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    },
+    {
+      "id": "ratio_6_2",
+      "label": "ratio of radial resonance 6 to resonance 2",
+      "sim": "argon-sphere-resonances",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 3.83278,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 3.832450265670145,
+      "error_rel": -0.00008603006952002127,
+      "limit": "0.02 %",
+      "gated": true,
+      "status": "pass",
+      "note": null
+    }
+  ],
+  "simple_formula": "The exact roots for a hard sphere give the same values and the same verdicts. This case checks the accuracy of the solver, not the physics of the gas.",
+  "known_issue": "The five frequencies are not graded, although all are within the 0.05 % limit set before the run: the speed of sound used here was derived from them. Only the two ratios are an independent test. Not strictly blind: a first resonance near 2.5 kHz was vaguely remembered before the run and not used."
+}

@@ -1,12 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Node-only file access: repo root discovery, case discovery, expected JSON lookup, log paths.
 
-import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, mkdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLASSES, parseCase, type LoadedCase } from './loader.ts';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/** Folder of locally held cases (--private): same layout as the repo root, `<folder>/eval/{cases,expected}`. */
+export const PRIVATE_DIR = 'eval-private';
+
+/** Real path of `p`, whose last parts may not exist yet (symlinks in the existing part are followed). */
+function realish(p: string): string {
+  return existsSync(p) || dirname(p) === p ? realpathSync(p) : join(realish(dirname(p)), basename(p));
+}
+
+/** Is `p` equal to or below `dir`, symlinks followed? */
+export function isInside(dir: string, p: string): boolean {
+  const r = relative(realish(dir), realish(p));
+  return r !== '..' && !r.startsWith(`..${sep}`) && !isAbsolute(r);
+}
 
 export interface CaseFilter {
   class?: string;
@@ -31,7 +45,8 @@ export function expectedPathFor(root: string, id: string, explicit?: string | nu
   return explicit ? join(root, explicit) : join(root, 'eval', 'expected', `${id}.json`);
 }
 
-export function loadCaseFile(path: string, root = REPO_ROOT): LoadedCase {
+/** `base` holds eval/cases and eval/expected; specs and other files named in a case resolve from `root`. */
+export function loadCaseFile(path: string, root = REPO_ROOT, base = root): LoadedCase {
   const text = readFileSync(path, 'utf8');
   const rel = relative(root, path);
   const stem = basename(path).replace(/\.ya?ml$/, '');
@@ -41,14 +56,14 @@ export function loadCaseFile(path: string, root = REPO_ROOT): LoadedCase {
   const first = parseCase(text, rel, { stem, dirClass });
   const id = typeof first.data?.id === 'string' ? first.data.id : stem;
   const explicit = typeof first.data?.expected === 'string' ? first.data.expected : null;
-  const ep = expectedPathFor(root, id, explicit);
+  const ep = expectedPathFor(base, id, explicit);
   const expectedText = existsSync(ep) ? readFileSync(ep, 'utf8') : null;
-  return parseCase(text, rel, { stem, dirClass, expectedText, expectedFile: relative(root, ep), fileExists });
+  return parseCase(text, rel, { stem, dirClass, expectedText, expectedFile: relative(base, ep), fileExists });
 }
 
-export function loadCases(filter: CaseFilter = {}, root = REPO_ROOT): LoadedCase[] {
-  const files = listCaseFiles(root, filter.class);
-  const loaded = files.map((f) => loadCaseFile(f, root));
+export function loadCases(filter: CaseFilter = {}, root = REPO_ROOT, base = root): LoadedCase[] {
+  const files = listCaseFiles(base, filter.class);
+  const loaded = files.map((f) => loadCaseFile(f, root, base));
   return loaded.filter((lc) => {
     const stem = basename(lc.file).replace(/\.ya?ml$/, '');
     if (filter.caseId && lc.data?.id !== filter.caseId && stem !== filter.caseId) return false;
