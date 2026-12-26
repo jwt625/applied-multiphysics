@@ -10,7 +10,7 @@
 	import type { Loaded } from './files';
 	import { conditionEdit, countLabel, doiUrl, modelAssumptions, outcome, paramsText, rowsOf, summarize, type MeasuredTarget } from './record';
 
-	let { s, loaded }: { s: Session; loaded: Loaded[] | null } = $props();
+	let { s, loaded, onrow }: { s: Session; loaded: Loaded[] | null; onrow?: (t: MeasuredTarget) => void } = $props();
 
 	/** measured values first, then what is not a measurement, under its own heading */
 	const PARTS: ReadonlyArray<{ ref: MeasuredTarget['reference']; head: string }> = [
@@ -33,6 +33,7 @@
 	async function setRow(t: MeasuredTarget) {
 		const e = edits.get(t);
 		if (!e || e.reason) return;
+		onrow?.(t);
 		if (t.study) s.study = t.study;
 		await s.model.apply(e.patch, `measured condition: ${t.label}`);
 	}
@@ -115,12 +116,20 @@
 	.tag.fail { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
 	.tag.pending, .tag.info { background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
 	.pu { display: none; }
-	/* phones: every column fits, so the result is seen without scrolling; the unit moves into the condition */
+	/* phones: the condition on its own line above its values, so every column (the result included) is seen without scrolling */
 	@media (max-width: 760px) {
-		table { width: 100%; }
-		td, th { padding: 2px 4px; white-space: normal; }
+		table, thead, tbody { display: block; }
+		tr { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1.36fr) minmax(0, 1fr) minmax(0, 1fr) 82px; }
+		thead { position: sticky; top: 0; z-index: 1; }
+		tbody tr { border-bottom: 1px solid var(--line); }
+		th, td { height: auto; padding: 2px 3px; white-space: normal; }
+		th:first-child, td:first-child { grid-column: 1 / -1; padding-left: 8px; }
+		th:first-child { display: none; }
+		td.num:not(:nth-child(6)) { white-space: nowrap; }
+		.unc { display: block; }
+		th:last-child, td:last-child { text-align: right; padding-right: 8px; }
+		tr.sec td { text-align: left; }
 		.un { display: none; }
 		.pu { display: inline; }
-		.unc { display: block; }
 	}
 </style>

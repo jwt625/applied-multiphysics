@@ -70,6 +70,19 @@
    "solveMs": 534,
    "resultView": "1D plot uy_line (spec)"
   },
+  "bonded-beams-opening-shear": {
+   "hash": "89130a965d7f24bdb18486c0876644bc7a2ad2681b142e7937da69610c1803b7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "bonded-beams-opening-shear-geom.webp",
+    "mesh": "bonded-beams-opening-shear-mesh.webp",
+    "result": "bonded-beams-opening-shear-result.webp"
+   },
+   "status": "solved",
+   "cells": 6683,
+   "solveMs": 335,
+   "resultView": "default result view of the workbench"
+  },
   "box-acoustics": {
    "hash": "6ca861cc4034a85bcd1110c0609d1d815f7a2413c5bb444adde7191d135068aa",
    "date": "2026-11-18",
@@ -279,7 +292,7 @@
    "resultView": "plot warp_3d (last physics of the coupling chain: solid)"
   },
   "doped-si-heater-rib": {
-   "hash": "c9a2e254a8bef6bf3e286c96f4da4a36d82c5c3ace38bcdb939c0da53bb351b9",
+   "hash": "0739ec0ec8045d923e3947b25bfb3d717871374a327f37c456907e43266a259e",
    "date": "2026-12-26",
    "files": {
     "geom": "doped-si-heater-rib-geom.webp",
@@ -288,7 +301,7 @@
    },
    "status": "solved",
    "cells": 14827,
-   "solveMs": 1754,
+   "solveMs": 1662,
    "resultView": "default result view of the workbench"
   },
   "floquet-slab-oblique": {
@@ -380,6 +393,19 @@
    "status": "solved",
    "cells": 7573,
    "solveMs": 193,
+   "resultView": "default result view of the workbench"
+  },
+  "heated-plate-thermal-stress": {
+   "hash": "c8477a9bd716f064e9f2243d627c074772b3214d023d68f37f11a1cc5d7e1ff1",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "heated-plate-thermal-stress-geom.webp",
+    "mesh": "heated-plate-thermal-stress-mesh.webp",
+    "result": "heated-plate-thermal-stress-result.webp"
+   },
+   "status": "solved",
+   "cells": 1092,
+   "solveMs": 172,
    "resultView": "default result view of the workbench"
   },
   "heated-wire": {
@@ -563,6 +589,19 @@
    "cells": 6720,
    "solveMs": 3614,
    "resultView": "default result view of the workbench"
+  },
+  "lvdt-voice-coil": {
+   "hash": "b5e31897970c3d1e89024eb32dd26d9d16ef708fe12bf3d8b9302cc645a58853",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "lvdt-voice-coil-geom.webp",
+    "mesh": "lvdt-voice-coil-mesh.webp",
+    "result": "lvdt-voice-coil-result.webp"
+   },
+   "status": "solved",
+   "cells": 7560,
+   "solveMs": 1049,
+   "resultView": "1D plot output (spec)"
   },
   "membrane-air": {
    "hash": "f305580b65c518b338cff5afbc3ec22a9a9ed7de73e6f9c37a8514ce6c584669",
@@ -811,6 +850,32 @@
    "solveMs": 7077,
    "resultView": "plot u_short (first 3D plot group)"
   },
+  "pzt5a-disc-resonances": {
+   "hash": "9b1d2f69ca8e9d123e475b1ce66ed84cd105a552f08143287efb6fcbb457982f",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "pzt5a-disc-resonances-geom.webp",
+    "mesh": "pzt5a-disc-resonances-mesh.webp",
+    "result": "pzt5a-disc-resonances-result.webp"
+   },
+   "status": "solved",
+   "cells": 9546,
+   "solveMs": 6597,
+   "resultView": "plot shape (first 3D plot group)"
+  },
+  "pzt5a-rod-resonances": {
+   "hash": "64619715f3db6ae7f56f014dfd608bbce4f63dd9c5d38eabf13051db6d10fa0b",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "pzt5a-rod-resonances-geom.webp",
+    "mesh": "pzt5a-rod-resonances-mesh.webp",
+    "result": "pzt5a-rod-resonances-result.webp"
+   },
+   "status": "solved",
+   "cells": 5148,
+   "solveMs": 6605,
+   "resultView": "plot shape (first 3D plot group)"
+  },
   "ring-resonator-bus": {
    "hash": "fb75fcb585827e67ef998be263efc6a02b99f39608d9753b90d12ec6b60a664e",
    "date": "2026-11-18",
@@ -1044,6 +1109,19 @@
    "cells": 4377,
    "solveMs": 379,
    "resultView": "default result view of the workbench"
+  },
+  "single-layer-solenoid": {
+   "hash": "8177342c00b4dcf3d1f802a74a8b35ac86a0017fa282195403ae05660c76d858",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "single-layer-solenoid-geom.webp",
+    "mesh": "single-layer-solenoid-mesh.webp",
+    "result": "single-layer-solenoid-result.webp"
+   },
+   "status": "solved",
+   "cells": 57035,
+   "solveMs": 767,
+   "resultView": "1D plot B_axis (spec)"
   },
   "steel-bar-lengthwise": {
    "hash": "37931a64b12daa0335b273da65c50e71ed22d5cd4c566cc2edd6f441b9bd7512",

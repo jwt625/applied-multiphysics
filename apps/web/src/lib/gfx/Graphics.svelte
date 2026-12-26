@@ -83,6 +83,7 @@
 		probes = null,
 		onprobe,
 		plot = null,
+		stepPick = null,
 		onplot,
 		editLine = null,
 		oncreated,
@@ -91,6 +92,8 @@
 	}: {
 		/** id of a plot2d group to draw (null: the quick view, the toolbar state) */
 		plot?: string | null;
+		/** solution step asked for from a table (mode of a measured row, Modes table): shown instead of the group's own step */
+		stepPick?: number | null;
 		/** a plot group was saved from the quick view (its id), or the view returns to the quick view (null) */
 		onplot?: (id: string | null) => void;
 		/** JSON Pointer of a cut-line dataset whose ends are shown as handles (selected in the tree) */
@@ -187,7 +190,7 @@
 	let gNodal = $state.raw<{ key: string; meshHash: string; f: FieldData; unit: string; continuous: boolean } | null>(null);
 	let gErr = $state('');
 	let gOver = $state.raw<Overlay2D | null>(null);
-	const gStep = $derived(g2 && gBase ? singleStep(gBase.steps ?? g2.steps) : undefined);
+	const gStep = $derived(g2 && gBase ? stepPick ?? singleStep(gBase.steps ?? g2.steps) : undefined);
 	/** the step every group request uses: the group's single step, else the toolbar step (none for a stationary solution) */
 	const reqStep = $derived(!s.solution?.steps ? undefined : gStep !== undefined ? gStep : step);
 	/** resolved params (results-only param edits keep the solution fresh, so they must key the cached values) */

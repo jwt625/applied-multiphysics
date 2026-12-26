@@ -1,0 +1,109 @@
+# Inductance of one coil, one paper, one shared model: an electrical measurement and the value the authors calculated from the dimensions.
+schema: amp-eval/0
+id: MEAS-018
+class: b
+title: "Single-layer solenoid of 1000 turns: measured inductance"
+status: unvalidated
+untestable_reason: null
+physics: [magnetostatics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023
+  doi: 10.6028/jres.021.023
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.021.023, licence: public domain (US government)}
+  note: One value is measured electrically, one is calculated by the authors from measured dimensions.
+geometry:
+  kind: analytic
+  spec: {mean_diameter_mm: 347.68385, wire_mm: 0.7201, pitch_mm: 0.9999924, turns: 1000, note: p.404}
+  symmetry: axisymmetric
+materials:
+  all:
+    mu_r: 1
+    source: glass form 0.99998 left out
+bcs: [{selection: winding, type: coil-current, note: 1000 turns}, {selection: "outer boundary, 100 winding radii away", type: magnetic-insulation}]
+initial: null
+study: {type: stationary}
+spec: &a1 {sim: sims/single-layer-solenoid.yaml, study: std}
+references:
+  - id: L_bridge
+    metric_id: L_bridge
+    quantity: Inductance, electrical measurement
+    value: 103.358
+    unit: mH
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023", locator: result table and p.423, accessed: 2026-12-26}
+    extract: {kind: scalar, name: L_coil_coil}
+    note: The simple formula passes too (-0.18 %).
+    spec: *a1
+  - id: L_dimensions
+    metric_id: L_dimensions
+    quantity: Inductance computed by the authors from the dimensions
+    value: 103.356559
+    unit: mH
+    tolerance: {rel: 0.002, after: finest}
+    basis: D
+    form: solver_ref
+    extraction: text
+    provenance: {citation: "H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023", locator: p.404, accessed: 2026-12-26}
+    extract: {kind: scalar, name: L_coil_coil}
+    note: The simple formula passes too (-0.18 %). The reference is calculated by the authors from measured dimensions.
+    spec: *a1
+  - id: L_bridge_round
+    metric_id: L_bridge_round
+    quantity: Electrical measurement, simulated value corrected for round wires
+    value: 103.358
+    unit: mH
+    tolerance: {rel: 0.0001, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023", locator: result table and p.423, accessed: 2026-12-26}
+    extract: {kind: combine, expr: 1.00039681*a, targets: {a: L_bridge}}
+    note: "Not graded. The factor 1.00039681 is calculated outside the simulation: 1000 rings of round wire against one uniform block."
+  - id: L_dimensions_round
+    metric_id: L_dimensions_round
+    quantity: Value from the dimensions, simulated value corrected for round wires
+    value: 103.356559
+    unit: mH
+    tolerance: {rel: 0.0001, after: finest}
+    gate: false
+    basis: D
+    form: solver_ref
+    extraction: text
+    provenance: {citation: "H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023", locator: p.404, accessed: 2026-12-26}
+    extract: {kind: combine, expr: 1.00039681*a, targets: {a: L_bridge}}
+    note: "Not graded. The factor 1.00039681 is calculated outside the simulation: 1000 rings of round wire against one uniform block."
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run; last change 0.0004 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing: []
+assumptions:
+  - The winding is one block with uniform current.
+  - No helix pitch, no leads, relative permeability 1 everywhere.
+notes:
+  - The uniform block is 0.04 % below both values. The factor for round wires removes most of this; it was calculated before the comparison and is not graded.
+  - The two references are two values for one coil and not fully independent.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The Wheeler formula passes both graded values (-0.18 %), so the limit of 0.2 % checks the inputs more than the simulation.
+  known_issue: null
+  unc: {L_bridge: 0.0036, L_bridge_round: 0.0036, L_dimensions: 0.000093, L_dimensions_round: 0.000093}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

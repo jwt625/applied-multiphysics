@@ -21,6 +21,7 @@
 	let tok = 0;
 	$effect(() => {
 		const gg = g, sp = spec, sol = s.solution, mesh = s.mesh;
+		const sweep = s.sweep;
 		void s.activeParams;
 		if (!gg || gg.type !== 'plot1d') { out = null; err = gg ? `${gg.id} is a ${gg.type} group` : `no plot group ${group}`; return; }
 		if (gg.enabled === false) { out = null; err = `${gg.id} is disabled (enabled: false): not computed`; return; }
@@ -32,7 +33,7 @@
 			try {
 				const run = await runOf(s);
 				if (!run) { if (t === tok) { out = null; err = 'no solution on the current mesh'; } return; }
-				const d = await plot1dData(resultsClient(s.post), sp, gg, run);
+				const d = await plot1dData(resultsClient(s.post), sp, gg, run, sweep);
 				if (t !== tok) return;
 				out = d; err = '';
 				onms?.(performance.now() - t0);

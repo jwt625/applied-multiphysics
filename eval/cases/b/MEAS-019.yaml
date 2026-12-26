@@ -1,0 +1,301 @@
+# Straightness of the output of a coil position sensor, one paper, one shared model. The targets change only the position of the inner coil.
+schema: amp-eval/0
+id: MEAS-019
+class: b
+title: "Coil position sensor with a magnet core: measured departure from a straight line"
+status: unvalidated
+untestable_reason: null
+physics: [magnetostatics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008
+  doi: 10.1088/1748-0221/21/07/P07008
+  open_access: true
+  open_copy: {url: https://doi.org/10.1088/1748-0221/21/07/P07008, licence: see the paper}
+  note: Departures and one response are measured; the second response is simulated by the authors.
+geometry:
+  kind: analytic
+  spec: {outer_coils_mm: {distance: 54.5, inner_radius: 35, height: 13.5}, inner_coil_mm: {outer_radius: 11, height: 24}, magnet_mm: {radius: 5, height: 40}, note: Table 1 and Fig. 1}
+  symmetry: axisymmetric
+materials:
+  magnet:
+    mu_r: 1.05
+    source: assumed; the paper names only the grade N40, range 1.0 to 1.1
+  rest:
+    mu_r: 1
+    source: non-magnetic
+bcs: [{selection: three coils, type: coil-current, note: "713 turns inside, 468 turns in each outer coil, derived from height, layers and wire diameter"}, {selection: outer boundary, type: magnetic-insulation}]
+initial: null
+study: {type: stationary, note: one solution per position}
+spec: {sim: sims/lvdt-voice-coil.yaml, study: std}
+references:
+  - id: dep_m5
+    metric_id: dep_m5
+    quantity: Departure from the line at -5 mm, percent
+    definition: difference between a line fitted within 1 mm of the centre and the output, over the output
+    value: 0.66
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.03
+    provenance: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008", locator: "Fig. 5 right, p.10", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 100*abs(-5*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-m5)/abs(m5), targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, m5: dM_m5}}
+    note: "Weak test: the limit of 0.2 is 30 % of the measured value. The simple formula misses."
+  - id: dep_m4
+    metric_id: dep_m4
+    quantity: Departure from the line at -4 mm, percent
+    definition: difference between a line fitted within 1 mm of the centre and the output, over the output
+    value: 0.43
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.03
+    provenance: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008", locator: "Fig. 5 right, p.10", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 100*abs(-4*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-m4)/abs(m4), targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, m4: dM_m4}}
+    note: "Weak test: the limit of 0.2 is 47 % of the measured value. The simple formula passes too."
+  - id: dep_p4
+    metric_id: dep_p4
+    quantity: Departure from the line at 4 mm, percent
+    definition: difference between a line fitted within 1 mm of the centre and the output, over the output
+    value: 0.43
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.03
+    provenance: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008", locator: "Fig. 5 right, p.10", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 100*abs(4*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-p4)/abs(p4), targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, p4: dM_p4}}
+    note: "Weak test: the limit of 0.2 is 47 % of the measured value. The simple formula passes too."
+  - id: dep_p5
+    metric_id: dep_p5
+    quantity: Departure from the line at 5 mm, percent
+    definition: difference between a line fitted within 1 mm of the centre and the output, over the output
+    value: 0.69
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.03
+    provenance: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008", locator: "Fig. 5 right, p.10", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 100*abs(5*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-p5)/abs(p5), targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, p5: dM_p5}}
+    note: "Weak test: the limit of 0.2 is 29 % of the measured value. The simple formula misses."
+  - id: resp_1
+    metric_id: resp_1
+    quantity: Response per volt of drive, measured
+    value: 0.01204
+    unit: 1/mm
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008", locator: "Sec. 5.1, p.12", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*pi*10000[Hz]*((p3-p1)+(m1-m3))/(4[mm])/sqrt((24.5[ohm])^2+(2*pi*10000[Hz]*Lp)^2)", targets: {p1: dM_p1, p3: dM_p3, m1: dM_m1, m3: dM_m3, Lp: L_p}}
+    note: "Not graded: the numbers of turns are not printed in the paper."
+  - id: resp_2
+    metric_id: resp_2
+    quantity: Response per volt of drive, simulated by the authors
+    value: 0.01189
+    unit: 1/mm
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008", locator: "Sec. 5.1, p.12", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*pi*10000[Hz]*((p3-p1)+(m1-m3))/(4[mm])/sqrt((24.5[ohm])^2+(2*pi*10000[Hz]*Lp)^2)", targets: {p1: dM_p1, p3: dM_p3, m1: dM_m1, m3: dM_m3, Lp: L_p}}
+    note: "Not graded: the numbers of turns are not printed in the paper. The reference is the authors' own simulation."
+  - id: L_p
+    metric_id: L_p
+    quantity: inductance of the inner coil at 0 mm
+    unit: mH
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L_prim_prim}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 0}, study: std}
+  - id: dM_m5
+    metric_id: dM_m5
+    quantity: Mutual inductance difference at -5 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: -5}, study: std}
+  - id: dM_m4
+    metric_id: dM_m4
+    quantity: Mutual inductance difference at -4 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: -4}, study: std}
+  - id: dM_m3
+    metric_id: dM_m3
+    quantity: Mutual inductance difference at -3 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: -3}, study: std}
+  - id: dM_m1
+    metric_id: dM_m1
+    quantity: Mutual inductance difference at -1 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: -1}, study: std}
+  - id: dM_m0_5
+    metric_id: dM_m0_5
+    quantity: Mutual inductance difference at -0.5 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: -0.5}, study: std}
+  - id: dM_p0
+    metric_id: dM_p0
+    quantity: Mutual inductance difference at 0 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [-0.001, 0.001]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value, zero by symmetry.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 0}, study: std}
+  - id: dM_p0_5
+    metric_id: dM_p0_5
+    quantity: Mutual inductance difference at 0.5 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 0.5}, study: std}
+  - id: dM_p1
+    metric_id: dM_p1
+    quantity: Mutual inductance difference at 1 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 1}, study: std}
+  - id: dM_p3
+    metric_id: dM_p3
+    quantity: Mutual inductance difference at 3 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 3}, study: std}
+  - id: dM_p4
+    metric_id: dM_p4
+    quantity: Mutual inductance difference at 4 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 4}, study: std}
+  - id: dM_p5
+    metric_id: dM_p5
+    quantity: Mutual inductance difference at 5 mm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/lvdt-voice-coil.yaml, params: {pos: 5}, study: std}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of three nested meshes, as in the frozen run; last change of the graded values at most 0.003 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: see the paper; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: permeability of the magnet
+    assumption: 1.05; the range 1.0 to 1.1 changes the graded values by 0.3 % of their size
+  - input: numbers of turns
+    assumption: 713 and 468, from height, layers and bare wire diameter
+assumptions:
+  - No eddy currents in the magnet at 10 kHz, no remanence in this linear problem.
+  - "Positions as commanded: no offset, no tilt."
+  - Coils are uniform blocks.
+notes:
+  - Percentages are given as plain numbers, because the unit list has no percent sign.
+  - All four values pass but all are too high, by 0.04 to 0.09 percentage points. At 5 mm the excess is two to three times the reading error of 0.03; the cause is open.
+  - An exact integral for the coils alone, without a magnet, gives 0.467 and 0.751 and would pass as well.
+  - "The coil spacing is the most sensitive input tried: 0.5 mm more lowers the result by 0.03 at 5 mm."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A point dipole between two loops passes at -4 and 4 mm and misses at -5 and 5 mm.
+  known_issue: "Weak test: the limit of 0.2 percentage points is 29 to 47 % of the measured values. The permeability of the magnet is assumed (1.05). The response per volt is 6.7 % above the measured one and 8.1 % above the value simulated by the authors; the numbers of turns are derived, not printed. Cause open."
+  unc: {dep_m5: 0.03, dep_m4: 0.03, dep_p4: 0.03, dep_p5: 0.03, resp_1: 0.00006, resp_2: 0.00008}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

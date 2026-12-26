@@ -9,6 +9,9 @@
 // discontinuous expressions (d(), DG0) stay visible.
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
 import { lengthUnit } from '../gfx/units.ts';
+import { datasetStudy } from '../state/study-results.ts';
+import { sweepSeries, type SweepLike } from '../state/sweep.ts';
+import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
 import type { ResultsClient, ResultsRun } from './api';
 import type { Series } from './LinePlot.svelte';
@@ -73,8 +76,18 @@ function withBreaks(x: Float64Array, y: Float64Array, at: number[]): { x: Float6
 	return { x: X, y: Y };
 }
 
-/** Series of a 1D plot group on one run. */
-export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun): Promise<Plot1DData> {
+/** A parametric sweep of the session: its points with the values of the evaluation items (workbench/session.svelte.ts). */
+export type SweepValues = Omit<SweepLike, 'points'> & { points: ReadonlyArray<SweepLike['points'][number] & EvalSweepLike['points'][number]> };
+
+/** Evaluation group of a table graph whose dataset is the sweep itself, else null. */
+export function sweepGroupOf(spec: unknown, it: PlotItem, sweep: SweepValues | null | undefined): string | null {
+	if (!sweep || it.type !== 'tablegraph') return null;
+	const r = resultsOf(spec), t = r.tables.find((x) => x.id === it.table), ev = r.evaluations.find((x) => x.id === t?.from);
+	return ev && datasetStudy(spec, ev.data) === sweep.studyId ? ev.id : null;
+}
+
+/** Series of a 1D plot group on one run; a table over a parametric study is drawn over the swept parameter (`sweep`). */
+export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, sweep: SweepValues | null = null): Promise<Plot1DData> {
 	const t0 = performance.now();
 	const out: Plot1DData = { series: [], xLabel: '', yLabel: '', errors: [], notes: [], datasets: [], ms: 0 };
 	const yUnits = new Set<string>(), xLabels = new Set<string>();
@@ -132,6 +145,15 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (!pts) continue;
 				pts.forEach((y, j) => out.series.push({ name: pts!.length > 1 ? `${name} #${j + 1}` : name, x: xs, y, markers: true, tip: `${it.id}: ${it.expr} [${unitText(unit)}] at point ${j + 1} of ${ds}` }));
 				yUnits.add(unitText(unit)); xLabels.add(st ? `${st.kind} (${unitText(st.unit)})` : 'step');
+			} else if (sweep && sweepGroupOf(spec, it, sweep)) {
+				const group = sweepGroupOf(spec, it, sweep)!;
+				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));
+				if (!qs.length) { fail('no sweep point evaluated yet'); continue; }
+				for (const q of qs) {
+					const c = sweepSeries({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
+					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.name : `${q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
+					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
+				}
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
 				const t = it.type === 'global'
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])

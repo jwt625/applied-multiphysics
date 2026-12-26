@@ -45,14 +45,14 @@
 	import { CATALOG, LISTED_ENTRIES, listedIds, withMeasured } from '../library/catalog';
 	import { pairedCases } from '../cases';
 	import { isMeasuredCase, loadRecord, type Loaded } from '../measured/files';
-	import type { MeasuredSummary } from '../measured/record';
+	import { stepOfTarget, type MeasuredSummary, type MeasuredTarget } from '../measured/record';
 	import Plot1D from '../gfx/Plot1D.svelte';
 	import { setCameraPreset } from '../gfx/camera';
 	import { addMenu, addPatch, cascadeRemovePatch, duplicatePatch, movePatch, nodeAt, togglePatch, type MenuEntry } from '../results/plot-ops';
 	import type { TreeAction } from './Tree.svelte';
 	import type { TreeNode } from '../state/tree';
 	import { applyTreeOp, editTarget, modelAddMenu, ADD_PARENTS, type EditHost, type ModelMenuEntry, type TreeOp } from '../state/edit-ops';
-	import { firstPlotForStudy, plotGroupForStudy } from '../state/study-results';
+	import { firstPlotForStudy, openingStudy, plotGroupForStudy } from '../state/study-results';
 
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
@@ -182,7 +182,7 @@
 				}
 				// checked against measured data: the comparison is the first bottom tab, records load after the model shows
 				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
-				if (cases.length) { records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
+				if (cases.length) { sess.study ??= openingStudy(sess.model.data); records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
 				s = sess;
 				void sess.buildMesh();
 			} catch (e) {
@@ -245,6 +245,14 @@
 	});
 	/** solution step shown by Graphics (eigen mode, time, frequency); the Modes table sets it */
 	let gstep = $state(0);
+	/** mode asked for by a click: a measured row (its simulated value names the mode) or a line of the Modes table */
+	let modeAsk = $state.raw<{ target: MeasuredTarget } | { step: number; seq: number } | null>(null);
+	const stepPick = $derived.by(() => {
+		const st = s?.solution?.steps;
+		if (!modeAsk || st?.kind !== 'eigen') return null;
+		if ('step' in modeAsk) return modeAsk.seq === s!.solvedSeq && modeAsk.step < st.values.length ? modeAsk.step : null;
+		return stepOfTarget(modeAsk.target, st);
+	});
 
 	/** tree selection: settings of the node, and the view mode / highlight it implies (state/tree-view.ts); a plot group
 	 *  (or item) is shown in the graphics pane; a cut-line dataset gets its end handles */
@@ -258,6 +266,7 @@
 		const at = s ? nodeAt(s.model.data, p) : null;
 		editId = at?.sec === 'datasets' && at.node.type === 'cutline' ? String(at.node.id) : null;
 		if (n?.section === 'plots' && n.kind === 'result') {
+			modeAsk = null;
 			const g = s ? nodeAt(s.model.data, p.replace(/\/items\/\d+$/, '')) : null;
 			if (g) show(String(g.node.id), String(g.node.type));
 		}
@@ -451,7 +460,7 @@
 					{#if s}
 						<div class="gview" class:split={show1d && show2d}>
 							<div class="g2" class:hide={!show2d}>
-								<Graphics {s} bind:mode bind:step={gstep} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
+								<Graphics {s} bind:mode bind:step={gstep} {stepPick} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
 									{editLine} tools oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} ondragms={(ms) => (dragMs = ms)} />
 								{#if mode === 'results' && hv}<Headlines s={hv} boxed />{/if}
@@ -480,7 +489,7 @@
 		</div>
 		<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => resize('bottom', px)} onreset={() => reset('bottom')} onend={save} />
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
-			{#if s}<Bottom {s} bind:tab={bottomTab} onjump={jump} {probes} step={gstep} onstep={(k) => { gstep = k; mode = 'results'; pane = '2d'; }} measured={records} />{/if}
+			{#if s}<Bottom {s} bind:tab={bottomTab} onjump={jump} {probes} step={stepPick ?? gstep} onrow={(t) => (modeAsk = { target: t })} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; }} measured={records} />{/if}
 		</section>
 	</div>
 {/if}

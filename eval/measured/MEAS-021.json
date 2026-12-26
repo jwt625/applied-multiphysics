@@ -1,0 +1,53 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-021",
+  "sims": [
+    "bonded-beams-opening-shear"
+  ],
+  "title": "Cracked epoxy joint between two silicon beams: measured opening and shear stiffness",
+  "citation": "T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022), doi 10.1016/j.ijsolstr.2021.111129",
+  "doi": "10.1016/j.ijsolstr.2021.111129",
+  "run": {
+    "date": "2026-12-26T15:00:41-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-021",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "shear_stiffness",
+      "label": "Shear stiffness: (P1 + P2) over the slide of the inner silicon faces at the loaded end",
+      "sim": "bonded-beams-opening-shear",
+      "params": {},
+      "study": null,
+      "unit": "N/mm",
+      "measured": 1330,
+      "measured_unc": 355,
+      "reference": "measured",
+      "simulated": 1442.976181213341,
+      "error_rel": 0.08494449715288803,
+      "limit": "30 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Beam theory passes too (+13.13 %). The value holds only for the slide between the inner silicon faces; at mid-thickness the slide has the opposite sign and about twice the size."
+    },
+    {
+      "id": "opening_stiffness",
+      "label": "Opening stiffness: (P1 - P2)/(D1 - D2)",
+      "sim": "bonded-beams-opening-shear",
+      "params": {},
+      "study": null,
+      "unit": "N/mm",
+      "measured": 70,
+      "measured_unc": 3.5,
+      "reference": "measured",
+      "simulated": 77.46305063285692,
+      "error_rel": 0.10661500904081314,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Beam theory misses (+34.34 %)."
+    }
+  ],
+  "simple_formula": "Beam theory with a rigid bonded part passes the shear stiffness (+13 %) and misses the opening stiffness (+34 %).",
+  "known_issue": "The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The comparison followed the frozen results."
+}

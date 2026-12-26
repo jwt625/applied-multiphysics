@@ -9,12 +9,13 @@
 // encoded 480 x 360 WebP in the browser (PNG when the browser gives no WebP).
 // Output: static/previews/<id>-{geom,mesh,result}.<webp|png>, manifest src/lib/landing/previews.json (sha256 of the
 // sims file + generator version per sim: unchanged sims are skipped), log logs/previews-<ts>.json.
-// Usage: nice -n 10 node --max-old-space-size=1536 scripts/previews.ts [--force] [--only id1,id2] [--port 47431]
+// Usage: nice -n 10 node --max-old-space-size=1536 scripts/previews.ts [--force] [--only id1,id2] [--measured] [--port 47431]
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { readFile, readdir, stat, mkdir, writeFile, rm } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { MEASURED_MODELS } from '../src/lib/library/measured-facts.ts';
 import { chromium, type Browser, type Page } from 'playwright-core';
 
 const GEN = 'previews/2';
@@ -103,7 +104,8 @@ const manifest: Manifest = await readFile(manifestFile, 'utf8').then((t) => JSON
 manifest.format = 'amp-previews/0';
 manifest.size = [W, H];
 const simIds = (await readdir(join(repo, 'sims'))).filter((f) => f.endsWith('.yaml')).map((f) => f.slice(0, -5)).sort();
-const todo = ONLY.length ? simIds.filter((id) => ONLY.includes(id)) : simIds;
+const MEASURED = process.argv.includes('--measured') ? new Set(MEASURED_MODELS.map((m) => m.id)) : null;
+const todo = simIds.filter((id) => (!ONLY.length || ONLY.includes(id)) && (!MEASURED || MEASURED.has(id)));
 const unknown = ONLY.filter((id) => !simIds.includes(id));
 if (unknown.length) console.error(`unknown sims: ${unknown.join(', ')}`);
 await mkdir(outDir, { recursive: true });
@@ -254,6 +256,10 @@ async function linePlot(p: Page, plan: Plan): Promise<{ png: Buffer; view: strin
 		gid = r.gid;
 		view = `1D plot of ${plan.expr} over ${r.made ? `a capture-only cut line along the ${plan.axisym ? 'radius' : 'long axis'} (mid-height)` : `cut line ${plan.cutline} (spec)`}`;
 	}
+	// a graph over a sweep needs every point solved and evaluated, not only the first
+	try {
+		await p.waitForFunction(() => { const w = ((window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.session as unknown as { sweep: { done: number; points: Array<{ status: string; evals?: unknown }> } | null }).sweep; return !w || (w.done >= w.points.length && w.points.every((x) => x.evals || x.status !== 'solved')); }, null, { timeout: SOLVE_MS, polling: 250 });
+	} catch { return { error: 'the sweep did not finish' }; }
 	const ok = await p.evaluate((id) => (window as unknown as { __ampWorkbench: Hook }).__ampWorkbench.showPlot(id), gid);
 	if (!ok.ok) return { error: ok.message ?? 'showPlot failed' };
 	// larger type at the card size: the 1D view is shot at the output size

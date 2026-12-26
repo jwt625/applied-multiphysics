@@ -2,7 +2,7 @@
 // Result records of the models checked against measured data (`amp-measured/0`, DevLog-082 s.2; eval/measured/*.json,
 // written by the eval harness). Pure: shape check with reasons, pass counts per model, and the param patch of one
 // measured condition. Nothing here repairs a record: a bad one is reported, never shown as a result.
-import { classifyString } from '@amp/spec';
+import { classifyString, units } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 
 export type TargetStatus = 'pass' | 'fail' | 'info' | 'pending';
@@ -222,4 +222,23 @@ export function modelAssumptions(text: string, data: unknown): string[] {
 export function doiUrl(doi: string | null): string | null {
 	const m = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,9}\/\S+)$/i.exec(doi?.trim() ?? '');
 	return m ? `https://doi.org/${encodeURI(m[1]!)}` : null;
+}
+
+/** Largest distance between a simulated value of a record and a mode of the solution shown (another mesh: the last digits
+ *  differ), relative. */
+const MODE_REL = 0.005;
+
+/** Mode of an eigen solution that a measured row names: the one nearest to its simulated value, or null when the row's
+ *  value is not an eigenvalue of that kind (another unit) or no mode is that close (the search ran elsewhere). */
+export function stepOfTarget(t: Pick<MeasuredTarget, 'simulated' | 'unit'>, steps: { values: ArrayLike<number>; unit?: string }): number | null {
+	if (t.simulated === null || !steps.unit) return null;
+	let x: number;
+	try {
+		const a = units.parseUnit(t.unit), b = units.parseUnit(steps.unit);
+		if (a.dim.join() !== b.dim.join() || a.dim.every((d) => d === 0)) return null;
+		x = (t.simulated * a.factor) / b.factor;
+	} catch { return null; }
+	let best = -1, d = MODE_REL * Math.abs(x);
+	for (let i = 0; i < steps.values.length; i++) { const e = Math.abs(steps.values[i]! - x); if (e <= d) { d = e; best = i; } }
+	return best < 0 ? null : best;
 }

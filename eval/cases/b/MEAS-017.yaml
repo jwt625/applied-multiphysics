@@ -1,0 +1,312 @@
+# Seventeen measured resonances of a piezoelectric disc and a piezoelectric rod, one thesis, two shared models.
+# The disc targets change only the search frequency and the mesh; all rod targets come from one search.
+schema: amp-eval/0
+id: MEAS-017
+class: b
+title: "Piezoelectric ceramic disc and rod: measured resonances"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal, electrostatics]
+dimension: 3D
+units: SI
+source:
+  citation: N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)
+  doi: null
+  open_access: true
+  note: All values are measured. Free copy from the non-destructive evaluation group of Imperial College.
+geometry:
+  kind: analytic
+  spec: {disc_mm: {diameter: 40.1, thickness: 2.03}, rod_mm: {diameter: 5, length: 10.07}, note: p.109 and p.117}
+  symmetry: "one eighth: quarter in angle, half in height"
+materials:
+  pzt5a:
+    C_GPa:
+      C11: 121
+      C12: 75.4
+      C13: 75.2
+      C33: 111
+      C44: 21.1
+    e_C_m2:
+      e31: -5.4
+      e33: 15.8
+      e15: 12.3
+    eps_r_clamped:
+      perp: 916
+      par: 830
+    rho_kg_m3: 7750
+    source: handbook values, p.227 Table A.1
+bcs: [{selection: outer surfaces, type: free}, {selection: both electrodes, type: ground, note: short circuit}, {selection: three symmetry planes, type: roller}]
+initial: null
+study: {type: eigen, n: 8, note: "the 8 resonances nearest to the search frequency for the disc, 20 for the rod"}
+spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 400, h_r: 0.8}, study: eig}
+references:
+  - id: disc_1
+    metric_id: disc_1
+    quantity: disc, radial resonance 1
+    definition: minimum of the electrical impedance
+    value: 50.2
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The thin-disc formula passes too, so this checks the inputs more than the simulation.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 50, h_r: 0.8}, study: eig}
+  - id: disc_2
+    metric_id: disc_2
+    quantity: disc, radial resonance 2
+    definition: minimum of the electrical impedance
+    value: 129.9
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_4}
+    note: The thin-disc formula passes too, so this checks the inputs more than the simulation.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 128, h_r: 0.8}, study: eig}
+  - id: disc_3
+    metric_id: disc_3
+    quantity: disc, radial resonance 3
+    definition: minimum of the electrical impedance
+    value: 204.8
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_3}
+    note: The thin-disc formula passes too, so this checks the inputs more than the simulation.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 202, h_r: 0.8}, study: eig}
+  - id: disc_4
+    metric_id: disc_4
+    quantity: disc, radial resonance 4
+    definition: minimum of the electrical impedance
+    value: 276.7
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_2}
+    note: The thin-disc formula passes too, so this checks the inputs more than the simulation.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 272, h_r: 0.8}, study: eig}
+  - id: disc_5
+    metric_id: disc_5
+    quantity: disc, radial resonance 5
+    definition: minimum of the electrical impedance
+    value: 344.6
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_4}
+    note: The thin-disc formula passes too, so this checks the inputs more than the simulation.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 339, h_r: 0.8}, study: eig}
+  - id: disc_6
+    metric_id: disc_6
+    quantity: disc, radial resonance 6
+    definition: minimum of the electrical impedance
+    value: 407.4
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_5}
+    note: The thin-disc formula misses here.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 400, h_r: 0.8}, study: eig}
+  - id: disc_7
+    metric_id: disc_7
+    quantity: disc, radial resonance 7
+    definition: minimum of the electrical impedance
+    value: 463.7
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_4}
+    note: The thin-disc formula misses here.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 455, h_r: 0.8}, study: eig}
+  - id: disc_8
+    metric_id: disc_8
+    quantity: disc, radial resonance 8
+    definition: minimum of the electrical impedance
+    value: 512.8
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_6}
+    note: The thin-disc formula misses here.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 504, h_r: 0.8}, study: eig}
+  - id: disc_9
+    metric_id: disc_9
+    quantity: disc, radial resonance 9
+    definition: minimum of the electrical impedance
+    value: 555.5
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_4}
+    note: The thin-disc formula misses here.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 547, h_r: 0.8}, study: eig}
+  - id: disc_10
+    metric_id: disc_10
+    quantity: disc, radial resonance 10
+    definition: minimum of the electrical impedance
+    value: 592.8
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_5}
+    note: The thin-disc formula misses here.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 585, h_r: 0.8}, study: eig}
+  - id: disc_11
+    metric_id: disc_11
+    quantity: disc, radial resonance 11
+    definition: minimum of the electrical impedance
+    value: 623.2
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_5}
+    note: The thin-disc formula misses here.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 617, h_r: 0.8}, study: eig}
+  - id: disc_thickness
+    metric_id: disc_thickness
+    quantity: disc, strongest thickness resonance
+    definition: the resonance with the largest electromechanical coupling
+    value: 951.1
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.126 Table 4.1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_4}
+    note: The formula for an infinite plate passes too, so this checks the inputs more than the simulation.
+    spec: {sim: sims/pzt5a-disc-resonances.yaml, params: {f_near: 958, h_r: 0.8}, study: eig}
+  - id: rod_1
+    metric_id: rod_1
+    quantity: rod, resonance 1
+    definition: minimum of the electrical impedance; numbered as in the thesis
+    value: 134
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.127 Table 4.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The bar formula passes too (+2.0 %).
+    spec: &a1 {sim: sims/pzt5a-rod-resonances.yaml, study: eig}
+  - id: rod_3
+    metric_id: rod_3
+    quantity: rod, resonance 3
+    definition: minimum of the electrical impedance; numbered as in the thesis
+    value: 405
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.127 Table 4.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_5}
+    note: The verdict rests on the mode numbers printed in the thesis, which skip number 2.
+    spec: *a1
+  - id: rod_4
+    metric_id: rod_4
+    quantity: rod, resonance 4
+    definition: minimum of the electrical impedance; numbered as in the thesis
+    value: 478.6
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.127 Table 4.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_7}
+    note: The verdict rests on the mode numbers printed in the thesis, which skip number 2.
+    spec: *a1
+  - id: rod_5
+    metric_id: rod_5
+    quantity: rod, resonance 5
+    definition: minimum of the electrical impedance; numbered as in the thesis
+    value: 547.1
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.127 Table 4.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_14}
+    note: The verdict rests on the mode numbers printed in the thesis, which skip number 2.
+    spec: *a1
+  - id: rod_6
+    metric_id: rod_6
+    quantity: rod, resonance 6
+    definition: minimum of the electrical impedance; numbered as in the thesis
+    value: 590.4
+    unit: kHz
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (1989)", locator: p.127 Table 4.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_16}
+    note: The verdict rests on the mode numbers printed in the thesis, which skip number 2.
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: One mesh. The disc values need the finer mesh of 0.8 mm in the plane (about 1.6 GB and 13 s per search); the model opens with 1 mm (about 1 GB, 6 s), which shifts disc resonance 11 by +0.1 %. The rod values use the mesh the model opens with.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: thesis, no licence stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: constants of this batch
+    assumption: handbook values; a 5 % error in C13 or C33 alone can exceed the 4 % limit, so a pass also says that the handbook values suit these samples
+  - input: electrode mass, holder, temperature
+    assumption: none, free, room temperature
+assumptions:
+  - Linear, no damping.
+  - C66 = (C11 - C12)/2 = 22.8 GPa (listed 22.6); it does not enter the graded resonances.
+notes:
+  - Resonances are picked by position near a search frequency. The position was found from the electrode charge of each mode, which the models list; modes that vary around the axis carry almost none.
+  - "Rod: the simulation has one more electrically active resonance, at 388 kHz. The thesis predicts it at 353.5 kHz and did not observe it. If the five measured values are matched to the first five active simulated resonances without a gap, only the first passes (-4.3, -15.5, -12.9 and -7.9 % for the others). The measured strengths of the modes support the numbering of the thesis; they were read after the comparison."
+  - The frozen run used a structured mesh built by its own script. The shared models use the mesh generator of the workbench, so the values differ slightly from that run; every verdict is the same.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The thin-disc formula passes disc resonances 1 to 5 and misses 6 to 11 (5.7 to 29 % high). The infinite-plate formula passes the thickness resonance (+0.2 %). The bar formula passes rod resonance 1 (+2.0 %) and misses the others.
+  known_issue: "The rod verdicts rest on the mode numbers of the thesis: one simulated resonance, at 388 kHz, was not observed in the measurement. Why it was not seen is open; by its strength it should be about as visible as resonance 4."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

@@ -1,0 +1,87 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-018",
+  "sims": [
+    "single-layer-solenoid"
+  ],
+  "title": "Single-layer solenoid of 1000 turns: measured inductance",
+  "citation": "H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023",
+  "doi": "10.6028/jres.021.023",
+  "run": {
+    "date": "2026-12-26T14:58:45-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-018",
+    "harness": "@amp/eval@0.0.0+adfc765"
+  },
+  "targets": [
+    {
+      "id": "L_bridge",
+      "label": "Inductance, electrical measurement",
+      "sim": "single-layer-solenoid",
+      "params": {},
+      "study": "std",
+      "unit": "mH",
+      "measured": 103.358,
+      "measured_unc": 0.0036,
+      "reference": "measured",
+      "simulated": 103.31499211930763,
+      "error_rel": -0.0004161059685014388,
+      "limit": "0.2 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-0.18 %)."
+    },
+    {
+      "id": "L_dimensions",
+      "label": "Inductance computed by the authors from the dimensions",
+      "sim": "single-layer-solenoid",
+      "params": {},
+      "study": "std",
+      "unit": "mH",
+      "measured": 103.356559,
+      "measured_unc": 0.000093,
+      "reference": "computed",
+      "simulated": 103.31499211930763,
+      "error_rel": -0.0004021697422451139,
+      "limit": "0.2 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-0.18 %). The reference is calculated by the authors from measured dimensions."
+    },
+    {
+      "id": "L_bridge_round",
+      "label": "Electrical measurement, simulated value corrected for round wires",
+      "sim": "single-layer-solenoid",
+      "params": {},
+      "study": null,
+      "unit": "mH",
+      "measured": 103.358,
+      "measured_unc": 0.0036,
+      "reference": "measured",
+      "simulated": 103.35598854133049,
+      "error_rel": -0.000019461083510849226,
+      "limit": "0.01 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded. The factor 1.00039681 is calculated outside the simulation: 1000 rings of round wire against one uniform block."
+    },
+    {
+      "id": "L_dimensions_round",
+      "label": "Value from the dimensions, simulated value corrected for round wires",
+      "sim": "single-layer-solenoid",
+      "params": {},
+      "study": null,
+      "unit": "mH",
+      "measured": 103.356559,
+      "measured_unc": 0.000093,
+      "reference": "computed",
+      "simulated": 103.35598854133049,
+      "error_rel": -0.000005519327220583561,
+      "limit": "0.01 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded. The factor 1.00039681 is calculated outside the simulation: 1000 rings of round wire against one uniform block."
+    }
+  ],
+  "simple_formula": "The Wheeler formula passes both graded values (-0.18 %), so the limit of 0.2 % checks the inputs more than the simulation.",
+  "known_issue": null
+}

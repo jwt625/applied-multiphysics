@@ -7,7 +7,7 @@
 //   play      every HEROES route loads and settles; the graphics canvas is not blank; no console errors.
 //   sims      every sims file (SIM_IDS, sorted; hidden analogs through /workbench?sim=<id>): page loads, no console
 //             errors or uncaught exceptions, the mesh builds, Compute ends `solved` within the per-sim timeout, the
-//             graphics canvas is not blank, headlines evaluated in the page (post/headline.ts), and the numeric
+//             graphics canvas is not blank (a line plot: a curve is drawn), headlines evaluated in the page (post/headline.ts), and the numeric
 //             references of the paired eval cases (scalar, eigen, result and 2D probe extracts) compared with the
 //             browser solution when the case's spec names this sims file.
 // Verdicts: fail = a hard check failed (load, errors, mesh, compute, canvas) or a gated reference is outside a tolerance
@@ -140,10 +140,29 @@ async function newPage(b: Browser): Promise<{ page: Page; errs: Errors }> {
 	page.on('console', (m) => { if (m.type() === 'error') { const at = m.location().url; errs.console.push(`${m.text().slice(0, 400)}${at ? ` [${at.replace(origin, '')}]` : ''}`); } });
 	return { page, errs };
 }
+/** The open-failure banner: a div whose first class is `fail` (result tags such as `tag fail` are not failures to open). */
+const BANNER = 'div[class^="fail"]';
 /** Text of the app's open-failure banner, without waiting for it (a missing locator would wait for the default timeout). */
-const failText = async (p: Page) => ((await p.locator('.fail').count()) ? await p.locator('.fail').first().textContent({ timeout: 2000 }) : null);
+const failText = async (p: Page) => ((await p.locator(BANNER).count()) ? await p.locator(BANNER).first().textContent({ timeout: 2000 }) : null);
 const closePage = async (p: Page) => { try { await p.context().close(); } catch { /* already closed */ } };
 
+/** A model that opens on a line plot has no graphics canvas on screen: the curve pixels of the largest visible line plot
+ *  instead (curves are coloured, axes and text are grey). No plot or no curve is an error. */
+async function lineStats(page: Page): Promise<{ w: number; h: number; fracNonBg: number; lumStd: number; colours: number; curvePixels: number } | { error: string }> {
+	const r = await page.evaluate(() => {
+		let best: HTMLCanvasElement | null = null, area = 0;
+		for (const c of document.querySelectorAll<HTMLCanvasElement>('.g1 .p1 canvas')) { const r = c.getBoundingClientRect(); if (r.width * r.height > area && getComputedStyle(c).visibility !== 'hidden') { area = r.width * r.height; best = c; } }
+		if (!best || area < 4) return null;
+		const w = best.width, h = best.height, d = best.getContext('2d')!.getImageData(0, 0, w, h).data;
+		let n = 0;
+		for (let i = 0; i < d.length; i += 4) if (d[i + 3]! > 100 && Math.max(d[i]!, d[i + 1]!, d[i + 2]!) - Math.min(d[i]!, d[i + 1]!, d[i + 2]!) > 60) n++;
+		return { w, h, n };
+	});
+	if (!r) return { error: 'no graphics canvas and no line plot' };
+	// a curve is at least as many pixels long as a tenth of the plot width
+	if (r.n < r.w / 10) return { error: `line plot without a curve (${r.n} curve pixels)` };
+	return { w: r.w, h: r.h, fracNonBg: r.n / (r.w * r.h), lumStd: 0, colours: 0, curvePixels: r.n };
+}
 /** Pixel statistics of the largest visible graphics canvas, everything else hidden (overlays do not count). */
 async function canvasStats(page: Page): Promise<{ w: number; h: number; fracNonBg: number; lumStd: number; colours: number } | { error: string }> {
 	const box = await page.evaluate(() => {
@@ -158,7 +177,7 @@ async function canvasStats(page: Page): Promise<{ w: number; h: number; fracNonB
 		const r = best.getBoundingClientRect();
 		return { x: r.x, y: r.y, width: r.width, height: r.height };
 	});
-	if (!box || box.width < 2 || box.height < 2) return { error: 'no graphics canvas' };
+	if (!box || box.width < 2 || box.height < 2) { await page.evaluate(() => { document.getElementById('e2e-hide')?.remove(); document.querySelector('canvas[data-e2e]')?.removeAttribute('data-e2e'); }); return lineStats(page); }
 	let png: Buffer;
 	try { png = await page.screenshot({ clip: box, timeout: 15000 }); }
 	finally { await page.evaluate(() => { document.getElementById('e2e-hide')?.remove(); document.querySelector('canvas[data-e2e]')?.removeAttribute('data-e2e'); }).catch(() => undefined); }
@@ -377,7 +396,7 @@ async function checkPlay(b: Browser, id: string, sampler: Sampler) {
 		try {
 			await page.goto(`${origin}/play/${id}`, { waitUntil: 'load', timeout: 60000 * TS });
 			await page.waitForFunction(() => {
-				if (document.querySelector('.fail')) return true;
+				if (document.querySelector('div[class^="fail"]')) return true;
 				const s = (window as unknown as W).__ampPlay?.session;
 				return !!s && ['solved', 'unavailable', 'error'].includes(s.status) && (s.status !== 'solved' || s.fresh);
 			}, null, { timeout: 300000 * TS, polling: 250 });
@@ -391,7 +410,7 @@ async function checkPlay(b: Browser, id: string, sampler: Sampler) {
 			const cv = await canvasStats(page);
 			info.canvas = cv;
 			if ('error' in cv) fails.push(cv.error);
-			else if (cv.fracNonBg < NOT_BLANK) fails.push(`canvas blank (${(100 * cv.fracNonBg).toFixed(2)} % non-background pixels)`);
+			else if (cv.fracNonBg < NOT_BLANK && !('curvePixels' in cv)) fails.push(`canvas blank (${(100 * cv.fracNonBg).toFixed(2)} % non-background pixels)`);
 		} catch (e) { fails.push(sampler.over !== null ? `browser RSS ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (e as Error).message.split('\n')[0]!); }
 		fails.push(...errorFailures(errs, info, await preloadsOf(page)));
 		info.rss = sampler.stop();
@@ -427,7 +446,7 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			await page.goto(`${origin}/workbench?sim=${encodeURIComponent(id)}`, { waitUntil: 'load', timeout: T.load });
 			info.loadMs = Date.now() - t0;
 			await page.waitForFunction(() => {
-				if (document.querySelector('.fail')) return true;
+				if (document.querySelector('div[class^="fail"]')) return true;
 				const s = (window as unknown as W).__ampWorkbench?.session;
 				return !!s && ['meshed', 'error', 'unavailable'].includes(s.status);
 			}, null, { timeout: T.mesh, polling: 100 });
@@ -451,10 +470,10 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			// results view drawn: give the post worker time for the field, then the canvas check (one retry after 3 s)
 			await page.waitForTimeout(1500);
 			let cv = await canvasStats(page);
-			if (!('error' in cv) && cv.fracNonBg < NOT_BLANK) { await page.waitForTimeout(3000); cv = await canvasStats(page); }
+			if ('error' in cv || (cv.fracNonBg < NOT_BLANK && !('curvePixels' in cv))) { await page.waitForTimeout(3000); cv = await canvasStats(page); }
 			info.canvas = { ...cv, mode: await page.evaluate(() => (window as unknown as W).__ampWorkbench.mode as string) };
 			if ('error' in cv) fails.push(cv.error);
-			else if (cv.fracNonBg < NOT_BLANK) fails.push(`canvas blank (${(100 * cv.fracNonBg).toFixed(2)} % non-background pixels)`);
+			else if (cv.fracNonBg < NOT_BLANK && !('curvePixels' in cv)) fails.push(`canvas blank (${(100 * cv.fracNonBg).toFixed(2)} % non-background pixels)`);
 			// browser values: scalars, eigen steps, headlines (post/headline.ts in the page), 2D probes (post/probe.ts)
 			const bs = await page.evaluate(async ({ pq, rn }) => {
 				const s = (window as unknown as W).__ampWorkbench.session;

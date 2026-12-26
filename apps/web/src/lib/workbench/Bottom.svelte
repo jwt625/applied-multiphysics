@@ -15,6 +15,7 @@
 	import { navTrail } from '../state/nav.svelte';
 	import MeasuredTab from '../measured/MeasuredTab.svelte';
 	import type { Loaded } from '../measured/files';
+	import type { MeasuredTarget } from '../measured/record';
 	import MemoryTab from '../agent/MemoryTab.svelte';
 	import type { ProbeTable } from '../state/probes.svelte';
 	import { columns, toTsv } from '../post/probe';
@@ -25,7 +26,7 @@
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
 
 	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured';
-	let { s, tab = $bindable('messages'), onjump, probes = null, step = 0, onstep, measured = undefined }: { s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
+	let { s, tab = $bindable('messages'), onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
 	const hasSweep = $derived(!!s.sweep);
 	const prow = $derived(probes?.rows ?? []);
@@ -225,7 +226,7 @@
 		{:else if tab === 'modes'}
 			<div class="scroll"><ModesTab {s} {step} {onstep} /></div>
 		{:else if tab === 'measured'}
-			<MeasuredTab {s} loaded={measured ?? null} />
+			<MeasuredTab {s} loaded={measured ?? null} {onrow} />
 		{:else if tab === 'sweep'}
 			<SweepPlot {s} />
 		{:else if tab === 'memory'}

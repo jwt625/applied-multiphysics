@@ -1,0 +1,475 @@
+# Thirty-six measured stresses in one heated plate, one report, one shared model and one solution. Stresses are plain numbers in ksi (1000 psi).
+schema: amp-eval/0
+id: MEAS-020
+class: b
+title: "Flat aluminium plate heated along its centre line: measured thermal stresses"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, solid-thermal-stress]
+dimension: 2D
+units: SI
+source:
+  citation: R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)
+  doi: null
+  open_access: true
+  open_copy: {url: https://ntrs.nasa.gov/citations/19930081138, licence: public domain (US government)}
+  note: Strain gauge results, mean of three tests, scaled by the authors to a temperature difference of 150 F; read from figures.
+geometry:
+  kind: analytic
+  spec: {length_in: 36, width_in: 24, note: p.6}
+  symmetry: one quarter
+materials:
+  aluminium:
+    E_psi: 10400000
+    alpha_per_F: 0.0000127
+    nu: 0.33
+    source: p.8; Poisson ratio assumed
+bcs: [{selection: centre line, type: temperature, note: 150 F above the long edges}, {selection: long edges, type: temperature}, {selection: ends, type: insulation}, {selection: symmetry lines, type: roller}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/heated-plate-thermal-stress.yaml, study: std1}
+references:
+  - id: sx_x0_y1p5
+    metric_id: sx_x0_y1p5
+    quantity: Stress along the length at x = 0 in, y = 1.5 in (number in ksi)
+    value: -6.6
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0, 0.0381]}}}
+  - id: sx_x0_y5p75
+    metric_id: sx_x0_y5p75
+    quantity: Stress along the length at x = 0 in, y = 5.75 in (number in ksi)
+    value: -0.1
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0, 0.14605]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sx_x0_y9p5
+    metric_id: sx_x0_y9p5
+    quantity: Stress along the length at x = 0 in, y = 9.5 in (number in ksi)
+    value: 5.1
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0, 0.2413]}}}
+    note: The simple formula passes too.
+  - id: sx_x7p2_y1p5
+    metric_id: sx_x7p2_y1p5
+    quantity: Stress along the length at x = 7.2 in, y = 1.5 in (number in ksi)
+    value: -5
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.18288, 0.0381]}}}
+  - id: sx_x7p2_y5p75
+    metric_id: sx_x7p2_y5p75
+    quantity: Stress along the length at x = 7.2 in, y = 5.75 in (number in ksi)
+    value: 0.3
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.18288, 0.14605]}}}
+    note: The stress is not larger than the limit, so a pass says little.
+  - id: sx_x7p2_y9p5
+    metric_id: sx_x7p2_y9p5
+    quantity: Stress along the length at x = 7.2 in, y = 9.5 in (number in ksi)
+    value: 3.7
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.18288, 0.2413]}}}
+  - id: sx_x12p6_y1p5
+    metric_id: sx_x12p6_y1p5
+    quantity: Stress along the length at x = 12.6 in, y = 1.5 in (number in ksi)
+    value: -2.7
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.32004, 0.0381]}}}
+  - id: sx_x12p6_y5p75
+    metric_id: sx_x12p6_y5p75
+    quantity: Stress along the length at x = 12.6 in, y = 5.75 in (number in ksi)
+    value: 0.5
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.32004, 0.14605]}}}
+    note: The stress is not larger than the limit, so a pass says little.
+  - id: sx_x12p6_y9p5
+    metric_id: sx_x12p6_y9p5
+    quantity: Stress along the length at x = 12.6 in, y = 9.5 in (number in ksi)
+    value: 1.8
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.32004, 0.2413]}}}
+  - id: sx_x16p2_y1p5
+    metric_id: sx_x16p2_y1p5
+    quantity: Stress along the length at x = 16.2 in, y = 1.5 in (number in ksi)
+    value: -0.9
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.0381]}}}
+  - id: sx_x16p2_y5p75
+    metric_id: sx_x16p2_y5p75
+    quantity: Stress along the length at x = 16.2 in, y = 5.75 in (number in ksi)
+    value: 0.2
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.14605]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sx_x16p2_y9p5
+    metric_id: sx_x16p2_y9p5
+    quantity: Stress along the length at x = 16.2 in, y = 9.5 in (number in ksi)
+    value: 0.4
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 7(a), p.29", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.2413]}}}
+    note: The stress is not larger than the limit, so a pass says little.
+  - id: txy_x0_y1p5
+    metric_id: txy_x0_y1p5
+    quantity: Shear stress at x = 0 in, y = 1.5 in (number in ksi)
+    value: 0.3
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0, 0.0381]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: txy_x0_y5p75
+    metric_id: txy_x0_y5p75
+    quantity: Shear stress at x = 0 in, y = 5.75 in (number in ksi)
+    value: 0.1
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0, 0.14605]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: txy_x0_y9p5
+    metric_id: txy_x0_y9p5
+    quantity: Shear stress at x = 0 in, y = 9.5 in (number in ksi)
+    value: 0.4
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0, 0.2413]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: txy_x7p2_y1p5
+    metric_id: txy_x7p2_y1p5
+    quantity: Shear stress at x = 7.2 in, y = 1.5 in (number in ksi)
+    value: -0.9
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.18288, 0.0381]}}}
+  - id: txy_x7p2_y5p75
+    metric_id: txy_x7p2_y5p75
+    quantity: Shear stress at x = 7.2 in, y = 5.75 in (number in ksi)
+    value: -1.75
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.18288, 0.14605]}}}
+  - id: txy_x7p2_y9p5
+    metric_id: txy_x7p2_y9p5
+    quantity: Shear stress at x = 7.2 in, y = 9.5 in (number in ksi)
+    value: -0.9
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.18288, 0.2413]}}}
+  - id: txy_x12p6_y1p5
+    metric_id: txy_x12p6_y1p5
+    quantity: Shear stress at x = 12.6 in, y = 1.5 in (number in ksi)
+    value: -1.1
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.32004, 0.0381]}}}
+  - id: txy_x12p6_y5p75
+    metric_id: txy_x12p6_y5p75
+    quantity: Shear stress at x = 12.6 in, y = 5.75 in (number in ksi)
+    value: -2.25
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.32004, 0.14605]}}}
+  - id: txy_x12p6_y9p5
+    metric_id: txy_x12p6_y9p5
+    quantity: Shear stress at x = 12.6 in, y = 9.5 in (number in ksi)
+    value: -1.5
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.32004, 0.2413]}}}
+  - id: txy_x16p2_y1p5
+    metric_id: txy_x16p2_y1p5
+    quantity: Shear stress at x = 16.2 in, y = 1.5 in (number in ksi)
+    value: -0.8
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.41148, 0.0381]}}}
+  - id: txy_x16p2_y5p75
+    metric_id: txy_x16p2_y5p75
+    quantity: Shear stress at x = 16.2 in, y = 5.75 in (number in ksi)
+    value: -1.4
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.41148, 0.14605]}}}
+  - id: txy_x16p2_y9p5
+    metric_id: txy_x16p2_y9p5
+    quantity: Shear stress at x = 16.2 in, y = 9.5 in (number in ksi)
+    value: -0.75
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 8(a), p.31", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: sxy, point: [0.41148, 0.2413]}}}
+  - id: sy_x0_y1p5
+    metric_id: sy_x0_y1p5
+    quantity: Stress across the width at x = 0 in, y = 1.5 in (number in ksi)
+    value: -1.3
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0, 0.0381]}}}
+  - id: sy_x0_y5p75
+    metric_id: sy_x0_y5p75
+    quantity: Stress across the width at x = 0 in, y = 5.75 in (number in ksi)
+    value: -0.85
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0, 0.14605]}}}
+  - id: sy_x0_y9p5
+    metric_id: sy_x0_y9p5
+    quantity: Stress across the width at x = 0 in, y = 9.5 in (number in ksi)
+    value: -0.25
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0, 0.2413]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sy_x7p2_y1p5
+    metric_id: sy_x7p2_y1p5
+    quantity: Stress across the width at x = 7.2 in, y = 1.5 in (number in ksi)
+    value: -1.5
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.18288, 0.0381]}}}
+  - id: sy_x7p2_y5p75
+    metric_id: sy_x7p2_y5p75
+    quantity: Stress across the width at x = 7.2 in, y = 5.75 in (number in ksi)
+    value: -0.75
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.18288, 0.14605]}}}
+  - id: sy_x7p2_y9p5
+    metric_id: sy_x7p2_y9p5
+    quantity: Stress across the width at x = 7.2 in, y = 9.5 in (number in ksi)
+    value: -0.1
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.18288, 0.2413]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sy_x12p6_y1p5
+    metric_id: sy_x12p6_y1p5
+    quantity: Stress across the width at x = 12.6 in, y = 1.5 in (number in ksi)
+    value: 0.15
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.32004, 0.0381]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sy_x12p6_y5p75
+    metric_id: sy_x12p6_y5p75
+    quantity: Stress across the width at x = 12.6 in, y = 5.75 in (number in ksi)
+    value: 0.4
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.32004, 0.14605]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sy_x12p6_y9p5
+    metric_id: sy_x12p6_y9p5
+    quantity: Stress across the width at x = 12.6 in, y = 9.5 in (number in ksi)
+    value: 0.4
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.32004, 0.2413]}}}
+    note: The stress is not larger than the limit, so a pass says little. The simple formula passes too.
+  - id: sy_x16p2_y1p5
+    metric_id: sy_x16p2_y1p5
+    quantity: Stress across the width at x = 16.2 in, y = 1.5 in (number in ksi)
+    value: 3.5
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.41148, 0.0381]}}}
+    note: "Known miss, not re-tuned: 4.28 against 3.5 ksi, 0.08 ksi beyond the limit. Cause open."
+  - id: sy_x16p2_y5p75
+    metric_id: sy_x16p2_y5p75
+    quantity: Stress across the width at x = 16.2 in, y = 5.75 in (number in ksi)
+    value: 2.35
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.41148, 0.14605]}}}
+  - id: sy_x16p2_y9p5
+    metric_id: sy_x16p2_y9p5
+    quantity: Stress across the width at x = 16.2 in, y = 9.5 in (number in ksi)
+    value: 0.75
+    unit: "1"
+    tolerance: {abs: 0.7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 ksi
+    provenance: {citation: "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)", locator: "Fig. 9(a), p.33", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "s/6.894757293168361[MPa]", terms: {s: {kind: probe, field: syy, point: [0.41148, 0.2413]}}}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of three nested meshes, as in the frozen run; last change at most 0.8 %, on a stress of 0.04 ksi.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: measured temperature profile
+    assumption: straight line from the centre line to the edge
+  - input: Poisson ratio
+    assumption: 0.33; 0.25 to 0.4 changes nothing visible
+assumptions:
+  - Plane stress, constant modulus and expansion, all edges free.
+notes:
+  - Stresses are given as plain numbers in ksi, because the unit list has no ksi.
+  - "The simulated results were frozen before the measured values were opened. The comparison itself came later: its first attempt stopped because a row with two coordinates could not be named, the results were then tallied by hand, and the comparison program was corrected and run. Setup, model, limits and results did not change after the values were opened."
+  - The shear stress at the middle of the plate must be zero by symmetry; the measured 0.1 to 0.4 ksi shows the measurement error.
+  - The authors put the experiment at about 0.5 ksi; reading the figures adds 0.2 ksi.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The formula for a long strip passes 11 of 36. It ignores the free ends and gives no shear and no stress across the width.
+  known_issue: "One of 36 misses: the stress across the width near the end of the plate, 1.5 in from the centre line, 4.28 against 3.5 ksi (0.08 ksi beyond the limit). Cause open. Several stresses are smaller than the limit of 0.7 ksi, so a pass there says little. The comparison followed the frozen results: the comparison program had to be corrected after the measured values were opened; model, limits and results did not change."
+  unc: {sx_x0_y1p5: 0.5, sx_x0_y5p75: 0.5, sx_x0_y9p5: 0.5, sx_x7p2_y1p5: 0.5, sx_x7p2_y5p75: 0.5, sx_x7p2_y9p5: 0.5, sx_x12p6_y1p5: 0.5, sx_x12p6_y5p75: 0.5, sx_x12p6_y9p5: 0.5, sx_x16p2_y1p5: 0.5, sx_x16p2_y5p75: 0.5, sx_x16p2_y9p5: 0.5, txy_x0_y1p5: 0.5, txy_x0_y5p75: 0.5, txy_x0_y9p5: 0.5, txy_x7p2_y1p5: 0.5, txy_x7p2_y5p75: 0.5, txy_x7p2_y9p5: 0.5, txy_x12p6_y1p5: 0.5, txy_x12p6_y5p75: 0.5, txy_x12p6_y9p5: 0.5, txy_x16p2_y1p5: 0.5, txy_x16p2_y5p75: 0.5, txy_x16p2_y9p5: 0.5, sy_x0_y1p5: 0.5, sy_x0_y5p75: 0.5, sy_x0_y9p5: 0.5, sy_x7p2_y1p5: 0.5, sy_x7p2_y5p75: 0.5, sy_x7p2_y9p5: 0.5, sy_x12p6_y1p5: 0.5, sy_x12p6_y5p75: 0.5, sy_x12p6_y9p5: 0.5, sy_x16p2_y1p5: 0.5, sy_x16p2_y5p75: 0.5, sy_x16p2_y9p5: 0.5}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

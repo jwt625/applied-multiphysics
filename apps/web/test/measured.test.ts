@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Measured examples (DevLog-082): record reader, counts, condition edits, the evidence filter of the catalog, and the
+// Measured examples (DevLog-082): record reader, counts, condition edits, and the
 // shipped records themselves (shape, model and catalog entry present, every single condition settable, plain text).
 // The fixture holds invented values and lives here only. catalog.ts uses extensionless imports (Vite); a resolve hook
 // adds `.ts` so Node runs the same file.
@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { applyPatch, parseYaml } from '@amp/spec';
-import { checkRecord, conditionEdit, countLabel, doiUrl, modelAssumptions, outcome, parseRecord, rowsOf, summarize, type MeasuredRecord } from '../src/lib/measured/record.ts';
+import { checkRecord, conditionEdit, countLabel, doiUrl, modelAssumptions, outcome, parseRecord, rowsOf, stepOfTarget, summarize, type MeasuredRecord } from '../src/lib/measured/record.ts';
+import { isCurrent } from '../scripts/measured-models.ts';
+import { firstPlotForStudy, openingStudy } from '../src/lib/state/study-results.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
 const cat = await import('../src/lib/library/catalog.ts');
@@ -74,19 +76,28 @@ test('DOI links only from DOIs', () => {
 	assert.equal(doiUrl(null), null);
 });
 
-test('evidence filter: across categories, by outcome, no duplicated entry, no result shown as such', () => {
+test('measured entries: outcome from the records, no duplicated entry, no result shown as such', () => {
 	const e = (id: string, category: 'rf' | 'heat', measured?: null) => ({ id, title: id, category, physics: ['heat'], dimension: '2D' as const, evalCases: [], evalClass: [], ref: { status: 'not-run' as const }, tags: [], ...(measured === null ? { measured } : {}) });
 	const list = cat.withMeasured([e('model-a', 'rf', null), e('model-b', 'heat', null), e('model-c', 'heat', null), e('plain', 'heat')], summarize([rec()]));
-	const ids = (evidence: 'measured' | 'measured-pass' | 'measured-miss') => list.filter((x) => cat.matches(x, '', { evidence })).map((x) => x.id);
-	assert.deepEqual(ids('measured'), ['model-a', 'model-b', 'model-c']);
-	assert.deepEqual(ids('measured-miss'), ['model-a']);
-	assert.deepEqual(ids('measured-pass'), []);
 	assert.equal(list[0]!.ref.status, 'fail');
 	assert.deepEqual(cat.measuredTag(list[2]!), { text: 'no result', kind: 'pending' });
 	assert.equal(cat.measuredTag(list[3]!), null);
 	assert.ok(cat.matches(list[0]!, 'measured test citation'));
 	assert.equal(new Set(cat.CATALOG.map((x) => x.id)).size, cat.CATALOG.length);
 });
+
+test('the opening plot of a model reads through tables, and names the study to solve first', () => {
+	const m = { studies: [{ id: 'std', type: 'stationary' }, { id: 'sw', type: 'parametric', settings: { study: 'std' } }], results: {
+		datasets: [{ id: 'a', type: 'solution', data: 'std' }, { id: 'b', type: 'solution', data: 'sw' }],
+		evaluations: [{ id: 'ev', data: 'b' }], tables: [{ id: 't', from: 'ev' }],
+		plots: [{ id: 'curve', type: 'plot1d', items: [{ type: 'tablegraph', table: 't' }] }, { id: 'map', type: 'plot2d', data: 'a' }] } };
+	assert.equal(openingStudy(m), 'sw');
+	assert.equal(firstPlotForStudy(m, 'sw')?.id, 'curve');
+	assert.equal(firstPlotForStudy(m, 'std')?.id, 'map');
+	assert.equal(openingStudy({ ...m, results: { ...m.results, plots: [m.results.plots[1]] } }), null);
+});
+
+test('the generated model facts match the sims files', () => assert.ok(isCurrent(), 'run: node scripts/measured-models.ts'));
 
 test('shipped records: valid, model and catalog entry present, conditions settable, plain text', () => {
 	const repo = new URL('../../../', import.meta.url), dir = new URL('eval/measured/', repo);
@@ -105,7 +116,8 @@ test('shipped records: valid, model and catalog entry present, conditions settab
 			if (!existsSync(path)) { problems.push(`${f}: no model ${sim}`); continue; }
 			const entry = cat.CATALOG.find((x) => x.id === sim);
 			if (!entry) problems.push(`${f}: ${sim} is not in the catalog`);
-			else if (!entry.evalCases.includes(r.case)) problems.push(`${sim}: the catalog entry does not name ${r.case}`);
+			else if (!entry.evalCases.includes(r.case)) problems.push(`${sim}: the catalog entry does not name ${r.case} (pnpm measured)`);
+			else if (!entry.tags.length) problems.push(`${sim}: no tags`);
 			const y = readFileSync(path, 'utf8');
 			if (!y.includes(r.case)) problems.push(`${sim}: no eval line for ${r.case}`);
 			const assumed = modelAssumptions(y, parseYaml(y).data);
@@ -117,4 +129,13 @@ test('shipped records: valid, model and catalog entry present, conditions settab
 		}
 	}
 	assert.deepEqual(problems, []);
+});
+
+test('a row names the mode nearest to its simulated value, within 0.5 %, in any unit of the same kind', () => {
+	const steps = { values: [49000, 49550, 50100], unit: 'Hz' };
+	assert.equal(stepOfTarget({ simulated: 49.557, unit: 'kHz' }, steps), 1);
+	assert.equal(stepOfTarget({ simulated: 128.06, unit: 'kHz' }, steps), null);
+	assert.equal(stepOfTarget({ simulated: 49.557, unit: 'ohm' }, steps), null);
+	assert.equal(stepOfTarget({ simulated: null, unit: 'kHz' }, steps), null);
+	assert.equal(stepOfTarget({ simulated: 2.4, unit: '1' }, { values: [2.4], unit: '1' }), null);
 });

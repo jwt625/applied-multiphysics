@@ -1,0 +1,88 @@
+# Two silicon beams joined by a thin epoxy layer, with a crack from the loaded end: stiffness in opening and in shear.
+# Dimensions and elastic data from T. Yang, V. Gandhi, R. Huang, K. M. Liechti, "Rate dependent fracture along a silicon/epoxy interface under
+# mixed-mode loading conditions", Int. J. Solids Struct. 257, 111129 (2022), doi 10.1016/j.ijsolstr.2021.111129 (Table 2, Fig. 2).
+# x runs from the loaded end to the clamp at 38 mm. The crack lies between the upper beam and the epoxy, from 0 to 12 mm.
+# Beam 1 is the upper one. P1, P2 and the displacements are positive upward, the opening direction of beam 1.
+# The loads act as uniform shear on the end faces. The model is linear, so prescribed end displacements follow from two unit loads.
+# The crack is a slot 1 um high cut from the epoxy, because the geometry has no zero-width cut.
+# Assumed: elastic, no crack growth, no contact of the crack faces, epoxy also on the lower beam along the crack, ideal clamp, no loading tabs.
+schema: amp-spec/0
+id: bonded-beams-opening-shear
+title: Cracked epoxy joint between two silicon beams
+description: Two clamped silicon beams bonded by 40 um of epoxy and cracked at the loaded end. End loads open the crack or slide its faces; the joint stiffness is compared with a 2022 fracture test.
+params:
+  L: {value: 38, unit: mm, description: load point to clamp}
+  a: {value: 12, unit: mm, range: [0.001, 38], description: crack length}
+  h: {value: 1, unit: mm, description: silicon beam thickness}
+  t_ep: {value: 0.04, unit: mm, description: epoxy thickness}
+  slot: {value: 0.001, unit: mm, description: height of the slot that stands for the crack}
+  b: {value: 5, unit: mm, description: width}
+  E_si: {value: 130, unit: GPa, description: silicon modulus along the beam}
+  nu_si: {value: 0.22, unit: '1', description: silicon Poisson ratio}
+  E_ep: {value: 2.4, unit: GPa, description: epoxy modulus}
+  nu_ep: {value: 0.33, unit: '1', description: epoxy Poisson ratio}
+  P1: {value: 10, unit: N, description: load on the upper beam}
+  P2: {value: 8, unit: N, description: load on the lower beam}
+geometry:
+  dim: 2
+  features:
+    - {id: upper, type: rect, settings: {size: [L, h], center: [L/2, t_ep + h/2]}}
+    - {id: lower, type: rect, settings: {size: [L, h], center: [L/2, -h/2]}}
+    - {id: layer, type: rect, settings: {size: [L, t_ep], center: [L/2, t_ep/2]}}
+    - {id: cut, type: rect, settings: {size: [a, slot], center: [a/2, t_ep - slot/2]}}
+    - {id: epoxy, type: difference, settings: {base: layer, tools: [cut]}}
+materials:
+  - {id: silicon, override: {E: E_si, nu: nu_si}, select: ['dom:upper', 'dom:lower']}
+  - {id: ep30, override: {E: E_ep, nu: nu_ep}, select: ['dom:epoxy']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:upper', 'dom:lower', 'dom:epoxy']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: clamp, type: fixed, select: ['bnd:upper.right', 'bnd:lower.right', 'bnd:layer.right']}
+      - {id: load1, type: boundary-load, select: ['bnd:upper.left'], settings: {traction: [0 Pa, P1/(b*h)]}}
+      - {id: load2, type: boundary-load, select: ['bnd:lower.left'], settings: {traction: [0 Pa, P2/(b*h)]}}
+mesh:
+  size: {hmax: h/3, grading: 0.4}
+  refine:
+    - {select: ['dom:epoxy'], h: 4*t_ep}
+studies:
+  - {id: std1, type: stationary, physics: [solid]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: face1, type: cutline, data: sol_std1, from: [0 mm, t_ep], to: [L, t_ep], n: 400}
+    - {id: face2, type: cutline, data: sol_std1, from: [0 mm, 0 mm], to: [L, 0 mm], n: 400}
+  plots:
+    - id: deflection_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: uy_surf, type: surface, expr: solid.u.y, unit: um}
+        - {id: uy_def, type: deformation, expr: solid.u, scale: auto}
+    - id: face_lines
+      type: plot1d
+      items:
+        - {id: ux1, type: linegraph, data: face1, x: arc, expr: solid.u.x, unit: um, label: inner face of the upper beam}
+        - {id: ux2, type: linegraph, data: face2, x: arc, expr: solid.u.x, unit: um, label: inner face of the lower beam}
+provenance:
+  values:
+    params.L: {basis: measured, source: "Yang 2022, Table 2 and Fig. 2: 38.0 mm", date: 2026-12-26}
+    params.a: {basis: measured, source: "Yang 2022, Table 2: 12.0 mm", date: 2026-12-26}
+    params.h: {basis: measured, source: "Yang 2022, Table 2: 1.0 mm", date: 2026-12-26}
+    params.t_ep: {basis: measured, source: "Yang 2022, Table 2: 0.04 mm", date: 2026-12-26}
+    params.slot: {basis: user, date: 2026-12-26, note: "modelling choice: thin against the epoxy"}
+    params.b: {basis: measured, source: "Yang 2022, Table 2: 5.0 mm", date: 2026-12-26}
+    params.E_si: {basis: measured, source: "Yang 2022, Table 2: 130 GPa", date: 2026-12-26}
+    params.nu_si: {basis: measured, source: "Yang 2022, Table 2: 0.22", date: 2026-12-26}
+    params.E_ep: {basis: measured, source: "Yang 2022, Table 2: 2.4 GPa", date: 2026-12-26}
+    params.nu_ep: {basis: measured, source: "Yang 2022, Table 2: 0.33", date: 2026-12-26}
+    params.P1: {basis: user, date: 2026-12-26, note: "example load, not from the paper"}
+    params.P2: {basis: user, date: 2026-12-26, note: "example load, not from the paper"}
+    mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.refine.0.h: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - {text: "Plane stress by default; the beams are 5 times wider than thick, so the truth lies between plane stress and plane strain", paths: [physics.solid.settings.model]}
+  - {text: "Free crack faces without contact", paths: [geometry.features.cut]}
+# eval: [MEAS-021]

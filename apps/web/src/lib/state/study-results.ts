@@ -40,13 +40,28 @@ export function headlineSplit(data: unknown, solved: string | null | undefined):
  * checked against measured data list the plot of the measured quantity, or the closest field, first.
  */
 export function firstPlotForStudy(data: unknown, solved: string | null | undefined): { id: string; type: string } | null {
-	const studies = new Set(runStudies(data, solved));
-	const reads = (id: unknown) => { const st = datasetStudy(data, id); return st !== null && studies.has(st); };
-	for (const g of arr(isObj(data) && isObj(data.results) ? data.results.plots : undefined)) {
+	// the solved study itself, then the study a sweep runs; not a sweep over the solved study (one point of it)
+	const st = arr(isObj(data) ? data.studies : undefined), me = st.find((x) => x.id === solved) ?? st[0];
+	const plots = plotStudies(data), inner = isObj(me?.settings) ? me.settings.study : undefined;
+	return plots.find((p) => p.studies.includes(String(me?.id))) ?? plots.find((p) => p.studies.includes(String(inner))) ?? null;
+}
+
+/** Study to solve first in a model checked against measured data: the one its first plot reads; null = the first study. */
+export function openingStudy(data: unknown): string | null {
+	const st = plotStudies(data)[0]?.studies[0], first = arr(isObj(data) ? data.studies : undefined)[0]?.id;
+	return st && st !== first ? st : null;
+}
+
+/** Enabled plot groups with the studies they read (a table plot reads the study of its evaluation). */
+function plotStudies(data: unknown): Array<{ id: string; type: string; studies: string[] }> {
+	const res = isObj(data) && isObj(data.results) ? data.results : {}, out: Array<{ id: string; type: string; studies: string[] }> = [];
+	const ofTable = (id: unknown) => { const t = arr(res.tables).find((x) => x.id === id); return arr(res.evaluations).find((x) => x.id === t?.from)?.data; };
+	for (const g of arr(res.plots)) {
 		if (g.enabled === false || typeof g.id !== 'string') continue;
-		if (reads(g.data) || (g.type === 'plot1d' && arr(g.items).some((i) => reads(i.data)))) return { id: g.id, type: String(g.type) };
+		const ids = [g.data, ...(g.type === 'plot1d' ? arr(g.items).map((i) => i.data ?? ofTable(i.table)) : [])];
+		out.push({ id: g.id, type: String(g.type), studies: ids.map((x) => datasetStudy(data, x)).filter((x) => x !== null) });
 	}
-	return null;
+	return out;
 }
 
 /**

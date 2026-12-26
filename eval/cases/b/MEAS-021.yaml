@@ -1,0 +1,305 @@
+# Two measured stiffnesses of one bonded joint, one paper, one shared model. Four solutions (unit load on each beam, plane stress and plane strain)
+# give the end loads for the prescribed end displacements; the result is the mean of plane stress and plane strain.
+# Plane strain is written as plane stress with E / (1 - nu^2) and nu / (1 - nu), which is the same problem in the plane.
+schema: amp-eval/0
+id: MEAS-021
+class: b
+title: "Cracked epoxy joint between two silicon beams: measured opening and shear stiffness"
+status: unvalidated
+untestable_reason: null
+physics: [solid-linear]
+dimension: 2D
+units: SI
+source:
+  citation: T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022), doi 10.1016/j.ijsolstr.2021.111129
+  doi: 10.1016/j.ijsolstr.2021.111129
+  open_access: false
+  note: Both stiffnesses are initial slopes of measured curves, read from figures.
+geometry:
+  kind: analytic
+  spec: {length_mm: 38, crack_mm: 12, beam_thickness_mm: 1, epoxy_mm: 0.04, width_mm: 5, note: Table 2 and Fig. 2}
+  symmetry: none
+materials:
+  silicon:
+    E_GPa: 130
+    nu: 0.22
+    source: Table 2
+  epoxy:
+    E_GPa: 2.4
+    nu: 0.33
+    source: Table 2
+bcs: [{selection: end at 38 mm, type: fixed}, {selection: loaded end of each beam, type: boundary-load, note: "unit loads, combined to end displacements of 0.375 and 0.30 mm"}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/bonded-beams-opening-shear.yaml, study: std1}
+references:
+  - id: D1As
+    metric_id: D1As
+    quantity: D1 for a unit load on beam 1, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0}, study: std1}
+  - id: D2As
+    metric_id: D2As
+    quantity: D2 for a unit load on beam 1, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0}, study: std1}
+  - id: U1As
+    metric_id: U1As
+    quantity: U1 for a unit load on beam 1, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0.00004]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0}, study: std1}
+  - id: U2As
+    metric_id: U2As
+    quantity: U2 for a unit load on beam 1, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0}, study: std1}
+  - id: D1Bs
+    metric_id: D1Bs
+    quantity: D1 for a unit load on beam 2, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1}, study: std1}
+  - id: D2Bs
+    metric_id: D2Bs
+    quantity: D2 for a unit load on beam 2, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1}, study: std1}
+  - id: U1Bs
+    metric_id: U1Bs
+    quantity: U1 for a unit load on beam 2, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0.00004]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1}, study: std1}
+  - id: U2Bs
+    metric_id: U2Bs
+    quantity: U2 for a unit load on beam 2, plane stress
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1}, study: std1}
+  - id: D1Ae
+    metric_id: D1Ae
+    quantity: D1 for a unit load on beam 1, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: D2Ae
+    metric_id: D2Ae
+    quantity: D2 for a unit load on beam 1, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: U1Ae
+    metric_id: U1Ae
+    quantity: U1 for a unit load on beam 1, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0.00004]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: U2Ae
+    metric_id: U2Ae
+    quantity: U2 for a unit load on beam 1, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: -1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 1, P2: 0, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: D1Be
+    metric_id: D1Be
+    quantity: D1 for a unit load on beam 2, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: D2Be
+    metric_id: D2Be
+    quantity: D2 for a unit load on beam 2, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: U1Be
+    metric_id: U1Be
+    quantity: U1 for a unit load on beam 2, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0.00004]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: U2Be
+    metric_id: U2Be
+    quantity: U2 for a unit load on beam 2, plane strain
+    unit: um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: probe, field: u, component: 0, point: [0, 0]}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/bonded-beams-opening-shear.yaml, params: {P1: 0, P2: 1, E_si: "130[GPa]/(1 - 0.22^2)", nu_si: 0.22/(1 - 0.22), E_ep: "2.4[GPa]/(1 - 0.33^2)", nu_ep: 0.33/(1 - 0.33)}, study: std1}
+  - id: shear_stiffness
+    metric_id: shear_stiffness
+    quantity: "Shear stiffness: (P1 + P2) over the slide of the inner silicon faces at the loaded end"
+    definition: initial slope before the crack grows; P are the end loads
+    value: 1330
+    unit: N/mm
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: slope read from the figure, about 5 %
+    provenance: {citation: "T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022), doi 10.1016/j.ijsolstr.2021.111129", locator: Fig. 6b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As)) + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As)))*1[N]/((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U2As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U2Bs) - (((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U1As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U1Bs))) + ((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae)) + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae)))*1[N]/((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U2Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U2Be) - (((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U1Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U1Be))))/2", targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs, U1Ae: U1Ae, U1As: U1As, U1Be: U1Be, U1Bs: U1Bs, U2Ae: U2Ae, U2As: U2As, U2Be: U2Be, U2Bs: U2Bs}}
+    note: Beam theory passes too (+13.13 %). The value holds only for the slide between the inner silicon faces; at mid-thickness the slide has the opposite sign and about twice the size.
+  - id: opening_stiffness
+    metric_id: opening_stiffness
+    quantity: "Opening stiffness: (P1 - P2)/(D1 - D2)"
+    definition: initial slope before the crack grows; P are the end loads, D the end displacements
+    value: 70
+    unit: N/mm
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: slope read from the figure, about 5 %
+    provenance: {citation: "T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022), doi 10.1016/j.ijsolstr.2021.111129", locator: Fig. 6a and Fig. 11a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As)) - ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As)))*1[N]/(0.375[mm] - 0.3[mm])) + ((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae)) - ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae)))*1[N]/(0.375[mm] - 0.3[mm])))/2", targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs}}
+    note: Beam theory misses (+34.34 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of three nested meshes, as in the frozen run; last change of the stiffnesses 0.007 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: publisher copyright; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: state across the width
+    assumption: mean of plane stress and plane strain
+  - input: crack length
+    assumption: 12.0 mm; 0.5 mm more lowers the two values by 8 and 11 %
+  - input: loading tabs and compliance of the clamp
+    assumption: none
+assumptions:
+  - Elastic, no crack growth, no contact of the crack faces.
+  - The crack is a slot 1 um high.
+notes:
+  - The simulated results were frozen before the measured values were opened; the comparison followed.
+  - No miss, but both stiffnesses are high, by 8 and 11 %. A longer crack alone could explain this; it is not shown.
+  - Silicon at 169 GPa would raise both by 27 to 29 % and miss both limits.
+  - The loads and end rotations at one moment of the test were calculated in the frozen run but not compared, so they are not listed.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Beam theory with a rigid bonded part passes the shear stiffness (+13 %) and misses the opening stiffness (+34 %).
+  known_issue: The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The comparison followed the frozen results.
+  unc: {shear_stiffness: 355, opening_stiffness: 3.5}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26
