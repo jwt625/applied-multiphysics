@@ -31,7 +31,7 @@ export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hi
     const own = FACTOR_OVERHEAD * (o.complex ? 16 : 8) * (s.nnzLStored + s.maxFront ** 2), base = resident(), total = own + (base ?? 0);
     if (total <= worst || own < total / 4 || total < (o.from ?? MEMORY_NOTE_BYTES)) return;
     worst = total;
-    note = `memory: about ${text(total)} (estimate made before the solve) for the direct solver with ${s.n} unknowns${base === null ? ', besides the mesh and the results' : ''}`
+    note = `memory: about ${text(total)} (estimate made before the solve) for ${(s as { solver?: string }).solver ?? `the direct solver with ${s.n} unknowns`}${base === null ? ', besides the mesh and the results' : ''}`
       + (o.hint ? `. solver: ${o.hint} in the study settings usually needs less` : '');
     o.tell?.(note);
   });

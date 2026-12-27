@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Line ports of the driven 3D waves: the sign of a numeric mode, decaying modes at a port close to a step, the line
+// impedance and S for a stated impedance (line theory with the propagation constant and impedance of a filled coaxial
+// line and of two plates), and what a model is told before it runs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { C0, ETA0, S, boxed, c, circle, rect, runSpec, stackSpec, type C } from './em3d-common.ts';
+import { studyReadiness } from '../src/index.ts';
+import { toReference } from '../src/em3d/ports.ts';
+import { defaultLibrary } from '@amp/materials/node';
+
+const eps = (id: string, select: string[], v: number, more: object = {}) => ({ id, select, override: { eps_r: { value: v, unit: '1' }, ...more } });
+const near = (a: C, b: C, tol: number, what: string): void => { const d = c.abs(c.sub(a, b)); assert.ok(d < tol, `${what}: ${d.toExponential(2)}, allowed ${tol}`); };
+
+test('step in a coaxial line: a numeric mode has the sign of the coaxial one on every mesh', async () => {
+  for (const h of [0.35, 0.25]) {
+    const run = (m1: string, m2: string) => runSpec(stackSpec({ features: [circle('o', 0.575), circle('i', 0.25), circle('j', 0.2), { id: 'ring', type: 'difference', settings: { base: 'i', tools: ['j'], keepTools: true } }, { id: 'g', type: 'difference', settings: { base: 'o', tools: ['ring', 'j'], keepTools: true } }], hmax: h, f: 20e9, layers: [['a', 0.5, ['g']], ['b', 0.5, ['g', 'ring']]],
+      bcs: [{ id: 'w', type: 'pec', select: ['bnd:o.edge.a', 'bnd:o.edge.b', 'bnd:i.edge.a', 'bnd:j.edge.b', 'bnd:ring.b.bottom'] }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: { mode: m1 } }, { id: 'p2', type: 'port', select: ['bnd:g.b.top', 'bnd:ring.b.top'], settings: { mode: m2 } }] }));
+    const a = await run('coaxial', 'coaxial'), n = await run('numeric', 'numeric'), x = await run('coaxial', 'numeric');
+    near(S(n, 'S21'), S(a, 'S21'), 2e-3, `S21, cells ${h} mm`); near(S(x, 'S21'), S(a, 'S21'), 2e-3, `S21 from a coaxial to a numeric port, cells ${h} mm`);
+    assert.ok(Math.abs(n.v('Zline_2_0_re') / ((ETA0 / (2 * Math.PI)) * Math.log(0.575 / 0.2)) - 1) < 2e-3);
+  }
+});
+
+test('numeric port close to a step: decaying modes are taken up, modes that are not listed are named', async () => {
+  // filling to 0.8 mm and to 0.4 mm height in a WR-10 section; port 2 stands 1 mm and 2 mm behind the step
+  const step = (L: number) => runSpec(stackSpec({ features: [rect('d', [0, 2.54], [0, 0.4]), rect('e', [0, 2.54], [0.4, 0.8]), rect('v', [0, 2.54], [0.8, 1.27])], layers: [['l', 1, ['d', 'e', 'v']], ['u', L, ['d', 'e', 'v']]], hmax: 0.4, f: 75e9, materials: [eps('di', ['dom:d', 'dom:e.l'], 6), eps('air', ['dom:v', 'dom:e.u'], 1)],
+    bcs: [{ id: 'w', type: 'pec', select: ['d.left', 'd.right', 'd.bottom', 'e.left', 'e.right', 'v.left', 'v.right', 'v.top'].map((x) => `bnd:${x}`) }, { id: 'p1', type: 'port', select: ['d', 'e', 'v'].map((x) => `bnd:${x}.l.bottom`), settings: { mode: 'numeric', nModes: 6 } }, { id: 'p2', type: 'port', select: ['d', 'e', 'v'].map((x) => `bnd:${x}.u.top`), settings: { mode: 'numeric' } }] }));
+  const a = await step(1), b = await step(2);
+  // without the decaying modes: 2.3e-2 at 1 mm and |S11| lower by 0.012
+  assert.ok(Math.abs(a.v('P_rest_2')) < 2e-4 && Math.abs(b.v('P_rest_2')) < 2e-4, `${a.v('P_rest_2')} ${b.v('P_rest_2')}`);
+  assert.ok(Math.abs(a.v('S11_abs') - b.v('S11_abs')) < 2e-3 && Math.abs(a.v('S21_abs') - b.v('S21_abs')) < 1e-3);
+  // WR-10 far above its band: eight modes run, one is reported
+  const o = await runSpec(boxed({ f: 190e9, hmax: 0.5, port: { mode: 'numeric' } })), said = (o.notes ?? []).filter((x) => /also propagate/.test(x));
+  assert.equal(said.length, 2); assert.match(said[0]!, /^port 'p1': 7 more modes also propagate/);
+  // a coaxial port in the near field of a step takes up its TEM mode only and says so
+  const close = await runSpec(stackSpec({ features: [circle('o', 0.575), circle('i', 0.45), circle('j', 0.1), { id: 'ring', type: 'difference', settings: { base: 'i', tools: ['j'], keepTools: true } }, { id: 'g', type: 'difference', settings: { base: 'o', tools: ['ring', 'j'], keepTools: true } }], hmax: 0.35, f: 60e9, layers: [['a', 0.5, ['g']], ['b', 0.05, ['g', 'ring']]],
+    bcs: [{ id: 'w', type: 'pec', select: ['bnd:o.edge.a', 'bnd:o.edge.b', 'bnd:i.edge.a', 'bnd:j.edge.b', 'bnd:ring.b.bottom'] }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: { mode: 'coaxial' } }, { id: 'p2', type: 'port', select: ['bnd:g.b.top', 'bnd:ring.b.top'], settings: { mode: 'coaxial' } }] }));
+  assert.ok((close.notes ?? []).some((x) => /^warning: port 'p2': .* % of the input power passes its faces outside the reported modes/.test(x)), String(close.notes));
+});
+
+/** S of a line of impedance Zc and phase g = j beta L (complex) between two references Z. */
+function lineS(Zc: C, g: C, Z: number): [C, C] {
+  const p = c.exp(g), m = c.exp([-g[0], -g[1]]), ch: C = [(p[0] + m[0]) / 2, (p[1] + m[1]) / 2], sh: C = [(p[0] - m[0]) / 2, (p[1] - m[1]) / 2];
+  const B = c.div(c.mul(Zc, sh), [Z, 0]), D = c.mul(c.div(sh, Zc), [Z, 0]), den = c.add([2 * ch[0], 2 * ch[1]], c.add(B, D));
+  return [c.div(c.sub(B, D), den), c.div([2, 0], den)];
+}
+
+test('S for a stated impedance: filled coaxial line with loss, plates, and a step converted by hand', async () => {
+  const ri = 0.15, ro = 0.575, L = 1e-3, f = 40e9, er = 2.2, td = 0.1, k0 = (2 * Math.PI * f) / C0;
+  const coax = (p1: object, p2: object) => runSpec(stackSpec({ features: [circle('o', ro), circle('i', ri), { id: 'g', type: 'difference', settings: { base: 'o', tools: ['i'] } }], hmax: 0.25, f, layers: [['a', 0.5, ['g']], ['b', 0.5, ['g']]], materials: [eps('fill', ['dom:g'], er, { tan_delta: { value: td, unit: '1' } })],
+    bcs: [{ id: 'w', type: 'pec', select: ['o.edge', 'i.edge'].flatMap((x) => ['a', 'b'].map((l) => `bnd:${x}.${l}`)) }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: p1 }, { id: 'p2', type: 'port', select: ['bnd:g.b.top'], settings: p2 }] }));
+  // sqrt(eps) = n (1 - j ...) of the lossy filling: Zc = eta ln(b/a) / (2 pi sqrt(eps)), gamma = j k0 sqrt(eps)
+  const r = Math.hypot(er, er * td), sq: C = [Math.sqrt((r + er) / 2), -Math.sqrt((r - er) / 2)], Zc = c.div([(ETA0 * Math.log(ro / ri)) / (2 * Math.PI), 0], sq), g = c.mul([0, k0 * L], sq);
+  const [s11, s21] = lineS(Zc, g, 50);
+  for (const m of ['coaxial', 'numeric']) {
+    const a = await coax({ mode: m, Z0: '50 ohm' }, { mode: m, Z0: '50 ohm' });
+    near([a.v('Zline_1_0_re'), a.v('Zline_1_0_im')], Zc, 0.05, `${m}: line impedance`);
+    near(S(a, 'S11'), s11, 1e-3, `${m}: S11 at 50 ohm`); near(S(a, 'S21'), s21, 1e-3, `${m}: S21 at 50 ohm`); near(S(a, 'S12'), S(a, 'S21'), 1e-10, 'reciprocity');
+    assert.equal(a.v('Z0_1'), 50);
+    // the same run without a stated impedance, converted here through Z = (I + S)(I - S)^-1 of the symmetric two-port
+    const b = await coax({ mode: m }, { mode: m }), z = [1, -1].map((q): C => { const e: C = [b.v('S11_re') + q * b.v('S21_re'), b.v('S11_im') + q * b.v('S21_im')], Z = c.mul([b.v('Zline_1_0_re'), b.v('Zline_1_0_im')], c.div(c.add([1, 0], e), c.sub([1, 0], e))); return c.div(c.sub(Z, [50, 0]), c.add(Z, [50, 0])); });
+    // S11 of the two ports differ by the mesh
+    near(S(a, 'S11'), [(z[0]![0] + z[1]![0]) / 2, (z[0]![1] + z[1]![1]) / 2], 2e-4, `${m}: by hand`);
+  }
+  // two plates 0.5 mm apart, 1 mm wide, magnetic walls at the sides: eta H / W; the mode field points along + axis
+  const plates = await runSpec(stackSpec({ features: [rect('g', [0, 1.5], [0, 1])], layers: [['l', 0.25, ['g']], ['u', 0.25, ['g']]], hmax: 0.4, f: 50e9,
+    bcs: [{ id: 'w', type: 'pec', select: ['bnd:g.l.bottom', 'bnd:g.u.top'] }, ...['left', 'right'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', select: ['l', 'u'].map((l) => `bnd:g.${e}.${l}`), settings: { mode: 'numeric', Z0: '50 ohm', ...(i ? { voltageFrom: ['1.5 mm', '0.5 mm', '0.5 mm'], voltageTo: ['1.5 mm', '0.5 mm', '0 mm'] } : {}) } }))] }));
+  const [p11, p21] = lineS([ETA0 / 2, 0], [0, ((2 * Math.PI * 50e9) / C0) * 1.5e-3], 50);
+  assert.ok(Math.abs(plates.v('Zline_1_0_re') - ETA0 / 2) < 1e-3 && Math.abs(plates.v('Zline_2_0_re') - ETA0 / 2) < 1e-3);
+  near(S(plates, 'S11'), p11, 1e-4, 'plates S11'); near(S(plates, 'S21'), [-p21[0], -p21[1]], 1e-4, 'plates S21, the stated path of port 2 runs the other way');
+  // conversion to the own impedance changes nothing; a guide keeps its own waves
+  const own: C[][] = [[[0.3, 0.1], [0.2, -0.5]], [[0.2, -0.5], [-0.1, 0.4]]], same = toReference(own, [{ Zc: [70, 0], Zr: 70 }, null]);
+  own.forEach((row, i) => row.forEach((v, j) => near(same[i]![j]!, v, 1e-14, 'own impedance')));
+});
+
+test('a model is told before it runs what it lacks', async () => {
+  const lib = defaultLibrary(), m = (ref: string, more: object = {}) => ({ ...boxed({ f: 95e9, hmax: 0.5 }), materials: [{ id: 'm', select: ['dom:st'], ref: `materials/${ref}`, ...more }] });
+  for (const [ref, why] of [['air', /no permittivity at 95 GHz: .*no permittivity source.*outside the fit range/], ['copper', /has no property 'eps_r'/], ['silicon', /state a temperature T of the material/]] as const) {
+    const r = studyReadiness(m(ref) as never, undefined, { library: lib });
+    assert.ok(!r.ready && why.test(r.reasons.join()), r.reasons.join()); await assert.rejects(runSpec(m(ref)), why);
+  }
+  assert.ok(studyReadiness(m('silicon', { T: '300 K' }) as never, undefined, { library: lib }).ready);
+  // an eigen study beside the frequency study asks for mu_r, the frequency study does not
+  const two = boxed({ f: 95e9, hmax: 0.5 }); two.studies.push({ id: 'e', type: 'eigen', physics: ['em'], settings: { nModes: 1 } });
+  assert.deepEqual(studyReadiness(two as never, 'fd').reasons, []); assert.ok((await runSpec(two)).v('S21_abs') > 0.999);
+  // a lumped port that ends in the air; cells far below the wavelength; a filling below zero
+  const half = stackSpec({ features: [rect('g', [0, 1], [0, 1])], layers: [['l', 0.25, ['g']], ['u', 0.25, ['g']]], hmax: 0.5, f: 30e9, bcs: [{ id: 'w', type: 'pec', select: ['bnd:g.l.bottom', 'bnd:g.u.top'] }, { id: 'p1', type: 'port', select: ['bnd:g.left.l'], settings: { mode: 'lumped', direction: 'z', Z0: '50 ohm' } }] });
+  await assert.rejects(runSpec(half), /only one end of its voltage lies on a conducting surface/);
+  half.physics[0].bcs[1].select.push('bnd:g.left.u'); half.studies[0].settings.values = ['1e5 Hz'];
+  await assert.rejects(runSpec(half), /far smaller than the wavelength/);
+  half.studies[0].settings.values = ['1e6 Hz']; assert.ok((await runSpec(half)).notes!.some((x) => /^warning: the cells at 0\.001000 GHz are far smaller/.test(x)));
+  const neg = boxed({ f: 95e9, hmax: 0.5 }); neg.materials[0].override.eps_r.value = -3; await assert.rejects(runSpec(neg), /no mode propagates through its section: the filling has a permittivity of -3\.00/);
+});

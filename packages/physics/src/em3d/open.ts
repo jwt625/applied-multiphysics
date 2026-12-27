@@ -11,13 +11,13 @@ import { gaussLegendre01 } from '../common/quad.ts';
 import type { Tensor } from './elements.ts';
 import { cvec, type CVec, type DrivenSolver, type Layer } from './solver.ts';
 
-export interface LayerSpec { cell: Uint8Array; shape: 'box' | 'sphere'; center: [number, number, number]; R0: number; order: number }
+export interface LayerSpec { cell: Uint8Array; shape: 'box' | 'cylinder' | 'sphere'; center: [number, number, number]; R0: number; order: number }
 
 const diag = (re: Float64Array, im: Float64Array, d: ReadonlyArray<readonly [number, number]>): void => { re.fill(0); im.fill(0); for (let i = 0; i < 3; i++) { re[4 * i] = d[i]![0]; im[4 * i] = d[i]![1]; } };
 const mul = (a: readonly [number, number], b: readonly [number, number]): [number, number] => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
 const div = (a: readonly [number, number], b: readonly [number, number]): [number, number] => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
 
-export interface LayerGeometry { shape: 'box' | 'sphere'; inner: number[]; outer: number[] }
+export interface LayerGeometry { shape: 'box' | 'cylinder' | 'sphere'; inner: number[]; outer: number[] }
 
 /** Extent of the domains without and with the layer; stops when the layer does not surround them as its shape demands. */
 export function layerGeometry(mesh: Mesh, s: DrivenSolver, L: LayerSpec): LayerGeometry {
@@ -37,6 +37,18 @@ export function layerGeometry(mesh: Mesh, s: DrivenSolver, L: LayerSpec): LayerG
     }
     return { shape: 'box', inner, outer };
   }
+  if (L.shape === 'cylinder') {
+    // axis along z through the center: [radius, zmin, zmax] of the domains without the layer and of all of them
+    const lim = (sel: (t: number) => boolean): number[] => { const o = box(sel); let r = 0; for (let t = 0; t < hm.nTets; t++) if (s.mask[t] && sel(t)) for (let i = 0; i < 4; i++) { const n = hm.tets[4 * t + i]!; r = Math.max(r, Math.hypot(nd[3 * n]! - c[0], nd[3 * n + 1]! - c[1])); } return [r, o[4]!, o[5]!]; };
+    const inner = lim((t) => !L.cell[t]), outer = lim(() => true);
+    if (!(inner[0]! > 0)) throw new Error('matched layer: no domains outside the layer');
+    for (let t = 0; t < hm.nTets; t++) if (s.mask[t] && L.cell[t]) {
+      const m = [0, 0, 0]; for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) m[d]! += nd[3 * hm.tets[4 * t + i]! + d]! / 4;
+      // a flat cell beside a curved side has its middle a little inside the circle through its corners
+      if (Math.hypot(m[0]! - c[0], m[1]! - c[1]) < 0.98 * inner[0]! && m[2]! > inner[1]! && m[2]! < inner[2]!) throw new Error('matched layer: part of it lies inside the cylinder (axis z through the stated center) around the other domains');
+    }
+    return { shape: 'cylinder', inner, outer };
+  }
   let ri = 0, a = Infinity, b = 0;
   for (let t = 0; t < hm.nTets; t++) if (s.mask[t]) for (let i = 0; i < 4; i++) {
     const n = hm.tets[4 * t + i]!, r = Math.hypot(nd[3 * n]! - c[0], nd[3 * n + 1]! - c[1], nd[3 * n + 2]! - c[2]);
@@ -46,19 +58,27 @@ export function layerGeometry(mesh: Mesh, s: DrivenSolver, L: LayerSpec): LayerG
   return { shape: 'sphere', inner: [a], outer: [b] };
 }
 
-/** Stretching tensors per layer cell; kOf: real wavenumber of the medium of a cell. */
-export function layerTensors(L: LayerSpec, G: LayerGeometry, kOf: (t: number) => number): Layer {
+/** Stretching tensors per layer cell; k: smallest wavenumber of the media in the layer. One stretching for all of them: with one per medium the surface between two media would reflect. */
+export function layerTensors(L: LayerSpec, G: LayerGeometry, k: number): Layer {
   const lnR = Math.log(L.R0), p = L.order;
   // f(d) of s = 1 - j f, and its integral
   const f = (d: number, W: number, k: number): number => (d > 0 && W > 0 ? ((-(p + 1) * lnR) / (2 * k * W)) * (d / W) ** p : 0);
-  const make = (inverse: boolean) => (t: number): Tensor => {
-    const k = kOf(t);
+  const make = (inverse: boolean) => (): Tensor => {
     if (G.shape === 'box') return (x, y, z, re, im) => {
       const s = [x, y, z].map((v, d): [number, number] => { const lo = G.inner[2 * d]!, hi = G.inner[2 * d + 1]!; return [1, -(v < lo ? f(lo - v, lo - G.outer[2 * d]!, k) : v > hi ? f(v - hi, G.outer[2 * d + 1]! - hi, k) : 0)]; }) as [[number, number], [number, number], [number, number]];
       const D = [div(mul(s[1], s[2]), s[0]), div(mul(s[0], s[2]), s[1]), div(mul(s[0], s[1]), s[2])];
       diag(re, im, inverse ? D.map((v) => div([1, 0], v)) : D);
     };
     const a = G.inner[0]!, W = G.outer[0]! - a, c = L.center;
+    if (G.shape === 'cylinder') return (x, y, z, re, im) => {
+      const u = x - c[0], v = y - c[1], r = Math.hypot(u, v), d = Math.min(Math.max(0, r - a), W), lo = G.inner[1]!, hi = G.inner[2]!;
+      const sr: [number, number] = [1, -f(d, W, k)], sp: [number, number] = [1, r > 0 ? -(f(d, W, k) * d) / (p + 1) / r : 0], sz: [number, number] = [1, -(z < lo ? f(lo - z, lo - G.outer[1]!, k) : z > hi ? f(z - hi, G.outer[2]! - hi, k) : 0)];
+      let R = div(mul(sp, sz), sr), T = div(mul(sr, sz), sp), Z = div(mul(sr, sp), sz);
+      if (inverse) { R = div([1, 0], R); T = div([1, 0], T); Z = div([1, 0], Z); }
+      const cs = r > 0 ? u / r : 1, sn = r > 0 ? v / r : 0;
+      re.fill(0); im.fill(0);
+      ([[re, 0], [im, 1]] as const).forEach(([o, q]) => { o[0] = R[q] * cs * cs + T[q] * sn * sn; o[4] = R[q] * sn * sn + T[q] * cs * cs; o[1] = o[3] = (R[q] - T[q]) * cs * sn; o[8] = Z[q]; });
+    };
     return (x, y, z, re, im) => {
       const u = [x - c[0], y - c[1], z - c[2]], r = Math.hypot(...u), d = Math.min(Math.max(0, r - a), W);
       const sr: [number, number] = [1, -f(d, W, k)], st: [number, number] = [1, -(f(d, W, k) * d) / (p + 1) / r];

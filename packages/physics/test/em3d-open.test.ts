@@ -118,3 +118,27 @@ test('a wall that touches the open boundary counts as an endless plane only if i
   assert.match(touching.notes!.join(' '), /far field: not computed: the metal or magnetic wall 'sheet' touches the open boundary but does not end the model/);
   assert.ok(free.v('D_max') > 1 && /radiated power from the far field is .* % above/.test(free.notes!.join(' ')));
 });
+
+test('a dielectric that runs into the matched layer: no reflection, far field refused in a sentence', async () => {
+  // guide with a filling to 0.5 mm height, port at one end, layer at the other: the mode of the filled section leaves.
+  // With a stretching per medium the surface between the two reflects 0.043
+  const s = await runSpec(stackSpec({ features: [rect('d', [0, 2.54], [0, 0.5]), rect('v', [0, 2.54], [0.5, 1.27])], layers: [['a', 1, ['d', 'v']], ['p', 1, ['d', 'v']]], hmax: 0.35, f: 80e9,
+    materials: [{ id: 'di', select: ['dom:d'], override: { eps_r: { value: 6, unit: '1' } } }, { id: 'air', select: ['dom:v'], override: { eps_r: { value: 1, unit: '1' } } }],
+    bcs: [{ id: 'w', type: 'pec', select: ['d.left', 'd.right', 'd.bottom', 'v.left', 'v.right', 'v.top'].map((x) => `bnd:${x}`) }, { id: 'p1', type: 'port', select: ['bnd:d.a.bottom', 'bnd:v.a.bottom'], settings: { mode: 'numeric' } }, { id: 'o', type: 'pml', select: ['dom:d.p', 'dom:v.p'], settings: {} }] }));
+  assert.ok(s.v('S11_abs') < 5e-3 && Math.abs(s.v('P_open') - 1) < 1e-3, `${s.v('S11_abs')} ${s.v('P_open')}`);
+  assert.equal(s.scalars.D_max, undefined); assert.match(s.notes!.join(' '), /far field: not computed: the open boundary touches more than one material/);
+});
+
+test('short dipole: a box with a matched layer and a cylinder with one give the same antenna', async () => {
+  const f = C0 / 0.1, sketch = [rect('x1', [-6, -0.75], [-0.75, 0.75]), rect('xg', [-0.75, 0.75], [-0.75, 0.75]), rect('x2', [0.75, 6], [-0.75, 0.75])], cut = (id: string, base: string) => ({ id, type: 'difference', settings: { base, tools: ['x1', 'xg', 'x2'], keepTools: true } });
+  const bcs = [{ id: 'm', type: 'pec', select: ['bnd:x1.lo.top', 'bnd:x2.lo.top'] }, { id: 'p', type: 'port', select: ['bnd:xg.lo.top'], settings: { mode: 'lumped', direction: 'x', Z0: '50 ohm' } }], own = ['rest', 'x1', 'xg', 'x2'];
+  const box = await runSpec(stackSpec({ features: [rect('all', [-42, 42], [-42, 42]), rect('in', [-22, 22], [-22, 22]), rect('hollow', [-22, 22], [-22, 22]), { id: 'far', type: 'difference', settings: { base: 'all', tools: ['hollow'] } }, ...sketch, cut('rest', 'in')], hmax: 16, f, refine: [[['dom:x1', 'dom:x2', 'dom:xg'], 3]],
+    layers: [['floor', 20, ['all'], 2], ['b2', 18, ['far', ...own], 2], ['lo', 4, ['far', ...own], 1], ['hi', 4, ['far', ...own], 1], ['a2', 18, ['far', ...own], 2], ['lid', 20, ['all'], 2]], bcs: [...bcs, { id: 'o', type: 'pml', select: ['dom:all.floor', 'dom:all.lid', 'dom:far'], settings: {} }] }));
+  const ls = ['b2', 'lo', 'hi', 'a2'], round = await runSpec(stackSpec({ features: [circle('out', 42), circle('cyl', 22), circle('hole', 22), { id: 'ring', type: 'difference', settings: { base: 'out', tools: ['hole'] } }, ...sketch, cut('rest', 'cyl')], hmax: 16, f, refine: [[['dom:x1', 'dom:x2', 'dom:xg'], 3]],
+    layers: [['floor', 20, ['ring', ...own], 2], ['b2', 18, ['ring', ...own], 2], ['lo', 4, ['ring', ...own], 1], ['hi', 4, ['ring', ...own], 1], ['a2', 18, ['ring', ...own], 2], ['lid', 20, ['ring', ...own], 2]],
+    bcs: [...bcs, { id: 'o', type: 'pml', select: ['dom:ring', ...own.flatMap((d) => [`dom:${d}.floor`, `dom:${d}.lid`])], settings: { shape: 'cylinder' } }] }));
+  const Z = (s: typeof box): C => [s.v('Zin_1_re'), s.v('Zin_1_im')], za = Z(box), zb = Z(round);
+  for (const s of [box, round]) assert.ok(Math.abs(s.v('D_max') / 1.51 - 1) < 0.01, `${s.v('D_max')}`);
+  // the reactance is that of the charges at the feed and moves with the mesh there (box: -423, with finer layers -430 ohm)
+  assert.ok(Math.abs(zb[1] / za[1] - 1) < 0.04 && Math.abs(zb[0] / za[0] - 1) < 0.02, `${za} ${zb}`);
+});

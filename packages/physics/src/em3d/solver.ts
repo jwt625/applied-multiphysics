@@ -7,7 +7,7 @@
 // absorbing sheet on every port, so it is regular at every real frequency.
 
 import type { Mesh } from '@amp/spec/types';
-import { buildElementPattern, elementSlots, analyze } from '@amp/core/la/sparse';
+import { buildElementPattern, elementSlots, analyze, onSymbolic } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
 import { gmres } from '@amp/core/la/krylov';
@@ -96,6 +96,9 @@ export class DrivenSolver {
       for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) centre[3 * t + d]! += mesh.nodes[3 * hm.tets[4 * t + i]! + d]! / 4;
     }
     let iterative = solver === 'iterative' || (solver === 'auto' && order === 2 && n > DIRECT_MAX_UNKNOWNS), bytes = 0;
+    // the memory of the solver that is used is told, not that of the one tried first
+    const tell = onSymbolic(null);
+    try {
     if (!iterative) {
       this.sym = analyze(R.pat, { perm: cellDissection(R.pat, cells, dofs, ndt, centre) });
       bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
@@ -118,6 +121,8 @@ export class DrivenSolver {
       this.two = new TwoLevel({ pat: R.pat, coarse: Int32Array.from(coarse), grad: { ptr, col: Int32Array.from(col), val: Float64Array.from(val) }, nGrad: na, order: (p) => cellDissection(p, cells, cd, ndt, centre) });
       this.sym = this.two.sym; bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
     }
+    } finally { onSymbolic(tell); }
+    tell?.(iterative ? Object.assign(Object.create(this.sym) as typeof this.sym, { solver: `the iterative solver with ${n} unknowns (direct factor of its coarse part with ${this.sym.n})` }) : this.sym);
     this.iterative = iterative;
     if (bytes > DRIVEN_LIMITS.factorBytes) throw new Error(`emw: this mesh has ${n} unknowns and its direct factor needs ${(bytes / 1e9).toFixed(1)} GB, above the limit of ${(DRIVEN_LIMITS.factorBytes / 1e9).toFixed(1)} GB. Use larger cells (order 2 needs about 3 to 4 per wavelength), a smaller domain or symmetry planes`);
     this.re = new Float64Array(R.pat.nnz); this.im = new Float64Array(R.pat.nnz);
@@ -210,6 +215,9 @@ export class DrivenSolver {
     for (let i = 0; i < 4; i++) { m = Math.max(m, Math.hypot(g[3 * i]!, g[3 * i + 1]!, g[3 * i + 2]!)); for (let j = 0; j < i; j++) h = Math.max(h, Math.hypot(P[3 * i]! - P[3 * j]!, P[3 * i + 1]! - P[3 * j + 1]!, P[3 * i + 2]! - P[3 * j + 2]!)); }
     return 1 / (m * h);
   }
+  /** Where the cells are too large for the wave (set by the driven solve), for the message of a failed iteration. */
+  coarse = '';
+  private flattest(): number { let m = 1; for (let t = 0; t < this.hm.nTets; t++) if (this.mask[t]) m = Math.min(m, this.flatness(t)); return m; }
   /** Iterative solution of (A0 + V K V^T) x = b. */
   iterate(b: CVec, V: readonly CVec[], K: readonly Cx[][]): CVec {
     const two = this.two!, sparse = V.map((v) => { const at: number[] = []; for (let i = 0; i < v.re.length; i++) if (v.re[i] !== 0 || v.im[i] !== 0) at.push(i); return at; });
@@ -220,7 +228,7 @@ export class DrivenSolver {
     };
     const r = gmres(op, (br, bi, zr, zi) => two.apply(br, bi, zr, zi), b.re, b.im, { rtol: 1e-6, maxIter: 400, restart: 50 });
     this.iterations = Math.max(this.iterations, r.iterations); this.residual = Math.max(this.residual, r.relres);
-    if (!r.converged) throw new Error(`emw: the iterative solver stopped at a relative residual of ${r.relres.toExponential(1)} after ${r.iterations} steps. Very flat or thin cells are the usual reason; improve them, or set solver: direct if the memory allows`);
+    if (!r.converged) throw new Error(`emw: the iterative solver stopped at a relative residual of ${r.relres.toExponential(1)} after ${r.iterations} steps. ${this.coarse ? `The cells are too large for the wave: ${this.coarse}. Use smaller ones there` : `Very flat or thin cells are the usual reason (the flattest is ${this.flattest().toPrecision(1)} times as high as wide)`}, or set solver: direct if the memory allows`);
     return { re: r.re, im: r.im };
   }
 

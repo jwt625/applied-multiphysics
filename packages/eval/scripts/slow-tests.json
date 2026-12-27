@@ -15,6 +15,11 @@
    "seconds": 32.5
   },
   {
+   "file": "packages/physics/test/em3d-open.test.ts",
+   "name": "two crossed short dipoles in quadrature and a small loop have the patterns of the textbook",
+   "seconds": 24.0
+  },
+  {
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "TE surface wave on a metal: mesh too coarse for it stops or warns, a fine one is silent and right",
    "seconds": 23.6
@@ -30,9 +35,19 @@
    "seconds": 18.5
   },
   {
+   "file": "packages/physics/test/em3d-open.test.ts",
+   "name": "short dipole: a box with a matched layer and a cylinder with one give the same antenna",
+   "seconds": 16.4
+  },
+  {
    "file": "packages/physics/test/prepare-materials.test.ts",
    "name": "tfln-mzm-eo: library dispersion gives the n_g of the explicit dndlambda path; n_eff and VpiL equal the non-dispersive run",
    "seconds": 14.2
+  },
+  {
+   "file": "packages/physics/test/em3d-mie.test.ts",
+   "name": "far field does not depend on where the model stands; a bare hole belongs to the scatterer",
+   "seconds": 14.0
   },
   {
    "file": "packages/physics/test/rigid-modes.test.ts",
@@ -123,6 +138,11 @@
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "gold-like shell on an adequate mesh stays without a mesh warning",
    "seconds": 6
+  },
+  {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "step in a coaxial line: a numeric mode has the sign of the coaxial one on every mesh",
+   "seconds": 5.2
   },
   {
    "file": "packages/eval/test/repro.test.ts",
@@ -217,6 +237,11 @@
   {
    "file": "packages/eval/test/regress.test.ts",
    "name": "a moved number is reported; accepted with a reason it becomes the reference, and the distance from the frozen one stays visible",
+   "seconds": 3.6
+  },
+  {
+   "file": "packages/physics/test/em3d-open.test.ts",
+   "name": "a wall that touches the open boundary counts as an endless plane only if it closes that side; a close absorbing boundary is named",
    "seconds": 3.6
   },
   {
@@ -330,6 +355,11 @@
    "seconds": 2.3
   },
   {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "S for a stated impedance: filled coaxial line with loss, plates, and a step converted by hand",
+   "seconds": 2.3
+  },
+  {
    "file": "packages/physics/test/solids-mode-names.test.ts",
    "name": "thin held beam: named after its motion, not a rigid one; oblique rollers leave their free motions at 0 Hz",
    "seconds": 2.2
@@ -338,6 +368,11 @@
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "open disc TM order 3: frequency within 1e-4, Q within 1 %",
    "seconds": 2.2
+  },
+  {
+   "file": "packages/physics/test/em3d-lines.test.ts",
+   "name": "numeric port close to a step: decaying modes are taken up, modes that are not listed are named",
+   "seconds": 2.1
   },
   {
    "file": "packages/physics/test/modes-dispersion.test.ts",
@@ -622,6 +657,11 @@
   {
    "file": "packages/physics/test/modes-guided.test.ts",
    "name": "strip: the film mode is no strip mode, a small window is found out, half a window with its mirror gives the same mode",
+   "seconds": 0.9
+  },
+  {
+   "file": "packages/physics/test/em3d-open.test.ts",
+   "name": "a dielectric that runs into the matched layer: no reflection, far field refused in a sentence",
    "seconds": 0.9
   },
   {

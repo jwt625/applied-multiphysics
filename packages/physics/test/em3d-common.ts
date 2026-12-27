@@ -37,3 +37,6 @@ export async function runSpec(spec: Any): Promise<Solution & { wave3d: Any; note
 export type C = [number, number];
 export const c = { mul: (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], div: (a: C, b: C): C => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }, add: (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]], sub: (a: C, b: C): C => [a[0] - b[0], a[1] - b[1]], exp: (a: C): C => [Math.exp(a[0]) * Math.cos(a[1]), Math.exp(a[0]) * Math.sin(a[1])], abs: (a: C): number => Math.hypot(...a) };
 export const S = (s: { v: (n: string) => number }, n: string): C => [s.v(`${n}_re`), s.v(`${n}_im`)];
+/** Straight piece of WR-10 guide, 1 mm long, with a port at each end. */
+export const boxed = (o: { f: number | number[]; hmax: number; port?: object }): Any => stackSpec({ features: [rect('g', [0, 2.54], [0, 1.27])], layers: [['a', 1, ['g']]], hmax: o.hmax, f: o.f,
+  bcs: [{ id: 'w', type: 'pec', select: ['bottom', 'right', 'top', 'left'].map((x) => `bnd:g.${x}`) }, ...['bottom', 'top'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', select: [`bnd:g.a.${e}`], ...(o.port ? { settings: o.port } : {}) }))] });

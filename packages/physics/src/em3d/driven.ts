@@ -13,13 +13,13 @@ import { nodalFields } from './index.ts';
 import { C0 } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
-import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, rectangularPort, type PortModel } from './ports.ts';
+import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
 import { FarField, incident, layerGeometry, layerTensors, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
 
-type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown };
+type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown; voltageFrom?: unknown; voltageTo?: unknown };
 const ps = (b: BcLike): PortSettings => (b.settings ?? {}) as PortSettings;
 
 /** Reasons why a model cannot be solved in a frequency study, as sentences. */
@@ -36,7 +36,10 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
     const s = ps(b);
     if (s.mode === 'lumped' && s.Z0 === undefined) out.push(`port '${b.id}': a lumped port needs its reference impedance Z0`);
     if (s.mode === 'lumped' && s.direction === undefined) out.push(`port '${b.id}': a lumped port needs the direction of its voltage (x, y, z or radial)`);
-    if (s.mode !== 'lumped' && (s.Z0 !== undefined || s.direction !== undefined)) out.push(`port '${b.id}': Z0 and direction belong to a lumped port`);
+    if (s.mode !== 'lumped' && s.direction !== undefined) out.push(`port '${b.id}': direction belongs to a lumped port`);
+    if ((s.mode ?? 'rectangular') === 'rectangular' && s.Z0 !== undefined) out.push(`port '${b.id}': a rectangular guide has no line impedance; Z0 belongs to a coaxial, numeric or lumped port`);
+    if ((s.voltageFrom === undefined) !== (s.voltageTo === undefined)) out.push(`port '${b.id}': a voltage path needs both voltageFrom and voltageTo`);
+    if (s.voltageFrom !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltageFrom and voltageTo belong to a numeric port`);
     if (s.mode === 'lumped' && (s.nModes !== undefined || s.shift !== undefined)) out.push(`port '${b.id}': nModes and shift do not apply to a lumped port`);
     if (s.mode === 'coaxial' && (s.nModes ?? 1) > 1) out.push(`port '${b.id}': a coaxial port has the TEM mode only; use mode: numeric for more`);
     if ((s.excitedMode ?? 0) >= (s.nModes ?? 1)) out.push(`port '${b.id}': excitedMode ${s.excitedMode} is not among its ${s.nModes ?? 1} mode(s) (counted from 0)`);
@@ -116,7 +119,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   // matched layer
   let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
-    const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'sphere'; center?: unknown };
+    const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'cylinder' | 'sphere'; center?: unknown };
     layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
   }
@@ -141,9 +144,9 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.start('ports');
     const models: PortModel[] = ports.map((b): PortModel => {
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
-      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu);
+      if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
       const F = portFrame(s, b.id, fc);
-      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal);
+      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltageFrom !== undefined ? ({ from: qVec(spec, x.voltageFrom, `${b.id}.voltageFrom`), to: qVec(spec, x.voltageTo, `${b.id}.voltageTo`) } satisfies LinePath) : undefined);
       const m = portMedium(s, b.id, fc, md, mode);
       return mode === 'coaxial' ? coaxialPort(s, b.id, F, m, k0, wmu, wall) : rectangularPort(s, b.id, F, m, k0, wmu, x.nModes ?? 1, wall);
     });
@@ -152,7 +155,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.start('assemble');
     const sheets: Array<{ kind: 'wall' | 'open' | 'port'; sheet: Sheet }> = sheetBcs.map((b) => ({ kind: b.type === 'impedance' ? 'wall' : 'open', sheet: { facets: facetsOf(b), gamma: sheetGamma(spec, b, s, md, k0, omega, wmu, note) } }));
     for (const m of models) sheets.push({ kind: 'port', sheet: m.sheet });
-    const layer: Layer | null = layerSpec && layerGeo ? layerTensors(layerSpec, layerGeo, (t) => { const n2 = md.epsRe[t]! * md.mu[t]!; return n2 > 0 ? k0 * Math.sqrt(n2) : k0; }) : null;
+    const layer: Layer | null = layerSpec && layerGeo ? layerTensors(layerSpec, layerGeo, layerWavenumber(md, layerCell, mask, k0)) : null;
     s.assemble(k0, md, sheets.map((x) => x.sheet), layer);
     timer.stop('assemble');
     checkAbort(ctx.signal);
@@ -194,7 +197,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     timer.start('post');
     put('freq', f, 'Hz');
     const full = s.expand(x);
-    models.forEach((m, p) => { m.channels.forEach((c, k) => { if (c.beta) { put(`beta_${p + 1}_${k}`, c.beta[0], '1/m'); put(`neff_${p + 1}_${k}`, c.beta[0] / k0, '1'); if (c.beta[1]) put(`alpha_${p + 1}_${k}`, -c.beta[1], '1/m'); } }); if (m.Z0 !== undefined) put(`Z0_${p + 1}`, m.Z0, 'ohm'); });
+    models.forEach((m, p) => { m.channels.forEach((c, k) => { if (c.beta) { put(`beta_${p + 1}_${k}`, c.beta[0], '1/m'); put(`neff_${p + 1}_${k}`, c.beta[0] / k0, '1'); if (c.beta[1]) put(`alpha_${p + 1}_${k}`, -c.beta[1], '1/m'); } if (c.Zc) { put(`Zline_${p + 1}_${k}_re`, c.Zc[0], 'ohm'); put(`Zline_${p + 1}_${k}_im`, c.Zc[1], 'ohm'); } }); if (m.Z0 !== undefined) put(`Z0_${p + 1}`, m.Z0, 'ohm'); });
     let pIn = 0, pBack = 0;
     if (chans.length) {
       // reference planes: shift > 0 moves the plane of a port into the model
@@ -203,9 +206,13 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       waves.forEach((a) => { pIn += cabs(a) ** 2; }); out.forEach((b) => { pBack += cabs(b) ** 2; });
       const name = (i: number, j: number): string => { const a = chans[i]!, b = chans[j]!; return `S${a.port + 1}${b.port + 1}${a.mode || b.mode ? `_${a.mode}${b.mode}` : ''}`; };
       const ref = S.map((row, i) => row.map((v, j) => cmul(v, cmul(turn[i]!, turn[j]!))));
-      ref.forEach((row, i) => row.forEach((v, j) => { const n = name(i, j); put(`${n}_re`, v[0], '1'); put(`${n}_im`, v[1], '1'); put(`${n}_abs`, cabs(v), '1'); put(`${n}_dB`, 20 * Math.log10(cabs(v)), '1'); put(`${n}_phase`, Math.atan2(v[1], v[0]), 'rad'); }));
+      // stated impedances of line ports: S at the reference planes from the waves of the lines
+      const zr = chans.map(({ port, mode, c }) => { const b = ports[port]!; if (!c.beta || mode || ps(b).Z0 === undefined) return null; if (!c.Zc) throw new Error(`port '${b.id}': Z0 needs a mode with a voltage between two conductors of its section; this one has none`); return { Zc: c.Zc, Zr: q(spec, ps(b).Z0, `${b.id}.Z0`) }; });
+      const said = zr.some((z) => z) ? toReference(ref, zr) : ref;
+      zr.forEach((z, i) => { if (z) put(`Z0_${chans[i]!.port + 1}`, z.Zr, 'ohm'); });
+      said.forEach((row, i) => row.forEach((v, j) => { const n = name(i, j); put(`${n}_re`, v[0], '1'); put(`${n}_im`, v[1], '1'); put(`${n}_abs`, cabs(v), '1'); put(`${n}_dB`, 20 * Math.log10(cabs(v)), '1'); put(`${n}_phase`, Math.atan2(v[1], v[0]), 'rad'); }));
       models.forEach((m, p) => { if (m.channels[0]!.beta) return; const i = chans.findIndex((c) => c.port === p), Z = cscale(cdiv(cadd([1, 0], S[i]![i]!), [1 - S[i]![i]![0], -S[i]![i]![1]]), m.Z0!); put(`Zin_${p + 1}_re`, Z[0], 'ohm'); put(`Zin_${p + 1}_im`, Z[1], 'ohm'); });
-      rec.S = { keys: chans.map((c) => ({ port: ports[c.port]!.id, mode: c.mode, label: c.c.label })), re: ref.flat().map((v) => v[0]), im: ref.flat().map((v) => v[1]) };
+      rec.S = { keys: chans.map((c) => ({ port: ports[c.port]!.id, mode: c.mode, label: c.c.label })), re: said.flat().map((v) => v[0]), im: said.flat().map((v) => v[1]) };
       put('P_in', pIn, 'W'); put('P_ports', pBack, 'W');
     }
     // power budget of the unknown: media and walls (their field is the total one), then what leaves through the open boundary
@@ -221,6 +228,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       let into = 0, back = 0;
       chans.forEach((c, i) => { if (c.port !== p) return; const w = waves[i]!; q -= cmul(b[c.c.col]!, cmul(c.c.src, w))[1]; into += cabs(w) ** 2; const o = chans.reduce((z: Cx, _, j) => cadd(z, cmul(S[i]![j]!, waves[j]!)), [0, 0]); back += cabs(o) ** 2; });
       const own = into - back + q / (2 * wmu); rest += own; put(`P_rest_${p + 1}`, own, 'W');
+      if (m.channels[0]!.beta && Math.abs(own) > 0.01 * pIn) note(`warning: port '${m.id}': ${((100 * Math.abs(own)) / pIn).toPrecision(2)} % of the input power passes its faces outside the reported modes; S is uncertain by about that much. Put the port farther from the next change of the section${m.notes.length ? ' or raise nModes' : ''}, or use smaller cells`);
     });
     if (chans.length) put('P_accepted', pIn - pBack, 'W');
     put('P_loss', loss, 'W'); put('P_wall', walls, 'W');
@@ -312,16 +320,32 @@ function sheetGamma(spec: Spec, b: BcLike, s: DrivenSolver, md: Media, k0: numbe
   return () => g;
 }
 
+/** Smallest wavenumber of the media in the matched layer. */
+function layerWavenumber(md: Media, layer: Uint8Array, mask: Uint8Array, k0: number): number {
+  let k = Infinity;
+  for (let t = 0; t < layer.length; t++) if (layer[t] && mask[t]) { const n2 = md.epsRe[t]! * md.mu[t]!; k = Math.min(k, n2 > 0 ? k0 * Math.sqrt(n2) : k0); }
+  return k;
+}
+/** Electrical size k h of the largest cell below which a run is refused, and below which it is told (numerical limits of double precision). */
+const LOW_REFUSE = 3e-6, LOW_WARN = 2e-5;
 /** Metals solved as volumes, and cells too large for the wave in them. */
 function checkCells(s: DrivenSolver, md: Media, layer: Uint8Array, omega: number, k0: number, order: 1 | 2, note: (t: string) => void): void {
-  const m = s.mesh, worst = new Map<number, number>(), want = order === 2 ? 2.5 : 8;
+  const m = s.mesh, worst = new Map<number, number>(), want = order === 2 ? 2.5 : 8; let large = 0;
   for (let t = 0; t < s.hm.nTets; t++) {
     if (!s.mask[t] || layer[t]) continue;
+    if (!(md.mu[t]! > 0)) throw new Error(`domain '${m.entities.domains[m.cells.domain[t]!]!.id}': mu_r = ${md.mu[t]} is not above zero`);
     const n = csqrtOut(cscale([md.epsRe[t]!, md.epsIm[t]!], md.mu[t]!)), h = cellSize(s, t), d = m.cells.domain[t]!;
     if (-n[1] > 0.5 * n[0] && -n[1] * k0 * h > 3) throw new Error(`domain '${m.entities.domains[d]!.id}': the field decays within ${(1e6 / (-n[1] * k0)).toPrecision(3)} um in it, much less than its cells (${(h * 1e6).toPrecision(3)} um). Leave a metal out of the physics and give its surface a pec or impedance condition`);
+    large = Math.max(large, k0 * cabs(n) * h);
     const per = (2 * Math.PI) / (k0 * cabs(n) * h); if (per < (worst.get(d) ?? Infinity)) worst.set(d, per);
   }
-  for (const [d, per] of worst) if (per < want) note(`warning: '${m.entities.domains[d]!.id}' has only ${per.toPrecision(2)} cells per wavelength at ${(omega / (2 * Math.PI * 1e9)).toPrecision(6)} GHz; order ${order} needs about ${want} or more`);
+  // the electric part of the equation falls with (k h)^2 against the curl part. Measured on a coaxial line (cells 0.35 mm,
+  // direct solver): phase error 3e-4 at k h = 7e-6, 6e-3 at 2e-6, 0.4 at 7e-7
+  const GHz = (omega / (2 * Math.PI * 1e9)).toPrecision(4), tiny = `cells at ${GHz} GHz are far smaller than the wavelength (1/${Number(((2 * Math.PI) / large).toPrecision(1))} of it at most)`;
+  if (large < LOW_REFUSE) throw new Error(`emw: the ${tiny}; the electric field cannot be computed to a useful accuracy with this method. Use a higher frequency, or an electrostatic and a magnetostatic model`);
+  if (large < LOW_WARN) note(`warning: the ${tiny}; phases and small reflections lose accuracy at so low a frequency (error of the phase up to about ${Number(((1.6e-12 / large ** 2)).toPrecision(1))} %)`);
+  const low = [...worst].filter(([, per]) => per < want); s.coarse = low.map(([d, per]) => `${per.toPrecision(2)} per wavelength in '${m.entities.domains[d]!.id}', about ${want} are needed`).join(', ');
+  for (const [d, per] of low) note(`warning: '${m.entities.domains[d]!.id}' has only ${per.toPrecision(2)} cells per wavelength at ${(omega / (2 * Math.PI * 1e9)).toPrecision(6)} GHz; order ${order} needs about ${want} or more`);
 }
 
 /** Outer faces of the solved domains without a condition, by boundary id (the outside of a matched layer is expected). */

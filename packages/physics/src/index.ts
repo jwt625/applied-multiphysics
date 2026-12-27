@@ -75,8 +75,10 @@ function eigenSolverReasons(spec: Spec, physicsId: string, type: string): string
 const withoutCrystals = (spec: Spec, physicsId: string): Spec => { const ids = crystalMaterials(spec, physicsId); return ids.size ? { ...spec, materials: (spec.materials ?? []).filter((x) => !ids.has(x.id)) } : spec; };
 
 /** Properties that readiness asks for: a driven 3D wave takes eps_r or n and a non-magnetic default like the 2D one. */
-const needsOf = (m: PhysicsModule, spec: Spec, physicsId: string): ReadinessNeeds | undefined => {
+const needsOf = (m: PhysicsModule, spec: Spec, physicsId: string, study?: StudyLike): ReadinessNeeds | undefined => {
   if (m.type !== 'emw') return NEEDS[m.type];
+  // the study that is asked about decides: an eigen study beside a frequency study needs more than that one
+  if (study?.type === 'frequency') return { props: [] };
   const own = (spec.studies ?? []).filter((s) => !(s as StudyLike).physics?.length || (s as StudyLike).physics!.includes(physicsId)).map((s) => solvedStudy(spec, s));
   return own.length && own.every((s) => s.type === 'frequency') ? { props: [] } : NEEDS.emw;
 };
@@ -89,7 +91,7 @@ function wrap(m: PhysicsModule): PhysicsModule {
     readiness(spec, physicsId, study) {
       const r = m.readiness(spec, physicsId, study);
       let extra: string[] = [];
-      try { const needs = needsOf(m, spec as Spec, physicsId); extra = needs ? specReadiness(m.type === 'elastic' ? withoutCrystals(spec as Spec, physicsId) : spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
+      try { const needs = needsOf(m, spec as Spec, physicsId, study as StudyLike | undefined); extra = needs ? specReadiness(m.type === 'elastic' ? withoutCrystals(spec as Spec, physicsId) : spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
       try { extra.push(...eigenSolverReasons(spec as Spec, physicsId, m.type)); } catch { /* malformed studies: reported by validation */ }
       try { extra.push(...physicsStudyReasons(spec as Spec, physicsId)); } catch { /* malformed studies: reported by validation */ }
       const reasons = [...r.reasons, ...extra.filter((x) => !r.reasons.includes(x))];

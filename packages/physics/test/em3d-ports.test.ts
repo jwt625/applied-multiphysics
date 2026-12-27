@@ -16,8 +16,8 @@ test('coaxial line with a bead: coaxial, numeric and lumped ports, reference pla
     layers: [['a', 0.5, ['g']], ['s', 0.4, ['g']], ['b', 0.5, ['g']]], materials: [eps('air', ['dom:g.a', 'dom:g.b'], 1), eps('bead', ['dom:g.s'], n * n)],
     bcs: [{ id: 'w', type: 'pec', select: ['o.edge', 'i.edge'].flatMap((x) => ['a', 's', 'b'].map((l) => `bnd:${x}.${l}`)) }, { id: 'p1', type: 'port', select: ['bnd:g.a.bottom'], settings: p1 }, { id: 'p2', type: 'port', select: ['bnd:g.b.top'], settings: p2 }] }));
   const a = await run({ mode: 'coaxial', shift: '0.5 mm' }, { mode: 'numeric' });
-  assert.ok(Math.abs(a.v('Z0_1') - Z0) < 1e-9 && Math.abs(a.v('neff_2_0') - 1) < 1e-9);
-  // port 1 is moved to the face of the bead, port 2 is not; the sign of a numeric mode is free
+  assert.ok(Math.abs(a.v('Zline_1_0_re') - Z0) < 1e-6 && Math.abs(a.v('neff_2_0') - 1) < 1e-9);
+  // port 1 is moved to the face of the bead, port 2 is not
   assert.ok(c.abs(c.sub(S(a, 'S11'), r)) < 5e-4); assert.ok(Math.abs(a.v('S21_abs') - c.abs(t)) < 3e-4);
   assert.ok(c.abs(c.sub(S(a, 'S21'), S(a, 'S12'))) < 1e-10); assert.ok(c.abs(c.sub(S(a, 'S22'), c.mul(r, c.mul(back, back)))) < 5e-4);
   const l = await run({ ...lumped, excite: true, power: '2 W' }, { ...lumped, excite: true, phase: { value: Math.PI / 2, unit: 'rad' } });

@@ -10,6 +10,7 @@
 import type { CoupledInput, CouplingNode, FieldData, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { isoNow } from '@amp/spec';
 import { plannedUse } from './planned.ts';
+import { waveMaterialReasons } from './prepare.ts';
 import { physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './couplings/index.ts';
 import { requireOneTemperature } from './moisture/index.ts';
@@ -117,8 +118,8 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
   return { study, physics, groups: order.length === groups.length ? order : groups, edges, reasons };
 }
 
-/** Readiness of a whole study: module readiness of each physics, coupling implementations and order, coupling property needs. */
-export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & { physicsId?: string } = {}): { ready: boolean; reasons: string[]; order: string[] } {
+/** Readiness of a whole study: module readiness of each physics, coupling implementations and order, coupling property needs; with `library` also the permittivity of its materials at the frequencies of a wave study. */
+export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & { physicsId?: string; library?: Parameters<typeof waveMaterialReasons>[3] } = {}): { ready: boolean; reasons: string[]; order: string[] } {
   const plan = planStudy(spec, studyId, o);
   const mods = o.modules ?? defaultModules;
   const reasons = [...plan.reasons];
@@ -133,6 +134,7 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
     const r = mod.readiness(spec, pid, plan.study ?? undefined);
     const said = physicsStudyReasons(spec, pid);   // the plan answers for the chosen study
     if (!r.ready) reasons.push(...r.reasons.filter((x) => !said.includes(x)).map((x) => `${pid}: ${x}`));
+    if (o.library && plan.study) reasons.push(...waveMaterialReasons(spec, pid, plan.study, o.library).map((x) => `${pid}: ${x}`));
   }
   for (const c of [...plan.edges, ...plan.groups.flatMap((g) => (g.coupling ? [g.coupling] : []))]) {
     const need = COUPLING_NEEDS[c.type];

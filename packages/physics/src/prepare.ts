@@ -152,6 +152,10 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   mctx.nodes = solvedNodes;
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
   const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
+  if (study.type === 'frequency') for (const m of spec.materials ?? []) if (materials[m.id]!.eps_r === undefined && materials[m.id]!.n === undefined && opticalUser(m, mctx, ['emw-2d'])) {
+    const no = waveMaterialReasons({ ...spec, materials: [m] }, ph.id, study, lib, args.T, true);
+    if (no.length) throw new Error(no.join('; '));
+  }
   opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   lossTangents(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, materials, notes);
@@ -626,6 +630,31 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
     if (mc.lambdaFrom === 'frequency') notes.push(`materials: library n / kappa of ${refs.join(', ')} at lambda = c0 / f = ${mc.lambda} m (single-frequency study)`);
     else if (mc.lambdaFrom === 'shift') notes.push(`materials: library n / kappa of ${refs.join(', ')} at lambda = c0 / shift = ${mc.lambda} m (search frequency of the eigen study)`);
     else if (mc.multiFreq) notes.push(`materials: frequency study with ${mc.multiFreq} frequencies: library values of ${refs.join(', ')} are resolved here once, without a wavelength; the driven 2D wave solver re-evaluates them at lambda = c0 / f per frequency (materialsAt), other callers use this single evaluation`);
+  }
+  return out;
+}
+
+/**
+ * Library materials of a wave physics in a frequency study that give neither eps_r nor n at a frequency of the study, one
+ * sentence each with what the library says. `all`: the materials are known to be used by the physics.
+ */
+export function waveMaterialReasons(spec: Spec, physicsId: string, study: StudyNode, lib: MaterialLibrary | null, T?: number, all = false): string[] {
+  const out: string[] = [], ph = (spec.physics ?? []).find((p) => p.id === physicsId);
+  if (!lib || !ph || (ph.type !== 'emw' && ph.type !== 'emw-2d') || study.type !== 'frequency') return out;
+  const mine = (ph.select ?? []) as readonly string[], used = (s: string): boolean => mine.some((p) => s === p || s.startsWith(`${p}#`) || p.startsWith(`${s}#`) || s.startsWith(`${p}.`) || p.startsWith(`${s}.`));
+  let fs: number[] = []; try { fs = studyFrequenciesOf(spec, study); } catch { /* reported by the solver */ }
+  for (const m of spec.materials ?? []) {
+    const ref = (m as { ref?: string }).ref, ov = (m as { override?: Record<string, unknown> }).override ?? {};
+    if (!ref || 'eps_r' in ov || 'n' in ov || (!all && !m.select.some(used))) continue;
+    const L = libraryOf(lib, m as { id: string }), id = ref.replace(/^materials\//, ''), Tm = materialT(m as { id: string }, scopeOf(spec), T, ref, false, []), t = Tm !== undefined ? { T: Tm } : {};
+    if (!L) continue;
+    const says = (p: string, o: { T?: number; lambda?: number }): string | null => { try { L.getProperty(id, p, o); return null; } catch (e) { return (e as Error).message.replace(/ \(have [^)]*\)/, '').replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/: pass \{T\} in SI \(K\)/, ': state a temperature T of the material')
+      .replace(/\d+\.\d{5,}/g, (x) => String(Number(Number(x).toPrecision(6)))).slice(0, 200); } };
+    const eps = says('eps_r', t); if (eps === null) continue;
+    for (const f of fs.length ? [Math.min(...fs), Math.max(...fs)] : []) {
+      const n = says('n', { ...t, lambda: C0 / f }); if (n === null) continue;
+      out.push(`material '${m.id}' (${ref}) has no permittivity at ${Number((f / 1e9).toPrecision(6))} GHz: ${eps}; ${n}. Override eps_r (or n) with its source`); break;
+    }
   }
   return out;
 }
