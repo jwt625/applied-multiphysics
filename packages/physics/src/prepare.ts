@@ -228,7 +228,7 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
   const scope = resolveParams(spec.params ?? {}).scope;
   const R = makeResolver(scope);
   const G = geometryFromSpec(spec.geometry as Parameters<typeof geometryFromSpec>[0], R);
-  const ms = (raw.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown }; refine?: unknown[] };
+  const ms = (raw.mesh ?? {}) as { size?: { hmax?: unknown; hmaxZ?: unknown; grading?: unknown }; refine?: unknown[] };
   if (G.dim === 3 && !G.stack && ms.refine?.length && G.solids.every((s) => s.type === 'box')) {
     // graded box grid (DevLog-072): hex8, or its split into P2 tetrahedra where the uniform grid gives them too; the
     // split of the halved grid is a nested refinement, as for the uniform box
@@ -237,6 +237,8 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     const mk = (): Mesh => { const h = meshFromSpec(raw, { order, halvings: level }); return tets ? hexToTet10(h) : h; };
     const m = mk();
     notes.push(`mesh: graded box grid (${m.cells.type}), nested levels by halving every cell`);
+    const grow = ms.size?.grading !== undefined ? R.q(ms.size.grading) : 0;
+    if (grow > 0.3) notes.push(`mesh: size.grading = ${Number(grow.toPrecision(3))} acts like 0.26 on a grid of boxes, where neighbouring cells differ in size by at most a factor of 1.3`);
     return { m, refine: () => { level++; return mk(); } };
   }
   if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'box' && order === 2) {

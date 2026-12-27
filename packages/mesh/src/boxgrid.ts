@@ -9,12 +9,12 @@
 // exists), then the interface pieces in neighbour box order, which list `bnd:<box>.<dir>#k` in `parent`; so
 // `<box>.<dir>` still selects every piece and, with an exterior remainder, `<box>.<dir>#1` selects it alone. A face
 // with a single piece keeps its plain id.
-// `refine` (local cell sizes at faces and boxes) or `halvings` replace the uniform planes by those of boxsize.ts
-// (DevLog-072); ownership and names are the same.
+// `refine` (local cell sizes at faces and boxes) adds planes along the axes it acts on, never making a cell of the plain
+// grid larger (boxsize.ts, DevLog-072); ownership and names are the same.
 
 import type { EntityRef, Mesh } from '@amp/geom';
 import { buildGrid, type GridPart } from './grid/index.mjs';
-import { gradedAxis, type SizeSource } from './boxsize.ts';
+import { halved, refinedAxis, type SizeSource } from './boxsize.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { solidQuality } from './quality.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -30,13 +30,13 @@ export interface BoxGridOptions {
   minCellsPerLayer?: number;
   maxNodes?: number;
   symmetry?: 'none' | 'half_x' | 'half_y' | 'quarter';
-  /** graded planes: cell size h at the selected faces (`bnd:<box>.xmin`, across the face) or inside the selected boxes
-   * (`dom:<box>`, along x, y and z), growing by `growth` per length away from them up to h (z: hz) */
+  /** local refinement: cell size h at the selected faces (`bnd:<box>.xmin`, across the face) or inside the selected boxes
+   * (`dom:<box>`, along x, y and z), growing by `growth` per length away from them, neighbours by at most `grading`, up to the size of the plain grid */
   refine?: Array<{ select: string[]; h: number }>;
   growth?: number;
   /** smallest cell size a refinement may ask for */
   hmin?: number;
-  /** split every cell of the graded grid in 2 x 2 x 2, this many times */
+  /** split every cell of the grid in 2 x 2 x 2, this many times */
   halvings?: number;
 }
 
@@ -77,9 +77,9 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   const snap = Math.max(1e-9, 1e-6 * minDim * 1e6); // um; far below any box dimension
   const graded = o.refine !== undefined || o.halvings !== undefined;
   if (graded && o.symmetry && o.symmetry !== 'none') throw new Error('mesh: a graded box grid has no symmetry option; model the part of the geometry');
-  // graded: the grid of the box planes alone (one cell between two planes) gives the owners, then its cells are divided
+  const ratio = o.grading ?? 1.3;
   const grid = buildGrid(parts, {
-    max_xy_mm: graded ? 1e12 : o.h * 1e3, max_z_mm: graded ? 1e12 : (o.hz ?? o.h) * 1e3, grading: graded ? 1e12 : o.grading ?? 1.3, min_cells_per_layer: o.minCellsPerLayer ?? 1,
+    max_xy_mm: o.h * 1e3, max_z_mm: (o.hz ?? o.h) * 1e3, grading: ratio, min_cells_per_layer: o.minCellsPerLayer ?? 1,
     max_nodes: o.maxNodes ?? 2e6, symmetry: o.symmetry ?? 'none', snap_xy_um: snap, snap_z_um: snap,
   });
   const tie = grid.warnings.find((w) => w.includes('equal-priority overlap'));
@@ -89,14 +89,20 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   if (graded) {
     const src = boxSources(boxes, o.refine ?? []), growth = o.growth ?? 0.3;
     if (!(growth > 0)) throw new Error('mesh: size.grading must be > 0');
-    const ax = [xs, ys, zs].map((v, d) => gradedAxis(v, { hmax: d === 2 ? o.hz ?? o.h : o.h, ...(o.hmin !== undefined ? { hmin: o.hmin } : {}), grading: growth, sources: src[d]!, ...(o.halvings ? { halvings: o.halvings } : {}) }));
-    const [a, b, c] = ax as [typeof ax[0], typeof ax[0], typeof ax[0]], n = ax.map((q) => q.interval.length) as [number, number, number], max = o.maxNodes ?? 2e6;
+    const ax = [xs, ys, zs].map((v, d) => {
+      // planes that must stay: the ends and the box sides (as snapped by the plain grid)
+      const sides = boxes.flatMap((b) => [b.x, b.y, b.z][d]!), keep = Array.from(v, (_, i) => i).filter((i) => i === 0 || i === v.length - 1 || sides.some((q) => Math.abs(q - v[i]!) <= 2e-6 * snap));
+      return halved(refinedAxis(v, keep, { grading: growth, ratio, sources: src[d]!, ...(o.hmin !== undefined ? { hmin: o.hmin } : {}) }), o.halvings ?? 0);
+    });
+    const n = ax.map((q) => q.length - 1) as [number, number, number], max = o.maxNodes ?? 2e6;
     if ((n[0] + 1) * (n[1] + 1) * (n[2] + 1) > max) throw new Error(`mesh: the graded box grid needs ${n.join(' x ')} cells, more than ${max} nodes: use larger refine sizes, or a larger size.grading (growth of the cell size per length)`);
+    // cell of the plain grid around the middle of each new cell: no box side lies inside a new cell
+    const [a, b, c] = ax.map((q, d) => { const v = [xs, ys, zs][d]!; let j = 0; return q.slice(1).map((x, i) => { const mid = 0.5 * (x + q[i]!); while (v[j + 1]! < mid) j++; return j; }); }) as [number[], number[], number[]];
     const owner = new Int32Array(n[0] * n[1] * n[2]);
-    for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) owner[q++] = cellPart[a.interval[i]! + nx * (b.interval[j]! + ny * c.interval[k]!)]!;
+    for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) owner[q++] = cellPart[a[i]! + nx * (b[j]! + ny * c[k]!)]!;
     [nx, ny, nz] = n; cellPart = owner as typeof cellPart;
-    [xs, ys, zs] = ax.map((q) => Float64Array.from(q.x)) as [typeof xs, typeof ys, typeof zs];
-    const w = ax.map((q) => { let lo = Infinity, hi = 0; for (let i = 1; i < q.x.length; i++) { const d = q.x[i]! - q.x[i - 1]!; lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; });
+    [xs, ys, zs] = ax.map((q) => Float64Array.from(q)) as [typeof xs, typeof ys, typeof zs];
+    const w = ax.map((q) => { let lo = Infinity, hi = 0; for (let i = 1; i < q.length; i++) { const d = q[i]! - q[i - 1]!; lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; });
     aspect = Math.max(...w.map((q) => q[1]!)) / Math.min(...w.map((q) => q[0]!));   // bound over all cells
   }
   const NX = nx + 1, NY = ny + 1;

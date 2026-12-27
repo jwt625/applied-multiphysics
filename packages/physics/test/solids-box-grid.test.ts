@@ -49,4 +49,6 @@ test('elasticity on a graded box and on a box with thin cells along z: uniform s
     for (const v of s.fields.find((x: Any) => x.name === 'sxx').data) assert.ok(Math.abs(v / 1e6 - 1) < 1e-9);
   }
   assert.equal(n[0], 6 * 2 * 4); assert.equal(n[2], 8 * n[1]!);
+  const said = async (grading: number): Promise<boolean> => (await prepareRun({ spec: bar({ size: { hmax: '1 m', grading }, refine: [{ select: ['bnd:b.xmin'], h: '0.05 m' }] }), library: null } as Any) as Any).notes.some((x: string) => /acts like 0\.26/.test(x));
+  assert.deepEqual([await said(0.3), await said(5)], [false, true]);
 });
