@@ -132,7 +132,8 @@
 	}
 
 	function fit(ease = false) {
-		if (!bbox) return;
+		// a hidden pane has no size: it is fitted when it is shown (resize below)
+		if (!bbox || w <= 1) return;
 		userMoved = false;
 		const [x0, y0, x1, y1] = bbox;
 		// room for the axis names above and below the model (the same in every view, so a change of view does not move it);
@@ -145,7 +146,7 @@
 		const dx = (pr - 8) / 2 / scale, dy = (pt - pb) / 2 / scale;
 		const t = { cx: (x0 + x1) / 2 + dx, cy: (y0 + y1) / 2 + dy, scale };
 		if (ease && Number.isFinite(view.scale) && view.scale > 0) animateTo(t);
-		else view = t;
+		else { cancelAnimationFrame(anim); view = t; }
 	}
 
 	export function fitView() { fit(true); }

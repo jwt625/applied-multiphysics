@@ -15,6 +15,8 @@
 //             from 761 to 1200 px, also with wider letters; the numbers of a comparison with a calculation in card
 //             and workbench; a sweep names its points with µm, says how many
 //             have no result, and one that cannot start leaves no finished steps.
+//   view      the model is drawn as large as after Fit when the graphics pane was hidden by the phone tabs, after a turn of the
+//             phone and beside a hidden panel, before and after a solve; a zoom of the visitor stays.
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
 //   menus     the panel stays as the visitor left it, sections of a page fold in place; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
 //             the filter applies to both; folded in the workbench, as left on return, with the old scroll position. The
@@ -524,6 +526,63 @@ function panelKit(b: Browser) {
 		await drawn(p);
 	};
 	return { fails, info, on, need, open, ready, compute };
+}
+
+/** The drawing survives a hidden graphics pane: on a phone the tabs hide it, on a wide screen a panel changes its width.
+ *  What is drawn when it comes back is compared with what the Fit button gives; a zoom of the visitor stays. */
+async function checkView(b: Browser) {
+	const { fails, info, on, need, open, compute } = panelKit(b);
+	/** share of the canvas that is drawn on, once an eased fit (380 ms) is over */
+	const share = async (p: Page) => { await p.waitForTimeout(900); await drawn(p); const c = await canvasStats(p); if ('error' in c) throw new Error(c.error); return c.fracNonBg; };
+	const press = (p: Page, name: string) => p.locator('section.graphics button').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) }).first().click({ timeout: 10000 });
+	const tab = (p: Page, name: string) => p.locator('.mob button').filter({ hasText: name }).click({ timeout: 10000 });
+	const away = async (p: Page) => { await tab(p, 'Settings'); await drawn(p); await p.waitForTimeout(500); await tab(p, 'Graphics'); };
+	const turn = async (p: Page) => { await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(1300); await p.setViewportSize({ width: 390, height: 844 }); };
+	const near = (x: number, y: number) => Math.abs(x - y) <= 0.05 * Math.max(x, y);
+	const seen: Record<string, number[]> = {};
+	/** the share now, and after Fit */
+	const asFitted = async (p: Page, what: string) => {
+		const got = await share(p);
+		await press(p, 'Fit');
+		const want = await share(p);
+		(seen[what] = [got, want]).forEach((x, i, a) => (a[i] = Number(x.toFixed(4))));
+		need(want > 0.01 && near(got, want), `${what}: ${(100 * got).toFixed(2)} % of the canvas is drawn on, after Fit ${(100 * want).toFixed(2)} %`);
+	};
+	for (const id of ['kirsch-plate', 'cylinder-cavity-axisym', 'steel-bar-rectangular']) await on(390, `view of ${id}`, async (p) => {
+		await open(p, id);
+		await share(p);
+		await away(p); await away(p);
+		await asFitted(p, `${id}, tabs at 390`);
+		await turn(p);
+		await asFitted(p, `${id}, phone turned`);
+		await compute(p); // opens the Progress tab
+		await tab(p, 'Graphics');
+		await asFitted(p, `${id}, solved at 390`);
+		await away(p); await away(p);
+		await asFitted(p, `${id}, solved and tabs at 390`);
+		await turn(p);
+		await asFitted(p, `${id}, solved and turned`);
+		// zoomed out by the visitor: it stays so, also after the tabs
+		const box = (await p.locator('section.graphics canvas').first().boundingBox())!;
+		const fit = await share(p);
+		await p.mouse.move(box.x + box.width / 2, box.y + 0.6 * box.height);
+		for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, 240); await p.waitForTimeout(60); }
+		const own = await share(p);
+		need(!near(own, fit), `${id}: the wheel does not zoom (${own} and ${fit} of the canvas)`);
+		await away(p); await away(p);
+		const kept = await share(p);
+		seen[`${id}, own zoom`] = [own, kept].map((x) => Number(x.toFixed(4)));
+		need(near(kept, own), `${id}: the zoom of the visitor is lost by the tabs (${(100 * own).toFixed(2)} % of the canvas, then ${(100 * kept).toFixed(2)} %)`);
+	});
+	await on(1440, 'view beside a hidden panel', async (p) => {
+		await open(p, 'kirsch-plate');
+		await compute(p);
+		await p.getByRole('button', { name: 'Hide Settings' }).click();
+		await asFitted(p, 'kirsch-plate, Settings hidden at 1440');
+		await p.getByRole('button', { name: 'Show Settings' }).click();
+		await asFitted(p, 'kirsch-plate, Settings shown at 1440');
+	});
+	record('view', 'graphics pane hidden and shown', fails, [], { ...info, seen });
 }
 
 async function checkPanels(b: Browser) {
@@ -1209,7 +1268,7 @@ try {
 	const sampler = new Sampler();
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
-	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkPanels, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
 	if (!A['skip-ui'] && !ONLY) for (const f of inPart(ui, PART)) await f(browser);
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
