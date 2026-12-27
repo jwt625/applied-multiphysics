@@ -16,7 +16,7 @@ import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 
 const own = { owner: '@amp/physics' } as const;
 /** Permittivity source of the 3D and axisymmetric wave eigen solvers (prepareRun binds it; absent = eps_r as stored). */
-const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ description: "Which value a library material gives: 'low-frequency' (default) its permittivity eps_r, 'optical' the square of its refractive index at the wavelength of the search frequency. An eps_r override always wins" });
+const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ description: "Which value a library material gives: 'low-frequency' its permittivity eps_r, 'optical' the square of its refractive index at the wavelength of the search frequency. Default: 'optical' from 3 THz on, 'low-frequency' below. An eps_r override always wins" });
 
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0',

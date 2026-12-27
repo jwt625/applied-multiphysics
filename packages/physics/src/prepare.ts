@@ -559,27 +559,30 @@ function libraryValue(lib: MaterialLibrary, id: string, p: string, o: MaterialEv
  */
 const MAX_KAPPA_RATIO = 0.01;
 
-/** Frequency above which a wave eigen search is treated as optical for the permittivity warning, Hz (100 um). */
+/** Search frequency from which a wave eigen solve takes the refractive index unless told otherwise, Hz (100 um). */
 const OPTICAL_HZ = 3e12;
 
 /**
  * Permittivity of the emw / emw-axisym eigen solvers. They read eps_r, and a library eps_r is a low-frequency value: at
- * an optical search frequency it differs from n^2 (oxide 3.9 against about 2.1). Default: values unchanged, with a
- * warning where they differ by more than 1 % or where an override n is not read. settings.permittivity 'optical': eps_r
- * = n^2 at lambda = c0 / search frequency (or at `lambdaAt`) for every material without an eps_r override.
+ * an optical search frequency it differs from n^2 (oxide 3.9 against about 2.1). Default since 2026-12-26 (DevLog-083,
+ * question 1): from OPTICAL_HZ on, eps_r = n^2 at lambda = c0 / search frequency (or at `lambdaAt`) for every material
+ * without an eps_r override; below it eps_r. settings.permittivity 'optical' or 'low-frequency' fixes the choice; with
+ * the second, a warning names each value that differs by more than 1 %. An index that exists but cannot be read, and
+ * a strong absorber, stop the run; a material without any index keeps its eps_r with a warning.
  */
 function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: string; type: string; select?: unknown; settings?: unknown }>, table: MaterialTable,
   libAll: MaterialLibrary | null, runT: number | undefined, mc: MatContext, notes: string[], lambdaAt?: number): void {
   const scope = scopeOf(spec);
   for (const ph of nodes) {
     if (ph.type !== 'emw' && ph.type !== 'emw-axisym') continue;
-    const optical = (ph.settings as { permittivity?: string } | undefined)?.permittivity === 'optical';
+    const choice = (ph.settings as { permittivity?: string } | undefined)?.permittivity;
     const om = ((spec as { couplings?: Array<{ type: string; to: string; settings?: { optical?: { shift?: unknown } } }> }).couplings ?? []).find((c) => c.type === 'optomechanical' && c.to === ph.id);
     const sh = om?.settings?.optical?.shift ?? (study.settings as { shift?: unknown } | undefined)?.shift;
     let f = NaN;
     if (lambdaAt !== undefined) f = C0 / lambdaAt;
     else if (sh !== undefined) { const r = resolveQuantity(sh, scope); if (!r.na) f = r.si; }
-    if (!(f > 0)) { if (optical) throw new Error(`${ph.id}: permittivity 'optical' needs a search frequency (eigen study shift)`); continue; }
+    if (!(f > 0)) { if (choice === 'optical') throw new Error(`${ph.id}: permittivity 'optical' needs a search frequency (eigen study shift)`); continue; }
+    const optical = choice === 'optical' || (choice === undefined && f >= OPTICAL_HZ), auto = choice === undefined;
     const lambda = C0 / f, um = `${Number((lambda * 1e6).toPrecision(6))} um`;
     const doms = new Set(mc.domainsOf!((ph.select ?? []) as string[]));
     for (const m of spec.materials ?? []) {
@@ -601,20 +604,23 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
       const kUnknown = kv.value === undefined && kv.error !== undefined && !/has no property|no property/.test(kv.error);
       if (absorbs) {
         const text = `material '${m.id}' absorbs at ${um} (index n = ${n}, extinction coefficient k = ${Number(kMax.toPrecision(5))}, above ${MAX_KAPPA_RATIO} n), and this eigenmode solver takes only a real, lossless permittivity: n^2 = ${Number((n * n).toPrecision(5))} would be wrong (n^2 - k^2 = ${Number((n * n - kMax * kMax).toPrecision(5))})`;
-        if (optical) throw new Error(`${ph.id}: ${text}. Leave the material out and set its surface to a conducting wall, or override eps_r`);
+        if (optical) throw new Error(`${ph.id}: ${text}. Leave the material out and set its surface to a conducting wall, or override eps_r${auto ? `; permittivity: low-frequency in the settings of '${ph.id}' takes the library permittivity` : ''}`);
         if (rec.eps_r !== undefined) notes.push(`warning: ${text}; the library permittivity ${rec.eps_r} used here is a low-frequency value`);
         continue;
       }
       if (optical) {
-        if (typeof n !== 'number' || !Number.isFinite(n)) throw new Error(`${ph.id}: permittivity 'optical' needs a scalar refractive index of material '${m.id}' at ${um}: ${v.error ?? 'its index depends on direction'}; override eps_r for it`);
+        if (typeof n !== 'number' || !Number.isFinite(n)) {
+          if (auto && rec.eps_r !== undefined && v.error !== undefined && /no property|no library material/.test(v.error)) { notes.push(`warning: material '${m.id}' has no refractive index, so its permittivity ${rec.eps_r}, a low-frequency value, is used at ${um}; override eps_r with the value at this wavelength`); continue; }
+          throw new Error(`${ph.id}: ${auto ? `at ${um} this solver uses the refractive index, and it` : "permittivity 'optical'"} needs a scalar refractive index of material '${m.id}' at ${um}: ${v.error ?? 'its index depends on direction'}; override eps_r for it${auto ? ", or set permittivity: low-frequency" : ''}`);
+        }
         const other = nodes.find((x) => x !== ph && !x.type.startsWith('emw') && (NEEDS[x.type] ?? []).includes('eps_r') && mc.domainsOf!((x.select ?? []) as string[]).some((d) => mc.domainsOf!(m.select).includes(d)));
-        if (other) throw new Error(`${ph.id}: permittivity 'optical' would also change the permittivity of '${m.id}' in physics '${other.id}'; override eps_r or solve them in separate studies`);
+        if (other) throw new Error(`${ph.id}: the refractive index at ${um} would also change the permittivity of '${m.id}' in physics '${other.id}'; override eps_r or solve them in separate studies`);
         for (const k of Object.keys(rec)) if (k.startsWith('eps_r.')) delete rec[k];
         rec.eps_r = n * n;
-        notes.push(`material '${m.id}': permittivity ${n * n} = n^2 with n = ${n} at ${um}, the wavelength of the search frequency${kMax > 0 ? `; its small absorption (k = ${Number(kMax.toPrecision(5))}) is left out, it limits Q to about ${Number((n / (2 * kMax)).toPrecision(3))}` : ''}`);
+        notes.push(`material '${m.id}': permittivity ${n * n} = n^2 with n = ${n} at ${um}, the wavelength of the search frequency${auto ? `. This is the default from ${OPTICAL_HZ / 1e12} THz on; permittivity: low-frequency takes the library permittivity instead` : ''}${kMax > 0 ? `; its small absorption (k = ${Number(kMax.toPrecision(5))}) is left out, it limits Q to about ${Number((n / (2 * kMax)).toPrecision(3))}` : ''}`);
         if (kUnknown) notes.push(`warning: the absorption of material '${m.id}' at ${um} could not be checked and is taken as zero: ${kv.error!.slice(0, 160)}`);
       } else if (typeof n === 'number' && rec.eps_r !== undefined && Math.abs((n * n) / rec.eps_r - 1) > 0.01) {
-        notes.push(`warning: material '${m.id}' uses the library permittivity ${rec.eps_r}, a low-frequency value; its refractive index at ${um} gives ${Number((n * n).toPrecision(5))}. Set permittivity: optical in the settings of physics '${ph.id}', or override eps_r`);
+        notes.push(`warning: material '${m.id}' uses the library permittivity ${rec.eps_r}, a low-frequency value; its refractive index at ${um} gives ${Number((n * n).toPrecision(5))}. Leave out permittivity: low-frequency in the settings of physics '${ph.id}', or override eps_r`);
       } else if (n === undefined && v.error && /depends on T/.test(v.error)) {
         notes.push(`warning: material '${m.id}' uses the library permittivity ${rec.eps_r ?? 'missing'}, a low-frequency value; it was not compared with the refractive index, which needs a material temperature T`);
       }

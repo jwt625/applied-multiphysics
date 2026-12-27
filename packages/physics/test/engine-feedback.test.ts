@@ -70,17 +70,25 @@ const glass = (o: { hot?: boolean } = {}) => ({ getProperty: (_id: string, p: st
   throw new Error(`no property ${p}`);
 } });
 
-test('optical eigenmodes: warning for a low-frequency permittivity, and permittivity: optical uses n^2', async () => {
+test('optical eigenmodes: n^2 is the default from 3 THz on; permittivity: low-frequency goes back, with a warning', async () => {
   const f = 2e14, a = 1e-6;
   const sp = (settings: Any = {}, override: Any = {}, shift = f) => cavity(a, 2 * a, { h: 0.4e-6, shift, settings, materials: [{ id: 'g', ref: 'materials/glass', override, select: ['dom:cav'] }] });
   const prep = (s: Any, lib: Any = glass()) => prepareRun({ spec: s, library: lib } as Any);
-  const base = await prep(sp());
-  assert.equal(base.materials.g!.eps_r, 4);   // default value unchanged
+  const auto = await prep(sp());
+  assert.equal(auto.materials.g!.eps_r, 2.25);
+  assert.ok(auto.notes.some((x) => /permittivity 2\.25 = n\^2 .*default from 3 THz on; permittivity: low-frequency/.test(x)), auto.notes.join('\n'));
+  const base = await prep(sp({ permittivity: 'low-frequency' }));
+  assert.equal(base.materials.g!.eps_r, 4);
   assert.ok(base.notes.some((x) => /low-frequency value; its refractive index at 1\.4989\d* um gives 2\.25/.test(x)), base.notes.join('\n'));
   assert.ok(!(await prep(sp({}, { eps_r: 4 }))).notes.some((x) => /low-frequency/.test(x)));
-  assert.ok(!(await prep(sp({}, {}, 1e10))).notes.some((x) => /low-frequency/.test(x)));
-  assert.ok((await prep(sp(), glass({ hot: true }))).notes.some((x) => /needs a material temperature T/.test(x)));
-  assert.ok((await prep(sp({}, { n: 1.5 }))).notes.some((x) => /ignores n/.test(x)));
+  const slow = await prep(sp({}, {}, 2.9e12), { getProperty: (id: string, p: string) => glass().getProperty(id, p) });
+  assert.equal(slow.materials.g!.eps_r, 4); assert.ok(!slow.notes.some((x) => /low-frequency/.test(x)));
+  assert.ok((await prep(sp({ permittivity: 'low-frequency' }), glass({ hot: true }))).notes.some((x) => /needs a material temperature T/.test(x)));
+  await assert.rejects(prep(sp(), glass({ hot: true })), /uses the refractive index, and it needs .*depends on T.*or set permittivity: low-frequency/);
+  assert.ok((await prep(sp({}, { n: 1.5 }, 1e10))).notes.some((x) => /ignores n/.test(x)));
+  assert.equal((await prep(sp({}, { n: 1.6 }))).materials.g!.eps_r, 1.6 ** 2);
+  const noIndex = { getProperty: (id: string, p: string) => { if (p === 'n') throw new Error('g has no property n'); return glass().getProperty(id, p); } };
+  assert.ok((await prep(sp(), noIndex)).notes.some((x) => /has no refractive index, so its permittivity 4, a low-frequency value, is used/.test(x)));
   const opt = await prep(sp({ permittivity: 'optical' }));
   assert.equal(opt.materials.g!.eps_r, 2.25);
   // frequencies of a filled cavity scale as 1 / n: 4 -> 2.25 raises them by 4/3
