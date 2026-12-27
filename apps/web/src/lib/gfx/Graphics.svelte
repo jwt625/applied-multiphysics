@@ -298,7 +298,7 @@
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
 	const revMode = $derived(revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && s.solution.fields.some((f) => f.name === 'E_rphiz' && f.space === 'H1P1' && f.components === 3));
 	/** why the shown (r, z) field is not turned about the axis ('' = it can be; null: not an (r, z) model) */
-	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym || !field ? null : field.name === 'E_rphiz' ? '' : field.space !== 'H1P1' && field.space !== 'H1P2' ? 'Values per cell are not drawn on the revolved body' : valueOn ? 'The field is solved in a part of the model only: the revolved body is not drawn' : ''));
+	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym || !field ? null : field.name === 'E_rphiz' ? '' : field.space !== 'H1P1' && field.space !== 'H1P2' ? 'Values per cell are not drawn on the revolved body' : field.elementNodal ? 'The value jumps between materials, and the revolved body would blur the jump: not drawn' : valueOn ? 'The field is solved in a part of the model only: the revolved body is not drawn' : ''));
 	const rev = $derived.by(() => revMode || (revUser && !revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && !revNo));
 	const is3d = $derived((!!mesh && mesh.dim === 3) || rev);
 	/** the solution is drawn only on the mesh it was computed on */
@@ -736,7 +736,7 @@
 		const mp0 = mapping(lo, hi);
 		// phase: fixed -pi..pi on a cyclic map
 		const mp = as?.mode === 'arg' || (!as && L.cx && part === 'arg') ? { range: { min: -Math.PI, max: Math.PI }, both: true, logOk: false, scale: 'linear' as ScaleMode, cm: (cmUser !== 'auto' ? cmUser : 'twilight') as ColormapName } : mp0;
-		const levels = contours && (field!.space !== 'DG0' || !rawField) && mp.scale !== 'log' ? (contourLevels(mp.range) ?? niceTicks(mp.range.min, mp.range.max, 14)) : [];
+		const levels = contours && (field!.space !== 'DG0' || !rawField) && mp.scale !== 'log' ? (contourLevels(mp.range) ?? niceTicks(mp.range.min, mp.range.max, 14)).filter((l) => !as || (l > mp.range.min && l < mp.range.max)) : [];
 		const mv = moveOn && mvLat?.key === mvKey && dfmWave ? ({ u: mvLat.u, s: dfmScale, cs: dfmWave.cs } satisfies Move2D) : null;
 		const D = dfmRef && !mv ? deformed(L.d) : L.d;
 		const layers: Layer2D[] = gv && !gv.surface ? [{ kind: 'region', disp: mv ? L.d : dfmRef ? deformed(d1) : d1, regionColors: domains.map(() => '#262624'), wire, mirror: cp } as Layer2D]
@@ -1267,12 +1267,12 @@
 	/** still value of the part Re(u e^(j phi)) chosen by hand */
 	const hold = $derived(live ?? (part === 'inst' && pair && !g2 ? { phase } : null));
 	const waveOn = $derived(!!wv && (!!live || (!!cells?.phased && isComplex(wv))));
-	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${disp.a}` : '');
+	const wkey = $derived(waveOn && wv && m2 ? `${m2.nT}:${sol?.run.startedAt}:${s.datasetKey}:${wv.parts.map((p) => `${keyOf(p.re)}.${p.k}`).join(',')}:${wv.parts[0]!.re.step ?? 0}:${lv}:${disp.a}:${rawField}` : '');
 	let wlat = $state.raw<{ key: string; re: Float32Array; im: Float32Array | null; nc: number; peaks: Map<string, number> } | null>(null);
 	$effect(() => {
-		const w = wv, m = m2, key = wkey, r = lv, a = disp.a;
+		const w = wv, m = m2, key = wkey, r = lv, a = disp.a, sm = !rawField;
 		if (!key || !w || !m || wlat?.key === key) return;
-		const one = (f: FieldData, k: number) => s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: k, r, a, b: 0, psi: false, rule: 'full', focus: null, smooth: false }).then((x) => x.values);
+		const one = (f: FieldData, k: number) => s.post.call<'lattice'>({ type: 'lattice', field: postField(f), comp: k, r, a, b: 0, psi: false, rule: 'full', focus: null, smooth: sm && f.space === 'DG0' }).then((x) => x.values);
 		void Promise.all(w.parts.map((p) => Promise.all([one(p.re, p.k), p.im ? one(p.im, p.k) : null]))).then((x) => {
 			if (s.m2 === m && wkey === key) wlat = { key, re: interleave(x.map((q) => q[0]))!, im: interleave(x.map((q) => q[1])), nc: x.length, peaks: new Map() };
 		});
@@ -1282,7 +1282,7 @@
 		if (p === undefined) w.peaks.set(mo, (p = wavePeak(w.re, w.im, w.nc, mo)));
 		return p;
 	}
-	const waveNote = $derived.by(() => (wv ? `${live && animKind?.id === 'harmonic' ? 'instantaneous value: the components are taken at the phase φ = ωt first (time convention e^(+jωt)), then combined; one colour range over the whole period' : live ? 'scaled with the load' : 'complex field times the phase factor of each copy'}. Exact values at the refined lattice points, linear between them` : ''));
+	const waveNote = $derived.by(() => (wv ? `${live && animKind?.id === 'harmonic' ? 'instantaneous value: the components are taken at the phase φ = ωt first (time convention e^(+jωt)), then combined; one colour range over the whole period' : live ? 'scaled with the load' : 'complex field times the phase factor of each copy'}. ${field?.space === 'DG0' ? (rawField ? 'Values per cell' : 'Values per cell, smoothed for the drawing') : 'Exact values at the refined points of the mesh, linear between them'}` : ''));
 	/** displacement of the group's deformation, as a complex field */
 	const dfmWave = $derived.by(() => {
 		if (!dfmRef || !sol) return null;
