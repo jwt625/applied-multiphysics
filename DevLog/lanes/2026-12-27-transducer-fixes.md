@@ -53,3 +53,6 @@ A thin 3D slice of the whole transducer in the old cut needs 4 GB and 16 s per f
 The slice is 0.05 um long, so that no cell is taller than wide enough to raise the mesh warning; 0.1 um gives the same within 1e-6. A scale stated in a deformation item now also holds in 3D pictures (it did in 2D).
 
 Checks: type check 0; tests physics 501, spec 71, post 44, mesh 36, agent 79, eval 152, web 328 pass. 65 studies of the older solid models are bit-identical to the state before the transducer work.
+
+### 15:19 PST, after the rebase onto the main branch with the splitter models
+Daily regression before this rebase: 11 the same, none moved. After it: type check 0; physics 514, spec 71, post 44, geom 59, eval 152, web 328 pass; previews up to date; 183 models.
