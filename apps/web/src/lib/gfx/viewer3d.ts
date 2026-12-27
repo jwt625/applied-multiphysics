@@ -354,8 +354,9 @@ export class Viewer3D {
 
 	/** Render now and read the canvas back (screenshot tool). */
 	grab(): { base64: string; width: number; height: number } | null {
-		return grabCanvas(this.renderer.domElement, () => this.renderer.render(this.scene, this.camera));
+		return grabCanvas(this.renderer.domElement, () => this.redraw());
 	}
+	redraw() { this.renderer.render(this.scene, this.camera); }
 
 	request() {
 		if (this.raf) return;

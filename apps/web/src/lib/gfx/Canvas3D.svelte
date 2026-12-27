@@ -121,7 +121,7 @@
 			v?.resize(b.width, b.height, devicePixelRatio || 1);
 		});
 		ro.observe(host);
-		const unreg = registerCapture(() => v?.grab() ?? null);
+		const unreg = registerCapture(() => v?.grab() ?? null, (use) => { if (!v) return false; v.redraw(); use(canvas); return true; });
 		return () => {
 			unreg();
 			ro.disconnect();

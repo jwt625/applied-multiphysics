@@ -212,7 +212,7 @@
 			if (changed && fittedKey !== -1 && !userMoved) fit(false);
 		});
 		ro.observe(host);
-		const unreg = registerCapture(() => (r ? grabCanvas(canvas, () => r!.draw({ view, background, layers, strokes: strokes ?? [] })) : null));
+		const unreg = registerCapture(() => (r ? grabCanvas(canvas, () => r!.draw({ view, background, layers, strokes: strokes ?? [] })) : null), (use) => { if (!r) return false; r.draw({ view, background, layers, strokes: strokes ?? [] }); use(canvas); return true; });
 		return () => {
 			unreg();
 			ro.disconnect();

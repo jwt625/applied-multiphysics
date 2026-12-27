@@ -4,9 +4,20 @@
 type Grab = () => { base64: string; width: number; height: number } | null;
 const grabs = new Set<Grab>();
 
-export function registerCapture(g: Grab): () => void {
+/** redraws a canvas and hands it to `use` before its buffer is gone */
+type Paint = (use: (c: HTMLCanvasElement) => void) => boolean;
+const paints = new Set<Paint>();
+
+export function registerCapture(g: Grab, paint?: Paint): () => void {
 	grabs.add(g);
-	return () => grabs.delete(g);
+	if (paint) paints.add(paint);
+	return () => { grabs.delete(g); if (paint) paints.delete(paint); };
+}
+
+/** The graphics canvas as it is drawn now, for a frame of an animation. */
+export function paintGraphics(use: (c: HTMLCanvasElement) => void): boolean {
+	for (const p of paints) if (p(use)) return true;
+	return false;
 }
 
 export function captureGraphics(): { base64: string; width: number; height: number } | null {

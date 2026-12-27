@@ -20,7 +20,7 @@
 	// "Save as plot group" writes the toolbar state as one op. Draw tools create cut lines / cut points (one op each);
 	// the selected cut line shows end handles, dragged as one coalesced op without a re-mesh.
 	import { resolveEntityIds } from '@amp/geom';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import { displayScale } from '../workbench/session.svelte';
@@ -179,7 +179,8 @@
 	let animFixed = $state(true);
 	let animFrame = $state(0);
 	/** range of the frames read so far, and how many (-1: all) */
-	let seqSpan = $state.raw<{ lo: number; hi: number } | null>(null);
+	/** one colour range, one frame and one deformation scale for a sequence: `box` the union of the drawn boxes, `scale` the smallest */
+	let seqSpan = $state.raw<{ lo: number; hi: number; box: [number, number, number, number] | null; scale: number } | null>(null);
 	let reading = $state(-1);
 	let saving = $state(-1);
 	/** step of the running sequence (a plot group names its own step; the animation goes over all) */
@@ -602,6 +603,7 @@
 		const d = gv?.deform, f = dfmRef;
 		if (!d || !f || !mesh) return 0;
 		if (typeof d.scale === 'number' && d.scale > 0) return d.scale;
+		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
 		const auto = autoDeformScale(bbox3(mesh.nodes).diag, f.data), pk = dfmWave?.peak ?? 0;
 		return foldLimit(auto, () => pk);
 	});
@@ -668,7 +670,8 @@
 	/** the model in its deformed shape is on screen */
 	const moved = $derived.by(() => mode === 'results' && !!dfmRef && !!dfmScale && !!boundaryLines?.length);
 	/** what the view is fitted to: the model, and its deformed shape where that is drawn */
-	const shownBox = $derived.by((): [number, number, number, number] | null => {
+	const shownBox = $derived.by((): [number, number, number, number] | null => (seqSpan?.box && seqOn && animFixed ? seqSpan.box : ownBox));
+	const ownBox = $derived.by((): [number, number, number, number] | null => {
 		if (!fullBox || !moved) return fullBox;
 		if (cells || dfmWave?.live) { const p = dfmScale * (dfmWave?.peak ?? 0) * (cells?.amp ?? 1); return [fullBox[0] - p, fullBox[1] - p, fullBox[2] + p, fullBox[3] + p]; }
 		const b: [number, number, number, number] = [...fullBox], L = boundaryLines!;
@@ -928,6 +931,7 @@
 	const canAnimate = $derived.by(() => (kinds.length > 0));
 	const autoScale = $derived.by(() => {
 		if (!dispField || !mesh || !motion) return 0;
+		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
 		return foldLimit(autoDeformScale(bbox3(mesh.nodes).diag, dispField.data), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
 	});
 	const deform = $derived(dispField && deformOn ? (deformUser ?? autoScale) : 0);
@@ -1372,7 +1376,9 @@
 		...seqList,
 		...(linearLoad ? [{ id: 'load', label: 'Load', tip: 'All loads of the static solution together from zero to their full value and back (the solution is proportional to them)', frames: null }] : [])
 	]);
-	const animKind = $derived(kinds.find((k) => k.id === animPick) ?? kinds[0] ?? null);
+	/** what runs; kept while the next solution of a sequence loads and nothing can be offered for a moment */
+	let kindWas: AnimKind | null = null;
+	const animKind = $derived.by((): AnimKind | null => (kindWas = kinds.find((k) => k.id === animPick) ?? (animOn && kindWas ? kindWas : (kinds[0] ?? null))));
 	const seqOn = $derived(animOn && !!animKind?.frames);
 	const seqFrames = $derived((animKind?.frames ?? []) as SeqFrame[]);
 	/** the drawing shows what was asked for */
@@ -1382,7 +1388,7 @@
 		if (!m2 || rev) return !!view3d;
 		return lat?.key === fkey && (!waveOn || wlat?.key === wkey) && (!moveOn || mvLat?.key === mvKey) && d1 !== null;
 	});
-	let seqTok = 0, stepHome: number | null = null;
+	let seqTok = 0, stepHome: number | null = null, pointHome = -1;
 	const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 	/** draw frame i of the sequence and wait until it is on the screen; false when the animation was stopped or changed */
 	async function showFrame(i: number, tok: number): Promise<boolean> {
@@ -1409,15 +1415,18 @@
 		if (animKind!.id.startsWith('sweep:')) s.keepPoints(seqFrames.map((f) => f.point!));
 		seqSpan = null;
 		if (animFixed) {
-			let lo = Infinity, hi = -Infinity;
+			let lo = Infinity, hi = -Infinity, scale = Infinity, box: [number, number, number, number] | null = null;
 			for (let i = 0; i < seqFrames.length; i++) {
 				reading = i + 1;
 				if (!(await showFrame(i, tok))) { if (tok === seqTok) reading = -1; return; }
 				const n = m2 && !rev ? view2d.nat : view3d?.nat;
 				if (n) { lo = Math.min(lo, n.lo); hi = Math.max(hi, n.hi); }
+				const b = ownBox, sc = m2 && !rev ? dfmScale : autoScale;
+				if (b) box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b;
+				if (sc > 0) scale = Math.min(scale, sc);
 			}
 			reading = -1;
-			if (hi > lo) seqSpan = { lo, hi };
+			if (hi >= lo) seqSpan = { lo, hi, box, scale: Number.isFinite(scale) ? scale : 0 };
 		} else reading = -1;
 		await playSequence(tok);
 	}
@@ -1433,7 +1442,7 @@
 	async function goFrame(i: number) { playing = false; await showFrame(i, ++seqTok); }
 	function startAnim() {
 		if (!animKind) { playing = false; return; }
-		if (!animOn) stepHome = step;
+		if (!animOn) { stepHome = step; pointHome = s.active; }
 		animOn = true;
 		if (pair && !g2 && part !== 'inst' && animKind.id === 'harmonic') part = 'inst';
 		seqStep = null;
@@ -1445,11 +1454,43 @@
 		if (!animOn) startAnim();
 		else if (playing && seqOn) { if (animFixed && !seqSpan) void runSequence(); else void playSequence(++seqTok); }
 	}
-	async function saveGif() { /* next step */ }
+	let gfxEl: HTMLDivElement;
+	let saveErr = $state('');
+	/** frames of one saved period, and the largest number for a sequence (evenly chosen from it) */
+	const GIF_FRAMES = 32, GIF_MAX = 64;
+	async function saveGif() {
+		if (saving >= 0 || !animKind) return;
+		playing = false; saveErr = '';
+		if (seqOn && animFixed && !seqSpan) { await runSequence(); if (!seqSpan) return; }
+		const tok = ++seqTok, seq = seqOn, all = loopFrames, n = seq ? Math.min(GIF_MAX, all.length) : GIF_FRAMES, back = phase, kind = animKind.id.replace(/[^A-Za-z0-9]+/g, '-');
+		saving = 0;
+		let rec: InstanceType<typeof import('./gif-record').GifRecorder> | null = null;
+		try {
+			const { GifRecorder } = await import('./gif-record');
+			rec = new GifRecorder(gfxEl, is3d ? 0 : Math.max(0, topH));
+			for (let i = 0; i < n; i++) {
+				let label = '';
+				if (seq) { const f = all[Math.floor((i * all.length) / n)]!; if (!(await showFrame(f, tok))) return; label = seqFrames[f]?.label ?? ''; }
+				else { phase = (2 * Math.PI * i) / n; await tick(); await nextFrame(); if (tok !== seqTok) return; }
+				await rec.frame(label);
+				saving = i + 1;
+			}
+			const blob = await rec.finish(Math.max(2, Math.round((seq ? 25 : 200 / GIF_FRAMES) / animSpeed)));
+			if (tok !== seqTok) return;
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = `${String((s.model.data as { id?: unknown } | null)?.id ?? 'plot')}-${(plot ?? entryKey).replace(/[^A-Za-z0-9_]+/g, '-')}-${kind}.gif`;
+			a.click();
+			setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+		} catch (e) { saveErr = `GIF not saved: ${e instanceof Error ? e.message : String(e)}`; }
+		finally { rec?.close(); saving = -1; if (!seq) phase = back; }
+	}
 	function endAnim() {
 		seqTok++; animOn = false; playing = false; reading = -1; seqSpan = null; seqStep = null;
 		s.keepPoints(null);
-		if (stepHome !== null && ownSteps.includes(stepHome)) step = stepHome;
+		// back to what was shown before
+		if (stepHome !== null && (ownSteps.includes(stepHome) || !sol)) step = stepHome;
+		if (pointHome >= 0 && s.active !== pointHome && s.sweep?.points[pointHome]) s.selectPoint(pointHome);
 		stepHome = null;
 	}
 	// another plot, field, study or model ends the animation; what it ran may not exist there
@@ -1606,13 +1647,13 @@
 	});
 </script>
 
-<div class="gfx" class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
+<div class="gfx" bind:this={gfxEl} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={is3d}>
 	{#if m2 && !rev}
 			<Canvas2D layers={view2d.layers} bbox={frameBox} {frameKey} {padTop} toolbar={topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} {hiLines} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
-				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={cells || live ? shownBox : fullBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
+				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={cells || live || (seqSpan && seqOn && animFixed) ? shownBox : fullBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
 		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true}
 			showSurface={!(sliceOn || (isoOn && !isoNo)) || clipOn || mode !== 'results'} {deform} clip={clip3} {cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
@@ -1632,7 +1673,7 @@
 			<ArrayControl {dirs} on={!!arrAsk} counts={arrAsk?.copies ?? arrDefault} phase={arrAsk?.phase ?? 'floquet'} stated={!!arrModel?.k} tip={cells ? phaseText(cells) : ''} error={arrErr} onset={(v) => (arrUser = v)} />
 		{/if}
 		{#if animOn && animKind && mode === 'results'}
-			<AnimBar {kinds} kind={animKind} {playing} {phase} frame={animFrame} speed={animSpeed} fixed={animFixed} {reading} {saving}
+			<AnimBar {kinds} kind={animKind} {playing} {phase} frame={animFrame} speed={animSpeed} fixed={animFixed} {reading} {saving} error={saveErr}
 				onkind={(id) => { animPick = id; startAnim(); }} onplay={togglePlay} onphase={(p) => { playing = false; phase = p; }} onframe={(i) => void goFrame(i)} onspeed={(v) => (animSpeed = v)} onfixed={(v) => { animFixed = v; if (seqOn) void runSequence(); }} onsave={() => void saveGif()} onclose={endAnim} />
 		{/if}
 		{#if is3d && (!compact || rev)}

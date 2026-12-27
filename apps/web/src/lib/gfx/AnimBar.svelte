@@ -5,9 +5,9 @@
 	import { wrapPhase } from './complex';
 
 	export interface AnimKind { id: string; label: string; tip: string; /** frames of a sequence; null = continuous */ frames: Array<{ label: string }> | null }
-	let { kinds, kind, playing, phase, frame, speed, fixed, reading, saving, onkind, onplay, onphase, onframe, onspeed, onfixed, onsave, onclose }: {
+	let { kinds, kind, playing, phase, frame, speed, fixed, reading, saving, error = '', onkind, onplay, onphase, onframe, onspeed, onfixed, onsave, onclose }: {
 		kinds: AnimKind[]; kind: AnimKind; playing: boolean; phase: number; frame: number; speed: number; fixed: boolean;
-		/** frames read so far for the common colour range (-1: done) */ reading: number; /** frames saved so far (-1: not saving) */ saving: number;
+		/** frames read so far for the common colour range (-1: done) */ reading: number; /** frames saved so far (-1: not saving) */ saving: number; error?: string;
 		onkind: (id: string) => void; onplay: () => void; onphase: (p: number) => void; onframe: (i: number) => void; onspeed: (v: number) => void; onfixed: (v: boolean) => void; onsave: () => void; onclose: () => void;
 	} = $props();
 	const deg = $derived(Math.round((wrapPhase(phase) * 180) / Math.PI) % 360);
@@ -38,8 +38,9 @@
 			<option value="frame">range per frame</option>
 		</select>
 	{/if}
-	<button disabled={busy || reading >= 0} data-tip="Save one loop as a GIF: the plot with its axes and colour bar" onclick={onsave}>{busy ? 'Saving' : 'Save GIF'}</button>
+	<button disabled={busy || reading >= 0} data-tip={kind.frames ? 'Save one loop as a GIF: the plot with its axes and colour bar, at most 64 frames' : 'Save one period as a GIF of 32 frames: the plot with its axes and colour bar'} onclick={onsave}>{busy ? 'Saving' : 'Save GIF'}</button>
 	{#if busy || reading >= 0}<span class="v mono">{busy ? `frame ${saving}` : `range ${reading}/${n}`}</span>{/if}
+	{#if error}<span class="v err">{error}</span>{/if}
 	<button class="x" data-tip="End the animation" aria-label="End the animation" onclick={onclose}>x</button>
 </div>
 
@@ -50,5 +51,6 @@
 	.k { font-size: 11px; color: var(--ink-2); padding: 0 4px; }
 	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 	.v.ph { min-width: 34px; }
+	.err { color: var(--warn); }
 	.x { min-width: 22px; padding: 0; }
 </style>
