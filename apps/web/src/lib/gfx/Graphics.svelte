@@ -63,7 +63,7 @@
 	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, presetDirection, type CameraPreset } from './camera';
 	import { pickStep, plotStep, stepsIn } from './step-pick';
-	import { displacement } from './motion';
+	import { displacement, drawnDeformed } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
 	import { ViewState as Entities3 } from './view-state.svelte';
@@ -176,7 +176,8 @@
 	let fieldKey = $state('');
 	let compUser = $state(-1);
 	let deformUser = $state<number | null>(null);
-	let deformOn = $state(true);
+	/** Deform chosen by hand, for the plot it was chosen on */
+	let deformPick = $state.raw<{ of: string; on: boolean } | null>(null);
 	let clipOn = $state(false);
 	let clipAxis = $state<0 | 1 | 2>(0);
 	let clipFrac = $state(0.5);
@@ -1021,7 +1022,7 @@
 	const origin3 = $derived.by((): [number, number, number] => (revSurf ? revSurf.c0 : ext ? [ext.c0[0] + (cells?.mid[0] ?? 0), ext.c0[1] + (cells?.mid[1] ?? 0), ext.c0[2] + (cells?.mid[2] ?? 0)] : [0, 0, 0]));
 	const nodal3 = $derived(is3d && !rev && mesh?.dim === 3 && sol && field && (field.space === 'H1P1' || field.space === 'H1P2') ? field : null);
 	/** displacement that deforms the 3D view (gfx/motion.ts: of a driven solid, at the phase of its largest motion) */
-	const motion = $derived(is3d && sol && !gOther ? displacement(sol.fields, field?.step ?? step, field?.name, pair && part === 'inst' ? phaseStatic : undefined) : null);
+	const motion = $derived(is3d && mode === 'results' && sol && !gOther ? displacement(sol.fields, field?.step ?? step, field?.name, pair && part === 'inst' ? phaseStatic : undefined) : null);
 	const dispField = $derived(motion?.field ?? null);
 	const canAnimate = $derived.by(() => (kinds.length > 0));
 	const autoScale = $derived.by(() => {
@@ -1029,7 +1030,8 @@
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
 		return foldLimit(autoDeformScale(bbox3(mesh.nodes).diag, dispField.data), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
 	});
-	const deform = $derived(dispField && deformOn ? (deformUser ?? autoScale) : 0);
+	const deformOn = $derived(deformPick && deformPick.of === (g2?.id ?? '') ? deformPick.on : drawnDeformed(motion?.field ?? null, field, g2 ? !!gv?.deform : null));
+	const deform = $derived(dispField && deformOn ? (deformUser ?? (typeof gv?.deform?.scale === 'number' && gv.deform.scale > 0 ? gv.deform.scale : autoScale)) : 0);
 	function pct(a: Float32Array): { lo: number; hi: number } {
 		const st = Math.max(1, Math.floor(a.length / 40000)), x: number[] = [];
 		for (let i = 0; i < a.length; i += st) if (Number.isFinite(a[i]!)) x.push(a[i]!);
@@ -1895,7 +1897,7 @@
 				<ViewBar v={vs} open={barOpen} onopen={setBar} {mode} {is3d} saved={!!vs.view?.camera} onsave={() => void saveCamera()} onreset={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }} />
 			{/if}
 		{#if is3d && (!compact || rev)}
-			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn bind:deformUser />
+			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn={() => deformOn, (on) => (deformPick = { of: g2?.id ?? '', on })} bind:deformUser />
 			<MoreMenu items={[
 				{ label: 'Section', tip: 'Cut away the half space beyond a plane', on: clipOn, run: () => (clipOn = !clipOn) },
 				{ label: 'Parallel', tip: 'Parallel projection: no perspective', on: parallel, run: () => (parallelUser = !parallel) },
