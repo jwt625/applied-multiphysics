@@ -30,12 +30,14 @@ Build the list from the builder's list plus `git status --short`, and follow the
 
 Copying an existing tree instead: anchor every exclude (`--exclude '/apps/web/build'`; a bare `build*` also drops `src/.../build.ts`), then `diff -rq` against the source.
 
+**Two fixes at once.** Two repairs that each pass alone are put together in one tree and tested together before the first push: on 2026-12-27 each of two passed its own tests, and a web test failed as soon as both were in.
+
 **Moving base.** If the release before this one is not committed yet, start from its audited tree and compare with HEAD once it is. If HEAD moves during the audit, make the final tree from the new HEAD plus the listed files, run types, web tests, tests of the packages that changed and the build there again, and make list and hashes from that tree.
 
 ## 2. Gates, in the clean tree
 | Gate | Command | Seen |
 |---|---|---|
-| types | `pnpm check` | 29 s |
+| types | `pnpm check`, judged by its exit code, never with `-s` | 29 s |
 | tests | `pnpm --filter ./apps/web test`; all packages: `pnpm test` | 29 s; 259 s |
 | build | `BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` (ends with the private check) | 8 s |
 | base path, headers, content policy | the same build with `VITE_AMP_HOOKS=1`, then in `apps/web`: `BASE_PATH=/applied-multiphysics node scripts/base-check.ts <shots folder> <free port>` | under 1 min |
@@ -80,6 +82,8 @@ nice -n 10 node .claude/skills/release-site/scripts/live-check.mts https://outsi
 gh run list --limit 1 --json databaseId,headSha,status
 gh run watch <id> --interval 30 --exit-status; gh run view <id> --json jobs --jq '.jobs[]|"\(.name) \(.conclusion)"'
 ```
+Start `live-check.mts` about a minute after the live page shows the new version: pages and files do not all change at the same moment. A 404 in the first minutes is repeated before it is judged.
+
 Look at the screenshots. For new routes also fetch a direct address, a wrong name and a download with `curl -s -o /dev/null -w "%{http_code}"`. Read the result of every CI job, not only that of the run: the `e2e` jobs do not block, so the run is green although one failed; `gh run view <id> --log-failed` shows why it failed. A site you broke is repaired first, before anything else.
 
 Then one dated line in the DevLog with the commit, what was checked live, and what waits for the next release. Tell the builders that their files are free again.

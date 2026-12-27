@@ -310,9 +310,30 @@ export function itemSteps(ix: SpecIndex, it: EvalItem, g: EvalGroup): unknown {
 }
 
 /**
+ * A stepped solution can hold fields with one value for all steps (the stress of the last moisture time). True when every
+ * item of the group reads such fields only: the table then has one row per run and no step column.
+ */
+function sameAtAllSteps(sol: Solution, items: readonly EvalItem[]): boolean {
+	if ((sol.steps?.values.length ?? 0) < 2 || !items.length) return false;
+	return items.every((it) => {
+		if (it.type === 'global' || it.type === 'measure' || typeof it.expr !== 'string') return false;
+		let fixed = 0;
+		for (const m of it.expr.matchAll(/([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?(\s*\()?/g)) {
+			if (m.index > 0 && /[\w.]/.test(it.expr[m.index - 1]!)) continue;
+			const [, a, b, call] = m;
+			if (call && !b) continue;
+			const fs = sol.fields.filter((f) => (b ? f.name === b && (f.physics === undefined || f.physics === a) : f.name === a));
+			if (fs.some((f) => f.step !== undefined) || (!b && (a === 't' || a === 'freq'))) return false;
+			fixed += fs.length;
+		}
+		return fixed > 0;
+	});
+}
+
+/**
  * Table of an evaluation group (or of a table node: its group and orientation) over runs. Rows: one per step of the
  * group's step selection per run; a group of global items only has one row per run (module scalars do not depend on
- * the step). Columns: '#', dataset (when a run has a label or there are several runs), the step value (stepped
+ * the step), and so has a group that reads only fields with one value for all steps. Columns: '#', dataset (when a run has a label or there are several runs), the step value (stepped
  * solutions), then one per item (point items: one per point). Values in the item unit, else in the SI unit of the
  * result (the first value found). An item with its own `steps` is evaluated only on the rows in them.
  */
@@ -337,7 +358,8 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 	// a group of global items: one row (last step), except on a multi-frequency solution, whose per-frequency scalars
 	// `<name>_<step>` give one row per step (DevLog-061 R2)
 	const multiFreq = steps?.kind === 'freq' && steps.values.length > 1;
-	const withStep = !!steps && (!onlyGlobal || multiFreq);
+	const still = !!first && items.every((it) => itemSteps(ix, it, g) === undefined) && runs.every((r) => sameAtAllSteps(r.solution, items));
+	const withStep = !!steps && !still && (!onlyGlobal || multiFreq);
 	if (withStep) cols.push({ key: 'step', name: STEP_NAME[steps.kind] ?? 'step', unit: steps.unit === '1' ? '' : steps.unit, kind: 'step', tip: `${steps.kind} step value (solution step index in the row tooltip)` });
 	// eigenmode fields carry the solver's normalization (arbitrary scale): stated on every field-reading column
 	const eigenNote = (it: EvalItem) => (first?.solution.steps?.kind === 'eigen' && it.type !== 'global' && it.type !== 'measure' ? '; eigenmode: field values in the solver normalization (arbitrary scale)' : '');
@@ -366,7 +388,7 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 		const ctx: ItemCtx = run === first && ctx0 ? ctx0 : { ix, run, ...(memo ? { memo: memo(run) } : {}) };
 		// rows: the union of the items' effective step selections (a group of global items: one row, the last step; per step on a multi-frequency solution)
 		const own = new Map<EvalItem, number[] | string>();
-		for (const it of items) { try { own.set(it, onlyGlobal && !multiFreq ? stepIndices(run.solution, 'last') : stepIndices(run.solution, itemSteps(ix, it, g))); } catch (e) { own.set(it, msg(e)); } }
+		for (const it of items) { try { own.set(it, still || (onlyGlobal && !multiFreq) ? stepIndices(run.solution, 'last') : stepIndices(run.solution, itemSteps(ix, it, g))); } catch (e) { own.set(it, msg(e)); } }
 		const rowSteps = [...new Set([...own.values()].flatMap((v) => (typeof v === 'string' ? [] : v)))].sort((a, b) => a - b);
 		if (!rowSteps.length) { errors.push(`${run.label || 'run'}: ${[...new Set([...own.values()].filter((v): v is string => typeof v === 'string'))].join('; ') || 'no steps'}`); continue; }
 		for (const step of rowSteps) {

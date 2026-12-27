@@ -135,3 +135,17 @@ test('steps: item > group > dataset; rows are the union of the items selections'
   assert.ok('value' in v0 && v0.si === t.rows[0]!.meta[c0]!.si, 'evalItemValue = table cell (item steps)');
   assert.match(t.columns[c0]!.tip, /solver normalization/, 'eigen columns state the arbitrary scale');
 });
+
+test('fields with one value for all steps: one row and no step column; stepped fields and an explicit selection keep theirs', () => {
+  const mesh = { dim: 2, hash: 'h' } as unknown as Mesh, steps = { kind: 'time', values: [0, 1, 2], unit: 's' };
+  const fields = [...[0, 1, 2].map((step) => ({ name: 'w', physics: 'mo', step })), { name: 'u', physics: 'solid' }];
+  const run = { key: 'k', solution: { steps, fields, scalars: {} }, mesh, params: new Map(), studies: ['s'], label: '' } as unknown as AdapterRun;
+  const table = (expr: string, more: object = {}) => evalTable({ studies: [{ id: 's', physics: ['mo', 'solid'] }], results: { datasets: [{ id: 'd', type: 'solution', data: 's' }], evaluations: [{ id: 'g', data: 'd', items: [{ id: 'x', type: 'max', expr, over: ['dom:a'], ...more }] }] } }, 'g', [run]);
+  const seen = (expr: string, more?: object): [number, boolean] => { const t = table(expr, more); return [t.rows.length, t.columns.some((c) => c.kind === 'step')]; };
+  assert.deepEqual(seen('solid.u.y'), [1, false]);
+  assert.deepEqual(seen('abs(solid.u.y)*2'), [1, false]);
+  assert.deepEqual(seen('mo.w'), [3, true]);
+  assert.deepEqual(seen('solid.u.y*mo.w'), [3, true]);
+  assert.deepEqual(seen('solid.u.y*t'), [3, true]);
+  assert.deepEqual(seen('solid.u.y', { steps: [0, 1] }), [2, true]);
+});

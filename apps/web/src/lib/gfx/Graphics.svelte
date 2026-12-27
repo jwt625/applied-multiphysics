@@ -590,14 +590,23 @@
 		if (!mirrored || !mirror) return [x0, y0, x1, y1];
 		return [mirror.planes.x ? -Math.max(Math.abs(x0), Math.abs(x1)) : x0, mirror.planes.y ? -Math.max(Math.abs(y0), Math.abs(y1)) : y0, mirror.planes.x ? Math.max(Math.abs(x0), Math.abs(x1)) : x1, mirror.planes.y ? Math.max(Math.abs(y0), Math.abs(y1)) : y1];
 	});
+	/** the model in its deformed shape is on screen */
+	const moved = $derived.by(() => mode === 'results' && !!dfmRef && !!dfmScale && !!boundaryLines?.length);
+	/** what the view is fitted to: the model, and its deformed shape where that is drawn */
+	const shownBox = $derived.by((): [number, number, number, number] | null => {
+		if (!fullBox || !moved) return fullBox;
+		const b: [number, number, number, number] = [...fullBox], L = boundaryLines!;
+		for (let i = 0; i < L.length; i += 2) { b[0] = Math.min(b[0], L[i]!); b[1] = Math.min(b[1], L[i + 1]!); b[2] = Math.max(b[2], L[i]!); b[3] = Math.max(b[3], L[i + 1]!); }
+		return b;
+	});
 	// unmirrored views (mesh mode, or mirroring off) frame the region of interest within the computed model (audit S5)
 	const frameBox = $derived.by((): [number, number, number, number] | null => {
-		if (frameAll || !focus || !fullBox) return fullBox;
+		if (frameAll || !focus || !fullBox) return shownBox;
 		if (mirrored || !mirror) return focus;
 		const b: [number, number, number, number] = [Math.max(focus[0], fullBox[0]), Math.max(focus[1], fullBox[1]), Math.min(focus[2], fullBox[2]), Math.min(focus[3], fullBox[3])];
 		return b[2] > b[0] && b[3] > b[1] ? b : fullBox;
 	});
-	const frameKey = $derived(`${frameAll}:${focus?.map((v) => v.toPrecision(4)).join(',') ?? ''}:${mirrored}`);
+	const frameKey = $derived(`${frameAll}:${focus?.map((v) => v.toPrecision(4)).join(',') ?? ''}:${mirrored}:${moved}`);
 
 	/** contour levels of the group's contour item: {count} = about count nice levels, {values} = those values */
 	function contourLevels(r: { min: number; max: number }): number[] | null {
