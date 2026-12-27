@@ -137,3 +137,56 @@ export function periodicSelections(spec: Record<string, unknown>): Array<{ id: s
     for (const b of p.bcs ?? []) if (b.type === 'periodic' && b.select?.length) out.push({ id: b.id, select: [...b.select] });
   return out;
 }
+
+/**
+ * Pair the nodes of two opposite flat faces of a 3D cell (facets of one periodic condition, both faces): node b[i] =
+ * node a[i] + d. The faces must be parallel and translates of each other; every node must have its partner.
+ */
+export function pairPeriodicFaces(mesh: Mesh, facets: ArrayLike<number>, what = 'periodic condition', tolRel = 1e-9): { a: Int32Array; b: Int32Array; d: [number, number, number] } {
+  const kf = { tri3: 3, tri6: 6, quad4: 4 }[mesh.facets.type as string];
+  if (mesh.dim !== 3 || !kf) throw new Error(`${what}: internal: 3D faces expected, got ${mesh.dim}D ${mesh.facets.type}`);
+  const X = mesh.nodes, C = mesh.facets.conn, nf = facets.length;
+  if (nf < 2) throw new Error(`${what}: a periodic condition needs boundaries on two opposite faces of the cell`);
+  const p3 = (v: number) => `(${fmt(X[3 * v]!)}, ${fmt(X[3 * v + 1]!)}, ${fmt(X[3 * v + 2]!)}) m`;
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < nf; i++) for (let q = 0; q < kf; q++) { const v = C[kf * facets[i]! + q]!; for (let c = 0; c < 3; c++) { lo[c] = Math.min(lo[c]!, X[3 * v + c]!); hi[c] = Math.max(hi[c]!, X[3 * v + c]!); } }
+  const tol = tolRel * Math.hypot(hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!);
+  // normal of the largest facet, its largest component positive
+  let n = [0, 0, 0], big = 0;
+  for (let i = 0; i < nf; i++) {
+    const [a, b, c] = [0, 1, 2].map((q) => C[kf * facets[i]! + q]!) as [number, number, number];
+    const u = [0, 1, 2].map((k) => X[3 * b + k]! - X[3 * a + k]!), v = [0, 1, 2].map((k) => X[3 * c + k]! - X[3 * a + k]!);
+    const m = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!], l = Math.hypot(...m);
+    if (l > big * (1 + 1e-9)) { big = l; n = m.map((t) => t / l); }
+  }
+  const lead = n.reduce((m, t, i) => (Math.abs(t) > Math.abs(n[m]!) + 1e-9 ? i : m), 0);
+  if (n[lead]! < 0) n = n.map((t) => -t);
+  const at = (v: number) => n[0]! * X[3 * v]! + n[1]! * X[3 * v + 1]! + n[2]! * X[3 * v + 2]!;
+  let oA = Infinity, oB = -Infinity;
+  for (let i = 0; i < nf; i++) for (let q = 0; q < kf; q++) { const o = at(C[kf * facets[i]! + q]!); oA = Math.min(oA, o); oB = Math.max(oB, o); }
+  if (oB - oA <= tol) throw new Error(`${what}: the selected boundaries lie on one plane; select the two opposite faces of the cell (both in one periodic condition)`);
+  const A = new Set<number>(), B = new Set<number>();
+  for (let i = 0; i < nf; i++) {
+    const vs = Array.from({ length: kf }, (_, q) => C[kf * facets[i]! + q]!), onA = vs.every((v) => at(v) - oA <= tol), onB = vs.every((v) => oB - at(v) <= tol);
+    if (!onA && !onB) throw new Error(`${what}: the boundary piece at ${p3(vs[0]!)} lies on neither of two parallel planes; a periodic condition needs two flat, parallel faces`);
+    for (const v of vs) (onA ? A : B).add(v);
+  }
+  // the translation maps the corner of the box around face A to that of face B
+  const box = (s: Set<number>) => { const m = [Infinity, Infinity, Infinity]; for (const v of s) for (let c = 0; c < 3; c++) m[c] = Math.min(m[c]!, X[3 * v + c]!); return m; };
+  const mA = box(A), mB = box(B), d = mA.map((t, c) => mB[c]! - t) as [number, number, number];
+  // nodes of B by position, in bins much wider than the tolerance and much narrower than a cell
+  const w = 1e3 * tol, bin = (x: number) => Math.round(x / w), bins = new Map<string, number[]>();
+  for (const v of B) { const k = [0, 1, 2].map((c) => bin(X[3 * v + c]! - mB[c]!)).join(','); const l = bins.get(k); if (l) l.push(v); else bins.set(k, [v]); }
+  const a: number[] = [], b: number[] = [], left = new Set(B);
+  const miss = (v: number, s: 1 | -1) => new Error(`${what}: the node at ${p3(v)} has no partner at (${[0, 1, 2].map((c) => fmt(X[3 * v + c]! + s * d[c]!)).join(', ')}) m on the opposite face. The two faces must have the same shape and the same pieces`);
+  for (const v of [...A].sort((x, y) => x - y)) {
+    const g = [0, 1, 2].map((c) => X[3 * v + c]! - mA[c]!);
+    let hit = -1;
+    for (let i = -1; i <= 1 && hit < 0; i++) for (let j = -1; j <= 1 && hit < 0; j++) for (let k = -1; k <= 1 && hit < 0; k++)
+      for (const u of bins.get(`${bin(g[0]!) + i},${bin(g[1]!) + j},${bin(g[2]!) + k}`) ?? []) if (Math.hypot(...[0, 1, 2].map((c) => X[3 * u + c]! - X[3 * v + c]! - d[c]!)) <= tol) { hit = u; break; }
+    if (hit < 0) throw miss(v, 1);
+    a.push(v); b.push(hit); left.delete(hit);
+  }
+  for (const v of left) throw miss(v, -1);
+  return { ...FRESH, a: Int32Array.from(a), b: Int32Array.from(b), d };
+}

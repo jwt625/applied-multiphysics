@@ -44,7 +44,7 @@ export interface Wave2DFrequency {
 	farField?: { phi: number[]; sigma2d: number[]; band?: unknown; bandCells?: number };
 }
 export interface Wave2DExtras {
-	kind: 'emw' | 'acoustics';
+	kind: 'emw' | 'acoustics' | 'elastic';
 	polarization?: 'TM' | 'TE';
 	/** base name of the complex field (Ez, Hz, p) */
 	field: string;
@@ -82,7 +82,7 @@ export function wave2dOf(sol: unknown): Wave2DExtras | null {
 	const bands = b && Array.isArray(b.distance) && Array.isArray(b.f) && b.f.length === b.distance.length && b.f.every((r) => Array.isArray(r)) ? { labels: Array.isArray(b.labels) ? b.labels.filter((l) => Number.isInteger(l?.index) && typeof l?.label === 'string') : [], distance: b.distance.map(Number), f: b.f, ...(b.lattice && Array.isArray(b.lattice.a) ? { lattice: b.lattice } : {}), ...(Array.isArray(b.fieldSteps) ? { fieldSteps: b.fieldSteps } : {}) } : null;
 	if (!bands && (!Array.isArray(w.freqs) || !Array.isArray(w.perFrequency))) return null;
 	const pml = w.pml && isBox(w.pml.inner) && isBox(w.pml.outer) ? w.pml : null;
-	return { kind: w.kind === 'acoustics' ? 'acoustics' : 'emw', ...(w.polarization ? { polarization: w.polarization } : {}), field: String(w.field ?? ''), freqs: Array.isArray(w.freqs) ? w.freqs.map(Number) : [], perFrequency: Array.isArray(w.perFrequency) ? w.perFrequency : [], pml, ...(bands ? { bands } : {}) };
+	return { kind: w.kind === 'acoustics' || w.kind === 'elastic' ? w.kind : 'emw', ...(w.polarization ? { polarization: w.polarization } : {}), field: String(w.field ?? ''), freqs: Array.isArray(w.freqs) ? w.freqs.map(Number) : [], perFrequency: Array.isArray(w.perFrequency) ? w.perFrequency : [], pml, ...(bands ? { bands } : {}) };
 }
 /** Solver notes of a solution (module remarks such as a quantity not computed), [] when none. */
 export function notesOf(sol: unknown): string[] {

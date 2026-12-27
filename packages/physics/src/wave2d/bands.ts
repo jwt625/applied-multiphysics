@@ -16,8 +16,10 @@ import { facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { bcsOf, physicsNode, q } from '../common/ctx.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { BlochReduction, PeriodicMap, bandPath, type V2 } from './bloch.ts';
+import { clusterVectors, embedding, embedValues, type Embedding } from '../common/bloch.ts';
 import { media } from './media.ts';
 import type { Csr } from './kernel.ts';
+export { clusterVectors } from '../common/bloch.ts';
 
 const C0 = 299792458;
 type Pol = 'TM' | 'TE';
@@ -35,81 +37,6 @@ export interface BandsData {
   f: number[][];
   lattice: { a: V2[]; b: V2[] };
   fieldSteps: Array<{ step: number; label: string; k: number; band: number }>;
-}
-
-interface Embedding { pat: Csr; topL: Int32Array; topR: Int32Array; botL: Int32Array; botR: Int32Array }
-
-/** Pattern of the real embedding [[Hr, -Hi], [Hi, Hr]] of a Hermitian matrix on pattern p. */
-function embedding(p: Csr): Embedding {
-  const n = p.n, nnz = p.nnz;
-  const rowptr = new Int32Array(2 * n + 1), colidx = new Int32Array(4 * nnz);
-  const topL = new Int32Array(nnz), topR = new Int32Array(nnz), botL = new Int32Array(nnz), botR = new Int32Array(nnz);
-  let w = 0;
-  for (let half = 0; half < 2; half++) for (let i = 0; i < n; i++) {
-    const r = half * n + i;
-    rowptr[r] = w;
-    for (let blk = 0; blk < 2; blk++) for (let k = p.rowptr[i]!; k < p.rowptr[i + 1]!; k++) {
-      colidx[w] = blk * n + p.colidx[k]!;
-      (half === 0 ? (blk === 0 ? topL : topR) : (blk === 0 ? botL : botR))[k] = w;
-      w++;
-    }
-  }
-  rowptr[2 * n] = w;
-  return { pat: { n: 2 * n, rowptr, colidx, nnz: w }, topL, topR, botL, botR };
-}
-
-/**
- * Complex eigenvectors of one eigenvalue cluster of the real embedding (DevLog-050 s.9): the cluster's real vectors
- * w = (x, y) stand for complex v = x + j y, and w and its partner (-y, x) are the same complex mode (j v). The first
- * vector is kept as is; each further one is the remaining vector with the largest part M-orthogonal (complex sense,
- * <u, M v> = u^H M v) to those already taken, Gram-Schmidt in M. At most `want` vectors; fewer when the cluster spans
- * fewer independent complex modes (odd multiplicity).
- */
-export function clusterVectors(cl: Float64Array[], n: number, pat: Csr, M: { re: Float64Array; im: Float64Array }, want: number): Array<{ re: Float64Array; im: Float64Array }> {
-  const mul = (vr: Float64Array, vi: Float64Array): [Float64Array, Float64Array] => {
-    const yr = new Float64Array(n), yi = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      let sr = 0, si = 0;
-      for (let t = pat.rowptr[i]!; t < pat.rowptr[i + 1]!; t++) { const j = pat.colidx[t]!, mr = M.re[t]!, mi = M.im[t]!; sr += mr * vr[j]! - mi * vi[j]!; si += mr * vi[j]! + mi * vr[j]!; }
-      yr[i] = sr; yi[i] = si;
-    }
-    return [yr, yi];
-  };
-  // u^H y
-  const dot = (ur: Float64Array, ui: Float64Array, yr: Float64Array, yi: Float64Array): [number, number] => {
-    let r = 0, i = 0;
-    for (let k = 0; k < n; k++) { r += ur[k]! * yr[k]! + ui[k]! * yi[k]!; i += ur[k]! * yi[k]! - ui[k]! * yr[k]!; }
-    return [r, i];
-  };
-  const out: Array<{ re: Float64Array; im: Float64Array }> = [];
-  if (!cl.length || want < 1) return out;
-  const cand = cl.map((w) => ({ re: w.slice(0, n), im: w.slice(n, 2 * n) }));
-  out.push(cand[0]!);
-  const taken: Array<{ re: Float64Array; im: Float64Array; Mr: Float64Array; Mi: Float64Array; nn: number }> = [];
-  const take = (v: { re: Float64Array; im: Float64Array }) => { const [Mr, Mi] = mul(v.re, v.im); taken.push({ ...v, Mr, Mi, nn: dot(v.re, v.im, Mr, Mi)[0] }); };
-  take(cand[0]!);
-  const used = new Set<number>([0]);
-  while (out.length < want) {
-    let best = -1, bestFrac = 0, bestV: { re: Float64Array; im: Float64Array } | null = null;
-    for (let c = 1; c < cand.length; c++) {
-      if (used.has(c)) continue;
-      const r = { re: Float64Array.from(cand[c]!.re), im: Float64Array.from(cand[c]!.im) };
-      const [Mr0, Mi0] = mul(r.re, r.im);
-      const n0 = dot(r.re, r.im, Mr0, Mi0)[0];
-      // two Gram-Schmidt passes against the taken vectors: r -= u (u^H M r) / (u^H M u)
-      for (let pass = 0; pass < 2; pass++) for (const u of taken) {
-        const [pr, pi] = dot(u.Mr, u.Mi, r.re, r.im);   // (M u)^H r = u^H M r (M Hermitian)
-        const cr = pr / u.nn, ci = pi / u.nn;
-        for (let k = 0; k < n; k++) { const a = u.re[k]!, b = u.im[k]!; r.re[k]! -= cr * a - ci * b; r.im[k]! -= cr * b + ci * a; }
-      }
-      const [Mr, Mi] = mul(r.re, r.im);
-      const frac = n0 > 0 ? Math.sqrt(Math.max(0, dot(r.re, r.im, Mr, Mi)[0]) / n0) : 0;
-      if (frac > bestFrac) { best = c; bestFrac = frac; bestV = r; }
-    }
-    if (best < 0 || bestFrac < 1e-6 || !bestV) break;   // the cluster holds no further independent complex mode
-    used.add(best); out.push(bestV); take(bestV);
-  }
-  return out;
 }
 
 /** Number of eigenvalues of K x = lambda M x below theta (Sylvester inertia of K - theta M, LDL^T). */
@@ -234,11 +161,7 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
       lam = Array.from(e.lambda); vecs = e.vecs.map((v) => ({ re: v, im: new Float64Array(v.length) }));
     } else {
       emb ??= embedding(red.pat);
-      const Ke = new Float64Array(emb.pat.nnz), Me = new Float64Array(emb.pat.nnz);
-      for (let t = 0; t < red.pat.nnz; t++) {
-        Ke[emb.topL[t]!] = Kc.re[t]!; Ke[emb.botR[t]!] = Kc.re[t]!; Ke[emb.topR[t]!] = -Kc.im[t]!; Ke[emb.botL[t]!] = Kc.im[t]!;
-        Me[emb.topL[t]!] = Mc.re[t]!; Me[emb.botR[t]!] = Mc.re[t]!; Me[emb.topR[t]!] = -Mc.im[t]!; Me[emb.botL[t]!] = Mc.im[t]!;
-      }
+      const Ke = embedValues(emb, Kc), Me = embedValues(emb, Mc);
       const e = checkedEigen(emb.pat, Ke, Me, sigma, 2 * nb, 8, ctx.signal, notes);
       resMax = Math.max(resMax, ...e.residual);
       // every eigenvalue of the embedding is doubled: clusters of multiplicity 2 m hold m complex eigenvectors

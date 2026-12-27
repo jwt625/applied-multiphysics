@@ -1,0 +1,102 @@
+# Thin plastic beam with a wide block in every period: elastic waves along the beam, band diagram from the zone centre to its edge.
+# The links bend and twist at sharp corners. At phi = 0.5, elements half as long along the links lower the second and the fourth
+# frequency by 2.1 and 2.5 percent and the others of the first ten by at most 1.4 percent.
+schema: amp-spec/0
+id: beam-with-blocks-bands
+title: Plastic beam with wide blocks, elastic bands
+description: One period of a thin plastic beam that carries a 10 mm cube every 14 mm. Ten lowest elastic bands along the beam; heavy blocks on thin links open gaps between them.
+params:
+  a: {value: 14, unit: mm, description: period along the beam}
+  w_block: {value: 10, unit: mm, description: 'width of the block, along and across the beam'}
+  w_beam: {value: 1, unit: mm, description: thickness of the beam}
+  height: {value: 10, unit: mm, description: height of beam and block}
+  E: {value: 3.5, unit: GPa, description: "Young's modulus"}
+  nu: {value: 0.27, unit: '1', description: Poisson ratio}
+  rho: {value: 1250, unit: kg/m^3, description: density}
+  phi: {value: 0.5, unit: '1', description: 'wavevector over pi/a, for the study at one wavevector'}
+geometry:
+  dim: 3
+  features:
+    - {id: block, type: rect, settings: {size: [w_block, w_block], center: [0 mm, 0 mm]}}
+    - {id: beam, type: rect, settings: {size: [a, w_beam], center: [0 mm, 0 mm]}}
+    - {id: shape, type: union, settings: {inputs: [block, beam]}}
+    - {id: body, type: extrude, settings: {layers: [{id: full, thickness: height, nz: 4, sketch: [shape]}]}}
+materials:
+  - {id: plastic, override: {E: E, nu: nu, rho: rho}, select: ['dom:shape']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:shape']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:beam.left', 'bnd:beam.right'], settings: {k: phi/2}}
+mesh:
+  size: {hmax: 3.4 mm, grading: 0.9}
+  refine:
+    - {select: ['bnd:beam.top', 'bnd:beam.bottom'], h: 0.7*w_beam}
+studies:
+  - {id: one, type: eigen, physics: [solid], settings: {nModes: 10}}
+  - id: path
+    type: bands
+    physics: [solid]
+    settings:
+      kPath:
+        - {label: '0', k: [0]}
+        - {label: pi/a, k: [0.5]}
+      interpolate: 19
+      nBands: 10
+results:
+  datasets:
+    - {id: sol_one, type: solution, data: one}
+    - {id: sol_path, type: solution, data: path}
+  evaluations:
+    - id: ev_one
+      data: sol_one
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: Hz, label: wave 1}
+        - {id: f_1, type: global, expr: solid.f_1, unit: Hz, label: wave 2}
+        - {id: f_2, type: global, expr: solid.f_2, unit: Hz, label: wave 3}
+        - {id: f_3, type: global, expr: solid.f_3, unit: Hz, label: wave 4}
+        - {id: f_4, type: global, expr: solid.f_4, unit: Hz, label: wave 5}
+    - id: ev_gap
+      data: sol_path
+      steps: first
+      items:
+        - {id: top_6, type: global, expr: solid.fmax_5, unit: Hz, label: highest frequency of band 6}
+        - {id: low_7, type: global, expr: solid.fmin_6, unit: Hz, label: lowest frequency of band 7}
+        - {id: gap, type: global, expr: solid.fmin_6 - solid.fmax_5, unit: Hz, label: gap without waves between bands 6 and 7}
+  tables:
+    - {id: tbl_one, from: ev_one}
+    - {id: tbl_gap, from: ev_gap}
+  plots:
+    - id: shape_1
+      type: plot3d
+      label: Wave 1, movement
+      data: sol_one
+      steps: 0
+      items:
+        - {id: s1, type: surface, expr: solid.normU, unit: mm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_5
+      type: plot3d
+      label: Wave 5, movement
+      data: sol_one
+      steps: 4
+      items:
+        - {id: s5, type: surface, expr: solid.normU, unit: mm}
+        - {id: d5, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.w_block: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.w_beam: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.height: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.E: {basis: user, date: '2026-12-27', note: 'round number of the model for a stiff plastic, not a measured material'}
+    params.nu: {basis: user, date: '2026-12-27', note: 'number of the model, not a measured material'}
+    params.rho: {basis: user, date: '2026-12-27', note: 'round number of the model, not a measured material'}
+    params.phi: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.refine.0.h: {basis: user, date: '2026-12-27', note: modelling choice}
+assumptions:
+  - {text: "Endless beam of identical periods; no loss, no air", paths: [physics.solid]}

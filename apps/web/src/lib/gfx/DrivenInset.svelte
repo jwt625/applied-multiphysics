@@ -36,7 +36,8 @@
 	const at = $derived(farFieldAt(w, step)), ff = $derived(at.ff);
 	const ffSeries = $derived<Series[]>(ff ? [{ name: 'σ2D', tip: '2D scattering width σ2D(φ), φ from +x', x: ff.phiDeg, y: ffDb ? ff.sigma.map((v) => (v > 0 ? 10 * Math.log10(v) : NaN)) : ff.sigma }] : []);
 	let bandNorm = $state(false);
-	const aLat = $derived(latticeConstant(w));
+	// f a / c0 is a number of light waves
+	const aLat = $derived(w.kind === 'elastic' ? null : latticeConstant(w));
 	const bs = $derived(view === 'bands' ? bandSeries(w, { normalized: bandNorm }) : null);
 	const fLabel = (f: number) => { const e = fmtEng(f, 'Hz', 4); return `${e.num} ${unitLabel(e.unit)}`; };
 </script>

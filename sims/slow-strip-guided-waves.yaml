@@ -1,0 +1,122 @@
+# Guided elastic waves in a strip that is slower than its surroundings, solved on one narrow periodic cell.
+# Strip and surroundings have the same stiffness; the strip is ten times as dense, so waves in it are sqrt(10) times slower.
+# The outer edges, far above and below the strip, are held. The phase between the two sides of the cell is that of a wave of
+# frequency f_ref and speed v_guess. Modes slower than the shear wave of the surroundings are bound to the strip.
+schema: amp-spec/0
+id: slow-strip-guided-waves
+title: Guided elastic waves of a heavy strip
+description: A strip ten times as dense as the solid around it guides elastic waves. Mode shapes at one wavevector, the frequencies along a wavevector path, and the mode speeds over the strip width.
+params:
+  a: {value: 0.1, unit: um, description: width of the cell along the strip}
+  w_strip: {value: 1, unit: um, description: strip width}
+  w_dom: {value: '10*w_strip', description: height of the cell}
+  E: {value: 165, unit: GPa, description: "Young's modulus of both solids"}
+  nu: {value: 0.22, unit: '1', description: Poisson ratio of both solids}
+  rho: {value: 2330, unit: kg/m^3, description: density of the surroundings}
+  heavier: {value: 10, unit: '1', description: density of the strip over that of the surroundings}
+  f_ref: {value: 2, unit: GHz, description: frequency used to choose the wavevector}
+  v_guess: {value: 5000, unit: m/s, description: speed used to choose the wavevector}
+geometry:
+  dim: 2
+  features:
+    - {id: strip, type: rect, settings: {size: [a, w_strip], center: [0 um, 0 um]}}
+    - {id: above, type: rect, settings: {size: [a, (w_dom - w_strip)/2], center: [0 um, (w_dom + w_strip)/4]}}
+    - {id: below, type: rect, settings: {size: [a, (w_dom - w_strip)/2], center: [0 um, -(w_dom + w_strip)/4]}}
+materials:
+  - {id: light, override: {E: E, nu: nu, rho: rho}, select: ['dom:above', 'dom:below']}
+  - {id: heavy, override: {E: E, nu: nu, rho: heavier*rho}, select: ['dom:strip']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:strip', 'dom:above', 'dom:below']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: sides, type: periodic, select: ['bnd:strip.left', 'bnd:above.left', 'bnd:below.left', 'bnd:strip.right', 'bnd:above.right', 'bnd:below.right'], settings: {k: a*f_ref/v_guess}}
+      - {id: held, type: fixed, select: ['bnd:above.top', 'bnd:below.bottom']}
+mesh:
+  size: {hmax: a}
+studies:
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 10}}
+  - id: path
+    type: bands
+    physics: [solid]
+    settings:
+      kPath:
+        - {label: '0', k: [0]}
+        - {label: k a/2pi = 0.04, k: [0.04]}
+        - {label: k a/2pi = 0.1, k: [0.1]}
+      interpolate: 9
+      nBands: 10
+  - id: widths
+    type: parametric
+    physics: [solid]
+    settings:
+      study: modes
+      sweep:
+        - {param: w_strip, values: [0.5 um, 1 um, 1.5 um, 2 um, 2.5 um, 3 um, 3.5 um, 4 um, 4.5 um, 5 um]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_path, type: solution, data: path}
+    - {id: sol_w, type: solution, data: widths}
+    - {id: across, type: cutline, data: sol, from: [0 um, -3*w_strip], to: [0 um, 3*w_strip], n: 241}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: GHz, label: mode 1}
+        - {id: f_1, type: global, expr: solid.f_1, unit: GHz, label: mode 2}
+        - {id: f_2, type: global, expr: solid.f_2, unit: GHz, label: mode 3}
+        - {id: f_3, type: global, expr: solid.f_3, unit: GHz, label: mode 4}
+        - {id: f_cut, type: global, expr: 'sqrt(E/(2*(1 + nu)*rho))*f_ref/v_guess', unit: GHz, label: shear wave of the surroundings (guided modes lie below)}
+    - id: ev_w
+      data: sol_w
+      steps: all
+      items:
+        - {id: w_0, type: global, expr: solid.f_0*v_guess/f_ref, unit: m/s, label: speed of mode 1}
+        - {id: w_1, type: global, expr: solid.f_1*v_guess/f_ref, unit: m/s, label: speed of mode 2}
+        - {id: w_2, type: global, expr: solid.f_2*v_guess/f_ref, unit: m/s, label: speed of mode 3}
+        - {id: w_3, type: global, expr: solid.f_3*v_guess/f_ref, unit: m/s, label: speed of mode 4}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_w, from: ev_w}
+  plots:
+    - id: shape_1
+      type: plot2d
+      label: Mode 1, movement
+      data: sol
+      steps: 0
+      items: [{id: s1, type: surface, expr: solid.normU, unit: nm}]
+    - id: shape_2
+      type: plot2d
+      label: Mode 2, movement
+      data: sol
+      steps: 1
+      items: [{id: s2, type: surface, expr: solid.normU, unit: nm}]
+    - id: profile
+      type: plot1d
+      label: Movement across the strip, modes 1 to 3
+      data: across
+      items:
+        - {id: prof_1, label: mode 1, type: linegraph, steps: 0, x: y, expr: solid.normU, unit: nm, xunit: um}
+        - {id: prof_2, label: mode 2, type: linegraph, steps: 1, x: y, expr: solid.normU, unit: nm, xunit: um}
+        - {id: prof_3, label: mode 3, type: linegraph, steps: 2, x: y, expr: solid.normU, unit: nm, xunit: um}
+    - id: speed_width
+      type: plot1d
+      label: Mode speed over strip width
+      items: [{id: sw, type: tablegraph, table: tbl_w}]
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.w_dom: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.w_strip: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.E: {basis: user, date: '2026-12-27', note: 'round number of the model, close to silicon'}
+    params.nu: {basis: user, date: '2026-12-27', note: 'round number of the model, close to silicon'}
+    params.rho: {basis: user, date: '2026-12-27', note: 'number of the model, close to silicon'}
+    params.heavier: {basis: user, date: '2026-12-27', note: 'modelling choice: makes the strip slow, no real material'}
+    params.f_ref: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.v_guess: {basis: user, date: '2026-12-27', note: modelling choice}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: modelling choice}
+assumptions:
+  - {text: "Plane strain; one real wavevector, no loss", paths: [physics.solid]}

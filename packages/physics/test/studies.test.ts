@@ -13,7 +13,7 @@ type Any = any;
 const TYPES = ['stationary', 'time', 'frequency', 'eigen', 'mode', 'bands'];
 // written out here, not read from the code
 const EXPECT: Record<string, string[]> = {
-  heat: ['stationary', 'time', 'frequency'], moisture: ['stationary', 'time'], elastic: ['stationary', 'eigen'], electrostatics: ['stationary'],
+  heat: ['stationary', 'time', 'frequency'], moisture: ['stationary', 'time'], elastic: ['stationary', 'eigen', 'bands'], electrostatics: ['stationary'],
   currents: ['stationary'], magnetostatics: ['stationary', 'frequency'], semiconductor: ['stationary'], 'em-modes': ['mode'], emw: ['eigen'],
   'emw-axisym': ['eigen'], 'emw-2d': ['frequency', 'eigen', 'bands'], acoustics: ['frequency', 'eigen'],
 };
@@ -78,7 +78,7 @@ test('solved for real: the same bar at rest and refused when driven; a sweep giv
   const at = await run('rest'), sw = await run('sw');
   assert.ok(Math.abs(at.scalars.u_max.value / 2e-5 - 1) < 1e-9, `${at.scalars.u_max.value}`);   // F L / E
   assert.equal(sw.scalars.u_max.value, at.scalars.u_max.value); assert.ok(sw.notes.some((n: string) => /'sw' is a parametric study: this run solves/.test(n)));
-  for (const id of ['hz', 'tr']) { assert.equal(studyReadiness(spec, id).ready, false); await assert.rejects(run(id), /elasticity is solved in stationary and eigen studies/); }
+  for (const id of ['hz', 'tr']) { assert.equal(studyReadiness(spec, id).ready, false); await assert.rejects(run(id), /elasticity is solved in stationary, eigen and bands studies/); }
 });
 
 test('modes inside a stationary study are allowed as before', () => {

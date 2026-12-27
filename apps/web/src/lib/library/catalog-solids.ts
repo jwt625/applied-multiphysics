@@ -10,4 +10,13 @@ export const CATALOG_SOLIDS: CatalogEntry[] = [
 	{ id: 'silicon-cantilever-vibration', title: 'Silicon cantilever plate, vibration of a crystal', category: 'structural', physics: ['elastic'], dimension: '3D',
 		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example dimensions; the first frequency agrees with beam theory' },
 		tags: ['silicon', 'crystal', 'direction-dependent stiffness', 'vibration', 'cantilever'] },
+	{ id: 'surface-wave-cell', title: 'Surface waves of a slab, one periodic cell', category: 'structural', physics: ['elastic'], dimension: '2D',
+		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'the ten frequencies agree with the Rayleigh-Lamb equation of a free plate' },
+		tags: ['surface wave', 'periodic', 'Rayleigh wave', 'Lamb wave', 'band structure', 'eigenfrequency', 'plane strain'] },
+	{ id: 'slow-strip-guided-waves', title: 'Guided elastic waves of a heavy strip', category: 'structural', physics: ['elastic'], dimension: '2D',
+		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; not compared with a reference' },
+		tags: ['guided wave', 'periodic', 'band structure', 'eigenfrequency', 'plane strain'] },
+	{ id: 'beam-with-blocks-bands', title: 'Plastic beam with wide blocks, elastic bands', category: 'structural', physics: ['elastic'], dimension: '3D',
+		evalCases: [], evalClass: [], ref: { status: 'not-run', note: 'example with chosen numbers; not compared with a reference' },
+		tags: ['phononic crystal', 'periodic', 'band structure', 'band gap', 'eigenfrequency', 'layer stack'] },
 ];
