@@ -1,0 +1,145 @@
+{
+ "finished_at": "2026-12-26T14:43:40-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 20,
+ "solve_seconds": 27,
+ "peak_mb": 529,
+ "hook_used": [],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "eps_m_4p6": 3.8564674453675645,
+  "eps_m_9p0": 4.268780574562959,
+  "eps_m_19p6": 4.903495488869911,
+  "eps_m_30p8": 5.383227383328559,
+  "eps_m_38p5": 5.6655354877231865
+ },
+ "rows": [
+  {
+   "change": "box half as large",
+   "target": "eps_m_4p6",
+   "unit": "1",
+   "value": 3.856443533214905,
+   "change_pct": -0.0006200532740918696,
+   "clear": true
+  },
+  {
+   "change": "box half as large",
+   "target": "eps_m_9p0",
+   "unit": "1",
+   "value": 4.268767541030918,
+   "change_pct": -0.0003053221362070424,
+   "clear": true
+  },
+  {
+   "change": "box half as large",
+   "target": "eps_m_19p6",
+   "unit": "1",
+   "value": 4.90349315328638,
+   "change_pct": -0.00004763099173965557,
+   "clear": true
+  },
+  {
+   "change": "box half as large",
+   "target": "eps_m_30p8",
+   "unit": "1",
+   "value": 5.3832234015473555,
+   "change_pct": -0.00007396643165735739,
+   "clear": true
+  },
+  {
+   "change": "box half as large",
+   "target": "eps_m_38p5",
+   "unit": "1",
+   "value": 5.665529772172297,
+   "change_pct": -0.00010088280095743585,
+   "clear": true
+  },
+  {
+   "change": "magnetic box walls",
+   "target": "eps_m_4p6",
+   "unit": "1",
+   "value": 3.8564674459647,
+   "change_pct": 1.5484014070921148e-8,
+   "clear": true
+  },
+  {
+   "change": "magnetic box walls",
+   "target": "eps_m_9p0",
+   "unit": "1",
+   "value": 4.2687805747986936,
+   "change_pct": 5.522293733406514e-9,
+   "clear": true
+  },
+  {
+   "change": "magnetic box walls",
+   "target": "eps_m_19p6",
+   "unit": "1",
+   "value": 4.903495488915426,
+   "change_pct": 9.282130619681084e-10,
+   "clear": true
+  },
+  {
+   "change": "magnetic box walls",
+   "target": "eps_m_30p8",
+   "unit": "1",
+   "value": 5.383227383348274,
+   "change_pct": 3.6621816690285414e-10,
+   "clear": true
+  },
+  {
+   "change": "magnetic box walls",
+   "target": "eps_m_38p5",
+   "unit": "1",
+   "value": 5.665535487742723,
+   "change_pct": 3.448352714485736e-10,
+   "clear": true
+  },
+  {
+   "change": "metal 2.5 um thick within three slot widths of the slot",
+   "target": "eps_m_4p6",
+   "unit": "1",
+   "value": 3.8276836679533575,
+   "change_pct": -0.7463767767256102,
+   "clear": true
+  },
+  {
+   "change": "metal 2.5 um thick within three slot widths of the slot",
+   "target": "eps_m_9p0",
+   "unit": "1",
+   "value": 4.230573002273709,
+   "change_pct": -0.8950465272664299,
+   "clear": true
+  },
+  {
+   "change": "metal 2.5 um thick within three slot widths of the slot",
+   "target": "eps_m_19p6",
+   "unit": "1",
+   "value": 4.848658178581374,
+   "change_pct": -1.1183310031182558,
+   "clear": true
+  },
+  {
+   "change": "metal 2.5 um thick within three slot widths of the slot",
+   "target": "eps_m_30p8",
+   "unit": "1",
+   "value": 5.315491759474589,
+   "change_pct": -1.2582716469258237,
+   "clear": true
+  },
+  {
+   "change": "metal 2.5 um thick within three slot widths of the slot",
+   "target": "eps_m_38p5",
+   "unit": "1",
+   "value": 5.5909667149825895,
+   "change_pct": -1.3161822550080582,
+   "clear": true
+  }
+ ]
+}

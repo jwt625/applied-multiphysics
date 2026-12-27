@@ -1,0 +1,291 @@
+# Lithium niobate (lane L10, DevLog-013). Optical dispersion of congruent LN (Zelmon 1997); RF permittivity and
+# Pockels tensor from Weis and Gaylord 1985 (tables read on page images).
+schema: amp-material/0
+id: linbo3-congruent
+name: Lithium niobate, congruent (LiNbO3)
+class: crystal
+description: >-
+  Trigonal 3m crystal, c axis = frame z. n_o / n_e from the Zelmon 1997 congruent-LN Sellmeier fits. The RF / EO rows
+  of Weis and Gaylord 1985 do not state the sample composition (EO), so 'congruent' is established for the
+  optical dispersion only.
+verified_on: 2026-12-26
+frame: "crystal axes: z = c (optic axis, extraordinary), y-z mirror plane, x = a"
+sources:
+  zelmon1997:
+    citation: "D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium niobate, J. Opt. Soc. Am. B 14, 3319-3322 (1997)"
+    doi: 10.1364/JOSAB.14.003319
+    url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/LiNbO3/nk/Zelmon-o.yml
+    access: paywalled
+    read: "primary not read; coefficients from the refractiveindex.info entries (CC0) LiNbO3/nk/Zelmon-o.yml and Zelmon-e.yml, fetched 2026-11-06"
+    licence: "refractiveindex.info database: CC0 1.0"
+  weis1985:
+    citation: "R. S. Weis, T. K. Gaylord, Lithium niobate: summary of physical properties and crystal structure, Appl. Phys. A 37, 191-203 (1985)"
+    doi: 10.1007/BF00614817
+    access: paywalled
+    read: "version of record read: Table 1 (p.197) and Table 4 (p.199) on page renders 2026-10-15, Table 6 (p.200) on a page render 2026-11-07"
+  ogi2002:
+    citation: "H. Ogi, Y. Kawasaki, M. Hirao, H. Ledbetter, Acoustic spectroscopy of lithium niobate: elastic and piezoelectric coefficients, J. Appl. Phys. 92, 2451-2456 (2002)"
+    doi: 10.1063/1.1497702
+    url: https://hdl.handle.net/11094/84216
+    access: open
+    read: "open repository copy (version of record), p.2452 text and p.2455 Table III read from a page render 2026-11-07"
+  moretti2005:
+    citation: "L. Moretti, M. Iodice, F. G. Della Corte, I. Rendina, Temperature dependence of the thermo-optic coefficient of lithium niobate, from 300 to 515 K in the visible and infrared regions, J. Appl. Phys. 98, 036101 (2005)"
+    doi: 10.1063/1.1988987
+    url: https://doi.org/10.1063/1.1988987
+    access: paywalled
+    read: "version of record read, full text; eqs. (1)-(4) and Figs. 2-3 on p.036101-2 checked on a page render 2026-12-26"
+  bashir2024:
+    citation: "U. Bashir, M. Ruesing, D. Klimm, R. Blukis, B. Koppitz, L. M. Eng, M. Bickermann, S. Ganschow, Thermal conductivity in solid solutions of lithium niobate tantalate single crystals from 300 K up to 1300 K, J. Alloys Compd. 1008, 176549 (2024)"
+    doi: 10.1016/j.jallcom.2024.176549
+    url: https://doi.org/10.1016/j.jallcom.2024.176549
+    access: open
+    read: "version of record, pp.2-3: methods, Table 1, Fig. 1; Fig. 1 checked on a page render 2026-12-26; supplement not read"
+    licence: "CC BY 4.0"
+properties:
+  n:
+    tensor:
+      symmetry: uniaxial
+      components:
+        perp:
+          fit:
+            formula: sellmeier-c
+            vars: [{name: lambda, unit: um, range: [0.4, 5.0]}]
+            coeffs: {A: 0, B: [2.6734, 1.2290, 12.614], C: [0.01764, 0.05914, 474.60]}
+          locator: "Zelmon-o.yml formula 2, coefficients 0 2.6734 0.01764 1.2290 0.05914 12.614 474.60 (ordinary)"
+        par:
+          fit:
+            formula: sellmeier-c
+            vars: [{name: lambda, unit: um, range: [0.4, 5.0]}]
+            coeffs: {A: 0, B: [2.9804, 0.5981, 8.9543], C: [0.02047, 0.0666, 416.08]}
+          locator: "Zelmon-e.yml formula 2, coefficients 0 2.9804 0.02047 0.5981 0.0666 8.9543 416.08 (extraordinary)"
+    unit: "1"
+    basis: measured
+    source: zelmon1997
+    locator: "refractiveindex.info LiNbO3/nk/Zelmon-o.yml and Zelmon-e.yml (perp = n_o, par = n_e)"
+    accessed: 2026-11-06
+    uncertainty: {na: "not stated in the database entries; primary not read"}
+    conditions: {T: "21 degC", text: "congruently grown LN (database comment: 21 C, CLN)"}
+    n_medium: unstated
+    n_medium_note: "the database entries do not say whether lambda is the air or vacuum wavelength and the primary (paywalled) was not read; a secondary note (arXiv 2609.01703) states vacuum wavelength, not verified. Not converted; an air convention would shift n by about n (n_air - 1), about 6e-4 at 1.55 um (estimate from air.n)"
+    valid: {T: {unit: degC, range: [21, 21]}, note: "fits at 21 C only (database comment); lambda range in each fit"}
+    alternatives: []
+  eps_r:
+    tensor:
+      symmetry: uniaxial
+      components: {perp: 44.3, par: 27.9}
+    unit: "1"
+    basis: measured
+    source: weis1985
+    locator: "Table 1 'Relative permittivity coefficients', p.197, row Ref. [23] (Warner, Onoe, Coquin 1967): eps^S_11 44.3, eps^S_33 27.9, T_c 1165 C"
+    accessed: 2026-10-15
+    uncertainty: {na: "not stated; other eps^S rows of the same table: [22] 44 / 29, [25] 43.9 / 23.7, [26] 46.5 / 27.3"}
+    conditions: {text: "clamped (constant strain), capacitance well above the mechanical resonance; frequency and temperature not given in the source"}
+    valid: {T: {na: "not given in the source"}, f: {na: "not given; clamped = above the mechanical resonances"}}
+    alternatives:
+      - id: unclamped
+        use: "low-frequency (below mechanical resonance) permittivity"
+        tensor:
+          symmetry: uniaxial
+          components: {perp: 85.2, par: 28.7}
+        unit: "1"
+        basis: measured
+        source: weis1985
+        locator: "Table 1, p.197, row Ref. [23]: eps^T_11 85.2, eps^T_33 28.7"
+        accessed: 2026-10-15
+        uncertainty: {na: "not stated; other eps^T rows: [22] 84 / 30, [24] 84.6 / 28.6, [26] 84.1 / 28.1"}
+        conditions: {text: "unclamped (constant stress), capacitance at very low frequencies"}
+        valid: {T: {na: "not given in the source"}, f: {na: "not given; unclamped = below the mechanical resonances"}}
+  r_eo:
+    tensor:
+      symmetry: trigonal-3m
+      components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 28}
+    unit: pm/V
+    basis: measured
+    source: weis1985
+    locator: "Table 4 'Linear electro-optic coefficients', p.199, row r^S, 633 nm, Ref. [45] (Turner 1966): r51 28, r22 3.4, r13 8.6, r33 30.8 (1e-12 m/V)"
+    accessed: 2026-10-15
+    uncertainty: {na: "not stated per row; source: unclamped coefficients composition-independent within +-5 % (p.199)"}
+    conditions: {lambda: "633 nm", text: "clamped (r^S, RF field); no 1550 nm or 1957 nm value in the source; temperature coefficient about 5e-4 /C (p.199)"}
+    valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}, note: "single measured wavelength"}
+    alternatives:
+      - id: clamped_kaminow1980
+        use: "sensitivity: the source's 'probably the most accurate' set (fringing-field corrected); composite of two rows"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 7.7, r22: 3.4, r33: 28.8, r51: 18.2}
+        unit: pm/V
+        basis: measured
+        source: weis1985
+        locator: "Table 4, p.199, rows r^S 633 nm Ref. [11]: r51 18.2; Ref. [44]: r22 3.4, r13 7.7, r33 28.8"
+        accessed: 2026-10-15
+        uncertainty: {na: "not stated"}
+        conditions: {lambda: "633 nm", text: "clamped"}
+        valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}}
+      - id: clamped_3390nm
+        use: "wavelength dependence reference"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 6.5, r22: 3.1, r33: 28, r51: 23}
+        unit: pm/V
+        basis: measured
+        source: weis1985
+        locator: "Table 4, p.199, row r^S 3390 nm Ref. [46]: r51 23, r22 3.1, r13 6.5, r33 28"
+        accessed: 2026-10-15
+        uncertainty: {na: "not stated"}
+        conditions: {lambda: "3390 nm", text: "clamped"}
+        valid: {lambda: {unit: nm, range: [3390, 3390]}, T: {na: "not given"}}
+      - id: unclamped
+        use: "static / low-frequency field (includes the secondary piezo-elasto-optic effect); composite of two rows"
+        tensor:
+          symmetry: trigonal-3m
+          components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}
+        unit: pm/V
+        basis: measured
+        source: weis1985
+        locator: "Table 4, p.199, rows r^T 633 nm Ref. [37]: r22 6.81, r13 10.0, r33 32.2; Ref. [41]: r51 32"
+        accessed: 2026-10-15
+        uncertainty: {na: "not stated"}
+        conditions: {lambda: "633 nm", text: "unclamped (constant stress)"}
+        valid: {lambda: {unit: nm, range: [633, 633]}, T: {na: "not given"}}
+  C:
+    tensor:
+      symmetry: trigonal-3m
+      components: {C11: 203, C12: 53, C13: 75, C14: 9, C33: 245, C44: 60}
+    unit: GPa
+    basis: measured
+    source: weis1985
+    locator: "Table 6 p.200 'Elastic stiffness coefficients [x 10^11 N/m^2] at constant electric field', row c^E [23] (Warner, Onoe, Coquin 1967): 2.03 0.53 0.75 0.09 2.45 0.60 (c11 c12 c13 c14 c33 c44); read from a page render 2026-11-07"
+    accessed: 2026-11-07
+    derivation: "1e11 N/m^2 = 100 GPa (exact); C66 = (C11 - C12)/2 by symmetry"
+    uncertainty: {na: "not stated per row; other rows of Table 6: [24] Smith-Welsh 2.030 0.573 0.752 0.085 2.424 0.595, [27] 2.0 0.54 0.6 0.08 2.43 0.60"}
+    conditions: {text: "constant electric field c^E; axes per the IRE 1949 standard (Proc. IRE 37, 1378), Weis-Gaylord p.195: +z and +y faces become negative on compression, x normal to the mirror plane; C14 positive as tabulated. The IEEE 1978/1987 standard (opposite sense of y, which flips C14, e15, e22) is not read here"}
+    valid: {T: {na: "temperature not stated in the table"}}
+    alternatives:
+      - id: smith_welsh1971
+        use: "sensitivity (second measurement in the same table)"
+        tensor:
+          symmetry: trigonal-3m
+          components: {C11: 203.0, C12: 57.3, C13: 75.2, C14: 8.5, C33: 242.4, C44: 59.5}
+        unit: GPa
+        basis: measured
+        source: weis1985
+        locator: "Table 6 p.200 row c^E [24] (Smith, Welsh 1971): 2.030 0.573 0.752 0.085 2.424 0.595 x 1e11 N/m^2"
+        accessed: 2026-11-07
+        derivation: "1e11 N/m^2 = 100 GPa (exact)"
+        uncertainty: {na: "not stated"}
+        conditions: {text: "constant electric field; IRE 1949 axes"}
+        valid: {T: {na: "not stated"}}
+  e_piezo:
+    tensor:
+      symmetry: trigonal-3m
+      components: {e15: 3.7, e22: 2.5, e31: 0.2, e33: 1.3}
+    unit: C/m^2
+    basis: measured
+    source: ogi2002
+    locator: "Table III p.2455, column 'Warner and co-workers (Ref. 28)': e15 3.7, e22 2.5, e31 0.2, e33 1.3 C/m^2 (same column: C values identical to Weis-Gaylord Table 6 row [23]); read from a page render 2026-11-07"
+    accessed: 2026-11-07
+    uncertainty: {na: "not stated; other columns of Table III: Smith-Welsh 3.76 2.43 0.23 1.33, Kovacs 3.69 2.42 0.30 1.77"}
+    conditions: {text: "stress constants e; signs as printed by Ogi (all positive; Ogi states no axis convention). Consistent with the IRE 1949 axes of Weis-Gaylord, under which d22 and d33 are positive (Weis p.197); not verified against Warner 1967 itself"}
+    valid: {T: {na: "not stated"}}
+    alternatives: []
+  dndT:
+    tensor:
+      symmetry: uniaxial
+      components:
+        perp:
+          fit:
+            formula: poly
+            vars: [{name: T, unit: K, range: [300, 515]}]
+            coeffs: {c: [-0.9e-5, 3.0e-8], x0: 0}
+          locator: "p.036101-2, second equation pair, 1523 nm: dn_o/dT = (-0.9 + 3.0e-3 T) 1e-5 /K"
+          uncertainty: {abs: 1.0e-7, unit: 1/K}
+        par:
+          fit:
+            formula: poly
+            vars: [{name: T, unit: K, range: [300, 515]}]
+            coeffs: {c: [-2.6e-5, 1.98e-7], x0: 0}
+          locator: "p.036101-2, eq. (4), 1523 nm: dn_e/dT = (-2.6 + 19.8e-3 T) 1e-5 /K"
+          uncertainty: {abs: 1.0e-6, unit: 1/K}
+    unit: 1/K
+    basis: measured
+    source: moretti2005
+    locator: "p.036101-2: linear fits to the 1523 nm data of Fig. 3 (perp = n_o, par = n_e); 300 K: 0.0 and 3.34e-5 /K"
+    accessed: 2026-12-26
+    uncertainty: {na: "per component: the paper states about 1e-7 (n_o) and 1e-6 (n_e) /K for the data. The fit coefficients are printed to 0.1e-5 /K, and dn_o/dT near 300 K is a small difference between the fringe term and n_o times the thermal expansion taken from the literature, so its true uncertainty is probably larger than stated (our reading)"}
+    conditions: {lambda: "1523 nm", text: "x-cut single-domain etalon, 470 um thick, Crystal Technology; composition not stated in the paper; bulk crystal free to expand"}
+    n_medium: unstated
+    n_medium_note: "the paper does not say whether n is relative to air or vacuum; the effect on dn/dT is not evaluated"
+    valid: {lambda: {unit: nm, range: [1500, 1600]}, note: "measured at 1523 nm only; 1500-1600 nm is our estimate: interpolating linearly in 1/lambda^2 to the paper's 632 nm fits changes either coefficient by at most about 2e-7 /K at 300 K. T: range stated by the paper; the 1523 nm points in Fig. 3 start near 340 K (figure reading), so 300-340 K relies on the authors' fit line"}
+    alternatives:
+      - id: moretti_632nm
+        use: "visible light"
+        tensor:
+          symmetry: uniaxial
+          components:
+            perp:
+              fit:
+                formula: poly
+                vars: [{name: T, unit: K, range: [300, 515]}]
+                coeffs: {c: [-1.7e-5, 6.9e-8], x0: 0}
+              locator: "p.036101-2, eq. (3) pair, 632 nm: dn_o/dT = (-1.7 + 6.9e-3 T) 1e-5 /K"
+              uncertainty: {abs: 1.0e-7, unit: 1/K}
+            par:
+              fit:
+                formula: poly
+                vars: [{name: T, unit: K, range: [300, 515]}]
+                coeffs: {c: [-2.6e-5, 2.24e-7], x0: 0}
+              locator: "p.036101-2, eq. (3) pair, 632 nm: dn_e/dT = (-2.6 + 22.4e-3 T) 1e-5 /K"
+              uncertainty: {abs: 1.0e-6, unit: 1/K}
+        unit: 1/K
+        basis: measured
+        source: moretti2005
+        locator: "p.036101-2: linear fits to the 632 nm data of Fig. 2"
+        accessed: 2026-12-26
+        uncertainty: {na: "per component, as the default"}
+        conditions: {lambda: "632 nm", text: "same specimen as the default"}
+        n_medium: unstated
+        n_medium_note: "the paper does not say whether n is relative to air or vacuum; the effect on dn/dT is not evaluated"
+        valid: {lambda: {unit: nm, range: [632, 633]}}
+  k:
+    tensor:
+      symmetry: uniaxial
+      components: {perp: 2.24, par: 2.68}
+    unit: W/(m*K)
+    basis: measured
+    source: bashir2024
+    locator: "p.2 Table 1, column k_RT: LiNbO3 a-axis 2.24, c-axis 2.68 W/(m K)"
+    accessed: 2026-12-26
+    uncertainty: {rel: 0.05}
+    conditions: {T: "300 K", text: "congruent Czochralski crystal; laser flash diffusivity times density and literature heat capacity. Uncertainty is the paper's 'approximately 5 %' for diffusivity under optimum conditions; heat capacity adds to it"}
+    valid: {T: {unit: K, range: [300, 300]}, note: "k falls by about 30 % to a minimum near 900-1025 K (Table 1: 1.50 at 1025 K a-axis, 1.82 at 900 K c-axis); k(T) of Fig. 1 is not digitized. Bulk crystal: thin films conduct less"}
+    alternatives: []
+  rho:
+    value: 4.628
+    unit: g/cm^3
+    basis: measured
+    source: weis1985
+    locator: "p.194 text: 'mass density (4.628 x 10^3 kg/m3)', used there in the hexagonal unit-cell volume calculation"
+    accessed: 2026-11-07
+    uncertainty: {na: "not stated"}
+    conditions: {text: "composition not stated at this point of the source"}
+    valid: {T: {na: "temperature not stated"}}
+    note: "added 2026-11-07, was N/A; read in the version of record (p.194)"
+    alternatives:
+      - id: ogi2002_measured
+        use: "sensitivity (measured on a congruent-grown crystal)"
+        value: 4.636
+        unit: g/cm^3
+        basis: measured
+        source: ogi2002
+        locator: "p.2452: 'we found a mass density rho=4.636 g/cm3' (Archimedes method); handbook value 4.633 g/cm3 quoted in the same sentence"
+        accessed: 2026-11-07
+        uncertainty: {na: "not stated"}
+        conditions: {text: "Ogi et al. specimen"}
+        valid: {T: {na: "temperature not stated"}}
+missing:
+  - {property: r_eo, what: "Pockels coefficients at 1550 nm / 1957 nm: none in Weis and Gaylord Table 4; the 633 nm clamped row is the default (EO)"}
+  - {property: n, what: "a single n(lambda, T) fit: Zelmon 1997 holds at 21 C only; use dndT (1500-1600 nm or 632 nm) for small temperature changes"}
+  - {property: k, what: "k(T) above 300 K as a table (Bashir 2024 Fig. 1, not digitized); thin-film k"}
+  - {what: "cp and alpha not authored"}
+  - {what: "photoelastic tensor not authored"}

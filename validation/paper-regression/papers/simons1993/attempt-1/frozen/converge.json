@@ -1,0 +1,136 @@
+{
+ "finished_at": "2026-12-26T14:43:17-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 15,
+ "solve_seconds": 33,
+ "peak_mb": 1465,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "eps_m_4p6",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    34025,
+    126115,
+    510921
+   ],
+   "values": [
+    3.858591548917128,
+    3.8564674453675645,
+    3.855624487697766
+   ],
+   "last_change_pct": -0.021858285639386743,
+   "order": 1.3333220075948926,
+   "extrapolated": 3.855069845447968,
+   "pass": true
+  },
+  {
+   "id": "eps_m_9p0",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    34025,
+    126115,
+    510921
+   ],
+   "values": [
+    4.270782094635449,
+    4.268780574562959,
+    4.267971646836386
+   ],
+   "last_change_pct": -0.018949854939664945,
+   "order": 1.307013367713643,
+   "extrapolated": 4.26742295635631,
+   "pass": true
+  },
+  {
+   "id": "eps_m_19p6",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    34025,
+    126115,
+    510921
+   ],
+   "values": [
+    4.905249351999307,
+    4.903495488869911,
+    4.902820964673072
+   ],
+   "last_change_pct": -0.013755986894858907,
+   "order": 1.3785940627461368,
+   "extrapolated": 4.902399426193918,
+   "pass": true
+  },
+  {
+   "id": "eps_m_30p8",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    34025,
+    126115,
+    510921
+   ],
+   "values": [
+    5.384514760169893,
+    5.383227383328559,
+    5.382721275198604
+   ],
+   "last_change_pct": -0.009401574444389826,
+   "order": 1.346916866879226,
+   "extrapolated": 5.382393416888812,
+   "pass": true
+  },
+  {
+   "id": "eps_m_38p5",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    34025,
+    126115,
+    510921
+   ],
+   "values": [
+    5.66642314051231,
+    5.6655354877231865,
+    5.665152104936565
+   ],
+   "last_change_pct": -0.006766929400625621,
+   "order": 1.2112099044644251,
+   "extrapolated": 5.664860629416808,
+   "pass": true
+  }
+ ]
+}

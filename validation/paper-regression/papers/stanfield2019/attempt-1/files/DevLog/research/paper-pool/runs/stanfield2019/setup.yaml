@@ -1,0 +1,58 @@
+schema: amp-repro/0
+id: stanfield2019-aln-ring-modulator
+title: Undercut modulator disk with a ring near its rim, first vibration
+citation: 'P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable photonics for visible wavelengths and cryogenic temperatures, Opt. Express 27, 28588 (2019); read as arXiv 1908.09746'
+doi: 10.1364/OE.27.028588
+blind: DevLog/research/paper-pool/runs/blind/stanfield2019-aln-ring-modulator.yaml
+model: sims/undercut-ring-modulator-disk-vibration.yaml
+study: modes
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.2, converge: [f_first, f_next, f_third]}
+hook:
+  file: hook.ts
+  gap: 'The command has no mode rule by the share of kinetic energy per direction combined with "the lowest that fits"; the axisymmetric vibration solver has azimuthal order 0 only.'
+targets:
+  - {id: f_first, label: 'First vibration of the undercut disk, order 0, mainly vertical', unit: MHz, extract: {kind: hook}, key: {target: 0}, limit: {rel: 0.15}}
+  - {id: f_next, label: 'Next vibration of order 0', unit: MHz, extract: {kind: hook}, gated: false}
+  - {id: f_third, label: 'The one after that', unit: MHz, extract: {kind: hook}, gated: false}
+known:
+  - id: radial, aluminium nitride layer alone between smooth plates, breathing (order 0, plane strain)
+    unit: MHz
+    level: 0.5
+    set:
+      physics.mech.select: ['dom:aln']
+      physics.mech.bcs: [{id: low, type: roller, select: ['bnd:aln.bottom']}, {id: high, type: roller, select: ['bnd:aln.top']}]
+    extract: {kind: hook}
+    exact: 2.1106723663110887/(2*pi*R)*sqrt(E_aln*(1 - nu_aln)/((1 + nu_aln)*(1 - 2*nu_aln))/rho_aln)
+    limit: {rel: 0.0001}
+  - id: plate, lower aluminium layer alone held at its rim, bending (thin plate)
+    unit: MHz
+    level: 0.5
+    set:
+      physics.mech.select: ['dom:al_low']
+      physics.mech.bcs: [{id: rim, type: fixed, select: ['bnd:al_low.right']}]
+    extract: {kind: hook}
+    exact: 10.21582622986728/(2*pi*R^2)*sqrt(E_al*t_al1^2/(12*(1 - nu_al^2)*rho_al))
+    limit: {rel: 0.002}
+vary:
+  targets: [f_first]
+  level: 1
+  changes:
+    - {id: aluminium nitride of bulk crystal, params: {E_aln: 344, nu_aln: 0.29}}
+    - {param: E_sin, values: [233.1, 284.9]}
+    - {param: rho_sin, values: [2843.1, 3474.9]}
+    - {param: E_ox, values: [70, 75]}
+    - {id: held inside 7.5 um, params: {u_cut: 12.9}}
+    - {id: held inside 8.5 um, params: {u_cut: 11.9}}
+    - id: silicon release layer included, held at its base
+      set:
+        physics.mech.select: ['dom:pillar', 'dom:ox_in', 'dom:ox_out', 'dom:al_low', 'dom:aln', 'dom:al_top', 'dom:clad', 'dom:core']
+        physics.mech.bcs: [{id: held, type: fixed, select: ['bnd:pillar.bottom']}]
+simple_formula: 'Layered thin plate, held at r = 8.0 um and free at the rim, bending stiffness about its neutral plane, the ring counted with its stiffness and mass; lowest frequency from a polynomial of six terms (Ritz).'
+assumptions:
+  - No measured value of this paper is remembered.
+  - 'Mode rule of the blind file: lowest mode of order 0 with more than half of its kinetic energy in the vertical motion; eight modes solved. "Next" modes are the two that follow it in frequency, whatever their motion.'
+  - The four disk layers cover the whole disk, r = 0 to 20.4 um; the ring stands on them from r = 18.5 to 20.4 um; core from 19.0 to 19.8 um, 0.75 um above the upper aluminium.
+  - 'Held at the underside of the lowest oxide for r below 8.0 um; the 8 um pillar diameter and the 2 um via of the text are not in the main run, as the blind file prescribes.'
+  - Flat disk without stress; isotropic layers; no metal via; no air; no piezoelectric stiffening.
+  - Modes of azimuthal order 1 and 2 are not solved, the engine has order 0 only on such a section.
+  - The simple estimate was written before the first solve.

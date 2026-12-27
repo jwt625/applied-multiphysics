@@ -1,0 +1,255 @@
+{
+ "finished_at": "2026-12-26T14:37:00-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 10,
+ "solve_seconds": 66.4,
+ "peak_mb": 945,
+ "hook_used": [],
+ "notes": [
+  "mesh: layer stack 'chip' (1 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+5 flop/DOF < 3e+5): direct (Cholesky), 156735 DOF"
+ ],
+ "level": 0.5,
+ "base": {
+  "outer": 3.804404481280585,
+  "inner": 3.1033586329619425,
+  "m2_c5": 1.7075806311033261,
+  "m2_c7": 2.0433410341128138,
+  "m2_c14": 1.5708020625320955,
+  "m2_c22": 5.6280483807184964,
+  "m2_c29": 2.9030721865913165
+ },
+ "rows": [
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "outer",
+   "unit": "K",
+   "value": 3.6168656998557935,
+   "change_pct": -4.929517414553796,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "inner",
+   "unit": "K",
+   "value": 2.9738199670235304,
+   "change_pct": -4.174144250120926,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "m2_c5",
+   "unit": "K",
+   "value": 1.6070591007709254,
+   "change_pct": -5.886780893470922,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "m2_c7",
+   "unit": "K",
+   "value": 1.9268664298801355,
+   "change_pct": -5.7002038469437295,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "m2_c14",
+   "unit": "K",
+   "value": 1.4581077320091822,
+   "change_pct": -7.174317707557165,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "m2_c22",
+   "unit": "K",
+   "value": 5.42785011662329,
+   "change_pct": -3.5571525074496346,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 6.17e4[W/(m^2*K)]",
+   "target": "m2_c29",
+   "unit": "K",
+   "value": 2.798930745580151,
+   "change_pct": -3.5872838950465336,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "outer",
+   "unit": "K",
+   "value": 3.795278979820523,
+   "change_pct": -0.23986675194406226,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "inner",
+   "unit": "K",
+   "value": 3.093893022040959,
+   "change_pct": -0.30501182881171873,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "m2_c5",
+   "unit": "K",
+   "value": 1.7049529582837408,
+   "change_pct": -0.15388279602863708,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "m2_c7",
+   "unit": "K",
+   "value": 2.0398243090722303,
+   "change_pct": -0.17210661274221772,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "m2_c14",
+   "unit": "K",
+   "value": 1.5701705777297548,
+   "change_pct": -0.04020142431713225,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "m2_c22",
+   "unit": "K",
+   "value": 5.607678067367601,
+   "change_pct": -0.36194275480436744,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "m2_c29",
+   "unit": "K",
+   "value": 2.8927965787291328,
+   "change_pct": -0.35395633321295694,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "outer",
+   "unit": "K",
+   "value": 3.804404481280585,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "inner",
+   "unit": "K",
+   "value": 3.1033586329619425,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "m2_c5",
+   "unit": "K",
+   "value": 1.3948760471676565,
+   "change_pct": -18.3127272727157,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "m2_c7",
+   "unit": "K",
+   "value": 1.6691495632841793,
+   "change_pct": -18.31272727271894,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "m2_c14",
+   "unit": "K",
+   "value": 1.2831453648263391,
+   "change_pct": -18.312727272719563,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "m2_c22",
+   "unit": "K",
+   "value": 4.597399229979601,
+   "change_pct": -18.312727272741025,
+   "clear": true
+  },
+  {
+   "change": "map 2 with 75 W/cm2 on the 104 cells",
+   "target": "m2_c29",
+   "unit": "K",
+   "value": 2.3714404945303045,
+   "change_pct": -18.312727272732232,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "outer",
+   "unit": "K",
+   "value": 3.765127721243175,
+   "change_pct": -1.0324023176470742,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "inner",
+   "unit": "K",
+   "value": 3.0693377499620738,
+   "change_pct": -1.096260117619663,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "m2_c5",
+   "unit": "K",
+   "value": 1.7075806311033261,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "m2_c7",
+   "unit": "K",
+   "value": 2.0433410341128138,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "m2_c14",
+   "unit": "K",
+   "value": 1.5708020625320955,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "m2_c22",
+   "unit": "K",
+   "value": 5.6280483807184964,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "heat of map 1 only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "m2_c29",
+   "unit": "K",
+   "value": 2.9030721865913165,
+   "change_pct": 0,
+   "clear": true
+  }
+ ]
+}

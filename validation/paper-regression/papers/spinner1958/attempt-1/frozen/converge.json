@@ -1,0 +1,659 @@
+{
+ "finished_at": "2026-12-26T16:19:27-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 72,
+ "solve_seconds": 543.2,
+ "peak_mb": 1486,
+ "hook_used": [],
+ "notes": [
+  "mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid",
+  "eigen: the reported residual 6.8e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.3e-10",
+  "eigen: the reported residual 8.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.7e-10",
+  "eigen: the reported residual 7.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.1e-9",
+  "eigen: the reported residual 4.8e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.0e-10",
+  "eigen: the reported residual 4.2e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.1e-10",
+  "eigen: the reported residual 9.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.8e-10",
+  "eigen: the reported residual 9.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.6e-10",
+  "eigen: the reported residual 8.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 7.1e-10",
+  "eigen: the reported residual 9.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.8e-10",
+  "eigen: the reported residual 9.7e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.4e-10",
+  "eigen: the reported residual 4.2e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.1e-10",
+  "eigen: the reported residual 5.2e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.5e-10",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "eigen: the reported residual 7.7e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.4e-10",
+  "eigen: the reported residual 8.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.6e-10",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+  "eigen: the reported residual 8.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.9e-10",
+  "eigen: the reported residual 7.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.6e-10",
+  "eigen: the reported residual 5.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 6.7e-10",
+  "eigen: the reported residual 9.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.8e-10",
+  "eigen: the reported residual 9.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.0e-10",
+  "eigen: the reported residual 9.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.8e-10",
+  "eigen: the reported residual 8.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.2e-10",
+  "eigen: the reported residual 9.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.0e-10",
+  "eigen: the reported residual 4.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.3e-10",
+  "eigen: the reported residual 5.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 8.8e-11",
+  "mesh: hFactor 0.3333333333333333 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "eigen: the reported residual 9.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.0e-10",
+  "eigen: the reported residual 9.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.4e-10",
+  "eigen: the reported residual 8.5e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.3e-10",
+  "eigen: the reported residual 8.2e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.7e-10",
+  "eigen: the reported residual 9.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.2e-10",
+  "eigen: the reported residual 8.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.5e-10",
+  "eigen: the reported residual 9.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 8.9e-10",
+  "eigen: the reported residual 9.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.8e-10",
+  "eigen: the reported residual 8.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 9.4e-10",
+  "eigen: the reported residual 7.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.5e-10",
+  "eigen: the reported residual 8.8e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.1e-10",
+  "eigen: the reported residual 6.5e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.1e-10"
+ ],
+ "limit_pct": 0.03,
+ "targets": [
+  {
+   "id": "t1_1",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    9813.901603678147,
+    9798.356983145495,
+    9797.220402163339
+   ],
+   "last_change_pct": -0.011599709870868669,
+   "last_change": -1.1365809821563744,
+   "limit_abs": null,
+   "order": 3.5083089916882146,
+   "extrapolated": 9796.8592919967,
+   "pass": true
+  },
+  {
+   "id": "t2_1",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    19635.591166216287,
+    19590.622331307233,
+    19587.397814169763
+   ],
+   "last_change_pct": -0.01645949313370254,
+   "last_change": -3.2245171374706842,
+   "limit_abs": null,
+   "order": 3.539187818504437,
+   "extrapolated": 19586.390063480205,
+   "pass": true
+  },
+  {
+   "id": "t1_1p237",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    9594.946958771592,
+    9587.142228411765,
+    9586.618933978705
+   ],
+   "last_change_pct": -0.00545829425070421,
+   "last_change": -0.5232944330600731,
+   "limit_abs": null,
+   "order": 3.645342423896176,
+   "extrapolated": 9586.464315697087,
+   "pass": true
+  },
+  {
+   "id": "t2_1p237",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    19187.20415393286,
+    19164.811558424724,
+    19163.336387082265
+   ],
+   "last_change_pct": -0.007697291141961493,
+   "last_change": -1.4751713424593618,
+   "limit_abs": null,
+   "order": 3.6731356655786915,
+   "extrapolated": 19162.90682349297,
+   "pass": true
+  },
+  {
+   "id": "t1_1p65",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    8730.813958354584,
+    8726.280043041632,
+    8725.992923765389
+   ],
+   "last_change_pct": -0.0032902826270442276,
+   "last_change": -0.2871192762431747,
+   "limit_abs": null,
+   "order": 3.735361593562617,
+   "extrapolated": 8725.911986144487,
+   "pass": true
+  },
+  {
+   "id": "t2_1p65",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    17476.963061028764,
+    17464.863488851366,
+    17464.10628959578
+   ],
+   "last_change_pct": -0.004335557824819425,
+   "last_change": -0.7571992555858742,
+   "limit_abs": null,
+   "order": 3.7540235260559056,
+   "extrapolated": 17463.894896806883,
+   "pass": true
+  },
+  {
+   "id": "t1_1p98",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    7966.057629775089,
+    7958.517768835581,
+    7958.020003582491
+   ],
+   "last_change_pct": -0.006254496974789081,
+   "last_change": -0.4977652530897103,
+   "limit_abs": null,
+   "order": 3.6697827613005396,
+   "extrapolated": 7957.874801759888,
+   "pass": true
+  },
+  {
+   "id": "t2_1p98",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    15985.922182574113,
+    15967.018705623952,
+    15965.790648401215
+   ],
+   "last_change_pct": -0.007691211774585316,
+   "last_change": -1.228057222737334,
+   "limit_abs": null,
+   "order": 3.6951407172008794,
+   "extrapolated": 15965.437134238327,
+   "pass": true
+  },
+  {
+   "id": "t1_2p198",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    7482.842710387245,
+    7478.6391040827,
+    7478.422589635304
+   ],
+   "last_change_pct": -0.002895104903222201,
+   "last_change": -0.21651444739654835,
+   "limit_abs": null,
+   "order": 4.059260846541897,
+   "extrapolated": 7478.37086141952,
+   "pass": true
+  },
+  {
+   "id": "t2_2p198",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    15042.894095688143,
+    15031.96774975533,
+    15031.395677117524
+   ],
+   "last_change_pct": -0.0038057069262631416,
+   "last_change": -0.5720726378058316,
+   "limit_abs": null,
+   "order": 4.033687654788815,
+   "extrapolated": 15031.25723193941,
+   "pass": true
+  },
+  {
+   "id": "t1_2p473",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    6947.415325762933,
+    6925.479865696537,
+    6923.877037538782
+   ],
+   "last_change_pct": -0.023143929212676717,
+   "last_change": -1.6028281577546295,
+   "limit_abs": null,
+   "order": 3.509330714051956,
+   "extrapolated": 6923.368071000401,
+   "pass": true
+  },
+  {
+   "id": "t2_2p473",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    14008.34491123032,
+    13953.360601690301,
+    13949.360501087589
+   ],
+   "last_change_pct": -0.028667650158975544,
+   "last_change": -4.000100602712337,
+   "limit_abs": null,
+   "order": 3.516291404537261,
+   "extrapolated": 13948.095010352765,
+   "pass": true
+  },
+  {
+   "id": "t1_2p827",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    6317.215889812639,
+    6296.797025499378,
+    6295.1809407952915
+   ],
+   "last_change_pct": -0.02566518656297312,
+   "last_change": -1.616084704086461,
+   "limit_abs": null,
+   "order": 3.3825278765667215,
+   "extrapolated": 6294.631485069104,
+   "pass": true
+  },
+  {
+   "id": "t2_2p827",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    12770.295223041678,
+    12721.38797619498,
+    12717.566007908343
+   ],
+   "last_change_pct": -0.03004364220152711,
+   "last_change": -3.8219682866365474,
+   "limit_abs": null,
+   "order": 3.4027303923435483,
+   "extrapolated": 12716.280735253098,
+   "pass": false
+  },
+  {
+   "id": "t1_3p298",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    5607.678146788996,
+    5595.27661325548,
+    5594.41546701827
+   ],
+   "last_change_pct": -0.015390592757646981,
+   "last_change": -0.8611462372100505,
+   "limit_abs": null,
+   "order": 3.5900083192747974,
+   "extrapolated": 5594.153493823453,
+   "pass": true
+  },
+  {
+   "id": "t2_3p298",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    11368.590141685114,
+    11338.594565325482,
+    11336.517100560926
+   ],
+   "last_change_pct": -0.01832206586616092,
+   "last_change": -2.0774647645557707,
+   "limit_abs": null,
+   "order": 3.5941033451785445,
+   "extrapolated": 11335.88647236404,
+   "pass": true
+  },
+  {
+   "id": "t1_3p957",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    4833.352183282575,
+    4822.106598171765,
+    4821.211139103633
+   ],
+   "last_change_pct": -0.018569872936258225,
+   "last_change": -0.8954590681314585,
+   "limit_abs": null,
+   "order": 3.372891660369239,
+   "extrapolated": 4820.905091061003,
+   "pass": true
+  },
+  {
+   "id": "t2_3p957",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    9829.017284969712,
+    9803.279895615082,
+    9801.263257636063
+   ],
+   "last_change_pct": -0.020571053774776082,
+   "last_change": -2.016637979018924,
+   "limit_abs": null,
+   "order": 3.3985230285264603,
+   "extrapolated": 9800.583543280813,
+   "pass": true
+  },
+  {
+   "id": "t1_4p938",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    3994.1509666615607,
+    3983.6932906647444,
+    3982.817461235511
+   ],
+   "last_change_pct": -0.021985362961696175,
+   "last_change": -0.875829429233363,
+   "limit_abs": null,
+   "order": 3.292502747642052,
+   "extrapolated": 3982.504662427967,
+   "pass": true
+  },
+  {
+   "id": "t2_4p938",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    8147.902199889143,
+    8124.414147559569,
+    8122.4768217980045
+   ],
+   "last_change_pct": -0.02384572876736879,
+   "last_change": -1.9373257615643524,
+   "limit_abs": null,
+   "order": 3.3168323209123796,
+   "extrapolated": 8121.794099519418,
+   "pass": true
+  },
+  {
+   "id": "t1_6p586",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    3081.1207085662827,
+    3071.010538175995,
+    3070.4918681865543
+   ],
+   "last_change_pct": -0.016889228577798843,
+   "last_change": -0.5186699894406956,
+   "limit_abs": null,
+   "order": 4.0654875164602675,
+   "extrapolated": 3070.3683378212627,
+   "pass": true
+  },
+  {
+   "id": "t2_6p586",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    6304.647430084121,
+    6281.192137300007,
+    6279.935655310818
+   ],
+   "last_change_pct": -0.020003877635377254,
+   "last_change": -1.2564819891886145,
+   "limit_abs": null,
+   "order": 3.99791777028432,
+   "extrapolated": 6279.626041832107,
+   "pass": true
+  },
+  {
+   "id": "t1_9p908",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    2098.2629167429996,
+    2092.0495321088006,
+    2091.495019763418
+   ],
+   "last_change_pct": -0.02650569868790642,
+   "last_change": -0.5545123453825909,
+   "limit_abs": null,
+   "order": 3.1910135036519764,
+   "extrapolated": 2091.2855152681013,
+   "pass": true
+  },
+  {
+   "id": "t2_9p908",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.3333333333333333
+   ],
+   "unknowns": [
+    1136,
+    8384,
+    26592
+   ],
+   "values": [
+    4301.86073368177,
+    4288.388641496859,
+    4287.207414607795
+   ],
+   "last_change_pct": -0.027544772356546954,
+   "last_change": -1.181226889064419,
+   "limit_abs": null,
+   "order": 3.2193042365724174,
+   "extrapolated": 4286.768109470416,
+   "pass": true
+  }
+ ]
+}

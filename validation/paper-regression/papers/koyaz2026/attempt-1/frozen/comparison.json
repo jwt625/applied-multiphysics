@@ -1,0 +1,782 @@
+{
+ "compared_at": "2026-12-26T14:37:33-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:37:33-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/koyaz2026-ln-backward-phase-matching.key.yaml",
+  "sha256": "cfdc681384e053426328eef263db02e8c9e77e85cc93410c88c23204c314056b"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "pump_1060",
+   "label": "Pump wavelength, top width 1.06 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.06
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1975.3,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1969.8122491314114,
+   "interpolated": false,
+   "error_pct": -0.27781860317868634,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1968.8358865739262,
+   "simple_error_pct": -0.3272471739013673,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1060",
+   "label": "TE share of the mode, top width 1.06 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.06
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9855249091282764,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1140",
+   "label": "Pump wavelength, top width 1.14 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.14
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1977.7,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1972.7039929822045,
+   "interpolated": false,
+   "error_pct": -0.2526170307830101,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1971.6832941343375,
+   "simple_error_pct": -0.30422742911778916,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1140",
+   "label": "TE share of the mode, top width 1.14 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.14
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9654961485019344,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1180",
+   "label": "Pump wavelength, top width 1.18 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.18
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1978.8,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1974.0511072265351,
+   "interpolated": false,
+   "error_pct": -0.23998851695294277,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1972.9430114549928,
+   "simple_error_pct": -0.2959868882659793,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1180",
+   "label": "TE share of the mode, top width 1.18 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.18
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9287870572164905,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1220",
+   "label": "Pump wavelength, top width 1.22 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.22
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1979.7,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1975.4866432624171,
+   "interpolated": false,
+   "error_pct": -0.21282804150037374,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1974.1078899678796,
+   "simple_error_pct": -0.28247259848060036,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1220",
+   "label": "TE share of the mode, top width 1.22 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.22
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7881933406624547,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1260",
+   "label": "Pump wavelength, top width 1.26 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.26
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1980.4,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1975.0865148261282,
+   "interpolated": false,
+   "error_pct": -0.26830363430982973,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1975.1871575119653,
+   "simple_error_pct": -0.26322169703265835,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1260",
+   "label": "TE share of the mode, top width 1.26 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.26
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.6947949218216872,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1300",
+   "label": "Pump wavelength, top width 1.3 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.3
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1981.6,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1976.538736485116,
+   "interpolated": false,
+   "error_pct": -0.2554129751152542,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1976.188953245925,
+   "simple_error_pct": -0.27306453139255954,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1300",
+   "label": "TE share of the mode, top width 1.3 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.3
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9204326400940198,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1340",
+   "label": "Pump wavelength, top width 1.34 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.34
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1982.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1977.6018478608437,
+   "interpolated": false,
+   "error_pct": -0.22693870839797278,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1977.1204772472825,
+   "simple_error_pct": -0.2512245977860581,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1340",
+   "label": "TE share of the mode, top width 1.34 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.34
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9705193881528965,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1460",
+   "label": "Pump wavelength, top width 1.46 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.46
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1984.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1980.1108622227896,
+   "interpolated": false,
+   "error_pct": -0.2060849600448772,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1979.553854309134,
+   "simple_error_pct": -0.2341571258374145,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1460",
+   "label": "TE share of the mode, top width 1.46 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.46
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9948859568250968,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1620",
+   "label": "Pump wavelength, top width 1.62 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.62
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1986.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1982.667904885681,
+   "interpolated": false,
+   "error_pct": -0.17783179510215302,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1982.131574596409,
+   "simple_error_pct": -0.2048346291204781,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1620",
+   "label": "TE share of the mode, top width 1.62 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.62
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9985782254915407,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1660",
+   "label": "Pump wavelength, top width 1.66 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.66
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1986.7,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1983.208443223068,
+   "interpolated": false,
+   "error_pct": -0.1757465534268967,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1982.6815467761053,
+   "simple_error_pct": -0.20226774167688966,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1660",
+   "label": "TE share of the mode, top width 1.66 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.66
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9988715159971022,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1700",
+   "label": "Pump wavelength, top width 1.7 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.7
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1987.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1983.716437243147,
+   "interpolated": false,
+   "error_pct": -0.17027642075652083,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1983.199537717504,
+   "simple_error_pct": -0.19628917933148493,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1700",
+   "label": "TE share of the mode, top width 1.7 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.7
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9990818523965492,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1740",
+   "label": "Pump wavelength, top width 1.74 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.74
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1987.3,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1984.1945561241014,
+   "interpolated": false,
+   "error_pct": -0.156264473199747,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1983.6879711441995,
+   "simple_error_pct": -0.1817555907915472,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1740",
+   "label": "TE share of the mode, top width 1.74 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.74
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9992366551724708,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1780",
+   "label": "Pump wavelength, top width 1.78 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.78
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1987.8,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1984.645147608907,
+   "interpolated": false,
+   "error_pct": -0.15871075516112512,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1984.1490462535758,
+   "simple_error_pct": -0.18366806250247475,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1780",
+   "label": "TE share of the mode, top width 1.78 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.78
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9993529994607083,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_1820",
+   "label": "Pump wavelength, top width 1.82 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.82
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1988.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c",
+   "uncertainty": null,
+   "simulated": 1985.0703483969103,
+   "interpolated": false,
+   "error_pct": -0.15238929646846905,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1984.5847621339353,
+   "simple_error_pct": -0.17681393622376043,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "te_1820",
+   "label": "TE share of the mode, top width 1.82 um",
+   "unit": "1",
+   "params": {
+    "w_top": 1.82
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9994421055059889,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "signal",
+   "label": "Signal wavelength of the difference process, top width 1.26 um",
+   "unit": "nm",
+   "params": {
+    "w_top": 1.26
+   },
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": 1983.4,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.1 nm",
+   "uncertainty": null,
+   "simulated": 1978.598590092506,
+   "interpolated": false,
+   "error_pct": -0.24207975736080414,
+   "limit": {
+    "abs": 12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "pump_change",
+   "label": "Change of the pump wavelength from 1.06 to 1.82 um",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 15.258099265498908,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": 1975.1871575119653,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "signal_minus_pump",
+   "label": "Signal minus pump wavelength, top width 1.26 um",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": "sims/ln-strip-backward-phase-matching.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 3.5120752663773755,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

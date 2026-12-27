@@ -1,0 +1,193 @@
+id: stanfield2019-aln-ring-modulator
+paper:
+  citation: P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable photonics for visible wavelengths
+    and cryogenic temperatures, Opt. Express 27, 28588 (2019), arXiv:1908.09746
+  doi: 10.1364/OE.27.028588
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: arXiv p.1-12; Figs. 2 and 4 and Table 1 viewed as images
+engine:
+  readiness: now
+  missing:
+  - only the mechanical eigenfrequency is asked; layers are isotropic
+  closest_sim: sims/gaas-microdisk-om.yaml
+physics:
+- elastic
+couplings: []
+dimension: axisymmetric
+study: eigen (mechanical), axisymmetric, azimuthal order 0
+geometry:
+- name: disk radius R
+  value: 20.4
+  unit: um
+  kind: designed
+  locator: Table 1; Fig. 9 caption gives 40.8 um diameter
+- name: ring outer radius
+  value: 19.8
+  unit: um
+  kind: designed
+  locator: p.9
+- name: ring core
+  value: 800 x 285
+  unit: nm
+  kind: designed
+  locator: Fig. 7, Table 1
+- name: oxide over core (only on the ring mesa)
+  value: 0.46
+  unit: um
+  kind: designed
+  locator: Table 1 a
+- name: oxide under core (only on the ring mesa)
+  value: 0.75
+  unit: um
+  kind: designed
+  locator: Table 1 c
+- name: mesa edge inside / outside the core
+  value: 0.500 / 0.600
+  unit: um
+  kind: designed
+  locator: Table 1 d, e; Fig. 2b
+- name: top Al, over the whole disk
+  value: 0.2
+  unit: um
+  kind: designed
+  locator: Table 1 f
+- name: AlN, over the whole disk
+  value: 0.45
+  unit: um
+  kind: designed
+  locator: Table 1 g
+- name: bottom Al, over the whole disk
+  value: 0.15
+  unit: um
+  kind: designed
+  locator: Table 1 h
+- name: oxide under Al, over the whole disk
+  value: 0.36
+  unit: um
+  kind: designed
+  locator: Table 1 i
+- name: amorphous silicon release layer
+  value: 0.2
+  unit: um
+  kind: designed
+  locator: Table 1 j
+- name: undercut
+  value: 12.4
+  unit: um
+  kind: measured
+  locator: Fig. 9 caption
+- name: central pillar diameter
+  value: 8
+  unit: um
+  kind: designed
+  locator: arXiv p.7
+- name: central via diameter
+  value: 2
+  unit: um
+  kind: designed
+  locator: arXiv p.7
+materials:
+- part: actuator
+  material: AlN film
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: materials/observations/aln.csv, source tsubouchi1985
+- part: electrodes
+  material: aluminium
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: true
+- part: cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: true
+- part: ring
+  material: Si3N4 film
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: materials/observations/si3n4-film.csv, source xu2023
+- part: release layer
+  material: amorphous silicon
+  properties_given: {}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: underside of the lowest oxide, r below 8.0 um (radius minus undercut)
+  type: fixed
+  value: '0'
+  unit: m
+  source: paper, simplified (preparer)
+  locator: Figs. 1a, 2b
+- where: all other surfaces
+  type: free
+  value: N/A
+  unit: '-'
+  source: paper
+  locator: Fig. 2b
+fitted_by_authors:
+- none
+missing:
+- input: elastic constants and density of AlN
+  assumption: 'film values of source tsubouchi1985 for a layer with its axis along the normal: E 283 GPa, nu 0.287 from C11 345, C12 125, C13 120, C33 395 GPa, free
+    normal stress (preparer); density 3260 kg/m3'
+  range: E 344 GPa, nu 0.29 from the bulk crystal values of source urban2021 (Sotnikov rows)
+- input: elastic constants and density of the nitride
+  assumption: 259 GPa, 0.255, 3159 kg/m3 (source xu2023)
+  range: E and density +-10 %
+- input: oxide
+  assumption: materials/sio2-thermal-oxide.yaml for E and nu; density 2200 kg/m3 of fused silica
+  range: E 70 to 75 GPa
+- input: aluminium
+  assumption: materials/aluminum.yaml
+  range: N/A
+- input: stress in the released stack
+  assumption: flat, zero stress
+  range: N/A
+- input: support
+  assumption: fixed at the underside for r below 8.0 um
+  range: 7.5 to 8.5 um; and with the 0.2 um silicon release layer included, silicon values as stand-in
+- input: central metal via
+  assumption: left out
+  range: N/A
+targets:
+- quantity: first mechanical eigenfrequency of the undercut disk
+  definition: lowest eigenfrequency of azimuthal order 0 whose motion is mainly out of the plane
+  unit: MHz
+  basis: measured
+  conditions: room temperature; undercut 12.4 um; found as a peak of the electro-optic response
+  locator: p.9-10, Fig. 9c
+  compute_at: withheld
+  graded: true
+  limit: 15 %
+main_run:
+- 'axisymmetric section: from the bottom oxide 0.36, Al 0.15, AlN 0.45, Al 0.2 um from r = 0 to 20.4 um; mesa from r = 18.5 to 20.4 um with oxide 0.75, nitride core
+  0.8 x 0.285 um (r = 19.0 to 19.8 um), oxide beside and 0.46 um above it'
+- fixed underside for r below 8.0 um, everything else free
+- materials as under missing
+identification: Solve at least the first six modes of azimuthal order 0. Take the lowest one whose kinetic energy is more than half in the vertical motion. Do not
+  choose by frequency.
+report_only:
+- next two modes of order 0
+- lowest modes of orders 1 and 2, if the engine can solve them
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

@@ -1,0 +1,164 @@
+{
+ "compared_at": "2026-12-26T15:20:21-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T15:20:20-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/zhu2019-aln-block-heater.key.yaml",
+  "sha256": "ae2c23a1cc5f3ed95b94446ad821fe9746465aa805e5aa8f2008ac152b04df38"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "plain",
+   "label": "No block, no trench",
+   "unit": "mW",
+   "params": {
+    "block": 0,
+    "trench": 0
+   },
+   "study": "mode",
+   "model": "sims/aln-block-heater.yaml",
+   "reference": 15.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "spread not given",
+   "uncertainty": null,
+   "simulated": 18.316699071043942,
+   "interpolated": false,
+   "error_pct": 21.302642854595646,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 12.264375000000001,
+   "simple_error_pct": -18.778973509933763,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "block",
+   "label": "Block, no trench",
+   "unit": "mW",
+   "params": {
+    "block": 1,
+    "trench": 0
+   },
+   "study": "mode",
+   "model": "sims/aln-block-heater.yaml",
+   "reference": 13.7,
+   "reference_kind": "measured",
+   "reference_uncertainty": "spread not given",
+   "uncertainty": null,
+   "simulated": 15.021689598388035,
+   "interpolated": false,
+   "error_pct": 9.647369331299528,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 12.264375000000001,
+   "simple_error_pct": -10.479014598540134,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "trench",
+   "label": "Trenches, no block",
+   "unit": "mW",
+   "params": {
+    "block": 0,
+    "trench": 1
+   },
+   "study": "mode",
+   "model": "sims/aln-block-heater.yaml",
+   "reference": 12.8,
+   "reference_kind": "measured",
+   "reference_uncertainty": "spread not given",
+   "uncertainty": null,
+   "simulated": 14.409275259774864,
+   "interpolated": false,
+   "error_pct": 12.572462966991118,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 12.264375000000001,
+   "simple_error_pct": -4.1845703124999964,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "both",
+   "label": "Block and trenches",
+   "unit": "mW",
+   "params": {
+    "block": 1,
+    "trench": 1
+   },
+   "study": "mode",
+   "model": "sims/aln-block-heater.yaml",
+   "reference": 11.5,
+   "reference_kind": "measured",
+   "reference_uncertainty": "spread not given",
+   "uncertainty": null,
+   "simulated": 12.431432773784053,
+   "interpolated": false,
+   "error_pct": 8.099415424209155,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 12.264375000000001,
+   "simple_error_pct": 6.646739130434793,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "gain_plain",
+   "label": "Power with block over power without, no trench",
+   "unit": "1",
+   "params": {},
+   "study": "mode",
+   "model": "sims/aln-block-heater.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8201089912611578,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "gain_trench",
+   "label": "Power with block over power without, with trenches",
+   "unit": "1",
+   "params": {},
+   "study": "mode",
+   "model": "sims/aln-block-heater.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8627382397564308,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

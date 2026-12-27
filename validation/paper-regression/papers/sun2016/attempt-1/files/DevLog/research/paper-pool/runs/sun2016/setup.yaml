@@ -1,0 +1,47 @@
+schema: amp-repro/0
+id: sun2016-molded-silicon-strip
+title: Molding compound on a silicon strip, change of bending on heating
+citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)'
+doi: null
+blind: DevLog/research/paper-pool/runs/blind/sun2016-emc-silicon-strip-heating.yaml
+model: sims/molded-silicon-strip-heating.yaml
+study: heating
+mesh: {levels: [2, 1, 0.5, 0.25], limit_pct: 0.05, converge: [step_102]}
+targets:
+  - id: step_102
+    label: Size of the change of the centre-to-end height, 25.5 to 102 degC
+    unit: um
+    extract: &size {kind: expr, expr: abs(end - centre), terms: {end: {kind: probe, field: u, component: 1, point: [0.015, 0]}, centre: {kind: probe, field: u, component: 1, point: [0, 0]}}}
+    key: {target: 0}
+    limit: {rel: 0.12}
+    simple: &timo 'abs(6*(a_mold - a_si)*(T_to - T_from)*(1 + t_mold/t_si)^2/((t_mold + t_si)*(3*(1 + t_mold/t_si)^2 + (1 + t_mold/t_si*E_mold/E_si)*((t_mold/t_si)^2 + t_si*E_si/(t_mold*E_mold)))))*(L/2)^2/2'
+  - {id: step_51, label: 'Same, 25.5 to 51 degC', unit: um, params: {T_to: 324.15}, extract: *size, key: {target: 1, at: 51}, limit: {rel: 0.12}, gated: false, simple: *timo}
+  - {id: step_76, label: 'Same, 25.5 to 76.5 degC', unit: um, params: {T_to: 349.65}, extract: *size, key: {target: 1, at: 76.5}, limit: {rel: 0.12}, gated: false, simple: *timo}
+  - id: signed_102
+    label: 'Height of the end above the centre after heating to 102 degC (negative: ends move to the silicon side)'
+    unit: um
+    extract: {kind: expr, expr: end - centre, terms: {end: {kind: probe, field: u, component: 1, point: [0.015, 0]}, centre: {kind: probe, field: u, component: 1, point: [0, 0]}}}
+    gated: false
+known:
+  - id: copper on aluminium 6061, thickness 1 to 3, bending in the inner half (Timoshenko 1925)
+    unit: um
+    params: {L: 60, t_mold: 1, t_si: 3, E_mold: 123.5, nu_mold: 0.35, a_mold: 1.657e-5, E_si: 68.258, nu_si: 0.33, a_si: 2.264e-5, T_from: 293.15, T_to: 313}
+    extract: {kind: expr, expr: mid - centre, terms: {mid: {kind: probe, field: u, component: 1, point: [0.015, 0]}, centre: {kind: probe, field: u, component: 1, point: [0, 0]}}}
+    exact: '-6*(a_mold - a_si)*(T_to - T_from)*(1 + t_mold/t_si)^2/((t_mold + t_si)*(3*(1 + t_mold/t_si)^2 + (1 + t_mold/t_si*E_mold/E_si)*((t_mold/t_si)^2 + t_si*E_si/(t_mold*E_mold))))*(L/4)^2/2'
+    limit: {rel: 0.001}
+vary:
+  targets: [step_102]
+  level: 0.5
+  changes:
+    - {param: nu_mold, values: [0.25]}
+    - {param: E_si, values: [130, 169]}
+    - {param: E_mold, values: [24.5, 29.3]}
+    - {id: plane strain, set: {physics.solid.settings.model: plane-strain}}
+    - {id: temperature step of 75 K, params: {T_from: 298.15, T_to: 373.15}}
+simple_formula: 'Timoshenko 1925 for two bonded strips: curvature from the thickness and stiffness ratios, height = curvature (L/2)^2/2.'
+assumptions:
+  - No measured value of this thesis is remembered.
+  - Compound on top, silicon below; the two layers cover each other fully; both faces free.
+  - Compound modulus constant at 27.7 GPa over the whole range; no viscoelastic relaxation during the heating.
+  - The simple estimate with these inputs was planned before the first solve and is computed by the command.
+  - 'Silicon at 130 and 169 GPa: ends of the usual range for (001) silicon along <100> and <110>; 112 to 169 GPa is the range in the blind file.'

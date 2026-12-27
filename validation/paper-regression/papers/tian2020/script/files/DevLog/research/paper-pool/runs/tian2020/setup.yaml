@@ -1,0 +1,69 @@
+# Thickness modes of the Al / AlN / Mo / SiO2 / Si stack of the blind file tian2020-hbar-sin-photonics.yaml.
+# Narrow 2D strip (y = film normal), zero lateral displacement on both sides: the 1D thickness-extension problem.
+# Written from the blind file and materials/ only. Every number has its origin under provenance.
+schema: amp-spec/0
+id: tian2020-hbar-blind
+title: Thickness overtones of a piezoelectric stack
+description: Nominal layer thicknesses; parallel resonances (Mo grounded, Al floating with zero net charge).
+params:
+  w: {value: 0.1, unit: um, description: strip width}
+  t_al: {value: 0.1, unit: um, description: Al thickness}
+  t_aln: {value: 1.0, unit: um, description: AlN thickness}
+  t_mo: {value: 0.1, unit: um, description: Mo thickness}
+  t_ox: {value: 5.4, unit: um, description: SiO2 thickness}
+  t_si: {value: 230, unit: um, description: Si thickness}
+  h: {value: 0.1, unit: um, description: element size}
+  f_shift: {value: 3.0e9, unit: Hz, description: eigen search shift (swept by run.ts)}
+geometry:
+  dim: 2
+  features:
+    - {id: si, type: rect, settings: {size: ["w", "t_si"], center: ["0 um", "-t_si/2"]}}
+    - {id: ox, type: rect, settings: {size: ["w", "t_ox"], center: ["0 um", "t_ox/2"]}}
+    - {id: mo, type: rect, settings: {size: ["w", "t_mo"], center: ["0 um", "t_ox + t_mo/2"]}}
+    - {id: aln, type: rect, settings: {size: ["w", "t_aln"], center: ["0 um", "t_ox + t_mo + t_aln/2"]}}
+    - {id: al, type: rect, settings: {size: ["w", "t_al"], center: ["0 um", "t_ox + t_mo + t_aln + t_al/2"]}}
+materials:
+  - {id: Si, ref: materials/silicon, select: ["dom:si"]}
+  - {id: Ox, ref: materials/sio2-thermal-oxide, override: {rho: {value: 2200, unit: kg/m^3}}, select: ["dom:ox"]}
+  - id: Mo
+    override:
+      rho: {value: 10200, unit: kg/m^3}
+      C: {symmetry: cubic, unit: GPa, components: {C11: 449.172, C12: 200, C44: 124.586}}
+    select: ["dom:mo"]
+  - id: AlN
+    override:
+      rho: {value: 3300, unit: kg/m^3}
+      C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 376.747, C12: 120, C13: 120, C33: 376.747, C44: 120}}
+      e_piezo: {symmetry: hexagonal-6mm, unit: C/m^2, components: {e15: 0, e31: 0, e33: 1.55}}
+      eps_r: {symmetry: uniaxial, unit: "1", components: {perp: 10.3601, par: 10.3601}}
+    select: ["dom:aln"]
+  - {id: Al, ref: materials/aluminum, select: ["dom:al"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:si", "dom:ox", "dom:mo", "dom:aln", "dom:al"]
+    settings: {model: plane-strain}
+    bcs:
+      - {id: side_l, type: roller, select: ["bnd:si.left", "bnd:ox.left", "bnd:mo.left", "bnd:aln.left", "bnd:al.left"]}
+      - {id: side_r, type: roller, select: ["bnd:si.right", "bnd:ox.right", "bnd:mo.right", "bnd:aln.right", "bnd:al.right"]}
+      - {id: free_faces, type: free, select: ["bnd:si.bottom", "bnd:al.top"]}
+  - id: es
+    type: electrostatics
+    select: ["dom:aln"]
+    bcs:
+      - {id: gnd, type: ground, select: ["bnd:aln.bottom"]}
+      - {id: top, type: terminal, select: ["bnd:aln.top"]}
+      - {id: outer, type: zero-charge, select: ["bnd:aln.left", "bnd:aln.right"]}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: AlN, cut: z, propagation: x}]}}
+mesh:
+  size: {hmax: "h"}
+studies:
+  - {id: eig, type: eigen, physics: [solid, es], settings: {nModes: 36, shift: "f_shift"}}
+provenance:
+  values:
+    params.t_al: {basis: paper, source: "blind file: geometry, nominal", date: 2026-12-26}
+    params.t_aln: {basis: paper, source: "blind file: geometry, nominal", date: 2026-12-26}
+    params.t_mo: {basis: paper, source: "blind file: geometry, nominal", date: 2026-12-26}
+    params.t_ox: {basis: paper, source: "blind file: geometry, nominal", date: 2026-12-26}
+    params.t_si: {basis: paper, source: "blind file: geometry, nominal", date: 2026-12-26}

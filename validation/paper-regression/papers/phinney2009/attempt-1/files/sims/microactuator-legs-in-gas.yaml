@@ -1,0 +1,129 @@
+# Heated polysilicon legs of a thermal microactuator over a 2 um gas gap: heat loss through the gas.
+# L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, "Thermomechanical Measurements on Thermal Microactuators",
+# Sandia report SAND2009-0521 (2009), doi 10.2172/976937.
+# One quarter of the device: one of four legs and a quarter of the shuttle between them. x runs across the legs (0 = middle of the leg; the mirror plane between the
+# two legs of a side is at -d_leg/2), y is the height above the substrate, z runs along the leg (0 = middle of the shuttle, the anchor is at the end).
+# Study no_gas: vacuum, the legs lose heat to the anchors only. Study with_gas: the same heat with gas at 630 Torr around the legs.
+# The conductivity of the polysilicon is not known. It follows from the measured heat and mean leg temperature without gas; for a
+# straight leg heated evenly the exact relation is k = P L / (12 A dT), with four legs of section A.
+# Assumed: air in place of nitrogen, one gas conductivity at the mean gas temperature, constant conductivity of the polysilicon,
+# straight legs (the 3.5 um offset over 300 um is left out), heat evenly in the legs and none in the shuttle, substrate surface and
+# anchors at one temperature, films on the substrate left out, no radiation, gas as a solid that conducts.
+schema: amp-spec/0
+id: microactuator-legs-in-gas
+title: Legs of a thermal microactuator in vacuum and in gas
+description: Temperature along the heated legs of a polysilicon microactuator without gas and with gas at 630 Torr; compared with the measured heat, peak temperature and its position.
+params:
+  L_leg: {value: 300, unit: um, description: leg length from shuttle to anchor}
+  w_flange: {value: 4, unit: um, description: drawn width of the upper and lower part of the leg}
+  w_web: {value: 2, unit: um, description: drawn width of the middle part of the leg}
+  edge: {value: 0.1, unit: um, description: width lost on each side of the leg}
+  t_top: {value: 2.5, unit: um, description: thickness of the upper part}
+  t_web: {value: 2.0, unit: um, description: thickness of the middle part}
+  t_low: {value: 2.25, unit: um, description: thickness of the lower part}
+  gap: {value: 2.0, unit: um, description: gas gap between leg and substrate}
+  d_leg: {value: 80, unit: um, description: distance between the two legs of one side}
+  w_sh: {value: 10, unit: um, description: shuttle width (along the legs)}
+  l_sh: {value: 100, unit: um, description: shuttle length (across the legs)}
+  g_out: {value: 50, unit: um, description: gas above the legs and beside the shuttle}
+  P0: {value: 8.245, unit: mW, description: heat of all four legs}
+  dT_mean: {value: 159.15, unit: K, description: mean leg temperature above the substrate without gas (186 C over 300 K)}
+  T_sub: {value: 300, unit: K, description: substrate and anchor temperature}
+  T_gas: {value: 379.575, unit: K, description: temperature at which the gas conductivity is taken}
+  A_leg: {value: '(w_flange - 2*edge)*(t_top + t_low) + (w_web - 2*edge)*t_web', description: section of one leg}
+  k_poly: {value: 'P0*L_leg/(12*A_leg*dT_mean)', description: conductivity of the polysilicon from the vacuum case}
+geometry:
+  dim: 3
+  features:
+    - {id: box_s, type: rect, settings: {size: [l_sh/2 + g_out, gap + t_low + t_web + t_top + g_out], center: [(l_sh/2 + g_out)/2 - d_leg/2, (gap + t_low + t_web + t_top + g_out)/2]}}
+    - {id: box_l, type: rect, settings: {size: [l_sh/2 + g_out, gap + t_low + t_web + t_top + g_out], center: [(l_sh/2 + g_out)/2 - d_leg/2, (gap + t_low + t_web + t_top + g_out)/2]}}
+    - {id: shuttle, type: rect, settings: {size: [l_sh/2, t_low + t_web + t_top], center: [l_sh/4 - d_leg/2, gap + (t_low + t_web + t_top)/2]}}
+    - id: leg
+      type: polygon
+      settings:
+        points: [[-w_flange/2 + edge, gap], [w_flange/2 - edge, gap], [w_flange/2 - edge, gap + t_low],
+          [w_web/2 - edge, gap + t_low], [w_web/2 - edge, gap + t_low + t_web], [w_flange/2 - edge, gap + t_low + t_web],
+          [w_flange/2 - edge, gap + t_low + t_web + t_top], [-w_flange/2 + edge, gap + t_low + t_web + t_top], [-w_flange/2 + edge, gap + t_low + t_web],
+          [-w_web/2 + edge, gap + t_low + t_web], [-w_web/2 + edge, gap + t_low], [-w_flange/2 + edge, gap + t_low]]
+    - {id: gas_s, type: difference, settings: {base: box_s, tools: [shuttle], keepTools: true}}
+    - {id: gas_l, type: difference, settings: {base: box_l, tools: [leg], keepTools: true}}
+    - id: device
+      type: extrude
+      settings:
+        layers:
+          - {id: mid, thickness: w_sh/2, sketch: [shuttle, gas_s], nz: 1}
+          - {id: span, thickness: L_leg, sketch: [leg, gas_l], nz: 12}
+materials:
+  - {id: polysilicon, override: {k: k_poly}, select: ['dom:leg', 'dom:shuttle']}
+  - {id: gas_air, ref: materials/air, T: T_gas, select: ['dom:gas_s', 'dom:gas_l']}
+physics:
+  - id: vac
+    type: heat
+    select: ['dom:leg', 'dom:shuttle']
+    bcs:
+      - {id: heat_vac, type: heat-source, select: ['dom:leg'], settings: {Q: 'P0/(4*A_leg*L_leg)'}}
+      - {id: anchor_vac, type: temperature, select: ['bnd:leg.span.top'], settings: {T: T_sub}}
+  - id: air
+    type: heat
+    select: ['dom:device']
+    bcs:
+      - {id: heat_air, type: heat-source, select: ['dom:leg'], settings: {Q: 'P0/(4*A_leg*L_leg)'}}
+      - {id: anchor_air, type: temperature, select: ['bnd:leg.span.top'], settings: {T: T_sub}}
+      - {id: substrate, type: temperature, select: ['bnd:box_s.bottom', 'bnd:box_l.bottom'], settings: {T: T_sub}}
+mesh:
+  size: {hmax: 15 um, grading: 0.4}
+  refine:
+    - {select: ['dom:leg'], h: 1.8 um}
+studies:
+  - {id: with_gas, type: stationary, physics: [air], settings: {solver: auto}}
+  - {id: no_gas, type: stationary, physics: [vac], settings: {solver: auto}}
+results:
+  datasets:
+    - {id: sol_gas, type: solution, data: with_gas}
+    - {id: sol_vac, type: solution, data: no_gas}
+    - {id: leg_gas, type: cutline, data: sol_gas, from: [0 um, gap + t_low + t_web/2, w_sh/2], to: [0 um, gap + t_low + t_web/2, w_sh/2 + L_leg], n: 301}
+    - {id: leg_vac, type: cutline, data: sol_vac, from: [0 um, gap + t_low + t_web/2, w_sh/2], to: [0 um, gap + t_low + t_web/2, w_sh/2 + L_leg], n: 301}
+  evaluations:
+    - id: ev_gas
+      data: sol_gas
+      items:
+        - {id: rise_gas, type: average, expr: air.T - T_sub, unit: K, over: ['dom:leg'], label: mean rise of the leg in gas at the heat of the vacuum case}
+        - {id: heat_ratio, type: average, expr: '(air.T - T_sub)/dT_mean', unit: '1', over: ['dom:leg'], label: heat needed in vacuum over heat needed in gas for the same mean leg temperature}
+    - id: ev_vac
+      data: sol_vac
+      items:
+        - {id: rise_vac, type: average, expr: vac.T - T_sub, unit: K, over: ['dom:leg'], label: mean rise of the leg without gas}
+  tables:
+    - {id: tbl_gas, from: ev_gas}
+    - {id: tbl_vac, from: ev_vac}
+  plots:
+    - id: T_leg
+      type: plot1d
+      items:
+        - {id: T_leg_gas, type: linegraph, data: leg_gas, x: arc, expr: air.T, unit: degC}
+        - {id: T_leg_vac, type: linegraph, data: leg_vac, x: arc, expr: vac.T, unit: degC}
+    - id: T_gas_map
+      type: plot3d
+      data: sol_gas
+      items:
+        - {id: T_vol, type: volume, expr: air.T, unit: degC}
+provenance:
+  values:
+    params.L_leg: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.w_flange: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.w_web: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.edge: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009): 0.10 to 0.15 um per side in the authors' thermal model", date: '2026-12-26'}
+    params.t_top: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.t_web: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.t_low: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.gap: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.12 Table 1", date: '2026-12-26'}
+    params.d_leg: {basis: figure_digitized, source: "Phinney et al., SAND2009-0521 (2009), Fig. 2, p.11, 80 to 86 um", date: '2026-12-26'}
+    params.w_sh: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.10", date: '2026-12-26'}
+    params.l_sh: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.10", date: '2026-12-26'}
+    params.g_out: {basis: user, source: "modelling choice", date: '2026-12-26'}
+    params.P0: {basis: measured, source: "Phinney et al., SAND2009-0521 (2009), p.22 Table 3, 0.05 Torr", date: '2026-12-26'}
+    params.dT_mean: {basis: derived, source: "Phinney et al., SAND2009-0521 (2009), p.22 Table 3: 186 C at 0.05 Torr, over 300 K", date: '2026-12-26'}
+    params.T_sub: {basis: paper_model_input, source: "Phinney et al., SAND2009-0521 (2009), p.18: 300 to 310 K", date: '2026-12-26'}
+    params.T_gas: {basis: derived, source: "mean of 186 C and 300 K", date: '2026-12-26'}
+    params.A_leg: {basis: derived, source: "sum of the three parts of the leg", date: '2026-12-26'}
+    params.k_poly: {basis: derived, source: "exact for a straight leg heated evenly with no heat into the shuttle; not a measured conductivity", date: '2026-12-26'}

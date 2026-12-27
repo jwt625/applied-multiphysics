@@ -1,0 +1,365 @@
+schema: amp-repro/0
+id: wei2023-heater-maps
+title: Chip with two heater maps, cooled by an array of water jets
+citation: T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023)
+doi: 10.48550/arXiv.2310.11663
+blind: DevLog/research/paper-pool/runs/blind/wei2023-hot-spot-maps-array-cooler.yaml
+model: sims/chip-heater-maps-jet-cooled.yaml
+study: steady1
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [outer, inner, m1_c2, m1_c32, m1_c7, m1_c27]}
+# Points are the centres of the 0.24 mm cells on the chip diagonal, from the top left corner, on the front face, in m.
+targets:
+  - id: outer
+    label: Map 1, mean of the outer heated cells 2 and 32
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0004, 0.0076, 0.0002], [0.0076, 0.0004, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    key: {target: 0}
+    limit: {rel: 0.15}
+    simple: 'P_map1/a_chip^2/h_cool + P_map1/a_chip^2*t_chip/k_si'
+  - id: inner
+    label: Map 1, mean of the inner heated cells 7 and 27
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0016, 0.0064, 0.0002], [0.0064, 0.0016, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    key: {target: 1}
+    limit: {rel: 0.15}
+    simple: 'P_map1/a_chip^2/h_cool + P_map1/a_chip^2*t_chip/k_si'
+  - id: m1_c1
+    label: Map 1, diagonal cell 1
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00016, 0.00784, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c2
+    label: Map 1, diagonal cell 2
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0004, 0.0076, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c3
+    label: Map 1, diagonal cell 3
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00064, 0.00736, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c4
+    label: Map 1, diagonal cell 4
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00088, 0.00712, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c5
+    label: Map 1, diagonal cell 5
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00112, 0.00688, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c6
+    label: Map 1, diagonal cell 6
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00136, 0.00664, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c7
+    label: Map 1, diagonal cell 7
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0016, 0.0064, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c8
+    label: Map 1, diagonal cell 8
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00184, 0.00616, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c9
+    label: Map 1, diagonal cell 9
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00208, 0.00592, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c10
+    label: Map 1, diagonal cell 10
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00232, 0.00568, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c11
+    label: Map 1, diagonal cell 11
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00256, 0.00544, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c12
+    label: Map 1, diagonal cell 12
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0028, 0.0052, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c13
+    label: Map 1, diagonal cell 13
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00304, 0.00496, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c14
+    label: Map 1, diagonal cell 14
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00328, 0.00472, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c15
+    label: Map 1, diagonal cell 15
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00352, 0.00448, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c16
+    label: Map 1, diagonal cell 16
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00376, 0.00424, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c18
+    label: Map 1, diagonal cell 18
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00424, 0.00376, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c19
+    label: Map 1, diagonal cell 19
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00448, 0.00352, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c20
+    label: Map 1, diagonal cell 20
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00472, 0.00328, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c21
+    label: Map 1, diagonal cell 21
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00496, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c22
+    label: Map 1, diagonal cell 22
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0052, 0.0028, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c23
+    label: Map 1, diagonal cell 23
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00544, 0.00256, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c24
+    label: Map 1, diagonal cell 24
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00568, 0.00232, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c25
+    label: Map 1, diagonal cell 25
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00592, 0.00208, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c26
+    label: Map 1, diagonal cell 26
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00616, 0.00184, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c27
+    label: Map 1, diagonal cell 27
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0064, 0.0016, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c28
+    label: Map 1, diagonal cell 28
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00664, 0.00136, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c29
+    label: Map 1, diagonal cell 29
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00688, 0.00112, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c30
+    label: Map 1, diagonal cell 30
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00712, 0.00088, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c31
+    label: Map 1, diagonal cell 31
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00736, 0.00064, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m1_c32
+    label: Map 1, diagonal cell 32
+    unit: K
+    study: steady1
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0076, 0.0004, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c1
+    label: Map 2, diagonal cell 1
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00016, 0.00784, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c2
+    label: Map 2, diagonal cell 2
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0004, 0.0076, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c3
+    label: Map 2, diagonal cell 3
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00064, 0.00736, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c4
+    label: Map 2, diagonal cell 4
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00088, 0.00712, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c5
+    label: Map 2, diagonal cell 5
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00112, 0.00688, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c6
+    label: Map 2, diagonal cell 6
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00136, 0.00664, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c7
+    label: Map 2, diagonal cell 7
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0016, 0.0064, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c8
+    label: Map 2, diagonal cell 8
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00184, 0.00616, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c9
+    label: Map 2, diagonal cell 9
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00208, 0.00592, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c10
+    label: Map 2, diagonal cell 10
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00232, 0.00568, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c11
+    label: Map 2, diagonal cell 11
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00256, 0.00544, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c12
+    label: Map 2, diagonal cell 12
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0028, 0.0052, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c13
+    label: Map 2, diagonal cell 13
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00304, 0.00496, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c14
+    label: Map 2, diagonal cell 14
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00328, 0.00472, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c15
+    label: Map 2, diagonal cell 15
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00352, 0.00448, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c16
+    label: Map 2, diagonal cell 16
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00376, 0.00424, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c18
+    label: Map 2, diagonal cell 18
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00424, 0.00376, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c19
+    label: Map 2, diagonal cell 19
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00448, 0.00352, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c20
+    label: Map 2, diagonal cell 20
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00472, 0.00328, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c21
+    label: Map 2, diagonal cell 21
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00496, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c22
+    label: Map 2, diagonal cell 22
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0052, 0.0028, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c23
+    label: Map 2, diagonal cell 23
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00544, 0.00256, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c24
+    label: Map 2, diagonal cell 24
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00568, 0.00232, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c25
+    label: Map 2, diagonal cell 25
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00592, 0.00208, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c26
+    label: Map 2, diagonal cell 26
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00616, 0.00184, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c27
+    label: Map 2, diagonal cell 27
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0064, 0.0016, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c28
+    label: Map 2, diagonal cell 28
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00664, 0.00136, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c29
+    label: Map 2, diagonal cell 29
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00688, 0.00112, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c30
+    label: Map 2, diagonal cell 30
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00712, 0.00088, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c31
+    label: Map 2, diagonal cell 31
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.00736, 0.00064, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: m2_c32
+    label: Map 2, diagonal cell 32
+    unit: K
+    study: steady2
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0076, 0.0004, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+known:
+  - id: heat flux with a cosine pattern of 2 mm period on the whole front face
+    unit: K
+    set:
+      physics.map1.bcs.heaters1: {id: heaters1, type: heat-flux, select: ['bnd:chip.top'], settings: {q: 'if(1 > 0, 1e5[W/m^2]*(1 + cos(8*pi*x/a_chip)*cos(8*pi*y/a_chip)), 0[W/m^2])'}}
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: max, points: [[0.004, 0.004, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    # slab with convection below: each cosine term of wave number K has the rise q/(k K) (k K/h + th)/(k K/h th + 1), th = tanh(K t)
+    exact: '1e5[W/m^2]*(1/h_cool + t_chip/k_si) + 1e5[W/m^2]/(k_si*(8*sqrt(2)*pi/a_chip))*(k_si*(8*sqrt(2)*pi/a_chip)/h_cool + (1 - exp(-2*8*sqrt(2)*pi*t_chip/a_chip))/(1 + exp(-2*8*sqrt(2)*pi*t_chip/a_chip)))/(k_si*(8*sqrt(2)*pi/a_chip)/h_cool*(1 - exp(-2*8*sqrt(2)*pi*t_chip/a_chip))/(1 + exp(-2*8*sqrt(2)*pi*t_chip/a_chip)) + 1)'
+    limit: {rel: 0.002}
+vary:
+  targets: [outer, inner, m2_c5, m2_c7, m2_c14, m2_c22, m2_c29]
+  level: 0.5
+  changes:
+    - {param: h_cool, values: ['6.17e4[W/(m^2*K)]']}
+    - {param: k_si, values: ['150[W/(m*K)]']}
+    - {id: map 2 with 75 W/cm2 on the 104 cells, params: {P_map2: '75[W/cm^2]*104*(0.24[mm])^2'}}
+    - id: heat of map 1 only in two strips of 0.2 by 0.1 mm per cell
+      set:
+        physics.map1.bcs.heaters1.settings.q: 'if(cos(2*pi*(x - margin - p_cell/2)/p_cell) > cos(pi*0.2/0.24) && cos(2*pi*(y - margin - p_cell/4)/(p_cell/2)) > cos(pi*0.1/0.12), P_map1/(72*2*0.2[mm]*0.1[mm]), 0[W/m^2])'
+simple_formula: Heat spread evenly over the whole chip, P/A (1/h + t/k); no hot spots.
+assumptions:
+  - Uniform heat transfer coefficient, 5.7e4 W/(m2 K), measured in the thesis with uniform power on the same cooler; the jets and the flow are not solved
+  - The coefficient holds at the back face, with the silicon already subtracted
+  - Heat uniform over each heated cell; 4.1 W over the 72 cells of map 1, 5.5 W over the 104 cells drawn for map 2 (the text states 127 cells)
+  - Insulated edges and front face; no heat through the package
+  - A sensor reads the temperature at the centre of its cell on the front face
+  - Whole chip solved, although map 1 has two mirror planes; its mirror cells are used as a check
+  - No measured value was known to the runner before the run

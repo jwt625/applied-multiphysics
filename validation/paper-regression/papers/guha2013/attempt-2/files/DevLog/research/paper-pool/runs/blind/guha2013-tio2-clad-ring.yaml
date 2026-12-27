@@ -1,0 +1,130 @@
+id: guha2013-tio2-clad-ring
+paper:
+  citation: B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013) (title withheld)
+  doi: 10.1364/OE.21.026557
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 26557-26563 (text), 26561 page image
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- waveguide modes
+couplings:
+- thermo-optic
+dimension: 2D
+study: mode analysis at two temperatures, swept over width and polarization
+geometry:
+- name: silicon thickness
+  value: 220
+  unit: nm
+  kind: designed
+  locator: p.26560
+- name: silicon width
+  value: 150, 200, 250, 350, 450
+  unit: nm
+  kind: designed
+  locator: Fig. 3a p.26561
+- name: titanium oxide thickness
+  value: 200
+  unit: nm
+  kind: designed
+  locator: p.26560, Fig. 3 caption
+materials:
+- part: core
+  material: silicon
+  properties_given: dn/dT 1.8e-4 1/K
+  properties_needed:
+  - n
+  in_repo: true
+- part: cladding
+  material: sputtered amorphous titanium oxide
+  properties_given: n 2.35 (measured), dn/dT -1e-4 1/K (literature value quoted by the authors)
+  properties_needed: []
+  in_repo: false
+- part: lower cladding
+  material: silicon dioxide
+  properties_given: dn/dT about 1e-5 1/K
+  properties_needed:
+  - n
+  in_repo: true
+boundary_conditions:
+- where: whole cross-section
+  type: uniform temperature change
+  value: 20 to 30
+  unit: degC
+  source: paper
+  locator: p.26561
+- where: above the oxide coating
+  type: air (index 1.0)
+  value: 1.0
+  unit: n
+  source: paper
+  locator: Fig. 2a inset
+fitted_by_authors:
+- none
+missing:
+- input: coating dn/dT
+  assumption: -1e-4 1/K
+  range: -0.7e-4 to -1.5e-4 (assumed)
+- input: actual widths
+  assumption: nominal
+  range: +-10 nm (assumed)
+- input: coating shape over the ridge
+  assumption: 200 nm thick on the top, on the sides and on the oxide beside the ridge
+  range: flat top
+- input: buried oxide thickness
+  assumption: 2 um with a conducting wall below; not stated
+  range: 3 um
+- input: coating dispersion
+  assumption: none
+  range: N/A
+- input: wavelength of the measured resonances
+  assumption: 1550 nm for all widths
+  range: 1540 and 1610 nm; the spectra shown do not lie exactly at 1550 nm (second reader)
+targets:
+- quantity: resonance drift TE
+  definition: (wavelength / group index) x d(neff)/dT, with sign, rows [width, drift]
+  unit: nm, nm/K
+  basis: measured
+  conditions: 1550 nm
+  locator: Fig. 3a p.26561, measured points
+  compute_at:
+  - 150
+  - 200
+  - 250
+  - 450
+  graded: true
+  limit: 0.02 nm/K at 450 nm; 0.03 nm/K at 150 to 250 nm
+- quantity: resonance drift TM
+  definition: as above
+  unit: nm, nm/K
+  basis: measured
+  conditions: 1550 nm
+  locator: Fig. 3a p.26561, measured points
+  compute_at:
+  - 150
+  - 200
+  - 250
+  - 350
+  - 450
+  graded: true
+  limit: 0.01 nm/K at 450 nm; other widths report only
+main_run:
+- silicon 220 nm high, vertical walls, on oxide, conformal 200 nm coating, air above
+- 'neff at 20 and 30 degC (change of each index: silicon 1.8e-4, oxide 1e-5, coating -1e-4 1/K) and group index from three wavelengths around 1550 nm with library
+  dispersion of silicon and oxide'
+- ring bending ignored (preparer)
+identification: 'Fundamental TE and TM: more than half of the electric energy in the horizontal or vertical component at 450 nm width; follow by overlap to smaller
+  widths.'
+report_only:
+- share of the change from silicon, coating and oxide
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

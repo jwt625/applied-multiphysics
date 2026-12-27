@@ -1,0 +1,133 @@
+{
+ "finished_at": "2026-12-26T15:37:15-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 12,
+ "solve_seconds": 60.6,
+ "peak_mb": 807,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.Si (materials/silicon): library values at T = 300 K (material temperature)",
+  "electro-optic: Pockels materials LN; other materials have no r_eo (no linear EO effect); V_t = 1 V (terminal 'sig_t' at 1 V, other terminals and ground at 0 V)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2203 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: VpiL = lambda / (2 |dn_A/dV - dn_B/dV|), V = full terminal voltage V_t; arm B: mirror image of arm A about x = 0 m, field-resolved; VpiLsingle = lambda / (2 |dn_A/dV|)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2545 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2403 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2668 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "mesh: hFactor 1.4 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2204 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2206 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2547 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2405 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2672 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "VpiL_3um_738nm_clamped",
+   "unit": "V*cm",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    110164,
+    122464,
+    179656
+   ],
+   "values": [
+    0.6143699473202058,
+    0.6145721573895913,
+    0.6153724164098855
+   ],
+   "last_change_pct": 0.1302140050882583,
+   "last_change": 0.0008002590202942361,
+   "limit_abs": null,
+   "order": 4.42732221199046,
+   "extrapolated": 0.6156053453417362,
+   "pass": true
+  },
+  {
+   "id": "VpiL_3um_738nm_unclamped",
+   "unit": "V*cm",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    110164,
+    122464,
+    179656
+   ],
+   "values": [
+    0.5854295019994687,
+    0.5856778803026201,
+    0.586461785876318
+   ],
+   "last_change_pct": 0.13384585623976708,
+   "last_change": 0.0007839055736978962,
+   "limit_abs": null,
+   "order": 3.724357206213576,
+   "extrapolated": 0.5867751814220136,
+   "pass": true
+  },
+  {
+   "id": "VpiL_2p5um_738nm_clamped",
+   "unit": "V*cm",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    110164,
+    122464,
+    179656
+   ],
+   "values": [
+    0.49876421207236804,
+    0.49910547743159384,
+    0.49979431088880705
+   ],
+   "last_change_pct": 0.1380136040097124,
+   "last_change": 0.0006888334572132115,
+   "limit_abs": null,
+   "order": 2.340311674836364,
+   "extrapolated": 0.5003694004276346,
+   "pass": true
+  },
+  {
+   "id": "VpiL_3um_532nm_clamped",
+   "unit": "V*cm",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    110164,
+    122464,
+    179656
+   ],
+   "values": [
+    0.4075701396310369,
+    0.4075193059890715,
+    0.40796519880040816
+   ],
+   "last_change_pct": 0.10941636501231589,
+   "last_change": 0.0004458928113366678,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

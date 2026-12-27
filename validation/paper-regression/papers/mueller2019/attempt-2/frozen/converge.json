@@ -1,0 +1,1296 @@
+{
+ "finished_at": "2026-12-26T15:08:24-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 299.1,
+ "peak_mb": 1749,
+ "hook_used": [
+  "extract dip_S182_60_0p75",
+  "extract dip_S182_60_1p0",
+  "extract dip_S182_75_0p75",
+  "extract dip_S182_75_1p0",
+  "extract dip_S182_90_0p75",
+  "extract dip_S182_90_1p0",
+  "extract dip_S182_105_0p75",
+  "extract dip_S182_105_1p0",
+  "extract dip_S182_120_0p75",
+  "extract dip_S182_120_1p0",
+  "extract dip_S182_135_0p75",
+  "extract dip_S182_135_1p0",
+  "extract dip_S184_60_0p75",
+  "extract dip_S184_60_1p0",
+  "extract dip_S184_75_0p75",
+  "extract dip_S184_75_1p0",
+  "extract dip_S184_90_0p75",
+  "extract dip_S184_90_1p0",
+  "extract dip_S184_105_0p75",
+  "extract dip_S184_105_1p0",
+  "extract dip_S184_120_0p75",
+  "extract dip_S184_120_1p0",
+  "extract dip_S184_135_0p75",
+  "extract dip_S184_135_1p0",
+  "extract nu_S182_60",
+  "extract alpha_S182_60",
+  "extract nu_S182_75",
+  "extract alpha_S182_75",
+  "extract nu_S182_90",
+  "extract alpha_S182_90",
+  "extract nu_S182_105",
+  "extract alpha_S182_105",
+  "extract nu_S182_120",
+  "extract alpha_S182_120",
+  "extract nu_S182_135",
+  "extract alpha_S182_135",
+  "extract nu_S184_60",
+  "extract alpha_S184_60",
+  "extract nu_S184_75",
+  "extract alpha_S184_75",
+  "extract nu_S184_90",
+  "extract alpha_S184_90",
+  "extract nu_S184_105",
+  "extract alpha_S184_105",
+  "extract nu_S184_120",
+  "extract alpha_S184_120",
+  "extract nu_S184_135",
+  "extract alpha_S184_135",
+  "extract interp"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "dip_S182_60_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    29.529032326497354,
+    29.498662330567775,
+    29.493826782548823
+   ],
+   "last_change_pct": -0.016392431510159344,
+   "last_change": -0.004835548018952807,
+   "limit_abs": null,
+   "order": 2.650895408556495,
+   "extrapolated": 29.492911057849177,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_60_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    42.093821267493,
+    42.100112673810905,
+    42.106605485231285
+   ],
+   "last_change_pct": 0.015422313642443619,
+   "last_change": 0.006492811420379496,
+   "limit_abs": null,
+   "order": 0.045460769063157234,
+   "extrapolated": 42.309425147144424,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_75_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    41.273122884968046,
+    41.22944618382655,
+    41.22220675644551
+   ],
+   "last_change_pct": -0.017558876121614997,
+   "last_change": -0.00723942738104455,
+   "limit_abs": null,
+   "order": 2.5929164013354846,
+   "extrapolated": 41.22076841313942,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_75_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    58.83509620842377,
+    58.842136988000476,
+    58.85052522758873
+   ],
+   "last_change_pct": 0.014255497875548251,
+   "last_change": 0.008388239588256852,
+   "limit_abs": null,
+   "order": 0.2526328915306344,
+   "extrapolated": 58.8943556533314,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_90_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    51.80162149273349,
+    51.74742378039675,
+    51.73858070949209
+   ],
+   "last_change_pct": -0.017088910439655436,
+   "last_change": -0.008843070904660522,
+   "limit_abs": null,
+   "order": 2.6156125955116765,
+   "extrapolated": 51.73685652205381,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_90_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    73.84353717967292,
+    73.85325976212165,
+    73.86413510742454
+   ],
+   "last_change_pct": 0.01472561311162135,
+   "last_change": 0.01087534530289247,
+   "limit_abs": null,
+   "order": 0.16164973961206586,
+   "extrapolated": 73.95585947292098,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_105_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    61.58230908934947,
+    61.52141765440033,
+    61.51229096948075
+   ],
+   "last_change_pct": -0.014834971734312141,
+   "last_change": -0.00912668491957902,
+   "limit_abs": null,
+   "order": 2.7380764802628224,
+   "extrapolated": 61.5106818362854,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_105_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    87.78596885210278,
+    87.8025785060654,
+    87.8174876201117
+   ],
+   "last_change_pct": 0.01698026903078631,
+   "last_change": 0.01490911404630424,
+   "limit_abs": null,
+   "order": 0.15582748722239104,
+   "extrapolated": 87.94820003651154,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_120_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    73.7186457286083,
+    73.64800619518718,
+    73.6379630492698
+   ],
+   "last_change_pct": -0.013636684054640913,
+   "last_change": -0.010043145917379093,
+   "limit_abs": null,
+   "order": 2.8142645637056054,
+   "extrapolated": 73.63629851473114,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_120_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    105.0863930477401,
+    105.10949019565419,
+    105.12859798471155
+   ],
+   "last_change_pct": 0.01817893800244441,
+   "last_change": 0.019107789057358104,
+   "limit_abs": null,
+   "order": 0.2735538603157216,
+   "extrapolated": 105.22011835572174,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_135_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    79.03358665993353,
+    78.952301808209,
+    78.93935991409745
+   ],
+   "last_change_pct": -0.016392041542989677,
+   "last_change": -0.01294189411154889,
+   "limit_abs": null,
+   "order": 2.6509377376739,
+   "extrapolated": 78.93690914771209,
+   "pass": true
+  },
+  {
+   "id": "dip_S182_135_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    112.6628747670475,
+    112.67971288785253,
+    112.69709114619938
+   ],
+   "last_change_pct": 0.015422703787093539,
+   "last_change": 0.01737825834685225,
+   "limit_abs": null,
+   "order": 0.04555236473781739,
+   "extrapolated": 113.23883688829304,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_60_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    30.512640925726902,
+    30.5052595278069,
+    30.507544089817962
+   ],
+   "last_change_pct": 0.007489075806677015,
+   "last_change": 0.002284562011062974,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_60_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    43.371818483653726,
+    43.381877108375704,
+    43.389076091245414
+   ],
+   "last_change_pct": 0.01659444761168416,
+   "last_change": 0.00719898286970988,
+   "limit_abs": null,
+   "order": 0.48256807385743866,
+   "extrapolated": 43.40719911399991,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_75_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    42.49238363577848,
+    42.471338181240576,
+    42.47313748374815
+   ],
+   "last_change_pct": 0.004236510043287289,
+   "last_change": 0.0017993025075710989,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_75_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    60.543813211488946,
+    60.55552416517214,
+    60.56578361713192
+   ],
+   "last_change_pct": 0.016942223027904824,
+   "last_change": 0.01025945195978295,
+   "limit_abs": null,
+   "order": 0.19090489969525187,
+   "extrapolated": 60.63829910424268,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_90_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    53.87598724062401,
+    53.8181194711663,
+    53.808335062224636
+   ],
+   "last_change_pct": -0.018180510649212778,
+   "last_change": -0.009784408941662548,
+   "limit_abs": null,
+   "order": 2.5642034277587107,
+   "extrapolated": 53.8063440479255,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_90_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    76.80055859743008,
+    76.80853010344731,
+    76.81900192154995
+   ],
+   "last_change_pct": 0.01363366554278933,
+   "last_change": 0.010471818102644193,
+   "limit_abs": null,
+   "order": 0.39358772642111356,
+   "extrapolated": 76.85238821820606,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_105_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    65.93259775961766,
+    65.86202311063045,
+    65.85014417410268
+   ],
+   "last_change_pct": -0.018036094196216546,
+   "last_change": -0.01187893652776495,
+   "limit_abs": null,
+   "order": 2.5707443648713246,
+   "extrapolated": 65.84774009504618,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_105_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    93.98733270729134,
+    93.99743496197752,
+    94.0103860488371
+   ],
+   "last_change_pct": 0.013778127950869745,
+   "last_change": 0.012951086859587235,
+   "limit_abs": null,
+   "order": 0.3583958555754814,
+   "extrapolated": 94.05631194757532,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_120_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    73.06800918855149,
+    72.99591580444107,
+    72.98514730152854
+   ],
+   "last_change_pct": -0.014752199207113126,
+   "last_change": -0.010768502912526401,
+   "limit_abs": null,
+   "order": 2.7430491781904704,
+   "extrapolated": 72.98325637809401,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_120_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    104.15890656852113,
+    104.17883515047993,
+    104.1966112558554
+   ],
+   "last_change_pct": 0.01706306789646117,
+   "last_change": 0.017776105375475026,
+   "limit_abs": null,
+   "order": 0.16489978314409062,
+   "extrapolated": 104.34341421053965,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_135_0p75",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    80.97232654482876,
+    80.88966087847021,
+    80.8766413897786
+   ],
+   "last_change_pct": -0.01609536812272605,
+   "last_change": -0.013019488691611514,
+   "limit_abs": null,
+   "order": 2.6666154660217836,
+   "extrapolated": 80.87420755792351,
+   "pass": true
+  },
+  {
+   "id": "dip_S184_135_1p0",
+   "unit": "um",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    115.42656066425499,
+    115.44468691390725,
+    115.4628342086805
+   ],
+   "last_change_pct": 0.01571947160010634,
+   "last_change": 0.018147294773257272,
+   "limit_abs": null,
+   "order": 0.001674040714380633,
+   "extrapolated": 131.0931741595427,
+   "pass": true
+  },
+  {
+   "id": "nu_S182_60",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S182_60",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    296.84912004475956,
+    297.87631334976624,
+    298.29764918958426
+   ],
+   "last_change_pct": 0.14144657394201676,
+   "last_change": 0.4213358398180276,
+   "limit_abs": null,
+   "order": 1.2856651592044201,
+   "extrapolated": 298.59066182063253,
+   "pass": true
+  },
+  {
+   "id": "nu_S182_75",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S182_75",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    290.9344489312345,
+    291.93144409479765,
+    292.34052461724957
+   ],
+   "last_change_pct": 0.14012896888184745,
+   "last_change": 0.40908052245191584,
+   "limit_abs": null,
+   "order": 1.2852016582753456,
+   "extrapolated": 292.6251694655786,
+   "pass": true
+  },
+  {
+   "id": "nu_S182_90",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S182_90",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    281.68006812590005,
+    282.64573715829715,
+    283.0419134843428
+   ],
+   "last_change_pct": 0.14016709752242562,
+   "last_change": 0.3961763260456337,
+   "limit_abs": null,
+   "order": 1.2853861401787154,
+   "extrapolated": 283.3175196151475,
+   "pass": true
+  },
+  {
+   "id": "nu_S182_105",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S182_105",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    272.86229743841767,
+    273.80947288374426,
+    274.19782698708366
+   ],
+   "last_change_pct": 0.14183369890357067,
+   "last_change": 0.38835410333939535,
+   "limit_abs": null,
+   "order": 1.2862589713592691,
+   "extrapolated": 274.46771451329056,
+   "pass": true
+  },
+  {
+   "id": "nu_S182_120",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S182_120",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    274.87674520668634,
+    275.8392885781871,
+    276.2338205539109
+   ],
+   "last_change_pct": 0.1430296524318253,
+   "last_change": 0.39453197572379395,
+   "limit_abs": null,
+   "order": 1.2867093175294375,
+   "extrapolated": 276.5078563937299,
+   "pass": true
+  },
+  {
+   "id": "nu_S182_135",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S182_135",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    256.2155344589817,
+    257.0902953373763,
+    257.4491076540826
+   ],
+   "last_change_pct": 0.13956665156706904,
+   "last_change": 0.35881231670629177,
+   "limit_abs": null,
+   "order": 1.2856592871966366,
+   "extrapolated": 257.6986408211077,
+   "pass": true
+  },
+  {
+   "id": "nu_S184_60",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4977885820794478,
+    0.4975262140952949,
+    0.49742272346935373
+   ],
+   "last_change_pct": -0.020801039826490175,
+   "last_change": -0.00010349062594117164,
+   "limit_abs": null,
+   "order": 1.3420915876409896,
+   "extrapolated": 0.49735531103388625,
+   "pass": true
+  },
+  {
+   "id": "alpha_S184_60",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    310.1097613509425,
+    311.67434323670096,
+    312.30569198566195
+   ],
+   "last_change_pct": 0.20256680174715047,
+   "last_change": 0.6313487489609884,
+   "limit_abs": null,
+   "order": 1.3092681103367312,
+   "extrapolated": 312.7328105984691,
+   "pass": true
+  },
+  {
+   "id": "nu_S184_75",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4995382939596128,
+    0.4992562446731171,
+    0.49914689391755007
+   ],
+   "last_change_pct": -0.021902731660095043,
+   "last_change": -0.00010935075556700591,
+   "limit_abs": null,
+   "order": 1.3669840985134243,
+   "extrapolated": 0.4990776542565132,
+   "pass": true
+  },
+  {
+   "id": "alpha_S184_75",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    299.54798950411214,
+    301.2045583587914,
+    301.86396461021945
+   ],
+   "last_change_pct": 0.21892306511595017,
+   "last_change": 0.6594062514280381,
+   "limit_abs": null,
+   "order": 1.3289587002609664,
+   "extrapolated": 302.30001847245285,
+   "pass": true
+  },
+  {
+   "id": "nu_S184_90",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S184_90",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    292.03755938869756,
+    293.0343739041542,
+    293.4434510277749
+   ],
+   "last_change_pct": 0.139600388231087,
+   "last_change": 0.4090771236207047,
+   "limit_abs": null,
+   "order": 1.284952215612705,
+   "extrapolated": 293.7281769876922,
+   "pass": true
+  },
+  {
+   "id": "nu_S184_105",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S184_105",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    290.5109148593094,
+    291.50306301559266,
+    291.9102084642816
+   ],
+   "last_change_pct": 0.1396710705119375,
+   "last_change": 0.40714544868893654,
+   "limit_abs": null,
+   "order": 1.2850112974816144,
+   "extrapolated": 292.1935702577164,
+   "pass": true
+  },
+  {
+   "id": "nu_S184_120",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S184_120",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    272.65396027478414,
+    273.6008775703466,
+    273.9891164013214
+   ],
+   "last_change_pct": 0.1418997023775903,
+   "last_change": 0.3882388309747853,
+   "limit_abs": null,
+   "order": 1.2862940040487632,
+   "extrapolated": 274.2589127142827,
+   "pass": true
+  },
+  {
+   "id": "nu_S184_135",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.4999,
+    0.4999,
+    0.4999
+   ],
+   "last_change_pct": 0,
+   "last_change": 0,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "alpha_S184_135",
+   "unit": "ppm/K",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    261.9357113526524,
+    262.83374835614103,
+    263.2020779758014
+   ],
+   "last_change_pct": 0.14013787116913257,
+   "last_change": 0.3683296196603578,
+   "limit_abs": null,
+   "order": 1.2857774743135006,
+   "extrapolated": 263.458194301269,
+   "pass": true
+  },
+  {
+   "id": "interp",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    25775,
+    102682,
+    409892
+   ],
+   "values": [
+    0.0010842127447349378,
+    0.0003932285068779958,
+    0.0002263373449693974
+   ],
+   "last_change_pct": -42.44126735205862,
+   "last_change": -0.0001668911619085984,
+   "limit_abs": null,
+   "order": 2.049745245850418,
+   "extrapolated": 0.00017319285365398983,
+   "pass": false
+  }
+ ]
+}

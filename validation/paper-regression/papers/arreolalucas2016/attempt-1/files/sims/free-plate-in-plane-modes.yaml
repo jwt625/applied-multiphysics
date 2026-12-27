@@ -1,0 +1,61 @@
+# Free rectangular aluminium plate, vibrations in its own plane. Dimensions and density from
+# A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, "In-plane vibrations of a rectangular plate: plane wave
+# expansion modelling and experiment", J. Sound Vib. (2015), doi 10.1016/j.jsv.2014.12.043 (section 4, pp.10-11), read as arXiv 1602.06224.
+# Assumed: plane stress (no change through the 6.35 mm thickness), uniform isotropic metal, exact rectangle, no damping, air or supports.
+# E and nu are not given in the paper; they are fitted to its six lowest measured frequencies (731, 1632, 1740, 2634, 3445, 3580 Hz).
+# The first three results are the free motions of the plate at 0 Hz: solid.f_2 is the last of them, mode number n is solid.f_(n+2).
+schema: amp-spec/0
+id: free-plate-in-plane-modes
+title: Free rectangular plate, in-plane resonances
+description: An aluminium plate, 1474 x 355 mm, free on all edges, vibrating in its own plane. Many resonances in one solve, compared with a plate measured in 2015.
+params:
+  L: {value: 1474, unit: mm, description: plate length}
+  W: {value: 355, unit: mm, description: plate width}
+  E: {value: 70, unit: GPa, description: modulus of elasticity}
+  nu: {value: 0.33, unit: '1', description: Poisson ratio}
+  rho: {value: 2708, unit: kg/m^3, description: density}
+  cells: {value: 8, unit: '1', description: mesh elements across the width}
+geometry:
+  dim: 2
+  features:
+    - {id: plate, type: rect, settings: {size: [L, W], center: [0 mm, 0 mm]}}
+materials:
+  - {id: metal, override: {E: E, nu: nu, rho: rho}, select: ['dom:plate']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:plate']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: free, type: free, select: ['bnd:plate.left', 'bnd:plate.right', 'bnd:plate.top', 'bnd:plate.bottom']}
+mesh: {size: {hmax: W/cells}}
+studies:
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 100}}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+  evaluations:
+    - id: ev_modes
+      data: sol_modes
+      steps: first
+      items:
+        - {id: f_mode1, type: global, expr: solid.f_3, unit: Hz, label: mode 1}
+        - {id: f_mode7, type: global, expr: solid.f_9, unit: Hz, label: mode 7}
+        - {id: f_mode30, type: global, expr: solid.f_32, unit: Hz, label: mode 30}
+  tables:
+    - {id: tbl_modes, from: ev_modes}
+  plots:
+    - id: u_mode7
+      type: plot2d
+      data: sol_modes
+      steps: [9]
+      items:
+        - {id: us_mode7, type: surface, expr: 'sqrt(solid.u.x^2 + solid.u.y^2)', unit: nm}
+provenance:
+  values:
+    params.L: {basis: measured, source: 'Arreola-Lucas 2015, section 4, pp.10-11', date: '2026-12-26'}
+    params.W: {basis: measured, source: 'Arreola-Lucas 2015, section 4, pp.10-11', date: '2026-12-26'}
+    params.rho: {basis: measured, source: 'Arreola-Lucas 2015, section 4, pp.10-11', date: '2026-12-26'}
+    params.E: {basis: user, note: first guess for aluminium before the fit, date: '2026-12-26'}
+    params.nu: {basis: user, note: first guess for aluminium before the fit, date: '2026-12-26'}
+    params.cells: {basis: user, note: modelling choice, date: '2026-12-26'}

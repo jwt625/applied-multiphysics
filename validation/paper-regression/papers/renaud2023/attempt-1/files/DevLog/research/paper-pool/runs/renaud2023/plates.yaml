@@ -1,0 +1,46 @@
+# Known answer: two lithium niobate plates between a signal conductor and grounds, no charge above and below. The static field is
+# exactly V/d. Plate A with metal walls guides a mode with E along crystal z and n_eff^2 = n_e^2 - (lambda/2H)^2.
+schema: amp-spec/0
+id: ln-plates-uniform-field
+title: Uniform field across lithium niobate plates
+params:
+  d: {value: 2, unit: um, description: plate width between the conductors}
+  H: {value: 1, unit: um, description: plate height}
+  ws: {value: 1, unit: um, description: signal width}
+  lambda0: {value: 0.738, unit: um, description: vacuum wavelength}
+  n_e: {value: 'sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08))', description: extraordinary index (Zelmon 1997)}
+  n_m: {value: 'sqrt(n_e^2 - (lambda0/(2*H))^2)', description: exact mode index}
+geometry:
+  dim: 2
+  features:
+    - {id: pa, type: rect, settings: {size: ["d", "H"], center: ["ws/2 + d/2", "0 um"]}}
+    - {id: pb, type: rect, settings: {size: ["d", "H"], center: ["-(ws/2 + d/2)", "0 um"]}}
+    - {id: sig, type: rect, settings: {size: ["ws", "H"], center: ["0 um", "0 um"]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ["dom:pa", "dom:pb"]}
+  - {id: Air, override: {n: 1, eps_r: 1}, select: ["dom:sig"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:pa", "dom:pb"]
+    bcs:
+      - {id: sig_t, type: terminal, select: ["bnd:pa.left", "bnd:pb.right"]}
+      - {id: gnds, type: ground, select: ["bnd:pa.right", "bnd:pb.left"]}
+      - {id: outer, type: zero-charge, select: ["bnd:pa.top", "bnd:pa.bottom", "bnd:pb.top", "bnd:pb.bottom"]}
+  - id: ewg
+    type: em-modes
+    select: ["dom:pa"]
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:pa.left", "bnd:pa.right", "bnd:pa.top", "bnd:pa.bottom"]}
+couplings:
+  - id: eo
+    type: electro-optic
+    from: es
+    to: ewg
+    settings: {armB: mirror, mirrorX: "0 um", terminal: sig_t, crystals: [{material: LN, cut: x, propagation: y}]}
+mesh:
+  size: {hmax: "0.1 um", grading: 0.3}
+studies:
+  - {id: line, type: stationary, physics: [es]}
+  - {id: std1, type: mode, physics: [es, ewg], settings: {wavelength: "lambda0", nModes: 8, neffShift: "n_m"}}

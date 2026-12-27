@@ -1,0 +1,9 @@
+target,measured,simulated,error_pct,limit_pct,result,formula,formula_error_pct,formula_result
+f 28.449 mm (GHz),2.343,2.3713,1.21,3,pass,2.1731,-7.25,miss
+f 14.22 mm (GHz),4.6846,4.7442,1.27,3,pass,4.3476,-7.19,miss
+f 8.13 mm (GHz),8.1778,8.2979,1.47,3,pass,7.6043,-7.01,miss
+eps_eff,5.05,4.9370,-2.24,6,pass,5.8788,16.41,miss
+Q 8 pairs,370,493.54,33.39,25,miss,204.40,-44.76,miss
+Q 6 pairs,750,900.21,20.03,25,pass,359.75,-52.03,miss
+Q 4 pairs,1700,2190.4,28.85,25,miss,820.43,-51.74,miss
+Q 2 pairs,9800,11752,19.92,25,pass,3662.4,-62.63,miss

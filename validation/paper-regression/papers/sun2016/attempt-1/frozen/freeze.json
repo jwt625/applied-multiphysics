@@ -1,0 +1,55 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:09:26-08:00",
+ "setup": "DevLog/research/paper-pool/runs/sun2016/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/sun2016/setup.yaml": "1901da20908e6bed5891aa305bd06b1fda6c92828c60a43f9c9c80947b7d11bd",
+  "DevLog/research/paper-pool/runs/blind/sun2016-emc-silicon-strip-heating.yaml": "22a5470f5cad3b31442c71e628d2f138bea36acbf6f2f2c68d4e5bf0742ec6cc",
+  "sims/molded-silicon-strip-heating.yaml": "e6bb89eb09ab617933a804e5a2459ebe60f8b7223645524e5994b82e0a0f797f"
+ },
+ "limits": {
+  "step_102": {
+   "limit": {
+    "rel": 0.12
+   },
+   "gated": true
+  },
+  "step_51": {
+   "limit": {
+    "rel": 0.12
+   },
+   "gated": false
+  },
+  "step_76": {
+   "limit": {
+    "rel": 0.12
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "dd86dbc5225f14cd73f55da3b95a75a33c0f6b7f083c38b4820b8dc1a11d7299",
+ "mesh_limit_pct": 0.05,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "copper on aluminium 6061, thickness 1 to 3, bending in the inner half (Timoshenko 1925)",
+   "unit": "um",
+   "exact": 4.424585425489308,
+   "simulated": 4.42458545294707,
+   "error_pct": 6.205725266994477e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

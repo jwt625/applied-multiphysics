@@ -1,0 +1,1258 @@
+{
+ "finished_at": "2026-12-26T16:00:30-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "0c67f41",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 78,
+ "solve_seconds": 379.5,
+ "peak_mb": 514,
+ "hook_used": [],
+ "notes": [
+  "em-modes pml: dom:p_coat x 0.000003 -> 0.0000049999999999999996 m; dom:p_ox x 0.000003 -> 0.0000049999999999999996 m; dom:p_air x 0.000003 -> 0.0000049999999999999996 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: mode(s) 1 (n_eff 1.774828, PML fraction 0.998), 2 (n_eff 1.737874, PML fraction 0.939), 3 (n_eff 1.731680, PML fraction 0.802), 4 (n_eff 1.719392, PML fraction 0.867), 5 (n_eff 1.702563, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774147, PML fraction 0.998), 2 (n_eff 1.737152, PML fraction 0.939), 3 (n_eff 1.730956, PML fraction 0.802), 4 (n_eff 1.718663, PML fraction 0.867), 5 (n_eff 1.701827, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.776869, PML fraction 0.998), 2 (n_eff 1.740878, PML fraction 0.939), 3 (n_eff 1.734775, PML fraction 0.802), 4 (n_eff 1.722660, PML fraction 0.867), 5 (n_eff 1.706084, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.772826, PML fraction 0.998), 2 (n_eff 1.734892, PML fraction 0.939), 3 (n_eff 1.728608, PML fraction 0.802), 4 (n_eff 1.716144, PML fraction 0.868), 5 (n_eff 1.699060, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.782254, PML fraction 0.998), 2 (n_eff 1.737858, PML fraction 0.937), 3 (n_eff 1.731715, PML fraction 0.800), 4 (n_eff 1.719587, PML fraction 0.865), 5 (n_eff 1.703205, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.781603, PML fraction 0.998), 2 (n_eff 1.737136, PML fraction 0.937), 3 (n_eff 1.730991, PML fraction 0.800), 4 (n_eff 1.718858, PML fraction 0.865), 5 (n_eff 1.702467, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.783896, PML fraction 0.998), 2 (n_eff 1.740862, PML fraction 0.937), 3 (n_eff 1.734809, PML fraction 0.799), 4 (n_eff 1.722854, PML fraction 0.865), 5 (n_eff 1.706734, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.780644, PML fraction 0.998), 2 (n_eff 1.734876, PML fraction 0.937), 3 (n_eff 1.728643, PML fraction 0.800), 4 (n_eff 1.716340, PML fraction 0.865), 5 (n_eff 1.699694, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.794358, PML fraction 0.999), 2 (n_eff 1.737879, PML fraction 0.935), 3 (n_eff 1.731753, PML fraction 0.797), 4 (n_eff 1.719547, PML fraction 0.861), 5 (n_eff 1.703950, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.793672, PML fraction 0.999), 2 (n_eff 1.737157, PML fraction 0.935), 3 (n_eff 1.731028, PML fraction 0.797), 4 (n_eff 1.718819, PML fraction 0.861), 5 (n_eff 1.703212, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.796174, PML fraction 0.999), 2 (n_eff 1.740883, PML fraction 0.935), 3 (n_eff 1.734847, PML fraction 0.796), 4 (n_eff 1.722815, PML fraction 0.861), 5 (n_eff 1.707472, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.792578, PML fraction 0.999), 2 (n_eff 1.734897, PML fraction 0.935), 3 (n_eff 1.728681, PML fraction 0.797), 4 (n_eff 1.716301, PML fraction 0.862), 5 (n_eff 1.700446, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: Arnoldi did not reach the requested tolerance; see ritzResidual per mode",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8649390263794876); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.864939, PML fraction 1.000), 2 (n_eff 2.566108, PML fraction 1.000), 3 (n_eff 2.345892, PML fraction 1.000), 4 (n_eff 2.250569, PML fraction 1.000), 5 (n_eff 2.182256, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8649868432184813); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.864987, PML fraction 1.000), 2 (n_eff 2.566108, PML fraction 1.000), 3 (n_eff 2.345041, PML fraction 1.000), 4 (n_eff 2.250618, PML fraction 1.000), 5 (n_eff 2.182256, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8509805876575376); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.850981, PML fraction 1.000), 2 (n_eff 2.551900, PML fraction 1.000), 3 (n_eff 2.343449, PML fraction 1.000), 4 (n_eff 2.241554, PML fraction 1.000), 5 (n_eff 2.170945, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.878921112444384); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.878921, PML fraction 1.000), 2 (n_eff 2.580329, PML fraction 1.000), 3 (n_eff 2.347749, PML fraction 1.000), 4 (n_eff 2.259612, PML fraction 1.000), 5 (n_eff 2.193581, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737938, PML fraction 0.900), 2 (n_eff 1.732490, PML fraction 0.746), 3 (n_eff 1.721632, PML fraction 0.821), 4 (n_eff 1.706462, PML fraction 0.872), 5 (n_eff 1.687469, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737217, PML fraction 0.900), 2 (n_eff 1.731769, PML fraction 0.746), 3 (n_eff 1.720914, PML fraction 0.820), 4 (n_eff 1.705743, PML fraction 0.872), 5 (n_eff 1.686738, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.740944, PML fraction 0.899), 2 (n_eff 1.735609, PML fraction 0.745), 3 (n_eff 1.724961, PML fraction 0.820), 4 (n_eff 1.710046, PML fraction 0.872), 5 (n_eff 1.691373, PML fraction 0.909) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.734955, PML fraction 0.901), 2 (n_eff 1.729394, PML fraction 0.747), 3 (n_eff 1.718325, PML fraction 0.821), 4 (n_eff 1.702896, PML fraction 0.872), 5 (n_eff 1.683579, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.738386, PML fraction 0.790), 2 (n_eff 1.735068, PML fraction 0.774), 3 (n_eff 1.725820, PML fraction 0.832), 4 (n_eff 1.711476, PML fraction 0.879), 5 (n_eff 1.691773, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737672, PML fraction 0.788), 2 (n_eff 1.734366, PML fraction 0.774), 3 (n_eff 1.725116, PML fraction 0.832), 4 (n_eff 1.710764, PML fraction 0.879), 5 (n_eff 1.691056, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.741461, PML fraction 0.775), 2 (n_eff 1.738323, PML fraction 0.781), 3 (n_eff 1.729219, PML fraction 0.833), 4 (n_eff 1.715077, PML fraction 0.879), 5 (n_eff 1.695659, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.735346, PML fraction 0.802), 2 (n_eff 1.731840, PML fraction 0.767), 3 (n_eff 1.722442, PML fraction 0.831), 4 (n_eff 1.707892, PML fraction 0.878), 5 (n_eff 1.687902, PML fraction 0.905) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737936, PML fraction 0.967), 3 (n_eff 1.730093, PML fraction 0.854), 4 (n_eff 1.715565, PML fraction 0.887), 5 (n_eff 1.698076, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737213, PML fraction 0.967), 3 (n_eff 1.729382, PML fraction 0.854), 4 (n_eff 1.714852, PML fraction 0.887), 5 (n_eff 1.697354, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740934, PML fraction 0.967), 3 (n_eff 1.733366, PML fraction 0.854), 4 (n_eff 1.719094, PML fraction 0.887), 5 (n_eff 1.701874, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.734959, PML fraction 0.966), 3 (n_eff 1.726827, PML fraction 0.854), 4 (n_eff 1.712048, PML fraction 0.886), 5 (n_eff 1.694291, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737873, PML fraction 0.952), 3 (n_eff 1.731588, PML fraction 0.831), 4 (n_eff 1.718892, PML fraction 0.885), 5 (n_eff 1.702227, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737151, PML fraction 0.952), 3 (n_eff 1.730864, PML fraction 0.831), 4 (n_eff 1.718166, PML fraction 0.885), 5 (n_eff 1.701493, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740877, PML fraction 0.952), 3 (n_eff 1.734690, PML fraction 0.830), 4 (n_eff 1.722212, PML fraction 0.885), 5 (n_eff 1.705841, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.734892, PML fraction 0.952), 3 (n_eff 1.728507, PML fraction 0.832), 4 (n_eff 1.715588, PML fraction 0.885), 5 (n_eff 1.698623, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737866, PML fraction 0.946), 3 (n_eff 1.731634, PML fraction 0.818), 4 (n_eff 1.719588, PML fraction 0.880), 5 (n_eff 1.700708, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737144, PML fraction 0.946), 3 (n_eff 1.730910, PML fraction 0.818), 4 (n_eff 1.718859, PML fraction 0.880), 5 (n_eff 1.699978, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740870, PML fraction 0.946), 3 (n_eff 1.734729, PML fraction 0.818), 4 (n_eff 1.722864, PML fraction 0.880), 5 (n_eff 1.704232, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.734885, PML fraction 0.947), 3 (n_eff 1.728561, PML fraction 0.819), 4 (n_eff 1.716331, PML fraction 0.880), 5 (n_eff 1.697199, PML fraction 0.914) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.783242, PML fraction 0.998), 2 (n_eff 1.740137, PML fraction 0.937), 3 (n_eff 1.734081, PML fraction 0.799), 4 (n_eff 1.722121, PML fraction 0.865), 5 (n_eff 1.705993, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.785568, PML fraction 0.998), 2 (n_eff 1.743889, PML fraction 0.937), 3 (n_eff 1.737925, PML fraction 0.799), 4 (n_eff 1.726141, PML fraction 0.865), 5 (n_eff 1.710282, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.773060, PML fraction 0.999), 2 (n_eff 1.720305, PML fraction 0.938), 3 (n_eff 1.713607, PML fraction 0.801), 4 (n_eff 1.700413, PML fraction 0.866), 5 (n_eff 1.682413, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.772428, PML fraction 0.999), 2 (n_eff 1.719605, PML fraction 0.938), 3 (n_eff 1.712904, PML fraction 0.801), 4 (n_eff 1.699705, PML fraction 0.866), 5 (n_eff 1.681697, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774514, PML fraction 0.999), 2 (n_eff 1.723175, PML fraction 0.937), 3 (n_eff 1.716571, PML fraction 0.801), 4 (n_eff 1.703558, PML fraction 0.866), 5 (n_eff 1.685833, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.771638, PML fraction 0.999), 2 (n_eff 1.717457, PML fraction 0.938), 3 (n_eff 1.710664, PML fraction 0.801), 4 (n_eff 1.697287, PML fraction 0.866), 5 (n_eff 1.679011, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8510286582948354); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.851029, PML fraction 1.000), 2 (n_eff 2.551900, PML fraction 1.000), 3 (n_eff 2.342654, PML fraction 1.000), 4 (n_eff 2.241605, PML fraction 1.000), 5 (n_eff 2.170945, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.83704616647875); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.837046, PML fraction 1.000), 2 (n_eff 2.537706, PML fraction 1.000), 3 (n_eff 2.340549, PML fraction 1.000), 4 (n_eff 2.232567, PML fraction 1.000), 5 (n_eff 2.159649, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.949173774169816); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.949174, PML fraction 1.000), 1 (n_eff 2.651631, PML fraction 1.000), 3 (n_eff 2.341438, PML fraction 1.000), 4 (n_eff 2.305340, PML fraction 1.000), 5 (n_eff 2.250420, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.9492201142339676); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.949220, PML fraction 1.000), 1 (n_eff 2.651631, PML fraction 1.000), 3 (n_eff 2.340816, PML fraction 1.000), 4 (n_eff 2.305387, PML fraction 1.000), 5 (n_eff 2.250420, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.935078766253771); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.935079, PML fraction 1.000), 2 (n_eff 2.637345, PML fraction 1.000), 3 (n_eff 2.334963, PML fraction 1.000), 4 (n_eff 2.296115, PML fraction 1.000), 5 (n_eff 2.239025, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.9632903491508626); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.963290, PML fraction 1.000), 1 (n_eff 2.665929, PML fraction 1.000), 3 (n_eff 2.347954, PML fraction 1.000), 4 (n_eff 2.314615, PML fraction 1.000), 5 (n_eff 2.261829, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.740745, PML fraction 0.773), 2 (n_eff 1.737618, PML fraction 0.782), 3 (n_eff 1.728512, PML fraction 0.833), 4 (n_eff 1.714361, PML fraction 0.879), 5 (n_eff 1.694939, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.744573, PML fraction 0.757), 2 (n_eff 1.741605, PML fraction 0.789), 3 (n_eff 1.732638, PML fraction 0.834), 4 (n_eff 1.718694, PML fraction 0.880), 5 (n_eff 1.699560, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.720590, PML fraction 0.845), 2 (n_eff 1.716125, PML fraction 0.748), 3 (n_eff 1.705856, PML fraction 0.826), 4 (n_eff 1.690224, PML fraction 0.876), 5 (n_eff 1.668760, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.719892, PML fraction 0.845), 2 (n_eff 1.715440, PML fraction 0.748), 3 (n_eff 1.705172, PML fraction 0.826), 4 (n_eff 1.689533, PML fraction 0.876), 5 (n_eff 1.668064, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.723486, PML fraction 0.839), 2 (n_eff 1.719212, PML fraction 0.750), 3 (n_eff 1.709132, PML fraction 0.827), 4 (n_eff 1.693724, PML fraction 0.876), 5 (n_eff 1.672561, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.717719, PML fraction 0.851), 2 (n_eff 1.713067, PML fraction 0.746), 3 (n_eff 1.702600, PML fraction 0.825), 4 (n_eff 1.686739, PML fraction 0.876), 5 (n_eff 1.664974, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740144, PML fraction 0.946), 3 (n_eff 1.734001, PML fraction 0.818), 4 (n_eff 1.722132, PML fraction 0.880), 5 (n_eff 1.703499, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.743897, PML fraction 0.946), 3 (n_eff 1.737846, PML fraction 0.817), 4 (n_eff 1.726161, PML fraction 0.879), 5 (n_eff 1.707772, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.720314, PML fraction 0.948), 3 (n_eff 1.713519, PML fraction 0.822), 4 (n_eff 1.700336, PML fraction 0.882), 5 (n_eff 1.679872, PML fraction 0.915) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.719614, PML fraction 0.948), 3 (n_eff 1.712816, PML fraction 0.822), 4 (n_eff 1.699629, PML fraction 0.882), 5 (n_eff 1.679163, PML fraction 0.915) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.723184, PML fraction 0.948), 3 (n_eff 1.716484, PML fraction 0.821), 4 (n_eff 1.703497, PML fraction 0.882), 5 (n_eff 1.683310, PML fraction 0.915) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.717467, PML fraction 0.948), 3 (n_eff 1.710574, PML fraction 0.823), 4 (n_eff 1.697193, PML fraction 0.882), 5 (n_eff 1.676448, PML fraction 0.915) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774828, PML fraction 0.998), 2 (n_eff 1.737874, PML fraction 0.939), 3 (n_eff 1.731680, PML fraction 0.802), 4 (n_eff 1.719392, PML fraction 0.867), 5 (n_eff 1.702564, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774852, PML fraction 0.998), 2 (n_eff 1.737898, PML fraction 0.939), 3 (n_eff 1.731705, PML fraction 0.802), 4 (n_eff 1.719416, PML fraction 0.867), 5 (n_eff 1.702588, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774123, PML fraction 0.998), 2 (n_eff 1.737127, PML fraction 0.939), 3 (n_eff 1.730931, PML fraction 0.802), 4 (n_eff 1.718638, PML fraction 0.867), 5 (n_eff 1.701801, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.794358, PML fraction 0.999), 2 (n_eff 1.737879, PML fraction 0.935), 3 (n_eff 1.731753, PML fraction 0.797), 4 (n_eff 1.719548, PML fraction 0.861), 5 (n_eff 1.703950, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.794380, PML fraction 0.999), 2 (n_eff 1.737904, PML fraction 0.935), 3 (n_eff 1.731777, PML fraction 0.797), 4 (n_eff 1.719572, PML fraction 0.861), 5 (n_eff 1.703975, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.793650, PML fraction 0.999), 2 (n_eff 1.737132, PML fraction 0.935), 3 (n_eff 1.731004, PML fraction 0.797), 4 (n_eff 1.718794, PML fraction 0.861), 5 (n_eff 1.703187, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.864939026379491); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8649868432261534); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.864987, PML fraction 1.000), 2 (n_eff 2.566108, PML fraction 1.000), 3 (n_eff 2.345898, PML fraction 1.000), 4 (n_eff 2.250625, PML fraction 1.000), 5 (n_eff 2.182256, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8649390263718084); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.864939, PML fraction 1.000), 2 (n_eff 2.566108, PML fraction 1.000), 3 (n_eff 2.345035, PML fraction 1.000), 4 (n_eff 2.250562, PML fraction 1.000), 5 (n_eff 2.182256, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737939, PML fraction 0.900), 2 (n_eff 1.732494, PML fraction 0.746), 3 (n_eff 1.721643, PML fraction 0.820), 4 (n_eff 1.706477, PML fraction 0.872), 5 (n_eff 1.687487, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737963, PML fraction 0.900), 2 (n_eff 1.732514, PML fraction 0.746), 3 (n_eff 1.721657, PML fraction 0.821), 4 (n_eff 1.706487, PML fraction 0.872), 5 (n_eff 1.687492, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737192, PML fraction 0.900), 2 (n_eff 1.731741, PML fraction 0.746), 3 (n_eff 1.720880, PML fraction 0.821), 4 (n_eff 1.705704, PML fraction 0.872), 5 (n_eff 1.686696, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737935, PML fraction 0.967), 3 (n_eff 1.730108, PML fraction 0.854), 4 (n_eff 1.715584, PML fraction 0.887), 5 (n_eff 1.698096, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737960, PML fraction 0.967), 3 (n_eff 1.730117, PML fraction 0.854), 4 (n_eff 1.715589, PML fraction 0.887), 5 (n_eff 1.698100, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737189, PML fraction 0.967), 3 (n_eff 1.729343, PML fraction 0.854), 4 (n_eff 1.714809, PML fraction 0.887), 5 (n_eff 1.697310, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737866, PML fraction 0.946), 3 (n_eff 1.731634, PML fraction 0.818), 4 (n_eff 1.719588, PML fraction 0.880), 5 (n_eff 1.700710, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737891, PML fraction 0.946), 3 (n_eff 1.731659, PML fraction 0.818), 4 (n_eff 1.719612, PML fraction 0.880), 5 (n_eff 1.700733, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737119, PML fraction 0.946), 3 (n_eff 1.730885, PML fraction 0.818), 4 (n_eff 1.718833, PML fraction 0.880), 5 (n_eff 1.699950, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "level": 1,
+ "values": {
+  "n_te_150": {
+   "value": 2.021980411983348,
+   "mode": {
+    "value": 2.021980411983348,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.021980411983348,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_te_150": {
+   "value": 2.021391114669406,
+   "mode": {
+    "value": 2.021391114669406,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.021391114669406,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_te_150": {
+   "value": 2.0281930764360654,
+   "mode": {
+    "value": 2.0281930764360654,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0281930764360654,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_te_150": {
+   "value": 2.0158166111088405,
+   "mode": {
+    "value": 2.0158166111088405,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0158166111088405,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_te_200": {
+   "value": 2.135419035183116,
+   "mode": {
+    "value": 2.135419035183116,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.135419035183116,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_te_200": {
+   "value": 2.135155071331487,
+   "mode": {
+    "value": 2.135155071331487,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.135155071331487,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_te_200": {
+   "value": 2.1427495818692477,
+   "mode": {
+    "value": 2.1427495818692477,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1427495818692477,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_te_200": {
+   "value": 2.128149079519638,
+   "mode": {
+    "value": 2.128149079519638,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.128149079519638,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_te_250": {
+   "value": 2.2525107255443477,
+   "mode": {
+    "value": 2.2525107255443477,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.2525107255443477,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_te_250": {
+   "value": 2.2526464486244175,
+   "mode": {
+    "value": 2.2526464486244175,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.2526464486244175,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_te_250": {
+   "value": 2.260672159585355,
+   "mode": {
+    "value": 2.260672159585355,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.260672159585355,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_te_250": {
+   "value": 2.244411408178976,
+   "mode": {
+    "value": 2.244411408178976,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.244411408178976,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_te_450": {
+   "value": 2.5906311748655413,
+   "mode": {
+    "value": 2.5906311748655413,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5906311748655413,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_te_450": {
+   "value": 2.5917997558229393,
+   "mode": {
+    "value": 2.5917997558229393,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5917997558229393,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_te_450": {
+   "value": 2.5986031472071964,
+   "mode": {
+    "value": 2.5986031472071964,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5986031472071964,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_te_450": {
+   "value": 2.582685080151626,
+   "mode": {
+    "value": 2.582685080151626,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.582685080151626,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_tm_150": {
+   "value": 1.8608580820653966,
+   "mode": {
+    "value": 1.8608580820653966,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8608580820653966,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_tm_150": {
+   "value": 1.860631086161575,
+   "mode": {
+    "value": 1.860631086161575,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.860631086161575,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_tm_150": {
+   "value": 1.8708827710967928,
+   "mode": {
+    "value": 1.8708827710967928,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8708827710967928,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_tm_150": {
+   "value": 1.8509055424980536,
+   "mode": {
+    "value": 1.8509055424980536,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8509055424980536,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_tm_200": {
+   "value": 1.9475385239955159,
+   "mode": {
+    "value": 1.9475385239955159,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9475385239955159,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_tm_200": {
+   "value": 1.9475108445495328,
+   "mode": {
+    "value": 1.9475108445495328,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9475108445495328,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_tm_200": {
+   "value": 1.9583903500022244,
+   "mode": {
+    "value": 1.9583903500022244,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9583903500022244,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_tm_200": {
+   "value": 1.9367401238338375,
+   "mode": {
+    "value": 1.9367401238338375,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9367401238338375,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_tm_250": {
+   "value": 2.0221307150416146,
+   "mode": {
+    "value": 2.0221307150416146,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0221307150416146,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_tm_250": {
+   "value": 2.0222692254919283,
+   "mode": {
+    "value": 2.0222692254919283,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0222692254919283,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_tm_250": {
+   "value": 2.03340664940835,
+   "mode": {
+    "value": 2.03340664940835,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.03340664940835,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_tm_250": {
+   "value": 2.0108962835160815,
+   "mode": {
+    "value": 2.0108962835160815,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0108962835160815,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_tm_350": {
+   "value": 2.1357544936776893,
+   "mode": {
+    "value": 2.1357544936776893,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1357544936776893,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_tm_350": {
+   "value": 2.136124570636553,
+   "mode": {
+    "value": 2.136124570636553,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.136124570636553,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_tm_350": {
+   "value": 2.147239125573479,
+   "mode": {
+    "value": 2.147239125573479,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.147239125573479,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_tm_350": {
+   "value": 2.1242974726447224,
+   "mode": {
+    "value": 2.1242974726447224,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1242974726447224,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_tm_450": {
+   "value": 2.213157740434836,
+   "mode": {
+    "value": 2.213157740434836,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.213157740434836,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT_tm_450": {
+   "value": 2.213664161975768,
+   "mode": {
+    "value": 2.213664161975768,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.213664161975768,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na_tm_450": {
+   "value": 2.224495349871094,
+   "mode": {
+    "value": 2.224495349871094,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.224495349871094,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb_tm_450": {
+   "value": 2.2018405836273995,
+   "mode": {
+    "value": 2.2018405836273995,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.2018405836273995,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1540_te_200": {
+   "value": 2.1424968139950025,
+   "mode": {
+    "value": 2.1424968139950025,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1424968139950025,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1540_te_200": {
+   "value": 2.1501416704471192,
+   "mode": {
+    "value": 2.1501416704471192,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1501416704471192,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n1610_te_200": {
+   "value": 2.0926781063823174,
+   "mode": {
+    "value": 2.0926781063823174,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0926781063823174,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1610_te_200": {
+   "value": 2.0923530435361672,
+   "mode": {
+    "value": 2.0923530435361672,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0923530435361672,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1610_te_200": {
+   "value": 2.0996577730196764,
+   "mode": {
+    "value": 2.0996577730196764,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0996577730196764,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb1610_te_200": {
+   "value": 2.0857542576131403,
+   "mode": {
+    "value": 2.0857542576131403,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0857542576131403,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1540_te_450": {
+   "value": 2.5997838788963397,
+   "mode": {
+    "value": 2.5997838788963397,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5997838788963397,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1540_te_450": {
+   "value": 2.6066012173221,
+   "mode": {
+    "value": 2.6066012173221,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.6066012173221,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n1610_te_450": {
+   "value": 2.5433356168631196,
+   "mode": {
+    "value": 2.5433356168631196,
+    "unit": "1",
+    "numbers": [
+     2
+    ],
+    "score": 2.5433356168631196,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1610_te_450": {
+   "value": 2.5444305930409987,
+   "mode": {
+    "value": 2.5444305930409987,
+    "unit": "1",
+    "numbers": [
+     2
+    ],
+    "score": 2.5444305930409987,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1610_te_450": {
+   "value": 2.5511553512590526,
+   "mode": {
+    "value": 2.5511553512590526,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5511553512590526,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb1610_te_450": {
+   "value": 2.535540601747687,
+   "mode": {
+    "value": 2.535540601747687,
+    "unit": "1",
+    "numbers": [
+     2
+    ],
+    "score": 2.535540601747687,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1540_tm_200": {
+   "value": 1.9583735785267313,
+   "mode": {
+    "value": 1.9583735785267313,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9583735785267313,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1540_tm_200": {
+   "value": 1.969294030458221,
+   "mode": {
+    "value": 1.969294030458221,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.969294030458221,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n1610_tm_200": {
+   "value": 1.8836184471453021,
+   "mode": {
+    "value": 1.8836184471453021,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8836184471453021,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1610_tm_200": {
+   "value": 1.8835311798850871,
+   "mode": {
+    "value": 1.8835311798850871,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8835311798850871,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1610_tm_200": {
+   "value": 1.8941191580639465,
+   "mode": {
+    "value": 1.8941191580639465,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8941191580639465,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb1610_tm_200": {
+   "value": 1.8731848269305882,
+   "mode": {
+    "value": 1.8731848269305882,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8731848269305882,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1540_tm_450": {
+   "value": 2.2250161982878227,
+   "mode": {
+    "value": 2.2250161982878227,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.2250161982878227,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1540_tm_450": {
+   "value": 2.2358537879320934,
+   "mode": {
+    "value": 2.2358537879320934,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.2358537879320934,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n1610_tm_450": {
+   "value": 2.145553403091356,
+   "mode": {
+    "value": 2.145553403091356,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.145553403091356,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nT1610_tm_450": {
+   "value": 2.1459779927626026,
+   "mode": {
+    "value": 2.1459779927626026,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1459779927626026,
+    "next": null,
+    "clear": true
+   }
+  },
+  "na1610_tm_450": {
+   "value": 2.1567714319769054,
+   "mode": {
+    "value": 2.1567714319769054,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1567714319769054,
+    "next": null,
+    "clear": true
+   }
+  },
+  "nb1610_tm_450": {
+   "value": 2.1343551093279984,
+   "mode": {
+    "value": 2.1343551093279984,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.1343551093279984,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_si_te_150": {
+   "value": 2.022291823146759,
+   "mode": {
+    "value": 2.022291823146759,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.022291823146759,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_ox_te_150": {
+   "value": 2.021990947812645,
+   "mode": {
+    "value": 2.021990947812645,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.021990947812645,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_coat_te_150": {
+   "value": 2.0210693796624146,
+   "mode": {
+    "value": 2.0210693796624146,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0210693796624146,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_si_te_250": {
+   "value": 2.253354872831554,
+   "mode": {
+    "value": 2.253354872831554,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.253354872831554,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_ox_te_250": {
+   "value": 2.2525185137443033,
+   "mode": {
+    "value": 2.2525185137443033,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.2525185137443033,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_coat_te_250": {
+   "value": 2.251794353697482,
+   "mode": {
+    "value": 2.251794353697482,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.251794353697482,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_si_te_450": {
+   "value": 2.5921201228550963,
+   "mode": {
+    "value": 2.5921201228550963,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5921201228550963,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_ox_te_450": {
+   "value": 2.5906363172427014,
+   "mode": {
+    "value": 2.5906363172427014,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5906363172427014,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_coat_te_450": {
+   "value": 2.5903051287736534,
+   "mode": {
+    "value": 2.5903051287736534,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.5903051287736534,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_si_tm_150": {
+   "value": 1.8613681294867044,
+   "mode": {
+    "value": 1.8613681294867044,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8613681294867044,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_ox_tm_150": {
+   "value": 1.8608890169839796,
+   "mode": {
+    "value": 1.8608890169839796,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8608890169839796,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_coat_tm_150": {
+   "value": 1.8600902476254133,
+   "mode": {
+    "value": 1.8600902476254133,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.8600902476254133,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_si_tm_250": {
+   "value": 2.0229494690718055,
+   "mode": {
+    "value": 2.0229494690718055,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0229494690718055,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_ox_tm_250": {
+   "value": 2.0221562770688246,
+   "mode": {
+    "value": 2.0221562770688246,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.0221562770688246,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_coat_tm_250": {
+   "value": 2.021424914837271,
+   "mode": {
+    "value": 2.021424914837271,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.021424914837271,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_si_tm_450": {
+   "value": 2.214245187730992,
+   "mode": {
+    "value": 2.214245187730992,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.214245187730992,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_ox_tm_450": {
+   "value": 2.213179229880008,
+   "mode": {
+    "value": 2.213179229880008,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.213179229880008,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_coat_tm_450": {
+   "value": 2.212555080678261,
+   "mode": {
+    "value": 2.212555080678261,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.212555080678261,
+    "next": null,
+    "clear": true
+   }
+  },
+  "ng_te_150": {
+   "value": 2.981156474843279
+  },
+  "drift_te_150": {
+   "value": -0.030639479823287286
+  },
+  "ng_te_200": {
+   "value": 3.266957967277863
+  },
+  "drift_te_200": {
+   "value": -0.012523698624931632
+  },
+  "ng_te_250": {
+   "value": 3.5127189595387422
+  },
+  "drift_te_250": {
+   "value": 0.005988830206212653
+  },
+  "ng_te_450": {
+   "value": 3.8242813716722575
+  },
+  "drift_te_450": {
+   "value": 0.04736315945222681
+  },
+  "ng_tm_150": {
+   "value": 3.4090932984676834
+  },
+  "drift_tm_150": {
+   "value": -0.01032073986011966
+  },
+  "ng_tm_200": {
+   "value": 3.625431052045497
+  },
+  "drift_tm_200": {
+   "value": -0.001183394213206501
+  },
+  "ng_tm_250": {
+   "value": 3.766684071692424
+  },
+  "drift_tm_250": {
+   "value": 0.005699739980844076
+  },
+  "ng_tm_350": {
+   "value": 3.913732595656335
+  },
+  "drift_tm_350": {
+   "value": 0.014656578399736235
+  },
+  "ng_tm_450": {
+   "value": 3.9689021243211555
+  },
+  "drift_tm_450": {
+   "value": 0.019777595008819877
+  },
+  "drift1540_te_200": {
+   "value": -0.01188082705813174
+  },
+  "drift1610_te_200": {
+   "value": -0.016294074355122333
+  },
+  "drift1540_te_450": {
+   "value": 0.04749702226580521
+  },
+  "drift1610_te_450": {
+   "value": 0.046388469306606325
+  },
+  "drift1540_tm_200": {
+   "value": -0.0007108191788637427
+  },
+  "drift1610_tm_200": {
+   "value": -0.003936870238672412
+  },
+  "drift1540_tm_450": {
+   "value": 0.020193559521078288
+  },
+  "drift1610_tm_450": {
+   "value": 0.017305764828310144
+  },
+  "part_si_te_150": {
+   "value": 0.01619127702151738
+  },
+  "part_ox_te_150": {
+   "value": 0.0005477919575223112
+  },
+  "part_coat_te_150": {
+   "value": -0.04736752697695807
+  },
+  "part_si_te_250": {
+   "value": 0.03724830566409841
+  },
+  "part_ox_te_250": {
+   "value": 0.0003436571519171646
+  },
+  "part_coat_te_250": {
+   "value": -0.03161016794773573
+  },
+  "part_si_te_450": {
+   "value": 0.06034779242200733
+  },
+  "part_ox_te_450": {
+   "value": 0.0002084230688983289
+  },
+  "part_coat_te_450": {
+   "value": -0.013214808046544848
+  },
+  "part_si_tm_150": {
+   "value": 0.023190139835199148
+  },
+  "part_ox_tm_150": {
+   "value": 0.0014065066457745678
+  },
+  "part_coat_tm_150": {
+   "value": -0.0349108480694574
+  },
+  "part_si_tm_250": {
+   "value": 0.033691934939097334
+  },
+  "part_ox_tm_250": {
+   "value": 0.0010518838697764683
+  },
+  "part_coat_tm_250": {
+   "value": -0.029043856503767892
+  },
+  "part_si_tm_450": {
+   "value": 0.04246875473983545
+  },
+  "part_ox_tm_450": {
+   "value": 0.0008392406507790904
+  },
+  "part_coat_tm_450": {
+   "value": -0.02353604582402994
+  }
+ },
+ "residual_max": 7.479193945932723e-8
+}

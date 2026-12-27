@@ -1,0 +1,69 @@
+# Optical mode of the silicon carbide ring in sims/sic-ring-heater.yaml: vertically polarised (TM) mode at 1550 nm, change with temperature.
+# Geometry from W. Sun et al. (2025), arXiv:2506.15035 (p.2-6). The whole section is 1 K warmer than the temperature of the indices, so dneff
+# is the index change per kelvin. Mode of interest: the highest effective index among modes with a TE share below one half.
+# Assumed: straight guide with vertical walls, crystal axis along the film normal, index slope 4.5e-5 1/K for both polarisations, library
+# indices (Wang 2013 for the carbide), oxide all round up to the heater level.
+schema: amp-spec/0
+id: sic-ring-heater-mode
+title: Silicon carbide rib at 1550 nm, index change with temperature
+description: TM mode of a 0.7 um high silicon carbide rib at 1550 nm; effective index, group index and index change for a warming of 1 K.
+params:
+  w_core: {value: 1.5, unit: um, description: ring width}
+  t_core: {value: 0.7, unit: um, description: ring height including the slab}
+  t_slab: {value: 0.1, unit: um, description: slab thickness}
+  t_top: {value: 1, unit: um, description: upper oxide}
+  dndT_sic: {value: 4.5e-5, unit: 1/K, description: 'index slope, carbide'}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  W: {value: 6, unit: um, description: window width}
+  H_low: {value: 1.5, unit: um, description: window depth below the ring}
+  T_ref: {value: 293, unit: K, description: temperature at which the indices hold}
+geometry:
+  dim: 2
+  features:
+    - {id: box, type: rect, settings: {size: [W, H_low], center: [0 um, -H_low/2]}}
+    - {id: core, type: rect, settings: {size: [w_core, t_core], center: [0 um, t_core/2]}}
+    - {id: slabr, type: rect, settings: {size: [W, t_slab], center: [0 um, t_slab/2]}}
+    - {id: slab, type: difference, settings: {base: slabr, tools: [core], keepTools: true}}
+    - {id: oxr, type: rect, settings: {size: [W, t_core + t_top - t_slab], center: [0 um, (t_core + t_top + t_slab)/2]}}
+    - {id: ox, type: difference, settings: {base: oxr, tools: [core], keepTools: true}}
+materials:
+  - {id: SiC, ref: materials/sic-4h, override: {dndT: dndT_sic, k: {value: 1, unit: W/(m*K)}}, select: ['dom:core', 'dom:slab']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, override: {k: {value: 1, unit: W/(m*K)}}, select: ['dom:box', 'dom:ox']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:box', 'dom:core', 'dom:slab', 'dom:ox']
+    bcs: [{id: warm, type: temperature, select: ['bnd:box.bottom', 'bnd:oxr.top'], settings: {T: 'T_ref + 1[K]'}}]
+  - id: ewg
+    type: em-modes
+    select: ['dom:box', 'dom:core', 'dom:slab', 'dom:ox']
+    settings: {order: 2, dispersion: true, crystals: [{material: SiC, cut: z, propagation: x}]}
+    bcs: [{id: walls, type: pec, select: ['bnd:box.bottom', 'bnd:box.left', 'bnd:box.right', 'bnd:slabr.left', 'bnd:slabr.right', 'bnd:oxr.left', 'bnd:oxr.right', 'bnd:oxr.top']}]
+couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref}}]
+mesh:
+  size: {hmax: 0.2 um, grading: 0.3}
+  refine:
+    - {select: ['dom:core'], h: 0.08 um}
+    - {select: ['bnd:core.left', 'bnd:core.right', 'bnd:core.top', 'bnd:core.bottom'], h: 0.04 um}
+studies: [{id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: lambda0, nModes: 4}}]
+results:
+  datasets: [{id: sol_mode, type: solution, data: mode}]
+  evaluations:
+    - id: ev_mode
+      data: sol_mode
+      items:
+        - {id: neff0, type: global, expr: ewg.neff_0, unit: '1', label: 'effective index, mode 0'}
+        - {id: te0, type: global, expr: ewg.teFraction_0, unit: '1', label: 'TE share, mode 0'}
+        - {id: neff1, type: global, expr: ewg.neff_1, unit: '1', label: 'effective index, mode 1'}
+        - {id: te1, type: global, expr: ewg.teFraction_1, unit: '1', label: 'TE share, mode 1'}
+        - {id: dneff1, type: global, expr: ewg.dneff_1, unit: '1', label: 'index change per kelvin, mode 1'}
+  tables: [{id: tbl_mode, from: ev_mode}]
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol_mode
+      steps: [1]
+      items: [{id: E_surf, type: surface, expr: ewg.normE, unit: V/m}]
+provenance:
+  values:
+    params.dndT_sic: {basis: paper_model_input, source: 'Sun 2025, about 4.5e-5 1/K', date: '2026-12-26'}

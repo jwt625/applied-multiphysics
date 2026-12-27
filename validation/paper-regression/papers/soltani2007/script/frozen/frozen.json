@@ -1,0 +1,15 @@
+{
+ "frozen_at": "2026-12-26T21:04:40.105Z",
+ "sha256": {
+  "setup.yaml": "d31373c701292c8371750c81e63db25da65b0a5e15083e138a67861985ccb3ad",
+  "plan.md": "db8d595590e742a228830dc14e32b8cfebbd554aac84138dc23616e2aeb1b955",
+  "reference.py": "1ff58b89e521f0b71bcacb3604e36744b40daa398a507fcdc6881a7f4a6e9095",
+  "reference.json": "4e9862f58165d2b882945bf1cf90c88ddaa9e724f8e41a1cdd3697080ecbac79",
+  "index.json": "0e7b12e95356f8417067424197337d7f80d0322b7495634491b86b58165686ff",
+  "run.ts": "facc25356297c0777456ebe5016899a589e6e677376911ff5761afaa076bf06d",
+  "DevLog/research/paper-pool/runs/blind/soltani2007-si-microdisk-mode-families.yaml": "25a800447f91f9ae6bf77617c33d1252f02167cef7ca0b71419acf127628f822",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "packages/physics/src/em-axisym/index.ts": "74c2b4f571e300c57fffabbab91c40a0fd322956d44351da8e38babcc867eff3"
+ }
+}

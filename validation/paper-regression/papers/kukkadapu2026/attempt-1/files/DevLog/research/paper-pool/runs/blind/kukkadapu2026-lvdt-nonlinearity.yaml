@@ -1,0 +1,171 @@
+id: kukkadapu2026-lvdt-nonlinearity
+engine:
+  readiness: now
+  missing:
+  - eddy currents in the magnet (axisymmetric; the coming solver is planned as planar A_z, check that it covers r-z)
+  closest_sim: sims/helmholtz-coil.yaml
+  note: Axisymmetric magnetostatics returns the inductance matrix of the three coils; the output is the difference of the two mutual inductances against position.
+    Position sweep and circuit outside the solver. By code reading, not run.
+paper:
+  citation: K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, Experimental characterisation of a combined LVDT position sensor
+    and voice-coil actuator for gravitational wave detectors, JINST 21, P07008 (2026); read as arXiv:2603.06209v2
+  doi: 10.1088/1748-0221/21/07/P07008
+  access: open
+  licence: CC BY according to the download list; not printed on the pages read
+  pdf: local
+  pages_read: all text (22 pp.); p.3, p.9, p.10, p.18 as images
+physics:
+- magnetostatics
+couplings:
+- mutual inductance -> induced voltage
+dimension: axisymmetric
+study: parametric (axial position of the primary coil)
+geometry:
+- name: secondary coil centre distance
+  value: 54.5
+  unit: mm
+  kind: designed
+  locator: Table 1, printed p.5; 27.25 mm from the middle to each coil centre in Fig. 1, p.3
+- name: secondary inner radius
+  value: 35.0
+  unit: mm
+  kind: designed
+  locator: Table 1; Fig. 1 draws 70 mm to the inner face
+- name: secondary height and layers
+  value:
+  - 13.5
+  - 7
+  unit: mm, 1
+  kind: designed
+  locator: Table 1
+- name: primary outer radius
+  value: 11.0
+  unit: mm
+  kind: designed
+  locator: Table 1; Fig. 1 draws 22 mm over the outer faces
+- name: primary height and layers
+  value:
+  - 24.0
+  - 6
+  unit: mm, 1
+  kind: designed
+  locator: Table 1
+- name: magnet radius and height
+  value:
+  - 5.0
+  - 40.0
+  unit: mm
+  kind: designed
+  locator: Table 1
+- name: wire
+  value: 32 AWG
+  unit: null
+  kind: designed
+  locator: Table 1; 0.202 mm bare copper, standard gauge
+- name: position steps
+  value: -5 to 5 in steps of 0.5; the line uses the five positions -1, -0.5, 0, 0.5, 1
+  unit: mm
+  kind: measured
+  locator: step stated in the caption of Fig. 4, p.9; assumed equal for Fig. 5
+- name: radial build of the coils
+  value: 'layers x 0.202 mm: secondary 35.0 to 36.414, primary 9.788 to 11.0'
+  unit: mm
+  kind: derived
+  locator: bare wire diameter, insulation not stated
+- name: connection
+  value: the two secondaries are wound in opposition, so the output is zero with the primary in the middle
+  unit: N/A
+  kind: designed
+  locator: p.3-4
+materials:
+- part: coils
+  material: copper
+  properties_given:
+    primary_resistance: 24.5 ohm, p.5
+  properties_needed: []
+  in_repo: true
+- part: magnet
+  material: NdFeB N40
+  properties_given:
+    relative permeability: 1.05, assumed. The paper names only the grade (N40, FEMM library) and gives no permeability
+  properties_needed:
+  - conductivity only for an eddy-current run, which is not part of the main run
+  in_repo: false
+boundary_conditions:
+- where: outer boundary
+  type: A = 0
+  value: 300
+  unit: mm
+  source: paper
+  locator: p.4
+- where: primary
+  type: coil current
+  value: 20
+  unit: mA
+  source: paper
+  locator: p.4; linear problem
+fitted_by_authors:
+- 'an amplifier gain, withheld: it is a ratio of measured slopes. No model input was fitted'
+targets:
+- quantity: departure from the line
+  definition: 100 x |fit - output| / |output| in percent, where output is the difference of the two mutual inductances and fit is a straight line (free slope and
+    offset, least squares) through the positions within +/-1 mm
+  unit: mm, percent
+  basis: measured
+  conditions: 10 kHz, 0.1 V drive, amplified channel
+  locator: Fig. 5 right, p.10 (figure_read)
+  compute_at:
+  - -5
+  - -4
+  - 4
+  - 5
+  graded: true
+  limit: 0.2 percentage points at each of the four positions
+- quantity: response
+  definition: mean slope over 1 to 3 mm each side, per volt of drive
+  unit: V/(mm V)
+  basis: measured
+  conditions: 10 kHz, 9 V, before amplification
+  locator: Sec. 5.1, p.12
+  compute_at: withheld
+  graded: false
+  limit: 'report only: turn counts are not printed'
+- quantity: response
+  definition: authors' FEMM value
+  unit: V/(mm V)
+  basis: paper_sim
+  conditions: 20 mA
+  locator: Sec. 5.1, p.12
+  compute_at: withheld
+  graded: false
+  limit: 'report only: simulated by the authors'
+missing:
+- input: turns per coil and wire insulation
+  assumption: turns = height over 0.202 mm times layers, 713 and 468 (derived)
+  range: wire pitch 0.202 to 0.24 mm (preparer estimate); the radial build changes with it
+- input: eddy currents in the magnet
+  assumption: neglected
+  range: skin depth about 6 mm at 10 kHz against 5 mm radius (conductivity 0.67 MS/m assumed)
+- input: was the magnet in place during the sensor test
+  assumption: true
+  range: yes or no
+- input: relative permeability of the magnet
+  assumption: '1.05'
+  range: 1.0 to 1.1 (assumed; makers list about 1.05 for this grade according to a web search summary of 2026-12-26, no data sheet opened)
+main_run:
+- three homogenised coils, primary current 20 mA, outer boundary A = 0 at 300 mm
+- magnet present with relative permeability 1.05 (assumed), remanence left out (linear problem), moving with the primary; repeat without it
+- no eddy currents
+identification: 'N/A: no modes. Use the same mesh size around the coils at every position.'
+report_only:
+- response per volt and per ampere
+- positions other than the four graded ones
+- effect of eddy currents (not available in axisymmetry)
+- magnet permeability 1.0 and 1.1
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

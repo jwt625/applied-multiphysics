@@ -1,0 +1,76 @@
+# Blind run of Soldano 1994. Written before the first solve of the real case.
+schema: amp-repro/0
+id: soldano1994
+title: Metal-clad InP ridge guide, loss and length for a phase difference of pi between two arms
+citation: L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994)
+doi: 10.1109/68.275500
+blind: DevLog/research/paper-pool/runs/blind/soldano1994-inp-metal-clad-splitter.yaml
+model: sims/inp-ridge-metal-clad.yaml
+study: te_modes
+mode: &TE {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [1.5, 1, 0.7], limit_pct: 2, converge: [loss_te, loss_tm, length_tm, dn_te, dn_tm]}
+targets:
+  - {id: n_te_clad, label: 'Mode index, TE, metal-clad guide', unit: '1', extract: {kind: mode}}
+  - {id: n_te_bare, label: 'Mode index, TE, reference guide', unit: '1', params: {metal: 0}, extract: {kind: mode}}
+  - {id: n_tm_clad, label: 'Mode index, TM, metal-clad guide', unit: '1', study: tm_modes, mode: &TM {rule: {kind: value, order: highest}, where: [{scalar: teFraction, max: 0.5}]}, extract: {kind: mode}}
+  - {id: n_tm_bare, label: 'Mode index, TM, reference guide', unit: '1', study: tm_modes, mode: *TM, params: {metal: 0}, extract: {kind: mode}}
+  - {id: te_share_te, label: 'TE share of the TE mode, metal-clad guide', unit: '1', extract: {kind: mode, name: teFraction}}
+  - {id: te_share_tm, label: 'TE share of the TM mode, metal-clad guide', unit: '1', study: tm_modes, mode: *TM, extract: {kind: mode, name: teFraction}}
+  # the reference guide has no absorbing layer: its computed loss is zero
+  - {id: loss_te, label: 'Excess loss of the metal-clad guide, TE', unit: dB/cm, key: {target: 0}, limit: {factor: 1.5}, extract: {kind: mode, name: lossDbPerM}, simple: 1.8604}
+  - {id: loss_tm, label: 'Excess loss of the metal-clad guide, TM', unit: dB/cm, study: tm_modes, mode: *TM, key: {target: 1}, gated: false, limit: {factor: 1.5}, extract: {kind: mode, name: lossDbPerM}, simple: 0.7804}
+  - {id: length_tm, label: 'Length for a phase difference of pi between the arms, TM', unit: mm, key: {target: 2}, limit: {rel: 0.1}, extract: {kind: combine, expr: '1507[nm]/(2*sqrt((c - b)^2))', targets: {c: n_tm_clad, b: n_tm_bare}}, simple: 1.8105}
+  - {id: dn_te, label: 'Index of the metal-clad guide minus the reference guide, TE', unit: '1', extract: {kind: combine, expr: 'c - b', targets: {c: n_te_clad, b: n_te_bare}}}
+  - {id: dn_tm, label: 'Index of the metal-clad guide minus the reference guide, TM', unit: '1', extract: {kind: combine, expr: 'c - b', targets: {c: n_tm_clad, b: n_tm_bare}}}
+known:
+  # the same layers without side walls (infinitely wide ridge); exact values from runs/shared-optics/stack.ts
+  - id: flat layers, loss TE
+    unit: dB/cm
+    study: m
+    model: &flat
+      schema: amp-spec/0
+      id: flat-metal-stack
+      title: Flat layers of the metal-clad guide
+      params: {metal: {value: 1, unit: '1'}}
+      geometry:
+        dim: 2
+        features:
+          - {id: sub, type: rect, settings: {size: [0.02 um, 3.000 um], center: [0.01 um, -1.5000 um]}}
+          - {id: film, type: rect, settings: {size: [0.02 um, 0.580 um], center: [0.01 um, 0.2900 um]}}
+          - {id: ridge, type: rect, settings: {size: [0.02 um, 0.300 um], center: [0.01 um, 0.7300 um]}}
+          - {id: oxide, type: rect, settings: {size: [0.02 um, 0.120 um], center: [0.01 um, 0.9400 um]}}
+          - {id: ti, type: rect, settings: {size: [0.02 um, 0.005 um], center: [0.01 um, 1.0025 um]}}
+          - {id: au, type: rect, settings: {size: [0.02 um, 0.040 um], center: [0.01 um, 1.0250 um]}}
+          - {id: air, type: rect, settings: {size: [0.02 um, 1.500 um], center: [0.01 um, 1.7950 um]}}
+      materials:
+        - {id: InP, override: {n: 3.17}, select: ['dom:sub', 'dom:ridge']}
+        - {id: InGaAsP, override: {n: 3.39}, select: ['dom:film']}
+        - {id: SiO2, override: {n: '1 + metal*0.444'}, select: ['dom:oxide']}
+        - {id: Ti, override: {n: '1 + metal*2.70', kappa: 'metal*4.50'}, select: ['dom:ti']}
+        - {id: Au, override: {n: '1 + metal*(0.18 - 1)', kappa: 'metal*10.2'}, select: ['dom:au']}
+        - {id: Air, override: {n: 1}, select: ['dom:air']}
+      physics:
+        - {id: ewg, type: em-modes, select: ['dom:sub', 'dom:film', 'dom:ridge', 'dom:oxide', 'dom:ti', 'dom:au', 'dom:air'], settings: {order: 2, loss: true}, bcs: [{id: sides, type: pec, select: ['bnd:sub.left', 'bnd:sub.right', 'bnd:film.left', 'bnd:film.right', 'bnd:ridge.left', 'bnd:ridge.right', 'bnd:oxide.left', 'bnd:oxide.right', 'bnd:ti.left', 'bnd:ti.right', 'bnd:au.left', 'bnd:au.right', 'bnd:air.left', 'bnd:air.right']}]}
+      mesh: {size: {hmax: 0.1 um, grading: 0.5}, refine: [{select: ['dom:oxide'], h: 0.04 um}, {select: ['dom:au'], h: 0.02 um}, {select: ['dom:ti'], h: 0.00166667 um}]}
+      studies: [{id: m, type: mode, physics: [ewg], settings: {wavelength: 1.507 um, nModes: 2}}]
+    extract: {kind: mode, name: lossDbPerM}
+    exact: 1.8604093271498212
+    limit: {rel: 0.005}
+  - {id: 'flat layers, loss TM', unit: dB/cm, study: m, model: *flat, set: &tmwalls {physics.ewg.bcs.sides.type: pmc}, mode: *TM, extract: {kind: mode, name: lossDbPerM}, exact: 0.780393490888511, limit: {rel: 0.005}}
+  - {id: 'flat layers, index TM with metal', unit: '1', study: m, model: *flat, set: *tmwalls, mode: *TM, extract: {kind: mode}, exact: 3.2960008747425795, limit: {abs: 2.0e-6}}
+  - {id: 'flat layers, index TM without metal', unit: '1', study: m, model: *flat, params: {metal: 0}, set: *tmwalls, mode: *TM, extract: {kind: mode}, exact: 3.295584686121947, limit: {abs: 2.0e-6}}
+vary:
+  targets: [loss_te, loss_tm, length_tm]
+  level: 1
+  changes:
+    - {param: t_ti, values: [3, 7]}
+    - {param: t_ox, values: [108, 132]}
+    - {id: 'gold of the library at 1507 nm (Johnson and Christy, 0.498 - j 10.41)', params: {n_au: 0.498, k_au: 10.41}}
+    - {id: window 3 um narrower, params: {Wx: 6}}
+    - {id: window 1 um deeper and higher, params: {Wb: 4, Wt: 2.5}}
+simple_formula: 'The same layers infinitely wide (no ridge walls), solved exactly by matching the fields of the layers; runs/shared-optics/stack.ts.'
+assumptions:
+  - 'Remembered before the first solve: no loss, length or index value of this paper.'
+  - 'Mode: highest index with more than half (TE) or less than half (TM) of the transverse electric field in the horizontal component, on the half section with the mirror plane of the fundamental mode.'
+  - 'Stack on the ridge top only, vertical ridge walls, titanium exactly 5 nm, indices printed for 1550 nm used at 1507 nm.'
+  - 'Both arms at 1507 nm. The reference guide has no absorption in the model, so the excess loss is the loss of the metal-clad guide.'

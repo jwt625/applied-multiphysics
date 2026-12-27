@@ -1,0 +1,78 @@
+# Heater strip on an 18 um polymer film over silicon: how fast the waveguide core follows the heater.
+# Geometry from S.-M. Kim et al., "Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array",
+# Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514 (p.3769-3773, Fig. 2): core 4 x 3 um with its centre 11.5 um above the silicon,
+# heater 10 um wide on top. Half of the cross-section, mirror plane at x = 0; y = 0 is the silicon surface.
+# Assumed: silicon as a perfect sink at 25 degC, heater as an even heat flow without thickness, no loss to the air, one polymer with
+# 0.2 W/(m K). The heat capacity c_p is only a starting value: the paper gives none, and the comparison sets the diffusivity k_p/c_p by one
+# measured point (lag of 90 degrees at 500 Hz).
+schema: amp-spec/0
+id: polymer-heater-frequency
+title: Heater on a polymer film, speed of the waveguide core
+description: Warming of a polymer waveguide core under a heater strip after switching on, on a silicon sink.
+params:
+  H: {value: 18, unit: um, description: film thickness}
+  w_core: {value: 4, unit: um, description: core width}
+  t_core: {value: 3, unit: um, description: core height}
+  y_core: {value: 11.5, unit: um, description: core centre above the silicon}
+  w_h: {value: 10, unit: um, description: heater width}
+  L_h: {value: 2, unit: mm, description: heater length}
+  X: {value: 200, unit: um, description: half width of the film}
+  P_h: {value: 1, unit: mW, description: heater power}
+  k_p: {value: 0.2, unit: W/(m*K), description: 'heat conductivity, polymer'}
+  c_p: {value: 1.8e+6, unit: J/(m^3*K), description: 'heat capacity per volume, polymer (starting value)'}
+  T_sink: {value: 298.15, unit: K, description: silicon temperature}
+  f: {value: 500, unit: Hz, description: drive frequency of a check}
+  h_m: {value: 0.8, unit: um, description: mesh size in core and below the heater}
+  dt: {value: 4, unit: us, description: first time step}
+geometry:
+  dim: 2
+  features:
+    - {id: filmr, type: rect, settings: {size: [X, H], center: [X/2, H/2]}}
+    - {id: core, type: rect, settings: {size: [w_core/2, t_core], center: [w_core/4, y_core]}}
+    - {id: over, type: rect, settings: {size: [w_h/2, (H - y_core - t_core/2)/2], center: [w_h/4, H - (H - y_core - t_core/2)/4]}}
+    - {id: film, type: difference, settings: {base: filmr, tools: [core, over], keepTools: true}}
+materials:
+  - {id: Polymer, override: {k: k_p, rho: {value: 1000, unit: kg/m^3}, cp: 'c_p/1000[kg/m^3]'}, select: ['dom:film', 'dom:core', 'dom:over']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:film', 'dom:core', 'dom:over']
+    settings: {T0: T_sink}
+    bcs:
+      - {id: heater, type: heat-flux, select: ['bnd:over.top'], settings: {q: P_h/(w_h*L_h)}}
+      - {id: sink, type: temperature, select: ['bnd:filmr.bottom'], settings: {T: T_sink}}
+mesh:
+  size: {hmax: 6 um, grading: 0.3}
+  refine: [{select: ['dom:core', 'dom:over'], h: h_m}]
+studies:
+  - {id: steady, type: stationary, physics: [ht]}
+  - {id: step, type: time, physics: [ht], settings: {start: 0 ms, stop: 8 ms, dt: 0.02 ms, method: bdf2, output: [0.2 ms, 0.5 ms, 1 ms, 2 ms, 4 ms, 8 ms]}}
+results:
+  datasets:
+    - {id: sol_steady, type: solution, data: steady}
+    - {id: sol_step, type: solution, data: step}
+  evaluations:
+    - id: ev_steady
+      data: sol_steady
+      items: [{id: dT_core, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:core'], label: mean temperature rise of the core}]
+    - id: ev_step
+      data: sol_step
+      items: [{id: dT_step, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:core'], label: temperature rise of the core after switching on}]
+  tables:
+    - {id: tbl_steady, from: ev_steady}
+    - {id: tbl_step, from: ev_step}
+  plots:
+    - id: T_step
+      type: plot2d
+      data: sol_step
+      steps: last
+      items: [{id: T_step_surf, type: surface, expr: ht.T, unit: K}]
+    - id: T_map
+      type: plot2d
+      data: sol_steady
+      items: [{id: T_surf, type: surface, expr: ht.T, unit: K}]
+provenance:
+  values:
+    params.c_p: {basis: user, date: '2026-12-26', note: 'starting value only; the runs replace it by the value that gives a lag of 90 degrees at 500 Hz'}
+    params.k_p: {basis: paper_model_input, source: 'Kim 2020, typical value', date: '2026-12-26'}
+    params.y_core: {basis: paper_model_input, source: 'Kim 2020, read in Fig. 2, +-0.7 um', date: '2026-12-26'}

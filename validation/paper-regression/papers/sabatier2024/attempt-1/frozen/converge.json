@@ -1,0 +1,71 @@
+{
+ "finished_at": "2026-12-26T15:10:43-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 7.5,
+ "peak_mb": 681,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "L_LA",
+   "unit": "nH",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    13815,
+    55461,
+    222249
+   ],
+   "values": [
+    4.955840257916828,
+    4.9558820712745035,
+    4.955884845924611
+   ],
+   "last_change_pct": 0.00005598700831832559,
+   "last_change": 0.000002774650107895127,
+   "limit_abs": null,
+   "order": 3.9135861389632876,
+   "extrapolated": 4.955885043131018,
+   "pass": true
+  },
+  {
+   "id": "L_LB",
+   "unit": "nH",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    13815,
+    55461,
+    222249
+   ],
+   "values": [
+    2.2605505325975765,
+    2.2605670035251304,
+    2.2605680859990356
+   ],
+   "last_change_pct": 0.00004788506173802887,
+   "last_change": 0.0000010824739051784604,
+   "limit_abs": null,
+   "order": 3.9275176502234395,
+   "extrapolated": 2.2605681621437723,
+   "pass": true
+  }
+ ]
+}

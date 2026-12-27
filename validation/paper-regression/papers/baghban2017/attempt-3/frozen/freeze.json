@@ -1,0 +1,210 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 3,
+ "frozen_at": "2026-12-26T15:39:41-08:00",
+ "setup": "DevLog/research/paper-pool/runs/baghban2017/setup.yaml",
+ "reason": "Compare stopped inside the simple estimate, which did not know the combined target centre_difference; the key had been opened by the command but no value was shown or read. Only the estimate of that one target was added; model, limits, mesh and reading of the solution unchanged. The simulated values of attempt 2, frozen before the key was opened, are the blind result.",
+ "files": {
+  "DevLog/research/paper-pool/runs/baghban2017/setup.yaml": "ae687231fe7182c020c029a92e4643dac8c8e3af40528cd87ed7e064d54ba5de",
+  "DevLog/research/paper-pool/runs/blind/baghban2017-tfln-sidewall-bragg.yaml": "17d9a27ee9ea05f555b43f6bfb98348248a45974a6abb0fb543598949dfe1f15",
+  "sims/tfln-etched-grating-guide.yaml": "5751cf6dbb17525ebe2c106087da27128eeb8c90728f073a331deaa62a02f407",
+  "DevLog/research/paper-pool/runs/baghban2017/hook.ts": "4c50b23901b88659f6a1e15552dc7c1a93e6cae66fee7ab82190a54f49084838",
+  "DevLog/research/paper-pool/runs/shared-optics/slab.ts": "1a041a36303c58ca66125b71ec2ddbe50ab07332bd6086ac1a4aff9d6bdb501e",
+  "DevLog/research/paper-pool/runs/baghban2017/grating.ts": "d44f2efb8baf6ad17259df975f5513d2b0696f1e8f5790aba63422b3c9b2d94d",
+  "materials/linbo3-congruent.yaml": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "width_rect_500_50": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "width_rect_500_125": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "width_sine_500_50": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_500_75": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_500_100": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_500_125": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_1000_50": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_1000_75": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_1000_100": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "width_sine_1000_125": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "depth_sine_500_50": {
+   "limit": {
+    "abs": 3
+   },
+   "gated": true
+  },
+  "depth_sine_500_75": {
+   "limit": {
+    "abs": 3
+   },
+   "gated": true
+  },
+  "depth_sine_500_100": {
+   "limit": {
+    "abs": 3
+   },
+   "gated": true
+  },
+  "depth_sine_500_125": {
+   "limit": {
+    "abs": 3
+   },
+   "gated": true
+  },
+  "centre_rect_500_50": {
+   "limit": {
+    "abs": 20
+   },
+   "gated": true
+  },
+  "centre_sine_500_50": {
+   "limit": {
+    "abs": 20
+   },
+   "gated": true
+  },
+  "centre_difference": {
+   "limit": {
+    "abs": 6
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "dad07959bd25553ae50331077aac215b72038d27c4038b165280853a2b447655",
+ "mesh_limit_pct": 2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "known_quarter",
+   "unit": "1",
+   "exact": 0.42315933109490755,
+   "simulated": 0.42315933109459997,
+   "error_pct": -7.2686301422209e-11,
+   "limit": {
+    "rel": 1e-9
+   },
+   "pass": true
+  },
+  {
+   "id": "known_rect_width",
+   "unit": "nm",
+   "exact": 3.351497527756025,
+   "simulated": 3.3514960944764915,
+   "error_pct": -0.000042765346575102114,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "known_sine_width",
+   "unit": "nm",
+   "exact": 2.777995203170168,
+   "simulated": 2.775684476421514,
+   "error_pct": -0.0831796522188788,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "known_rect_depth",
+   "unit": "1",
+   "exact": 16.44426435155883,
+   "simulated": 16.444231075659395,
+   "error_pct": -0.00020235565861836946,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "known_sine_depth",
+   "unit": "1",
+   "exact": 11.733737371172271,
+   "simulated": 11.71625300670268,
+   "error_pct": -0.14900933876829114,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "known_strong_width",
+   "unit": "nm",
+   "exact": 20.419155501222832,
+   "simulated": 20.39773616917495,
+   "error_pct": -0.10489822679785599,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "flat 300 nm film on oxide, TE index at 1550 nm",
+   "unit": "1",
+   "exact": 1.7382842883606902,
+   "simulated": 1.7382842990700478,
+   "error_pct": 6.160878029959349e-7,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": "2026-12-26T15:39:02-08:00"
+}

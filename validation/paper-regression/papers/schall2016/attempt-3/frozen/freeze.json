@@ -1,0 +1,130 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 3,
+ "frozen_at": "2026-12-26T15:57:14-08:00",
+ "setup": "DevLog/research/paper-pool/runs/schall2016/setup.yaml",
+ "reason": "not blind: the measured values were known. Times read as in the experiment (60 kHz square wave, 10 to 90 %, detector cutoff 10 kHz) instead of a single step; model, inputs, shift target and limits unchanged",
+ "files": {
+  "DevLog/research/paper-pool/runs/schall2016/setup.yaml": "6f7cc6aa73f3011d48eb404dfb4fddcddd9d7e74c84739e5f1d1089ee5241a63",
+  "DevLog/research/paper-pool/runs/blind/schall2016-graphene-heater-ring.yaml": "ca061b8414ccea40e0674eca480663ab6ed0468cf5855d12562a7d6d89db9fb9",
+  "sims/graphene-heater-ring.yaml": "bcc8cb749761bdfbe13b3f9a8b889d503e585e83dbd410ab3747cc7f6aba2efc",
+  "sims/graphene-heater-ring-mode.yaml": "a247cea01ba76f9b33bcd4e46c174aeaa49a3b7d164aae835c81beab2716d011",
+  "DevLog/research/paper-pool/runs/schall2016/heater-follows-rib.yaml": "c4f2a0ad88cefd0fa3cc398498c2141ff4c9ed61d03ee5a31a032d69f115328c",
+  "DevLog/research/paper-pool/runs/schall2016/hook.ts": "38c1591cfcd00e556893fb7aee2933f3b8725bb5ae0880e5fd01172f6e18ce85",
+  "DevLog/research/paper-pool/runs/shared-heat/step-response.ts": "cee683e99975084bb897d4e1fa832a0a86563188affd5de3227ea3fe33e10ba6",
+  "DevLog/research/paper-pool/runs/schall2016/square-wave.ts": "eb2ab2940a05d1169130aa0f6423268a8b937f2ea1162351c2d36708e57978c2",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "shift": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "rise": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": true
+  },
+  "fall": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": true
+  },
+  "rise_bare": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": false
+  },
+  "fall_bare": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": false
+  },
+  "rise_step": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": false
+  },
+  "fall_step": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "0f3364ad65fae09b9538e3955c83d582f56139bcd5920949cd245e1938fecb3b",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "0c67f41",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "rise of one layer heated from above, 2.46 um thick, ring at 2.00 to 2.22 um (Fourier series)",
+   "unit": "us",
+   "exact": 6.461987418,
+   "simulated": 6.46188539856139,
+   "error_pct": -0.001578762569631742,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "one time constant of 2.5 us under the square wave, bare",
+   "unit": "us",
+   "exact": 4.806853945,
+   "simulated": 4.807054527845713,
+   "error_pct": 0.004172850850214793,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "one time constant of 2.5 us under the square wave, behind the first-order filter",
+   "unit": "us",
+   "exact": 3.498436288,
+   "simulated": 3.498437674931269,
+   "error_pct": 0.00003964431976033467,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "core_rise of three layers with different conductivity",
+   "unit": "K",
+   "exact": 14.500186055620837,
+   "simulated": 14.500186054531374,
+   "error_pct": -7.513434319150747e-9,
+   "limit": {
+    "rel": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "index change when all indices grow by the same share equals the group index",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9999900083609843,
+   "error_pct": -0.0009991639015716203,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": "2026-12-26T15:15:03-08:00"
+}

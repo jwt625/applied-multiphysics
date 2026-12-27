@@ -1,0 +1,482 @@
+{
+ "finished_at": "2026-12-26T15:45:03-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 38,
+ "solve_seconds": 155.4,
+ "peak_mb": 754,
+ "hook_used": [],
+ "notes": [
+  "materials.Si (materials/silicon): library values at T = 300 K (material temperature)",
+  "materials.LN.dn_dlambda.perp: -33912.406551745415 1/m from materials/linbo3-congruent n (perp) at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.LN.dn_dlambda.par: -28877.27989204565 1/m from materials/linbo3-congruent n (par) at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.SiO2.dn_dlambda: -11981.910774672144 1/m from materials/sio2-thermal-oxide n at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.Buffer.dn_dlambda: -11981.910774672144 1/m from materials/sio2-thermal-oxide n at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.Si (materials/silicon).n: the library value does not depend on temperature and is stated for T = 293 K; used as-is at the material temperature 300 K",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.00000155 m for LN (n.perp 2.2111110086535737, n.par 2.1375596497855565, dn/dlambda perp -33912.406551745415, par -28877.27989204565 1/m); SiO2 (n 1.4444232909003691, dn/dlambda -11981.910774672144 1/m, material n_g 1.462995252601111); Buffer (n 1.4444232909003691, dn/dlambda -11981.910774672144 1/m, material n_g 1.462995252601111); Nitride (n 1.943, dn/dlambda 0 1/m, material n_g 1.943); Cover (n 1, dn/dlambda 0 1/m, material n_g 1)",
+  "electro-optic: Pockels materials LN; other materials have no r_eo (no linear EO effect); V_t = 1 V (terminal 'sig_t' at 1 V, other terminals and ground at 0 V)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5665 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: VpiL = lambda / (2 |dn_A/dV - dn_B/dV|), V = full terminal voltage V_t; arm B: mirror image of arm A about x = 0 m, field-resolved; VpiLsingle = lambda / (2 |dn_A/dV|)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5427 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5245 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5604 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5675 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5681 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5920 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.6515 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5461 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5873 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5750 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5588 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5613 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5722 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5430 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5359 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5664 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points"
+ ],
+ "level": 1,
+ "base": {
+  "index_10GHz": 1.849952598967248,
+  "Z0": 42.39393936811163,
+  "VpiL": 2.1951582680679453
+ },
+ "rows": [
+  {
+   "change": "eps_ox = 4.7",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.873862369681751,
+   "change_pct": 1.2924531540889683,
+   "clear": true
+  },
+  {
+   "change": "eps_ox = 4.7",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 41.85300883533818,
+   "change_pct": -1.275961943702586,
+   "clear": true
+  },
+  {
+   "change": "eps_ox = 4.7",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.1029853542119263,
+   "change_pct": -4.1989188295358915,
+   "clear": true
+  },
+  {
+   "change": "eps_ox = 5.5",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.894014346595525,
+   "change_pct": 2.381777114336603,
+   "clear": true
+  },
+  {
+   "change": "eps_ox = 5.5",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 41.40770024021705,
+   "change_pct": -2.3263682087454662,
+   "clear": true
+  },
+  {
+   "change": "eps_ox = 5.5",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.032581209867574,
+   "change_pct": -7.406165676767474,
+   "clear": true
+  },
+  {
+   "change": "eps_strip = 3.9",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8483217319625893,
+   "change_pct": -0.08815723200524817,
+   "clear": true
+  },
+  {
+   "change": "eps_strip = 3.9",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.43134566795508,
+   "change_pct": 0.08823501755437224,
+   "clear": true
+  },
+  {
+   "change": "eps_strip = 3.9",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.1714794439843716,
+   "change_pct": -1.07868413991008,
+   "clear": true
+  },
+  {
+   "change": "eps_strip = 7.5",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8502063271037599,
+   "change_pct": 0.013715385824131232,
+   "clear": true
+  },
+  {
+   "change": "eps_strip = 7.5",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.388125673131945,
+   "change_pct": -0.013713504964008028,
+   "clear": true
+  },
+  {
+   "change": "eps_strip = 7.5",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.1990601670912815,
+   "change_pct": 0.17775023696904313,
+   "clear": true
+  },
+  {
+   "change": "gaps etched 300 nm into the oxide",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8232955207519896,
+   "change_pct": -1.4409600673087497,
+   "clear": true
+  },
+  {
+   "change": "gaps etched 300 nm into the oxide",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 43.013750333874654,
+   "change_pct": 1.462027296829227,
+   "clear": true
+  },
+  {
+   "change": "gaps etched 300 nm into the oxide",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.201534232149534,
+   "change_pct": 0.290455780539256,
+   "clear": true
+  },
+  {
+   "change": "clamped constants",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.849952598967248,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "clamped constants",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.39393936811163,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "clamped constants",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.293825923871183,
+   "change_pct": 4.494785512211807,
+   "clear": true
+  },
+  {
+   "change": "Pockels constants measured at 3390 nm with the clamped permittivity",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.849952598967248,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "Pockels constants measured at 3390 nm with the clamped permittivity",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.39393936811163,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "Pockels constants measured at 3390 nm with the clamped permittivity",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.5246934131921175,
+   "change_pct": 15.011908249067174,
+   "clear": true
+  },
+  {
+   "change": "g = 3.8",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8458849107250375,
+   "change_pct": -0.21988067394166366,
+   "clear": true
+  },
+  {
+   "change": "g = 3.8",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 41.754812013904186,
+   "change_pct": -1.507591329642255,
+   "clear": true
+  },
+  {
+   "change": "g = 3.8",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.1162449239835985,
+   "change_pct": -3.59488175555569,
+   "clear": true
+  },
+  {
+   "change": "g = 4.2",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.853821234995998,
+   "change_pct": 0.209120819144748,
+   "clear": true
+  },
+  {
+   "change": "g = 4.2",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 43.00986972197163,
+   "change_pct": 1.4528736018415422,
+   "clear": true
+  },
+  {
+   "change": "g = 4.2",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.2756683743227457,
+   "change_pct": 3.667621939882304,
+   "clear": true
+  },
+  {
+   "change": "t_film = 290",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8465026013729895,
+   "change_pct": -0.18649113475580625,
+   "clear": true
+  },
+  {
+   "change": "t_film = 290",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.47313797558116,
+   "change_pct": 0.18681587191471394,
+   "clear": true
+  },
+  {
+   "change": "t_film = 290",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.22828174019057,
+   "change_pct": 1.5089332101679398,
+   "clear": true
+  },
+  {
+   "change": "t_film = 310",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8533742623998877,
+   "change_pct": 0.18495951920876053,
+   "clear": true
+  },
+  {
+   "change": "t_film = 310",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.31575651756955,
+   "change_pct": -0.1844198763016891,
+   "clear": true
+  },
+  {
+   "change": "t_film = 310",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.1652975715333613,
+   "change_pct": -1.3602981146715099,
+   "clear": true
+  },
+  {
+   "change": "off = -0.3",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8500184294062165,
+   "change_pct": 0.003558493282751485,
+   "clear": true
+  },
+  {
+   "change": "off = -0.3",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.39242592385603,
+   "change_pct": -0.003569954286297694,
+   "clear": true
+  },
+  {
+   "change": "off = -0.3",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.1749119221727944,
+   "change_pct": -0.9223182760744963,
+   "clear": true
+  },
+  {
+   "change": "off = 0.3",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8499328069755416,
+   "change_pct": -0.001069864801805931,
+   "clear": true
+  },
+  {
+   "change": "off = 0.3",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.39438330659497,
+   "change_pct": 0.0010471744073647926,
+   "clear": true
+  },
+  {
+   "change": "off = 0.3",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.217434966678268,
+   "change_pct": 1.0148105917633599,
+   "clear": true
+  },
+  {
+   "change": "eps_cover = 3",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 2.1333561054534704,
+   "change_pct": 15.319500977724232,
+   "clear": true
+  },
+  {
+   "change": "eps_cover = 3",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 36.762159919769935,
+   "change_pct": -13.284397563152329,
+   "clear": true
+  },
+  {
+   "change": "eps_cover = 3",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.104064160844823,
+   "change_pct": -4.149774007106021,
+   "clear": true
+  },
+  {
+   "change": "eps_cover = 4",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 2.2608012720759723,
+   "change_pct": 22.20860541713794,
+   "clear": true
+  },
+  {
+   "change": "eps_cover = 4",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 34.68981519215218,
+   "change_pct": -18.172701784242363,
+   "clear": true
+  },
+  {
+   "change": "eps_cover = 4",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.0767877880753227,
+   "change_pct": -5.392343764661933,
+   "clear": true
+  },
+  {
+   "change": "optical window larger",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.8499517193619563,
+   "change_pct": -0.00004754745025481455,
+   "clear": true
+  },
+  {
+   "change": "optical window larger",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.393963769216505,
+   "change_pct": 0.000057558002963808974,
+   "clear": true
+  },
+  {
+   "change": "optical window larger",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.195152672301556,
+   "change_pct": -0.00025491402924071593,
+   "clear": true
+  },
+  {
+   "change": "metal as conductor in the optical mode",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.849952598967248,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "metal as conductor in the optical mode",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.39393936811163,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "metal as conductor in the optical mode",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.19474856931537,
+   "change_pct": -0.018663745504587936,
+   "clear": true
+  },
+  {
+   "change": "static domain half as wide",
+   "target": "index_10GHz",
+   "unit": "1",
+   "value": 1.849950099890772,
+   "change_pct": -0.00013508867618972076,
+   "clear": true
+  },
+  {
+   "change": "static domain half as wide",
+   "target": "Z0",
+   "unit": "ohm",
+   "value": 42.395969368799406,
+   "change_pct": 0.004788421925483455,
+   "clear": true
+  },
+  {
+   "change": "static domain half as wide",
+   "target": "VpiL",
+   "unit": "V*cm",
+   "value": 2.195147836958068,
+   "change_pct": -0.00047518714385574867,
+   "clear": true
+  }
+ ]
+}

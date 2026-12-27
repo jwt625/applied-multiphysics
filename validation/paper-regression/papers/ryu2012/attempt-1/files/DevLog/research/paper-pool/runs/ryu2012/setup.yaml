@@ -1,0 +1,63 @@
+schema: amp-repro/0
+id: ryu2012-copper-via-array
+title: Copper via array in silicon, stress just below the surface
+citation: 'S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects, J. Appl. Phys. 111, 063513 (2012)'
+doi: 10.1063/1.3696980
+blind: DevLog/research/paper-pool/runs/blind/ryu2012-tsv-raman.yaml
+model: sims/copper-via-array-surface-stress.yaml
+study: cooling
+mesh: {levels: [2, 1, 0.5], limit_pct: 2, converge: [span_1]}
+targets:
+  - {id: span_1, label: 'Mean of sigma_r + sigma_theta over the middle 30 um between two vias, 0.2 um deep, first span', unit: MPa, extract: &mean {kind: expr, expr: sx + sy, terms: {sx: {kind: reduce, field: sxx, op: mean, points: [[1.025e-05, 0, 9.98e-05], [1.075e-05, 0, 9.98e-05], [1.125e-05, 0, 9.98e-05], [1.175e-05, 0, 9.98e-05], [1.225e-05, 0, 9.98e-05], [1.275e-05, 0, 9.98e-05], [1.325e-05, 0, 9.98e-05], [1.375e-05, 0, 9.98e-05], [1.425e-05, 0, 9.98e-05], [1.475e-05, 0, 9.98e-05], [1.525e-05, 0, 9.98e-05], [1.575e-05, 0, 9.98e-05], [1.625e-05, 0, 9.98e-05], [1.675e-05, 0, 9.98e-05], [1.725e-05, 0, 9.98e-05], [1.775e-05, 0, 9.98e-05], [1.825e-05, 0, 9.98e-05], [1.875e-05, 0, 9.98e-05], [1.925e-05, 0, 9.98e-05], [1.975e-05, 0, 9.98e-05], [2.025e-05, 0, 9.98e-05], [2.075e-05, 0, 9.98e-05], [2.125e-05, 0, 9.98e-05], [2.175e-05, 0, 9.98e-05], [2.225e-05, 0, 9.98e-05], [2.275e-05, 0, 9.98e-05], [2.325e-05, 0, 9.98e-05], [2.375e-05, 0, 9.98e-05], [2.425e-05, 0, 9.98e-05], [2.475e-05, 0, 9.98e-05]]}, sy: {kind: reduce, field: syy, op: mean, points: [[1.025e-05, 0, 9.98e-05], [1.075e-05, 0, 9.98e-05], [1.125e-05, 0, 9.98e-05], [1.175e-05, 0, 9.98e-05], [1.225e-05, 0, 9.98e-05], [1.275e-05, 0, 9.98e-05], [1.325e-05, 0, 9.98e-05], [1.375e-05, 0, 9.98e-05], [1.425e-05, 0, 9.98e-05], [1.475e-05, 0, 9.98e-05], [1.525e-05, 0, 9.98e-05], [1.575e-05, 0, 9.98e-05], [1.625e-05, 0, 9.98e-05], [1.675e-05, 0, 9.98e-05], [1.725e-05, 0, 9.98e-05], [1.775e-05, 0, 9.98e-05], [1.825e-05, 0, 9.98e-05], [1.875e-05, 0, 9.98e-05], [1.925e-05, 0, 9.98e-05], [1.975e-05, 0, 9.98e-05], [2.025e-05, 0, 9.98e-05], [2.075e-05, 0, 9.98e-05], [2.125e-05, 0, 9.98e-05], [2.175e-05, 0, 9.98e-05], [2.225e-05, 0, 9.98e-05], [2.275e-05, 0, 9.98e-05], [2.325e-05, 0, 9.98e-05], [2.375e-05, 0, 9.98e-05], [2.425e-05, 0, 9.98e-05], [2.475e-05, 0, 9.98e-05]]}}}, key: {target: 0}, limit: {abs: 15}, simple: &film '-E_si*(a_cu - a_ref)*(T_use - T_ref)*pi*a^2/(px*py)*(1 + nu_si)/(1 - nu_si)'}
+  - {id: span_2, label: 'Same, second span', unit: MPa, extract: *mean, key: {target: 1}, limit: {abs: 15}, simple: *film}
+  - {id: at_surface, label: 'Same mean at the surface', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: reduce, field: sxx, op: mean, points: [[1.025e-05, 0, 0.0001], [1.075e-05, 0, 0.0001], [1.125e-05, 0, 0.0001], [1.175e-05, 0, 0.0001], [1.225e-05, 0, 0.0001], [1.275e-05, 0, 0.0001], [1.325e-05, 0, 0.0001], [1.375e-05, 0, 0.0001], [1.425e-05, 0, 0.0001], [1.475e-05, 0, 0.0001], [1.525e-05, 0, 0.0001], [1.575e-05, 0, 0.0001], [1.625e-05, 0, 0.0001], [1.675e-05, 0, 0.0001], [1.725e-05, 0, 0.0001], [1.775e-05, 0, 0.0001], [1.825e-05, 0, 0.0001], [1.875e-05, 0, 0.0001], [1.925e-05, 0, 0.0001], [1.975e-05, 0, 0.0001], [2.025e-05, 0, 0.0001], [2.075e-05, 0, 0.0001], [2.125e-05, 0, 0.0001], [2.175e-05, 0, 0.0001], [2.225e-05, 0, 0.0001], [2.275e-05, 0, 0.0001], [2.325e-05, 0, 0.0001], [2.375e-05, 0, 0.0001], [2.425e-05, 0, 0.0001], [2.475e-05, 0, 0.0001]]}, sy: {kind: reduce, field: syy, op: mean, points: [[1.025e-05, 0, 0.0001], [1.075e-05, 0, 0.0001], [1.125e-05, 0, 0.0001], [1.175e-05, 0, 0.0001], [1.225e-05, 0, 0.0001], [1.275e-05, 0, 0.0001], [1.325e-05, 0, 0.0001], [1.375e-05, 0, 0.0001], [1.425e-05, 0, 0.0001], [1.475e-05, 0, 0.0001], [1.525e-05, 0, 0.0001], [1.575e-05, 0, 0.0001], [1.625e-05, 0, 0.0001], [1.675e-05, 0, 0.0001], [1.725e-05, 0, 0.0001], [1.775e-05, 0, 0.0001], [1.825e-05, 0, 0.0001], [1.875e-05, 0, 0.0001], [1.925e-05, 0, 0.0001], [1.975e-05, 0, 0.0001], [2.025e-05, 0, 0.0001], [2.075e-05, 0, 0.0001], [2.125e-05, 0, 0.0001], [2.175e-05, 0, 0.0001], [2.225e-05, 0, 0.0001], [2.275e-05, 0, 0.0001], [2.325e-05, 0, 0.0001], [2.375e-05, 0, 0.0001], [2.425e-05, 0, 0.0001], [2.475e-05, 0, 0.0001]]}}}, gated: false}
+  - {id: deep_1um, label: 'Same mean 1 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: reduce, field: sxx, op: mean, points: [[1.025e-05, 0, 9.9e-05], [1.075e-05, 0, 9.9e-05], [1.125e-05, 0, 9.9e-05], [1.175e-05, 0, 9.9e-05], [1.225e-05, 0, 9.9e-05], [1.275e-05, 0, 9.9e-05], [1.325e-05, 0, 9.9e-05], [1.375e-05, 0, 9.9e-05], [1.425e-05, 0, 9.9e-05], [1.475e-05, 0, 9.9e-05], [1.525e-05, 0, 9.9e-05], [1.575e-05, 0, 9.9e-05], [1.625e-05, 0, 9.9e-05], [1.675e-05, 0, 9.9e-05], [1.725e-05, 0, 9.9e-05], [1.775e-05, 0, 9.9e-05], [1.825e-05, 0, 9.9e-05], [1.875e-05, 0, 9.9e-05], [1.925e-05, 0, 9.9e-05], [1.975e-05, 0, 9.9e-05], [2.025e-05, 0, 9.9e-05], [2.075e-05, 0, 9.9e-05], [2.125e-05, 0, 9.9e-05], [2.175e-05, 0, 9.9e-05], [2.225e-05, 0, 9.9e-05], [2.275e-05, 0, 9.9e-05], [2.325e-05, 0, 9.9e-05], [2.375e-05, 0, 9.9e-05], [2.425e-05, 0, 9.9e-05], [2.475e-05, 0, 9.9e-05]]}, sy: {kind: reduce, field: syy, op: mean, points: [[1.025e-05, 0, 9.9e-05], [1.075e-05, 0, 9.9e-05], [1.125e-05, 0, 9.9e-05], [1.175e-05, 0, 9.9e-05], [1.225e-05, 0, 9.9e-05], [1.275e-05, 0, 9.9e-05], [1.325e-05, 0, 9.9e-05], [1.375e-05, 0, 9.9e-05], [1.425e-05, 0, 9.9e-05], [1.475e-05, 0, 9.9e-05], [1.525e-05, 0, 9.9e-05], [1.575e-05, 0, 9.9e-05], [1.625e-05, 0, 9.9e-05], [1.675e-05, 0, 9.9e-05], [1.725e-05, 0, 9.9e-05], [1.775e-05, 0, 9.9e-05], [1.825e-05, 0, 9.9e-05], [1.875e-05, 0, 9.9e-05], [1.925e-05, 0, 9.9e-05], [1.975e-05, 0, 9.9e-05], [2.025e-05, 0, 9.9e-05], [2.075e-05, 0, 9.9e-05], [2.125e-05, 0, 9.9e-05], [2.175e-05, 0, 9.9e-05], [2.225e-05, 0, 9.9e-05], [2.275e-05, 0, 9.9e-05], [2.325e-05, 0, 9.9e-05], [2.375e-05, 0, 9.9e-05], [2.425e-05, 0, 9.9e-05], [2.475e-05, 0, 9.9e-05]]}}}, gated: false}
+  - {id: x_5p5, label: 'Stress sum 0.5 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [5.5e-06, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [5.5e-06, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_6, label: 'Stress sum 1 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [6e-06, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [6e-06, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_7, label: 'Stress sum 2 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [7e-06, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [7e-06, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_8, label: 'Stress sum 3 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [8e-06, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [8e-06, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_10, label: 'Stress sum 5 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [1e-05, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [1e-05, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_12p5, label: 'Stress sum 7.5 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [1.25e-05, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [1.25e-05, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_15, label: 'Stress sum 10 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [1.5e-05, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [1.5e-05, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_20, label: 'Stress sum 15 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [2e-05, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [2e-05, 0, 9.98e-05]}}}, gated: false}
+  - {id: x_25, label: 'Stress sum 20 um from the edge of the copper, 0.2 um deep', unit: MPa, extract: {kind: expr, expr: sx + sy, terms: {sx: {kind: probe, field: sxx, point: [2.5e-05, 0, 9.98e-05]}, sy: {kind: probe, field: syy, point: [2.5e-05, 0, 9.98e-05]}}}, gated: false}
+  - id: free_edge
+    label: 'Same mean, single cell with free outer faces and the full expansion values'
+    unit: MPa
+    params: {a_ref: 0}
+    set: {physics.solid.bcs.mirror_x1: null, physics.solid.bcs.mirror_y1: null}
+    extract: *mean
+    gated: false
+known:
+  - id: 'one material throughout, held at the sides, free top: even stress'
+    unit: MPa
+    level: 1
+    params: {E_cu: 130, E_ox: 130, nu_cu: 0.28, nu_ox: 0.28, a_cu: 5.0e-6, a_ox: 5.0e-6, a_si: 5.0e-6}
+    extract: *mean
+    exact: -2*E_si*(a_si - a_ref)*(T_use - T_ref)/(1 - nu_si)
+    limit: {rel: 0.0001}
+  - id: 'via through the whole height between smooth plates, same stiffness everywhere: even stress sum in the silicon (Goodier potential of a periodic array)'
+    unit: MPa
+    level: 0.5
+    params: {E_cu: 130, E_ox: 130, nu_cu: 0.28, nu_ox: 0.28, a_ox: 2.3e-6}
+    set:
+      materials.Cu.select: ['dom:via']
+      materials.Ox.select: ['dom:liner']
+      materials.Si.select: ['dom:si']
+      physics.solid.bcs.surface: {id: surface, type: roller, select: ['bnd:cell.top']}
+    extract: *mean
+    exact: -E_si*(a_cu - a_ref)*(T_use - T_ref)*pi*a^2/(px*py)/((1 - nu_si)*(1 - 2*nu_si))
+    limit: {rel: 0.01}
+vary:
+  targets: [span_1]
+  level: 1
+  changes:
+    - {param: H, values: [200]}
+simple_formula: 'Free thin sheet with the area share of the copper, same stiffness everywhere: sum = -E (difference in expansion) (temperature change) (area share) (1 + nu)/(1 - nu). Constant between the vias; no depth, liner or stiffness difference.'
+assumptions:
+  - 'Remembered before any solve: no measured value. Only the general finding of such work, that the near-surface stress differs from the plane-strain solution.'
+  - 'Main run as written in the blind file: quarter cell of a 50 x 40 um array, four mirror planes, expansion relative to silicon, -270 K, free flat top, bottom held along its normal.'
+  - The 10 um diameter is that of the copper; the 0.4 um oxide lies outside it and under it. Silicon therefore starts 5.4 um from the via axis.
+  - 'Mean over the middle 30 um: 30 evenly spaced points from 10.25 to 24.75 um from the via axis (the other half is its mirror image). No averaging over the laser spot.'
+  - 'The second known answer was also solved on the mesh of level 1 before the freeze: 62.886 against 63.959 MPa, -1.7 %; on level 0.5, the mesh used, -0.4 %.'
+  - The simple estimate was written before the first solve.

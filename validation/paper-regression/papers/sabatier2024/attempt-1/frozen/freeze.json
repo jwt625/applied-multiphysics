@@ -1,0 +1,60 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:10:34-08:00",
+ "setup": "DevLog/research/paper-pool/runs/sabatier2024/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/sabatier2024/setup.yaml": "2d802743d92fe54210d79d7b84d83e79dbc00b654718a3e1a8b9fcbacc1225c8",
+  "DevLog/research/paper-pool/runs/blind/sabatier2024-spiral-inductors-65nm.yaml": "bb3255e4c542b6e8f69b9feff07d3a89b0b14a00f595a4759fe93b9ec4002190",
+  "sims/octagon-spiral-rings.yaml": "1860820d5f4c643f9af15a1cafd16400e243ec9de6e3435cfe61ca4462771382"
+ },
+ "limits": {
+  "L_LA": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": true
+  },
+  "L_LB": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "28d50f1a4f6317b357917f76dc126e833b5fe865c0e47ce6fb59457a53f41814",
+ "mesh_limit_pct": 0.1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "one thin ring, square section 1 um, radius 100 um, textbook formula",
+   "unit": "nH",
+   "exact": 0.6898558969891655,
+   "simulated": 0.6898581404325529,
+   "error_pct": 0.0003252046401502895,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "four rings of another size in series, filament formula of Maxwell averaged over the sections",
+   "unit": "nH",
+   "exact": 2.9400398,
+   "simulated": 2.94003395641819,
+   "error_pct": -0.00019875859537110685,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

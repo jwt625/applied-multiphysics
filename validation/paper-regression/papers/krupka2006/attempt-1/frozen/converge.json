@@ -1,0 +1,68 @@
+{
+ "finished_at": "2026-12-26T14:38:21-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 11.4,
+ "peak_mb": 656,
+ "hook_used": [],
+ "notes": [
+  "eigen: the check that no mode was missed did not run: the factorization at the search frequency was numerically unreliable. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.05,
+ "targets": [
+  {
+   "id": "HE111",
+   "unit": "GHz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    8157,
+    32939,
+    132381
+   ],
+   "values": [
+    6.7806436918103605,
+    6.782307129834059,
+    6.782920261052855
+   ],
+   "last_change_pct": 0.009040157089001966,
+   "order": 1.4399003460366904,
+   "extrapolated": 6.7832781849372905,
+   "pass": true
+  },
+  {
+   "id": "TE011",
+   "unit": "GHz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    8157,
+    32939,
+    132381
+   ],
+   "values": [
+    6.690204428486538,
+    6.69009281268303,
+    6.690085138859042
+   ],
+   "last_change_pct": -0.00011470429787108216,
+   "order": 3.8624518256948703,
+   "extrapolated": 6.6900845723162945,
+   "pass": true
+  }
+ ]
+}

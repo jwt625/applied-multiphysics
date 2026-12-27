@@ -1,0 +1,213 @@
+{
+ "compared_at": "2026-12-26T14:37:12-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:37:05-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/wei2023-hot-spot-chip-conduction.key.yaml",
+  "sha256": "8c409bed46d3a78d4964e239be9ea94994b139189ebc80fb25bd4dbc4a6efa48"
+ },
+ "key_map": {
+  "spot1": {
+   "target": 0,
+   "column": 0
+  },
+  "spot2": {
+   "target": 0,
+   "column": 1
+  },
+  "spot3": {
+   "target": 0,
+   "column": 2
+  },
+  "spot4": {
+   "target": 0,
+   "column": 3
+  }
+ },
+ "rows": [
+  {
+   "id": "spot1",
+   "label": "Hot spot at x = 1.2 mm, highest sensor",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": 2.12,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1.5 % stated for the sensor sensitivity (Table 2.6); 2.61 % for the heat transfer coefficient (Table 2.7); 2 to 5 % of the power leaves through the package (p.187); about 0.04 K from reading",
+   "uncertainty": null,
+   "simulated": 2.246636374834111,
+   "interpolated": false,
+   "error_pct": 5.973413907269379,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 1.6630582431569259,
+   "simple_error_pct": -21.553856454861993,
+   "simple_pass": false,
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot2",
+   "label": "Hot spot at x = 2.9 mm, highest sensor",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": 2.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1.5 % stated for the sensor sensitivity (Table 2.6); 2.61 % for the heat transfer coefficient (Table 2.7); 2 to 5 % of the power leaves through the package (p.187); about 0.04 K from reading",
+   "uncertainty": null,
+   "simulated": 2.281562664022772,
+   "interpolated": false,
+   "error_pct": 3.7073938192168994,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 1.6630582431569259,
+   "simple_error_pct": -24.406443492867012,
+   "simple_pass": false,
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot3",
+   "label": "Hot spot at x = 4.85 mm, highest sensor",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": 1.9,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1.5 % stated for the sensor sensitivity (Table 2.6); 2.61 % for the heat transfer coefficient (Table 2.7); 2 to 5 % of the power leaves through the package (p.187); about 0.04 K from reading",
+   "uncertainty": null,
+   "simulated": 2.2410879822040215,
+   "interpolated": false,
+   "error_pct": 17.951999063369556,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 1.6630582431569259,
+   "simple_error_pct": -12.470618781214425,
+   "simple_pass": true,
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot4",
+   "label": "Hot spot at x = 6.8 mm, highest sensor",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": 1.95,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1.5 % stated for the sensor sensitivity (Table 2.6); 2.61 % for the heat transfer coefficient (Table 2.7); 2 to 5 % of the power leaves through the package (p.187); about 0.04 K from reading",
+   "uncertainty": null,
+   "simulated": 2.2016926460195236,
+   "interpolated": false,
+   "error_pct": 12.907315180488395,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 1.6630582431569259,
+   "simple_error_pct": -14.714961889388416,
+   "simple_pass": true,
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot_mean",
+   "label": "Mean of the four hot spots",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.242744916770107,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "Graded by hand against the mean of the four measured values, limit 15 %. The command cannot average rows of the key."
+  },
+  {
+   "id": "gap1",
+   "label": "Lowest sensor between spots 1 and 2 of the row",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8861094716794469,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "gap2",
+   "label": "Lowest sensor between spots 2 and 3 of the row",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7597271062751929,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "gap3",
+   "label": "Lowest sensor between spots 3 and 4 of the row",
+   "unit": "K",
+   "params": {},
+   "study": "steady",
+   "model": "sims/chip-hot-spots-jet-cooled.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7384608715137233,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

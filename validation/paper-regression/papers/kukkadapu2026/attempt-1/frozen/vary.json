@@ -1,0 +1,250 @@
+{
+ "finished_at": "2026-12-26T14:37:31-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 72,
+ "solve_seconds": 74.9,
+ "peak_mb": 328,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "dep_m5": 0.753109651183069,
+  "dep_m4": 0.4684194653934212,
+  "dep_p4": 0.46841928514817327,
+  "dep_p5": 0.7531059263522987
+ },
+ "rows": [
+  {
+   "change": "magnet permeability 1.0, same as no magnet",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.7510962054463626,
+   "change_pct": -0.26735094066893117,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.0, same as no magnet",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.4671421302629094,
+   "change_pct": -0.27269044625184424,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.0, same as no magnet",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.4671416808012722,
+   "change_pct": -0.27274802456028757,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.0, same as no magnet",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.7510925758016364,
+   "change_pct": -0.2673396238446868,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.1",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.7550816870379355,
+   "change_pct": 0.2618524210609374,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.1",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.46966986985548514,
+   "change_pct": 0.2669411829445911,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.1",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.4696704984301731,
+   "change_pct": 0.2671139557381963,
+   "clear": true
+  },
+  {
+   "change": "magnet permeability 1.1",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.7550776308888618,
+   "change_pct": 0.2618097225862037,
+   "clear": true
+  },
+  {
+   "change": "wire spacing 0.24 mm, 600 and 394 turns",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.7604668893179198,
+   "change_pct": 0.9769145997921003,
+   "clear": true
+  },
+  {
+   "change": "wire spacing 0.24 mm, 600 and 394 turns",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.4731009102438867,
+   "change_pct": 0.9994129613152491,
+   "clear": true
+  },
+  {
+   "change": "wire spacing 0.24 mm, 600 and 394 turns",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.4731052829875388,
+   "change_pct": 1.000385335946019,
+   "clear": true
+  },
+  {
+   "change": "wire spacing 0.24 mm, 600 and 394 turns",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.7604743589391045,
+   "change_pct": 0.9784058694764397,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 150 mm",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.7540201467218741,
+   "change_pct": 0.12089813712714559,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 150 mm",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.4689928715362769,
+   "change_pct": 0.12241296214581254,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 150 mm",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.46899037413029376,
+   "change_pct": 0.12191833261943064,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 150 mm",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.7540163858731841,
+   "change_pct": 0.12089395250085566,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 600 mm",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.7530866764681016,
+   "change_pct": -0.0030506467327051645,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 600 mm",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.4684138583472208,
+   "change_pct": -0.0011970139190742302,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 600 mm",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.4684061384295789,
+   "change_pct": -0.0028066134361237616,
+   "clear": true
+  },
+  {
+   "change": "outer boundary 600 mm",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.753085218394114,
+   "change_pct": -0.002749674044522088,
+   "clear": true
+  },
+  {
+   "change": "outer coils 0.5 mm further apart",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.7201689713127539,
+   "change_pct": -4.373955348808534,
+   "clear": true
+  },
+  {
+   "change": "outer coils 0.5 mm further apart",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.44777375848219464,
+   "change_pct": -4.407525399032353,
+   "clear": true
+  },
+  {
+   "change": "outer coils 0.5 mm further apart",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.447772365329894,
+   "change_pct": -4.407786031215199,
+   "clear": true
+  },
+  {
+   "change": "outer coils 0.5 mm further apart",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.7201741166118825,
+   "change_pct": -4.372799175797604,
+   "clear": true
+  },
+  {
+   "change": "outer coils inner radius 0.5 mm larger",
+   "target": "dep_m5",
+   "unit": "1",
+   "value": 0.772392919828277,
+   "change_pct": 2.560486194130651,
+   "clear": true
+  },
+  {
+   "change": "outer coils inner radius 0.5 mm larger",
+   "target": "dep_m4",
+   "unit": "1",
+   "value": 0.4806904980252682,
+   "change_pct": 2.619667528449243,
+   "clear": true
+  },
+  {
+   "change": "outer coils inner radius 0.5 mm larger",
+   "target": "dep_p4",
+   "unit": "1",
+   "value": 0.4806909255811957,
+   "change_pct": 2.6197982922800955,
+   "clear": true
+  },
+  {
+   "change": "outer coils inner radius 0.5 mm larger",
+   "target": "dep_p5",
+   "unit": "1",
+   "value": 0.7723907031671035,
+   "change_pct": 2.560699118145493,
+   "clear": true
+  }
+ ]
+}

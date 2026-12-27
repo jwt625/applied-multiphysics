@@ -1,0 +1,37 @@
+id: dulkeith2006-si-wire-group-index
+grade: A  # TE targets only; the TM targets are of grade B quality
+engine: {readiness: now, missing: [], closest_sim: sims/si-strip-te0-ng.yaml}
+paper: {citation: "E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, Group index and group velocity dispersion in silicon-on-insulator photonic wires, Opt. Express 14(9), 3853-3863 (2006)", doi: 10.1364/oe.14.003853, access: open, licence: unknown, pdf: local, pages_read: "main text; figure pages viewed"}
+summary: Group index of the TE and TM modes of one silicon strip from 1250 to 1630 nm, compared with interferometer data.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1250-1630 nm; mode TE, TM)
+geometry:
+  - {name: core width, value: 525, unit: nm, kind: measured, locator: "p.3856, electron microscope"}
+  - {name: core height, value: 226, unit: nm, kind: measured, locator: "p.3856, electron microscope"}
+  - {name: buried oxide, value: 1, unit: um, kind: designed, locator: "p.3856"}
+  - {name: oxide hard mask during etch, value: 50, unit: nm, kind: designed, locator: "p.3856; removal not stated"}
+  - {name: interferometer arm difference, value: 80, unit: um, kind: designed, locator: "p.3856"}
+materials:
+  - {part: core, material: silicon, properties_given: {n: "Sellmeier model (paper)"}, properties_needed: ["n(lambda)", dn/dlambda], in_repo: true}
+  - {part: buried oxide, material: sio2-thermal-oxide, properties_given: {eps: "2.13, constant (paper model)"}, properties_needed: ["n(lambda)"], in_repo: true}
+  - {part: top cladding, material: air, properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: outer window, type: pec far from the core, value: N/A, unit: N/A, source: assumed, locator: N/A}
+  - {where: below buried oxide (leakage run only), type: PML in silicon, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: n_g TE, definition: "from fringe spacing and arm difference", value: "4.16 at 1270 nm rising to 4.37 at 1631 nm", unit: "1", basis: measured, uncertainty: "scatter about 0.04 (figure read)", conditions: "chip in air, temperature N/A", locator: "p.3857 text; Fig. 3", suggested_tolerance: "2 %", tolerance_reason: "scatter 1 %, plus 0.4 % for 10 nm of width, under 0.1 % for 5 nm of height and 0.3 % for 0.01 of silicon index (AUDIT.md hand estimate); width and height were imaged"}
+  - {quantity: n_g TE points, definition: "Fig. 3 inset", value: [[1485, 4.17], [1500, 4.23], [1550, 4.23], [1620, 4.33]], unit: "[nm, 1]", basis: measured, uncertainty: "0.04 (figure_read)", conditions: as above, locator: "Fig. 3 inset", suggested_tolerance: "2 %", tolerance_reason: as above}
+  - {quantity: n_g TM, definition: as above, value: "about 5.0 at 1250-1350 nm, about 4.2 at 1480-1510 nm", unit: "1", basis: measured, uncertainty: "0.2 at 1250-1350 nm, 0.1 at 1480-1510 nm (figure_read)", conditions: as above, locator: "Fig. 3", suggested_tolerance: "secondary: 5 % at 1250-1350 nm only; 1480-1510 nm is context only", tolerance_reason: "scatter is 4 % at 1250-1350 nm; near 1500 nm n_g falls steeply, +5 nm of height moves it by 2-5 % (AUDIT.md hand estimate) and a hard-mask residue of 0-50 nm adds to that"}
+  - {quantity: TM long-wavelength limit, definition: "no TM signal beyond", value: 1500, unit: nm, basis: measured, uncertainty: "N/A", conditions: "authors attribute it to substrate leakage; their leakage-free cutoff is 1700 nm", locator: "p.3858-3859", suggested_tolerance: "qualitative: steep rise of leakage near 1500 nm", tolerance_reason: "detection threshold not given"}
+  - {quantity: dispersion D TE, definition: "slope of n_g", value: 4400, unit: ps/nm/km, basis: measured, uncertainty: "3700-4900 (figure_read spread)", conditions: "1475-1630 nm", locator: "abstract; Fig. 4", suggested_tolerance: "not a gate", tolerance_reason: "the authors' own calculation gives about 2000 at 525 nm width"}
+fitted_by_authors: []
+missing:
+  - {input: top cladding and hard-mask residue, assumption: "air; mask removed", range: "0-50 nm oxide on top", effect_on_target: "not evaluated; expected small for TE, larger for TM, whose n_g near 1500 nm is therefore context only; run both"}
+  - {input: sidewall angle, assumption: vertical, range: "85-90 deg", effect_on_target: "not evaluated; sensitivity run needed"}
+sanity_check: null (no closed form for a high-contrast strip; needs the mode solution)
+risks: ["Measured D disagrees with the authors' own calculation by a factor of 2: gate n_g, not D"]
+value: Wideband measured n_g of both polarisations of one microscope-measured strip; exposes missing material dispersion.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A kept for TE only; TM labelled secondary and gated only at 1250-1350 nm, scatter there 0.15 to 0.2 (Fig. 3 re-read); locator of the TM long-wavelength limit corrected to pp. 3858-3859; TE tolerance budget stated.

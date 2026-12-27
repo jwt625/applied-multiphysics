@@ -1,0 +1,91 @@
+schema: amp-repro/0
+id: wei2023-hot-spots
+title: Chip with sixteen hot spots, cooled by water jets
+citation: T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023)
+doi: 10.48550/arXiv.2310.11663
+blind: DevLog/research/paper-pool/runs/blind/wei2023-hot-spot-chip-conduction.yaml
+model: sims/chip-hot-spots-jet-cooled.yaml
+study: steady
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5}
+# Points are the centres of the 0.24 mm cells on the front face, in m. Graded row: cells 12 and 13 from the edge (spot centres at y = 2.92 mm).
+targets:
+  - id: spot1
+    label: Hot spot at x = 1.2 mm, highest sensor
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: max, points: [[0.00112, 0.0028, 0.0002], [0.00136, 0.0028, 0.0002], [0.00112, 0.00304, 0.0002], [0.00136, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    key: {target: 0, at: 1.2}
+    limit: {rel: 0.15}
+    gated: false
+    note: The limit of the record holds for the mean of the four spots.
+    simple: 'P_total/16/(2*pi*k_si*t_chip)*(log(2/(w_spot/sqrt(pi)*sqrt(h_cool/(k_si*t_chip)))) + 0.5 - 0.5772156649)'
+  - id: spot2
+    label: Hot spot at x = 2.9 mm, highest sensor
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: max, points: [[0.0028, 0.0028, 0.0002], [0.00304, 0.0028, 0.0002], [0.0028, 0.00304, 0.0002], [0.00304, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    key: {target: 0, at: 2.9}
+    limit: {rel: 0.15}
+    gated: false
+    note: The limit of the record holds for the mean of the four spots.
+    simple: 'P_total/16/(2*pi*k_si*t_chip)*(log(2/(w_spot/sqrt(pi)*sqrt(h_cool/(k_si*t_chip)))) + 0.5 - 0.5772156649)'
+  - id: spot3
+    label: Hot spot at x = 4.85 mm, highest sensor
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: max, points: [[0.00472, 0.0028, 0.0002], [0.00496, 0.0028, 0.0002], [0.00472, 0.00304, 0.0002], [0.00496, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    key: {target: 0, at: 4.85}
+    limit: {rel: 0.15}
+    gated: false
+    note: The limit of the record holds for the mean of the four spots.
+    simple: 'P_total/16/(2*pi*k_si*t_chip)*(log(2/(w_spot/sqrt(pi)*sqrt(h_cool/(k_si*t_chip)))) + 0.5 - 0.5772156649)'
+  - id: spot4
+    label: Hot spot at x = 6.8 mm, highest sensor
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: max, points: [[0.00664, 0.0028, 0.0002], [0.00688, 0.0028, 0.0002], [0.00664, 0.00304, 0.0002], [0.00688, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    key: {target: 0, at: 6.8}
+    limit: {rel: 0.15}
+    gated: false
+    note: The limit of the record holds for the mean of the four spots.
+    simple: 'P_total/16/(2*pi*k_si*t_chip)*(log(2/(w_spot/sqrt(pi)*sqrt(h_cool/(k_si*t_chip)))) + 0.5 - 0.5772156649)'
+  - id: spot_mean
+    label: Mean of the four hot spots
+    unit: K
+    extract: {kind: combine, expr: '(a + b + c + d)/4', targets: {a: spot1, b: spot2, c: spot3, d: spot4}}
+    note: Graded by hand against the mean of the four measured values, limit 15 %. The command cannot average rows of the key.
+  - id: gap1
+    label: Lowest sensor between spots 1 and 2 of the row
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: min, points: [[0.0016, 0.0028, 0.0002], [0.00184, 0.0028, 0.0002], [0.00208, 0.0028, 0.0002], [0.00232, 0.0028, 0.0002], [0.00256, 0.0028, 0.0002], [0.0016, 0.00304, 0.0002], [0.00184, 0.00304, 0.0002], [0.00208, 0.00304, 0.0002], [0.00232, 0.00304, 0.0002], [0.00256, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: gap2
+    label: Lowest sensor between spots 2 and 3 of the row
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: min, points: [[0.00328, 0.0028, 0.0002], [0.00352, 0.0028, 0.0002], [0.00376, 0.0028, 0.0002], [0.00424, 0.0028, 0.0002], [0.00448, 0.0028, 0.0002], [0.00328, 0.00304, 0.0002], [0.00352, 0.00304, 0.0002], [0.00376, 0.00304, 0.0002], [0.00424, 0.00304, 0.0002], [0.00448, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+  - id: gap3
+    label: Lowest sensor between spots 3 and 4 of the row
+    unit: K
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: min, points: [[0.0052, 0.0028, 0.0002], [0.00544, 0.0028, 0.0002], [0.00568, 0.0028, 0.0002], [0.00592, 0.0028, 0.0002], [0.00616, 0.0028, 0.0002], [0.0064, 0.0028, 0.0002], [0.0052, 0.00304, 0.0002], [0.00544, 0.00304, 0.0002], [0.00568, 0.00304, 0.0002], [0.00592, 0.00304, 0.0002], [0.00616, 0.00304, 0.0002], [0.0064, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+known:
+  - id: heat flux with a cosine pattern of 2 mm period on the whole front face
+    unit: K
+    set:
+      physics.ht.bcs.spots: {id: spots, type: heat-flux, select: ['bnd:chip.top'], settings: {q: 'if(1 > 0, 1e5[W/m^2]*(1 + cos(8*pi*x/a_chip)*cos(8*pi*y/a_chip)), 0[W/m^2])'}}
+    extract: {kind: expr, expr: 'T - Tin', terms: {T: {kind: reduce, field: T, op: max, points: [[0.004, 0.004, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    # slab with convection below: each cosine term of wave number K has the rise q/(k K) (k K/h + th)/(k K/h th + 1), th = tanh(K t)
+    exact: '1e5[W/m^2]*(1/h_cool + t_chip/k_si) + 1e5[W/m^2]/(k_si*(8*sqrt(2)*pi/a_chip))*(k_si*(8*sqrt(2)*pi/a_chip)/h_cool + (1 - exp(-2*8*sqrt(2)*pi*t_chip/a_chip))/(1 + exp(-2*8*sqrt(2)*pi*t_chip/a_chip)))/(k_si*(8*sqrt(2)*pi/a_chip)/h_cool*(1 - exp(-2*8*sqrt(2)*pi*t_chip/a_chip))/(1 + exp(-2*8*sqrt(2)*pi*t_chip/a_chip)) + 1)'
+    limit: {rel: 0.002}
+vary:
+  targets: [spot1, spot2, spot3, spot4, gap1, gap2, gap3]
+  level: 0.5
+  changes:
+    - {param: h_cool, values: ['5.0e4[W/(m^2*K)]', '8.0e4[W/(m^2*K)]']}
+    - {param: k_si, values: ['150[W/(m*K)]']}
+    - id: heat only in two strips of 0.2 by 0.1 mm per cell
+      set:
+        physics.ht.bcs.spots.settings.q: 'if(cos(2*pi*(x - margin - p_cell/2)/p_cell) > cos(pi*0.2/0.24) && cos(2*pi*(y - margin - p_cell/4)/(p_cell/2)) > cos(pi*0.1/0.12), P_total/(16*8*0.2[mm]*0.1[mm]), 0[W/m^2])'
+simple_formula: Thin plate with a disc source of the same area, one spot alone, P/(2 pi k t) (ln(2/(a sqrt(h/(k t)))) + 1/2 - 0.5772); no temperature drop through the thickness and no neighbours.
+assumptions:
+  - Uniform heat transfer coefficient, 6.8e4 W/(m2 K), derived in the blind file from a test with uniform power; the jets and the flow are not solved
+  - Heat uniform over each 0.48 mm square, 3.3 W / 16 each
+  - Spots sit on whole cells (5-6, 12-13, 20-21, 28-29 on each axis), within the reading error of 0.12 mm
+  - Insulated edges and front face; no heat through the board
+  - A sensor reads the temperature at the centre of its cell on the front face; the highest of the four cells of a spot is taken
+  - Whole chip solved, since the spot positions are not mirror images of each other
+  - No measured value was known to the runner before the run

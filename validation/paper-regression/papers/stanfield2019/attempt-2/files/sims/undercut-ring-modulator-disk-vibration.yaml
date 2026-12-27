@@ -1,0 +1,119 @@
+# Released disk of aluminium, aluminium nitride, aluminium and oxide that carries a silicon nitride ring near its rim: vibrations of
+# azimuthal order 0, axisymmetric (r, z). Layout from P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, "CMOS-
+# compatible, piezo-optomechanically tunable photonics for visible wavelengths and cryogenic temperatures", Opt. Express 27, 28588 (2019),
+# doi 10.1364/OE.27.028588, read as arXiv 1908.09746: disk radius 20.4 um, undercut 12.4 um, layers of Table 1, ring core 800 x 285 nm.
+# Assumed (film constants are not in the paper): aluminium nitride film constants of Tsubouchi 1985 (283 GPa, 0.287), nitride of Xu 2023,
+# library oxide and aluminium, isotropic layers, flat and free of stress, no metal via, held at the underside inside r = 8.0 um.
+# The underside of the disk is z = 0. The silicon below it (`pillar`) is drawn but takes no part unless it is added to the vibration.
+schema: amp-spec/0
+id: undercut-ring-modulator-disk-vibration
+title: Undercut modulator disk with a ring near the rim, vibration
+description: Layered disk, 40.8 um wide, held only near its centre and loaded by an oxide-clad ring at its rim; lowest vibrations with rotational symmetry.
+params:
+  R: {value: 20.4, unit: um, description: disk radius}
+  u_cut: {value: 12.4, unit: um, description: undercut from the rim}
+  t_ox: {value: 0.36, unit: um, description: oxide under the metal}
+  t_al1: {value: 0.15, unit: um, description: lower aluminium}
+  t_aln: {value: 0.45, unit: um, description: aluminium nitride}
+  t_al2: {value: 0.2, unit: um, description: upper aluminium}
+  t_low: {value: 0.75, unit: um, description: oxide under the ring core}
+  t_core: {value: 0.285, unit: um, description: ring core thickness}
+  t_up: {value: 0.46, unit: um, description: oxide over the ring core}
+  w_core: {value: 0.8, unit: um, description: ring core width}
+  e_in: {value: 0.5, unit: um, description: oxide inside the core}
+  e_out: {value: 0.6, unit: um, description: oxide outside the core}
+  t_rel: {value: 0.2, unit: um, description: silicon release layer}
+  E_aln: {value: 283, unit: GPa, description: Young modulus of aluminium nitride in the plane}
+  nu_aln: {value: 0.287, description: Poisson ratio of aluminium nitride in the plane}
+  rho_aln: {value: 3260, unit: kg/m^3, description: density of aluminium nitride}
+  E_al: {value: 68.9, unit: GPa, description: Young modulus of aluminium}
+  nu_al: {value: 0.3, description: Poisson ratio of aluminium}
+  rho_al: {value: 2702, unit: kg/m^3, description: density of aluminium}
+  E_ox: {value: 73, unit: GPa, description: Young modulus of the oxide}
+  nu_ox: {value: 0.16, description: Poisson ratio of the oxide}
+  rho_ox: {value: 2200, unit: kg/m^3, description: density of the oxide}
+  E_sin: {value: 259, unit: GPa, description: Young modulus of silicon nitride}
+  nu_sin: {value: 0.255, description: Poisson ratio of silicon nitride}
+  rho_sin: {value: 3159, unit: kg/m^3, description: density of silicon nitride}
+  r_fix: {value: R - u_cut, description: radius of the held area}
+  z1: {value: t_ox + t_al1, description: underside of the aluminium nitride}
+  z2: {value: z1 + t_aln, description: top of the aluminium nitride}
+  z3: {value: z2 + t_al2, description: top of the disk}
+  h_ring: {value: t_low + t_core + t_up, description: height of the ring mesa}
+  w_ring: {value: e_in + w_core + e_out, description: width of the ring mesa}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: pillar, type: rect, settings: {size: [r_fix, t_rel], center: [r_fix/2, -t_rel/2]}}
+    - {id: ox_in, type: rect, settings: {size: [r_fix, t_ox], center: [r_fix/2, t_ox/2]}}
+    - {id: ox_out, type: rect, settings: {size: [u_cut, t_ox], center: [r_fix + u_cut/2, t_ox/2]}}
+    - {id: al_low, type: rect, settings: {size: [R, t_al1], center: [R/2, t_ox + t_al1/2]}}
+    - {id: aln, type: rect, settings: {size: [R, t_aln], center: [R/2, z1 + t_aln/2]}}
+    - {id: al_top, type: rect, settings: {size: [R, t_al2], center: [R/2, z2 + t_al2/2]}}
+    - {id: mesa, type: rect, settings: {size: [w_ring, h_ring], center: [R - w_ring/2, z3 + h_ring/2]}}
+    - {id: core, type: rect, settings: {size: [w_core, t_core], center: [R - e_out - w_core/2, z3 + t_low + t_core/2]}}
+    - {id: clad, type: difference, settings: {base: mesa, tools: [core], keepTools: true}}
+materials:
+  - {id: Ox, override: {E: E_ox, nu: nu_ox, rho: rho_ox}, select: ['dom:ox_in', 'dom:ox_out', 'dom:clad']}
+  - {id: Al, override: {E: E_al, nu: nu_al, rho: rho_al}, select: ['dom:al_low', 'dom:al_top']}
+  - {id: AlN, override: {E: E_aln, nu: nu_aln, rho: rho_aln}, select: ['dom:aln']}
+  - {id: SiN, override: {E: E_sin, nu: nu_sin, rho: rho_sin}, select: ['dom:core']}
+  - {id: Si, override: {E: {value: 162.58, unit: GPa}, nu: 0.2231, rho: {value: 2329, unit: kg/m^3}}, select: ['dom:pillar']}
+physics:
+  - id: mech
+    type: elastic
+    select: ['dom:ox_in', 'dom:ox_out', 'dom:al_low', 'dom:aln', 'dom:al_top', 'dom:clad', 'dom:core']
+    settings: {model: axisym}
+    bcs:
+      - {id: held, type: fixed, select: ['bnd:ox_in.bottom']}
+mesh: {size: {hmax: 0.3 um}}
+studies:
+  - {id: modes, type: eigen, physics: [mech], settings: {nModes: 8}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: f_first, type: global, expr: mech.f_0, unit: MHz, label: lowest vibration}
+        - {id: f_second, type: global, expr: mech.f_1, unit: MHz, label: second vibration}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: shape
+      type: plot2d
+      data: sol
+      steps: first
+      items:
+        - {id: uz_surf, type: surface, expr: mech.u.z, unit: um}
+        - {id: bent, type: deformation, expr: mech.u, scale: auto}
+provenance:
+  values:
+    params.R: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 and Fig. 9 caption', date: '2026-12-26'}
+    params.u_cut: {basis: measured, source: 'Stanfield 2019, Fig. 9 caption', date: '2026-12-26'}
+    params.t_ox: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 i', date: '2026-12-26'}
+    params.t_al1: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 h', date: '2026-12-26'}
+    params.t_aln: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 g', date: '2026-12-26'}
+    params.t_al2: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 f', date: '2026-12-26'}
+    params.t_low: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 c', date: '2026-12-26'}
+    params.t_core: {basis: paper_model_input, source: 'Stanfield 2019, Fig. 7, Table 1', date: '2026-12-26'}
+    params.t_up: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 a', date: '2026-12-26'}
+    params.w_core: {basis: paper_model_input, source: 'Stanfield 2019, Fig. 7, Table 1', date: '2026-12-26'}
+    params.e_in: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 d', date: '2026-12-26'}
+    params.e_out: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 e', date: '2026-12-26'}
+    params.t_rel: {basis: paper_model_input, source: 'Stanfield 2019, Table 1 j', date: '2026-12-26'}
+    params.E_aln: {basis: derived, source: 'Tsubouchi 1985, C11 345, C12 125, C13 120, C33 395 GPa, no stress along the normal (materials/observations/aln.csv)', date: '2026-12-26'}
+    params.nu_aln: {basis: derived, source: 'as E_aln', date: '2026-12-26'}
+    params.rho_aln: {basis: handbook, source: 'Tsubouchi 1985, p.636 (materials/observations/aln.csv)', date: '2026-12-26'}
+    params.E_al: {basis: handbook, source: materials/aluminum.yaml, date: '2026-12-26'}
+    params.nu_al: {basis: derived, source: materials/aluminum.yaml, date: '2026-12-26'}
+    params.rho_al: {basis: handbook, source: materials/aluminum.yaml, date: '2026-12-26'}
+    params.E_ox: {basis: paper_model_input, source: materials/sio2-thermal-oxide.yaml, date: '2026-12-26'}
+    params.nu_ox: {basis: paper_model_input, source: materials/sio2-thermal-oxide.yaml, date: '2026-12-26'}
+    params.rho_ox: {basis: datasheet, source: materials/fused-silica.yaml, date: '2026-12-26', note: bulk fused silica}
+    params.E_sin: {basis: reference_correlation, source: 'Xu 2023, Table S2, 50 nm film (materials/observations/si3n4-film.csv)', date: '2026-12-26'}
+    params.nu_sin: {basis: reference_correlation, source: 'Xu 2023, Table S2', date: '2026-12-26'}
+    params.rho_sin: {basis: reference_correlation, source: 'Xu 2023, Table S2', date: '2026-12-26'}
+    materials.Si.override: {basis: derived, source: materials/silicon.yaml, date: '2026-12-26', note: 'stand-in for amorphous silicon, used only when the pillar takes part'}

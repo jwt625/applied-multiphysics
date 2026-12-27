@@ -1,0 +1,91 @@
+# Blind run of Densmore 2009. Written before the first solve of the real case.
+schema: amp-repro/0
+id: densmore2009
+title: Folded heater over a spiral of silicon wires, switching power and rise time
+citation: A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009)
+doi: 10.1364/OE.17.010457
+blind: DevLog/research/paper-pool/runs/blind/densmore2009-folded-spiral-switch.yaml
+model: sims/folded-spiral-heater-switch.yaml
+study: heat
+hook: {file: hook.ts, gap: 'no extraction of the time at which a quantity passes a level, so a rise time needs code'}
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, max: 0.5}]}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [spiral_6p3, straight_1p5, ratio, time_spiral, time_straight]}
+targets:
+  # 10 mW in all. Spiral: oxide on a sink, plus the rise of the wafer under a disc of 65 um radius, P/(4 k a).
+  - {id: rise_wires, label: 'Folded heater, mean rise of the 59 wires at 10 mW, wafer included', unit: K, set: &oxide_on_sink {physics.ht.bcs.sink.select: ['bnd:sub.top']}, extract: {kind: expr, expr: 'm - T0 + P/(4*k*a)', terms: {m: {kind: reduce, field: T, op: mean, points: &wires [[-64.0e-6, 0], [-62.0e-6, 0], [-60.0e-6, 0], [-58.0e-6, 0], [-56.0e-6, 0], [-54.0e-6, 0], [-52.0e-6, 0], [-50.0e-6, 0], [-48.0e-6, 0], [-46.0e-6, 0], [-44.0e-6, 0], [-42.0e-6, 0], [-40.0e-6, 0], [-38.0e-6, 0], [-36.0e-6, 0], [-34.0e-6, 0], [-32.0e-6, 0], [-30.0e-6, 0], [-28.0e-6, 0], [-26.0e-6, 0], [-24.0e-6, 0], [-22.0e-6, 0], [-20.0e-6, 0], [-18.0e-6, 0], [-16.0e-6, 0], [-14.0e-6, 0], [-12.0e-6, 0], [-10.0e-6, 0], [-8.0e-6, 0], [0.0e-6, 0], [8.0e-6, 0], [10.0e-6, 0], [12.0e-6, 0], [14.0e-6, 0], [16.0e-6, 0], [18.0e-6, 0], [20.0e-6, 0], [22.0e-6, 0], [24.0e-6, 0], [26.0e-6, 0], [28.0e-6, 0], [30.0e-6, 0], [32.0e-6, 0], [34.0e-6, 0], [36.0e-6, 0], [38.0e-6, 0], [40.0e-6, 0], [42.0e-6, 0], [44.0e-6, 0], [46.0e-6, 0], [48.0e-6, 0], [50.0e-6, 0], [52.0e-6, 0], [54.0e-6, 0], [56.0e-6, 0], [58.0e-6, 0], [60.0e-6, 0], [62.0e-6, 0], [64.0e-6, 0]]}, T0: {value: 293.15, unit: K}, P: {value: 10, unit: mW}, k: {value: 148, unit: W/(m*K)}, a: {value: 65, unit: um}}}}
+  - {id: rise_plane, label: 'Folded heater, mean rise of the wire plane out to 65 um at 10 mW, wafer included', unit: K, set: *oxide_on_sink, extract: {kind: expr, expr: 'm - T0 + P/(4*k*a)', terms: {m: {kind: reduce, field: T, op: mean, points: [[-65.0e-6, 0], [-64.0e-6, 0], [-63.0e-6, 0], [-62.0e-6, 0], [-61.0e-6, 0], [-60.0e-6, 0], [-59.0e-6, 0], [-58.0e-6, 0], [-57.0e-6, 0], [-56.0e-6, 0], [-55.0e-6, 0], [-54.0e-6, 0], [-53.0e-6, 0], [-52.0e-6, 0], [-51.0e-6, 0], [-50.0e-6, 0], [-49.0e-6, 0], [-48.0e-6, 0], [-47.0e-6, 0], [-46.0e-6, 0], [-45.0e-6, 0], [-44.0e-6, 0], [-43.0e-6, 0], [-42.0e-6, 0], [-41.0e-6, 0], [-40.0e-6, 0], [-39.0e-6, 0], [-38.0e-6, 0], [-37.0e-6, 0], [-36.0e-6, 0], [-35.0e-6, 0], [-34.0e-6, 0], [-33.0e-6, 0], [-32.0e-6, 0], [-31.0e-6, 0], [-30.0e-6, 0], [-29.0e-6, 0], [-28.0e-6, 0], [-27.0e-6, 0], [-26.0e-6, 0], [-25.0e-6, 0], [-24.0e-6, 0], [-23.0e-6, 0], [-22.0e-6, 0], [-21.0e-6, 0], [-20.0e-6, 0], [-19.0e-6, 0], [-18.0e-6, 0], [-17.0e-6, 0], [-16.0e-6, 0], [-15.0e-6, 0], [-14.0e-6, 0], [-13.0e-6, 0], [-12.0e-6, 0], [-11.0e-6, 0], [-10.0e-6, 0], [-9.0e-6, 0], [-8.0e-6, 0], [-7.0e-6, 0], [-6.0e-6, 0], [-5.0e-6, 0], [-4.0e-6, 0], [-3.0e-6, 0], [-2.0e-6, 0], [-1.0e-6, 0], [0.0e-6, 0], [1.0e-6, 0], [2.0e-6, 0], [3.0e-6, 0], [4.0e-6, 0], [5.0e-6, 0], [6.0e-6, 0], [7.0e-6, 0], [8.0e-6, 0], [9.0e-6, 0], [10.0e-6, 0], [11.0e-6, 0], [12.0e-6, 0], [13.0e-6, 0], [14.0e-6, 0], [15.0e-6, 0], [16.0e-6, 0], [17.0e-6, 0], [18.0e-6, 0], [19.0e-6, 0], [20.0e-6, 0], [21.0e-6, 0], [22.0e-6, 0], [23.0e-6, 0], [24.0e-6, 0], [25.0e-6, 0], [26.0e-6, 0], [27.0e-6, 0], [28.0e-6, 0], [29.0e-6, 0], [30.0e-6, 0], [31.0e-6, 0], [32.0e-6, 0], [33.0e-6, 0], [34.0e-6, 0], [35.0e-6, 0], [36.0e-6, 0], [37.0e-6, 0], [38.0e-6, 0], [39.0e-6, 0], [40.0e-6, 0], [41.0e-6, 0], [42.0e-6, 0], [43.0e-6, 0], [44.0e-6, 0], [45.0e-6, 0], [46.0e-6, 0], [47.0e-6, 0], [48.0e-6, 0], [49.0e-6, 0], [50.0e-6, 0], [51.0e-6, 0], [52.0e-6, 0], [53.0e-6, 0], [54.0e-6, 0], [55.0e-6, 0], [56.0e-6, 0], [57.0e-6, 0], [58.0e-6, 0], [59.0e-6, 0], [60.0e-6, 0], [61.0e-6, 0], [62.0e-6, 0], [63.0e-6, 0], [64.0e-6, 0], [65.0e-6, 0]]}, T0: {value: 293.15, unit: K}, P: {value: 10, unit: mW}, k: {value: 148, unit: W/(m*K)}, a: {value: 65, unit: um}}}}
+  - {id: spread_wires, label: 'Folded heater, warmest less coldest of the 59 wires at 10 mW', unit: K, set: *oxide_on_sink, extract: {kind: expr, expr: 'b - c', terms: {b: {kind: reduce, field: T, op: max, points: *wires}, c: {kind: reduce, field: T, op: min, points: *wires}}}}
+  - {id: rise_straight_1mm, label: 'Straight heater, rise of the wire at 10 mW per mm', unit: K, params: &straight {spiral: 0, L_h: 1}, extract: {kind: expr, expr: 'm - T0', terms: {m: {kind: probe, field: T, point: [6.0e-6, 0]}, T0: {value: 293.15, unit: K}}}}
+  - {id: slope, label: 'Change of the index of the TM mode for a whole section 1 K warmer', unit: '1', study: mode, params: {T_sink: 294.15, P_h: 1.0e-9}, extract: {kind: mode, name: dneff}}
+  - {id: neff, label: Index of the TM mode, unit: '1', study: mode, params: {T_sink: 294.15, P_h: 1.0e-9}, extract: {kind: mode}}
+  - {id: straight_1p5, label: 'Straight wire, 1.5 mm', unit: mW, params: *straight, extract: &ps {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h*1[mm])', targets: {s: slope, h: rise_straight_1mm}}, key: {target: 0, at: 1.5}, limit: {rel: 0.2}, simple: &ss 'lambda0*k_ox*(w_h + t_below + t_above)/(2*dndT_si*t_below)'}
+  - {id: straight_2p0, label: 'Straight wire, 2.0 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 2.0}, limit: {rel: 0.2}, simple: *ss}
+  - {id: straight_2p5, label: 'Straight wire, 2.5 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 2.5}, limit: {rel: 0.2}, simple: *ss}
+  - {id: straight_3p6, label: 'Straight wire, 3.6 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 3.6}, limit: {rel: 0.2}, simple: *ss}
+  - {id: straight_4p6, label: 'Straight wire, 4.6 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 4.6}, limit: {rel: 0.2}, simple: *ss}
+  - {id: straight_5p6, label: 'Straight wire, 5.6 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 5.6}, limit: {rel: 0.2}, simple: *ss}
+  - {id: straight_6p6, label: 'Straight wire, 6.6 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 6.6}, limit: {rel: 0.2}, simple: *ss}
+  - {id: straight_7p6, label: 'Straight wire, 7.6 mm', unit: mW, params: *straight, extract: *ps, key: {target: 0, at: 7.6}, limit: {rel: 0.2}, simple: *ss}
+  - {id: spiral_2p1, label: 'Folded heater, 2.1 mm of wire', unit: mW, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h*2.1[mm])', targets: {s: slope, h: rise_plane}}, key: {target: 1, at: 2.1}, limit: {rel: 0.25}, simple: 'lambda0*k_ox*pi*(71[um])^2/(2*dndT_si*t_below*2.1[mm])'}
+  - {id: spiral_3p0, label: 'Folded heater, 3.0 mm of wire', unit: mW, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h*3.0[mm])', targets: {s: slope, h: rise_plane}}, key: {target: 1, at: 3.0}, limit: {rel: 0.25}, simple: 'lambda0*k_ox*pi*(71[um])^2/(2*dndT_si*t_below*3.0[mm])'}
+  - {id: spiral_4p0, label: 'Folded heater, 4.0 mm of wire', unit: mW, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h*4.0[mm])', targets: {s: slope, h: rise_plane}}, key: {target: 1, at: 4.0}, limit: {rel: 0.25}, simple: 'lambda0*k_ox*pi*(71[um])^2/(2*dndT_si*t_below*4.0[mm])'}
+  - {id: spiral_4p9, label: 'Folded heater, 4.9 mm of wire', unit: mW, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h*4.9[mm])', targets: {s: slope, h: rise_plane}}, key: {target: 1, at: 4.9}, limit: {rel: 0.25}, simple: 'lambda0*k_ox*pi*(71[um])^2/(2*dndT_si*t_below*4.9[mm])'}
+  - {id: spiral_6p3, label: 'Folded heater, 6.3 mm of wire', unit: mW, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h*6.3[mm])', targets: {s: slope, h: rise_wires}}, key: {target: 1, at: 6.3}, limit: {rel: 0.25}, simple: 'lambda0*k_ox*pi*(71[um])^2/(2*dndT_si*t_below*6.3[mm])'}
+  - {id: ratio, label: 'Straight over folded, 6.3 mm of wire', unit: '1', extract: {kind: combine, expr: '6.3*a/b', targets: {a: rise_wires, b: rise_straight_1mm}}, key: {target: 2}, limit: {rel: 0.15}, simple: '(w_h + t_below + t_above)*6.3[mm]/(pi*(71[um])^2)'}
+  - {id: time_spiral, label: 'Rise time, folded heater', unit: us, model: &step sims/folded-spiral-heater-step.yaml, study: step, extract: {kind: hook}, key: {target: 3, at: spiral}, limit: {rel: 0.5}, simple: &slab '4*(t_below + t_above)^2*rho_ox*cp_ox/(pi^2*k_ox)*log(0.79517/0.20483)'}
+  - {id: time_straight, label: 'Rise time, straight heater', unit: us, model: *step, study: step, params: &half {r_1: 2.5, w_h: 5, rings: 0}, set: &plane {geometry.axisym: false}, extract: {kind: hook}, key: {target: 3, at: straight}, limit: {rel: 0.5}, simple: *slab}
+  # not graded: what the rise time depends on
+  - {id: time_spiral_k1p0, label: 'Rise time, folded heater, oxide 1.0 W/(m K)', unit: us, model: *step, study: step, params: {k_ox: 1.0}, extract: {kind: hook}}
+  - {id: time_straight_k1p0, label: 'Rise time, straight heater, oxide 1.0 W/(m K)', unit: us, model: *step, study: step, params: {r_1: 2.5, w_h: 5, rings: 0, k_ox: 1.0}, set: *plane, extract: {kind: hook}}
+  - {id: time_spiral_thin, label: 'Rise time, folded heater, sink 20 um below the oxide', unit: us, model: *step, study: step, params: {t_sub: 20}, extract: {kind: hook}}
+  - {id: time_spiral_dt, label: 'Rise time, folded heater, time step 0.5 us', unit: us, model: *step, study: step, params: {dt: 0.5}, extract: {kind: hook}}
+known:
+  - id: temperature below a strip on one uniform material (Fourier series)
+    unit: K
+    params: {spiral: 0, L_h: 1, P_h: 1, k_si: 1.38}
+    extract: {kind: expr, expr: 'm - T0', terms: {m: {kind: probe, field: T, point: [6.0e-6, 0]}, T0: {value: 293.15, unit: K}}}
+    exact: 1.1402351080888844
+    limit: {rel: 0.002}
+  - id: index change of a silicon guide with metal walls, 1 K warmer
+    unit: '1'
+    study: mode
+    model: DevLog/research/paper-pool/runs/shared-thermal/metal-wall-guide-warm.yaml
+    mode: {rule: {kind: value, order: highest}}
+    extract: {kind: mode, name: dneff}
+    exact: 'sqrt((3.476 + 1.86e-4)^2 - (1.55[um]/(2*a))^2) - sqrt(3.476^2 - (1.55[um]/(2*a))^2)'
+    limit: {rel: 0.001}
+  - id: rise time of an oxide slab on a sink (Fourier series)
+    unit: us
+    study: step
+    model:
+      schema: amp-spec/0
+      id: oxide-slab-step
+      title: Oxide slab heated from above
+      params: {k: {value: 1.38, unit: W/(m*K)}}
+      geometry: {dim: 2, features: [{id: ox, type: rect, settings: {size: [2 um, 3.5 um], center: [0 um, -0.25 um]}}]}
+      materials: [{id: SiO2, override: {k: k, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:ox']}]
+      physics: [{id: ht, type: heat, select: ['dom:ox'], settings: {T0: 293.15 K}, bcs: [{id: top, type: heat-flux, select: ['bnd:ox.top'], settings: {q: 1.0e+6 W/m^2}}, {id: sink, type: temperature, select: ['bnd:ox.bottom'], settings: {T: 293.15 K}}]}]
+      mesh: {size: {hmax: 1 um}}
+      studies: [{id: step, type: time, physics: [ht], settings: {start: 0 s, stop: 300 us, dt: 0.25 us, method: bdf2, output: [0 us, 0.5 us, 1 us, 1.5 us, 2 us, 2.5 us, 3 us, 3.5 us, 4 us, 4.5 us, 5 us, 5.5 us, 6 us, 6.5 us, 7 us, 7.5 us, 8 us, 8.5 us, 9 us, 9.5 us, 10 us, 10.5 us, 11 us, 11.5 us, 12 us, 12.5 us, 13 us, 13.5 us, 14 us, 14.5 us, 15 us, 15.5 us, 16 us, 16.5 us, 17 us, 17.5 us, 18 us, 18.5 us, 19 us, 19.5 us, 20 us, 20.5 us, 21 us, 21.5 us, 22 us, 22.5 us, 23 us, 23.5 us, 24 us, 24.5 us, 25 us, 25.5 us, 26 us, 26.5 us, 27 us, 27.5 us, 28 us, 28.5 us, 29 us, 29.5 us, 30 us, 30.5 us, 31 us, 31.5 us, 32 us, 32.5 us, 33 us, 33.5 us, 34 us, 34.5 us, 35 us, 35.5 us, 36 us, 36.5 us, 37 us, 37.5 us, 38 us, 38.5 us, 39 us, 39.5 us, 40 us, 40.5 us, 41 us, 41.5 us, 42 us, 42.5 us, 43 us, 43.5 us, 44 us, 44.5 us, 45 us, 45.5 us, 46 us, 46.5 us, 47 us, 47.5 us, 48 us, 48.5 us, 49 us, 49.5 us, 50 us, 50.5 us, 51 us, 51.5 us, 52 us, 52.5 us, 53 us, 53.5 us, 54 us, 54.5 us, 55 us, 55.5 us, 56 us, 56.5 us, 57 us, 57.5 us, 58 us, 58.5 us, 59 us, 59.5 us, 60 us, 60.5 us, 61 us, 61.5 us, 62 us, 62.5 us, 63 us, 63.5 us, 64 us, 64.5 us, 65 us, 65.5 us, 66 us, 66.5 us, 67 us, 67.5 us, 68 us, 68.5 us, 69 us, 69.5 us, 70 us, 70.5 us, 71 us, 71.5 us, 72 us, 72.5 us, 73 us, 73.5 us, 74 us, 74.5 us, 75 us, 75.5 us, 76 us, 76.5 us, 77 us, 77.5 us, 78 us, 78.5 us, 79 us, 79.5 us, 80 us, 80.5 us, 81 us, 81.5 us, 82 us, 82.5 us, 83 us, 83.5 us, 84 us, 84.5 us, 85 us, 85.5 us, 86 us, 86.5 us, 87 us, 87.5 us, 88 us, 88.5 us, 89 us, 89.5 us, 90 us, 90.5 us, 91 us, 91.5 us, 92 us, 92.5 us, 93 us, 93.5 us, 94 us, 94.5 us, 95 us, 95.5 us, 96 us, 96.5 us, 97 us, 97.5 us, 98 us, 98.5 us, 99 us, 99.5 us, 100 us, 300 us]}}]
+    extract: {kind: hook}
+    exact: 8.29357032600695
+    limit: {rel: 0.01}
+vary:
+  targets: [spiral_6p3, spiral_2p1, straight_1p5, ratio]
+  level: 1
+  changes:
+    - {param: k_ox, values: [1.0, 1.2, 1.4]}
+    - {id: sink 20 um below the oxide (straight heater), params: {t_sub: 20}}
+    - {id: wires conduct heat like silicon (folded heater), params: {wires: 1}}
+    - {id: 'oxide thicknesses count from the faces of the wire, 3.76 um in all', params: {t_below: 2.13, t_above: 1.63}}
+    - {param: dndT_si, values: [1.9e-4]}
+    - {id: optical window smaller, params: {wx: 4, wy: 1}}
+simple_formula: 'Heat flows straight down through the oxide: below the folded heater through a disc of 71 um radius, below the straight one through a column as wide as the heater plus the oxide thickness; the mode index changes like that of silicon. Rise time: slowest thermal mode of the oxide slab.'
+assumptions:
+  - 'Section with 12 stripes and 59 wires; oxide 2 um below and 1.5 um above the wire axis on a sink; rise of the wafer power/(4 k a) with a = 65 um added.'
+  - 'Shorter spirals (2.1 to 4.9 mm): mean temperature of the wire plane from -65 to 65 um instead of the 59 wires.'
+  - 'Straight device: wafer 300 um thick, 1000 um wide, fixed temperature below, insulated sides; the power does not depend on the length in a 2D section.'
+  - 'Rise time: folded heater as six rings (total length 1.357 mm) on oxide and a 300 um wafer, wires weighted by the length of each turn; straight heater in a plane section; pulse long enough to reach the final state.'
+  - 'Silicon index 3.4767 and slope 1.818e-4 1/K, oxide index 1.4444 and slope 8.16e-6 1/K from the material library.'
+  - 'No power lost at the probe contacts (0 to 15 percent would raise the measured power by up to 18 percent).'
+  - 'Remembered before the first solve and not used: the abstract gives a switching power of 6.5 mW and a rise time of 14 us for the folded device (from memory, not checked). No other value.'

@@ -1,0 +1,163 @@
+{
+ "finished_at": "2026-12-26T14:36:04-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 8.6,
+ "peak_mb": 931,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'chip' (1 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "linear solver (study setting 'auto'; auto: direct factor 5.73e+3 flop/DOF < 3e+5): direct (Cholesky), 7212 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.41e+4 flop/DOF < 3e+5): direct (Cholesky), 23772 DOF",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+5 flop/DOF < 3e+5): direct (Cholesky), 156735 DOF"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "outer",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7212,
+    23772,
+    156735
+   ],
+   "values": [
+    3.77621231265573,
+    3.795546372050353,
+    3.804404481280585
+   ],
+   "last_change_pct": 0.2333816626628904,
+   "order": 1.1260738862989041,
+   "extrapolated": 3.8118945989217927,
+   "pass": true
+  },
+  {
+   "id": "inner",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7212,
+    23772,
+    156735
+   ],
+   "values": [
+    3.0787781430090035,
+    3.0962451697531606,
+    3.1033586329619425
+   ],
+   "last_change_pct": 0.22974483023090464,
+   "order": 1.2960100361023625,
+   "extrapolated": 3.1082459704134204,
+   "pass": true
+  },
+  {
+   "id": "m1_c2",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7212,
+    23772,
+    156735
+   ],
+   "values": [
+    3.7668542729549586,
+    3.8103468195672576,
+    3.8051091405821467
+   ],
+   "last_change_pct": -0.13745937661668872,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "m1_c32",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7212,
+    23772,
+    156735
+   ],
+   "values": [
+    3.7855703523564443,
+    3.7807459245334485,
+    3.8036998219790235
+   ],
+   "last_change_pct": 0.6071261572121456,
+   "order": null,
+   "extrapolated": null,
+   "pass": false
+  },
+  {
+   "id": "m1_c7",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7212,
+    23772,
+    156735
+   ],
+   "values": [
+    3.083196241222879,
+    3.0869964655643685,
+    3.102487004423949
+   ],
+   "last_change_pct": 0.5017996953472048,
+   "order": 2.0272308372410004,
+   "extrapolated": 3.1075225851814956,
+   "pass": false
+  },
+  {
+   "id": "m1_c27",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7212,
+    23772,
+    156735
+   ],
+   "values": [
+    3.074360044795185,
+    3.1054938739420095,
+    3.1042302614999358
+   ],
+   "last_change_pct": -0.04068958089651353,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

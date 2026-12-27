@@ -1,0 +1,356 @@
+{
+ "run_at": "2026-12-26T21:39:33.556Z",
+ "formula": "VpiL = lambda g / (2 n_e^3 r33 F); F = 1, or F = field at the gap centre x g / V of flat coplanar strips (closed form)",
+ "rows": [
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 10,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 8.339040301272654,
+   "coplanar_field_factor": 0.6270517021907439,
+   "VpiL_coplanar_Vcm": 13.298808171859466,
+   "simulated_Vcm": 18.79786616849814,
+   "overlap_implied_by_simulation": 0.4436163246681367
+  },
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 8.755992316336286,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 13.979209205736232,
+   "simulated_Vcm": 19.90688718130808,
+   "overlap_implied_by_simulation": 0.43984738731818795
+  },
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 11,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 9.172944331399918,
+   "coplanar_field_factor": 0.6256582053850461,
+   "VpiL_coplanar_Vcm": 14.661270726489798,
+   "simulated_Vcm": 21.021400349592533,
+   "overlap_implied_by_simulation": 0.436362191806966
+  },
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 12,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 10.006848361527185,
+   "coplanar_field_factor": 0.6242422190629873,
+   "VpiL_coplanar_Vcm": 16.030393420918994,
+   "simulated_Vcm": 23.26414715319308,
+   "overlap_implied_by_simulation": 0.4301403483924281
+  },
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 3.95,
+   "n_e": 2.0581841696036505,
+   "VpiL_overlap_1_Vcm": 8.617764391876904,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 13.758524101834618,
+   "simulated_Vcm": 19.494655880874,
+   "overlap_implied_by_simulation": 0.4420577846840426
+  },
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4.3,
+   "n_e": 2.041456310661998,
+   "VpiL_overlap_1_Vcm": 9.613873579327258,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 15.34884284813417,
+   "simulated_Vcm": 22.628556589492447,
+   "overlap_implied_by_simulation": 0.42485580294553354
+  },
+  {
+   "set": "main",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4.5,
+   "n_e": 2.031108665026245,
+   "VpiL_overlap_1_Vcm": 10.2155853897407,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 16.309494134184103,
+   "simulated_Vcm": 24.734504043580834,
+   "overlap_implied_by_simulation": 0.4130095097820195
+  },
+  {
+   "set": "main",
+   "film": 0.9,
+   "g": 13.2,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 11.007533197679903,
+   "coplanar_field_factor": 0.6225219615726616,
+   "VpiL_coplanar_Vcm": 17.682160433138534,
+   "simulated_Vcm": 27.299210038656945,
+   "overlap_implied_by_simulation": 0.40321801187993084
+  },
+  {
+   "set": "main",
+   "film": 0.9,
+   "g": 15.6,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 13.00890286998534,
+   "coplanar_field_factor": 0.6190436302336805,
+   "VpiL_coplanar_Vcm": 21.014516965588772,
+   "simulated_Vcm": 33.146925240234985,
+   "overlap_implied_by_simulation": 0.39246182792830037
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 10,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 8.219911154111616,
+   "coplanar_field_factor": 0.6270517021907439,
+   "VpiL_coplanar_Vcm": 13.10882519797576,
+   "simulated_Vcm": 19.052807375029886,
+   "overlap_implied_by_simulation": 0.43142782017963494
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 8.630906711817197,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 13.77950621708286,
+   "simulated_Vcm": 20.157364850059235,
+   "overlap_implied_by_simulation": 0.4281763403112602
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 11,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 9.041902269522778,
+   "coplanar_field_factor": 0.6256582053850461,
+   "VpiL_coplanar_Vcm": 14.45182400182566,
+   "simulated_Vcm": 21.266835888293752,
+   "overlap_implied_by_simulation": 0.4251644352275205
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 12,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 9.86389338493394,
+   "coplanar_field_factor": 0.6242422190629873,
+   "VpiL_coplanar_Vcm": 15.801387800620153,
+   "simulated_Vcm": 23.49972489118889,
+   "overlap_implied_by_simulation": 0.4197450578935228
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 3.95,
+   "n_e": 2.0581841696036505,
+   "VpiL_overlap_1_Vcm": 8.494653471992947,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 13.561973757522695,
+   "simulated_Vcm": 19.741411705162708,
+   "overlap_implied_by_simulation": 0.43029615099772495
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4.3,
+   "n_e": 2.041456310661998,
+   "VpiL_overlap_1_Vcm": 9.476532528194012,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 15.129573664589397,
+   "simulated_Vcm": 22.903021921216794,
+   "overlap_implied_by_simulation": 0.41376777967518713
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4.5,
+   "n_e": 2.031108665026245,
+   "VpiL_overlap_1_Vcm": 10.069648455601547,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 16.076501360838616,
+   "simulated_Vcm": 25.02708900508223,
+   "overlap_implied_by_simulation": 0.402349967811147
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 0.9,
+   "g": 13.2,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 10.850282723427334,
+   "coplanar_field_factor": 0.6225219615726616,
+   "VpiL_coplanar_Vcm": 17.429558141236555,
+   "simulated_Vcm": 27.427363021279604,
+   "overlap_implied_by_simulation": 0.3956006530780633
+  },
+  {
+   "set": "a_clamped_3390",
+   "film": 0.9,
+   "g": 15.6,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 12.82306140041412,
+   "coplanar_field_factor": 0.6190436302336805,
+   "VpiL_coplanar_Vcm": 20.714309580366074,
+   "simulated_Vcm": 33.24136607359489,
+   "overlap_implied_by_simulation": 0.3857561500939654
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 10,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 7.147748829662275,
+   "coplanar_field_factor": 0.6270517021907439,
+   "VpiL_coplanar_Vcm": 11.3989784330224,
+   "simulated_Vcm": 16.103532509689984,
+   "overlap_implied_by_simulation": 0.44386216659985983
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 7.505136271145388,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 11.982179319202485,
+   "simulated_Vcm": 17.053669057503885,
+   "overlap_implied_by_simulation": 0.440089240962666
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 11,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 7.862523712628502,
+   "coplanar_field_factor": 0.6256582053850461,
+   "VpiL_coplanar_Vcm": 12.5668034798484,
+   "simulated_Vcm": 18.008508388059667,
+   "overlap_implied_by_simulation": 0.4366004970096056
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 12,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 8.57729859559473,
+   "coplanar_field_factor": 0.6242422190629873,
+   "VpiL_coplanar_Vcm": 13.740337217930566,
+   "simulated_Vcm": 19.929938664291132,
+   "overlap_implied_by_simulation": 0.43037255357754045
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 3.95,
+   "n_e": 2.0581841696036505,
+   "VpiL_overlap_1_Vcm": 7.3866551930373445,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 11.793020658715385,
+   "simulated_Vcm": 16.7007457259456,
+   "overlap_implied_by_simulation": 0.4422949318701223
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4.3,
+   "n_e": 2.041456310661998,
+   "VpiL_overlap_1_Vcm": 8.240463067994792,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 13.156151012686431,
+   "simulated_Vcm": 19.3838801609087,
+   "overlap_implied_by_simulation": 0.4251193775234569
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 1.5,
+   "g": 10.5,
+   "lam": 4.5,
+   "n_e": 2.031108665026245,
+   "VpiL_overlap_1_Vcm": 8.75621604834917,
+   "coplanar_field_factor": 0.6263582000577936,
+   "VpiL_coplanar_Vcm": 13.979566400729231,
+   "simulated_Vcm": 21.187090850619388,
+   "overlap_implied_by_simulation": 0.4132807146618333
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 0.9,
+   "g": 13.2,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 9.435028455154203,
+   "coplanar_field_factor": 0.6225219615726616,
+   "VpiL_coplanar_Vcm": 15.156137514118743,
+   "simulated_Vcm": 23.388058236961385,
+   "overlap_implied_by_simulation": 0.4034122183022244
+  },
+  {
+   "set": "b_library_unclamped",
+   "film": 0.9,
+   "g": 15.6,
+   "lam": 4,
+   "n_e": 2.0558982346859036,
+   "VpiL_overlap_1_Vcm": 11.150488174273148,
+   "coplanar_field_factor": 0.6190436302336805,
+   "VpiL_coplanar_Vcm": 18.0124431133618,
+   "simulated_Vcm": 28.39817483686531,
+   "overlap_implied_by_simulation": 0.3926480570785858
+  }
+ ],
+ "fit_against_gap_main": {
+  "overlap_1": {
+   "film_1.5": {
+    "slope_Vcm_per_um": 0.8339040301272655,
+    "intercept_Vcm": -1.7763568394002505e-15,
+    "zero_crossing_gap_um": 1.7763568394002505e-15
+   },
+   "film_0.9": {
+    "slope_Vcm_per_um": 0.8339040301272651,
+    "intercept_Vcm": 5.329070518200751e-15,
+    "zero_crossing_gap_um": -5.329070518200751e-15
+   }
+  },
+  "coplanar": {
+   "film_1.5": {
+    "slope_Vcm_per_um": 1.366030096830616,
+    "intercept_Vcm": -0.3631569217818278,
+    "zero_crossing_gap_um": 0.2658484045295957
+   },
+   "film_0.9": {
+    "slope_Vcm_per_um": 1.388481888520932,
+    "intercept_Vcm": -0.6458004953377667,
+    "zero_crossing_gap_um": 0.4651126533783607
+   }
+  }
+ }
+}

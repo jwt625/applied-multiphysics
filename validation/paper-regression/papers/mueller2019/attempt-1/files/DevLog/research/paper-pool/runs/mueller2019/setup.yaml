@@ -1,0 +1,258 @@
+# Written from the blind file only. Main run: per silicone and cure temperature, expansion and Poisson ratio from the dips at 0.5 and 1.5 mm.
+# Fixed before the first solve: Poisson ratio searched between 0.45 and 0.4999; if no value matches both dips, the closer end is taken with the
+# expansion that fits both dips best (least squares of the relative errors). A pass of the paper also needs every nu_ value between 0.49 and 0.50.
+schema: amp-repro/0
+id: mueller2019
+title: Surface dip of silicone cured in metal wells
+citation: A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019)
+doi: 10.1039/C8SM02105H
+blind: DevLog/research/paper-pool/runs/blind/mueller2019-pdms-cavity-shrinkage.yaml
+model: sims/silicone-well-shrinkage.yaml
+hook: {file: hook.ts, gap: 'No way to find model inputs from calibration values (two unknowns from two dips) before predicting a target, and the mesh level is not passed to a hook.'}
+mesh:
+  levels: [1, 0.5, 0.25]
+  limit_pct: 0.5
+targets:
+  - id: dip_S182_60_0p75
+    label: 'Sylgard 182, well 0.75 mm deep, cured at 60 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,0.75,60'}
+    limit: {rel: 0.05}
+    simple: 28.3564
+  - id: dip_S182_60_1p0
+    label: 'Sylgard 182, well 1.0 mm deep, cured at 60 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,1.0,60'}
+    limit: {rel: 0.05}
+    simple: 40.7668
+  - id: dip_S182_75_0p75
+    label: 'Sylgard 182, well 0.75 mm deep, cured at 75 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,0.75,75'}
+    limit: {rel: 0.05}
+    simple: 39.7227
+  - id: dip_S182_75_1p0
+    label: 'Sylgard 182, well 1.0 mm deep, cured at 75 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,1.0,75'}
+    limit: {rel: 0.05}
+    simple: 56.7937
+  - id: dip_S182_90_0p75
+    label: 'Sylgard 182, well 0.75 mm deep, cured at 90 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,0.75,90'}
+    limit: {rel: 0.05}
+    simple: 49.8090
+  - id: dip_S182_90_1p0
+    label: 'Sylgard 182, well 1.0 mm deep, cured at 90 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,1.0,90'}
+    limit: {rel: 0.05}
+    simple: 71.3727
+  - id: dip_S182_105_0p75
+    label: 'Sylgard 182, well 0.75 mm deep, cured at 105 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,0.75,105'}
+    limit: {rel: 0.05}
+    simple: 58.9910
+  - id: dip_S182_105_1p0
+    label: 'Sylgard 182, well 1.0 mm deep, cured at 105 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,1.0,105'}
+    limit: {rel: 0.05}
+    simple: 85.4367
+  - id: dip_S182_120_0p75
+    label: 'Sylgard 182, well 0.75 mm deep, cured at 120 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,0.75,120'}
+    limit: {rel: 0.05}
+    simple: 70.5106
+  - id: dip_S182_120_1p0
+    label: 'Sylgard 182, well 1.0 mm deep, cured at 120 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,1.0,120'}
+    limit: {rel: 0.05}
+    simple: 102.7044
+  - id: dip_S182_135_0p75
+    label: 'Sylgard 182, well 0.75 mm deep, cured at 135 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,0.75,135'}
+    limit: {rel: 0.05}
+    simple: 75.8951
+  - id: dip_S182_135_1p0
+    label: 'Sylgard 182, well 1.0 mm deep, cured at 135 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S182,1.0,135'}
+    limit: {rel: 0.05}
+    simple: 109.1111
+  - id: dip_S184_60_0p75
+    label: 'Sylgard 184, well 0.75 mm deep, cured at 60 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,0.75,60'}
+    limit: {rel: 0.05}
+    simple: 29.3977
+  - id: dip_S184_60_1p0
+    label: 'Sylgard 184, well 1.0 mm deep, cured at 60 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,1.0,60'}
+    limit: {rel: 0.05}
+    simple: 41.6359
+  - id: dip_S184_75_0p75
+    label: 'Sylgard 184, well 0.75 mm deep, cured at 75 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,0.75,75'}
+    limit: {rel: 0.05}
+    simple: 40.9980
+  - id: dip_S184_75_1p0
+    label: 'Sylgard 184, well 1.0 mm deep, cured at 75 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,1.0,75'}
+    limit: {rel: 0.05}
+    simple: 58.2346
+  - id: dip_S184_90_0p75
+    label: 'Sylgard 184, well 0.75 mm deep, cured at 90 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,0.75,90'}
+    limit: {rel: 0.05}
+    simple: 51.9209
+  - id: dip_S184_90_1p0
+    label: 'Sylgard 184, well 1.0 mm deep, cured at 90 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,1.0,90'}
+    limit: {rel: 0.05}
+    simple: 74.0165
+  - id: dip_S184_105_0p75
+    label: 'Sylgard 184, well 0.75 mm deep, cured at 105 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,0.75,105'}
+    limit: {rel: 0.05}
+    simple: 63.5199
+  - id: dip_S184_105_1p0
+    label: 'Sylgard 184, well 1.0 mm deep, cured at 105 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,1.0,105'}
+    limit: {rel: 0.05}
+    simple: 90.6134
+  - id: dip_S184_120_0p75
+    label: 'Sylgard 184, well 0.75 mm deep, cured at 120 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,0.75,120'}
+    limit: {rel: 0.05}
+    simple: 69.9853
+  - id: dip_S184_120_1p0
+    label: 'Sylgard 184, well 1.0 mm deep, cured at 120 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,1.0,120'}
+    limit: {rel: 0.05}
+    simple: 101.3998
+  - id: dip_S184_135_0p75
+    label: 'Sylgard 184, well 0.75 mm deep, cured at 135 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    key: {target: 0, at: 'S184,0.75,135'}
+    limit: {rel: 0.05}
+    simple: 77.7168
+  - id: dip_S184_135_1p0
+    label: 'Sylgard 184, well 1.0 mm deep, cured at 135 degC: dip of the surface'
+    unit: um
+    extract: {kind: hook}
+    note: Left out of the grading by the blind file (plotting error suspected).
+    simple: 111.8870
+  - {id: nu_S182_60, label: 'Sylgard 182, cured at 60 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S182_60, label: 'Sylgard 182, cured at 60 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S182_75, label: 'Sylgard 182, cured at 75 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S182_75, label: 'Sylgard 182, cured at 75 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S182_90, label: 'Sylgard 182, cured at 90 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S182_90, label: 'Sylgard 182, cured at 90 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S182_105, label: 'Sylgard 182, cured at 105 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S182_105, label: 'Sylgard 182, cured at 105 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S182_120, label: 'Sylgard 182, cured at 120 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S182_120, label: 'Sylgard 182, cured at 120 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S182_135, label: 'Sylgard 182, cured at 135 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S182_135, label: 'Sylgard 182, cured at 135 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S184_60, label: 'Sylgard 184, cured at 60 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S184_60, label: 'Sylgard 184, cured at 60 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S184_75, label: 'Sylgard 184, cured at 75 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S184_75, label: 'Sylgard 184, cured at 75 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S184_90, label: 'Sylgard 184, cured at 90 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S184_90, label: 'Sylgard 184, cured at 90 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S184_105, label: 'Sylgard 184, cured at 105 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S184_105, label: 'Sylgard 184, cured at 105 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S184_120, label: 'Sylgard 184, cured at 120 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S184_120, label: 'Sylgard 184, cured at 120 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: nu_S184_135, label: 'Sylgard 184, cured at 135 degC: Poisson ratio from the two calibration depths', unit: '1', extract: {kind: hook}}
+  - {id: alpha_S184_135, label: 'Sylgard 184, cured at 135 degC: expansion from the two calibration depths', unit: ppm/K, extract: {kind: hook}}
+  - {id: interp, label: 'Check: largest error of the interpolation between Poisson ratios, percent of the largest height change', unit: '1', extract: {kind: hook}}
+known:
+  - id: thick tube under inner pressure, Poisson ratio 0.4965, element size as in the finest well mesh (locking test)
+    unit: um
+    level: 0.25
+    model: &tube {schema: amp-spec/0, id: tube, title: Thick tube under inner pressure,
+      params: {a: {value: 0.5, unit: mm}, b: {value: 1.5, unit: mm}, H: {value: 0.4, unit: mm}, E: {value: 2, unit: MPa}, nu: {value: 0.4999, unit: '1'}, p: {value: 0.01, unit: MPa}},
+      geometry: {dim: 2, axisym: true, features: [{id: wall, type: rect, settings: {size: [b - a, H], center: [(a + b)/2, H/2]}}]},
+      materials: [{id: rubber, override: {E: E, nu: nu}, select: ['dom:wall']}],
+      physics: [{id: solid, type: elastic, select: ['dom:wall'], settings: {model: axisym}, bcs: [{id: lo, type: roller, select: ['bnd:wall.bottom']}, {id: hi, type: roller, select: ['bnd:wall.top']}, {id: load, type: pressure, select: ['bnd:wall.left'], settings: {p: p}}]}],
+      mesh: {size: {hmax: H/3}}, studies: [{id: std1, type: stationary, physics: [solid]}]}
+    params: {nu: 0.4965}
+    extract: {kind: probe, field: u, component: 0, point: [0.0005, 0.0002]}
+    exact: (1 + nu)*p*a/(E*(b^2 - a^2))*((1 - 2*nu)*a^2 + b^2)
+    limit: {rel: 0.001}
+  - id: thick tube under inner pressure, Poisson ratio 0.4999, element size as in the finest well mesh (locking test)
+    unit: um
+    level: 0.25
+    model: *tube
+    params: {nu: 0.4999}
+    extract: {kind: probe, field: u, component: 0, point: [0.0005, 0.0002]}
+    exact: (1 + nu)*p*a/(E*(b^2 - a^2))*((1 - 2*nu)*a^2 + b^2)
+    limit: {rel: 0.001}
+  - id: shallow bonded layer, middle sinks by (1 + nu)/(1 - nu) alpha dT depth, Poisson ratio 0.4965
+    unit: um
+    params: {depth: 0.1, alpha_al: 0, nu_s: 0.4965}
+    extract: {kind: probe, field: u, component: 1, point: [0, 0]}
+    exact: -(1 + nu_s)/(1 - nu_s)*alpha_s*(T_cure - T_room)*depth
+    limit: {rel: 0.002}
+  - id: shallow bonded layer, middle sinks by (1 + nu)/(1 - nu) alpha dT depth, Poisson ratio 0.4999
+    unit: um
+    params: {depth: 0.1, alpha_al: 0, nu_s: 0.4999}
+    extract: {kind: probe, field: u, component: 1, point: [0, 0]}
+    exact: -(1 + nu_s)/(1 - nu_s)*alpha_s*(T_cure - T_room)*depth
+    limit: {rel: 0.002}
+vary:
+  targets: [dip_S182_90_0p75, dip_S182_90_1p0, dip_S184_90_0p75, dip_S184_90_1p0, nu_S182_90, nu_S184_90]
+  level: 0.5
+  changes:
+    - {param: E_s, values: [1, 3]}
+    - {param: T_room, values: [293.15]}
+    - {param: alpha_al, values: [2.23e-5, 2.35e-5]}
+    - {id: calibration dip at 0.5 mm -1.5 um}
+    - {id: calibration dip at 0.5 mm +1.5 um}
+    - {id: calibration dip at 1.5 mm -1.5 um}
+    - {id: calibration dip at 1.5 mm +1.5 um}
+simple_formula: Power law in depth through the two calibration dips, no solver.
+assumptions:
+  - Silicone modulus 2 MPa, aluminium of materials/aluminum.yaml, room temperature 25 degC, no shrinkage at cure, small strain, perfect bond
+  - Dip = height of the surface at the wall minus its lowest point
+  - Remembered from the abstract, uncertain and not used - Poisson ratios near 0.495 (Sylgard 184) and 0.497 (Sylgard 182); no dip was remembered
+  - The place of each value in the key is a guess

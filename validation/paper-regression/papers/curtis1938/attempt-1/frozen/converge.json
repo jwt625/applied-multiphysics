@@ -1,0 +1,113 @@
+{
+ "finished_at": "2026-12-26T14:34:26-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 5.7,
+ "peak_mb": 856,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.005,
+ "targets": [
+  {
+   "id": "L_bridge",
+   "unit": "mH",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    58474,
+    113900,
+    455939
+   ],
+   "values": [
+    103.31458984560724,
+    103.31462357721163,
+    103.31499211930763
+   ],
+   "last_change_pct": 0.0003567182294661464,
+   "order": 3.449656573167067,
+   "extrapolated": 103.31502924931549,
+   "pass": true
+  },
+  {
+   "id": "L_dimensions",
+   "unit": "mH",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    58474,
+    113900,
+    455939
+   ],
+   "values": [
+    103.31458984560724,
+    103.31462357721163,
+    103.31499211930763
+   ],
+   "last_change_pct": 0.0003567182294661464,
+   "order": 3.449656573167067,
+   "extrapolated": 103.31502924931549,
+   "pass": true
+  },
+  {
+   "id": "L_bridge_round",
+   "unit": "mH",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    58474,
+    113900,
+    455939
+   ],
+   "values": [
+    103.35558610800388,
+    103.35561985299331,
+    103.35598854133049
+   ],
+   "last_change_pct": 0.00035671822944394194,
+   "order": 3.4496565727022603,
+   "extrapolated": 103.35602568607192,
+   "pass": true
+  },
+  {
+   "id": "L_dimensions_round",
+   "unit": "mH",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    58474,
+    113900,
+    455939
+   ],
+   "values": [
+    103.35558610800388,
+    103.35561985299331,
+    103.35598854133049
+   ],
+   "last_change_pct": 0.00035671822944394194,
+   "order": 3.4496565727022603,
+   "extrapolated": 103.35602568607192,
+   "pass": true
+  }
+ ]
+}

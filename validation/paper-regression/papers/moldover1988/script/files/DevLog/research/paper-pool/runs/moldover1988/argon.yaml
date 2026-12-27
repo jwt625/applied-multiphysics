@@ -1,0 +1,32 @@
+# Blind setup, written only from runs/blind/moldover1988-argon-sphere-modes.yaml. Upper half of a sphere, hard wall.
+# a and c are overwritten by run.ts from the stated volume, M/gamma, gas constant and pressure terms (cases.yaml).
+schema: amp-spec/0
+id: moldover1988-argon
+title: Argon in a spherical cavity, radial resonances
+params:
+  a: {value: 88.9013, unit: mm, description: equivalent radius}
+  c: {value: 307.8, unit: m/s, description: speed of sound}
+  fs: {value: 2400, unit: Hz, description: eigen search shift}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: ball, type: circle, settings: {center: ["0 mm", "0 mm"], radius: "a"}}
+    - {id: quad, type: rect, settings: {size: ["2*a", "2*a"], center: ["a", "a"]}}
+    - {id: gas, type: intersection, settings: {inputs: [ball, quad]}}
+materials:
+  - {id: argon, override: {c: "c"}, select: ["dom:gas"]}
+physics:
+  - id: ac
+    type: acoustics
+    select: ["dom:gas"]
+    bcs:
+      - {id: wall, type: sound-hard, select: ["bnd:ball.edge", "bnd:quad.bottom"]}
+mesh:
+  size: {hmax: "a/8"}
+studies:
+  - {id: eig, type: eigen, physics: [ac], settings: {nModes: 6, shift: "fs"}}
+provenance:
+  values:
+    params.a: {basis: measured, source: "blind file, from the volume", date: 2026-12-26}
+    params.c: {basis: derived, source: "blind file, gamma R T / M plus pressure terms", date: 2026-12-26}

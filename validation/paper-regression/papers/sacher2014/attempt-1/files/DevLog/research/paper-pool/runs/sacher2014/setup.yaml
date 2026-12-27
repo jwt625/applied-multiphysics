@@ -1,0 +1,37 @@
+# Blind run of Sacher 2014. Written before the first solve of the real case.
+schema: amp-repro/0
+id: sacher2014
+title: Two-layer grating coupler, nitride above silicon, coupling to a tilted fibre
+citation: W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014)
+doi: 10.1364/OE.22.010938
+blind: DevLog/research/paper-pool/runs/blind/sacher2014-dual-level-coupler.yaml
+model: sims/nitride-on-silicon-dual-grating.yaml
+study: s
+hook: {file: hook.ts, gap: 'coupling to a tilted fibre beam is no built-in result, and a study cannot search for a peak or a band edge against wavelength'}
+mesh: {levels: [1.5, 1, 0.7], limit_pct: 1, limit_abs: {peak: 0.02, wavelength: 1, width: 1}}
+targets:
+  - {id: peak, label: Highest coupling per coupler, unit: dB, extract: {kind: hook}, key: {target: 0}, limit: {abs: 0.6}}
+  - {id: wavelength, label: Wavelength of the peak, unit: nm, extract: {kind: hook}, key: {target: 1}, limit: {abs: 12}}
+  - {id: width, label: Width of the band 1 dB below the peak, unit: nm, extract: {kind: hook}, key: {target: 2}, limit: {abs: 10}}
+  - {id: up, label: Share of the light sent upward at the peak, unit: '1', extract: {kind: hook}}
+  - {id: balance, label: Light out of a closed box over light in at the peak, unit: '1', extract: {kind: hook}}
+known:
+  - {id: 'beam of 7 um written into the field, coupling to 10.4 um', unit: '1', extract: {kind: hook}, exact: 2*7*10.4/(7^2 + 10.4^2), limit: {rel: 0.005}}
+  - {id: 'beam place read back', unit: um, extract: {kind: hook}, exact: 16.5, limit: {abs: 0.05}}
+  - {id: 'power out of a closed box over power in, another grating', unit: '1', params: {t_sin: 330, t_gap: 250, t_box: 1.5, w_si: 250}, extract: {kind: hook}, exact: 1, limit: {rel: 0.005}}
+vary:
+  targets: [peak, wavelength, width]
+  level: 1.5
+  changes:
+    - {id: nitride index 1.96, params: {dn_sin: -0.03628}}
+    - {id: nitride index 2.00, params: {dn_sin: 0.00372}}
+    - {id: fibre at 14 degrees in the fluid, params: {tilt: 0.24434609527920614}}
+    - {param: mfd, values: [10.0, 10.8]}
+    - {id: absorbing layers thicker and farther away, params: {t_pml: 1.6, h_air: 3, t_sub: 1.1}}
+    - {id: longer guides on both sides, params: {xg0: 8, L_out: 12}}
+simple_formula: Wavelength only. The outermost period sends light to 21 degrees in the fluid, with the slab index of layers of mean permittivity.
+assumptions:
+  - Main run of the blind file; library indices, fluid with the index of the oxide, 21 degrees in the fluid, no top surface.
+  - 'Fibre place: best place at the best wavelength, then kept for the whole spectrum.'
+  - The section holds the direction along the guide; the match across the 10.4 um width is taken as perfect.
+  - 'Remembered by the runner before the first solve, from the abstract: about -1.3 dB at 1536 nm and a 1 dB width of about 80 nm. Not used for any choice; the setup is the main run of the blind file.'

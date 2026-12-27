@@ -1,0 +1,264 @@
+{
+ "compared_at": "2026-12-26T15:09:56-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T15:09:56-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/liu2026m-sic-microdisk-breathing-mode.key.yaml",
+  "sha256": "d14f5f4012dc1b90c50349ba625c12ad3702ee09fadce5dcc0a161e54b7d8f60"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "f_43",
+   "label": "Breathing frequency, disk radius 4.3 um",
+   "unit": "MHz",
+   "params": {
+    "R": 4.3
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 950.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "first point from text; others +/- 2 MHz (figure_read); radius error not stated",
+   "uncertainty": null,
+   "simulated": 960.1656868580533,
+   "interpolated": false,
+   "error_pct": 1.0594344656408015,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 958.967439966356,
+   "simple_error_pct": 0.9333164894596315,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "f_45",
+   "label": "Breathing frequency, disk radius 4.5 um",
+   "unit": "MHz",
+   "params": {
+    "R": 4.5
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 906,
+   "reference_kind": "measured",
+   "reference_uncertainty": "first point from text; others +/- 2 MHz (figure_read); radius error not stated",
+   "uncertainty": null,
+   "simulated": 918.2608104498854,
+   "interpolated": false,
+   "error_pct": 1.353290336631944,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 916.3466648567401,
+   "simple_error_pct": 1.142015988602656,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "f_47",
+   "label": "Breathing frequency, disk radius 4.7 um",
+   "unit": "MHz",
+   "params": {
+    "R": 4.7
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 867,
+   "reference_kind": "measured",
+   "reference_uncertainty": "first point from text; others +/- 2 MHz (figure_read); radius error not stated",
+   "uncertainty": null,
+   "simulated": 879.9838480143658,
+   "interpolated": false,
+   "error_pct": 1.4975603246096627,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 877.3531897564534,
+   "simple_error_pct": 1.1941395336163079,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "ratio_45",
+   "label": "Breathing frequency at 4.5 um over that at 4.3 um",
+   "unit": "1",
+   "params": {},
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9563566195066884,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": 0.9555555555555555,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "ratio_47",
+   "label": "Breathing frequency at 4.7 um over that at 4.3 um",
+   "unit": "1",
+   "params": {},
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9164916639480565,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": 0.9148936170212765,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "f_authors",
+   "label": "Breathing frequency at 4.3 um, model of the authors",
+   "unit": "MHz",
+   "params": {
+    "R": 4.3
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 945.93,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "N/A",
+   "uncertainty": null,
+   "simulated": 960.1656868580533,
+   "interpolated": false,
+   "error_pct": 1.5049408368540302,
+   "limit": {
+    "rel": 0.005
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 958.967439966356,
+   "simple_error_pct": 1.3782668872280226,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "fsr",
+   "label": "Spacing of the TE00 optical resonances, 1520 to 1600 nm, disk radius 4.5 um",
+   "unit": "THz",
+   "params": {
+    "R": 4.5
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 4.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 0.05 (last digit)",
+   "uncertainty": null,
+   "simulated": 4.137604430356125,
+   "interpolated": false,
+   "error_pct": -1.485608801044657,
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 3.930313890953967,
+   "simple_error_pct": -6.421097834429361,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "pull",
+   "label": "Optical frequency pull per displacement, disk radius 4 um, model of the authors",
+   "unit": "GHz/nm",
+   "params": {
+    "R": 4
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 44,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "N/A; the 71 pg mass is quoted for a 4 um disk (p.3) and for a 4.3 um disk (p.6)",
+   "uncertainty": null,
+   "simulated": 41.89435279265375,
+   "interpolated": false,
+   "error_pct": -4.785561834877845,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 48.35362225806451,
+   "simple_error_pct": 9.894596041055708,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "mass",
+   "label": "Effective mass, disk radius 4 um, model of the authors",
+   "unit": "pg",
+   "params": {
+    "R": 4
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 71,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "N/A; the 71 pg mass is quoted for a 4 um disk (p.3) and for a 4.3 um disk (p.6)",
+   "uncertainty": null,
+   "simulated": 70.60667614903717,
+   "interpolated": false,
+   "error_pct": -0.5539772548772248,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "g0",
+   "label": "Vacuum coupling rate, disk radius 4 um, model of the authors",
+   "unit": "kHz",
+   "params": {
+    "R": 4
+   },
+   "study": "modes",
+   "model": "sims/sic-microdisk-breathing.yaml",
+   "reference": 15,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "N/A; the 71 pg mass is quoted for a 4 um disk (p.3) and for a 4.3 um disk (p.6)",
+   "uncertainty": null,
+   "simulated": 14.223377877029412,
+   "interpolated": false,
+   "error_pct": -5.17748081980392,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+# Silicone rubber cured in a round well of an aluminium block, with a 0.5 mm silicone layer over the well and the metal around it:
+# the free surface sinks more over the well than beside it when the block cools to room temperature.
+# Dimensions and temperatures from A. Mueller, M. C. Wapler, U. Wallrabe, "A quick and accurate method to determine the Poisson's ratio
+# and the coefficient of thermal expansion of PDMS", Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H:
+# well diameter 3 mm, depths 0.5 to 1.5 mm, cure at 60 to 135 degC (p.781), block 10 mm radius (Fig. 1 p.780),
+# silicone layer 0.5 mm over well and metal (Fig. 1 p.780; spacer t, p.781 and Fig. 2). Metal top to block bottom taken as 9 mm; Fig. 1
+# shows the bottom at 9 mm below the silicone surface, which is 8.5 mm (no visible effect: the metal is stiff).
+# silicone-well-shrinkage.yaml is the same well without the layer; that is not the geometry of the paper.
+# Axisymmetric (r, z), z = 0 at the metal top, silicone surface at z = t_layer. The silicone is bonded to the metal and free on top.
+# In a reproduction the expansion and the Poisson ratio are found from the dips of two depths, then used for the other depths.
+# The defaults here are only a starting point: data-sheet expansion of Sylgard 184 and a Poisson ratio inside 0.49 to 0.50.
+# Assumed: silicone modulus 2 MPa (without effect in a stiff well), small strain, no shrinkage at cure, aluminium as in materials/aluminum.yaml.
+schema: amp-spec/0
+id: silicone-layer-well-shrinkage
+title: Silicone layer shrinking over a metal well
+description: A nearly incompressible silicone layer fills a round aluminium well, covers the metal around it, and cools from its cure temperature. The dip over the well shows expansion and Poisson ratio.
+params:
+  depth: {value: 1, unit: mm, range: [0.1, 1.5], description: well depth}
+  t_layer: {value: 0.5, unit: mm, description: silicone layer over well and metal}
+  R: {value: 1.5, unit: mm, description: well radius}
+  R_block: {value: 10, unit: mm, description: block radius}
+  H_block: {value: 9, unit: mm, description: block height}
+  T_cure: {value: 363.15, unit: K, description: cure temperature (90 degC)}
+  T_room: {value: 298.15, unit: K, description: room temperature (25 degC)}
+  E_s: {value: 2, unit: MPa, description: silicone modulus of elasticity}
+  nu_s: {value: 0.495, unit: '1', range: [0.45, 0.4999], description: silicone Poisson ratio}
+  alpha_s: {value: 3.4e-4, unit: 1/K, description: silicone thermal expansion}
+  E_al: {value: 68.9, unit: GPa, description: aluminium modulus of elasticity}
+  nu_al: {value: 0.3, unit: '1', description: aluminium Poisson ratio}
+  alpha_al: {value: 2.303e-5, unit: 1/K, description: aluminium thermal expansion}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: solid_block, type: rect, settings: {size: [R_block, H_block], center: [R_block/2, -H_block/2]}}
+    - {id: well, type: rect, settings: {size: [R, depth], center: [R/2, -depth/2]}}
+    - {id: block, type: difference, settings: {base: solid_block, tools: [well]}}
+    - {id: fill, type: rect, settings: {size: [R, depth], center: [R/2, -depth/2]}}
+    - {id: layer, type: rect, settings: {size: [R_block, t_layer], center: [R_block/2, t_layer/2]}}
+materials:
+  - {id: silicone, override: {E: E_s, nu: nu_s, alpha: alpha_s, k: {value: 1, unit: W/(m*K)}}, select: ['dom:fill', 'dom:layer']}
+  - {id: aluminium, override: {E: E_al, nu: nu_al, alpha: alpha_al, k: {value: 1, unit: W/(m*K)}}, select: ['dom:block']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:fill', 'dom:layer', 'dom:block']
+    bcs:
+      - {id: cooled, type: temperature, select: ['bnd:layer.top', 'bnd:layer.right', 'bnd:solid_block.right', 'bnd:solid_block.bottom'], settings: {T: T_room}}
+  - id: solid
+    type: elastic
+    select: ['dom:fill', 'dom:layer', 'dom:block']
+    settings: {model: axisym}
+    bcs:
+      - {id: base, type: roller, select: ['bnd:solid_block.bottom']}
+      - {id: surface, type: free, select: ['bnd:layer.top', 'bnd:layer.right', 'bnd:solid_block.right']}
+couplings:
+  - {id: expansion, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_cure}}
+mesh:
+  size: {hmax: H_block/9, grading: 0.3}
+  refine:
+    - {select: ['dom:fill', 'dom:layer'], h: 'min(depth/4, R/12)'}
+    - {select: ['bnd:fill.right'], h: R/30}
+studies:
+  - {id: std1, type: stationary, physics: [ht, solid]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: top, type: cutline, data: sol_std1, from: [0 mm, t_layer], to: [2*R, t_layer], n: 301}
+  plots:
+    - id: surface_line
+      type: plot1d
+      items:
+        - {id: surface_curve, type: linegraph, data: top, x: arc, expr: solid.u.z, unit: um, label: height change of the surface}
+    - id: height_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: height_surf, type: surface, expr: solid.u.z, unit: um}
+        - {id: height_def, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.depth: {basis: measured, source: "Mueller 2019, p.781: 0.5, 0.75, 1.0, 1.5 mm", date: 2026-12-26}
+    params.t_layer: {basis: measured, source: "Mueller 2019, p.781 (spacer t = 0.5 mm), Fig. 1 p.780, Fig. 2 p.781", date: 2026-12-26}
+    params.R: {basis: measured, source: "Mueller 2019, p.781: cavity diameter 3 mm", date: 2026-12-26}
+    params.R_block: {basis: measured, source: "Mueller 2019, Fig. 6 inset p.782, read from the figure, +-1 mm", date: 2026-12-26}
+    params.H_block: {basis: measured, source: "Mueller 2019, Fig. 6 inset p.782, read from the figure, +-1 mm", date: 2026-12-26}
+    params.T_cure: {basis: measured, source: "Mueller 2019, Table 1 p.781: one of 60, 75, 90, 105, 120, 135 degC", date: 2026-12-26}
+    params.T_room: {basis: user, date: 2026-12-26, note: "assumed 25 degC (range 20 to 25)"}
+    params.E_s: {basis: user, date: 2026-12-26, note: "assumed; any value far below aluminium gives the same dip"}
+    params.nu_s: {basis: user, date: 2026-12-26, note: "starting point inside 0.49 to 0.50; found from two depths in a reproduction"}
+    params.alpha_s: {basis: handbook, source: "Mueller 2019: data-sheet value of Sylgard 184, 340e-6 1/K", date: 2026-12-26}
+    params.E_al: {basis: handbook, source: "materials/aluminum.yaml E", date: 2026-12-26}
+    params.nu_al: {basis: derived, source: "materials/aluminum.yaml nu", date: 2026-12-26}
+    params.alpha_al: {basis: handbook, source: "materials/aluminum.yaml alpha at 20 degC", date: 2026-12-26}
+    materials.silicone.override.k: {basis: user, date: 2026-12-26, note: "placeholder: the temperature is uniform"}
+    materials.aluminium.override.k: {basis: user, date: 2026-12-26, note: "placeholder: the temperature is uniform"}
+    mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice: 1 mm in the block"}
+    mesh.refine.0.h: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.refine.1.h: {basis: user, date: 2026-12-26, note: "modelling choice: finer along the bonded wall"}
+assumptions:
+  - {text: "Linear small-strain elasticity; the deepest and hottest wells strain by about a tenth", paths: [physics.solid]}
+  - {text: "Perfect bond between silicone and aluminium", paths: [geometry.features.fill, geometry.features.layer]}

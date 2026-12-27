@@ -1,0 +1,14 @@
+# Known answer for the thermo-optic index change: silicon between metal walls, 1 K warmer than the reference temperature.
+# n_eff = sqrt(n^2 - (lambda / 2a)^2) for the lowest mode, so the change follows from n + dn/dT.
+schema: amp-spec/0
+id: metal-wall-guide-warm
+title: Silicon between metal walls, 1 K warmer
+params: {a: {value: 0.6, unit: um}, b: {value: 0.2, unit: um}}
+geometry: {dim: 2, features: [{id: core, type: rect, settings: {size: [a, b], center: [0 um, 0 um]}}]}
+materials: [{id: Si, override: {n: 3.476, dndT: {value: 1.86e-4, unit: 1/K}, k: {value: 148, unit: W/(m*K)}}, select: ['dom:core']}]
+physics:
+  - {id: ht, type: heat, select: ['dom:core'], bcs: [{id: t, type: temperature, select: ['bnd:core.bottom'], settings: {T: 294.15 K}}]}
+  - {id: ewg, type: em-modes, select: ['dom:core'], settings: {order: 2}, bcs: [{id: walls, type: pec, select: ['bnd:core.left', 'bnd:core.right', 'bnd:core.top', 'bnd:core.bottom']}]}
+couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: 293.15 K}}]
+mesh: {size: {hmax: 0.05 um}}
+studies: [{id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: 1.55 um, nModes: 1}}]

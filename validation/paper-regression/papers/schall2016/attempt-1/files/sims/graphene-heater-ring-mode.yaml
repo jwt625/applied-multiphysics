@@ -1,0 +1,75 @@
+# Optical mode of the silicon rib in sims/graphene-heater-ring.yaml: TE index, group index and change with temperature at 1350 nm.
+# Geometry from D. Schall et al., Opt. Express 24(8), 7871 (2016), doi 10.1364/OE.24.007871 (p.7873-7874). The whole section is 1 K warmer
+# than the temperature of the indices, so dneff is the index change per kelvin.
+# Assumed: straight guide; HSQ and alumina have the index of thermal oxide and all oxides warm up with the ring; silicon index
+# slope 1.8e-4 1/K as printed (a 1550 nm value); walls 1.2 um below and at the top of the alumina (240 nm above the rib) with air above it.
+schema: amp-spec/0
+id: graphene-heater-ring-mode
+title: Silicon rib at 1350 nm, index change with temperature
+description: TE mode of a 350 x 220 nm silicon rib at 1350 nm; effective index, group index and index change for a warming of 1 K.
+params:
+  w_rib: {value: 350, unit: nm, description: rib width}
+  t_rib: {value: 220, unit: nm, description: rib height including the slab}
+  t_slab: {value: 40, unit: nm, description: slab thickness}
+  t_hsq: {value: 40, unit: nm, description: HSQ above the rib}
+  t_al: {value: 200, unit: nm, description: alumina}
+  dndT_si: {value: 1.8e-4, unit: 1/K, description: 'index slope, silicon'}
+  n_al: {value: 1.446, unit: '1', description: alumina index (as oxide)}
+  lambda0: {value: 1.35, unit: um, description: vacuum wavelength}
+  W: {value: 5, unit: um, description: window width}
+  H_low: {value: 1.5, unit: um, description: window depth below the rib}
+  H_up: {value: 1.2, unit: um, description: air above the alumina}
+  T_ref: {value: 293, unit: K, description: temperature at which the indices hold}
+geometry:
+  dim: 2
+  features:
+    - {id: box, type: rect, settings: {size: [W, H_low], center: [0 um, -H_low/2]}}
+    - {id: core, type: rect, settings: {size: [w_rib, t_rib], center: [0 um, t_rib/2]}}
+    - {id: slabr, type: rect, settings: {size: [W, t_slab], center: [0 um, t_slab/2]}}
+    - {id: slab, type: difference, settings: {base: slabr, tools: [core], keepTools: true}}
+    - {id: hsqr, type: rect, settings: {size: [W, t_rib + t_hsq - t_slab], center: [0 um, (t_rib + t_hsq + t_slab)/2]}}
+    - {id: hsq, type: difference, settings: {base: hsqr, tools: [core], keepTools: true}}
+    - {id: al, type: rect, settings: {size: [W, t_al], center: [0 um, t_rib + t_hsq + t_al/2]}}
+    - {id: air, type: rect, settings: {size: [W, H_up], center: [0 um, t_rib + t_hsq + t_al + H_up/2]}}
+materials:
+  - {id: Si, ref: materials/silicon, T: {value: 293, unit: K}, override: {dndT: dndT_si, k: {value: 1, unit: W/(m*K)}}, select: ['dom:core', 'dom:slab']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, override: {k: {value: 1, unit: W/(m*K)}}, select: ['dom:box', 'dom:hsq']}
+  - {id: Al2O3, override: {n: n_al, dndT: {value: 8.182e-6, unit: 1/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:al']}
+  - {id: Air, override: {n: 1, dndT: {value: 0, unit: 1/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:air']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:box', 'dom:core', 'dom:slab', 'dom:hsq', 'dom:al', 'dom:air']
+    bcs: [{id: warm, type: temperature, select: ['bnd:box.bottom', 'bnd:air.top'], settings: {T: 'T_ref + 1[K]'}}]
+  - id: ewg
+    type: em-modes
+    select: ['dom:box', 'dom:core', 'dom:slab', 'dom:hsq', 'dom:al', 'dom:air']
+    settings: {order: 2, dispersion: {library: {Si: {alternative: li1980_eq22}}, dndlambda: {Air: 0 1/m, Al2O3: -11374.7 1/m}}}
+    bcs: [{id: walls, type: pec, select: ['bnd:box.bottom', 'bnd:box.left', 'bnd:box.right', 'bnd:slabr.left', 'bnd:slabr.right', 'bnd:hsqr.left', 'bnd:hsqr.right', 'bnd:al.left', 'bnd:al.right', 'bnd:air.left', 'bnd:air.right', 'bnd:air.top']}]
+couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref}}]
+mesh:
+  size: {hmax: 0.2 um, grading: 0.3}
+  refine:
+    - {select: ['dom:core'], h: 0.05 um}
+    - {select: ['bnd:core.left', 'bnd:core.right', 'bnd:core.top', 'bnd:core.bottom'], h: 0.02 um}
+studies: [{id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: lambda0, nModes: 3}}]
+results:
+  datasets: [{id: sol_mode, type: solution, data: mode}]
+  evaluations:
+    - id: ev_mode
+      data: sol_mode
+      steps: first
+      items:
+        - {id: neff, type: global, expr: ewg.neff_0, unit: '1', label: effective index}
+        - {id: ng, type: global, expr: ewg.ng_0, unit: '1', label: group index}
+        - {id: te, type: global, expr: ewg.teFraction_0, unit: '1', label: TE share}
+        - {id: dneff, type: global, expr: ewg.dneff_0, unit: '1', label: effective-index change per kelvin}
+  tables: [{id: tbl_mode, from: ev_mode}]
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol_mode
+      items: [{id: E_surf, type: surface, expr: ewg.normE, unit: V/m}]
+provenance:
+  values:
+    params.dndT_si: {basis: paper_model_input, source: 'Schall 2016 p.7874 (a 1550 nm value)', date: '2026-12-26'}

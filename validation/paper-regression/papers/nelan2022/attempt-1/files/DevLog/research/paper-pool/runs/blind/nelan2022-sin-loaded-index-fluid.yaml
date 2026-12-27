@@ -1,0 +1,222 @@
+id: nelan2022-sin-loaded-index-fluid
+paper:
+  citation: S. P. Nelan et al., Ultra-High Extinction Dual-Output Thin-Film Lithium Niobate Intensity Modulator, IEEE Access 10, 100300-100311 (2022)
+  doi: 10.1109/access.2022.3207764
+  access: open
+  licence: journal CC licence (Crossref; variant not checked); preprint 2207.02608 (version read) arXiv non-exclusive
+  pdf: local
+  pages_read: eo-modulator-atlas copy; preprint p.2-7; p.3, 6, 7 viewed
+engine:
+  readiness: now
+  missing:
+  - 'PECVD SiNx permittivity: value of another thin film, see missing'
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+physics:
+- electrostatics
+- em-modes
+couplings:
+- electrostatics -> electro-optic (Pockels) -> optical mode
+- electrostatics -> line C, L, Z0, RF index
+dimension: 2D
+study: stationary
+geometry:
+- name: LN film thickness (unetched)
+  value: 300
+  unit: nm
+  kind: designed
+  locator: p.3, p.5
+- name: SiNx strip width
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.3
+- name: SiNx strip thickness
+  value: 100
+  unit: nm
+  kind: designed
+  locator: p.3
+- name: PECVD oxide buffer
+  value: 450
+  unit: nm
+  kind: designed
+  locator: p.3, p.5
+- name: electrode seat above the LN bottom
+  value: 0.75
+  unit: um
+  kind: figure_read
+  locator: 'Fig. 2a, p.3: electrodes on top of the oxide buffer, flat'
+- name: electrode gap
+  value: 4
+  unit: um
+  kind: designed
+  locator: p.5
+- name: signal width
+  value: 24.5
+  unit: um
+  kind: designed
+  locator: p.5
+- name: ground width
+  value: 75
+  unit: um
+  kind: designed
+  locator: p.5
+- name: gold thickness
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.5
+- name: buried oxide
+  value: 4.7
+  unit: um
+  kind: designed
+  locator: p.3, p.5
+- name: silicon
+  value: 500
+  unit: um
+  kind: designed
+  locator: p.3, p.5
+- name: interaction length
+  value: 2 x 5.5
+  unit: mm
+  kind: designed
+  locator: p.3
+materials:
+- part: film
+  material: linbo3-congruent
+  properties_given:
+    r33: 31 pm/V, p.3; not used, see missing
+  properties_needed:
+  - n_o, n_e at the wavelength
+  - eps_r tensor (clamped or unclamped, by drive frequency)
+  - r_eo r33, r13, r51, r22 (clamped or unclamped)
+  in_repo: true
+- part: strip
+  material: PECVD SiNx
+  properties_given:
+    n: 1.943 at 1550 nm, p.5
+  properties_needed:
+  - eps_r
+  in_repo: false
+- part: buffer and buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed:
+  - n
+  - eps_r of PECVD oxide
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed:
+  - ideal conductor
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - eps_r
+  in_repo: true
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under a single-ended
+  drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra factor 2. The line is
+  folded: L = 2 x 5.5 mm = 11 mm, with a waveguide crossing that keeps the sign'
+boundary_conditions:
+- where: signal electrode boundary
+  type: terminal
+  value: 1
+  unit: V
+  source: assumed
+  locator: linear problem; the paper drives the centre electrode
+- where: both ground electrodes
+  type: ground
+  value: 0
+  unit: V
+  source: paper
+  locator: p.6
+- where: outer box
+  type: zero-charge
+  value: 0
+  unit: C/m^2
+  source: assumed
+  locator: far truncation
+- where: optical window
+  type: PEC walls around one arm, metal absent or as conductor
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: as in sims/tfln-mzm-pushpull.yaml
+fitted_by_authors:
+- none
+missing:
+- input: permittivity of the PECVD oxide
+  assumption: '3.9'
+  range: 3.9-5.5
+- input: permittivity of the PECVD nitride
+  assumption: '7.0: measured 7.0 +-0.1 for another thin film, out of plane, up to 90 GHz, deposition method not stated in what was read (Bergmann et al., IEEE Trans.
+    Microw. Theory Techn. 2025, doi 10.1109/TMTT.2025.3558477) (second reader)'
+  range: 3.9 to 7.5
+- input: oxide recess in the gap after the buffer etch
+  assumption: none, flat
+  range: 0-300 nm
+- input: Pockels and permittivity set
+  assumption: '150 kHz drive: unclamped set for Vpi, clamped set for the line'
+  range: 'clamped: r33 30.8 pm/V, eps 44.3/27.9; unclamped: r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent.yaml), always r and eps together'
+- input: fabricated dimensions
+  assumption: design values
+  range: gap +-0.2 um, film +-10 nm, rib offset 0-0.3 um (estimates)
+- input: Pockels dispersion in the infrared
+  assumption: 'none: visible-wavelength library values'
+  range: r33 28 pm/V, the 3390 nm library value
+- input: conductor loss and inner inductance
+  assumption: none
+  range: N/A
+- input: cover fluid
+  assumption: none
+  range: permittivity 3-4
+targets:
+- quantity: RF index of the line, air cover
+  definition: index of the line from the phase of the transmission, rows [frequency, index]; the quasi-static model gives one value for all
+  unit: GHz, 1
+  basis: measured
+  conditions: no fluid
+  locator: p.5, Fig. 5c
+  compute_at:
+  - 10
+  - 20
+  - 40
+  graded: true
+  limit: 3 %
+- quantity: characteristic impedance, air cover
+  definition: from the reflection, above 5 GHz
+  unit: ohm
+  basis: measured
+  conditions: no fluid
+  locator: Fig. 5d
+  compute_at: withheld
+  graded: true
+  limit: 6 %
+- quantity: Vpi
+  definition: signal-to-ground voltage between adjacent transmission extremes, 11 mm
+  unit: V
+  basis: measured
+  conditions: '1550 nm, TE0, 150 kHz; cover state not stated: air (preparer)'
+  locator: p.7 Fig. 7f
+  compute_at: withheld
+  graded: true
+  limit: 10 %
+main_run:
+- 'section: silicon, 4.7 um oxide, 300 nm LN film, SiNx strip 2 um x 100 nm centred in each gap, 450 nm oxide over the film (flat top), permittivity of the nitride 7.0 (second reader), gold 1 um high: signal 24.5
+  um, gaps 4 um, grounds 75 um, air above'
+- 'line: capacitance with and without dielectrics gives index and impedance'
+- Vpi with the unclamped set, one arm in each gap, L = 11 mm; Vpi = wavelength / (2 L x change of neff per volt of one arm), push-pull over both arms
+- 'closest sim: remove its override of the Pockels constants'
+identification: Fundamental TE mode under the strip.
+report_only:
+- optical group index of the TE0 mode
+- line index with a cover fluid of permittivity 3 and 4
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

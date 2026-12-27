@@ -1,0 +1,60 @@
+# Blind run of Seo 2025. Written before the first solve of the real case.
+schema: amp-repro/0
+id: seo2025
+title: Metal heater over a rib guide in a thick silicon film, power for a half-wave phase shift
+citation: J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025)
+doi: 10.1364/OE.574838
+blind: DevLog/research/paper-pool/runs/blind/seo2025-soi500-heater-slab.yaml
+model: sims/thick-silicon-rib-heater.yaml
+study: mode
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [narrow_210, wide_210, ratio_210]}
+targets:
+  - {id: narrow_210, label: 'Narrow slab, heater 210 um long', unit: mW, extract: &power {kind: mode, name: Ppi}, key: {target: 0, at: 210}, limit: {rel: 0.2}, simple: &column 'lambda0*k_ox*(w_h + t_box + g_h)/(2*dndT_si*t_box)'}
+  - {id: narrow_240, label: 'Narrow slab, heater 240 um long', unit: mW, extract: *power, key: {target: 0, at: 240}, limit: {rel: 0.2}, simple: *column}
+  - {id: narrow_270, label: 'Narrow slab, heater 270 um long', unit: mW, extract: *power, key: {target: 0, at: 270}, limit: {rel: 0.2}, simple: *column}
+  - {id: wide_210, label: 'Slab joined to the film, heater 210 um long', unit: mW, params: &wide {w_slab: 20.8, x_film: 10.4}, extract: *power, key: {target: 1, at: 210}, limit: {rel: 0.2}, simple: *column}
+  - {id: wide_240, label: 'Slab joined to the film, heater 240 um long', unit: mW, params: *wide, extract: *power, key: {target: 1, at: 240}, limit: {rel: 0.2}, simple: *column}
+  - {id: wide_270, label: 'Slab joined to the film, heater 270 um long', unit: mW, params: *wide, extract: *power, key: {target: 1, at: 270}, limit: {rel: 0.2}, simple: *column}
+  - {id: ratio_210, label: 'Joined slab over narrow slab, 210 um', unit: '1', extract: {kind: combine, expr: 'b/a', targets: {a: narrow_210, b: wide_210}}, key: {target: 2, at: 210}, limit: {rel: 0.06}, simple: 1}
+  - {id: ratio_240, label: 'Joined slab over narrow slab, 240 um', unit: '1', extract: {kind: combine, expr: 'b/a', targets: {a: narrow_210, b: wide_210}}, key: {target: 2, at: 240}, limit: {rel: 0.06}, simple: 1}
+  - {id: ratio_270, label: 'Joined slab over narrow slab, 270 um', unit: '1', extract: {kind: combine, expr: 'b/a', targets: {a: narrow_210, b: wide_210}}, key: {target: 2, at: 270}, limit: {rel: 0.06}, simple: 1}
+  # 10 mW over 240 um = 41.667 W/m
+  - {id: rib_narrow, label: 'Rib, temperature rise for 1 W/m, narrow slab', unit: K, extract: &rib {kind: expr, expr: '(b - T0)*240/10000', terms: {b: {kind: probe, field: T, point: [0, 0.25e-6]}, T0: {value: 300, unit: K}}}}
+  - {id: rib_wide, label: 'Rib, temperature rise for 1 W/m, joined slab', unit: K, params: *wide, extract: *rib}
+  - {id: heater_narrow, label: 'Heater, temperature rise for 1 W/m, narrow slab', unit: K, extract: &heater {kind: expr, expr: '(b - T0)*240/10000', terms: {b: {kind: probe, field: T, point: [0, 1.6e-6]}, T0: {value: 300, unit: K}}}}
+  - {id: heater_wide, label: 'Heater, temperature rise for 1 W/m, joined slab', unit: K, params: *wide, extract: *heater}
+  - {id: neff, label: Mode index of the narrow slab, unit: '1', extract: {kind: mode}}
+known:
+  - id: temperature below a heated strip in one uniform material (Fourier series)
+    unit: K
+    params: {k_sub: 1.38, k_film: 1.38, k_heater: 1.38, L_h: 1000, P_h: 1}
+    extract: {kind: expr, expr: 'b - T0', terms: {b: {kind: probe, field: T, point: [0, 0.25e-6]}, T0: {value: 300, unit: K}}}
+    exact: 1.15739134
+    limit: {rel: 0.002}
+  - id: index change of a silicon guide with metal walls, 1 K warmer
+    unit: '1'
+    model: DevLog/research/paper-pool/runs/shared-thermal/metal-wall-guide-warm.yaml
+    mode: {rule: {kind: value, order: highest}}
+    extract: {kind: mode, name: dneff}
+    exact: 'sqrt((3.476 + 1.86e-4)^2 - (1.55[um]/(2*a))^2) - sqrt(3.476^2 - (1.55[um]/(2*a))^2)'
+    limit: {rel: 0.001}
+vary:
+  targets: [narrow_210, wide_210, ratio_210]
+  level: 1
+  changes:
+    - {param: k_ox, values: [1.0, 1.2, 1.4]}
+    - {param: dndT_si, values: [1.8e-4, 1.9e-4]}
+    - {param: t_slab, values: [0.27]}
+    - {id: gap of 10 um counted from the rib, params: {x_film: 10.4}}
+    - {param: k_film, values: [90, 148]}
+    - {param: h_air, values: [0]}
+    - {id: optical window smaller, params: {wx: 5, y_lo: 0.7, y_hi: 0.7}}
+simple_formula: 'Heat flows straight down through a column of oxide, as wide as the heater plus the oxide thickness between heater and wafer; the mode index changes like that of silicon; the slab has no effect.'
+assumptions:
+  - 'Heater 1 um above the top of the rib, flat oxide; slab 253 nm (500 nm less the measured etch of 247 nm).'
+  - 'Narrow slab: 4 um wide in total, then 10 um of oxide, then unetched film. Joined slab: 20.8 um wide in total, then unetched film.'
+  - 'Silicon index 3.4767 and slope 1.818e-4 1/K, oxide index 1.4444 and slope 8.16e-6 1/K from the material library; conductivities of the paper.'
+  - 'In a 2D section the power does not depend on the heater length: one result is compared with all three lengths.'
+  - 'No heat lost into the probes.'
+  - 'Remembered before the first solve: no value of this paper.'

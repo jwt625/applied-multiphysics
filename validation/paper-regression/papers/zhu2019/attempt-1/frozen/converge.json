@@ -1,0 +1,122 @@
+{
+ "finished_at": "2026-12-26T15:17:15-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 12,
+ "solve_seconds": 33.3,
+ "peak_mb": 1050,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 100.00000000000001 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "plain",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    21063,
+    85705,
+    343955
+   ],
+   "values": [
+    18.324441099548306,
+    18.318176696297325,
+    18.316699071043942
+   ],
+   "last_change_pct": -0.008066442844611998,
+   "last_change": -0.0014776252533827972,
+   "limit_abs": null,
+   "order": 2.083896656459357,
+   "extrapolated": 18.31624294452407,
+   "pass": true
+  },
+  {
+   "id": "block",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    21063,
+    85705,
+    343955
+   ],
+   "values": [
+    15.0299624838266,
+    15.023366986679353,
+    15.021689598388035
+   ],
+   "last_change_pct": -0.011165195477191858,
+   "last_change": -0.0016773882913181382,
+   "limit_abs": null,
+   "order": 1.975264718501665,
+   "extrapolated": 15.021117502169291,
+   "pass": true
+  },
+  {
+   "id": "trench",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    21063,
+    85705,
+    343955
+   ],
+   "values": [
+    14.415454853821288,
+    14.410539045992772,
+    14.409275259774864
+   ],
+   "last_change_pct": -0.008769874699865454,
+   "last_change": -0.001263786217908347,
+   "limit_abs": null,
+   "order": 1.959676080334885,
+   "extrapolated": 14.40883792512166,
+   "pass": true
+  },
+  {
+   "id": "both",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    21063,
+    85705,
+    343955
+   ],
+   "values": [
+    12.438545001897612,
+    12.432949749862921,
+    12.431432773784053
+   ],
+   "last_change_pct": -0.012201256414512418,
+   "last_change": -0.0015169760788680264,
+   "limit_abs": null,
+   "order": 1.883004782010449,
+   "extrapolated": 12.43086851171626,
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+{
+ "compared_at": "2026-12-26T15:34:48-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T15:34:48-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/malik2014-germanium-midir-undercut-heater.key.yaml",
+  "sha256": "3aad4b32e600967978f3d6266dff1e510e9eec8781faf6a9a417c5e47bda1b6b"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "ratio_70",
+   "label": "Power for 2 pi, 70 um heater over 700 um heater",
+   "unit": "1",
+   "params": {},
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 2.42,
+   "reference_kind": "measured",
+   "reference_uncertainty": "about 4 percent from +-3 mW readings",
+   "uncertainty": null,
+   "simulated": 1.401962004740246,
+   "interpolated": false,
+   "error_pct": -42.06768575453529,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 1,
+   "simple_error_pct": -58.67768595041323,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "ratio_140",
+   "label": "Power for 2 pi, 140 um heater over 700 um heater",
+   "unit": "1",
+   "params": {},
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 1.42,
+   "reference_kind": "measured",
+   "reference_uncertainty": "about 4 percent from +-3 mW readings",
+   "uncertainty": null,
+   "simulated": 1.1427084828623018,
+   "interpolated": false,
+   "error_pct": -19.527571629415366,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1,
+   "simple_error_pct": -29.577464788732392,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "p_70",
+   "label": "Power for a phase of 2 pi, 70 um heater",
+   "unit": "mW",
+   "params": {
+    "L_h": 70
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 237,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read, +-3 mW",
+   "uncertainty": null,
+   "simulated": 162.45356140733097,
+   "interpolated": false,
+   "error_pct": -31.454193499016473,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "p_140",
+   "label": "Power for a phase of 2 pi, 140 um heater",
+   "unit": "mW",
+   "params": {
+    "L_h": 140
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 139,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read, +-3 mW",
+   "uncertainty": null,
+   "simulated": 132.41233504451753,
+   "interpolated": false,
+   "error_pct": -4.739327306102494,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "p_210",
+   "label": "Power for a phase of 2 pi, 210 um heater",
+   "unit": "mW",
+   "params": {
+    "L_h": 210
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 105,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read, +-3 mW",
+   "uncertainty": null,
+   "simulated": 124.43786058610146,
+   "interpolated": false,
+   "error_pct": 18.512248177239492,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "p_280",
+   "label": "Power for a phase of 2 pi, 280 um heater",
+   "unit": "mW",
+   "params": {
+    "L_h": 280
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 100,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read, +-3 mW",
+   "uncertainty": null,
+   "simulated": 121.04216463378229,
+   "interpolated": false,
+   "error_pct": 21.042164633782292,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "p_560",
+   "label": "Power for a phase of 2 pi, 560 um heater",
+   "unit": "mW",
+   "params": {
+    "L_h": 560
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 98,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read, +-3 mW",
+   "uncertainty": null,
+   "simulated": 116.65789179767519,
+   "interpolated": false,
+   "error_pct": 19.038665099668563,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "p_700",
+   "label": "Power for a phase of 2 pi, 700 um heater",
+   "unit": "mW",
+   "params": {
+    "L_h": 700
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": 98,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read, +-3 mW",
+   "uncertainty": null,
+   "simulated": 115.87586600639023,
+   "interpolated": false,
+   "error_pct": 18.24067959835737,
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "mid_700",
+   "label": "Rise of the guide in the middle of the 700 um heater at 100 mW",
+   "unit": "K",
+   "params": {
+    "L_h": 700
+   },
+   "study": "steady",
+   "model": "sims/germanium-heater-length.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 15.883629962845646,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

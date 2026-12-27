@@ -1,0 +1,109 @@
+{
+ "finished_at": "2026-12-26T15:18:08-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 59.7,
+ "peak_mb": 1036,
+ "hook_used": [
+  "edit",
+  "extract rate_36",
+  "extract tau_36",
+  "extract core_rise_36",
+  "extract ng_36",
+  "extract slope_36",
+  "extract te_36",
+  "extract rate_18",
+  "extract core_rise_18",
+  "extract ng_18",
+  "extract slope_18",
+  "extract te_18"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "rate_36",
+   "unit": "pm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    14405,
+    17280,
+    68368
+   ],
+   "values": [
+    10.968012776279704,
+    10.97114176744644,
+    10.974570094272519
+   ],
+   "last_change_pct": 0.031248587419141494,
+   "last_change": 0.0034283268260786315,
+   "limit_abs": null,
+   "order": 0.13180706387378077,
+   "extrapolated": 11.010406801396087,
+   "pass": true
+  },
+  {
+   "id": "rate_18",
+   "unit": "pm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    14405,
+    17280,
+    68368
+   ],
+   "values": [
+    21.82112880472824,
+    21.83427804243134,
+    21.84066190818839
+   ],
+   "last_change_pct": 0.0292378147088046,
+   "last_change": 0.00638386575705141,
+   "limit_abs": null,
+   "order": 1.0424769456872636,
+   "extrapolated": 21.846685781277564,
+   "pass": true
+  },
+  {
+   "id": "tau_36",
+   "unit": "us",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    14405,
+    17280,
+    68368
+   ],
+   "values": [
+    4.14459991405823,
+    4.148781376564257,
+    4.149642899488661
+   ],
+   "last_change_pct": 0.020765686263235494,
+   "last_change": 0.0008615229244046674,
+   "limit_abs": null,
+   "order": 2.2790465358120597,
+   "extrapolated": 4.149866464325017,
+   "pass": true
+  }
+ ]
+}

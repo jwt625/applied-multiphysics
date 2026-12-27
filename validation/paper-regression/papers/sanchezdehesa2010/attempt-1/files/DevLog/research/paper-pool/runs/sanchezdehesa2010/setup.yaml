@@ -1,0 +1,135 @@
+# Blind run of Sanchez-Dehesa 2010, samples 1 and 2. Written before the first solve of the barrier.
+schema: amp-repro/0
+id: sanchezdehesa2010
+title: Sound barrier of three rows of hard cylinders, reflected and transmitted power
+citation: J. Sanchez-Dehesa, V. M. Garcia-Chocano, D. Torrent, F. Cervera, S. Cabrera, F. Simon, Noise control by sonic crystal barriers made of recycled materials, arXiv:1004.2570 (2010)
+doi: 10.1121/1.3531815
+blind: DevLog/research/paper-pool/runs/blind/sanchezdehesa2010-cylinder-barrier.yaml
+model: sims/sound-barrier-cylinder-rows.yaml
+study: s
+hook: {file: hook.ts, gap: 'a study cannot hold 89 frequencies (all fields stay in memory), and a band mean of a two-microphone formula is no built-in result'}
+mesh: {levels: [2, 1.5, 1], limit_pct: 1, limit_abs: {R_upper_1: 0.003, R_upper_2: 0.003, T_upper_1: 0.003, T_upper_2: 0.003, R_lower_1: 0.003, R_lower_2: 0.003, T_lower_1: 0.003, T_lower_2: 0.003, A_peak_1: 0.003, A_peak_2: 0.003}}
+targets:
+  - {id: R_upper_1, label: 'Mean reflected power, 1.25 to 1.85 kHz, sample 1 (4 cm)', unit: '1', params: {D: 4}, extract: {kind: hook}, key: {target: 0, at: 1}, limit: {abs: 0.15}}
+  - {id: R_upper_2, label: 'Mean reflected power, 1.25 to 1.85 kHz, sample 2 (2 cm)', unit: '1', params: {D: 2}, extract: {kind: hook}, key: {target: 0, at: 2}, limit: {abs: 0.06}}
+  - {id: T_upper_1, label: 'Mean transmitted power, 1.25 to 1.85 kHz, sample 1 (4 cm)', unit: '1', params: {D: 4}, extract: {kind: hook}, key: {target: 1, at: 1}, limit: {abs: 0.15}}
+  - {id: T_upper_2, label: 'Mean transmitted power, 1.25 to 1.85 kHz, sample 2 (2 cm)', unit: '1', params: {D: 2}, extract: {kind: hook}, key: {target: 1, at: 2}, limit: {abs: 0.06}}
+  - {id: R_lower_1, label: 'Mean reflected power, 0.3 to 1.0 kHz, sample 1 (4 cm)', unit: '1', params: {D: 4}, extract: {kind: hook}, key: {target: 2, at: 1}, limit: {abs: 0.15}, gated: false, note: Reported only.}
+  - {id: R_lower_2, label: 'Mean reflected power, 0.3 to 1.0 kHz, sample 2 (2 cm)', unit: '1', params: {D: 2}, extract: {kind: hook}, key: {target: 2, at: 2}, limit: {abs: 0.06}, gated: false, note: Reported only.}
+  - {id: T_lower_1, label: 'Mean transmitted power, 0.3 to 1.0 kHz, sample 1 (4 cm)', unit: '1', params: {D: 4}, extract: {kind: hook}, key: {target: 3, at: 1}, limit: {abs: 0.15}, gated: false, note: Reported only.}
+  - {id: T_lower_2, label: 'Mean transmitted power, 0.3 to 1.0 kHz, sample 2 (2 cm)', unit: '1', params: {D: 2}, extract: {kind: hook}, key: {target: 3, at: 2}, limit: {abs: 0.06}, gated: false, note: Reported only.}
+  - {id: A_peak_1, label: 'Mean absorbed power around the largest reflection, sample 1 (4 cm)', unit: '1', params: {D: 4}, extract: {kind: hook}, key: {target: 4, at: 1}, limit: {abs: 0.15}, gated: false, note: Reported only.}
+  - {id: A_peak_2, label: 'Mean absorbed power around the largest reflection, sample 2 (2 cm)', unit: '1', params: {D: 2}, extract: {kind: hook}, key: {target: 4, at: 2}, limit: {abs: 0.06}, gated: false, note: Reported only.}
+known:
+  - id: 'hard wall across a duct, reflected power at 1550 Hz'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 1
+    limit: {rel: 0.002}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["-(0.5[m] + t_pml)/2", "0 m"], size: ["0.5[m] + t_pml", "5 cm"]}}
+        - {id: cut, type: rect, settings: {center: ["-0.25 m", "0 m"], size: ["0.5 m", "5 cm"]}}
+        - {id: air, type: rect, settings: {center: ["-0.25 m", "0 m"], size: ["0.5 m", "5 cm"]}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [cut]}}
+      physics.ac.bcs.walls.select: ["bnd:air.right", "bnd:air.top", "bnd:air.bottom", "bnd:outer.top", "bnd:outer.bottom"]
+      mesh.refine: []
+      results: {}
+  - id: 'one cylinder at x = -a, reflected power at 300 Hz'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 0.001053718204
+    limit: {rel: 0.01}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*(Lx + t_pml)", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: post, type: circle, settings: {center: ["-a", "0 m"], radius: "D/2"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [post]}}
+      physics.ac.bcs.walls.select: ["bnd:post.edge"]
+      mesh.refine: [{select: ["bnd:post.edge"], h: "hc"}]
+      results: {}
+  - id: 'one cylinder at x = -a, reflected power at 1850 Hz'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 0.0956754057
+    limit: {rel: 0.005}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*(Lx + t_pml)", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: post, type: circle, settings: {center: ["-a", "0 m"], radius: "D/2"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [post]}}
+      physics.ac.bcs.walls.select: ["bnd:post.edge"]
+      mesh.refine: [{select: ["bnd:post.edge"], h: "hc"}]
+      results: {}
+  - id: 'one cylinder at x = -a, squared pressure behind at 300 Hz'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 1.004952838
+    limit: {rel: 0.002}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*(Lx + t_pml)", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: post, type: circle, settings: {center: ["-a", "0 m"], radius: "D/2"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [post]}}
+      physics.ac.bcs.walls.select: ["bnd:post.edge"]
+      mesh.refine: [{select: ["bnd:post.edge"], h: "hc"}]
+      results: {}
+  - id: 'one cylinder at x = -a, squared pressure behind at 1850 Hz'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 1.025417019
+    limit: {rel: 0.002}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*(Lx + t_pml)", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: post, type: circle, settings: {center: ["-a", "0 m"], radius: "D/2"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [post]}}
+      physics.ac.bcs.walls.select: ["bnd:post.edge"]
+      mesh.refine: [{select: ["bnd:post.edge"], h: "hc"}]
+      results: {}
+  - id: 'line source in open air, pressure in Pa at 1550 Hz'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 17.07952421
+    limit: {rel: 0.005}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*(Lx + t_pml)", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+        - {id: src, type: circle, settings: {center: ["-3.5*a", "0 m"], radius: "5 mm"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [src]}}
+      physics.ac.bcs.inc: {id: inc, type: normal-velocity, select: ["bnd:src.edge"], settings: {v: {value: 1, unit: m/s}}}
+      physics.ac.bcs.walls: null
+      mesh.refine: [{select: ["bnd:src.edge"], h: {value: 2, unit: mm}}]
+      results: {}
+vary:
+  targets: [R_upper_1, R_upper_2, T_upper_1, T_upper_2, R_lower_1, R_lower_2, T_lower_1, T_lower_2, A_peak_1, A_peak_2]
+  level: 1.5
+  changes:
+    - {param: c0, values: [340, 346]}
+    - {id: rear microphone 10 cm behind the axis of the last row, params: {x_rear: 'a + 10[cm]'}}
+    - {id: line source at 4 m, params: {}}
+    - {id: absorbing layer twice as far and twice as thick, params: {margin: 0.6, t_pml: 0.6}}
+    - {id: frequency step 12.5 Hz, params: {}}
+simple_formula: Three endless rows. Each cylinder sends out its even and its forward-backward wave only (first two terms of the exact series for one cylinder), damped by the two plane waves of the row; the rows are added with all echoes between them. No absorption.
+assumptions:
+  - Main run of the blind file. Plane wave along the normal of the rows, speed of sound 343 m/s, hard walls, no loss in the air, endless height.
+  - Rear microphone 10 cm behind the surface of the last row; front microphones 10 and 8.5 cm before the surface of the first row.
+  - The band of the absorbed power runs between the points where the reflected power crosses half of its largest value, straight line between frequencies 25 Hz apart.
+  - 'Limits are those of the blind file; the reported-only values carry the same limit without grading.'
+  - The loudspeaker of the variation stands 4 m before the axes of the first row.
+  - No published value of this paper was remembered by the runner.

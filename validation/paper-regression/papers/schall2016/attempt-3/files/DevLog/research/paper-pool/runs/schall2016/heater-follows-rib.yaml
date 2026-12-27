@@ -1,0 +1,108 @@
+# Variant of sims/graphene-heater-ring.yaml: beside the rib the HSQ is level with the top of the rib and only the rib carries 40 nm of
+# HSQ; the 200 nm of alumina and the graphene follow this step. Same source and assumptions otherwise.
+schema: amp-spec/0
+id: graphene-heater-ring-step
+title: Silicon ring with a graphene heater that follows the rib
+description: Temperature rise of a silicon ring under a graphene heater per milliwatt, and its rise after switching on.
+params:
+  R0: {value: 9, unit: um, description: radius of the ring centre}
+  w_rib: {value: 350, unit: nm, description: rib width}
+  t_rib: {value: 220, unit: nm, description: rib height including the slab}
+  t_slab: {value: 40, unit: nm, description: slab thickness}
+  t_box: {value: 2, unit: um, description: buried oxide}
+  t_hsq: {value: 40, unit: nm, description: HSQ above the rib}
+  t_al: {value: 200, unit: nm, description: alumina}
+  w_h: {value: 3.5, unit: um, description: heater width}
+  r_film: {value: 60, unit: um, description: outer radius of the thin films}
+  R_sub: {value: 500, unit: um, description: radius of the silicon}
+  t_sub: {value: 300, unit: um, description: silicon thickness}
+  P_h: {value: 1, unit: mW, description: electrical power}
+  f_lost: {value: 0, unit: '1', description: share of the power lost at the contacts}
+  T_sink: {value: 293, unit: K, description: temperature of the silicon bottom}
+  k_si: {value: 148, unit: W/(m*K), description: 'heat conductivity, silicon ring and slab'}
+  k_sub: {value: 148, unit: W/(m*K), description: 'heat conductivity, silicon substrate'}
+  k_ox: {value: 1.38, unit: W/(m*K), description: 'heat conductivity, buried oxide'}
+  k_hsq: {value: 0.8, unit: W/(m*K), description: 'heat conductivity, HSQ (assumed)'}
+  k_al: {value: 1.7, unit: W/(m*K), description: 'heat conductivity, alumina film'}
+  c_film: {value: 1, unit: '1', description: factor on the heat capacity of HSQ and alumina}
+  dndT_si: {value: 1.8e-4, unit: 1/K, description: 'index slope, silicon'}
+  n_al: {value: 1.446, unit: '1', description: alumina index in the mode run (as oxide)}
+  h_film: {value: 0.06, unit: um, description: mesh size in the thin films near the ring}
+  dt: {value: 10, unit: ns, description: first time step}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: sub, type: rect, settings: {size: [R_sub, t_sub], center: [R_sub/2, -t_box - t_sub/2]}}
+    - {id: box, type: rect, settings: {size: [R_sub, t_box], center: [R_sub/2, -t_box/2]}}
+    - {id: core, type: rect, settings: {size: [w_rib, t_rib], center: [R0, t_rib/2]}}
+    - {id: slabr, type: rect, settings: {size: [r_film, t_slab], center: [r_film/2, t_slab/2]}}
+    - {id: slab, type: difference, settings: {base: slabr, tools: [core], keepTools: true}}
+    - {id: hsqr, type: polygon, settings: {points: [[0 um, t_slab], [r_film, t_slab], [r_film, t_rib], [R0 + w_rib/2, t_rib], [R0 + w_rib/2, t_rib + t_hsq], [R0 - w_rib/2, t_rib + t_hsq], [R0 - w_rib/2, t_rib], [0 um, t_rib]]}}
+    - {id: hsq, type: difference, settings: {base: hsqr, tools: [core], keepTools: true}}
+    - {id: al_in, type: rect, settings: {size: [R0 - w_h/2, t_al], center: [(R0 - w_h/2)/2, t_rib + t_al/2]}}
+    - id: al_h
+      type: polygon
+      settings: {points: [[R0 - w_h/2, t_rib], [R0 - w_rib/2, t_rib], [R0 - w_rib/2, t_rib + t_hsq], [R0 + w_rib/2, t_rib + t_hsq], [R0 + w_rib/2, t_rib], [R0 + w_h/2, t_rib], [R0 + w_h/2, t_rib + t_al], [R0 + w_rib/2 + t_al, t_rib + t_al], [R0 + w_rib/2 + t_al, t_rib + t_al + t_hsq], [R0 - w_rib/2 - t_al, t_rib + t_al + t_hsq], [R0 - w_rib/2 - t_al, t_rib + t_al], [R0 - w_h/2, t_rib + t_al]]}
+    - {id: al_out, type: rect, settings: {size: [r_film - R0 - w_h/2, t_al], center: [(r_film + R0 + w_h/2)/2, t_rib + t_al/2]}}
+materials:
+  - {id: Si_sub, override: {k: k_sub, rho: {value: 2329, unit: kg/m^3}, cp: {value: 713.9, unit: J/(kg*K)}}, select: ['dom:sub']}
+  - {id: Si, override: {k: k_si, rho: {value: 2329, unit: kg/m^3}, cp: {value: 713.9, unit: J/(kg*K)}}, select: ['dom:core', 'dom:slab']}
+  - {id: SiO2, override: {k: k_ox, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:box']}
+  - {id: HSQ, override: {k: k_hsq, rho: {value: 2200, unit: kg/m^3}, cp: '770[J/(kg*K)]*c_film'}, select: ['dom:hsq']}
+  - {id: Al2O3, override: {k: k_al, rho: {value: 3100, unit: kg/m^3}, cp: '1000[J/(kg*K)]*c_film'}, select: ['dom:al_in', 'dom:al_h', 'dom:al_out']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:sub', 'dom:box', 'dom:core', 'dom:slab', 'dom:hsq', 'dom:al_in', 'dom:al_h', 'dom:al_out']
+    settings: {T0: T_sink}
+    bcs:
+      - {id: heater, type: heat-flux, select: ['bnd:al_h.e6', 'bnd:al_h.e7', 'bnd:al_h.e8', 'bnd:al_h.e9', 'bnd:al_h.e10'], settings: {q: P_h*(1 - f_lost)/(2*pi*R0*(w_h + 2*t_hsq))}}
+      - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
+mesh:
+  size: {hmax: 40 um, grading: 0.3}
+  refine:
+    - {select: ['dom:core'], h: h_film}
+    - {select: ['bnd:al_h.e6', 'bnd:al_h.e7', 'bnd:al_h.e8', 'bnd:al_h.e9', 'bnd:al_h.e10'], h: 2*h_film}
+studies:
+  - {id: steady, type: stationary, physics: [ht]}
+  - {id: step, type: time, physics: [ht], settings: {start: 0 us, stop: 20 us, dt: 0.05 us, method: bdf2, output: [0.5 us, 1 us, 2 us, 5 us, 20 us]}}
+results:
+  datasets:
+    - {id: sol_steady, type: solution, data: steady}
+    - {id: sol_step, type: solution, data: step}
+    - {id: down, type: cutline, data: sol_steady, from: [R0, '-t_box - 3[um]'], to: [R0, t_rib + t_hsq + t_al], n: 300}
+  evaluations:
+    - id: ev_steady
+      data: sol_steady
+      items:
+        - {id: dT_core, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:core'], label: mean temperature rise of the ring}
+        - {id: dT_heater, type: average, expr: ht.T - T_sink, unit: K, over: ['bnd:al_h.e6', 'bnd:al_h.e7', 'bnd:al_h.e8', 'bnd:al_h.e9', 'bnd:al_h.e10'], label: mean temperature rise of the heater}
+    - id: ev_step
+      data: sol_step
+      items:
+        - {id: dT_step, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:core'], label: temperature rise of the ring after switching on}
+  tables:
+    - {id: tbl_steady, from: ev_steady}
+    - {id: tbl_step, from: ev_step}
+  plots:
+    - id: T_map
+      type: plot2d
+      data: sol_steady
+      items:
+        - {id: T_surf, type: surface, expr: ht.T, unit: K}
+    - id: T_line
+      type: plot1d
+      items:
+        - {id: T_down, type: linegraph, data: down, x: arc, expr: ht.T, unit: K}
+provenance:
+  values:
+    params.R0: {basis: paper_model_input, source: 'Schall 2016 p.7874, 18 um taken as the diameter of the guide centre', date: '2026-12-26'}
+    params.k_hsq: {basis: user, date: '2026-12-26', note: 'assumption; range 0.3 to 1.4 W/(m K)'}
+    params.k_al: {basis: user, date: '2026-12-26', note: 'literature value for sputtered alumina quoted in chalise2023; range 1.5 to 2'}
+    params.k_ox: {basis: datasheet, source: 'materials/sio2-thermal-oxide.yaml k', date: '2026-12-26'}
+    params.k_si: {basis: measured, source: 'materials/silicon.yaml k at 300 K', date: '2026-12-26'}
+    params.dndT_si: {basis: paper_model_input, source: 'Schall 2016 p.7874', date: '2026-12-26'}
+    materials.Al2O3.override.cp: {basis: user, date: '2026-12-26', note: 'only the product rho cp = 3.1e6 J/(m^3 K) matters (quoted in chalise2023); density 3100 is a round number'}
+    materials.HSQ.override.cp: {basis: user, date: '2026-12-26', note: 'fused silica as stand-in (materials/fused-silica.yaml)'}
+    params.r_film: {basis: user, date: '2026-12-26', note: 'modelling choice, checked by a run with 90 um'}

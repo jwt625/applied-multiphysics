@@ -1,0 +1,699 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// prepareRun: amp-spec/0 model (+ optional eval case) -> C4 RunContext (validated spec, mesh at a level, resolved
+// materials, study). L8 harness hook (DevLog-009 contract request 2; CONTRACTS-v0 changelog). Accepts the harness form
+// prepareRun({case, spec, physicsId, level, hFactor, signal, library}) and the form prepareRun(spec, caseCtx).
+// Mesh levels (Follow-up 2): hFactor = 2^-k gives a NESTED sequence: the hFactor = 1 mesh refined k times by
+// @amp/mesh refineUniform (new boundary nodes on the exact curves / cylinder), so Richardson sees a fixed refinement
+// ratio 2. Other hFactors re-mesh with hmax, hmin, refine.h and grading scaled by hFactor (non-nested; noted).
+// 3D layer stacks (extrude, mixed boxes / z cylinders; DevLog-044) mesh as tet4 / tet10 with nested levels too.
+// Materials: override values; `ref: materials/<id>` through an injected library (`library`, the @amp/materials Library
+// shape; in Node the default library is loaded lazily when none is given); N/A values are filled from the eval
+// case's `materials` block when it names the property, and written into the returned spec (notes say so). No property
+// is defaulted. The context carries `timing` (validate, geometry_mesh, materials, ms) and `notes`.
+// Optical binding (DevLog-046): em-modes `loss` reads library kappa and `dispersion` library dn/dlambda (with
+// provenance notes) at the mode wavelength; emw-2d reads its properties at lambda = c0 / f of a single-frequency study.
+// Material temperature (DevLog-058): library tables / fits of a `ref:` material are evaluated at the material node's
+// `T` when given, else at the run temperature `T` of the caller (CaseCtx.T), else without a temperature (T-dependent
+// leaves then fail with a note, as before). The thermo-optic coupling Tref still sets the dndT temperature.
+
+import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
+import { validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
+import { meshFromSpec } from '@amp/mesh/spec';
+import { refineUniform, meshCylinder, cylinderSideProjector, stackProjector, stackQuality, periodicSelections } from '@amp/mesh';
+import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
+import { physicsRegistry } from './registrations.ts';
+import { boxMesh } from './common/mesh.ts';
+import { hexToTet10 } from './elastic/hex2tet.ts';
+import { COUPLING_NEEDS } from './couplings/index.ts';
+import { selectEntities } from './common/mesh.ts';
+import { dispersion, type Library } from '@amp/materials';
+
+const NEEDS: Record<string, string[]> = {
+  heat: ['k', 'rho', 'cp'], elastic: ['E', 'nu', 'alpha'], electrostatics: ['eps_r'], magnetostatics: ['mu_r'],
+  'em-modes': ['n', 'eps_r'], emw: ['eps_r', 'tan_delta', 'mu_r'], 'emw-axisym': ['eps_r', 'mu_r'], acoustics: ['c', 'rho'],
+  currents: ['sigma'],
+  // emw-2d (DevLog-042 R2): every property optional; the module needs eps_r or n per domain (eps_r wins when both)
+  'emw-2d': ['eps_r', 'tan_delta', 'mu_r', 'n', 'kappa'],
+};
+/** Properties of a physics type that may be absent without a note (the module checks what it needs). */
+const OPTIONAL: Record<string, string[]> = { 'emw-2d': ['eps_r', 'tan_delta', 'mu_r', 'n', 'kappa'] };
+/** Vacuum speed of light, m/s (exact, SI 2019). */
+const C0 = 299792458;
+/** Case-file property names per spec property (the eval cases use 'c' for the specific heat in heat cases). */
+const CASE_ALIAS: Record<string, Record<string, string[]>> = { heat: { cp: ['cp', 'c'] } };
+
+/** Library evaluation options prepareRun passes (a subset of @amp/materials EvalOptions). */
+export interface MaterialEvalOptions { T?: number; lambda?: number; component?: string; alternative?: string; extrapolate?: boolean }
+/**
+ * The part of the @amp/materials Library that prepareRun uses (inject it in the browser). `get` is needed only for
+ * library dispersion (em-modes settings.dispersion: @amp/materials dispersion() reads the leaf form); a library
+ * without it resolves every other property as before and notes that dn/dlambda is unavailable.
+ */
+export interface MaterialLibrary {
+  getProperty(id: string, prop: string, o?: MaterialEvalOptions): { value: number | Record<string, number> };
+  get?(id: string): unknown;
+}
+
+export interface CaseCtx {
+  case?: Record<string, unknown>; physicsId?: string; level?: number; hFactor?: number; signal?: AbortSignal;
+  /** time-step factor of this level (L8 convergence.dt_with_h: hFactor^(space_order / time_order)) */
+  dtFactor?: number;
+  /** run temperature for T-dependent material tables (K); a material node `T` takes precedence for its material */
+  T?: number;
+  library?: MaterialLibrary | null;
+  /** study to prepare (default: the first study of the physics, or the eval case's study type) */
+  studyId?: string;
+}
+export interface PrepareArgs extends CaseCtx { spec: Record<string, unknown> }
+/** Material table bound at another vacuum wavelength (see Prepared.materialsAt). */
+export type MaterialTable = Record<string, Record<string, number>>;
+export interface Prepared extends RunContext {
+  notes: string[]; timing: Record<string, number>;
+  /**
+   * Per-wavelength material evaluation for multi-frequency studies (DevLog-046 O1, DevLog-048 B7): the material table
+   * bound exactly as `materials`, but with every wavelength-dependent library property (n, kappa, dndT, and the
+   * em-modes dispersion slopes) evaluated at the vacuum wavelength `lambda` (m). Overrides are unchanged. Results are
+   * cached per lambda; notes of the evaluation (library ranges, provenance) go to `notes` when an array is passed.
+   * Throws only for an invalid lambda; a property outside the library range is left out with a note, like prepareRun.
+   */
+  materialsAt(lambda: number, notes?: string[]): MaterialTable;
+}
+
+let nodeLibrary: MaterialLibrary | null | undefined;
+async function defaultLibrary(): Promise<MaterialLibrary | null> {
+  if (nodeLibrary !== undefined) return nodeLibrary;
+  const isNode = typeof (globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node === 'string';
+  if (!isNode) return (nodeLibrary = null);
+  try {
+    const spec = '@amp/materials/node';   // not a static import: browsers inject `library` instead
+    nodeLibrary = (await import(/* @vite-ignore */ spec)).defaultLibrary() as MaterialLibrary;
+  } catch { nodeLibrary = null; }
+  return nodeLibrary;
+}
+
+export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: CaseCtx): Promise<Prepared> {
+  // (spec, caseCtx) when a second argument is given or `a` is itself a spec; else the harness object form
+  const args: PrepareArgs = b !== undefined || 'schema' in a ? { ...(b ?? {}), spec: a as Record<string, unknown> } : (a as PrepareArgs);
+  const notes: string[] = [];
+  const timing: Record<string, number> = {};
+  const tick = <T>(k: string, f: () => T): T => { const t0 = performance.now(); try { return f(); } finally { timing[k] = (timing[k] ?? 0) + performance.now() - t0; } };
+  const raw = structuredClone(args.spec) as Record<string, unknown>;
+  const v = tick('validate', () => validateSpec(raw, physicsRegistry()));
+  const errs = v.issues.filter((i) => i.severity !== 'notice');
+  if (!v.ok || !v.spec) throw new Error(`spec invalid: ${errs.slice(0, 5).map((i) => `${i.dotted}: ${i.message}`).join('; ')}`);
+  const spec = structuredClone(v.spec) as Spec;
+  const phys = spec.physics ?? [];
+  const ph = args.physicsId ? phys.find((p) => p.id === args.physicsId) : phys[0];
+  if (!ph) throw new Error(`no physics ${args.physicsId ?? ''} in spec`);
+  const f = args.hFactor ?? 1;
+  let study = pickStudy(spec, ph.id, args.case, args.studyId);
+  // hex8 -> tet10 split only when the selected study solves an elastic physics (audit FE item 8, DevLog-031 s.9)
+  const listed = (study as { physics?: string[] }).physics;
+  const elasticInStudy = listed?.length ? listed.some((pid) => phys.find((p) => p.id === pid)?.type === 'elastic') : ph.type === 'elastic';
+  const mesh = tick('geometry_mesh', () => levelMesh(raw, spec, ph.type, f, notes, elasticInStudy));
+  for (const w of (mesh as Mesh & { warnings?: string[] }).warnings ?? []) notes.push(`mesh warning: ${w}`);
+  const lib = args.library !== undefined ? args.library : await defaultLibrary();
+  // materials for every physics the study solves (multiphysics, C11). The property list of a single physics without
+  // couplings is unchanged, but a mode study evaluates library n and dndT at its wavelength (MatContext.lambda), so
+  // wavelength-dependent library values can differ from the earlier lambda-free evaluation
+  const types = [ph.type];
+  for (const pid of (study as { physics?: string[] }).physics ?? []) {
+    const t = phys.find((p) => p.id === pid)?.type;
+    if (t && !types.includes(t)) types.push(t);
+  }
+  const t0 = performance.now();
+  const mctx = couplingMaterialContext(spec, study, scopeOf(spec));
+  const solvedNodes = [ph, ...((study as { physics?: string[] }).physics ?? []).map((pid) => phys.find((p) => p.id === pid)).filter((p): p is NonNullable<typeof p> => !!p && p !== ph)];
+  opticalMaterialContext(spec, study, solvedNodes, mesh, mctx);
+  // elastic mass density only where a mass matrix is assembled (eigen study, acoustic-structure group; DevLog-031 MT R4b):
+  // a stationary single-physics elastic run resolves exactly as before
+  const fsi = ((spec as { couplings?: Array<{ type: string; to: string }> }).couplings ?? []).some((c) => c.type === 'acoustic-structure' && ((study as { physics?: string[] }).physics ?? []).includes(c.to));
+  if (types.includes('elastic') && (study.type === 'eigen' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
+  mctx.nodes = solvedNodes;
+  const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
+  opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
+  isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, notes);
+  const unused = unusedMeshSettings(raw);
+  if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (boxes and single cylinders use one cell size, mesh.size.hmax, in every direction)`);
+  timing.materials = performance.now() - t0;
+  // per-wavelength tables (B7): same spec, types and context with lambda replaced; the spec's overrides already hold
+  // any value filled from the eval case, so a re-evaluation reads them as overrides
+  const atCache = new Map<string, { table: MaterialTable; notes: string[] }>();
+  const materialsAt = (lambda: number, out?: string[]): MaterialTable => {
+    if (!(typeof lambda === 'number' && Number.isFinite(lambda) && lambda > 0)) throw new Error(`materialsAt: lambda must be a positive wavelength in m, got ${lambda}`);
+    // key: wavelength and run temperature (material node temperatures are part of the fixed prepared spec)
+    const key = `${lambda}|${args.T ?? ''}`;
+    let hit = atCache.get(key);
+    if (!hit) {
+      const nn: string[] = [];
+      const mc2: MatContext = { ...mctx, props: [...mctx.props], optional: [...mctx.optional], lambda, lambdaFrom: 'frequency' };
+      delete mc2.multiFreq;
+      const table = resolveMaterials(spec, types, args.case, args.T, lib, nn, mc2);
+      opticalPermittivity(spec, study, solvedNodes, table, lib, args.T, mc2, nn, lambda);
+      hit = { table, notes: nn.filter((x) => !x.startsWith('materials: library n / kappa of') && !MATERIAL_T_NOTE.test(x)) };
+      atCache.set(key, hit);
+    }
+    if (out) out.push(...hit.notes);
+    return structuredClone(hit.table);
+  };
+  if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
+  return {
+    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt,
+    progress: () => {}, signal: args.signal ?? new AbortController().signal,
+  };
+}
+
+// ------------------------------------------------------------------------------------------------------ meshes
+
+function scaleSpecMesh(raw: Record<string, unknown>, f: number): Record<string, unknown> {
+  if (f === 1) return raw;
+  const out = structuredClone(raw);
+  const scope = resolveParams(out.params ?? {}).scope;
+  const mb = (out.mesh ?? {}) as { size?: Record<string, unknown>; refine?: Array<{ h: unknown }> };
+  const si = (q: unknown) => { const r = resolveQuantity(q, scope); if (r.na) throw new Error('mesh size is N/A'); return r.si; };
+  if (mb.size?.hmax !== undefined) mb.size.hmax = { value: si(mb.size.hmax) * f, unit: 'm' };
+  if (mb.size?.hmin !== undefined) mb.size.hmin = { value: si(mb.size.hmin) * f, unit: 'm' };
+  // grading is a size growth per unit distance: scaled so the whole size field shrinks by f (DevLog-010 s.3, 16:12)
+  mb.size = mb.size ?? {};
+  if (mb.size.grading !== undefined) mb.size.grading = si(mb.size.grading) * f;
+  for (const r of mb.refine ?? []) r.h = { value: si(r.h) * f, unit: 'm' };
+  out.mesh = mb;
+  return out;
+}
+
+const chains = new Map<string, { meshes: Mesh[]; refine: (m: Mesh) => Mesh }>();
+const lastHash = new Map<string, { hash: string; f: number }>();
+const MAX_CHAINS = 8;
+
+function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes: string[], elastic: boolean): { m: Mesh; refine: (m: Mesh) => Mesh } {
+  const ph = (spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: 1 | 2 } } | undefined;
+  // element order: settings.order of acoustics / emw / em-modes (default 2); heat, elastic, statics: P2
+  const order: 1 | 2 = ph?.settings?.order ?? 2;
+  const scope = resolveParams(spec.params ?? {}).scope;
+  const R = makeResolver(scope);
+  const G = geometryFromSpec(spec.geometry as Parameters<typeof geometryFromSpec>[0], R);
+  if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'box' && order === 2) {
+    // P2 on a structured Kuhn-split tet10 box (common/mesh.ts boxMesh; @amp/mesh meshes boxes as hex8 only)
+    const s = G.solids[0]!;
+    const hmax = R.q(((raw.mesh ?? {}) as { size?: { hmax?: unknown } }).size?.hmax);
+    const n = (r: [number, number]) => Math.max(1, Math.ceil((r[1] - r[0]) / hmax - 1e-9));
+    // the Kuhn split of the doubled grid is a nested refinement of the Kuhn split (every fine tet lies in one coarse
+    // tet; checked 2026-11-06, DevLog-010 s.9), and building it directly is about 100x cheaper than refineUniform
+    let nn = [n(s.x), n(s.y), n(s.z)];
+    const mk = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
+    const m = mk();
+    notes.push('mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid');
+    return { m, refine: () => { nn = nn.map((v) => 2 * v); return mk(); } };
+  }
+  if (G.dim === 3 && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
+    const c = G.solids[0]!;
+    const hmax = R.q(((raw.mesh ?? {}) as { size?: { hmax?: unknown } }).size?.hmax);
+    const m = meshCylinder(c, { mesh2d: { hmax }, dz: hmax, cell: 'tet4', order });
+    return { m, refine: (x) => refineUniform(x, { project: cylinderSideProjector(x, c) }) };
+  }
+  if (G.dim === 3 && G.stack) {
+    // layer stack (extrude feature or mixed boxes / z cylinders; DevLog-044): tet4 / tet10, nested levels by uniform
+    // refinement with new wall nodes on the exact 2D curves
+    const m = meshFromSpec(raw, { order });
+    const project = stackProjector(m);
+    notes.push(`mesh: layer stack '${G.stack.id}' (${G.stack.layers.filter((l) => !l.gap).length} layers), ${m.cells.type} from prisms split by the minimum-index rule${order === 2 ? ' (P2 lift of the 2D tri6 mesh)' : ''}`);
+    return { m, refine: (x) => refineUniform(x, project ? { project, quality: stackQuality } : { quality: stackQuality }) };
+  }
+  const m0 = meshFromSpec(raw, { order });
+  // elasticity on box-union grids: hex8 split into conforming tet10 (trilinear hexes lock in bending; lane MT R7, DevLog-033)
+  const toTets = G.dim === 3 && m0.cells.type === 'hex8' && elastic;
+  const m = toTets ? hexToTet10(m0) : m0;
+  if (toTets) notes.push('mesh: hex8 box grid split into tet10 for elasticity (elastic/hex2tet.ts; trilinear hexes lock in bending)');
+  if (G.dim === 2) return { m, refine: (x) => refineUniform(x, { geometry: G.geometry }) };
+  notes.push(`mesh: ${m.cells.type} levels are re-meshed (refineUniform supports simplices only)`);
+  return { m, refine: () => { throw new Error('no nested refinement for this cell type'); } };
+}
+
+function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: number, notes: string[], elastic: boolean): Mesh {
+  const k = Math.round(-Math.log2(f));
+  const nested = k >= 0 && Math.abs(2 ** -k - f) <= 1e-12 * f;
+  const feats = (spec.geometry as { features: Array<{ type: string }> }).features;
+  const ord = ((spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: number } } | undefined)?.settings?.order ?? 2;
+  const simplexOk = (spec.geometry as { dim: number }).dim === 2 || (feats.length === 1 && (feats[0]!.type === 'cylinder' || (feats[0]!.type === 'box' && ord === 2)))
+    || isStack3D(spec.geometry as { dim: number; features: Array<{ type: string }> });
+  if (nested && simplexOk) {
+    const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, elastic, per: periodicSelections(raw) });
+    let entry = chains.get(key);
+    if (!entry) {
+      const bm = baseMesh(raw, spec, type, notes, elastic);
+      entry = { meshes: [bm.m], refine: bm.refine };
+      chains.set(key, entry);
+      while (chains.size > MAX_CHAINS) chains.delete(chains.keys().next().value!);
+    }
+    const chain = entry.meshes;
+    while (chain.length <= k) chain.push(entry.refine(chain[chain.length - 1]!));
+    if (k > 0) notes.push(`mesh: level ${k} = ${k} nested uniform refinement(s) of the hFactor = 1 mesh`);
+    return chain[k]!;
+  }
+  if (f !== 1) notes.push(`mesh: hFactor ${f} is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested`);
+  const m = baseMesh(scaleSpecMesh(raw, f), spec, type, notes, elastic).m;
+  // a level identical to the previous one is reported (L8 'no_change'; I1 bug report)
+  const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, elastic, per: periodicSelections(raw) });
+  const prev = lastHash.get(key);
+  if (prev && prev.hash === m.hash && prev.f !== f) notes.push(`mesh warning: hFactor ${f} gives the same mesh as hFactor ${prev.f} (hash ${m.hash.slice(0, 12)})`);
+  lastHash.set(key, { hash: m.hash, f });
+  return m;
+}
+
+// --------------------------------------------------------------------------------------------------- materials
+
+const scopeOf = (spec: Spec) => resolveParams(spec.params ?? {}).scope;
+
+/**
+ * Property context of the study's couplings (DevLog-031 R1): the properties the couplings need (COUPLING_NEEDS, incl.
+ * PHOTONIC_NEEDS), optional ones (r_eo with an electro-optic coupling: absent = not electro-optic, no note), the mode
+ * study wavelength (library n and dndT are wavelength tables / fits) and the thermo-optic Tref (library dndT at T).
+ */
+interface MatContext {
+  props: string[]; optional: string[]; lambda?: number; Tref?: number;
+  /** how lambda was obtained ('mode' study wavelength, or c0 / f of a single-frequency study) */
+  lambdaFrom?: 'mode' | 'frequency';
+  /** emw-2d frequency study with several frequencies: number of frequencies (materials resolved once, DevLog-042 O4) */
+  multiFreq?: number;
+  /** em-modes physics with settings.dispersion: library dn/dlambda for the materials in their selection (DevLog-043 R2) */
+  dispersion?: Array<{ physics: string; domains: Set<number>; overrides: Set<string>; library: Record<string, { alternative?: string; extrapolate?: boolean }>;
+    /** settings.loss of that physics (library dkappa/dlambda is bound only then) and its dkappadlambda overrides */
+    loss?: boolean; kOverrides?: Set<string> }>;
+  /** physics nodes the study solves (a missing property is reported only where a solved physics uses it) */
+  nodes?: Array<{ type: string; select?: unknown }>;
+  /** domain indices of a material selection on the prepared mesh */
+  domainsOf?: (select: readonly string[]) => number[];
+}
+
+/**
+ * Optical additions to the material context (lane I1, DevLog-046): em-modes `settings.loss` asks for library kappa
+ * (optional: absent = lossless), em-modes `settings.dispersion` for library dn/dlambda; emw-2d resolves eps_r,
+ * tan_delta, mu_r, n, kappa as optional properties and, for a frequency study with one frequency, reads them at
+ * lambda = c0 / f (several frequencies: one evaluation without a wavelength, noted).
+ */
+function opticalMaterialContext(spec: Spec, study: StudyNode, nodes: Array<{ id: string; type: string; select?: unknown; settings?: unknown }>, mesh: Mesh, mc: MatContext): void {
+  const opt = (p: string) => { if (!mc.optional.includes(p)) mc.optional.push(p); };
+  if (mc.lambda !== undefined) mc.lambdaFrom = 'mode';
+  mc.domainsOf = (sel) => { try { return selectEntities(mesh.entities, 'domains', sel); } catch { return []; } };
+  for (const n of nodes) {
+    if (n.type === 'em-modes') {
+      const s = (n.settings ?? {}) as { loss?: boolean; dispersion?: boolean | { dndlambda?: Record<string, unknown>; dkappadlambda?: Record<string, unknown>; library?: Record<string, { alternative?: string; extrapolate?: boolean }> } };
+      if (s.loss === true) opt('kappa');
+      if (s.dispersion !== undefined && s.dispersion !== false) {
+        const d = typeof s.dispersion === 'object' ? s.dispersion : {};
+        (mc.dispersion ??= []).push({
+          physics: n.id, domains: new Set(mc.domainsOf((n.select ?? []) as string[])),
+          overrides: new Set(Object.keys(d.dndlambda ?? {})), library: d.library ?? {},
+          ...(s.loss === true ? { loss: true, kOverrides: new Set(Object.keys(d.dkappadlambda ?? {})) } : {}),
+        });
+      }
+    }
+    if (n.type === 'emw-2d') {
+      for (const p of OPTIONAL['emw-2d']!) opt(p);
+      if (study.type === 'frequency' && mc.lambda === undefined) {
+        let fs: number[] = [];
+        try { fs = studyFrequenciesOf(spec, study); } catch { fs = []; }
+        if (fs.length === 1 && fs[0]! > 0) { mc.lambda = C0 / fs[0]!; mc.lambdaFrom = 'frequency'; }
+        else if (fs.length > 1) mc.multiFreq = fs.length;
+      }
+    }
+  }
+}
+
+/** Frequencies (Hz) of a frequency study: settings.values (Hz) or settings.wavelengths (vacuum, m), as wave2d reads them. */
+function studyFrequenciesOf(spec: Spec, study: StudyNode): number[] {
+  const scope = scopeOf(spec);
+  const s = (study.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] };
+  const si = (v: unknown) => { const r = resolveQuantity(v, scope); if (r.na) throw new Error('N/A'); return r.si; };
+  if (s.values && !s.wavelengths) return s.values.map(si);
+  if (s.wavelengths && !s.values) return s.wavelengths.map((v) => C0 / si(v));
+  return [];
+}
+function couplingMaterialContext(spec: Spec, study: StudyNode, scope: ReturnType<typeof scopeOf>): MatContext {
+  const inStudy = new Set((study as { physics?: string[] }).physics ?? []);
+  const nodes = ((spec as { couplings?: Array<{ type: string; from: string; to: string; settings?: Record<string, unknown> }> }).couplings ?? []).filter((c) => inStudy.has(c.to));
+  const ctx: MatContext = { props: [], optional: [] };
+  for (const c of nodes) {
+    const nd = COUPLING_NEEDS[c.type];
+    for (const pr of [...(nd?.to ?? []), ...(nd?.from ?? [])]) if (!ctx.props.includes(pr)) ctx.props.push(pr);
+    if (c.type === 'electro-optic' && !ctx.optional.includes('r_eo')) ctx.optional.push('r_eo');
+    // piezoelectric (lane MT): library tensors where a material has them (absent = isotropic / non-piezo solid, no note)
+    if (c.type === 'piezoelectric') for (const pr of ['C', 'e_piezo', 'rho']) if (!ctx.optional.includes(pr)) ctx.optional.push(pr);
+    if (c.type === 'thermo-optic' && c.settings?.Tref !== undefined) { const r = resolveQuantity(c.settings.Tref, scope); if (!r.na) ctx.Tref = r.si; }
+  }
+  const wl = study.type === 'mode' ? (study.settings as { wavelength?: unknown } | undefined)?.wavelength : undefined;
+  if (wl !== undefined) { const r = resolveQuantity(wl, scope); if (!r.na) ctx.lambda = r.si; }
+  return ctx;
+}
+
+const isTensor = (v: unknown): v is { symmetry: string; unit?: string; components: Record<string, unknown> } =>
+  !!v && typeof v === 'object' && 'symmetry' in v && 'components' in v;
+
+function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknown> | undefined, T: number | undefined, lib: MaterialLibrary | null, notes: string[], mc: MatContext = { props: [], optional: [] }) {
+  const scope = resolveParams(spec.params ?? {}).scope;
+  const out: Record<string, Record<string, number>> = {};
+  const caseMats = (cs?.materials ?? {}) as Record<string, Record<string, unknown>>;
+  const need = [...new Set([...types.flatMap((t) => NEEDS[t] ?? []), ...mc.props, ...mc.optional])];
+  const optional = new Set(mc.optional);
+  /** library options per property at temperature Tm (material or run T): n, kappa and dndT at the mode wavelength,
+   * dndT at the thermo-optic Tref */
+  const libOpts = (p: string, Tm: number | undefined): { T?: number; lambda?: number } => {
+    const o: { T?: number; lambda?: number } = Tm !== undefined ? { T: Tm } : {};
+    if ((p === 'n' || p === 'dndT' || p === 'kappa') && mc.lambda !== undefined) o.lambda = mc.lambda;
+    if (p === 'dndT' && mc.Tref !== undefined) o.T = mc.Tref;
+    return o;
+  };
+  /**
+   * Library value with the temperature applied only to leaves that depend on it (DevLog-066): the property is first
+   * evaluated without T; when that succeeds the leaf does not depend on T (a constant or a single-temperature table, e.g.
+   * Si n at 293 K) and is used as-is, with a note when T lies outside its stated temperature validity. A leaf that needs
+   * T (or fails for another reason) is evaluated with T as before, so its value and errors are unchanged.
+   */
+  const libGet = (id: string, p: string, o: { T?: number; lambda?: number }, label: string, why: string) => {
+    if (o.T === undefined || !lib) return lib!.getProperty(id, p, o);
+    const { T, ...noT } = o;
+    let pv: ReturnType<MaterialLibrary['getProperty']> & { valid?: { T?: { unit?: string; range?: [number, number] } } };
+    try { pv = lib.getProperty(id, p, noT); } catch { return lib.getProperty(id, p, o); }
+    const vt = pv.valid?.T;
+    if (vt && vt.unit && vt.range) {
+      const k = (x: number) => { const r = resolveQuantity({ value: x, unit: vt.unit! }, scope) as { na?: boolean; si: number }; return r.na ? NaN : r.si; };
+      const lo = k(vt.range[0]), hi = k(vt.range[1]), tol = 1e-9 * Math.max(Math.abs(lo), Math.abs(hi));
+      if (Number.isFinite(lo) && Number.isFinite(hi) && (T < lo - tol || T > hi + tol)) {
+        const stated = vt.range[0] === vt.range[1] ? `${vt.range[0]} ${vt.unit}` : `${vt.range[0]}-${vt.range[1]} ${vt.unit}`;
+        const note = `${label}.${p}: the library value does not depend on temperature and is stated for T = ${stated}; used as-is at the ${why} ${T} K`;
+        if (!notes.includes(note)) notes.push(note);
+      }
+    }
+    return pv;
+  };
+  const has = (rec: Record<string, number>, p: string) => p in rec || Object.keys(rec).some((k) => k.startsWith(`${p}.`));
+  const fromCase = (matId: string, prop: string): number | undefined => {
+    const names = types.map((t) => CASE_ALIAS[t]?.[prop]).find((x) => x) ?? [prop];
+    const direct = caseMats[matId];
+    for (const nm of names) if (direct && typeof direct[nm] === 'number') return direct[nm] as number;
+    for (const nm of names) {
+      const hits = Object.values(caseMats).filter((m) => typeof m[nm] === 'number');
+      if (hits.length === 1) return hits[0]![nm] as number;
+    }
+    return undefined;
+  };
+  for (const m of spec.materials ?? []) {
+    const rec: Record<string, number> = {};
+    const ov = ((m as { override?: Record<string, unknown> }).override ??= {});
+    const fill = (k: string, c: number, why: string) => {
+      rec[k] = c;
+      ov[k] = { value: c, unit: unitOf(spec, k) ?? '1' };
+      notes.push(`materials.${m.id}.${k}: ${why}, ${c} from the eval case (written into the prepared spec)`);
+    };
+    for (const [k, q] of Object.entries(ov)) {
+      if (isTensor(q)) {
+        // tensor override {symmetry, unit?, components}: rec['<prop>.<component>'] in SI (N/A components left out)
+        for (const [c, x] of Object.entries(q.components)) {
+          const r = resolveQuantity(typeof x === 'number' ? { value: x, unit: q.unit ?? '1' } : x, scope);
+          if (!r.na) rec[`${k}.${c}`] = r.si;
+        }
+        continue;
+      }
+      const r = resolveQuantity(q, scope);
+      if (!r.na) { rec[k] = r.si; continue; }
+      const c = fromCase(m.id, k);
+      if (c !== undefined) fill(k, c, 'N/A in the spec');
+    }
+    const ref = (m as { ref?: string }).ref;
+    const Tm = materialT(m, scope, T, ref, Object.keys(ov).length > 0, notes);
+    const tWhy = (p: string) => (p === 'dndT' && mc.Tref !== undefined ? 'thermo-optic reference temperature' : m.T !== undefined ? 'material temperature' : 'run temperature');
+    // library dndT is read at the thermo-optic Tref; say so when the material's own temperature differs (DevLog-066)
+    if (ref && lib && need.includes('dndT') && mc.Tref !== undefined && Tm !== undefined && Tm !== mc.Tref && !has(rec, 'dndT'))
+      notes.push(`materials.${m.id} (${ref}).dndT: library dndT at the thermo-optic reference temperature ${mc.Tref} K, not at the ${m.T !== undefined ? 'material' : 'run'} temperature ${Tm} K`);
+    if (ref) {
+      const id = ref.replace(/^materials\//, '');
+      if (!lib) notes.push(`materials.${m.id}: no material library available for ${ref} (inject one with prepareRun({library}))`);
+      // emw-2d alone: an override n (or kappa) without an override eps_r states the optical index; a library eps_r
+      // (e.g. a low-frequency permittivity) is not fetched, so the module uses that n in every study type
+      const emwOnly = types.length === 1 && types[0] === 'emw-2d';
+      const nGiven = emwOnly && (has(rec, 'n') || has(rec, 'kappa')) && !has(rec, 'eps_r');
+      const fromLib: string[] = [], skipped: string[] = [];
+      for (const p of need) {
+        if (has(rec, p) || !lib) continue;
+        if (nGiven && (p === 'eps_r' || p === 'tan_delta')) {
+          try { libGet(id, p, libOpts(p, Tm), `materials.${m.id} (${ref})`, tWhy(p)); skipped.push(p); } catch { /* not in the library: nothing skipped */ }
+          continue;
+        }
+        try {
+          const pv = libGet(id, p, libOpts(p, Tm), `materials.${m.id} (${ref})`, tWhy(p));
+          if (typeof pv.value === 'number') rec[p] = pv.value;
+          else for (const [c, v] of Object.entries(pv.value)) if (typeof v === 'number') rec[`${p}.${c}`] = v;   // tensor: '<prop>.<component>'
+          fromLib.push(p);
+        } catch (e) { if (!optional.has(p) && !irrelevant(m, p, mc)) notes.push(`materials.${m.id} (${ref}).${p}: ${(e as Error).message.slice(0, 160)}`); }
+      }
+      if (skipped.length) notes.push(`materials.${m.id} (${ref}): emw-2d uses the override n${has(rec, 'kappa') ? ' / kappa' : ''}; library ${skipped.join(', ')} not used (the override n states the optical index)`);
+      // a library eps_r next to a library n: the 2D wave module states which one it used (wavelength-bound runs: n;
+      // eigen and bands studies: eps_r), so no note here (DevLog-050 s.9)
+      if (lib && mc.dispersion && mc.domainsOf) libraryDispersion(m, id, ref, rec, lib, mc, Tm, has, notes);
+      if (lib && mc.dispersion && mc.domainsOf) libraryKappaDispersion(m, id, ref, rec, lib, mc, Tm, has, notes);
+    }
+    // fill from the eval case only what is really absent: a tensor value ('<p>.<component>') counts as present, and an
+    // optional property (absent = not used by the module) is taken only from the case entry of the same material id,
+    // never from the single other case material that has it (DevLog-048: kappa of gold went into air, a SiO2 n into LN)
+    for (const p of need) {
+      if (has(rec, p)) continue;
+      const c = optional.has(p) ? (typeof caseMats[m.id]?.[p] === 'number' ? caseMats[m.id]![p] as number : undefined) : fromCase(m.id, p);
+      if (c !== undefined) fill(p, c, 'not in the spec');
+    }
+    out[m.id] = rec;
+  }
+  const refs = (spec.materials ?? []).filter((m) => (m as { ref?: string }).ref).map((m) => m.id);
+  if (types.includes('emw-2d') && refs.length && lib) {
+    if (mc.lambdaFrom === 'frequency') notes.push(`materials: library n / kappa of ${refs.join(', ')} at lambda = c0 / f = ${mc.lambda} m (single-frequency study)`);
+    else if (mc.multiFreq) notes.push(`materials: frequency study with ${mc.multiFreq} frequencies: library values of ${refs.join(', ')} are resolved here once, without a wavelength; the driven 2D wave solver re-evaluates them at lambda = c0 / f per frequency (materialsAt), other callers use this single evaluation`);
+  }
+  return out;
+}
+
+/**
+ * True when no solved physics uses property p on this material: alpha without a thermal-expansion coupling, or a
+ * property of a physics that is not solved on the material's domains (e.g. eps_r of an equipotential metal).
+ */
+function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext): boolean {
+  if (mc.props.includes(p)) return false;
+  if (p === 'alpha') return true;
+  if (!mc.nodes || !mc.domainsOf) return false;
+  const doms = mc.domainsOf(m.select);
+  return doms.length > 0 && !mc.nodes.some((n) => (NEEDS[n.type] ?? []).includes(p) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
+}
+
+/** Mesh settings a 3D box list or single cylinder does not read (only hmax is used there). */
+function unusedMeshSettings(raw: Record<string, unknown>): string[] {
+  const g = raw.geometry as { dim: number; features: Array<{ type: string }> };
+  if (g.dim !== 3 || isStack3D(g)) return [];
+  const mb = (raw.mesh ?? {}) as { size?: Record<string, unknown>; refine?: unknown[] };
+  return [...(mb.refine?.length ? ['mesh.refine'] : []), ...['hmin', 'grading', 'maxLayerAspect'].filter((k) => mb.size?.[k] !== undefined).map((k) => `mesh.size.${k}`)];
+}
+
+/** Library value at temperature T, without a temperature when the property does not need one; error message otherwise. */
+function libraryValue(lib: MaterialLibrary, id: string, p: string, o: MaterialEvalOptions, T: number | undefined): { value?: number | Record<string, number>; error?: string } {
+  try { return { value: lib.getProperty(id, p, o).value }; } catch (e) {
+    if (T === undefined) return { error: (e as Error).message };
+    try { return { value: lib.getProperty(id, p, { ...o, T }).value }; } catch (e2) { return { error: (e2 as Error).message }; }
+  }
+}
+
+/** Frequency above which a wave eigen search is treated as optical for the permittivity warning, Hz (100 um). */
+const OPTICAL_HZ = 3e12;
+
+/**
+ * Permittivity of the emw / emw-axisym eigen solvers. They read eps_r, and a library eps_r is a low-frequency value: at
+ * an optical search frequency it differs from n^2 (oxide 3.9 against about 2.1). Default: values unchanged, with a
+ * warning where they differ by more than 1 % or where an override n is not read. settings.permittivity 'optical': eps_r
+ * = n^2 at lambda = c0 / search frequency (or at `lambdaAt`) for every material without an eps_r override.
+ */
+function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: string; type: string; select?: unknown; settings?: unknown }>, table: MaterialTable,
+  lib: MaterialLibrary | null, runT: number | undefined, mc: MatContext, notes: string[], lambdaAt?: number): void {
+  const scope = scopeOf(spec);
+  for (const ph of nodes) {
+    if (ph.type !== 'emw' && ph.type !== 'emw-axisym') continue;
+    const optical = (ph.settings as { permittivity?: string } | undefined)?.permittivity === 'optical';
+    const om = ((spec as { couplings?: Array<{ type: string; to: string; settings?: { optical?: { shift?: unknown } } }> }).couplings ?? []).find((c) => c.type === 'optomechanical' && c.to === ph.id);
+    const sh = om?.settings?.optical?.shift ?? (study.settings as { shift?: unknown } | undefined)?.shift;
+    let f = NaN;
+    if (lambdaAt !== undefined) f = C0 / lambdaAt;
+    else if (sh !== undefined) { const r = resolveQuantity(sh, scope); if (!r.na) f = r.si; }
+    if (!(f > 0)) { if (optical) throw new Error(`${ph.id}: permittivity 'optical' needs a search frequency (eigen study shift)`); continue; }
+    const lambda = C0 / f, um = `${Number((lambda * 1e6).toPrecision(6))} um`;
+    const doms = new Set(mc.domainsOf!((ph.select ?? []) as string[]));
+    for (const m of spec.materials ?? []) {
+      const rec = table[m.id], ov = ((m as { override?: Record<string, unknown> }).override ?? {}) as Record<string, unknown>;
+      if (!rec || !mc.domainsOf!(m.select).some((d) => doms.has(d))) continue;
+      if ('eps_r' in ov) continue;   // stated in the model
+      const ref = (m as { ref?: string }).ref, id = ref?.replace(/^materials\//, '');
+      if ('n' in ov && !optical) { notes.push(`warning: material '${m.id}' gives a refractive index n, but this solver reads the permittivity eps_r (library value ${rec.eps_r ?? 'missing'}) and ignores n; override eps_r, or set permittivity: optical in the settings of physics '${ph.id}'`); continue; }
+      if (!optical && f < OPTICAL_HZ) continue;
+      let T = runT;
+      if (m.T !== undefined) { try { const r = resolveQuantity(m.T, scope); if (!r.na) T = r.si; } catch { /* reported by materialT */ } }
+      const v: { value?: number | Record<string, number>; error?: string } = 'n' in ov ? { value: rec.n } : id && lib ? libraryValue(lib, id, 'n', { lambda }, T) : { error: 'no library material' };
+      const n = v.value;
+      if (optical) {
+        if (typeof n !== 'number' || !Number.isFinite(n)) throw new Error(`${ph.id}: permittivity 'optical' needs a scalar refractive index of material '${m.id}' at ${um}: ${v.error ?? 'its index depends on direction'}; override eps_r for it`);
+        const other = nodes.find((x) => x !== ph && !x.type.startsWith('emw') && (NEEDS[x.type] ?? []).includes('eps_r') && mc.domainsOf!((x.select ?? []) as string[]).some((d) => mc.domainsOf!(m.select).includes(d)));
+        if (other) throw new Error(`${ph.id}: permittivity 'optical' would also change the permittivity of '${m.id}' in physics '${other.id}'; override eps_r or solve them in separate studies`);
+        for (const k of Object.keys(rec)) if (k.startsWith('eps_r.')) delete rec[k];
+        rec.eps_r = n * n;
+        notes.push(`material '${m.id}': permittivity ${n * n} = n^2 with n = ${n} at ${um}, the wavelength of the search frequency`);
+      } else if (typeof n === 'number' && rec.eps_r !== undefined && Math.abs((n * n) / rec.eps_r - 1) > 0.01) {
+        notes.push(`warning: material '${m.id}' uses the library permittivity ${rec.eps_r}, a low-frequency value; its refractive index at ${um} gives ${Number((n * n).toPrecision(5))}. Set permittivity: optical in the settings of physics '${ph.id}', or override eps_r`);
+      } else if (n === undefined && v.error && /depends on T/.test(v.error)) {
+        notes.push(`warning: material '${m.id}' uses the library permittivity ${rec.eps_r ?? 'missing'}, a low-frequency value; it was not compared with the refractive index, which needs a material temperature T`);
+      }
+    }
+  }
+}
+
+/** Note where plain elasticity solves a crystal, whose library entry has a stiffness tensor, as isotropic (E, nu). */
+function isotropicNotes(spec: Spec, nodes: Array<{ id: string; type: string; select?: unknown }>, types: string[], lib: MaterialLibrary | null, runT: number | undefined, mc: MatContext, notes: string[]): void {
+  if (!lib || !types.includes('elastic')) return;
+  const used = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' || c.type === 'optomechanical').flatMap((c) => [c.from, c.to]));
+  for (const ph of nodes) {
+    if (ph.type !== 'elastic' || used.has(ph.id)) continue;
+    const doms = new Set(mc.domainsOf!((ph.select ?? []) as string[]));
+    for (const m of spec.materials ?? []) {
+      const id = (m as { ref?: string }).ref?.replace(/^materials\//, '');
+      if (!id || !mc.domainsOf!(m.select).some((d) => doms.has(d))) continue;
+      if (typeof libraryValue(lib, id, 'C', {}, runT).value === 'object')
+        notes.push(`material '${m.id}' is a crystal with a direction-dependent stiffness in the library; this study solves it as isotropic, from E and nu`);
+    }
+  }
+}
+
+/** Notes of materialT (stated once by prepareRun, not repeated per materialsAt wavelength). */
+const MATERIAL_T_NOTE = /^materials\.[^ ]+(\.T: | \(materials\/[^)]*\): library values at T = )/;
+
+/**
+ * Temperature (K) for the library leaves of one material: the node `T` (params allowed) when given and resolvable,
+ * else the run temperature. A node T gets a provenance note on a `ref:` material (and on a material without `ref:`,
+ * a note that it has no effect there); an N/A or unresolvable node T falls back to the run T with a note.
+ */
+function materialT(m: { id: string; T?: unknown }, scope: ReturnType<typeof scopeOf>, runT: number | undefined, ref: string | undefined, hasOverride: boolean, notes: string[]): number | undefined {
+  if (m.T === undefined) return runT;
+  let r: { na?: boolean; si: number } | undefined;
+  try { r = resolveQuantity(m.T, scope) as { na?: boolean; si: number }; } catch (e) {
+    notes.push(`materials.${m.id}.T: not resolvable (${(e as Error).message.slice(0, 120)})${runT !== undefined ? `; run temperature ${runT} K used` : '; no temperature for the library'}`);
+    return runT;
+  }
+  if (r.na || !(Number.isFinite(r.si) && r.si > 0)) {
+    notes.push(`materials.${m.id}.T: N/A${runT !== undefined ? `; run temperature ${runT} K used` : '; no temperature for the library'}`);
+    return runT;
+  }
+  if (!ref) { notes.push(`materials.${m.id}.T: ${r.si} K has no effect (no library reference; override values are used as given)`); return r.si; }
+  notes.push(`materials.${m.id} (${ref}): library values at T = ${r.si} K (material temperature)${runT !== undefined && runT !== r.si ? `, not at the run temperature ${runT} K` : ''}${hasOverride ? '; override values as given' : ''}`);
+  return r.si;
+}
+
+/** True unless the property evaluates without a temperature (a T-independent leaf; DevLog-066). */
+function dependsOnT(lib: MaterialLibrary, id: string, p: string, o: MaterialEvalOptions): boolean {
+  try { lib.getProperty(id, p, o); return false; } catch { return true; }
+}
+
+/**
+ * Library dn/dlambda for one `ref:` material (DevLog-043 R2): for every em-modes physics with settings.dispersion
+ * whose selection meets the material, unless settings.dispersion.dndlambda.<material> (em-modes reads it first) or a
+ * material override dn_dlambda gives it. Scalar n -> dn_dlambda; uniaxial n -> dn_dlambda.perp / .par. Each value gets
+ * a provenance note; piecewise-linear (table) slopes and extrapolation are spelled out.
+ */
+function libraryDispersion(m: { id: string; select: readonly string[] }, id: string, ref: string, rec: Record<string, number>, lib: MaterialLibrary, mc: MatContext,
+  T: number | undefined, has: (rec: Record<string, number>, p: string) => boolean, notes: string[]): void {
+  const doms = mc.domainsOf!(m.select);
+  const entry = mc.dispersion!.find((d) => !d.overrides.has(m.id) && doms.some((x) => d.domains.has(x)));
+  if (!entry || has(rec, 'dn_dlambda')) return;
+  const comps: Array<'perp' | 'par' | undefined> = rec.n !== undefined ? [undefined] : rec['n.perp'] !== undefined && rec['n.par'] !== undefined ? ['perp', 'par'] : [];
+  if (!comps.length) return;   // no n (eps_r only): em-modes reports it
+  const lam = mc.lambda;
+  if (lam === undefined) { notes.push(`materials.${m.id} (${ref}).dn_dlambda: no mode wavelength in the study: library dispersion not evaluated`); return; }
+  if (typeof lib.get !== 'function') { notes.push(`materials.${m.id} (${ref}).dn_dlambda: the injected material library has no get(): library dispersion not available`); return; }
+  const lo = entry.library[m.id] ?? {};
+  for (const c of comps) {
+    const key = c ? `dn_dlambda.${c}` : 'dn_dlambda';
+    try {
+      // the temperature only for a T-dependent n (DevLog-066: e.g. Si n is a 293 K table in lambda)
+      const useT = T !== undefined && dependsOnT(lib, id, 'n', { lambda: lam, ...(c ? { component: c } : {}), ...(lo.alternative ? { alternative: lo.alternative } : {}), ...(lo.extrapolate ? { extrapolate: true } : {}) });
+      const r = dispersion(lib as unknown as Library, id, lam, {
+        ...(useT ? { T } : {}), ...(c ? { component: c } : {}), ...(lo.alternative ? { alternative: lo.alternative } : {}), ...(lo.extrapolate ? { extrapolate: true } : {}),
+      });
+      rec[key] = r.dn_dlambda;
+      const flags = [
+        r.derivative === 'piecewise-linear' ? 'piecewise-linear: slope of the table segment(s) around lambda, only as good as the node spacing' : r.derivative,
+        ...(r.extrapolated ? ['extrapolated beyond the stored validity range'] : []),
+      ];
+      notes.push(`materials.${m.id}.${key}: ${r.dn_dlambda} 1/m from ${ref} n${c ? ` (${c})` : ''}${lo.alternative ? ` alternative ${lo.alternative}` : ''} at lambda = ${lam} m, central difference h = ${r.h} m (${flags.join('; ')}); source: ${r.nValue.source.slice(0, 160)}`);
+      const nUsed = c ? rec[`n.${c}`]! : rec.n!;
+      if (Math.abs(nUsed - r.n) > 1e-12 * Math.abs(r.n)) notes.push(`materials.${m.id}: n${c ? `.${c}` : ''} ${nUsed} (override) differs from the library n ${r.n} whose slope gives ${key}`);
+    } catch (e) { notes.push(`materials.${m.id} (${ref}).${key}: ${(e as Error).message.slice(0, 160)}`); }
+  }
+}
+
+/** Relative half step of the dkappa/dlambda central difference (same as @amp/materials dispersion() for dn/dlambda). */
+const KAPPA_REL_STEP = 1e-4;
+
+/**
+ * Library dkappa/dlambda for one lossy `ref:` material (DevLog-043 R7, lane E2): for an em-modes physics with both
+ * settings.loss and settings.dispersion whose selection meets the material, unless settings.dispersion.dkappadlambda.<id>
+ * or a material override dkappa_dlambda gives it. Central difference of the library kappa over lambda (1 +- 1e-4),
+ * with a provenance note (table kappa: slope of the table segment(s), named piecewise-linear). An override kappa is
+ * noted when it differs from the library kappa whose slope is used.
+ */
+function libraryKappaDispersion(m: { id: string; select: readonly string[] }, id: string, ref: string, rec: Record<string, number>, lib: MaterialLibrary, mc: MatContext,
+  T: number | undefined, has: (rec: Record<string, number>, p: string) => boolean, notes: string[]): void {
+  if (rec.kappa === undefined || has(rec, 'dkappa_dlambda')) return;
+  const doms = mc.domainsOf!(m.select);
+  const entry = mc.dispersion!.find((d) => d.loss && !d.kOverrides?.has(m.id) && doms.some((x) => d.domains.has(x)));
+  if (!entry) return;
+  const lam = mc.lambda;
+  if (lam === undefined) { notes.push(`materials.${m.id} (${ref}).dkappa_dlambda: no mode wavelength in the study: library kappa dispersion not evaluated`); return; }
+  const h = KAPPA_REL_STEP * lam;
+  const o = { ...(T !== undefined && dependsOnT(lib, id, 'kappa', { lambda: lam }) ? { T } : {}) };
+  try {
+    const at = (l: number) => {
+      const v = lib.getProperty(id, 'kappa', { ...o, lambda: l }) as { value: number | Record<string, number>; extrapolated?: boolean; source?: string };
+      if (typeof v.value !== 'number') throw new Error('tensor kappa is not supported');
+      return v;
+    };
+    const c = at(lam), p = at(lam + h), mm = at(lam - h);
+    const dk = ((p.value as number) - (mm.value as number)) / (2 * h);
+    rec.dkappa_dlambda = dk;
+    const leaf = (typeof lib.get === 'function' ? (lib.get(id) as { properties?: Record<string, { fit?: unknown; table?: unknown }> } | undefined) : undefined)?.properties?.kappa;
+    const kind = leaf?.table ? 'piecewise-linear: slope of the table segment(s) around lambda, only as good as the node spacing' : leaf?.fit ? 'smooth' : 'library value';
+    const extra = c.extrapolated || p.extrapolated || mm.extrapolated ? '; extrapolated beyond the stored validity range' : '';
+    notes.push(`materials.${m.id}.dkappa_dlambda: ${dk} 1/m from ${ref} kappa at lambda = ${lam} m, central difference h = ${h} m (${kind}${extra})${c.source ? `; source: ${String(c.source).slice(0, 160)}` : ''}`);
+    const kl = c.value as number;
+    if (Math.abs(rec.kappa - kl) > 1e-12 * Math.abs(kl)) notes.push(`materials.${m.id}: kappa ${rec.kappa} (override) differs from the library kappa ${kl} whose slope gives dkappa_dlambda`);
+  } catch (e) { notes.push(`materials.${m.id} (${ref}).dkappa_dlambda: ${(e as Error).message.slice(0, 160)}`); }
+}
+
+/** SI reference unit of a property from the registry (for the values written into the prepared spec). */
+function unitOf(_spec: Spec, prop: string): string | undefined {
+  return (physicsRegistry().get('property', prop) as { unit?: string } | undefined)?.unit;
+}
+
+function pickStudy(spec: Spec, physicsId: string, cs: Record<string, unknown> | undefined, studyId?: string): StudyNode {
+  if (studyId !== undefined) {
+    const s = (spec.studies ?? []).find((x) => x.id === studyId);
+    if (!s) throw new Error(`no study '${studyId}' in spec`);
+    return s;
+  }
+  const st = (spec.studies ?? []).filter((s) => !(s as { physics?: string[] }).physics || (s as { physics?: string[] }).physics!.includes(physicsId));
+  const want = ((cs?.study as { type?: string } | undefined)?.type ?? '').replace('transient', 'time');
+  const hit = st.find((s) => s.type === want) ?? st.find((s) => s.type !== 'parametric') ?? st[0];
+  if (!hit) throw new Error(`no study for physics ${physicsId}`);
+  return hit;
+}
+
+/** Time study with dt scaled by dtFactor, rounded so that (stop - start) / dt is an integer (the step count rounds). */
+function scaleDt(spec: Spec, st: StudyNode, f: number, notes: string[]): StudyNode {
+  const scope = resolveParams(spec.params ?? {}).scope;
+  const set = (st.settings ?? {}) as { start: unknown; stop: unknown; dt: unknown };
+  const si = (q: unknown) => { const r = resolveQuantity(q, scope); if (r.na) throw new Error('time study value is N/A'); return r.si; };
+  const t0 = si(set.start), t1 = si(set.stop), dt = si(set.dt) * f;
+  const n = Math.max(1, Math.round((t1 - t0) / dt));
+  const dtR = (t1 - t0) / n;
+  notes.push(`time: dt scaled by dtFactor ${f}: ${si(set.dt)} s -> ${dtR} s (${n} steps${Math.abs(dtR - dt) > 1e-12 * dt ? `, rounded from ${dt} s` : ''})`);
+  return { ...st, settings: { ...(st.settings as Record<string, unknown>), dt: { value: dtR, unit: 's' } } } as StudyNode;
+}

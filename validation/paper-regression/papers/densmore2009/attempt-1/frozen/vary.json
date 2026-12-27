@@ -1,0 +1,282 @@
+{
+ "finished_at": "2026-12-26T15:24:45-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 27,
+ "solve_seconds": 33.5,
+ "peak_mb": 475,
+ "hook_used": [],
+ "notes": [
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 7.380073800738008e-10 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 1,
+ "base": {
+  "spiral_6p3": 6.088934416980087,
+  "spiral_2p1": 18.18089540342971,
+  "straight_1p5": 31.701633378432028,
+  "ratio": 5.206433705383051
+ },
+ "rows": [
+  {
+   "change": "k_ox = 1",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 4.706601531310898,
+   "change_pct": -22.702377641222494,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 14.048992413209922,
+   "change_pct": -22.726619886060895,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 23.464857679475546,
+   "change_pct": -25.982180793751496,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1",
+   "target": "ratio",
+   "unit": "1",
+   "value": 4.98552034273019,
+   "change_pct": -4.243084136929543,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 5.456354435466738,
+   "change_pct": -10.389009606496757,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 16.28974181197226,
+   "change_pct": -10.401872677297819,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 27.843494883882123,
+   "change_pct": -12.170156813354483,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.1029483537391185,
+   "change_pct": -1.9876437020015625,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 6.156915291978403,
+   "change_pct": 1.116465876340178,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 18.384162532323064,
+   "change_pct": 1.1180259518736912,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 32.125591522545506,
+   "change_pct": 1.337338486798334,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.2178063200578135,
+   "change_pct": 0.21843387082800536,
+   "clear": true
+  },
+  {
+   "change": "sink 20 um below the oxide (straight heater)",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 6.088940824012676,
+   "change_pct": 0.00010522420099690066,
+   "clear": true
+  },
+  {
+   "change": "sink 20 um below the oxide (straight heater)",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 18.18091866509377,
+   "change_pct": 0.0001279456459446493,
+   "clear": true
+  },
+  {
+   "change": "sink 20 um below the oxide (straight heater)",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 33.09629247106263,
+   "change_pct": 4.399328816853498,
+   "clear": true
+  },
+  {
+   "change": "sink 20 um below the oxide (straight heater)",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.43547612427802,
+   "change_pct": 4.39921896360953,
+   "clear": true
+  },
+  {
+   "change": "wires conduct heat like silicon (folded heater)",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 6.202335381649106,
+   "change_pct": 1.8624106765344761,
+   "clear": true
+  },
+  {
+   "change": "wires conduct heat like silicon (folded heater)",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 18.49599798137228,
+   "change_pct": 1.7331521410278272,
+   "clear": true
+  },
+  {
+   "change": "wires conduct heat like silicon (folded heater)",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 31.701633365753434,
+   "change_pct": -3.999350850492078e-8,
+   "clear": true
+  },
+  {
+   "change": "wires conduct heat like silicon (folded heater)",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.111241397804652,
+   "change_pct": -1.8283591603207694,
+   "clear": true
+  },
+  {
+   "change": "oxide thicknesses count from the faces of the wire, 3.76 um in all",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 5.795512660468103,
+   "change_pct": -4.818934421328713,
+   "clear": true
+  },
+  {
+   "change": "oxide thicknesses count from the faces of the wire, 3.76 um in all",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 17.312757351485036,
+   "change_pct": -4.775001630452724,
+   "clear": true
+  },
+  {
+   "change": "oxide thicknesses count from the faces of the wire, 3.76 um in all",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 30.570198386222263,
+   "change_pct": -3.56901166164999,
+   "clear": true
+  },
+  {
+   "change": "oxide thicknesses count from the faces of the wire, 3.76 um in all",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.274804866659218,
+   "change_pct": 1.3132052599743371,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 5.835770281259538,
+   "change_pct": -4.157774060015418,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 17.424974850467375,
+   "change_pct": -4.157774060015407,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 30.38355108922239,
+   "change_pct": -4.157774060015429,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.206433705383051,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "spiral_6p3",
+   "unit": "mW",
+   "value": 6.08982133877118,
+   "change_pct": 0.014566124880888154,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "spiral_2p1",
+   "unit": "mW",
+   "value": 18.183541392595256,
+   "change_pct": 0.014553679050632873,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "straight_1p5",
+   "unit": "mW",
+   "value": 31.70616734971405,
+   "change_pct": 0.014302011596378783,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "ratio",
+   "unit": "1",
+   "value": 5.206419956502664,
+   "change_pct": -0.000264074819067428,
+   "clear": true
+  }
+ ]
+}

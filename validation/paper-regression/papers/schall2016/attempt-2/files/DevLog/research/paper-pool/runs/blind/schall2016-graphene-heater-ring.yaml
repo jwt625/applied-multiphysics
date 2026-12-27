@@ -1,0 +1,170 @@
+id: schall2016-graphene-heater-ring
+paper:
+  citation: D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Infrared transparent graphene heater for silicon
+    photonic integrated circuits, Opt. Express 24(8), 7871 (2016)
+  doi: 10.1364/OE.24.007871
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 7871-7878 (text and figures)
+engine:
+  readiness: now
+  missing:
+  - 'the mode solver takes no axisymmetric mesh: axisymmetric heat for the core temperature, d(neff)/dT from a separate planar mode run, product outside the engine'
+  - times from the core temperature
+  closest_sim: sims/waveguide-heater-3d.yaml
+physics:
+- heat conduction
+- waveguide modes
+couplings:
+- thermo-optic
+dimension: 2D axisymmetric
+study: stationary and transient
+geometry:
+- name: silicon rib width x height
+  value: 350 x 220
+  unit: nm
+  kind: designed
+  locator: p.7873
+- name: slab thickness
+  value: 40
+  unit: nm
+  kind: derived
+  locator: p.7874, 180 nm etch of 220 nm
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.7873
+- name: ring diameter, called perimeter diameter
+  value: 18
+  unit: um
+  kind: designed
+  locator: p.7874
+- name: cladding above waveguide
+  value: 40 HSQ + 200 alumina
+  unit: nm
+  kind: designed
+  locator: p.7874
+- name: graphene heater width
+  value: 3.5
+  unit: um
+  kind: designed
+  locator: p.7874
+materials:
+- part: ring
+  material: silicon
+  properties_given: dn/dT 1.8e-4 1/K (p.7874; a 1550 nm value, used here near 1350 nm)
+  properties_needed:
+  - k
+  - rho
+  - cp
+  - n
+  in_repo: true
+- part: buried oxide
+  material: silicon dioxide
+  properties_given: N/A
+  properties_needed:
+  - k
+  - rho
+  - cp
+  - n
+  in_repo: n, dn/dT and k yes; rho and cp no (fused-silica is a stand-in)
+- part: cladding
+  material: cured HSQ and ALD alumina
+  properties_given: N/A
+  properties_needed:
+  - k
+  - rho
+  - cp
+  - n
+  in_repo: false
+- part: heater
+  material: graphene
+  properties_given: 'N/A: plain heat source without thickness'
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: graphene ring
+  type: heat flux
+  value: 'linear problem: any power'
+  unit: mW
+  source: paper
+  locator: p.7874-7875
+- where: silicon substrate bottom
+  type: temperature
+  value: 293
+  unit: K
+  source: assumed
+  locator: N/A
+- where: top surface
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none
+missing:
+- input: k of cured HSQ and of the alumina film
+  assumption: 0.8 and 1.7 W/(m K); HSQ is assumed. Its primary source is Costescu et al., Phys. Rev. B 65, 094205 (2002), doi 10.1103/PhysRevB.65.094205, not read,
+    so no value is quoted (second reader); 1.7 is a literature value quoted for sputtered
+    alumina in chalise2023
+  range: HSQ 0.3-1.4 (second reader), alumina 1.5-2 (both assumed)
+- input: share of heat produced or lost at the metal contacts
+  assumption: none
+  range: 0-20 percent (assumed)
+- input: density and heat capacity of HSQ and alumina
+  assumption: 'HSQ: fused silica; alumina 3.1e6 J/(m3 K), quoted in chalise2023'
+  range: +-20 percent
+- input: radius of the guide centre
+  assumption: 9.0 um
+  range: 8.825 um, if 18 um is the outer diameter
+- input: index of HSQ and alumina
+  assumption: thermal oxide for both (no source for the films in the repository)
+  range: sapphire index for the alumina
+- input: substrate
+  assumption: silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated (preparer; not stated in the paper)
+  range: sink at the top of the silicon
+- input: height of the HSQ beside the rib
+  assumption: flat top 40 nm above the rib
+  range: level with the top of the rib beside it, 40 nm on the rib only, as Fig. 1c suggests (second reader)
+targets:
+- quantity: resonance shift per power
+  definition: slope of a linear fit of resonance wavelength against heater power
+  unit: nm/mW
+  basis: measured
+  conditions: TE, resonance near 1350 nm
+  locator: p.7874-7875
+  compute_at: withheld
+  graded: true
+  limit: 25 percent
+- quantity: rise and fall time
+  definition: 10-90 percent of the step response of the core temperature; a linear model gives one value for both
+  unit: us
+  basis: measured
+  conditions: 60 kHz square wave
+  locator: p.7875-7876
+  compute_at:
+    rise: withheld
+    fall: withheld
+  graded: true
+  limit: 40 percent
+main_run:
+- axisymmetric; rib 350 x 220 nm centred on radius 9.0 um on a 40 nm slab over the whole radius; HSQ with a flat top 40 nm above the rib; 200 nm alumina; heat spread
+  evenly over a ring 3.5 um wide centred on the guide, on top of the alumina; insulated above
+- oxide 1.38 W/(m K) and silicon 148 W/(m K) at 300 K from the material files; silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated
+  (preparer; not stated in the paper)
+- shift = 1350 nm x d(neff)/dT / ng x mean core temperature; ng and d(neff)/dT from the mode solver at 1350 nm with dn/dT of silicon 1.8e-4 1/K as given
+- 'transient: step of the heater power; density and heat capacity of the oxide: fused silica as stand-in'
+identification: Fundamental TE mode at 1350 nm.
+report_only:
+- core and heater temperature per mW
+- free spectral range from the computed ng
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

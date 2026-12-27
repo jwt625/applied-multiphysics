@@ -1,0 +1,142 @@
+id: koyaz2026-ln-backward-phase-matching
+engine:
+  readiness: now
+  missing:
+  - 'gap for conversion efficiency only: no nonlinear overlap integral'
+  closest_sim: sims/tfln-rib-oxide.yaml
+paper:
+  citation: Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv
+    2606.15675v1 (2026)
+  doi: N/A
+  access: open
+  licence: CC-BY-4.0
+  pdf: local
+  pages_read: PDF pp. 1-7 of 8
+physics:
+- anisotropic optical waveguide modes
+couplings:
+- mode index -> quasi-phase matching
+dimension: 2D
+study: parametric (waveguide width and wavelength)
+geometry:
+- name: LiNbO3 thickness
+  value: 800
+  unit: nm
+  kind: designed
+  locator: p.2, fully etched
+- name: waveguide top width
+  value: 1.06 to 1.82
+  unit: um
+  kind: designed
+  locator: Fig. 5c, p.5; drawn across the top edge in the inset of Fig. 1a, p.2
+- name: sidewall angle
+  value: 75
+  unit: deg
+  kind: designed
+  locator: Fig. 1a inset, p.2
+- name: poling period
+  value: 1425
+  unit: nm
+  kind: designed
+  locator: p.4; used in third order, effective period 475 nm
+- name: poled length
+  value: 4.5
+  unit: mm
+  kind: designed
+  locator: p.3
+materials:
+- part: core
+  material: LiNbO3, X-cut
+  properties_given: {}
+  properties_needed:
+  - no and ne from 775 nm to the longest wavelength solved
+  in_repo: true
+- part: cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - n from 775 nm to the longest wavelength solved
+  in_repo: true
+boundary_conditions:
+- where: around the core
+  type: silica on all sides
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.4 (silica cladding deposited)
+- where: modes
+  type: fundamental TE at every wavelength; pump waves enter from both ends
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.2
+- where: chip
+  type: uniform temperature
+  value: 25
+  unit: degC
+  source: assumed
+  locator: stage swept 25 to 45 C for another test, p.6-7
+fitted_by_authors:
+- none
+targets:
+- quantity: phase-matched pump wavelength versus width
+  definition: pump wavelength L with L / (2 n(L/2)) = 475 nm
+  unit: '[um, nm]'
+  basis: measured
+  conditions: 25 C assumed; the authors exclude one width as a different process
+  locator: Fig. 5b-c, p.5
+  compute_at:
+  - 1.06
+  - 1.14
+  - 1.18
+  - 1.22
+  - 1.26
+  - 1.3
+  - 1.34
+  - 1.46
+  - 1.62
+  - 1.66
+  - 1.7
+  - 1.74
+  - 1.78
+  - 1.82
+  graded: true
+  limit: +/- 12 nm absolute at every width; +/- 4 nm on the change from 1.06 to 1.82 um
+- quantity: phase-matched signal wavelength of the difference-frequency process
+  definition: 'signal wavelength at which pump, signal and idler are phase matched for a 775 nm pump and 1.26 um width: n_p/775 nm + n_s/L_s - n_i/L_i = 1/475 nm
+    if the idler travels with the pump and the signal against it; search the signal on both sides of 1550 nm, the point where signal and idler are equal'
+  unit: nm
+  basis: measured
+  conditions: energy conservation fixes the idler from pump and signal
+  locator: p.6; Fig. 6b
+  compute_at: 1.26 um width, 775 nm pump
+  graded: true
+  limit: +/- 12 nm absolute; +/- 1.5 nm on the difference to the harmonic process at the same width
+missing:
+- input: film doping (congruent or MgO-doped) and index formula
+  assumption: congruent fit in the repo
+  range: congruent and 5 % MgO-doped fits
+- input: temperature
+  assumption: 25 C
+  range: 20 to 45 C
+- input: true film thickness
+  assumption: 800 nm
+  range: +/- 5 nm
+main_run:
+- fully etched 800 nm film, top width as listed, 75 deg walls, oxide on all sides
+- 'X-cut film, light along Y, so the field of the TE mode lies along Z: extraordinary index'
+- congruent index of the library at 25 C and the library oxide; root of the matching condition to 0.01 nm
+identification: 'Fundamental TE at both wavelengths: largest index with the field mostly in the film plane. Follow it by polarisation and overlap from 1.82 um downwards,
+  and report the TE share at each width.'
+report_only:
+- 5 % MgO-doped index
+- 20 and 45 C
+- film 795 and 805 nm
+- conversion efficiency (not available)
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

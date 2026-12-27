@@ -1,0 +1,60 @@
+{
+ "finished_at": "2026-12-26T14:49:03-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 739.4,
+ "peak_mb": 1926,
+ "hook_used": [
+  "extract f_43",
+  "extract f_authors",
+  "extract f_45",
+  "extract fsr",
+  "extract f_47",
+  "extract pull",
+  "extract mass",
+  "extract g0"
+ ],
+ "notes": [
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.25,
+ "values": {
+  "f_43": {
+   "value": 960.1656868580533
+  },
+  "f_authors": {
+   "value": 960.1656868580533
+  },
+  "f_45": {
+   "value": 918.2608104498854
+  },
+  "fsr": {
+   "value": 4.137604430356125
+  },
+  "f_47": {
+   "value": 879.9838480143658
+  },
+  "pull": {
+   "value": 41.89435279265375
+  },
+  "mass": {
+   "value": 70.60667614903717
+  },
+  "g0": {
+   "value": 14.223377877029412
+  },
+  "ratio_45": {
+   "value": 0.9563566195066884
+  },
+  "ratio_47": {
+   "value": 0.9164916639480565
+  }
+ },
+ "residual_max": 1.3483316161561988e-9
+}

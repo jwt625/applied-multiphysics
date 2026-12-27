@@ -1,0 +1,70 @@
+# Single-layer solenoid of round copper wire, axisymmetric (r, z): inductance. Dimensions from
+# H. L. Curtis, C. Moon, C. M. Sparks, "A determination of the absolute ohm, using an improved self inductor",
+# J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137, doi 10.6028/jres.021.023, p. 404.
+# The winding is one block as thick as the bare wire and as long as turns times pitch, with uniform current around the axis.
+# Assumed: no separate round wires and no helix pitch, relative permeability 1 everywhere (glass form 0.99998 left out),
+# uniform current over the wire (direct current), field zero at the outer boundary, 100 winding radii away.
+schema: amp-spec/0
+id: single-layer-solenoid
+title: Single-layer solenoid, inductance
+description: Coil of 1000 turns, 1 m long and 0.35 m wide, in free space. Inductance from the flux through the winding.
+params:
+  D: {value: 347.68385, unit: mm, description: mean winding diameter}
+  d_w: {value: 0.7201, unit: mm, description: wire diameter}
+  p: {value: 0.9999924, unit: mm, description: winding pitch}
+  N: {value: 1000, unit: '1', description: 'turns (the coil entry must hold the same number)'}
+  I: {value: 1, unit: A, description: current per turn}
+  Rb: {value: 50*D, description: distance to the outer boundary}
+  h_w: {value: d_w, description: mesh size in the winding}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: [Rb, 2*Rb], center: [Rb/2, 0 m]}}
+    - {id: winding, type: rect, settings: {size: [d_w, N*p], center: [D/2, 0 m]}}
+    - {id: air, type: difference, settings: {base: box, tools: [winding], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air']}
+  - {id: copper, ref: materials/copper, override: {mu_r: 1}, select: ['dom:winding']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:winding']
+    settings: {inductance: true}
+    bcs:
+      - {id: coil, type: coil-current, select: ['dom:winding'], settings: {turns: 1000, current: I}}
+      - {id: outer, type: magnetic-insulation, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}
+mesh:
+  size: {hmax: Rb/10}
+  refine:
+    - {select: ['dom:winding'], h: h_w}
+studies:
+  - {id: std, type: stationary, physics: [mf]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: axis, type: cutline, data: sol, from: [0 m, -N*p], to: [0 m, N*p], n: 200}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: L, type: global, expr: mf.L_coil_coil, unit: mH, label: inductance}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: B_axis
+      type: plot1d
+      items:
+        - {id: B_axis_curve, type: linegraph, data: axis, x: z, expr: mf.Bz, unit: mT}
+provenance:
+  values:
+    params.D: {basis: measured, source: 'Curtis 1938, p. 404', date: '2026-12-26'}
+    params.d_w: {basis: measured, source: 'Curtis 1938, p. 404', date: '2026-12-26'}
+    params.p: {basis: measured, source: 'Curtis 1938, p. 404', date: '2026-12-26'}
+    params.N: {basis: measured, source: 'Curtis 1938, p. 404, between turns 50 and 1050', date: '2026-12-26'}
+    params.I: {basis: user, date: '2026-12-26', note: 'the problem is linear, so the inductance does not depend on it'}
+    params.Rb: {basis: user, date: '2026-12-26', note: '100 winding radii'}
+    params.h_w: {basis: user, date: '2026-12-26', note: 'one element across the wire; checked on finer meshes'}
+    physics.mf.bcs.coil.settings.turns: {basis: measured, source: 'Curtis 1938, p. 404', date: '2026-12-26'}
+    materials.air_mat.override.mu_r: {basis: user, date: '2026-12-26', note: 'vacuum value'}
+    materials.copper.override.mu_r: {basis: user, date: '2026-12-26', note: 'non-magnetic'}

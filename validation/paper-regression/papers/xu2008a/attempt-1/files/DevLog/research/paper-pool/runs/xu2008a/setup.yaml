@@ -1,0 +1,95 @@
+# Blind run of Xu 2008. Written before the first solve of the real case.
+schema: amp-repro/0
+id: xu2008a
+title: Silicon ring of 1.5 um radius, spacing of the resonances
+citation: Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008)
+doi: 10.1364/oe.16.004309
+blind: DevLog/research/paper-pool/runs/blind/xu2008a-si-ring-1p5um.yaml
+model: sims/si-ring-tight-bend.yaml
+study: modes
+mode: {rule: {kind: energy-share, domains: ['dom:core']}, where: [{scalar: teFraction, min: 0.5}]}
+hook:
+  file: hook.ts
+  gap: a study cannot search for the wavelength at which a condition on the mode index holds (here a ring resonance), with the material index taken at each wavelength
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.1, converge: [spacing, Q_1000, Q_1500]}
+targets:
+  - {id: spacing, label: 'Spacing from the resonance nearest 1540 nm to the next longer one', unit: nm, extract: {kind: hook}, key: {target: 0}, limit: {rel: 0.03}}
+  - {id: spacing_short, label: 'Spacing to the next shorter resonance', unit: nm, extract: {kind: hook}}
+  - {id: line, label: 'Resonance nearest 1540 nm', unit: nm, extract: {kind: hook}}
+  - {id: order, label: 'Azimuthal order of that resonance', unit: '1', extract: {kind: hook}}
+  - {id: ng, label: 'Group index at 1540 nm, referred to the guide centre', unit: '1', extract: {kind: mode, name: ng}}
+  - {id: n_6000, label: 'Mode index at 1540 nm, radius 6 um (is the mode followed?)', unit: '1', params: {R: 6}, extract: {kind: mode}}
+  - {id: n_3000, label: 'Mode index at 1540 nm, radius 3 um (is the mode followed?)', unit: '1', params: {R: 3}, extract: {kind: mode}}
+  - {id: n_2000, label: 'Mode index at 1540 nm, radius 2 um (is the mode followed?)', unit: '1', params: {R: 2}, extract: {kind: mode}}
+  - {id: n_1500, label: 'Mode index at 1540 nm, radius 1.5 um', unit: '1', extract: {kind: mode}}
+  # radiation loss of the 450 x 250 nm guide at 1546 nm; Q = pi ng / (wavelength x power loss per length) = ng / (4 kappa)
+  - {id: ng_1000, label: 'Group index, radius 1 um', unit: '1', params: {R: 1, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1000, label: 'Imaginary part of the mode index, radius 1 um', unit: '1', params: {R: 1, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1000, label: 'Radiation-limited Q, radius 1 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1000, k: kappa_1000}}, key: {target: 1, at: 1}, limit: {factor: 1.5}, gated: false}
+  - {id: ng_1100, label: 'Group index, radius 1.1 um', unit: '1', params: {R: 1.1, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1100, label: 'Imaginary part of the mode index, radius 1.1 um', unit: '1', params: {R: 1.1, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1100, label: 'Radiation-limited Q, radius 1.1 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1100, k: kappa_1100}}, key: {target: 1, at: 1.1}, limit: {factor: 1.5}, gated: false}
+  - {id: ng_1200, label: 'Group index, radius 1.2 um', unit: '1', params: {R: 1.2, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1200, label: 'Imaginary part of the mode index, radius 1.2 um', unit: '1', params: {R: 1.2, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1200, label: 'Radiation-limited Q, radius 1.2 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1200, k: kappa_1200}}, key: {target: 1, at: 1.2}, limit: {factor: 1.5}, gated: false}
+  - {id: ng_1300, label: 'Group index, radius 1.3 um', unit: '1', params: {R: 1.3, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1300, label: 'Imaginary part of the mode index, radius 1.3 um', unit: '1', params: {R: 1.3, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1300, label: 'Radiation-limited Q, radius 1.3 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1300, k: kappa_1300}}, key: {target: 1, at: 1.3}, limit: {factor: 1.5}, gated: false}
+  - {id: ng_1400, label: 'Group index, radius 1.4 um', unit: '1', params: {R: 1.4, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1400, label: 'Imaginary part of the mode index, radius 1.4 um', unit: '1', params: {R: 1.4, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1400, label: 'Radiation-limited Q, radius 1.4 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1400, k: kappa_1400}}, key: {target: 1, at: 1.4}, limit: {factor: 1.5}, gated: false}
+  - {id: ng_1500, label: 'Group index, radius 1.5 um', unit: '1', params: {R: 1.5, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1500, label: 'Imaginary part of the mode index, radius 1.5 um', unit: '1', params: {R: 1.5, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1500, label: 'Radiation-limited Q, radius 1.5 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1500, k: kappa_1500}}, key: {target: 1, at: 1.5}, limit: {factor: 1.5}, gated: false}
+  - {id: ng_1600, label: 'Group index, radius 1.6 um', unit: '1', params: {R: 1.6, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: ng}}
+  - {id: kappa_1600, label: 'Imaginary part of the mode index, radius 1.6 um', unit: '1', params: {R: 1.6, w_core: 450, cot_wall: 0, lambda0: 1.546}, extract: {kind: mode, name: kappaEff}}
+  - {id: Q_1600, label: 'Radiation-limited Q, radius 1.6 um', unit: '1', extract: {kind: combine, expr: 'g/(4*k)', targets: {g: ng_1600, k: kappa_1600}}, key: {target: 1, at: 1.6}, limit: {factor: 1.5}, gated: false}
+known:
+  # silicon ring between metal walls, no variation along the height; exact values from runs/shared-optics/annulus-check.ts.
+  # The loss of the bent guide against exact leaky modes of a bent slab is tested in packages/physics/test/modes-bend.test.ts.
+  - id: 'spacing, of a ring between metal walls'
+    unit: nm
+    model: &ring
+      schema: amp-spec/0
+      id: metal-wall-ring
+      title: Silicon ring between metal walls
+      params: {R: {value: 1.5, unit: um}, lambda0: {value: 1.54, unit: um}, n_shift: {value: 3.7, unit: '1'}, w_core: {value: 440, unit: nm}, t_core: {value: 50, unit: nm}}
+      geometry: {dim: 2, features: [{id: core, type: rect, settings: {size: [w_core, t_core], center: [0 um, 0 um]}}]}
+      materials: [{id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:core']}]
+      physics: [{id: ewg, type: em-modes, select: ['dom:core'], settings: {order: 2, dispersion: true, bend: {radius: R, x0: 0 um, model: metric}}, bcs: [{id: walls, type: pec, select: ['bnd:core.left', 'bnd:core.right']}]}]
+      mesh: {size: {hmax: 0.015 um}}
+      studies: [{id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 1, neffShift: n_shift}}]
+    extract: {kind: hook}
+    exact: 67.4884614211528
+    limit: {abs: 0.02}
+  - id: 'spacing_short, of a ring between metal walls'
+    unit: nm
+    model: *ring
+    extract: {kind: hook}
+    exact: 61.5715685000107
+    limit: {abs: 0.02}
+  - id: 'line of a ring between metal walls'
+    unit: nm
+    model: *ring
+    extract: {kind: hook}
+    exact: 1549.8063071688873
+    limit: {abs: 0.02}
+vary:
+  targets: [spacing, spacing_short, Q_1500]
+  level: 1
+  changes:
+    - {id: absorbing layer 0.5 um closer, params: {Wo: 1.5}}
+    - {id: absorbing layer 1 um further out, params: {Wo: 3}}
+    - {id: absorbing layer 1.5 um thick, params: {Lp: 1.5}}
+    - {id: absorbing layer twice as strong, set: {physics.ewg.settings.pml.0.strength: 4}}
+    - {id: inner wall 0.2 um closer to the guide, params: {Wi: 0.6}}
+    - {id: oxide 2 um and cladding 1.5 um, params: {Wb: 2, Wt: 1.5}}
+    - {id: cladding index 1.49, set: {materials.PMMA.override: {n: 1.49}}}
+    - {param: R, values: [1.46, 1.48, 1.52, 1.54]}
+simple_formula: Spacing = wavelength^2 / (2 pi R ng) at 1540 nm with the group index of the straight guide from the effective-index method (mean width, vertical walls).
+assumptions:
+  - Radius exactly 1.5 um; width 440 nm at mid-height; PMMA with the index of the oxide; library silicon (Li 1980, 293 K) and oxide.
+  - The oxide and the PMMA continue into absorbing layers; the silicon substrate and the air above the PMMA are left out.
+  - 'Mode: largest share of the field in the core among modes with a TE share of at least 0.5; its index is reported at 6, 3, 2 and 1.5 um radius to show that it is one mode.'
+  - 'Q: guide 450 x 250 nm with vertical walls at 1546 nm; slope of log Q against radius judged by hand, limit 15 %.'
+  - 'Remembered before the first solve, not used: the paper quotes a free spectral range of about 62.5 nm. Nothing remembered for the Q values.'

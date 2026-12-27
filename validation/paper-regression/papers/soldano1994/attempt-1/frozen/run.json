@@ -1,0 +1,148 @@
+{
+ "finished_at": "2026-12-26T15:36:00-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 71,
+ "peak_mb": 1736,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 0.7 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 3.7, kappa 4.5: eps = -6.559999999999999 - j 33.300000000000004); Au (n 0.17999999999999994, kappa 10.2: eps = -104.0076 - j 3.6719999999999984); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 1, kappa 0: eps = 1 - j 0); Au (n 1, kappa 0: eps = 1 - j 0); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)"
+ ],
+ "level": 0.7,
+ "values": {
+  "n_te_clad": {
+   "value": 3.2950625883504805,
+   "mode": {
+    "value": 3.2950625883504805,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.2950625883504805,
+    "next": {
+     "value": 3.279063362353645,
+     "score": 3.279063362353645
+    },
+    "clear": true
+   }
+  },
+  "te_share_te": {
+   "value": 0.999571065185102,
+   "mode": {
+    "value": 3.2950625883504805,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.2950625883504805,
+    "next": {
+     "value": 3.279063362353645,
+     "score": 3.279063362353645
+    },
+    "clear": true
+   }
+  },
+  "loss_te": {
+   "value": 1.412288539438049,
+   "mode": {
+    "value": 3.2950625883504805,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.2950625883504805,
+    "next": {
+     "value": 3.279063362353645,
+     "score": 3.279063362353645
+    },
+    "clear": true
+   }
+  },
+  "n_te_bare": {
+   "value": 3.295052929956614,
+   "mode": {
+    "value": 3.295052929956614,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.295052929956614,
+    "next": {
+     "value": 3.27906334433928,
+     "score": 3.27906334433928
+    },
+    "clear": true
+   }
+  },
+  "n_tm_clad": {
+   "value": 3.2853359611858552,
+   "mode": {
+    "value": 3.2853359611858552,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.2853359611858552,
+    "next": null,
+    "clear": true
+   }
+  },
+  "te_share_tm": {
+   "value": 0.0037740382598166963,
+   "mode": {
+    "value": 3.2853359611858552,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.2853359611858552,
+    "next": null,
+    "clear": true
+   }
+  },
+  "loss_tm": {
+   "value": 0.6674106075399283,
+   "mode": {
+    "value": 3.2853359611858552,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.2853359611858552,
+    "next": null,
+    "clear": true
+   }
+  },
+  "n_tm_bare": {
+   "value": 3.284981804921243,
+   "mode": {
+    "value": 3.284981804921243,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.284981804921243,
+    "next": null,
+    "clear": true
+   }
+  },
+  "length_tm": {
+   "value": 2.1275919002175034
+  },
+  "dn_te": {
+   "value": 0.000009658393866462944
+  },
+  "dn_tm": {
+   "value": 0.00035415626461210437
+  }
+ },
+ "residual_max": 6.084932806654498e-9
+}

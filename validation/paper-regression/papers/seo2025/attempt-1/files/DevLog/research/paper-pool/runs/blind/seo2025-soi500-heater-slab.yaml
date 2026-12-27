@@ -1,0 +1,214 @@
+id: seo2025-soi500-heater-slab
+paper:
+  citation: J. Seo, J. Lee, M. Kim, M.-S. Kwon, Efficient thermo-optic phase shifters for photonic integrated circuits based on 500-nm-thick silicon on insulator,
+    Opt. Express 33(19), 39947 (2025)
+  doi: 10.1364/OE.574838
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: p.39947-39956 (PDF 1-10), Table 1, Fig. 1 and Fig. 8 viewed as images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- heat
+- em-modes
+couplings:
+- heat source -> temperature -> optical mode
+dimension: 2D
+study: stationary, two slab layouts
+geometry:
+- name: silicon thickness
+  value: 500
+  unit: nm
+  kind: designed
+  locator: Table 1; section 2.1
+- name: buried oxide thickness
+  value: 1
+  unit: um
+  kind: designed
+  locator: section 3, p.39952
+- name: rib width
+  value: 800
+  unit: nm
+  kind: designed
+  locator: Fig. 1a
+- name: slab thickness
+  value: 270
+  unit: nm
+  kind: designed
+  locator: Fig. 1a (230 nm etch); the devices have 253 nm, next line
+- name: etch depth
+  value: 247
+  unit: nm
+  kind: measured
+  locator: section 3, p.39952; gives slab 253 nm
+- name: slab width, type 1
+  value: 4
+  unit: um
+  kind: designed
+  locator: section 2.2, p.39952
+- name: gap to remaining silicon, type 1
+  value: 10
+  unit: um
+  kind: designed
+  locator: p.39949
+- name: slab width, type 2
+  value: 20.8
+  unit: um
+  kind: designed
+  locator: p.39952; the silicon joins the rest of the film (gap 0)
+- name: heater width
+  value: 7
+  unit: um
+  kind: designed
+  locator: p.39952
+- name: heater thickness
+  value: 200
+  unit: nm
+  kind: designed
+  locator: p.39949
+- name: oxide between silicon and heater
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.39949
+- name: oxide over heater
+  value: 300
+  unit: nm
+  kind: designed
+  locator: p.39949
+- name: heater length
+  value: 210, 240, 270
+  unit: um
+  kind: designed
+  locator: p.39952
+materials:
+- part: substrate
+  material: silicon
+  properties_given:
+    k: 148 W/m/K
+    locator: Table 1
+  properties_needed:
+  - n
+  - dndT
+  in_repo: true
+- part: rib and slab
+  material: silicon film 500 nm
+  properties_given:
+    k: 110 W/m/K
+    locator: Table 1
+  properties_needed:
+  - n
+  - dndT
+  in_repo: true
+- part: oxide
+  material: SiO2
+  properties_given:
+    k: 1.38 W/m/K
+    locator: Table 1
+  properties_needed:
+  - n
+  - dndT
+  in_repo: true
+- part: heater
+  material: TiW (10/90 by weight)
+  properties_given:
+    k: 11.9 W/m/K
+    locator: Table 1
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: heater cross-section
+  type: volume heat source
+  value: P/(L x 7 um x 200 nm)
+  unit: W/m3
+  source: paper
+  locator: p.39950
+- where: substrate bottom
+  type: temperature
+  value: 300
+  unit: K
+  source: paper
+  locator: p.39950
+- where: oxide top
+  type: convection
+  value: 10
+  unit: W/m2/K
+  source: paper
+  locator: p.39950
+- where: sides
+  type: temperature at the edge of the 700 x 350 um domain
+  value: 300
+  unit: K
+  source: paper
+  locator: p.39950
+fitted_by_authors:
+- none
+missing:
+- input: thermo-optic coefficients
+  assumption: library silicon and thermal oxide
+  range: Si 1.8e-4 to 1.9e-4 1/K
+- input: k of the deposited oxide
+  assumption: 1.38 W/m/K as in the paper
+  range: 1.0 to 1.4
+- input: heat loss into probes
+  assumption: neglected
+  range: N/A
+- input: slab thickness
+  assumption: 253 nm from the measured etch depth
+  range: 270 nm as designed
+targets:
+- quantity: P_pi, type 1 (4 um slab)
+  definition: 'heater power between transmission extremes, one arm heated: pi phase; rows [heater length, power]'
+  unit: um, mW
+  basis: measured
+  conditions: 1550 nm, room temperature; mean of 6 devices per length
+  locator: Table 2
+  compute_at:
+  - 210
+  - 240
+  - 270
+  graded: true
+  limit: 20 %
+- quantity: P_pi, type 2 (full slab)
+  definition: as above
+  unit: um, mW
+  basis: measured
+  conditions: as above
+  locator: Table 2
+  compute_at:
+  - 210
+  - 240
+  - 270
+  graded: true
+  limit: 20 %
+- quantity: ratio P_pi type 2 / type 1
+  definition: quotient at equal length, rows [heater length, ratio]
+  unit: um, 1
+  basis: measured
+  conditions: as above
+  locator: from Table 2
+  compute_at:
+  - 210
+  - 240
+  - 270
+  graded: true
+  limit: 6 %
+main_run:
+- 2D section 700 x 350 um; bottom and sides at 300 K, 10 W/m2/K to 300 K on top; conductivities of the paper
+- 'rib 800 x 500 nm, slab 253 nm; heater 7 um x 200 nm, 1 um above the silicon (preparer: measured from the top of the rib, oxide surface flat), 300 nm oxide over
+  it; 1 um buried oxide'
+- 'type 1: slab 4 um wide, then 10 um oxide gap, then unetched silicon film; type 2: slab over 20.8 um, then unetched film'
+- 'heat per length = P / L; P_pi = 1550 nm x (heat per length) / (2 x change of neff). In 2D the result does not depend on L: compare it with all three lengths'
+identification: Fundamental TE mode at 1550 nm.
+report_only:
+- temperature of the rib and of the heater per W/m
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

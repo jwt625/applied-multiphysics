@@ -1,0 +1,50 @@
+# Copper through-silicon via, axisymmetric (r, z): DC resistance of the fill and barrier, and low-frequency liner
+# capacitance. Source of every input: DevLog/research/paper-pool/K3/ingerly2019-foveros-tsv-rc.yaml and materials/.
+# D, t_ox and t_b are overwritten per case by run.ts (cases.yaml).
+schema: amp-spec/0
+id: ingerly2019-tsv-rc
+title: Copper through-silicon via, resistance and capacitance
+description: Copper cylinder with a tantalum barrier and an oxide liner; end-to-end resistance and liner capacitance to grounded silicon.
+params:
+  D: {value: 9, unit: um, description: "via (hole) diameter"}
+  L: {value: 75, unit: um, description: "via length"}
+  t_ox: {value: 0.511, unit: um, description: "liner thickness, calibrated to 135 fF at 9 um"}
+  t_b: {value: 0.11, unit: um, description: "barrier thickness"}
+  r_h: {value: "D/2", description: "hole radius"}
+  r_i: {value: "D/2 - t_ox", description: "liner inner radius"}
+  r_cu: {value: "D/2 - t_ox - t_b", description: "copper radius"}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: cu, type: rect, settings: {size: ["r_cu", "L"], center: ["r_cu/2", "L/2"]}}
+    - {id: bar, type: rect, settings: {size: ["t_b", "L"], center: ["r_cu + t_b/2", "L/2"]}}
+    - {id: liner, type: rect, settings: {size: ["t_ox", "L"], center: ["r_i + t_ox/2", "L/2"]}}
+materials:
+  - {id: copper, ref: materials/copper, T: {value: 300, unit: K}, select: ["dom:cu"]}
+  - {id: tantalum, ref: materials/tantalum-film, select: ["dom:bar"]}
+  - {id: oxide, ref: materials/sio2-thermal-oxide, select: ["dom:liner"]}
+physics:
+  - id: ec
+    type: currents
+    select: ["dom:cu", "dom:bar"]
+    bcs:
+      - {id: bottom, type: ground, select: ["bnd:cu.bottom", "bnd:bar.bottom"]}
+      - {id: via, type: terminal, select: ["bnd:cu.top", "bnd:bar.top"], settings: {V: {value: 1, unit: V}}}
+      - {id: wall, type: insulation, select: ["bnd:bar.right"]}
+  - id: es
+    type: electrostatics
+    select: ["dom:liner"]
+    bcs:
+      - {id: metal, type: terminal, select: ["bnd:liner.left"]}
+      - {id: silicon, type: ground, select: ["bnd:liner.right"]}
+mesh:
+  size: {hmax: {value: 0.5, unit: um}}
+studies:
+  - {id: std_r, type: stationary, physics: [ec]}
+  - {id: std_c, type: stationary, physics: [es]}
+assumptions:
+  - {text: "Quoted diameter is the hole; constant liner thickness along the depth and for all diameters", paths: [params.D, params.t_ox]}
+  - {text: "Silicon side of the liner is an equipotential (accumulation, low frequency); no end fringing", paths: [physics.es.bcs]}
+  - {text: "Plated copper has the annealed bulk resistivity; room temperature taken as 300 K; both ends are equipotentials (no contacts, no spreading)", paths: [materials.copper, physics.ec.bcs]}
+  - {text: "Barrier is sputtered tantalum, 0.11 um, library default film; the paper does not state its thickness", paths: [params.t_b, materials.tantalum]}

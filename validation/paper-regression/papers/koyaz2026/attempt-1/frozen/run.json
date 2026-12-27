@@ -1,0 +1,151 @@
+{
+ "finished_at": "2026-12-26T14:36:10-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 14,
+ "solve_seconds": 73.6,
+ "peak_mb": 541,
+ "hook_used": [
+  "edit",
+  "extract pump_1060",
+  "extract te_1060",
+  "extract pump_1140",
+  "extract te_1140",
+  "extract pump_1180",
+  "extract te_1180",
+  "extract pump_1220",
+  "extract te_1220",
+  "extract pump_1260",
+  "extract te_1260",
+  "extract signal",
+  "extract pump_1300",
+  "extract te_1300",
+  "extract pump_1340",
+  "extract te_1340",
+  "extract pump_1460",
+  "extract te_1460",
+  "extract pump_1620",
+  "extract te_1620",
+  "extract pump_1660",
+  "extract te_1660",
+  "extract pump_1700",
+  "extract te_1700",
+  "extract pump_1740",
+  "extract te_1740",
+  "extract pump_1780",
+  "extract te_1780",
+  "extract pump_1820",
+  "extract te_1820"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.LN.dn_dlambda.perp: -70503.04107192317 1/m from materials/linbo3-congruent n (perp) at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.LN.dn_dlambda.par: -60640.07194606091 1/m from materials/linbo3-congruent n (par) at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.SiO2.dn_dlambda: -12629.398520314084 1/m from materials/sio2-thermal-oxide n at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.2362967225511574, n.par 2.159140321285541, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)"
+ ],
+ "level": 0.5,
+ "values": {
+  "pump_1060": {
+   "value": 1969.8122491314114
+  },
+  "te_1060": {
+   "value": 0.9855249091282764
+  },
+  "pump_1140": {
+   "value": 1972.7039929822045
+  },
+  "te_1140": {
+   "value": 0.9654961485019344
+  },
+  "pump_1180": {
+   "value": 1974.0511072265351
+  },
+  "te_1180": {
+   "value": 0.9287870572164905
+  },
+  "pump_1220": {
+   "value": 1975.4866432624171
+  },
+  "te_1220": {
+   "value": 0.7881933406624547
+  },
+  "pump_1260": {
+   "value": 1975.0865148261282
+  },
+  "te_1260": {
+   "value": 0.6947949218216872
+  },
+  "signal": {
+   "value": 1978.598590092506
+  },
+  "pump_1300": {
+   "value": 1976.538736485116
+  },
+  "te_1300": {
+   "value": 0.9204326400940198
+  },
+  "pump_1340": {
+   "value": 1977.6018478608437
+  },
+  "te_1340": {
+   "value": 0.9705193881528965
+  },
+  "pump_1460": {
+   "value": 1980.1108622227896
+  },
+  "te_1460": {
+   "value": 0.9948859568250968
+  },
+  "pump_1620": {
+   "value": 1982.667904885681
+  },
+  "te_1620": {
+   "value": 0.9985782254915407
+  },
+  "pump_1660": {
+   "value": 1983.208443223068
+  },
+  "te_1660": {
+   "value": 0.9988715159971022
+  },
+  "pump_1700": {
+   "value": 1983.716437243147
+  },
+  "te_1700": {
+   "value": 0.9990818523965492
+  },
+  "pump_1740": {
+   "value": 1984.1945561241014
+  },
+  "te_1740": {
+   "value": 0.9992366551724708
+  },
+  "pump_1780": {
+   "value": 1984.645147608907
+  },
+  "te_1780": {
+   "value": 0.9993529994607083
+  },
+  "pump_1820": {
+   "value": 1985.0703483969103
+  },
+  "te_1820": {
+   "value": 0.9994421055059889
+  },
+  "pump_change": {
+   "value": 15.258099265498908
+  },
+  "signal_minus_pump": {
+   "value": 3.5120752663773755
+  }
+ },
+ "residual_max": 5.321248062194246e-8
+}

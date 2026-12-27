@@ -1,0 +1,82 @@
+{
+ "finished_at": "2026-12-26T16:27:27-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 29.2,
+ "peak_mb": 1538,
+ "hook_used": [
+  "edit"
+ ],
+ "notes": [
+  "mesh: hFactor 0.48 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'stack' (4 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.52 deg (below 5 deg) in a cell 11.9 um wide and 100 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.29 deg (below 5 deg) in a cell 11.9 um wide and 250 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 2.57 deg (below 5 deg) in a cell 11.9 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency"
+ ],
+ "level": 0.48,
+ "values": {
+  "f1": {
+   "value": 11.951460319337567,
+   "mode": {
+    "value": 11951.460319337568,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": 0.9999580240617327,
+    "next": {
+     "value": 75307.01868161019,
+     "score": 0.0000032457993155260495
+    },
+    "clear": true
+   }
+  },
+  "f2": {
+   "value": 75.30701868161019,
+   "mode": {
+    "value": 75307.01868161019,
+    "unit": "Hz",
+    "numbers": [
+     1
+    ],
+    "score": 0.998311468934925,
+    "next": {
+     "value": 11951.460319337568,
+     "score": 0.0013837447788447913
+    },
+    "clear": true
+   }
+  },
+  "f3": {
+   "value": 211.54381822750835,
+   "mode": {
+    "value": 211543.81822750837,
+    "unit": "Hz",
+    "numbers": [
+     2
+    ],
+    "score": 0.9973732293764561,
+    "next": {
+     "value": 75307.01868161019,
+     "score": 0.0009671241243315641
+    },
+    "clear": true
+   }
+  },
+  "r21": {
+   "value": 6.301072560962511
+  },
+  "r31": {
+   "value": 17.700248553327715
+  }
+ },
+ "residual_max": 0.00004134876755219547
+}

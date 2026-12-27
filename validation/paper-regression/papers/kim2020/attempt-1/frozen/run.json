@@ -1,0 +1,71 @@
+{
+ "finished_at": "2026-12-26T15:22:18-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 6.9,
+ "peak_mb": 497,
+ "hook_used": [
+  "edit",
+  "extract mag_100",
+  "extract mag_200",
+  "extract mag_500",
+  "extract mag_1000",
+  "extract mag_2000",
+  "extract lag_100",
+  "extract lag_200",
+  "extract lag_1000",
+  "extract lag_2000",
+  "extract lag_500_sine",
+  "extract D",
+  "extract Ppi"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "values": {
+  "mag_100": {
+   "value": -3.3248179533146556
+  },
+  "mag_200": {
+   "value": -6.706249195700875
+  },
+  "mag_500": {
+   "value": -12.751039148623281
+  },
+  "mag_1000": {
+   "value": -18.67092045753385
+  },
+  "mag_2000": {
+   "value": -26.41899153956939
+  },
+  "lag_100": {
+   "value": 44.75991640449028
+  },
+  "lag_200": {
+   "value": 62.779810897177526
+  },
+  "lag_1000": {
+   "value": 117.75231443606584
+  },
+  "lag_2000": {
+   "value": 156.2119656184363
+  },
+  "lag_500_sine": {
+   "value": 99.87275054112551
+  },
+  "D": {
+   "value": 0.051615988363898274
+  },
+  "Ppi": {
+   "value": 1.6938998138990726
+  }
+ },
+ "residual_max": null
+}

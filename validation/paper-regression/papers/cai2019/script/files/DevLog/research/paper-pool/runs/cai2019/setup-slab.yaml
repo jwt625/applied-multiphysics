@@ -1,0 +1,45 @@
+# Known-answer case: substrate / oxide / film / air, uniform along one transverse axis, light along z.
+# Layers stacked along y (absorbing layers act on y). run.ts swaps x and y for the stack along x.
+schema: amp-spec/0
+id: cai2019-slab-check
+title: Leaky slab with an exact solution
+description: Uniform film on oxide on a high-index substrate; the leaky mode is known exactly.
+params:
+  t_film: {value: 500, unit: nm, description: film thickness}
+  t_box: {value: 1, unit: um, description: oxide thickness}
+  Wx: {value: 0.1, unit: um, description: strip width}
+  Wt: {value: 1.5, unit: um, description: top of the air region}
+  Ws: {value: 0.8, unit: um, description: substrate depth above the bottom layer}
+  Lp: {value: 1.5, unit: um, description: bottom absorbing layer}
+  Lt: {value: 1, unit: um, description: top absorbing layer}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: film, type: rect, settings: {size: ["Wx", "t_film"], center: ["Wx/2", "t_film/2"]}}
+    - {id: air, type: rect, settings: {size: ["Wx", "Wt - t_film"], center: ["Wx/2", "(Wt + t_film)/2"]}}
+    - {id: pt, type: rect, settings: {size: ["Wx", "Lt"], center: ["Wx/2", "Wt + Lt/2"]}}
+    - {id: box, type: rect, settings: {size: ["Wx", "t_box"], center: ["Wx/2", "-t_box/2"]}}
+    - {id: sub, type: rect, settings: {size: ["Wx", "Ws"], center: ["Wx/2", "-t_box - Ws/2"]}}
+    - {id: pb, type: rect, settings: {size: ["Wx", "Lp"], center: ["Wx/2", "-t_box - Ws - Lp/2"]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ["dom:film", "dom:sub", "dom:pb"]}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, select: ["dom:box"]}
+  - {id: Air, ref: materials/air, select: ["dom:air", "dom:pt"]}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ["dom:film", "dom:air", "dom:pt", "dom:box", "dom:sub", "dom:pb"]
+    settings:
+      order: 2
+      crystals: [{material: LN, cut: y, propagation: z}]
+      pml: [{select: ["dom:pt", "dom:pb"], strength: 3, power: 2}]
+    bcs:
+      - {id: ends, type: pec, select: ["bnd:pt.top", "bnd:pb.bottom"]}
+      - {id: sides, type: pec, select: ["bnd:film.left", "bnd:air.left", "bnd:pt.left", "bnd:box.left", "bnd:sub.left", "bnd:pb.left", "bnd:film.right", "bnd:air.right", "bnd:pt.right", "bnd:box.right", "bnd:sub.right", "bnd:pb.right"]}
+mesh:
+  size: {hmax: "0.1 um", grading: 0.3}
+  refine:
+    - {select: ["dom:film"], h: "0.05 um"}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: "lambda0", nModes: 4, neffShift: 1.9}}

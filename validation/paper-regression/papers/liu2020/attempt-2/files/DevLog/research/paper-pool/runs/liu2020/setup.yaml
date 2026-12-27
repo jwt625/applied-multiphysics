@@ -1,0 +1,58 @@
+# Blind run of Liu 2021 (pool id liu2020). Written before the first solve of the real beam. Half of the beam with a mirror plane along it.
+# A mode is chosen by its overlap with the shape of a clamped-free beam with 0, 1 or 2 zero crossings, not by its number.
+schema: amp-repro/0
+id: liu2020
+title: Layered silicon cantilever with an end plate, first three bending resonances
+citation: Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021)
+doi: 10.3390/s21010087
+blind: DevLog/research/paper-pool/runs/blind/liu2020-aln-cantilever.yaml
+model: sims/layered-cantilever-bending.yaml
+study: modes
+params: {h: 30}
+hook:
+  file: hook.ts
+  gap: The mesh levels of the command do not scale the number of slices through an extruded layer unless the level is a power of 1/2, which needs more than 2 GB here.
+mesh: {levels: [1, 0.7, 0.48], limit_pct: 0.1, converge: [f1, f2, f3]}
+targets:
+  - {id: f1, label: 'Bending resonance 1 out of the plane', unit: kHz, mode: {rule: {kind: pattern, pattern: {z: '(exp(1.8751040687*(x + uc)/(L + uc)) + exp(-1.8751040687*(x + uc)/(L + uc)))/2 - cos(1.8751040687*(x + uc)/(L + uc)) - 0.734095513751*((exp(1.8751040687*(x + uc)/(L + uc)) - exp(-1.8751040687*(x + uc)/(L + uc)))/2 - sin(1.8751040687*(x + uc)/(L + uc)))'}}}, extract: {kind: mode}, key: {target: 1, at: mode 1}, limit: {rel: 0.05}, gated: false, simple: 12.1638}
+  - {id: f2, label: 'Bending resonance 2 out of the plane', unit: kHz, mode: {rule: {kind: pattern, pattern: {z: '(exp(4.694091133*(x + uc)/(L + uc)) + exp(-4.694091133*(x + uc)/(L + uc)))/2 - cos(4.694091133*(x + uc)/(L + uc)) - 1.018467318758*((exp(4.694091133*(x + uc)/(L + uc)) - exp(-4.694091133*(x + uc)/(L + uc)))/2 - sin(4.694091133*(x + uc)/(L + uc)))'}}}, extract: {kind: mode}, key: {target: 1, at: mode 2}, limit: {rel: 0.05}, gated: false, simple: 76.2295}
+  - {id: f3, label: 'Bending resonance 3 out of the plane', unit: kHz, mode: {rule: {kind: pattern, pattern: {z: '(exp(7.8547574382*(x + uc)/(L + uc)) + exp(-7.8547574382*(x + uc)/(L + uc)))/2 - cos(7.8547574382*(x + uc)/(L + uc)) - 0.999224496517*((exp(7.8547574382*(x + uc)/(L + uc)) - exp(-7.8547574382*(x + uc)/(L + uc)))/2 - sin(7.8547574382*(x + uc)/(L + uc)))'}}}, extract: {kind: mode}, key: {target: 1, at: mode 3}, limit: {rel: 0.05}, gated: false, simple: 213.445}
+  - {id: r21, label: 'Second over first bending resonance', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f2, b: f1}}, key: {target: 0, at: f2/f1}, limit: {rel: 0.015}, simple: 6.266893}
+  - {id: r31, label: 'Third over first bending resonance', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f3, b: f1}}, key: {target: 0, at: f3/f1}, limit: {rel: 0.015}, simple: 17.54748}
+known:
+  - id: uniform beam with Poisson ratio 0, bending mode 1, against the thin-beam formula
+    unit: kHz
+    params: {t_si: 10, w_ox: 70, w_aln: 70, w_al: 70, wp: 70, Lf: 1100, E_si: 160, E_ox: 160, E_aln: 160, E_al: 160, nu_si: 0, nu_ox: 0, nu_aln: 0, nu_al: 0, rho_si: 2320, rho_ox: 2320, rho_aln: 2320, rho_al: 2320}
+    mode: {rule: {kind: pattern, pattern: {z: '(exp(1.8751040687*(x + uc)/(L + uc)) + exp(-1.8751040687*(x + uc)/(L + uc)))/2 - cos(1.8751040687*(x + uc)/(L + uc)) - 0.734095513751*((exp(1.8751040687*(x + uc)/(L + uc)) - exp(-1.8751040687*(x + uc)/(L + uc)))/2 - sin(1.8751040687*(x + uc)/(L + uc)))'}}}
+    extract: {kind: mode}
+    exact: 1.8751040687^2/(2*pi*L^2)*sqrt(E_si*(t_si + t_ox + t_aln + t_al)^2/12/rho_si)
+    limit: {rel: 0.002}
+  - id: uniform beam with Poisson ratio 0, bending mode 2, against the thin-beam formula
+    unit: kHz
+    params: {t_si: 10, w_ox: 70, w_aln: 70, w_al: 70, wp: 70, Lf: 1100, E_si: 160, E_ox: 160, E_aln: 160, E_al: 160, nu_si: 0, nu_ox: 0, nu_aln: 0, nu_al: 0, rho_si: 2320, rho_ox: 2320, rho_aln: 2320, rho_al: 2320}
+    mode: {rule: {kind: pattern, pattern: {z: '(exp(4.694091133*(x + uc)/(L + uc)) + exp(-4.694091133*(x + uc)/(L + uc)))/2 - cos(4.694091133*(x + uc)/(L + uc)) - 1.018467318758*((exp(4.694091133*(x + uc)/(L + uc)) - exp(-4.694091133*(x + uc)/(L + uc)))/2 - sin(4.694091133*(x + uc)/(L + uc)))'}}}
+    extract: {kind: mode}
+    exact: 4.6940911330^2/(2*pi*L^2)*sqrt(E_si*(t_si + t_ox + t_aln + t_al)^2/12/rho_si)
+    limit: {rel: 0.002}
+  - id: uniform beam with Poisson ratio 0, bending mode 3, against the thin-beam formula
+    unit: kHz
+    params: {t_si: 10, w_ox: 70, w_aln: 70, w_al: 70, wp: 70, Lf: 1100, E_si: 160, E_ox: 160, E_aln: 160, E_al: 160, nu_si: 0, nu_ox: 0, nu_aln: 0, nu_al: 0, rho_si: 2320, rho_ox: 2320, rho_aln: 2320, rho_al: 2320}
+    mode: {rule: {kind: pattern, pattern: {z: '(exp(7.8547574382*(x + uc)/(L + uc)) + exp(-7.8547574382*(x + uc)/(L + uc)))/2 - cos(7.8547574382*(x + uc)/(L + uc)) - 0.999224496517*((exp(7.8547574382*(x + uc)/(L + uc)) - exp(-7.8547574382*(x + uc)/(L + uc)))/2 - sin(7.8547574382*(x + uc)/(L + uc)))'}}}
+    extract: {kind: mode}
+    exact: 7.8547574382^2/(2*pi*L^2)*sqrt(E_si*(t_si + t_ox + t_aln + t_al)^2/12/rho_si)
+    limit: {rel: 0.002}
+vary:
+  targets: [f1, f2, f3, r21, r31]
+  level: 0.7
+  changes:
+    - {id: no end plate, params: {wp: 70, Lf: 1100}}
+    - {id: plate 80 um, params: {wp: 80, Lp: 80, Lf: 1020}}
+    - {id: plate 100 um, params: {wp: 100, Lp: 100, Lf: 1000}}
+    - {param: t_si, values: [9.5, 10.5]}
+    - {param: uc, values: [10]}
+    - {id: element size 20 um, params: {h: 20}}
+simple_formula: Uniform layered beam 1100 um long without the plate, Euler-Bernoulli with the neutral axis of the layered section (simple.py). Its ratios are 6.267 and 17.55 for any uniform beam, so the graded ratios test inputs, not the solver.
+assumptions:
+  - plate at the free end 90 x 90 um, bare silicon, read from a photograph; the three films end 1010 um from the root
+  - ideal clamp, isotropic constants as printed, one metal strip 30 um wide, no chromium, no piezoelectric effect, no initial stress, vacuum
+  - no published value of this paper was remembered by the runner

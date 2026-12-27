@@ -1,0 +1,148 @@
+{
+ "finished_at": "2026-12-26T15:36:56-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 12,
+ "solve_seconds": 125.1,
+ "peak_mb": 1736,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 1.5 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 3.7, kappa 4.5: eps = -6.559999999999999 - j 33.300000000000004); Au (n 0.17999999999999994, kappa 10.2: eps = -104.0076 - j 3.6719999999999984); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 1, kappa 0: eps = 1 - j 0); Au (n 1, kappa 0: eps = 1 - j 0); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "mesh: hFactor 0.7 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested"
+ ],
+ "limit_pct": 2,
+ "targets": [
+  {
+   "id": "loss_te",
+   "unit": "dB/cm",
+   "levels": [
+    1.5,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    86350,
+    179610,
+    352376
+   ],
+   "values": [
+    1.414319041263614,
+    1.4125219410756085,
+    1.412288539438049
+   ],
+   "last_change_pct": -0.016523753066921554,
+   "last_change": -0.0002334016375593606,
+   "limit_abs": null,
+   "order": 4.926649402586431,
+   "extrapolated": 1.412239876151727,
+   "pass": true
+  },
+  {
+   "id": "loss_tm",
+   "unit": "dB/cm",
+   "levels": [
+    1.5,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    86350,
+    179610,
+    352376
+   ],
+   "values": [
+    0.6676927206773284,
+    0.6674717139642985,
+    0.6674106075399283
+   ],
+   "last_change_pct": -0.009154908454056532,
+   "last_change": -0.0000611064243701831,
+   "limit_abs": null,
+   "order": 3.001301023876901,
+   "extrapolated": 0.6673787282297798,
+   "pass": true
+  },
+  {
+   "id": "length_tm",
+   "unit": "mm",
+   "levels": [
+    1.5,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    86350,
+    179610,
+    352376
+   ],
+   "values": [
+    2.126983123180322,
+    2.1275243851032655,
+    2.1275919002175034
+   ],
+   "last_change_pct": 0.0031734120046200687,
+   "last_change": 0.00006751511423797041,
+   "limit_abs": null,
+   "order": 5.028922991478754,
+   "extrapolated": 2.127605371987626,
+   "pass": true
+  },
+  {
+   "id": "dn_te",
+   "unit": "1",
+   "levels": [
+    1.5,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    86350,
+    179610,
+    352376
+   ],
+   "values": [
+    0.00000967338720148092,
+    0.000009660486244289501,
+    0.000009658393866462944
+   ],
+   "last_change_pct": -0.021659135716833866,
+   "last_change": -2.0923778265569126e-9,
+   "limit_abs": null,
+   "order": 4.362918736414943,
+   "extrapolated": 0.000009657834482771841,
+   "pass": true
+  },
+  {
+   "id": "dn_tm",
+   "unit": "1",
+   "levels": [
+    1.5,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    86350,
+    179610,
+    352376
+   ],
+   "values": [
+    0.0003542576298740663,
+    0.00035416750344952064,
+    0.00035415626461210437
+   ],
+   "last_change_pct": -0.003173311302362425,
+   "last_change": -1.1238837416271963e-8,
+   "limit_abs": null,
+   "order": 5.029647551549233,
+   "extrapolated": 0.00035415402274214326,
+   "pass": true
+  }
+ ]
+}

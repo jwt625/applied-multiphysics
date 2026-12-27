@@ -1,0 +1,175 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T16:12:33-08:00",
+ "setup": "DevLog/research/paper-pool/runs/spinner1958/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/spinner1958/setup.yaml": "46ad218678ac9e97cb892d70f112817c5cf98f3d25f66cb9af5a0cbd7c531db9",
+  "DevLog/research/paper-pool/runs/blind/spinner1958-torsion-bars.yaml": "96864bb4cf95055246818829dcf7675f3381dd8d5ff7c6556bff29048dfaab50",
+  "sims/steel-bar-rectangular.yaml": "1298b66872ce0c13ed8566a60c3874b7f2e10f9acd51bafe91433628cd6167e6"
+ },
+ "limits": {
+  "t2_1": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_1p237": {
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true
+  },
+  "t2_1p237": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_1p65": {
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true
+  },
+  "t2_1p65": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_1p98": {
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true
+  },
+  "t2_1p98": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_2p198": {
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true
+  },
+  "t2_2p198": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_2p473": {
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true
+  },
+  "t2_2p473": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_2p827": {
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true
+  },
+  "t2_2p827": {
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true
+  },
+  "t1_3p298": {
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true
+  },
+  "t2_3p298": {
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true
+  },
+  "t1_3p957": {
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true
+  },
+  "t2_3p957": {
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true
+  },
+  "t1_4p938": {
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true
+  },
+  "t2_4p938": {
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true
+  },
+  "t1_6p586": {
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true
+  },
+  "t2_6p586": {
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true
+  },
+  "t1_9p908": {
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true
+  },
+  "t2_9p908": {
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "4e8b2ab1258f57c1409cc100d26a06610784789daccaa8dae6e21c109607c75e",
+ "mesh_limit_pct": 0.03,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "square bar, shear vibration of the section with free faces (Lame), two half waves per edge",
+   "unit": "Hz",
+   "exact": 145627.7172661831,
+   "simulated": 145634.40813837835,
+   "error_pct": 0.004594504618249395,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

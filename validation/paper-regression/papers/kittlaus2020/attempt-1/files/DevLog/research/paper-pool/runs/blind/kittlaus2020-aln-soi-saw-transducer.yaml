@@ -1,0 +1,204 @@
+id: kittlaus2020-aln-soi-saw-transducer
+engine:
+  readiness: now
+  missing:
+  - AlN stiffness, piezoelectric and permittivity rows in materials/ (inputs can be overrides)
+  - 'periodic or absorbing elastic boundaries: use a half-wavelength cell with symmetry sides and a deep substrate instead'
+  - 'gap for S11 depth and acousto-optic efficiency: no frequency-domain piezoelectric response, no photoelastic overlap for a 2D guided mode'
+  closest_sim: sims/ln-fbar-2d.yaml
+paper:
+  citation: E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity
+    in silicon photonics, Nature Photonics (published online 2020-11-02); read as arXiv 2004.01270 with its supplement
+  doi: 10.1038/s41566-020-00711-9
+  access: open
+  licence: arXiv non-exclusive distribution licence (preprint held)
+  pdf: local
+  pages_read: PDF pp. 2-9 and 13-20
+physics:
+- linear elasticity
+- electrostatics
+- optical waveguide modes
+couplings:
+- piezoelectric (AlN) -> surface acoustic wave
+- acoustic wavevector -> phase matching between two optical modes
+dimension: 2D
+study: eigen (electrode pitch 500 to 1500 nm); parametric (optical wavelength)
+geometry:
+- name: AlN thickness
+  value: 600
+  unit: nm
+  kind: designed
+  locator: p.2; supplement p.7 (PDF p.19)
+- name: upper oxide thickness
+  value: 700
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: silicon layer thickness
+  value: 220
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.2
+- name: aluminium finger thickness
+  value: 50
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: finger width
+  value: half the pitch
+  unit: '1'
+  kind: designed
+  locator: supplement p.3-4 (375 nm for 750 nm pitch)
+- name: electrode pitch
+  value:
+  - 500
+  - 750
+  - 900
+  - 1000
+  - 1250
+  - 1500
+  unit: nm
+  kind: designed
+  locator: Fig. 2c, p.4; acoustic wavelength is twice the pitch
+- name: ridge etch depth
+  value: 90
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: ridge width for mode conversion
+  value: 1500
+  unit: nm
+  kind: designed
+  locator: p.7
+materials:
+- part: piezoelectric film
+  material: AlN, polycrystalline, c-axis normal
+  properties_given:
+    choice: 'tsubouchi1985, the only complete film set in materials/observations/aln.csv: C11 345, C12 125, C13 120, C33 395, C44 118, C66 110 GPa; e15 -0.48, e31
+      -0.58, e33 1.55 C/m2; eps 9.04 across and 10.73 along the axis; 3260 kg/m3'
+  properties_needed:
+  - C
+  - e_piezo
+  - eps_r
+  - rho
+  in_repo: optical index only
+- part: claddings
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  - n
+  in_repo: yes, but density only in fused-silica (N/A in sio2-thermal-oxide)
+- part: device layer and substrate
+  material: Si
+  properties_given:
+    n: 3.48 (p.2)
+  properties_needed:
+  - C
+  - rho
+  - n
+  in_repo: true
+- part: fingers
+  material: Al
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: true
+boundary_conditions:
+- where: vertical planes through neighbouring finger centres
+  type: symmetry (zero normal displacement)
+  value: 0
+  unit: m
+  source: assumed
+  locator: standing wave of an unweighted uniform transducer
+- where: top surface
+  type: traction free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: Fig. 1a, p.3
+- where: fingers
+  type: alternate electrodes; all grounded for the short-circuit eigenproblem
+  value: 0
+  unit: V
+  source: paper
+  locator: Fig. 1a, p.3
+- where: substrate bottom
+  type: fixed, at least five acoustic wavelengths deep
+  value: 0
+  unit: m
+  source: assumed
+  locator: check insensitivity to depth
+fitted_by_authors:
+- Circuit elements of the transducer (series resistance, inductance, capacitance). Acoustic frequencies and phase-matching wavelengths are not fitted.
+targets:
+- quantity: acoustic resonance frequencies versus pitch
+  definition: 'dips of the electrical reflection of the transducer; in the model: short-circuit eigenfrequencies of the half-wavelength cell'
+  unit: '[nm, GHz]'
+  basis: measured
+  conditions: room temperature assumed
+  locator: Fig. 2c, p.4; Fig. 3e, p.5
+  compute_at: 'pitch 1500, 1250, 1000, 900, 750, 500 nm; number of measured dips compared: 2, 2, 3, 2, 3, 3'
+  graded: true
+  limit: 4 % on each frequency
+- quantity: phase-matched optical wavelength versus transducer angle
+  definition: wavelength L at which the index difference of the two lowest TE modes of the ridge equals L sin(angle) / (2 x 747.5 nm)
+  unit: '[deg, nm]'
+  basis: measured
+  conditions: 1500 nm wide ridge, pitch 747.5 nm
+  locator: supplement Fig. 4d (PDF p.20); p.7
+  compute_at: transducer angle 6.02, 6.15, 6.30, 6.36, 6.49 deg
+  graded: false
+  limit: context only
+- quantity: electromechanical coupling of the strongest mode
+  definition: K squared from the fitted radiation conductance
+  unit: '%'
+  basis: derived
+  conditions: 750 nm pitch, the mode with the largest coupling
+  locator: supplement p.4 (PDF p.16)
+  compute_at: pitch 750 nm, mode with the largest K2
+  graded: false
+  limit: '40 %, secondary: the measured value comes from a circuit model'
+missing:
+- input: AlN film constants
+  assumption: published wurtzite AlN set
+  range: stiffness +/- 5 %
+- input: in-plane silicon direction
+  assumption: propagation along <110>
+  range: <100> or <110>
+- input: annealed PECVD oxide stiffness
+  assumption: thermal oxide
+  range: +/- 5 %
+- input: AlN and oxide thickness errors
+  assumption: nominal
+  range: not stated
+main_run:
+- cell between the centres of two neighbouring fingers, normal displacement zero on both sides, both half fingers grounded; stack AlN / 700 nm oxide / 220 nm Si /
+  2 um oxide / Si substrate at least five wavelengths deep, bottom fixed
+- oxide with the library elastic values of thermal oxide and the density of fused silica; silicon cubic, propagation along <110>; fingers aluminium 50 nm
+- open-circuit repeat with floating fingers, coupling K2 = (f_open^2 - f_short^2) / f_open^2
+identification: Keep modes with phase speed 2 x pitch x f below the silicon shear speed with vertical polarisation, sqrt(C44/density), and at least half of the kinetic
+  energy above the substrate (preparer). Rank them by K2, keep as many as the number of measured dips for that pitch, sort by frequency and compare in this order.
+  Never match by nearest frequency. If fewer modes than measured dips pass the rule, the missing ones count as failed.
+report_only:
+- optical target
+- K2 of the strongest mode
+- silicon along <100>
+- AlN stiffness +/-5 %, oxide stiffness +/-5 %
+- all kept modes with their K2
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

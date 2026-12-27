@@ -1,0 +1,190 @@
+id: wendel2019-niobium-line-on-rutile
+paper:
+  citation: L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, "Microwave probing of bulk dielectrics
+    using superconducting coplanar resonators in distant-flip-chip geometry" (2019)
+  doi: 10.1063/1.5139986
+  access: open preprint, arXiv:1911.10518v1
+  licence: N/A in the manifest; numbers only
+  pdf: local
+  pages_read: all 5; 1, 3 and 4 also as page images, Fig. 1c at its full resolution
+engine:
+  readiness: now
+  missing:
+  - penetration of the field into the superconductor is not included; the graded value is corrected for it by the authors
+  closest_sim: sims/cpw-sapphire.yaml
+  note: The electrostatic cross-section accepts a uniaxial permittivity with a crystal direction. One section per line direction gives capacitance and inductance
+    per length; a line formula along the path gives the frequency.
+physics:
+- electrostatics
+- transmission line
+couplings: []
+dimension: 2D cross-sections joined by a line formula
+study: stationary sections, then the first resonance of the path
+geometry:
+- name: resonator length
+  value: 11533
+  unit: um
+  kind: designed
+  locator: captions of Figs. 3 and 4
+- name: centre conductor width
+  value: 120
+  unit: um
+  kind: designed
+  locator: p.3
+- name: gap
+  value: 50
+  unit: um
+  kind: designed
+  locator: p.3
+- name: crystal thickness
+  value: 300 to 500
+  unit: um
+  kind: designed
+  locator: p.5, all samples together
+- name: distance to the feed line chip
+  value: 40
+  unit: um
+  kind: designed
+  locator: Fig. 4
+- name: coupling length
+  value: 800
+  unit: um
+  kind: designed
+  locator: Fig. 4
+- name: 'path from the end far from the feed line: straight 1'
+  value: 3.29
+  unit: mm
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.05
+- name: half circle, centre-line radius
+  value: 0.3
+  unit: mm
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.01; all four bends agree
+- name: straight 2 (back)
+  value: 3.28
+  unit: mm
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.05
+- name: half circle, then straight 3
+  value: 1.03
+  unit: mm
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.05
+- name: quarter circle, then straight across
+  value: 0.62
+  unit: mm
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.05
+- name: quarter circle, then coupling straight to the strip end
+  value: 0.5
+  unit: mm
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.05
+- name: 'share of length: along the long straights, across, in bends'
+  value:
+  - 0.7
+  - 0.05
+  - 0.24
+  unit: '1'
+  kind: figure_read
+  locator: Fig. 1c, +/- 0.01
+- name: directions
+  value: long straights run along a, the surface normal is a; so the in-plane transverse permittivity is 250 where the line runs along a and 130 where it runs along
+    c, and the permittivity along the normal is 130
+  unit: '-'
+  kind: derived
+  locator: legend of Fig. 5 for the straights; the normal is inferred, not stated
+materials:
+- part: crystal
+  material: rutile TiO2
+  properties_given:
+    eps_r: '130 along a, 250 along c: literature values quoted by the authors on p.4, not measured by them'
+  properties_needed: []
+  in_repo: false
+- part: conductor
+  material: niobium
+  properties_given:
+    model: perfect conductor, thin
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: strip end at the feed line (end of the coupling straight)
+  type: open
+  value: N/A
+  unit: '-'
+  source: 'Fig. 1a and 1c: a slot closes round the strip end'
+  locator: p.1
+- where: far end of straight 1
+  type: shorted
+  value: N/A
+  unit: '-'
+  source: 'Fig. 1c: both slots stop and the strip joins the ground'
+  locator: p.1
+fitted_by_authors:
+- 'permittivities in Figs. 4b and 5: calculated back from the measured frequencies, so they are not inputs here'
+missing:
+- input: surface normal of the crystal
+  assumption: a
+  range: a or c
+- input: permittivity of rutile at 1.4 K
+  assumption: 130 and 250 as quoted
+  range: 120 to 130 along a, 240 to 250 along c (estimate)
+- input: which end is shorted
+  assumption: 'as in the photograph: shorted at the far end, open at the coupling end'
+  range: exchanged, as the text on p.2 says
+- input: metal of the feed line chip 40 um from the coupling end
+  assumption: ignored
+  range: plate 40 um away over the last 0.8 to 1.4 mm of the path
+- input: crystal thickness
+  assumption: 400 um
+  range: 300 to 500 um
+- input: path read from the photograph
+  assumption: as listed
+  range: +/- 0.05 mm per straight
+targets:
+- quantity: fundamental resonance frequency, perfect conductor
+  definition: lowest resonance; measured value corrected by the authors to a perfect conductor
+  unit: GHz
+  basis: measured
+  conditions: 1.4 K
+  locator: Fig. 4a, p.3
+  compute_at: withheld
+  graded: true
+  limit: 10 %
+- quantity: fundamental resonance frequency, uncorrected
+  definition: as measured, with the superconductor
+  unit: GHz
+  basis: measured
+  conditions: 1.4 K
+  locator: Fig. 4a, p.3
+  compute_at: withheld
+  graded: false
+  limit: 'report only: the model has no penetration depth'
+- quantity: frequency of mode 17, corrected
+  definition: ninth resonance of the series 1, 3, 5, ...
+  unit: GHz
+  basis: measured
+  conditions: 1.4 K
+  locator: Fig. 4, p.3
+  compute_at: withheld
+  graded: false
+  limit: report only
+main_run:
+- two electrostatic sections, line along a and line along c; crystal 400 um with air above and below; thin perfect conductors; strip 120 um, gaps 50 um, wide grounds
+- inductance per length from the same section with all permittivities 1
+- 'bends: transverse permittivity 250 cos2(t) + 130 sin2(t) at angle t from a; solve at least 0, 45 and 90 deg and interpolate the capacitance (preparer)'
+- line equations along the path with the lengths of the list, scaled so that the sum is 11.533 mm; shorted at the start of straight 1, open at the end of the coupling
+  straight; lowest resonance
+- 'known answer first: isotropic section against the conformal formula'
+identification: Lowest root of the line equations. Give its number of quarter waves along the path.
+report_only:
+- uncorrected frequency and mode 17
+- result with an isotropic 130 and an isotropic 250
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

@@ -1,0 +1,89 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T16:24:12-08:00",
+ "setup": "DevLog/research/paper-pool/runs/liu2020/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/liu2020/setup.yaml": "0477952be38f5d8870277271dd1c6df9feae0b8e1045865de587b3736a07a6d7",
+  "DevLog/research/paper-pool/runs/blind/liu2020-aln-cantilever.yaml": "29e4e9c958f6093fa3af31a3c0d24b14c77aa96b397d5d8c54b6ed4edd001e03",
+  "sims/layered-cantilever-bending.yaml": "eb3d1e97c511fc4755bd8c36b979aa223e7756ebbaf3fb0bb6192898f5e9d265"
+ },
+ "limits": {
+  "f1": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false
+  },
+  "f2": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false
+  },
+  "f3": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false
+  },
+  "r21": {
+   "limit": {
+    "rel": 0.015
+   },
+   "gated": true
+  },
+  "r31": {
+   "limit": {
+    "rel": 0.015
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "9bff2ff317d909cc12f9b1a42ac9bdeddf8fc6eabed19d76606d711e6154fdba",
+ "mesh_limit_pct": 0.1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "uniform beam with Poisson ratio 0, bending mode 1, against the thin-beam formula",
+   "unit": "kHz",
+   "exact": 12.971695675287293,
+   "simulated": 12.970847348053898,
+   "error_pct": -0.006539832992014105,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "uniform beam with Poisson ratio 0, bending mode 2, against the thin-beam formula",
+   "unit": "kHz",
+   "exact": 81.29222916180902,
+   "simulated": 81.25447811051043,
+   "error_pct": -0.046438696155626236,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "uniform beam with Poisson ratio 0, bending mode 3, against the thin-beam formula",
+   "unit": "kHz",
+   "exact": 227.62059555260404,
+   "simulated": 227.36862960184183,
+   "error_pct": -0.11069558541066948,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

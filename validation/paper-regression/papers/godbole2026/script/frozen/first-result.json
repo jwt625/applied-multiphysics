@@ -1,0 +1,114 @@
+{
+ "saved": "2026-12-26T20:41:05.396Z",
+ "setup_sha256": "257cffd244f92a8088f16c119bf17ccdb928cc6b74888ce0c5877ce4e5304ec9",
+ "assumptions_sha256": "759e4d667178aac34304d76286bd740452b61850f176ac30ae0ca0e585fd4a4f",
+ "runtime_s": 141.130642375,
+ "engine": {
+  "h_mm": 5,
+  "dof": 73554,
+  "rows": [
+   {
+    "n": 1,
+    "range_um": 116.99820241725648,
+    "corner_um": 116.99820241725648,
+    "edge_mid_um": 58.497361197516184,
+    "finished_stack_range_um": 116.99820241725648,
+    "part_abf_um": 116.99820241725648,
+    "part_cu_um": 0
+   },
+   {
+    "n": 2,
+    "range_um": 308.88794815701425,
+    "corner_um": 308.88794815701425,
+    "edge_mid_um": 154.44159990152855,
+    "finished_stack_range_um": 307.01861035602985,
+    "part_abf_um": 225.66584513301487,
+    "part_cu_um": 81.35276522301498
+   },
+   {
+    "n": 3,
+    "range_um": 488.61496981795693,
+    "corner_um": 488.61496981795693,
+    "edge_mid_um": 244.3074010731265,
+    "finished_stack_range_um": 483.10887583639214,
+    "part_abf_um": 326.2778449193711,
+    "part_cu_um": 156.83103091702105
+   },
+   {
+    "n": 4,
+    "range_um": 656.603031757128,
+    "corner_um": 656.603031757128,
+    "edge_mid_um": 328.3066676889981,
+    "finished_stack_range_um": 645.8031183681024,
+    "part_abf_um": 419.14865176137033,
+    "part_cu_um": 226.65446660673211
+   },
+   {
+    "n": 5,
+    "range_um": 813.3248973392182,
+    "corner_um": 813.3248973392182,
+    "edge_mid_um": 406.675163857194,
+    "finished_stack_range_um": 795.6879421631329,
+    "part_abf_um": 504.62239209631974,
+    "part_cu_um": 291.0655500668132
+   }
+  ]
+ },
+ "closed_form": [
+  {
+   "n": 1,
+   "plate_um": 116.99087075260898,
+   "stoney_um": 116.60876604480374,
+   "plane_strain_section_um": 71.40403068519501,
+   "plate_large_deflection_um": 116.9143232964938
+  },
+  {
+   "n": 2,
+   "plate_um": 308.8791845656771,
+   "stoney_um": 317.29319587623405,
+   "plane_strain_section_um": 189.04753164328824,
+   "plate_large_deflection_um": 307.52721021231525
+  },
+  {
+   "n": 3,
+   "plate_um": 488.6205463172689,
+   "stoney_um": 517.9776257076645,
+   "plane_strain_section_um": 299.86760597220126,
+   "plate_large_deflection_um": 483.52305619415927
+  },
+  {
+   "n": 4,
+   "plate_um": 656.6401256851884,
+   "stoney_um": 718.6620555390948,
+   "plane_strain_section_um": 404.0169088417223,
+   "plate_large_deflection_um": 644.9121238039321
+  },
+  {
+   "n": 5,
+   "plate_um": 813.4080932273375,
+   "stoney_um": 919.346485370525,
+   "plane_strain_section_um": 501.6864717079817,
+   "plate_large_deflection_um": 792.3260101507803
+  }
+ ],
+ "notes": [
+  "mesh: layer stack 'plate' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd1': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (3 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (4 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd2': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (5 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (6 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd3': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (7 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (8 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd4': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (9 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (10 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd5': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped"
+ ]
+}

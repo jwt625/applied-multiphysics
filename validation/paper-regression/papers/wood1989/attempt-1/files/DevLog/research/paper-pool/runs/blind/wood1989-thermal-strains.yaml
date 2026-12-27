@@ -1,0 +1,150 @@
+id: wood1989-thermal-strains
+paper:
+  cache_id: wood1989-thermal-strains
+  citation: 'J. D. Wood, M. Y. Tsai, D. Post, J. Morton, V. J. Parks, F. P. Gerstle Jr., Thermal strains in a bimaterial joint: experimental and numerical analysis,
+    SEM Spring Conference, SAND89-0815C (1989)'
+  doi: N/A
+  access: open (OSTI)
+  licence: N/A; the copy says distribution unlimited; government use notice
+  pdf: local copy only, not redistributed
+  pages_read: all; 1, 4, 5 and 7 as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/bimetal-strip.yaml
+physics:
+- linear elasticity
+- thermal expansion
+couplings:
+- temperature -> stress
+dimension: 3D (thin plate); plane stress is a first step away from the interface
+study: static
+geometry_paragraph: 'Two flat plates, each 4.40 in wide, 2.20 in high and 0.16 in thick, are joined edge to edge by a thin silver-solder film, steel above and brass
+  below; nothing covers the faces except a measuring grating of no stiffness. All outer edges and both faces are free. x runs along the interface from the left edge,
+  y goes up from the interface into the steel. Strains are read on the front face, along a line at one quarter of the width (1.10 in from the left edge), as a function
+  of distance from the interface. The strain is the stress-induced part: total strain minus free contraction of that metal.'
+geometry:
+- name: width along the interface (2a)
+  value: 4.4
+  unit: in
+  kind: measured
+  locator: Fig. 1, p.1
+- name: height of each plate
+  value: 2.2
+  unit: in
+  kind: measured
+  locator: Fig. 1, p.1
+- name: thickness
+  value: 0.16
+  unit: in
+  kind: measured
+  locator: Fig. 1, p.1
+- name: solder film
+  value: thin; thickness N/A
+  unit: in
+  kind: N/A
+  locator: p.1
+- name: measuring line
+  value: x = 0.5 a = 1.10 in from the free side edge
+  unit: in
+  kind: designed
+  locator: Fig. 5 inset, PDF p.7
+materials:
+- part: upper plate
+  material: steel
+  properties_given:
+    E: 29.5e6 psi
+    nu: 0.29
+    alpha: 6.9e-6 per F, measured on a free corner of the same specimen
+    locator: Fig. 1
+  properties_needed: []
+  in_repo: no matching steel; use the values given
+- part: lower plate
+  material: brass
+  properties_given:
+    E: 15.9e6 psi
+    nu: 0.33
+    alpha: 10.8e-6 per F, measured on a free corner of the same specimen
+    locator: Fig. 1
+  properties_needed: []
+  in_repo: use the values given
+boundary_conditions:
+- where: whole body
+  type: uniform temperature change
+  value: -240
+  unit: F
+  source: paper
+  locator: Fig. 1 and p.1 (310 F to 70 F)
+- where: interface
+  type: perfect bond
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.1
+- where: all other surfaces
+  type: free
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.1
+main_run:
+- both plates in 3D with their full height; symmetry planes at half width and at half thickness are allowed
+- every point goes from 310 F to 70 F; no initial stress; linear elastic; perfect bond, solder left out
+- E, nu and expansion as printed for each plate; no temperature dependence
+- read at x = 1.10 in on the free front face; stress-induced strain = total strain minus expansion times temperature change of that metal, each side taken in its
+  own metal
+- mesh refined at the interface and through the thickness; the value at y/a = 0 is the limit from inside each metal
+identification: 'N/A: linear, stationary'
+report_only:
+- shear strain and strain across the interface
+- the same line at half thickness instead of on the face
+- plane stress in 2D, for comparison
+- a solder film of 0.005 in, if easy
+missing:
+- input: solder thickness
+  assumption: zero
+  range: 0 to 0.005 in (ours)
+targets:
+- quantity: stress-induced strain along the interface direction, e_x
+  definition: front face, x = 1.10 in, against y/a (a = 2.20 in), at y/a = 0 and 0.268 in the steel, 0 and -0.277 in the brass
+  unit: '[plate, y/a, strain]'
+  basis: measured
+  conditions: 70 F, grating made at 310 F
+  locator: Fig. 5, PDF p.7, read by eye
+  compute_at:
+  - - steel
+    - 0.0
+  - - steel
+    - 0.268
+  - - brass
+    - 0.0
+  - - brass
+    - -0.277
+  limit: 0.6e-4 absolute
+- quantity: shear strain at the interface
+  definition: front face, x = 1.10 in, y -> 0; the paper gives no sign convention, so report size and sign with your convention
+  unit: '[plate, strain]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 5, PDF p.7, read by eye
+  compute_at:
+  - steel
+  - brass
+  limit: report only
+- quantity: peak strain across the interface, e_y
+  definition: front face, x = 1.10 in, value extrapolated to the interface
+  unit: '[plate, strain]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 5, PDF p.7 and text, PDF p.6
+  compute_at:
+  - steel
+  - brass
+  limit: report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fourth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26
+  15:59 PST

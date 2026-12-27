@@ -1,0 +1,467 @@
+{
+ "finished_at": "2026-12-26T16:23:22-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 72,
+ "solve_seconds": 380.2,
+ "peak_mb": 656,
+ "hook_used": [],
+ "notes": [
+  "mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "eigen: the reported residual 7.7e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.4e-10",
+  "eigen: the reported residual 8.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.6e-10",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+  "eigen: the reported residual 8.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.9e-10",
+  "eigen: the reported residual 7.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.6e-10",
+  "eigen: the reported residual 5.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 6.7e-10",
+  "eigen: the reported residual 9.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.8e-10",
+  "eigen: the reported residual 9.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.0e-10",
+  "eigen: the reported residual 9.3e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.8e-10",
+  "eigen: the reported residual 8.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.2e-10",
+  "eigen: the reported residual 9.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.0e-10",
+  "eigen: the reported residual 4.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.3e-10",
+  "eigen: the reported residual 5.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 8.8e-11",
+  "eigen: the reported residual 8.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.4e-10",
+  "eigen: the reported residual 8.8e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.4e-10",
+  "eigen: the reported residual 7.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 6.2e-10",
+  "eigen: the reported residual 9.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.7e-10",
+  "eigen: the reported residual 8.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.2e-10",
+  "eigen: the reported residual 9.5e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.2e-10",
+  "eigen: the reported residual 9.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.5e-10",
+  "eigen: the reported residual 7.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.5e-9",
+  "eigen: the reported residual 9.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.7e-10",
+  "eigen: the reported residual 1.0e+0 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.9e-10",
+  "eigen: the reported residual 6.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.5e-10",
+  "eigen: the reported residual 7.8e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 9.0e-11",
+  "eigen: the reported residual 8.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.4e-10",
+  "eigen: the reported residual 7.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 3.8e-10",
+  "eigen: the reported residual 8.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.5e-10",
+  "eigen: the reported residual 6.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 6.3e-10",
+  "eigen: the reported residual 8.1e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.3e-10",
+  "eigen: the reported residual 8.0e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.9e-10",
+  "eigen: the reported residual 5.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.6e-10",
+  "eigen: the reported residual 9.8e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.0e-10",
+  "eigen: the reported residual 4.4e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 4.1e-10",
+  "eigen: the reported residual 5.6e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.3e-10",
+  "eigen: the reported residual 6.9e-1 belongs to the 1 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 8.9e-11"
+ ],
+ "level": 0.5,
+ "base": {
+  "t1_1": 9798.356983145495,
+  "t2_1": 19590.622331307233,
+  "t1_1p237": 9587.142228411765,
+  "t2_1p237": 19164.811558424724,
+  "t1_1p65": 8726.280043041632,
+  "t2_1p65": 17464.863488851366,
+  "t1_1p98": 7958.517768835581,
+  "t2_1p98": 15967.018705623952,
+  "t1_2p198": 7478.6391040827,
+  "t2_2p198": 15031.96774975533,
+  "t1_2p473": 6925.479865696537,
+  "t2_2p473": 13953.360601690301,
+  "t1_2p827": 6296.797025499378,
+  "t2_2p827": 12721.38797619498,
+  "t1_3p298": 5595.27661325548,
+  "t2_3p298": 11338.594565325482,
+  "t1_3p957": 4822.106598171765,
+  "t2_3p957": 9803.279895615082,
+  "t1_4p938": 3983.6932906647444,
+  "t2_4p938": 8124.414147559569,
+  "t1_6p586": 3071.010538175995,
+  "t2_6p586": 6281.192137300007,
+  "t1_9p908": 2092.0495321088006,
+  "t2_9p908": 4288.388641496859
+ },
+ "rows": [
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_1",
+   "unit": "Hz",
+   "value": 9798.354935880705,
+   "change_pct": -0.000020893960017698276,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_1",
+   "unit": "Hz",
+   "value": 19590.486913295957,
+   "change_pct": -0.0006912389457824908,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_1p237",
+   "unit": "Hz",
+   "value": 9587.084861616842,
+   "change_pct": -0.0005983722109914602,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_1p237",
+   "unit": "Hz",
+   "value": 19164.198991472374,
+   "change_pct": -0.0031963108558796804,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_1p65",
+   "unit": "Hz",
+   "value": 8726.039475978187,
+   "change_pct": -0.0027568111756526292,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_1p65",
+   "unit": "Hz",
+   "value": 17462.82054773272,
+   "change_pct": -0.011697435367585829,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_1p98",
+   "unit": "Hz",
+   "value": 7958.162379838498,
+   "change_pct": -0.00446551741675183,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_1p98",
+   "unit": "Hz",
+   "value": 15964.135802124521,
+   "change_pct": -0.01805536495310678,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_2p198",
+   "unit": "Hz",
+   "value": 7478.231018593249,
+   "change_pct": -0.005456681139059949,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_2p198",
+   "unit": "Hz",
+   "value": 15028.708348998443,
+   "change_pct": -0.02168312765931102,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_2p473",
+   "unit": "Hz",
+   "value": 6925.022311713428,
+   "change_pct": -0.006606819916910034,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_2p473",
+   "unit": "Hz",
+   "value": 13949.75321446923,
+   "change_pct": -0.025853178485435446,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_2p827",
+   "unit": "Hz",
+   "value": 6296.305115510285,
+   "change_pct": -0.00781206678730495,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_2p827",
+   "unit": "Hz",
+   "value": 12717.54102472435,
+   "change_pct": -0.030240029451400474,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_3p298",
+   "unit": "Hz",
+   "value": 5594.76742499282,
+   "change_pct": -0.009100323323663062,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_3p298",
+   "unit": "Hz",
+   "value": 11334.631617691603,
+   "change_pct": -0.034950959848223384,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_3p957",
+   "unit": "Hz",
+   "value": 4821.600023281426,
+   "change_pct": -0.010505261134852173,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_3p957",
+   "unit": "Hz",
+   "value": 9799.347542909483,
+   "change_pct": -0.04011262299424834,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_4p938",
+   "unit": "Hz",
+   "value": 3983.214786401119,
+   "change_pct": -0.012011573901704597,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_4p938",
+   "unit": "Hz",
+   "value": 8120.703106770988,
+   "change_pct": -0.045677641749664044,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_6p586",
+   "unit": "Hz",
+   "value": 3070.591252736088,
+   "change_pct": -0.013653012084946514,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_6p586",
+   "unit": "Hz",
+   "value": 6277.940801294839,
+   "change_pct": -0.051763040106034275,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t1_9p908",
+   "unit": "Hz",
+   "value": 2091.727669468102,
+   "change_pct": -0.015385039204796058,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.27 with its own fit",
+   "target": "t2_9p908",
+   "unit": "Hz",
+   "value": 4285.892927984107,
+   "change_pct": -0.058196999418436146,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_1",
+   "unit": "Hz",
+   "value": 9798.358611594771,
+   "change_pct": 0.000016619615705870672,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_1",
+   "unit": "Hz",
+   "value": 19590.66971739218,
+   "change_pct": 0.00024188146829917656,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_1p237",
+   "unit": "Hz",
+   "value": 9587.16217192462,
+   "change_pct": 0.0002080235421475507,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_1p237",
+   "unit": "Hz",
+   "value": 19165.01704345937,
+   "change_pct": 0.0010721996092755148,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_1p65",
+   "unit": "Hz",
+   "value": 8726.360798498601,
+   "change_pct": 0.0009254282073323239,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_1p65",
+   "unit": "Hz",
+   "value": 17465.544065916376,
+   "change_pct": 0.003896835869587889,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_1p98",
+   "unit": "Hz",
+   "value": 7958.636654776778,
+   "change_pct": 0.0014938201390091166,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_1p98",
+   "unit": "Hz",
+   "value": 15967.978554045189,
+   "change_pct": 0.006011444208420258,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_2p198",
+   "unit": "Hz",
+   "value": 7478.775472147557,
+   "change_pct": 0.0018234342232359424,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_2p198",
+   "unit": "Hz",
+   "value": 15033.05274111695,
+   "change_pct": 0.007217893090794014,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_2p473",
+   "unit": "Hz",
+   "value": 6925.632704654933,
+   "change_pct": 0.002206907844071182,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_2p473",
+   "unit": "Hz",
+   "value": 13954.561713458765,
+   "change_pct": 0.008608046496827448,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_2p827",
+   "unit": "Hz",
+   "value": 6296.961234902757,
+   "change_pct": 0.0026078243067662044,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_2p827",
+   "unit": "Hz",
+   "value": 12722.668725774658,
+   "change_pct": 0.010067687441606132,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_3p298",
+   "unit": "Hz",
+   "value": 5595.44649472359,
+   "change_pct": 0.0030361585289240267,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_3p298",
+   "unit": "Hz",
+   "value": 11339.913786133257,
+   "change_pct": 0.011634782425407053,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_3p957",
+   "unit": "Hz",
+   "value": 4822.275545277241,
+   "change_pct": 0.003503595410769833,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_3p957",
+   "unit": "Hz",
+   "value": 9804.58893718539,
+   "change_pct": 0.013353097986046336,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_4p938",
+   "unit": "Hz",
+   "value": 3983.8528314096184,
+   "change_pct": 0.004004845083027675,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_4p938",
+   "unit": "Hz",
+   "value": 8125.649565737234,
+   "change_pct": 0.015206243246934648,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_6p586",
+   "unit": "Hz",
+   "value": 3071.150305798984,
+   "change_pct": 0.004551193206658866,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_6p586",
+   "unit": "Hz",
+   "value": 6282.274601093022,
+   "change_pct": 0.017233413169881473,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t1_9p908",
+   "unit": "Hz",
+   "value": 2092.156800482109,
+   "change_pct": 0.00512742990363968,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio 0.29 with its own fit",
+   "target": "t2_9p908",
+   "unit": "Hz",
+   "value": 4289.219581001254,
+   "change_pct": 0.019376497184842023,
+   "clear": true
+  }
+ ]
+}

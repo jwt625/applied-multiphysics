@@ -1,0 +1,128 @@
+# Written before any solve of the ring. Main run = the values under main_run of the blind file; every range is a separate change.
+# Choices left open there and fixed here: the oxide in the mode run warms up with the ring; the time constant is a least-squares fit with
+# every moment from the step to 99.9 % counted the same; the heater (100 nm of metal) has no thickness and no heat capacity.
+schema: amp-repro/0
+id: sun2025-sic-ring-heater
+title: Heater above a silicon carbide ring, tuning and speed
+citation: W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035
+doi: null
+blind: DevLog/research/paper-pool/runs/blind/sun2025-sic-ring-heater.yaml
+model: sims/sic-ring-heater.yaml
+study: steady
+hook: {file: hook.ts, gap: 'The mode solver takes no axisymmetric mesh, so the ring temperature and the mode are joined in a script; time steps cannot grow, and a time constant cannot be read from a solution.'}
+mesh: {levels: [2, 1, 0.5], use: 1, limit_pct: 1, converge: [rate_36, rate_18, tau_36]}
+targets:
+  - id: rate_36
+    label: Tuning rate, 36 um ring
+    unit: pm
+    extract: {kind: hook}
+    key: {target: 0}
+    limit: {rel: 0.2}
+    simple: 1.55[um]*dndT_sic/2.6*1[mW]*t_box/(k_ox*2*pi*R0*w_h)
+    note: Value for 1 mW, that is pm/mW.
+  - id: rate_18
+    label: Tuning rate, 18 um ring
+    unit: pm
+    params: {R0: 18, w_core: 2}
+    extract: {kind: hook}
+    key: {target: 1}
+    limit: {rel: 0.2}
+    simple: 1.55[um]*dndT_sic/2.6*1[mW]*t_box/(k_ox*2*pi*R0*w_h)
+    note: Value for 1 mW, that is pm/mW.
+  - id: tau_36
+    label: Thermal time constant, 36 um ring
+    unit: us
+    extract: {kind: hook}
+    key: {target: 2}
+    limit: {rel: 0.35}
+    simple: 4*t_box^2*2200[kg/m^3]*770[J/(kg*K)]/(pi^2*k_ox)
+  - {id: core_rise_36, label: 'Mean temperature rise of the ring at 1 mW, 36 um', unit: K, extract: {kind: hook}}
+  - {id: core_rise_18, label: 'Mean temperature rise of the ring at 1 mW, 18 um', unit: K, params: {R0: 18, w_core: 2}, extract: {kind: hook}}
+  - {id: ng_36, label: 'Group index from the mode solver, 1.5 um wide (line spacing gives 2.790)', unit: '1', extract: {kind: hook}}
+  - {id: ng_18, label: 'Group index from the mode solver, 2 um wide (line spacing gives 2.753)', unit: '1', params: {R0: 18, w_core: 2}, extract: {kind: hook}}
+  - {id: slope_36, label: 'Index change per kelvin, 1.5 um wide', unit: '1', extract: {kind: hook}}
+  - {id: slope_18, label: 'Index change per kelvin, 2 um wide', unit: '1', params: {R0: 18, w_core: 2}, extract: {kind: hook}}
+  - {id: te_36, label: 'TE share of the mode, 1.5 um wide', unit: '1', extract: {kind: hook}}
+  - {id: te_18, label: 'TE share of the mode, 2 um wide', unit: '1', params: {R0: 18, w_core: 2}, extract: {kind: hook}}
+known:
+  - id: tau of one layer heated from above, 2.46 um thick, ring at 2.00 to 2.22 um (Fourier series)
+    unit: us
+    model: &column
+      schema: amp-spec/0
+      id: column
+      title: Layer heated from above
+      params:
+        q: {value: 1.0e+7, unit: W/m^2}
+        k1: {value: 1.38, unit: W/(m*K)}
+        k2: {value: 1.38, unit: W/(m*K)}
+        k3: {value: 1.38, unit: W/(m*K)}
+        dt: {value: 20, unit: ns}
+      geometry:
+        dim: 2
+        axisym: true
+        features:
+          - {id: low, type: rect, settings: {size: [1 um, 2 um], center: [0.5 um, 1 um]}}
+          - {id: core, type: rect, settings: {size: [1 um, 0.22 um], center: [0.5 um, 2.11 um]}}
+          - {id: up, type: rect, settings: {size: [1 um, 0.24 um], center: [0.5 um, 2.34 um]}}
+      materials:
+        - {id: a, override: {k: k1, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:low']}
+        - {id: b, override: {k: k2, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:core']}
+        - {id: c, override: {k: k3, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:up']}
+      physics:
+        - id: ht
+          type: heat
+          select: ['dom:low', 'dom:core', 'dom:up']
+          settings: {T0: 293 K}
+          bcs:
+            - {id: heater, type: heat-flux, select: ['bnd:up.top'], settings: {q: q}}
+            - {id: sink, type: temperature, select: ['bnd:low.bottom'], settings: {T: 293 K}}
+      mesh: {size: {hmax: 0.15 um}}
+      studies:
+        - {id: steady, type: stationary, physics: [ht]}
+        - {id: step, type: time, physics: [ht], settings: {start: 0 us, stop: 1 us, dt: 0.1 us, method: bdf2}}
+    extract: {kind: hook}
+    exact: 2.77843001
+    limit: {rel: 0.002}
+  - id: core_rise of three layers with different conductivity
+    unit: K
+    model: *column
+    params: {k2: 370, k3: 0.8}
+    extract: {kind: hook}
+    exact: q*(2[um]/k1 + 0.11[um]/k2)
+    limit: {rel: 1.0e-6}
+  - id: index change when all indices grow by the same share equals the group index
+    unit: '1'
+    model: sims/sic-ring-heater-mode.yaml
+    study: mode
+    set:
+      materials.SiC.override.n: 2.6
+      materials.SiO2.override.n: 1.45
+      materials.SiC.override.dndT: {value: 2.6e-5, unit: 1/K}
+      materials.SiO2.override.dndT: {value: 1.45e-5, unit: 1/K}
+      physics.ewg.settings.dispersion: false
+    extract: {kind: expr, expr: a/b/1e-5, terms: {a: {kind: scalar, name: dneff_0}, b: {kind: scalar, name: ng_0}}}
+    exact: 1
+    limit: {rel: 0.001}
+vary:
+  targets: [rate_36, rate_18, tau_36]
+  level: 1
+  changes:
+    - {param: k_sic, values: [250, 300, 444, 471]}
+    - {param: dndT_sic, values: [4.0e-5, 5.0e-5]}
+    - {param: f_lost, values: [0.15]}
+    - {param: c_sic, values: [1.917e+6, 2.343e+6]}
+    - {param: w_h, values: [1.5, 2.5]}
+    - {id: sink at the top of the silicon, params: {k_sub: 1.48e+7}}
+    - {id: flat oxide 1 um above the ring, model: flat-oxide.yaml}
+    - {id: lowest rate, params: {k_sic: 471, dndT_sic: 4.0e-5, f_lost: 0.15, w_h: 2.5, k_sub: 1.48e+7}}
+    - {id: highest rate, params: {k_sic: 250, dndT_sic: 5.0e-5, w_h: 1.5}}
+    - {id: slab and upper oxide 150 um outside the ring, params: {d_film: 150}}
+    - {id: silicon 900 um in radius, params: {R_sub: 900}}
+    - {id: time step 10 ns, params: {dt: 10}}
+    - {id: time step 40 ns, params: {dt: 40}}
+assumptions:
+  - 'carbide film 370 W/(m K) is assumed; the full range 250 to 471 was run'
+  - 'heater closed all round (it is open at the bus guide), no thickness, even heat flow; no heat lost in the wires; surfaces insulated'
+  - 'line spacing of 2 um wide rings also used for the 1.5 um wide ring, as the blind file says'
+  - 'Remembered before the first solve: a tuning figure of about 11.7 pm/mW linked to this paper, not certain which ring, and not used'
+simple_formula: 'Heat straight down through the 2 um oxide below a heater of width 2.2 um; index slope over index of the carbide, 4.5e-5/2.6; slowest time constant 4 t^2/(pi^2 D) of the oxide.'

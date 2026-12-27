@@ -1,0 +1,209 @@
+id: loi2018-transfer-printed-laser-thermal
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018)
+  doi: 10.1109/JLT.2018.2881179
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: 5935-5941 (text), 5937-5938 page images
+physics:
+- heat conduction
+couplings: []
+dimension: 2D
+study: stationary, parametric over attach layer and substrate
+geometry:
+- name: heat source width x height
+  value: 2.500 x 0.106
+  unit: um
+  kind: designed
+  locator: p.5938
+- name: heated length (cavity)
+  value: 500
+  unit: um
+  kind: designed
+  locator: p.5938
+- name: coupon width
+  value: 60 (also 80 made)
+  unit: um
+  kind: designed
+  locator: p.5936; Fig. 4 p.5938
+- name: ridge width
+  value: 2.5
+  unit: um
+  kind: designed
+  locator: p.5936; Fig. 4
+- name: InP between active region and coupon bottom
+  value: 1.615
+  unit: um
+  kind: designed
+  locator: Fig. 4 p.5938
+- name: ridge centre offset from coupon centre
+  value: 13
+  unit: um
+  kind: figure_read
+  locator: Fig. 4, reading error +-2 um
+- name: InAlAs release layer (on-wafer case only)
+  value: 500
+  unit: nm
+  kind: designed
+  locator: p.5936
+- name: substrate thickness
+  value: InP 350; Si 500; SOI handle 770; AlN 650
+  unit: um
+  kind: designed
+  locator: Tables I and III
+- name: attach layers
+  value: SiO2 0.05 and 1; BCB 0.05 and 1.2 on Si; BCB 0.06 on AlN; Ti/Au 0.010/0.150; SOI 0.22 Si on 2 SiO2
+  unit: um
+  kind: designed
+  locator: Table I p.5937
+- name: stack order from the top
+  value: 'air; InP coupon with the ridge; attach layer(s); substrate. On-wafer case: InP coupon, InAlAs release layer, InP substrate'
+  unit: N/A
+  kind: designed
+  locator: p.5936-5938; Table I
+- name: InP coupon profile
+  value: 'height above the coupon bottom against x from the ridge centre: ridge from -1.25 to 1.25; trench floor 1.721 (top of the source layer) out to -6 and 6;
+    3.5 from -17 to -6 and from 6 to 16.5; n-contact recess 0.9 from 16.5 to 36; 3.5 from 36 to 43'
+  unit: um
+  kind: figure_read
+  locator: Fig. 4, p.5938, read at 600 dpi, +/-0.3 um in height, +/-0.5 um in x
+materials:
+- part: laser epitaxy and substrate
+  material: InP
+  properties_given: k 68 W/(m K), used for the whole epitaxy (Table II)
+  properties_needed: []
+  in_repo: n only; k from the paper
+- part: release layer
+  material: InAlAs
+  properties_given: k 15 W/(m K) (Table II, author estimate)
+  properties_needed: []
+  in_repo: false
+- part: substrate
+  material: silicon
+  properties_given: k 131 W/(m K)
+  properties_needed: []
+  in_repo: true
+- part: substrate
+  material: AlN ceramic
+  properties_given: k 170 W/(m K)
+  properties_needed: []
+  in_repo: n only; k from the paper
+- part: attach
+  material: BCB
+  properties_given: k 0.29 W/(m K)
+  properties_needed: []
+  in_repo: true
+- part: attach and BOX
+  material: SiO2
+  properties_given: k 1.4 W/(m K)
+  properties_needed: []
+  in_repo: true
+- part: attach
+  material: gold
+  properties_given: k 318 W/(m K)
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: active stripe
+  type: heat source
+  value: Pel - Popt; any value, problem is linear (100 mA, 2 V in the paper)
+  unit: W
+  source: paper
+  locator: p.5938
+- where: substrate bottom
+  type: temperature
+  value: 20
+  unit: degC
+  source: paper
+  locator: p.5938
+- where: top surface
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: paper
+  locator: p.5938
+- where: lateral substrate edges
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none stated; InAlAs k is an estimate from literature
+targets:
+- quantity: thermal impedance
+  definition: laser temperature rise per watt of injected ELECTRICAL power (eq. 2, p.5937); multiply the simulated value per watt of heat by (1 - optical share)
+  unit: K/W
+  basis: measured
+  conditions: CW, stage 20 degC
+  locator: Table I p.5937
+  compute_at:
+    on InP wafer: withheld
+    bare Si: withheld
+    Ti-Au on Si: withheld
+    SiO2 50 nm on Si: withheld
+    SiO2 1 um on Si: withheld
+    SOI 2 um BOX: withheld
+    BCB 50 nm on Si: withheld
+    BCB 1.2 um on Si: withheld
+    BCB 60 nm on AlN: withheld
+  graded: true
+  limit: 15 % per row
+- quantity: thermal impedance minus that of the bare Si row
+  definition: difference of two rows, per watt of electrical power; a series offset from paste and heat sink cancels, the power definition does not
+  unit: K/W
+  basis: derived
+  conditions: as above
+  locator: Table I p.5937
+  compute_at:
+    on InP wafer: withheld
+    SiO2 1 um on Si: withheld
+    SOI 2 um BOX: withheld
+    BCB 50 nm on Si: withheld
+    BCB 1.2 um on Si: withheld
+    BCB 60 nm on AlN: withheld
+  graded: true
+  limit: on InP wafer 10; SiO2 1 um on Si 10; SOI 2 um BOX 10; BCB 50 nm on Si 10; BCB 1.2 um on Si 19; BCB 60 nm on AlN 8.5 K/W
+missing:
+- input: optical share of the electrical power
+  assumption: 'about 5 to 10 percent at 100 mA and 2 V: 4 mW at 54 mA extrapolated from Fig. 3, one or two facets (estimate)'
+  range: '0-30 percent (paper: wall-plug efficiency under 30 percent, p.5938)'
+- input: lateral width of the substrate in the model and in the test
+  assumption: wide (over 1 mm)
+  range: 0.5-5 mm
+- input: ridge height, top metal and top oxide
+  assumption: ridge 1.5 um above the source layer; metal and oxide left out
+  range: 1-2 um
+- input: heat sink and thermal paste resistance
+  assumption: zero (devices sat on a copper heat sink with paste, p.5936)
+  range: N/A
+- input: printed interface resistance
+  assumption: zero
+  range: N/A
+main_run:
+- rows and stacks as named in the target; k from the materials list for every layer; Ti counted as gold (preparer; titanium k is not in the paper)
+- heat source 2.5 x 0.106 um in InP, 1.615 um above the coupon bottom, ridge centre 13 um from the coupon centre; ridge 2.5 um wide and 1.5 um high (preparer, middle
+  of the range), whole epitaxy InP
+- coupon 60 um wide with the profile of the geometry list; substrate 2 mm wide (preparer), coupon centred on it
+- temperature = highest value in the source, minus 20 degC, over heat per 500 um of length
+- optical share 7.5 % (preparer, middle of 5 to 10 %); the differences of the second target use the same factor
+identification: 'N/A: linear, stationary.'
+report_only:
+- mean temperature of the source instead of the highest
+- optical share 0 and 30 %
+- substrate width 0.5 and 5 mm
+- one 3D row to size the end effect of the 500 um cavity
+- flat coupon 1.721 um thick outside the ridge
+- the difference to bare Si also for the Ti-Au and SiO2 50 nm rows, which have no limit in the record
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

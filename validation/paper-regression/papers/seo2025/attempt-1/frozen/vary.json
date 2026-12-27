@@ -1,0 +1,289 @@
+{
+ "finished_at": "2026-12-26T15:15:23-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 41.4,
+ "peak_mb": 390,
+ "hook_used": [],
+ "notes": [
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 41.66666666666667 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 1,
+ "base": {
+  "narrow_210": 44.44557481178061,
+  "wide_210": 67.99398167851011,
+  "ratio_210": 1.5298256793044747
+ },
+ "rows": [
+  {
+   "change": "k_ox = 1",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 33.69939661147112,
+   "change_pct": -24.178286017939264,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 56.75693287975477,
+   "change_pct": -16.526534439307405,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.6842121398824976,
+   "change_pct": 10.09176814499635,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 39.4643849543574,
+   "change_pct": -11.207392138627291,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 62.86256904320635,
+   "change_pct": -7.54686298497147,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5928936714941881,
+   "change_pct": 4.122560697136879,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.98764273858792,
+   "change_pct": 1.2196218163515127,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 68.54554213480088,
+   "change_pct": 0.8111901122347387,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5236526735375333,
+   "change_pct": -0.40351040320801834,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00018",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.89303484160156,
+   "change_pct": 1.006759461916884,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00018",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 68.67850813724964,
+   "change_pct": 1.006745658720365,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00018",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.529825470244362,
+   "change_pct": -0.000013665616638292022,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 42.5329945343432,
+   "change_pct": -4.3031961799051,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 65.06810531276443,
+   "change_pct": -4.303140209643608,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00019",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5298265740547676,
+   "change_pct": 0.000058487075027535695,
+   "clear": true
+  },
+  {
+   "change": "t_slab = 0.27",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.46420946694117,
+   "change_pct": 0.04192690777309327,
+   "clear": true
+  },
+  {
+   "change": "t_slab = 0.27",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 69.28199370432114,
+   "change_pct": 1.8943029868452532,
+   "clear": true
+  },
+  {
+   "change": "t_slab = 0.27",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5581519279192813,
+   "change_pct": 1.851599760548206,
+   "clear": true
+  },
+  {
+   "change": "gap of 10 um counted from the rib",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.45583986971576,
+   "change_pct": 0.023095792952654293,
+   "clear": true
+  },
+  {
+   "change": "gap of 10 um counted from the rib",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 67.99398167851011,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "gap of 10 um counted from the rib",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5294724355174993,
+   "change_pct": -0.02309046002783033,
+   "clear": true
+  },
+  {
+   "change": "k_film = 90",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.335005365792746,
+   "change_pct": -0.24877492631405485,
+   "clear": true
+  },
+  {
+   "change": "k_film = 90",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 64.48176075740582,
+   "change_pct": -5.165487936433566,
+   "clear": true
+  },
+  {
+   "change": "k_film = 90",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.4544209530457746,
+   "change_pct": -4.928975064203545,
+   "clear": true
+  },
+  {
+   "change": "k_film = 148",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.58057139218128,
+   "change_pct": 0.30373458093939654,
+   "clear": true
+  },
+  {
+   "change": "k_film = 148",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 74.0040532588568,
+   "change_pct": 8.839122863496328,
+   "clear": true
+  },
+  {
+   "change": "k_film = 148",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.6600068358889615,
+   "change_pct": 8.509541861244795,
+   "clear": true
+  },
+  {
+   "change": "h_air = 0",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.444865446431194,
+   "change_pct": -0.0015960314438956402,
+   "clear": true
+  },
+  {
+   "change": "h_air = 0",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 67.99292579514004,
+   "change_pct": -0.0015529071014874773,
+   "clear": true
+  },
+  {
+   "change": "h_air = 0",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5298263390422682,
+   "change_pct": 0.00004312503067982476,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "narrow_210",
+   "unit": "mW",
+   "value": 44.445698168371884,
+   "change_pct": 0.0002775452714764981,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "wide_210",
+   "unit": "mW",
+   "value": 67.99363797412391,
+   "change_pct": -0.0005054923652214605,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller",
+   "target": "ratio_210",
+   "unit": "1",
+   "value": 1.5298137002268768,
+   "change_pct": -0.0007830354634474901,
+   "clear": true
+  }
+ ]
+}

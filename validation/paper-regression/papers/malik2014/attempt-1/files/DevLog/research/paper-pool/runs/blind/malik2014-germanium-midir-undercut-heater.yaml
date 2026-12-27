@@ -1,0 +1,173 @@
+id: malik2014-germanium-midir-undercut-heater
+paper:
+  citation: A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Ge-on-Si
+    and Ge-on-SOI thermo-optic phase shifters for the mid-infrared, Opt. Express 22(23), 28479 (2014)
+  doi: 10.1364/OE.22.028479
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 28479-28488 (text), 28482, 28485-28487 page images
+engine:
+  readiness: now
+  missing:
+  - constant conductivities
+  closest_sim: sims/waveguide-heater-3d.yaml
+physics:
+- heat conduction
+- waveguide modes
+couplings:
+- thermo-optic
+dimension: 3D
+study: stationary, three heater lengths
+geometry:
+- name: germanium waveguide
+  value: 2.2 x 2
+  unit: um
+  kind: designed
+  locator: p.28480
+- name: germanium heater strip width
+  value: 4
+  unit: um
+  kind: designed
+  locator: p.28480
+- name: metal on strip
+  value: 2 um x 100 nm
+  unit: N/A
+  kind: designed
+  locator: p.28480
+- name: spacing waveguide to heater strip
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.28480
+- name: silicon layer
+  value: 3.22
+  unit: um
+  kind: designed
+  locator: p.28486
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.28484, given for the optical loss model
+- name: silicon island width
+  value: 12-16
+  unit: um
+  kind: figure_read
+  locator: Fig. 8a p.28485 and Fig. 10a p.28486
+- name: heater length
+  value: 70, 140 and 700
+  unit: um
+  kind: designed
+  locator: p.28482
+- name: trench width
+  value: 2.4
+  unit: um
+  kind: figure_read
+  locator: Fig. 10a p.28486, two air trenches, reading error about 0.4 um (second reader)
+- name: model box of the authors
+  value: silicon substrate 200 um high, 400 um wide; guide 400 um longer than the heater in total
+  unit: '-'
+  kind: designed
+  locator: p.28480 (second reader)
+materials:
+- part: waveguide and strip
+  material: germanium
+  properties_given: dn/dT = 8.2443e-7 T + 1.7234e-4 1/K (T in K); 96 percent confinement
+  properties_needed:
+  - k
+  - n
+  in_repo: true
+- part: island and substrate
+  material: silicon
+  properties_given: k 130 W/(m K)
+  properties_needed: []
+  in_repo: true
+- part: buried layer
+  material: silicon dioxide
+  properties_given: k 1.4 W/(m K)
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: metal strip
+  type: heat source
+  value: set so that the phase is 2 pi
+  unit: mW
+  source: paper
+  locator: p.28482
+- where: substrate bottom
+  type: temperature
+  value: 293
+  unit: K
+  source: assumed
+  locator: N/A
+- where: silicon layer beyond the trenches
+  type: continuous heat-spreading slab
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.28486
+fitted_by_authors:
+- none
+missing:
+- input: silicon island width
+  assumption: 12 um
+  range: 12-16 um
+- input: buried oxide thickness as built
+  assumption: 2 um
+  range: +-0.1 um (assumed)
+- input: trench width
+  assumption: 2.4 um, read in Fig. 10a (second reader)
+  range: 2 and 5 um
+- input: trench length
+  assumption: equal to the heater length, silicon layer continuous beyond the ends
+  range: 10 um longer at each end
+- input: substrate
+  assumption: silicon 200 um thick and 400 um wide with its bottom at 293 K; size of the model on p.28480 (second reader)
+  range: 50 and 100 um thick
+targets:
+- quantity: power for 2 pi relative to the 700 um device, oxide present
+  definition: P(L) / P(700 um), rows [heater length, ratio]
+  unit: um, 1
+  basis: measured
+  conditions: 5 um wavelength, TM; germanium on silicon on oxide, with trenches
+  locator: Fig. 11 p.28486, measured points
+  compute_at:
+  - 70
+  - 140
+  graded: true
+  limit: 20 percent
+- quantity: power for 2 pi, oxide present
+  definition: rows [heater length, power]
+  unit: um, mW
+  basis: measured
+  conditions: as above
+  locator: Fig. 11 p.28486, measured points
+  compute_at:
+  - 70
+  - 140
+  - 210
+  - 280
+  - 560
+  - 700
+  graded: false
+  limit: report only
+main_run:
+- '3D, half of the length by symmetry: silicon substrate, 2 um oxide, 3.22 um silicon layer cut by two air trenches 2.4 um wide (insulated walls) that leave an island 12 um wide'
+- 'on the island: germanium guide 2.2 um wide and 2 um high, gap 2 um, germanium strip 4 um wide and 2 um high (preparer: guide plus strip centred on the island);
+  heat enters evenly over the 2 um wide metal strip on the germanium strip'
+- 'conductivities: silicon 130 and oxide 1.4 W/(m K) as given, germanium from the library at 300 K; surfaces without contact insulated'
+- the guide runs 200 um beyond the heater at each end in the model; substrate 200 um thick, domain 400 um wide in all (second reader)
+- phase = 2 pi / 5 um x integral along the guide centre of 0.96 x [n(T) - n(293 K)], n(T) from the given dn/dT; find the power for 2 pi at each length; the temperature
+  is linear in power, the index is not
+identification: 'N/A: the confinement is given, no mode solve needed'
+report_only:
+- powers in mW
+- temperature profile along the guide
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

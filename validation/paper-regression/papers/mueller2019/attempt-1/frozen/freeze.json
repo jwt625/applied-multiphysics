@@ -1,0 +1,209 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:36:41-08:00",
+ "setup": "DevLog/research/paper-pool/runs/mueller2019/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/mueller2019/setup.yaml": "8e762b7cab16b642adf4a75ba95eacd05da86a35ef78a9df1948dce2213f476d",
+  "DevLog/research/paper-pool/runs/blind/mueller2019-pdms-cavity-shrinkage.yaml": "536e1413c021750833fa397f5a12236e486d4c9d18e0a8ccea1ab456a881f02b",
+  "sims/silicone-well-shrinkage.yaml": "0c8c85ed4309dc568a24cfd4f17807ed93cb5467358036f450dc306ac832fa8e",
+  "DevLog/research/paper-pool/runs/mueller2019/hook.ts": "60f1a507da7b2dd61e12e37c8837ed7a9e9e3b6814d4d5a930d39a5c5889fda3"
+ },
+ "limits": {
+  "dip_S182_60_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_60_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_75_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_75_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_90_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_90_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_105_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_105_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_120_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_120_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_135_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_135_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_60_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_60_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_75_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_75_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_90_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_90_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_105_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_105_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_120_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_120_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_135_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "1b4a910b141952a8219075477c6b706cc70b11061025b872db9ec74c8739103f",
+ "mesh_limit_pct": 0.5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "thick tube under inner pressure, Poisson ratio 0.4965, element size as in the finest well mesh (locking test)",
+   "unit": "um",
+   "exact": 4.21217984375,
+   "simulated": 4.211921555567972,
+   "error_pct": -0.006131936232767199,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "thick tube under inner pressure, Poisson ratio 0.4999, element size as in the finest well mesh (locking test)",
+   "unit": "um",
+   "exact": 4.21856249375,
+   "simulated": 4.217621233178443,
+   "error_pct": -0.022312353389375428,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "shallow bonded layer, middle sinks by (1 + nu)/(1 - nu) alpha dT depth, Poisson ratio 0.4965",
+   "unit": "um",
+   "exact": -6.568550148957299,
+   "simulated": -6.568703631272413,
+   "error_pct": 0.0023366239372935027,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "shallow bonded layer, middle sinks by (1 + nu)/(1 - nu) alpha dT depth, Poisson ratio 0.4999",
+   "unit": "um",
+   "exact": -6.628232353529294,
+   "simulated": -6.628393662670468,
+   "error_pct": 0.0024336675688019227,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

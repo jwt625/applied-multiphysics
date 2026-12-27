@@ -1,0 +1,13 @@
+{
+ "frozen_at": "2026-12-26T21:38:01.057Z",
+ "sha256": {
+  "setup.yaml": "38390d02f3b5500519903e3ed628a21398093f83d45168805cd4d36151fad6cd",
+  "setup-known.yaml": "7b78e3b4b459a701b28e9491b48dce2e6315578a5fb6fefe5b20b8fe9b81f02d",
+  "inputs-sapphire-index.json": "93e6a62744d47b3788511ffc93ed4a7bbb4629c54963cc3538aaf21f72c6600d",
+  "ASSUMPTIONS.md": "14fb27755ac0849ae99e3a5287a52b55665b164e32a854b183c958af55bc1eaf",
+  "run.ts": "2509bc7ad8d7658409823dc53258d9ed1cc0e7219fd86df25ce84863a833cd46",
+  "DevLog/research/paper-pool/runs/blind/didier2026-midir-ln-on-sapphire.yaml": "7ad5805aab31beb6d342c6458560ca9db20fd0c05d068f95a52bdba604324912",
+  "materials/linbo3-congruent.yaml": "83da79fcc15a33cf765421277d30e4ccb3d96e10ded1e4cca31a5a65b698f9fc",
+  "materials/sapphire.yaml": "3a2935f202957c2cb0a0af81c451a151c3fabaec347052e421378784fb72c918"
+ }
+}

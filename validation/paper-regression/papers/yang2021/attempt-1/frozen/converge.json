@@ -1,0 +1,115 @@
+{
+ "finished_at": "2026-12-26T14:39:36-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 12,
+ "solve_seconds": 28.6,
+ "peak_mb": 1165,
+ "hook_used": [],
+ "notes": [
+  "mesh warning: minimum angle 4.47 deg < 5 deg in 1 triangles: a feature (thin sliver, tangency, small hole) is below the resolvable size; refine it or simplify the geometry",
+  "mesh warning: bnd:cut.right: length 0.00000100 m is below the resolvable size 2 hmin = 0.00000640 m",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "shear_stiffness",
+   "unit": "N/mm",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    28322,
+    110108,
+    434072
+   ],
+   "values": [
+    1443.315775923857,
+    1443.0710231782784,
+    1442.9761812364873
+   ],
+   "last_change_pct": -0.006572229659373985,
+   "order": 1.3677279378009966,
+   "extrapolated": 1442.9161789304794,
+   "pass": true
+  },
+  {
+   "id": "opening_stiffness",
+   "unit": "N/mm",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    28322,
+    110108,
+    434072
+   ],
+   "values": [
+    77.47901331757701,
+    77.46684334995801,
+    77.46305063040386
+   ],
+   "last_change_pct": -0.004895926295878095,
+   "order": 1.6820207262431435,
+   "extrapolated": 77.46133351262185,
+   "pass": true
+  },
+  {
+   "id": "load1",
+   "unit": "N",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    28322,
+    110108,
+    434072
+   ],
+   "values": [
+    6.750469968321608,
+    6.749838591245938,
+    6.749631784003279
+   ],
+   "last_change_pct": -0.003063884267207051,
+   "order": 1.6102151679680952,
+   "extrapolated": 6.749531048547553,
+   "pass": true
+  },
+  {
+   "id": "load2",
+   "unit": "N",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    28322,
+    110108,
+    434072
+   ],
+   "values": [
+    0.9395439695033279,
+    0.9398253399990844,
+    0.939902986722987
+   ],
+   "last_change_pct": 0.008261824894262304,
+   "order": 1.8574740965481873,
+   "extrapolated": 0.9399325807839939,
+   "pass": true
+  }
+ ]
+}

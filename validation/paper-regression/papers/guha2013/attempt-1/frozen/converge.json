@@ -1,0 +1,378 @@
+{
+ "finished_at": "2026-12-26T15:29:29-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 108,
+ "solve_seconds": 294.3,
+ "peak_mb": 507,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "em-modes pml: dom:p_coat x 0.000003 -> 0.0000049999999999999996 m; dom:p_ox x 0.000003 -> 0.0000049999999999999996 m; dom:p_air x 0.000003 -> 0.0000049999999999999996 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: mode(s) 0 (n_eff 2.157492, PML fraction 1.000), 1 (n_eff 2.102083, PML fraction 1.000), 2 (n_eff 2.049600, PML fraction 1.000), 4 (n_eff 1.782815, PML fraction 0.998), 5 (n_eff 1.737601, PML fraction 0.943) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.157556, PML fraction 1.000), 1 (n_eff 2.102149, PML fraction 1.000), 2 (n_eff 2.049073, PML fraction 1.000), 4 (n_eff 1.782095, PML fraction 0.998), 5 (n_eff 1.736880, PML fraction 0.943) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.149671, PML fraction 1.000), 1 (n_eff 2.094800, PML fraction 1.000), 2 (n_eff 2.046856, PML fraction 1.000), 4 (n_eff 1.785157, PML fraction 0.998), 5 (n_eff 1.740602, PML fraction 0.942) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.165337, PML fraction 1.000), 1 (n_eff 2.109390, PML fraction 1.000), 2 (n_eff 2.052397, PML fraction 1.000), 4 (n_eff 1.780502, PML fraction 0.998), 5 (n_eff 1.734623, PML fraction 0.943) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.157492, PML fraction 1.000), 2 (n_eff 2.102083, PML fraction 1.000), 3 (n_eff 2.049600, PML fraction 1.000), 4 (n_eff 1.893869, PML fraction 1.000), 5 (n_eff 1.782851, PML fraction 0.998) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.157556, PML fraction 1.000), 2 (n_eff 2.102149, PML fraction 1.000), 3 (n_eff 2.049073, PML fraction 1.000), 4 (n_eff 1.893313, PML fraction 1.000), 5 (n_eff 1.782132, PML fraction 0.998) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.149671, PML fraction 1.000), 2 (n_eff 2.094800, PML fraction 1.000), 3 (n_eff 2.046856, PML fraction 1.000), 4 (n_eff 1.893013, PML fraction 1.000), 5 (n_eff 1.785192, PML fraction 0.998) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.165337, PML fraction 1.000), 2 (n_eff 2.109390, PML fraction 1.000), 3 (n_eff 2.052397, PML fraction 1.000), 4 (n_eff 1.894738, PML fraction 1.000), 5 (n_eff 1.780540, PML fraction 0.998) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.147024, PML fraction 1.000), 2 (n_eff 2.116457, PML fraction 1.000), 3 (n_eff 2.100011, PML fraction 1.000), 4 (n_eff 1.954554, PML fraction 1.000), 5 (n_eff 1.882309, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.147089, PML fraction 1.000), 2 (n_eff 2.116523, PML fraction 1.000), 3 (n_eff 2.099510, PML fraction 1.000), 4 (n_eff 1.953894, PML fraction 1.000), 5 (n_eff 1.882385, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.45 (max 2.532718542281321); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.532719, PML fraction 1.000), 2 (n_eff 2.139318, PML fraction 1.000), 3 (n_eff 2.109029, PML fraction 1.000), 4 (n_eff 2.096492, PML fraction 1.000), 5 (n_eff 1.954158, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.154753, PML fraction 1.000), 2 (n_eff 2.123909, PML fraction 1.000), 3 (n_eff 2.103588, PML fraction 1.000), 4 (n_eff 1.954988, PML fraction 1.000), 5 (n_eff 1.887378, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.543950, PML fraction 1.000), 2 (n_eff 2.493719, PML fraction 1.000), 3 (n_eff 2.157393, PML fraction 1.000), 4 (n_eff 2.098454, PML fraction 1.000), 5 (n_eff 2.097927, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.544004, PML fraction 1.000), 2 (n_eff 2.493774, PML fraction 1.000), 3 (n_eff 2.157458, PML fraction 1.000), 4 (n_eff 2.097948, PML fraction 1.000), 5 (n_eff 2.097994, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.532677, PML fraction 1.000), 2 (n_eff 2.482805, PML fraction 1.000), 3 (n_eff 2.149573, PML fraction 1.000), 4 (n_eff 2.095022, PML fraction 1.000), 5 (n_eff 2.090682, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.555247, PML fraction 1.000), 2 (n_eff 2.504659, PML fraction 1.000), 3 (n_eff 2.165239, PML fraction 1.000), 4 (n_eff 2.101940, PML fraction 1.000), 5 (n_eff 2.105197, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.049600, PML fraction 1.000), 2 (n_eff 1.782815, PML fraction 0.998), 3 (n_eff 1.737673, PML fraction 0.903), 4 (n_eff 1.732826, PML fraction 0.749), 5 (n_eff 1.732851, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.049073, PML fraction 1.000), 2 (n_eff 1.782095, PML fraction 0.998), 3 (n_eff 1.736952, PML fraction 0.903), 4 (n_eff 1.732106, PML fraction 0.748), 5 (n_eff 1.732122, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.046856, PML fraction 1.000), 2 (n_eff 1.785157, PML fraction 0.998), 3 (n_eff 1.740677, PML fraction 0.902), 4 (n_eff 1.735939, PML fraction 0.748), 5 (n_eff 1.735940, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.052397, PML fraction 1.000), 2 (n_eff 1.780502, PML fraction 0.998), 3 (n_eff 1.734693, PML fraction 0.904), 4 (n_eff 1.729736, PML fraction 0.749), 5 (n_eff 1.729780, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.049600, PML fraction 1.000), 2 (n_eff 1.782851, PML fraction 0.998), 3 (n_eff 1.738168, PML fraction 0.789), 4 (n_eff 1.735201, PML fraction 0.781), 5 (n_eff 1.732758, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.049073, PML fraction 1.000), 2 (n_eff 1.782132, PML fraction 0.998), 3 (n_eff 1.737455, PML fraction 0.787), 4 (n_eff 1.734497, PML fraction 0.782), 5 (n_eff 1.732029, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.046856, PML fraction 1.000), 2 (n_eff 1.785192, PML fraction 0.998), 3 (n_eff 1.741246, PML fraction 0.773), 4 (n_eff 1.738436, PML fraction 0.789), 5 (n_eff 1.735848, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.052397, PML fraction 1.000), 2 (n_eff 1.780540, PML fraction 0.998), 3 (n_eff 1.735125, PML fraction 0.802), 4 (n_eff 1.731992, PML fraction 0.774), 5 (n_eff 1.729687, PML fraction 0.970) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.147024, PML fraction 1.000), 1 (n_eff 2.116457, PML fraction 1.000), 2 (n_eff 2.100011, PML fraction 1.000), 4 (n_eff 1.954554, PML fraction 1.000), 5 (n_eff 1.882309, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.147089, PML fraction 1.000), 1 (n_eff 2.116523, PML fraction 1.000), 2 (n_eff 2.099510, PML fraction 1.000), 4 (n_eff 1.953894, PML fraction 1.000), 5 (n_eff 1.882385, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.139318, PML fraction 1.000), 1 (n_eff 2.109029, PML fraction 1.000), 2 (n_eff 2.096492, PML fraction 1.000), 4 (n_eff 1.954158, PML fraction 1.000), 5 (n_eff 1.877264, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.154753, PML fraction 1.000), 1 (n_eff 2.123909, PML fraction 1.000), 2 (n_eff 2.103588, PML fraction 1.000), 4 (n_eff 1.954988, PML fraction 1.000), 5 (n_eff 1.887378, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.146649, PML fraction 1.000), 2 (n_eff 2.119084, PML fraction 1.000), 3 (n_eff 2.049645, PML fraction 1.000), 4 (n_eff 1.882451, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.146714, PML fraction 1.000), 2 (n_eff 2.119150, PML fraction 1.000), 3 (n_eff 2.049119, PML fraction 1.000), 4 (n_eff 1.882528, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.138947, PML fraction 1.000), 2 (n_eff 2.111631, PML fraction 1.000), 3 (n_eff 2.046890, PML fraction 1.000), 4 (n_eff 1.877397, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.154376, PML fraction 1.000), 2 (n_eff 2.126562, PML fraction 1.000), 3 (n_eff 2.052454, PML fraction 1.000), 4 (n_eff 1.887527, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.157393, PML fraction 1.000), 2 (n_eff 2.098454, PML fraction 1.000), 3 (n_eff 2.097927, PML fraction 1.000), 5 (n_eff 1.953283, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.157458, PML fraction 1.000), 2 (n_eff 2.097948, PML fraction 1.000), 3 (n_eff 2.097994, PML fraction 1.000), 5 (n_eff 1.952624, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.149573, PML fraction 1.000), 2 (n_eff 2.095022, PML fraction 1.000), 3 (n_eff 2.090682, PML fraction 1.000), 5 (n_eff 1.952907, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.165239, PML fraction 1.000), 2 (n_eff 2.101940, PML fraction 1.000), 3 (n_eff 2.105197, PML fraction 1.000), 4 (n_eff 1.953703, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "mesh: hFactor 1.4 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "em-modes: mode(s) 0 (n_eff 2.217337, PML fraction 1.000), 1 (n_eff 2.169791, PML fraction 1.000), 2 (n_eff 2.085210, PML fraction 1.000), 4 (n_eff 1.737887, PML fraction 0.940), 5 (n_eff 1.731681, PML fraction 0.803) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.217400, PML fraction 1.000), 1 (n_eff 2.169856, PML fraction 1.000), 2 (n_eff 2.085276, PML fraction 1.000), 4 (n_eff 1.737165, PML fraction 0.940), 5 (n_eff 1.730956, PML fraction 0.803) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.208974, PML fraction 1.000), 1 (n_eff 2.161881, PML fraction 1.000), 2 (n_eff 2.078043, PML fraction 1.000), 4 (n_eff 1.740892, PML fraction 0.940), 5 (n_eff 1.734776, PML fraction 0.803) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.225724, PML fraction 1.000), 1 (n_eff 2.177727, PML fraction 1.000), 2 (n_eff 2.092400, PML fraction 1.000), 4 (n_eff 1.734905, PML fraction 0.940), 5 (n_eff 1.728607, PML fraction 0.803) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.34 (max 2.3694958386702623); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.369496, PML fraction 1.000), 1 (n_eff 2.303035, PML fraction 1.000), 2 (n_eff 2.240897, PML fraction 1.000), 3 (n_eff 2.176014, PML fraction 1.000), 5 (n_eff 1.737830, PML fraction 0.939) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.34 (max 2.369551312435415); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.369551, PML fraction 1.000), 1 (n_eff 2.303095, PML fraction 1.000), 2 (n_eff 2.240960, PML fraction 1.000), 3 (n_eff 2.176079, PML fraction 1.000), 5 (n_eff 1.737108, PML fraction 0.939) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.34 (max 2.359767053888252); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.359767, PML fraction 1.000), 1 (n_eff 2.293825, PML fraction 1.000), 2 (n_eff 2.232351, PML fraction 1.000), 4 (n_eff 2.168077, PML fraction 1.000), 5 (n_eff 1.740833, PML fraction 0.938) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.34 (max 2.3792505529375947); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.379251, PML fraction 1.000), 1 (n_eff 2.312270, PML fraction 1.000), 2 (n_eff 2.249468, PML fraction 1.000), 3 (n_eff 2.183975, PML fraction 1.000), 5 (n_eff 1.734849, PML fraction 0.939) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.363023, PML fraction 1.000), 2 (n_eff 2.227555, PML fraction 1.000), 3 (n_eff 2.177653, PML fraction 1.000), 4 (n_eff 2.119056, PML fraction 1.000), 5 (n_eff 2.000842, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.363079, PML fraction 1.000), 2 (n_eff 2.227617, PML fraction 1.000), 3 (n_eff 2.177715, PML fraction 1.000), 4 (n_eff 2.119058, PML fraction 1.000), 5 (n_eff 2.000162, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.45 (max 2.5118580342831893); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.511858, PML fraction 1.000), 1 (n_eff 2.353355, PML fraction 1.000), 3 (n_eff 2.219105, PML fraction 1.000), 4 (n_eff 2.169497, PML fraction 1.000), 5 (n_eff 2.000296, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.372717, PML fraction 1.000), 2 (n_eff 2.236029, PML fraction 1.000), 3 (n_eff 2.185836, PML fraction 1.000), 4 (n_eff 2.129920, PML fraction 1.000), 5 (n_eff 2.001430, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.655062, PML fraction 1.000), 2 (n_eff 2.681509, PML fraction 1.000), 3 (n_eff 2.436892, PML fraction 1.000), 4 (n_eff 2.388984, PML fraction 1.000), 5 (n_eff 2.227548, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.655114, PML fraction 1.000), 2 (n_eff 2.681509, PML fraction 1.000), 3 (n_eff 2.436947, PML fraction 1.000), 4 (n_eff 2.388459, PML fraction 1.000), 5 (n_eff 2.227611, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.642841, PML fraction 1.000), 2 (n_eff 2.666460, PML fraction 1.000), 3 (n_eff 2.426396, PML fraction 1.000), 4 (n_eff 2.382897, PML fraction 1.000), 5 (n_eff 2.219099, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.667308, PML fraction 1.000), 2 (n_eff 2.447413, PML fraction 1.000), 3 (n_eff 2.395167, PML fraction 1.000), 4 (n_eff 2.236022, PML fraction 1.000), 5 (n_eff 2.185343, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737944, PML fraction 0.901), 2 (n_eff 1.732467, PML fraction 0.745), 3 (n_eff 1.722459, PML fraction 0.831), 4 (n_eff 1.719831, PML fraction 0.974), 5 (n_eff 1.706102, PML fraction 0.847) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737223, PML fraction 0.901), 2 (n_eff 1.731746, PML fraction 0.745), 3 (n_eff 1.721739, PML fraction 0.831), 4 (n_eff 1.719091, PML fraction 0.974), 5 (n_eff 1.705387, PML fraction 0.847) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.740951, PML fraction 0.900), 2 (n_eff 1.735587, PML fraction 0.744), 3 (n_eff 1.725767, PML fraction 0.831), 4 (n_eff 1.723168, PML fraction 0.974), 5 (n_eff 1.709734, PML fraction 0.848) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.734961, PML fraction 0.902), 2 (n_eff 1.729369, PML fraction 0.746), 3 (n_eff 1.719172, PML fraction 0.831), 4 (n_eff 1.716514, PML fraction 0.974), 5 (n_eff 1.702487, PML fraction 0.847) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.15 (max 2.176014155103467); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.176014, PML fraction 1.000), 2 (n_eff 1.738367, PML fraction 0.794), 3 (n_eff 1.735008, PML fraction 0.768), 4 (n_eff 1.726288, PML fraction 0.840), 5 (n_eff 1.711352, PML fraction 0.856) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.15 (max 2.1760786747859155); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.176079, PML fraction 1.000), 2 (n_eff 1.737653, PML fraction 0.793), 3 (n_eff 1.734307, PML fraction 0.769), 4 (n_eff 1.725581, PML fraction 0.840), 5 (n_eff 1.710648, PML fraction 0.856) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.15 (max 2.168077268715108); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.168077, PML fraction 1.000), 2 (n_eff 1.741441, PML fraction 0.779), 3 (n_eff 1.738267, PML fraction 0.776), 4 (n_eff 1.729661, PML fraction 0.841), 5 (n_eff 1.714978, PML fraction 0.857) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.15 (max 2.183975430551415); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.183975, PML fraction 1.000), 2 (n_eff 1.735327, PML fraction 0.807), 3 (n_eff 1.731777, PML fraction 0.762), 4 (n_eff 1.722935, PML fraction 0.839), 5 (n_eff 1.707742, PML fraction 0.856) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.21 (max 2.227554664607807); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.227555, PML fraction 1.000), 3 (n_eff 1.737836, PML fraction 0.968), 4 (n_eff 1.729824, PML fraction 0.851), 5 (n_eff 1.716909, PML fraction 0.887) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.21 (max 2.2276172740888303); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.227617, PML fraction 1.000), 3 (n_eff 1.737114, PML fraction 0.968), 4 (n_eff 1.729114, PML fraction 0.851), 5 (n_eff 1.716196, PML fraction 0.887) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.21 (max 2.2191051849203687); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.219105, PML fraction 1.000), 3 (n_eff 1.740835, PML fraction 0.968), 4 (n_eff 1.733096, PML fraction 0.850), 5 (n_eff 1.720409, PML fraction 0.888) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.21 (max 2.2360289793948356); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.236029, PML fraction 1.000), 3 (n_eff 1.734859, PML fraction 0.967), 4 (n_eff 1.726560, PML fraction 0.851), 5 (n_eff 1.713420, PML fraction 0.887) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.31 (max 2.3645360506609396); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.364536, PML fraction 1.000), 1 (n_eff 2.227545, PML fraction 1.000), 4 (n_eff 1.737827, PML fraction 0.953), 5 (n_eff 1.731507, PML fraction 0.831) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.31 (max 2.36459324549704); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.364593, PML fraction 1.000), 1 (n_eff 2.227607, PML fraction 1.000), 4 (n_eff 1.737105, PML fraction 0.953), 5 (n_eff 1.730783, PML fraction 0.831) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.31 (max 2.354843787206905); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.354844, PML fraction 1.000), 1 (n_eff 2.219095, PML fraction 1.000), 4 (n_eff 1.740830, PML fraction 0.952), 5 (n_eff 1.734607, PML fraction 0.830) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.31 (max 2.3742523148807506); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.374252, PML fraction 1.000), 1 (n_eff 2.236019, PML fraction 1.000), 4 (n_eff 1.734846, PML fraction 0.953), 5 (n_eff 1.728428, PML fraction 0.832) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.227548, PML fraction 1.000), 2 (n_eff 2.100955, PML fraction 1.000), 4 (n_eff 1.886247, PML fraction 1.000), 5 (n_eff 1.737815, PML fraction 0.947) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.227611, PML fraction 1.000), 2 (n_eff 2.100289, PML fraction 1.000), 4 (n_eff 1.885655, PML fraction 1.000), 5 (n_eff 1.737093, PML fraction 0.947) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.219099, PML fraction 1.000), 2 (n_eff 2.099358, PML fraction 1.000), 4 (n_eff 1.886464, PML fraction 1.000), 5 (n_eff 1.740818, PML fraction 0.947) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.236022, PML fraction 1.000), 2 (n_eff 2.102259, PML fraction 1.000), 4 (n_eff 1.886108, PML fraction 1.000), 5 (n_eff 1.734834, PML fraction 0.947) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774828, PML fraction 0.998), 2 (n_eff 1.737874, PML fraction 0.939), 3 (n_eff 1.731680, PML fraction 0.802), 4 (n_eff 1.719392, PML fraction 0.867), 5 (n_eff 1.702563, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.774147, PML fraction 0.998), 2 (n_eff 1.737152, PML fraction 0.939), 3 (n_eff 1.730956, PML fraction 0.802), 4 (n_eff 1.718663, PML fraction 0.867), 5 (n_eff 1.701827, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.776869, PML fraction 0.998), 2 (n_eff 1.740878, PML fraction 0.939), 3 (n_eff 1.734775, PML fraction 0.802), 4 (n_eff 1.722660, PML fraction 0.867), 5 (n_eff 1.706084, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.772826, PML fraction 0.998), 2 (n_eff 1.734892, PML fraction 0.939), 3 (n_eff 1.728608, PML fraction 0.802), 4 (n_eff 1.716144, PML fraction 0.868), 5 (n_eff 1.699060, PML fraction 0.907) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.782254, PML fraction 0.998), 2 (n_eff 1.737858, PML fraction 0.937), 3 (n_eff 1.731715, PML fraction 0.800), 4 (n_eff 1.719587, PML fraction 0.865), 5 (n_eff 1.703205, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.781603, PML fraction 0.998), 2 (n_eff 1.737136, PML fraction 0.937), 3 (n_eff 1.730991, PML fraction 0.800), 4 (n_eff 1.718858, PML fraction 0.865), 5 (n_eff 1.702467, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.783896, PML fraction 0.998), 2 (n_eff 1.740862, PML fraction 0.937), 3 (n_eff 1.734809, PML fraction 0.799), 4 (n_eff 1.722854, PML fraction 0.865), 5 (n_eff 1.706734, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.780644, PML fraction 0.998), 2 (n_eff 1.734876, PML fraction 0.937), 3 (n_eff 1.728643, PML fraction 0.800), 4 (n_eff 1.716340, PML fraction 0.865), 5 (n_eff 1.699694, PML fraction 0.903) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.794358, PML fraction 0.999), 2 (n_eff 1.737879, PML fraction 0.935), 3 (n_eff 1.731753, PML fraction 0.797), 4 (n_eff 1.719547, PML fraction 0.861), 5 (n_eff 1.703950, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.793672, PML fraction 0.999), 2 (n_eff 1.737157, PML fraction 0.935), 3 (n_eff 1.731028, PML fraction 0.797), 4 (n_eff 1.718819, PML fraction 0.861), 5 (n_eff 1.703212, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.796174, PML fraction 0.999), 2 (n_eff 1.740883, PML fraction 0.935), 3 (n_eff 1.734847, PML fraction 0.796), 4 (n_eff 1.722815, PML fraction 0.861), 5 (n_eff 1.707472, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.792578, PML fraction 0.999), 2 (n_eff 1.734897, PML fraction 0.935), 3 (n_eff 1.728681, PML fraction 0.797), 4 (n_eff 1.716301, PML fraction 0.862), 5 (n_eff 1.700446, PML fraction 0.904) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: Arnoldi did not reach the requested tolerance; see ritzResidual per mode",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8649390263794876); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.864939, PML fraction 1.000), 2 (n_eff 2.566108, PML fraction 1.000), 3 (n_eff 2.345892, PML fraction 1.000), 4 (n_eff 2.250569, PML fraction 1.000), 5 (n_eff 2.182256, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8649868432184813); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.864987, PML fraction 1.000), 2 (n_eff 2.566108, PML fraction 1.000), 3 (n_eff 2.345041, PML fraction 1.000), 4 (n_eff 2.250618, PML fraction 1.000), 5 (n_eff 2.182256, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.8509805876575376); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.850981, PML fraction 1.000), 2 (n_eff 2.551900, PML fraction 1.000), 3 (n_eff 2.343449, PML fraction 1.000), 4 (n_eff 2.241554, PML fraction 1.000), 5 (n_eff 2.170945, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.76 (max 2.878921112444384); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.878921, PML fraction 1.000), 2 (n_eff 2.580329, PML fraction 1.000), 3 (n_eff 2.347749, PML fraction 1.000), 4 (n_eff 2.259612, PML fraction 1.000), 5 (n_eff 2.193581, PML fraction 1.000) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737938, PML fraction 0.900), 2 (n_eff 1.732490, PML fraction 0.746), 3 (n_eff 1.721632, PML fraction 0.821), 4 (n_eff 1.706462, PML fraction 0.872), 5 (n_eff 1.687469, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737217, PML fraction 0.900), 2 (n_eff 1.731769, PML fraction 0.746), 3 (n_eff 1.720914, PML fraction 0.820), 4 (n_eff 1.705743, PML fraction 0.872), 5 (n_eff 1.686738, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.740944, PML fraction 0.899), 2 (n_eff 1.735609, PML fraction 0.745), 3 (n_eff 1.724961, PML fraction 0.820), 4 (n_eff 1.710046, PML fraction 0.872), 5 (n_eff 1.691373, PML fraction 0.909) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.734955, PML fraction 0.901), 2 (n_eff 1.729394, PML fraction 0.747), 3 (n_eff 1.718325, PML fraction 0.821), 4 (n_eff 1.702896, PML fraction 0.872), 5 (n_eff 1.683579, PML fraction 0.908) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.738386, PML fraction 0.790), 2 (n_eff 1.735068, PML fraction 0.774), 3 (n_eff 1.725820, PML fraction 0.832), 4 (n_eff 1.711476, PML fraction 0.879), 5 (n_eff 1.691773, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.737672, PML fraction 0.788), 2 (n_eff 1.734366, PML fraction 0.774), 3 (n_eff 1.725116, PML fraction 0.832), 4 (n_eff 1.710764, PML fraction 0.879), 5 (n_eff 1.691056, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.741461, PML fraction 0.775), 2 (n_eff 1.738323, PML fraction 0.781), 3 (n_eff 1.729219, PML fraction 0.833), 4 (n_eff 1.715077, PML fraction 0.879), 5 (n_eff 1.695659, PML fraction 0.906) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 1.735346, PML fraction 0.802), 2 (n_eff 1.731840, PML fraction 0.767), 3 (n_eff 1.722442, PML fraction 0.831), 4 (n_eff 1.707892, PML fraction 0.878), 5 (n_eff 1.687902, PML fraction 0.905) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737936, PML fraction 0.967), 3 (n_eff 1.730093, PML fraction 0.854), 4 (n_eff 1.715565, PML fraction 0.887), 5 (n_eff 1.698076, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737213, PML fraction 0.967), 3 (n_eff 1.729382, PML fraction 0.854), 4 (n_eff 1.714852, PML fraction 0.887), 5 (n_eff 1.697354, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740934, PML fraction 0.967), 3 (n_eff 1.733366, PML fraction 0.854), 4 (n_eff 1.719094, PML fraction 0.887), 5 (n_eff 1.701874, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.734959, PML fraction 0.966), 3 (n_eff 1.726827, PML fraction 0.854), 4 (n_eff 1.712048, PML fraction 0.886), 5 (n_eff 1.694291, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737873, PML fraction 0.952), 3 (n_eff 1.731588, PML fraction 0.831), 4 (n_eff 1.718892, PML fraction 0.885), 5 (n_eff 1.702227, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737151, PML fraction 0.952), 3 (n_eff 1.730864, PML fraction 0.831), 4 (n_eff 1.718166, PML fraction 0.885), 5 (n_eff 1.701493, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740877, PML fraction 0.952), 3 (n_eff 1.734690, PML fraction 0.830), 4 (n_eff 1.722212, PML fraction 0.885), 5 (n_eff 1.705841, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.734892, PML fraction 0.952), 3 (n_eff 1.728507, PML fraction 0.832), 4 (n_eff 1.715588, PML fraction 0.885), 5 (n_eff 1.698623, PML fraction 0.923) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737866, PML fraction 0.946), 3 (n_eff 1.731634, PML fraction 0.818), 4 (n_eff 1.719588, PML fraction 0.880), 5 (n_eff 1.700708, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.737144, PML fraction 0.946), 3 (n_eff 1.730910, PML fraction 0.818), 4 (n_eff 1.718859, PML fraction 0.880), 5 (n_eff 1.699978, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.740870, PML fraction 0.946), 3 (n_eff 1.734729, PML fraction 0.818), 4 (n_eff 1.722864, PML fraction 0.880), 5 (n_eff 1.704232, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 2 (n_eff 1.734885, PML fraction 0.947), 3 (n_eff 1.728561, PML fraction 0.819), 4 (n_eff 1.716331, PML fraction 0.880), 5 (n_eff 1.697199, PML fraction 0.914) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "drift_te_150",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    -0.030627648136000656,
+    -0.03063263208766183,
+    -0.030639479823287286
+   ],
+   "last_change_pct": 0.022354382104228243,
+   "last_change": -0.00000684773562545718,
+   "limit_abs": 0.0005,
+   "order": 1.1544526251442457,
+   "extrapolated": -0.030653905816640736,
+   "pass": true
+  },
+  {
+   "id": "drift_te_200",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    -0.012516231507596717,
+    -0.012520895741737917,
+    -0.012523698624931632
+   ],
+   "last_change_pct": 0.022385644378242198,
+   "last_change": -0.000002802883193715744,
+   "limit_abs": 0.0005,
+   "order": 1.2983837684234325,
+   "extrapolated": -0.012528814729157442,
+   "pass": true
+  },
+  {
+   "id": "drift_te_250",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    0.0059993808404520815,
+    0.005992016522928904,
+    0.005988830206212653
+   ],
+   "last_change_pct": -0.053176033544943824,
+   "last_change": -0.000003186316716250956,
+   "limit_abs": 0.0005,
+   "order": 2.240710546301723,
+   "extrapolated": 0.005985998807676526,
+   "pass": true
+  },
+  {
+   "id": "drift_te_450",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    0.04736108808976693,
+    0.04736323079734436,
+    0.04736315945222681
+   ],
+   "last_change_pct": -0.00015063397565961978,
+   "last_change": -7.134511754991468e-8,
+   "limit_abs": 0.0005,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "drift_tm_150",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    -0.010310386799977055,
+    -0.010313245252808195,
+    -0.01032073986011966
+   ],
+   "last_change_pct": 0.07266972837114416,
+   "last_change": -0.000007494607311465257,
+   "limit_abs": 0.0005,
+   "order": 3.1494479562162634,
+   "extrapolated": -0.010324714702861436,
+   "pass": true
+  },
+  {
+   "id": "drift_tm_200",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    -0.0011738472368919253,
+    -0.0011791972213735973,
+    -0.001183394213206501
+   ],
+   "last_change_pct": 0.3559194133798016,
+   "last_change": -0.000004196991832903715,
+   "limit_abs": 0.0005,
+   "order": 0.5316377262938151,
+   "extrapolated": -0.001204820683366118,
+   "pass": true
+  },
+  {
+   "id": "drift_tm_250",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    0.005711004713471572,
+    0.005703710524053813,
+    0.005699739980844076
+   ],
+   "last_change_pct": -0.0696133366690499,
+   "last_change": -0.00000397054320973745,
+   "limit_abs": 0.0005,
+   "order": 1.5823832044587782,
+   "extrapolated": 0.0056940924828950135,
+   "pass": true
+  },
+  {
+   "id": "drift_tm_350",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    0.014655355323545342,
+    0.014657055572448969,
+    0.014656578399736235
+   ],
+   "last_change_pct": -0.0032555837042091973,
+   "last_change": -4.771727127334674e-7,
+   "limit_abs": 0.0005,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "drift_tm_450",
+   "unit": "nm/K",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    7213,
+    15305,
+    29827
+   ],
+   "values": [
+    0.019771203880413535,
+    0.019777663574143574,
+    0.019777595008819877
+   ],
+   "last_change_pct": -0.000346680604812466,
+   "last_change": -6.856532369647894e-8,
+   "limit_abs": 0.0005,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

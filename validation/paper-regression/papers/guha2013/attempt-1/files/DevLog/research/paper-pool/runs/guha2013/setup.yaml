@@ -1,0 +1,190 @@
+# Blind run of Guha 2013. Written before the first solve of the real case.
+schema: amp-repro/0
+id: guha2013
+title: Silicon ring resonators with titanium oxide coating, drift of the resonance with temperature
+citation: B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013)
+doi: 10.1364/OE.21.026557
+blind: DevLog/research/paper-pool/runs/blind/guha2013-tio2-clad-ring.yaml
+model: sims/silicon-strip-titania-coating.yaml
+study: te_modes
+mode: &TE {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}, {scalar: pmlFraction, max: 0.5}]}
+mesh: {levels: [2, 1.4, 1], limit_pct: 1, limit_abs: {drift_te_150: 0.0005, drift_te_200: 0.0005, drift_te_250: 0.0005, drift_te_450: 0.0005, drift_tm_150: 0.0005, drift_tm_200: 0.0005, drift_tm_250: 0.0005, drift_tm_350: 0.0005, drift_tm_450: 0.0005}, converge: [drift_te_150, drift_te_200, drift_te_250, drift_te_450, drift_tm_150, drift_tm_200, drift_tm_250, drift_tm_350, drift_tm_450]}
+targets:
+  - {id: n_te_150, label: 'Mode index, TE, 150 nm, 20 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23}, extract: {kind: mode}}
+  - {id: nT_te_150, label: 'Mode index, TE, 150 nm, 30 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_te_150, label: 'Mode index at 1540 nm, TE, 150 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_te_150, label: 'Mode index at 1560 nm, TE, 150 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_te_150, label: 'Group index, TE, 150 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_te_150, a: na_te_150, b: nb_te_150}}}
+  - {id: drift_te_150, label: 'Drift of the resonance, TE, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_150, t: nT_te_150, a: na_te_150, b: nb_te_150}}, key: {target: 0, at: 150}, simple: -0.02696, limit: {abs: 0.03}}
+  - {id: n_te_200, label: 'Mode index, TE, 200 nm, 20 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34}, extract: {kind: mode}}
+  - {id: nT_te_200, label: 'Mode index, TE, 200 nm, 30 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_te_200, label: 'Mode index at 1540 nm, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_te_200, label: 'Mode index at 1560 nm, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_te_200, label: 'Group index, TE, 200 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_te_200, a: na_te_200, b: nb_te_200}}}
+  - {id: drift_te_200, label: 'Drift of the resonance, TE, 200 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_200, t: nT_te_200, a: na_te_200, b: nb_te_200}}, key: {target: 0, at: 200}, simple: -0.00879, limit: {abs: 0.03}}
+  - {id: n_te_250, label: 'Mode index, TE, 250 nm, 20 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45}, extract: {kind: mode}}
+  - {id: nT_te_250, label: 'Mode index, TE, 250 nm, 30 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_te_250, label: 'Mode index at 1540 nm, TE, 250 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_te_250, label: 'Mode index at 1560 nm, TE, 250 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_te_250, label: 'Group index, TE, 250 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_te_250, a: na_te_250, b: nb_te_250}}}
+  - {id: drift_te_250, label: 'Drift of the resonance, TE, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_250, t: nT_te_250, a: na_te_250, b: nb_te_250}}, key: {target: 0, at: 250}, simple: 0.00898, limit: {abs: 0.03}}
+  - {id: n_te_450, label: 'Mode index, TE, 450 nm, 20 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76}, extract: {kind: mode}}
+  - {id: nT_te_450, label: 'Mode index, TE, 450 nm, 30 C', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_te_450, label: 'Mode index at 1540 nm, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_te_450, label: 'Mode index at 1560 nm, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_te_450, label: 'Group index, TE, 450 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_te_450, a: na_te_450, b: nb_te_450}}}
+  - {id: drift_te_450, label: 'Drift of the resonance, TE, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_450, t: nT_te_450, a: na_te_450, b: nb_te_450}}, key: {target: 0, at: 450}, simple: 0.04789, limit: {abs: 0.02}}
+  - {id: n_tm_150, label: 'Mode index, TM, 150 nm, 20 C', unit: '1', study: tm_modes, mode: &TM {rule: {kind: value, order: highest}, where: [{scalar: teFraction, max: 0.5}, {scalar: pmlFraction, max: 0.5}]}, params: {w_si: 150, n_shift: 2.07}, extract: {kind: mode}}
+  - {id: nT_tm_150, label: 'Mode index, TM, 150 nm, 30 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 150, n_shift: 2.07, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_tm_150, label: 'Mode index at 1540 nm, TM, 150 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 150, n_shift: 2.07, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_tm_150, label: 'Mode index at 1560 nm, TM, 150 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 150, n_shift: 2.07, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_tm_150, label: 'Group index, TM, 150 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_tm_150, a: na_tm_150, b: nb_tm_150}}}
+  - {id: drift_tm_150, label: 'Drift of the resonance, TM, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_150, t: nT_tm_150, a: na_tm_150, b: nb_tm_150}}, key: {target: 1, at: 150}, simple: -0.00062, gated: false, limit: {abs: 0.03}}
+  - {id: n_tm_200, label: 'Mode index, TM, 200 nm, 20 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15}, extract: {kind: mode}}
+  - {id: nT_tm_200, label: 'Mode index, TM, 200 nm, 30 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_tm_200, label: 'Mode index at 1540 nm, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_tm_200, label: 'Mode index at 1560 nm, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_tm_200, label: 'Group index, TM, 200 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_tm_200, a: na_tm_200, b: nb_tm_200}}}
+  - {id: drift_tm_200, label: 'Drift of the resonance, TM, 200 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_200, t: nT_tm_200, a: na_tm_200, b: nb_tm_200}}, key: {target: 1, at: 200}, simple: 0.00724, gated: false, limit: {abs: 0.03}}
+  - {id: n_tm_250, label: 'Mode index, TM, 250 nm, 20 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21}, extract: {kind: mode}}
+  - {id: nT_tm_250, label: 'Mode index, TM, 250 nm, 30 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_tm_250, label: 'Mode index at 1540 nm, TM, 250 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_tm_250, label: 'Mode index at 1560 nm, TM, 250 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_tm_250, label: 'Group index, TM, 250 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_tm_250, a: na_tm_250, b: nb_tm_250}}}
+  - {id: drift_tm_250, label: 'Drift of the resonance, TM, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_250, t: nT_tm_250, a: na_tm_250, b: nb_tm_250}}, key: {target: 1, at: 250}, simple: 0.01279, gated: false, limit: {abs: 0.03}}
+  - {id: n_tm_350, label: 'Mode index, TM, 350 nm, 20 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 350, n_shift: 2.31}, extract: {kind: mode}}
+  - {id: nT_tm_350, label: 'Mode index, TM, 350 nm, 30 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 350, n_shift: 2.31, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_tm_350, label: 'Mode index at 1540 nm, TM, 350 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 350, n_shift: 2.31, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_tm_350, label: 'Mode index at 1560 nm, TM, 350 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 350, n_shift: 2.31, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_tm_350, label: 'Group index, TM, 350 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_tm_350, a: na_tm_350, b: nb_tm_350}}}
+  - {id: drift_tm_350, label: 'Drift of the resonance, TM, 350 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_350, t: nT_tm_350, a: na_tm_350, b: nb_tm_350}}, key: {target: 1, at: 350}, simple: 0.01952, gated: false, limit: {abs: 0.03}}
+  - {id: n_tm_450, label: 'Mode index, TM, 450 nm, 20 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38}, extract: {kind: mode}}
+  - {id: nT_tm_450, label: 'Mode index, TM, 450 nm, 30 C', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na_tm_450, label: 'Mode index at 1540 nm, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.54}, extract: {kind: mode}}
+  - {id: nb_tm_450, label: 'Mode index at 1560 nm, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.56}, extract: {kind: mode}}
+  - {id: ng_tm_450, label: 'Group index, TM, 450 nm', unit: '1', extract: {kind: combine, expr: 'n - 1550*(b - a)/20', targets: {n: n_tm_450, a: na_tm_450, b: nb_tm_450}}}
+  - {id: drift_tm_450, label: 'Drift of the resonance, TM, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_450, t: nT_tm_450, a: na_tm_450, b: nb_tm_450}}, key: {target: 1, at: 450}, simple: 0.02309, limit: {abs: 0.01}}
+  - {id: nT1540_te_200, label: 'Mode index at 1540 nm, 30 C, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.54, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1540_te_200, label: 'Mode index at 1530 nm, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.53}, extract: {kind: mode}}
+  - {id: drift1540_te_200, label: 'Drift at 1540 nm, TE, 200 nm wide', unit: nm/K, extract: {kind: combine, expr: '1540[nm]*(t - n)/10[K]/(n - 1540[nm]*(b - a)/20[nm])', targets: {n: na_te_200, t: nT1540_te_200, a: na1540_te_200, b: n_te_200}}}
+  - {id: n1610_te_200, label: 'Mode index at 1610 nm, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.61}, extract: {kind: mode}}
+  - {id: nT1610_te_200, label: 'Mode index at 1610 nm, 30 C, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.61, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1610_te_200, label: 'Mode index at 1600 nm, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.6}, extract: {kind: mode}}
+  - {id: nb1610_te_200, label: 'Mode index at 1620 nm, TE, 200 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 200, n_shift: 2.34, lambda0: 1.62}, extract: {kind: mode}}
+  - {id: drift1610_te_200, label: 'Drift at 1610 nm, TE, 200 nm wide', unit: nm/K, extract: {kind: combine, expr: '1610[nm]*(t - n)/10[K]/(n - 1610[nm]*(b - a)/20[nm])', targets: {n: n1610_te_200, t: nT1610_te_200, a: na1610_te_200, b: nb1610_te_200}}}
+  - {id: nT1540_te_450, label: 'Mode index at 1540 nm, 30 C, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.54, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1540_te_450, label: 'Mode index at 1530 nm, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.53}, extract: {kind: mode}}
+  - {id: drift1540_te_450, label: 'Drift at 1540 nm, TE, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1540[nm]*(t - n)/10[K]/(n - 1540[nm]*(b - a)/20[nm])', targets: {n: na_te_450, t: nT1540_te_450, a: na1540_te_450, b: n_te_450}}}
+  - {id: n1610_te_450, label: 'Mode index at 1610 nm, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.61}, extract: {kind: mode}}
+  - {id: nT1610_te_450, label: 'Mode index at 1610 nm, 30 C, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.61, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1610_te_450, label: 'Mode index at 1600 nm, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.6}, extract: {kind: mode}}
+  - {id: nb1610_te_450, label: 'Mode index at 1620 nm, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, lambda0: 1.62}, extract: {kind: mode}}
+  - {id: drift1610_te_450, label: 'Drift at 1610 nm, TE, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1610[nm]*(t - n)/10[K]/(n - 1610[nm]*(b - a)/20[nm])', targets: {n: n1610_te_450, t: nT1610_te_450, a: na1610_te_450, b: nb1610_te_450}}}
+  - {id: nT1540_tm_200, label: 'Mode index at 1540 nm, 30 C, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.54, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1540_tm_200, label: 'Mode index at 1530 nm, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.53}, extract: {kind: mode}}
+  - {id: drift1540_tm_200, label: 'Drift at 1540 nm, TM, 200 nm wide', unit: nm/K, extract: {kind: combine, expr: '1540[nm]*(t - n)/10[K]/(n - 1540[nm]*(b - a)/20[nm])', targets: {n: na_tm_200, t: nT1540_tm_200, a: na1540_tm_200, b: n_tm_200}}}
+  - {id: n1610_tm_200, label: 'Mode index at 1610 nm, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.61}, extract: {kind: mode}}
+  - {id: nT1610_tm_200, label: 'Mode index at 1610 nm, 30 C, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.61, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1610_tm_200, label: 'Mode index at 1600 nm, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.6}, extract: {kind: mode}}
+  - {id: nb1610_tm_200, label: 'Mode index at 1620 nm, TM, 200 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 200, n_shift: 2.15, lambda0: 1.62}, extract: {kind: mode}}
+  - {id: drift1610_tm_200, label: 'Drift at 1610 nm, TM, 200 nm wide', unit: nm/K, extract: {kind: combine, expr: '1610[nm]*(t - n)/10[K]/(n - 1610[nm]*(b - a)/20[nm])', targets: {n: n1610_tm_200, t: nT1610_tm_200, a: na1610_tm_200, b: nb1610_tm_200}}}
+  - {id: nT1540_tm_450, label: 'Mode index at 1540 nm, 30 C, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.54, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1540_tm_450, label: 'Mode index at 1530 nm, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.53}, extract: {kind: mode}}
+  - {id: drift1540_tm_450, label: 'Drift at 1540 nm, TM, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1540[nm]*(t - n)/10[K]/(n - 1540[nm]*(b - a)/20[nm])', targets: {n: na_tm_450, t: nT1540_tm_450, a: na1540_tm_450, b: n_tm_450}}}
+  - {id: n1610_tm_450, label: 'Mode index at 1610 nm, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.61}, extract: {kind: mode}}
+  - {id: nT1610_tm_450, label: 'Mode index at 1610 nm, 30 C, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.61, dT_si: 10, dT_ox: 10, dT_coat: 10}, extract: {kind: mode}}
+  - {id: na1610_tm_450, label: 'Mode index at 1600 nm, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.6}, extract: {kind: mode}}
+  - {id: nb1610_tm_450, label: 'Mode index at 1620 nm, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, lambda0: 1.62}, extract: {kind: mode}}
+  - {id: drift1610_tm_450, label: 'Drift at 1610 nm, TM, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1610[nm]*(t - n)/10[K]/(n - 1610[nm]*(b - a)/20[nm])', targets: {n: n1610_tm_450, t: nT1610_tm_450, a: na1610_tm_450, b: nb1610_tm_450}}}
+  - {id: n_si_te_150, label: 'Mode index, only the silicon 10 K warmer, TE, 150 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23, dT_si: 10}, extract: {kind: mode}}
+  - {id: part_si_te_150, label: 'Drift from the silicon alone, TE, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_150, t: n_si_te_150, a: na_te_150, b: nb_te_150}}}
+  - {id: n_ox_te_150, label: 'Mode index, only the oxide 10 K warmer, TE, 150 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23, dT_ox: 10}, extract: {kind: mode}}
+  - {id: part_ox_te_150, label: 'Drift from the oxide alone, TE, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_150, t: n_ox_te_150, a: na_te_150, b: nb_te_150}}}
+  - {id: n_coat_te_150, label: 'Mode index, only the coating 10 K warmer, TE, 150 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 150, n_shift: 2.23, dT_coat: 10}, extract: {kind: mode}}
+  - {id: part_coat_te_150, label: 'Drift from the coating alone, TE, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_150, t: n_coat_te_150, a: na_te_150, b: nb_te_150}}}
+  - {id: n_si_te_250, label: 'Mode index, only the silicon 10 K warmer, TE, 250 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45, dT_si: 10}, extract: {kind: mode}}
+  - {id: part_si_te_250, label: 'Drift from the silicon alone, TE, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_250, t: n_si_te_250, a: na_te_250, b: nb_te_250}}}
+  - {id: n_ox_te_250, label: 'Mode index, only the oxide 10 K warmer, TE, 250 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45, dT_ox: 10}, extract: {kind: mode}}
+  - {id: part_ox_te_250, label: 'Drift from the oxide alone, TE, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_250, t: n_ox_te_250, a: na_te_250, b: nb_te_250}}}
+  - {id: n_coat_te_250, label: 'Mode index, only the coating 10 K warmer, TE, 250 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 250, n_shift: 2.45, dT_coat: 10}, extract: {kind: mode}}
+  - {id: part_coat_te_250, label: 'Drift from the coating alone, TE, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_250, t: n_coat_te_250, a: na_te_250, b: nb_te_250}}}
+  - {id: n_si_te_450, label: 'Mode index, only the silicon 10 K warmer, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, dT_si: 10}, extract: {kind: mode}}
+  - {id: part_si_te_450, label: 'Drift from the silicon alone, TE, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_450, t: n_si_te_450, a: na_te_450, b: nb_te_450}}}
+  - {id: n_ox_te_450, label: 'Mode index, only the oxide 10 K warmer, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, dT_ox: 10}, extract: {kind: mode}}
+  - {id: part_ox_te_450, label: 'Drift from the oxide alone, TE, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_450, t: n_ox_te_450, a: na_te_450, b: nb_te_450}}}
+  - {id: n_coat_te_450, label: 'Mode index, only the coating 10 K warmer, TE, 450 nm', unit: '1', study: te_modes, mode: *TE, params: {w_si: 450, n_shift: 2.76, dT_coat: 10}, extract: {kind: mode}}
+  - {id: part_coat_te_450, label: 'Drift from the coating alone, TE, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_te_450, t: n_coat_te_450, a: na_te_450, b: nb_te_450}}}
+  - {id: n_si_tm_150, label: 'Mode index, only the silicon 10 K warmer, TM, 150 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 150, n_shift: 2.07, dT_si: 10}, extract: {kind: mode}}
+  - {id: part_si_tm_150, label: 'Drift from the silicon alone, TM, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_150, t: n_si_tm_150, a: na_tm_150, b: nb_tm_150}}}
+  - {id: n_ox_tm_150, label: 'Mode index, only the oxide 10 K warmer, TM, 150 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 150, n_shift: 2.07, dT_ox: 10}, extract: {kind: mode}}
+  - {id: part_ox_tm_150, label: 'Drift from the oxide alone, TM, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_150, t: n_ox_tm_150, a: na_tm_150, b: nb_tm_150}}}
+  - {id: n_coat_tm_150, label: 'Mode index, only the coating 10 K warmer, TM, 150 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 150, n_shift: 2.07, dT_coat: 10}, extract: {kind: mode}}
+  - {id: part_coat_tm_150, label: 'Drift from the coating alone, TM, 150 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_150, t: n_coat_tm_150, a: na_tm_150, b: nb_tm_150}}}
+  - {id: n_si_tm_250, label: 'Mode index, only the silicon 10 K warmer, TM, 250 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21, dT_si: 10}, extract: {kind: mode}}
+  - {id: part_si_tm_250, label: 'Drift from the silicon alone, TM, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_250, t: n_si_tm_250, a: na_tm_250, b: nb_tm_250}}}
+  - {id: n_ox_tm_250, label: 'Mode index, only the oxide 10 K warmer, TM, 250 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21, dT_ox: 10}, extract: {kind: mode}}
+  - {id: part_ox_tm_250, label: 'Drift from the oxide alone, TM, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_250, t: n_ox_tm_250, a: na_tm_250, b: nb_tm_250}}}
+  - {id: n_coat_tm_250, label: 'Mode index, only the coating 10 K warmer, TM, 250 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 250, n_shift: 2.21, dT_coat: 10}, extract: {kind: mode}}
+  - {id: part_coat_tm_250, label: 'Drift from the coating alone, TM, 250 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_250, t: n_coat_tm_250, a: na_tm_250, b: nb_tm_250}}}
+  - {id: n_si_tm_450, label: 'Mode index, only the silicon 10 K warmer, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, dT_si: 10}, extract: {kind: mode}}
+  - {id: part_si_tm_450, label: 'Drift from the silicon alone, TM, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_450, t: n_si_tm_450, a: na_tm_450, b: nb_tm_450}}}
+  - {id: n_ox_tm_450, label: 'Mode index, only the oxide 10 K warmer, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, dT_ox: 10}, extract: {kind: mode}}
+  - {id: part_ox_tm_450, label: 'Drift from the oxide alone, TM, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_450, t: n_ox_tm_450, a: na_tm_450, b: nb_tm_450}}}
+  - {id: n_coat_tm_450, label: 'Mode index, only the coating 10 K warmer, TM, 450 nm', unit: '1', study: tm_modes, mode: *TM, params: {w_si: 450, n_shift: 2.38, dT_coat: 10}, extract: {kind: mode}}
+  - {id: part_coat_tm_450, label: 'Drift from the coating alone, TM, 450 nm wide', unit: nm/K, extract: {kind: combine, expr: '1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])', targets: {n: n_tm_450, t: n_coat_tm_450, a: na_tm_450, b: nb_tm_450}}}
+known:
+  # flat layers: oxide, 220 nm silicon, 200 nm coating, air, all 10 K warmer; exact values from runs/shared-optics/stack.ts
+  - id: flat layers, field along the layers
+    unit: '1'
+    study: m
+    model: &flat
+      schema: amp-spec/0
+      id: flat-layers
+      title: Flat layers of oxide, silicon, coating and air
+      params: {lambda0: {value: 1.55, unit: um}, dT: {value: 10, unit: K}}
+      geometry:
+        dim: 2
+        features:
+          - {id: ox, type: rect, settings: {size: [0.1 um, 2 um], center: [0.05 um, -1 um]}}
+          - {id: core, type: rect, settings: {size: [0.1 um, 0.22 um], center: [0.05 um, 0.11 um]}}
+          - {id: coat, type: rect, settings: {size: [0.1 um, 0.2 um], center: [0.05 um, 0.32 um]}}
+          - {id: air, type: rect, settings: {size: [0.1 um, 2 um], center: [0.05 um, 1.42 um]}}
+      materials:
+        - {id: Si, override: {n: '1.000273*sqrt(11.65168 + 1.02999[um^2]/lambda0^2) + 1.8e-4[1/K]*dT'}, select: ['dom:core']}
+        - {id: SiO2, override: {n: '1.000273*sqrt(1 + 0.6961663*lambda0^2/(lambda0^2 - 0.0684043^2*1[um^2]) + 0.4079426*lambda0^2/(lambda0^2 - 0.1162414^2*1[um^2]) + 0.8974794*lambda0^2/(lambda0^2 - 9.896161^2*1[um^2])) + 1.0e-5[1/K]*dT'}, select: ['dom:ox']}
+        - {id: TiO2, override: {n: '2.35 - 1.0e-4[1/K]*dT'}, select: ['dom:coat']}
+        - {id: Air, override: {n: 1}, select: ['dom:air']}
+      physics:
+        - {id: ewg, type: em-modes, select: ['dom:ox', 'dom:core', 'dom:coat', 'dom:air'], settings: {order: 2}, bcs: [{id: sides, type: pec, select: ['bnd:ox.left', 'bnd:core.left', 'bnd:coat.left', 'bnd:air.left', 'bnd:ox.right', 'bnd:core.right', 'bnd:coat.right', 'bnd:air.right']}]}
+      mesh: {size: {hmax: 0.1 um}, refine: [{select: ['dom:core', 'dom:coat'], h: 0.05 um}]}
+      studies: [{id: m, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 2}}]
+    mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode}
+    exact: 2.9197237818390183
+    limit: {abs: 1.0e-5}
+  - id: flat layers, field across the layers
+    unit: '1'
+    study: m
+    model: *flat
+    set: {physics.ewg.bcs.sides.type: pmc}
+    mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, max: 0.5}]}
+    extract: {kind: mode}
+    exact: 2.450559394698808
+    limit: {abs: 1.0e-5}
+vary:
+  targets: [drift_te_150, drift_te_200, drift_te_250, drift_te_450, drift_tm_150, drift_tm_200, drift_tm_250, drift_tm_350, drift_tm_450]
+  level: 2
+  changes:
+    - {param: dn_coat, values: [-0.7e-4, -1.5e-4]}
+    - {param: dw, values: [-10, 10]}
+    - {id: flat top of the coating, params: {t_side: 420}, set: {geometry.features.coat.settings.points: [['(w_si + dw)/2', 0 um], [Wx, 0 um], [Wx, t_si + t_coat], [0 um, t_si + t_coat], [0 um, t_si], ['(w_si + dw)/2', t_si]], physics.te.bcs.mirror.select: ['bnd:core.left', 'bnd:coat.e3', 'bnd:ox.left', 'bnd:up.left'], mesh.refine.2.select: ['bnd:core.right', 'bnd:core.top', 'bnd:core.bottom']}}
+    - {param: t_box, values: [3]}
+    - {id: absorbing layer 1 um farther out, params: {Wx: 4}}
+    - {id: absorbing layer twice as strong, set: {physics.te.settings.pml.0.strength: 8, physics.tm.settings.pml.0.strength: 8}}
+    - {id: window 1 um higher, params: {Wy: 3.4}}
+simple_formula: 'Effective-index method (slab of each column, then slab of the columns) at 20 and 30 C and three wavelengths; estimate.ts.'
+assumptions:
+  - 'Remembered before the first solve: the abstract reports nearly temperature-independent resonances with this coating. No drift value at any width was remembered.'
+  - 'Mode: highest index with more than half (TE) or less than half (TM) of the transverse electric field in the horizontal component, on the half section with the mirror plane of the fundamental mode. Not followed by overlap from width to width.'
+  - 'Coating 200 nm thick on top, side walls and beside the strip; buried oxide 2 um on a metal wall; coating without dispersion; nominal widths; all at 1550 nm; straight guide.'
+  - 'Silicon: Li 1980 eq. 22, oxide: Malitson 1965, both turned from air to vacuum with 1.000273.'

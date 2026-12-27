@@ -1,0 +1,34 @@
+{
+ "finished_at": "2026-12-26T15:20:31-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 3,
+ "peak_mb": 576,
+ "hook_used": [
+  "extract f_first",
+  "extract f_next",
+  "extract f_third"
+ ],
+ "notes": [
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.25,
+ "values": {
+  "f_first": {
+   "value": 6.182681007062677
+  },
+  "f_next": {
+   "value": 37.50099566876199
+  },
+  "f_third": {
+   "value": 92.44884180533273
+  }
+ },
+ "residual_max": 2.6011869369466775e-8
+}

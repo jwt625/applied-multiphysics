@@ -1,0 +1,83 @@
+# Four-turn planar spiral inductors on silicon, each octagonal turn replaced by a concentric ring: low-frequency inductance.
+# Sizes from Sabatier, "Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications",
+# PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024), doi 10.70675/dd496556za397z40f3z9866zcb5b7da001dd (Table 4.2, p. 104).
+# Two coils: 515-1 (width and spacing 8.5 um, inner diameter 163 um; the defaults) and 718-1 (12 um, 12 um, 63 um).
+# The turns are in series, so the inductance of the coil is the sum of all entries of the inductance matrix of the rings.
+# Assumed: 3 um metal thickness in total (not given in the thesis), rings with the area of the octagons, uniform current density,
+# no feed line, underpass, metal fill or plate, relative permeability 1 everywhere, far wall (A = 0) at 5 mm.
+schema: amp-spec/0
+id: octagon-spiral-rings
+title: Four-turn octagonal spiral inductor as concentric rings
+description: Low-frequency inductance of a planar four-turn octagonal spiral. Each turn is a ring with the area of the octagon; the inductance is the sum of the self and mutual inductances.
+params:
+  w: {value: 8.5, unit: um, description: track width}
+  s: {value: 8.5, unit: um, description: spacing between tracks}
+  di: {value: 163, unit: um, description: inner diameter across the flats}
+  tm: {value: 3, unit: um, description: metal thickness of all layers together (assumed)}
+  kring: {value: 1.027, unit: '1', description: 'ring diameter over octagon width across the flats: 1.027 equal area, 1.000 equal width, 1.055 equal perimeter'}
+  r1: {value: 'kring*(di + w)/2', description: mean radius of the innermost ring}
+  r2: {value: 'kring*(di + w + 2*(w + s))/2', description: mean radius of the second ring}
+  r3: {value: 'kring*(di + w + 4*(w + s))/2', description: mean radius of the third ring}
+  r4: {value: 'kring*(di + w + 6*(w + s))/2', description: mean radius of the outermost ring}
+  Rb: {value: 5, unit: mm, description: radius of the far wall (assumed)}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: ["Rb", "2*Rb"], center: ["Rb/2", "0 m"]}}
+    - {id: far, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: "Rb"}}
+    - {id: halfdisk, type: intersection, settings: {inputs: [box, far]}}
+    - {id: t1, type: rect, settings: {size: ["w", "tm"], center: ["r1", "0 m"]}}
+    - {id: t2, type: rect, settings: {size: ["w", "tm"], center: ["r2", "0 m"]}}
+    - {id: t3, type: rect, settings: {size: ["w", "tm"], center: ["r3", "0 m"]}}
+    - {id: t4, type: rect, settings: {size: ["w", "tm"], center: ["r4", "0 m"]}}
+    - {id: around, type: difference, settings: {base: halfdisk, tools: [t1, t2, t3, t4], keepTools: true}}
+materials:
+  - {id: nonmagnetic, override: {mu_r: 1}, select: ["dom:around", "dom:t1", "dom:t2", "dom:t3", "dom:t4"]}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ["dom:around", "dom:t1", "dom:t2", "dom:t3", "dom:t4"]
+    settings: {inductance: true}
+    bcs:
+      - {id: r1, type: coil-current, select: ["dom:t1"], settings: {turns: 1, current: "1 A"}}
+      - {id: r2, type: coil-current, select: ["dom:t2"], settings: {turns: 1, current: "1 A"}}
+      - {id: r3, type: coil-current, select: ["dom:t3"], settings: {turns: 1, current: "1 A"}}
+      - {id: r4, type: coil-current, select: ["dom:t4"], settings: {turns: 1, current: "1 A"}}
+      - {id: outer, type: magnetic-insulation, select: ["bnd:far.edge"]}
+mesh:
+  size: {hmax: "Rb/8", grading: 0.25}
+  refine:
+    - {select: ["dom:t1", "dom:t2", "dom:t3", "dom:t4"], h: "tm/4"}
+studies:
+  - {id: std1, type: stationary, physics: [mf]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std1}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - id: L_coil
+          type: global
+          expr: 'mf.L_r1_r1 + mf.L_r2_r2 + mf.L_r3_r3 + mf.L_r4_r4 + 2*(mf.L_r1_r2 + mf.L_r1_r3 + mf.L_r1_r4 + mf.L_r2_r3 + mf.L_r2_r4 + mf.L_r3_r4)'
+          unit: nH
+          label: inductance of the coil
+        - {id: L_self, type: global, expr: 'mf.L_r1_r1 + mf.L_r2_r2 + mf.L_r3_r3 + mf.L_r4_r4', unit: nH, label: sum of the self inductances of the turns}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: B_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: B_surf, type: surface, expr: mf.normB, unit: T}
+provenance:
+  values:
+    params.w: {basis: paper_model_input, source: 'Sabatier 2024, Table 4.2, p. 104 (designed)', date: '2026-12-26'}
+    params.s: {basis: paper_model_input, source: 'Sabatier 2024, Table 4.2, p. 104 (designed)', date: '2026-12-26'}
+    params.di: {basis: paper_model_input, source: 'Sabatier 2024, Table 4.2, p. 104 (designed)', date: '2026-12-26'}
+    params.tm: {basis: user, date: '2026-12-26', note: 'assumption: the thesis gives no thickness; range 2.7 to 5 um'}
+    params.kring: {basis: textbook, source: 'octagon and circle of equal area: sqrt(8 tan(22.5 deg)/pi)', date: '2026-12-26'}
+    params.Rb: {basis: user, date: '2026-12-26', note: 'modelling choice'}
+    materials.nonmagnetic.override.mu_r: {basis: user, date: '2026-12-26', note: 'aluminium, copper, oxide and silicon taken as nonmagnetic'}

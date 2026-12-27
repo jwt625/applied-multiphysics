@@ -1,0 +1,682 @@
+{
+ "compared_at": "2026-12-26T16:23:23-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T16:23:23-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/spinner1958-torsion-bars.key.yaml",
+  "sha256": "e342ffbe4fd2b35fee17ba37f29fb850cb1c6073e52080bb34b9cd4687a2f59f"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "t1_1",
+   "label": "First torsional resonance, width/depth 1 (used for the fit)",
+   "unit": "Hz",
+   "params": {
+    "w": 3.15,
+    "d": 3.15,
+    "cells": 2
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 9797.220402163339,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "t2_1",
+   "label": "Second torsional resonance, width/depth 1",
+   "unit": "Hz",
+   "params": {
+    "w": 3.15,
+    "d": 3.15,
+    "cells": 2
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 19585,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 19587.397814169763,
+   "interpolated": false,
+   "error_pct": 0.012243115495341173,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 19594,
+   "simple_error_pct": 0.04595353586928772,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "t1_1p237",
+   "label": "First torsional resonance, width/depth 1.237",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.237",
+    "cells": 2
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 9584,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 9586.618933978705,
+   "interpolated": false,
+   "error_pct": 0.027326105787825253,
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 9587,
+   "simple_error_pct": 0.031302170283806344,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "t2_1p237",
+   "label": "Second torsional resonance, width/depth 1.237",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.237",
+    "cells": 2
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 19160,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 19163.336387082265,
+   "interpolated": false,
+   "error_pct": 0.017413293748773442,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 19174.1,
+   "simple_error_pct": 0.07359081419623457,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "t1_1p65",
+   "label": "First torsional resonance, width/depth 1.65",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.65",
+    "cells": 2
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 8725,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 8725.992923765389,
+   "interpolated": false,
+   "error_pct": 0.011380215076088204,
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 8722.9,
+   "simple_error_pct": -0.024068767908313624,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "t2_1p65",
+   "label": "Second torsional resonance, width/depth 1.65",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.65",
+    "cells": 2
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 17465,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 17464.10628959578,
+   "interpolated": false,
+   "error_pct": -0.005117150897336079,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 17445.9,
+   "simple_error_pct": -0.10936158030345573,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "t1_1p98",
+   "label": "First torsional resonance, width/depth 1.98",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.98",
+    "cells": 1.5
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 7958,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 7958.020003582491,
+   "interpolated": false,
+   "error_pct": 0.00025136444447061945,
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 7948.5,
+   "simple_error_pct": -0.11937672782106057,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "t2_1p98",
+   "label": "Second torsional resonance, width/depth 1.98",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.98",
+    "cells": 1.5
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 15966,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 15965.790648401215,
+   "interpolated": false,
+   "error_pct": -0.0013112338643702912,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 15897,
+   "simple_error_pct": -0.4321683577602405,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_2p198",
+   "label": "First torsional resonance, width/depth 2.198",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.198",
+    "cells": 1.5
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 7477,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 7478.422589635304,
+   "interpolated": false,
+   "error_pct": 0.019026208844505364,
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 7464.7,
+   "simple_error_pct": -0.1645044804065826,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_2p198",
+   "label": "Second torsional resonance, width/depth 2.198",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.198",
+    "cells": 1.5
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 15025,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 15031.395677117524,
+   "interpolated": false,
+   "error_pct": 0.04256690261246934,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 14929.3,
+   "simple_error_pct": -0.6369384359401047,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_2p473",
+   "label": "First torsional resonance, width/depth 2.473",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.473",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 6920,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 6923.877037538782,
+   "interpolated": false,
+   "error_pct": 0.056026554028643545,
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6905,
+   "simple_error_pct": -0.21676300578034682,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_2p473",
+   "label": "Second torsional resonance, width/depth 2.473",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.473",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 13939,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 13949.360501087589,
+   "interpolated": false,
+   "error_pct": 0.07432743444715546,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 13810,
+   "simple_error_pct": -0.9254609369395222,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_2p827",
+   "label": "First torsional resonance, width/depth 2.827",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.827",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 6294,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 6295.1809407952915,
+   "interpolated": false,
+   "error_pct": 0.018762961475873252,
+   "limit": {
+    "rel": 0.0015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6272,
+   "simple_error_pct": -0.34953924372418177,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_2p827",
+   "label": "Second torsional resonance, width/depth 2.827",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.827",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 12709,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 12717.566007908343,
+   "interpolated": false,
+   "error_pct": 0.06740111659723602,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 12544.1,
+   "simple_error_pct": -1.2975057046187712,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_3p298",
+   "label": "First torsional resonance, width/depth 3.298",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.298",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 5589.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 5594.41546701827,
+   "interpolated": false,
+   "error_pct": 0.09510416736629106,
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 5567.9,
+   "simple_error_pct": -0.37930972786317524,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_3p298",
+   "label": "Second torsional resonance, width/depth 3.298",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.298",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 11333,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 11336.517100560926,
+   "interpolated": false,
+   "error_pct": 0.03103415301267394,
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 11135.8,
+   "simple_error_pct": -1.7400511779758292,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_3p957",
+   "label": "First torsional resonance, width/depth 3.957",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.957",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 4822.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 4821.211139103633,
+   "interpolated": false,
+   "error_pct": -0.020506426451962424,
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 4793,
+   "simple_error_pct": -0.6055327443905234,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_3p957",
+   "label": "Second torsional resonance, width/depth 3.957",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.957",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 9789,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 9801.263257636063,
+   "interpolated": false,
+   "error_pct": 0.1252758978042999,
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 9586,
+   "simple_error_pct": -2.0737562570231893,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_4p938",
+   "label": "First torsional resonance, width/depth 4.938",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/4.938",
+    "cells": 0.8
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 3981.4,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 3982.817461235511,
+   "interpolated": false,
+   "error_pct": 0.03560208056238829,
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 3955.1,
+   "simple_error_pct": -0.6605716582106842,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_4p938",
+   "label": "Second torsional resonance, width/depth 4.938",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/4.938",
+    "cells": 0.8
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 8115,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 8122.4768217980045,
+   "interpolated": false,
+   "error_pct": 0.09213582006166968,
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 7910.3,
+   "simple_error_pct": -2.5224892174984572,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_6p586",
+   "label": "First torsional resonance, width/depth 6.586",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/6.586",
+    "cells": 0.5
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 3069.3,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 3070.4918681865543,
+   "interpolated": false,
+   "error_pct": 0.03883192215013439,
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 3045.6,
+   "simple_error_pct": -0.7721630339165371,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_6p586",
+   "label": "Second torsional resonance, width/depth 6.586",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/6.586",
+    "cells": 0.5
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 6268,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 6279.935655310818,
+   "interpolated": false,
+   "error_pct": 0.19042206941318154,
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6091.3,
+   "simple_error_pct": -2.81908104658583,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t1_9p908",
+   "label": "First torsional resonance, width/depth 9.908",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/9.908",
+    "cells": 0.5
+   },
+   "study": "twist_odd",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 2091.3,
+   "reference_kind": "measured",
+   "reference_uncertainty": "1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000",
+   "uncertainty": null,
+   "simulated": 2091.495019763418,
+   "interpolated": false,
+   "error_pct": 0.00932528873991316,
+   "limit": {
+    "rel": 0.0035
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 2073.2,
+   "simple_error_pct": -0.8654903648448506,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "t2_9p908",
+   "label": "Second torsional resonance, width/depth 9.908",
+   "unit": "Hz",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/9.908",
+    "cells": 0.5
+   },
+   "study": "twist_even",
+   "model": "sims/steel-bar-rectangular.yaml",
+   "reference": 4289.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "as above",
+   "uncertainty": null,
+   "simulated": 4287.207414607795,
+   "interpolated": false,
+   "error_pct": -0.044125466699436865,
+   "limit": {
+    "rel": 0.004
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 4146.3,
+   "simple_error_pct": -3.329369797859695,
+   "simple_pass": false,
+   "note": null
+  }
+ ]
+}

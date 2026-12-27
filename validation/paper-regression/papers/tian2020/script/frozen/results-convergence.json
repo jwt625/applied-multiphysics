@@ -1,0 +1,285 @@
+{
+ "run_at": "2026-12-26T21:09:28.207Z",
+ "rows": [
+  {
+   "mesh": "engine mesh h 0.1 um, order 2",
+   "mean_MHz": 17.661266289182425,
+   "mean_minus_formula_kHz": 0.06350544205702136,
+   "max_local_spacing_error_kHz": 0.6141327257156373,
+   "max_rel_frequency_error": 0.0000029947587978362833,
+   "range": {
+    "from_GHz": 2.992992631632524,
+    "to_GHz": 3.4861200963890724,
+    "min_MHz": 17.379359382122516,
+    "max_MHz": 17.90899489806509
+   },
+   "maxima_GHz": [
+    1.4162,
+    1.9428,
+    2.4714,
+    2.993,
+    3.4861,
+    3.9103,
+    4.3088,
+    4.7694
+   ],
+   "deviation_MHz": {
+    "1.2": -6.375694175616434,
+    "3.0": -0.08835368820231591,
+    "4.9": -4.568182958409879
+   },
+   "dof": 52701,
+   "residual": 2.4572652835379476e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 21107,
+   "peak_rss_MiB": 691
+  },
+  {
+   "mesh": "engine mesh h 0.05 um (nested), order 2",
+   "mean_MHz": 17.661206853529,
+   "mean_minus_formula_kHz": 0.00406978863054519,
+   "max_local_spacing_error_kHz": 0.03913097858428955,
+   "max_rel_frequency_error": 1.919390553162259e-7,
+   "range": {
+    "from_GHz": 2.99295868320681,
+    "to_GHz": 3.4860359766212254,
+    "min_MHz": 17.37931951282644,
+    "max_MHz": 17.90895154563141
+   },
+   "maxima_GHz": [
+    1.4162,
+    1.9428,
+    2.4714,
+    2.993,
+    3.486,
+    3.9103,
+    4.3087,
+    4.7688
+   ],
+   "deviation_MHz": {
+    "1.2": -6.380843304330619,
+    "3.0": -0.08834691923644504,
+    "4.9": -4.572060319862187
+   },
+   "dof": 210750,
+   "residual": 1.2026882673663085e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 80396,
+   "peak_rss_MiB": 1443
+  },
+  {
+   "mesh": "structured mesh h 0.4 um, order 2",
+   "mean_MHz": 17.728595052076784,
+   "mean_minus_formula_kHz": 67.3922683364161,
+   "max_local_spacing_error_kHz": 335.6001257648468,
+   "max_rel_frequency_error": 0.003156538201918968,
+   "range": {
+    "from_GHz": 2.9991703406443317,
+    "to_GHz": 3.495560332548621,
+    "min_MHz": 17.432191025331974,
+    "max_MHz": 17.944654459086895
+   },
+   "maxima_GHz": [
+    1.4166,
+    1.9441,
+    2.4745,
+    2.9992,
+    3.4956,
+    3.9225,
+    4.3308,
+    4.8108
+   ],
+   "deviation_MHz": {
+    "1.2": -0.756965971142614,
+    "3.0": -0.09204885322615651,
+    "4.9": 0.20850847170248785
+   },
+   "dof": 4772,
+   "residual": 1.9498409635152896e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 4094,
+   "peak_rss_MiB": 1443
+  },
+  {
+   "mesh": "structured mesh h 0.2 um, order 2",
+   "mean_MHz": 17.66555143715506,
+   "mean_minus_formula_kHz": 4.3486534146914835,
+   "max_local_spacing_error_kHz": 23.783818125724792,
+   "max_rel_frequency_error": 0.00020280750095791333,
+   "range": {
+    "from_GHz": 2.993369445320476,
+    "to_GHz": 3.4866920386182674,
+    "min_MHz": 17.382579367851733,
+    "max_MHz": 17.91110563731432
+   },
+   "maxima_GHz": [
+    1.4163,
+    1.9428,
+    2.4716,
+    2.9934,
+    3.4867,
+    3.9112,
+    4.3103,
+    4.7718
+   ],
+   "deviation_MHz": {
+    "1.2": -6.01186195737139,
+    "3.0": -0.08857859596664147,
+    "4.9": -4.261037231062032
+   },
+   "dof": 9504,
+   "residual": 1.4031220524840865e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 5712,
+   "peak_rss_MiB": 1443
+  },
+  {
+   "mesh": "structured mesh h 0.1 um, order 2",
+   "mean_MHz": 17.661450584734975,
+   "mean_minus_formula_kHz": 0.24780099460741667,
+   "max_local_spacing_error_kHz": 1.3821676473617555,
+   "max_rel_frequency_error": 0.00001167770592314099,
+   "range": {
+    "from_GHz": 2.992979728901115,
+    "to_GHz": 3.4860680489174882,
+    "min_MHz": 17.379499825082302,
+    "max_MHz": 17.909069262132167
+   },
+   "maxima_GHz": [
+    1.4162,
+    1.9428,
+    2.4714,
+    2.993,
+    3.4861,
+    3.9103,
+    4.3088,
+    4.7689
+   ],
+   "deviation_MHz": {
+    "1.2": -6.360047538010592,
+    "3.0": -0.08835795158269172,
+    "4.9": -4.554575120745535
+   },
+   "dof": 18990,
+   "residual": 4.861351441053044e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 8239,
+   "peak_rss_MiB": 1443
+  },
+  {
+   "mesh": "structured mesh h 0.1 um, order 1",
+   "mean_MHz": 17.759403269868198,
+   "mean_minus_formula_kHz": 98.20048612782983,
+   "max_local_spacing_error_kHz": 294.6499406223297,
+   "max_rel_frequency_error": 0.004511312974295523,
+   "range": {
+    "from_GHz": 2.479407327626585,
+    "to_GHz": 3.0052631500366913,
+    "min_MHz": 17.489103001571657,
+    "max_MHz": 17.994140766975402
+   },
+   "maxima_GHz": [
+    1.4188,
+    1.9475,
+    2.4794,
+    3.0053,
+    3.5026,
+    3.9302,
+    4.3362,
+    4.8093
+   ],
+   "deviation_MHz": {
+    "1.2": -0.5799548333866645,
+    "3.0": 0.08941334394575201,
+    "4.9": 0.8274216149339226
+   },
+   "dof": 4753,
+   "residual": 5.087526131615707e-11,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 3861,
+   "peak_rss_MiB": 1443
+  },
+  {
+   "mesh": "structured mesh h 0.05 um, order 1",
+   "mean_MHz": 17.68481324849205,
+   "mean_minus_formula_kHz": 23.610464751680382,
+   "max_local_spacing_error_kHz": 68.39033026885987,
+   "max_rel_frequency_error": 0.0010554436937002531,
+   "range": {
+    "from_GHz": 2.9958057302212238,
+    "to_GHz": 3.489854599528957,
+    "min_MHz": 17.40238713787794,
+    "max_MHz": 17.92878011907625
+   },
+   "maxima_GHz": [
+    1.4168,
+    1.9439,
+    2.4732,
+    2.9958,
+    3.4899,
+    3.9149,
+    4.3151,
+    4.7781
+   ],
+   "deviation_MHz": {
+    "1.2": -5.008180333495005,
+    "3.0": -0.1019472109170098,
+    "4.9": -3.412145793857698
+   },
+   "dof": 9505,
+   "residual": 1.0037685906627067e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 5147,
+   "peak_rss_MiB": 1443
+  },
+  {
+   "mesh": "structured mesh h 0.025 um, order 1",
+   "mean_MHz": 17.666775848396743,
+   "mean_minus_formula_kHz": 5.573064656374527,
+   "max_local_spacing_error_kHz": 16.696567407608033,
+   "max_rel_frequency_error": 0.0002577414493760699,
+   "range": {
+    "from_GHz": 2.9936515920998947,
+    "to_GHz": 3.486963029630313,
+    "min_MHz": 17.384939067955493,
+    "max_MHz": 17.913792785531044
+   },
+   "maxima_GHz": [
+    1.4164,
+    1.943,
+    2.4718,
+    2.9937,
+    3.487,
+    3.9114,
+    4.3103,
+    4.771
+   ],
+   "deviation_MHz": {
+    "1.2": -6.06553349127142,
+    "3.0": -0.09178536083322318,
+    "4.9": -4.26591840835405
+   },
+   "dof": 19009,
+   "residual": 1.96773789406673e-10,
+   "inertia_checks": "pass pass pass pass pass pass pass pass pass pass",
+   "windows_cover_band": true,
+   "contiguous": true,
+   "ms": 7283,
+   "peak_rss_MiB": 1443
+  }
+ ]
+}

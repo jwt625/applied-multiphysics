@@ -1,0 +1,203 @@
+{
+ "finished_at": "2026-12-26T15:42:56-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 144.7,
+ "peak_mb": 681,
+ "hook_used": [
+  "edit",
+  "extract loss_TM_40_0",
+  "extract loss_TM_40_200",
+  "extract loss_TM_40_400",
+  "extract loss_TM_40_600",
+  "extract loss_TM_40_800",
+  "extract loss_TM_40_1000",
+  "extract radiation_TM_40",
+  "extract centre_TM_40",
+  "extract best_TM_40",
+  "extract core_TM_40",
+  "extract loss_TM_30_0",
+  "extract radiation_TM_30",
+  "extract centre_TM_30",
+  "extract best_TM_30",
+  "extract core_TM_30",
+  "extract loss_TE_30_0",
+  "extract radiation_TE_30",
+  "extract centre_TE_30",
+  "extract best_TE_30",
+  "extract core_TE_30",
+  "extract loss_TM_10_0",
+  "extract radiation_TM_10",
+  "extract centre_TM_10",
+  "extract best_TM_10",
+  "extract core_TM_10",
+  "extract loss_TM_15_0",
+  "extract loss_TM_15_00",
+  "extract loss_TM_15_200",
+  "extract loss_TM_15_400",
+  "extract loss_TM_15_600",
+  "extract loss_TM_15_800",
+  "extract loss_TM_15_1000",
+  "extract radiation_TM_15",
+  "extract centre_TM_15",
+  "extract best_TM_15",
+  "extract core_TM_15",
+  "extract loss_TM_20_0",
+  "extract radiation_TM_20",
+  "extract centre_TM_20",
+  "extract best_TM_20",
+  "extract core_TM_20"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "em-modes bend: metric model, radius 0.04 m, centre of curvature at x = -0.04 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes pml: dom:p_out x 0.00007 -> 0.00008999999999999999 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: mode(s) 0 (n_eff 1.447004, PML fraction 0.994), 1 (n_eff 1.446962, PML fraction 0.944), 2 (n_eff 1.446597, PML fraction 0.942), 3 (n_eff 1.446403, PML fraction 0.824), 4 (n_eff 1.446322, PML fraction 0.939), 6 (n_eff 1.446071, PML fraction 0.846), 7 (n_eff 1.445918, PML fraction 0.708) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.03 m, centre of curvature at x = -0.03 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4472005955353964); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447201, PML fraction 0.858), 1 (n_eff 1.446871, PML fraction 0.905), 2 (n_eff 1.446854, PML fraction 0.870), 3 (n_eff 1.446659, PML fraction 0.746), 4 (n_eff 1.446388, PML fraction 0.782), 5 (n_eff 1.446264, PML fraction 0.651), 6 (n_eff 1.446257, PML fraction 0.730) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4471160467470594); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447116, PML fraction 0.864), 1 (n_eff 1.447084, PML fraction 0.894), 2 (n_eff 1.446627, PML fraction 0.779), 3 (n_eff 1.446554, PML fraction 0.760), 4 (n_eff 1.446444, PML fraction 0.802), 6 (n_eff 1.446205, PML fraction 0.664), 7 (n_eff 1.446123, PML fraction 0.675) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.01 m, centre of curvature at x = -0.01 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.44739506790682); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes bend: metric model, radius 0.015 m, centre of curvature at x = -0.015 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 3 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.447510226318047); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447510, PML fraction 0.505), 1 (n_eff 1.447213, PML fraction 0.525), 2 (n_eff 1.447107, PML fraction 0.524), 3 (n_eff 1.446958, PML fraction 0.564) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.02 m, centre of curvature at x = -0.02 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4472939307951675); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447294, PML fraction 0.715), 1 (n_eff 1.447126, PML fraction 0.637), 2 (n_eff 1.446986, PML fraction 0.566), 3 (n_eff 1.446956, PML fraction 0.701), 4 (n_eff 1.446685, PML fraction 0.608), 5 (n_eff 1.446650, PML fraction 0.574) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "level": 0.5,
+ "values": {
+  "loss_TM_40_0": {
+   "value": 0.04953766069881081
+  },
+  "loss_TM_40_200": {
+   "value": 0.00965306908290747
+  },
+  "loss_TM_40_400": {
+   "value": 0.03769289061160413
+  },
+  "loss_TM_40_600": {
+   "value": 0.1331102861600802
+  },
+  "loss_TM_40_800": {
+   "value": 0.2951669869939128
+  },
+  "loss_TM_40_1000": {
+   "value": 0.5229904547074697
+  },
+  "radiation_TM_40": {
+   "value": 3.1501570081237066e-7
+  },
+  "centre_TM_40": {
+   "value": 0.24704467054827234
+  },
+  "best_TM_40": {
+   "value": 0.21733394464615197
+  },
+  "core_TM_40": {
+   "value": 0.7391851755495146
+  },
+  "loss_TM_30_0": {
+   "value": 0.0896540829885538
+  },
+  "radiation_TM_30": {
+   "value": 0.00003929580592805317
+  },
+  "centre_TM_30": {
+   "value": 0.3331687949753971
+  },
+  "best_TM_30": {
+   "value": 0.2911347474506497
+  },
+  "core_TM_30": {
+   "value": 0.7373830744801749
+  },
+  "loss_TE_30_0": {
+   "value": 0.08943202269417574
+  },
+  "radiation_TE_30": {
+   "value": 0.000024624204482431733
+  },
+  "centre_TE_30": {
+   "value": 0.33320150426196987
+  },
+  "best_TE_30": {
+   "value": 0.2911347474506497
+  },
+  "core_TE_30": {
+   "value": 0.7374111812393818
+  },
+  "loss_TM_10_0": {
+   "value": 1.7815554791356254
+  },
+  "radiation_TM_10": {
+   "value": 0.5188885008881713
+  },
+  "centre_TM_10": {
+   "value": 1.4136243041286718
+  },
+  "best_TM_10": {
+   "value": 0.9686370052106931
+  },
+  "core_TM_10": {
+   "value": 0.6560089453864877
+  },
+  "loss_TM_15_0": {
+   "value": 0.48081345776012985
+  },
+  "loss_TM_15_00": {
+   "value": 0.48081345776012985
+  },
+  "loss_TM_15_200": {
+   "value": 0.31239955894821686
+  },
+  "loss_TM_15_400": {
+   "value": 0.21069057743242148
+  },
+  "loss_TM_15_600": {
+   "value": 0.17490045512353553
+  },
+  "loss_TM_15_800": {
+   "value": 0.20404353789697943
+  },
+  "loss_TM_15_1000": {
+   "value": 0.296988743301092
+  },
+  "radiation_TM_15": {
+   "value": 0.05066495639022229
+  },
+  "centre_TM_15": {
+   "value": 0.7530789587347498
+  },
+  "best_TM_15": {
+   "value": 0.609992193205295
+  },
+  "core_TM_15": {
+   "value": 0.7180335323098072
+  },
+  "loss_TM_20_0": {
+   "value": 0.2199607882141206
+  },
+  "radiation_TM_20": {
+   "value": 0.004719330805424099
+  },
+  "centre_TM_20": {
+   "value": 0.5212455846874048
+  },
+  "best_TM_20": {
+   "value": 0.4445020505298516
+  },
+  "core_TM_20": {
+   "value": 0.7312109421147798
+  }
+ },
+ "residual_max": 1.8455578252233683e-12
+}

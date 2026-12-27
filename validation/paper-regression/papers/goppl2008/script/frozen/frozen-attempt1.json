@@ -1,0 +1,11 @@
+{
+ "frozen_at": "2026-12-26T21:48:37.156Z",
+ "sha256": {
+  "setup-line.yaml": "56e0626bf5838479386bc074727a06fce915184a685c855fd7b40aa039afa138",
+  "fingers.ts": "b7d0641b009bc51d47a6a49f124556cfc0ad0987a0afb52fe9fd20a33af0eae9",
+  "run.ts": "f010487848cf2ebf7e7d0212b2c3c30a2ec1e5e59363ca9136ef59b3710c2f83",
+  "RULES.md": "9ceb91a16c040c1187b8c59c14620b2d4aee5c6ea55bc1d3ae5e5bc2b0e1f7df",
+  "../blind/goppl2008-cpw-resonator-frequency.yaml": "176b3d5a6f21b030ae1feb10d91c70b5cacd2f8c0eafed024d079e0f73becdb4",
+  "../blind/goppl2008-finger-capacitor-q.yaml": "fec4c58f705bc3371031bf972f8bfd53a0336a8a38378245b980e4490c38a857"
+ }
+}

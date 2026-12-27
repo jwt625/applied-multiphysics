@@ -1,0 +1,25 @@
+# Written before any run. Measured values and limits are copied from the record, not chosen here.
+record: DevLog/research/paper-pool/K3/ingerly2019-foveros-tsv-rc.yaml
+calibration:
+  point: "C = 135 fF at 9 um (text value, record targets[1].uncertainty)"
+  method: "closed form t = r_h (1 - exp(-2 pi eps0 eps_r L / C)), eps_r 3.9, L 75 um; not a target"
+  C_fF: 135
+  D_um: 9
+diameters_um: [7, 9, 11, 13]
+targets:
+  R_mohm: {measured: [58, 28, 19, 12], limit_pct: [18, 15, 15, 15]}
+  C_fF: {measured: [100, 136, 175, 217], limit_pct: [8, null, 8, 8]}   # 9 um is the calibration point
+  C13_over_C7: {measured: 2.17, limit_pct: 6}
+baseline: {t_b_um: 0.11, T_cu_K: 300}
+levels: [1, 0.5, 0.25]     # nested refinements of hmax 0.5 um; the finest is reported
+convergence_limit_pct: 0.1 # change between the two finest levels
+sensitivity:               # one change at a time, on the middle mesh; ranges from the record unless noted
+  - {id: no_barrier, note: "barrier replaced by copper (record: 0 to 0.11 um)", barrier_is_copper: true}
+  - {id: barrier_0.08, note: "Fig. 8 reading -0.03 um", t_b_um: 0.08}
+  - {id: barrier_0.14, note: "Fig. 8 reading +0.03 um", t_b_um: 0.14}
+  - {id: liner_0.50, note: "upper bound from copper over 8 um in the 9 um via", t_ox_um: 0.50}
+  - {id: liner_0.63, note: "Fig. 8 reading near the top", t_ox_um: 0.63}
+  - {id: calib_131fF, note: "calibration point -4 fF reading error", calib_fF: 131}
+  - {id: calib_139fF, note: "calibration point +4 fF reading error", calib_fF: 139}
+  - {id: copper_293K, note: "room temperature as 293 K (own choice; the record gives no temperature)", T_cu_K: 293}
+end_contact_mohm: [0, 3]   # record estimate, added to R by hand

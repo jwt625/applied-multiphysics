@@ -1,0 +1,544 @@
+{
+ "finished_at": "2026-12-26T15:35:47-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 7,
+ "solve_seconds": 75.1,
+ "peak_mb": 450,
+ "hook_used": [
+  "edit",
+  "extract width_rect_500_50",
+  "extract width_rect_500_75",
+  "extract width_rect_500_100",
+  "extract width_rect_500_125",
+  "extract width_sine_500_50",
+  "extract width_sine_500_75",
+  "extract width_sine_500_100",
+  "extract width_sine_500_125",
+  "extract width_sine_1000_50",
+  "extract width_sine_1000_75",
+  "extract width_sine_1000_100",
+  "extract width_sine_1000_125",
+  "extract depth_sine_500_50",
+  "extract depth_sine_500_75",
+  "extract depth_sine_500_100",
+  "extract depth_sine_500_125",
+  "extract centre_rect_500_50",
+  "extract centre_rect_500_75",
+  "extract centre_rect_500_100",
+  "extract centre_rect_500_125",
+  "extract centre_sine_500_50",
+  "extract centre_sine_500_75",
+  "extract centre_sine_500_100",
+  "extract centre_sine_500_125",
+  "extract depth_rect_500_50",
+  "extract at_700_1550",
+  "extract at_760_1550",
+  "extract index_725_1500",
+  "extract index_585_1550"
+ ],
+ "notes": [
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)"
+ ],
+ "level": 1,
+ "base": {
+  "width_rect_500_50": 11.36158636430551,
+  "width_rect_500_125": 27.16558727420537,
+  "width_sine_500_50": 8.325085974907331,
+  "width_sine_500_125": 19.066057474879106,
+  "width_sine_1000_50": 7.673569287238724,
+  "width_sine_1000_125": 19.10501772117179,
+  "depth_sine_500_50": 36.911973228318324,
+  "depth_sine_500_125": 102.13711371799471,
+  "centre_rect_500_50": 1602.3524862083148,
+  "centre_sine_500_50": 1611.990004525874
+ },
+ "rows": [
+  {
+   "change": "named width at half the etch depth",
+   "target": "width_rect_500_50",
+   "unit": "nm",
+   "value": 18.763251652774926,
+   "change_pct": 65.14640694650788,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "width_rect_500_125",
+   "unit": "nm",
+   "value": 46.28060195943151,
+   "change_pct": 70.36481299771671,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "width_sine_500_50",
+   "unit": "nm",
+   "value": 13.395464604681884,
+   "change_pct": 60.90482002296669,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "width_sine_500_125",
+   "unit": "nm",
+   "value": 32.28210759729811,
+   "change_pct": 69.31716292071444,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "width_sine_1000_50",
+   "unit": "nm",
+   "value": 13.212720186702054,
+   "change_pct": 72.1848033440583,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "width_sine_1000_125",
+   "unit": "nm",
+   "value": 32.47136167286957,
+   "change_pct": 69.96247868896488,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "depth_sine_500_50",
+   "unit": "1",
+   "value": 72.81573238335346,
+   "change_pct": 97.26859881738943,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "depth_sine_500_125",
+   "unit": "1",
+   "value": 190.58708671589702,
+   "change_pct": 86.59924857688534,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "centre_rect_500_50",
+   "unit": "nm",
+   "value": 1542.2240089066065,
+   "change_pct": -3.7525124976709567,
+   "clear": true
+  },
+  {
+   "change": "named width at half the etch depth",
+   "target": "centre_sine_500_50",
+   "unit": "nm",
+   "value": 1558.7864567104734,
+   "change_pct": -3.3004886919909215,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "width_rect_500_50",
+   "unit": "nm",
+   "value": 11.498655868774854,
+   "change_pct": 1.206429279101151,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "width_rect_500_125",
+   "unit": "nm",
+   "value": 27.55203414181251,
+   "change_pct": 1.4225603286481592,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "width_sine_500_50",
+   "unit": "nm",
+   "value": 8.406553603913292,
+   "change_pct": 0.9785800321043148,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "width_sine_500_125",
+   "unit": "nm",
+   "value": 19.309926359107,
+   "change_pct": 1.2790734767752054,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "width_sine_1000_50",
+   "unit": "nm",
+   "value": 7.766639135877718,
+   "change_pct": 1.2128625565910989,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "width_sine_1000_125",
+   "unit": "nm",
+   "value": 19.1543807405381,
+   "change_pct": 0.2583772498237824,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "depth_sine_500_50",
+   "unit": "1",
+   "value": 37.87822420397471,
+   "change_pct": 2.6177169388362342,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "depth_sine_500_125",
+   "unit": "1",
+   "value": 104.5877305557572,
+   "change_pct": 2.399340209014289,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "centre_rect_500_50",
+   "unit": "nm",
+   "value": 1591.3922910050214,
+   "change_pct": -0.6840065027907016,
+   "clear": true
+  },
+  {
+   "change": "film 290 nm and etch 270 nm",
+   "target": "centre_sine_500_50",
+   "unit": "nm",
+   "value": 1601.1679502065379,
+   "change_pct": -0.6713474828598076,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "width_rect_500_50",
+   "unit": "nm",
+   "value": 11.21941567567708,
+   "change_pct": -1.2513277993914995,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "width_rect_500_125",
+   "unit": "nm",
+   "value": 26.76582482130163,
+   "change_pct": -1.4715767005829772,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "width_sine_500_50",
+   "unit": "nm",
+   "value": 8.23945444353047,
+   "change_pct": -1.0285963608659965,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "width_sine_500_125",
+   "unit": "nm",
+   "value": 18.813694182740814,
+   "change_pct": -1.32362599069471,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "width_sine_1000_50",
+   "unit": "nm",
+   "value": 7.576035449527119,
+   "change_pct": -1.271036124920455,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "width_sine_1000_125",
+   "unit": "nm",
+   "value": 18.44066619702822,
+   "change_pct": -3.4773666993637375,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "depth_sine_500_50",
+   "unit": "1",
+   "value": 35.927139517550735,
+   "change_pct": -2.668060319278842,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "depth_sine_500_125",
+   "unit": "1",
+   "value": 99.65605257111105,
+   "change_pct": -2.429147502379969,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "centre_rect_500_50",
+   "unit": "nm",
+   "value": 1613.0321901124137,
+   "change_pct": 0.6665015342142588,
+   "clear": true
+  },
+  {
+   "change": "film 310 nm and etch 270 nm",
+   "target": "centre_sine_500_50",
+   "unit": "nm",
+   "value": 1622.5261064935714,
+   "change_pct": 0.6536083932354497,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "width_rect_500_50",
+   "unit": "nm",
+   "value": 11.20725378750409,
+   "change_pct": -1.3583717260318817,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "width_rect_500_125",
+   "unit": "nm",
+   "value": 27.267615366910913,
+   "change_pct": 0.3755784540039109,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "width_sine_500_50",
+   "unit": "nm",
+   "value": 8.229901424142039,
+   "change_pct": -1.1433461594533512,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "width_sine_500_125",
+   "unit": "nm",
+   "value": 18.802466204213886,
+   "change_pct": -1.3825158715299213,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "width_sine_1000_50",
+   "unit": "nm",
+   "value": 7.57178223528987,
+   "change_pct": -1.3264629292932484,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "width_sine_1000_125",
+   "unit": "nm",
+   "value": 18.842813560752347,
+   "change_pct": -1.3724361015843178,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "depth_sine_500_50",
+   "unit": "1",
+   "value": 36.16403416111369,
+   "change_pct": -2.0262776594962006,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "depth_sine_500_125",
+   "unit": "1",
+   "value": 100.22440680420901,
+   "change_pct": -1.872685495173454,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "centre_rect_500_50",
+   "unit": "nm",
+   "value": 1603.3692116651032,
+   "change_pct": 0.06345204725799469,
+   "clear": true
+  },
+  {
+   "change": "etch 260 nm",
+   "target": "centre_sine_500_50",
+   "unit": "nm",
+   "value": 1612.858151971423,
+   "change_pct": 0.05385563453319531,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "width_rect_500_50",
+   "unit": "nm",
+   "value": 11.500306822527673,
+   "change_pct": 1.2209602935201014,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "width_rect_500_125",
+   "unit": "nm",
+   "value": 28.044259688952966,
+   "change_pct": 3.234505500942819,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "width_sine_500_50",
+   "unit": "nm",
+   "value": 8.410598459814178,
+   "change_pct": 1.0271663880059734,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "width_sine_500_125",
+   "unit": "nm",
+   "value": 19.303134708307912,
+   "change_pct": 1.2434517924913013,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "width_sine_1000_50",
+   "unit": "nm",
+   "value": 7.765097719607539,
+   "change_pct": 1.192775212455932,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "width_sine_1000_125",
+   "unit": "nm",
+   "value": 19.14053550256023,
+   "change_pct": 0.18590813108265714,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "depth_sine_500_50",
+   "unit": "1",
+   "value": 37.59116287187262,
+   "change_pct": 1.8400252930212746,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "depth_sine_500_125",
+   "unit": "1",
+   "value": 103.87511219720597,
+   "change_pct": 1.701632654325791,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "centre_rect_500_50",
+   "unit": "nm",
+   "value": 1601.4417660689373,
+   "change_pct": -0.05683644187006731,
+   "clear": true
+  },
+  {
+   "change": "etch 280 nm",
+   "target": "centre_sine_500_50",
+   "unit": "nm",
+   "value": 1611.2129592003603,
+   "change_pct": -0.04820410320982571,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "width_rect_500_50",
+   "unit": "nm",
+   "value": 11.361043613874688,
+   "change_pct": -0.00477706557356905,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "width_rect_500_125",
+   "unit": "nm",
+   "value": 27.165784263621262,
+   "change_pct": 0.0007251432258881252,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "width_sine_500_50",
+   "unit": "nm",
+   "value": 8.324776339926565,
+   "change_pct": -0.0037193006979130416,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "width_sine_500_125",
+   "unit": "nm",
+   "value": 19.065096885941824,
+   "change_pct": -0.0050382148409466865,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "width_sine_1000_50",
+   "unit": "nm",
+   "value": 7.673235850458315,
+   "change_pct": -0.004345263174510006,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "width_sine_1000_125",
+   "unit": "nm",
+   "value": 19.104062159970958,
+   "change_pct": -0.005001624257972015,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "depth_sine_500_50",
+   "unit": "1",
+   "value": 36.90941153289753,
+   "change_pct": -0.006940012133593854,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "depth_sine_500_125",
+   "unit": "1",
+   "value": 102.13004359404947,
+   "change_pct": -0.0069221888967407885,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "centre_rect_500_50",
+   "unit": "nm",
+   "value": 1602.3541961309363,
+   "change_pct": 0.00010671326291511463,
+   "clear": true
+  },
+  {
+   "change": "window 1 um wider and 0.5 um higher",
+   "target": "centre_sine_500_50",
+   "unit": "nm",
+   "value": 1611.9913812696166,
+   "change_pct": 0.00008540646894150683,
+   "clear": true
+  }
+ ]
+}

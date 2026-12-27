@@ -1,0 +1,11 @@
+# Rules fixed before the runs (hash in `frozen.json`)
+
+**Blindness.** Withheld files, second reading and paper were not opened. The agent model remembers some published values of this paper from general knowledge: about 2.34 GHz for the 28.449 mm device, fitted effective permittivity about 5.05, authors' finite-element value about 5.2, loaded Q about 370 and about 56 fF for 8 pairs. No rule below was chosen from them, but the test is not strictly blind.
+
+**Part 1.** 2D electrostatics, quadratic triangles, half model, 2 mm window with zero charge outside. Metal: 200 nm thick perfect conductor. Oxide: 550 nm layer, permittivity 3.78, everywhere under metal and gaps, no etching. Silicon 11.6, 500 um, air below. Edge cells 0.05 um on all faces of the centre conductor and on the ground edge; the edge singularity is left to refinement. eps_eff = C'/C'(vacuum), L' = 1/(c^2 C'(vacuum)), f = c / (2 l sqrt(eps_eff)). Main run: refinement level 0, no kinetic inductance, no coupler loading. Kinetic inductance separately: all metal faces moved in by 43 nm (incremental inductance rule), change of L' only.
+
+**Part 2.** 3D electrostatics, trilinear bricks on a graded tensor grid, metal 200 nm thick and cut out. N pairs = 2 N fingers, alternately on the resonator and the feed side. "Finger block" width W = 2 N x 3.3 + (2 N - 1) x 3.3 um, outer edge to outer edge (102.3, 75.9, 49.5, 23.1 um for 8, 6, 4, 2). Ground at 0.66 W beside block and pads; pad = bar of width W and 10 um depth (assumed); no taper: step to the line; ground starts again 6.6 um behind the pad. Line and gap snapped to finger edges (9.9 and 6.6 um). End gap 3.3 um, overlap 96.7 um. Stub 100 um, box +/-250 um in height, zero charge outside.
+Accepted coupling capacitance: Cc = -C12 of the level 1 grid times (section at level 4 / section at level 1), where "section" is the 2D cross-section through the overlap on the same x and z grid. Error accepted: 3 %.
+Loaded Q: lumped formula with the part 1 line constants, 28.449 mm. The capacitance of the pads to ground is left out, since the input file says the authors adjusted the length to keep the frequency; its effect is given separately, as is the distributed line.
+
+**Verdict.** Limits are the ones suggested in the withheld files; every length and every pair count is judged alone.

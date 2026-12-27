@@ -1,0 +1,264 @@
+{
+ "finished_at": "2026-12-26T15:44:19-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 15,
+ "solve_seconds": 202.1,
+ "peak_mb": 681,
+ "hook_used": [
+  "edit",
+  "extract loss_TM_40_0",
+  "extract loss_TM_40_200",
+  "extract loss_TM_40_400",
+  "extract loss_TM_40_600",
+  "extract loss_TM_40_800",
+  "extract loss_TM_40_1000",
+  "extract radiation_TM_40",
+  "extract centre_TM_40",
+  "extract best_TM_40",
+  "extract core_TM_40",
+  "extract loss_TM_30_0",
+  "extract radiation_TM_30",
+  "extract centre_TM_30",
+  "extract best_TM_30",
+  "extract core_TM_30",
+  "extract loss_TE_30_0",
+  "extract radiation_TE_30",
+  "extract centre_TE_30",
+  "extract best_TE_30",
+  "extract core_TE_30",
+  "extract loss_TM_10_0",
+  "extract radiation_TM_10",
+  "extract centre_TM_10",
+  "extract best_TM_10",
+  "extract core_TM_10",
+  "extract loss_TM_15_0",
+  "extract loss_TM_15_00",
+  "extract loss_TM_15_200",
+  "extract loss_TM_15_400",
+  "extract loss_TM_15_600",
+  "extract loss_TM_15_800",
+  "extract loss_TM_15_1000",
+  "extract radiation_TM_15",
+  "extract centre_TM_15",
+  "extract best_TM_15",
+  "extract core_TM_15"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "em-modes bend: metric model, radius 0.04 m, centre of curvature at x = -0.04 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes pml: dom:p_out x 0.00007 -> 0.00008999999999999999 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4471088458976773); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447109, PML fraction 0.997), 1 (n_eff 1.446965, PML fraction 0.924), 2 (n_eff 1.446657, PML fraction 0.960), 3 (n_eff 1.446544, PML fraction 0.926), 4 (n_eff 1.446385, PML fraction 0.656), 6 (n_eff 1.446056, PML fraction 0.670), 7 (n_eff 1.445959, PML fraction 0.706) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.03 m, centre of curvature at x = -0.03 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4474475441263948); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447448, PML fraction 0.943), 1 (n_eff 1.447151, PML fraction 0.687), 2 (n_eff 1.446815, PML fraction 0.689), 3 (n_eff 1.446705, PML fraction 0.743), 4 (n_eff 1.446563, PML fraction 0.502), 5 (n_eff 1.446269, PML fraction 0.791) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4470713603109244); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447071, PML fraction 0.741), 1 (n_eff 1.447001, PML fraction 0.685), 2 (n_eff 1.446960, PML fraction 0.934), 3 (n_eff 1.446485, PML fraction 0.533), 4 (n_eff 1.446441, PML fraction 0.508), 5 (n_eff 1.446363, PML fraction 0.707), 6 (n_eff 1.446295, PML fraction 0.718) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.01 m, centre of curvature at x = -0.01 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.447417650038209); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes bend: metric model, radius 0.015 m, centre of curvature at x = -0.015 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 4 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4474104741968996); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4470192926270498); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447019, PML fraction 0.994), 1 (n_eff 1.446977, PML fraction 0.943), 2 (n_eff 1.446613, PML fraction 0.946), 3 (n_eff 1.446439, PML fraction 0.797), 4 (n_eff 1.446390, PML fraction 0.934), 6 (n_eff 1.446119, PML fraction 0.827), 7 (n_eff 1.445957, PML fraction 0.687) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.447253014162079); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447253, PML fraction 0.833), 1 (n_eff 1.446919, PML fraction 0.878), 2 (n_eff 1.446908, PML fraction 0.849), 3 (n_eff 1.446708, PML fraction 0.715), 4 (n_eff 1.446430, PML fraction 0.704), 5 (n_eff 1.446302, PML fraction 0.597), 6 (n_eff 1.446275, PML fraction 0.698) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4471604191961596); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447160, PML fraction 0.850), 1 (n_eff 1.447147, PML fraction 0.858), 2 (n_eff 1.446683, PML fraction 0.735), 3 (n_eff 1.446584, PML fraction 0.713), 4 (n_eff 1.446567, PML fraction 0.805), 5 (n_eff 1.446389, PML fraction 0.758), 6 (n_eff 1.446263, PML fraction 0.612) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 4 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4474503157568899); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: 3 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4472739080766923); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 1 (n_eff 1.447149, PML fraction 0.526), 3 (n_eff 1.446971, PML fraction 0.511) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "em-modes: mode(s) 0 (n_eff 1.447004, PML fraction 0.994), 1 (n_eff 1.446962, PML fraction 0.944), 2 (n_eff 1.446597, PML fraction 0.942), 3 (n_eff 1.446403, PML fraction 0.824), 4 (n_eff 1.446322, PML fraction 0.939), 6 (n_eff 1.446071, PML fraction 0.846), 7 (n_eff 1.445918, PML fraction 0.708) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4472005955353964); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447201, PML fraction 0.858), 1 (n_eff 1.446871, PML fraction 0.905), 2 (n_eff 1.446854, PML fraction 0.870), 3 (n_eff 1.446659, PML fraction 0.746), 4 (n_eff 1.446388, PML fraction 0.782), 5 (n_eff 1.446264, PML fraction 0.651), 6 (n_eff 1.446257, PML fraction 0.730) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.4471160467470594); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447116, PML fraction 0.864), 1 (n_eff 1.447084, PML fraction 0.894), 2 (n_eff 1.446627, PML fraction 0.779), 3 (n_eff 1.446554, PML fraction 0.760), 4 (n_eff 1.446444, PML fraction 0.802), 6 (n_eff 1.446205, PML fraction 0.664), 7 (n_eff 1.446123, PML fraction 0.675) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.44739506790682); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: 3 returned mode(s) have Re n_eff above the shift n_target = 1.4470181527600001 (max 1.447510226318047); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.447510, PML fraction 0.505), 1 (n_eff 1.447213, PML fraction 0.525), 2 (n_eff 1.447107, PML fraction 0.524), 3 (n_eff 1.446958, PML fraction 0.564) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "loss_TM_40_0",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    0.0506371940661102,
+    0.04974313984498208,
+    0.04953766069881081
+   ],
+   "last_change_pct": -0.4130803701005159,
+   "last_change": -0.000205479146171271,
+   "limit_abs": null,
+   "order": 2.1213703442842706,
+   "extrapolated": 0.049476343231701046,
+   "pass": true
+  },
+  {
+   "id": "loss_TM_40_400",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    0.039981455388485986,
+    0.03786677896512561,
+    0.03769289061160413
+   ],
+   "last_change_pct": -0.4592108393524197,
+   "last_change": -0.00017388835352147997,
+   "limit_abs": null,
+   "order": 3.6042037126888427,
+   "extrapolated": 0.03767731077578366,
+   "pass": true
+  },
+  {
+   "id": "loss_TM_40_1000",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    0.5254891483147356,
+    0.5229523529207744,
+    0.5229904547074697
+   ],
+   "last_change_pct": 0.007285900232134601,
+   "last_change": 0.00003810178669538811,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "loss_TM_30_0",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    0.0911423307815562,
+    0.08996851791738747,
+    0.0896540829885538
+   ],
+   "last_change_pct": -0.3494943966092623,
+   "last_change": -0.0003144349288336651,
+   "limit_abs": null,
+   "order": 1.9003690316361648,
+   "extrapolated": 0.08953903544031522,
+   "pass": true
+  },
+  {
+   "id": "loss_TE_30_0",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    0.09079769021020459,
+    0.08973727654880569,
+    0.08943202269417574
+   ],
+   "last_change_pct": -0.34016393896679764,
+   "last_change": -0.0003052538546299416,
+   "limit_abs": null,
+   "order": 1.7965457435534595,
+   "extrapolated": 0.0893086317047041,
+   "pass": true
+  },
+  {
+   "id": "loss_TM_15_0",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    205.98781298859413,
+    0.482226768423009,
+    0.48081345776012985
+   ],
+   "last_change_pct": -0.2930800933139799,
+   "last_change": -0.0014133106628791414,
+   "limit_abs": null,
+   "order": 17.149739462934527,
+   "extrapolated": 0.48081344804039033,
+   "pass": true
+  },
+  {
+   "id": "loss_TM_10_0",
+   "unit": "dB",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2881,
+    12060,
+    48857
+   ],
+   "values": [
+    109.12749739152946,
+    1.7911786828452458,
+    1.7815554791356254
+   ],
+   "last_change_pct": -0.5372553727768903,
+   "last_change": -0.009623203709620443,
+   "limit_abs": null,
+   "order": 13.445261519803386,
+   "extrapolated": 1.7815546162929823,
+   "pass": true
+  }
+ ]
+}

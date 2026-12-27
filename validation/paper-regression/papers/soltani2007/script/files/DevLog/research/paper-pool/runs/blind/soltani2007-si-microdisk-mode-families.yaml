@@ -1,0 +1,154 @@
+id: soltani2007-si-microdisk-mode-families
+engine:
+  readiness: now
+  missing:
+  - 'index updated per azimuthal order (re-solve at each resonance wavelength): the axisymmetric optical module takes a fixed permittivity, so material dispersion
+    must be put in by iteration'
+  closest_sim: sims/gaas-microdisk-om.yaml
+paper:
+  citation: M. Soltani, S. Yegnanarayanan, A. Adibi, Ultra-high Q planar silicon microdisk resonators for chip-scale silicon photonics, Optics Express 15(8), 4694
+    (2007)
+  doi: 10.1364/oe.15.004694
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: PDF pp. 1-9
+physics:
+- optical whispering-gallery modes
+couplings: []
+dimension: axisymmetric
+study: eigen (azimuthal order; radial family)
+geometry:
+- name: disk radius
+  value: 20
+  unit: um
+  kind: designed
+  locator: p.4 and p.5; whether top or bottom edge is not stated
+- name: disk thickness
+  value: 225
+  unit: nm
+  kind: measured
+  locator: p.5; Fig. 2 caption, p.4
+- name: sidewall angle
+  value: 85
+  unit: deg
+  kind: measured
+  locator: p.5, stated as a lower bound (more than this value)
+- name: buried oxide
+  value: 3
+  unit: um
+  kind: designed
+  locator: p.4
+- name: residual top oxide
+  value: N/A
+  unit: nm
+  kind: designed
+  locator: p.5 says a thin thermal oxide is left; 60 nm was grown as hard mask before etching, p.4
+- name: silicon device layer before processing
+  value: 250
+  unit: nm
+  kind: designed
+  locator: p.4; the finished thickness is the disk thickness above
+- name: etch
+  value: silicon fully removed around the disk down to the buried oxide
+  unit: N/A
+  kind: designed
+  locator: Fig. 1(a) and p.3
+- name: bus waveguide width; gap to disk
+  value: 550; 220
+  unit: nm
+  kind: designed
+  locator: p.5; Fig. 2 caption, p.4; same silicon layer; the axisymmetric model leaves it out
+materials:
+- part: disk
+  material: Si
+  properties_given:
+    index_values: not stated in the paper
+  properties_needed:
+  - n versus wavelength
+  in_repo: true
+- part: substrate and residual cap
+  material: SiO2
+  properties_given:
+    index_values: not stated in the paper
+    process: top layer is thermal oxide, p.4
+  properties_needed:
+  - n versus wavelength
+  in_repo: true
+boundary_conditions:
+- where: above and beside the disk
+  type: air
+  value: 1
+  unit: index
+  source: paper
+  locator: Fig. 1a and 2, p.4
+- where: outer window
+  type: closed wall
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: assumed; the authors use an absorbing layer (PML), p.3, and find radiation negligible
+- where: polarisation
+  type: TE-like
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.5
+fitted_by_authors:
+- Azimuthal and radial labels were chosen by the authors by matching their simulation to the spectrum, so the wavelength of the assigned mode tests consistency within
+  one spacing, not an independent absolute prediction.
+targets:
+- quantity: resonance spacing of one measured family
+  definition: mean spacing over four intervals inside the scan; the paper does not label the family, so report the spacing of each of the first five radial orders
+  unit: nm
+  basis: measured
+  conditions: room temperature assumed
+  locator: Fig. 3a, p.5
+  compute_at: radial orders 1 to 5
+- quantity: resonance spacing of a second measured family
+  definition: as above
+  unit: nm
+  basis: measured
+  conditions: as above
+  locator: Fig. 3a, p.5
+  compute_at: radial orders 1 to 5
+- quantity: resonance wavelength of the assigned mode
+  definition: second radial order, azimuthal order 218 (authors' label)
+  unit: nm
+  basis: measured
+  conditions: as above
+  locator: Fig. 3b, p.5
+  compute_at: radial order 2, azimuthal order 218
+- quantity: spacing of the assigned family
+  definition: authors' simulation of the second radial order
+  unit: nm
+  basis: paper_sim
+  conditions: as above
+  locator: Fig. 3 caption, p.5
+  compute_at: radial order 2, near azimuthal order 218
+missing:
+- input: top oxide thickness
+  assumption: 30 nm
+  range: 0 to 60 nm
+- input: radius error
+  assumption: none
+  range: +/- 20 nm
+- input: disk thickness error
+  assumption: none
+  range: +/- 5 nm
+- input: edge to which the radius refers
+  assumption: top edge
+  range: top or bottom edge; at the stated wall angle they differ by less than 20 nm
+- input: silicon and oxide index, temperature
+  assumption: library dispersion at room temperature
+  range: N/A
+convention: 'TE-like: electric field mainly in the disk plane (Fig. 1 caption, p.4). Authors'' own model: axisymmetric finite elements with an absorbing layer (p.3);
+  they do not say whether the top oxide or silicon dispersion was included. Laser scan of the measured spectrum: about 1518 to 1545 nm (Fig. 3a, p.5). Spacing means
+  the wavelength difference of consecutive azimuthal orders of one radial family.'
+second_reader:
+- '2026-12-26: a target result was named in a target title and in the note on fitted labels; both reworded'
+- '2026-12-26: first two targets now ask for five radial orders, because the paper does not label the families'
+- '2026-12-26: starting silicon thickness, full etch, bus waveguide and gap added'
+- '2026-12-26: absorbing layer in the authors'' model, scan range and polarisation definition added'
+- '2026-12-26: radius reference edge listed as missing'
+- '2026-12-26: target locators reduced to figure and page'

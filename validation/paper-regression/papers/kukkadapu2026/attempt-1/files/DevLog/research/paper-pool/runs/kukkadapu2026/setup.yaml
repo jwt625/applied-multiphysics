@@ -1,0 +1,148 @@
+schema: amp-repro/0
+id: kukkadapu2026-lvdt-nonlinearity
+title: Coil position sensor with a magnet core, departure from a straight line
+citation: K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, JINST 21, P07008 (2026)
+doi: 10.1088/1748-0221/21/07/P07008
+blind: DevLog/research/paper-pool/runs/blind/kukkadapu2026-lvdt-nonlinearity.yaml
+model: sims/lvdt-voice-coil.yaml
+study: std
+mesh: {levels: [1, 0.5, 0.25], limit_pct: 1}
+targets:
+  - id: dep_m5
+    label: Departure from the line at -5 mm, percent
+    unit: '1'
+    extract: {kind: combine, expr: '100*abs(-5*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-m5)/abs(m5)', targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, m5: dM_m5}}
+    key: {target: 0, at: -5}
+    limit: {abs: 0.2}
+    simple: '100*abs(-5*((1/((r_s+w_s/2)^2+(dc/2-(1[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(1[mm]))^2)^1.5)+0.5*(1/((r_s+w_s/2)^2+(dc/2-(0.5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(0.5[mm]))^2)^1.5))/1.25-(1/((r_s+w_s/2)^2+(dc/2-(-5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(-5[mm]))^2)^1.5))/abs((1/((r_s+w_s/2)^2+(dc/2-(-5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(-5[mm]))^2)^1.5))'
+  - id: dep_m4
+    label: Departure from the line at -4 mm, percent
+    unit: '1'
+    extract: {kind: combine, expr: '100*abs(-4*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-m4)/abs(m4)', targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, m4: dM_m4}}
+    key: {target: 0, at: -4}
+    limit: {abs: 0.2}
+    simple: '100*abs(-4*((1/((r_s+w_s/2)^2+(dc/2-(1[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(1[mm]))^2)^1.5)+0.5*(1/((r_s+w_s/2)^2+(dc/2-(0.5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(0.5[mm]))^2)^1.5))/1.25-(1/((r_s+w_s/2)^2+(dc/2-(-4[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(-4[mm]))^2)^1.5))/abs((1/((r_s+w_s/2)^2+(dc/2-(-4[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(-4[mm]))^2)^1.5))'
+  - id: dep_p4
+    label: Departure from the line at 4 mm, percent
+    unit: '1'
+    extract: {kind: combine, expr: '100*abs(4*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-p4)/abs(p4)', targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, p4: dM_p4}}
+    key: {target: 0, at: 4}
+    limit: {abs: 0.2}
+    simple: '100*abs(4*((1/((r_s+w_s/2)^2+(dc/2-(1[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(1[mm]))^2)^1.5)+0.5*(1/((r_s+w_s/2)^2+(dc/2-(0.5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(0.5[mm]))^2)^1.5))/1.25-(1/((r_s+w_s/2)^2+(dc/2-(4[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(4[mm]))^2)^1.5))/abs((1/((r_s+w_s/2)^2+(dc/2-(4[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(4[mm]))^2)^1.5))'
+  - id: dep_p5
+    label: Departure from the line at 5 mm, percent
+    unit: '1'
+    extract: {kind: combine, expr: '100*abs(5*((p1-m1)+0.5*(p0_5-m0_5))/2.5+(m1+m0_5+p0+p0_5+p1)/5-p5)/abs(p5)', targets: {m1: dM_m1, m0_5: dM_m0_5, p0: dM_p0, p0_5: dM_p0_5, p1: dM_p1, p5: dM_p5}}
+    key: {target: 0, at: 5}
+    limit: {abs: 0.2}
+    simple: '100*abs(5*((1/((r_s+w_s/2)^2+(dc/2-(1[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(1[mm]))^2)^1.5)+0.5*(1/((r_s+w_s/2)^2+(dc/2-(0.5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(0.5[mm]))^2)^1.5))/1.25-(1/((r_s+w_s/2)^2+(dc/2-(5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(5[mm]))^2)^1.5))/abs((1/((r_s+w_s/2)^2+(dc/2-(5[mm]))^2)^1.5-1/((r_s+w_s/2)^2+(dc/2+(5[mm]))^2)^1.5))'
+  - id: resp_1
+    label: Response per volt of drive, measured
+    unit: 1/mm
+    extract: {kind: combine, expr: '2*pi*10000[Hz]*((p3-p1)+(m1-m3))/(4[mm])/sqrt((24.5[ohm])^2+(2*pi*10000[Hz]*Lp)^2)', targets: {p1: dM_p1, p3: dM_p3, m1: dM_m1, m3: dM_m3, Lp: L_p}}
+    key: {target: 1}
+    limit: {rel: 0.1}
+    gated: false
+    note: Not graded, turn counts are not printed. Volt per mm and volt of drive at 10 kHz, unloaded output, inner coil as 24.5 ohm in series with its inductance.
+  - id: resp_2
+    label: Response per volt of drive, simulated by the authors
+    unit: 1/mm
+    extract: {kind: combine, expr: '2*pi*10000[Hz]*((p3-p1)+(m1-m3))/(4[mm])/sqrt((24.5[ohm])^2+(2*pi*10000[Hz]*Lp)^2)', targets: {p1: dM_p1, p3: dM_p3, m1: dM_m1, m3: dM_m3, Lp: L_p}}
+    key: {target: 2}
+    limit: {rel: 0.1}
+    gated: false
+    note: Not graded, turn counts are not printed. Volt per mm and volt of drive at 10 kHz, unloaded output, inner coil as 24.5 ohm in series with its inductance.
+  - id: L_p
+    label: Inductance of the inner coil at 0 mm
+    unit: mH
+    params: {pos: 0}
+    extract: {kind: scalar, name: L_prim_prim}
+  - id: dM_m5
+    label: Mutual inductance difference at -5 mm
+    unit: uH
+    params: {pos: -5}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_m4
+    label: Mutual inductance difference at -4 mm
+    unit: uH
+    params: {pos: -4}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_m3
+    label: Mutual inductance difference at -3 mm
+    unit: uH
+    params: {pos: -3}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_m1
+    label: Mutual inductance difference at -1 mm
+    unit: uH
+    params: {pos: -1}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_m0_5
+    label: Mutual inductance difference at -0.5 mm
+    unit: uH
+    params: {pos: -0.5}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_p0
+    label: Mutual inductance difference at 0 mm
+    unit: uH
+    params: {pos: 0}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_p0_5
+    label: Mutual inductance difference at 0.5 mm
+    unit: uH
+    params: {pos: 0.5}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_p1
+    label: Mutual inductance difference at 1 mm
+    unit: uH
+    params: {pos: 1}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_p3
+    label: Mutual inductance difference at 3 mm
+    unit: uH
+    params: {pos: 3}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_p4
+    label: Mutual inductance difference at 4 mm
+    unit: uH
+    params: {pos: 4}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+  - id: dM_p5
+    label: Mutual inductance difference at 5 mm
+    unit: uH
+    params: {pos: 5}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+known:
+  - id: mutual inductance of two coils at 5 mm, no magnetic material (exact integral)
+    unit: uH
+    params: {pos: 5, mu_m: 1, Rb: 3000}
+    extract: {kind: scalar, name: L_up_prim}
+    exact: 1234.1158361
+    limit: {rel: 0.0001}
+  - id: difference of the two mutual inductances at 5 mm, no magnetic material (exact integral)
+    unit: uH
+    params: {pos: 5, mu_m: 1, Rb: 3000}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: scalar, name: L_up_prim}, b: {kind: scalar, name: L_lo_prim}}}
+    exact: 394.9951662
+    limit: {rel: 0.0001}
+vary:
+  targets: [dep_m5, dep_m4, dep_p4, dep_p5]
+  level: 0.5
+  changes:
+    - {id: 'magnet permeability 1.0, same as no magnet', params: {mu_m: 1.0}}
+    - {id: magnet permeability 1.1, params: {mu_m: 1.1}}
+    - {id: 'wire spacing 0.24 mm, 600 and 394 turns', params: {dw: 0.24}, set: {physics.mf.bcs.prim.settings.turns: 600, physics.mf.bcs.up.settings.turns: 394, physics.mf.bcs.lo.settings.turns: 394}}
+    - {id: outer boundary 150 mm, params: {Rb: 150}}
+    - {id: outer boundary 600 mm, params: {Rb: 600}}
+    - {id: outer coils 0.5 mm further apart, params: {dc: 55}}
+    - {id: outer coils inner radius 0.5 mm larger, params: {r_s: 35.5}}
+simple_formula: 'Inner coil as a point dipole at its centre, each outer coil as one loop at its mean radius a: output proportional to (a^2 + (d/2 - x)^2)^(-3/2) - (a^2 + (d/2 + x)^2)^(-3/2), same line fit.'
+assumptions:
+  - 'magnet permeability 1.05 is assumed; the paper names only the grade N40; range 1.0 to 1.1'
+  - turns 713 and 468 are derived from height, layers and bare wire diameter, not printed
+  - no eddy currents in the magnet at 10 kHz; magnet present and moving with the inner coil; remanence left out
+  - 'positions are the commanded ones: no offset of the zero, no tilt, perfect alignment'
+  - 'the limit of 0.2 percentage points in the blind file hints that the measured departure is of the order of one percent'
+  - 'an integral without magnetic material gave 0.467 % at 4 mm and 0.751 % at 5 mm before the freeze'
+  - the 0.5 mm changes of coil spacing and radius are chosen to show the sensitivity, not tolerances from the paper
+  - no published value remembered

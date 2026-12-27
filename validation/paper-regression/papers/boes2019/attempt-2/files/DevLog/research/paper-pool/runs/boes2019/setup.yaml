@@ -1,0 +1,74 @@
+# Blind run of Boes 2019. Written before the first solve of the real case.
+schema: amp-repro/0
+id: boes2019
+title: Nitride-loaded lithium niobate guide, onset of sideways leakage of the TE mode
+citation: A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Opt. Express 27(17), 23919 (2019)
+doi: 10.1364/oe.27.023919
+blind: DevLog/research/paper-pool/runs/blind/boes2019-ln-lateral-leakage.yaml
+model: sims/nitride-loaded-ln-leakage.yaml
+study: te_modes
+hook:
+  file: hook.ts
+  gap: a study cannot search for the wavelength at which a condition on the mode index holds, nor follow one mode by field overlap over a wavelength sweep
+mesh: {levels: [1.5, 1], limit_pct: 5, limit_abs: {onset: 2}, converge: [onset, extra_loss]}
+targets:
+  - {id: onset, label: 'Onset of the leakage of the TE mode', unit: nm, extract: {kind: hook}, key: {target: 0}, limit: {abs: 40}}
+  - {id: extra_loss, label: 'Extra TE loss, mean over the 25 nm below the onset', unit: dB/cm, extract: {kind: hook}, key: {target: 1}, limit: {factor: 2}}
+  - {id: guided_loss, label: 'TE loss 100 nm above the onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: crossings, label: 'Number of index crossings from 1300 to 1750 nm', unit: '1', extract: {kind: hook}}
+  - {id: te_share, label: 'Lowest TE share of the mode below the onset', unit: '1', extract: {kind: hook}}
+  - {id: follow, label: 'Lowest field overlap between neighbouring wavelengths', unit: '1', extract: {kind: hook}}
+  - {id: loss_minus_5, label: 'TE loss 5 nm below the onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: loss_minus_10, label: 'TE loss 10 nm below the onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: loss_minus_25, label: 'TE loss 25 nm below the onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: loss_minus_50, label: 'TE loss 50 nm below the onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: loss_plus_25, label: 'TE loss 25 nm above the onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: tm_loss_minus_15, label: 'TM loss 15 nm below the TE onset', unit: dB/cm, extract: {kind: hook}}
+  - {id: tm_loss_plus_15, label: 'TM loss 15 nm above the TE onset', unit: dB/cm, extract: {kind: hook}}
+known:
+  # the layers beside the ridge, infinitely wide, 1550 nm; exact values from runs/shared-optics/stack.ts with the library index
+  - id: slab beside the ridge, TE
+    unit: '1'
+    study: m
+    model: &flat
+      schema: amp-spec/0
+      id: flat-film
+      title: Lithium niobate film with a thin nitride layer
+      params: {}
+      geometry:
+        dim: 2
+        features:
+          - {id: ox_b, type: rect, settings: {size: [0.1 um, 2.000 um], center: [0.05 um, -1.000 um]}}
+          - {id: film, type: rect, settings: {size: [0.1 um, 0.700 um], center: [0.05 um, 0.350 um]}}
+          - {id: rest, type: rect, settings: {size: [0.1 um, 0.020 um], center: [0.05 um, 0.710 um]}}
+          - {id: ox_t, type: rect, settings: {size: [0.1 um, 1.380 um], center: [0.05 um, 1.410 um]}}
+      materials:
+        - {id: LN, ref: materials/linbo3-congruent, T: {value: 294.15, unit: K}, select: ['dom:film']}
+        - {id: SiN, override: {n: 1.98}, select: ['dom:rest']}
+        - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:ox_b', 'dom:ox_t']}
+      physics: [{id: ewg, type: em-modes, select: ['dom:ox_b', 'dom:film', 'dom:rest', 'dom:ox_t'], settings: {order: 2, crystals: [{material: LN, cut: x, propagation: y}]}, bcs: [{id: sides, type: pec, select: ['bnd:ox_b.left', 'bnd:ox_b.right', 'bnd:film.left', 'bnd:film.right', 'bnd:rest.left', 'bnd:rest.right', 'bnd:ox_t.left', 'bnd:ox_t.right']}]}]
+      mesh: {size: {hmax: 0.15 um}}
+      studies: [{id: m, type: mode, physics: [ewg], settings: {wavelength: 1.55 um, nModes: 2}}]
+    mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode}
+    exact: 2.003586852889318
+    limit: {abs: 1.0e-5}
+  - {id: 'slab beside the ridge, TM', unit: '1', study: m, model: *flat, set: {physics.ewg.bcs.sides.type: pmc}, mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, max: 0.5}]}, extract: {kind: mode}, exact: 2.019135294695641, limit: {abs: 1.0e-5}}
+vary:
+  targets: [onset, extra_loss]
+  level: 1.5
+  changes:
+    - {param: t_ln, values: [690, 710]}
+    - {param: n_sin, values: [1.96, 2.0]}
+    - {id: ordinary index 0.001 higher, set: {materials.LN.override: {n: {symmetry: uniaxial, components: {perp: 'sqrt(1 + 2.6734*lambda0^2/(lambda0^2 - 0.01764[um^2]) + 1.229*lambda0^2/(lambda0^2 - 0.05914[um^2]) + 12.614*lambda0^2/(lambda0^2 - 474.6[um^2])) + 0.001', par: 'sqrt(1 + 2.9804*lambda0^2/(lambda0^2 - 0.02047[um^2]) + 0.5981*lambda0^2/(lambda0^2 - 0.0666[um^2]) + 8.9543*lambda0^2/(lambda0^2 - 416.08[um^2]))'}}}}}
+    - {id: extraordinary index 0.001 higher, set: {materials.LN.override: {n: {symmetry: uniaxial, components: {perp: 'sqrt(1 + 2.6734*lambda0^2/(lambda0^2 - 0.01764[um^2]) + 1.229*lambda0^2/(lambda0^2 - 0.05914[um^2]) + 12.614*lambda0^2/(lambda0^2 - 474.6[um^2]))', par: 'sqrt(1 + 2.9804*lambda0^2/(lambda0^2 - 0.02047[um^2]) + 0.5981*lambda0^2/(lambda0^2 - 0.0666[um^2]) + 8.9543*lambda0^2/(lambda0^2 - 416.08[um^2])) + 0.001'}}}}}
+    - {id: absorbing layer 4 um farther out, params: {Wx: 10}}
+    - {id: absorbing layer twice as strong, set: {physics.te.settings.pml.0.strength: 12}}
+    - {id: absorbing layer half as wide, params: {Wp: 6}}
+    - {id: oxide 1 um thicker below and above, params: {t_below: 3, t_above: 2}}
+assumptions:
+  - 'Remembered before the first solve: that the leakage goes into the TM slab mode; no onset wavelength and no loss value.'
+  - 'Nitride index 1.98 without dispersion, film index by Zelmon 1997 (library), oxide by Malitson 1965; 2 um of oxide below, 1 um above the ridge, metal walls outside.'
+  - 'Slab mode beside the ridge from the exact equations of the layers; its TM field sees the ordinary index only.'
+  - 'Mode: at 1750 nm the TE mode of highest index outside the absorbing layers, then followed down by field overlap in 25 nm steps among the modes with a TE share above one half; where there is none, next to the onset, among all modes outside the absorbing layers. Loss: trapezoid mean over the onset and 5, 10, 15, 20, 25 nm below, minus the loss 100 nm above.'
+  - 'Vertical ridge walls; no scattering or absorption loss in the model.'

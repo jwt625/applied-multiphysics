@@ -1,0 +1,43 @@
+{
+ "finished_at": "2026-12-26T14:57:14-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 23.4,
+ "peak_mb": 576,
+ "hook_used": [
+  "edit",
+  "extract angle_602",
+  "extract angle_615",
+  "extract angle_630",
+  "extract angle_636",
+  "extract angle_649"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "values": {
+  "angle_602": {
+   "value": 1535.9704000000002
+  },
+  "angle_615": {
+   "value": 1570.4196
+  },
+  "angle_630": {
+   "value": 1610.7205
+  },
+  "angle_636": {
+   "value": 1627.0286
+  },
+  "angle_649": {
+   "value": 1662.7811
+  }
+ },
+ "residual_max": 4.6549236060966696e-8
+}

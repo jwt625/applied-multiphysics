@@ -1,0 +1,146 @@
+id: xie2013-labyrinth-cell-index
+engine:
+  readiness: now
+  missing:
+  - index retrieval from the S-parameters outside the engine
+  - thermoviscous loss in 1.5 mm channels is a gap
+  closest_sim: sims/acoustic-duct.yaml
+paper:
+  citation: Y. Xie, B.-I. Popa, L. Zigoneanu, S. A. Cummer, Phys. Rev. Lett. 110, 175501 (2013); title withheld
+  doi: 10.1103/PhysRevLett.110.175501
+  access: arXiv copy read
+  licence: N/A
+  pdf: local
+  pages_read: all 4; Figs. 1 and 2 enlarged
+physics:
+- pressure acoustics
+couplings: []
+dimension: 2D
+study: frequency domain, 2000 to 3000 Hz
+geometry:
+- name: cell side
+  value: 26
+  unit: mm
+  kind: designed
+  locator: p.2 Fig. 1a
+- name: wall thickness, channel width
+  value: 1.0, 1.5
+  unit: mm
+  kind: designed
+  locator: p.2 Fig. 1a
+- name: length of the outer walls
+  value: 21
+  unit: mm
+  kind: designed
+  locator: p.2 Fig. 1a
+- name: walls of the upper left quarter, [x0, x1, y0, y1], origin upper left, y down
+  value: '[2.5,23.5,0,1], [0,1,2.5,23.5], [2.5,3.5,0,11], [5,6,2.5,13.5], [7.5,8.5,0,11], [10,11,2.5,13.5], [0,11,12.5,13.5], [12.5,13.5,0,11]'
+  unit: mm
+  kind: figure_read
+  locator: p.2 Fig. 1a; all walls sit on a 2.5 mm grid
+- name: remaining walls
+  value: rotate that set by 90, 180 and 270 degrees about the cell centre (13, 13) and join
+  unit: N/A
+  kind: figure_read
+  locator: p.2 Fig. 1a
+- name: duct
+  value: one cell fills the cross-section
+  unit: N/A
+  kind: designed
+  locator: p.2
+materials:
+- part: channels
+  material: air
+  properties_given: N/A
+  properties_needed:
+  - speed of sound at room temperature
+  in_repo: true
+- part: walls
+  material: printed thermoplastic
+  properties_given: N/A
+  properties_needed:
+  - none if rigid
+  in_repo: not needed
+boundary_conditions:
+- where: walls and duct sides
+  type: sound-hard
+  value: 0
+  unit: m/s
+  source: assumed
+  locator: rigid plastic p.2
+- where: both duct ends
+  type: plane-wave port
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.2; 8 ft waveguide, microphones 25 in before and 9 in after the cell, pulses of about 5 periods
+fitted_by_authors: []
+targets:
+- quantity: frequency where the real index crosses zero
+  definition: first frequency above 2000 Hz where the real part of the retrieved index is zero; take it from a smooth fit through neighbouring points, because the
+    retrieval is ill-conditioned there. If there is none in the swept range, report that
+  unit: Hz
+  basis: measured
+  conditions: N/A
+  locator: p.3 Fig. 2
+  compute_at: sweep 2000 to 3000 Hz in steps of 25 Hz
+  graded: true
+  limit: 5 %
+- quantity: real part of the index
+  definition: real part of the refractive index retrieved with the cell side, 26 mm, as thickness
+  unit: Hz, 1
+  basis: measured
+  conditions: N/A
+  locator: p.3 Fig. 2
+  compute_at:
+  - 2000
+  - 2100
+  - 2200
+  graded: true
+  limit: +-0.35 at each frequency
+- quantity: real part of the index, rest of the band
+  definition: real part of the refractive index retrieved with the cell side, 26 mm, as thickness
+  unit: Hz, 1
+  basis: measured
+  conditions: N/A
+  locator: p.3 Fig. 2
+  compute_at:
+  - 2300
+  - 2400
+  - 2500
+  - 2600
+  - 2700
+  - 2800
+  - 2900
+  - 3000
+  graded: false
+  limit: report only; not every frequency has a measured value
+missing:
+- input: air temperature
+  assumption: 20 degC, 343 m/s
+  range: +-5 K (assumed)
+- input: printed wall and channel size
+  assumption: as drawn
+  range: +-0.1 mm (assumed)
+- input: thermoviscous loss
+  assumption: none
+  range: boundary layer about 0.045 mm
+main_run:
+- one cell in a duct 26 mm wide with rigid sides, so the duct is as wide as the cell
+- air 343 m/s and the library density, no loss, walls rigid and not meshed
+- a plane-wave port on each side at least 100 mm from the cell (preparer); phase of S11 and S21 moved to the cell faces, 26 mm apart
+- 'retrieval: cos(n k d) = (1 - S11^2 + S21^2) / (2 S21), impedance from z^2 = ((1 + S11)^2 - S21^2) / ((1 - S11)^2 - S21^2), sign such that Re z >= 0, with the same
+  sign for n; note the time convention of the engine'
+identification: 'The index has branches 2 pi / (k d) apart: take the branch closest to zero at each frequency, and check that it is continuous.'
+report_only:
+- index at 2300 to 3000 Hz in steps of 100 Hz
+- air at 15 and 25 degC
+- walls 0.1 mm thicker and thinner
+- imaginary part
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

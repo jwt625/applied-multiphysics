@@ -1,0 +1,143 @@
+{
+ "finished_at": "2026-12-26T15:37:02-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 19.3,
+ "peak_mb": 378,
+ "hook_used": [
+  "edit",
+  "extract width_rect_500_50",
+  "extract width_rect_500_75",
+  "extract width_rect_500_100",
+  "extract width_rect_500_125",
+  "extract width_sine_500_50",
+  "extract width_sine_500_75",
+  "extract width_sine_500_100",
+  "extract width_sine_500_125",
+  "extract width_sine_1000_50",
+  "extract width_sine_1000_75",
+  "extract width_sine_1000_100",
+  "extract width_sine_1000_125",
+  "extract depth_sine_500_50",
+  "extract depth_sine_500_75",
+  "extract depth_sine_500_100",
+  "extract depth_sine_500_125",
+  "extract centre_rect_500_50",
+  "extract centre_rect_500_75",
+  "extract centre_rect_500_100",
+  "extract centre_rect_500_125",
+  "extract centre_sine_500_50",
+  "extract centre_sine_500_75",
+  "extract centre_sine_500_100",
+  "extract centre_sine_500_125",
+  "extract depth_rect_500_50",
+  "extract at_700_1550",
+  "extract at_760_1550",
+  "extract index_725_1500",
+  "extract index_585_1550"
+ ],
+ "notes": [
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)"
+ ],
+ "level": 1,
+ "values": {
+  "width_rect_500_50": {
+   "value": 11.36158636430551
+  },
+  "width_rect_500_75": {
+   "value": 16.512509252142316
+  },
+  "width_rect_500_100": {
+   "value": 21.787681051858687
+  },
+  "width_rect_500_125": {
+   "value": 27.16558727420537
+  },
+  "width_sine_500_50": {
+   "value": 8.325085974907331
+  },
+  "width_sine_500_75": {
+   "value": 11.820047458813931
+  },
+  "width_sine_500_100": {
+   "value": 15.406137571161604
+  },
+  "width_sine_500_125": {
+   "value": 19.066057474879106
+  },
+  "width_sine_1000_50": {
+   "value": 7.673569287239168
+  },
+  "width_sine_1000_75": {
+   "value": 11.294341463315316
+  },
+  "width_sine_1000_100": {
+   "value": 14.974744496091041
+  },
+  "width_sine_1000_125": {
+   "value": 18.702965950243122
+  },
+  "depth_sine_500_50": {
+   "value": 36.911973228318324
+  },
+  "depth_sine_500_75": {
+   "value": 58.49635864368452
+  },
+  "depth_sine_500_100": {
+   "value": 80.22279371969289
+  },
+  "depth_sine_500_125": {
+   "value": 102.13711371799471
+  },
+  "centre_rect_500_50": {
+   "value": 1602.3524862083148
+  },
+  "centre_rect_500_75": {
+   "value": 1601.8263695767753
+  },
+  "centre_rect_500_100": {
+   "value": 1601.0893391559746
+  },
+  "centre_rect_500_125": {
+   "value": 1600.1409828086403
+  },
+  "centre_sine_500_50": {
+   "value": 1611.990004525874
+  },
+  "centre_sine_500_75": {
+   "value": 1611.7602149371812
+  },
+  "centre_sine_500_100": {
+   "value": 1611.4376915560101
+  },
+  "centre_sine_500_125": {
+   "value": 1611.0222150964125
+  },
+  "depth_rect_500_50": {
+   "value": 56.52286677461575
+  },
+  "at_700_1550": {
+   "value": 1.6073177153461966
+  },
+  "at_760_1550": {
+   "value": 1.619762793596155
+  },
+  "index_725_1500": {
+   "value": 2.8739602941918463e-7
+  },
+  "index_585_1550": {
+   "value": 0.0000025273832966465903
+  },
+  "centre_difference": {
+   "value": 9.637518317559026
+  }
+ },
+ "residual_max": 1.8723253548686975e-8
+}

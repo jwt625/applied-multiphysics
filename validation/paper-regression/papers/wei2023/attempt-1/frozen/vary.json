@@ -1,0 +1,255 @@
+{
+ "finished_at": "2026-12-26T14:35:47-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 5,
+ "solve_seconds": 23,
+ "peak_mb": 780,
+ "hook_used": [],
+ "notes": [
+  "mesh: layer stack 'chip' (1 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.20e+5 flop/DOF < 3e+5): direct (Cholesky), 114375 DOF"
+ ],
+ "level": 0.5,
+ "base": {
+  "spot1": 2.246636374834111,
+  "spot2": 2.281562664022772,
+  "spot3": 2.2410879822040215,
+  "spot4": 2.2016926460195236,
+  "gap1": 0.8861094716794469,
+  "gap2": 0.7597271062751929,
+  "gap3": 0.7384608715137233
+ },
+ "rows": [
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "spot1",
+   "unit": "K",
+   "value": 2.5754573663180054,
+   "change_pct": 14.63614651517311,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "spot2",
+   "unit": "K",
+   "value": 2.6282083011959116,
+   "change_pct": 15.193342818905808,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "spot3",
+   "unit": "K",
+   "value": 2.5736444331249118,
+   "change_pct": 14.83906270354607,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "spot4",
+   "unit": "K",
+   "value": 2.5111831801744415,
+   "change_pct": 14.056936362777561,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "gap1",
+   "unit": "K",
+   "value": 1.2080491484493336,
+   "change_pct": 36.331817575509405,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "gap2",
+   "unit": "K",
+   "value": 1.0670274218239229,
+   "change_pct": 40.44877601582084,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 5.0e4[W/(m^2*K)]",
+   "target": "gap3",
+   "unit": "K",
+   "value": 1.0299728227985838,
+   "change_pct": 39.47561238922639,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "spot1",
+   "unit": "K",
+   "value": 2.103065094749752,
+   "change_pct": -6.390499223309343,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "spot2",
+   "unit": "K",
+   "value": 2.130436223829463,
+   "change_pct": -6.6238128181344,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "spot3",
+   "unit": "K",
+   "value": 2.0964817870619186,
+   "change_pct": -6.452499691684954,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "spot4",
+   "unit": "K",
+   "value": 2.0663739952290143,
+   "change_pct": -6.14611903415102,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "gap1",
+   "unit": "K",
+   "value": 0.7495341394306934,
+   "change_pct": -15.412918675827015,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "gap2",
+   "unit": "K",
+   "value": 0.6319036655215768,
+   "change_pct": -16.8249151172599,
+   "clear": true
+  },
+  {
+   "change": "h_cool = 8.0e4[W/(m^2*K)]",
+   "target": "gap3",
+   "unit": "K",
+   "value": 0.6165777242999866,
+   "change_pct": -16.505024425179947,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "spot1",
+   "unit": "K",
+   "value": 2.2379283783623123,
+   "change_pct": -0.3876015081631379,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "spot2",
+   "unit": "K",
+   "value": 2.2729581755085633,
+   "change_pct": -0.3771313692098044,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "spot3",
+   "unit": "K",
+   "value": 2.2324726396810775,
+   "change_pct": -0.38442678696046784,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "spot4",
+   "unit": "K",
+   "value": 2.192919556313484,
+   "change_pct": -0.398470227981218,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "gap1",
+   "unit": "K",
+   "value": 0.8862366758641542,
+   "change_pct": 0.014355357749007425,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "gap2",
+   "unit": "K",
+   "value": 0.7603517260486683,
+   "change_pct": 0.08221633377514248,
+   "clear": true
+  },
+  {
+   "change": "k_si = 150[W/(m*K)]",
+   "target": "gap3",
+   "unit": "K",
+   "value": 0.7389516427362537,
+   "change_pct": 0.06645866307368742,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "spot1",
+   "unit": "K",
+   "value": 2.206794753956217,
+   "change_pct": -1.7733898250817726,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "spot2",
+   "unit": "K",
+   "value": 2.238428698988173,
+   "change_pct": -1.890544832047114,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "spot3",
+   "unit": "K",
+   "value": 2.2162886563466486,
+   "change_pct": -1.106575290854206,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "spot4",
+   "unit": "K",
+   "value": 2.1933970105557705,
+   "change_pct": -0.3767844471275761,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "gap1",
+   "unit": "K",
+   "value": 0.8623990750190274,
+   "change_pct": -2.675786391886892,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "gap2",
+   "unit": "K",
+   "value": 0.7389100113017548,
+   "change_pct": -2.7400753246123566,
+   "clear": true
+  },
+  {
+   "change": "heat only in two strips of 0.2 by 0.1 mm per cell",
+   "target": "gap3",
+   "unit": "K",
+   "value": 0.7247512792326916,
+   "change_pct": -1.8565089647782362,
+   "clear": true
+  }
+ ]
+}

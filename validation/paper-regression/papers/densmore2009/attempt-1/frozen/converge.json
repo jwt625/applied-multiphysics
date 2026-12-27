@@ -1,0 +1,150 @@
+{
+ "finished_at": "2026-12-26T15:24:12-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 15,
+ "solve_seconds": 81,
+ "peak_mb": 1035,
+ "hook_used": [
+  "extract time_spiral",
+  "extract time_straight"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 7.380073800738008e-10 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "spiral_6p3",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16673,
+    53991,
+    216450
+   ],
+   "values": [
+    6.095570714789329,
+    6.088934416980087,
+    6.088620871600216
+   ],
+   "last_change_pct": -0.005149429414064155,
+   "last_change": -0.00031354537987127173,
+   "limit_abs": null,
+   "order": 4.403632463287395,
+   "extrapolated": 6.088605322880519,
+   "pass": true
+  },
+  {
+   "id": "straight_1p5",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16673,
+    53991,
+    216450
+   ],
+   "values": [
+    31.7351711000343,
+    31.701633378432028,
+    31.700118722696207
+   ],
+   "last_change_pct": -0.004777847619841236,
+   "last_change": -0.0015146557358214352,
+   "limit_abs": null,
+   "order": 4.468722854454651,
+   "extrapolated": 31.700047081148593,
+   "pass": true
+  },
+  {
+   "id": "ratio",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16673,
+    53991,
+    216450
+   ],
+   "values": [
+    5.206267400530207,
+    5.206433705383051,
+    5.206453052539098
+   ],
+   "last_change_pct": 0.0003716009295828826,
+   "last_change": 0.000019347156047011538,
+   "limit_abs": null,
+   "order": 3.1036368508938446,
+   "extrapolated": 5.206455599615266,
+   "pass": true
+  },
+  {
+   "id": "time_spiral",
+   "unit": "us",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16673,
+    53991,
+    216450
+   ],
+   "values": [
+    14.778480096840696,
+    14.77896402563113,
+    14.783293699494271
+   ],
+   "last_change_pct": 0.02929619326248467,
+   "last_change": 0.004329673863141537,
+   "limit_abs": null,
+   "order": 3.1613916793389873,
+   "extrapolated": 14.783838523396,
+   "pass": true
+  },
+  {
+   "id": "time_straight",
+   "unit": "us",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16673,
+    53991,
+    216450
+   ],
+   "values": [
+    8.447147269573518,
+    8.452641701546273,
+    8.455534228899502
+   ],
+   "last_change_pct": 0.03422039470453164,
+   "last_change": 0.0028925273532287576,
+   "limit_abs": null,
+   "order": 0.925639737426841,
+   "extrapolated": 8.458749840427453,
+   "pass": true
+  }
+ ]
+}

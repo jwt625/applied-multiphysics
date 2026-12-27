@@ -1,0 +1,87 @@
+# Flat aluminium plate heated along its centre line: thermal stress in the plane, with the effect of the free ends.
+# Dimensions, elastic data and temperature from R. R. Heldenfels, W. M. Roberts, "Experimental and Theoretical Determination of
+# Thermal Stresses in a Flat Plate", NACA Technical Note 2769 (1952), NASA technical reports server 19930081138 (no DOI):
+# plate 36 in x 24 in (printed p.6), E = 10.4e6 psi and expansion 12.7e-6 per F (p.8), centre line 150 F above the long edges (p.9).
+# One quarter is modelled (x, y >= 0, origin at the plate centre). The temperature falls in a straight line from the centre line to the
+# edge; it is solved as heat conduction with insulated ends.
+# Assumed: Poisson ratio 0.33; constant E and expansion; exactly straight temperature profile; plane stress; all edges free.
+schema: amp-spec/0
+id: heated-plate-thermal-stress
+title: Thermal stress in a heated flat plate
+description: Quarter of a free aluminium plate, hot along its centre line. Heat conduction gives the temperature, plane stress gives the stresses, compared with strain gauges from 1952.
+params:
+  half_len: {value: 0.4572, unit: m, range: [0.3048, 1.8288], description: half length of the plate (18 in)}
+  half_w: {value: 0.3048, unit: m, description: half width of the plate (12 in)}
+  dT: {value: 83.33333333333333, unit: K, description: centre line above the long edges (150 F)}
+  T_edge: {value: 299.8166666666667, unit: K, description: temperature of the long edges (80 F)}
+  E: {value: 71.70547584895095, unit: GPa, description: modulus of elasticity (10.4e6 psi)}
+  nu: {value: 0.33, unit: '1', description: Poisson ratio}
+  alpha: {value: 2.286e-5, unit: 1/K, description: thermal expansion (12.7e-6 per F)}
+geometry:
+  dim: 2
+  features:
+    - {id: plate, type: rect, settings: {size: [half_len, half_w], center: [half_len/2, half_w/2]}}
+materials:
+  - {id: al7075, override: {E: E, nu: nu, alpha: alpha, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:plate']
+    bcs:
+      - {id: hot_line, type: temperature, select: ['bnd:plate.bottom'], settings: {T: T_edge + dT}}
+      - {id: cool_edge, type: temperature, select: ['bnd:plate.top'], settings: {T: T_edge}}
+      - {id: ends, type: insulation, select: ['bnd:plate.left', 'bnd:plate.right']}
+  - id: solid
+    type: elastic
+    select: ['dom:plate']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: sym_x, type: roller, select: ['bnd:plate.left']}
+      - {id: sym_y, type: roller, select: ['bnd:plate.bottom']}
+      - {id: outline, type: free, select: ['bnd:plate.right', 'bnd:plate.top']}
+couplings:
+  - {id: expansion, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_edge}}
+mesh:
+  size: {hmax: half_w/12}
+studies:
+  - {id: std1, type: stationary, physics: [ht, solid]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: centre, type: cutline, data: sol_std1, from: [0 m, 0 m], to: [0 m, half_w], n: 121}
+    - {id: near_end, type: cutline, data: sol_std1, from: [0.9*half_len, 0 m], to: [0.9*half_len, half_w], n: 121}
+  plots:
+    - id: sxx_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: sxx_surf, type: surface, expr: solid.sxx, unit: MPa}
+    - id: sxy_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: sxy_surf, type: surface, expr: solid.sxy, unit: MPa}
+    - id: syy_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: syy_surf, type: surface, expr: solid.syy, unit: MPa}
+    - id: across
+      type: plot1d
+      items:
+        - {id: sxx_centre, type: linegraph, data: centre, x: arc, expr: solid.sxx, unit: MPa, label: middle of the plate}
+        - {id: sxx_end, type: linegraph, data: near_end, x: arc, expr: solid.sxx, unit: MPa, label: near the end}
+provenance:
+  values:
+    params.half_len: {basis: measured, source: "NACA TN 2769, printed p.6: length 36 in", date: 2026-12-26}
+    params.half_w: {basis: measured, source: "NACA TN 2769, printed p.6: width 24 in", date: 2026-12-26}
+    params.dT: {basis: measured, source: "NACA TN 2769, printed p.9 and Fig. 6: 150 F", date: 2026-12-26}
+    params.T_edge: {basis: measured, source: "NACA TN 2769: stress-free at 80 F; a uniform offset gives no stress", date: 2026-12-26}
+    params.E: {basis: measured, source: "NACA TN 2769, printed p.8: 10.4e6 psi (1 psi = 6894.757293168361 Pa)", date: 2026-12-26}
+    params.nu: {basis: user, date: 2026-12-26, note: "assumed; it does not change the stresses of a free plate"}
+    params.alpha: {basis: measured, source: "NACA TN 2769, printed p.8: 12.7e-6 per F", date: 2026-12-26}
+    materials.al7075.override.k: {basis: user, date: 2026-12-26, note: "placeholder: with both temperatures given, the conductivity cancels"}
+    mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice: 1 in"}
+assumptions:
+  - {text: "One quarter with symmetry on x = 0 and y = 0", paths: [physics.solid.bcs]}
+  - {text: "Straight temperature profile; the measured points are reported to lie close to it", paths: [physics.ht.bcs]}

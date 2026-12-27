@@ -1,0 +1,109 @@
+{
+ "finished_at": "2026-12-26T16:27:47-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 48.4,
+ "peak_mb": 1538,
+ "hook_used": [
+  "edit"
+ ],
+ "notes": [
+  "mesh: layer stack 'stack' (4 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.60 deg (below 5 deg) in a cell 24.4 um wide and 200 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.49 deg (below 5 deg) in a cell 24.4 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 2.97 deg (below 5 deg) in a cell 24.4 um wide and 1 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: hFactor 0.7 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.76 deg (below 5 deg) in a cell 16.6 um wide and 200 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.90 deg (below 5 deg) in a cell 16.6 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 3.78 deg (below 5 deg) in a cell 16.6 um wide and 1 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+  "mesh: hFactor 0.48 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.52 deg (below 5 deg) in a cell 11.9 um wide and 100 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.29 deg (below 5 deg) in a cell 11.9 um wide and 250 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 2.57 deg (below 5 deg) in a cell 11.9 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "f1",
+   "unit": "kHz",
+   "levels": [
+    1,
+    0.7,
+    0.48
+   ],
+   "unknowns": [
+    33081,
+    43864,
+    111154
+   ],
+   "values": [
+    11.955971300045572,
+    11.952118003014238,
+    11.951460319337567
+   ],
+   "last_change_pct": -0.005502653810018909,
+   "last_change": -0.0006576836766711835,
+   "limit_abs": null,
+   "order": 5.0115764895774335,
+   "extrapolated": 11.951343396215057,
+   "pass": true
+  },
+  {
+   "id": "f2",
+   "unit": "kHz",
+   "levels": [
+    1,
+    0.7,
+    0.48
+   ],
+   "unknowns": [
+    33081,
+    43864,
+    111154
+   ],
+   "values": [
+    75.34000684859514,
+    75.3117296386525,
+    75.30701868161019
+   ],
+   "last_change_pct": -0.006255276654654196,
+   "last_change": -0.004710957042306063,
+   "limit_abs": null,
+   "order": 5.078575621469743,
+   "extrapolated": 75.30620568032894,
+   "pass": true
+  },
+  {
+   "id": "f3",
+   "unit": "kHz",
+   "levels": [
+    1,
+    0.7,
+    0.48
+   ],
+   "unknowns": [
+    33081,
+    43864,
+    111154
+   ],
+   "values": [
+    211.66650932022026,
+    211.56186463191634,
+    211.54381822750835
+   ],
+   "last_change_pct": -0.00853008383121523,
+   "last_change": -0.018046404407982664,
+   "limit_abs": null,
+   "order": 4.982969362617083,
+   "extrapolated": 211.54056885005969,
+   "pass": true
+  }
+ ]
+}

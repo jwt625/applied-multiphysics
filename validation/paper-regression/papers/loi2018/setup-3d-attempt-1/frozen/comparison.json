@@ -1,0 +1,56 @@
+{
+ "compared_at": "2026-12-26T14:45:47-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:45:47-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/loi2018-transfer-printed-laser-thermal.key.yaml",
+  "sha256": "c9ce35af9a8bfca61cb5e7434f9060b6e4b60ada2455bdec30639a505287fdb7"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "bare_3d",
+   "label": "Silicon, no attach layer, middle of the laser in 3D",
+   "unit": "K/W",
+   "params": {},
+   "study": "steady",
+   "model": "DevLog/research/paper-pool/runs/loi2018/bare-silicon-3d.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 35.85129865042188,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "Reported only; compare with the cross-section value of setup.yaml."
+  },
+  {
+   "id": "bare_3d_ends_closed",
+   "label": "The same, silicon cut off at the laser ends (no heat flow along the laser)",
+   "unit": "K/W",
+   "params": {},
+   "study": "steady",
+   "model": "DevLog/research/paper-pool/runs/loi2018/bare-silicon-3d.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 38.55271190514895,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "Must equal the cross-section value of setup.yaml; it checks the coarser 3D mesh."
+  }
+ ]
+}

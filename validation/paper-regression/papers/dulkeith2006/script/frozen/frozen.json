@@ -1,0 +1,12 @@
+{
+ "frozen_at": "2026-12-26T20:28:37.876Z",
+ "sha256": {
+  "setup.yaml": "a40adda9248633ab63a8b707998ac612f93d842830d95c255fa12bb2139d6efb",
+  "setup-leakage.yaml": "5adf3ec4c7ac0c0734b38ecc1bab10519bf74f723ee5ca16aee47463bf204164",
+  "limits.json": "72192c1828f71ded9675d482102dfabe0d8ed880df3d0faf193a9038dad135f6",
+  "DevLog/research/paper-pool/P1/dulkeith2006-si-wire-group-index.yaml": "61ea81c5f46c22d4fdd9d03396fa5e76ae0ee718ae712fce83ec02ea2d6cc02d",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "materials/air.yaml": "5c96de3b303d484bb9f2d11045fa0d90b71b5b9f0e7d51ebe2f60b3940489867"
+ }
+}

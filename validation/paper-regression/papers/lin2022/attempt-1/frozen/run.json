@@ -1,0 +1,86 @@
+{
+ "finished_at": "2026-12-26T15:12:11-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 16.4,
+ "peak_mb": 957,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 5.686988171064605e-9 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 50.00000000000001 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 0.5,
+ "values": {
+  "heat_spiral": {
+   "value": 3263.6016002965916
+  },
+  "rise_middle": {
+   "value": 0.7577353924486147
+  },
+  "rise_outer": {
+   "value": 0.5491363675372327
+  },
+  "heat_straight": {
+   "value": 1896.8735895886653
+  },
+  "rise_single": {
+   "value": 0.9484367947943326
+  },
+  "slope": {
+   "value": 0.00020112436941177592,
+   "mode": {
+    "value": 2.3535060358647195,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.3535060358647195,
+    "next": null,
+    "clear": true
+   }
+  },
+  "neff": {
+   "value": 2.3535060358647195,
+   "mode": {
+    "value": 2.3535060358647195,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.3535060358647195,
+    "next": null,
+    "clear": true
+   }
+  },
+  "P_coupled": {
+   "value": 20.312056950340345,
+   "mode": {
+    "value": 2.355211767570865,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.355211767570865,
+    "next": null,
+    "clear": true
+   }
+  },
+  "P_spiral": {
+   "value": 11.807008329846068
+  },
+  "P_straight": {
+   "value": 20.314148233966783
+  },
+  "ratio": {
+   "value": 0.5812209399015738
+  }
+ },
+ "residual_max": null
+}

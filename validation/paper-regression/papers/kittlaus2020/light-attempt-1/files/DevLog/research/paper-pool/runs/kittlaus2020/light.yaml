@@ -1,0 +1,53 @@
+schema: amp-repro/0
+id: kittlaus2020-aln-soi-saw-light
+title: Phase matching of two guided light modes by a surface acoustic wave, silicon ridge
+citation: 'E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (2020); read as arXiv 2004.01270 with its supplement'
+doi: 10.1038/s41566-020-00711-9
+blind: DevLog/research/paper-pool/runs/blind/kittlaus2020-aln-soi-saw-transducer.yaml
+study: modes
+model:
+  schema: amp-spec/0
+  id: ridge-mode-pair
+  title: Two lowest TE modes of a silicon ridge in oxide
+  params:
+    lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+    w: {value: 1500, unit: nm, description: ridge width}
+    t_si: {value: 220, unit: nm, description: silicon thickness}
+    etch: {value: 90, unit: nm, description: etch depth}
+    n_si: {value: 3.48, description: silicon index of the paper}
+  geometry:
+    dim: 2
+    features:
+      - {id: slab, type: rect, settings: {size: [6 um, t_si - etch], center: [0 um, (t_si - etch)/2]}}
+      - {id: ridge, type: rect, settings: {size: [w, etch], center: [0 um, t_si - etch/2]}}
+      - {id: win, type: rect, settings: {size: [6 um, 2.4 um], center: [0 um, t_si/2]}}
+      - {id: clad, type: difference, settings: {base: win, tools: [slab, ridge], keepTools: true}}
+  materials:
+    - {id: Si, override: {n: n_si}, select: ['dom:slab', 'dom:ridge']}
+    - {id: Ox, ref: materials/sio2-thermal-oxide, select: ['dom:clad']}
+  physics:
+    - id: ewg
+      type: em-modes
+      select: ['dom:slab', 'dom:ridge', 'dom:clad']
+      settings: {order: 2}
+      bcs: [{id: walls, type: pec, select: ['bnd:win.left', 'bnd:win.right', 'bnd:win.top', 'bnd:win.bottom']}]
+  mesh: {size: {hmax: 0.3 um, grading: 0.3}, refine: [{select: ['dom:slab', 'dom:ridge'], h: 0.08 um}]}
+  studies: [{id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 4}}]
+mesh: {levels: [1, 0.5], limit_pct: 0.5}
+hook: {file: light-hook.ts, gap: 'The command cannot search for the wavelength at which a condition between two modes is met (root search over solves).'}
+targets:
+  - {id: angle_602, label: 'Wavelength of best mode conversion, transducer angle 6.02 degrees', unit: nm, extract: {kind: hook}, key: {target: 1, at: 6.02}, limit: {rel: 0.05}, gated: false}
+  - {id: angle_615, label: 'Wavelength of best mode conversion, transducer angle 6.15 degrees', unit: nm, extract: {kind: hook}, key: {target: 1, at: 6.15}, limit: {rel: 0.05}, gated: false}
+  - {id: angle_630, label: 'Wavelength of best mode conversion, transducer angle 6.3 degrees', unit: nm, extract: {kind: hook}, key: {target: 1, at: 6.3}, limit: {rel: 0.05}, gated: false}
+  - {id: angle_636, label: 'Wavelength of best mode conversion, transducer angle 6.36 degrees', unit: nm, extract: {kind: hook}, key: {target: 1, at: 6.36}, limit: {rel: 0.05}, gated: false}
+  - {id: angle_649, label: 'Wavelength of best mode conversion, transducer angle 6.49 degrees', unit: nm, extract: {kind: hook}, key: {target: 1, at: 6.49}, limit: {rel: 0.05}, gated: false}
+known: The mode solver has its own exact and published checks in eval/cases (rib and strip waveguides); the target here is context only.
+vary:
+  targets: [angle_630]
+  level: 1
+  changes:
+    - {param: w, values: [1480, 1520]}
+    - {param: etch, values: [85, 95]}
+assumptions:
+  - 'Silicon index 3.48 at every wavelength (value of the paper, no slope), oxide index of the library at each wavelength, vertical walls, oxide on all sides; the aluminium nitride 700 nm above the ridge is left out.'
+  - 'The blind file states no limit for this target (context only); the 5 % entered here is only there because the command wants a number, and grades nothing.'

@@ -1,0 +1,64 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 2,
+ "frozen_at": "2026-12-26T16:26:06-08:00",
+ "setup": "DevLog/research/paper-pool/runs/boes2019/setup.yaml",
+ "reason": "key not opened; one sensitivity run (nitride index 1.96) stopped because the followed mode had a TE share below one half next to the onset. It is then followed by overlap alone. The main run always had a mode above one half and is not affected",
+ "files": {
+  "DevLog/research/paper-pool/runs/boes2019/setup.yaml": "ddd1600cff42f339b21576e2cecb0f6635006d018cd54d1947d83346d86a0016",
+  "DevLog/research/paper-pool/runs/blind/boes2019-ln-lateral-leakage.yaml": "b2e131e99182744ac742a0564029f22652f3a7b0de8f2345a8f5d8eb841c18f2",
+  "sims/nitride-loaded-ln-leakage.yaml": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
+  "DevLog/research/paper-pool/runs/boes2019/hook.ts": "e7fa96cae2cdca5c7179a9f6adb9c095e5b548ff6ff6d78c7f0e116af8a98c73",
+  "DevLog/research/paper-pool/runs/shared-optics/stack.ts": "f3ae19ed4ccd264d972c6eb55d0c5a5e33a3441d4e600aacac258b83568c6acc",
+  "materials/linbo3-congruent.yaml": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "onset": {
+   "limit": {
+    "abs": 40
+   },
+   "gated": true
+  },
+  "extra_loss": {
+   "limit": {
+    "factor": 2
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "cb237d5af1389bafb4452201a03a298c169a5e174ae62292f8fba946733aab8c",
+ "mesh_limit_pct": 5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "slab beside the ridge, TE",
+   "unit": "1",
+   "exact": 2.003586852889318,
+   "simulated": 2.0035840007929746,
+   "error_pct": -0.00014234952377956134,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "slab beside the ridge, TM",
+   "unit": "1",
+   "exact": 2.019135294695641,
+   "simulated": 2.019136551904041,
+   "error_pct": 0.00006226469337899943,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

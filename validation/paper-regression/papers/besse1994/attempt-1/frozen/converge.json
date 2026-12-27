@@ -1,0 +1,157 @@
+{
+ "finished_at": "2026-12-26T15:29:54-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 15.7,
+ "peak_mb": 404,
+ "hook_used": [
+  "edit",
+  "extract p530_l1440",
+  "extract r530_l1440",
+  "extract p1060_l1440",
+  "extract p530_l1520",
+  "extract r530_l1520",
+  "extract p1060_l1520",
+  "extract p530_w17500",
+  "extract r530_w17500",
+  "extract p1060_w17500"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "p530_l1440",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    3423,
+    9581,
+    42151
+   ],
+   "values": [
+    0.738873069147693,
+    0.7387576858227145,
+    0.7387433454688968
+   ],
+   "last_change_pct": -0.0019411444500572195,
+   "last_change": -0.000014340353817754448,
+   "limit_abs": null,
+   "order": 3.0082822179432926,
+   "extrapolated": 0.7387413102382888,
+   "pass": true
+  },
+  {
+   "id": "p530_l1520",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    3423,
+    9581,
+    42151
+   ],
+   "values": [
+    0.9293674750560162,
+    0.929329377148026,
+    0.9293110191458863
+   ],
+   "last_change_pct": -0.0019754031876151323,
+   "last_change": -0.000018358002139673424,
+   "limit_abs": null,
+   "order": 1.0533027174596654,
+   "extrapolated": 0.9292939463064762,
+   "pass": true
+  },
+  {
+   "id": "p1060_l1440",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    3423,
+    9581,
+    42151
+   ],
+   "values": [
+    0.5020712538907465,
+    0.5019258141693506,
+    0.5019060186236204
+   ],
+   "last_change_pct": -0.003943918637250299,
+   "last_change": -0.000019795545730172392,
+   "limit_abs": null,
+   "order": 2.8771735952986615,
+   "extrapolated": 0.5019028997872026,
+   "pass": true
+  },
+  {
+   "id": "p1060_l1520",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    3423,
+    9581,
+    42151
+   ],
+   "values": [
+    0.8753992856389609,
+    0.8753328356126236,
+    0.8753192071612633
+   ],
+   "last_change_pct": -0.0015569450620200875,
+   "last_change": -0.000013628451360325755,
+   "limit_abs": null,
+   "order": 2.2856481373904214,
+   "extrapolated": 0.8753156908956736,
+   "pass": true
+  },
+  {
+   "id": "p1060_w17500",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    3423,
+    9581,
+    42151
+   ],
+   "values": [
+    0.7338590892072967,
+    0.7337946639714676,
+    0.7337973195361996
+   ],
+   "last_change_pct": 0.0003618948000605471,
+   "last_change": 0.0000026555647320014586,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

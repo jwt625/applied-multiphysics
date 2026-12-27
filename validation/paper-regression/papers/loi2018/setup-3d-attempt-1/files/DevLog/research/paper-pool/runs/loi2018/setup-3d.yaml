@@ -1,0 +1,27 @@
+schema: amp-repro/0
+id: loi2018-end-effect
+title: Laser coupon on bare silicon, end effect of the 0.5 mm length
+citation: R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018)
+doi: 10.1109/JLT.2018.2881179
+blind: DevLog/research/paper-pool/runs/blind/loi2018-transfer-printed-laser-thermal.yaml
+model: DevLog/research/paper-pool/runs/loi2018/bare-silicon-3d.yaml
+study: steady
+mesh: {levels: [2, 1.4, 1], limit_pct: 1}
+targets:
+  - id: bare_3d
+    label: Silicon, no attach layer, middle of the laser in 3D
+    unit: K/W
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: Reported only; compare with the cross-section value of setup.yaml.
+  - id: bare_3d_ends_closed
+    label: The same, silicon cut off at the laser ends (no heat flow along the laser)
+    unit: K/W
+    set:
+      geometry.features.half.settings.layers.near: null
+      geometry.features.half.settings.layers.far: null
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: Must equal the cross-section value of setup.yaml; it checks the coarser 3D mesh.
+known: The case with closed ends is the cross-section problem, whose own known answer is in setup.yaml; both are solved here on the same 3D mesh.
+assumptions:
+  - Silicon 2 mm long and 2 mm wide, laser in the middle, coupon as long as the laser, insulated end faces
+  - Other inputs as in setup.yaml

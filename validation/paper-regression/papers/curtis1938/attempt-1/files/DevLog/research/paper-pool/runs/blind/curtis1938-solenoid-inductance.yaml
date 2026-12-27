@@ -1,0 +1,108 @@
+id: curtis1938-solenoid-inductance
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/helmholtz-coil.yaml
+  note: 'By code reading, not run: axisymmetric magnetostatics with a homogenised coil gives the inductance. Helix pitch and separate round wires are not modelled.'
+paper:
+  citation: H. L. Curtis, C. Moon, C. M. Sparks, A determination of the absolute ohm, using an improved self inductor, J. Res. NBS 21, 375-423 (1938), RP1137
+  doi: 10.6028/jres.021.023
+  access: open
+  licence: N/A (US National Bureau of Standards)
+  pdf: local
+  pages_read: abstract, sections 5, 7-10, others in part; pp. 398, 404, 422 as images
+physics:
+- magnetostatics
+couplings: []
+dimension: 2D-axisym
+study: stationary
+geometry:
+- name: mean winding diameter
+  value: 347.68385
+  unit: mm
+  kind: measured
+  locator: computation of the helix inductance, p. 404
+- name: bare copper wire diameter
+  value: 0.7201
+  unit: mm
+  kind: measured
+  locator: same
+- name: pitch
+  value: 0.9999924
+  unit: mm
+  kind: measured
+  locator: same
+- name: turns
+  value: 1000
+  unit: '1'
+  kind: measured
+  locator: same (between turns 50 and 1050)
+- name: radial extent and axial length of the homogenised winding
+  value: radii 173.841925 -/+ 0.36005 mm; length 1000 x pitch = 999.9924 mm
+  unit: mm
+  kind: derived
+  locator: from the rows above
+materials:
+- part: form
+  material: glass
+  properties_given:
+    mu_r: '0.99998'
+  properties_needed: []
+  in_repo: true
+- part: wire
+  material: copper
+  properties_given: {}
+  properties_needed:
+  - mu_r = 1
+  in_repo: true
+boundary_conditions:
+- where: winding
+  type: total turns times current
+  value: 1000
+  unit: A
+  source: assumed
+  locator: linear problem
+- where: far boundary
+  type: magnetic insulation
+  value: 0
+  unit: Wb/m
+  source: assumed
+  locator: check two box sizes
+fitted_by_authors:
+- none that a model needs; the unit conversion is withheld because it reveals the value
+targets:
+- quantity: inductance, electrical measurement
+  definition: inductance of the solenoid by an electrical bridge against a small substitution inductor, lead share removed, converted from the units of 1938 to SI
+    with a unit ratio printed in the paper
+  unit: mH
+  basis: measured
+  conditions: 24 Hz, 26 C
+  locator: result table and p. 423
+  compute_at: withheld
+  graded: true
+  limit: 0.2 %
+- quantity: inductance of the helix from dimensions
+  definition: current sheet plus wire corrections
+  unit: mH
+  basis: derived
+  conditions: 26 C
+  locator: p. 404
+  compute_at: withheld
+  graded: true
+  limit: 0.2 %; 0.01 % after a correction for round wires, if one is made outside the solver
+missing: []
+main_run:
+- one coil domain with uniform azimuthal current, 1000 turns, mu_r = 1 everywhere (glass 0.99998 left out)
+- outer boundary at least 100 winding radii away; repeat at half that distance
+- no wire correction in the main run; a corrected value is reported separately
+identification: 'N/A: one scalar from the flux linkage.'
+report_only:
+- a wire correction taken from any formula
+- value without the outer-boundary check
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

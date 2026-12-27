@@ -1,0 +1,132 @@
+{
+ "compared_at": "2026-12-26T14:57:41-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:57:41-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/kittlaus2020-aln-soi-saw-transducer.key.yaml",
+  "sha256": "8b9fc63ecc2fe41c7ad5e9a9217b5fb10939790c91f66dca9cc40b677291aa30"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "angle_602",
+   "label": "Wavelength of best mode conversion, transducer angle 6.02 degrees",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": null,
+   "reference": 1488,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 3 nm (figure_read); 1604 nm is from the text",
+   "uncertainty": null,
+   "simulated": 1535.9704000000002,
+   "interpolated": false,
+   "error_pct": 3.2238172043010858,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "angle_615",
+   "label": "Wavelength of best mode conversion, transducer angle 6.15 degrees",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": null,
+   "reference": 1525,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 3 nm (figure_read); 1604 nm is from the text",
+   "uncertainty": null,
+   "simulated": 1570.4196,
+   "interpolated": false,
+   "error_pct": 2.978334426229505,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "angle_630",
+   "label": "Wavelength of best mode conversion, transducer angle 6.3 degrees",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": null,
+   "reference": 1553,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 3 nm (figure_read); 1604 nm is from the text",
+   "uncertainty": null,
+   "simulated": 1610.7205,
+   "interpolated": false,
+   "error_pct": 3.7167095943335418,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "angle_636",
+   "label": "Wavelength of best mode conversion, transducer angle 6.36 degrees",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": null,
+   "reference": 1569,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 3 nm (figure_read); 1604 nm is from the text",
+   "uncertainty": null,
+   "simulated": 1627.0286,
+   "interpolated": false,
+   "error_pct": 3.698444869343537,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "angle_649",
+   "label": "Wavelength of best mode conversion, transducer angle 6.49 degrees",
+   "unit": "nm",
+   "params": {},
+   "study": "modes",
+   "model": null,
+   "reference": 1604,
+   "reference_kind": "measured",
+   "reference_uncertainty": "+/- 3 nm (figure_read); 1604 nm is from the text",
+   "uncertainty": null,
+   "simulated": 1662.7811,
+   "interpolated": false,
+   "error_pct": 3.6646571072319154,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

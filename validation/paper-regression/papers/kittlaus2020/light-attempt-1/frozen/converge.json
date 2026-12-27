@@ -1,0 +1,137 @@
+{
+ "finished_at": "2026-12-26T14:57:20-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 29,
+ "peak_mb": 576,
+ "hook_used": [
+  "edit",
+  "extract angle_602",
+  "extract angle_615",
+  "extract angle_630",
+  "extract angle_636",
+  "extract angle_649"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "angle_602",
+   "unit": "nm",
+   "levels": [
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20157,
+    81055
+   ],
+   "values": [
+    1537.3361,
+    1535.9704000000002
+   ],
+   "last_change_pct": -0.08883548626743565,
+   "last_change": -1.3656999999998334,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "angle_615",
+   "unit": "nm",
+   "levels": [
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20157,
+    81055
+   ],
+   "values": [
+    1571.8624000000002,
+    1570.4196
+   ],
+   "last_change_pct": -0.09178920495841458,
+   "last_change": -1.4428000000002612,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "angle_630",
+   "unit": "nm",
+   "levels": [
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20157,
+    81055
+   ],
+   "values": [
+    1612.2569,
+    1610.7205
+   ],
+   "last_change_pct": -0.09529498679771153,
+   "last_change": -1.5364000000001852,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "angle_636",
+   "unit": "nm",
+   "levels": [
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20157,
+    81055
+   ],
+   "values": [
+    1628.604,
+    1627.0286
+   ],
+   "last_change_pct": -0.09673315305623875,
+   "last_change": -1.575399999999945,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "angle_649",
+   "unit": "nm",
+   "levels": [
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20157,
+    81055
+   ],
+   "values": [
+    1664.4448,
+    1662.7811
+   ],
+   "last_change_pct": -0.09995525234600677,
+   "last_change": -1.6637000000000626,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

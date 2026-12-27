@@ -1,0 +1,107 @@
+# Silicon chip with sixteen small heaters on its front face, cooled on its back face by water jets.
+# T. Wei, "High efficiency polymer based direct multi-jet impingement cooling solution for high power devices", PhD thesis,
+# KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663.
+# Each heater is a square of 2 by 2 cells of the 33 by 33 cell test chip. The flow is not solved: the back face gives its heat to
+# the coolant through one heat transfer coefficient. z = 0 is the cooled back face, z = t_chip the heated front face.
+# Graded: the highest sensor reading (centre of a cell) in each of the four spots of the row at y = y2.
+# Assumed: the same heat transfer coefficient everywhere on the back face, uniform heat in each square, constant conductivity,
+# insulated edges and front face (no heat through the board).
+schema: amp-spec/0
+id: chip-hot-spots-jet-cooled
+title: Chip with sixteen hot spots, cooled by water jets
+description: Temperature of a silicon chip with a 4 by 4 array of small heaters on the front face and jet cooling on the back face, compared with sensors on the chip.
+params:
+  a_chip: {value: 8, unit: mm, description: chip side}
+  t_chip: {value: 0.2, unit: mm, description: chip thickness}
+  p_cell: {value: 0.24, unit: mm, description: size of one heater and sensor cell}
+  margin: {value: 0.04, unit: mm, description: distance from the chip edge to the first cell}
+  w_spot: {value: 0.48, unit: mm, description: side of a hot spot (2 cells)}
+  x1: {value: 1.24, unit: mm, description: centre of the first column and row of spots (between cells 5 and 6)}
+  x2: {value: 2.92, unit: mm, description: centre of the second column and row (cells 12 and 13)}
+  x3: {value: 4.84, unit: mm, description: centre of the third column and row (cells 20 and 21)}
+  x4: {value: 6.76, unit: mm, description: centre of the fourth column and row (cells 28 and 29)}
+  P_total: {value: 3.3, unit: W, description: heat of all sixteen spots}
+  k_si: {value: 149, unit: W/(m*K), description: thermal conductivity of silicon}
+  h_cool: {value: 6.8e+4, unit: W/(m^2*K), description: heat transfer coefficient on the back face}
+  T_in: {value: 283.15, unit: K, description: coolant inlet temperature (the rise does not depend on it)}
+geometry:
+  dim: 3
+  features:
+    - {id: outline, type: rect, settings: {size: [a_chip, a_chip], center: [a_chip/2, a_chip/2]}}
+    - {id: s11, type: rect, settings: {size: [w_spot, w_spot], center: [x1, x1]}}
+    - {id: s21, type: rect, settings: {size: [w_spot, w_spot], center: [x2, x1]}}
+    - {id: s31, type: rect, settings: {size: [w_spot, w_spot], center: [x3, x1]}}
+    - {id: s41, type: rect, settings: {size: [w_spot, w_spot], center: [x4, x1]}}
+    - {id: s12, type: rect, settings: {size: [w_spot, w_spot], center: [x1, x2]}}
+    - {id: s22, type: rect, settings: {size: [w_spot, w_spot], center: [x2, x2]}}
+    - {id: s32, type: rect, settings: {size: [w_spot, w_spot], center: [x3, x2]}}
+    - {id: s42, type: rect, settings: {size: [w_spot, w_spot], center: [x4, x2]}}
+    - {id: s13, type: rect, settings: {size: [w_spot, w_spot], center: [x1, x3]}}
+    - {id: s23, type: rect, settings: {size: [w_spot, w_spot], center: [x2, x3]}}
+    - {id: s33, type: rect, settings: {size: [w_spot, w_spot], center: [x3, x3]}}
+    - {id: s43, type: rect, settings: {size: [w_spot, w_spot], center: [x4, x3]}}
+    - {id: s14, type: rect, settings: {size: [w_spot, w_spot], center: [x1, x4]}}
+    - {id: s24, type: rect, settings: {size: [w_spot, w_spot], center: [x2, x4]}}
+    - {id: s34, type: rect, settings: {size: [w_spot, w_spot], center: [x3, x4]}}
+    - {id: s44, type: rect, settings: {size: [w_spot, w_spot], center: [x4, x4]}}
+    - {id: rest, type: difference, settings: {base: outline, tools: [s11, s21, s31, s41, s12, s22, s32, s42, s13, s23, s33, s43, s14, s24, s34, s44], keepTools: true}}
+    - id: chip
+      type: extrude
+      settings:
+        layers:
+          - {id: si, thickness: t_chip, sketch: [rest, s11, s21, s31, s41, s12, s22, s32, s42, s13, s23, s33, s43, s14, s24, s34, s44], nz: 1}
+materials:
+  - {id: silicon, override: {k: k_si}, select: ["dom:chip"]}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:chip"]
+    bcs:
+      - {id: spots, type: heat-flux, select: ["bnd:s11.si.top", "bnd:s21.si.top", "bnd:s31.si.top", "bnd:s41.si.top", "bnd:s12.si.top", "bnd:s22.si.top", "bnd:s32.si.top", "bnd:s42.si.top", "bnd:s13.si.top", "bnd:s23.si.top", "bnd:s33.si.top", "bnd:s43.si.top", "bnd:s14.si.top", "bnd:s24.si.top", "bnd:s34.si.top", "bnd:s44.si.top"], settings: {q: "P_total/(16*w_spot^2)"}}
+      - {id: coolant, type: convection, select: ["bnd:chip.bottom"], settings: {h: h_cool, T_ext: T_in}}
+mesh:
+  size: {hmax: 0.4 mm}
+  refine:
+    - {select: ["dom:s11", "dom:s21", "dom:s31", "dom:s41", "dom:s12", "dom:s22", "dom:s32", "dom:s42", "dom:s13", "dom:s23", "dom:s33", "dom:s43", "dom:s14", "dom:s24", "dom:s34", "dom:s44"], h: w_spot/2}
+studies:
+  - {id: steady, type: stationary, physics: [ht], settings: {solver: auto}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: steady}
+    - {id: row_line, type: cutline, data: sol, from: ["0 mm", "x2 - p_cell/2", t_chip], to: [a_chip, "x2 - p_cell/2", t_chip], n: 401}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: rise_max, type: global, expr: "ht.T_max - T_in", unit: K, label: highest rise above the coolant}
+        - {id: rise_s1, type: average, expr: "ht.T - T_in", unit: K, over: ["bnd:s12.si.top"], label: "mean rise over spot 1 of the graded row"}
+        - {id: rise_s2, type: average, expr: "ht.T - T_in", unit: K, over: ["bnd:s22.si.top"], label: "mean rise over spot 2 of the graded row"}
+        - {id: rise_s3, type: average, expr: "ht.T - T_in", unit: K, over: ["bnd:s32.si.top"], label: "mean rise over spot 3 of the graded row"}
+        - {id: rise_s4, type: average, expr: "ht.T - T_in", unit: K, over: ["bnd:s42.si.top"], label: "mean rise over spot 4 of the graded row"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: rise_map
+      type: plot3d
+      data: sol
+      items:
+        - {id: rise_vol, type: volume, expr: "ht.T - T_in", unit: K}
+    - id: rise_row
+      type: plot1d
+      items:
+        - {id: rise_curve, type: linegraph, data: row_line, x: arc, expr: "ht.T - T_in", unit: K}
+provenance:
+  values:
+    params.a_chip: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), Table 2.5: 8 x 8 x 0.2 mm", date: '2026-12-26'}
+    params.t_chip: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), Table 2.5", date: '2026-12-26'}
+    params.p_cell: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.46: heater and sensor pitch 0.24 mm", date: '2026-12-26'}
+    params.margin: {basis: derived, source: "Wei thesis (arXiv:2310.11663): 33 cells of 0.24 mm centred on 8 mm", date: '2026-12-26', note: "margin assumed"}
+    params.k_si: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.51: 149 W/(m K); Table 2.5 has 150", date: '2026-12-26'}
+    params.w_spot: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.138: 2 by 2 heater cells", date: '2026-12-26'}
+    params.x1: {basis: derived, source: "Wei thesis (arXiv:2310.11663), Fig. 5.18a", date: '2026-12-26', note: "read 1.2 mm, placed on cells 5 and 6"}
+    params.x2: {basis: derived, source: "Wei thesis (arXiv:2310.11663), Fig. 5.18a", date: '2026-12-26', note: "read 2.9 mm, placed on cells 12 and 13"}
+    params.x3: {basis: derived, source: "Wei thesis (arXiv:2310.11663), Fig. 5.18a", date: '2026-12-26', note: "read 4.85 mm, placed on cells 20 and 21"}
+    params.x4: {basis: derived, source: "Wei thesis (arXiv:2310.11663), Fig. 5.18a", date: '2026-12-26', note: "read 6.8 mm, placed on cells 28 and 29"}
+    params.P_total: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.138: 3.3 W in total", date: '2026-12-26'}
+    params.h_cool: {basis: derived, source: "Wei thesis (arXiv:2310.11663), p.136: 0.25 K/W at 600 mL/min with uniform power, times 64 mm2, minus the silicon", date: '2026-12-26'}
+    params.T_in: {basis: user, source: "modelling choice", date: '2026-12-26', note: "10 C; the problem is linear, only the rise is used"}

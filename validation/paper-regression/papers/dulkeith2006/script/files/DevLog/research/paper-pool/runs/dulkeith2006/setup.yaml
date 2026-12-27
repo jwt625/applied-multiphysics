@@ -1,0 +1,47 @@
+# Bound-mode setup, written before any run from ../../P1/dulkeith2006-si-wire-group-index.yaml and materials/ only.
+# Half cross-section x >= 0. `sym_te` (PEC at x = 0) selects the TE0 parity; run.ts removes it for the TM0 parity
+# (natural condition = PMC at x = 0). The oxide runs to the window bottom: the silicon substrate is left out here
+# and treated in setup-leakage.yaml.
+schema: amp-spec/0
+id: dulkeith2006-strip
+title: Silicon strip group index
+description: Silicon strip 525 x 226 nm on oxide, air above; effective and group index with material dispersion.
+params:
+  w_core: {value: 525, unit: nm, description: core width at half height}
+  t_core: {value: 226, unit: nm, description: core height}
+  cot_wall: {value: 0, unit: "1", description: cotangent of the sidewall angle}
+  t_mask: {value: 50, unit: nm, description: hard-mask layer above the core (air in the base setup)}
+  Wx: {value: 2, unit: um, description: window half width}
+  Wt: {value: 1.5, unit: um, description: window height above the oxide}
+  Wb: {value: 2, unit: um, description: oxide depth in the window}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: polygon, settings: {points: [["0 um", "0 um"], ["w_core/2 + t_core/2*cot_wall", "0 um"], ["w_core/2 - t_core/2*cot_wall", "t_core"], ["0 um", "t_core"]]}}
+    - {id: mask, type: polygon, settings: {points: [["0 um", "t_core"], ["w_core/2 - t_core/2*cot_wall", "t_core"], ["w_core/2 - t_core/2*cot_wall", "t_core + t_mask"], ["0 um", "t_core + t_mask"]]}}
+    - {id: airr, type: rect, settings: {size: ["Wx", "Wt"], center: ["Wx/2", "Wt/2"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [core, mask], keepTools: true}}
+    - {id: box, type: rect, settings: {size: ["Wx", "Wb"], center: ["Wx/2", "-Wb/2"]}}
+materials:
+  - {id: si, ref: materials/silicon, T: {value: 293, unit: K}, select: ["dom:core"]}
+  - {id: sio2, ref: materials/sio2-thermal-oxide, select: ["dom:box"]}
+  - {id: clad, ref: materials/air, select: ["dom:air"]}
+  - {id: top, ref: materials/air, select: ["dom:mask"]}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ["dom:core", "dom:mask", "dom:air", "dom:box"]
+    settings:
+      order: 2
+      dispersion: {library: {si: {alternative: li1980_eq22}}}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:airr.right", "bnd:airr.top", "bnd:box.right", "bnd:box.bottom"]}
+      - {id: sym_te, type: pec, select: ["bnd:core.e3", "bnd:mask.e3", "bnd:airr.left", "bnd:box.left"]}
+mesh:
+  size: {hmax: "0.15 um", grading: 0.3}
+  refine:
+    - {select: ["dom:core"], h: "0.04 um"}
+    - {select: ["bnd:core.e0", "bnd:core.e1", "bnd:core.e2"], h: "0.015 um"}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: "lambda0", nModes: 3}}

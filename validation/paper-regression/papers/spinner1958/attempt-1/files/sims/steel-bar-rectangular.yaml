@@ -1,0 +1,139 @@
+# Free square or rectangular steel bar, one eighth of it (x, y, z >= 0): bending and twisting resonances. Dimensions and elastic data from
+# S. Spinner, T. W. Reichard, W. E. Tefft, "A Comparison of Experimental and Theoretical Relations Between
+# Young's Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars", J. Res. Natl. Bur. Stand. 64A(2), 147 (1960),
+# doi 10.6028/jres.064a.014 (bending) and
+# W. E. Tefft, S. Spinner, "Torsional Resonance Vibrations of Uniform Bars of Square Cross Section",
+# J. Res. Natl. Bur. Stand. 65A(3), 167 (1961), doi 10.6028/jres.065a.020 (twisting).
+# The same bar is solved with four sets of symmetry planes, one per study: bending along the width (bend_edge), bending along the
+# depth (bend_flat), odd twisting overtones (twist_odd), even twisting overtones (twist_even). The outer surface is free.
+# The bending resonance is f_1 of its study; f_0 is 0 Hz, the free motion of the whole bar. In twist_even f_0 is the free rotation.
+# The list of a twisting study also holds modes that shear the square section; the twisting modes must be picked from it.
+# cells sets the mesh: elements per half of the smaller edge.
+# Assumed: one uniform, isotropic steel; sharp edges; exact dimensions; no damping, air or supports.
+schema: amp-spec/0
+id: steel-bar-rectangular
+title: Free rectangular steel bar, bending and twisting resonances
+description: One eighth of a square or rectangular steel bar with free surfaces. Bending in both directions and twisting overtones, compared with bars measured in 1960 and 1961.
+params:
+  L: {value: 6.942, unit: cm, description: bar length}
+  w: {value: 1.796, unit: cm, description: width (x)}
+  d: {value: 1.796, unit: cm, description: depth (y)}
+  E: {value: 208.4, unit: GPa, description: modulus of elasticity}
+  nu: {value: 0.285, unit: '1', description: Poisson ratio}
+  rho: {value: 7849.5, unit: kg/m^3, description: density}
+  cells: {value: 6, unit: '1', description: mesh elements per half of the smaller edge}
+geometry:
+  dim: 3
+  features:
+    - {id: bar, type: box, settings: {size: [w/2, d/2, L/2], center: [w/4, d/4, L/4]}}
+materials:
+  - {id: steel, override: {E: E, nu: nu, rho: rho}, select: ['dom:bar']}
+physics:
+  - id: edge
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: 3d}
+    bcs:
+      - {id: px_edge, type: displacement, select: ['bnd:bar.xmin'], settings: {uy: 0 m, uz: 0 m}}
+      - {id: py_edge, type: roller, select: ['bnd:bar.ymin']}
+      - {id: pz_edge, type: roller, select: ['bnd:bar.zmin']}
+      - {id: free_edge, type: free, select: ['bnd:bar.xmax', 'bnd:bar.ymax', 'bnd:bar.zmax']}
+  - id: flat
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: 3d}
+    bcs:
+      - {id: px_flat, type: roller, select: ['bnd:bar.xmin']}
+      - {id: py_flat, type: displacement, select: ['bnd:bar.ymin'], settings: {ux: 0 m, uz: 0 m}}
+      - {id: pz_flat, type: roller, select: ['bnd:bar.zmin']}
+      - {id: free_flat, type: free, select: ['bnd:bar.xmax', 'bnd:bar.ymax', 'bnd:bar.zmax']}
+  - id: odd
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: 3d}
+    bcs:
+      - {id: px_odd, type: displacement, select: ['bnd:bar.xmin'], settings: {uy: 0 m, uz: 0 m}}
+      - {id: py_odd, type: displacement, select: ['bnd:bar.ymin'], settings: {ux: 0 m, uz: 0 m}}
+      - {id: pz_odd, type: displacement, select: ['bnd:bar.zmin'], settings: {ux: 0 m, uy: 0 m}}
+      - {id: free_odd, type: free, select: ['bnd:bar.xmax', 'bnd:bar.ymax', 'bnd:bar.zmax']}
+  - id: even
+    type: elastic
+    select: ['dom:bar']
+    settings: {model: 3d}
+    bcs:
+      - {id: px_even, type: displacement, select: ['bnd:bar.xmin'], settings: {uy: 0 m, uz: 0 m}}
+      - {id: py_even, type: displacement, select: ['bnd:bar.ymin'], settings: {ux: 0 m, uz: 0 m}}
+      - {id: pz_even, type: roller, select: ['bnd:bar.zmin']}
+      - {id: free_even, type: free, select: ['bnd:bar.xmax', 'bnd:bar.ymax', 'bnd:bar.zmax']}
+mesh: {size: {hmax: 'min(w, d)/2/cells'}}
+studies:
+  - {id: bend_edge, type: eigen, physics: [edge], settings: {nModes: 3}}
+  - {id: bend_flat, type: eigen, physics: [flat], settings: {nModes: 3}}
+  - {id: twist_odd, type: eigen, physics: [odd], settings: {nModes: 15}}
+  - {id: twist_even, type: eigen, physics: [even], settings: {nModes: 15}}
+results:
+  datasets:
+    - {id: sol_bend_edge, type: solution, data: bend_edge}
+    - {id: sol_bend_flat, type: solution, data: bend_flat}
+    - {id: sol_twist_odd, type: solution, data: twist_odd}
+    - {id: sol_twist_even, type: solution, data: twist_even}
+  evaluations:
+    - id: ev_bend_edge
+      data: sol_bend_edge
+      steps: first
+      items:
+        - {id: f_bend_edge, type: global, expr: edge.f_1, unit: Hz, label: 'first bending resonance, along the width'}
+    - id: ev_bend_flat
+      data: sol_bend_flat
+      steps: first
+      items:
+        - {id: f_bend_flat, type: global, expr: flat.f_1, unit: Hz, label: 'first bending resonance, along the depth'}
+    - id: ev_twist_odd
+      data: sol_twist_odd
+      steps: first
+      items:
+        - {id: f_twist_odd, type: global, expr: odd.f_0, unit: Hz, label: 'first resonance of the odd twisting set'}
+    - id: ev_twist_even
+      data: sol_twist_even
+      steps: first
+      items:
+        - {id: f_twist_even, type: global, expr: even.f_1, unit: Hz, label: 'first resonance of the even twisting set'}
+  tables:
+    - {id: tbl_bend_edge, from: ev_bend_edge}
+    - {id: tbl_bend_flat, from: ev_bend_flat}
+    - {id: tbl_twist_odd, from: ev_twist_odd}
+    - {id: tbl_twist_even, from: ev_twist_even}
+  plots:
+    - id: u_bend_edge
+      type: plot3d
+      data: sol_bend_edge
+      steps: [1]
+      items:
+        - {id: us_bend_edge, type: volume, expr: 'sqrt(edge.u.x^2 + edge.u.y^2 + edge.u.z^2)', unit: nm}
+    - id: u_bend_flat
+      type: plot3d
+      data: sol_bend_flat
+      steps: [1]
+      items:
+        - {id: us_bend_flat, type: volume, expr: 'sqrt(flat.u.x^2 + flat.u.y^2 + flat.u.z^2)', unit: nm}
+    - id: u_twist_odd
+      type: plot3d
+      data: sol_twist_odd
+      steps: [0]
+      items:
+        - {id: us_twist_odd, type: volume, expr: 'sqrt(odd.u.x^2 + odd.u.y^2 + odd.u.z^2)', unit: nm}
+    - id: u_twist_even
+      type: plot3d
+      data: sol_twist_even
+      steps: [1]
+      items:
+        - {id: us_twist_even, type: volume, expr: 'sqrt(even.u.x^2 + even.u.y^2 + even.u.z^2)', unit: nm}
+provenance:
+  values:
+    params.L: {basis: measured, source: 'Spinner 1960, Tables 1 and 2; Tefft 1961, Table 1 (thickness over length)', date: '2026-12-26'}
+    params.w: {basis: measured, source: 'Spinner 1960, Tables 1 and 2; Tefft 1961', date: '2026-12-26'}
+    params.d: {basis: measured, source: 'Spinner 1960, Tables 1 and 2; Tefft 1961', date: '2026-12-26'}
+    params.E: {basis: paper_model_input, source: 'Spinner 1960: 208.4 GPa (first steel), 211.3 GPa (second steel); for the twisting bars from G / rho of Tefft 1961', date: '2026-12-26'}
+    params.nu: {basis: paper_model_input, source: 'one of three published values (0.269, 0.285, 0.292)', date: '2026-12-26'}
+    params.rho: {basis: paper_model_input, source: 'given per bar or as a range; middle of the range where only the range was used', date: '2026-12-26'}
+# eval: [MEAS-013, MEAS-015]

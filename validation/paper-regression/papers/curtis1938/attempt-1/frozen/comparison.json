@@ -1,0 +1,108 @@
+{
+ "compared_at": "2026-12-26T14:35:09-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:35:09-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/curtis1938-solenoid-inductance.key.yaml",
+  "sha256": "a8ec4f83975a33fc054bc8186a246e0269a4eea5ac1ebe67c5ec39df5946fbbe"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "L_bridge",
+   "label": "Inductance, electrical measurement",
+   "unit": "mH",
+   "params": {},
+   "study": "std",
+   "model": "sims/single-layer-solenoid.yaml",
+   "reference": 103.358,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean deviation of single readings 0.6 to 0.7 uH (about 6 ppm); conversion 30 to 35 ppm",
+   "uncertainty": null,
+   "simulated": 103.31499211930763,
+   "interpolated": false,
+   "error_pct": -0.04161059685014388,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 103.16725405056287,
+   "simple_error_pct": -0.18454880070931085,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "L_dimensions",
+   "label": "Inductance computed by the authors from the dimensions",
+   "unit": "mH",
+   "params": {},
+   "study": "std",
+   "model": "sims/single-layer-solenoid.yaml",
+   "reference": 103.356559,
+   "reference_kind": "computed",
+   "reference_uncertainty": "0.9 ppm stated",
+   "uncertainty": null,
+   "simulated": 103.31499211930763,
+   "interpolated": false,
+   "error_pct": -0.04021697422451139,
+   "limit": {
+    "rel": 0.002
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 103.16725405056287,
+   "simple_error_pct": -0.18315717093206413,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "L_bridge_round",
+   "label": "Electrical measurement, simulated value corrected for round wires",
+   "unit": "mH",
+   "params": {},
+   "study": "std",
+   "model": "sims/single-layer-solenoid.yaml",
+   "reference": 103.358,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean deviation of single readings 0.6 to 0.7 uH (about 6 ppm); conversion 30 to 35 ppm",
+   "uncertainty": null,
+   "simulated": 103.35598854133049,
+   "interpolated": false,
+   "error_pct": -0.0019461083510849226,
+   "limit": {
+    "rel": 0.0001
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "Not graded. The factor 1.00039681 is computed outside the solver: 1000 round-wire rings (Maxwell mutual inductance between rings, self inductance mu0 R (ln(8R/a) - 7/4)) divided by the exact value of the uniform block."
+  },
+  {
+   "id": "L_dimensions_round",
+   "label": "Value from the dimensions, simulated value corrected for round wires",
+   "unit": "mH",
+   "params": {},
+   "study": "std",
+   "model": "sims/single-layer-solenoid.yaml",
+   "reference": 103.356559,
+   "reference_kind": "computed",
+   "reference_uncertainty": "0.9 ppm stated",
+   "uncertainty": null,
+   "simulated": 103.35598854133049,
+   "interpolated": false,
+   "error_pct": -0.000551932722058356,
+   "limit": {
+    "rel": 0.0001
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "Not graded. Same factor."
+  }
+ ]
+}

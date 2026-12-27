@@ -1,0 +1,61 @@
+schema: amp-repro/0
+id: curtis1938-solenoid-inductance
+title: Single-layer solenoid of 1000 turns, inductance
+citation: H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137
+doi: 10.6028/jres.021.023
+blind: DevLog/research/paper-pool/runs/blind/curtis1938-solenoid-inductance.yaml
+model: sims/single-layer-solenoid.yaml
+study: std
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.005}
+targets:
+  - id: L_bridge
+    label: Inductance, electrical measurement
+    unit: mH
+    extract: {kind: scalar, name: L_coil_coil}
+    key: {target: 0}
+    limit: {rel: 0.002}
+    simple: 4e-7[H/m]*pi*N^2*pi*(D/2)^2/(N*p + 0.9*D/2)
+  - id: L_dimensions
+    label: Inductance computed by the authors from the dimensions
+    unit: mH
+    extract: {kind: scalar, name: L_coil_coil}
+    key: {target: 1}
+    limit: {rel: 0.002}
+    simple: 4e-7[H/m]*pi*N^2*pi*(D/2)^2/(N*p + 0.9*D/2)
+  - id: L_bridge_round
+    label: Electrical measurement, simulated value corrected for round wires
+    unit: mH
+    extract: {kind: combine, expr: 1.00039681*a, targets: {a: L_bridge}}
+    key: {target: 0}
+    limit: {rel: 0.0001}
+    gated: false
+    note: 'Not graded. The factor 1.00039681 is computed outside the solver: 1000 round-wire rings (Maxwell mutual inductance between rings, self inductance mu0 R (ln(8R/a) - 7/4)) divided by the exact value of the uniform block.'
+  - id: L_dimensions_round
+    label: Value from the dimensions, simulated value corrected for round wires
+    unit: mH
+    extract: {kind: combine, expr: 1.00039681*a, targets: {a: L_bridge}}
+    key: {target: 1}
+    limit: {rel: 0.0001}
+    gated: false
+    note: Not graded. Same factor.
+known:
+  - id: coil 200 mm long, 200 mm wide, 2 mm thick, 200 turns (exact integral)
+    unit: mH
+    params: {D: 200, d_w: 2, p: 1, N: 200}
+    set: {physics.mf.bcs.coil.settings.turns: 200}
+    extract: {kind: scalar, name: L_coil_coil}
+    exact: 5.3835811
+    limit: {rel: 0.00005}
+vary:
+  targets: [L_bridge]
+  changes:
+    - {param: Rb, values: [25*D, 100*D]}
+    - {param: d_w, values: [0.36, 0.9]}
+    - {param: D, values: [347.33617, 348.03153]}
+    - {param: p, values: [0.9989924, 1.0009924]}
+simple_formula: 'Wheeler, L = mu0 N^2 pi R^2 / (l + 0.9 R), with R the mean winding radius and l turns times pitch.'
+assumptions:
+  - winding as one block with uniform current, relative permeability 1 everywhere
+  - 'the changes of D and p are +-0.1 %, chosen to show the sensitivity, not measurement uncertainties'
+  - 'exact value of the known coil: Bessel integral of a coil of rectangular section, evaluated with an independent script; the same integral gives 103.31529 mH for the coil of the paper'
+  - no published value remembered

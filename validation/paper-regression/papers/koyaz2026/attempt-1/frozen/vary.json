@@ -1,0 +1,277 @@
+{
+ "finished_at": "2026-12-26T14:37:29-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 69.8,
+ "peak_mb": 417,
+ "hook_used": [
+  "edit",
+  "extract pump_1060",
+  "extract te_1060",
+  "extract pump_1260",
+  "extract te_1260",
+  "extract signal",
+  "extract pump_1820",
+  "extract te_1820"
+ ],
+ "notes": [
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.LN.dn_dlambda.perp: -70503.04107192317 1/m from materials/linbo3-congruent n (perp) at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.LN.dn_dlambda.par: -60640.07194606091 1/m from materials/linbo3-congruent n (par) at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.SiO2.dn_dlambda: -12629.398520314084 1/m from materials/sio2-thermal-oxide n at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.2362967225511574, n.par 2.159140321285541, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)",
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature); override values as given",
+  "materials.LN: n.perp 2.2329676383050847 (override) differs from the library n 2.2362967225511574 whose slope gives dn_dlambda.perp",
+  "materials.LN: n.par 2.1508676073075645 (override) differs from the library n 2.159140321285541 whose slope gives dn_dlambda.par",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.2329676383050847, n.par 2.1508676073075645, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)",
+  "materials.LN: n.perp 2.2362957225511573 (override) differs from the library n 2.2362967225511574 whose slope gives dn_dlambda.perp",
+  "materials.LN: n.par 2.1591052212855413 (override) differs from the library n 2.159140321285541 whose slope gives dn_dlambda.par",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.2362957225511573, n.par 2.1591052212855413, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)",
+  "materials.LN: n.perp 2.2363007225511575 (override) differs from the library n 2.2362967225511574 whose slope gives dn_dlambda.perp",
+  "materials.LN: n.par 2.159280721285541 (override) differs from the library n 2.159140321285541 whose slope gives dn_dlambda.par",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.2363007225511575, n.par 2.159280721285541, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)",
+  "materials.LN: n.perp 2.236320722551157 (override) differs from the library n 2.2362967225511574 whose slope gives dn_dlambda.perp",
+  "materials.LN: n.par 2.159982721285541 (override) differs from the library n 2.159140321285541 whose slope gives dn_dlambda.par",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.236320722551157, n.par 2.159982721285541, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)"
+ ],
+ "level": 1,
+ "base": {
+  "pump_1060": 1969.8113941650379,
+  "pump_1260": 1975.0858476928572,
+  "pump_1820": 1985.069503882003,
+  "signal": 1978.5978956462743
+ },
+ "rows": [
+  {
+   "change": "t_film = 795",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1969.2556555913757,
+   "change_pct": -0.028212780944836258,
+   "clear": true
+  },
+  {
+   "change": "t_film = 795",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1974.4526897407723,
+   "change_pct": -0.03205723704742258,
+   "clear": true
+  },
+  {
+   "change": "t_film = 795",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1984.542600106492,
+   "change_pct": -0.026543341403428844,
+   "clear": true
+  },
+  {
+   "change": "t_film = 795",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1978.0793433426065,
+   "change_pct": -0.026208069098265785,
+   "clear": true
+  },
+  {
+   "change": "t_film = 805",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1970.3599123136132,
+   "change_pct": 0.027846226811356622,
+   "clear": true
+  },
+  {
+   "change": "t_film = 805",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1975.6982691254198,
+   "change_pct": 0.03100733232825892,
+   "clear": true
+  },
+  {
+   "change": "t_film = 805",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1985.5891075119587,
+   "change_pct": 0.026175588760990465,
+   "clear": true
+  },
+  {
+   "change": "t_film = 805",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1979.1106248745634,
+   "change_pct": 0.02591376597627093,
+   "clear": true
+  },
+  {
+   "change": "5 % MgO-doped index",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1962.7493287784534,
+   "change_pct": -0.3585148003257377,
+   "clear": true
+  },
+  {
+   "change": "5 % MgO-doped index",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1968.4440949952334,
+   "change_pct": -0.33627665882889346,
+   "clear": true
+  },
+  {
+   "change": "5 % MgO-doped index",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1977.7852522698045,
+   "change_pct": -0.36695196807735586,
+   "clear": true
+  },
+  {
+   "change": "5 % MgO-doped index",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1971.1233604391884,
+   "change_pct": -0.3777692892291462,
+   "clear": true
+  },
+  {
+   "change": "20 C",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1969.7818566637159,
+   "change_pct": -0.0014995091108471748,
+   "clear": true
+  },
+  {
+   "change": "20 C",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1975.0652090919584,
+   "change_pct": -0.0010449470296602925,
+   "clear": true
+  },
+  {
+   "change": "20 C",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1985.0387976418112,
+   "change_pct": -0.0015468597009626883,
+   "clear": true
+  },
+  {
+   "change": "20 C",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1978.5683713440053,
+   "change_pct": -0.0014921830420400184,
+   "clear": true
+  },
+  {
+   "change": "25 C",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1969.9295619650538,
+   "change_pct": 0.0059989398155657625,
+   "clear": true
+  },
+  {
+   "change": "25 C",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1975.1668137053136,
+   "change_pct": 0.0040993667465683,
+   "clear": true
+  },
+  {
+   "change": "25 C",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1985.192328821296,
+   "change_pct": 0.006187437722093847,
+   "clear": true
+  },
+  {
+   "change": "25 C",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1978.7159913343667,
+   "change_pct": 0.0059686552963622574,
+   "clear": true
+  },
+  {
+   "change": "45 C",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1970.5208067692884,
+   "change_pct": 0.036014240061343905,
+   "clear": true
+  },
+  {
+   "change": "45 C",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1975.5302668055226,
+   "change_pct": 0.022501255486417904,
+   "clear": true
+  },
+  {
+   "change": "45 C",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1985.8064526785506,
+   "change_pct": 0.03712458405644714,
+   "clear": true
+  },
+  {
+   "change": "45 C",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1979.3064332607075,
+   "change_pct": 0.03581008632387306,
+   "clear": true
+  },
+  {
+   "change": "window 1 um smaller on each side",
+   "target": "pump_1060",
+   "unit": "nm",
+   "value": 1969.8114005535965,
+   "change_pct": 3.2432336816157203e-7,
+   "clear": true
+  },
+  {
+   "change": "window 1 um smaller on each side",
+   "target": "pump_1260",
+   "unit": "nm",
+   "value": 1975.0857508155223,
+   "change_pct": -0.000004904968309293878,
+   "clear": true
+  },
+  {
+   "change": "window 1 um smaller on each side",
+   "target": "pump_1820",
+   "unit": "nm",
+   "value": 1985.0694645218684,
+   "change_pct": -0.000001982808883749243,
+   "clear": true
+  },
+  {
+   "change": "window 1 um smaller on each side",
+   "target": "signal",
+   "unit": "nm",
+   "value": 1978.597329761483,
+   "change_pct": -0.000028600292789615622,
+   "clear": true
+  }
+ ]
+}

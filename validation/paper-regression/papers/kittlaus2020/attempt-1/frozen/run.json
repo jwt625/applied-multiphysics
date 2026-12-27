@@ -1,0 +1,87 @@
+{
+ "finished_at": "2026-12-26T14:52:07-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 25.7,
+ "peak_mb": 535,
+ "hook_used": [
+  "edit",
+  "extract p1500_1",
+  "extract p1500_2",
+  "extract p1250_1",
+  "extract p1250_2",
+  "extract p1000_1",
+  "extract p1000_2",
+  "extract p1000_3",
+  "extract p900_1",
+  "extract p900_2",
+  "extract p750_1",
+  "extract p750_2",
+  "extract p750_3",
+  "extract k2",
+  "extract p500_1",
+  "extract p500_2",
+  "extract p500_3"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "values": {
+  "p1500_1": {
+   "value": 1.3048919688106388
+  },
+  "p1500_2": {
+   "value": 1.5116034760908899
+  },
+  "p1250_1": {
+   "value": 1.6042756166933625
+  },
+  "p1250_2": {
+   "value": 1.744433381037238
+  },
+  "p1000_1": {
+   "value": 2.0406982120362467
+  },
+  "p1000_2": {
+   "value": 2.1432704738280814
+  },
+  "p1000_3": {
+   "value": 2.351473140046636
+  },
+  "p900_1": {
+   "value": 2.401383878915813
+  },
+  "p900_2": {
+   "value": 2.5567787931695034
+  },
+  "p750_1": {
+   "value": 2.894062808081169
+  },
+  "p750_2": {
+   "value": 3.035105501132064
+  },
+  "p750_3": {
+   "value": 3.234247627190347
+  },
+  "k2": {
+   "value": 0.421608429388709
+  },
+  "p500_1": {
+   "value": 4.676637798029952
+  },
+  "p500_2": {
+   "value": 4.847718778729952
+  },
+  "p500_3": {
+   "value": 5.091859933146028
+  }
+ },
+ "residual_max": null
+}

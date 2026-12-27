@@ -1,0 +1,97 @@
+{
+ "finished_at": "2026-12-26T15:14:40-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 16.3,
+ "peak_mb": 839,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 41.66666666666667 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "narrow_210",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    26374,
+    70098,
+    280559
+   ],
+   "values": [
+    44.47557367790534,
+    44.44557481178061,
+    44.43745065459852
+   ],
+   "last_change_pct": -0.018278888767875312,
+   "last_change": -0.008124157182088254,
+   "limit_abs": null,
+   "order": 1.8846179142648627,
+   "extrapolated": 44.43443338337026,
+   "pass": true
+  },
+  {
+   "id": "wide_210",
+   "unit": "mW",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    26374,
+    70098,
+    280559
+   ],
+   "values": [
+    68.01104816454468,
+    67.99398167851011,
+    67.98989099546064
+   ],
+   "last_change_pct": -0.006016242832795893,
+   "last_change": -0.004090683049469135,
+   "limit_abs": null,
+   "order": 2.060752374963274,
+   "extrapolated": 67.98860138834881,
+   "pass": true
+  },
+  {
+   "id": "ratio_210",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    26374,
+    70098,
+    280559
+   ],
+   "values": [
+    1.5291775359005955,
+    1.5298256793044747,
+    1.5300133107078868
+   ],
+   "last_change_pct": 0.012264887820245818,
+   "last_change": 0.00018763140341215845,
+   "limit_abs": null,
+   "order": 1.7884117410671594,
+   "extrapolated": 1.530089759407401,
+   "pass": true
+  }
+ ]
+}

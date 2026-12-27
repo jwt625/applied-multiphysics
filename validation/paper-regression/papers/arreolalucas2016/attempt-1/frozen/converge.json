@@ -1,0 +1,274 @@
+{
+ "finished_at": "2026-12-26T16:05:46-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 52.8,
+ "peak_mb": 1125,
+ "hook_used": [],
+ "notes": [
+  "eigen: the reported residual 9.9e-1 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 7.7e-9",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.2e-8",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.6e-7"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "m7",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    4427.894827064691,
+    4427.751842556655,
+    4427.741880273495
+   ],
+   "last_change_pct": -0.00022499642063911196,
+   "last_change": -0.009962283160348306,
+   "limit_abs": null,
+   "order": 3.8432386156871376,
+   "extrapolated": 4427.7411341794805,
+   "pass": true
+  },
+  {
+   "id": "m8",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    4580.8910822453245,
+    4580.810491448763,
+    4580.804885090629
+   ],
+   "last_change_pct": -0.00012238790809693256,
+   "last_change": -0.005606358134173206,
+   "limit_abs": null,
+   "order": 3.845479281140178,
+   "extrapolated": 4580.804465920302,
+   "pass": true
+  },
+  {
+   "id": "m9",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    4931.366737882373,
+    4931.353501658613,
+    4931.352586433831
+   ],
+   "last_change_pct": -0.000018559301862008937,
+   "last_change": -0.0009152247821475612,
+   "limit_abs": null,
+   "order": 3.854221658231274,
+   "extrapolated": 4931.352518449376,
+   "pass": true
+  },
+  {
+   "id": "m10",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    5420.301208051477,
+    5420.048961728421,
+    5420.03117640597
+   ],
+   "last_change_pct": -0.00032813951639232286,
+   "last_change": -0.017785322451345564,
+   "limit_abs": null,
+   "order": 3.826074203519539,
+   "extrapolated": 5420.029827278849,
+   "pass": true
+  },
+  {
+   "id": "m12",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    5995.051013036108,
+    5994.971714193448,
+    5994.966192849766
+   ],
+   "last_change_pct": -0.00009209957853029138,
+   "last_change": -0.005521343681721191,
+   "limit_abs": null,
+   "order": 3.8442084993599055,
+   "extrapolated": 5994.965779644704,
+   "pass": true
+  },
+  {
+   "id": "m15",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    6419.798439441668,
+    6419.210083848868,
+    6419.168608124509
+   ],
+   "last_change_pct": -0.0006461188186257516,
+   "last_change": -0.041475724358861044,
+   "limit_abs": null,
+   "order": 3.8263492780186654,
+   "extrapolated": 6419.16546257864,
+   "pass": true
+  },
+  {
+   "id": "m18",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    7253.322340169353,
+    7252.824871954711,
+    7252.789984903415
+   ],
+   "last_change_pct": -0.00048101328671279475,
+   "last_change": -0.03488705129620939,
+   "limit_abs": null,
+   "order": 3.8338407795487712,
+   "extrapolated": 7252.787353783852,
+   "pass": true
+  },
+  {
+   "id": "m25",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    8369.244105138669,
+    8368.961561995491,
+    8368.941912632565
+   ],
+   "last_change_pct": -0.00023478854312974917,
+   "last_change": -0.019649362926429603,
+   "limit_abs": null,
+   "order": 3.8459167348008294,
+   "extrapolated": 8368.940443988222,
+   "pass": true
+  },
+  {
+   "id": "m30",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    9254.538552838794,
+    9252.47347640157,
+    9252.32628456442
+   ],
+   "last_change_pct": -0.0015908377097750837,
+   "last_change": -0.14719183714987594,
+   "limit_abs": null,
+   "order": 3.8104256120164863,
+   "extrapolated": 9252.314988036504,
+   "pass": true
+  },
+  {
+   "id": "m95",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    5346,
+    20882,
+    82530
+   ],
+   "values": [
+    18032.12709199375,
+    17998.662128607368,
+    17997.296629552977
+   ],
+   "last_change_pct": -0.007586669745973662,
+   "last_change": -1.3654990543909662,
+   "limit_abs": null,
+   "order": 4.615151215719687,
+   "extrapolated": 17997.23854174041,
+   "pass": true
+  }
+ ]
+}

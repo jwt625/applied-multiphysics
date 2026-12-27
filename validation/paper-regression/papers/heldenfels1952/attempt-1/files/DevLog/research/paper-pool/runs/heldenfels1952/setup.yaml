@@ -1,0 +1,306 @@
+# Written from the blind file only. Stresses are graded as plain numbers in ksi, because the unit list has no ksi.
+schema: amp-repro/0
+id: heldenfels1952
+title: Thermal stresses in a flat plate heated along its centre line
+citation: R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)
+doi: null
+blind: DevLog/research/paper-pool/runs/blind/heldenfels1952-plate-thermal-stress.yaml
+model: sims/heated-plate-thermal-stress.yaml
+mesh:
+  levels: [1, 0.5, 0.25]
+  limit_pct: 1
+  converge: [sx_x0_y1p5, sx_x0_y5p75, sx_x0_y9p5, sx_x7p2_y1p5, sx_x7p2_y5p75, sx_x7p2_y9p5, sx_x12p6_y1p5, sx_x12p6_y5p75, sx_x12p6_y9p5, sx_x16p2_y1p5, sx_x16p2_y5p75, sx_x16p2_y9p5, txy_x7p2_y1p5, txy_x7p2_y5p75, txy_x7p2_y9p5, txy_x12p6_y1p5, txy_x12p6_y5p75, txy_x12p6_y9p5, txy_x16p2_y1p5, txy_x16p2_y5p75, txy_x16p2_y9p5, sy_x0_y1p5, sy_x0_y5p75, sy_x0_y9p5, sy_x7p2_y1p5, sy_x7p2_y5p75, sy_x7p2_y9p5, sy_x12p6_y1p5, sy_x12p6_y5p75, sy_x12p6_y9p5, sy_x16p2_y1p5, sy_x16p2_y5p75, sy_x16p2_y9p5]
+targets:
+  - id: sx_x0_y1p5
+    label: 'Stress along the length at x = 0 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.0, 0.0381]}}}
+    key: {target: 0, at: '0,1.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 1.5/12)/6.894757293168361[MPa]'
+  - id: sx_x0_y5p75
+    label: 'Stress along the length at x = 0 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.0, 0.14605]}}}
+    key: {target: 0, at: '0,5.75'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 5.75/12)/6.894757293168361[MPa]'
+  - id: sx_x0_y9p5
+    label: 'Stress along the length at x = 0 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.0, 0.2413]}}}
+    key: {target: 0, at: '0,9.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 9.5/12)/6.894757293168361[MPa]'
+  - id: sx_x7p2_y1p5
+    label: 'Stress along the length at x = 7.2 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.18288, 0.0381]}}}
+    key: {target: 0, at: '7.2,1.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 1.5/12)/6.894757293168361[MPa]'
+  - id: sx_x7p2_y5p75
+    label: 'Stress along the length at x = 7.2 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.18288, 0.14605]}}}
+    key: {target: 0, at: '7.2,5.75'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 5.75/12)/6.894757293168361[MPa]'
+  - id: sx_x7p2_y9p5
+    label: 'Stress along the length at x = 7.2 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.18288, 0.2413]}}}
+    key: {target: 0, at: '7.2,9.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 9.5/12)/6.894757293168361[MPa]'
+  - id: sx_x12p6_y1p5
+    label: 'Stress along the length at x = 12.6 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.32004, 0.0381]}}}
+    key: {target: 0, at: '12.6,1.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 1.5/12)/6.894757293168361[MPa]'
+  - id: sx_x12p6_y5p75
+    label: 'Stress along the length at x = 12.6 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.32004, 0.14605]}}}
+    key: {target: 0, at: '12.6,5.75'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 5.75/12)/6.894757293168361[MPa]'
+  - id: sx_x12p6_y9p5
+    label: 'Stress along the length at x = 12.6 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.32004, 0.2413]}}}
+    key: {target: 0, at: '12.6,9.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 9.5/12)/6.894757293168361[MPa]'
+  - id: sx_x16p2_y1p5
+    label: 'Stress along the length at x = 16.2 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.0381]}}}
+    key: {target: 0, at: '16.2,1.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 1.5/12)/6.894757293168361[MPa]'
+  - id: sx_x16p2_y5p75
+    label: 'Stress along the length at x = 16.2 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.14605]}}}
+    key: {target: 0, at: '16.2,5.75'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 5.75/12)/6.894757293168361[MPa]'
+  - id: sx_x16p2_y9p5
+    label: 'Stress along the length at x = 16.2 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.2413]}}}
+    key: {target: 0, at: '16.2,9.5'}
+    limit: {abs: 0.7}
+    simple: '-E*alpha*dT*(0.5 - 9.5/12)/6.894757293168361[MPa]'
+  - id: txy_x0_y1p5
+    label: 'Shear stress at x = 0 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.0, 0.0381]}}}
+    key: {target: 1, at: '0,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x0_y5p75
+    label: 'Shear stress at x = 0 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.0, 0.14605]}}}
+    key: {target: 1, at: '0,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x0_y9p5
+    label: 'Shear stress at x = 0 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.0, 0.2413]}}}
+    key: {target: 1, at: '0,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x7p2_y1p5
+    label: 'Shear stress at x = 7.2 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.18288, 0.0381]}}}
+    key: {target: 1, at: '7.2,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x7p2_y5p75
+    label: 'Shear stress at x = 7.2 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.18288, 0.14605]}}}
+    key: {target: 1, at: '7.2,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x7p2_y9p5
+    label: 'Shear stress at x = 7.2 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.18288, 0.2413]}}}
+    key: {target: 1, at: '7.2,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x12p6_y1p5
+    label: 'Shear stress at x = 12.6 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.32004, 0.0381]}}}
+    key: {target: 1, at: '12.6,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x12p6_y5p75
+    label: 'Shear stress at x = 12.6 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.32004, 0.14605]}}}
+    key: {target: 1, at: '12.6,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x12p6_y9p5
+    label: 'Shear stress at x = 12.6 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.32004, 0.2413]}}}
+    key: {target: 1, at: '12.6,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x16p2_y1p5
+    label: 'Shear stress at x = 16.2 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.41148, 0.0381]}}}
+    key: {target: 1, at: '16.2,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x16p2_y5p75
+    label: 'Shear stress at x = 16.2 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.41148, 0.14605]}}}
+    key: {target: 1, at: '16.2,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: txy_x16p2_y9p5
+    label: 'Shear stress at x = 16.2 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: sxy, point: [0.41148, 0.2413]}}}
+    key: {target: 1, at: '16.2,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x0_y1p5
+    label: 'Stress across the width at x = 0 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.0, 0.0381]}}}
+    key: {target: 2, at: '0,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x0_y5p75
+    label: 'Stress across the width at x = 0 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.0, 0.14605]}}}
+    key: {target: 2, at: '0,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x0_y9p5
+    label: 'Stress across the width at x = 0 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.0, 0.2413]}}}
+    key: {target: 2, at: '0,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x7p2_y1p5
+    label: 'Stress across the width at x = 7.2 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.18288, 0.0381]}}}
+    key: {target: 2, at: '7.2,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x7p2_y5p75
+    label: 'Stress across the width at x = 7.2 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.18288, 0.14605]}}}
+    key: {target: 2, at: '7.2,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x7p2_y9p5
+    label: 'Stress across the width at x = 7.2 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.18288, 0.2413]}}}
+    key: {target: 2, at: '7.2,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x12p6_y1p5
+    label: 'Stress across the width at x = 12.6 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.32004, 0.0381]}}}
+    key: {target: 2, at: '12.6,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x12p6_y5p75
+    label: 'Stress across the width at x = 12.6 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.32004, 0.14605]}}}
+    key: {target: 2, at: '12.6,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x12p6_y9p5
+    label: 'Stress across the width at x = 12.6 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.32004, 0.2413]}}}
+    key: {target: 2, at: '12.6,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x16p2_y1p5
+    label: 'Stress across the width at x = 16.2 in, y = 1.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.41148, 0.0381]}}}
+    key: {target: 2, at: '16.2,1.5'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x16p2_y5p75
+    label: 'Stress across the width at x = 16.2 in, y = 5.75 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.41148, 0.14605]}}}
+    key: {target: 2, at: '16.2,5.75'}
+    limit: {abs: 0.7}
+    simple: 0
+  - id: sy_x16p2_y9p5
+    label: 'Stress across the width at x = 16.2 in, y = 9.5 in (number in ksi)'
+    unit: '1'
+    extract: {kind: expr, expr: 's/6.894757293168361[MPa]', terms: {s: {kind: probe, field: syy, point: [0.41148, 0.2413]}}}
+    key: {target: 2, at: '16.2,9.5'}
+    limit: {abs: 0.7}
+    simple: 0
+known:
+  - id: long plate, stress along the length at y = 1.5 in (strip formula)
+    unit: MPa
+    params: {half_len: 1.8288}
+    extract: {kind: probe, field: sxx, point: [0, 0.0381]}
+    exact: -E*alpha*dT*(0.5 - 1.5/12)
+    limit: {rel: 0.001}
+  - id: long plate, stress along the length at y = 9.5 in (strip formula)
+    unit: MPa
+    params: {half_len: 1.8288}
+    extract: {kind: probe, field: sxx, point: [0, 0.2413]}
+    exact: -E*alpha*dT*(0.5 - 9.5/12)
+    limit: {rel: 0.001}
+  - id: plate free to bend, no stress from a straight temperature profile (1 + stress in MPa)
+    unit: '1'
+    set: {'physics.solid.bcs.sym_y': {id: sym_y, type: displacement, select: ['pnt:plate.p0'], settings: {uy: 0 m}}}
+    extract: {kind: expr, expr: '1 + s/1[MPa]', terms: {s: {kind: probe, field: sxx, point: [0.41148, 0.14605]}}}
+    exact: 1
+    limit: {abs: 0.0001}
+  - id: hole in a stretched plate, shear stress at twice the hole radius and 45 degrees (Kirsch)
+    unit: MPa
+    model: sims/kirsch-exact.yaml
+    extract: {kind: probe, field: sxy, point: [0.007071067811865476, 0.007071067811865476]}
+    exact: -12.5
+    limit: {rel: 0.002}
+  - id: hole in a stretched plate, stress across the pull at the same point (Kirsch)
+    unit: MPa
+    model: sims/kirsch-exact.yaml
+    extract: {kind: probe, field: syy, point: [0.007071067811865476, 0.007071067811865476]}
+    exact: -15.625
+    limit: {rel: 0.002}
+vary:
+  targets: [sx_x0_y1p5, sx_x16p2_y1p5, txy_x16p2_y5p75, sy_x16p2_y5p75]
+  level: 0.5
+  changes: [{param: nu, values: [0.25, 0.4]}]
+simple_formula: Long strip, stress along the length = E alpha dT (y / half width - 1/2); no shear and no stress across the width. It ignores the free ends.
+assumptions:
+  - Poisson ratio 0.33, constant E and expansion, straight temperature profile with insulated ends, plane stress
+  - No measured value of this paper was remembered
+  - The place of each value in the key is a guess (row named by its point); a wrong place stops the comparison instead of reading another row
+  - The shear stress at x = 0 is zero by symmetry, so it is left out of the mesh check, which is relative

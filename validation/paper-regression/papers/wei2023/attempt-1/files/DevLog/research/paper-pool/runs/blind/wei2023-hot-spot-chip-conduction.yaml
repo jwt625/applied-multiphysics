@@ -1,0 +1,128 @@
+id: wei2023-hot-spot-chip-conduction
+engine:
+  readiness: now
+  missing:
+  - flow is replaced by one heat transfer coefficient taken from another test of the same cooler
+  closest_sim: sims/interposer-thermal-3d.yaml
+paper:
+  citation: T. Wei, "High efficiency polymer based direct multi-jet impingement cooling solution for high power devices", PhD thesis, KU Leuven (2020), arXiv:2310.11663
+    (2023)
+  doi: 10.48550/arXiv.2310.11663
+  access: open
+  licence: arXiv licence not checked; cite numbers only
+  pdf: local
+  pages_read: contents; text of 43-52, 109-121, 135-141, 186-189, 209-226, 243-257, 265; 137, 138, 210, 217, 218, 221 as page images
+physics:
+- heat conduction
+couplings: []
+dimension: 3D
+study: stationary
+geometry:
+- name: chip size
+  value:
+  - 8
+  - 8
+  - 0.2
+  unit: mm
+  kind: designed
+  locator: Table 2.5
+- name: hot spot size
+  value: 0.48
+  unit: mm
+  kind: designed
+  locator: p.138 (2 by 2 heater cells)
+- name: hot spot array
+  value:
+  - 1.2
+  - 2.9
+  - 4.85
+  - 6.8
+  unit: mm
+  kind: figure_read
+  locator: Fig. 5.18a, centres along each side from the chip edge, 4 by 4 spots; cells 5, 12, 20, 28 of a 33-cell grid whose row and column 17 are dead, +/-0.12 mm
+- name: sensor pitch
+  value: 0.24
+  unit: mm
+  kind: designed
+  locator: p.46
+- name: cell grid
+  value: 33 by 33 cells of 0.24 mm, 0.04 mm margin (assumed); centre of cell i at 0.04 + 0.24 (i - 0.5) mm
+  unit: mm
+  kind: figure_read
+  locator: Fig. 7.4 of the same thesis; row and column 17 have no heater or sensor
+- name: cells of a spot
+  value: '2 by 2 cells next to the listed centre: cells 5-6, 12-13, 20-21, 28-29 on each axis'
+  unit: '-'
+  kind: derived
+  locator: preparer choice; the listed centres lie within +/-0.12 mm of these pairs, which is the stated reading error
+materials:
+- part: chip
+  material: silicon
+  properties_given:
+    k: 149 W/(m K) in the text (p.51), 150 in Table 2.5
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: sixteen hot spots on the active face
+  type: heat flux
+  value: 3.3 in total, 0.206 each
+  unit: W
+  source: paper
+  locator: p.138
+- where: chip back face
+  type: convection to the coolant inlet temperature
+  value: 6.8e4
+  unit: W/(m^2 K)
+  source: 'derived by us from the separate uniform-power test: 0.25 K/W at 600 mL/min (p.136) times 64 mm2, minus the silicon'
+  locator: p.136
+- where: other faces
+  type: insulated
+  value: N/A
+  unit: '-'
+  source: assumed; the path through the board is 16.8 K/W (p.50) and is left out
+  locator: p.50
+fitted_by_authors:
+- none for this figure
+targets:
+- quantity: hot spot temperature rise
+  definition: highest diode reading in each of the four spots on one row, above the coolant inlet; row through the spot centres at 2.9 mm (read from the inset of
+    Fig. 5.18c, p.138). Diode = centre of a 0.24 mm cell; take the highest cell-centre value inside the spot
+  unit: K
+  basis: measured
+  conditions: 3.3 W, 600 mL/min
+  locator: Fig. 5.18c
+  compute_at: four spots, centres x = 1.2, 2.9, 4.85, 6.8 mm at y = 2.9 mm
+  graded: true
+  limit: 15 % on the mean of the four; single spots are reported
+- quantity: temperature rise between hot spots
+  definition: lowest cell-centre value between neighbouring spots on the same row
+  unit: K
+  basis: measured
+  conditions: as above
+  locator: Fig. 5.18c
+  compute_at: the three gaps between them
+  graded: false
+  limit: shown, not gated
+missing:
+- input: local heat transfer coefficient
+  assumption: uniform 6.8e4
+  range: 5.0e4 to 8.0e4
+- input: heater metal layout inside a cell
+  assumption: uniform flux over 0.48 mm
+  range: two 0.2 by 0.1 mm meanders per cell (p.46)
+main_run:
+- k = 149 W/(m K), h = 6.8e4 W/(m2 K) on the back face, uniform
+- heat on the front face, uniform over each 0.48 mm square, 0.206 W each
+- full chip, or the part the symmetry of the chosen cells allows
+identification: 'N/A: linear, stationary.'
+report_only:
+- minimum between spots
+- all 32 cell values along the row
+- h of 5.0e4 and 8.0e4
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

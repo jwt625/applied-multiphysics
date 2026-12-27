@@ -1,0 +1,492 @@
+{
+ "finished_at": "2026-12-26T15:19:59-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 40,
+ "solve_seconds": 114.2,
+ "peak_mb": 596,
+ "hook_used": [
+  "edit",
+  "extract rate_36",
+  "extract tau_36",
+  "extract core_rise_36",
+  "extract ng_36",
+  "extract slope_36",
+  "extract te_36",
+  "extract rate_18",
+  "extract core_rise_18",
+  "extract ng_18",
+  "extract slope_18",
+  "extract te_18"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "rate_36": 10.97114176744644,
+  "rate_18": 21.83427804243134,
+  "tau_36": 4.148781376564257
+ },
+ "rows": [
+  {
+   "change": "k_sic = 250",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 12.781424901038218,
+   "change_pct": 16.500407815012007,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 250",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 25.25230033423369,
+   "change_pct": 15.654386580403457,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 250",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.137855253053398,
+   "change_pct": -0.2633574179776943,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 300",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 11.913422677872656,
+   "change_pct": 8.58872239917774,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 300",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 23.617417403197617,
+   "change_pct": 8.166697141536062,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 300",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.138983486019985,
+   "change_pct": -0.23616309597845886,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 444",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.201736884745264,
+   "change_pct": -7.012988246894714,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 444",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 20.368467347878767,
+   "change_pct": -6.713346288363697,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 444",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.165245557487923,
+   "change_pct": 0.39684378204813964,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 471",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 9.962567309510606,
+   "change_pct": -9.192976258209296,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 471",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 19.91035791866392,
+   "change_pct": -8.81146663071981,
+   "clear": true
+  },
+  {
+   "change": "k_sic = 471",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.172235882558,
+   "change_pct": 0.5653348264199609,
+   "clear": true
+  },
+  {
+   "change": "dndT_sic = 0.00004",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 9.769090257133598,
+   "change_pct": -10.95648507504996,
+   "clear": true
+  },
+  {
+   "change": "dndT_sic = 0.00004",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 19.440818783866888,
+   "change_pct": -10.961934504603976,
+   "clear": true
+  },
+  {
+   "change": "dndT_sic = 0.00004",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.148781376564257,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "dndT_sic = 0.00005",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 12.17319372604722,
+   "change_pct": 10.956489161114536,
+   "clear": true
+  },
+  {
+   "change": "dndT_sic = 0.00005",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 24.22773816712547,
+   "change_pct": 10.961938471438494,
+   "clear": true
+  },
+  {
+   "change": "dndT_sic = 0.00005",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.148781376564257,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.15",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 9.325470500340028,
+   "change_pct": -15.000000018133441,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.15",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 18.559136335687732,
+   "change_pct": -15.00000000173537,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.15",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.148781328796666,
+   "change_pct": -0.0000011513643705107768,
+   "clear": true
+  },
+  {
+   "change": "c_sic = 1917000",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.97114176744644,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_sic = 1917000",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.83427804243134,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_sic = 1917000",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.108061064172428,
+   "change_pct": -0.9815005587387904,
+   "clear": true
+  },
+  {
+   "change": "c_sic = 2343000",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.97114176744644,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_sic = 2343000",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.83427804243134,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_sic = 2343000",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.189500452144476,
+   "change_pct": 0.9814707472954431,
+   "clear": true
+  },
+  {
+   "change": "w_h = 1.5",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 11.00731445612046,
+   "change_pct": 0.32970760419257505,
+   "clear": true
+  },
+  {
+   "change": "w_h = 1.5",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.901169008378904,
+   "change_pct": 0.3063575805784424,
+   "clear": true
+  },
+  {
+   "change": "w_h = 1.5",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.121064240605502,
+   "change_pct": -0.6680789717029567,
+   "clear": true
+  },
+  {
+   "change": "w_h = 2.5",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.956721557482497,
+   "change_pct": -0.13143764131031688,
+   "clear": true
+  },
+  {
+   "change": "w_h = 2.5",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.800544159569668,
+   "change_pct": -0.1544996486538941,
+   "clear": true
+  },
+  {
+   "change": "w_h = 2.5",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.160436157982772,
+   "change_pct": 0.2809205971746609,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.109707167278039,
+   "change_pct": -7.851822703854294,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 20.398134299330273,
+   "change_pct": -6.577473000527689,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 3.319712046697576,
+   "change_pct": -19.98344223559113,
+   "clear": true
+  },
+  {
+   "change": "flat oxide 1 um above the ring",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.640040180128105,
+   "change_pct": -3.017931901133386,
+   "clear": true
+  },
+  {
+   "change": "flat oxide 1 um above the ring",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.34770136212637,
+   "change_pct": -2.2284990571219687,
+   "clear": true
+  },
+  {
+   "change": "flat oxide 1 um above the ring",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 5.0325296861713475,
+   "change_pct": 21.30139502166182,
+   "clear": true
+  },
+  {
+   "change": "lowest rate",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 6.900632137711606,
+   "change_pct": -37.101969111481594,
+   "clear": true
+  },
+  {
+   "change": "lowest rate",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 14.009995077000585,
+   "change_pct": -35.83485998586966,
+   "clear": true
+  },
+  {
+   "change": "lowest rate",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 3.2866678910442935,
+   "change_pct": -20.77992083144926,
+   "clear": true
+  },
+  {
+   "change": "highest rate",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 14.237813030333653,
+   "change_pct": 29.775125799395607,
+   "clear": true
+  },
+  {
+   "change": "highest rate",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 28.123571443325066,
+   "change_pct": 28.804677620535536,
+   "clear": true
+  },
+  {
+   "change": "highest rate",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.1087850198837765,
+   "change_pct": -0.9640507187583469,
+   "clear": true
+  },
+  {
+   "change": "slab and upper oxide 150 um outside the ring",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.970999230582619,
+   "change_pct": -0.0012991980856913443,
+   "clear": true
+  },
+  {
+   "change": "slab and upper oxide 150 um outside the ring",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.83351689121814,
+   "change_pct": -0.0034860379249601614,
+   "clear": true
+  },
+  {
+   "change": "slab and upper oxide 150 um outside the ring",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.148698276128941,
+   "change_pct": -0.002003008299866771,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.966661344132161,
+   "change_pct": -0.040838259219044826,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.828472907695488,
+   "change_pct": -0.026587252963294894,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.143022514633668,
+   "change_pct": -0.13880851767990032,
+   "clear": true
+  },
+  {
+   "change": "time step 10 ns",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.97114176744644,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 10 ns",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.83427804243134,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 10 ns",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.148721792198902,
+   "change_pct": -0.0014361895686043624,
+   "clear": true
+  },
+  {
+   "change": "time step 40 ns",
+   "target": "rate_36",
+   "unit": "pm",
+   "value": 10.97114176744644,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 40 ns",
+   "target": "rate_18",
+   "unit": "pm",
+   "value": 21.83427804243134,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 40 ns",
+   "target": "tau_36",
+   "unit": "us",
+   "value": 4.148975408674072,
+   "change_pct": 0.004676845854345579,
+   "clear": true
+  }
+ ]
+}

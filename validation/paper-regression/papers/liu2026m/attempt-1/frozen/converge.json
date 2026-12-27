@@ -1,0 +1,127 @@
+{
+ "finished_at": "2026-12-26T15:00:04-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 583.8,
+ "peak_mb": 1657,
+ "hook_used": [
+  "extract f_43",
+  "extract f_authors",
+  "extract f_45",
+  "extract fsr",
+  "extract f_47"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "f_43",
+   "unit": "MHz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2358,
+    9108,
+    35784
+   ],
+   "values": [
+    960.1978165334224,
+    960.1744223679118,
+    960.1656868580533
+   ],
+   "last_change_pct": -0.000909783645031137,
+   "last_change": -0.008735509858524892,
+   "limit_abs": null,
+   "order": 1.4211849521382531,
+   "extrapolated": 960.1604811192531,
+   "pass": true
+  },
+  {
+   "id": "f_45",
+   "unit": "MHz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2358,
+    9108,
+    35784
+   ],
+   "values": [
+    918.2957481871548,
+    918.2704850803814,
+    918.2608104498854
+   ],
+   "last_change_pct": -0.0010535708871328708,
+   "last_change": -0.009674630495965175,
+   "limit_abs": null,
+   "order": 1.3847536014660384,
+   "extrapolated": 918.2548061122216,
+   "pass": true
+  },
+  {
+   "id": "f_47",
+   "unit": "MHz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2358,
+    9108,
+    35784
+   ],
+   "values": [
+    880.0377068296658,
+    879.998808522133,
+    879.9838480143658
+   ],
+   "last_change_pct": -0.0017000600026184642,
+   "last_change": -0.014960507767227682,
+   "limit_abs": null,
+   "order": 1.3785482429891989,
+   "extrapolated": 879.9744980826742,
+   "pass": true
+  },
+  {
+   "id": "fsr",
+   "unit": "THz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2358,
+    9108,
+    35784
+   ],
+   "values": [
+    4.13879376976725,
+    4.137695491227188,
+    4.137604430356125
+   ],
+   "last_change_pct": -0.002200762991289018,
+   "last_change": -0.0000910608710631422,
+   "limit_abs": null,
+   "order": 3.592268919977646,
+   "extrapolated": 4.137596197694512,
+   "pass": true
+  }
+ ]
+}

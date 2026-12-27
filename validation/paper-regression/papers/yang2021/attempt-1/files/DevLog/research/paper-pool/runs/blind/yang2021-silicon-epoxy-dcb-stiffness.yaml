@@ -1,0 +1,147 @@
+id: yang2021-silicon-epoxy-dcb-stiffness
+engine:
+  readiness: now
+  missing:
+  - readiness now holds for the elastic response before crack growth only
+  - crack initiation and growth need a J-integral or cohesive zone (gap)
+  - rate dependence of the fracture energy (gap)
+  closest_sim: none; plane elasticity with prescribed displacements
+paper:
+  citation: T. Yang, V. Gandhi, R. Huang, K. M. Liechti, "Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions", Int. J. Solids
+    Struct. 257, 111129 (2022)
+  doi: 10.1016/j.ijsolstr.2021.111129
+  access: author web copy
+  licence: Elsevier, all rights reserved; cite numbers only
+  pdf: local
+  pages_read: all text; pp. 4, 5, 8, 9, 11, 12 as page images
+physics:
+- linear elasticity
+couplings: []
+dimension: 2D plane stress or plane strain
+study: stationary (linear in the end displacements)
+geometry:
+- name: width
+  value: 5.0
+  unit: mm
+  kind: measured
+  locator: Table 2
+- name: load point to clamp
+  value: 38.0
+  unit: mm
+  kind: designed
+  locator: Table 2 and Fig. 2
+- name: initial crack length
+  value: 12.0
+  unit: mm
+  kind: measured
+  locator: Table 2; text says about 12 mm
+- name: silicon beam thickness
+  value: 1.0
+  unit: mm
+  kind: designed
+  locator: Table 2
+- name: epoxy thickness
+  value: 0.04
+  unit: mm
+  kind: designed
+  locator: Table 2
+- name: crack position
+  value: upper silicon/epoxy interface
+  unit: '-'
+  kind: designed
+  locator: Fig. 2; 15 nm Au/Pd release layer
+- name: layout
+  value: 'x from the load point: crack from 0 to 12 mm between the upper beam and the epoxy; bonded from 12 to 38 mm; clamp at 38 mm'
+  unit: mm
+  kind: derived
+  locator: Fig. 2, Table 2; epoxy taken as present on the lower beam along the whole length (preparer)
+materials:
+- part: beams
+  material: silicon
+  properties_given:
+    E: 130 GPa (Table 2)
+    nu: 0.22 (Table 2)
+  properties_needed:
+  - crystal direction along the beam
+  in_repo: true
+- part: bond
+  material: EP30 epoxy
+  properties_given:
+    E: 2.4 GPa (Table 2)
+    nu: 0.33 (Table 2)
+    G: 0.9 GPa, measured (p.4)
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: far end
+  type: clamped
+  value: 0
+  unit: mm
+  source: paper
+  locator: Fig. 2
+- where: end of each beam
+  type: prescribed vertical displacement
+  value: D1 = 0.375, D2 = 0.30 for the worked point (ratio 0.8)
+  unit: mm
+  source: paper
+  locator: Fig. 5
+fitted_by_authors:
+- 'an interface stiffness, withheld: it was fitted to these same slopes and must not be used'
+targets:
+- quantity: shear-mode stiffness
+  definition: (P1 + P2) divided by -(U1 - U2), the relative axial displacement of the two inner silicon faces at the loaded end (x = load point). The displacement
+    was measured on loading tabs and the paper does not explain the conversion, so the inner faces are a choice of the record
+  unit: N/mm
+  basis: measured
+  conditions: before crack growth
+  locator: Fig. 6b
+  compute_at: withheld
+  graded: true
+  limit: 30 %
+- quantity: opening-mode stiffness
+  definition: (P1 - P2) divided by (D1 - D2)
+  unit: N/mm
+  basis: measured
+  conditions: before crack growth; one line for all displacement ratios
+  locator: Fig. 6a and Fig. 11a
+  compute_at: withheld
+  graded: true
+  limit: 20 %
+- quantity: loads and rotations at one time
+  definition: P1, P2 (N), end rotations 1 and 2 (rad) at D1 = 0.375 mm, D2 = 0.30 mm
+  unit: N, N, rad, rad
+  basis: measured
+  conditions: ratio 0.8, 0.6 s after start
+  locator: Fig. 5
+  compute_at: withheld
+  graded: false
+  limit: shown, not gated
+missing:
+- input: exact crack length
+  assumption: 12.0 mm
+  range: 11.5 to 12.5 mm (our estimate)
+- input: silicon direction
+  assumption: E = 130 GPa as the paper
+  range: 130 to 169 GPa
+- input: plane stress or strain
+  assumption: between the two (width is 5 times the beam thickness)
+  range: 5 %
+main_run:
+- two solves per configuration (or one with D1, D2 = 0.375, 0.30 mm); force from the reaction at the prescribed points
+- silicon 130 GPa and 0.22, epoxy 2.4 GPa and 0.33
+- 'plane stress and plane strain both; the graded value is their mean (preparer, from the record: between the two)'
+- crack 12.0 mm; crack faces free, no contact
+identification: 'N/A: linear, stationary. P1, P2, D1, D2 positive in the opening direction of the upper beam 1 and in the same absolute direction for beam 2, as D2/D1
+  = 0.8 states.'
+report_only:
+- loads and end rotations at the worked point
+- crack 11.5 and 12.5 mm
+- silicon 169 GPa
+- axial displacement at mid-thickness
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

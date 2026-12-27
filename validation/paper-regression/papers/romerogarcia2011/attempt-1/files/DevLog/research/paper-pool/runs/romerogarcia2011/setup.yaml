@@ -1,0 +1,124 @@
+# Blind run of Romero-Garcia 2012, straight channel and channel with a pocket. Written before the first solve of the array.
+schema: amp-repro/0
+id: romerogarcia2011
+title: Channel with a side pocket in an array of hard cylinders, attenuation peaks and pressure along the channel
+citation: V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012)
+doi: 10.1088/1367-2630/14/2/023049
+blind: DevLog/research/paper-pool/runs/blind/romerogarcia2011-stubbed-guide.yaml
+model: sims/cylinder-array-channel-pocket.yaml
+study: s
+hook: {file: hook.ts, gap: 'a study cannot hold several hundred frequencies (all fields stay in memory), take the ratio of two runs, or search for peaks'}
+mesh: {levels: [2, 1.4, 1], limit_pct: 1, limit_abs: {P3: 0.02, P4: 0.02, P5: 0.02, Q2: 0.02, Q3: 0.02, Q4: 0.02, Q5: 0.02}}
+targets:
+  - {id: X1, label: 'Extra attenuation peak 1 of the pocket', unit: '1', extract: {kind: hook}, key: {target: 0, at: extra peak 1}, limit: {rel: 0.053}}
+  - {id: X2, label: 'Extra attenuation peak 2 of the pocket', unit: '1', extract: {kind: hook}, key: {target: 1, at: extra peak 2}, limit: {rel: 0.053}, gated: false, note: Reported only.}
+  - {id: X3, label: 'Extra attenuation peak 3 of the pocket', unit: '1', extract: {kind: hook}, key: {target: 0, at: extra peak 3}, limit: {rel: 0.053}}
+  - {id: X4, label: 'Extra attenuation peak 4 of the pocket', unit: '1', extract: {kind: hook}, key: {target: 0, at: extra peak 4}, limit: {rel: 0.053}}
+  - {id: B1, label: 'Centre of the first stop band', unit: '1', extract: {kind: hook}, key: {target: 2, at: first stop band}, limit: {rel: 0.066}}
+  - {id: B2, label: 'Centre of the second stop band', unit: '1', extract: {kind: hook}, key: {target: 2, at: second stop band}, limit: {rel: 0.059}}
+  - {id: P3, label: 'Pressure peak 3 over peak 2', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 3, column: 2}, limit: {rel: 0.15}}
+  - {id: P4, label: 'Pressure peak 4 over peak 2', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 4, column: 2}, limit: {rel: 0.15}}
+  - {id: P5, label: 'Pressure peak 5 over peak 2', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 5, column: 2}, limit: {rel: 0.15}}
+  - {id: Q2, label: 'Place x/a of pressure peak 2', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 2, column: 1}, limit: {abs: 0.2}, gated: false, note: 'Reported only; the limit is ours.'}
+  - {id: Q3, label: 'Place x/a of pressure peak 3', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 3, column: 1}, limit: {abs: 0.2}, gated: false, note: 'Reported only; the limit is ours.'}
+  - {id: Q4, label: 'Place x/a of pressure peak 4', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 4, column: 1}, limit: {abs: 0.2}, gated: false, note: 'Reported only; the limit is ours.'}
+  - {id: Q5, label: 'Place x/a of pressure peak 5', unit: '1', extract: {kind: hook}, key: {target: 3, at: peak 5, column: 1}, limit: {abs: 0.2}, gated: false, note: 'Reported only; the limit is ours.'}
+known:
+  - id: 'line source in open air at reduced frequency 0.5'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 14.17392347
+    limit: {rel: 0.005}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0 + 2*t_pml", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: src, type: circle, settings: {center: ["xs", "0 m"], radius: "r_src"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [src]}}
+      materials.gas.select: ["dom:air", "dom:pml"]
+      physics.ac.select: ["dom:air", "dom:pml"]
+      physics.ac.bcs.walls: null
+      mesh.refine: [{select: ["bnd:src.edge"], h: {value: 4, unit: mm}}]
+      results: {}
+  - id: 'line source in open air at reduced frequency 0.79'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 17.24478793
+    limit: {rel: 0.005}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0 + 2*t_pml", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: src, type: circle, settings: {center: ["xs", "0 m"], radius: "r_src"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [src]}}
+      materials.gas.select: ["dom:air", "dom:pml"]
+      physics.ac.select: ["dom:air", "dom:pml"]
+      physics.ac.bcs.walls: null
+      mesh.refine: [{select: ["bnd:src.edge"], h: {value: 4, unit: mm}}]
+      results: {}
+  - id: 'three hard cylinders 1 cm apart, line source at reduced frequency 0.45'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 8.205229688
+    limit: {rel: 0.01}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0 + 2*t_pml", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: p1, type: circle, settings: {center: ["2*a", "0 m"], radius: "rc"}}
+        - {id: p2, type: circle, settings: {center: ["3*a", "0 m"], radius: "rc"}}
+        - {id: p3, type: circle, settings: {center: ["3*a", "a"], radius: "rc"}}
+        - {id: src, type: circle, settings: {center: ["xs", "0 m"], radius: "r_src"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [src, p1, p2, p3]}}
+      materials.gas.select: ["dom:air", "dom:pml"]
+      physics.ac.select: ["dom:air", "dom:pml"]
+      physics.ac.bcs.walls.select: ["bnd:p1.edge", "bnd:p2.edge", "bnd:p3.edge"]
+      mesh.refine: [{select: ["bnd:src.edge"], h: {value: 4, unit: mm}}, {select: ["bnd:p1.edge", "bnd:p2.edge", "bnd:p3.edge"], h: "hc"}]
+      results: {}
+  - id: 'three hard cylinders 1 cm apart, line source at reduced frequency 0.7'
+    unit: '1'
+    extract: {kind: hook}
+    exact: 7.994771892
+    limit: {rel: 0.01}
+    set:
+      geometry.features:
+        - {id: outer, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0 + 2*t_pml", "2*(Ly + t_pml)"]}}
+        - {id: inner, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: inner2, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+        - {id: p1, type: circle, settings: {center: ["2*a", "0 m"], radius: "rc"}}
+        - {id: p2, type: circle, settings: {center: ["3*a", "0 m"], radius: "rc"}}
+        - {id: p3, type: circle, settings: {center: ["3*a", "a"], radius: "rc"}}
+        - {id: src, type: circle, settings: {center: ["xs", "0 m"], radius: "r_src"}}
+        - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+        - {id: air, type: difference, settings: {base: inner, tools: [src, p1, p2, p3]}}
+      materials.gas.select: ["dom:air", "dom:pml"]
+      physics.ac.select: ["dom:air", "dom:pml"]
+      physics.ac.bcs.walls.select: ["bnd:p1.edge", "bnd:p2.edge", "bnd:p3.edge"]
+      mesh.refine: [{select: ["bnd:src.edge"], h: {value: 4, unit: mm}}, {select: ["bnd:p1.edge", "bnd:p2.edge", "bnd:p3.edge"], h: "hc"}]
+      results: {}
+vary:
+  targets: [X1, X2, X3, X4, B1, B2, P3, P4, P5]
+  level: 2
+  changes:
+    - {id: frequency step 0.001, params: {}}
+    - {id: plane wave, params: {}}
+    - {param: rc, values: [9.08]}
+    - {param: c0, values: [346]}
+    - {id: larger open region and thicker absorbing layer, params: {margin: 0.6, t_pml: 0.45}}
+simple_formula: Extra peaks, resonances of a hard box (channel plus pocket, 0.39 m by the 0.20 m opening), in rising order from 0.35. First band, half a wavelength per spacing. Second band, the even wave of the channel turned into its next even wave by the periodic wall (mean width). Pressure ratios, coupled waves with the first harmonic of the width.
+assumptions:
+  - Main run of the blind file. Line source of 1 cm radius on the channel axis 1 m before the front edge, hard cylinders of 9.00 cm radius, 340 m/s.
+  - The pressure without the array is taken from the exact solution of the line source in open air instead of a third run; two known answers check that the engine gives the same value.
+  - With and without pocket use one mesh; the disc of the removed cylinder is air or a hole.
+  - 'Frequencies: 0.002 steps from 0.35 to 0.79, and 0.0005 steps within 0.004 of every maximum of the attenuation with pocket, or of its excess over the straight channel, that is at least 1 dB above it.'
+  - Two maxima inside one half-width count as one peak, the higher one.
+  - The upper band starts where the attenuation of the straight channel, going up from its lowest point between the two bands, first exceeds half of its largest value above 0.57.
+  - Pressure peaks are all local maxima on the axis with x/a above 0, up to 7. Read at 6.5 a; the values at 6.0 a and 7.0 a are in the notes of the run.
+  - 'A value of 0 for an extra peak means that the model has no such peak. Reduced frequencies are always converted with 340 m/s, also when the speed of sound is varied.'
+  - No published value of this paper was remembered by the runner.

@@ -1,0 +1,570 @@
+{
+ "finished_at": "2026-12-26T16:15:22-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 39.1,
+ "peak_mb": 436,
+ "hook_used": [
+  "edit",
+  "extract ex_steel_0",
+  "extract ex_steel_0p268",
+  "extract ex_brass_0",
+  "extract ex_brass_0p277",
+  "extract gxy_steel_0",
+  "extract ey_steel_0",
+  "extract gxy_brass_0",
+  "extract ey_brass_0",
+  "extract hx_steel_0",
+  "extract hx_steel_0p268",
+  "extract hx_brass_0",
+  "extract hx_brass_0p277",
+  "extract ex_steel_0_mid",
+  "extract ex_steel_0p268_mid",
+  "extract ex_brass_0_mid",
+  "extract ex_brass_0p277_mid"
+ ],
+ "notes": [
+  "mesh: layer stack 'plate' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'core': min dihedral angle 3.86 deg (below 5 deg) in a cell 9.88 mm wide and 610 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:steel, dom:brass) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 27-27, max relative residual 8.81e-11, 9715 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 73-73, max relative residual 8.36e-11, 38446 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 73-73, max relative residual 8.37e-11, 38446 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 73-73, max relative residual 8.39e-11, 38446 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 73-73, max relative residual 8.34e-11, 38446 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 73-73, max relative residual 8.12e-11, 38446 DOF",
+  "mesh warning: flat tetrahedra in layer 'core': min dihedral angle 4.05 deg (below 5 deg) in a cell 9.88 mm wide and 640 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:steel, dom:brass) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 27-27, max relative residual 8.04e-11, 9715 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 67-67, max relative residual 8.53e-11, 38446 DOF"
+ ],
+ "level": 1,
+ "base": {
+  "ex_steel_0": -0.0003716668421634404,
+  "ex_steel_0p268": -0.00012316292460553364,
+  "ex_brass_0": 0.0005643329238365596,
+  "ex_brass_0p277": 0.00020258628700680053,
+  "ey_steel_0": 0.0005923516802347808,
+  "ey_brass_0": -0.0005416778551490259,
+  "gxy_steel_0": -0.00020473528640166958,
+  "gxy_brass_0": -0.00022208619172971097
+ },
+ "rows": [
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003650911980337371,
+   "change_pct": -1.7692307689938347,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00012098388824490283,
+   "change_pct": -1.7692307710374888,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.000554348572106263,
+   "change_pct": -1.7692307693867981,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.0001990020680827792,
+   "change_pct": -1.7692307692578457,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.0005818716120369269,
+   "change_pct": -1.7692307707644406,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005320943238582589,
+   "change_pct": -1.7692307705897248,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.00020111304672444386,
+   "change_pct": -1.7692307666589802,
+   "clear": true
+  },
+  {
+   "change": "expansion of the steel 1 percent larger",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.0002181569744804821,
+   "change_pct": -1.7692307741540736,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003819591547150295,
+   "change_pct": 2.7692307690614593,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00012657359021224783,
+   "change_pct": 2.7692307710602604,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005799606048049705,
+   "change_pct": 2.769230769342257,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.0002081963688006917,
+   "change_pct": 2.769230769160047,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.0006087552652364553,
+   "change_pct": 2.769230771013076,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005566781649901586,
+   "change_pct": 2.769230770382114,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.00021040487894285307,
+   "change_pct": 2.769230766630204,
+   "clear": true
+  },
+  {
+   "change": "expansion of the brass 1 percent larger",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.0002282362708949884,
+   "change_pct": 2.7692307735918797,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003671910111418236,
+   "change_pct": -1.2042588990622383,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00012137045237202112,
+   "change_pct": -1.4553667341478338,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005688087548581765,
+   "change_pct": 0.7931188900318631,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.00020504313123208837,
+   "change_pct": 1.212739648664063,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.0005867920284357612,
+   "change_pct": -0.9385728081021116,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005404720743002976,
+   "change_pct": -0.2226010971773107,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.00020171058362480573,
+   "change_pct": -1.4773724793730403,
+   "clear": true
+  },
+  {
+   "change": "modulus of the steel 3 percent larger",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.00022541024844663967,
+   "change_pct": 1.4967417339364575,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003761455282864075,
+   "change_pct": 1.2050270874035984,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00012497035860861922,
+   "change_pct": 1.4675146833955433,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005598542377135926,
+   "change_pct": -0.7936248150328007,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.00020014532747813455,
+   "change_pct": -1.2048986951343044,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.000597818026341638,
+   "change_pct": 0.9228210688438709,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005427750815209702,
+   "change_pct": 0.20256068464206134,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.0002077810039996613,
+   "change_pct": 1.4876368658875538,
+   "clear": true
+  },
+  {
+   "change": "modulus of the brass 3 percent larger",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.00021878930373562042,
+   "change_pct": -1.4845083201314058,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.00037085938664049487,
+   "change_pct": -0.2172525044863871,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00012309741063889763,
+   "change_pct": -0.053192928672196604,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005651403793595052,
+   "change_pct": 0.14308141326508927,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.000201548844651781,
+   "change_pct": -0.5120990025276106,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.0005952835440538194,
+   "change_pct": 0.49495323755586185,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005500446937360484,
+   "change_pct": 1.5446152187116091,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.00020515797357133317,
+   "change_pct": 0.20645545625892492,
+   "clear": true
+  },
+  {
+   "change": "Poisson ratio of the brass 0.35",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.00021932435768336629,
+   "change_pct": -1.243586566474142,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003685696486766727,
+   "change_pct": -0.8333252083342235,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00012213657690739372,
+   "change_pct": -0.8333252083994491,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005596301953233272,
+   "change_pct": -0.8333252083294163,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.00020089808440854756,
+   "change_pct": -0.8333252083327358,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.0005874154643618861,
+   "change_pct": -0.8333252082509901,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005371639170336533,
+   "change_pct": -0.8333252084175902,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.00020302917565049735,
+   "change_pct": -0.8333252079590348,
+   "clear": true
+  },
+  {
+   "change": "temperature change 2 F smaller",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.00022023549150961577,
+   "change_pct": -0.8333252084161913,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003682184097731644,
+   "change_pct": -0.927828904564898,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.00011760474769515611,
+   "change_pct": -4.512865318990489,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005677813562268356,
+   "change_pct": 0.6110634777131585,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.00019445716888353897,
+   "change_pct": -4.012669486848674,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.0004333617829117095,
+   "change_pct": -26.840456881975093,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0009032021322486962,
+   "change_pct": 66.74156487349998,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.0001761508441511753,
+   "change_pct": -13.961658858558723,
+   "clear": true
+  },
+  {
+   "change": "measuring line 0.05 in closer to the edge",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.00031504982622093084,
+   "change_pct": 41.85925913141004,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "ex_steel_0",
+   "unit": "1",
+   "value": -0.0003717029371766284,
+   "change_pct": 0.009711658155420189,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "ex_steel_0p268",
+   "unit": "1",
+   "value": -0.0001231527726586511,
+   "change_pct": -0.008242697155047551,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "ex_brass_0",
+   "unit": "1",
+   "value": 0.0005642968288233716,
+   "change_pct": -0.0063960495061299305,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "ex_brass_0p277",
+   "unit": "1",
+   "value": 0.0002025511124704284,
+   "change_pct": -0.017362743002913295,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "ey_steel_0",
+   "unit": "1",
+   "value": 0.000598908845254293,
+   "change_pct": 1.106971624848474,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "ey_brass_0",
+   "unit": "1",
+   "value": -0.0005343269864103956,
+   "change_pct": -1.3570554285642467,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "gxy_steel_0",
+   "unit": "1",
+   "value": -0.00020612069820722257,
+   "change_pct": 0.6766844298813135,
+   "clear": true
+  },
+  {
+   "change": "thickness 5 percent larger",
+   "target": "gxy_brass_0",
+   "unit": "1",
+   "value": -0.00022230879166916918,
+   "change_pct": 0.10023132808236745,
+   "clear": true
+  }
+ ]
+}

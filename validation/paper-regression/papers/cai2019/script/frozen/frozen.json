@@ -1,0 +1,13 @@
+{
+ "frozen_at": "2026-12-26T21:03:51.174Z",
+ "sha256": {
+  "setup.yaml": "298b9e503989779ed2641eeba224786456dd4939c790aee6ad01928ef8b89c83",
+  "assumptions.yaml": "e8681c56860b05f951daa7dd8817591af5b50280676c3edbdfe52b1df26790cf",
+  "run.ts": "9bca7afff3ab495960f9487a773f908fe6b54cc6cd1f2ee163cdb208021cce19",
+  "exact.ts": "0541f9f2a8b3a1510ef98661b944228d9e96a735b569b61515ca46afb79a9526",
+  "DevLog/research/paper-pool/runs/blind/cai2019-ln-buried-oxide-leakage.yaml": "48b3ba45ea629cae24b7fbd58eed0dd504a05ff1c15d22575c082817859e9721",
+  "materials/linbo3-congruent.yaml": "83da79fcc15a33cf765421277d30e4ccb3d96e10ded1e4cca31a5a65b698f9fc",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "materials/air.yaml": "5c96de3b303d484bb9f2d11045fa0d90b71b5b9f0e7d51ebe2f60b3940489867"
+ }
+}

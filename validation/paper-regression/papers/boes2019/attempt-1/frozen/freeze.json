@@ -1,0 +1,64 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:34:37-08:00",
+ "setup": "DevLog/research/paper-pool/runs/boes2019/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/boes2019/setup.yaml": "995b507c6b3ced15f92d805d7f2a7fd626db5d53045ad077b46e683d3ba9e760",
+  "DevLog/research/paper-pool/runs/blind/boes2019-ln-lateral-leakage.yaml": "b2e131e99182744ac742a0564029f22652f3a7b0de8f2345a8f5d8eb841c18f2",
+  "sims/nitride-loaded-ln-leakage.yaml": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
+  "DevLog/research/paper-pool/runs/boes2019/hook.ts": "116a39f81e1c742545001207b05528a548893539a5febdf4c696dd8847b20f2f",
+  "DevLog/research/paper-pool/runs/shared-optics/stack.ts": "f3ae19ed4ccd264d972c6eb55d0c5a5e33a3441d4e600aacac258b83568c6acc",
+  "materials/linbo3-congruent.yaml": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "onset": {
+   "limit": {
+    "abs": 40
+   },
+   "gated": true
+  },
+  "extra_loss": {
+   "limit": {
+    "factor": 2
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "cb237d5af1389bafb4452201a03a298c169a5e174ae62292f8fba946733aab8c",
+ "mesh_limit_pct": 5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "slab beside the ridge, TE",
+   "unit": "1",
+   "exact": 2.003586852889318,
+   "simulated": 2.0035840007929746,
+   "error_pct": -0.00014234952377956134,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "slab beside the ridge, TM",
+   "unit": "1",
+   "exact": 2.019135294695641,
+   "simulated": 2.019136551904041,
+   "error_pct": 0.00006226469337899943,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

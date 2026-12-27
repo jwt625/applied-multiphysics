@@ -1,0 +1,80 @@
+{
+ "finished_at": "2026-12-26T15:17:03-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 22.8,
+ "peak_mb": 1050,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 100.00000000000001 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 0.5,
+ "values": {
+  "plain": {
+   "value": 18.316699071043942,
+   "mode": {
+    "value": 2.444677814550583,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.444677814550583,
+    "next": null,
+    "clear": true
+   }
+  },
+  "block": {
+   "value": 15.021689598388035,
+   "mode": {
+    "value": 2.4544312790907212,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.4544312790907212,
+    "next": null,
+    "clear": true
+   }
+  },
+  "trench": {
+   "value": 14.409275259774864,
+   "mode": {
+    "value": 2.44582518291999,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.44582518291999,
+    "next": null,
+    "clear": true
+   }
+  },
+  "both": {
+   "value": 12.431432773784053,
+   "mode": {
+    "value": 2.4555062694259324,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 2.4555062694259324,
+    "next": null,
+    "clear": true
+   }
+  },
+  "gain_plain": {
+   "value": 0.8201089912611578
+  },
+  "gain_trench": {
+   "value": 0.8627382397564308
+  }
+ },
+ "residual_max": null
+}

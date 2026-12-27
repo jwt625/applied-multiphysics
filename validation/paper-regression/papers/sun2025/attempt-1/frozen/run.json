@@ -1,0 +1,65 @@
+{
+ "finished_at": "2026-12-26T15:17:17-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 10.6,
+ "peak_mb": 525,
+ "hook_used": [
+  "edit",
+  "extract rate_36",
+  "extract tau_36",
+  "extract core_rise_36",
+  "extract ng_36",
+  "extract slope_36",
+  "extract te_36",
+  "extract rate_18",
+  "extract core_rise_18",
+  "extract ng_18",
+  "extract slope_18",
+  "extract te_18"
+ ],
+ "notes": [],
+ "level": 1,
+ "values": {
+  "rate_36": {
+   "value": 10.97114176744644
+  },
+  "tau_36": {
+   "value": 4.148781376564257
+  },
+  "core_rise_36": {
+   "value": 0.41793652055984243
+  },
+  "ng_36": {
+   "value": 2.8609681384599863
+  },
+  "slope_36": {
+   "value": 0.000047255735847961944
+  },
+  "te_36": {
+   "value": 0.0034924057012763756
+  },
+  "rate_18": {
+   "value": 21.83427804243134
+  },
+  "core_rise_18": {
+   "value": 0.8234813672156036
+  },
+  "ng_18": {
+   "value": 2.8479471764950115
+  },
+  "slope_18": {
+   "value": 0.000047086390896122765
+  },
+  "te_18": {
+   "value": 0.0024653220360785597
+  }
+ },
+ "residual_max": null
+}

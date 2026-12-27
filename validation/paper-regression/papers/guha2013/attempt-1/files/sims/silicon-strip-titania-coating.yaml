@@ -1,0 +1,95 @@
+# Silicon strip on oxide under a sputtered titanium oxide film whose index falls with temperature: mode index of the
+# fundamental TE and TM mode at two temperatures and three wavelengths; the drift of a ring resonance is
+# (wavelength / group index) x d(mode index)/dT.
+# Geometry and the index and slopes of the coating from B. Guha, J. Cardenas, M. Lipson, "Athermal silicon microring
+# resonators with titanium oxide cladding", Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557: p.26560 (film
+# thicknesses), Fig. 3a p.26561 (widths). Half section: x = 0 is the mirror plane, a metal wall for TE and a free
+# (magnetic) wall for TM. The mode can lose light sideways into the coating, so absorbing layers close the side.
+# Assumed: film 200 nm thick on top, on the sides and beside the strip; buried oxide 2 um on a metal wall; no dispersion
+# of the coating; uniform temperature; straight guide.
+schema: amp-spec/0
+id: silicon-strip-titania-coating
+title: Silicon strip with titanium oxide coating, index against temperature
+description: 'Silicon strip 220 nm high on oxide, coated with 200 nm of titanium oxide (index falls when warm), air above. Mode index of the fundamental TE and TM mode for a uniform temperature rise.'
+params:
+  w_si: {value: 450, unit: nm, description: strip width}
+  dw: {value: 0, unit: nm, description: deviation of the strip width}
+  n_shift: {value: 2.75, unit: '1', description: start value of the mode search (selection only)}
+  t_si: {value: 220, unit: nm, description: strip height}
+  t_coat: {value: 200, unit: nm, description: coating thickness on top and on the side walls}
+  t_side: {value: 200, unit: nm, description: coating height on the oxide beside the strip}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  dT_si: {value: 0, unit: K, description: temperature rise of the silicon above 20 C}
+  dT_ox: {value: 0, unit: K, description: temperature rise of the oxide above 20 C}
+  dT_coat: {value: 0, unit: K, description: temperature rise of the coating above 20 C}
+  dn_si: {value: 1.8e-4, unit: 1/K, description: index slope of silicon}
+  dn_ox: {value: 1.0e-5, unit: 1/K, description: index slope of oxide}
+  dn_coat: {value: -1.0e-4, unit: 1/K, description: index slope of the coating}
+  n_coat: {value: 2.35, unit: '1', description: index of the coating at 20 C}
+  t_box: {value: 2, unit: um, description: 'buried oxide, metal wall below'}
+  Wx: {value: 3, unit: um, description: half width of the window without the absorbing layer}
+  Wp: {value: 2, unit: um, description: width of the absorbing layer}
+  Wy: {value: 2.4, unit: um, description: height of the window above the oxide}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: rect, settings: {size: [(w_si + dw)/2, t_si], center: [(w_si + dw)/4, t_si/2]}}
+    - {id: coat, type: polygon, settings: {points: [[(w_si + dw)/2, 0 um], [Wx, 0 um], [Wx, t_side], [(w_si + dw)/2 + t_coat, t_side], [(w_si + dw)/2 + t_coat, t_si + t_coat], [0 um, t_si + t_coat], [0 um, t_si], [(w_si + dw)/2, t_si]]}}
+    - {id: ox, type: rect, settings: {size: [Wx, t_box], center: [Wx/2, -t_box/2]}}
+    - {id: up, type: rect, settings: {size: [Wx, Wy], center: [Wx/2, Wy/2]}}
+    - {id: air, type: difference, settings: {base: up, tools: [core, coat], keepTools: true}}
+    - {id: p_ox, type: rect, settings: {size: [Wp, t_box], center: [Wx + Wp/2, -t_box/2]}}
+    - {id: p_coat, type: rect, settings: {size: [Wp, t_side], center: [Wx + Wp/2, t_side/2]}}
+    - {id: p_air, type: rect, settings: {size: [Wp, Wy - t_side], center: [Wx + Wp/2, (Wy + t_side)/2]}}
+materials:
+  - {id: Si, override: {n: '1.000273*sqrt(11.65168 + 1.02999[um^2]/lambda0^2) + dn_si*dT_si'}, select: ['dom:core']}
+  - {id: SiO2, override: {n: '1.000273*sqrt(1 + 0.6961663*lambda0^2/(lambda0^2 - 0.0684043^2*1[um^2]) + 0.4079426*lambda0^2/(lambda0^2 - 0.1162414^2*1[um^2]) + 0.8974794*lambda0^2/(lambda0^2 - 9.896161^2*1[um^2])) + dn_ox*dT_ox'}, select: ['dom:ox', 'dom:p_ox']}
+  - {id: TiO2, override: {n: 'n_coat + dn_coat*dT_coat'}, select: ['dom:coat', 'dom:p_coat']}
+  - {id: Air, override: {n: 1}, select: ['dom:air', 'dom:p_air']}
+physics:
+  - id: te
+    type: em-modes
+    select: &all ['dom:core', 'dom:coat', 'dom:ox', 'dom:air', 'dom:p_ox', 'dom:p_coat', 'dom:p_air']
+    settings: &set {order: 2, pml: [{select: ['dom:p_ox', 'dom:p_coat', 'dom:p_air'], strength: 4, power: 2}]}
+    bcs:
+      - {id: walls_te, type: pec, select: &w ['bnd:ox.bottom', 'bnd:p_ox.bottom', 'bnd:up.top', 'bnd:p_air.top', 'bnd:p_ox.right', 'bnd:p_coat.right', 'bnd:p_air.right']}
+      - {id: mirror, type: pec, select: ['bnd:core.left', 'bnd:coat.e5', 'bnd:ox.left', 'bnd:up.left']}
+  - id: tm
+    type: em-modes
+    select: *all
+    settings: *set
+    bcs: [{id: walls_tm, type: pec, select: *w}]
+mesh:
+  size: {hmax: 0.3 um, grading: 0.3}
+  refine:
+    - {select: ['dom:core'], h: 0.05 um}
+    - {select: ['dom:coat', 'dom:p_coat'], h: 0.08 um}
+    - {select: ['bnd:core.right', 'bnd:core.top', 'bnd:core.bottom', 'bnd:coat.e3', 'bnd:coat.e4'], h: 0.02 um}
+studies:
+  - {id: te_modes, type: mode, physics: [te], settings: {wavelength: lambda0, nModes: 6, neffShift: n_shift}}
+  - {id: tm_modes, type: mode, physics: [tm], settings: {wavelength: lambda0, nModes: 6, neffShift: n_shift}}
+results:
+  datasets:
+    - {id: sol_te, type: solution, data: te_modes}
+    - {id: sol_tm, type: solution, data: tm_modes}
+  evaluations:
+    - {id: ev_te, data: sol_te, items: [{id: n_te, type: global, expr: te.neff_0, unit: '1', label: 'Mode index, TE'}]}
+    - {id: ev_tm, data: sol_tm, items: [{id: n_tm, type: global, expr: tm.neff_0, unit: '1', label: 'Mode index, first mode of the TM symmetry'}]}
+  tables:
+    - {id: tbl_te, from: ev_te}
+    - {id: tbl_tm, from: ev_tm}
+  plots:
+    - {id: E_te, type: plot2d, data: sol_te, items: [{id: E_te_surf, type: surface, expr: te.normE, unit: V/m}]}
+    - {id: E_tm, type: plot2d, data: sol_tm, items: [{id: E_tm_surf, type: surface, expr: tm.normE, unit: V/m}]}
+provenance:
+  values:
+    params.t_si: {basis: paper_model_input, source: 'Guha 2013, p.26560', date: '2026-12-26'}
+    params.w_si: {basis: paper_model_input, source: 'Guha 2013, Fig. 3a (one of five widths, 150 to 450 nm)', date: '2026-12-26'}
+    params.t_coat: {basis: paper_model_input, source: 'Guha 2013, p.26560 and Fig. 3 caption', date: '2026-12-26'}
+    params.n_coat: {basis: paper_model_input, source: 'Guha 2013, measured on the film', date: '2026-12-26'}
+    params.dn_coat: {basis: paper_model_input, source: 'Guha 2013, literature value quoted there', date: '2026-12-26'}
+    params.dn_si: {basis: paper_model_input, source: 'Guha 2013', date: '2026-12-26'}
+    params.dn_ox: {basis: paper_model_input, source: 'Guha 2013', date: '2026-12-26'}
+    params.t_box: {basis: user, date: '2026-12-26', note: 'not stated in the paper'}
+    materials.Si.override.n: {basis: derived, source: 'Li 1980 eq. (22) at 293 K (materials/silicon.yaml), times the index of air 1.000273', date: '2026-12-26'}
+    materials.SiO2.override.n: {basis: derived, source: 'Malitson 1965 (materials/sio2-thermal-oxide.yaml), times the index of air 1.000273', date: '2026-12-26'}

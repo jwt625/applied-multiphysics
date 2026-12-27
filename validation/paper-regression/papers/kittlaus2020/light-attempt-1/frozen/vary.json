@@ -1,0 +1,60 @@
+{
+ "finished_at": "2026-12-26T14:57:40-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 5,
+ "solve_seconds": 15.3,
+ "peak_mb": 447,
+ "hook_used": [
+  "edit",
+  "extract angle_602",
+  "extract angle_615",
+  "extract angle_630",
+  "extract angle_636",
+  "extract angle_649"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "angle_630": 1612.2569
+ },
+ "rows": [
+  {
+   "change": "w = 1480",
+   "target": "angle_630",
+   "unit": "nm",
+   "value": 1574.3162,
+   "change_pct": -2.353266405620602,
+   "clear": true
+  },
+  {
+   "change": "w = 1520",
+   "target": "angle_630",
+   "unit": "nm",
+   "value": 1651.0125,
+   "change_pct": 2.403810459735034,
+   "clear": true
+  },
+  {
+   "change": "etch = 85",
+   "target": "angle_630",
+   "unit": "nm",
+   "value": 1655.4917,
+   "change_pct": 2.6816321890140493,
+   "clear": true
+  },
+  {
+   "change": "etch = 95",
+   "target": "angle_630",
+   "unit": "nm",
+   "value": 1576.7977,
+   "change_pct": -2.1993517286234,
+   "clear": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "finished_at": "2026-12-26T15:18:24-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 8.6,
+ "peak_mb": 431,
+ "hook_used": [],
+ "notes": [
+  "mesh: layer stack 'cell' (7 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'base': min dihedral angle 0.90 deg (below 5 deg) in a cell 990 nm wide and 22.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'low': min dihedral angle 1.34 deg (below 5 deg) in a cell 990 nm wide and 15 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 2.36 deg (below 5 deg) in a cell 990 nm wide and 8.5 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'skin': min dihedral angle 1.98 deg (below 5 deg) in a cell 4.5 um wide and 150 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:via, dom:liner, dom:si) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 89-89, max relative residual 6.33e-11, 11550 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 94-94, max relative residual 9.53e-11, 34746 DOF",
+  "mesh warning: flat tetrahedra in layer 'base': min dihedral angle 0.28 deg (below 5 deg) in a cell 990 nm wide and 72.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 115-115, max relative residual 8.40e-11, 11550 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 127-127, max relative residual 8.47e-11, 34746 DOF"
+ ],
+ "level": 1,
+ "base": {
+  "span_1": 69.0112768427414
+ },
+ "rows": [
+  {
+   "change": "H = 200",
+   "target": "span_1",
+   "unit": "MPa",
+   "value": 69.06036348488537,
+   "change_pct": 0.07112843637979704,
+   "clear": true
+  }
+ ]
+}

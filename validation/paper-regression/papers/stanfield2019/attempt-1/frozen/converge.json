@@ -1,0 +1,100 @@
+{
+ "finished_at": "2026-12-26T15:20:13-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 2,
+ "peak_mb": 357,
+ "hook_used": [
+  "extract f_first",
+  "extract f_next",
+  "extract f_third"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.2,
+ "targets": [
+  {
+   "id": "f_first",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2508,
+    5986,
+    23452
+   ],
+   "values": [
+    6.21956569430323,
+    6.202787671953913,
+    6.189409215536514
+   ],
+   "last_change_pct": -0.215684578046893,
+   "last_change": -0.013378456417398432,
+   "limit_abs": null,
+   "order": 0.32666100318557345,
+   "extrapolated": 6.136760406924883,
+   "pass": false
+  },
+  {
+   "id": "f_next",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2508,
+    5986,
+    23452
+   ],
+   "values": [
+    37.69878798878754,
+    37.61193252633804,
+    37.53839680426808
+   ],
+   "last_change_pct": -0.19551168241211947,
+   "last_change": -0.07353572206995551,
+   "limit_abs": null,
+   "order": 0.24017133429223678,
+   "extrapolated": 37.132420241192214,
+   "pass": true
+  },
+  {
+   "id": "f_third",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2508,
+    5986,
+    23452
+   ],
+   "values": [
+    92.90810585002014,
+    92.709744758266,
+    92.53525350430301
+   ],
+   "last_change_pct": -0.18821241976013647,
+   "last_change": -0.1744912539629837,
+   "limit_abs": null,
+   "order": 0.18497434495002996,
+   "extrapolated": 91.25970241024157,
+   "pass": true
+  }
+ ]
+}

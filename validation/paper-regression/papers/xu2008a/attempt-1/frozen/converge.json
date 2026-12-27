@@ -1,0 +1,126 @@
+{
+ "finished_at": "2026-12-26T14:45:39-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 249.6,
+ "peak_mb": 954,
+ "hook_used": [
+  "edit",
+  "extract spacing",
+  "extract spacing_short",
+  "extract line",
+  "extract order"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.Si (materials/silicon): library values at T = 293 K (material temperature)",
+  "materials.Si.dn_dlambda: -88003.05389894475 1/m from materials/silicon n at lambda = 0.0000015399999999999999 m, central difference h = 1.5399999999999999e-10 m (piecewise-linear: slope of the table segment(s) around lambda, only as good as the node spacing); source: H. H. Li, Refractive index of silicon and germanium and its wavelength and temperature derivatives, J. Phys. Chem. Ref. Data 9(3), 561-658 (1980), doi:10.1063/1",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.SiO2.dn_dlambda: -11940.101153106421 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015399999999999999 m, central difference h = 1.5399999999999999e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.PMMA (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.PMMA.dn_dlambda: -11940.101153106421 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015399999999999999 m, central difference h = 1.5399999999999999e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.0000015399999999999999 m for Si (n 3.477567073829253, dn/dlambda -88003.05389894475 1/m, material n_g 3.613091776833628); SiO2 (n 1.4445429001319097, dn/dlambda -11940.101153106421 1/m, material n_g 1.4629306559076936); PMMA (n 1.4445429001319097, dn/dlambda -11940.101153106421 1/m, material n_g 1.4629306559076936)",
+  "em-modes bend: metric model, radius 0.0000015 m, centre of curvature at x = -0.0000015 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes pml: dom:p_ot x 0.000002 -> 0.0000029999999999999997 m; dom:p_top y 0.000002 -> 0.0000029999999999999997 m; dom:p_bot y -0.000003 -> -0.000004 m; dom:p_ob x 0.000002 -> 0.0000029999999999999997 m; dom:p_ct x 0.000002 -> 0.0000029999999999999997 m y 0.000002 -> 0.0000029999999999999997 m; dom:p_cb x 0.000002 -> 0.0000029999999999999997 m y -0.000003 -> -0.000004 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.8024008965928418); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.802401, PML fraction 0.680), 1 (n_eff 2.669160, PML fraction 0.749), 2 (n_eff 2.616363, PML fraction 0.750), 4 (n_eff 2.375204, PML fraction 0.909), 5 (n_eff 2.366526, PML fraction 0.941) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "materials.Si.dn_dlambda: -88003.01830796935 1/m from materials/silicon n at lambda = 0.0000015459999999999999 m, central difference h = 1.546e-10 m (piecewise-linear: slope of the table segment(s) around lambda, only as good as the node spacing); source: H. H. Li, Refractive index of silicon and germanium and its wavelength and temperature derivatives, J. Phys. Chem. Ref. Data 9(3), 561-658 (1980), doi:10.1063/1",
+  "materials.SiO2.dn_dlambda: -11965.067841931525 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015459999999999999 m, central difference h = 1.546e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.PMMA.dn_dlambda: -11965.067841931525 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015459999999999999 m, central difference h = 1.546e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.0000015459999999999999 m for Si (n 3.4770390556129027, dn/dlambda -88003.01830796935 1/m, material n_g 3.6130917219170233); SiO2 (n 1.44447118480489, dn/dlambda -11965.067841931525 1/m, material n_g 1.462969179688516); PMMA (n 1.44447118480489, dn/dlambda -11965.067841931525 1/m, material n_g 1.462969179688516)",
+  "em-modes bend: metric model, radius 0.000001 m, centre of curvature at x = -0.000001 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.739848827409518); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.739849, PML fraction 0.576), 2 (n_eff 2.455430, PML fraction 0.593), 3 (n_eff 2.220341, PML fraction 0.901), 4 (n_eff 2.197427, PML fraction 0.897) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.620842, PML fraction 0.701), 1 (n_eff 2.585678, PML fraction 0.711), 3 (n_eff 2.485280, PML fraction 0.738), 4 (n_eff 2.420629, PML fraction 0.919), 5 (n_eff 2.419305, PML fraction 0.972) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7285867455624913); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.728587, PML fraction 0.799), 1 (n_eff 2.675722, PML fraction 0.816), 2 (n_eff 2.595449, PML fraction 0.821), 4 (n_eff 2.495062, PML fraction 0.757), 5 (n_eff 2.286018, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 1 (n_eff 2.364622, PML fraction 0.624), 2 (n_eff 2.335545, PML fraction 0.642), 3 (n_eff 2.278518, PML fraction 0.898), 4 (n_eff 2.226908, PML fraction 0.662) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.6515222358016035); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.651522, PML fraction 0.808), 2 (n_eff 2.488841, PML fraction 0.725), 3 (n_eff 2.445057, PML fraction 0.741), 4 (n_eff 2.379560, PML fraction 0.769) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7296598479062384); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.729660, PML fraction 0.859), 1 (n_eff 2.676942, PML fraction 0.840), 3 (n_eff 2.484063, PML fraction 0.746), 4 (n_eff 2.453312, PML fraction 0.775) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7204252066398844); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.720425, PML fraction 0.742), 2 (n_eff 2.376926, PML fraction 0.641), 3 (n_eff 2.339891, PML fraction 0.678), 4 (n_eff 2.241852, PML fraction 0.731) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7189410960575264); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.718941, PML fraction 0.862), 1 (n_eff 2.663677, PML fraction 0.839), 3 (n_eff 2.481706, PML fraction 0.734), 4 (n_eff 2.449622, PML fraction 0.766) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "spacing",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5468,
+    22063,
+    88841
+   ],
+   "values": [
+    60.72953428349271,
+    60.70795066748901,
+    60.70208456866621
+   ],
+   "last_change_pct": -0.009662818063038703,
+   "order": 1.8794633058261165,
+   "extrapolated": 60.69989522062842,
+   "pass": true
+  },
+  {
+   "id": "Q_1000",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5468,
+    22063,
+    88841
+   ],
+   "values": [
+    1101.3736743222273,
+    1126.7814294604352,
+    1141.8513130749213
+   ],
+   "last_change_pct": 1.3374274034408273,
+   "order": 0.7536006390282846,
+   "extrapolated": 1163.8192192955623,
+   "pass": false
+  },
+  {
+   "id": "Q_1500",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5468,
+    22063,
+    88841
+   ],
+   "values": [
+    31945.672459343958,
+    32714.70420485153,
+    33084.520087442485
+   ],
+   "last_change_pct": 1.1304271017560152,
+   "order": 1.0562359677182367,
+   "extrapolated": 33427.10113123505,
+   "pass": false
+  }
+ ]
+}
