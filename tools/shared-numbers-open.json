@@ -499,6 +499,7 @@
   "packages/physics/src/elastic/modal.ts": [
    "dm.nComp, dm.n | solidDofMap | integers",
    "sigma, nWant | solveElasticModes | options of a call",
+   "sigma, below, nModes | solveElasticModes | options of a call",
    "components, step | function at line 150 | integers",
    "problemDigest.nModes, problemDigest.shiftHz | solveElasticModes | hashed for this run only",
    "dof, nnz, iterations | solveElasticModes | integers",
@@ -605,7 +606,8 @@
   ],
   "packages/physics/src/optomech/axisym.ts": [
    "open | interfaceEdges | an integer",
-   "sigma, nWant | solidModesAxisym | options of a call"
+   "sigma, nWant | solidModesAxisym | options of a call",
+   "sigma, below, nModes | solidModesAxisym | options of a call"
   ],
   "packages/physics/src/prepare.ts": [
    "g, m, p, ord | levelMesh | options of a call"

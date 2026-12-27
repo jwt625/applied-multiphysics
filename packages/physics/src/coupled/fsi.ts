@@ -20,6 +20,7 @@ import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { assembleCells, cellOrder, cellPattern, facetTable } from '../common/scalar.ts';
 import { facetJac, gatherX } from '../common/lagrange.ts';
+import { freeMotions, hertz, lossNote, rounding, shiftedError } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
 import { dofPattern, isoD, slotOf, solidConstraints, sharedFaces, csrMv, voigtSize, type SolidModel, type SolidBc } from './assemble.ts';
 import { assembleSolid, solidLambdaScale } from '../elastic/modal.ts';
@@ -46,6 +47,20 @@ export interface FsiProblem {
   tags?: { u: string; p: string };
   /** debugging / tests: return the assembled pencil (detail.pat, K, M, isFluid, map) without solving */
   assembleOnly?: boolean;
+}
+
+/** Rank of a small matrix by elimination with full pivoting. */
+function rank(A: readonly number[][]): number {
+  const a = A.map((r) => r.slice()); let k = 0, top = 0;
+  for (; k < a.length; k++) {
+    let big = 0, pr = k, pc = 0;
+    for (let i = k; i < a.length; i++) a[i]!.forEach((t, j) => { if (Math.abs(t) > big) { big = Math.abs(t); pr = i; pc = j; } });
+    if (k === 0) top = big;
+    if (!(big > 1e-9 * top) || big === 0) break;
+    [a[k], a[pr]] = [a[pr]!, a[k]!];
+    for (let i = k + 1; i < a.length; i++) { const f = a[i]![pc]! / a[k]![pc]!; a[i] = a[i]!.map((t, j) => t - f * a[k]![j]!); }
+  }
+  return k;
 }
 
 export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & { detail: Record<string, unknown> }> {
@@ -151,13 +166,30 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   timer.add('factor', eig.stats.factorMs);
   timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
   timer.start('post');
-  const freqs = Float64Array.from(eig.lambda, (l) => (Math.abs(l) < 1e-8 * lamScale ? 0 : Math.sign(l) * Math.sqrt(Math.abs(l)) / (2 * Math.PI)));
+  // number of modes at 0 Hz of the u-p form: one per closed region and per free motion of the solid, less the motions that
+  // change the volume of closed regions (pairs of both: springs)
+  const shut = [...roots].filter((r) => !open.has(r)), reg = new Map(shut.map((r, j) => [r, j]));
+  const flux = freeMotions(m, p.solid, sc.fixed).map((u) => {
+    const net = new Array<number>(shut.length).fill(0), all = new Array<number>(shut.length).fill(0), x = new Float64Array(n);
+    for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) x[g] = u[dim * v + d]!; }
+    for (let v = 0; v < nn; v++) {
+      const g = map[nComp * v + dim]!, j = hasP[v] ? reg.get(find(v)) : undefined; if (g < 0 || j === undefined) continue;
+      for (let z = pat.rowptr[g]!; z < pat.rowptr[g + 1]!; z++) if (!isFluid[pat.colidx[z]!]) { const t = M[z]! * x[pat.colidx[z]!]!; net[j]! += t; all[j]! += Math.abs(t); }
+    }
+    return net.map((t, j) => (Math.abs(t) > 1e-9 * all[j]! ? t / all[j]! : 0));
+  });
+  const nZero = shut.length + flux.length - rank(flux);
+  // the search may return fewer of these repeated modes: a mode is one of them when both sides of K x = lambda M x are
+  // nothing but rounding, so that they differ by as much as their size
+  const zero = new Set(Array.from(eig.lambda, (_, i) => i).sort((a, b) => Math.abs(eig.lambda[a]!) - Math.abs(eig.lambda[b]!)).filter((i) => eig.residual[i]! > 0.02).slice(0, nZero));
+  const freqs = Float64Array.from(eig.lambda, (l, i) => (zero.has(i) ? 0 : hertz(l)));
   const space = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {};
   const Ms = new Float64Array(pat.nnz), Mf = new Float64Array(pat.nnz);
   for (let i = 0; i < n; i++) for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const j = pat.colidx[z]!; if (!isFluid[i] && !isFluid[j]) Ms[z] = M[z]!; else if (isFluid[i] && isFluid[j]) Mf[z] = M[z]!; }
   const y = new Float64Array(n);
-  const uShare: number[] = [];
+  const uShare: number[] = [], Ks = new Float64Array(pat.nnz), rounded = new Float64Array(eig.lambda.length);
+  for (let i = 0; i < n; i++) if (!isFluid[i]) for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) if (!isFluid[pat.colidx[z]!]) Ks[z] = K[z]!;
   eig.vecs.forEach((x, i) => {
     const lam = eig.lambda[i]!;
     let us = 0, qs = 0;
@@ -166,6 +198,8 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
     const fl = freqs[i]! > 0 ? qs / lam : 0;
     const nm = Math.sqrt(us + fl) || 1;
     uShare.push(us / (us + fl || 1));
+    // the solid holds the stiff and the soft directions; its share of the energy carries the rounding
+    if (!zero.has(i) && us > 0) rounded[i] = rounding(pat, Ks, Ms, x) * (us / (us + fl));
     const u = new Float64Array(nn * dim), pr = new Float64Array(nn).fill(NaN);
     for (let v = 0; v < nn; v++) {
       for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0) u[dim * v + d] = x[g]! / nm; }
@@ -175,6 +209,7 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
     fields.push({ name: 'p', unit: 'Pa', space, components: 1, data: pr, step: i, ...(p.tags ? { physics: p.tags.p } : {}) });
     scalars[`f_${i}`] = scalar(freqs[i]!, 'Hz');
   });
+  const lost = lossNote('acoustic-structure', eig.lambda, rounded, shiftedError);
   timer.stop('post');
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'acoustic-structure', model: p.model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, mesh: m.hash } }),
@@ -184,6 +219,7 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   });
   attachMesh(sol, m);
   (sol as Solution & { normalization?: string }).normalization = FSI_NORMALIZATION;
-  if (closedRegions) (sol as Solution & { notes?: string[] }).notes = [`acoustic-structure: ${closedRegions} closed fluid region(s) without a p = 0 boundary: each adds an f = 0 mode of the u-p form (with a solid that has no rigid-body freedom) (uniform pressure in each region with the static deformation it causes; not vibration modes). The non-zero modes include the cavity compressibility exactly.`];
+  const notes = [...(closedRegions ? [`acoustic-structure: ${closedRegions} closed fluid region(s) without a p = 0 boundary: each adds an f = 0 mode of the u-p form (with a solid that has no rigid-body freedom) (uniform pressure in each region with the static deformation it causes; not vibration modes). The non-zero modes include the cavity compressibility exactly.`] : []), ...(lost ? [lost] : [])];
+  if (notes.length) (sol as Solution & { notes?: string[] }).notes = notes;
   return Object.assign(sol, { detail: { ...FRESH, eigResidual: eig.residual, solidEnergyShare: uShare, interfaceFaces: nFaces, closedRegions, wetMeasure: wetArea, eig: { ...eig.stats, sigma, lamScale } } });
 }

@@ -21,6 +21,7 @@ import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
+import { freeMotions, hertz, lossNote, matrixError, rounding, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
 import { dofPattern, scatterPair, solidConstraints, solidLoads, strainB, csrMv, jacobiScale, scaleSym, type SolidBc } from './assemble.ts';
 import { freeStrainAt, type StressFreeStrain } from '../elastic/strain.ts';
@@ -257,7 +258,11 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     timer.stop('solve');
     timer.add('factor', eig.stats.factorMs);
     timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
-    const freqs = Float64Array.from(eig.lambda, (l) => (Math.abs(l) < 1e-8 * lamScale ? 0 : Math.sign(l) * Math.sqrt(Math.abs(l)) / (2 * Math.PI)));
+    // 0 Hz for the motions that the supports leave free (they carry no potential)
+    const local = (u: Float64Array): Float64Array => { const x = new Float64Array(R.pat.n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0 && free[g]) x[R.map[g]!] = u[dim * v + d]! / dsc[R.map[g]!]!; } return x; };
+    const zero = strainless(R.pat, Mr, freeMotions(m, p.solid, sc.fixed).map(local), eig.vecs);
+    const freqs = Float64Array.from(eig.lambda, (l, i) => (zero[i] ? 0 : hertz(l)));
+    const lost = lossNote('piezo', eig.lambda, eig.vecs.map((x, i) => (zero[i] ? 0 : rounding(R.pat, Ks, Mr, x))), matrixError);
     eig.vecs.forEach((xs, i) => {
       const x = Float64Array.from(xs, (v, j) => v * dsc[j]!);
       const { u, V, full } = unpack(x);
@@ -269,7 +274,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
     const rr = rigidModeResiduals(freqs, eig.residual);
     stats = { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
-    for (const x of [eigenCheckNote(eig.stats.check), rr.note]) if (x) eigNotes.push(x);
+    for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) eigNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {
     const b = new Float64Array(R.pat.n);

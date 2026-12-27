@@ -3,8 +3,8 @@
 // mass M = int rho u . v dV, plane stress / plane strain (per unit thickness), 3D, and axisymmetric (r, z) meshes
 // (azimuthal order 0: torsion-free axisymmetric modes only; weight r, per radian). Lagrange P1 / P2 (tri6 / tet10
 // default). Constraints: fixed, roller, displacement (homogeneous in eigen); loads and thermal strain do not enter
-// the eigenproblem (no prestress stiffening). Free bodies keep their rigid-body modes (f = 0 when |lambda| is below
-// 1e-8 of the spectral scale); a positive study `shift` (Hz) selects the modes closest to it instead.
+// the eigenproblem (no prestress stiffening). Free bodies keep their rigid-body modes, f = 0 for the motions that the
+// supports leave free (common/rigid.ts); a positive study `shift` (Hz) selects the modes closest to it instead.
 // Shift-invert block Arnoldi on common/eigen.ts (Cholesky of K - sigma M below the spectrum, LDL^T for a shift).
 
 import { freeStrainAt, type StressFreeStrain } from './strain.ts';
@@ -12,7 +12,9 @@ import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
-import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
+import { SparseCholesky } from '@amp/core/la/sparse';
+import { csrMatVec, eigenCheckNote, rigidModeResiduals, shiftInvertEigen, type EigenResult } from '../common/eigen.ts';
+import { LOSSY, freeMotions, hertz, ritz, rounding, searchNote, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -88,6 +90,76 @@ export function assembleSolid(o: SolidAssemblyInput): void {
   }
 }
 
+/** int eps_i . D eps_j dV of nodal displacements, from their differences within each cell: rounding of a large common shift drops out. */
+function strainEnergies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 'mask' | 'D'>, us: readonly Float64Array[]): Float64Array {
+  const m = o.mesh, dim = m.dim, k = NPC[m.cells.type], nd = k * dim, nv = voigtSize(o.model), axi = o.model === 'axisym', nc = nCells(m), p = us.length;
+  const r = defaultRule(m.cells.type, 2 * cellOrder(m) + (axi ? 1 : 0)), t = shapeTable(m.cells.type, r);
+  const X = new Float64Array(nd), G = new Float64Array(nd), B = new Float64Array(nv * nd), eps = new Float64Array(p * nv), sig = new Float64Array(nv), du = new Float64Array(p * nd);
+  const E = new Float64Array(p * p);
+  for (let e = 0; e < nc; e++) {
+    if (!o.mask[e]) continue;
+    const D = o.D(e), v0 = m.cells.conn[k * e]!;
+    gatherX(m.nodes, dim, m.cells.conn, e, k, X);
+    // a radial shift strains the hoops: it stays
+    for (let i = 0; i < p; i++) { const u = us[i]!; for (let a = 0; a < k; a++) for (let d = 0; d < dim; d++) du[i * nd + dim * a + d] = u[dim * m.cells.conn[k * e + a]! + d]! - (axi && d === 0 ? 0 : u[dim * v0 + d]!); }
+    for (let q = 0; q < r.n; q++) {
+      let w = physGrad(t, q, X, dim, G) * r.wts[q]!, rr = 0;
+      const N = t.N.subarray(q * k, q * k + k);
+      if (axi) { for (let a = 0; a < k; a++) rr += N[a]! * X[2 * a]!; w *= rr; }
+      strainB(o.model, G, N, rr, k, B);
+      for (let i = 0; i < p; i++) for (let l = 0; l < nv; l++) { let s = 0; for (let a = 0; a < nd; a++) s += B[l * nd + a]! * du[i * nd + a]!; eps[i * nv + l] = s; }
+      for (let i = 0; i < p; i++) {
+        for (let l = 0; l < nv; l++) { let s = 0; for (let j = 0; j < nv; j++) s += D[l * nv + j]! * eps[i * nv + j]!; sig[l] = w * s; }
+        for (let j = 0; j <= i; j++) { let s = 0; for (let l = 0; l < nv; l++) s += sig[l]! * eps[j * nv + l]!; E[i * p + j]! += s; }
+      }
+    }
+  }
+  for (let i = 0; i < p; i++) for (let j = 0; j < i; j++) E[j * p + i] = E[i * p + j]!;
+  return E;
+}
+
+/**
+ * Modes of a solid in rising order (unknowns of `pat`, M-normalised), 0 Hz for the motions that the supports leave free.
+ * Where rounding of the matrix reaches an eigenvalue (slender bodies), the search returns mixtures of the lowest modes or
+ * leaves one out; it can also leave out one of several modes at 0 Hz. Then the modes are those of least strain energy
+ * among the modes of a wider search from below and the rigid motions of the bodies brought down to low modes, with the
+ * energy from strainEnergies. Done twice from different starts: the difference is said, the run stops when it is large.
+ * `local`: nodal displacement (components along `frames`) -> unknowns, `nodal`: unknowns -> displacement along the axes, `below`: a shift under the spectrum.
+ */
+export function solidFrequencies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 'mask' | 'D'> & {
+  who: string; pat: Csr; K: Float64Array; M: Float64Array; sigma: number; below: number; eig: EigenResult; nModes: number; fixed: ArrayLike<number>; frames?: NodeFrames;
+  local: (u: Float64Array) => Float64Array; nodal: (x: Float64Array) => Float64Array; signal?: AbortSignal;
+}): { freqs: Float64Array; vecs: Float64Array[]; residual: Float64Array; note: string | null; refined: boolean } {
+  const { pat, K, M, sigma, eig } = o, free = freeMotions(o.mesh, o.mask, o.fixed, o.frames).map(o.local), zero = strainless(pat, M, free, eig.vecs);
+  // a motion without strain in a search near a frequency can be a mixture as well: rounding against the shift there
+  const missing = sigma < 0 && zero.filter((z) => z).length < Math.min(free.length, o.nModes);
+  if (!missing && !eig.vecs.some((x, i) => (!zero[i] || sigma > 0) && rounding(pat, K, M, x) > LOSSY * (zero[i] ? sigma : Math.abs(eig.lambda[i]!)))) {
+    const l = Float64Array.from(eig.lambda, (v, i) => (zero[i] ? 0 : v)), order = Array.from(l, (_, i) => i).sort((a, b) => l[a]! - l[b]!);
+    return { freqs: Float64Array.from(order, (i) => hertz(l[i]!)), vecs: order.map((i) => eig.vecs[i]!), residual: Float64Array.from(order, (i) => eig.residual[i]!), note: null, refined: false };
+  }
+  const ch = new SparseCholesky(pat), n = pat.n;
+  if (!ch.factor(K.map((v, q) => v - o.below * M[q]!))) throw new Error(`${o.who}: the stiffness of this slender solid is lost in rounding`);
+  const rigid = freeMotions(o.mesh, o.mask, new Uint8Array(o.fixed.length), o.frames).map((u) => ch.solve(csrMatVec(pat, M, o.local(u), new Float64Array(n)), new Float64Array(n)));
+  const run = (extra: number, seed: number): { lambda: number[]; vecs: Float64Array[] } => {
+    for (let want = Math.max(0, eig.stats.nNegative ?? 0) + o.nModes + extra; ; want *= 2) {
+      const s = shiftInvertEigen({ pat, K, M, sigma: o.below, nWant: Math.min(want, n), kPsd: true, tol: 1e-10, check: 'off', seed, sym: ch.sym, ...(o.signal ? { signal: o.signal } : {}) });
+      const all = ritz(pat, M, free, [...rigid, ...s.vecs], (xs) => strainEnergies(o, xs.map(o.nodal)));
+      const near = all.lambda.map((_, i) => i).sort((a, b) => Math.abs(all.lambda[a]! - sigma) - Math.abs(all.lambda[b]! - sigma)).slice(0, o.nModes).sort((a, b) => a - b);
+      // modes above the shift: nothing nearer may lie beyond the search
+      if (want < n && Math.max(...all.lambda) - sigma < Math.max(...near.map((i) => Math.abs(all.lambda[i]! - sigma)))) continue;
+      return { lambda: near.map((i) => all.lambda[i]!), vecs: near.map((i) => all.vecs[i]!) };
+    }
+  };
+  const a = run(8, 7), b = run(12, 20261227), Kx = new Float64Array(n), Mx = new Float64Array(n);
+  const residual = Float64Array.from(b.vecs, (x, i) => {
+    csrMatVec(pat, K, x, Kx); csrMatVec(pat, M, x, Mx);
+    let r = 0, s = 0, t = 0; const l = b.lambda[i]!;
+    for (let j = 0; j < n; j++) { r += (Kx[j]! - l * Mx[j]!) ** 2; s += Kx[j]! ** 2; t += Mx[j]! ** 2; }
+    return Math.sqrt(r) / (Math.sqrt(s) + Math.abs(l) * Math.sqrt(t) || 1);
+  });
+  return { freqs: Float64Array.from(b.lambda, hertz), vecs: b.vecs, residual, note: searchNote(o.who, a.lambda, b.lambda, b.vecs.map((x, i) => (b.lambda[i] === 0 ? 0 : rounding(pat, K, M, x)))), refined: true };
+}
+
 /** Identity DOF map over the nodes of the masked cells (node * dim + c), and the active-node flags. */
 export function solidDofMap(m: Mesh, mask: Uint8Array): { dm: DofMap; active: Uint8Array } {
   const dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m);
@@ -146,19 +218,18 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   timer.add('factor', eig.stats.factorMs);
   timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
   timer.start('post');
-  const freqs = Float64Array.from(eig.lambda, (l) => (Math.abs(l) < 1e-8 * lamScale ? 0 : Math.sign(l) * Math.sqrt(Math.abs(l)) / (2 * Math.PI)));
+  const nodal = (x: Float64Array): Float64Array => { const u = new Float64Array(nn * dim); for (let r = 0; r < R.pat.n; r++) u[R.inv[r]!] = x[r]!; turnVector(frames, dim, u); return u; };
+  const { freqs, vecs, residual, note: lost, refined } = solidFrequencies({ who: 'elastic', mesh: m, model, mask, D, pat: R.pat, K: R.val, M: Mr, sigma, below: -0.01 * lamScale, eig, nModes: p.nModes, fixed, frames, nodal, local: (u) => Float64Array.from({ length: R.pat.n }, (_, r) => u[R.inv[r]!]!), ...(p.signal ? { signal: p.signal } : {}) });
   const space = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const fields: FieldData[] = [];
   const scalars: Solution['scalars'] = {};
-  eig.vecs.forEach((x, i) => {
-    const u = new Float64Array(nn * dim);
-    for (let r = 0; r < R.pat.n; r++) u[R.inv[r]!] = x[r]!;
-    turnVector(frames, dim, u);
+  vecs.forEach((x, i) => {
+    const u = nodal(x);
     fields.push({ name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u, step: i });
     scalars[`f_${i}`] = { ...FRESH, value: freqs[i]!, unit: 'Hz' };
   });
   timer.stop('post');
-  const rr = rigidModeResiduals(freqs, eig.residual);
+  const rr = rigidModeResiduals(freqs, residual);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'elastic-modal', model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, bcs: p.bcs.map((b) => b.type), mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
@@ -171,10 +242,10 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   const loads = p.bcs.filter((b) => b.type === 'traction' || b.type === 'pressure').length;
   const add = [
     model === 'axisym' ? 'elastic: only modes without variation around the axis (order 0) and without twisting are computed. Bending and other modes that vary around the axis are not in the list; they need a 3D model' : null,
-    eigenCheckNote(eig.stats.check), rr.note,
+    refined ? null : eigenCheckNote(eig.stats.check), rr.note, lost,
     loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
   ].filter((x): x is string => !!x);
   if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
   withNotes(sol, p.notes);
-  return Object.assign(sol, { detail: { ...FRESH, eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
+  return Object.assign(sol, { detail: { ...FRESH, eigResidual: residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
 }

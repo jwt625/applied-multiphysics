@@ -85,10 +85,10 @@ export function requireSupports(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLi
 }
 
 /** Local directions at a node: dim x dim, column = direction. */
-type Frames = ReadonlyMap<number, Float64Array>;
+export type Frames = ReadonlyMap<number, Float64Array>;
 
 /** Component d (or along column d of Q) of each rigid motion (translations, then rotations) at the point x. */
-const motionRow = (dim: number, x: number[], d: number, Q?: Float64Array): number[] => {
+export const motionRow = (dim: number, x: number[], d: number, Q?: Float64Array): number[] => {
   if (!Q) return axisRow(dim, x, d);
   const out = new Array<number>(dim === 3 ? 6 : 3).fill(0);
   for (let c = 0; c < dim; c++) axisRow(dim, x, c).forEach((t, i) => { out[i]! += Q[dim * c + d]! * t; });
@@ -100,13 +100,11 @@ const axisRow = (dim: number, x: number[], d: number): number[] => (dim === 2
 
 const TET = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]], HEX = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
 
-/**
- * Parts of one body that touch only at a point (in 3D also along an edge) turn freely about it. Parts are the cells joined
- * through whole sides; the unknowns are the rigid motions of each part, the rows the given components and the equal
- * displacement of shared nodes.
- */
-function requireNoHinge(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<number>, B: Bodies, lo: Float64Array, hi: Float64Array, who: string, frames?: Frames): void {
-  const dim = m.dim, k = NPC[m.cells.type], conn = m.cells.conn, nc = nCells(m), n = B.ofNode.length, nr = dim === 3 ? 6 : 3;
+/** Parts of the bodies: the cells joined through whole sides. */
+export interface Parts { /** body of a part */ body: number[]; /** a part of each node, -1 outside */ first: Int32Array; /** nodes shared by two parts: node, its first part, another one */ links: Array<[number, number, number]> }
+
+export function partsOf(m: Mesh, mask: ArrayLike<number>, B: Bodies): Parts {
+  const dim = m.dim, k = NPC[m.cells.type], conn = m.cells.conn, nc = nCells(m), n = B.ofNode.length;
   const sides = dim === 3 ? (m.cells.type.startsWith('hex') ? HEX : TET) : m.cells.type.startsWith('quad') ? [[0, 1], [1, 2], [2, 3], [3, 0]] : [[0, 1], [1, 2], [2, 0]];
   const up = Int32Array.from({ length: nc }, (_, c) => c), root = (c: number): number => { while (up[c] !== c) { up[c] = up[up[c]!]!; c = up[c]!; } return c; };
   // sides by their lowest node: a side seen before with the same nodes joins the two cells
@@ -126,12 +124,22 @@ function requireNoHinge(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<numbe
   const part = new Map<number, number>(), body: number[] = [];                                       // part of a root cell, body of a part
   const partOf = (c: number): number => { const r = root(c); let p = part.get(r); if (p === undefined) { p = part.size; part.set(r, p); body.push(B.ofNode[conn[k * c]!]!); } return p; };
   for (let c = 0; c < nc; c++) if (mask[c]) partOf(c);
-  if (part.size === B.count) return;
   const first = new Int32Array(n).fill(-1), links: Array<[number, number, number]> = [];            // node, its first part, another part
   for (let c = 0; c < nc; c++) {
     if (!mask[c]) continue; const p = partOf(c);
     for (let a = 0; a < k; a++) { const v = conn[k * c + a]!; if (first[v]! < 0) first[v] = p; else if (first[v] !== p) links.push([v, first[v]!, p]); }
   }
+  return { body, first, links };
+}
+
+/**
+ * Parts of one body that touch only at a point (in 3D also along an edge) turn freely about it. Parts are the cells joined
+ * through whole sides; the unknowns are the rigid motions of each part, the rows the given components and the equal
+ * displacement of shared nodes.
+ */
+function requireNoHinge(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<number>, B: Bodies, lo: Float64Array, hi: Float64Array, who: string, frames?: Frames): void {
+  const dim = m.dim, n = B.ofNode.length, nr = dim === 3 ? 6 : 3, { body, first, links } = partsOf(m, mask, B);
+  if (body.length === B.count) return;
   for (let b = 0; b < B.count; b++) {
     const mine = body.flatMap((q, p) => (q === b ? [p] : [])), N = nr * mine.length; if (mine.length < 2) continue;
     const at = new Map(mine.map((p, i) => [p, nr * i])), basis: Float64Array[] = [];

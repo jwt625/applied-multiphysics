@@ -28,7 +28,7 @@ import { shape, shapeTable, physGrad, gatherX } from '../common/lagrange.ts';
 import { restrict } from '../common/scalar.ts';
 import { shiftInvertEigen, eigenCheckNote, rigidModeResiduals } from '../common/eigen.ts';
 import { dofPattern, solidConstraints, type SolidBc } from '../coupled/assemble.ts';
-import { assembleSolid, solidDofMap, solidLambdaScale } from '../elastic/modal.ts';
+import { assembleSolid, solidDofMap, solidFrequencies, solidLambdaScale } from '../elastic/modal.ts';
 import { t4, type T4 } from './tensors.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -268,8 +268,8 @@ export interface SolidModes { freqs: Float64Array; u: Float64Array[]; dof: numbe
 
 /**
  * Torsion-free axisymmetric solid modes K u = omega^2 M u with an arbitrary constitutive matrix per cell (MT's
- * assembleSolid; same scheme as elastic/modal.ts solveElasticModes, which takes isotropic E, nu only). Rigid modes
- * (z translation of a free body) are reported as f = 0 below 1e-8 of the spectral scale.
+ * assembleSolid; same scheme as elastic/modal.ts solveElasticModes, which takes isotropic E, nu only). The shift
+ * along the axis of a free body is reported as f = 0.
  */
 export function solidModesAxisym(p: SolidModesInput): SolidModes {
   const m = p.mesh, nn = nNodes(m), t0 = performance.now();
@@ -288,11 +288,11 @@ export function solidModesAxisym(p: SolidModesInput): SolidModes {
   const t1 = performance.now();
   const eig = shiftInvertEigen({ pat: R.pat, K: R.val, M: Mr, sigma, nWant: p.nModes, kPsd: true, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
   const t2 = performance.now();
-  const order = Array.from(eig.lambda, (l, i) => [l, i] as const).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
-  const freqs = Float64Array.from(order, (i) => { const l = eig.lambda[i]!; return Math.abs(l) < 1e-8 * lamScale ? 0 : Math.sign(l) * Math.sqrt(Math.abs(l)) / (2 * Math.PI); });
-  const u = order.map((i) => { const x = eig.vecs[i]!, out = new Float64Array(nn * 2); for (let r = 0; r < R.pat.n; r++) out[R.inv[r]!] = x[r]!; return out; });
-  const chk = eigenCheckNote(eig.stats.check);
-  return { ...FRESH, freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, order.map((i) => eig.residual[i]!)).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Arnoldi, ${eig.stats.factor}`, ms: { ...FRESH, assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
+  const nodal = (x: Float64Array): Float64Array => { const out = new Float64Array(nn * 2); for (let r = 0; r < R.pat.n; r++) out[R.inv[r]!] = x[r]!; return out; };
+  const { freqs, vecs, residual, note: lost, refined } = solidFrequencies({ who: 'optomechanical', mesh: m, model: 'axisym', mask: p.mask, D: p.D, pat: R.pat, K: R.val, M: Mr, sigma, below: -0.01 * lamScale, eig, nModes: p.nModes, fixed, nodal, local: (v) => Float64Array.from({ length: R.pat.n }, (_, r) => v[R.inv[r]!]!), ...(p.signal ? { signal: p.signal } : {}) });
+  const u = vecs.map(nodal);
+  const chk = [refined ? null : eigenCheckNote(eig.stats.check), lost].filter((x) => x).join('. ') || null;
+  return { ...FRESH, freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, residual).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Arnoldi, ${eig.stats.factor}`, ms: { ...FRESH, assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
 }
 
 /** Fix the arbitrary sign of a mode: the dominant component of u at the max-|u| node is made positive (in place). */
