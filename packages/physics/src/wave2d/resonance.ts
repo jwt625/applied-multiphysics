@@ -139,7 +139,8 @@ export function elementsPerSurfaceWave(mesh: RunContext['mesh'], md: Pick<Media,
   }
   return [...pairs].map(([id, l]) => ({ ...FRESH, id, n: 1 / upper90(l), metal: false }));
 }
-const surfaceHint = (l: Array<{ id: string }>) => (l.some((x) => x.id.startsWith('the surface wave')) ? '. The surface wave on a metal is much shorter than the waves inside both materials where the real parts of their permittivities nearly cancel: refine the elements on both sides of that surface. With an exact cancellation and no loss no mesh is fine enough' : '');
+const isSurface = (x: { id: string }) => x.id.startsWith('the surface wave');
+const surfaceHint = (l: Array<{ id: string }>) => (l.some(isSurface) ? '. The surface wave on a metal is much shorter than the waves inside both materials where the real parts of their permittivities nearly cancel: refine the elements on both sides of that surface. With an exact cancellation and no loss no mesh is fine enough' : '');
 /** The value that 90 % of the weight stays at or below; pairs of value and weight. */
 function upper90(l: Array<[number, number]>): number {
   l.sort((a, b) => a[0] - b[0]);
@@ -340,7 +341,10 @@ export async function solveResonances(ctx: RunContext): Promise<Solution & { wav
   const modes = r.modes.slice().sort((a, b) => a.f - b.f);
   const top = modes.at(-1)!, atModes = counts(top.k[0], true);
   if (atModes[0]!.n < lim.warn) notes.push(`resonances: the mesh is coarse, so frequency and Q are uncertain and QSpread does not show it. Elements per local wavelength at ${hertz(top.f)}: ${few(atModes, lim.warn)}; ${lim.warn} or more are advised. Refine the mesh until Q no longer changes${surfaceHint(atModes.filter((x) => x.n < lim.warn))}`);
-  else notes.push(`resonances: at least ${num(atModes[0]!.n, 2)} elements per local wavelength (${atModes[0]!.id}, ${hertz(top.f)})`);
+  else {
+    notes.push(`resonances: at least ${num(atModes[0]!.n, 2)} elements per local wavelength (${atModes[0]!.id}, ${hertz(top.f)})`);
+    if (atModes.some(isSurface)) notes.push('resonances: waves in a thin gap between metals or in a thin metal film can be shorter than the mesh check assumes. Refine until Q no longer changes');
+  }
   // material at the frequency of each mode
   const atLambda = (ctx as RunContext & { materialsAt?: (lambda: number, notes?: string[]) => RunContext['materials'] }).materialsAt;
   const refs = (spec.materials ?? []).filter((m) => (m as { ref?: string }).ref).map((m) => m.id);

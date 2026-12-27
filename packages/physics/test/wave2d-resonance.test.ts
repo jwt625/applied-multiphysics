@@ -187,6 +187,25 @@ test('TE surface wave on a metal: mesh too coarse for it stops or warns, a fine 
   assert.ok(!(await solve(disc('TE', 2.5, 2))).notes.some((t: string) => t.includes('surface wave')));
 });
 
+test('thin gap between metals: a note where the mesh check is silent, none in TM and between dielectrics', async () => {
+  const has = (s: Any) => s.notes.some((t: string) => t.includes('thin gap between metals')), silent = (s: Any) => !s.notes.some((t: string) => t.includes('mesh is coarse'));
+  // metal of index 0.02 - 2j: core of radius 0.5, vacuum gap of 0.05, shell to radius 1; m = 6, exact kR 2.19872, Q 5.5046
+  const lam = (2 * Math.PI) / 2.19872, s = spec({ ri: 0.55, ro: 1, n: 0.02, kappa: 2, pol: 'TE', k: 2.19872 * 1.003, nModes: 8, h: lam / 8, hc: lam / 16, gap: 0.4 * lam, d: 0.5 * lam });
+  s.geometry.features.push({ id: 'cc', type: 'circle', settings: { center: q([0, 0]), radius: q(0.5) } }, { id: 'slit', type: 'difference', settings: { base: 'ci', tools: ['cc'], keepTools: true } });
+  for (const l of [s.materials[0].select, s.physics[0].select]) l.splice(l.indexOf('dom:ci'), 1, 'dom:slit');
+  s.materials.push({ id: 'metal', override: { n: 0.02, kappa: 2 }, select: ['dom:cc'] }); s.physics[0].select.push('dom:cc'); s.mesh.refine.push({ select: ['dom:cc'], h: q(lam / 16) });
+  const r = await solve(s);
+  assert.ok(silent(r) && has(r), r.notes.join('\n'));
+  assert.ok(r.wave2d.resonances.modes.some((m: Any) => Math.abs(x(m.f) / 2.19872 - 1) < 0.08 && Math.abs(m.Q / 5.5046 - 1) < 0.15));
+  // metal core in a shell of index 3: the same model in both polarisations
+  for (const pol of ['TE', 'TM'] as const) {
+    const c = spec({ ri: 0.5, ro: 1, n: 3, pol, k: 2.2, nModes: 1, h: 0.36, hc: 0.1, gap: 1.4, d: 1.4 });
+    c.materials[0].select = c.materials[0].select.filter((d: string) => d !== 'dom:ci'); c.materials.push({ id: 'metal', override: { n: 0.5, kappa: 10 }, select: ['dom:ci'] }); c.mesh.refine.push({ select: ['dom:ci'], h: q(0.04) });
+    const o = await solve(c); assert.ok(silent(o), o.notes.join('\n')); assert.equal(has(o), pol === 'TE', pol);
+  }
+  const d = await solve(disc('TE', 2.5, 2)); assert.ok(silent(d) && !has(d));
+});
+
 test('gold-like shell on an adequate mesh stays without a mesh warning', async () => {
   // core of index 1.5, radius 0.8, in a shell of index 0.52 - 10.7j, radius 1; m = 2, exact kR 2.33250, Q 108.299
   const s = spec({ ri: 0.8, ro: 1, n: 0.52, kappa: 10.7, pol: 'TE', k: 2.335, nModes: 2, h: 0.3, hc: 0.036, gap: 1.1, d: 1.35 });
