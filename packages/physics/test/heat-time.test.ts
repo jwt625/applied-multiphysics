@@ -111,17 +111,30 @@ test('model entries: growing steps, response and scaling of the steps with the m
 const lump = (g: (t: number) => number, tr: Any, o: Any = {}): HeatProblem => { const m = rectTriMesh({ x: [0, 1], y: [0, 0.1], nx: 4, ny: 1, order: 2 }); return { mesh: m, k: fill(m, 1), rhoCp: fill(m, 1), sources: [{ mask: ones(m), Q: (_x: Any, t: number) => g(t) }], bcs: [], balance: true, transient: { t0: 0, t1: 1, dt: 1e-3, growth: 1.5, T0: 300, save: [1], method: 'bdf2', ...tr }, ...o }; };
 const pulse = (t: number) => (t > 0.4 && t < 0.45 ? 1000 : 0), on = (t: number) => (t > 0.5 ? 100 : 0), warned = (s: Any) => (s.notes ?? []).some((n: string) => /^warning: growing time steps do not follow/.test(n));
 
-test('growing steps and a load that switches: stop without dtMax or output times, warning when dtMax is too large', async () => {
-  for (const g of [pulse, on]) await assert.rejects(solveHeat(lump(g, {})), /depends on time\. Either set dtMax.*or give output times/);
+test('growing steps and a load that switches: stop without dtMax, warning when dtMax is too large', async () => {
+  for (const g of [pulse, on]) await assert.rejects(solveHeat(lump(g, {})), /depends on time\. Set dtMax, the longest step; it has to be shorter than the shortest change of the load/);
   for (const [what, o] of [['the given value', { sources: [], bcs: [{ type: 'temperature', select: ['bnd:rect.left'], T: (_x: Any, t: number) => 300 + on(t) }] }], ['the flux', { sources: [], bcs: [{ type: 'heat-flux', select: ['bnd:rect.left'], q: (_x: Any, t: number) => on(t) }] }], ['the outer value', { sources: [], bcs: [{ type: 'convection', select: ['bnd:rect.left'], h: 5, T_ext: (_x: Any, t: number) => 300 + on(t) }] }]] as Array<[string, Any]>) {
     await assert.rejects(solveHeat(lump(on, {}, o)), new RegExp(`${what} on bnd:rect\\.left, which depends on time`));
     assert.ok(warned(await solveHeat(lump(on, { dtMax: 0.3 }, o))), what); assert.ok(!warned(await solveHeat(lump(on, { dtMax: 0.005 }, o))), what);
   }
-  const far = await solveHeat(lump(pulse, { dtMax: 0.3 })), near = await solveHeat(lump(on, { dtMax: 0.005 })), late = await solveHeat(lump(pulse, { save: [0.9, 1] }));
+  const far = await solveHeat(lump(pulse, { dtMax: 0.3 })), near = await solveHeat(lump(on, { dtMax: 0.005 }));
   console.log(`  pulse, dtMax 0.3: ${(far.T[0]! - 300).toFixed(1)} K instead of 50; switch, dtMax 0.005: ${(near.T[0]! - 300).toFixed(2)} K`);
-  assert.ok(warned(far) && Math.abs(far.T[0]! - 350) > 5); assert.ok(!warned(near) && Math.abs(near.T[0]! - 350) < 0.5); assert.ok(warned(late), 'an output time elsewhere does not help');
+  assert.ok(warned(far) && Math.abs(far.T[0]! - 350) > 5); assert.ok(!warned(near) && Math.abs(near.T[0]! - 350) < 0.5);
+  // output times are no way out: not elsewhere, not at the ends of the pulse
+  for (const save of [[0.9, 1], [0.4, 0.45, 1]]) await assert.rejects(solveHeat(lump(pulse, { save })), /Set dtMax/);
   // the same load at a constant step, and a constant load with growing steps, are left alone
   assert.ok(!(await solveHeat(lump(on, { growth: undefined, dt: 0.01 }))).notes); assert.ok(!(await solveHeat({ ...lump(on, {}), sources: [], Q: new Float64Array(8).fill(1) })).notes);
+});
+
+test('growing steps: a small pulsed spot needs dtMax, opposite pulses inside one step warn, a small change of a large load does not', async () => {
+  const m = rectTriMesh({ x: [0, 1], y: [0, 0.02], nx: 50, ny: 1, order: 2 }), base = (Q: Any, tr: Any): HeatProblem => ({ mesh: m, k: fill(m, 1), rhoCp: fill(m, 1), bcs: [], sources: [{ mask: ones(m), Q }], exchange: [{ mask: ones(m), h: 5, T_ext: 300 }], transient: { t0: 0, t1: 1, dt: 1e-3, T0: 300, save: [0.4, 0.5, 1], method: 'bdf2', growth: 1.5, ...tr } });
+  const spot = (x: Any, t: number) => (Math.abs(x[0] - 0.53) < 0.012 && t > 0.4 && t < 0.45 ? 40000 : 0);
+  await assert.rejects(solveHeat(base(spot, {})), /a volume source, which depends on time\. Set dtMax/);
+  const two = (_x: Any, t: number) => (t > 0.8 && t < 0.82 ? 3000 : t > 0.9 && t < 0.92 ? -3000 : 0), lost = await solveHeat(base(two, { dtMax: 0.3, save: [1] }));
+  assert.ok(Math.abs(lost.T[0]! - 300) < 1e-6 && warned(lost), `${lost.T[0]} ${lost.notes}`);
+  const blips = await solveHeat({ ...base(0, { dtMax: 0.4, save: [1] }), exchange: [], bcs: [{ type: 'temperature', select: ['bnd:rect.left'], T: (x: Any, t: number) => 300 + two(x, t) }] }); assert.ok(warned(blips));
+  assert.ok(!warned(await solveHeat(base((_x: Any, t: number) => (t > 0.5 ? 100.1 : 100), { dtMax: 0.1 }))));
+  assert.ok(warned(await solveHeat(base((_x: Any, t: number) => 100 * (1 - Math.exp(-5 * t)), { dtMax: 0.2, save: [1] }))), 'first steps that grow too fast for a smooth load');
 });
 
 test('growing steps without dtMax and a response: note on the times', async () => {

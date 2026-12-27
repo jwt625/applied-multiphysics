@@ -17,9 +17,9 @@ export const TIME_METHODS = ['bdf1', 'bdf2', 'crank-nicolson', 'generalized-alph
 
 export const CORE: Registration[] = [
   { kind: 'study', type: 'time', owner: '@amp/spec',
-    description: 'Transient from start to stop with step dt (method required, no default); output = times to store (default: every step); initial conditions are physics settings (e.g. heat T0)',
+    description: 'Transient from start to stop with step dt (method required, no default); a load change shorter than a step is not seen; output = times to store (default: every step); initial conditions are physics settings (e.g. heat T0)',
     settings: z.strictObject({ start: quantity('s'), stop: quantity('s'), dt: quantity('s', { gt: 0 }), method: z.enum(TIME_METHODS), output: z.array(quantity('s')).min(1).optional(),
-      growth: z.number().gt(1).lte(2).optional().meta({ description: 'growing steps from dt on, at most this factor each' }), dtMax: quantity('s', { gt: 0 }).optional() }),
+      growth: z.number().gt(1).lte(2).optional().meta({ description: 'growing steps from dt on, at most this factor each; a load that depends on time needs dtMax' }), dtMax: quantity('s', { gt: 0 }).optional().meta({ description: 'longest growing step; shorter than the shortest load change: the warning can miss very short or small ones' }) }),
     check: (n, ctx) => {
       const s = n.settings as { start: unknown; stop: unknown; dt: unknown; output?: unknown[]; growth?: number; dtMax?: unknown };
       const [a, b, d] = [ctx.resolve(s.start), ctx.resolve(s.stop), ctx.resolve(s.dt)];

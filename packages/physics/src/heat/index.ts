@@ -51,7 +51,8 @@ export interface HeatProblem {
   bcs: HeatBc[];
   /** transient: t0 to t1 by dt; T0 initial temperature (K: constant, per node, or a field of x); save: output times */
   transient?: { t0: number; t1: number; dt: number; T0: number | Float64Array | FieldValue; save?: number[]; method?: TimeMethod;
-    /** growing steps: dt is the first one, each next one at most `growth` times (1 to 2) the one before and at most dtMax */
+    /** growing steps: dt is the first one, each next one at most `growth` times (1 to 2) the one before and at most dtMax. dtMax is required when a load or boundary value depends on time; a change shorter
+     * than a step is not seen, as with constant steps */
     growth?: number; dtMax?: number };
   /** conductivity per direction or against temperature: law of each cell, -1 = the isotropic value in `k` */
   conductivity?: { cell: Int32Array; laws: ConductivityLaw[] };
@@ -331,9 +332,9 @@ function reading(m: Mesh, S: Sys, r: HeatResponse): (T: Float64Array) => number 
 }
 
 /** Loads and boundary values that depend on time, each at up to 24 places. */
-function timeLoads(m: Mesh, p: HeatProblem): Array<{ name: string; g: Array<(t: number) => number> }> {
-  const out: Array<{ name: string; g: Array<(t: number) => number> }> = [];
-  const add = (v: FieldValue, name: string, conn: Int32Array, k: number, list: number[]): void => {
+function timeLoads(m: Mesh, p: HeatProblem): Array<{ name: string; temperature: boolean; g: Array<(t: number) => number> }> {
+  const out: ReturnType<typeof timeLoads> = [];
+  const add = (v: FieldValue, name: string, conn: Int32Array, k: number, list: number[], temperature = true): void => {
     if (!dependsOnTime(v) || !list.length) return;
     const step = Math.max(1, list.length / 24), g: Array<(t: number) => number> = [];
     for (let s = 0; s < list.length; s += step) {
@@ -341,15 +342,15 @@ function timeLoads(m: Mesh, p: HeatProblem): Array<{ name: string; g: Array<(t: 
       for (let a = 0; a < k; a++) for (let d = 0; d < m.dim; d++) x[d]! += m.nodes[m.dim * conn[k * e + a]! + d]! / k;
       g.push((t) => evalField(v, x, t));
     }
-    out.push({ name, g });
+    out.push({ name, temperature, g });
   };
   const cells = (mask: Uint8Array): number[] => Array.from(mask.keys()).filter((c) => mask[c]), kc = NPC[m.cells.type], kf = NPC[m.facets.type];
-  for (const s of p.sources ?? []) add(s.Q, 'a volume source', m.cells.conn, kc, cells(s.mask));
+  for (const s of p.sources ?? []) add(s.Q, 'a volume source', m.cells.conn, kc, cells(s.mask), false);
   for (const s of p.exchange ?? []) add(s.T_ext, 'the outer value of an exchange per volume', m.cells.conn, kc, cells(s.mask));
   for (const b of p.bcs) {
     if (b.type === 'insulation') continue;
     const [v, what] = b.type === 'heat-flux' ? [b.q, 'the flux'] : b.type === 'convection' ? [b.T_ext, 'the outer value'] : b.type === 'radiation' ? [b.T_amb, 'the outer value'] : [b.T, 'the given value'];
-    if (dependsOnTime(v)) add(v, `${what} on ${b.select.join(', ')}`, m.facets.conn, kf, facetsOn(m, b.select));
+    if (dependsOnTime(v)) add(v, `${what} on ${b.select.join(', ')}`, m.facets.conn, kf, facetsOn(m, b.select), b.type !== 'heat-flux');
   }
   return out;
 }
@@ -450,12 +451,6 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const grid = tr.growth !== undefined ? growingSteps(tr.t0, tr.t1, tr.dt, tr.growth, tr.dtMax ?? Infinity, tr.save ?? []) : null;
     const nSteps = grid ? grid.length - 1 : Math.round((tr.t1 - tr.t0) / tr.dt);
     if (!grid && Math.abs(nSteps * tr.dt - (tr.t1 - tr.t0)) > 1e-9 * Math.abs(tr.t1 - tr.t0)) throw new Error('heat: (stop - start) / dt must be an integer');
-    if (grid) {
-      const loads = timeLoads(m, p), inner = (tr.save ?? []).some((t) => t > tr.t0 && t < tr.t1 && Math.abs(t - tr.t1) > 1e-9 * (tr.t1 - tr.t0));
-      if (loads.length && tr.dtMax === undefined && !inner) throw new Error(`heat: growing time steps can pass over a change of ${loads[0]!.name}, which depends on time. Either set dtMax, the longest step, well below the shortest change, or give output times where it changes: the steps land on every output time`);
-      for (const l of loads) { const e = loadError(grid, l.g, method); if (e.share > LOAD_LIMIT) notes.push(`warning: growing time steps do not follow ${l.name}: up to t = ${Number(e.at.toPrecision(4))} s its integral over time is off by ${Number((100 * e.share).toPrecision(2))} % of its change. The temperature can be wrong by about as much. Lower dtMax, or give output times where it changes`); }
-      if (tr.dtMax === undefined && p.response?.length) notes.push(`growing time steps without dtMax: the longest step is ${Number(Math.max(...grid.slice(1).map((v, i) => v - grid[i]!)).toPrecision(3))} s, so the times to reach a level can come out late or early. Set dtMax to a small part of these times`);
-    }
     const saveSteps = grid ? new Set(tr.save ? tr.save.map((t) => grid.reduce((b, v, i) => (Math.abs(v - t) < Math.abs(grid[b]! - t) ? i : b), 0)) : grid.map((_, i) => i))
       : new Set((tr.save ?? Array.from({ length: nSteps + 1 }, (_, i) => tr.t0 + i * tr.dt)).map((t) => {
       const s = Math.round((t - tr.t0) / tr.dt);
@@ -465,6 +460,13 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const x = new Float64Array(m.dim);
     T = tr.T0 instanceof Float64Array ? Float64Array.from(tr.T0)
       : Float64Array.from({ length: n }, (_, i) => { for (let d = 0; d < m.dim; d++) x[d] = m.nodes[m.dim * i + d]!; return evalField(tr.T0 as FieldValue, x, tr.t0); });
+    if (grid) {
+      const loads = timeLoads(m, p);
+      if (loads.length && tr.dtMax === undefined) throw new Error(`heat: growing time steps can pass over a change of ${loads[0]!.name}, which depends on time. Set dtMax, the longest step; it has to be shorter than the shortest change of the load`);
+      const start = T[Math.max(0, S.active.indexOf(1))]!;
+      for (const l of loads) { const e = loadError(grid, l.g, l.temperature ? start : 0, method); if (e.share > LOAD_LIMIT) notes.push(`warning: growing time steps do not follow ${l.name}: they miss about ${Number(Math.min(100, 100 * e.share).toPrecision(2))} % of it, most in the step to t = ${Number(e.at.toPrecision(4))} s. Lower dtMax`); }
+      if (tr.dtMax === undefined && p.response?.length) notes.push(`growing time steps without dtMax: the longest step is ${Number(Math.max(...grid.slice(1).map((v, i) => v - grid[i]!)).toPrecision(3))} s, so the times to reach a level can come out late or early. Set dtMax to a small part of these times`);
+    }
     let Tm1 = T.slice();
     const out: number[] = [];
     const push = (step: number, t: number) => { if (saveSteps.has(step)) { fields.push({ name: 'T', unit: 'K', space, components: 1, data: T.slice(), step: out.length }); out.push(t); } };

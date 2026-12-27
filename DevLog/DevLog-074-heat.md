@@ -150,3 +150,12 @@ Threshold 1 %, measured on seven loads (switch, two pulses, ramp, exponential, 2
 All runs below the threshold were within 0.5 %. The warning is on the cautious side for short pulses. Not seen: a change shorter than 1/4000 of the run and an eighth of a step, or one between the 24 places. Constant steps are not checked; they can miss a pulse as before.
 
 Smaller: note when growing steps have no `dtMax` and a rise time is asked for; `P_error` is 0 with a note when all powers are round-off (below 1e-13 of the terms they are made of); note when `conductivityOfT` finds one library value; a conductivity of 0 along an axis names the domain when the matrix cannot be solved; bound on the overshoot in the test of the cold wall (below 0.2 of the step on 10 cells).
+
+## 5. Second round of the audit (2026-12-27 00:38 PST): replaces the rule and the measure of section 4
+
+Two cases stayed silent: a small pulsed spot between the 24 places (121 K instead of 43 K, with output times but no dtMax), and opposite pulses inside one step.
+
+- Rule: `growth` with a load, boundary value or surface value that depends on time always needs `dtMax`. Output times no longer count. The same holds for moisture, which uses the same code. No shipped model or case is affected: the one that uses growth has constant loads.
+- Warning: the larger of two shares, both of the whole load (for a temperature: its distance from the start value). First the sum over the steps of the integral of |load - straight line between the ends of the step|, so that opposite pulses add up; second the difference of the time integrals as before. A change of 0.1 % of a large load no longer warns.
+- Threshold unchanged at 1 %. On nine loads with five values of dtMax the largest temperature error without a warning is 0.42 %. For short pulses the warning comes early (5 % for an error of 0.2 %).
+- Still not seen by the warning: a spot between the 24 places, a change shorter than its sampling. The rule carries the safety, as the constant `dt` does: a change shorter than a step is not seen. The descriptions of the settings say so.
