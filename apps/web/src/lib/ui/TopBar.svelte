@@ -8,14 +8,14 @@
 	import { resolve } from '$app/paths';
 	import { DEFAULT_SIM, HEROES, playOf } from '../sims';
 	import Brand from './Brand.svelte';
-	import GitHubMark from './GitHubMark.svelte';
-	let { page, sim, line = '', edits, children }: { page: 'examples' | 'workbench' | 'play' | 'materials'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
+	let { page, sim, line = '', edits, children }: { page: 'examples' | 'workbench' | 'play' | 'materials' | 'about'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
 	const same = $derived(sim ? playOf(sim) : null);
 	const play = $derived(same ?? { sim: HEROES[0] ?? DEFAULT_SIM, query: '' });
 	const links = $derived([
 		{ id: 'workbench', label: 'Workbench', href: `${resolve('/workbench')}?sim=${encodeURIComponent(sim ?? DEFAULT_SIM)}`, tip: page === 'play' && sim ? 'Open this model in the workbench' : 'Build, solve and edit a model' },
 		{ id: 'play', label: 'Play', href: `${resolve('/play/[sim]', { sim: play.sim })}${play.query}`, tip: page === 'workbench' ? (same ? 'Open this model in Play, with sliders and handles' : `This model has no Play view: opens another one (${HEROES.length} have it)`) : 'Models with sliders and handles' },
 		{ id: 'materials', label: 'Materials', href: resolve('/materials'), tip: 'Published material properties with their sources' },
+		{ id: 'about', label: 'About', href: resolve('/about'), tip: 'What this is, version and source code' },
 	]);
 	/** the link of the open page does nothing on a plain click: a reload would drop the visitor's changes. Without an open
 	 *  model (a real-time panel, a page of the materials) it leads to another page and works as a link */
@@ -35,7 +35,6 @@
 	{#if children}<div class="tools">{@render children()}</div>{:else}<span class="line dim">{line}</span>{/if}
 	<nav aria-label="Site">
 		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => (here(e, l.id) ? e.preventDefault() : take(e, l.id, l.href))} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
-		<a class="btn" href="https://github.com/jwt625/applied-multiphysics" rel="noopener" aria-label="GitHub" data-tip="GitHub: source (GPL-3.0-or-later)"><GitHubMark /></a>
 	</nav>
 </header>
 

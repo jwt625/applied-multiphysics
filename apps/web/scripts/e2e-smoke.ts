@@ -5,7 +5,7 @@
 //   landing   card count = the library count of the app's own catalog.ts and sims.ts modules (hidden analogs left out);
 //             a search narrows the cards to the catalog matches; no console errors. Text typed into the search of the
 //             landing and of the materials list while the page's scripts are held back counts once they run.
-//   controls  the GitHub link of the landing and Materials headers is the mark with its name; Compute opens the Progress
+//   controls  the headers of the landing, Materials and About fit with their About link; About shows version and GitHub link; Compute opens the Progress
 //             tab at once (on a phone the panel too, on a wide screen also a hidden one), a tab picked or a panel hidden
 //             while it runs stays so, nothing switches at the end, and every step then reads done.
 //   panels    an unknown model id says so; the Agent button and a close button of the materials list on a phone; edits
@@ -459,13 +459,15 @@ async function checkControls(b: Browser) {
 	const solved = () => page.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 60000 * TS });
 	const compute = () => page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
 	try {
-		for (const w of [1440, 390, 360]) for (const route of ['/', '/materials']) {
+		for (const w of [1440, 390, 360]) for (const route of ['/', '/materials', '/about']) {
 			await page.setViewportSize({ width: w, height: 900 });
 			await page.goto(origin + route, { waitUntil: 'load', timeout: 60000 * TS });
+			const nav = page.locator('header nav a'), box = await nav.filter({ hasText: /^About$/ }).boundingBox(), next = await nav.first().boundingBox();
+			if (!box || !next || box.y !== next.y || box.x + box.width > w) fails.push(`${route} at ${w}: About link ${JSON.stringify(box)}, first link ${JSON.stringify(next)}`);
+			if (route !== '/about') continue;
 			const link = page.getByRole('link', { name: 'GitHub', exact: true });
-			const box = await link.boundingBox(), next = await page.locator('header nav a').first().boundingBox();
-			if (!box || !next || !(await link.locator('svg').count()) || (await link.textContent())?.trim()) fails.push(`${route} at ${w}: no GitHub mark`);
-			else if (box.height !== next.height || box.x + box.width > w) fails.push(`${route} at ${w}: GitHub button ${JSON.stringify(box)}, its neighbour is ${next.height} high`);
+			if (!(await link.isVisible()) || !(await link.locator('svg').count())) fails.push(`${route} at ${w}: no GitHub link with its mark`);
+			if (!/^Version \d+\.\d+\.\d+/.test((await page.locator('main .meta').textContent())?.trim() ?? '')) fails.push(`${route} at ${w}: no version`);
 		}
 		for (const w of [1440, 390]) {
 			await page.setViewportSize({ width: w, height: 900 });

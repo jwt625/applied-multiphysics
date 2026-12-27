@@ -68,8 +68,8 @@ const get = async (p: string) => { const r = await fetch(origin + p, { redirect:
 		if (cs !== "connect-src 'self' https://api.anthropic.com https://api.deepseek.com") conn.push(`${f.slice(site.length)}: ${cs}`);
 		const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
 		const hashes = scripts.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`);
-		// the attribution page and the not-found page are plain HTML without a script
-		if (!meta || (!scripts.length && !/\/materials\/(sources|404)\.html$/.test(f)) || hashes.some((h) => !meta.includes(h))) bad.push(f.slice(site.length));
+		// the attribution page, the not-found page and the About page are plain HTML without a script
+		if (!meta || (!scripts.length && !/\/(materials\/(sources|404)|about)\.html$/.test(f)) || hashes.some((h) => !meta.includes(h))) bad.push(f.slice(site.length));
 	}
 	check(`CSP meta hash matches the inline bootstrap (${pages.length} pages)`, pages.length >= 10 && bad.length === 0, bad);
 	check(`CSP meta connect-src = 'self' + anthropic + deepseek (${pages.length} pages)`, pages.length >= 10 && conn.length === 0, conn.slice(0, 3));
