@@ -405,6 +405,9 @@
    "step | function at line 75 | integers",
    "problemDigest.nModes, problemDigest.shiftHz | solveAcousticModes | hashed for this run only"
   ],
+  "packages/physics/src/common/bloch-split.ts": [
+   "length | constructor | integers"
+  ],
   "packages/physics/src/common/determined.ts": [
    "count | bodiesOf | integers",
    "length | requireSupports | options of a call"
@@ -489,6 +492,9 @@
    "dof, nnz | solveElasticAxisym | integers",
    "iterations, residual | solveElasticAxisym | copied at once into the record around it",
    "detail.dof | solveElasticAxisym | integers"
+  ],
+  "packages/physics/src/elastic/bloch.ts": [
+   "length | solveElasticBloch | integers"
   ],
   "packages/physics/src/elastic/index.ts": [
    "n, nnz | blockPattern | integers",

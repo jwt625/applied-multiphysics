@@ -7,6 +7,9 @@
 // Modes at 0 Hz: the motions without strain that the supports leave free and that repeat with the factor of the
 // wavevector (shifts, and the turn about the axis of a bar) are found from the geometry, not from a small eigenvalue:
 // the slowest bending waves of a thin beam lie many decades below the other modes.
+// Cyclic symmetry (lane wave-machine, 2026-12-27): one sector of a body that repeats N times about an axis, R the turn by
+// 2 pi / N: u(R x) = R u(x) exp(-j m 2 pi / N). The unknowns on side B are its components along the turned axes; in them the
+// two sides differ by the phase alone, and the rest is the reduction of a cell repeated along a line.
 
 import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Mesh, Solution, StudyNode } from '@amp/spec/types';
@@ -17,6 +20,7 @@ import { eigenCheckNote, rigidModeResiduals } from '../common/eigen.ts';
 import { LOSSY, freeMotions, hertz, ritz, roundUp } from '../common/rigid.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solution.ts';
 import { BlochReduction, ModeFollower, PeriodicNodes, bandPath, pathReasons, cdotc, clusterVectors, embedValues, embedding, hermitianEigen, hermitianMul, type CVec, type Embedding } from '../common/bloch.ts';
+import { SideSplit } from '../common/bloch-split.ts';
 import { dofPattern, isoD, solidConstraints, voigtSize, type SolidModel } from '../coupled/assemble.ts';
 import { turnMatrix, turnVector, type NodeFrames } from '../coupled/frames.ts';
 import { lawOf } from './crystal.ts';
@@ -25,7 +29,7 @@ import { assembleSolid, solidDofMap, solidLambdaScale, strainEnergies } from './
 
 export const ELASTIC_BLOCH_NORMALIZATION = 'int rho |u|^2 dV = 1 over one cell (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; time convention exp(+j omega t), u(x + a) = u(x) exp(-j k.a)';
 
-export interface SolidPeriodic { id: string; select: string[]; /** k.a / (2 pi) along this pair */ k?: number }
+export interface SolidPeriodic { id: string; select: string[]; /** k.a / (2 pi) along this pair */ k?: number; /** azimuthal number; the two sides are then turned about an axis */ m?: number }
 /** Path of a bands study: k in units of the reciprocal vectors of the periodic conditions, in their order. */
 export interface SolidPath { kPath: Array<{ label: string; k: number[] }>; interpolate: number }
 
@@ -36,6 +40,8 @@ export interface BlochProblem extends ElasticProblem {
   /** absent: one wavevector, from the `k` of the conditions */
   path?: SolidPath;
   shiftHz?: number | null;
+  /** factor the inside of the cell once for all wavevectors (bloch-split.ts); absent: large 3D cells */
+  split?: boolean;
   signal?: AbortSignal;
   progress?: (stage: string, frac: number, msg?: string) => void;
 }
@@ -52,12 +58,17 @@ export interface SolidBands {
   follow: number[][];
   lattice: { a: number[][]; b: number[][] };
   fieldSteps: Array<{ step: number; label: string; k: number; band: number }>;
+  /** a sector: `centre` of the axis (along z), `sectors` in the full turn, azimuthal number m; k, lattice and distance then count sectors, not metres */
+  turn?: { centre: [number, number]; sectors: number; m: number };
 }
 export type BlochSolution = Solution & { detail: { vecs: CVec[][]; residual: number[][]; orthogonality: number; weakestShare: number } };
 
 /** What a periodic body cannot be; the same sentences for readiness and run. */
-export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown }): string[] {
+export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown; sector?: boolean; crystal?: boolean }): string[] {
   const out: string[] = [];
+  if (o.sector && o.periodic > 1) out.push('a sector with an azimuthal number m takes no further periodic condition');
+  if (o.sector && o.study === 'bands') out.push('a sector with an azimuthal number m has whole numbers m and no path; use an eigen study and sweep m');
+  if (o.sector && o.crystal) out.push('a material with a stiffness tensor keeps its direction from sector to sector, so the body does not repeat about the axis; use E and nu, or the whole body');
   if (o.periodic && o.axisym) out.push('periodic conditions are not supported in an axisymmetric model');
   if (o.periodic && o.study !== 'eigen' && o.study !== 'bands') out.push(`periodic conditions of a solid are used by eigen and bands studies; a ${o.study} study would ignore them`);
   if (!o.periodic && o.study === 'bands') out.push('a bands study needs a cell with one or more periodic conditions');
@@ -97,6 +108,30 @@ function motionsAt(free: readonly Float64Array[], dim: number, pm: PeriodicNodes
 }
 
 /**
+ * Local axes of the nodes on the sides of a sector: side B gets those of side A, turned. Supports must be alike on both
+ * sides. On the axis u = R u exp(-j m w) leaves the displacement along it free for m = 0 and nothing for |m| > 1.
+ */
+function sectorFrames(pm: PeriodicNodes, pairs: ReadonlyArray<readonly [number, number]>, dim: number, fixed: Uint8Array, frames: NodeFrames): void {
+  const T = pm.turn!, R = dim === 3 ? [T.cos, -T.sin, 0, T.sin, T.cos, 0, 0, 0, 1] : [T.cos, -T.sin, T.sin, T.cos];
+  const unit = Float64Array.from({ length: dim * dim }, (_, i) => (i % (dim + 1) ? 0 : 1));
+  // projector on the held directions of a node, in the coordinates
+  const held = (v: number, Q: Float64Array) => { const H = new Float64Array(dim * dim); for (let j = 0; j < dim; j++) if (fixed[dim * v + j]) for (let a = 0; a < dim; a++) for (let b = 0; b < dim; b++) H[dim * a + b]! += Q[dim * a + j]! * Q[dim * b + j]!; return H; };
+  for (const [a, b] of pairs) {
+    const Qa = frames.get(a) ?? unit, Hb = held(b, frames.get(b) ?? unit), Q = new Float64Array(dim * dim);
+    for (let i = 0; i < dim; i++) for (let j = 0; j < dim; j++) { let s = 0; for (let k = 0; k < dim; k++) s += R[dim * i + k]! * Qa[dim * k + j]!; Q[dim * i + j] = s; }
+    for (let j = 0; j < dim; j++) fixed[dim * b + j] = fixed[dim * a + j]!;
+    if (held(b, Q).some((h, i) => Math.abs(h - Hb[i]!) > 1e-9)) throw new Error('elastic: the supports on the two sides of the sector differ (a direction held on one side must be held on the other, turned with the sector)');
+    frames.set(b, Q);
+  }
+  if (!T.axis.length) return;
+  if (Math.abs(T.m) === 1) throw new Error('elastic: a sector that reaches the axis is not supported for m = 1 and -1, where the axis moves on a circle; leave a small hole at the axis, or solve the whole body');
+  for (const v of T.axis) {
+    if (frames.has(v)) throw new Error('elastic: a roller at an angle on the axis of a sector is not supported');
+    fixed[dim * v] = 1; fixed[dim * v + 1] = 1; if (T.m) for (let d = 2; d < dim; d++) fixed[dim * v + d] = 1;
+  }
+}
+
+/**
  * A wavevector with the same motions without strain as `k`, at which the others are far from being one: the phase of a
  * long wave differs so little from 1 that rounding would hide it. Components alike in size keep their ratio.
  */
@@ -105,6 +140,8 @@ function apart(k: readonly number[]): number[] {
   return d.map((t) => { if (!t) return 0; const big = Math.max(...d.map(Math.abs).filter((v) => v <= 100 * Math.abs(t))); return big < 0.05 ? (t * 0.05) / big : t; });
 }
 
+/** Unknowns of a 3D cell above which its inside is factored once for all wavevectors, and of its periodic sides up to which that pays. */
+const SPLIT_FROM = 12000, SPLIT_SIDES = 3000;
 /** Largest difference (share of the frequency) of two searches up to which a frequency counts as known. */
 const KNOWN = 0.01;
 /** Rounding of the matrix over an eigenvalue from which the two searches can agree on a wrong value (against plate theory: off by up to 0.06 % below it, 1 % and more above, with a difference between them of 0.04 %). */
@@ -113,7 +150,7 @@ const BLIND = 1e12;
 export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution> {
   const timer = new StageTimer(), m: Mesh = p.mesh, dim = m.dim, nn = nNodes(m), nc = nCells(m), model = p.model as SolidModel;
   const what = p.path ? 'bands' : 'eigen';
-  const bad = periodicReasons({ study: what, axisym: !!m.axisym || model === 'axisym', periodic: p.periodic.length });
+  const bad = periodicReasons({ study: what, axisym: !!m.axisym || model === 'axisym', periodic: p.periodic.length, sector: p.periodic.some((c) => c.m !== undefined), crystal: !!p.crystal });
   if (bad.length) throw new Error(`elastic: ${bad.join('; ')}`);
   if ((dim === 3) !== (model === '3d')) throw new Error(`elastic: model ${model} on a ${dim}D mesh`);
   const mask = solidMask(p);
@@ -125,9 +162,10 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const K = new Float64Array(pat.nnz), M = new Float64Array(pat.nnz);
   assembleSolid({ mesh: m, model, mask, D, rho: p.rho, uDof: dm.map, pat, K, M });
   const frames: NodeFrames = new Map(), { fixed } = solidConstraints(m, model, p.bcs, frames);
-  const pm = new PeriodicNodes(m, p.periodic.map((c) => ({ id: c.id, facets: facetsOn(m, c.select), ...(c.k !== undefined ? { k: c.k } : {}) })));
+  const pm = new PeriodicNodes(m, p.periodic.map((c) => ({ id: c.id, facets: facetsOn(m, c.select), ...(c.k !== undefined ? { k: c.k } : {}), ...(c.m !== undefined ? { m: c.m } : {}) }))), turn = pm.turn;
+  if (turn) sectorFrames(pm, Array.from({ length: nn }, (_, v) => v).flatMap((v): Array<[number, number]> => { const r = pm.root[v]!; return r === v ? [] : pm.T[dim * v]! > 0 ? [[r, v]] : [[v, r]]; }), dim, fixed, frames);
   if (frames.size) {
-    for (let v = 0; v < nn; v++) { const a = frames.get(v), b = frames.get(pm.root[v]!); if (!!a !== !!b || a?.some((t, i) => Math.abs(t - b![i]!) > 1e-9)) throw new Error('elastic: a roller at an angle meets only one of two periodic sides; give both sides the same supports'); }
+    if (!turn) for (let v = 0; v < nn; v++) { const a = frames.get(v), b = frames.get(pm.root[v]!); if (!!a !== !!b || a?.some((t, i) => Math.abs(t - b![i]!) > 1e-9)) throw new Error('elastic: a roller at an angle meets only one of two periodic sides; give both sides the same supports'); }
     turnMatrix(frames, pat, K, dim); turnMatrix(frames, pat, M, dim);
   }
   const held = Uint8Array.from(fixed, (f, i) => (f || !active[Math.floor(i / dim)] ? 1 : 0));
@@ -148,6 +186,15 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const follower = new ModeFollower(red.pat, M0, rootX, dim);
   let ortho = 0, applications = 0, factor = '', zeroRes = 0;
   const seen = new Set<string>();
+  let split: SideSplit | null = null;
+  if (p.split ?? (dim === 3 && !near && red.n > SPLIT_FROM && SideSplit.sides(red) <= SPLIT_SIDES)) {
+    if (near) throw new Error('elastic: internal: the split solver needs a shift below the spectrum');
+    timer.start('factor');
+    const A = K.slice();
+    for (let q = 0; q < A.length; q++) A[q] = A[q]! - sigma * M[q]!;
+    split = new SideSplit(red, pat, A);
+    timer.stop('factor');
+  }
   /** Modes in the span of `xs` without the motions `still`, eigenvalues from the strain energy, in rising order. */
   const strained = (xs: readonly CVec[], still: readonly CVec[], ph: CVec, Mk: CVec): Array<{ l: number; x: CVec }> => {
     const n = red.n, em = (emb.current ??= embedding(red.pat)), Me = embedValues(em, Mk);
@@ -175,12 +222,12 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
     checkAbort(p.signal);
     p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`);
     timer.start('solve');
-    const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph);
-    const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma, want: nb, kPsd: true, emb, ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
+    const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph), solve = split?.at(ph);
+    const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma, want: nb, kPsd: true, emb, ...(solve ? { solve } : {}), ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
     let e = search();
     applications += e.applications; factor = e.factor;
     // at 0 Hz: modes whose energy lies in the motions without strain
-    const still = motionsAt(free, dim, pm, red, pm.phases(pm.kFromReduced(apart(path.k[ki]!))), Mk), Ms = still.map((v) => hermitianMul(red.pat, Mk, v));
+    const still = motionsAt(free, dim, pm, red, pm.phases(pm.kFromReduced(turn ? path.k[ki]! : apart(path.k[ki]!))), Mk), Ms = still.map((v) => hermitianMul(red.pat, Mk, v));
     const isStill = (x: CVec) => { let s = 0; for (const y of Ms) { const [a, b] = cdotc(y, x); s += a * a + b * b; } return s > 0.5; };
     let zero = e.vecs.map(isStill), lam = e.lambda.map((l, i) => (zero[i] ? 0 : l));
     // long bending waves: rounding of the matrix is no longer small against the eigenvalue. The frequency then comes from
@@ -193,7 +240,7 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
       const all2 = [...e2.vecs.flatMap((x, i) => (zero2[i] ? [{ ...FRESH, l: 0, x }] : [])), ...two].sort((a, b) => a.l - b.l), nz = zero2.filter((z) => z).length;
       const far = two.map((t, i) => (one[i] ? Math.abs(Math.sqrt(one[i]!.l / t.l) - 1) : 1)), blind = two.map((t) => rounded > BLIND * t.l), place = (ok: (i: number) => boolean) => two.flatMap((_, i) => (ok(i) ? [nz + i + 1] : [])).join(', ');
       const lost = place((i) => far[i]! > KNOWN || blind[i]!), rough = place((i) => far[i]! > 1e-3 && far[i]! <= KNOWN && !blind[i]!);
-      const where = `at k = (${path.k[ki]!.join(', ')}), in units of the reciprocal vectors,`;
+      const where = turn ? `with m = ${turn.m}` : `at k = (${path.k[ki]!.join(', ')}), in units of the reciprocal vectors,`;
       if (lost) say(`elastic: ${where} the frequency of mode ${lost} is not resolved: the wave is so long that rounding hides what resists it. The value shown is the best estimate and can be wrong; it is not 0 Hz. Use a larger wavevector: far below the first bending mode the frequency goes with its square`);
       if (rough) say(`elastic: ${where} rounding limits the frequency of mode ${rough}: two independent searches differ by ${roundUp(100 * Math.max(...far.filter((v, i) => v <= KNOWN && !blind[i])))} %`);
       e = { ...e2, vecs: all2.map((t) => t.x) }; lam = all2.map((t) => t.l); zero = lam.map((l) => l === 0);
@@ -210,7 +257,8 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
     for (let i = 0; i < MX.length; i++) for (let j = 0; j < i; j++) ortho = Math.max(ortho, Math.hypot(...cdotc(e.vecs[i]!, MX[j]!)));
     follower.add(kVec[ki]!, e.vecs, lam);
     fk.forEach((v, b) => { scalars[p.path ? `f_${b}_${ki}` : `f_${b}`] = { ...FRESH, value: v, unit: 'Hz' }; });
-    if (!p.path) axes.forEach((x, d) => { scalars[`k${x}`] = { ...FRESH, value: kVec[ki]![d]!, unit: '1/m' }; });
+    if (turn) scalars.m = { ...FRESH, value: turn.m, unit: '1' };
+    else if (!p.path) axes.forEach((x, d) => { scalars[`k${x}`] = { ...FRESH, value: kVec[ki]![d]!, unit: '1/m' }; });
     // shapes at every named point of the path
     const label = path.label[ki], key = path.k[ki]!.map((v) => v.toFixed(12)).join(',');
     if (label !== null && label !== undefined && !seen.has(key)) {
@@ -241,18 +289,19 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   for (let i = 1; i < kVec.length; i++) distance.push(distance[i - 1]! + Math.hypot(...kVec[i]!.map((v, d) => v - kVec[i - 1]![d]!)));
   const bands: SolidBands = {
     labels: path.label.flatMap((l, index) => (l === null ? [] : [{ index, label: l }])), k: kVec, kReduced: path.k, distance, f, follow: follower.at, lattice: { a: pm.lattice, b: pm.reciprocal() }, fieldSteps,
+    ...(turn ? { turn: { ...FRESH, centre: turn.centre, sectors: turn.sectors, m: turn.m } } : {}),
   };
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { ...FRESH, module: 'elastic-bloch', model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, k: path.k, bcs: p.bcs.map((b) => b.type), mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: Float64Array.from(stepF), unit: 'Hz' }, scalars,
-    stats: { ...FRESH, dof: red.n, nnz: red.pat.nnz, iterations: applications, residual: zeroRes, solver: `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${factor} (supernodal)` },
+    stats: { ...FRESH, dof: red.n, nnz: red.pat.nnz, iterations: applications, residual: zeroRes, solver: `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${factor}${split ? '' : ' (supernodal)'}` },
     timer,
   });
   attachMesh(sol, m);
   const loads = p.bcs.filter((b) => b.type === 'traction' || b.type === 'pressure').length;
   if (loads) notes.push(`elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)`);
   const at = (k: readonly number[]) => k.map((v) => v.toPrecision(6)).join(', ');
-  notes.push(p.path ? `bands: ${kVec.length} wavevectors, ${nb} bands in rising frequency; shapes at the named points of the path, in its order` : `eigen: ${nb} modes at the wavevector (${at(kVec[0]!)}) 1/m`);
+  notes.push(p.path ? `bands: ${kVec.length} wavevectors, ${nb} bands in rising frequency; shapes at the named points of the path, in its order` : turn ? `eigen: ${nb} modes with azimuthal number ${turn.m} of a body of ${turn.sectors} sectors about the axis through (${at(turn.centre)}) m` : `eigen: ${nb} modes at the wavevector (${at(kVec[0]!)}) 1/m`);
   const lost = p.path ? follower.at.at(-1)!.filter((j) => j < 0).length : 0;
   if (lost) notes.push(`bands: ${lost} of the ${nb} modes of the first wavevector could not be followed to the end of the path (they leave the ${nb} lowest, or change shape by more than half between two points); more bands or more points follow them further`);
   withNotes(sol, notes);

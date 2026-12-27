@@ -23,3 +23,8 @@ Nodes on the axis meet both sides: u = R u exp(-j m alpha) there, which leaves o
 Such pieces now meet at their ends only, but only when the first attempt is inconsistent. Applied always, the rule gives slightly
 different meshes for 15 models of the library (rings, rods, pipes, coils: circles that several features share), which carry a few false points today
 without harm. Mesh hashes over the library: 274 studies, all identical. Three tests, each stopped before the change.
+
+2026-12-27 14:27 PST: cyclic condition done (item 3, 4). The sector equals the whole ring on the same mesh to 1e-7 for every m (2D, 5 sectors; 3D, 4 sectors);
+thin ring against the closed form below 2e-3 (m = 2, 3); disc at m = 0 against the zero of J2 below 1e-4; m and -m agree. Larger 3D cells eliminate the
+inside once and keep a dense matrix on the periodic sides; equal to the whole factor to 1e-8. The completeness check does not run in that case.
+`pnpm check` 0; geom 61, mesh 36, spec 66, physics 483, web 297 pass (one list entry for whole-number records added after the first run); mesh hashes of the library unchanged; daily regression: all sets the same.

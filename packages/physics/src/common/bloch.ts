@@ -10,7 +10,7 @@
 
 import type { Mesh } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
-import { pairPeriodicNodes, pairPeriodicFaces } from '@amp/mesh';
+import { pairPeriodicNodes, pairPeriodicFaces, pairTurnedFaces, type SideTurn } from '@amp/mesh';
 import { shiftInvertEigen, type EigenCheck, type EigenResult } from './eigen.ts';
 import { matrixError, rounding } from './rigid.ts';
 import type { Csr } from './scalar.ts';
@@ -19,7 +19,7 @@ export interface CVec { re: Float64Array; im: Float64Array }
 
 export type V2 = [number, number];
 
-export interface PeriodicCondition { id: string; facets: number[]; /** reduced Bloch component k.a / (2 pi) for eigen studies / sources */ k?: number }
+export interface PeriodicCondition { id: string; facets: number[]; /** reduced Bloch component k.a / (2 pi) for eigen studies / sources */ k?: number; /** sector: azimuthal number, sides turned about an axis */ m?: number }
 
 /** Node classes of the periodic conditions and the lattice vectors (one per condition, in listed order). */
 export class PeriodicNodes {
@@ -33,6 +33,12 @@ export class PeriodicNodes {
   readonly kSetting: Array<number | undefined>;
   /** facets of all conditions (listed boundaries) */
   readonly facets: number[];
+  /**
+   * Cyclic symmetry: the only condition has sides turned about an axis. T and the lattice vector then count sectors
+   * along the first component, so that p = exp(-j m 2 pi / sectors) comes from the reduced wavevector m / sectors; the
+   * turn of a vector field is the solver's part (elastic/bloch.ts). `axis`: nodes on the axis, on both sides at once.
+   */
+  readonly turn: (SideTurn & { m: number; axis: number[] }) | null;
 
   constructor(mesh: Mesh, conds: PeriodicCondition[]) {
     const D = mesh.dim, nn = mesh.nodes.length / D;
@@ -40,7 +46,7 @@ export class PeriodicNodes {
     const parent = Int32Array.from({ length: nn }, (_, i) => i);
     const off = new Float64Array(D * nn);
     this.lattice = []; this.ids = []; this.kSetting = []; this.facets = [];
-    let span = 0;
+    let span = 0, turn: PeriodicNodes['turn'] = null;
     const find = (i: number): number => {
       // path compression with offset accumulation (iterative)
       const path: number[] = [];
@@ -56,6 +62,16 @@ export class PeriodicNodes {
     const offset = (n: number, r: number): number[] => Array.from({ length: D }, (_, c) => (r === n ? 0 : off[D * n + c]!));
     for (const c of conds) {
       const what = `periodic condition '${c.id}'`;
+      if (c.m !== undefined) {
+        if (conds.length > 1) throw new Error(`${what}: a sector with an azimuthal number m takes no further periodic condition`);
+        const r = D === 3 ? pairTurnedFaces(mesh, c.facets, what) : pairPeriodicNodes(mesh, c.facets, what, undefined, true);
+        const t = 'turn' in r ? r.turn : r.sides.turn!, N = t.sectors;
+        if (!Number.isInteger(c.m) || 2 * Math.abs(c.m) > N) throw new Error(`${what}: m = ${c.m}: with ${N} sectors the azimuthal number m is a whole number from 0 to ${Math.floor(N / 2)} (negative: the wave runs the other way); a wave with more periods has the same phase from sector to sector as one of these`);
+        turn = { ...FRESH, ...t, m: c.m, axis: r.axis ?? [] };
+        this.lattice.push(Array.from({ length: D }, (_, i) => (i ? 0 : 1))); this.ids.push(c.id); this.kSetting.push(c.m / N); this.facets.push(...c.facets);
+        r.a.forEach((a, q) => { const b = r.b[q]!, lo = Math.min(a, b), hi = Math.max(a, b); parent[hi] = lo; off[D * hi] = hi === b ? 1 : -1; });
+        continue;
+      }
       const pr = D === 3 ? pairPeriodicFaces(mesh, c.facets, what) : pairPeriodicNodes(mesh, c.facets, what);
       const d: number[] = Array.from(pr.d);
       this.lattice.push(d); this.ids.push(c.id); this.kSetting.push(c.k); this.facets.push(...c.facets);
@@ -74,6 +90,7 @@ export class PeriodicNodes {
         else { parent[ra] = rb; d.forEach((v, i) => { off[D * ra + i] = Tb[i]! - v - Ta[i]!; }); }
       }
     }
+    this.turn = turn;
     this.root = new Int32Array(nn);
     this.T = new Float64Array(D * nn);
     for (let i = 0; i < nn; i++) {
@@ -382,6 +399,8 @@ export interface HermitianInput {
   seed?: number;
   /** real embedding of `pat`, kept by the caller over many wavevectors */
   emb?: { current: Embedding | null };
+  /** solve with K - sigma M (bloch-split.ts) in place of a factor of the whole pencil */
+  solve?: (b: Float64Array, m: number) => Float64Array;
   signal?: AbortSignal;
 }
 export interface HermitianResult {
@@ -398,6 +417,7 @@ export interface HermitianResult {
   factor: string; applications: number;
 }
 
+const SPLIT = 'Cholesky of the inside of the cell, dense on its periodic sides';
 /** Imaginary part zero to rounding: the pencil is solved as a real one. */
 const isRealMatrix = (A: CVec): boolean => { for (let t = 0; t < A.im.length; t++) if (Math.abs(A.im[t]!) > 1e-13 * Math.abs(A.re[t]!) + 1e-300) return false; return true; };
 
@@ -412,7 +432,14 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
   let found: Array<{ lambda: number; x: CVec; rounded: number }> = [], unpaired = 0, e: EigenResult;
   if (isRealMatrix(K) && isRealMatrix(M)) {
     const nWant = Math.min(want + 2, n);
-    e = shiftInvertEigen({ ...opt, pat, K: K.re, M: M.re, nWant, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
+    const real = o.solve && ((b: Float64Array, m: number): Float64Array => {   // imaginary parts are zero
+      const B = new Float64Array(2 * n * m), out = new Float64Array(n * m);
+      for (let c = 0; c < m; c++) B.set(b.subarray(c * n, (c + 1) * n), 2 * c * n);
+      const x = o.solve!(B, m);
+      for (let c = 0; c < m; c++) out.set(x.subarray(2 * c * n, (2 * c + 1) * n), c * n);
+      return out;
+    });
+    e = shiftInvertEigen({ ...opt, ...(real ? { linearSolver: () => ({ solveMany: real, label: SPLIT }) } : {}), pat, K: K.re, M: M.re, nWant, blockSize: Math.min(4, n), maxBasis: Math.max(40, 3 * nWant + 8) });
     found = e.vecs.map((v, i) => ({ ...FRESH, lambda: e.lambda[i]!, x: { re: v, im: new Float64Array(n) }, rounded: rounding(pat, K.re, M.re, v) }));
   } else {
     const emb = o.emb?.current ?? embedding(pat);
@@ -420,7 +447,7 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
     const Ke = embedValues(emb, K), Me = embedValues(emb, M);
     for (let extra = 2; ; extra += 6) {
       const nWant = Math.min(2 * want + extra, 2 * n);
-      e = shiftInvertEigen({ ...opt, pat: emb.pat, K: Ke, M: Me, nWant, blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
+      e = shiftInvertEigen({ ...opt, ...(o.solve ? { linearSolver: () => ({ solveMany: o.solve!, label: SPLIT }) } : {}), pat: emb.pat, K: Ke, M: Me, nWant, blockSize: Math.min(4, 2 * n), maxBasis: Math.max(40, 3 * nWant + 8) });
       const L = e.lambda, r = e.vecs.map((v) => rounding(emb.pat, Ke, Me, v));
       found = []; unpaired = 0;
       for (let i = 0; i < L.length;) {
@@ -446,7 +473,7 @@ export function hermitianEigen(o: HermitianInput): HermitianResult {
     for (let k = 0; k < n; k++) { Kx.re[k]! -= lambda * Mx.re[k]!; Kx.im[k]! -= lambda * Mx.im[k]!; }
     return norm(Kx) / (size || 1);
   });
-  return { ...FRESH, lambda: found.map((f) => f.lambda), vecs: found.map((f) => f.x), residual, rounded: found.map((f) => f.rounded), check: e.stats.check, unpaired, factor: e.stats.factor, applications: e.stats.opApplications };
+  return { ...FRESH, lambda: found.map((f) => f.lambda), vecs: found.map((f) => f.x), residual, rounded: found.map((f) => f.rounded), check: o.solve ? { ...FRESH, status: 'skipped', reason: 'factor of the whole pencil not formed', intervals: [], attempts: 1, checkMs: 0 } : e.stats.check, unpaired, factor: o.solve ? SPLIT : e.stats.factor, applications: e.stats.opApplications };
 }
 
 // --------------------------------------------------------------------------------------------------- mode following

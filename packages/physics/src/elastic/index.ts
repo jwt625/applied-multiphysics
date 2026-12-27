@@ -579,8 +579,8 @@ export function refuseUnusedStiffness(ctx: RunContext): void {
 
 /** Periodic conditions of the solid, with the wavevector component of each. */
 const periodicOf = (ctx: RunContext): SolidPeriodic[] => bcsOf(ctx.spec, ctx.physicsId).filter((b) => b.type === 'periodic').map((b) => {
-  const k = (b.settings as { k?: unknown } | undefined)?.k;
-  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}) };
+  const { k, m } = (b.settings ?? {}) as { k?: unknown; m?: unknown };
+  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}), ...(m !== undefined ? { m: q(ctx.spec, m, `${b.id}.m`) } : {}) };
 });
 
 export const elasticModule: PhysicsModule = {
@@ -593,14 +593,15 @@ export const elasticModule: PhysicsModule = {
       const ok = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic']);
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
       // the study about to be solved; without one: a reason that holds for every study of the model
-      const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), periodic = (ph.bcs ?? []).filter((b) => b.type === 'periodic').length;
-      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }); });
+      const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), sides = (ph.bcs ?? []).filter((b) => b.type === 'periodic'), periodic = sides.length, sector = sides.some((b) => (b.settings as { m?: unknown } | undefined)?.m !== undefined);
+      const crystal = !!(ph.settings as { crystals?: unknown[] } | undefined)?.crystals?.length;
+      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, sector, crystal, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }); });
       if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },
   async run(ctx) {
-    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
+    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, sector: cells.some((c) => c.m !== undefined), path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
     if (reasons.length) throw new Error(`elastic: ${reasons.join('; ')}`);
     // eigen study -> solid modal analysis; axisymmetric mesh -> axisym solve (lane MT, DevLog-033); else unchanged
     const p = elasticProblemFromContext(ctx);
