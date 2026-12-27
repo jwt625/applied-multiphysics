@@ -665,7 +665,7 @@ assumptions:
 notes:
   - One round wire far from everything and an endless solid sheet agree with the exact values within 0.01 %.
   - "First departure from the plan: a mesh with 4 cells per skin depth was asked for the full coil and needs about 3 GB. It was solved on a coil of 80 turns only, where the step from 2 to 4 cells changes the ratio by less than 0.02 %."
-  - "Second departure: three trial solves before the setup was fixed used 2.6 to 3.0 GB, above the 2 GB allowed. They used a coil size and a frequency that are not compared here."
+  - "Second departure: three trial solves before the setup was fixed used 2.6 to 3.0 GB, above the 2 GB allowed; a fourth, larger one was stopped after about 2 minutes and its memory was not recorded. They used a coil size and a frequency that are not compared here."
   - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: Skin effect of one straight wire plus its loss in the field of the other turns is within the limit for two of nine values, both at 1 kHz. At 2 and 3 kHz it is 9 to 25 % too high, so there the result needs the field solution of all wires together.

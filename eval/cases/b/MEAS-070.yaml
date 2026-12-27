@@ -13,7 +13,7 @@ source:
   doi: 10.1016/j.compositesa.2020.105896
   open_access: true
   open_copy: {url: https://doi.org/10.1016/j.compositesa.2020.105896, licence: CC BY-NC 4.0 for the author version on HAL}
-  note: Curvature of a strip dried first and then kept at each humidity or in water; straight at 50 % humidity.
+  note: Curvature of a strip dried first and then kept at each humidity or in water. Taken as straight at 50 % humidity; the measured strip is slightly bent there (0.0035 1/mm).
 geometry:
   kind: analytic
   spec: {length_mm: 70, width_mm: 10, thickness_mm: 0.46, plies: "one along the strip, five across", note: text p.5}

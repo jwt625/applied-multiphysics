@@ -12,7 +12,7 @@ source:
   citation: S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9
   doi: 10.1088/1361-6668/ac04b9
   open_access: true
-  open_copy: {url: https://arxiv.org/abs/2101.07457, licence: no open licence found}
+  open_copy: {url: https://arxiv.org/abs/2101.07457, licence: no licence stated in the copy read; licence on the arXiv page not checked}
   note: Slots 30 um long; the ends are removed by the difference of two lengths.
 geometry:
   kind: analytic

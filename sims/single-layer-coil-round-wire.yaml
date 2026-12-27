@@ -137,7 +137,7 @@ studies:
 results:
   datasets:
     - {id: sol, type: solution, data: std}
-    - {id: across, type: cutline, data: sol, from: [D/2 - d/2, p/2], to: [D/2 + d/2, p/2], n: 200}
+    - {id: across, type: cutline, data: sol, from: [D/2 - 0.999*d/2, p/2], to: [D/2 + 0.999*d/2, p/2], n: 200}
   evaluations:
     - id: ev
       data: sol

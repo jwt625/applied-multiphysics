@@ -62,8 +62,9 @@
 	.plate { position: absolute; right: 3px; bottom: 3px; height: 20px; padding: 0 4px; display: inline-flex; align-items: center; background: rgba(13, 13, 13, 0.86); border: 1px solid var(--line); }
 	.nopv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--na); font-size: 11px; }
 	.ti { padding: 4px 6px 0; font-weight: 600; line-height: 16px; overflow: hidden; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-	.meta { margin-top: auto; display: flex; align-items: center; gap: 3px; min-height: 24px; padding: 3px 6px 5px; min-width: 0; white-space: nowrap; }
-	.dm { font: 10px var(--mono); color: var(--ink-3); flex: 0 0 auto; }
+	/* a long result with a long dimension (within limits, refined; axisym) goes over two lines on a narrow card */
+	.meta { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 24px; padding: 3px 6px 5px; min-width: 0; white-space: nowrap; }
+	.dm { font: 10px var(--mono); color: var(--ink-3); flex: 0 0 auto; margin-left: auto; }
 	.sp { flex: 1 1 auto; }
 	.tabs { position: absolute; left: 4px; top: 4px; display: flex; }
 	.tabs button { height: 16px; width: 18px; padding: 0; font: 10px var(--mono); background: rgba(13, 13, 13, 0.78); border: 1px solid var(--border); color: var(--ink-2); }

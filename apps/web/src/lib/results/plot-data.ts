@@ -91,6 +91,9 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	const t0 = performance.now();
 	const out: Plot1DData = { series: [], xLabel: '', yLabel: '', errors: [], notes: [], datasets: [], ms: 0 };
 	const yUnits = new Set<string>(), xLabels = new Set<string>();
+	// lines over the arc length without a unit of their own (x in m until the end): one unit for all of them, from the longest
+	const arcs: Array<{ series: Series; x: Float64Array }> = [];
+	const ARC = 'arc length';
 	const stepOf = (it: PlotItem): number | 'last' | 'first' | undefined => {
 		const s = it.steps ?? g.steps;
 		return typeof s === 'number' || s === 'last' || s === 'first' ? s : undefined;
@@ -104,11 +107,12 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				const step = stepOf(it);
 				let y = await rc.datasetValues(spec, ds, str(it.expr), run, { ...(step !== undefined ? { step } : {}), ...(it.unit ? { unit: it.unit } : {}) });
 				if (y.error || !y.values) { fail(y.error ?? 'no values'); continue; }
-				let x: Float64Array, xl: string;
+				let x: Float64Array, xl: string, autoUnit = false;
 				if (!it.x || it.x === 'arc') {
-					const L = lengthConv(typeof it.xunit === 'string' ? it.xunit : undefined, run.mesh);
+					autoUnit = typeof it.xunit !== 'string';
+					const L = typeof it.xunit === 'string' ? lengthConv(it.xunit, run.mesh) : { unit: 'm', f: 1 };
 					x = (y.s ?? new Float64Array(0)).map((v) => v * L.f);
-					xl = `arc length (${unitLabel(L.unit)})`;
+					xl = autoUnit ? ARC : `${ARC} (${unitLabel(L.unit)})`;
 				} else {
 					const xv = await rc.datasetValues(spec, ds, str(it.x), run, { ...(step !== undefined ? { step } : {}), ...(typeof it.xunit === 'string' ? { unit: it.xunit } : {}) });
 					if (xv.error || !xv.values) { fail(`x: ${xv.error ?? 'no values'}`); continue; }
@@ -125,6 +129,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				}
 				const br = withBreaks(x, y.values!, breaks(y.values!.length, y.pieces, y.chains));
 				out.series.push({ name, x: br.x, y: br.y, tip: `${it.id}: ${it.expr} [${unitText(y.unit)}] on ${ds} (${y.type}${y.pieces ? ', element-crossing points: 3 per element piece, pieces drawn apart' : y.chains && y.chains.length > 1 ? `, ${y.chains.length} chains drawn apart` : ''}${y.continuous ? '' : '; discontinuous across elements'})${y.outside.length ? `; ${y.outside.length} points outside the mesh (not drawn)` : ''}` });
+				if (autoUnit) arcs.push({ series: out.series.at(-1)!, x: br.x });
 				yUnits.add(unitText(y.unit)); xLabels.add(xl);
 				if (y.length !== undefined && y.covered !== undefined && y.covered < y.length * (1 - 1e-9)) out.notes.push(`${ds}: ${((100 * y.covered) / y.length).toFixed(1)} % of the line inside the mesh`);
 				if (!out.datasets.includes(ds)) out.datasets.push(ds);
@@ -177,6 +182,13 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	}
 	// a curve drawn over another (e.g. a closed form over the FE values) is dashed, so both stay visible where they agree
 	out.series.forEach((s, k) => { if (k % 2 === 1 && !s.markers) s.dash = true; });
+	if (arcs.length) {
+		const L = lengthUnit(arcs.reduce((m, a) => a.x.reduce((q, v) => (v > q ? v : q), m), 0));
+		for (const a of arcs) a.series.x = a.x.map((v) => v * L.f);
+		const labels = [...xLabels].map((l) => (l === ARC ? `${ARC} (${unitLabel(L.unit)})` : l));
+		xLabels.clear();
+		for (const l of labels) xLabels.add(l);
+	}
 	out.xLabel = [...xLabels].join(' | ') || 'x';
 	out.yLabel = yUnits.size === 1 ? `${[...new Set(out.series.map((s) => s.name))].length === 1 ? `${out.series[0]!.name} ` : ''}(${[...yUnits][0]})` : [...yUnits].map((u) => `(${u})`).join(' | ');
 	out.ms = performance.now() - t0;

@@ -112,6 +112,19 @@ test('plot1dData: line graphs; crossing pieces and edge chains split by NaN; x i
 	assert.deepEqual(calls.map((c) => (c as unknown[])[1]), ['cross', 'edge']);
 });
 
+test('plot1dData: the arc length without a unit is read in the unit of the longest line of the group, not of the model', async () => {
+	const { rc } = stub({ datasetValues: (ds) => dv({ values: Float64Array.from([1, 2]), s: Float64Array.from(ds === 'long' ? [0, 2e-3] : [0, 5e-5]) }) });
+	const g = (...data: string[]) => ({ id: 'g', type: 'plot1d', items: data.map((d) => ({ id: d, type: 'linegraph', expr: 'ht.T', x: 'arc', data: d })) }) as unknown as PlotGroup;
+	const big = run({ mesh: meshOf([0, 0, 3, 3]) });
+	const one = await plot1dData(rc, {}, g('short'), big);
+	assert.equal(one.xLabel, 'arc length (µm)');
+	eqNaN(one.series[0]!.x, [0, 50]);
+	const two = await plot1dData(rc, {}, g('short', 'long'), big);
+	assert.equal(two.xLabel, 'arc length (mm)', 'one unit for both lines');
+	eqNaN(two.series[0]!.x, [0, 0.05]);
+	eqNaN(two.series[1]!.x, [0, 2]);
+});
+
 test('plot1dData: x expression, single-name y label, errors carry reasons, non-1D items are refused', async () => {
 	const { rc } = stub({
 		datasetValues: (ds, expr) => (ds === 'bad' ? dv({ error: 'dataset bad: no such cut line' }) : expr === 'x' ? dv({ values: Float64Array.from([5, 6]), unit: 'mm' }) : dv({ values: Float64Array.from([7, 8]), unit: 'MPa' }))

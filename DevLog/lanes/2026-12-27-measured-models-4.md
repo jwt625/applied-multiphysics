@@ -31,3 +31,10 @@
 - The three niobium models open on one solve. Their sweeps solve several points side by side and need 2.2 to 2.8 GB in the browser; the card says so.
 - The head of a line plot in the workbench shows its `label` instead of its id when there is one, as the toolbar does for maps (one line in Workbench.svelte).
 - Browser peak of one Compute, all processes of the browser: flax 710, capacitance 1331 (sweep of five voltages), resistance 560, niobium 954 to 1059, coil 1312 MB.
+
+## Follow-up on the display, 2026-12-27 05:22
+- Distance axis of a line plot: the unit follows the longest line of the plot, no longer the size of the model. An `xunit` in the model file still decides. 19 models change: 17 with a line plot of their own, and the two heated wires, whose preview is drawn along the radius.
+- Coil: the cut line ends 0.1 % inside the wire. The last point lay on the edge and read 0; it now reads 0.0114 A/mm^2, like its neighbours. One graded solve repeated (coil 8.24 cm, 3 kHz): the same number to the last bit.
+- Card text of models that need refined meshes: the largest error is taken over all graded values, not only over those outside their limit. Only the RDL microstrip changes (0.22 to 0.28 %).
+- Narrow phones: result and dimension of a card go over two lines when they do not fit on one (one card: axisymmetric cylinder cavity).
+- Seen, not changed: the line plot of the voltage in the TFLN modulator model says that the field has no step 1. The line graph asks for a step of the mode solution, the voltage has only one.

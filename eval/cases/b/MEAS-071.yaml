@@ -191,7 +191,7 @@ x-measured:
     - date: 2026-12-27
       text: "Not blind, checked against the drawing of the paper: widths, heights and doping regions are as drawn. The drawing is not to scale and gives no width for the thin part of the contact regions. The metal stands on the middle of the thick part, while the model has a contact on its whole top. By a hand estimate the way to the middle adds about 0.09 ohm cm, which leaves the resistance about 38 % too low."
     - date: 2026-12-27
-      text: "Not blind: the resistance of the authors covers everything in series with the junction in their circuit model, so also the metal posts and their contacts, which this model leaves out. The paper gives no value for them. In runs made before the comparison a smoother step of the doping (25 nm on each side) lowers the four capacitances to 4 to 7 % above the references; the paper gives no profile, so this does not count. The graded result is unchanged."
+      text: "Not blind: the resistance of the authors covers everything in series with the junction in their circuit model, so also the metal posts and their contacts, which this model leaves out. The paper gives no value for them. In runs made before the comparison a smoother step of the doping lowers the four capacitances: with 25 nm on each side they are 4 to 7 % above the references, with 50 nm (0.346, 0.277, 0.246 and 0.226 nF/m) 2 to 7 % below. The paper gives no profile, and the unknown profile spans the references, so neither counts. The graded result is unchanged."
 tags: [measured-paper, solver-test]
 created: 2026-12-27
 updated: 2026-12-27

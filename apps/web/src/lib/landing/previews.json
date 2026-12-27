@@ -818,8 +818,8 @@
   "heated-wire": {
    "hash": "ca7f8e638fbf0fc5e37139e1ef5c07f95ef84d573169a47eef76b578ddd25c68",
    "materials": "",
-   "engine": "8934da7d0358",
-   "date": "2026-11-07",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "heated-wire-geom.webp",
     "mesh": "heated-wire-mesh.webp",
@@ -827,7 +827,7 @@
    },
    "status": "solved",
    "cells": 2696,
-   "solveMs": 166,
+   "solveMs": 171,
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "helmholtz-coil": {
@@ -947,7 +947,7 @@
    },
    "status": "solved",
    "cells": 2696,
-   "solveMs": 203,
+   "solveMs": 207,
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "kirsch-exact": {
@@ -1358,7 +1358,7 @@
   "niobium-line-ground-planes": {
    "hash": "04a5ec7602f6e7b7b83c5bb873c261b36e2ab5ecf072b1604573f8aa2c5e478f",
    "materials": "",
-   "engine": "7382af316e7a",
+   "engine": "f5608ce72541",
    "date": "2026-12-27",
    "files": {
     "geom": "niobium-line-ground-planes-geom.webp",
@@ -1367,13 +1367,13 @@
    },
    "status": "solved",
    "cells": 42940,
-   "solveMs": 2025,
+   "solveMs": 1962,
    "resultView": "1D plot B_upright (spec)"
   },
   "niobium-line-slotted-planes": {
    "hash": "109454cfa97efeca06e4bbd2d585b3ca5aa41e141fb6667bfaedcf312ee1bc56",
    "materials": "",
-   "engine": "7382af316e7a",
+   "engine": "f5608ce72541",
    "date": "2026-12-27",
    "files": {
     "geom": "niobium-line-slotted-planes-geom.webp",
@@ -1382,13 +1382,13 @@
    },
    "status": "solved",
    "cells": 36574,
-   "solveMs": 1469,
+   "solveMs": 1428,
    "resultView": "1D plot B_upright (spec)"
   },
   "niobium-microstrip": {
    "hash": "1f3b5f1436b3a6fce437bc99001fdd2b6a52bc3edbfce564ea0efd8daef1f658",
    "materials": "",
-   "engine": "7382af316e7a",
+   "engine": "f5608ce72541",
    "date": "2026-12-27",
    "files": {
     "geom": "niobium-microstrip-geom.webp",
@@ -1397,7 +1397,7 @@
    },
    "status": "solved",
    "cells": 44190,
-   "solveMs": 1960,
+   "solveMs": 1874,
    "resultView": "1D plot B_upright (spec)"
   },
   "nitride-grating-antenna": {
@@ -2286,9 +2286,9 @@
    "resultView": "default result view of the workbench"
   },
   "single-layer-coil-round-wire": {
-   "hash": "6df175025d7bc8aaf289fa244ba5ae6f0344a9844d4eb680e86e457d7f6ab0a8",
+   "hash": "316b8c856562622e93d4c3add9c4316e0c282e0843960fa598e2d2709b856c0d",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "7382af316e7a",
+   "engine": "f5608ce72541",
    "date": "2026-12-27",
    "files": {
     "geom": "single-layer-coil-round-wire-geom.webp",
@@ -2297,7 +2297,7 @@
    },
    "status": "solved",
    "cells": 15800,
-   "solveMs": 11623,
+   "solveMs": 10937,
    "resultView": "1D plot J_across (spec)"
   },
   "single-layer-solenoid": {
