@@ -221,6 +221,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     if (onFar[v] && Math.abs(A0[v]!) > 1e-6 * Amax) throw new Error(`${who}: a magnetic-insulation boundary meets the external field where the potential of that field is not zero. ${axi ? 'Only the axis can be such a boundary' : 'A symmetry plane with magnetic-insulation has to run along the applied field through the origin of the coordinates'}; move the model, or give that boundary external-field too`);
     fixed[v] = 1; A0[v] = 0; onZero[v] = 1;
   }
+  let plane: ReturnType<typeof symmetryPlane> = null;
   if (!axi) givenPotential();
   const held = Uint8Array.from(fixed);
   for (const x of turns) if (x.held) for (const v of x.nodes) held[v] = 1;
@@ -234,11 +235,53 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     const at = (x: Turn, on: Uint8Array): boolean => x.nodes.some((v) => on[v] === 1);
     for (const x of turns) if (!x.owner && (at(x, onZero) || at(x, onFar))) throw new Error(`${who}: the conductor ${x.label} has no condition and touches a boundary where the vector potential is given. ${at(x, onFar) ? 'Move the external-field boundary away from it' : 'If the boundary is a symmetry plane that cuts the conductor, give the conductor return-conductor (zero voltage by symmetry, net current free in the half); else leave a gap between them'}`);
     const ret = turns.filter((x) => x.held);
-    if (ret.length && p.external.length && ret.some((x) => at(x, onFar) || !ret.some((y) => at(y, onZero)))) throw new Error(`${ret[0]!.owner}: a return conductor in an external field has no defined voltage: its current would depend on the origin of the coordinates. Remove return-conductor (a conductor without a condition carries induced current with no net current), or, for half a model, let the symmetry plane with magnetic-insulation cut the conductor`);
+    plane = ret.length ? symmetryPlane(ret) : null;
+    if (ret.length && p.external.length) {
+      // zero voltage is right only where all insulation lies on a field line at A = 0 through the origin and every return conductor is cut by it
+      const along = plane && plane.nodes.some((v) => onFar[v]) && p.external.every((b) => onZero.every((z, v) => !z || Math.abs(b.Bx * m.nodes[2 * v + 1]! - b.By * m.nodes[2 * v]!) <= 1e-6 * Amax));
+      if (!along || !plane!.all || ret.some((x) => at(x, onFar))) throw new Error(`${ret[0]!.owner}: a return conductor in an external field has no defined voltage: its current would depend on the origin of the coordinates. Remove return-conductor (a conductor without a condition carries induced current with no net current). Only in half a model it is right: magnetic-insulation on the whole symmetry plane, from the external field on, and each return conductor cut by that plane; leave the condition off the other conductors`);
+    }
     if (p.external.length && facetGroups(m, facetsOn(m, p.insulation)).some((g) => !facetNodes(m, g).some((v) => onFar[v]))) notes.push('warning: magnetic-insulation inside an external field sets the potential to zero there, so the net current on that boundary depends on the origin of the coordinates; right only where symmetry puts the origin at its centre');
     if (!ret.length || p.external.length || ret.some((x) => at(x, onZero)) || !onZero.includes(1)) return;
     if (bodiesOf(m, p.mask).count > 1) throw new Error(`${ret[0]!.owner}: the model falls into separate parts, and a return conductor closes the coils of one part only; put each part into a physics of its own, or remove the magnetic-insulation boundary`);
     for (const x of ret) x.tied = true;
+  }
+  /**
+   * The symmetry plane that cuts the return conductors: a straight line at A = 0 with the whole model on one side,
+   * insulated over its full length, and the only given potential that they touch. `all`: it cuts each of their bodies;
+   * `deep`: none lies flat on it (contact longer than twice the depth), as a ground plate on the wall of a box does.
+   */
+  function symmetryPlane(ret: Turn[]): { nodes: number[]; all: boolean; deep: boolean } | null {
+    const kf = NPC[m.facets.type], px = (v: number): number => m.nodes[2 * v]!, py = (v: number): number => m.nodes[2 * v + 1]!, tol = 1e-9 * Math.max(rMax, zHi - zLo);
+    const bodies: number[][] = ret.flatMap((x) => {
+      if (x.facets) return [[...x.nodes]];
+      const on = new Uint8Array(nc); for (const e of x.cells) on[e] = 1;
+      return bodyCells(on).map((b) => [...new Set([...b].flatMap((e) => [...conn.subarray(k * e, k * e + k)]))]);
+    });
+    const films = ret.flatMap((x) => (x.facets ? [x] : [])), filmNode = new Set(films.flatMap((x) => [...x.nodes])), walls = facetsOn(m, p.insulation);
+    let line: { x: number; y: number; tx: number; ty: number } | null = null, cut = 0, deep = true;
+    const off = (v: number): number => (px(v) - line!.x) * line!.ty - (py(v) - line!.y) * line!.tx;
+    for (const b of bodies) {
+      const touch = b.filter((v) => onZero[v]); if (!touch.length) continue;
+      cut++;
+      const mine = new Set(b);
+      for (const f of walls) {
+        const q = m.facets.conn.subarray(kf * f, kf * f + kf);
+        // a face of the conductor on the wall; of a film, the wall at its end
+        if (!(filmNode.has(b[0]!) ? q.some((v) => mine.has(v)) : q.every((v) => mine.has(v)))) continue;
+        const h = Math.hypot(px(q[1]!) - px(q[0]!), py(q[1]!) - py(q[0]!));
+        line ??= { x: px(q[0]!), y: py(q[0]!), tx: (px(q[1]!) - px(q[0]!)) / h, ty: (py(q[1]!) - py(q[0]!)) / h };
+        if ([...q].some((v) => Math.abs(off(v)) > tol)) return null;
+      }
+      if (!line || touch.some((v) => Math.abs(off(v)) > tol)) return null;
+      const t = touch.map((v) => px(v) * line!.tx + py(v) * line!.ty), depthOf = b.reduce((s, v) => Math.max(s, Math.abs(off(v))), 0);
+      if (t.reduce((s, v) => Math.max(s, v), -Infinity) - t.reduce((s, v) => Math.min(s, v), Infinity) > 2.02 * depthOf) deep = false;
+    }
+    if (!line) return null;
+    let lo = 0, hi = 0; const nodes: number[] = [];
+    for (let v = 0; v < n; v++) if (active[v]) { const d = off(v); lo = Math.min(lo, d); hi = Math.max(hi, d); if (Math.abs(d) <= tol) nodes.push(v); }
+    if ((lo < -tol && hi > tol) || nodes.some((v) => !onZero[v])) return null;
+    return { nodes, all: cut === bodies.length, deep };
   }
   const net = p.coils.reduce((s, x) => s + x.current * x.turns, 0) + turns.reduce((s, x) => s + (x.facets ? x.current : 0), 0);
   const biggest = Math.max(0, ...p.coils.map((x) => Math.abs(x.current * x.turns)), ...turns.map((x) => Math.abs(x.current)));
@@ -259,6 +302,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {};
   const per = axi ? '' : '/m', space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const allMu = p.muR.filter((_, e) => p.mask[e] === 1), kinds = new Map([...new Set(allMu)].map((v, i) => [v, i])), oneMu = kinds.size === 1;
+  let leakMax = 0, leakOf = 1;
   let resMax = 0, worst = Infinity, worstAt = '';
   for (let fi = 0; fi < steps.length; fi++) {
     checkAbort(p.signal);
@@ -308,7 +352,10 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
       const big = Math.max(0, ...owners.map((o) => Math.abs((amp.get(o.id) ?? 0) * passes.get(o.id)!)));
       if (!back.length || tied.length || !big) return a;
       const s: Cx = [total(amp), 0]; for (const x of back) { const i = currentOf(x, a); s[0] += i[0]; s[1] += i[1]; }
-      if (Math.hypot(...s) > 1e-6 * big) throw new Error(`${back[0]!.owner}: the return conductor touches a magnetic-insulation boundary, which takes ${Number(Math.hypot(...s).toPrecision(3))} A of the current of the coils without resistance. Leave a gap between the return conductor and that boundary, or remove the condition there`);
+      const leak = Math.hypot(...s);
+      if (leak <= 1e-6 * big) return a;
+      if (!plane?.deep) throw new Error(`${back[0]!.owner}: the return conductor touches a magnetic-insulation boundary, which takes ${Number(leak.toPrecision(3))} A of the current of the coils without resistance. Leave a gap between the return conductor and that boundary, or remove the condition there`);
+      if (leak / big > leakMax / leakOf) { leakMax = leak; leakOf = big; }
       return a;
     };
     const drive = (amp: Map<string, number>, given: boolean): { re: Float64Array; im: Float64Array; U: Cx[] } => {
@@ -340,8 +387,8 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     // ---- per coil
     const Rdc = (id: string): number => { const q = known.find((x) => x.owner === id); if (q) return q.Rdc; return loose.reduce((s, x) => s + (x.owner !== id || x.Yl > 0 ? 0 : c / x.Ys), 0); };
     let LI = 0, RI = 0, RdcAll = 0;
-    // direct current through the return conductors: their resistances in parallel, none with a superconductor among them
-    const Gret = back.reduce((s, x) => s + (x.Yl > 0 ? Infinity : x.Ys), 0), Vret = back.length ? total(new Map(owners.map((o) => [o.id, o.current]))) / Gret : 0;
+    // direct current through the return conductors (none where a symmetry plane cuts them: it closes the current): their resistances in parallel, none with a superconductor among them
+    const Gret = back.reduce((s, x) => s + (x.Yl > 0 ? Infinity : x.Ys), 0), Vret = back.length && !plane ? total(new Map(owners.map((o) => [o.id, o.current]))) / Gret : 0;
     // with an applied field the coil voltage also holds the voltage that this field induces (planar: up to a constant)
     const applied = p.external.some((b) => b.Bx || b.By || b.Bz);
     const driven = owners.filter((o) => o.current !== 0), I0 = driven.length ? Math.abs(driven[0]!.current) : 0;
@@ -462,6 +509,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   }
   if (!dc && p.coils.some((x) => !x.solid)) notes.push(`${p.coils.filter((x) => !x.solid).map((x) => x.id).join(', ')}: fine strands with uniform current; the resistance of the strands is not part of the results`);
   if (p.external.some((b) => b.Bx || b.By || b.Bz) && owners.some((o) => o.current !== 0)) notes.push('an external field acts on coils that carry current: inductance and resistance of the coils are left out, because the coil voltage also holds the voltage induced by that field; run the coils without external-field for R and L');
+  if (leakMax) notes.push(`warning: the return conductor ${[...new Set(back.map((x) => x.owner))].join(', ')} is cut by a magnetic-insulation boundary, taken as a symmetry plane: up to ${Number(leakMax.toPrecision(3))} A for ${Number(leakOf.toPrecision(3))} A in the coils close through that boundary without resistance. Right for half a model whose other half carries the opposite currents; at the wall of a box leave a gap instead`);
   if (worst < MIN_CELLS_PER_DEPTH) notes.push(`warning: the mesh does not resolve the current near the surface: ${Number(worst.toPrecision(2))} cells per ${p.lambda.some((v) => v > 0) ? 'penetration or skin' : 'skin'} depth in ${worstAt}; expect errors of resistance and loss of about 1 % at 0.5 and 6 % at 0.33 cells. Refine the conductor surfaces (mesh.refine) or lower the frequency`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: who, coils: p.coils, freqs: p.freqs, n } }), fields,

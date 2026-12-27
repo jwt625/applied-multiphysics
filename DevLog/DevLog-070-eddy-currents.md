@@ -133,3 +133,20 @@ An independent audit confirmed equations, signs and factors, and found three set
   potential stops; one inside the field gives a warning. The note on insulating materials names the others before air.
 - 19 solutions of the reference and example models: fields and scalars bitwise equal before and after, `Rdc`, `Lkin` and `Lfilm` left out
   of the comparison because their meaning changed for return conductors of metal and for films.
+
+## 9. Second correction (2026-12-27 00:28 PST)
+
+The recheck of section 8 found two wrong numbers that still got through and one good model that was refused.
+
+- A symmetry plane is now a checked thing: a straight line at A = 0 with the whole model on one side, insulated over its full length,
+  and the only given potential that the return conductors touch.
+- External field with `return-conductor`: runs only if the plane reaches the external field, all insulation lies where the potential of
+  that field is zero, and the plane cuts every return conductor. Insulation on the cut face only (372.6 instead of 14.65 W/m) and a
+  second return conductor beside the plane (84.5 W/m) now stop.
+- Coils over a plate cut by the plane (half of a differential pair): runs, with a warning that states the current closing through the
+  plane. Against the full model: L 2e-5, R 2.2e-4, twice the loss 1.3e-4 (relative). Rdc holds the coil only: at direct current the plane
+  closes the current.
+- The leak of section 8 stays closed: a return conductor on a curved boundary, on two walls or on two faces, or flat on a wall (contact
+  longer than twice its depth) still stops when the boundary takes current.
+- Limit: a ground plate that touches one side wall of an insulated box has the same geometry as the half model. It runs, and the warning
+  states the current and asks for a gap at the wall of a box. A plate with its midplane in the symmetry plane needs the full model.

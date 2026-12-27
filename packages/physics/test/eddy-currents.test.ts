@@ -187,3 +187,51 @@ test('materials without conductivity are named, metals before air', async () => 
   const s = plate(false); s.materials[0].ref = 'materials/air'; delete s.materials[1].override.sigma;
   assert.ok((await solve(s)).notes.some((n: string) => /^no conductivity, taken as insulating: metal; also air_mat\. State sigma/.test(n)));
 });
+
+/** Two strips with opposite currents over a conducting plate; half: the plane between them at A = 0. */
+const pair = (half: boolean, cond: Any[], cut = ['bnd:g.left']): Any => { const ids = ['a', 'g', ...(half ? [] : ['b'])]; return model({
+  features: [rect('box', half ? 0 : -0.1, 0.1, -0.1, 0.1), rect('a', 2e-3, 4e-3, 1e-3, 1.5e-3), rect('g', half ? 0 : -0.02, 0.02, -1e-3, 0), ...(half ? [] : [rect('b', -4e-3, -2e-3, 1e-3, 1.5e-3)]), diff('ext', 'box', ids)], air: ['dom:ext'], metal: ids.map((x) => `dom:${x}`), mat: cu,
+  bcs: [bc('p', 'coil-current', ['dom:a'], { ...I1 }), ...(half ? [] : [bc('q', 'coil-current', ['dom:b'], { ...I1, current: '-1 A' })]), ...cond, bc('z', 'magnetic-insulation', ['left', 'right', 'top', 'bottom'].map((x) => `bnd:box.${x}`).concat(half ? cut : []))],
+  hmax: 0.02, refine: [[ids.map((x) => `dom:${x}`), 3e-4]], f: [1e5] }); };
+
+test('half model of a pair over a plate: the plate is cut by the symmetry plane and gives the full model', async () => {
+  const full = await solve(pair(false, [])), half = await solve(pair(true, [bc('r', 'return-conductor', ['dom:g'])]));
+  near('L', S(half, 'L_p'), S(full, 'L_p'), 1e-3); near('R', S(half, 'R_p'), S(full, 'R_p'), 1e-3); near('loss', 2 * S(half, 'P_loss'), S(full, 'P_loss'), 1e-3);
+  near('direct-current R', S(half, 'Rdc_p'), S(full, 'Rdc_p'), 1e-6);
+  assert.ok(half.notes.some((n: string) => /^warning: the return conductor r is cut by .* up to 0\.28\d* A for 1 A in the coils/.test(n)), JSON.stringify(half.notes));
+  await assert.rejects(solve(pair(true, [])), /give the conductor return-conductor/);
+});
+
+test('a return conductor on the wall of a box still stops when the wall takes current', async () => {
+  const strip = (g: [number, number, number, number], walls: string[], f = 1e4): Any => model({ features: [rect('box', -0.05, 0.05, -0.02, 0.05), rect('a', -1e-3, 1e-3, 1e-3, 1.3e-3), rect('g', ...g), diff('ext', 'box', ['a', 'g'])], air: ['dom:ext'], metal: ['dom:a', 'dom:g'], mat: cu,
+    bcs: [bc('p', 'coil-current', ['dom:a'], { ...I1 }), bc('r', 'return-conductor', ['dom:g']), bc('z', 'magnetic-insulation', ['left', 'right', 'top', 'bottom'].map((x) => `bnd:box.${x}`).concat(walls))], hmax: 0.01, refine: [[['dom:a'], 1e-4], [['dom:g'], 5e-4]], f: [f] });
+  const leak = /takes .* A of the current of the coils without resistance/;
+  await assert.rejects(solve(strip([-0.05, 0.05, -5e-4, 0], ['bnd:g.left', 'bnd:g.right'])), leak);     // both side walls
+  await assert.rejects(solve(strip([-0.04, 0.04, -0.02, -0.0195], ['bnd:g.bottom'], 50)), leak);          // flat on the bottom wall
+  await assert.rejects(solve(pair(true, [bc('r', 'return-conductor', ['dom:g'])], ['bnd:g.left', 'bnd:g.bottom'])), leak);   // two faces
+});
+
+test('return conductor in an external field: only conductors cut by the insulated symmetry plane', async () => {
+  const ret = (...s: string[]) => [bc('r', 'return-conductor', s)], no = /has no defined voltage/;
+  const face = plate(true, ret('dom:pl')); face.physics[0].bcs[1].select = ['bnd:pl.left']; await assert.rejects(solve(face), no);
+  const two = (c: Any[]): Any => { const s = plate(true, c); s.geometry.features.splice(2, 1, rect('p2', 0.03, 0.05, -1e-3, 1e-3), diff('ext', 'box', ['pl', 'p2'])); for (const x of [s.materials[1].select, s.physics[0].select, s.mesh.refine[0].select]) if (!x.includes('dom:p2')) x.push('dom:p2'); return s; };
+  await assert.rejects(solve(two(ret('dom:pl', 'dom:p2'))), no);
+  await assert.rejects(solve(two([bc('r', 'return-conductor', ['dom:pl']), bc('s', 'return-conductor', ['dom:p2'])])), no);
+  // the second plate without a condition: half of the model with three plates
+  const full = plate(false); full.geometry.features.splice(2, 1, rect('p2', 0.03, 0.05, -1e-3, 1e-3), rect('p3', -0.05, -0.03, -1e-3, 1e-3), diff('ext', 'box', ['pl', 'p2', 'p3']));
+  for (const x of [full.materials[1].select, full.physics[0].select, full.mesh.refine[0].select]) for (const d of ['dom:p2', 'dom:p3']) if (!x.includes(d)) x.push(d);
+  near('loss', 2 * S(await solve(two(ret('dom:pl'))), 'P_loss'), S(await solve(full), 'P_loss'), 1e-3);
+});
+
+test('good setups run without a stop', async () => {
+  const air = ['dom:ext', 'dom:gap'], shield = (cond: Any[]): Any => model({ features: [circle('box', 0.05), circle('o', 0.02), circle('i', 0.018), circle('a', 1e-3, -3e-3), circle('b', 1e-3, 3e-3), diff('ext', 'box', ['o']), diff('sh', 'o', ['i']), diff('gap', 'i', ['a', 'b'])], air, metal: ['dom:a', 'dom:b', 'dom:sh'], mat: cu,
+    bcs: [bc('p', 'coil-current', ['dom:a'], { ...I1 }), bc('q', 'coil-current', ['dom:b'], { ...I1, current: '-1 A' }), ...cond, bc('z', 'magnetic-insulation', ['bnd:box.edge'])], hmax: 0.01, refine: [[['dom:a', 'dom:b'], 4e-4], [['dom:sh'], 1e-3]], f: [5000] });
+  const quarter = (half: boolean): Any => model({ features: [rect('box', half ? 0 : -0.2, 0.2, half ? 0 : -0.2, 0.2), rect('pl', half ? 0 : -5e-3, 5e-3, half ? 0 : -5e-3, 5e-3), diff('ext', 'box', ['pl'])], air: ['dom:ext'], metal: ['dom:pl'], mat: cu,
+    bcs: [bc('z', 'external-field', ['bnd:box.right', 'bnd:box.top', ...(half ? [] : ['bnd:box.left', 'bnd:box.bottom'])], { By: '0.01 T' }), ...(half ? [bc('s', 'magnetic-insulation', ['bnd:box.left', 'bnd:pl.left']), bc('r', 'return-conductor', ['dom:pl'])] : [])], hmax: 0.03, refine: [[['dom:pl'], 1e-3]], f: [500] });
+  const film = (walls: string[]): Any => { const s = model({ features: [rect('box', -20e-6, 20e-6, 0, 20e-6), rect('a', -1e-6, 1e-6, 1e-6, 1.3e-6), diff('ext', 'box', ['a'])], air: ['dom:ext'], metal: ['dom:a'], mat: { london_depth: '0.1 um' },
+    bcs: [bc('p', 'coil-current', ['dom:a'], { ...I1 }), bc('g', 'superconducting-film', ['bnd:box.bottom'], { london_depth: '0.1 um', thickness: '0.2 um' }), ...(walls.length ? [bc('z', 'magnetic-insulation', walls)] : [])], hmax: 4e-6, refine: [[['dom:a'], 0.1e-6], [['bnd:box.bottom'], 1e-6]] }); return s; };
+  // a floating shield, and the same shield as a return conductor: no net current in both, by symmetry the same result
+  const u = await solve(shield([])), v = await solve(shield([bc('r', 'return-conductor', ['dom:sh'])])); near('R', S(v, 'R_per_m'), S(u, 'R_per_m'), 1e-6); near('L', S(v, 'L_per_m'), S(u, 'L_per_m'), 1e-6);
+  near('quarter of a bar', 4 * S(await solve(quarter(true)), 'P_loss'), S(await solve(quarter(false)), 'P_loss'), 1e-3);
+  for (const w of [[], ['bnd:box.top']]) near('film', S(await solve(film(w)), 'I_g_re'), -1, 1e-9);
+});

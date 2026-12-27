@@ -24,7 +24,7 @@ export const MAGNETOSTATICS_REGISTRATIONS: Registration[] = [
     } },
   { kind: 'bc', type: 'coil-current', ...FOR, select: ['dom'], description: 'Coil: turns in series, each with the stated current (peak value in a frequency study)',
     settings: z.strictObject({ turns: z.number().int().min(1), current: field('A', { vars: 'time' }), netCurrent }) },
-  { kind: 'bc', type: 'return-conductor', ...FOR, select: ['dom'], description: 'Planar: takes the current that the coils do not close themselves; all return conductors are at one voltage. Cut by a symmetry plane with magnetic-insulation and without coils: zero voltage' },
+  { kind: 'bc', type: 'return-conductor', ...FOR, select: ['dom'], description: 'Planar: takes the current that the coils do not close themselves; all return conductors are at one voltage. Cut by a symmetry plane with magnetic-insulation (half of a model with opposite currents in the other half): zero voltage, and the plane closes the rest of the current. In an external field only for conductors cut by such a plane' },
   { kind: 'bc', type: 'external-field', ...FOR, select: ['bnd'], description: 'Uniform applied field, set on a far outer boundary (peak value in a frequency study)',
     settings: z.strictObject({ Bx: quantity('T').optional(), By: quantity('T').optional(), Bz: quantity('T').optional() }) },
   { kind: 'bc', type: 'superconducting-film', ...FOR, select: ['bnd'], description: 'Thin superconducting film on an outer boundary, field on one side only: sheet inductance mu0 lambda coth(d / lambda)',
