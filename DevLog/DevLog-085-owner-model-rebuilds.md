@@ -35,7 +35,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 Simulations the owner has shown in public come first (owner, 2026-12-27):
 | # | Model | Engine work | State |
 |---|---|---|---|
-| P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | built; audit and local comparison running |
+| P1, P2 | Silicon splitter in both directions; glass disc with two wires | ports driven together, plane-wave directions, absorbing circle | audited, faults fixed, compared locally; in 0.2.6 |
 | P3, P4 | Wave machine; mechanical ring | periodic sectors of solids | running |
 | P5, P6 | Coaxial line and microstrip to rectangular waveguide | driven 3D waves with ports | first model built, second running |
 | P7 | Star coupler | none expected | not started |
@@ -66,6 +66,7 @@ Measured from the session records: the coordinating session and all its agents, 
 |---|---|---|---|---|
 | 13:49 PST | 2.5 | 2.1M | 13.4M | 261M |
 | 14:25 PST | 3.1 | 2.8M | 16.7M | 370M |
+| 14:57 PST | 3.6 | 3.6M | 21.6M | 455M |
 
 Estimate made at about 13:50 PST for all remaining rebuilds (public simulations and later waves). It is an extrapolation from the first 2.5 hours, not a measurement:
 
