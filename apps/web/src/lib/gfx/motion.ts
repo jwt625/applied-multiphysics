@@ -43,3 +43,10 @@ export function drawnDeformed(u: FieldData | null, f: FieldData | null, item: bo
 	const base = (n: string) => n.replace(/_(re|im|abs)$/, '');
 	return !!u && (item ?? (!!f && f.physics === u.physics && [base(u.name), `norm${base(u.name)}`].includes(base(f.name).replace(/^normU$/, 'normu'))));
 }
+
+/** Largest size of `at` over n nodes; nodes without a value (NaN, outside the solved part) do not count. */
+export function largest(n: number, at: (i: number) => number): number {
+	let mx = 0;
+	for (let i = 0; i < n; i++) { const v = Math.abs(at(i)); if (v > mx) mx = v; }
+	return mx;
+}

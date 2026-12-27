@@ -4,12 +4,14 @@
 	// figures, more where neighbouring ticks would read the same; the tooltip states the quantity, the range rule and any normalization. Vertical on the right; horizontal
 	// along the bottom on phones (<= 760 px, audit M12).
 	import { cssGradient, type ColormapName } from './colormaps';
-	import { fmt, logTicks, niceTicks, tickSig } from './ticks';
+	import { fmt as plain, logTicks, niceTicks, noRound, tickSig } from './ticks';
 	import { scaleT, type ScaleMode } from './renderer2d';
 	import { unitLabel } from './units';
 
 	let { colormap, reverse = false, min, max, scale = 'linear', label, unit, note = '', rule = 'full', scoped = false, levels = [] }: { colormap: ColormapName; reverse?: boolean; min: number; max: number; scale?: ScaleMode; label: string; unit: string; note?: string; rule?: 'full' | 'robust' | 'manual'; scoped?: boolean; levels?: number[] } = $props();
 
+	/** round-off of the range reads 0 */
+	const fmt = (v: number, sig = 3) => plain(scale === 'log' ? v : noRound(v, max - min), sig);
 	const pos = (v: number) => 100 * Math.min(1, Math.max(0, scaleT(v, scale, { min, max })));
 	// contour levels drawn on the canvas, marked inside the bar
 	const marks = $derived(levels.map(pos).filter((p) => p > 0.5 && p < 99.5));

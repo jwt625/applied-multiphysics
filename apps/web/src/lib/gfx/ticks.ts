@@ -30,6 +30,9 @@ export function fmt(v: number, sig = 3): string {
 	return Number(v.toPrecision(sig)).toString();
 }
 
+/** A value that is only rounding noise of numbers of the size `range` (1e-17 on a scale to 1) is 0. */
+export const noRound = (v: number, range: number): number => (Math.abs(v) < 1e-12 * Math.abs(range) ? 0 : v);
+
 /** Significant figures for the labels of a scale: 3, or as many more as neighbouring ticks need to read differently. */
 export function tickSig(ticks: readonly number[], max = 8): number {
 	for (let sig = 3; sig <= max; sig++) if (ticks.every((t, i) => !i || t === ticks[i - 1] || fmt(t, sig) !== fmt(ticks[i - 1]!, sig))) return sig;
