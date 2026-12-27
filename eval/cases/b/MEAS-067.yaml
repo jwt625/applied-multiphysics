@@ -1,0 +1,244 @@
+# Aluminium-faced panel pulled by a pin in a reinforced hole: strain at 14 places, one report, one shared model and one solution.
+schema: amp-eval/0
+id: MEAS-067
+class: b
+title: "Panel pulled by a pin in a reinforced hole: measured strain around the hole"
+status: unvalidated
+untestable_reason: null
+physics: [solid-linear]
+dimension: 2D
+units: SI
+source:
+  citation: S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034
+  doi: 10.6028/jres.042.034
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.042.034, licence: US government report}
+  note: Strain gauges on both faces of the panel at 10,000 lb.
+geometry:
+  kind: analytic
+  spec: {panel_width_in: 16, sheet_in: 0.026, ring_in: 0.066, ring_radius_in: 5, rigid_radius_in: 2.5, held_below_hole_in: 22, note: text and Fig. 5}
+  symmetry: one half
+materials:
+  aluminium:
+    E_psi: 10600000
+    nu: 0.3
+    source: paper; Poisson ratio 0.33 changes the strains by up to 2.2 %
+  core:
+    source: no stiffness, assumed
+bcs: [{selection: edge of the rigid centre, type: movement along the pull}, {selection: lower end, type: held}, {selection: middle line, type: symmetry}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/pin-loaded-reinforced-hole.yaml}
+references:
+  - id: axis_m6
+    metric_id: axis_m6
+    quantity: Strain along the pull on the middle line, 6 in below the hole centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.002143
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0, -0.1514]}, lo: {kind: probe, field: u, component: 1, point: [0, -0.1534]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: axis_m3p8
+    metric_id: axis_m3p8
+    quantity: Strain along the pull on the middle line, 3.8 in below the hole centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.001046
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0, -0.09552]}, lo: {kind: probe, field: u, component: 1, point: [0, -0.09752]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: axis_m2p25
+    metric_id: axis_m2p25
+    quantity: Strain along the pull on the middle line, 2.25 in below the hole centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.000458
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: 0*z, terms: {z: {value: 1, unit: "1"}}}
+    note: "Not graded: this place lies inside the part taken as rigid, so the zero is an assumption, not a result."
+  - id: axis_2p25
+    metric_id: axis_2p25
+    quantity: Strain along the pull on the middle line, 2.25 in above the hole centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: -0.000744
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: 0*z, terms: {z: {value: 1, unit: "1"}}}
+    note: "Not graded: this place lies inside the part taken as rigid, so the zero is an assumption, not a result."
+  - id: axis_3p8
+    metric_id: axis_3p8
+    quantity: Strain along the pull on the middle line, 3.8 in above the hole centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: -0.000767
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0, 0.09752]}, lo: {kind: probe, field: u, component: 1, point: [0, 0.09552]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: axis_6
+    metric_id: axis_6
+    quantity: Strain along the pull on the middle line, 6 in above the hole centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: -0.000881
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0, 0.1534]}, lo: {kind: probe, field: u, component: 1, point: [0, 0.1514]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: across_3p8
+    metric_id: across_3p8
+    quantity: Strain along the pull beside the hole, 3.8 in from its centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.000294
+    unit: "1"
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.09652, 0.001]}, lo: {kind: probe, field: u, component: 1, point: [0.09652, -0.001]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: across_6
+    metric_id: across_6
+    quantity: Strain along the pull beside the hole, 6 in from its centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.00045
+    unit: "1"
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.1524, 0.001]}, lo: {kind: probe, field: u, component: 1, point: [0.1524, -0.001]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: across_7p5
+    metric_id: across_7p5
+    quantity: Strain along the pull beside the hole, 7.5 in from its centre
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.000539
+    unit: "1"
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.1905, 0.001]}, lo: {kind: probe, field: u, component: 1, point: [0.1905, -0.001]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+  - id: below_m7p5
+    metric_id: below_m7p5
+    quantity: Strain along the pull 12 in below the hole, 7.5 in left of the middle line
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.000981
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.1905, -0.3038]}, lo: {kind: probe, field: u, component: 1, point: [0.1905, -0.3058]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+    note: The simple formula misses (+17.20 %).
+  - id: below_m3p95
+    metric_id: below_m3p95
+    quantity: Strain along the pull 12 in below the hole, 3.95 in left of the middle line
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.001437
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.10033, -0.3038]}, lo: {kind: probe, field: u, component: 1, point: [0.10033, -0.3058]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+    note: The simple formula misses (-19.99 %).
+  - id: below_0
+    metric_id: below_0
+    quantity: Strain along the pull 12 in below the hole, on the middle line
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.001628
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0, -0.3038]}, lo: {kind: probe, field: u, component: 1, point: [0, -0.3058]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+    note: The simple formula misses (-29.38 %).
+  - id: below_4p07
+    metric_id: below_4p07
+    quantity: Strain along the pull 12 in below the hole, 4.07 in right of the middle line
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.001376
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.103378, -0.3038]}, lo: {kind: probe, field: u, component: 1, point: [0.103378, -0.3058]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+    note: The simple formula misses (-16.45 %).
+  - id: below_7p5
+    metric_id: below_7p5
+    quantity: Strain along the pull 12 in below the hole, 7.5 in right of the middle line
+    definition: for a pull of 10,000 lb; mean of the gauges on both faces
+    value: 0.00095
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: numbers printed in the figure
+    provenance: {citation: "S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979, doi 10.6028/jres.042.034", locator: Fig. 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(up - lo)/2[mm]*44482.216152605[N]/(2*0.6604[mm]*(184.15[mm]*sm + 19.05[mm]*se))", terms: {up: {kind: probe, field: u, component: 1, point: [0.1905, -0.3038]}, lo: {kind: probe, field: u, component: 1, point: [0.1905, -0.3058]}, sm: {kind: reduce, field: syy, op: mean, points: [[0.00153458, -0.381], [0.00460375, -0.381], [0.00767292, -0.381], [0.01074208, -0.381], [0.01381125, -0.381], [0.01688042, -0.381], [0.01994958, -0.381], [0.02301875, -0.381], [0.02608792, -0.381], [0.02915708, -0.381], [0.03222625, -0.381], [0.03529542, -0.381], [0.03836458, -0.381], [0.04143375, -0.381], [0.04450292, -0.381], [0.04757208, -0.381], [0.05064125, -0.381], [0.05371042, -0.381], [0.05677958, -0.381], [0.05984875, -0.381], [0.06291792, -0.381], [0.06598708, -0.381], [0.06905625, -0.381], [0.07212542, -0.381], [0.07519458, -0.381], [0.07826375, -0.381], [0.08133292, -0.381], [0.08440208, -0.381], [0.08747125, -0.381], [0.09054042, -0.381], [0.09360958, -0.381], [0.09667875, -0.381], [0.09974792, -0.381], [0.10281708, -0.381], [0.10588625, -0.381], [0.10895542, -0.381], [0.11202458, -0.381], [0.11509375, -0.381], [0.11816292, -0.381], [0.12123208, -0.381], [0.12430125, -0.381], [0.12737042, -0.381], [0.13043958, -0.381], [0.13350875, -0.381], [0.13657792, -0.381], [0.13964708, -0.381], [0.14271625, -0.381], [0.14578542, -0.381], [0.14885458, -0.381], [0.15192375, -0.381], [0.15499292, -0.381], [0.15806208, -0.381], [0.16113125, -0.381], [0.16420042, -0.381], [0.16726958, -0.381], [0.17033875, -0.381], [0.17340792, -0.381], [0.17647708, -0.381], [0.17954625, -0.381], [0.18261542, -0.381]]}, se: {kind: reduce, field: syy, op: mean, points: [[0.18474531, -0.381], [0.18593594, -0.381], [0.18712656, -0.381], [0.18831719, -0.381], [0.18950781, -0.381], [0.19069844, -0.381], [0.19188906, -0.381], [0.19307969, -0.381], [0.19427031, -0.381], [0.19546094, -0.381], [0.19665156, -0.381], [0.19784219, -0.381], [0.19903281, -0.381], [0.20022344, -0.381], [0.20141406, -0.381], [0.20260469, -0.381]]}}}
+    note: The simple formula misses (+21.02 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the strains by less than 0.15 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: US government report
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: fitting in the hole
+    assumption: rigid inside 2.5 in radius, as the authors assumed, and joined to the ring all round
+  - input: share of the edge angles
+    assumption: the effective width of the authors; the nominal area changes the strains by 4 to 10 %
+  - input: gauge length
+    assumption: not stated; strain is taken over 2 mm
+assumptions:
+  - "Flat model: ring and edge strips have their modulus multiplied by the thickness ratio."
+  - The result is scaled to 10,000 lb with the force through a section 15 in below the hole.
+notes:
+  - A plain pull of the panel without the hole agrees with the exact strain within 0.001 %.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Load over the effective section gives one value for the lower part. It misses all five places there and says nothing about the places near the hole.
+  known_issue: "Four of twelve graded values miss, all near the ring: 3.8 in below the hole (+13.9 %, limit 8 %), 3.8 in above it (38 % too small in size), 6 in above it (21 % too small) and 3.8 in beside it (26 % too small, limit 10 %). The five places 12 in below the hole are met within 6 %. The model takes everything inside 2.5 in radius as rigid, as the authors did in their own calculation, although the steel of the fitting ends at 2 in and gauges at 2.25 in did show strain. This accounts for a part of the misses only. Contact between pin and plate, which would push harder than it pulls, is another possible cause and was not tested. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, checked against the drawing of the joint and solved again: with the rigid part ending at 2 in three of the four misses get smaller and the one 3.8 in below the hole gets larger; all four remain. The formula of the authors, which also has a rigid centre, misses at the same places in the same direction. So the misses belong to that assumption about the joint more than to the solver. The graded result and this model are unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

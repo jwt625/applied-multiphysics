@@ -1,0 +1,127 @@
+id: hickmann2002-acrylic-pipe-gap
+paper:
+  cache_id: hickmann2002-microwave-photonic
+  citation: J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal
+    slab, arXiv physics/0209059 (2002)
+  doi: 10.1063/1.1518162
+  access: open (arXiv)
+  licence: N/A; no open licence stated on the copy read
+  pdf: local copy only, not redistributed
+  pages_read: all; the plots are missing from the copy read, so targets come from the text
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/phc-triangular-rods-bands.yaml
+physics:
+- electromagnetics
+couplings: []
+dimension: 2D
+study: band structure and scattering
+geometry_paragraph: Plastic pipes of equal size lie parallel, touching, in a close-packed hexagonal pattern and are glued together. Each pipe is hollow; air also
+  fills the small gaps between pipes. Waves cross the stack at right angles to the pipes; we take the direction at right angles to the rows of touching pipes. The
+  horn is far away and an opening in absorber limits the beam.
+geometry:
+- name: pipe outer diameter
+  value: 0.5
+  unit: in
+  kind: measured
+  locator: text
+- name: pipe inner diameter
+  value: 0.375
+  unit: in
+  kind: measured
+  locator: text
+- name: pipe length
+  value: 23
+  unit: cm
+  kind: measured
+  locator: text
+- name: opening
+  value:
+  - 14
+  - 17
+  unit: cm
+  kind: measured
+  locator: text
+- name: distance of the horn
+  value: 1.6
+  unit: m
+  kind: measured
+  locator: text
+materials:
+- part: pipes
+  material: acrylic
+  properties_given:
+    relative permittivity: 2.59 at 10 GHz
+  properties_needed: []
+  in_repo: use the value given
+boundary_conditions:
+- where: sides of the model
+  type: periodic, or symmetry
+  value: N/A
+  unit: N/A
+  source: ours
+  locator: many pipes wide
+- where: front and back
+  type: open
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: text
+main_run:
+- 2D, one period of 12.7 mm across the beam with periodic sides, plane wave, absorbing layers in front and behind
+- rows 0.866 times 12.7 mm apart along the beam, each shifted by half a period; outer diameter 12.6 mm, inner 9.525 mm
+- stacks of 6, 9, 12 and 15 rows; slope of the logarithm of the transmitted power against the number of rows
+- permittivity 2.59, no loss
+- 'field along the pipes: E out of the plane; field across the pipes: H out of the plane'
+- frequency step at most 0.05 GHz from 7 to 16 GHz
+identification: 'stop band: the range where the transmitted power falls steadily with every added row'
+report_only:
+- centre and width of the band
+- loss tangent of the plastic, if one can be sourced
+- the other main direction
+missing:
+- input: direction of the wave
+  assumption: at right angles to the rows of touching pipes
+  range: the other main direction, along the rows
+- input: glue and contact of the pipes
+  assumption: outer diameter 12.6 mm on a grid of 12.7 mm, so that no point contacts arise
+  range: 12.5 to 12.65 mm
+targets:
+- quantity: centre of the stop band
+  definition: by polarisation
+  unit: '[polarisation, GHz]'
+  basis: measured
+  conditions: room temperature
+  locator: text
+  compute_at:
+  - field across the pipes
+  - field along the pipes
+  limit: report only
+- quantity: width of the stop band
+  definition: by polarisation
+  unit: '[polarisation, GHz]'
+  basis: measured
+  conditions: as above
+  locator: text
+  compute_at:
+  - field across the pipes
+  - field along the pipes
+  limit: report only
+- quantity: layers for a fall of the power to 1/e
+  definition: average the transmitted power over the band given with each row, for every stack; then fit an exponential fall against the number of layers; one
+    layer is one row of pipes across the beam
+  unit: '[polarisation, layers]'
+  basis: measured
+  conditions: as above
+  locator: text
+  compute_at:
+  - field across the pipes, 10.5 to 11.5 GHz
+  - field along the pipes, 10.25 to 10.75 GHz
+  limit: 25 %
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fifth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26

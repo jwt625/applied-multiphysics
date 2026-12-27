@@ -1,0 +1,339 @@
+{
+ "finished_at": "2026-12-26T23:42:08-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 15,
+ "solve_seconds": 12.3,
+ "peak_mb": 334,
+ "hook_used": [
+  "extract peak_30_4",
+  "extract C_30_4",
+  "extract A_30_4",
+  "extract place_30_4",
+  "extract Ewhole_30_4",
+  "extract Espacing_30_4",
+  "extract balance_30_4",
+  "extract peak_42_4",
+  "extract C_42_4",
+  "extract A_42_4",
+  "extract place_42_4",
+  "extract Ewhole_42_4",
+  "extract Espacing_42_4",
+  "extract balance_42_4",
+  "extract peak_54_4",
+  "extract C_54_4",
+  "extract A_54_4",
+  "extract place_54_4",
+  "extract Ewhole_54_4",
+  "extract Espacing_54_4",
+  "extract balance_54_4"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "peak_30_4": -1.9004778205478692,
+  "C_30_4": -1.2465810944678277,
+  "A_30_4": 0.40450889877204294,
+  "peak_42_4": -2.166389637520746,
+  "C_42_4": -1.4018937023423426,
+  "A_42_4": 0.951464306675908,
+  "peak_54_4": -2.209401580271516,
+  "C_54_4": -1.4215840554682713,
+  "A_54_4": 1.1405995606481414
+ },
+ "rows": [
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "peak_30_4",
+   "unit": "1",
+   "value": -1.9568791771264178,
+   "change_pct": 2.967746109359437,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "C_30_4",
+   "unit": "1",
+   "value": -1.4065483392429683,
+   "change_pct": 12.832478006048342,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "A_30_4",
+   "unit": "1",
+   "value": 0.49922524074509067,
+   "change_pct": 23.415144205869296,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "peak_42_4",
+   "unit": "1",
+   "value": -2.2082945530300604,
+   "change_pct": 1.9343203449436297,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "C_42_4",
+   "unit": "1",
+   "value": -1.5756137955137524,
+   "change_pct": 12.391816361051555,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "A_42_4",
+   "unit": "1",
+   "value": 1.1197319099320355,
+   "change_pct": 17.68511988053416,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "peak_54_4",
+   "unit": "1",
+   "value": -2.2496150761053477,
+   "change_pct": 1.8201080416032855,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "C_54_4",
+   "unit": "1",
+   "value": -1.602667380561234,
+   "change_pct": 12.73813703779294,
+   "clear": true
+  },
+  {
+   "change": "angles held on the bolt line only (all their area in a strip of 0.5 in there)",
+   "target": "A_54_4",
+   "unit": "1",
+   "value": 1.258085395349623,
+   "change_pct": 10.300357702638486,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "peak_30_4",
+   "unit": "1",
+   "value": -1.900911004644103,
+   "change_pct": 0.02279343076516671,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "C_30_4",
+   "unit": "1",
+   "value": -1.2492509190872927,
+   "change_pct": 0.21417175595821458,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "A_30_4",
+   "unit": "1",
+   "value": 0.4005770272390592,
+   "change_pct": -0.972011133727746,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "peak_42_4",
+   "unit": "1",
+   "value": -2.16668404299344,
+   "change_pct": 0.013589682465009467,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "C_42_4",
+   "unit": "1",
+   "value": -1.4052028738632847,
+   "change_pct": 0.23605010247302882,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "A_42_4",
+   "unit": "1",
+   "value": 0.9517227528805626,
+   "change_pct": 0.027162995273832813,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "peak_54_4",
+   "unit": "1",
+   "value": -2.209288782245869,
+   "change_pct": -0.005105365482405144,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "C_54_4",
+   "unit": "1",
+   "value": -1.424893247844561,
+   "change_pct": 0.23278204081993437,
+   "clear": true
+  },
+  {
+   "change": "holes 9.1 in wide",
+   "target": "A_54_4",
+   "unit": "1",
+   "value": 1.1420631566075277,
+   "change_pct": 0.12831812407103627,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "peak_30_4",
+   "unit": "1",
+   "value": -1.900506262542715,
+   "change_pct": 0.0014965707328062905,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "C_30_4",
+   "unit": "1",
+   "value": -1.246472425736532,
+   "change_pct": -0.008717341517361366,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "A_30_4",
+   "unit": "1",
+   "value": 0.40465188763422877,
+   "change_pct": 0.03534875564417117,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "peak_42_4",
+   "unit": "1",
+   "value": -2.1664651001031245,
+   "change_pct": 0.0034833337951623022,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "C_42_4",
+   "unit": "1",
+   "value": -1.4018091558426442,
+   "change_pct": -0.006030878058516098,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "A_42_4",
+   "unit": "1",
+   "value": 0.951337193689967,
+   "change_pct": -0.013359721962147297,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "peak_54_4",
+   "unit": "1",
+   "value": -2.2096174933722836,
+   "change_pct": 0.009772469735502831,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "C_54_4",
+   "unit": "1",
+   "value": -1.421588218926142,
+   "change_pct": 0.00029287454756943276,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.276",
+   "target": "A_54_4",
+   "unit": "1",
+   "value": 1.1404524671765255,
+   "change_pct": -0.01289615362750629,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "peak_30_4",
+   "unit": "1",
+   "value": -1.9004564232373042,
+   "change_pct": -0.00112589109609873,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "C_30_4",
+   "unit": "1",
+   "value": -1.246662697133203,
+   "change_pct": 0.00654611767638702,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "A_30_4",
+   "unit": "1",
+   "value": 0.4044015982902129,
+   "change_pct": -0.026526111577718225,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "peak_42_4",
+   "unit": "1",
+   "value": -2.16633283254666,
+   "change_pct": -0.0026221032958240187,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "C_42_4",
+   "unit": "1",
+   "value": -1.401957119882561,
+   "change_pct": 0.0045237053360347446,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "A_42_4",
+   "unit": "1",
+   "value": 0.9515598737603247,
+   "change_pct": 0.010044211195969766,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "peak_54_4",
+   "unit": "1",
+   "value": -2.209239254616688,
+   "change_pct": -0.00734704167306699,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "C_54_4",
+   "unit": "1",
+   "value": -1.421580826448875,
+   "change_pct": -0.00022714234757525986,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.283",
+   "target": "A_54_4",
+   "unit": "1",
+   "value": 1.1407100290005718,
+   "change_pct": 0.009685112658441852,
+   "clear": true
+  }
+ ]
+}

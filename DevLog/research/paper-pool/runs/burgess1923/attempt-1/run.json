@@ -1,0 +1,132 @@
+{
+ "finished_at": "2026-12-26T23:36:56-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 2.8,
+ "peak_mb": 472,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "values": {
+  "move_thin": {
+   "value": 0.11709055397221589
+  },
+  "signed_thin": {
+   "value": -0.11709055397221589
+  },
+  "sA_thin": {
+   "value": 43961.468246916666
+  },
+  "sB_thin": {
+   "value": 142100.90022293455
+  },
+  "sC_thin": {
+   "value": 195394.070948166
+  },
+  "sD_thin": {
+   "value": 206554.72405635647
+  },
+  "sE_thin": {
+   "value": 190731.06897900006
+  },
+  "signE_thin": {
+   "value": 1
+  },
+  "bA_thin": {
+   "value": 200955.754556382
+  },
+  "bB_thin": {
+   "value": 225264.6062217916
+  },
+  "bC_thin": {
+   "value": 197463.54280090213
+  },
+  "bD_thin": {
+   "value": 142274.27906608727
+  },
+  "bE_thin": {
+   "value": 65784.51305498862
+  },
+  "rA_thin": {
+   "value": -434.6606116222953
+  },
+  "rB_thin": {
+   "value": -89.73006232618128
+  },
+  "rC_thin": {
+   "value": 164.72725781494603
+  },
+  "rD_thin": {
+   "value": 357.3993959822407
+  },
+  "rE_thin": {
+   "value": 519.6843613912511
+  },
+  "core_thin": {
+   "value": -5.706490429210021
+  },
+  "move_straight": {
+   "value": 0.03981655377257135
+  },
+  "signed_straight": {
+   "value": -0.03981655377257135
+  },
+  "sA_straight": {
+   "value": 28236.67130892932
+  },
+  "sB_straight": {
+   "value": 39234.42752051735
+  },
+  "sC_straight": {
+   "value": 51783.39970171201
+  },
+  "sD_straight": {
+   "value": 61401.075710708625
+  },
+  "sE_straight": {
+   "value": 71712.39974295335
+  },
+  "bA_straight": {
+   "value": 75913.6647299095
+  },
+  "bB_straight": {
+   "value": 66476.13211049477
+  },
+  "bC_straight": {
+   "value": 58342.27349658767
+  },
+  "bD_straight": {
+   "value": 47019.879677784746
+  },
+  "bE_straight": {
+   "value": 32528.1096924173
+  },
+  "rA_straight": {
+   "value": 171.39858518262807
+  },
+  "rB_straight": {
+   "value": 277.4672011444535
+  },
+  "rC_straight": {
+   "value": 391.76133726499063
+  },
+  "rD_straight": {
+   "value": 491.79306334310337
+  },
+  "rE_straight": {
+   "value": 578.2551230970214
+  },
+  "core_straight": {
+   "value": -6.226982002391139
+  }
+ },
+ "residual_max": null
+}

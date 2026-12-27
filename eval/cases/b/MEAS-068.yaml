@@ -1,0 +1,256 @@
+# Stack of plastic pipes under microwaves: fall of the transmitted power with every row for two polarisations, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-068
+class: b
+title: "Stack of plastic pipes under microwaves: measured fall of the transmitted power per row"
+status: unvalidated
+untestable_reason: null
+physics: [optics-scattering]
+dimension: 2D
+units: SI
+source:
+  citation: J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162
+  doi: 10.1063/1.1518162
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/physics/0209059, licence: none stated}
+  note: Fall of the power fitted by the authors to stacks of different length. Read as arXiv physics/0209059.
+geometry:
+  kind: analytic
+  spec: {pipe_outer_in: 0.5, pipe_inner_in: 0.375, pattern: close-packed, rows: [6, 9, 12, 15], note: text}
+  symmetry: one period across the beam
+materials:
+  plastic:
+    permittivity: 2.59
+    source: paper, at 10 GHz; no loss
+bcs: [{selection: sides, type: periodic}, {selection: above, type: plane wave at right angles to the rows}, {selection: above and below, type: absorbing layer}]
+initial: null
+study: {type: frequency, from_GHz: 10.25, to_GHz: 11.5, step_GHz: 0.05}
+spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 6}, study: band_along}
+references:
+  - id: lnT_across_6
+    metric_id: lnT_across_6
+    quantity: Logarithm of the mean transmitted power, 6 rows, field across the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2 + r11^2 + i11^2 + r12^2 + i12^2 + r13^2 + i13^2 + r14^2 + i14^2 + r15^2 + i15^2 + r16^2 + i16^2 + r17^2 + i17^2 + r18^2 + i18^2 + r19^2 + i19^2 + r20^2 + i20^2)/(21*1[A^2/m^2]))", terms: {r0: {kind: result, node: ac_re, step: 0}, i0: {kind: result, node: ac_im, step: 0}, r1: {kind: result, node: ac_re, step: 1}, i1: {kind: result, node: ac_im, step: 1}, r2: {kind: result, node: ac_re, step: 2}, i2: {kind: result, node: ac_im, step: 2}, r3: {kind: result, node: ac_re, step: 3}, i3: {kind: result, node: ac_im, step: 3}, r4: {kind: result, node: ac_re, step: 4}, i4: {kind: result, node: ac_im, step: 4}, r5: {kind: result, node: ac_re, step: 5}, i5: {kind: result, node: ac_im, step: 5}, r6: {kind: result, node: ac_re, step: 6}, i6: {kind: result, node: ac_im, step: 6}, r7: {kind: result, node: ac_re, step: 7}, i7: {kind: result, node: ac_im, step: 7}, r8: {kind: result, node: ac_re, step: 8}, i8: {kind: result, node: ac_im, step: 8}, r9: {kind: result, node: ac_re, step: 9}, i9: {kind: result, node: ac_im, step: 9}, r10: {kind: result, node: ac_re, step: 10}, i10: {kind: result, node: ac_im, step: 10}, r11: {kind: result, node: ac_re, step: 11}, i11: {kind: result, node: ac_im, step: 11}, r12: {kind: result, node: ac_re, step: 12}, i12: {kind: result, node: ac_im, step: 12}, r13: {kind: result, node: ac_re, step: 13}, i13: {kind: result, node: ac_im, step: 13}, r14: {kind: result, node: ac_re, step: 14}, i14: {kind: result, node: ac_im, step: 14}, r15: {kind: result, node: ac_re, step: 15}, i15: {kind: result, node: ac_im, step: 15}, r16: {kind: result, node: ac_re, step: 16}, i16: {kind: result, node: ac_im, step: 16}, r17: {kind: result, node: ac_re, step: 17}, i17: {kind: result, node: ac_im, step: 17}, r18: {kind: result, node: ac_re, step: 18}, i18: {kind: result, node: ac_im, step: 18}, r19: {kind: result, node: ac_re, step: 19}, i19: {kind: result, node: ac_im, step: 19}, r20: {kind: result, node: ac_re, step: 20}, i20: {kind: result, node: ac_im, step: 20}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 6}, study: band_across}
+  - id: lnT_across_9
+    metric_id: lnT_across_9
+    quantity: Logarithm of the mean transmitted power, 9 rows, field across the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2 + r11^2 + i11^2 + r12^2 + i12^2 + r13^2 + i13^2 + r14^2 + i14^2 + r15^2 + i15^2 + r16^2 + i16^2 + r17^2 + i17^2 + r18^2 + i18^2 + r19^2 + i19^2 + r20^2 + i20^2)/(21*1[A^2/m^2]))", terms: {r0: {kind: result, node: ac_re, step: 0}, i0: {kind: result, node: ac_im, step: 0}, r1: {kind: result, node: ac_re, step: 1}, i1: {kind: result, node: ac_im, step: 1}, r2: {kind: result, node: ac_re, step: 2}, i2: {kind: result, node: ac_im, step: 2}, r3: {kind: result, node: ac_re, step: 3}, i3: {kind: result, node: ac_im, step: 3}, r4: {kind: result, node: ac_re, step: 4}, i4: {kind: result, node: ac_im, step: 4}, r5: {kind: result, node: ac_re, step: 5}, i5: {kind: result, node: ac_im, step: 5}, r6: {kind: result, node: ac_re, step: 6}, i6: {kind: result, node: ac_im, step: 6}, r7: {kind: result, node: ac_re, step: 7}, i7: {kind: result, node: ac_im, step: 7}, r8: {kind: result, node: ac_re, step: 8}, i8: {kind: result, node: ac_im, step: 8}, r9: {kind: result, node: ac_re, step: 9}, i9: {kind: result, node: ac_im, step: 9}, r10: {kind: result, node: ac_re, step: 10}, i10: {kind: result, node: ac_im, step: 10}, r11: {kind: result, node: ac_re, step: 11}, i11: {kind: result, node: ac_im, step: 11}, r12: {kind: result, node: ac_re, step: 12}, i12: {kind: result, node: ac_im, step: 12}, r13: {kind: result, node: ac_re, step: 13}, i13: {kind: result, node: ac_im, step: 13}, r14: {kind: result, node: ac_re, step: 14}, i14: {kind: result, node: ac_im, step: 14}, r15: {kind: result, node: ac_re, step: 15}, i15: {kind: result, node: ac_im, step: 15}, r16: {kind: result, node: ac_re, step: 16}, i16: {kind: result, node: ac_im, step: 16}, r17: {kind: result, node: ac_re, step: 17}, i17: {kind: result, node: ac_im, step: 17}, r18: {kind: result, node: ac_re, step: 18}, i18: {kind: result, node: ac_im, step: 18}, r19: {kind: result, node: ac_re, step: 19}, i19: {kind: result, node: ac_im, step: 19}, r20: {kind: result, node: ac_re, step: 20}, i20: {kind: result, node: ac_im, step: 20}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 9}, study: band_across}
+  - id: lnT_across_12
+    metric_id: lnT_across_12
+    quantity: Logarithm of the mean transmitted power, 12 rows, field across the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2 + r11^2 + i11^2 + r12^2 + i12^2 + r13^2 + i13^2 + r14^2 + i14^2 + r15^2 + i15^2 + r16^2 + i16^2 + r17^2 + i17^2 + r18^2 + i18^2 + r19^2 + i19^2 + r20^2 + i20^2)/(21*1[A^2/m^2]))", terms: {r0: {kind: result, node: ac_re, step: 0}, i0: {kind: result, node: ac_im, step: 0}, r1: {kind: result, node: ac_re, step: 1}, i1: {kind: result, node: ac_im, step: 1}, r2: {kind: result, node: ac_re, step: 2}, i2: {kind: result, node: ac_im, step: 2}, r3: {kind: result, node: ac_re, step: 3}, i3: {kind: result, node: ac_im, step: 3}, r4: {kind: result, node: ac_re, step: 4}, i4: {kind: result, node: ac_im, step: 4}, r5: {kind: result, node: ac_re, step: 5}, i5: {kind: result, node: ac_im, step: 5}, r6: {kind: result, node: ac_re, step: 6}, i6: {kind: result, node: ac_im, step: 6}, r7: {kind: result, node: ac_re, step: 7}, i7: {kind: result, node: ac_im, step: 7}, r8: {kind: result, node: ac_re, step: 8}, i8: {kind: result, node: ac_im, step: 8}, r9: {kind: result, node: ac_re, step: 9}, i9: {kind: result, node: ac_im, step: 9}, r10: {kind: result, node: ac_re, step: 10}, i10: {kind: result, node: ac_im, step: 10}, r11: {kind: result, node: ac_re, step: 11}, i11: {kind: result, node: ac_im, step: 11}, r12: {kind: result, node: ac_re, step: 12}, i12: {kind: result, node: ac_im, step: 12}, r13: {kind: result, node: ac_re, step: 13}, i13: {kind: result, node: ac_im, step: 13}, r14: {kind: result, node: ac_re, step: 14}, i14: {kind: result, node: ac_im, step: 14}, r15: {kind: result, node: ac_re, step: 15}, i15: {kind: result, node: ac_im, step: 15}, r16: {kind: result, node: ac_re, step: 16}, i16: {kind: result, node: ac_im, step: 16}, r17: {kind: result, node: ac_re, step: 17}, i17: {kind: result, node: ac_im, step: 17}, r18: {kind: result, node: ac_re, step: 18}, i18: {kind: result, node: ac_im, step: 18}, r19: {kind: result, node: ac_re, step: 19}, i19: {kind: result, node: ac_im, step: 19}, r20: {kind: result, node: ac_re, step: 20}, i20: {kind: result, node: ac_im, step: 20}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 12}, study: band_across}
+  - id: lnT_across_15
+    metric_id: lnT_across_15
+    quantity: Logarithm of the mean transmitted power, 15 rows, field across the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2 + r11^2 + i11^2 + r12^2 + i12^2 + r13^2 + i13^2 + r14^2 + i14^2 + r15^2 + i15^2 + r16^2 + i16^2 + r17^2 + i17^2 + r18^2 + i18^2 + r19^2 + i19^2 + r20^2 + i20^2)/(21*1[A^2/m^2]))", terms: {r0: {kind: result, node: ac_re, step: 0}, i0: {kind: result, node: ac_im, step: 0}, r1: {kind: result, node: ac_re, step: 1}, i1: {kind: result, node: ac_im, step: 1}, r2: {kind: result, node: ac_re, step: 2}, i2: {kind: result, node: ac_im, step: 2}, r3: {kind: result, node: ac_re, step: 3}, i3: {kind: result, node: ac_im, step: 3}, r4: {kind: result, node: ac_re, step: 4}, i4: {kind: result, node: ac_im, step: 4}, r5: {kind: result, node: ac_re, step: 5}, i5: {kind: result, node: ac_im, step: 5}, r6: {kind: result, node: ac_re, step: 6}, i6: {kind: result, node: ac_im, step: 6}, r7: {kind: result, node: ac_re, step: 7}, i7: {kind: result, node: ac_im, step: 7}, r8: {kind: result, node: ac_re, step: 8}, i8: {kind: result, node: ac_im, step: 8}, r9: {kind: result, node: ac_re, step: 9}, i9: {kind: result, node: ac_im, step: 9}, r10: {kind: result, node: ac_re, step: 10}, i10: {kind: result, node: ac_im, step: 10}, r11: {kind: result, node: ac_re, step: 11}, i11: {kind: result, node: ac_im, step: 11}, r12: {kind: result, node: ac_re, step: 12}, i12: {kind: result, node: ac_im, step: 12}, r13: {kind: result, node: ac_re, step: 13}, i13: {kind: result, node: ac_im, step: 13}, r14: {kind: result, node: ac_re, step: 14}, i14: {kind: result, node: ac_im, step: 14}, r15: {kind: result, node: ac_re, step: 15}, i15: {kind: result, node: ac_im, step: 15}, r16: {kind: result, node: ac_re, step: 16}, i16: {kind: result, node: ac_im, step: 16}, r17: {kind: result, node: ac_re, step: 17}, i17: {kind: result, node: ac_im, step: 17}, r18: {kind: result, node: ac_re, step: 18}, i18: {kind: result, node: ac_im, step: 18}, r19: {kind: result, node: ac_re, step: 19}, i19: {kind: result, node: ac_im, step: 19}, r20: {kind: result, node: ac_re, step: 20}, i20: {kind: result, node: ac_im, step: 20}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 15}, study: band_across}
+  - id: decay_across
+    metric_id: decay_across
+    quantity: Rows of pipes for a fall of the power to 1/e, field across the pipes
+    definition: mean power from 10.5 to 11.5 GHz for stacks of 6, 9, 12 and 15 rows, straight line through the logarithms
+    value: 5.2
+    unit: "1"
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162", locator: "text, arXiv copy p.4", accessed: 2026-12-26}
+    extract: {kind: combine, expr: -45/(-4.5*a - 1.5*b + 1.5*c + 4.5*d), targets: {a: lnT_across_6, b: lnT_across_9, c: lnT_across_12, d: lnT_across_15}}
+  - id: lnT_along_6
+    metric_id: lnT_along_6
+    quantity: Logarithm of the mean transmitted power, 6 rows, field along the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2)/(11*1[V^2/m^2]))", terms: {r0: {kind: result, node: al_re, step: 0}, i0: {kind: result, node: al_im, step: 0}, r1: {kind: result, node: al_re, step: 1}, i1: {kind: result, node: al_im, step: 1}, r2: {kind: result, node: al_re, step: 2}, i2: {kind: result, node: al_im, step: 2}, r3: {kind: result, node: al_re, step: 3}, i3: {kind: result, node: al_im, step: 3}, r4: {kind: result, node: al_re, step: 4}, i4: {kind: result, node: al_im, step: 4}, r5: {kind: result, node: al_re, step: 5}, i5: {kind: result, node: al_im, step: 5}, r6: {kind: result, node: al_re, step: 6}, i6: {kind: result, node: al_im, step: 6}, r7: {kind: result, node: al_re, step: 7}, i7: {kind: result, node: al_im, step: 7}, r8: {kind: result, node: al_re, step: 8}, i8: {kind: result, node: al_im, step: 8}, r9: {kind: result, node: al_re, step: 9}, i9: {kind: result, node: al_im, step: 9}, r10: {kind: result, node: al_re, step: 10}, i10: {kind: result, node: al_im, step: 10}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 6}, study: band_along}
+  - id: lnT_along_9
+    metric_id: lnT_along_9
+    quantity: Logarithm of the mean transmitted power, 9 rows, field along the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2)/(11*1[V^2/m^2]))", terms: {r0: {kind: result, node: al_re, step: 0}, i0: {kind: result, node: al_im, step: 0}, r1: {kind: result, node: al_re, step: 1}, i1: {kind: result, node: al_im, step: 1}, r2: {kind: result, node: al_re, step: 2}, i2: {kind: result, node: al_im, step: 2}, r3: {kind: result, node: al_re, step: 3}, i3: {kind: result, node: al_im, step: 3}, r4: {kind: result, node: al_re, step: 4}, i4: {kind: result, node: al_im, step: 4}, r5: {kind: result, node: al_re, step: 5}, i5: {kind: result, node: al_im, step: 5}, r6: {kind: result, node: al_re, step: 6}, i6: {kind: result, node: al_im, step: 6}, r7: {kind: result, node: al_re, step: 7}, i7: {kind: result, node: al_im, step: 7}, r8: {kind: result, node: al_re, step: 8}, i8: {kind: result, node: al_im, step: 8}, r9: {kind: result, node: al_re, step: 9}, i9: {kind: result, node: al_im, step: 9}, r10: {kind: result, node: al_re, step: 10}, i10: {kind: result, node: al_im, step: 10}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 9}, study: band_along}
+  - id: lnT_along_12
+    metric_id: lnT_along_12
+    quantity: Logarithm of the mean transmitted power, 12 rows, field along the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2)/(11*1[V^2/m^2]))", terms: {r0: {kind: result, node: al_re, step: 0}, i0: {kind: result, node: al_im, step: 0}, r1: {kind: result, node: al_re, step: 1}, i1: {kind: result, node: al_im, step: 1}, r2: {kind: result, node: al_re, step: 2}, i2: {kind: result, node: al_im, step: 2}, r3: {kind: result, node: al_re, step: 3}, i3: {kind: result, node: al_im, step: 3}, r4: {kind: result, node: al_re, step: 4}, i4: {kind: result, node: al_im, step: 4}, r5: {kind: result, node: al_re, step: 5}, i5: {kind: result, node: al_im, step: 5}, r6: {kind: result, node: al_re, step: 6}, i6: {kind: result, node: al_im, step: 6}, r7: {kind: result, node: al_re, step: 7}, i7: {kind: result, node: al_im, step: 7}, r8: {kind: result, node: al_re, step: 8}, i8: {kind: result, node: al_im, step: 8}, r9: {kind: result, node: al_re, step: 9}, i9: {kind: result, node: al_im, step: 9}, r10: {kind: result, node: al_re, step: 10}, i10: {kind: result, node: al_im, step: 10}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 12}, study: band_along}
+  - id: lnT_along_15
+    metric_id: lnT_along_15
+    quantity: Logarithm of the mean transmitted power, 15 rows, field along the pipes
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [-20, 0]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "log((r0^2 + i0^2 + r1^2 + i1^2 + r2^2 + i2^2 + r3^2 + i3^2 + r4^2 + i4^2 + r5^2 + i5^2 + r6^2 + i6^2 + r7^2 + i7^2 + r8^2 + i8^2 + r9^2 + i9^2 + r10^2 + i10^2)/(11*1[V^2/m^2]))", terms: {r0: {kind: result, node: al_re, step: 0}, i0: {kind: result, node: al_im, step: 0}, r1: {kind: result, node: al_re, step: 1}, i1: {kind: result, node: al_im, step: 1}, r2: {kind: result, node: al_re, step: 2}, i2: {kind: result, node: al_im, step: 2}, r3: {kind: result, node: al_re, step: 3}, i3: {kind: result, node: al_im, step: 3}, r4: {kind: result, node: al_re, step: 4}, i4: {kind: result, node: al_im, step: 4}, r5: {kind: result, node: al_re, step: 5}, i5: {kind: result, node: al_im, step: 5}, r6: {kind: result, node: al_re, step: 6}, i6: {kind: result, node: al_im, step: 6}, r7: {kind: result, node: al_re, step: 7}, i7: {kind: result, node: al_im, step: 7}, r8: {kind: result, node: al_re, step: 8}, i8: {kind: result, node: al_im, step: 8}, r9: {kind: result, node: al_re, step: 9}, i9: {kind: result, node: al_im, step: 9}, r10: {kind: result, node: al_re, step: 10}, i10: {kind: result, node: al_im, step: 10}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/plastic-pipe-stack-microwaves.yaml, params: {n: 15}, study: band_along}
+  - id: decay_along
+    metric_id: decay_along
+    quantity: Rows of pipes for a fall of the power to 1/e, field along the pipes
+    definition: mean power from 10.25 to 10.75 GHz for stacks of 6, 9, 12 and 15 rows, straight line through the logarithms
+    value: 8.1
+    unit: "1"
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162", locator: "text, arXiv copy p.4", accessed: 2026-12-26}
+    extract: {kind: combine, expr: -45/(-4.5*a - 1.5*b + 1.5*c + 4.5*d), targets: {a: lnT_along_6, b: lnT_along_9, c: lnT_along_12, d: lnT_along_15}}
+  - id: centre_across
+    metric_id: centre_across
+    quantity: Middle of the band in which the power falls with every added row, field across the pipes
+    value: 11
+    unit: GHz
+    tolerance: {rel: 0.25, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162", locator: text, accessed: 2026-12-26}
+    extract: {kind: scalar, name: centre_across}
+    note: "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    spec: {status: pending, reason: Needs four solves compared at every frequency.}
+  - id: width_across
+    metric_id: width_across
+    quantity: Width of the band in which the power falls with every added row, field across the pipes
+    value: 1.5
+    unit: GHz
+    tolerance: {rel: 0.25, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162", locator: text, accessed: 2026-12-26}
+    extract: {kind: scalar, name: width_across}
+    note: "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    spec: {status: pending, reason: Needs four solves compared at every frequency.}
+  - id: centre_along
+    metric_id: centre_along
+    quantity: Middle of the band in which the power falls with every added row, field along the pipes
+    value: 10.5
+    unit: GHz
+    tolerance: {rel: 0.25, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162", locator: text, accessed: 2026-12-26}
+    extract: {kind: scalar, name: centre_along}
+    note: "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    spec: {status: pending, reason: Needs four solves compared at every frequency.}
+  - id: width_along
+    metric_id: width_along
+    quantity: Width of the band in which the power falls with every added row, field along the pipes
+    value: 1
+    unit: GHz
+    tolerance: {rel: 0.25, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162", locator: text, accessed: 2026-12-26}
+    extract: {kind: scalar, name: width_along}
+    note: "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    spec: {status: pending, reason: Needs four solves compared at every frequency.}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle one of three meshes, as in the original run. The finest changes the results by less than 0.02 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: direction of the wave
+    assumption: at right angles to the rows of touching pipes
+  - input: numbers of rows used in the fit
+    assumption: stacks of 6, 9, 12 and 15 rows
+  - input: loss of the plastic
+    assumption: none; no sourced value at hand
+  - input: how the band mean and the fit were made
+    assumption: mean of the power, straight line through the logarithms of four stacks
+assumptions:
+  - Pipes of 12.6 mm on a grid of 12.7 mm, so that they do not touch; 12.5 mm gives 19 to 26 % more rows, 12.65 mm 6 to 8 % fewer.
+  - Endless pipes and an endless plane wave; stray power around a real stack is left out.
+notes:
+  - A plain plate of the plastic agrees with the exact transmission within 0.03 %.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: null
+  known_issue: "Both graded values miss: the power falls to 1/e in 2.9 rows against 5.2 measured (field across the pipes, -44 %) and in 4.0 rows against 8.1 (field along the pipes, -51 %), with a limit of 25 %. The simulated fall is about twice as steep as the measured one. Cause open. The mesh, the absorbing layers and the pipe diameter within its range do not explain it. The paper does not state the numbers of rows used in the fit or the direction of the stack. A beam of finite width and pipes of finite length were not modelled; power that passes around the stack would make the measured fall slower. Middle and width of the stop band agree roughly, but the input already showed where the band lies, so they do not count. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind: the fit was repeated in other ways from the same solutions, because the paper does not state whether the mean is taken of the power or of its value in dB, nor which stacks were used. The mean in dB makes both lengths shorter. Every choice of stacks between 6 and 15 rows stays 40 to 56 % too short. Only the fall from full power to the first 6 rows comes near the measured values (4.5 and 8.1 rows), and nothing in the paper is known to support that reading. The graded result is unchanged."
+    - date: 2026-12-27
+      text: "Checked against the paper again, with the measured values known: no fault found in pipe sizes, spacing and polarisation. The gap of 0.1 mm between the pipes is a choice of the model; without it the misses would be larger. Cause still open."
+  paper_run:
+    folder: DevLog/research/paper-pool/runs/hickmann2002/attempt-1
+    sim: plastic-pipe-stack-microwaves
+  unc: {width_across: 0.25, width_along: 0.25}
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

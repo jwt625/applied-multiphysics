@@ -85,6 +85,7 @@ export function buildRecord(c: MeasuredCase, run: CliRun, paperRows: PaperRow[] 
   for (const l of x.later_findings ?? []) if (!/^\d{4}-\d{2}-\d{2}$/.test(l?.date) || typeof l.text !== 'string' || !l.text.trim()) throw new Error(`${c.id}: x-measured.later_findings needs an ISO date and a text`);
   const sims = new Set<string>();
   const targets: MeasuredTarget[] = [];
+  const taken: boolean[] = [];   // for every value from the paper run: is it graded?
   const ids = new Set(c.references.map(tid));
   for (const k of Object.keys(x.unc ?? {})) if (!ids.has(k)) throw new Error(`${c.id}: x-measured.unc names no target '${k}'`);
   for (const r of c.references) {
@@ -98,7 +99,7 @@ export function buildRecord(c: MeasuredCase, run: CliRun, paperRows: PaperRow[] 
     if (x.paper_run && status === 'pending') {
       const p = paperRows.find((y) => y.id === id);
       if (!p || p.simulated === null || p.reference !== measured || p.gated !== gated || !['pass', 'fail', 'info'].includes(p.status)) throw new Error(`${c.id} ${id}: the paper run has no matching value`);
-      simulated = p.simulated; status = p.status as MeasuredTarget['status']; m.sim = x.paper_run.sim; sims.add(m.sim);
+      taken.push(gated); simulated = p.simulated; status = p.status as MeasuredTarget['status']; m.sim = x.paper_run.sim; sims.add(m.sim);
     }
     if (simulated === null && status !== 'pending') throw new Error(`${c.id} ${id}: ${status} without a value`);
     targets.push({
@@ -110,7 +111,7 @@ export function buildRecord(c: MeasuredCase, run: CliRun, paperRows: PaperRow[] 
   }
   return {
     schema: 'amp-measured/0', case: c.id, sims: [...sims].sort(), title: c.title, citation: c.source.citation, doi: c.source.doi ?? null,
-    run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}${x.paper_run ? `; graded values: node packages/eval/src/repro/cli.ts ${x.paper_run.folder.replace(/\/attempt-\d+$/, '')}/setup.yaml run` : ''}`, harness: run.meta.harness },
+    run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}${x.paper_run ? `; ${taken.some(Boolean) ? 'graded values' : 'values not computed by the case'}: node packages/eval/src/repro/cli.ts ${x.paper_run.folder.replace(/\/attempt-\d+$/, '')}/setup.yaml run` : ''}`, harness: run.meta.harness },
     targets, simple_formula: x.simple_formula ?? null, known_issue: x.known_issue ?? null,
     ...(x.later_findings?.length ? { later_findings: x.later_findings.map(({ date, text }) => ({ date, text })) } : {}),
   };

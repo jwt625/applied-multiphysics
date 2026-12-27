@@ -1,0 +1,200 @@
+{
+ "finished_at": "2026-12-26T23:36:33-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 15,
+ "solve_seconds": 200.4,
+ "peak_mb": 1359,
+ "hook_used": [
+  "extract f_m3",
+  "extract second_m3",
+  "extract second_sum_m3",
+  "extract f_m6",
+  "extract second_m6",
+  "extract second_sum_m6",
+  "extract f_m12",
+  "extract second_m12",
+  "extract second_sum_m12"
+ ],
+ "notes": [
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.8e-1) has no meaning",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.9e-1) has no meaning",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.7e-1) has no meaning",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.6e-1) has no meaning"
+ ],
+ "level": 1,
+ "base": {
+  "f_m3": 354.5749652009166,
+  "f_m6": 330.2414688134838,
+  "f_m12": 385.01592210580895,
+  "ratio_m3": 0.9209358492542377,
+  "ratio_m6": 0.8577345762929974
+ },
+ "rows": [
+  {
+   "change": "nitride constants of Tsubouchi 1985",
+   "target": "f_m3",
+   "unit": "MHz",
+   "value": 332.42486435583834,
+   "change_pct": -6.246944375367036,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of Tsubouchi 1985",
+   "target": "f_m6",
+   "unit": "MHz",
+   "value": 309.20344814909123,
+   "change_pct": -6.370496334085329,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of Tsubouchi 1985",
+   "target": "f_m12",
+   "unit": "MHz",
+   "value": 360.329577393927,
+   "change_pct": -6.411772421478634,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of Tsubouchi 1985",
+   "target": "ratio_m3",
+   "unit": "1",
+   "value": 0.9225578059955314,
+   "change_pct": 0.17612049119459794,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of Tsubouchi 1985",
+   "target": "ratio_m6",
+   "unit": "1",
+   "value": 0.8581128709594034,
+   "change_pct": 0.04410393108329469,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of the bulk crystal",
+   "target": "f_m3",
+   "unit": "MHz",
+   "value": 359.87836651430285,
+   "change_pct": 1.4957066442581768,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of the bulk crystal",
+   "target": "f_m6",
+   "unit": "MHz",
+   "value": 335.2687231290063,
+   "change_pct": 1.522296498251663,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of the bulk crystal",
+   "target": "f_m12",
+   "unit": "MHz",
+   "value": 390.9378978389154,
+   "change_pct": 1.5381119047536362,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of the bulk crystal",
+   "target": "ratio_m3",
+   "unit": "1",
+   "value": 0.9205512397331955,
+   "change_pct": -0.04176290035332597,
+   "clear": true
+  },
+  {
+   "change": "nitride constants of the bulk crystal",
+   "target": "ratio_m6",
+   "unit": "1",
+   "value": 0.8576009769898354,
+   "change_pct": -0.015575832763958797,
+   "clear": true
+  },
+  {
+   "change": "soft sputtered molybdenum",
+   "target": "f_m3",
+   "unit": "MHz",
+   "value": 345.8327337630085,
+   "change_pct": -2.4655523643510535,
+   "clear": true
+  },
+  {
+   "change": "soft sputtered molybdenum",
+   "target": "f_m6",
+   "unit": "MHz",
+   "value": 322.70154116012236,
+   "change_pct": -2.2831559223774778,
+   "clear": true
+  },
+  {
+   "change": "soft sputtered molybdenum",
+   "target": "f_m12",
+   "unit": "MHz",
+   "value": 377.7045663451485,
+   "change_pct": -1.8989749100950526,
+   "clear": true
+  },
+  {
+   "change": "soft sputtered molybdenum",
+   "target": "ratio_m3",
+   "unit": "1",
+   "value": 0.915617031346623,
+   "change_pct": -0.5775448867499033,
+   "clear": true
+  },
+  {
+   "change": "soft sputtered molybdenum",
+   "target": "ratio_m6",
+   "unit": "1",
+   "value": 0.8543755355746372,
+   "change_pct": -0.3916177348099348,
+   "clear": true
+  },
+  {
+   "change": "bottom sheet floating",
+   "target": "f_m3",
+   "unit": "MHz",
+   "value": 354.5749652120846,
+   "change_pct": 3.1496805164010766e-9,
+   "clear": true
+  },
+  {
+   "change": "bottom sheet floating",
+   "target": "f_m6",
+   "unit": "MHz",
+   "value": 330.241468813492,
+   "change_pct": 2.4868995751603507e-12,
+   "clear": true
+  },
+  {
+   "change": "bottom sheet floating",
+   "target": "f_m12",
+   "unit": "MHz",
+   "value": 385.0159221059631,
+   "change_pct": 4.0034642267983145e-11,
+   "clear": true
+  },
+  {
+   "change": "bottom sheet floating",
+   "target": "ratio_m3",
+   "unit": "1",
+   "value": 0.9209358492828755,
+   "change_pct": 3.1096458741330935e-9,
+   "clear": true
+  },
+  {
+   "change": "bottom sheet floating",
+   "target": "ratio_m6",
+   "unit": "1",
+   "value": 0.8577345762926755,
+   "change_pct": -3.753664046257654e-11,
+   "clear": true
+  }
+ ]
+}

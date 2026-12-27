@@ -1,0 +1,86 @@
+schema: amp-repro/1
+id: brooke2020-pancake-absorber
+title: Eight absorbers of perforated plates with thin air gaps, first absorption peak
+citation: 'D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020)'
+doi: 10.1016/j.jsv.2020.115585
+blind: DevLog/research/paper-pool/runs/blind/brooke2020-pancake-absorber.yaml
+model: sims/pancake-absorber-stack.yaml
+mode: {rule: {kind: value, order: lowest}, range: {min: '1[Hz]'}}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.2, converge: [f_31_1_1, f_30_1_3, f_35_1_6, f_60_1_1, f_58_1_3, f_63_1_6, f_33_3_1, f_60_3_1]}
+targets:
+  - {id: f_31_1_1, label: 'Lowest resonance, stack 31 mm, plates 1 mm, gaps 1 mm', unit: Hz, params: {L: 31, tp: 1, n: 16}, extract: {kind: mode}, key: {target: 0, at: '31,1,1'}, limit: {rel: 0.08}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_30_1_3, label: 'Lowest resonance, stack 30 mm, plates 1 mm, gaps 3 mm', unit: Hz, params: {L: 30, tp: 1, n: 8}, extract: {kind: mode}, key: {target: 0, at: '30,1,3'}, limit: {rel: 0.06}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_35_1_6, label: 'Lowest resonance, stack 35 mm, plates 1 mm, gaps 6 mm', unit: Hz, params: {L: 35, tp: 1, n: 5}, extract: {kind: mode}, key: {target: 0, at: '35,1,6'}, limit: {rel: 0.06}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_60_1_1, label: 'Lowest resonance, stack 60 mm, plates 1 mm, gaps 1 mm', unit: Hz, params: {L: 60, tp: 1, n: 30}, extract: {kind: mode}, key: {target: 0, at: '60,1,1'}, limit: {rel: 0.08}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_58_1_3, label: 'Lowest resonance, stack 58 mm, plates 1 mm, gaps 3 mm', unit: Hz, params: {L: 58, tp: 1, n: 15}, extract: {kind: mode}, key: {target: 0, at: '58,1,3'}, limit: {rel: 0.06}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_63_1_6, label: 'Lowest resonance, stack 63 mm, plates 1 mm, gaps 6 mm', unit: Hz, params: {L: 63, tp: 1, n: 9}, extract: {kind: mode}, key: {target: 0, at: '63,1,6'}, limit: {rel: 0.06}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_33_3_1, label: 'Lowest resonance, stack 33 mm, plates 3 mm, gaps 1 mm', unit: Hz, params: {L: 33, tp: 3, n: 8}, extract: {kind: mode}, key: {target: 0, at: '33,3,1'}, limit: {rel: 0.08}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: f_60_3_1, label: 'Lowest resonance, stack 60 mm, plates 3 mm, gaps 1 mm', unit: Hz, params: {L: 60, tp: 3, n: 15}, extract: {kind: mode}, key: {target: 0, at: '60,3,1'}, limit: {rel: 0.08}, simple: 'c0/(4*Ls)/sqrt(1 + (R^2 - r0^2)/r0^2*n*tc/Ls)'}
+  - {id: p_front_31_1_1, label: 'Pressure in the channel, front over back, stack 31 mm, plates 1 mm, gaps 1 mm', unit: '1', params: {L: 31, tp: 1, n: 16}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_31_1_1, label: 'Pressure in the channel, middle over back, stack 31 mm, plates 1 mm, gaps 1 mm', unit: '1', params: {L: 31, tp: 1, n: 16}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_30_1_3, label: 'Pressure in the channel, front over back, stack 30 mm, plates 1 mm, gaps 3 mm', unit: '1', params: {L: 30, tp: 1, n: 8}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_30_1_3, label: 'Pressure in the channel, middle over back, stack 30 mm, plates 1 mm, gaps 3 mm', unit: '1', params: {L: 30, tp: 1, n: 8}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_35_1_6, label: 'Pressure in the channel, front over back, stack 35 mm, plates 1 mm, gaps 6 mm', unit: '1', params: {L: 35, tp: 1, n: 5}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_35_1_6, label: 'Pressure in the channel, middle over back, stack 35 mm, plates 1 mm, gaps 6 mm', unit: '1', params: {L: 35, tp: 1, n: 5}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_60_1_1, label: 'Pressure in the channel, front over back, stack 60 mm, plates 1 mm, gaps 1 mm', unit: '1', params: {L: 60, tp: 1, n: 30}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_60_1_1, label: 'Pressure in the channel, middle over back, stack 60 mm, plates 1 mm, gaps 1 mm', unit: '1', params: {L: 60, tp: 1, n: 30}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_58_1_3, label: 'Pressure in the channel, front over back, stack 58 mm, plates 1 mm, gaps 3 mm', unit: '1', params: {L: 58, tp: 1, n: 15}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_58_1_3, label: 'Pressure in the channel, middle over back, stack 58 mm, plates 1 mm, gaps 3 mm', unit: '1', params: {L: 58, tp: 1, n: 15}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_63_1_6, label: 'Pressure in the channel, front over back, stack 63 mm, plates 1 mm, gaps 6 mm', unit: '1', params: {L: 63, tp: 1, n: 9}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_63_1_6, label: 'Pressure in the channel, middle over back, stack 63 mm, plates 1 mm, gaps 6 mm', unit: '1', params: {L: 63, tp: 1, n: 9}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_33_3_1, label: 'Pressure in the channel, front over back, stack 33 mm, plates 3 mm, gaps 1 mm', unit: '1', params: {L: 33, tp: 3, n: 8}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_33_3_1, label: 'Pressure in the channel, middle over back, stack 33 mm, plates 3 mm, gaps 1 mm', unit: '1', params: {L: 33, tp: 3, n: 8}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_front_60_3_1, label: 'Pressure in the channel, front over back, stack 60 mm, plates 3 mm, gaps 1 mm', unit: '1', params: {L: 60, tp: 3, n: 15}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*tp']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: p_middle_60_3_1, label: 'Pressure in the channel, middle over back, stack 60 mm, plates 3 mm, gaps 1 mm', unit: '1', params: {L: 60, tp: 3, n: 15}, extract: {kind: expr, expr: a/b, terms: {a: {kind: probe, field: p, point: ['0[mm]', '0.5*Ls']}, b: {kind: probe, field: p, point: ['0[mm]', 'Ls - 0.001[mm]']}}}, note: shape check of the lowest mode}
+  - {id: nom_31_1_1, label: 'Lowest resonance with gaps of the nominal 1 mm, stack length 32 mm', unit: Hz, params: {L: 32, tp: 1, n: 16}, extract: {kind: mode}, note: report only}
+  - {id: nom_30_1_3, label: 'Lowest resonance with gaps of the nominal 3 mm, stack length 32 mm', unit: Hz, params: {L: 32, tp: 1, n: 8}, extract: {kind: mode}, note: report only}
+  - {id: nom_35_1_6, label: 'Lowest resonance with gaps of the nominal 6 mm, stack length 35 mm', unit: Hz, params: {L: 35, tp: 1, n: 5}, extract: {kind: mode}, note: report only}
+  - {id: nom_60_1_1, label: 'Lowest resonance with gaps of the nominal 1 mm, stack length 60 mm', unit: Hz, params: {L: 60, tp: 1, n: 30}, extract: {kind: mode}, note: report only}
+  - {id: nom_58_1_3, label: 'Lowest resonance with gaps of the nominal 3 mm, stack length 60 mm', unit: Hz, params: {L: 60, tp: 1, n: 15}, extract: {kind: mode}, note: report only}
+  - {id: nom_63_1_6, label: 'Lowest resonance with gaps of the nominal 6 mm, stack length 63 mm', unit: Hz, params: {L: 63, tp: 1, n: 9}, extract: {kind: mode}, note: report only}
+  - {id: nom_33_3_1, label: 'Lowest resonance with gaps of the nominal 1 mm, stack length 32 mm', unit: Hz, params: {L: 32, tp: 3, n: 8}, extract: {kind: mode}, note: report only}
+  - {id: nom_60_3_1, label: 'Lowest resonance with gaps of the nominal 1 mm, stack length 60 mm', unit: Hz, params: {L: 60, tp: 3, n: 15}, extract: {kind: mode}, note: report only}
+known:
+  - id: tube alone, closed at one end, quarter wave
+    unit: Hz
+    model: 
+      schema: amp-spec/0
+      id: closed-tube
+      title: Tube closed at one end
+      params: {Lx: {value: 80, unit: mm}, R: {value: 50, unit: mm}, c0: {value: 343.36, unit: m/s}}
+      geometry: {dim: 2, axisym: true, features: [{id: t, type: rect, settings: {size: [R, Lx], center: [R/2, Lx/2]}}]}
+      materials: [{id: air, override: {c: c0}, select: ['dom:t']}]
+      physics: [{id: ac, type: acoustics, select: ['dom:t'], bcs: [{id: far, type: pressure, select: ['bnd:t.bottom'], settings: {p: 0 Pa}}]}]
+      mesh: {size: {hmax: 5 mm}}
+      studies: [{id: eig, type: eigen, physics: [ac], settings: {nModes: 3}}]
+    extract: {kind: mode}
+    exact: c0/(4*Lx)
+    limit: {rel: 0.0001}
+  - id: one thin gap alone, open at the hole radius (Bessel functions)
+    unit: Hz
+    model:
+      schema: amp-spec/0
+      id: thin-gap
+      title: Thin disc of air open at its inner radius
+      params: {gap: {value: 1, unit: mm}, r0: {value: 4, unit: mm}, R: {value: 50, unit: mm}, c0: {value: 343.36, unit: m/s}, k: {value: 20.75214562533427, unit: 1/m}}
+      geometry: {dim: 2, axisym: true, features: [{id: t, type: rect, settings: {size: [R - r0, gap], center: [(R + r0)/2, gap/2]}}]}
+      materials: [{id: air, override: {c: c0}, select: ['dom:t']}]
+      physics: [{id: ac, type: acoustics, select: ['dom:t'], bcs: [{id: far, type: pressure, select: ['bnd:t.left'], settings: {p: 0 Pa}}]}]
+      mesh: {size: {hmax: 0.5 mm}}
+      studies: [{id: eig, type: eigen, physics: [ac], settings: {nModes: 3}}]
+    extract: {kind: mode}
+    exact: c0*k/(2*pi)
+    limit: {rel: 0.0001}
+vary:
+  targets: [f_31_1_1, f_30_1_3, f_35_1_6, f_60_1_1, f_58_1_3, f_63_1_6, f_33_3_1, f_60_3_1]
+  level: 1
+  changes:
+    - {id: 'one more plate at the back, same stack length', params: {back: 1}}
+    - {id: 'tube piece of 25 mm', params: {Lt: 25}}
+    - {id: 'tube piece of 100 mm', params: {Lt: 100}}
+simple_formula: 'Quarter wave of a channel whose air is made softer by the gaps: c/(4 L sqrt(1 + gap volume over channel volume)); no radial waves in the gaps, no air mass in front.'
+assumptions:
+  - Order, number of layers and gap thickness as fixed in the blind file. With the extra plate at the back the printed stack length is kept, so the gaps get thinner.
+  - Nominal gaps are solved as extra targets of their own, because the stack length then differs from sample to sample.
+  - 'The lowest mode is taken; with one zero-pressure boundary it has one sign everywhere. Pressure at the front and in the middle of the channel over that at the back is reported to show it.'
+  - No published value of this paper was remembered.

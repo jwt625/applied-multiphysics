@@ -1,0 +1,321 @@
+{
+ "finished_at": "2026-12-26T23:36:59-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 5.1,
+ "peak_mb": 472,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "move_thin",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    0.11708376807032403,
+    0.11709498652837307,
+    0.11709055397221589
+   ],
+   "last_change_pct": -0.0037854363270306557,
+   "last_change": -0.0000044325561571745276,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "move_straight",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    0.03972083147019985,
+    0.039786433060737425,
+    0.03981655377257135
+   ],
+   "last_change_pct": 0.0757059869829213,
+   "last_change": 0.000030120711833926672,
+   "limit_abs": null,
+   "order": 1.1229749288022908,
+   "extrapolated": 0.03984212408859876,
+   "pass": true
+  },
+  {
+   "id": "sA_thin",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    43847.5388864967,
+    43943.08305738917,
+    43961.468246916666
+   ],
+   "last_change_pct": 0.04183864273583637,
+   "last_change": 18.385189527492912,
+   "limit_abs": 500,
+   "order": 2.3776238087671513,
+   "extrapolated": 43965.849009699974,
+   "pass": true
+  },
+  {
+   "id": "sB_thin",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    141971.80502462096,
+    142095.0386702401,
+    142100.90022293455
+   ],
+   "last_change_pct": 0.004125093141404967,
+   "last_change": 5.861552694463171,
+   "limit_abs": 500,
+   "order": 4.393969510912758,
+   "extrapolated": 142101.1929483954,
+   "pass": true
+  },
+  {
+   "id": "sC_thin",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    195398.50361640358,
+    195401.2083230377,
+    195394.070948166
+   ],
+   "last_change_pct": -0.003652676937337951,
+   "last_change": -7.137374871701468,
+   "limit_abs": 500,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "sD_thin",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    206641.95149127452,
+    206570.42460360227,
+    206554.72405635647
+   ],
+   "last_change_pct": -0.00760057848354645,
+   "last_change": -15.70054724579677,
+   "limit_abs": 500,
+   "order": 2.187670821914956,
+   "extrapolated": 206550.3084492804,
+   "pass": true
+  },
+  {
+   "id": "sE_thin",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    190742.68524763457,
+    190675.38142722833,
+    190731.06897900006
+   ],
+   "last_change_pct": 0.029205423036215983,
+   "last_change": 55.68755177172716,
+   "limit_abs": 500,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "sA_straight",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    28153.32359559122,
+    28240.155037189983,
+    28236.67130892932
+   ],
+   "last_change_pct": -0.012336080506913927,
+   "last_change": -3.4837282606640656,
+   "limit_abs": 500,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "sB_straight",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    39245.194523662496,
+    39222.036545325434,
+    39234.42752051735
+   ],
+   "last_change_pct": 0.03159187100749694,
+   "last_change": 12.39097519191273,
+   "limit_abs": 500,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "sC_straight",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    51776.72746073329,
+    51775.67449210303,
+    51783.39970171201
+   ],
+   "last_change_pct": 0.01492053881433364,
+   "last_change": 7.72520960897964,
+   "limit_abs": 500,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "sD_straight",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    61335.03680087492,
+    61402.78438964124,
+    61401.075710708625
+   ],
+   "last_change_pct": -0.0027827385184475695,
+   "last_change": -1.708678932613111,
+   "limit_abs": 500,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "sE_straight",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9740,
+    39437,
+    156884
+   ],
+   "values": [
+    71889.33652037263,
+    71820.51710915944,
+    71712.39974295335
+   ],
+   "last_change_pct": -0.1505382731257221,
+   "last_change": -108.11736620609008,
+   "limit_abs": 500,
+   "order": 0.6517108184160507,
+   "extrapolated": 71523.06232105523,
+   "pass": true
+  }
+ ]
+}

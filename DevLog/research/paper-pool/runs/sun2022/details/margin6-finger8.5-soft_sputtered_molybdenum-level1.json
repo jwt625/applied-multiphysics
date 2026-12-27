@@ -1,0 +1,58 @@
+{
+ "change": "soft sputtered molybdenum",
+ "level": 1,
+ "modes_computed": 90,
+ "in_range": 40,
+ "completeness": "no mode missed (eigenvalue count)",
+ "relative_sum_is": "sum over that of the main mode",
+ "ranked": [
+  {
+   "f_MHz": 322.70154116012236,
+   "relative_sum": 1
+  },
+  {
+   "f_MHz": 423.320741442858,
+   "relative_sum": 0.741906090763815
+  },
+  {
+   "f_MHz": 421.0010119730235,
+   "relative_sum": 0.5466489446197241
+  },
+  {
+   "f_MHz": 574.9760174994681,
+   "relative_sum": 0.46121980029933
+  },
+  {
+   "f_MHz": 327.4011606595621,
+   "relative_sum": 0.2914635104148235
+  },
+  {
+   "f_MHz": 525.6765951917221,
+   "relative_sum": 0.2865920193634019
+  },
+  {
+   "f_MHz": 521.2189251608345,
+   "relative_sum": 0.2444662365455611
+  },
+  {
+   "f_MHz": 624.0897832760137,
+   "relative_sum": 0.17048734776575314
+  },
+  {
+   "f_MHz": 216.81556475277606,
+   "relative_sum": 0.1521562410638813
+  },
+  {
+   "f_MHz": 472.4686059591365,
+   "relative_sum": 0.08614276896731818
+  },
+  {
+   "f_MHz": 374.02035470798705,
+   "relative_sum": 0.08394172325953624
+  },
+  {
+   "f_MHz": 738.093906274785,
+   "relative_sum": 0.07837082111809077
+  }
+ ]
+}

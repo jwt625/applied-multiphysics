@@ -1,0 +1,85 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T23:45:36-08:00",
+ "setup": "DevLog/research/paper-pool/runs/hickmann2002/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/hickmann2002/setup.yaml": "93129748f50e7c4d69b9e1038dfc76380b7559699d5edc606c43274ba2ed7e59",
+  "DevLog/research/paper-pool/runs/blind/hickmann2002-acrylic-pipe-gap.yaml": "b6a17a5cd875ddd8eb4f577132c5b45f116f27ebaee7fc2e7e6cee41944d1808",
+  "sims/plastic-pipe-stack-microwaves.yaml": "77dbcfd9977bdda23ea7ddd6e7e2df4200987f8c3a196217ba8de15ba6067508",
+  "DevLog/research/paper-pool/runs/hickmann2002/hook.ts": "973c4dd95f8dc2bfd069619f3f69f098aa48d9ac630af2e8869ced9f3f7e6fea"
+ },
+ "limits": {
+  "decay_across": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "decay_along": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "centre_across": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": false
+  },
+  "width_across": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": false
+  },
+  "centre_along": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": false
+  },
+  "width_along": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "8f5ef4f59507c2ba636d58a4aadf60bfc30d1ec79a9ddb997218451c4dc83e98",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "lnT_along plain plate of the plastic, 20 mm thick, at 11 GHz (Airy)",
+   "unit": "1",
+   "exact": -0.18312767596627746,
+   "simulated": -0.18308242491857488,
+   "error_pct": -0.024710108651693208,
+   "limit": {
+    "abs": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "lnT_across plain plate of the plastic, 20 mm thick, at 11 GHz (Airy)",
+   "unit": "1",
+   "exact": -0.18312767596627746,
+   "simulated": -0.1830776511263238,
+   "error_pct": -0.02731691956975313,
+   "limit": {
+    "abs": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-068",
+  "sims": [
+    "plastic-pipe-stack-microwaves"
+  ],
+  "title": "Stack of plastic pipes under microwaves: measured fall of the transmitted power per row",
+  "citation": "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002), doi 10.1063/1.1518162",
+  "doi": "10.1063/1.1518162",
+  "run": {
+    "date": "2026-12-27T00:26:10-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-068; values not computed by the case: node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/hickmann2002/setup.yaml run",
+    "harness": "@amp/eval@0.0.0+5b59c0b"
+  },
+  "targets": [
+    {
+      "id": "decay_across",
+      "label": "Rows of pipes for a fall of the power to 1/e, field across the pipes",
+      "sim": "plastic-pipe-stack-microwaves",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 5.2,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 2.9315062332141877,
+      "error_rel": -0.4362488013049639,
+      "limit": "25 %",
+      "gated": true,
+      "status": "fail",
+      "note": null
+    },
+    {
+      "id": "decay_along",
+      "label": "Rows of pipes for a fall of the power to 1/e, field along the pipes",
+      "sim": "plastic-pipe-stack-microwaves",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 8.1,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 3.9874181346872675,
+      "error_rel": -0.5077261562114485,
+      "limit": "25 %",
+      "gated": true,
+      "status": "fail",
+      "note": null
+    },
+    {
+      "id": "centre_across",
+      "label": "Middle of the band in which the power falls with every added row, field across the pipes",
+      "sim": "plastic-pipe-stack-microwaves",
+      "params": {},
+      "study": null,
+      "unit": "GHz",
+      "measured": 11,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 11.275,
+      "error_rel": 0.025000000000000033,
+      "limit": "25 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    },
+    {
+      "id": "width_across",
+      "label": "Width of the band in which the power falls with every added row, field across the pipes",
+      "sim": "plastic-pipe-stack-microwaves",
+      "params": {},
+      "study": null,
+      "unit": "GHz",
+      "measured": 1.5,
+      "measured_unc": 0.25,
+      "reference": "measured",
+      "simulated": 1.85,
+      "error_rel": 0.2333333333333334,
+      "limit": "25 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    },
+    {
+      "id": "centre_along",
+      "label": "Middle of the band in which the power falls with every added row, field along the pipes",
+      "sim": "plastic-pipe-stack-microwaves",
+      "params": {},
+      "study": null,
+      "unit": "GHz",
+      "measured": 10.5,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 10.675,
+      "error_rel": 0.016666666666666736,
+      "limit": "25 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    },
+    {
+      "id": "width_along",
+      "label": "Width of the band in which the power falls with every added row, field along the pipes",
+      "sim": "plastic-pipe-stack-microwaves",
+      "params": {},
+      "study": null,
+      "unit": "GHz",
+      "measured": 1,
+      "measured_unc": 0.25,
+      "reference": "measured",
+      "simulated": 1.25,
+      "error_rel": 0.25,
+      "limit": "25 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the averaging band in the input shows roughly where the stop band lies. Computed on the command line; Compute here does not give this value."
+    }
+  ],
+  "simple_formula": null,
+  "known_issue": "Both graded values miss: the power falls to 1/e in 2.9 rows against 5.2 measured (field across the pipes, -44 %) and in 4.0 rows against 8.1 (field along the pipes, -51 %), with a limit of 25 %. The simulated fall is about twice as steep as the measured one. Cause open. The mesh, the absorbing layers and the pipe diameter within its range do not explain it. The paper does not state the numbers of rows used in the fit or the direction of the stack. A beam of finite width and pipes of finite length were not modelled; power that passes around the stack would make the measured fall slower. Middle and width of the stop band agree roughly, but the input already showed where the band lies, so they do not count. No published value of this paper was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-27",
+      "text": "Not blind: the fit was repeated in other ways from the same solutions, because the paper does not state whether the mean is taken of the power or of its value in dB, nor which stacks were used. The mean in dB makes both lengths shorter. Every choice of stacks between 6 and 15 rows stays 40 to 56 % too short. Only the fall from full power to the first 6 rows comes near the measured values (4.5 and 8.1 rows), and nothing in the paper is known to support that reading. The graded result is unchanged."
+    },
+    {
+      "date": "2026-12-27",
+      "text": "Checked against the paper again, with the measured values known: no fault found in pipe sizes, spacing and polarisation. The gap of 0.1 mm between the pipes is a choice of the model; without it the misses would be larger. Cause still open."
+    }
+  ]
+}

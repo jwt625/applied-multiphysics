@@ -1,0 +1,281 @@
+# Railway car wheels with a rim heated by the brakes: movement of the hub and strain on the plate face, in the section of the wheel.
+# From G. K. Burgess, G. W. Quick, "Thermal stresses in steel car wheels", Technologic Papers of the Bureau of Standards 17,
+# 367 (1923), doi 10.6028/nbst.6821: sizes Figs. 6 and 7, temperature against radius Fig. 38, free expansion and modulus from the text.
+# The default is the wheel with the thin conical plate; the other wheel is the same section with other sizes. z runs along the axis
+# from the rim face without the flange towards the flange.
+# Assumed: Poisson ratio 0.29; one temperature curve for both wheels, uniform through the thickness on the outline; fillets of
+# 1 in; flange a step of 1 in by 1 in; tread without taper; bore free; elastic steel with one modulus.
+# The free expansion of the paper bends with temperature: the heat part solves a scaled temperature with one coefficient a0 that
+# gives the same free strain, 293.15 K at the start. It is not the real temperature.
+schema: amp-spec/0
+id: railway-wheel-hot-rim
+title: Railway wheel with a hot rim
+description: Axisymmetric section of a steel car wheel with rim, plate and hub. The measured temperature against radius gives thermal stress, bending of the plate and a sideways movement of the hub.
+params:
+  r_tread: {value: 419.1, unit: mm, description: tread radius}
+  r_bore: {value: 76.2, unit: mm, description: bore radius}
+  h_fl: {value: 25.4, unit: mm, description: flange height over the tread}
+  w_fl: {value: 25.4, unit: mm, description: flange width along the axis}
+  rf: {value: 355.6, unit: mm, description: rim inner radius at the outer face}
+  ra: {value: 330.2, unit: mm, description: rim inner radius at the apex}
+  rg: {value: 355.6, unit: mm, description: rim inner radius at the flange side}
+  za: {value: 53.975, unit: mm, description: axial place of the rim apex}
+  zg: {value: 117.475, unit: mm, description: axial place of the flange side of the rim}
+  ha: {value: 149.225, unit: mm, description: hub radius at the apex}
+  h0: {value: 123.825, unit: mm, description: hub radius at the end without the flange}
+  h1: {value: 133.35, unit: mm, description: hub radius at the flange end}
+  y0: {value: 12.7, unit: mm, description: axial place of the hub end without the flange}
+  ya: {value: 107.95, unit: mm, description: axial place of the hub apex}
+  y1: {value: 179.3875, unit: mm, description: axial place of the hub end on the flange side}
+  tr: {value: 12.7, unit: mm, description: plate thickness at the rim}
+  tm: {value: 15.08125, unit: mm, description: plate thickness in the middle}
+  th: {value: 17.4625, unit: mm, description: plate thickness at the hub}
+  Rf: {value: 25.4, unit: mm, description: fillet radius}
+  E: {value: 199.9479615, unit: GPa, description: modulus of elasticity (29.0e6 psi)}
+  nu: {value: 0.29, description: Poisson ratio}
+  kT: {value: 1, description: factor on every temperature rise above the start}
+  T_start: {value: 19, description: temperature before heating in degC}
+  T_15p75: {value: 378, description: measured temperature at radius 15.75 in in degC}
+  T_13p75: {value: 286, description: measured temperature at radius 13.75 in in degC}
+  T_11p75: {value: 225, description: measured temperature at radius 11.75 in in degC}
+  T_9p75: {value: 175, description: measured temperature at radius 9.75 in in degC}
+  T_7p75: {value: 131, description: measured temperature at radius 7.75 in in degC}
+  T_5p75: {value: 101, description: measured temperature at radius 5.75 in in degC}
+  T_4: {value: 89, description: measured temperature at radius 4.0 in in degC}
+  a1: {value: 1.104e-05, description: free expansion from 0 degC per degC}
+  a2: {value: 6.7e-09, description: free expansion from 0 degC per degC squared}
+  a0: {value: 1e-05, unit: 1/K, description: expansion coefficient of the scaled temperature}
+  rm: {value: '(ra + ha)/2', description: middle of the plate}
+  sl: {value: '(za - ya)/(ra - ha)', description: slope of the plate}
+  zm: {value: '(za + ya)/2', description: axial place of the middle of the plate}
+  cq: {value: 'sqrt(1 + sl^2)', description: axial over normal thickness}
+  ah: {value: 'ya - cq*th/2', description: plate face at the hub apex radius}
+  am: {value: 'zm - cq*tm/2', description: plate face in the middle}
+  ar: {value: 'za - cq*tr/2', description: plate face at the rim apex radius}
+  ak: {value: '(am - ah)/(rm - ha)', description: slope of the plate face near the hub}
+  aq: {value: '(ar - am)/(ra - rm)', description: slope of the plate face near the rim}
+  bh: {value: 'ya + cq*th/2', description: plate face at the hub apex radius}
+  bm: {value: 'zm + cq*tm/2', description: plate face in the middle}
+  br: {value: 'za + cq*tr/2', description: plate face at the rim apex radius}
+  bk: {value: '(bm - bh)/(rm - ha)', description: slope of the plate face near the hub}
+  bq: {value: '(br - bm)/(ra - rm)', description: slope of the plate face near the rim}
+  fas: {value: '(rf - ra)/(0[mm] - za)', description: radius per axial length of the rim face}
+  faz: {value: '(ar + aq*(ra - fas*za - ra))/(1 - aq*fas)', description: corner without fillet}
+  far: {value: 'ra + fas*(faz - za)', description: corner without fillet}
+  faur: {value: '-1/sqrt(1 + aq^2)'}
+  fauz: {value: 'faur*aq'}
+  favz: {value: '-1/sqrt(1 + fas^2)'}
+  favr: {value: 'favz*fas'}
+  fal: {value: 'sqrt((faur + favr)^2 + (fauz + favz)^2)'}
+  fabr: {value: '(faur + favr)/fal'}
+  fabz: {value: '(fauz + favz)/fal'}
+  fap: {value: 'atan2(sqrt(1 - (fal/2)^2), fal/2)', description: half the angle between the faces}
+  facr: {value: 'far + fabr*Rf/sin(fap)', description: centre of the fillet}
+  facz: {value: 'faz + fabz*Rf/sin(fap)', description: centre of the fillet}
+  faw: {value: 'pi/2 - fap', description: half the angle of the fillet arc}
+  fbs: {value: '(rg - ra)/(zg - za)', description: radius per axial length of the rim face}
+  fbz: {value: '(br + bq*(ra - fbs*za - ra))/(1 - bq*fbs)', description: corner without fillet}
+  fbr: {value: 'ra + fbs*(fbz - za)', description: corner without fillet}
+  fbur: {value: '-1/sqrt(1 + bq^2)'}
+  fbuz: {value: 'fbur*bq'}
+  fbvz: {value: '1/sqrt(1 + fbs^2)'}
+  fbvr: {value: 'fbvz*fbs'}
+  fbl: {value: 'sqrt((fbur + fbvr)^2 + (fbuz + fbvz)^2)'}
+  fbbr: {value: '(fbur + fbvr)/fbl'}
+  fbbz: {value: '(fbuz + fbvz)/fbl'}
+  fbp: {value: 'atan2(sqrt(1 - (fbl/2)^2), fbl/2)', description: half the angle between the faces}
+  fbcr: {value: 'fbr + fbbr*Rf/sin(fbp)', description: centre of the fillet}
+  fbcz: {value: 'fbz + fbbz*Rf/sin(fbp)', description: centre of the fillet}
+  fbw: {value: 'pi/2 - fbp', description: half the angle of the fillet arc}
+  gas: {value: '(h0 - ha)/(y0 - ya)', description: radius per axial length of the hub face}
+  gaz: {value: '(ah + ak*(ha - gas*ya - ha))/(1 - ak*gas)', description: corner without fillet}
+  gar: {value: 'ha + gas*(gaz - ya)', description: corner without fillet}
+  gaur: {value: '1/sqrt(1 + ak^2)'}
+  gauz: {value: 'gaur*ak'}
+  gavz: {value: '-1/sqrt(1 + gas^2)'}
+  gavr: {value: 'gavz*gas'}
+  gal: {value: 'sqrt((gaur + gavr)^2 + (gauz + gavz)^2)'}
+  gabr: {value: '(gaur + gavr)/gal'}
+  gabz: {value: '(gauz + gavz)/gal'}
+  gap: {value: 'atan2(sqrt(1 - (gal/2)^2), gal/2)', description: half the angle between the faces}
+  gacr: {value: 'gar + gabr*Rf/sin(gap)', description: centre of the fillet}
+  gacz: {value: 'gaz + gabz*Rf/sin(gap)', description: centre of the fillet}
+  gaw: {value: 'pi/2 - gap', description: half the angle of the fillet arc}
+  gbs: {value: '(h1 - ha)/(y1 - ya)', description: radius per axial length of the hub face}
+  gbz: {value: '(bh + bk*(ha - gbs*ya - ha))/(1 - bk*gbs)', description: corner without fillet}
+  gbr: {value: 'ha + gbs*(gbz - ya)', description: corner without fillet}
+  gbur: {value: '1/sqrt(1 + bk^2)'}
+  gbuz: {value: 'gbur*bk'}
+  gbvz: {value: '1/sqrt(1 + gbs^2)'}
+  gbvr: {value: 'gbvz*gbs'}
+  gbl: {value: 'sqrt((gbur + gbvr)^2 + (gbuz + gbvz)^2)'}
+  gbbr: {value: '(gbur + gbvr)/gbl'}
+  gbbz: {value: '(gbuz + gbvz)/gbl'}
+  gbp: {value: 'atan2(sqrt(1 - (gbl/2)^2), gbl/2)', description: half the angle between the faces}
+  gbcr: {value: 'gbr + gbbr*Rf/sin(gbp)', description: centre of the fillet}
+  gbcz: {value: 'gbz + gbbz*Rf/sin(gbp)', description: centre of the fillet}
+  gbw: {value: 'pi/2 - gbp', description: half the angle of the fillet arc}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - id: rim
+      type: polygon
+      settings:
+        points:
+          - ['rf', '0 mm']
+          - ['r_tread', '0 mm']
+          - ['r_tread', 'zg - w_fl']
+          - ['r_tread + h_fl', 'zg - w_fl']
+          - ['r_tread + h_fl', 'zg']
+          - ['rg', 'zg']
+          - ['ra', 'za']
+    - id: hub
+      type: polygon
+      settings:
+        points:
+          - ['r_bore', 'y0']
+          - ['h0', 'y0']
+          - ['ha', 'ya']
+          - ['h1', 'y1']
+          - ['r_bore', 'y1']
+    - id: plate
+      type: polygon
+      settings:
+        points:
+          - ['ha - 15.24[mm]', 'ah - ak*15.24[mm]']
+          - ['rm', 'am']
+          - ['ra + 15.24[mm]', 'ar + aq*15.24[mm]']
+          - ['ra + 15.24[mm]', 'br + bq*15.24[mm]']
+          - ['rm', 'bm']
+          - ['ha - 15.24[mm]', 'bh - bk*15.24[mm]']
+    - id: fa
+      type: polygon
+      settings:
+        points:
+          - ['far - fabr*5.08[mm]', 'faz - fabz*5.08[mm]']
+          - ['facr - Rf*(fabr*cos(faw*-1.0) - fabz*sin(faw*-1.0))', 'facz - Rf*(fabz*cos(faw*-1.0) + fabr*sin(faw*-1.0))']
+          - ['facr - Rf*(fabr*cos(faw*-0.75) - fabz*sin(faw*-0.75))', 'facz - Rf*(fabz*cos(faw*-0.75) + fabr*sin(faw*-0.75))']
+          - ['facr - Rf*(fabr*cos(faw*-0.5) - fabz*sin(faw*-0.5))', 'facz - Rf*(fabz*cos(faw*-0.5) + fabr*sin(faw*-0.5))']
+          - ['facr - Rf*(fabr*cos(faw*-0.25) - fabz*sin(faw*-0.25))', 'facz - Rf*(fabz*cos(faw*-0.25) + fabr*sin(faw*-0.25))']
+          - ['facr - Rf*(fabr*cos(faw*0.0) - fabz*sin(faw*0.0))', 'facz - Rf*(fabz*cos(faw*0.0) + fabr*sin(faw*0.0))']
+          - ['facr - Rf*(fabr*cos(faw*0.25) - fabz*sin(faw*0.25))', 'facz - Rf*(fabz*cos(faw*0.25) + fabr*sin(faw*0.25))']
+          - ['facr - Rf*(fabr*cos(faw*0.5) - fabz*sin(faw*0.5))', 'facz - Rf*(fabz*cos(faw*0.5) + fabr*sin(faw*0.5))']
+          - ['facr - Rf*(fabr*cos(faw*0.75) - fabz*sin(faw*0.75))', 'facz - Rf*(fabz*cos(faw*0.75) + fabr*sin(faw*0.75))']
+          - ['facr - Rf*(fabr*cos(faw*1.0) - fabz*sin(faw*1.0))', 'facz - Rf*(fabz*cos(faw*1.0) + fabr*sin(faw*1.0))']
+    - id: fb
+      type: polygon
+      settings:
+        points:
+          - ['fbr - fbbr*5.08[mm]', 'fbz - fbbz*5.08[mm]']
+          - ['fbcr - Rf*(fbbr*cos(fbw*-1.0) - fbbz*sin(fbw*-1.0))', 'fbcz - Rf*(fbbz*cos(fbw*-1.0) + fbbr*sin(fbw*-1.0))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*-0.75) - fbbz*sin(fbw*-0.75))', 'fbcz - Rf*(fbbz*cos(fbw*-0.75) + fbbr*sin(fbw*-0.75))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*-0.5) - fbbz*sin(fbw*-0.5))', 'fbcz - Rf*(fbbz*cos(fbw*-0.5) + fbbr*sin(fbw*-0.5))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*-0.25) - fbbz*sin(fbw*-0.25))', 'fbcz - Rf*(fbbz*cos(fbw*-0.25) + fbbr*sin(fbw*-0.25))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*0.0) - fbbz*sin(fbw*0.0))', 'fbcz - Rf*(fbbz*cos(fbw*0.0) + fbbr*sin(fbw*0.0))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*0.25) - fbbz*sin(fbw*0.25))', 'fbcz - Rf*(fbbz*cos(fbw*0.25) + fbbr*sin(fbw*0.25))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*0.5) - fbbz*sin(fbw*0.5))', 'fbcz - Rf*(fbbz*cos(fbw*0.5) + fbbr*sin(fbw*0.5))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*0.75) - fbbz*sin(fbw*0.75))', 'fbcz - Rf*(fbbz*cos(fbw*0.75) + fbbr*sin(fbw*0.75))']
+          - ['fbcr - Rf*(fbbr*cos(fbw*1.0) - fbbz*sin(fbw*1.0))', 'fbcz - Rf*(fbbz*cos(fbw*1.0) + fbbr*sin(fbw*1.0))']
+    - id: ga
+      type: polygon
+      settings:
+        points:
+          - ['gar - gabr*5.08[mm]', 'gaz - gabz*5.08[mm]']
+          - ['gacr - Rf*(gabr*cos(gaw*-1.0) - gabz*sin(gaw*-1.0))', 'gacz - Rf*(gabz*cos(gaw*-1.0) + gabr*sin(gaw*-1.0))']
+          - ['gacr - Rf*(gabr*cos(gaw*-0.75) - gabz*sin(gaw*-0.75))', 'gacz - Rf*(gabz*cos(gaw*-0.75) + gabr*sin(gaw*-0.75))']
+          - ['gacr - Rf*(gabr*cos(gaw*-0.5) - gabz*sin(gaw*-0.5))', 'gacz - Rf*(gabz*cos(gaw*-0.5) + gabr*sin(gaw*-0.5))']
+          - ['gacr - Rf*(gabr*cos(gaw*-0.25) - gabz*sin(gaw*-0.25))', 'gacz - Rf*(gabz*cos(gaw*-0.25) + gabr*sin(gaw*-0.25))']
+          - ['gacr - Rf*(gabr*cos(gaw*0.0) - gabz*sin(gaw*0.0))', 'gacz - Rf*(gabz*cos(gaw*0.0) + gabr*sin(gaw*0.0))']
+          - ['gacr - Rf*(gabr*cos(gaw*0.25) - gabz*sin(gaw*0.25))', 'gacz - Rf*(gabz*cos(gaw*0.25) + gabr*sin(gaw*0.25))']
+          - ['gacr - Rf*(gabr*cos(gaw*0.5) - gabz*sin(gaw*0.5))', 'gacz - Rf*(gabz*cos(gaw*0.5) + gabr*sin(gaw*0.5))']
+          - ['gacr - Rf*(gabr*cos(gaw*0.75) - gabz*sin(gaw*0.75))', 'gacz - Rf*(gabz*cos(gaw*0.75) + gabr*sin(gaw*0.75))']
+          - ['gacr - Rf*(gabr*cos(gaw*1.0) - gabz*sin(gaw*1.0))', 'gacz - Rf*(gabz*cos(gaw*1.0) + gabr*sin(gaw*1.0))']
+    - id: gb
+      type: polygon
+      settings:
+        points:
+          - ['gbr - gbbr*5.08[mm]', 'gbz - gbbz*5.08[mm]']
+          - ['gbcr - Rf*(gbbr*cos(gbw*-1.0) - gbbz*sin(gbw*-1.0))', 'gbcz - Rf*(gbbz*cos(gbw*-1.0) + gbbr*sin(gbw*-1.0))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*-0.75) - gbbz*sin(gbw*-0.75))', 'gbcz - Rf*(gbbz*cos(gbw*-0.75) + gbbr*sin(gbw*-0.75))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*-0.5) - gbbz*sin(gbw*-0.5))', 'gbcz - Rf*(gbbz*cos(gbw*-0.5) + gbbr*sin(gbw*-0.5))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*-0.25) - gbbz*sin(gbw*-0.25))', 'gbcz - Rf*(gbbz*cos(gbw*-0.25) + gbbr*sin(gbw*-0.25))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*0.0) - gbbz*sin(gbw*0.0))', 'gbcz - Rf*(gbbz*cos(gbw*0.0) + gbbr*sin(gbw*0.0))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*0.25) - gbbz*sin(gbw*0.25))', 'gbcz - Rf*(gbbz*cos(gbw*0.25) + gbbr*sin(gbw*0.25))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*0.5) - gbbz*sin(gbw*0.5))', 'gbcz - Rf*(gbbz*cos(gbw*0.5) + gbbr*sin(gbw*0.5))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*0.75) - gbbz*sin(gbw*0.75))', 'gbcz - Rf*(gbbz*cos(gbw*0.75) + gbbr*sin(gbw*0.75))']
+          - ['gbcr - Rf*(gbbr*cos(gbw*1.0) - gbbz*sin(gbw*1.0))', 'gbcz - Rf*(gbbz*cos(gbw*1.0) + gbbr*sin(gbw*1.0))']
+    - {id: wheel, type: union, settings: {inputs: [rim, hub, plate, fa, fb, ga, gb]}}
+materials:
+  - {id: steel, override: {E: E, nu: nu, alpha: a0, k: {value: 1, unit: W/(m*K)}}, select: ['dom:wheel']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:wheel']
+    bcs:
+      - id: outline
+        type: temperature
+        select: ['bnd:rim.e0', 'bnd:rim.e1', 'bnd:rim.e2', 'bnd:rim.e3', 'bnd:rim.e4', 'bnd:rim.e5', 'bnd:rim.e6', 'bnd:hub.e0', 'bnd:hub.e1', 'bnd:hub.e2', 'bnd:hub.e3', 'bnd:hub.e4', 'bnd:plate.e0', 'bnd:plate.e1', 'bnd:plate.e3', 'bnd:plate.e4', 'bnd:fa.e1', 'bnd:fa.e2', 'bnd:fa.e3', 'bnd:fa.e4', 'bnd:fa.e5', 'bnd:fa.e6', 'bnd:fa.e7', 'bnd:fa.e8', 'bnd:fb.e1', 'bnd:fb.e2', 'bnd:fb.e3', 'bnd:fb.e4', 'bnd:fb.e5', 'bnd:fb.e6', 'bnd:fb.e7', 'bnd:fb.e8', 'bnd:ga.e1', 'bnd:ga.e2', 'bnd:ga.e3', 'bnd:ga.e4', 'bnd:ga.e5', 'bnd:ga.e6', 'bnd:ga.e7', 'bnd:ga.e8', 'bnd:gb.e1', 'bnd:gb.e2', 'bnd:gb.e3', 'bnd:gb.e4', 'bnd:gb.e5', 'bnd:gb.e6', 'bnd:gb.e7', 'bnd:gb.e8']
+        settings:
+          T: '293.15[K] + (a1*(kT*(T_4 + (T_5p75 - T_4)*min(max((r/1[mm] - 101.6)/44.45,0),1) + (T_7p75 - T_5p75)*min(max((r/1[mm] - 146.05)/50.8,0),1) + (T_9p75 - T_7p75)*min(max((r/1[mm] - 196.85)/50.8,0),1) + (T_11p75 - T_9p75)*min(max((r/1[mm] - 247.65)/50.8,0),1) + (T_13p75 - T_11p75)*min(max((r/1[mm] - 298.45)/50.8,0),1) + (T_15p75 - T_13p75)*min(max((r/1[mm] - 349.25)/50.8,0),1) - T_start)) + a2*(kT*(T_4 + (T_5p75 - T_4)*min(max((r/1[mm] - 101.6)/44.45,0),1) + (T_7p75 - T_5p75)*min(max((r/1[mm] - 146.05)/50.8,0),1) + (T_9p75 - T_7p75)*min(max((r/1[mm] - 196.85)/50.8,0),1) + (T_11p75 - T_9p75)*min(max((r/1[mm] - 247.65)/50.8,0),1) + (T_13p75 - T_11p75)*min(max((r/1[mm] - 298.45)/50.8,0),1) + (T_15p75 - T_13p75)*min(max((r/1[mm] - 349.25)/50.8,0),1) - T_start))*(kT*(T_4 + (T_5p75 - T_4)*min(max((r/1[mm] - 101.6)/44.45,0),1) + (T_7p75 - T_5p75)*min(max((r/1[mm] - 146.05)/50.8,0),1) + (T_9p75 - T_7p75)*min(max((r/1[mm] - 196.85)/50.8,0),1) + (T_11p75 - T_9p75)*min(max((r/1[mm] - 247.65)/50.8,0),1) + (T_13p75 - T_11p75)*min(max((r/1[mm] - 298.45)/50.8,0),1) + (T_15p75 - T_13p75)*min(max((r/1[mm] - 349.25)/50.8,0),1) - T_start) + 2*T_start))/a0'
+  - id: solid
+    type: elastic
+    select: ['dom:wheel']
+    settings: {model: axisym}
+    bcs:
+      - {id: hold, type: displacement, select: ['pnt:hub.v0'], settings: {uy: 0 mm}}
+couplings:
+  - {id: expansion, type: thermal-expansion, from: ht, to: solid, settings: {Tref: 293.15 K}}
+mesh:
+  size: {hmax: 'min(tr, min(tm, th))/3', grading: 0.3}
+studies:
+  - {id: std1, type: stationary, physics: [ht, solid]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: face, type: cutline, data: sol_std1, from: [rm, 'am + 0.01[mm]'], to: ['ra - 1.5*Rf', 'ar - aq*1.5*Rf + 0.01[mm]'], n: 121}
+  plots:
+    - id: height_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: uz_surf, type: surface, expr: solid.u.z, unit: mm}
+        - {id: uz_def, type: deformation, expr: solid.u, scale: auto}
+    - id: srr_map
+      type: plot2d
+      data: sol_std1
+      items: [{id: srr_surf, type: surface, expr: solid.srr, unit: MPa}]
+    - id: free_map
+      type: plot2d
+      data: sol_std1
+      items: [{id: free_surf, type: surface, expr: 'a0*(ht.T - 293.15[K])', unit: '1'}]
+
+provenance:
+  values:
+    params.r_tread: {basis: paper_model_input, source: 'Burgess 1923, Figs. 6 and 7: tread diameter 33 in', date: '2026-12-26'}
+    params.r_bore: {basis: paper_model_input, source: 'Burgess 1923, Figs. 6 and 7: bore 6 in', date: '2026-12-26'}
+    params.h_fl: {basis: paper_model_input, source: 'Burgess 1923, Figs. 6 and 7, read from the figure, +-1/8 in', date: '2026-12-26'}
+    params.w_fl: {basis: user, date: '2026-12-26', note: assumed as wide as high}
+    params.rf: {basis: paper_model_input, source: 'Burgess 1923, Figs. 6 and 7, measured on the drawing', date: '2026-12-26'}
+    params.ra: {basis: paper_model_input, source: 'Burgess 1923, Figs. 6 and 7: 3 1/2 in under the tread', date: '2026-12-26'}
+    params.rg: {basis: paper_model_input, source: 'Burgess 1923, Figs. 6 and 7, taken like the outer face, +-1/8 in', date: '2026-12-26'}
+    params.za: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 2 13/16 in', date: '2026-12-26'}
+    params.zg: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 5 1/2 in', date: '2026-12-26'}
+    params.ha: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 5 15/16 in by the drawing', date: '2026-12-26'}
+    params.h0: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 5 3/16 in', date: '2026-12-26'}
+    params.h1: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 5 3/16 in', date: '2026-12-26'}
+    params.y0: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives -11/16 in', date: '2026-12-26'}
+    params.ya: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 3 1/8 in', date: '2026-12-26'}
+    params.y1: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 6 1/4 in', date: '2026-12-26'}
+    params.tr: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 1 in', date: '2026-12-26'}
+    params.tm: {basis: derived, source: 'mean of rim and hub end (thin plate); Fig. 7 gives 1 in', date: '2026-12-26'}
+    params.th: {basis: paper_model_input, source: 'Burgess 1923, Fig. 6 (thin plate); Fig. 7 gives 1.2 in by the drawing', date: '2026-12-26'}
+    params.Rf: {basis: user, date: '2026-12-26', note: 'read from Figs. 6 and 7, +-1/4 in'}
+    params.E: {basis: paper_model_input, source: 'Burgess 1923: 29.0e6 psi (1 psi = 6894.757293168361 Pa)', date: '2026-12-26'}
+    params.nu: {basis: user, date: '2026-12-26', note: assumed}
+    params.a1: {basis: paper_model_input, source: 'Burgess 1923, expansion law', date: '2026-12-26'}
+    params.a2: {basis: paper_model_input, source: 'Burgess 1923, expansion law', date: '2026-12-26'}
+    params.a0: {basis: user, date: '2026-12-26', note: any value gives the same strain; it only scales the auxiliary temperature}
+    params.T_start: {basis: paper_model_input, source: 'Burgess 1923, Fig. 38', date: '2026-12-26'}
+    params.T_15p75: {basis: paper_model_input, source: 'Burgess 1923, Fig. 38 at 90 min, read by eye, 5 degC; so are the six others', date: '2026-12-26'}
+    materials.steel.override.k: {basis: user, date: '2026-12-26', note: 'placeholder: temperatures are given on the whole outline, the conductivity cancels'}

@@ -242,12 +242,89 @@ Added 2026-12-26T18:03:03-0800. The keys of all five were open. No fault in the 
 - Source and microphone both off the axis would bring the ratio inside the limit (+10 %). The paper states no alignment, and this does not fill the dips. **Cause open.**
 - **Second stop band: the pass is weak, as the run agent says, but the band itself is right.** The curve is a plateau of 32 to 34 dB from 0.68 to 0.75, and "largest attenuation" picks any point of it: 0.719, 0.680 or 0.750 at 6.0, 6.5 or 7.0 spacings. The authors' own curve has its maximum near 0.75 (Fig. 6a, middle), the measurement near 0.722. The middle of the band above 15 dB does not depend on this choice: 0.716 simulated (0.722 with 9.08 cm), about 0.71 measured (0.67 to 0.75, figure_read).
 
+## 8. Seven papers of round five (not blind; blind results unchanged)
+
+2026-12-27 00:19. Reader did not run these papers. Order: paper with figures as images, notes, then record, model and result. Exceptions: hickmann2002 and burgess1923 blind files were already read in the earlier definition check.
+All reruns below are **NOT blind**, one mesh level, in a working folder that is not kept here, so the numbers of the reruns cannot be repeated from this repository; frozen setups, limits and verdicts are unchanged. "Inference" marks what the paper does not state.
+
+| Paper | Finding | Direction |
+|---|---|---|
+| burgess1923 | fault: slope and thickness of the thin plate; smaller one in the straight plate | thin worse, straight better |
+| brooke2020 | fault: drawing shows a plate at both ends; ring width of the spacers not stated; air friction left out | first two worse, friction better |
+| levy1949 | fault: steel ends at 2 in, not 2.5 in | three of four misses smaller, one larger |
+| sun2022 | no geometry fault found | |
+| stang1943 | no geometry fault found | |
+| hickmann2002 | no geometry fault found; hint inside the paper that the printed length may not be the power length | open |
+| hersh1979 (passed) | no geometry fault found; layout of one four-hole plate not stated | |
+
+### burgess1923
+- Agrees with Figs. 6 and 7: rim, hub, bore, apexes, gauge places (Fig. 10). Fig. 38 at 90 min agrees within the reading (couple 7: I read about 86, record 89 C).
+- **Fault, thin wheel (Fig. 6, p. 383).** The plate does not run from apex to apex. Between the fillets the drawn faces have slopes of 0.40 (left) and 0.42 (right), about 22 degrees, measured on the page image. The model takes the line between the apexes: 0.285 on the face, about 16 degrees. The drawn plate is also thinner in the middle: about 0.53 in against 0.594 in; 11/16 in is printed at the neck at the hub, not at the apex.
+- **Smaller fault, straight wheel (Fig. 7, p. 384).** The face without flange is drawn flat, the other slopes 0.044, and the plate lies about 0.1 in nearer the outer rim face. In the model the outer face slopes 0.034.
+- Size, NOT blind, strain along the face as in attempt 2 (control gives back attempt 2):
+
+| ksi at A, B, C, D, E | Measured | Attempt 2 | Drawn slope | Drawn slope and thickness |
+|---|---|---|---|---|
+| thin | -57.3, -26.1, 23.2, 58.4, 67.2 | -65.8, -29.3, 9.0, 39.7, 68.5 | -63.4, -35.2, 3.9, 32.1, 57.5 | -62.8, -36.0, 2.4, 29.7, 54.1 |
+| thin, movement, in | 0.10 | 0.117 | 0.089 | 0.090 |
+| straight | 36.2, 57.4, 65.0, 62.8, 50.8 | 23.3, 33.7, 47.0, 58.8, 70.2 | 37.1, 41.1, 46.6, 51.5, 57.3 | |
+| straight, movement, in | 0.04 | 0.040 | 0.022 | |
+
+  Against the same limits the thin wheel then also misses at C; the straight wheel no longer misses at E and still misses at B. The count stays 7 of 10.
+- **Condition.** The temperature curve belongs to "a typical test on a rolled wheel" with its peak at 90 min; for the straight wheel the current was switched off at about 79 min (Figs. 34, 35, p. 400). So it is not this wheel's curve. Table 5 gives the maximum stress in time, not the stress at 90 min. Size not computed.
+- Agreement with 9.75 in as middle of C: yes.
+
+### brooke2020
+- Agrees: plates 1 and 3 mm, gaps, hole radius 4 mm, R = 50 mm, lengths (Table 2, p. 8), rigid back. "Inner radius 100 mm" of the tube must be a diameter (inference, as in the model).
+- **Fault, end of the stack.** Fig. 1 (p. 2) draws a plate at both ends. The main run ends with a gap at the back. Printed lengths do not decide: 35, 60 and 63 mm fit equal numbers, 31 mm fits a plate at both ends. The run's own variation (one more plate) gives +1.2 to +4.3 % for 1 mm plates, +22.6 and +13.0 % for 3 mm plates: **agreement gets worse**. With nominal gaps and one gap fewer: about +5 % (30 mm stack), +6.5 % (60 mm, 3 mm plates).
+- **Not stated: ring width.** Gaps are made by "thin rings with outer radius equal to R" (p. 8), so the open gap is smaller than 50 mm in radius. A ring 5 mm wide (my example, not in the paper) raises the frequencies by about 10 %: **worse**.
+- **Air friction and heat loss** lower the peak. Independent chain model (Bessel functions, NOT blind): -2 to -6 %; -2.7 % for the 30 mm stack and -5.3 % for the 60 mm stack with 3 mm plates. Applied to the frozen values: 229 Hz sample +5.1 % (limit 6), 185 Hz sample +6.7 % (limit 8); all eight inside. This holds only with the stack as modelled; with a plate at both ends the two misses stay (about +10 and +14 %).
+- The chain model takes no widening of the flow at wide gaps and is 6 to 17 % below the finite-element values for 3 and 6 mm gaps; only its ratio with and without loss is used.
+
+### levy1949
+- Agrees: width 16 in, 46 in long, 19 in to the free end, sheet 0.026 in, ring 0.066 in to 5 in, angles by the authors' effective width, load direction towards the free end (Fig. 6b), gauges at 3.8, 6.0 and 12 in, means of front and back (Fig. 5).
+- **Joint (Fig. 3, p. 402).** The pin turns in a steel bushing. Steel flanges reach r = 2 in, bolted through the sheet with spruce as core. From 2 to 2.5 in there is only aluminium, with a second 0.020 in sheet per side (about 0.106 in in total by the drawing). Ring sheets are bonded.
+- **Fault.** The model is rigid to 2.5 in. This is the authors' assumption ("considered heavy enough", p. 401), but their own gauges at 2.25 in read up to 8.6e-4.
+- Size, NOT blind, rigid to 2 in and 0.066 in outside it (upper bound, the second sheet is left out), strain in 1e-4:
+
+| Place | Measured | Published run | Rigid to 2 in | Authors' formula, eq. 34, my evaluation |
+|---|---|---|---|---|
+| 3.8 in above | -7.67 | -4.73 | -5.82 | -5.45 |
+| 6 in above | -8.81 | -6.95 | -7.57 | -6.17 |
+| 3.8 in beside | 2.94 | 2.16 | 2.50 | 2.24 |
+| 3.8 in below | 10.46 | 11.91 | 12.70 (worse) | 12.65 |
+| 6 in below | 21.43 | 22.79 | 23.00 (worse) | 21.80 |
+
+  The four misses remain misses. The authors' closed formula with a rigid centre misses the same four places in the same direction, so the miss belongs to the assumption of a rigid, evenly joined centre and not to the solver. A fitting that pushes harder than it pulls (contact, bolt play) fits the pattern: inference, not tested.
+
+### sun2022
+- Layers (p. 2, Fig. 1b, Table 1): aluminium fingers 200 nm, nitride 1 um over the whole width, molybdenum 200 nm under the finger area only, 72 um. The margin d runs from the edge of the molybdenum to the edge of the nitride: 96 = 72 + 2 x 12. The outer finger ends 1.75 um inside that edge. The model has all of this.
+- Left out, small: nitride seed layer under the molybdenum (Fig. 5c, thickness not stated), about +0.6 % per 50 nm by the plate formula; molybdenum edge of 33.58 degrees, about 0.3 um per side; finite finger length 192 um, about +0.2 %. Together far from the 4 to 5.5 %. The first and the last improve agreement slightly.
+- The paper also prints its own simulated frequencies. They come from COMSOL and were not used.
+
+### stang1943
+- Agrees with Fig. 1 (p. 17): 20 x 3/8 in, hole 9 x 18 in, three holes, middle one measured, 34.5 in from outer hole centre to the end at 54 in spacing, 4 in leg on the plate reaching 1 in beyond its edge, bolt line 1.5 in from the edge. Table 5 (p. 20): -2.39 on gross and -2.13 on net area, factor 1.12.
+- The 54 in point: Fig. 4 (p. 23) has its peak on the round part, about 0.6 in from the start of the half circle (B). Model 0.71 in. Same place.
+- Measured plate areas (Table 2) are 1.4 % above nominal; effect on the ratio small (not computed). Bonded legs against bolts: the run's variation gives 1.8 % towards the measurement, not enough for 7.6 %. Bolt play and the spread of three columns stay possible (inference).
+
+### hickmann2002
+- Agrees: pipes 1/2 and 3/8 in, hexagonal, "air-filling fraction of approximately 0.60" (p. 3): touching pipes of these sizes give 0.603, so wall and spacing are right. Polarisation is right: the paper's "TM" is the field across the rods. The gap of 0.1 mm between pipes is a model choice; closing it makes the miss about 6 to 8 % larger.
+- Not stated: the row counts in the fit and the direction of the stack. The figures are missing in the cached copy. Only the 20-layer slab of the angle test is given.
+- **Hint in the paper (inference).** For 20 layers it uses "the -15 dB points" for both polarisations (p. 4). A power length of 8.1 layers gives a band mean of -10.7 dB for a line through full power, a field length of 8.1 gives -21 dB. A band can be deeper than its mean, so this does not prove a factor of two. The words still say "1/e power decay length".
+- To settle it: Fig. 2 with its insets in the journal version.
+
+### hersh1979 (passed)
+- Agrees with p. 33 and Table IV (p. 109): cavity 50.8 x 38.1 mm, plate 1.02 mm, hole sizes 7.11, 3.56, 1.78, 0.89 mm, row of four through the centre (Fig. 29), resonance as zero reactance at 70 dB, temperatures of Appendix D. For 36 holes Table IV gives 1.19 mm, Appendix D 1.18 mm.
+- Not stated: layout for 16 holes and more (said in the case) and for four holes at 2.5 diameters. Figs. 29a to d show rows only for 2 and 3 diameters. The run takes a row (+5.4 %); its own 2 x 2 square gives +3.3 %. Both pass.
+- Walls without friction: errors are nearly all positive, as expected for a model without loss (inference).
+
 ## Records changed (dated line in each)
 - `K4/mueller2019-pdms-cavity-shrinkage.yaml`: layer, reference surface, pitch, straight-line remark.
 - `M5/wei2023-hot-spot-maps-array-cooler.yaml`: coefficient 4.28e4 over the whole back face, 5.7e4 kept as printed.
 - `P5/xu2020-thick-film-iq-arm.yaml`, `M2/goppl2008-finger-capacitor-q.yaml`, `K4/loi2018-transfer-printed-laser-thermal.yaml`, `P3/laer2015-si-nanowire-brillouin.yaml`, `K4/lin2022-spiral-and-straight-switch.yaml`, `P4/zhu2019-aln-block-heater.yaml`: figure readings added, design values kept.
 - Section 6: no record changed.
 - Section 7: no record changed.
+- Section 8: no record changed.
 - Section 5, dated note at the end, targets unchanged: `K4/schall2016-graphene-heater-ring.yaml`, `K4/malik2014-germanium-midir-undercut-heater.yaml`, `K4/sun2025-sic-ring-heater.yaml`, `P2/baghban2017-tfln-sidewall-bragg.yaml`, `P5/renaud2023-visible-mzm-gap-sweep.yaml`, `P5/nelan2022-sin-loaded-index-fluid.yaml`.
 
 ## Open, for a decision

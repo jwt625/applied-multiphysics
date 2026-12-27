@@ -1,0 +1,226 @@
+# Aluminium nitride plate resonator with three bare margins: series resonances and their ratios, one paper, one shared model.
+# The number of each mode was found by the rule of the original run (stretch of the plate under the fingers, all modes from 150 to 800 MHz).
+schema: amp-eval/0
+id: MEAS-063
+class: b
+title: "Aluminium nitride plate resonator with six fingers: measured series resonance against the bare margin"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal, electrostatics]
+dimension: 2D
+units: SI
+source:
+  citation: H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779
+  doi: 10.3390/mi13050779
+  open_access: true
+  open_copy: {url: https://doi.org/10.3390/mi13050779, licence: CC BY 4.0}
+  note: Measured with a network analyser at room temperature in air.
+geometry:
+  kind: analytic
+  spec: {nitride_um: 1, fingers: 6, pitch_um: 12, finger_width_um: [7.5, 8.5, 10], aluminium_nm: 200, molybdenum_nm: 200, bottom_sheet_um: 72, margin_um: [3, 6, 12], note: section 2 and Table 1}
+  symmetry: whole cross-section
+materials:
+  nitride:
+    C11_GPa: 392
+    C13_GPa: 106
+    C33_GPa: 385
+    C44_GPa: 112
+    rho_kg_m3: 3260
+    source: films of other laboratories; the paper gives none
+  molybdenum:
+    E_GPa: 322.2
+    nu: 0.296
+    rho_kg_m3: 10200
+    source: dense metal, assumed
+  aluminium:
+    source: library
+bcs: [{selection: outer faces, type: free}, {selection: fingers and bottom sheet, type: ground}]
+initial: null
+study: {type: eigen}
+spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 12}, study: all}
+references:
+  - id: f_m3
+    metric_id: f_m3
+    quantity: Series resonance, margin 3 um
+    definition: electrodes grounded; the mode with the largest stretch under the fingers, added with alternating sign
+    value: 374.8
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: p.7 and Fig. 7, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_30}
+    note: The simple formula passes (-1.72 %).
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 3}, study: all}
+  - id: f_m6
+    metric_id: f_m6
+    quantity: Series resonance, margin 6 um
+    definition: electrodes grounded; the mode with the largest stretch under the fingers, added with alternating sign
+    value: 349.5
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: p.7 and Fig. 7, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_31}
+    note: The simple formula misses (+5.40 %).
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 6}, study: all}
+  - id: f_m12
+    metric_id: f_m12
+    quantity: Series resonance, margin 12 um
+    definition: electrodes grounded; the mode with the largest stretch under the fingers, added with alternating sign
+    value: 401.2
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: p.7 and Fig. 7, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_39}
+    note: The simple formula misses (-8.18 %).
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 12}, study: all}
+  - id: ratio_m3
+    metric_id: ratio_m3
+    quantity: Series resonance, margin 3 um over 12 um
+    value: 0.934
+    unit: "1"
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: "p.7, from the values above", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_m3, b: f_m12}}
+    note: The simple formula misses (+7.07 %).
+  - id: ratio_m6
+    metric_id: ratio_m6
+    quantity: Series resonance, margin 6 um over 12 um
+    value: 0.871
+    unit: "1"
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: "p.7, from the values above", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_m6, b: f_m12}}
+    note: The simple formula misses (+14.81 %).
+  - id: f_w75
+    metric_id: f_w75
+    quantity: Series resonance, margin 12 um, fingers 7.5 um
+    unit: MHz
+    value: null
+    tolerance: {rule: {type: range, range: [300, 500]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_39}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 12, fw: 7.5}, study: all}
+  - id: f_w100
+    metric_id: f_w100
+    quantity: Series resonance, margin 12 um, fingers 10 um
+    unit: MHz
+    value: null
+    tolerance: {rule: {type: range, range: [300, 500]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_39}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 12, fw: 10}, study: all}
+  - id: ratio_w75
+    metric_id: ratio_w75
+    quantity: Series resonance, fingers 7.5 um over 8.5 um
+    value: 1.003
+    unit: "1"
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: Fig. 9 and text, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_w75, b: f_m12}}
+    note: "Not graded: the effect is below 1 % and the scatter between devices is not stated. The simple formula passes (-0.04 %)."
+  - id: ratio_w100
+    metric_id: ratio_w100
+    quantity: Series resonance, fingers 10 um over 8.5 um
+    value: 0.991
+    unit: "1"
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: Fig. 9 and text, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_w100, b: f_m12}}
+    note: "Not graded: the effect is below 1 % and the scatter between devices is not stated. The simple formula passes (+0.53 %)."
+  - id: second_m3
+    metric_id: second_m3
+    quantity: Second strongest resonance, margin 3 um
+    definition: second largest admittance peak; here the mode with the second largest stretch under the fingers
+    value: 427.7
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: p.7 and Fig. 7, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_44}
+    note: "Not graded: which mode belongs to this small peak is not clear. The third strongest mode lies at 464 MHz."
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 3}, study: all}
+  - id: second_m6
+    metric_id: second_m6
+    quantity: Second strongest resonance, margin 6 um
+    definition: second largest admittance peak; here the mode with the second largest stretch under the fingers
+    value: 449.3
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779", locator: p.7 and Fig. 7, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_37}
+    note: "Not graded: the stretch of this mode is 0.90 of that of the main one, so the two are close."
+    spec: {sim: sims/aln-plate-resonator-six-fingers.yaml, params: {margin: 6}, study: all}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle one of three meshes, as in the original run. The finest changes the frequencies by less than 0.001 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY 4.0
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: film constants of the nitride
+    assumption: see materials; two other sets move the result by -6.4 and +1.5 %
+  - input: molybdenum film
+    assumption: dense metal; a soft sputtered film moves the result by -1.9 to -2.5 %
+  - input: seed layer under the molybdenum
+    assumption: left out; its thickness is not stated
+assumptions:
+  - Upright edges, no anchors, no electric field in the air, no loss.
+  - "Plane strain: the fingers are long against their pitch."
+notes:
+  - A plate of nitride alone between smooth walls, solved the same way, agrees with the exact frequency within 0.0001 %.
+  - The main mode is chosen from 90 modes by a rule that was fixed before the first solve; the workbench cannot apply it, so the mode is named here by its number.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A plate wave with half a wavelength per finger pitch is within the limit for one of the five graded values. It has no margin effect, so it misses both ratios.
+  known_issue: "Two of five graded values miss: the resonance with a margin of 3 um is 5.4 % low and that with 6 um 5.5 % low (limit 5 %). All three frequencies are 4 to 5.5 % low by nearly the same factor, while the ratios between the margins are met within 1.5 %. Cause open. The constants of the nitride film are not in the paper; three published sets change the result by -6.4 to +1.5 %, and none closes the whole gap. The mesh changes it by less than 0.001 %. Before this device was set up, the setup of another aluminium nitride resonator had been read as an example of the file format; no value was taken from it. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Checked against the paper again, with the measured values known: no fault found in layers, widths and electrodes. The seed layer, the sloped edge of the molybdenum and the finite finger length are left out and are far too small to explain the gap. Cause still open. The graded result is unchanged."
+  unc: {ratio_m3: 0.004, ratio_m6: 0.004}
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

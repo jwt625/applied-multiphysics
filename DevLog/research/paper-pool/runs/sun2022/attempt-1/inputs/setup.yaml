@@ -1,0 +1,68 @@
+schema: amp-repro/1
+id: sun2022-aln-plate-resonator
+title: Aluminium nitride plate resonator with six fingers and three bare margins, series resonance
+citation: 'H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022)'
+doi: 10.3390/mi13050779
+blind: DevLog/research/paper-pool/runs/blind/sun2022-aln-plate-resonator.yaml
+model: sims/aln-plate-resonator-six-fingers.yaml
+study: all
+mesh: {levels: [2, 1, 0.7], use: 1, limit_pct: 0.2, converge: [f_m3, f_m6, f_m12]}
+hook:
+  file: hook.ts
+  gap: 'No mode rule for the sum of displacement differences between pairs of points with signs, and no rule that returns the second best mode.'
+targets:
+  - {id: f_m3, label: 'Series resonance, margin 3 um', unit: MHz, params: {margin: 3}, extract: {kind: hook}, key: {target: 0, at: 3}, limit: {rel: 0.05}, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*fw/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*fw/p))/(2*p)'}
+  - {id: f_m6, label: 'Series resonance, margin 6 um', unit: MHz, params: {margin: 6}, extract: {kind: hook}, key: {target: 0, at: 6}, limit: {rel: 0.05}, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*fw/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*fw/p))/(2*p)'}
+  - {id: f_m12, label: 'Series resonance, margin 12 um', unit: MHz, params: {margin: 12}, extract: {kind: hook}, key: {target: 0, at: 12}, limit: {rel: 0.05}, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*fw/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*fw/p))/(2*p)'}
+  - {id: ratio_m3, label: 'Series resonance, margin 3 um over 12 um', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f_m3, b: f_m12}}, key: {target: 1, at: 3}, limit: {rel: 0.02}, simple: 1}
+  - {id: ratio_m6, label: 'Series resonance, margin 6 um over 12 um', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f_m6, b: f_m12}}, key: {target: 1, at: 6}, limit: {rel: 0.02}, simple: 1}
+  - {id: f_w75, label: 'Series resonance, margin 12 um, fingers 7.5 um', unit: MHz, params: {margin: 12, fw: 7.5}, extract: {kind: hook}, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*fw/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*fw/p))/(2*p)'}
+  - {id: ratio_w75, label: 'Series resonance, fingers 7.5 um over 8.5 um', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f_w75, b: f_m12}}, key: {target: 2, at: 7.5}, limit: {rel: 0.02}, gated: false, note: report only, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*7.5[um]/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*7.5[um]/p))/sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*8.5[um]/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*8.5[um]/p))'}
+  - {id: f_w100, label: 'Series resonance, margin 12 um, fingers 10 um', unit: MHz, params: {margin: 12, fw: 10}, extract: {kind: hook}, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*fw/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*fw/p))/(2*p)'}
+  - {id: ratio_w100, label: 'Series resonance, fingers 10 um over 8.5 um', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f_w100, b: f_m12}}, key: {target: 2, at: 10}, limit: {rel: 0.02}, gated: false, note: report only, simple: 'sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*10[um]/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*10[um]/p))/sqrt(((392[GPa] - 106[GPa]^2/385[GPa])*t_n + E_mo/(1 - nu_mo^2)*t_mo + 68.9[GPa]/(1 - 0.3^2)*t_al*8.5[um]/p)/(3260[kg/m^3]*t_n + rho_mo*t_mo + 2702[kg/m^3]*t_al*8.5[um]/p))'}
+  - {id: second_m3, label: 'Mode with the second largest sum, margin 3 um', unit: MHz, params: {margin: 3}, extract: {kind: hook}, key: {target: 3, at: 3}, limit: {rel: 0.05}, gated: false, note: report only}
+  - {id: second_sum_m3, label: 'Second largest sum over the largest, margin 3 um', unit: '1', params: {margin: 3}, extract: {kind: hook}}
+  - {id: second_m6, label: 'Mode with the second largest sum, margin 6 um', unit: MHz, params: {margin: 6}, extract: {kind: hook}, key: {target: 3, at: 6}, limit: {rel: 0.05}, gated: false, note: report only}
+  - {id: second_sum_m6, label: 'Second largest sum over the largest, margin 6 um', unit: '1', params: {margin: 6}, extract: {kind: hook}}
+  - {id: second_m12, label: 'Mode with the second largest sum, margin 12 um', unit: MHz, params: {margin: 12}, extract: {kind: hook}}
+  - {id: second_sum_m12, label: 'Second largest sum over the largest, margin 12 um', unit: '1', params: {margin: 12}, extract: {kind: hook}}
+known:
+  - id: plate of nitride alone between smooth rigid faces, six half waves along 72 um (rule must find it among all modes)
+    unit: MHz
+    model:
+      schema: amp-spec/0
+      id: guided-nitride-strip
+      title: Nitride strip between smooth faces
+      params: {p: {value: 12, unit: um}, fw: {value: 8.5, unit: um}, margin: {value: 0, unit: um}, t_n: {value: 1, unit: um}}
+      geometry: {dim: 2, features: [{id: aln, type: rect, settings: {size: [6*p, t_n], center: [0 um, t_n/2]}}]}
+      materials:
+        - id: AlN
+          override:
+            rho: {value: 3260, unit: kg/m^3}
+            C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 392, C12: 125, C13: 106, C33: 385, C44: 112}}
+            e_piezo: {symmetry: hexagonal-6mm, unit: C/m^2, components: {e15: -0.3, e31: -0.54, e33: 1.52}}
+            eps_r: {symmetry: uniaxial, unit: '1', components: {perp: 9.04, par: 10.73}}
+          select: ['dom:aln']
+      physics:
+        - {id: solid, type: elastic, select: ['dom:aln'], settings: {model: plane-strain}, bcs: [{id: top, type: roller, select: ['bnd:aln.top']}, {id: bottom, type: roller, select: ['bnd:aln.bottom']}]}
+        - {id: es, type: electrostatics, select: ['dom:aln'], bcs: [{id: gnd, type: ground, select: ['bnd:aln.top', 'bnd:aln.bottom']}]}
+      couplings: [{id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: AlN, cut: z, propagation: x}]}}]
+      mesh: {size: {hmax: 0.33 um}}
+      studies: [{id: all, type: eigen, physics: [solid, es], settings: {nModes: 14}}]
+    extract: {kind: hook}
+    exact: sqrt(392[GPa]/3260[kg/m^3])/(2*p)
+    limit: {rel: 0.0001}
+vary:
+  targets: [f_m3, f_m6, f_m12, ratio_m3, ratio_m6]
+  level: 1
+  changes:
+    - {id: 'nitride constants of Tsubouchi 1985', set: {materials.AlN.override.C.components: {C11: 345, C12: 125, C13: 120, C33: 395, C44: 118}}}
+    - {id: 'nitride constants of the bulk crystal', set: {materials.AlN.override.C.components: {C11: 402.5, C12: 125, C13: 101, C33: 387.6, C44: 122.9}}}
+    - {id: 'soft sputtered molybdenum', params: {E_mo: 160, rho_mo: 9200}}
+    - {id: 'bottom sheet floating', set: {physics.es.bcs.sheet: {id: sheet, type: terminal, select: ['bnd:mo.top']}}}
+simple_formula: 'Plate wave with half a wavelength per finger pitch: sqrt(sum of plane-strain stiffness times thickness over mass per area)/(2 pitch), aluminium weighted by the covered share; no margins, no dispersion, no piezoelectric stiffening.'
+assumptions:
+  - Film constants, upright edges and no seed layer as fixed in the blind file under main_run and missing.
+  - Mode rule of the blind file, frozen before the first solve of a real device.
+  - No published value of this device was remembered.
+  - 'Departure: before this setup was written the runner opened the setup and hook of the finished run kittlaus2020 (another aluminium nitride device) as an example of the format; no result was in the part read and no value was taken from it.'

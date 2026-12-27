@@ -1,0 +1,153 @@
+id: brooke2020-pancake-absorber
+paper:
+  cache_id: brooke2020-acoustic-metamaterial
+  citation: D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib.
+    485, 115585 (2020)
+  doi: 10.1016/j.jsv.2020.115585
+  access: open
+  licence: CC BY 4.0
+  pdf: local copy only, not redistributed
+  pages_read: all; drawing and Table 2 as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/cylinder-cavity-axisym.yaml
+physics:
+- pressure acoustics
+couplings: []
+dimension: axisymmetric
+study: eigenfrequency
+geometry_paragraph: Flat aluminium plates with a central hole of 4 mm radius are stacked with thin spacer rings. Between two plates is an empty disc-shaped cavity
+  that opens only into the central channel. The stack fills the end of a round impedance tube of the same diameter against a rigid back, so sound enters only through
+  the central hole. The first plate faces the tube.
+geometry:
+- name: hole radius
+  value: 4
+  unit: mm
+  kind: designed
+  locator: text
+- name: cavity outer radius
+  value: 50
+  unit: mm
+  kind: designed
+  locator: text
+- name: 'samples: stack length, plate thickness, cavity thickness, number of pairs'
+  value:
+  - - 31
+    - 1
+    - 1
+    - 16
+  - - 30
+    - 1
+    - 3
+    - 8
+  - - 35
+    - 1
+    - 6
+    - 5
+  - - 60
+    - 1
+    - 1
+    - 30
+  - - 58
+    - 1
+    - 3
+    - 15
+  - - 63
+    - 1
+    - 6
+    - 9
+  - - 33
+    - 3
+    - 1
+    - 8
+  - - 60
+    - 3
+    - 1
+    - 15
+  unit: mm, mm, mm, N/A
+  kind: measured
+  locator: 'Table 2; the number of pairs is ours: length over (plate + cavity), rounded'
+- name: tube radius
+  value: 50
+  unit: mm
+  kind: designed
+  locator: text
+  uncertainty: the text says inner radius 100 mm; only a diameter of 100 mm fits the sample
+materials:
+- part: air
+  material: air
+  properties_given: {}
+  properties_needed:
+  - density and speed of sound at room temperature
+  in_repo: air
+boundary_conditions:
+- where: all plates, back and tube wall
+  type: sound-hard
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: aluminium
+- where: tube
+  type: sound arrives as a plane wave; for resonances a short piece of the tube with zero pressure at its far end, see main_run
+  value: N/A
+  unit: N/A
+  source: assumption
+  locator: ours
+main_run:
+- axisymmetric; plates and cavities in turn from the tube side, first a plate, last a cavity against the rigid back
+- plate thickness as printed; all cavities of a sample equal, so that the stack has exactly the printed length
+- 'tube: a piece of 50 mm length and 50 mm radius in front, zero pressure at its far end; the first plate is flush with its start'
+- no loss, air at 20 C
+- resonance of this closed system = absorption peak; at least 4 elements across a 1 mm cavity near the hole, second order
+identification: 'lowest mode: pressure of one sign along the whole channel, largest at the back'
+report_only:
+- cavities of nominal thickness, stack length then as it comes
+- one more plate at the back
+- tube piece of 25 mm
+missing:
+- input: order and number of layers
+  assumption: plate first, cavity last; the number of pairs in the geometry
+  range: cavities of nominal thickness; one more plate at the back
+- input: friction and heat loss
+  assumption: none
+  range: N/A
+targets:
+- quantity: frequency of the first absorption peak
+  definition: 'low sound level; read at: front face of the first plate'
+  unit: '[stack length, plate thickness, cavity thickness in mm, Hz]'
+  basis: measured
+  conditions: room temperature
+  locator: Table 2, measured column
+  compute_at:
+  - - 31
+    - 1
+    - 1
+  - - 30
+    - 1
+    - 3
+  - - 35
+    - 1
+    - 6
+  - - 60
+    - 1
+    - 1
+  - - 58
+    - 1
+    - 3
+  - - 63
+    - 1
+    - 6
+  - - 33
+    - 3
+    - 1
+  - - 60
+    - 3
+    - 1
+  limit: 6 % for cavities of 3 and 6 mm; 8 % for cavities of 1 mm
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fifth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26

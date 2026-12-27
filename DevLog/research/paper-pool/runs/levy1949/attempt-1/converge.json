@@ -1,0 +1,322 @@
+{
+ "finished_at": "2026-12-26T23:43:17-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 6.3,
+ "peak_mb": 1011,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 336175 unknowns. solver: amg-pcg in the study settings usually needs less"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "axis_m6",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.002279026660468354,
+    0.0022790886379046487,
+    0.002278838817022392
+   ],
+   "last_change_pct": -0.010961437747603053,
+   "last_change": -2.4982088225660934e-7,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "axis_m3p8",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.001191253750563106,
+    0.001191313561739894,
+    0.001191315244508087
+   ],
+   "last_change_pct": 0.00014125317189250808,
+   "last_change": 1.6827681930189908e-9,
+   "limit_abs": null,
+   "order": 5.151506743613555,
+   "extrapolated": 0.001191315293222801,
+   "pass": true
+  },
+  {
+   "id": "axis_3p8",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    -0.0004734090290923653,
+    -0.0004734552703150385,
+    -0.0004734667659537719
+   ],
+   "last_change_pct": 0.0024280305773727306,
+   "last_change": -1.1495638733408e-8,
+   "limit_abs": null,
+   "order": 2.00809291602191,
+   "extrapolated": -0.0004734705693064546,
+   "pass": true
+  },
+  {
+   "id": "axis_6",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    -0.0006946081605450429,
+    -0.0006945317427043885,
+    -0.0006945662396406964
+   ],
+   "last_change_pct": 0.004966934437522497,
+   "last_change": -3.449693630785174e-8,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "across_3p8",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.00021649215801454775,
+    0.00021624699766650758,
+    0.00021626658553927522
+   ],
+   "last_change_pct": 0.009058101605585733,
+   "last_change": 1.9587872767637838e-8,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "across_6",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.00041035281597635387,
+    0.00041183702602142733,
+    0.0004124369556258674
+   ],
+   "last_change_pct": 0.1456716046722928,
+   "last_change": 5.999296044400821e-7,
+   "limit_abs": null,
+   "order": 1.306830145925065,
+   "extrapolated": 0.000412843970769192,
+   "pass": true
+  },
+  {
+   "id": "across_7p5",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.0005119804701087484,
+    0.0005126249372954609,
+    0.0005127054368285258
+   ],
+   "last_change_pct": 0.015703397788180418,
+   "last_change": 8.049953306493631e-8,
+   "limit_abs": null,
+   "order": 3.0010545850441845,
+   "extrapolated": 0.0005127169271591889,
+   "pass": true
+  },
+  {
+   "id": "below_m7p5",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.0010042690259378802,
+    0.0010043423259014817,
+    0.0010043406958871342
+   ],
+   "last_change_pct": -0.00016229668963196886,
+   "last_change": -1.6300143474562434e-9,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "below_m3p95",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.0013661342807261613,
+    0.0013661891735556615,
+    0.0013663837827627022
+   ],
+   "last_change_pct": 0.014244674954810854,
+   "last_change": 1.9460920704073535e-7,
+   "limit_abs": null,
+   "order": 1.825890354869289,
+   "extrapolated": 0.0013664602423031605,
+   "pass": true
+  },
+  {
+   "id": "below_0",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.001579134241697351,
+    0.001579076820045339,
+    0.0015790918715932539
+   ],
+   "last_change_pct": 0.0009531865533096706,
+   "last_change": 1.5051547914935945e-8,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "below_4p07",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.0013542263021249837,
+    0.0013547635435067734,
+    0.001354786204885043
+   ],
+   "last_change_pct": 0.0016727183410170099,
+   "last_change": 2.2661378269554777e-8,
+   "limit_abs": null,
+   "order": 4.567262920764447,
+   "extrapolated": 0.0013547872028602103,
+   "pass": true
+  },
+  {
+   "id": "below_7p5",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    20093,
+    84203,
+    336175
+   ],
+   "values": [
+    0.0010042690259378802,
+    0.0010043423259014817,
+    0.0010043406958871342
+   ],
+   "last_change_pct": -0.00016229668963196886,
+   "last_change": -1.6300143474562434e-9,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

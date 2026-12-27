@@ -273,6 +273,30 @@ For the owner to decide:
 - wei2023: 30 points read from one figure. The arXiv licence covers distribution by arXiv only.
 - spinner1958, tefft1961: a whole table or nearly so, from a US government journal.
 
+## Papers of the fifth round
+
+Date: 2026-12-27. Seven papers published as measured examples. Same columns and wording as above; taken from the records and the cases, the papers were not opened again for this list.
+
+| Record | Grade | Readiness | DOI | Class | Licence | Marks |
+|---|---|---|---|---|---|---|
+| N2/sun2022-aln-plate-resonator | B | now | https://doi.org/10.3390/mi13050779 | open | CC BY 4.0 | not checked |
+| N2/burgess1923-heated-rim-wheels | B | now | https://doi.org/10.6028/nbst.6821 | free | US government report (Bureau of Standards); no licence found in the file | not checked |
+| N2/brooke2020-pancake-absorber | B | now | https://doi.org/10.1016/j.jsv.2020.115585 | open | CC BY 4.0 | not checked |
+| N2/stang1943-perforated-plate-column | B | now | https://doi.org/10.6028/jres.030.002 | free | US government journal (National Bureau of Standards); no licence found in the file | not checked |
+| N2/levy1949-pin-loaded-hole | B | now | https://doi.org/10.6028/jres.042.034 | free | US government journal (National Bureau of Standards); no licence found in the file | not checked |
+| N2/hickmann2002-acrylic-pipe-gap | B | now | https://doi.org/10.1063/1.1518162 | free | no licence stated on the arXiv copy read | not checked |
+| N2/hersh1979-clustered-hole-resonators | B | now | N/A (NASA CR-3177) | free | NASA contractor report; no licence found in the file | not checked |
+
+| Paper | Citation (full in the case) | Publisher | Free official copy | What our files hold |
+|---|---|---|---|---|
+| sun2022 | H. Sun and others, Micromachines 13, 779 (2022) | MDPI | yes, publisher | 9 comparisons with measured values (MEAS-063); dimensions |
+| burgess1923 | G. K. Burgess, G. W. Quick, Technologic Papers of the Bureau of Standards 17, 367 (1923) | Bureau of Standards, now NIST (US government) | yes, NIST | 13 comparisons with measured values (MEAS-064); dimensions |
+| brooke2020 | D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, J. Sound Vib. 485, 115585 (2020) | Elsevier | yes, publisher | 8 comparisons with measured values (MEAS-065); dimensions |
+| stang1943 | A. H. Stang, M. Greenspan, J. Res. Natl. Bur. Stand. 30, 15 (1943), RP1514 | National Bureau of Standards, now NIST (US government) | yes, NIST | 27 comparisons with measured values (MEAS-066); dimensions |
+| levy1949 | S. Levy, F. C. Smith, J. Res. Natl. Bur. Stand. 42, 397 (1949), RP1979 | National Bureau of Standards, now NIST (US government) | yes, NIST | 14 comparisons with measured values (MEAS-067); dimensions |
+| hickmann2002 | J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao (2002); arXiv:physics/0209059 | AIP Publishing (by the DOI prefix) | arXiv version: yes; journal version: N/A | 6 comparisons with measured values (MEAS-068); dimensions |
+| hersh1979 | A. S. Hersh, B. Walker, NASA CR-3177 (1979) | NASA (US government); authors from a contractor | yes, NASA | 29 comparisons with measured values (MEAS-069); dimensions |
+
 ## Not checked
 
 - Publisher pages and their terms; OpenAlex metadata can be wrong or out of date.

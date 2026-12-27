@@ -1,0 +1,320 @@
+{
+ "finished_at": "2026-12-26T23:43:23-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 5.7,
+ "peak_mb": 420,
+ "hook_used": [],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "axis_m6": 0.0022790886379046487,
+  "axis_m3p8": 0.001191313561739894,
+  "axis_3p8": -0.0004734552703150385,
+  "axis_6": -0.0006945317427043885,
+  "across_3p8": 0.00021624699766650758,
+  "across_6": 0.00041183702602142733,
+  "across_7p5": 0.0005126249372954609,
+  "below_m7p5": 0.0010043423259014817,
+  "below_m3p95": 0.0013661891735556615,
+  "below_0": 0.001579076820045339,
+  "below_4p07": 0.0013547635435067734,
+  "below_7p5": 0.0010043423259014817
+ },
+ "rows": [
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "axis_m6",
+   "unit": "1",
+   "value": 0.0021767461182016596,
+   "change_pct": -4.490501948931691,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "axis_m3p8",
+   "unit": "1",
+   "value": 0.0011487326365759553,
+   "change_pct": -3.5742835917816573,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "axis_3p8",
+   "unit": "1",
+   "value": -0.0004971469590358055,
+   "change_pct": 5.003997253003956,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "axis_6",
+   "unit": "1",
+   "value": -0.0007378353683592562,
+   "change_pct": 6.234938303359727,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "across_3p8",
+   "unit": "1",
+   "value": 0.00019620549375404508,
+   "change_pct": -9.267876145670318,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "across_6",
+   "unit": "1",
+   "value": 0.00037313787358944476,
+   "change_pct": -9.396715202088002,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "across_7p5",
+   "unit": "1",
+   "value": 0.00046358495371309554,
+   "change_pct": -9.566445175510507,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "below_m7p5",
+   "unit": "1",
+   "value": 0.0009006617046786848,
+   "change_pct": -10.323235270378028,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "below_m3p95",
+   "unit": "1",
+   "value": 0.0012647356711266411,
+   "change_pct": -7.426021549049178,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "below_0",
+   "unit": "1",
+   "value": 0.0014760927695547483,
+   "change_pct": -6.521788502197989,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "below_4p07",
+   "unit": "1",
+   "value": 0.0012533353238632177,
+   "change_pct": -7.486783957960008,
+   "clear": true
+  },
+  {
+   "change": "angles with their nominal area 0.50 in2",
+   "target": "below_7p5",
+   "unit": "1",
+   "value": 0.0009006617046786848,
+   "change_pct": -10.323235270378028,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "axis_m6",
+   "unit": "1",
+   "value": 0.0022905874640177515,
+   "change_pct": 0.504536151945123,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "axis_m3p8",
+   "unit": "1",
+   "value": 0.0011956368791719058,
+   "change_pct": 0.362903400990211,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "axis_3p8",
+   "unit": "1",
+   "value": -0.00047236805939122325,
+   "change_pct": -0.22963329209363392,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "axis_6",
+   "unit": "1",
+   "value": -0.0006928877034165535,
+   "change_pct": -0.23671190051492985,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "across_3p8",
+   "unit": "1",
+   "value": 0.0002169549244324967,
+   "change_pct": 0.3273695235671559,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "across_6",
+   "unit": "1",
+   "value": 0.0004116189144767344,
+   "change_pct": -0.05296064484536789,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "across_7p5",
+   "unit": "1",
+   "value": 0.0005111610192754027,
+   "change_pct": -0.2855729235065496,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "below_m7p5",
+   "unit": "1",
+   "value": 0.0009991523899750491,
+   "change_pct": -0.5167496970491792,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "below_m3p95",
+   "unit": "1",
+   "value": 0.0013715997060416794,
+   "change_pct": 0.39603098829545935,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "below_0",
+   "unit": "1",
+   "value": 0.001581847233747077,
+   "change_pct": 0.1754451503922727,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "below_4p07",
+   "unit": "1",
+   "value": 0.0013601173456668232,
+   "change_pct": 0.3951835127030012,
+   "clear": true
+  },
+  {
+   "change": "held 20 in below the hole",
+   "target": "below_7p5",
+   "unit": "1",
+   "value": 0.0009991523899750491,
+   "change_pct": -0.5167496970491792,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "axis_m6",
+   "unit": "1",
+   "value": 0.002288429731833596,
+   "change_pct": 0.4098609318475388,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "axis_m3p8",
+   "unit": "1",
+   "value": 0.0011995617847228748,
+   "change_pct": 0.6923637275592087,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "axis_3p8",
+   "unit": "1",
+   "value": -0.00048368882272304596,
+   "change_pct": 2.1614612931012633,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "axis_6",
+   "unit": "1",
+   "value": -0.0007073765420053612,
+   "change_pct": 1.8494186098618304,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "across_3p8",
+   "unit": "1",
+   "value": 0.00021896150817092824,
+   "change_pct": 1.255282401010227,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "across_6",
+   "unit": "1",
+   "value": 0.00041437571499503814,
+   "change_pct": 0.6164304841980606,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "across_7p5",
+   "unit": "1",
+   "value": 0.0005143298638277219,
+   "change_pct": 0.33258751344715787,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "below_m7p5",
+   "unit": "1",
+   "value": 0.0009999223507760693,
+   "change_pct": -0.4400865134748799,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "below_m3p95",
+   "unit": "1",
+   "value": 0.0013761872965557048,
+   "change_pct": 0.7318256646714705,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "below_0",
+   "unit": "1",
+   "value": 0.0015962057364228275,
+   "change_pct": 1.084742436849706,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "below_4p07",
+   "unit": "1",
+   "value": 0.0013643623407676873,
+   "change_pct": 0.7085219636238316,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33",
+   "target": "below_7p5",
+   "unit": "1",
+   "value": 0.0009999223507760693,
+   "change_pct": -0.4400865134748799,
+   "clear": true
+  }
+ ]
+}

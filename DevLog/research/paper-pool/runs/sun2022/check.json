@@ -1,0 +1,31 @@
+{
+ "checked_at": "2026-12-26T23:31:10-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/sun2022/setup.yaml": "aed23aa4e7afc181d9437bd9a4896cba60b05f896fa54e1f03d3971789e25ec5",
+  "DevLog/research/paper-pool/runs/blind/sun2022-aln-plate-resonator.yaml": "30949c0473a3f5234d9f46fa8fa18ea97a3d716bcfe6324616792da3b6b9b288",
+  "sims/aln-plate-resonator-six-fingers.yaml": "717091cf41981a6e9f9f5f9031ad3986dcdfa166bcb8f9b05bbb009dab9359d0",
+  "DevLog/research/paper-pool/runs/sun2022/hook.ts": "6dcc6b6e4b22c0b202d33b0764ca3a485f6380ffb04d9923ed76d6ddfc38019f",
+  "materials/aluminum.yaml": "91c37e7c089079ee08cd449df50b72464f3a847e798aaefbf4556de4354f78b3"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "plate of nitride alone between smooth rigid faces, six half waves along 72 um (rule must find it among all modes)",
+   "unit": "MHz",
+   "exact": 456.9019291596418,
+   "simulated": 456.90193192088753,
+   "error_pct": 6.04341021670507e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

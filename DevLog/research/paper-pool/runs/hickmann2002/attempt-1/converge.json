@@ -1,0 +1,85 @@
+{
+ "finished_at": "2026-12-26T23:53:41-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 249.4,
+ "peak_mb": 1257,
+ "hook_used": [
+  "extract lnT_across_6",
+  "extract lnT_across_9",
+  "extract lnT_across_12",
+  "extract lnT_across_15",
+  "extract lnT_along_6",
+  "extract lnT_along_9",
+  "extract lnT_along_12",
+  "extract lnT_along_15"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials: library values evaluated at lambda = c0 / f for each of the 21 frequencies",
+  "periodic cell: Bloch wave vector (1.34750e-14, -220.064) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU",
+  "scattering width: not computed in a periodic cell",
+  "materials: library values evaluated at lambda = c0 / f for each of the 11 frequencies",
+  "periodic cell: Bloch wave vector (1.31542e-14, -214.824) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "decay_across",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7746,
+    12449,
+    48705
+   ],
+   "values": [
+    2.933320323236632,
+    2.9315060717670143,
+    2.9310385728802735
+   ],
+   "last_change_pct": -0.01594739616074259,
+   "last_change": -0.00046749888674080253,
+   "limit_abs": null,
+   "order": 1.9563396040665348,
+   "extrapolated": 2.9308762897616947,
+   "pass": true
+  },
+  {
+   "id": "decay_along",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    7746,
+    12449,
+    48705
+   ],
+   "values": [
+    3.988596278404286,
+    3.9874180661128897,
+    3.9872228517461115
+   ],
+   "last_change_pct": -0.00489575869752068,
+   "last_change": -0.00019521436677827353,
+   "limit_abs": null,
+   "order": 2.5934683718444425,
+   "extrapolated": 3.9871840839643666,
+   "pass": true
+  }
+ ]
+}

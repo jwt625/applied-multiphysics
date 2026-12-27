@@ -1,0 +1,130 @@
+# Round cavity behind a thin plate with one or many equal holes, open to a half space: lowest resonance. From A. S. Hersh, B. Walker,
+# "Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices",
+# NASA CR-3177 (1979): Table IV and Fig. 29. Cavity 50.8 mm wide and 38.1 mm deep, plate 1.02 mm, 2 % open area for all plates.
+# One eighth for one hole and the square grids, one quarter for the row of four; z = 0 is the back of the cavity. Holes: 1 (sx 0, sy 0, h 1), 4 in a row (sx 1, sy 0, h 2), square grids of
+# 4 x 4, 6 x 6 and 8 x 8 (sx 1, sy 1, h 2, 3, 4). Circles beyond the number h lie on top of the last ones.
+# Assumed: square grid for 16 and more holes (the report does not say); round outside volume of 100 mm radius and height with zero
+# pressure on top and side; walls without friction. The speed of sound follows the square root of the absolute temperature.
+schema: amp-spec/0
+id: clustered-hole-resonator
+title: Cavity with a cluster of small holes
+description: Lowest acoustic resonance of a round cavity that breathes through a cluster of equal holes. Holes that stand close together share the moving air in front of them and lower the frequency.
+params:
+  d: {value: 1.78, unit: mm, description: hole diameter}
+  sd: {value: 2.5, description: distance of neighbouring hole centres over the hole diameter}
+  h: {value: 2, description: holes on each side of the centre line in one direction}
+  sx: {value: 1, description: 1 for several holes along x and 0 for one}
+  sy: {value: 1, description: 1 for several rows and 0 for one row}
+  oct: {value: 1, description: 1 for one eighth of the round (grids and one hole) and 0 for one quarter (row of four)}
+  D: {value: 50.8, unit: mm, description: cavity diameter}
+  H: {value: 38.1, unit: mm, description: cavity depth}
+  t_p: {value: 1.02, unit: mm, description: plate thickness}
+  R_o: {value: 100, unit: mm, description: radius of the outside air}
+  H_o: {value: 100, unit: mm, description: height of the outside air}
+  T_air: {value: 293.15, unit: K, description: air temperature}
+  c0: {value: '343.36[m/s]*sqrt(T_air/293.15[K])', description: speed of sound}
+  b: {value: 'sd*d', description: distance between hole centres}
+  z1: {value: '0.25*d', description: first slice at the plate}
+  pc: {value: 'log(H/z1)/log(5)', description: grading of the slices in the cavity}
+  po: {value: 'log(H_o/z1)/log(4)', description: grading of the slices outside}
+geometry:
+  dim: 3
+  features:
+    - {id: qa, type: polygon, settings: {points: [[0 mm, 0 mm], [3*R_o, 0 mm], ['3*R_o*oct/2', '3*R_o*(1 - oct/2)']]}}
+    - {id: qb, type: polygon, settings: {points: [[0 mm, 0 mm], [3*R_o, 0 mm], ['3*R_o*oct/2', '3*R_o*(1 - oct/2)']]}}
+    - {id: qc, type: polygon, settings: {points: [[0 mm, 0 mm], [3*R_o, 0 mm], ['3*R_o*oct/2', '3*R_o*(1 - oct/2)']]}}
+    - {id: ha11, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha12, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha13, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha14, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha21, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha22, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha23, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha24, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha31, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha32, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha33, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha34, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha41, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha42, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha43, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: ha44, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: ho_a, type: union, settings: {inputs: [ha11, ha12, ha13, ha14, ha21, ha22, ha23, ha24, ha31, ha32, ha33, ha34, ha41, ha42, ha43, ha44]}}
+    - {id: hb11, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb12, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb13, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb14, type: circle, settings: {center: ['sx*(min(1, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb21, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb22, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb23, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb24, type: circle, settings: {center: ['sx*(min(2, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb31, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb32, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb33, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb34, type: circle, settings: {center: ['sx*(min(3, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb41, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(1, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb42, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(2, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb43, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(3, h) - 0.5)*b'], radius: d/2}}
+    - {id: hb44, type: circle, settings: {center: ['sx*(min(4, h) - 0.5)*b', 'sy*(min(4, h) - 0.5)*b'], radius: d/2}}
+    - {id: ho_b, type: union, settings: {inputs: [hb11, hb12, hb13, hb14, hb21, hb22, hb23, hb24, hb31, hb32, hb33, hb34, hb41, hb42, hb43, hb44]}}
+    - {id: cd_a, type: circle, settings: {center: [0 mm, 0 mm], radius: D/2}}
+    - {id: cd_b, type: circle, settings: {center: [0 mm, 0 mm], radius: D/2}}
+    - {id: od, type: circle, settings: {center: [0 mm, 0 mm], radius: R_o}}
+    - {id: holes, type: intersection, settings: {inputs: [qa, ho_a]}}
+    - {id: cq, type: intersection, settings: {inputs: [qb, cd_a]}}
+    - {id: mid, type: difference, settings: {base: cq, tools: [ho_b]}}
+    - {id: oq, type: intersection, settings: {inputs: [qc, od]}}
+    - {id: rim, type: difference, settings: {base: oq, tools: [cd_b]}}
+    - id: stack
+      type: extrude
+      settings:
+        layers:
+            - {id: c5, thickness: 'H*((5/5)^pc - (4/5)^pc)', sketch: [holes, mid], nz: 2}
+            - {id: c4, thickness: 'H*((4/5)^pc - (3/5)^pc)', sketch: [holes, mid], nz: 2}
+            - {id: c3, thickness: 'H*((3/5)^pc - (2/5)^pc)', sketch: [holes, mid], nz: 2}
+            - {id: c2, thickness: 'H*((2/5)^pc - (1/5)^pc)', sketch: [holes, mid], nz: 2}
+            - {id: c1, thickness: 'H*(1/5)^pc', sketch: [holes, mid], nz: 2}
+            - {id: pl, thickness: 't_p', sketch: [holes], nz: 2}
+            - {id: o1, thickness: 'H_o*(1/4)^po', sketch: [holes, mid, rim], nz: 2}
+            - {id: o2, thickness: 'H_o*((2/4)^po - (1/4)^po)', sketch: [holes, mid, rim], nz: 2}
+            - {id: o3, thickness: 'H_o*((3/4)^po - (2/4)^po)', sketch: [holes, mid, rim], nz: 2}
+            - {id: o4, thickness: 'H_o*((4/4)^po - (3/4)^po)', sketch: [holes, mid, rim], nz: 2}
+materials:
+  - {id: air, override: {c: c0, rho: {value: 1.2046, unit: kg/m^3}}, select: ['dom:holes.c5', 'dom:mid.c5', 'dom:holes.c4', 'dom:mid.c4', 'dom:holes.c3', 'dom:mid.c3', 'dom:holes.c2', 'dom:mid.c2', 'dom:holes.c1', 'dom:mid.c1', 'dom:holes.pl', 'dom:holes.o1', 'dom:mid.o1', 'dom:rim.o1', 'dom:holes.o2', 'dom:mid.o2', 'dom:rim.o2', 'dom:holes.o3', 'dom:mid.o3', 'dom:rim.o3', 'dom:holes.o4', 'dom:mid.o4', 'dom:rim.o4']}
+physics:
+  - id: ac
+    type: acoustics
+    select: ['dom:holes.c5', 'dom:mid.c5', 'dom:holes.c4', 'dom:mid.c4', 'dom:holes.c3', 'dom:mid.c3', 'dom:holes.c2', 'dom:mid.c2', 'dom:holes.c1', 'dom:mid.c1', 'dom:holes.pl', 'dom:holes.o1', 'dom:mid.o1', 'dom:rim.o1', 'dom:holes.o2', 'dom:mid.o2', 'dom:rim.o2', 'dom:holes.o3', 'dom:mid.o3', 'dom:rim.o3', 'dom:holes.o4', 'dom:mid.o4', 'dom:rim.o4']
+    bcs:
+      - {id: far, type: pressure, select: ['bnd:od.edge.o1', 'bnd:od.edge.o2', 'bnd:od.edge.o3', 'bnd:od.edge.o4', 'bnd:holes.o4.top', 'bnd:mid.o4.top', 'bnd:rim.o4.top'], settings: {p: 0 Pa}}
+mesh:
+  size: {hmax: 14 mm, grading: 1.5}
+  refine:
+    - {select: ['dom:holes'], h: 0.6*d}
+studies:
+  - {id: eig, type: eigen, physics: [ac], settings: {nModes: 1}}
+results:
+  datasets:
+    - {id: sol_eig, type: solution, data: eig}
+  evaluations:
+    - id: ev
+      data: sol_eig
+      items: [{id: f_0, type: global, expr: ac.f_0, unit: Hz, label: lowest resonance}]
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: p_mode
+      type: plot3d
+      data: sol_eig
+      steps: 0
+      items: [{id: p_surf, type: surface, expr: ac.p, unit: Pa}]
+provenance:
+  values:
+    params.d: {basis: paper_model_input, source: 'Hersh 1979, Table IV', date: '2026-12-26'}
+    params.sd: {basis: paper_model_input, source: 'Hersh 1979, Table IV', date: '2026-12-26'}
+    params.D: {basis: paper_model_input, source: 'Hersh 1979, Table IV', date: '2026-12-26'}
+    params.H: {basis: paper_model_input, source: 'Hersh 1979, Table IV', date: '2026-12-26'}
+    params.t_p: {basis: paper_model_input, source: 'Hersh 1979, Table IV', date: '2026-12-26'}
+    params.R_o: {basis: user, date: '2026-12-26', note: modelling choice}
+    params.H_o: {basis: user, date: '2026-12-26', note: modelling choice}
+    params.c0: {basis: reference_correlation, source: 'materials/air.yaml c at 293.15 K (Lemmon 2000), straight line between 290 and 300 K', date: '2026-12-26'}

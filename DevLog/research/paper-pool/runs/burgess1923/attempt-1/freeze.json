@@ -1,0 +1,137 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T23:36:52-08:00",
+ "setup": "DevLog/research/paper-pool/runs/burgess1923/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/burgess1923/setup.yaml": "1bc1c3c7f7852296826ed19156740ee09584f6584a1025a15fb5ff944fc2a93c",
+  "DevLog/research/paper-pool/runs/blind/burgess1923-heated-rim-wheels.yaml": "1c27f3d7a61c78ebba9227b01d33cd8c3c4f7ca2372c0b65b343bfc279a08e8f",
+  "sims/railway-wheel-hot-rim.yaml": "50ef518bd7b5e63eb283fcc4598e188eb26636afe7ae9a7c5136d865b788af9c"
+ },
+ "limits": {
+  "move_thin": {
+   "limit": {
+    "abs": 0.02
+   },
+   "gated": true
+  },
+  "sA_thin": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  },
+  "sB_thin": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  },
+  "sC_thin": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  },
+  "sD_thin": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  },
+  "sE_thin": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": false
+  },
+  "signE_thin": {
+   "limit": {
+    "abs": 0.5
+   },
+   "gated": true
+  },
+  "move_straight": {
+   "limit": {
+    "abs": 0.02
+   },
+   "gated": true
+  },
+  "sA_straight": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  },
+  "sB_straight": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  },
+  "sC_straight": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": false
+  },
+  "sD_straight": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": false
+  },
+  "sE_straight": {
+   "limit": {
+    "abs": 15000
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "aef5124c523627963613cd843e3996a7cf53c013a8f88dc182cd66f25cb7d64c",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "thin wheel at one temperature of 200 degC, no stress at place A (psi)",
+   "unit": "1",
+   "exact": 0,
+   "simulated": 3.1381494625115636e-7,
+   "error_pct": null,
+   "limit": {
+    "abs": 1
+   },
+   "pass": true
+  },
+  {
+   "id": "thin wheel at one temperature of 200 degC, growth of the bore radius",
+   "unit": "um",
+   "exact": 172.50318306000003,
+   "simulated": 172.50340944175701,
+   "error_pct": 0.00013123337956333359,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "long tube, hot inside, ends held (Timoshenko), growth of the outer radius",
+   "unit": "um",
+   "exact": 127.75629035229305,
+   "simulated": 127.75630907885328,
+   "error_pct": 0.000014658033808956361,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

@@ -1,0 +1,91 @@
+# Light metal panel pulled by a pin through a reinforced round hole: strain around the hole. Sizes and elastic data from S. Levy,
+# F. C. Smith, "Stress distribution near reinforced circular hole loaded by pin", J. Res. NBS 42, 397 (1949), RP1979,
+# doi 10.6028/jres.042.034: text and Fig. 5. Half of the panel, origin at the centre of the hole, y towards the free end, which is
+# also the direction of the pin force. Only the aluminium carries load: 0.026 in in the sheet, 0.066 in in the ring.
+# The flat model has one thickness; ring and edge strip have their modulus multiplied by the thickness ratio, so strains are right
+# everywhere and stresses only in the sheet.
+# Assumed: the part inside 2.5 in radius is rigid; the edge angles act with the area of the effective width of the authors
+# (0.4046 in2 for all four); core without stiffness; held along a line 22 in below the hole.
+schema: amp-spec/0
+id: pin-loaded-reinforced-hole
+title: Panel pulled by a pin in a reinforced hole
+description: Half of an aluminium-faced panel with a thicker ring around a hole. A rigid centre pulls towards the free end; the far end is held.
+params:
+  w: {value: 203.2, unit: mm, description: half width of the panel}
+  y_top: {value: 482.6, unit: mm, description: hole centre to the free end}
+  y_hold: {value: 558.8, unit: mm, description: hole centre to the held line}
+  r_rig: {value: 63.5, unit: mm, description: radius of the part taken as rigid}
+  r_ring: {value: 127.0, unit: mm, description: outer radius of the ring}
+  w_ang: {value: 19.05, unit: mm, description: width of the angle leg on the sheet}
+  t_sheet: {value: 0.6604, unit: mm, description: aluminium thickness of both faces}
+  t_ring: {value: 1.6764, unit: mm, description: aluminium thickness in the ring}
+  t_edge: {value: 7.5184, unit: mm, description: thickness of the edge strip with its share of the angles}
+  E: {value: 73.08442731, unit: GPa, description: modulus of elasticity (10.6e6 psi)}
+  nu: {value: 0.3, description: Poisson ratio}
+  dpin: {value: 0.1, unit: mm, description: movement of the pin}
+geometry:
+  dim: 2
+  features:
+    - {id: base, type: rect, settings: {size: [w - w_ang, y_top + y_hold], center: [(w - w_ang)/2, (y_top - y_hold)/2]}}
+    - {id: cut, type: circle, settings: {center: [0 mm, 0 mm], radius: r_ring}}
+    - {id: sheet, type: difference, settings: {base: base, tools: [cut]}}
+    - {id: half, type: rect, settings: {size: [1.2*r_ring, 2.4*r_ring], center: [0.6*r_ring, 0 mm]}}
+    - {id: disc, type: circle, settings: {center: [0 mm, 0 mm], radius: r_ring}}
+    - {id: hdisc, type: intersection, settings: {inputs: [half, disc]}}
+    - {id: hole, type: circle, settings: {center: [0 mm, 0 mm], radius: r_rig}}
+    - {id: ring, type: difference, settings: {base: hdisc, tools: [hole]}}
+    - {id: edge, type: rect, settings: {size: [w_ang, y_top + y_hold], center: [w - w_ang/2, (y_top - y_hold)/2]}}
+materials:
+  - {id: al, override: {E: E, nu: nu}, select: ['dom:sheet']}
+  - {id: al_ring, override: {E: E*t_ring/t_sheet, nu: nu}, select: ['dom:ring']}
+  - {id: al_edge, override: {E: E*t_edge/t_sheet, nu: nu}, select: ['dom:edge']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:sheet', 'dom:ring', 'dom:edge']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: sym, type: roller, select: ['bnd:base.left', 'bnd:half.left']}
+      - {id: held, type: fixed, select: ['bnd:base.bottom', 'bnd:edge.bottom']}
+      - {id: pin, type: displacement, select: ['bnd:hole.edge'], settings: {ux: 0 mm, uy: dpin}}
+mesh:
+  size: {hmax: 12 mm, grading: 0.3}
+  refine:
+    - {select: ['dom:ring'], h: 3 mm}
+    - {select: ['dom:edge'], h: 6 mm}
+studies:
+  - {id: std1, type: stationary, physics: [solid]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+  plots:
+    - id: eps_map
+      type: plot2d
+      label: Strain along the pull
+      data: sol_std1
+      items: [{id: eps_surf, type: surface, expr: 'd(solid.u.y, y)', unit: '1'}]
+    - id: uy_map
+      type: plot2d
+      label: Movement along the pull
+      data: sol_std1
+      items: [{id: uy_surf, type: surface, expr: solid.u.y, unit: mm}]
+    - id: syy_map
+      type: plot2d
+      label: Stress along the pull
+      data: sol_std1
+      items: [{id: syy_surf, type: surface, expr: solid.syy, unit: MPa}]
+provenance:
+  values:
+    params.w: {basis: paper_model_input, source: 'Levy 1949, text and Fig. 5: width 16 in', date: '2026-12-26'}
+    params.y_top: {basis: paper_model_input, source: 'Levy 1949, text: 19 in', date: '2026-12-26'}
+    params.y_hold: {basis: derived, source: 'Levy 1949, text: panel 46 in long, clamped over the last 5 in', date: '2026-12-26'}
+    params.r_rig: {basis: paper_model_input, source: 'Levy 1949, text', date: '2026-12-26'}
+    params.r_ring: {basis: paper_model_input, source: 'Levy 1949, text', date: '2026-12-26'}
+    params.w_ang: {basis: paper_model_input, source: 'Levy 1949, text: leg of 3/4 in on the sheet', date: '2026-12-26'}
+    params.t_sheet: {basis: paper_model_input, source: 'Levy 1949, text: two faces of 0.013 in', date: '2026-12-26'}
+    params.t_ring: {basis: paper_model_input, source: 'Levy 1949, text', date: '2026-12-26'}
+    params.t_edge: {basis: derived, source: 'Levy 1949, text: effective width 31.56 in of 0.026 in sheet', date: '2026-12-26'}
+    params.E: {basis: paper_model_input, source: 'Levy 1949: 10.6e6 psi', date: '2026-12-26'}
+    params.nu: {basis: paper_model_input, source: 'Levy 1949', date: '2026-12-26'}
+    params.dpin: {basis: user, date: '2026-12-26', note: results are scaled to the measured load}
+# eval: [MEAS-067]

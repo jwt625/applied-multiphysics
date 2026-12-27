@@ -1,0 +1,58 @@
+{
+ "change": "nitride constants of Tsubouchi 1985",
+ "level": 1,
+ "modes_computed": 90,
+ "in_range": 39,
+ "completeness": "no mode missed (eigenvalue count)",
+ "relative_sum_is": "sum over that of the main mode",
+ "ranked": [
+  {
+   "f_MHz": 309.20344814909123,
+   "relative_sum": 1
+  },
+  {
+   "f_MHz": 403.40155444756806,
+   "relative_sum": 0.9345037286168808
+  },
+  {
+   "f_MHz": 592.4247727510967,
+   "relative_sum": 0.5294775351640263
+  },
+  {
+   "f_MHz": 500.26367124807086,
+   "relative_sum": 0.35946323726136975
+  },
+  {
+   "f_MHz": 647.1875408646999,
+   "relative_sum": 0.13453231798712048
+  },
+  {
+   "f_MHz": 209.22019957726724,
+   "relative_sum": 0.13367749277980634
+  },
+  {
+   "f_MHz": 434.0220785271711,
+   "relative_sum": 0.13265648377152206
+  },
+  {
+   "f_MHz": 335.68599026508207,
+   "relative_sum": 0.07428031595275583
+  },
+  {
+   "f_MHz": 597.934235473217,
+   "relative_sum": 0.07417886283803846
+  },
+  {
+   "f_MHz": 204.5445766510663,
+   "relative_sum": 0.06234268070945413
+  },
+  {
+   "f_MHz": 384.047300381571,
+   "relative_sum": 0.04772569517422347
+  },
+  {
+   "f_MHz": 700.266706923035,
+   "relative_sum": 0.045988448413077795
+  }
+ ]
+}

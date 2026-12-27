@@ -1,0 +1,221 @@
+{
+ "finished_at": "2026-12-26T23:37:40-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 17.2,
+ "peak_mb": 387,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.2,
+ "targets": [
+  {
+   "id": "f_31_1_1",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    278.999264082071,
+    278.65626175122935,
+    278.57094123322577
+   ],
+   "last_change_pct": -0.030618554008932097,
+   "last_change": -0.08532051800358431,
+   "limit_abs": null,
+   "order": 2.0072537503330827,
+   "extrapolated": 278.54269092439637,
+   "pass": true
+  },
+  {
+   "id": "f_30_1_3",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    247.87139032938506,
+    247.51725570714865,
+    247.41651506586516
+   ],
+   "last_change_pct": -0.04070045177080317,
+   "last_change": -0.10074064128349391,
+   "limit_abs": null,
+   "order": 1.8136520769000473,
+   "extrapolated": 247.3764640876689,
+   "pass": true
+  },
+  {
+   "id": "f_35_1_6",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    221.3727254420897,
+    221.09050981913882,
+    221.00380441379528
+   ],
+   "last_change_pct": -0.039217153831916374,
+   "last_change": -0.08670540534353677,
+   "limit_abs": null,
+   "order": 1.7026040140451077,
+   "extrapolated": 220.96535206379644,
+   "pass": true
+  },
+  {
+   "id": "f_60_1_1",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    153.57107900751495,
+    153.31886415541726,
+    153.25799511254502
+   ],
+   "last_change_pct": -0.039700948221566,
+   "last_change": -0.06086904287224115,
+   "limit_abs": null,
+   "order": 2.0508726480761363,
+   "extrapolated": 153.23863205256905,
+   "pass": true
+  },
+  {
+   "id": "f_58_1_3",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    138.73701991396544,
+    138.56225077817697,
+    138.5042356108166
+   ],
+   "last_change_pct": -0.041869388693205334,
+   "last_change": -0.058015167360366604,
+   "limit_abs": null,
+   "order": 1.5909483977872996,
+   "extrapolated": 138.47540781430428,
+   "pass": true
+  },
+  {
+   "id": "f_63_1_6",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    132.66569540650968,
+    132.48354079282,
+    132.4295304015496
+   ],
+   "last_change_pct": -0.04076762362115183,
+   "last_change": -0.05401039127039553,
+   "limit_abs": null,
+   "order": 1.7538546319042008,
+   "extrapolated": 132.4067660325433,
+   "pass": true
+  },
+  {
+   "id": "f_33_3_1",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    333.5541410539951,
+    333.376864075085,
+    333.3105485156576
+   ],
+   "last_change_pct": -0.019892070078519897,
+   "last_change": -0.06631555942738032,
+   "limit_abs": null,
+   "order": 1.4185858903043131,
+   "extrapolated": 333.2709153400668,
+   "pass": true
+  },
+  {
+   "id": "f_60_3_1",
+   "unit": "Hz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    6778,
+    15504,
+    57848
+   ],
+   "values": [
+    208.58196437012901,
+    208.43378680498918,
+    208.39161423921894
+   ],
+   "last_change_pct": -0.02023307565279797,
+   "last_change": -0.042172565770243864,
+   "limit_abs": null,
+   "order": 1.8129503299155885,
+   "extrapolated": 208.37483648992202,
+   "pass": true
+  }
+ ]
+}

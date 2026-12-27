@@ -1,0 +1,187 @@
+{
+ "schema": "amp-measured/0",
+ "case": "brooke2020-pancake-absorber",
+ "sims": [
+  "pancake-absorber-stack"
+ ],
+ "title": "Eight absorbers of perforated plates with thin air gaps, first absorption peak",
+ "citation": "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020)",
+ "doi": "10.1016/j.jsv.2020.115585",
+ "run": {
+  "date": "2026-12-26T23:38:33-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/brooke2020/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+5b59c0b"
+ },
+ "targets": [
+  {
+   "id": "f_31_1_1",
+   "label": "Lowest resonance, stack 31 mm, plates 1 mm, gaps 1 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 31,
+    "tp": 1,
+    "n": 16
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 262,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 278.57094123322577,
+   "error_rel": 0.06324786730238842,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_30_1_3",
+   "label": "Lowest resonance, stack 30 mm, plates 1 mm, gaps 3 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 30,
+    "tp": 1,
+    "n": 8
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 229,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 247.41651506586516,
+   "error_rel": 0.08042146316971684,
+   "limit": "6 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "f_35_1_6",
+   "label": "Lowest resonance, stack 35 mm, plates 1 mm, gaps 6 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 35,
+    "tp": 1,
+    "n": 5
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 222,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 221.00380441379528,
+   "error_rel": -0.004487367505426669,
+   "limit": "6 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_60_1_1",
+   "label": "Lowest resonance, stack 60 mm, plates 1 mm, gaps 1 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 60,
+    "tp": 1,
+    "n": 30
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 146,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 153.25799511254502,
+   "error_rel": 0.04971229529140423,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_58_1_3",
+   "label": "Lowest resonance, stack 58 mm, plates 1 mm, gaps 3 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 58,
+    "tp": 1,
+    "n": 15
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 135,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 138.5042356108166,
+   "error_rel": 0.025957300820863758,
+   "limit": "6 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_63_1_6",
+   "label": "Lowest resonance, stack 63 mm, plates 1 mm, gaps 6 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 63,
+    "tp": 1,
+    "n": 9
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 134,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 132.4295304015496,
+   "error_rel": -0.011719922376495426,
+   "limit": "6 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_33_3_1",
+   "label": "Lowest resonance, stack 33 mm, plates 3 mm, gaps 1 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 33,
+    "tp": 3,
+    "n": 8
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 337,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 333.3105485156576,
+   "error_rel": -0.010947927253241499,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_60_3_1",
+   "label": "Lowest resonance, stack 60 mm, plates 3 mm, gaps 1 mm",
+   "sim": "pancake-absorber-stack",
+   "params": {
+    "L": 60,
+    "tp": 3,
+    "n": 15
+   },
+   "study": null,
+   "unit": "Hz",
+   "measured": 185,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 208.39161423921894,
+   "error_rel": 0.1264411580498321,
+   "limit": "8 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Quarter wave of a channel whose air is made softer by the gaps: c/(4 L sqrt(1 + gap volume over channel volume)); no radial waves in the gaps, no air mass in front.",
+ "known_issue": null
+}

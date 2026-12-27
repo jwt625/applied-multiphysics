@@ -1,0 +1,96 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T23:37:13-08:00",
+ "setup": "DevLog/research/paper-pool/runs/brooke2020/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/brooke2020/setup.yaml": "4ab969ea68ccd9f341a50e602d3e521823bff69e157d0da5521dba7222cd8b24",
+  "DevLog/research/paper-pool/runs/blind/brooke2020-pancake-absorber.yaml": "df1003161ecfdd2254ba2f117602c2c943d9c8dafbe0170eb9cabf076488d363",
+  "sims/pancake-absorber-stack.yaml": "842e1b5cb17150180526e5777747f1d3972b11efdff667fb6544dcd60806f703"
+ },
+ "limits": {
+  "f_31_1_1": {
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true
+  },
+  "f_30_1_3": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "f_35_1_6": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "f_60_1_1": {
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true
+  },
+  "f_58_1_3": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "f_63_1_6": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "f_33_3_1": {
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true
+  },
+  "f_60_3_1": {
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "c5c41f0643590808fd62d4694ffc54c39d602fc30e88f057bdbb477684ae1257",
+ "mesh_limit_pct": 0.2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "tube alone, closed at one end, quarter wave",
+   "unit": "Hz",
+   "exact": 1073,
+   "simulated": 1073.0000007904434,
+   "error_pct": 7.3666672761874e-8,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "one thin gap alone, open at the hole radius (Bessel functions)",
+   "unit": "Hz",
+   "exact": 1134.0516590801092,
+   "simulated": 1134.0516602585558,
+   "error_pct": 1.0391472127224688e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

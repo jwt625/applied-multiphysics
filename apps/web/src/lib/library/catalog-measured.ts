@@ -84,6 +84,13 @@ const M: Record<string, { category: Category; tags: string[]; title?: string; ti
 	'nitride-grating-antenna': { category: 'optics', title: 'SiN grating antenna, beam angle', tags: ['grating', 'beam steering', 'silicon nitride', 'PML', '1550 nm'], time: 'one wavelength (study s) takes a few seconds; the study sweep solves 21 wavelengths and needs about 3 to 4.5 GB of memory' },
 	'nitride-on-silicon-dual-grating': { category: 'optics', title: 'Two-layer grating coupler, SiN above Si', tags: ['grating', 'fibre coupling', 'silicon nitride', 'PML'], time: 'one wavelength (study s) takes a few seconds; the study sweep solves 21 wavelengths and needs about 3 to 4.5 GB of memory' },
 	'silicon-blazed-vertical-grating': { category: 'optics', title: 'Si grating coupler for a vertical fibre', tags: ['grating', 'fibre coupling', 'silicon photonics', 'PML'], time: 'one wavelength (study s) takes a few seconds; the study sweep solves 31 wavelengths and needs about 3 to 4.5 GB of memory' },
+	'aln-plate-resonator-six-fingers': { category: 'multiphysics', title: 'AlN plate resonator, six fingers', tags: ['piezoelectric', 'MEMS', 'aluminium nitride', 'eigenfrequency'] },
+	'railway-wheel-hot-rim': { category: 'structural', title: 'Railway wheel with a hot rim', tags: ['thermal stress', 'axisymmetric', 'steel', 'brake heating'] },
+	'pancake-absorber-stack': { category: 'acoustics', title: 'Sound absorber of stacked perforated plates', tags: ['pressure acoustics', 'eigenfrequency', 'absorber', 'air gaps'] },
+	'perforated-column-plate': { category: 'structural', title: 'Steel column plate with long holes', tags: ['stress concentration', 'plane stress', 'steel', 'compression'] },
+	'pin-loaded-reinforced-hole': { category: 'structural', title: 'Pin pulling on a reinforced hole', tags: ['pin load', 'plane stress', 'aluminium', 'strain'] },
+	'plastic-pipe-stack-microwaves': { category: 'optics', title: 'Microwaves through stacked plastic pipes', tags: ['photonic crystal', 'stop band', 'transmission', 'microwave'] },
+	'clustered-hole-resonator': { category: 'acoustics', title: 'Helmholtz resonator with a cluster of holes', tags: ['Helmholtz resonator', 'eigenfrequency', 'pressure acoustics', '3D'] },
 };
 
 /** In the order above; a model without a line here is not in the catalog (test/measured.test.ts names it). */

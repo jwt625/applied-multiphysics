@@ -1,0 +1,275 @@
+id: hersh1979-clustered-hole-resonators
+paper:
+  cache_id: hersh1978-grazing-flow
+  citation: A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177
+    (1979)
+  doi: N/A
+  access: open (NASA)
+  licence: N/A in the file; NASA contractor report
+  pdf: local copy only, not redistributed
+  pages_read: method, Tables I and IV
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/cylinder-cavity.yaml
+physics:
+- pressure acoustics
+couplings: []
+dimension: 3D, quarter model
+study: eigenfrequency
+geometry_paragraph: One round rigid cavity, 50.8 mm wide and 38.1 mm deep, has a flat back and a 1.02 mm front plate, flush in a hard wall with open air outside.
+  The plate has N equal round holes; the open area is the same for all plates, 2 % of the plate. Four holes stand in one straight row through the centre of the plate.
+  For 16, 36 and 64 holes a centred square grid is assumed. Air connects only through the holes.
+geometry:
+- name: cavity diameter and depth
+  value:
+  - 50.8
+  - 38.1
+  unit: mm
+  kind: measured
+  locator: Table IV
+- name: plate thickness
+  value: 1.02
+  unit: mm
+  kind: measured
+  locator: Table IV
+- name: hole pattern
+  value: '4 holes: one straight row, centred on the plate (drawing); 16, 36, 64 holes: square grid of 4 x 4, 6 x 6, 8 x 8, centred (assumed; the paper does not say)'
+  unit: N/A
+  kind: figure_read
+  locator: Fig. 29 and text for the row of four
+- name: hole diameter and spacings used
+  value:
+  - - 1 hole
+    - 7.11
+    - none
+  - - 4 holes
+    - 3.56
+    - - 2
+      - 2.5
+      - 3
+  - - 16 holes
+    - 1.78
+    - - 1.5
+      - 2.5
+      - 3.5
+      - 5
+      - 6
+  - - 36 holes
+    - 1.19
+    - - 1.5
+      - 2
+      - 2.5
+      - 3.5
+      - 5
+  - - 64 holes
+    - 0.89
+    - - 1.5
+      - 2.5
+      - 3.5
+      - 5
+  unit: '[holes, diameter mm, centre distance over diameter]'
+  kind: measured
+  locator: Table IV
+materials:
+- part: air
+  material: air
+  properties_given:
+    air temperature per run in F, as [holes, spacing, F]:
+    - - 1
+      - 0
+      - 62
+    - - 4
+      - 2
+      - 61
+    - - 4
+      - 2.5
+      - 66
+    - - 4
+      - 3
+      - 66
+    - - 16
+      - 1.5
+      - 61
+    - - 16
+      - 2.5
+      - 68
+    - - 16
+      - 3.5
+      - 67
+    - - 16
+      - 5
+      - 66
+    - - 16
+      - 6
+      - 67
+    - - 36
+      - 1.5
+      - 65
+    - - 36
+      - 2
+      - 69
+    - - 36
+      - 2.5
+      - 66
+    - - 36
+      - 3.5
+      - 66
+    - - 36
+      - 5
+      - 64
+    - - 64
+      - 1.5
+      - 67
+    - - 64
+      - 2.5
+      - 66
+    - - 64
+      - 3.5
+      - 64
+    - - 64
+      - 5
+      - 66
+    note: Appendix D; pressure about 1 atm
+  properties_needed:
+  - density and speed of sound
+  in_repo: air
+boundary_conditions:
+- where: cavity and plate
+  type: sound-hard
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: metal parts
+- where: outside
+  type: half space; closed far away at zero pressure
+  value: N/A
+  unit: N/A
+  source: assumption
+  locator: flush mounting
+main_run:
+- '3D, a stack of three layers along the axis: cavity (38.1 mm), plate (1.02 mm, air in the holes only), outside air'
+- quarter model with two symmetry planes through the axis; for four holes the row lies in one of the planes
+- 'outside: round air volume of 100 mm radius and 100 mm height on the plate, plate plane hard, zero pressure on its top and side'
+- no loss; one speed of sound in the run, then every frequency times the square root of absolute temperature over that of the run
+- at least 4 elements across a hole and 2 through the plate, second order; refine once on the closest and the widest spacing
+identification: 'lowest mode: cavity pressure of one sign and nearly uniform, outside pressure small. A mode with most of its pressure outside belongs to the outer
+  air volume and is skipped'
+report_only:
+- absolute values for 16, 36 and 64 holes
+- outer air volume of 70 mm
+- the four holes as a 2 x 2 square, for comparison
+missing:
+- input: pattern of 16, 36 and 64 holes
+  assumption: square grid, centred
+  range: N/A
+- input: friction in the holes
+  assumption: none
+  range: N/A
+targets:
+- quantity: resonance, 1 and 4 holes
+  definition: sound level 70 dB, no flow; spacing is centre to centre over diameter
+  unit: '[number of holes, hole diameter mm, spacing over diameter, Hz]'
+  basis: measured
+  conditions: no flow, 61 to 69 F
+  locator: Table IV
+  compute_at:
+  - - 1
+    - 7.11
+    - 0
+  - - 4
+    - 3.56
+    - 2
+  - - 4
+    - 3.56
+    - 2.5
+  - - 4
+    - 3.56
+    - 3
+  limit: 6 %
+- quantity: resonance over that of the closest spacing with the same number of holes
+  definition: sound level 70 dB, no flow; spacing is centre to centre over diameter; closest spacing is 1.5; both at their own temperature
+  unit: '[number of holes, spacing over diameter, ratio]'
+  basis: measured
+  conditions: no flow, 61 to 69 F
+  locator: Table IV
+  compute_at:
+  - - 16
+    - 2.5
+  - - 16
+    - 3.5
+  - - 16
+    - 5
+  - - 16
+    - 6
+  - - 36
+    - 2
+  - - 36
+    - 2.5
+  - - 36
+    - 3.5
+  - - 36
+    - 5
+  - - 64
+    - 2.5
+  - - 64
+    - 3.5
+  - - 64
+    - 5
+  limit: 5 %
+- quantity: resonance, 16, 36 and 64 holes
+  definition: sound level 70 dB, no flow; spacing is centre to centre over diameter
+  unit: '[number of holes, hole diameter mm, spacing over diameter, Hz]'
+  basis: measured
+  conditions: no flow, 61 to 69 F
+  locator: Table IV
+  compute_at:
+  - - 16
+    - 1.78
+    - 1.5
+  - - 16
+    - 1.78
+    - 2.5
+  - - 16
+    - 1.78
+    - 3.5
+  - - 16
+    - 1.78
+    - 5
+  - - 16
+    - 1.78
+    - 6
+  - - 36
+    - 1.19
+    - 1.5
+  - - 36
+    - 1.19
+    - 2
+  - - 36
+    - 1.19
+    - 2.5
+  - - 36
+    - 1.19
+    - 3.5
+  - - 36
+    - 1.19
+    - 5
+  - - 64
+    - 0.89
+    - 1.5
+  - - 64
+    - 0.89
+    - 2.5
+  - - 64
+    - 0.89
+    - 3.5
+  - - 64
+    - 0.89
+    - 5
+  limit: report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fifth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26

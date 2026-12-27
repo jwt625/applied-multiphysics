@@ -1,0 +1,79 @@
+{
+ "finished_at": "2026-12-26T23:32:22-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 5,
+ "solve_seconds": 65.6,
+ "peak_mb": 1448,
+ "hook_used": [
+  "extract f_m3",
+  "extract second_m3",
+  "extract second_sum_m3",
+  "extract f_m6",
+  "extract second_m6",
+  "extract second_sum_m6",
+  "extract f_m12",
+  "extract second_m12",
+  "extract second_sum_m12",
+  "extract f_w75",
+  "extract f_w100"
+ ],
+ "notes": [
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.8e-1) has no meaning",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.7e-1) has no meaning"
+ ],
+ "level": 1,
+ "values": {
+  "f_m3": {
+   "value": 354.5749652009166
+  },
+  "second_m3": {
+   "value": 616.2252063187472
+  },
+  "second_sum_m3": {
+   "value": 0.36407203210645717
+  },
+  "f_m6": {
+   "value": 330.2414688134838
+  },
+  "second_m6": {
+   "value": 430.69465643998126
+  },
+  "second_sum_m6": {
+   "value": 0.8980162977262195
+  },
+  "f_m12": {
+   "value": 385.01592210580895
+  },
+  "second_m12": {
+   "value": 282.79622353191127
+  },
+  "second_sum_m12": {
+   "value": 0.2755798822455616
+  },
+  "f_w75": {
+   "value": 386.7513776246701
+  },
+  "f_w100": {
+   "value": 381.92349415709504
+  },
+  "ratio_m3": {
+   "value": 0.9209358492542377
+  },
+  "ratio_m6": {
+   "value": 0.8577345762929974
+  },
+  "ratio_w75": {
+   "value": 1.004507490260063
+  },
+  "ratio_w100": {
+   "value": 0.9919680517839361
+  }
+ },
+ "residual_max": null
+}

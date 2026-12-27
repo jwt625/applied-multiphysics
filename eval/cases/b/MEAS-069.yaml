@@ -1,0 +1,441 @@
+# Cavity behind a plate with 1 to 64 equal holes: lowest resonance against hole spacing, one report, one shared model.
+# Every hole pattern is solved at the air temperature of its own test.
+schema: amp-eval/0
+id: MEAS-069
+class: b
+title: "Cavity behind a plate with 1 to 64 holes: measured resonance against hole spacing"
+status: unvalidated
+untestable_reason: null
+physics: [acoustics]
+dimension: 3D
+units: SI
+source:
+  citation: A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)
+  doi: null
+  open_access: true
+  note: No air flow, low sound level. The source was tuned until the pressures at the wall and in the cavity were 90 degrees apart.
+geometry:
+  kind: analytic
+  spec: {cavity_mm: [50.8, 38.1], plate_mm: 1.02, holes: [1, 4, 16, 36, 64], hole_diameter_mm: [7.11, 3.56, 1.78, 1.19, 0.89], spacing_over_diameter: [1.5, 6], note: Table IV and Fig. 29}
+  symmetry: one eighth; one quarter for the row of four
+materials:
+  air:
+    c_m_s: 343.36 at 20 degC, square root of the absolute temperature
+    source: library
+bcs: [{selection: plate and cavity walls, type: hard wall}, {selection: "outside, 100 mm away", type: zero pressure}]
+initial: null
+study: {type: eigen}
+spec: {sim: sims/clustered-hole-resonator.yaml, params: &a1 {d: 7.11, sx: 0, sy: 0, h: 1, T_air: 289.817}}
+references:
+  - id: f_1
+    metric_id: f_1
+    quantity: Lowest resonance, one hole
+    value: 484
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula passes too (-4.22 %).
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: *a1}
+  - id: f_4_2
+    metric_id: f_4_2
+    quantity: Lowest resonance, 4 holes, spacing 2 diameters
+    value: 555
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (+10.41 %).
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 3.56, sd: 2, sx: 1, sy: 0, h: 2, oct: 0, T_air: 289.261}}
+  - id: f_4_2p5
+    metric_id: f_4_2p5
+    quantity: Lowest resonance, 4 holes, spacing 2.5 diameters
+    value: 563
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (+9.36 %).
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 3.56, sd: 2.5, sx: 1, sy: 0, h: 2, oct: 0, T_air: 292.039}}
+  - id: f_4_3
+    metric_id: f_4_3
+    quantity: Lowest resonance, 4 holes, spacing 3 diameters
+    value: 594
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula passes too (+3.66 %).
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 3.56, sd: 3, sx: 1, sy: 0, h: 2, oct: 0, T_air: 292.039}}
+  - id: f_16_1p5
+    metric_id: f_16_1p5
+    quantity: Lowest resonance, 16 holes, spacing 1.5 diameters
+    value: 564
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+37.32 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.78, sd: 1.5, sx: 1, sy: 1, h: 2, T_air: 289.261}}
+  - id: f_16_2p5
+    metric_id: f_16_2p5
+    quantity: Lowest resonance, 16 holes, spacing 2.5 diameters
+    value: 628
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+24.15 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.78, sd: 2.5, sx: 1, sy: 1, h: 2, T_air: 293.15}}
+  - id: f_16_3p5
+    metric_id: f_16_3p5
+    quantity: Lowest resonance, 16 holes, spacing 3.5 diameters
+    value: 684
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+13.88 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.78, sd: 3.5, sx: 1, sy: 1, h: 2, T_air: 292.594}}
+  - id: f_16_5
+    metric_id: f_16_5
+    quantity: Lowest resonance, 16 holes, spacing 5 diameters
+    value: 709
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+9.76 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.78, sd: 5, sx: 1, sy: 1, h: 2, T_air: 292.039}}
+  - id: f_16_6
+    metric_id: f_16_6
+    quantity: Lowest resonance, 16 holes, spacing 6 diameters
+    value: 708
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+10.02 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.78, sd: 6, sx: 1, sy: 1, h: 2, T_air: 292.594}}
+  - id: f_36_1p5
+    metric_id: f_36_1p5
+    quantity: Lowest resonance, 36 holes, spacing 1.5 diameters
+    value: 563
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+54.63 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.19, sd: 1.5, sx: 1, sy: 1, h: 3, T_air: 291.483}}
+  - id: f_36_2
+    metric_id: f_36_2
+    quantity: Lowest resonance, 36 holes, spacing 2 diameters
+    value: 644
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+35.69 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.19, sd: 2, sx: 1, sy: 1, h: 3, T_air: 293.706}}
+  - id: f_36_2p5
+    metric_id: f_36_2p5
+    quantity: Lowest resonance, 36 holes, spacing 2.5 diameters
+    value: 663
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+31.43 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.19, sd: 2.5, sx: 1, sy: 1, h: 3, T_air: 292.039}}
+  - id: f_36_3p5
+    metric_id: f_36_3p5
+    quantity: Lowest resonance, 36 holes, spacing 3.5 diameters
+    value: 716
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+21.70 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.19, sd: 3.5, sx: 1, sy: 1, h: 3, T_air: 292.039}}
+  - id: f_36_5
+    metric_id: f_36_5
+    quantity: Lowest resonance, 36 holes, spacing 5 diameters
+    value: 717
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+21.30 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 1.19, sd: 5, sx: 1, sy: 1, h: 3, T_air: 290.928}}
+  - id: f_64_1p5
+    metric_id: f_64_1p5
+    quantity: Lowest resonance, 64 holes, spacing 1.5 diameters
+    value: 567
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+64.04 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 0.89, sd: 1.5, sx: 1, sy: 1, h: 4, T_air: 292.594}}
+  - id: f_64_2p5
+    metric_id: f_64_2p5
+    quantity: Lowest resonance, 64 holes, spacing 2.5 diameters
+    value: 654
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+42.08 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 0.89, sd: 2.5, sx: 1, sy: 1, h: 4, T_air: 292.039}}
+  - id: f_64_3p5
+    metric_id: f_64_3p5
+    quantity: Lowest resonance, 64 holes, spacing 3.5 diameters
+    value: 698
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+32.87 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 0.89, sd: 3.5, sx: 1, sy: 1, h: 4, T_air: 290.928}}
+  - id: f_64_5
+    metric_id: f_64_5
+    quantity: Lowest resonance, 64 holes, spacing 5 diameters
+    value: 774
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: how the holes stand is assumed, and friction in small holes is not modelled. The simple formula misses (+20.05 %)."
+    spec: {sim: sims/clustered-hole-resonator.yaml, params: {d: 0.89, sd: 5, sx: 1, sy: 1, h: 4, T_air: 292.039}}
+  - id: r_16_2p5
+    metric_id: r_16_2p5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 16 holes, spacing 2.5 diameters
+    value: 1.113
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_16_2p5, b: f_16_1p5}}
+    note: The simple formula misses (-9.55 %).
+  - id: r_16_3p5
+    metric_id: r_16_3p5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 16 holes, spacing 3.5 diameters
+    value: 1.213
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_16_3p5, b: f_16_1p5}}
+    note: The simple formula misses (-17.09 %).
+  - id: r_16_5
+    metric_id: r_16_5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 16 holes, spacing 5 diameters
+    value: 1.257
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_16_5, b: f_16_1p5}}
+    note: The simple formula misses (-20.06 %).
+  - id: r_16_6
+    metric_id: r_16_6
+    quantity: Resonance over that with a spacing of 1.5 diameters, 16 holes, spacing 6 diameters
+    value: 1.255
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_16_6, b: f_16_1p5}}
+    note: The simple formula misses (-19.86 %).
+  - id: r_36_2
+    metric_id: r_36_2
+    quantity: Resonance over that with a spacing of 1.5 diameters, 36 holes, spacing 2 diameters
+    value: 1.144
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_36_2, b: f_36_1p5}}
+    note: The simple formula misses (-12.25 %).
+  - id: r_36_2p5
+    metric_id: r_36_2p5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 36 holes, spacing 2.5 diameters
+    value: 1.178
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_36_2p5, b: f_36_1p5}}
+    note: The simple formula misses (-15.03 %).
+  - id: r_36_3p5
+    metric_id: r_36_3p5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 36 holes, spacing 3.5 diameters
+    value: 1.272
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_36_3p5, b: f_36_1p5}}
+    note: The simple formula misses (-21.31 %).
+  - id: r_36_5
+    metric_id: r_36_5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 36 holes, spacing 5 diameters
+    value: 1.274
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_36_5, b: f_36_1p5}}
+    note: The simple formula misses (-21.58 %).
+  - id: r_64_2p5
+    metric_id: r_64_2p5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 64 holes, spacing 2.5 diameters
+    value: 1.153
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_64_2p5, b: f_64_1p5}}
+    note: The simple formula misses (-13.35 %).
+  - id: r_64_3p5
+    metric_id: r_64_3p5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 64 holes, spacing 3.5 diameters
+    value: 1.231
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_64_3p5, b: f_64_1p5}}
+    note: The simple formula misses (-19.00 %).
+  - id: r_64_5
+    metric_id: r_64_5
+    quantity: Resonance over that with a spacing of 1.5 diameters, 64 holes, spacing 5 diameters
+    value: 1.365
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: derived from the table
+    provenance: {citation: "A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting of single and clustered orifices, NASA CR-3177 (1979)", locator: Table IV, accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_64_5, b: f_64_1p5}}
+    note: The simple formula misses (-26.81 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finer of two meshes, as in the original run. In four of nine cases checked the last step still changes the frequency by 1.03 to 1.29 %, above the 1 % aimed for; a finer mesh would lower the frequencies.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: US government report
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: pattern of 16, 36 and 64 holes
+    assumption: square grid; the report does not say
+  - input: pattern of the four holes at 2.5 diameters
+    assumption: a row, as drawn for 2 and 3 diameters; a 2 by 2 square would be within the limit too
+assumptions:
+  - No friction in the holes; low sound level, so that no air jets form.
+  - The four holes stand in one row; as a square they would come out 1.4 to 2.5 % lower.
+  - Outside air of 100 mm radius and height; 70 mm changes the frequencies by 0.2 to 0.6 %.
+notes:
+  - A round air volume and an open tube agree with the exact frequencies within 0.02 %.
+  - Plates with 64 holes need 1.4 to 2.0 GB of memory.
+  - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A Helmholtz resonator with separate holes is within the limit for two of the fifteen graded values. It has no effect of the hole spacing.
+  known_issue: "All fifteen graded values are within the limits. That 16, 36 and 64 holes stand in a square grid is assumed, because the report does not say it. The frequencies of these plates are therefore shown but not graded; they come out 0 to 8 % too high. Only their ratios to the closest spacing are graded. How the four holes stand at 2.5 diameters is not stated either; a row is assumed, and a square would pass as well. The mesh is not fully settled: in four of nine cases checked the last refinement still changed the frequency by 1.03 to 1.29 %, above the 1 % aimed for. No published value of this paper was remembered."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

@@ -1,0 +1,556 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-066",
+  "sims": [
+    "perforated-column-plate"
+  ],
+  "title": "Steel column plate with elongated holes: measured stress on the hole edge for three hole spacings",
+  "citation": "A. H. Stang, M. Greenspan, Perforated cover plates for steel columns: compressive properties of plates having ovaloid perforations and a width-to-thickness ratio of 53, J. Res. NBS 30, 15 (1943), RP1514, doi 10.6028/jres.030.002",
+  "doi": "10.6028/jres.030.002",
+  "run": {
+    "date": "2026-12-27T00:22:45-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-066; values not computed by the case: node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/stang1943/setup.yaml run",
+    "harness": "@amp/eval@0.0.0+5b59c0b"
+  },
+  "targets": [
+    {
+      "id": "peak_30_2",
+      "label": "Largest stress on the edge of the middle hole over load per gross area, holes 30 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -2.16,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -2.052029215078731,
+      "error_rel": 0.049986474500587595,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: with angles on one face the column bends out of the plane, which the flat model leaves out. The simple formula misses (+7.41 %)."
+    },
+    {
+      "id": "Ewhole_30_2",
+      "label": "Stiffness over the whole length as a modulus (number in ksi), holes 30 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 24700,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 26953.217960927785,
+      "error_rel": 0.09122339922784553,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "Espacing_30_2",
+      "label": "Stiffness over one hole spacing as a modulus (number in ksi), holes 30 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 24700,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 24912.199245894808,
+      "error_rel": 0.008591062586834331,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "peak_30_4",
+      "label": "Largest stress on the edge of the middle hole over load per gross area, holes 30 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -1.97,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -1.8997660144974853,
+      "error_rel": 0.0356517692906166,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-1.52 %)."
+    },
+    {
+      "id": "C_30_4",
+      "label": "Stress at the middle of the straight hole edge over load per net area, holes 30 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -1.23,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": -1.2465789097449347,
+      "error_rel": -0.013478788410516017,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-44.61 %)."
+    },
+    {
+      "id": "A_30_4",
+      "label": "Stress at the hole end over load per net area, holes 30 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 0.55,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 0.4047254497536643,
+      "error_rel": -0.2641355459024286,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "Passes at the edge of a wide limit: the simulated value is 26 % smaller than the measured one. The simple formula misses (+61.70 %)."
+    },
+    {
+      "id": "place_30_4",
+      "label": "Place of the largest edge stress from the start of the half circle (number in inches), holes 30 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.53,
+      "measured_unc": 0.15,
+      "reference": "measured",
+      "simulated": 0.6597344572538566,
+      "error_rel": 0.2447819948185973,
+      "limit": "1",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the curve is flat at its peak. Computed on the command line; Compute here does not give this value."
+    },
+    {
+      "id": "Ewhole_30_4",
+      "label": "Stiffness over the whole length as a modulus (number in ksi), holes 30 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 26600,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 27972.62857364344,
+      "error_rel": 0.051602577956520304,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "Espacing_30_4",
+      "label": "Stiffness over one hole spacing as a modulus (number in ksi), holes 30 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 762,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 26600,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 26634.903804670423,
+      "error_rel": 0.0013121731079106273,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "peak_42_2",
+      "label": "Largest stress on the edge of the middle hole over load per gross area, holes 42 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -2.37,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -2.3197412420598433,
+      "error_rel": 0.021206226978969102,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: with angles on one face the column bends out of the plane, which the flat model leaves out. The simple formula misses (+15.61 %)."
+    },
+    {
+      "id": "Ewhole_42_2",
+      "label": "Stiffness over the whole length as a modulus (number in ksi), holes 42 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 25500,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 26729.215962722003,
+      "error_rel": 0.04820454755772559,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "Espacing_42_2",
+      "label": "Stiffness over one hole spacing as a modulus (number in ksi), holes 42 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 25500,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 25764.993146095836,
+      "error_rel": 0.010391888082189646,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "peak_42_4",
+      "label": "Largest stress on the edge of the middle hole over load per gross area, holes 42 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -2.28,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -2.1657382126526783,
+      "error_rel": 0.05011481901198312,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+12.28 %)."
+    },
+    {
+      "id": "C_42_4",
+      "label": "Stress at the middle of the straight hole edge over load per net area, holes 42 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -1.47,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": -1.4018932667353026,
+      "error_rel": 0.046331111064420005,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-21.00 %)."
+    },
+    {
+      "id": "A_42_4",
+      "label": "Stress at the hole end over load per net area, holes 42 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 1.1,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 0.9514583943501097,
+      "error_rel": -0.13503782331808215,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-19.15 %)."
+    },
+    {
+      "id": "place_42_4",
+      "label": "Place of the largest edge stress from the start of the half circle (number in inches), holes 42 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.75,
+      "measured_unc": 0.15,
+      "reference": "measured",
+      "simulated": 0.6950773746067418,
+      "error_rel": -0.07323016719101094,
+      "limit": "1",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the curve is flat at its peak. Computed on the command line; Compute here does not give this value."
+    },
+    {
+      "id": "Ewhole_42_4",
+      "label": "Stiffness over the whole length as a modulus (number in ksi), holes 42 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 26900,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 27827.769449286174,
+      "error_rel": 0.03448957060543397,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "Espacing_42_4",
+      "label": "Stiffness over one hole spacing as a modulus (number in ksi), holes 42 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1066.8,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 26900,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 27212.616249462408,
+      "error_rel": 0.01162142191310066,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "peak_54_2",
+      "label": "Largest stress on the edge of the middle hole over load per gross area, holes 54 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -2.55,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -2.359167699458105,
+      "error_rel": 0.07483619629093916,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: with angles on one face the column bends out of the plane, which the flat model leaves out. The simple formula misses (+21.57 %)."
+    },
+    {
+      "id": "Ewhole_54_2",
+      "label": "Stiffness over the whole length as a modulus (number in ksi), holes 54 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 25800,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 26689.350450379538,
+      "error_rel": 0.03447094768912936,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "Espacing_54_2",
+      "label": "Stiffness over one hole spacing as a modulus (number in ksi), holes 54 in apart, two angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 2
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 25800,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 26454.782852029362,
+      "error_rel": 0.025379180311215596,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "peak_54_4",
+      "label": "Largest stress on the edge of the middle hole over load per gross area, holes 54 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -2.39,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -2.2085474122994677,
+      "error_rel": 0.07592158481193824,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+16.32 %)."
+    },
+    {
+      "id": "C_54_4",
+      "label": "Stress at the middle of the straight hole edge over load per net area, holes 54 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": -1.46,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": -1.4215845658479183,
+      "error_rel": 0.026311941200055963,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-21.83 %)."
+    },
+    {
+      "id": "A_54_4",
+      "label": "Stress at the hole end over load per net area, holes 54 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 1.2,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 1.1410807551340698,
+      "error_rel": -0.04909937072160846,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-25.89 %)."
+    },
+    {
+      "id": "place_54_4",
+      "label": "Place of the largest edge stress from the start of the half circle (number in inches), holes 54 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.6,
+      "measured_unc": 0.15,
+      "reference": "measured",
+      "simulated": 0.7068583470577035,
+      "error_rel": 0.17809724509617247,
+      "limit": "1",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the curve is flat at its peak. Computed on the command line; Compute here does not give this value."
+    },
+    {
+      "id": "Ewhole_54_4",
+      "label": "Stiffness over the whole length as a modulus (number in ksi), holes 54 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 27000,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 27798.705858932324,
+      "error_rel": 0.02958169847897497,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    },
+    {
+      "id": "Espacing_54_4",
+      "label": "Stiffness over one hole spacing as a modulus (number in ksi), holes 54 in apart, four angles",
+      "sim": "perforated-column-plate",
+      "params": {
+        "s": 1371.6,
+        "n_ang": 4
+      },
+      "study": null,
+      "unit": "1",
+      "measured": 27000,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 27649.750910075352,
+      "error_rel": 0.024064848521309343,
+      "limit": "6 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the paper does not state the gauge length, so the value is compared over the whole length and over one hole spacing."
+    }
+  ],
+  "simple_formula": "An elliptical hole of the same length and width in a wide plate (-2 at the side, +1 at the end) is within the limit for one of the nine graded values.",
+  "known_issue": "One of nine graded values misses: the largest edge stress with holes 54 in apart is -2.21 against -2.39 (7.6 % too small, limit 6 %). All six largest stresses are 2 to 8 % too small in size. With the angles held only on the bolt line they grow by 2 to 3 %, the right direction but not enough; the rest is open. The limit of 0.15 for the stress along the edge is wide: at the hole end with holes 30 in apart the model gives 0.40 against 0.55 and still passes. The places of the largest stress were computed on the command line. No published value of this paper was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-27",
+      "text": "Checked against the paper again, with the measured values known: no fault found in plate, holes, angles or in the place where the stress is read. Play in the bolts and the spread between the three like columns stay possible and were not tested. The graded result is unchanged."
+    }
+  ]
+}

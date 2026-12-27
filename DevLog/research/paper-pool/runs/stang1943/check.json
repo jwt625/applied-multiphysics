@@ -1,0 +1,41 @@
+{
+ "checked_at": "2026-12-26T23:41:36-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/stang1943/setup.yaml": "cb5ae9c459038b000cc93630f362f44833e29dd3698c3e22e478d1c057645a03",
+  "DevLog/research/paper-pool/runs/blind/stang1943-perforated-plate-column.yaml": "567b4be58d54d95d7b9de8033acdc6b80daa3863fe8e744ad715f50273820c8c",
+  "sims/perforated-column-plate.yaml": "7bfc64abffd3ea37d8f867fc2e0c34c6706913db720f5bfa72928506e972ce1f",
+  "DevLog/research/paper-pool/runs/stang1943/hook.ts": "a338f97480ef0178fd79818833914fca2505b0f733f883ae68fb16051bcc8f6e"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "peak_ small round hole in a wide plate (Kirsch), stress at the sides of the hole",
+   "unit": "1",
+   "exact": -2.7272727272727275,
+   "simulated": -2.7284437203565255,
+   "error_pct": 0.042936413072602875,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "Espacing_ without holes, strips of different thickness in line, modulus in ksi",
+   "unit": "1",
+   "exact": 29500.000007474282,
+   "simulated": 29500.00000740751,
+   "error_pct": -2.2634116803033066e-10,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

@@ -78,4 +78,11 @@ export const MEASURED_MODELS: Array<Pick<CatalogEntry, 'id' | 'title' | 'physics
 	{"id":"nitride-grating-antenna","title":"Silicon nitride grating antenna, light sent upward against wavelength","physics":["emw-2d"],"dimension":"2D","evalCases":["MEAS-060"],"types":["measured"]},
 	{"id":"nitride-on-silicon-dual-grating","title":"Two-layer grating coupler, nitride teeth above silicon teeth","physics":["emw-2d"],"dimension":"2D","evalCases":["MEAS-061"],"types":["measured"]},
 	{"id":"silicon-blazed-vertical-grating","title":"Silicon grating coupler for a vertical fibre","physics":["emw-2d"],"dimension":"2D","evalCases":["MEAS-062"],"types":["measured"]},
+	{"id":"aln-plate-resonator-six-fingers","title":"Aluminium nitride plate resonator, six fingers","physics":["elastic","electrostatics"],"dimension":"2D","evalCases":["MEAS-063"],"couplings":[{"type":"piezoelectric","from":"elastic","to":"electrostatics"}],"types":["measured"]},
+	{"id":"railway-wheel-hot-rim","title":"Railway wheel with a hot rim","physics":["heat","elastic"],"dimension":"axisym","evalCases":["MEAS-064"],"couplings":[{"type":"thermal-expansion","from":"heat","to":"elastic"}],"types":["measured"]},
+	{"id":"pancake-absorber-stack","title":"Stack of perforated plates with thin air gaps","physics":["acoustics"],"dimension":"axisym","evalCases":["MEAS-065"],"types":["measured"]},
+	{"id":"perforated-column-plate","title":"Column plate with elongated holes","physics":["elastic"],"dimension":"2D","evalCases":["MEAS-066"],"types":["measured"]},
+	{"id":"pin-loaded-reinforced-hole","title":"Panel pulled by a pin in a reinforced hole","physics":["elastic"],"dimension":"2D","evalCases":["MEAS-067"],"types":["measured"]},
+	{"id":"plastic-pipe-stack-microwaves","title":"Microwaves through a stack of plastic pipes","physics":["emw-2d"],"dimension":"2D","evalCases":["MEAS-068"],"types":["measured"]},
+	{"id":"clustered-hole-resonator","title":"Cavity with a cluster of small holes","physics":["acoustics"],"dimension":"3D","evalCases":["MEAS-069"],"types":["measured"]},
 ];

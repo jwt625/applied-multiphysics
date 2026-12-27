@@ -32,7 +32,7 @@
 		has3d: boolean;
 		/** preset the camera looks along; null after a free orbit (shown as custom) */
 		camNow: CameraPreset | null;
-		tools: boolean; shownExpr: string | null; grp: { id: string; type: string } | null; onplot?: ((id: string | null) => void) | undefined;
+		tools: boolean; shownExpr: string | null; grp: { id: string; type: string; label?: string } | null; onplot?: ((id: string | null) => void) | undefined;
 		sol: Solution | null; drawable: boolean; exprName: string | null; fieldLabel: string; saveQuick: () => void; names: string[];
 		cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void; nSteps: number;
 		stepLabel: (i: number) => string; scaleUser: ScaleMode; canAnimate: boolean; eigen: boolean; contours: boolean;
@@ -101,7 +101,7 @@
 			</div>
 		{/if}
 		{#if tools && grp}
-			<span class="pg" data-tip={`Drawing plot group ${grp.id} (${grp.type}); its items set field, range, colormap and levels. Quick view returns to the toolbar state`}>{grp.id}</span>
+			<span class="pg" data-tip={`Drawing plot group ${grp.id} (${grp.type}); its items set field, range, colormap and levels. Quick view returns to the toolbar state`}>{grp.label ?? grp.id}</span>
 			<button data-tip="Back to the quick view (the toolbar state, not in the spec)" onclick={() => onplot?.(null)}>Quick view</button>
 		{:else if tools && mode === 'results' && sol && field && drawable}
 			<button disabled={!exprName} data-tip={exprName ? 'Save the quick view (field, component, step, range rule, colormap, log, contours, wireframe) as a 2D plot group in the spec (one operation)' : `${fieldLabel} is not a solution field: a plot group can show Re, Im or |.| of a complex field`} onclick={saveQuick}>Save as plot group</button>

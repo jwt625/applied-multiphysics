@@ -1,0 +1,515 @@
+{
+ "finished_at": "2026-12-26T23:39:16-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 10,
+ "solve_seconds": 6.7,
+ "peak_mb": 309,
+ "hook_used": [],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "move_thin": 0.11709498652837307,
+  "signed_thin": -0.11709498652837307,
+  "sA_thin": -65813.13184396307,
+  "sB_thin": -29334.28187193058,
+  "sC_thin": 9003.413197061556,
+  "sD_thin": 39712.18804004762,
+  "sE_thin": 68542.53889914071,
+  "signE_thin": 1,
+  "move_straight": 0.039786433060737425,
+  "signed_straight": -0.039786433060737425,
+  "sA_straight": 23298.938580386854,
+  "sB_straight": 33704.102511864876,
+  "sC_straight": 46977.70461094576,
+  "sD_straight": 58765.09704742645,
+  "sE_straight": 70168.03247625264
+ },
+ "rows": [
+  {
+   "change": "kT = 0.9",
+   "target": "move_thin",
+   "unit": "1",
+   "value": 0.10325646514046519,
+   "change_pct": -11.818201443282705,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "signed_thin",
+   "unit": "1",
+   "value": -0.10325646514046519,
+   "change_pct": -11.818201443282705,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sA_thin",
+   "unit": "1",
+   "value": -57955.255488263756,
+   "change_pct": -11.939678504176976,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sB_thin",
+   "unit": "1",
+   "value": -25850.681171021177,
+   "change_pct": -11.875527466867341,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sC_thin",
+   "unit": "1",
+   "value": 7920.9402541827185,
+   "change_pct": -12.022917522347242,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sD_thin",
+   "unit": "1",
+   "value": 35000.59216012345,
+   "change_pct": -11.864357297998229,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sE_thin",
+   "unit": "1",
+   "value": 60461.98708509624,
+   "change_pct": -11.789104903065928,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "signE_thin",
+   "unit": "1",
+   "value": 1,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "move_straight",
+   "unit": "1",
+   "value": 0.03515378553569984,
+   "change_pct": -11.643787011430383,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "signed_straight",
+   "unit": "1",
+   "value": -0.03515378553569984,
+   "change_pct": -11.643787011430383,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sA_straight",
+   "unit": "1",
+   "value": 20561.84574105561,
+   "change_pct": -11.747714729096447,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sB_straight",
+   "unit": "1",
+   "value": 29741.323533275478,
+   "change_pct": -11.757556746079734,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sC_straight",
+   "unit": "1",
+   "value": 41450.127571033605,
+   "change_pct": -11.766383831840589,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sD_straight",
+   "unit": "1",
+   "value": 51845.753630173305,
+   "change_pct": -11.774580090744813,
+   "clear": true
+  },
+  {
+   "change": "kT = 0.9",
+   "target": "sE_straight",
+   "unit": "1",
+   "value": 61907.95219050249,
+   "change_pct": -11.771856776154666,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "move_thin",
+   "unit": "1",
+   "value": 0.1314066240796242,
+   "change_pct": 12.222246208451715,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "signed_thin",
+   "unit": "1",
+   "value": -0.1314066240796242,
+   "change_pct": 12.222246208451715,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sA_thin",
+   "unit": "1",
+   "value": -73954.68890439317,
+   "change_pct": 12.370718171766981,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sB_thin",
+   "unit": "1",
+   "value": -32940.14313144186,
+   "change_pct": 12.292311348387418,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sC_thin",
+   "unit": "1",
+   "value": 10126.35983397944,
+   "change_pct": 12.472454749542994,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sD_thin",
+   "unit": "1",
+   "value": 44588.31215906567,
+   "change_pct": 12.278658919777307,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sE_thin",
+   "unit": "1",
+   "value": 76895.60136299269,
+   "change_pct": 12.186683770415009,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "signE_thin",
+   "unit": "1",
+   "value": 1,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "move_straight",
+   "unit": "1",
+   "value": 0.04456441485668036,
+   "change_pct": 12.009073014032023,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "signed_straight",
+   "unit": "1",
+   "value": -0.04456441485668036,
+   "change_pct": 12.009073014032023,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sA_straight",
+   "unit": "1",
+   "value": 26126.520082212857,
+   "change_pct": 12.136095779943702,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sB_straight",
+   "unit": "1",
+   "value": 37798.51898542406,
+   "change_pct": 12.1481249118496,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sC_straight",
+   "unit": "1",
+   "value": 52689.6831128153,
+   "change_pct": 12.15891357224519,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sD_straight",
+   "unit": "1",
+   "value": 65916.18128968772,
+   "change_pct": 12.16893122203131,
+   "clear": true
+  },
+  {
+   "change": "kT = 1.1",
+   "target": "sE_straight",
+   "unit": "1",
+   "value": 78704.39654826628,
+   "change_pct": 12.165602726430503,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "move_thin",
+   "unit": "1",
+   "value": 0.12290134043159816,
+   "change_pct": 4.958669944266281,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "signed_thin",
+   "unit": "1",
+   "value": -0.12290134043159816,
+   "change_pct": 4.958669944266281,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sA_thin",
+   "unit": "1",
+   "value": -68357.09987674835,
+   "change_pct": 3.865441381541901,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sB_thin",
+   "unit": "1",
+   "value": -31144.637872558713,
+   "change_pct": 6.171468619998599,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sC_thin",
+   "unit": "1",
+   "value": 8621.510095452159,
+   "change_pct": -4.241759133458844,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sD_thin",
+   "unit": "1",
+   "value": 41614.7058782817,
+   "change_pct": 4.790765586412626,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sE_thin",
+   "unit": "1",
+   "value": 74372.30104703619,
+   "change_pct": 8.505319822590597,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "signE_thin",
+   "unit": "1",
+   "value": 1,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "move_straight",
+   "unit": "1",
+   "value": 0.043840058905182465,
+   "change_pct": 10.188462580339452,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "signed_straight",
+   "unit": "1",
+   "value": -0.043840058905182465,
+   "change_pct": 10.188462580339452,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sA_straight",
+   "unit": "1",
+   "value": 26012.60504125241,
+   "change_pct": 11.64716775188177,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sB_straight",
+   "unit": "1",
+   "value": 38255.58361118192,
+   "change_pct": 13.504234678003325,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sC_straight",
+   "unit": "1",
+   "value": 53947.75870262268,
+   "change_pct": 14.836940521893682,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sD_straight",
+   "unit": "1",
+   "value": 68677.60576812678,
+   "change_pct": 16.868020676798068,
+   "clear": true
+  },
+  {
+   "change": "bore held at zero radial growth",
+   "target": "sE_straight",
+   "unit": "1",
+   "value": 83822.43619842464,
+   "change_pct": 19.459579013838145,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "move_thin",
+   "unit": "1",
+   "value": 0.1155905192994298,
+   "change_pct": -1.2848263393230086,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "signed_thin",
+   "unit": "1",
+   "value": -0.1155905192994298,
+   "change_pct": -1.2848263393230086,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sA_thin",
+   "unit": "1",
+   "value": -67007.96402627348,
+   "change_pct": 1.8154920588542067,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sB_thin",
+   "unit": "1",
+   "value": -29992.784773126514,
+   "change_pct": 2.2448236642399033,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sC_thin",
+   "unit": "1",
+   "value": 8887.847225665182,
+   "change_pct": -1.283579558850989,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sD_thin",
+   "unit": "1",
+   "value": 40007.18010460282,
+   "change_pct": 0.7428250094346778,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sE_thin",
+   "unit": "1",
+   "value": 69175.13327900037,
+   "change_pct": 0.9229223049214808,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "signE_thin",
+   "unit": "1",
+   "value": 1,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "move_straight",
+   "unit": "1",
+   "value": 0.03610755940207643,
+   "change_pct": -9.246553097747856,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "signed_straight",
+   "unit": "1",
+   "value": -0.03610755940207643,
+   "change_pct": -9.246553097747856,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sA_straight",
+   "unit": "1",
+   "value": 22917.322049834474,
+   "change_pct": -1.6379138012476924,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sB_straight",
+   "unit": "1",
+   "value": 33502.47784947043,
+   "change_pct": -0.5982199416924683,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sC_straight",
+   "unit": "1",
+   "value": 46952.60985098712,
+   "change_pct": -0.053418446402320185,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sD_straight",
+   "unit": "1",
+   "value": 58944.733995365845,
+   "change_pct": 0.30568646520641174,
+   "clear": true
+  },
+  {
+   "change": "flange 1.5 in wide",
+   "target": "sE_straight",
+   "unit": "1",
+   "value": 70529.4752558434,
+   "change_pct": 0.5151103242250432,
+   "clear": true
+  }
+ ]
+}

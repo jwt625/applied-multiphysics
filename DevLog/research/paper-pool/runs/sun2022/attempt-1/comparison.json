@@ -1,0 +1,384 @@
+{
+ "compared_at": "2026-12-26T23:36:53-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T23:36:53-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/sun2022-aln-plate-resonator.key.yaml",
+  "sha256": "2e26da58e28d29fff6255299f6d86b7a60dc42fef0d64dc08cb54f835a93c851"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "f_m3",
+   "label": "Series resonance, margin 3 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 3
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 374.8,
+   "reference_kind": "measured",
+   "reference_uncertainty": "text to 0.1 MHz; Fig. 7 shows the first two about 1.5 MHz lower",
+   "uncertainty": null,
+   "simulated": 354.5749652009166,
+   "interpolated": false,
+   "error_pct": -5.396220597407525,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 368.36875548624374,
+   "simple_error_pct": -1.715913690970189,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "f_m6",
+   "label": "Series resonance, margin 6 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 6
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 349.5,
+   "reference_kind": "measured",
+   "reference_uncertainty": "text to 0.1 MHz; Fig. 7 shows the first two about 1.5 MHz lower",
+   "uncertainty": null,
+   "simulated": 330.2414688134838,
+   "interpolated": false,
+   "error_pct": -5.510309352365157,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 368.36875548624374,
+   "simple_error_pct": 5.398785546850856,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "f_m12",
+   "label": "Series resonance, margin 12 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 12
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 401.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "text to 0.1 MHz; Fig. 7 shows the first two about 1.5 MHz lower",
+   "uncertainty": null,
+   "simulated": 385.01592210580895,
+   "interpolated": false,
+   "error_pct": -4.033917720386599,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 368.36875548624374,
+   "simple_error_pct": -8.183261344405844,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "ratio_m3",
+   "label": "Series resonance, margin 3 um over 12 um",
+   "unit": "1",
+   "params": {},
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 0.934,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.004 from the difference between text and figure",
+   "uncertainty": null,
+   "simulated": 0.9209358492542377,
+   "interpolated": false,
+   "error_pct": -1.3987313432293782,
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1,
+   "simple_error_pct": 7.06638115631691,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "ratio_m6",
+   "label": "Series resonance, margin 6 um over 12 um",
+   "unit": "1",
+   "params": {},
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 0.871,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.004 from the difference between text and figure",
+   "uncertainty": null,
+   "simulated": 0.8577345762929974,
+   "interpolated": false,
+   "error_pct": -1.5230107585536816,
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1,
+   "simple_error_pct": 14.810562571756602,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "f_w75",
+   "label": "Series resonance, margin 12 um, fingers 7.5 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 12,
+    "fw": 7.5
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 386.7513776246701,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": 369.31132616433257,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "ratio_w75",
+   "label": "Series resonance, fingers 7.5 um over 8.5 um",
+   "unit": "1",
+   "params": {},
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 1.003,
+   "reference_kind": "measured",
+   "reference_uncertainty": "scatter between equal devices is not stated",
+   "uncertainty": null,
+   "simulated": 1.004507490260063,
+   "interpolated": false,
+   "error_pct": 0.15029813161147937,
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 1.002558769342,
+   "simple_error_pct": -0.04399109252242742,
+   "simple_pass": true,
+   "note": "report only"
+  },
+  {
+   "id": "f_w100",
+   "label": "Series resonance, margin 12 um, fingers 10 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 12,
+    "fw": 10
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 381.92349415709504,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": 366.9781826346813,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "ratio_w100",
+   "label": "Series resonance, fingers 10 um over 8.5 um",
+   "unit": "1",
+   "params": {},
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 0.991,
+   "reference_kind": "measured",
+   "reference_uncertainty": "scatter between equal devices is not stated",
+   "uncertainty": null,
+   "simulated": 0.9919680517839361,
+   "interpolated": false,
+   "error_pct": 0.09768433743048517,
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.9962250521227652,
+   "simple_error_pct": 0.5272504664747982,
+   "simple_pass": true,
+   "note": "report only"
+  },
+  {
+   "id": "second_m3",
+   "label": "Mode with the second largest sum, margin 3 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 3
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 427.7,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the first is a small peak in Fig. 7",
+   "uncertainty": null,
+   "simulated": 616.2252063187472,
+   "interpolated": false,
+   "error_pct": 44.07884178600588,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "second_sum_m3",
+   "label": "Second largest sum over the largest, margin 3 um",
+   "unit": "1",
+   "params": {
+    "margin": 3
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.36407203210645717,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "second_m6",
+   "label": "Mode with the second largest sum, margin 6 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 6
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": 449.3,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the first is a small peak in Fig. 7",
+   "uncertainty": null,
+   "simulated": 430.69465643998126,
+   "interpolated": false,
+   "error_pct": -4.140962288007735,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "second_sum_m6",
+   "label": "Second largest sum over the largest, margin 6 um",
+   "unit": "1",
+   "params": {
+    "margin": 6
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8980162977262195,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "second_m12",
+   "label": "Mode with the second largest sum, margin 12 um",
+   "unit": "MHz",
+   "params": {
+    "margin": 12
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 282.79622353191127,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "second_sum_m12",
+   "label": "Second largest sum over the largest, margin 12 um",
+   "unit": "1",
+   "params": {
+    "margin": 12
+   },
+   "study": "all",
+   "model": "sims/aln-plate-resonator-six-fingers.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.2755798822455616,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

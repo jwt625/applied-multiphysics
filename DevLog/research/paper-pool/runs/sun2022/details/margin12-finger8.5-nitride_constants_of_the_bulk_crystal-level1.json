@@ -1,0 +1,58 @@
+{
+ "change": "nitride constants of the bulk crystal",
+ "level": 1,
+ "modes_computed": 90,
+ "in_range": 43,
+ "completeness": "no mode missed (eigenvalue count)",
+ "relative_sum_is": "sum over that of the main mode",
+ "ranked": [
+  {
+   "f_MHz": 390.9378978389154,
+   "relative_sum": 1
+  },
+  {
+   "f_MHz": 599.2197856827751,
+   "relative_sum": 0.27769062784753995
+  },
+  {
+   "f_MHz": 287.22594885436524,
+   "relative_sum": 0.27607436944877434
+  },
+  {
+   "f_MHz": 648.5802818150759,
+   "relative_sum": 0.2524220287484545
+  },
+  {
+   "f_MHz": 589.8893431511275,
+   "relative_sum": 0.1801730525237767
+  },
+  {
+   "f_MHz": 409.7958918153511,
+   "relative_sum": 0.14847730084347383
+  },
+  {
+   "f_MHz": 679.5302498673484,
+   "relative_sum": 0.1429205962870001
+  },
+  {
+   "f_MHz": 197.7737109376143,
+   "relative_sum": 0.12891378940900663
+  },
+  {
+   "f_MHz": 281.4927218400798,
+   "relative_sum": 0.11505531611400223
+  },
+  {
+   "f_MHz": 551.5695063325212,
+   "relative_sum": 0.08552111559182837
+  },
+  {
+   "f_MHz": 455.7026104163558,
+   "relative_sum": 0.0845797933741407
+  },
+  {
+   "f_MHz": 775.2296325378235,
+   "relative_sum": 0.07698945139600304
+  }
+ ]
+}

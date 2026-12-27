@@ -1,0 +1,891 @@
+{
+ "compared_at": "2026-12-26T23:42:11-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T23:42:11-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/stang1943-perforated-plate-column.key.yaml",
+  "sha256": "17b68726bbc25b10f41d3c6ead717726d33d3a8dd07912222d7c4778c8884e00"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "peak_30_2",
+   "label": "Largest edge stress over load per gross area, holes 30 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -2.16,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean of three like columns; scatter not printed in the table",
+   "uncertainty": null,
+   "simulated": -2.0520020584679353,
+   "interpolated": false,
+   "error_pct": 4.999904700558559,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": -2,
+   "simple_error_pct": 7.407407407407414,
+   "simple_pass": false,
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_30_2",
+   "label": "Apparent modulus over the whole length in ksi, holes 30 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 24700,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 26953.2321618303,
+   "interpolated": false,
+   "error_pct": 9.122397416317002,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_30_2",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 30 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 24700,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 24912.20128900321,
+   "interpolated": false,
+   "error_pct": 0.8591145303773653,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "balance_30_2",
+   "label": "Force through the section between the holes over that near the end, holes 30 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.0000025037965712,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "equilibrium check"
+  },
+  {
+   "id": "peak_30_4",
+   "label": "Largest edge stress over load per gross area, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -1.97,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean of three like columns; scatter not printed in the table",
+   "uncertainty": null,
+   "simulated": -1.8997381038812071,
+   "interpolated": false,
+   "error_pct": 3.5665937116138506,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": -2,
+   "simple_error_pct": -1.52284263959391,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "C_30_4",
+   "label": "Stress at the middle of the straight edge over load per net area, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -1.23,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.05",
+   "uncertainty": null,
+   "simulated": -1.2465788119192653,
+   "interpolated": false,
+   "error_pct": -1.347870887745151,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": -1.7786885245901638,
+   "simple_error_pct": -44.60882313741169,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "A_30_4",
+   "label": "Stress at the hole end over load per net area, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 0.55,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.05",
+   "uncertainty": null,
+   "simulated": 0.4047254179927083,
+   "interpolated": false,
+   "error_pct": -26.413560364962137,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.8893442622950819,
+   "simple_error_pct": 61.698956780923965,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "place_30_4",
+   "label": "Place of the largest edge stress from the start of the half circle in inches, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 0.53,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.15 in; the curve is flat at the peak",
+   "uncertainty": null,
+   "simulated": 0.6597344572538566,
+   "interpolated": false,
+   "error_pct": 24.47819948185973,
+   "limit": {
+    "abs": 1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_30_4",
+   "label": "Apparent modulus over the whole length in ksi, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 26600,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 27972.643212704552,
+   "interpolated": false,
+   "error_pct": 5.160312829716361,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_30_4",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 26600,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 26634.905894852986,
+   "interpolated": false,
+   "error_pct": 0.13122516862024627,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "balance_30_4",
+   "label": "Force through the section between the holes over that near the end, holes 30 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.0000007441729846,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "equilibrium check"
+  },
+  {
+   "id": "peak_42_2",
+   "label": "Largest edge stress over load per gross area, holes 42 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -2.37,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean of three like columns; scatter not printed in the table",
+   "uncertainty": null,
+   "simulated": -2.319703465088465,
+   "interpolated": false,
+   "error_pct": 2.1222166629339645,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": -2,
+   "simple_error_pct": 15.611814345991567,
+   "simple_pass": false,
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_42_2",
+   "label": "Apparent modulus over the whole length in ksi, holes 42 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 25500,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 26729.215509308182,
+   "interpolated": false,
+   "error_pct": 4.820452977679145,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_42_2",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 42 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 25500,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 25764.981247232794,
+   "interpolated": false,
+   "error_pct": 1.0391421460109567,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "balance_42_2",
+   "label": "Force through the section between the holes over that near the end, holes 42 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.0000005898078588,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "equilibrium check"
+  },
+  {
+   "id": "peak_42_4",
+   "label": "Largest edge stress over load per gross area, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -2.28,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean of three like columns; scatter not printed in the table",
+   "uncertainty": null,
+   "simulated": -2.165696554336343,
+   "interpolated": false,
+   "error_pct": 5.01330902033582,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": -2,
+   "simple_error_pct": 12.280701754385957,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "C_42_4",
+   "label": "Stress at the middle of the straight edge over load per net area, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -1.47,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.05",
+   "uncertainty": null,
+   "simulated": -1.401893779559022,
+   "interpolated": false,
+   "error_pct": 4.633076220474688,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": -1.7786885245901638,
+   "simple_error_pct": -20.999219359875088,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "A_42_4",
+   "label": "Stress at the hole end over load per net area, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 1.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.05",
+   "uncertainty": null,
+   "simulated": 0.9514587424011662,
+   "interpolated": false,
+   "error_pct": -13.503750690803075,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.8893442622950819,
+   "simple_error_pct": -19.150521609538018,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "place_42_4",
+   "label": "Place of the largest edge stress from the start of the half circle in inches, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 0.75,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.15 in; the curve is flat at the peak",
+   "uncertainty": null,
+   "simulated": 0.6950773746067418,
+   "interpolated": false,
+   "error_pct": -7.323016719101094,
+   "limit": {
+    "abs": 1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_42_4",
+   "label": "Apparent modulus over the whole length in ksi, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 26900,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 27827.77164912293,
+   "interpolated": false,
+   "error_pct": 3.448965238375202,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_42_4",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 26900,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 27212.606294874357,
+   "interpolated": false,
+   "error_pct": 1.1621051854065299,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "balance_42_4",
+   "label": "Force through the section between the holes over that near the end, holes 42 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.0000003869528484,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "equilibrium check"
+  },
+  {
+   "id": "peak_54_2",
+   "label": "Largest edge stress over load per gross area, holes 54 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -2.55,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean of three like columns; scatter not printed in the table",
+   "uncertainty": null,
+   "simulated": -2.3591326745757772,
+   "interpolated": false,
+   "error_pct": 7.484993153891082,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": -2,
+   "simple_error_pct": 21.568627450980387,
+   "simple_pass": false,
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_54_2",
+   "label": "Apparent modulus over the whole length in ksi, holes 54 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 25800,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 26689.271267296946,
+   "interpolated": false,
+   "error_pct": 3.4467878577401025,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_54_2",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 54 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 25800,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 26454.692596241304,
+   "interpolated": false,
+   "error_pct": 2.5375682024856756,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "balance_54_2",
+   "label": "Force through the section between the holes over that near the end, holes 54 in apart, 2 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9999977888696738,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "equilibrium check"
+  },
+  {
+   "id": "peak_54_4",
+   "label": "Largest edge stress over load per gross area, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -2.39,
+   "reference_kind": "measured",
+   "reference_uncertainty": "mean of three like columns; scatter not printed in the table",
+   "uncertainty": null,
+   "simulated": -2.208543171498008,
+   "interpolated": false,
+   "error_pct": 7.592335920585446,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": -2,
+   "simple_error_pct": 16.317991631799167,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "C_54_4",
+   "label": "Stress at the middle of the straight edge over load per net area, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": -1.46,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.05",
+   "uncertainty": null,
+   "simulated": -1.4215881569317952,
+   "interpolated": false,
+   "error_pct": 2.6309481553564917,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": -1.7786885245901638,
+   "simple_error_pct": -21.82798113631259,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "A_54_4",
+   "label": "Stress at the hole end over load per net area, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 1.2,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.05",
+   "uncertainty": null,
+   "simulated": 1.1410836376335007,
+   "interpolated": false,
+   "error_pct": -4.909696863874935,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.8893442622950819,
+   "simple_error_pct": -25.887978142076506,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "place_54_4",
+   "label": "Place of the largest edge stress from the start of the half circle in inches, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 0.6,
+   "reference_kind": "measured",
+   "reference_uncertainty": "reading 0.15 in; the curve is flat at the peak",
+   "uncertainty": null,
+   "simulated": 0.7068583470577035,
+   "interpolated": false,
+   "error_pct": 17.809724509617247,
+   "limit": {
+    "abs": 1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_54_4",
+   "label": "Apparent modulus over the whole length in ksi, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 27000,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 27798.648002921975,
+   "interpolated": false,
+   "error_pct": 2.957955566377684,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_54_4",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": 27000,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons",
+   "uncertainty": null,
+   "simulated": 27649.681063844426,
+   "interpolated": false,
+   "error_pct": 2.4062261623867625,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "report only"
+  },
+  {
+   "id": "balance_54_4",
+   "label": "Force through the section between the holes over that near the end, holes 54 in apart, 4 angles",
+   "unit": "1",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "model": "sims/perforated-column-plate.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9999986362195221,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "equilibrium check"
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+schema: amp-repro/1
+id: stang1943-perforated-plate-column
+title: Steel column plate with three elongated holes, stress on the edge of the middle hole
+citation: 'A. H. Stang, M. Greenspan, Perforated cover plates for steel columns: compressive properties of plates having ovaloid perforations and a width-to-thickness ratio of 53, J. Res. NBS 30, 15 (1943), RP1514'
+doi: 10.6028/jres.030.002
+blind: DevLog/research/paper-pool/runs/blind/stang1943-perforated-plate-column.yaml
+model: sims/perforated-column-plate.yaml
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [peak_30_4, C_30_4, A_30_4, peak_42_4, C_42_4, A_42_4, peak_54_4, C_54_4, A_54_4]}
+hook:
+  file: hook.ts
+  gap: 'No sum of two stress components at points, no largest value and place along a curved edge, and no force through a cross-section among the readings of the command.'
+targets:
+  - {id: peak_30_2, label: 'Largest edge stress over load per gross area, holes 30 in apart, 2 angles', unit: '1', params: {s: 762.0, n_ang: 2}, extract: {kind: hook}, key: {target: 0, at: '30,2'}, limit: {rel: 0.06}, gated: false, note: report only, simple: -2}
+  - {id: Ewhole_30_2, label: 'Apparent modulus over the whole length in ksi, holes 30 in apart, 2 angles', unit: '1', params: {s: 762.0, n_ang: 2}, extract: {kind: hook}, key: {target: 2, at: '30,2'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: Espacing_30_2, label: 'Apparent modulus over one hole spacing in ksi, holes 30 in apart, 2 angles', unit: '1', params: {s: 762.0, n_ang: 2}, extract: {kind: hook}, key: {target: 2, at: '30,2'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: balance_30_2, label: 'Force through the section between the holes over that near the end, holes 30 in apart, 2 angles', unit: '1', params: {s: 762.0, n_ang: 2}, extract: {kind: hook}, note: equilibrium check}
+  - {id: peak_30_4, label: 'Largest edge stress over load per gross area, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, key: {target: 0, at: '30,4'}, limit: {rel: 0.06}, simple: -2}
+  - {id: C_30_4, label: 'Stress at the middle of the straight edge over load per net area, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, key: {target: 1, at: '30 in, C'}, limit: {abs: 0.15}, simple: '-2*(2*b*tp + n_ang*A_ang - 2*a*tp)/(2*b*tp + n_ang*A_ang)'}
+  - {id: A_30_4, label: 'Stress at the hole end over load per net area, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, key: {target: 1, at: '30 in, A'}, limit: {abs: 0.15}, simple: '(2*b*tp + n_ang*A_ang - 2*a*tp)/(2*b*tp + n_ang*A_ang)'}
+  - {id: place_30_4, label: 'Place of the largest edge stress from the start of the half circle in inches, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, key: {target: 3, at: 30}, limit: {abs: 1}, gated: false, note: report only}
+  - {id: Ewhole_30_4, label: 'Apparent modulus over the whole length in ksi, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, key: {target: 2, at: '30,4'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: Espacing_30_4, label: 'Apparent modulus over one hole spacing in ksi, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, key: {target: 2, at: '30,4'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: balance_30_4, label: 'Force through the section between the holes over that near the end, holes 30 in apart, 4 angles', unit: '1', params: {s: 762.0, n_ang: 4}, extract: {kind: hook}, note: equilibrium check}
+  - {id: peak_42_2, label: 'Largest edge stress over load per gross area, holes 42 in apart, 2 angles', unit: '1', params: {s: 1066.8, n_ang: 2}, extract: {kind: hook}, key: {target: 0, at: '42,2'}, limit: {rel: 0.06}, gated: false, note: report only, simple: -2}
+  - {id: Ewhole_42_2, label: 'Apparent modulus over the whole length in ksi, holes 42 in apart, 2 angles', unit: '1', params: {s: 1066.8, n_ang: 2}, extract: {kind: hook}, key: {target: 2, at: '42,2'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: Espacing_42_2, label: 'Apparent modulus over one hole spacing in ksi, holes 42 in apart, 2 angles', unit: '1', params: {s: 1066.8, n_ang: 2}, extract: {kind: hook}, key: {target: 2, at: '42,2'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: balance_42_2, label: 'Force through the section between the holes over that near the end, holes 42 in apart, 2 angles', unit: '1', params: {s: 1066.8, n_ang: 2}, extract: {kind: hook}, note: equilibrium check}
+  - {id: peak_42_4, label: 'Largest edge stress over load per gross area, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, key: {target: 0, at: '42,4'}, limit: {rel: 0.06}, simple: -2}
+  - {id: C_42_4, label: 'Stress at the middle of the straight edge over load per net area, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, key: {target: 1, at: '42 in, C'}, limit: {abs: 0.15}, simple: '-2*(2*b*tp + n_ang*A_ang - 2*a*tp)/(2*b*tp + n_ang*A_ang)'}
+  - {id: A_42_4, label: 'Stress at the hole end over load per net area, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, key: {target: 1, at: '42 in, A'}, limit: {abs: 0.15}, simple: '(2*b*tp + n_ang*A_ang - 2*a*tp)/(2*b*tp + n_ang*A_ang)'}
+  - {id: place_42_4, label: 'Place of the largest edge stress from the start of the half circle in inches, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, key: {target: 3, at: 42}, limit: {abs: 1}, gated: false, note: report only}
+  - {id: Ewhole_42_4, label: 'Apparent modulus over the whole length in ksi, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, key: {target: 2, at: '42,4'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: Espacing_42_4, label: 'Apparent modulus over one hole spacing in ksi, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, key: {target: 2, at: '42,4'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: balance_42_4, label: 'Force through the section between the holes over that near the end, holes 42 in apart, 4 angles', unit: '1', params: {s: 1066.8, n_ang: 4}, extract: {kind: hook}, note: equilibrium check}
+  - {id: peak_54_2, label: 'Largest edge stress over load per gross area, holes 54 in apart, 2 angles', unit: '1', params: {s: 1371.6, n_ang: 2}, extract: {kind: hook}, key: {target: 0, at: '54,2'}, limit: {rel: 0.06}, gated: false, note: report only, simple: -2}
+  - {id: Ewhole_54_2, label: 'Apparent modulus over the whole length in ksi, holes 54 in apart, 2 angles', unit: '1', params: {s: 1371.6, n_ang: 2}, extract: {kind: hook}, key: {target: 2, at: '54,2'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: Espacing_54_2, label: 'Apparent modulus over one hole spacing in ksi, holes 54 in apart, 2 angles', unit: '1', params: {s: 1371.6, n_ang: 2}, extract: {kind: hook}, key: {target: 2, at: '54,2'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: balance_54_2, label: 'Force through the section between the holes over that near the end, holes 54 in apart, 2 angles', unit: '1', params: {s: 1371.6, n_ang: 2}, extract: {kind: hook}, note: equilibrium check}
+  - {id: peak_54_4, label: 'Largest edge stress over load per gross area, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, key: {target: 0, at: '54,4'}, limit: {rel: 0.06}, simple: -2}
+  - {id: C_54_4, label: 'Stress at the middle of the straight edge over load per net area, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, key: {target: 1, at: '54 in, C'}, limit: {abs: 0.15}, simple: '-2*(2*b*tp + n_ang*A_ang - 2*a*tp)/(2*b*tp + n_ang*A_ang)'}
+  - {id: A_54_4, label: 'Stress at the hole end over load per net area, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, key: {target: 1, at: '54 in, A'}, limit: {abs: 0.15}, simple: '(2*b*tp + n_ang*A_ang - 2*a*tp)/(2*b*tp + n_ang*A_ang)'}
+  - {id: place_54_4, label: 'Place of the largest edge stress from the start of the half circle in inches, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, key: {target: 3, at: 54}, limit: {abs: 1}, gated: false, note: report only}
+  - {id: Ewhole_54_4, label: 'Apparent modulus over the whole length in ksi, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, key: {target: 2, at: '54,4'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: Espacing_54_4, label: 'Apparent modulus over one hole spacing in ksi, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, key: {target: 2, at: '54,4'}, limit: {rel: 0.06}, gated: false, note: report only}
+  - {id: balance_54_4, label: 'Force through the section between the holes over that near the end, holes 54 in apart, 4 angles', unit: '1', params: {s: 1371.6, n_ang: 4}, extract: {kind: hook}, note: equilibrium check}
+known:
+  - id: peak_ small round hole in a wide plate (Kirsch), stress at the sides of the hole
+    unit: '1'
+    model: &k
+      schema: amp-spec/0
+      id: small-hole
+      title: Small round hole in a wide plate
+      params: {a: {value: 6.35, unit: mm}, hs: {value: 0, unit: mm}, b: {value: 254, unit: mm}, Lh: {value: 400, unit: mm}, s: {value: 500, unit: mm}, tp: {value: 10, unit: mm}, n_ang: {value: 0}, A_ang: {value: 0, unit: mm^2}}
+      geometry: {dim: 2, features: [{id: q, type: rect, settings: {size: ['b + 25.4[mm]', Lh], center: ['(b + 25.4[mm])/2', Lh/2]}}, {id: h, type: circle, settings: {center: [0 mm, 0 mm], radius: a}}, {id: web, type: difference, settings: {base: q, tools: [h]}}]}
+      materials: [{id: st, override: {E: {value: 200, unit: GPa}, nu: 0.28}, select: ['dom:web']}]
+      physics: [{id: solid, type: elastic, select: ['dom:web'], settings: {model: plane-stress}, bcs: [{id: sx, type: roller, select: ['bnd:q.left']}, {id: sy, type: roller, select: ['bnd:q.bottom']}, {id: head, type: displacement, select: ['bnd:q.top'], settings: {uy: -0.1 mm}}]}]
+      mesh: {size: {hmax: 20 mm, grading: 0.3}, refine: [{select: ['bnd:h.edge'], h: a/40}]}
+      studies: [{id: std1, type: stationary, physics: [solid]}]
+    extract: {kind: hook}
+    exact: '-3*b/(b + 25.4[mm])'
+    limit: {rel: 0.005}
+  - id: Espacing_ without holes, strips of different thickness in line, modulus in ksi
+    unit: '1'
+    model:
+      schema: amp-spec/0
+      id: strips
+      title: Strips of different thickness side by side
+      params:
+        s: {value: 762.0, unit: mm, description: distance between hole centres}
+        b: {value: 254.0, unit: mm, description: half width of the plate}
+        Lh: {value: 2247.9, unit: mm, description: half length of the plate}
+        tp: {value: 9.525, unit: mm, description: plate thickness}
+        a: {value: 114.3, unit: mm, description: half width of a hole}
+        hl: {value: 457.2, unit: mm, description: length of a hole}
+        hs: {value: 'hl/2 - a', description: half length of the straight hole edge}
+        n_ang: {value: 4, description: number of angles}
+        t_leg: {value: 'n_ang/4*2*12.7[mm]', description: thickness of the legs that lie on the plate}
+        t_up: {value: 'n_ang/4*2*203.2[mm]', description: height of the upright legs}
+        t1: {value: 'tp + t_leg', description: thickness of the plate edge up to the bolt line strip}
+        t2: {value: 'tp + t_leg', description: thickness of the strip at the bolt line}
+        t3: {value: 'tp + t_leg', description: thickness from the bolt line strip to the plate edge}
+        t4: {value: 't_leg', description: thickness of the legs beside the plate}
+        t5: {value: 't_up', description: height of the upright legs in the outer strip}
+        A_ang: {value: 3709.67, unit: mm^2, description: area of one angle}
+        E: {value: 203.3953402, unit: GPa, description: modulus of elasticity (29500 ksi)}
+        nu: {value: 0.28, description: Poisson ratio}
+        dend: {value: 1, unit: mm, description: movement of the end}
+      geometry:
+        dim: 2
+        features:
+          - {id: web0, type: rect, settings: {size: ['(b - 76.2[mm]) - (0[mm])', Lh], center: ['((b - 76.2[mm]) + (0[mm]))/2', Lh/2]}}
+          - {id: edge1, type: rect, settings: {size: ['(b - 44.45[mm]) - (b - 76.2[mm])', Lh], center: ['((b - 44.45[mm]) + (b - 76.2[mm]))/2', Lh/2]}}
+          - {id: bolts, type: rect, settings: {size: ['(b - 31.75[mm]) - (b - 44.45[mm])', Lh], center: ['((b - 31.75[mm]) + (b - 44.45[mm]))/2', Lh/2]}}
+          - {id: edge3, type: rect, settings: {size: ['(b) - (b - 31.75[mm])', Lh], center: ['((b) + (b - 31.75[mm]))/2', Lh/2]}}
+          - {id: legs, type: rect, settings: {size: ['(b + 12.7[mm]) - (b)', Lh], center: ['((b + 12.7[mm]) + (b))/2', Lh/2]}}
+          - {id: upright, type: rect, settings: {size: ['(b + 25.4[mm]) - (b + 12.7[mm])', Lh], center: ['((b + 25.4[mm]) + (b + 12.7[mm]))/2', Lh/2]}}
+      materials:
+        - {id: plate, override: {E: E, nu: nu}, select: ['dom:web0']}
+        - {id: m_edge1, override: {E: E*t1/tp, nu: nu}, select: ['dom:edge1']}
+        - {id: m_bolts, override: {E: E*t2/tp, nu: nu}, select: ['dom:bolts']}
+        - {id: m_edge3, override: {E: E*t3/tp, nu: nu}, select: ['dom:edge3']}
+        - {id: m_legs, override: {E: E*t4/tp, nu: nu}, select: ['dom:legs']}
+        - {id: m_upright, override: {E: E*t5/tp, nu: nu}, select: ['dom:upright']}
+      physics: [{id: solid, type: elastic, select: ['dom:web0', 'dom:edge1', 'dom:bolts', 'dom:edge3', 'dom:legs', 'dom:upright'], settings: {model: plane-stress}, bcs: [{id: sx, type: roller, select: ['bnd:web0.left']}, {id: sy, type: roller, select: ['bnd:web0.bottom', 'bnd:edge1.bottom', 'bnd:bolts.bottom', 'bnd:edge3.bottom', 'bnd:legs.bottom', 'bnd:upright.bottom']}, {id: head, type: displacement, select: ['bnd:web0.top', 'bnd:edge1.top', 'bnd:bolts.top', 'bnd:edge3.top', 'bnd:legs.top', 'bnd:upright.top'], settings: {uy: -dend}}]}]
+      mesh: {size: {hmax: 40 mm}}
+      studies: [{id: std1, type: stationary, physics: [solid]}]
+    extract: {kind: hook}
+    exact: 'E/(29500*6.894757293168361[MPa])*29500'
+    limit: {rel: 0.0005}
+vary:
+  targets: [peak_30_4, C_30_4, A_30_4, peak_42_4, C_42_4, A_42_4, peak_54_4, C_54_4, A_54_4]
+  level: 1
+  changes:
+    - {id: 'angles held on the bolt line only (all their area in a strip of 0.5 in there)', params: {t1: tp, t3: tp, t2: 'tp + n_ang*A_ang/2/12.7[mm]', t4: '0.001[mm]', t5: '0.001[mm]'}}
+    - {id: 'holes 9.1 in wide', params: {a: 115.57}}
+    - {param: nu, values: [0.276, 0.283]}
+simple_formula: 'Elliptical hole of the same length and width in a wide plate: -(1 + 2 width/length) = -2 at the side, +1 at the end, both over the mean stress; no angles, no neighbours, no finite width.'
+assumptions:
+  - Thickness of the strips, bonded legs and end movement as fixed in the blind file.
+  - 'Sign: compression is negative in all stress ratios; the load itself is taken as a positive number.'
+  - Gauge length of the apparent modulus is not stated; both readings are compared with the same measured value, report only.
+  - 'With two angles the legs have half the thickness; bending out of the plane is left out.'
+  - No published value of this paper was remembered.

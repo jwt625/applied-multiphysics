@@ -1,0 +1,211 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T23:41:36-08:00",
+ "setup": "DevLog/research/paper-pool/runs/stang1943/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/stang1943/setup.yaml": "cb5ae9c459038b000cc93630f362f44833e29dd3698c3e22e478d1c057645a03",
+  "DevLog/research/paper-pool/runs/blind/stang1943-perforated-plate-column.yaml": "567b4be58d54d95d7b9de8033acdc6b80daa3863fe8e744ad715f50273820c8c",
+  "sims/perforated-column-plate.yaml": "7bfc64abffd3ea37d8f867fc2e0c34c6706913db720f5bfa72928506e972ce1f",
+  "DevLog/research/paper-pool/runs/stang1943/hook.ts": "a338f97480ef0178fd79818833914fca2505b0f733f883ae68fb16051bcc8f6e"
+ },
+ "limits": {
+  "peak_30_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Ewhole_30_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Espacing_30_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "peak_30_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "C_30_4": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  },
+  "A_30_4": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  },
+  "place_30_4": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": false
+  },
+  "Ewhole_30_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Espacing_30_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "peak_42_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Ewhole_42_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Espacing_42_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "peak_42_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "C_42_4": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  },
+  "A_42_4": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  },
+  "place_42_4": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": false
+  },
+  "Ewhole_42_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Espacing_42_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "peak_54_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Ewhole_54_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Espacing_54_2": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "peak_54_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "C_54_4": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  },
+  "A_54_4": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  },
+  "place_54_4": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": false
+  },
+  "Ewhole_54_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  },
+  "Espacing_54_4": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "b34f6013d1f44bb19bf51fbd0f4d5f78e0d447c05e8117acff85b98c9e495198",
+ "mesh_limit_pct": 0.5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "peak_ small round hole in a wide plate (Kirsch), stress at the sides of the hole",
+   "unit": "1",
+   "exact": -2.7272727272727275,
+   "simulated": -2.7284437203565255,
+   "error_pct": 0.042936413072602875,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "Espacing_ without holes, strips of different thickness in line, modulus in ksi",
+   "unit": "1",
+   "exact": 29500.000007474282,
+   "simulated": 29500.00000740751,
+   "error_pct": -2.2634116803033066e-10,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

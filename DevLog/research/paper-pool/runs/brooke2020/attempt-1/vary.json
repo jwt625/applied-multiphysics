@@ -1,0 +1,220 @@
+{
+ "finished_at": "2026-12-26T23:38:00-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 32,
+ "solve_seconds": 20.1,
+ "peak_mb": 279,
+ "hook_used": [],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "f_31_1_1": 278.65626175122935,
+  "f_30_1_3": 247.51725570714865,
+  "f_35_1_6": 221.09050981913882,
+  "f_60_1_1": 153.31886415541726,
+  "f_58_1_3": 138.56225077817697,
+  "f_63_1_6": 132.48354079282,
+  "f_33_3_1": 333.376864075085,
+  "f_60_3_1": 208.43378680498918
+ },
+ "rows": [
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_31_1_1",
+   "unit": "Hz",
+   "value": 290.7242059500747,
+   "change_pct": 4.330763688209882,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_30_1_3",
+   "unit": "Hz",
+   "value": 255.13994697713224,
+   "change_pct": 3.0796605465771787,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_35_1_6",
+   "unit": "Hz",
+   "value": 225.79086273426645,
+   "change_pct": 2.1259858322153713,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_60_1_1",
+   "unit": "Hz",
+   "value": 156.83531926571962,
+   "change_pct": 2.293556718981282,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_58_1_3",
+   "unit": "Hz",
+   "value": 140.87435809777867,
+   "change_pct": 1.6686415720130965,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_63_1_6",
+   "unit": "Hz",
+   "value": 134.12416292250091,
+   "change_pct": 1.2383592104067809,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_33_3_1",
+   "unit": "Hz",
+   "value": 408.60586358822286,
+   "change_pct": 22.5657529420501,
+   "clear": true
+  },
+  {
+   "change": "one more plate at the back, same stack length",
+   "target": "f_60_3_1",
+   "unit": "Hz",
+   "value": 235.52656643766377,
+   "change_pct": 12.998266762779021,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_31_1_1",
+   "unit": "Hz",
+   "value": 280.08952795084383,
+   "change_pct": 0.5143491808176304,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_30_1_3",
+   "unit": "Hz",
+   "value": 248.99210818272095,
+   "change_pct": 0.5958584468620964,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_35_1_6",
+   "unit": "Hz",
+   "value": 222.52849210198198,
+   "change_pct": 0.6504043452699504,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_60_1_1",
+   "unit": "Hz",
+   "value": 153.76736270240534,
+   "change_pct": 0.29252665642856,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_58_1_3",
+   "unit": "Hz",
+   "value": 139.03822735292488,
+   "change_pct": 0.3435110010661546,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_63_1_6",
+   "unit": "Hz",
+   "value": 133.01021394661126,
+   "change_pct": 0.39753855508350977,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_33_3_1",
+   "unit": "Hz",
+   "value": 334.9074196682132,
+   "change_pct": 0.4591067221699774,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 25 mm",
+   "target": "f_60_3_1",
+   "unit": "Hz",
+   "value": 209.01557203487712,
+   "change_pct": 0.279122324075165,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_31_1_1",
+   "unit": "Hz",
+   "value": 275.8593608243799,
+   "change_pct": -1.003710058145535,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_30_1_3",
+   "unit": "Hz",
+   "value": 244.71750687401195,
+   "change_pct": -1.1311327871416088,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_35_1_6",
+   "unit": "Hz",
+   "value": 218.42443276174455,
+   "change_pct": -1.2058758467630382,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_60_1_1",
+   "unit": "Hz",
+   "value": 152.5061479053546,
+   "change_pct": -0.5300823577970348,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_58_1_3",
+   "unit": "Hz",
+   "value": 137.70754655722803,
+   "change_pct": -0.6168377145642889,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_63_1_6",
+   "unit": "Hz",
+   "value": 131.54189645972514,
+   "change_pct": -0.7107632596923374,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_33_3_1",
+   "unit": "Hz",
+   "value": 330.2228703015376,
+   "change_pct": -0.9460745820792815,
+   "clear": true
+  },
+  {
+   "change": "tube piece of 100 mm",
+   "target": "f_60_3_1",
+   "unit": "Hz",
+   "value": 207.34659172887362,
+   "change_pct": -0.5216021321594821,
+   "clear": true
+  }
+ ]
+}

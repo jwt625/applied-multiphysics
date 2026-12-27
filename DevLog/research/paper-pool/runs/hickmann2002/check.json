@@ -1,0 +1,41 @@
+{
+ "checked_at": "2026-12-26T23:45:31-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/hickmann2002/setup.yaml": "93129748f50e7c4d69b9e1038dfc76380b7559699d5edc606c43274ba2ed7e59",
+  "DevLog/research/paper-pool/runs/blind/hickmann2002-acrylic-pipe-gap.yaml": "b6a17a5cd875ddd8eb4f577132c5b45f116f27ebaee7fc2e7e6cee41944d1808",
+  "sims/plastic-pipe-stack-microwaves.yaml": "77dbcfd9977bdda23ea7ddd6e7e2df4200987f8c3a196217ba8de15ba6067508",
+  "DevLog/research/paper-pool/runs/hickmann2002/hook.ts": "973c4dd95f8dc2bfd069619f3f69f098aa48d9ac630af2e8869ced9f3f7e6fea"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "lnT_along plain plate of the plastic, 20 mm thick, at 11 GHz (Airy)",
+   "unit": "1",
+   "exact": -0.18312767596627746,
+   "simulated": -0.18308242491857488,
+   "error_pct": -0.024710108651693208,
+   "limit": {
+    "abs": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "lnT_across plain plate of the plastic, 20 mm thick, at 11 GHz (Airy)",
+   "unit": "1",
+   "exact": -0.18312767596627746,
+   "simulated": -0.1830776511263238,
+   "error_pct": -0.02731691956975313,
+   "limit": {
+    "abs": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

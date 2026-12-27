@@ -1,0 +1,58 @@
+{
+ "change": null,
+ "level": 0.7,
+ "modes_computed": 90,
+ "in_range": 43,
+ "completeness": "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+ "relative_sum_is": "sum over that of the main mode",
+ "ranked": [
+  {
+   "f_MHz": 385.0146983084113,
+   "relative_sum": 1
+  },
+  {
+   "f_MHz": 282.7951044356356,
+   "relative_sum": 0.2755705393757489
+  },
+  {
+   "f_MHz": 585.861251068977,
+   "relative_sum": 0.2625829435514393
+  },
+  {
+   "f_MHz": 633.8172549168692,
+   "relative_sum": 0.2512828274848938
+  },
+  {
+   "f_MHz": 580.8813988865201,
+   "relative_sum": 0.19544024195001838
+  },
+  {
+   "f_MHz": 401.6852199276847,
+   "relative_sum": 0.15601015748544547
+  },
+  {
+   "f_MHz": 668.7708462270774,
+   "relative_sum": 0.1441802545911143
+  },
+  {
+   "f_MHz": 194.74516709891358,
+   "relative_sum": 0.12861413433962984
+  },
+  {
+   "f_MHz": 276.50416694860536,
+   "relative_sum": 0.11058206288761875
+  },
+  {
+   "f_MHz": 539.5781875612761,
+   "relative_sum": 0.08601771393418202
+  },
+  {
+   "f_MHz": 446.39198587272017,
+   "relative_sum": 0.0832448501358322
+  },
+  {
+   "f_MHz": 482.88888251607466,
+   "relative_sum": 0.07521177199459515
+  }
+ ]
+}

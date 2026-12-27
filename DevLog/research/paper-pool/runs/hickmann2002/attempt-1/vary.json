@@ -1,0 +1,101 @@
+{
+ "finished_at": "2026-12-26T23:56:06-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 40,
+ "solve_seconds": 171,
+ "peak_mb": 766,
+ "hook_used": [
+  "extract lnT_across_6",
+  "extract lnT_across_9",
+  "extract lnT_across_12",
+  "extract lnT_across_15",
+  "extract lnT_along_6",
+  "extract lnT_along_9",
+  "extract lnT_along_12",
+  "extract lnT_along_15"
+ ],
+ "notes": [
+  "materials: library values evaluated at lambda = c0 / f for each of the 21 frequencies",
+  "periodic cell: Bloch wave vector (1.34750e-14, -220.064) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU",
+  "scattering width: not computed in a periodic cell",
+  "materials: library values evaluated at lambda = c0 / f for each of the 11 frequencies",
+  "periodic cell: Bloch wave vector (1.31542e-14, -214.824) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU"
+ ],
+ "level": 1,
+ "base": {
+  "decay_across": 2.9315060717670143,
+  "decay_along": 3.9874180661128897
+ },
+ "rows": [
+  {
+   "change": "d_out = 12.5",
+   "target": "decay_across",
+   "unit": "1",
+   "value": 3.681786927460917,
+   "change_pct": 25.59369952939099,
+   "clear": true
+  },
+  {
+   "change": "d_out = 12.5",
+   "target": "decay_along",
+   "unit": "1",
+   "value": 4.730083832048008,
+   "change_pct": 18.625229499928043,
+   "clear": true
+  },
+  {
+   "change": "d_out = 12.65",
+   "target": "decay_across",
+   "unit": "1",
+   "value": 2.6935139427352714,
+   "change_pct": -8.11842524645665,
+   "clear": true
+  },
+  {
+   "change": "d_out = 12.65",
+   "target": "decay_along",
+   "unit": "1",
+   "value": 3.7460578755158846,
+   "change_pct": -6.053044516405414,
+   "clear": true
+  },
+  {
+   "change": "wave along the rows of touching pipes (a layer is then one row across the beam, 6.35 mm apart)",
+   "target": "decay_across",
+   "unit": "1",
+   "value": -4937.1391953290195,
+   "change_pct": -168516.47516537723,
+   "clear": true
+  },
+  {
+   "change": "wave along the rows of touching pipes (a layer is then one row across the beam, 6.35 mm apart)",
+   "target": "decay_along",
+   "unit": "1",
+   "value": 8257.867389270734,
+   "change_pct": 206998.10840880463,
+   "clear": true
+  },
+  {
+   "change": "absorbing layers 40 mm away and 40 mm thick",
+   "target": "decay_across",
+   "unit": "1",
+   "value": 2.931507427309561,
+   "change_pct": 0.00004624048230983391,
+   "clear": true
+  },
+  {
+   "change": "absorbing layers 40 mm away and 40 mm thick",
+   "target": "decay_along",
+   "unit": "1",
+   "value": 3.9875179200500095,
+   "change_pct": 0.0025042254276907983,
+   "clear": true
+  }
+ ]
+}

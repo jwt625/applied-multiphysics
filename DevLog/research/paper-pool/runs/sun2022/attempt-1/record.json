@@ -1,0 +1,182 @@
+{
+ "schema": "amp-measured/0",
+ "case": "sun2022-aln-plate-resonator",
+ "sims": [
+  "aln-plate-resonator-six-fingers"
+ ],
+ "title": "Aluminium nitride plate resonator with six fingers and three bare margins, series resonance",
+ "citation": "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022)",
+ "doi": "10.3390/mi13050779",
+ "run": {
+  "date": "2026-12-26T23:32:22-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/sun2022/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+5b59c0b"
+ },
+ "targets": [
+  {
+   "id": "f_m3",
+   "label": "Series resonance, margin 3 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {
+    "margin": 3
+   },
+   "study": "all",
+   "unit": "MHz",
+   "measured": 374.8,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 354.5749652009166,
+   "error_rel": -0.05396220597407524,
+   "limit": "5 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "f_m6",
+   "label": "Series resonance, margin 6 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {
+    "margin": 6
+   },
+   "study": "all",
+   "unit": "MHz",
+   "measured": 349.5,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 330.2414688134838,
+   "error_rel": -0.055103093523651565,
+   "limit": "5 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "f_m12",
+   "label": "Series resonance, margin 12 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {
+    "margin": 12
+   },
+   "study": "all",
+   "unit": "MHz",
+   "measured": 401.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 385.01592210580895,
+   "error_rel": -0.04033917720386599,
+   "limit": "5 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "ratio_m3",
+   "label": "Series resonance, margin 3 um over 12 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {},
+   "study": "all",
+   "unit": "1",
+   "measured": 0.934,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9209358492542377,
+   "error_rel": -0.013987313432293782,
+   "limit": "2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "ratio_m6",
+   "label": "Series resonance, margin 6 um over 12 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {},
+   "study": "all",
+   "unit": "1",
+   "measured": 0.871,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.8577345762929974,
+   "error_rel": -0.015230107585536815,
+   "limit": "2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "ratio_w75",
+   "label": "Series resonance, fingers 7.5 um over 8.5 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {},
+   "study": "all",
+   "unit": "1",
+   "measured": 1.003,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.004507490260063,
+   "error_rel": 0.0015029813161147937,
+   "limit": "2 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "ratio_w100",
+   "label": "Series resonance, fingers 10 um over 8.5 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {},
+   "study": "all",
+   "unit": "1",
+   "measured": 0.991,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9919680517839361,
+   "error_rel": 0.0009768433743048517,
+   "limit": "2 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "second_m3",
+   "label": "Mode with the second largest sum, margin 3 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {
+    "margin": 3
+   },
+   "study": "all",
+   "unit": "MHz",
+   "measured": 427.7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 616.2252063187472,
+   "error_rel": 0.44078841786005885,
+   "limit": "5 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "second_m6",
+   "label": "Mode with the second largest sum, margin 6 um",
+   "sim": "aln-plate-resonator-six-fingers",
+   "params": {
+    "margin": 6
+   },
+   "study": "all",
+   "unit": "MHz",
+   "measured": 449.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 430.69465643998126,
+   "error_rel": -0.041409622880077344,
+   "limit": "5 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  }
+ ],
+ "simple_formula": "Plate wave with half a wavelength per finger pitch: sqrt(sum of plane-strain stiffness times thickness over mass per area)/(2 pitch), aluminium weighted by the covered share; no margins, no dispersion, no piezoelectric stiffening.",
+ "known_issue": null
+}

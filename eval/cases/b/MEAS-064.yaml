@@ -1,0 +1,248 @@
+# Two steel railway wheels with a hot rim: movement of the hub and stress on the plate, one report, one shared model. Stresses are plain numbers in psi, movements in inches.
+schema: amp-eval/0
+id: MEAS-064
+class: b
+title: "Steel railway wheels with a hot rim: measured hub movement and plate stress"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, solid-thermal-stress]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821
+  doi: 10.6028/nbst.6821
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/nbst.6821, licence: US government report}
+  note: Strain read with a gauge between two holes 2 in apart and turned into stress by the authors; one temperature curve for a typical wheel.
+geometry:
+  kind: analytic
+  spec: {tread_diameter_in: 33, bore_in: 6, plate_in: {thin: [0.5, 0.6875], straight: [1, 1.2]}, hub_apex_over_rim_apex_in: {thin: 2.125, straight: 0.3125}, gauge_places_in: [11.75, 10.75, 9.75, 8.75, 7.75], note: "Figs. 6, 7 and 10"}
+  symmetry: axisymmetric
+materials:
+  steel:
+    E_psi: 29000000
+    nu: 0.29
+    free_expansion: 11.04e-6 T + 6.70e-9 T^2, T in degC
+    source: paper; Poisson ratio assumed
+bcs: [{selection: whole outline, type: temperature against radius, note: "measured, 378 degC at 15.75 in to 89 degC at 4 in"}, {selection: bore, type: free}]
+initial:
+  T_degC: 19
+study: {type: stationary}
+spec: {sim: sims/railway-wheel-hot-rim.yaml}
+references:
+  - id: move_thin
+    metric_id: move_thin
+    quantity: Sideways movement of the hub against the rim (number in inches), thin conical plate
+    value: 0.1
+    unit: "1"
+    tolerance: {abs: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text; read with a steel scale
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: "text, PDF page 8", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "abs(h - f)/0.0254[m]", terms: {h: {kind: probe, field: u, component: 1, point: [0.1000125, 0.01271]}, f: {kind: probe, field: u, component: 1, point: [0.44449, 0.104775]}}}
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: sA_thin
+    metric_id: sA_thin
+    quantity: Stress along the radius at 11.75 in (number in psi), thin conical plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: -57300
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.27305, 0.0636186292657]}, b: {kind: probe, field: u, component: 0, point: [0.32385, 0.0491349742409]}, t: {kind: probe, field: T, point: [0.29845, 0.0563919486728]}}}
+    note: The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one.
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: sB_thin
+    metric_id: sB_thin
+    quantity: Stress along the radius at 10.75 in (number in psi), thin conical plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: -26100
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.24765, 0.0708453098586]}, b: {kind: probe, field: u, component: 0, point: [0.29845, 0.0563919486728]}, t: {kind: probe, field: T, point: [0.27305, 0.0636186292657]}}}
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: sC_thin
+    metric_id: sC_thin
+    quantity: Stress along the radius at 9.75 in (number in psi), thin conical plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 23200
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.22225, 0.0780719904515]}, b: {kind: probe, field: u, component: 0, point: [0.27305, 0.0636186292657]}, t: {kind: probe, field: T, point: [0.24765, 0.0708453098586]}}}
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: sD_thin
+    metric_id: sD_thin
+    quantity: Stress along the radius at 8.75 in (number in psi), thin conical plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 58400
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.19685, 0.0852986710444]}, b: {kind: probe, field: u, component: 0, point: [0.24765, 0.0708453098586]}, t: {kind: probe, field: T, point: [0.22225, 0.0780719904515]}}}
+    note: The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one.
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: sE_thin
+    metric_id: sE_thin
+    quantity: Stress along the radius at 7.75 in (number in psi), thin conical plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 67200
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.17145, 0.0925225632253]}, b: {kind: probe, field: u, component: 0, point: [0.22225, 0.0780719904515]}, t: {kind: probe, field: T, point: [0.19685, 0.0852986710444]}}}
+    note: "Not graded: only the sign counts here. The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one."
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: signE_thin
+    metric_id: signE_thin
+    quantity: Sign of the stress at 7.75 in (1 is tension), thin conical plate
+    value: 1
+    unit: "1"
+    tolerance: {abs: 0.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(b - a - 0.0508[m]*1.0e-5[1/K]*(t - 293.15[K]))/abs(b - a - 0.0508[m]*1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.17145, 0.0925225632253]}, b: {kind: probe, field: u, component: 0, point: [0.22225, 0.0780719904515]}, t: {kind: probe, field: T, point: [0.19685, 0.0852986710444]}}}
+    spec: {sim: sims/railway-wheel-hot-rim.yaml}
+  - id: move_straight
+    metric_id: move_straight
+    quantity: Sideways movement of the hub against the rim (number in inches), straight thick plate
+    value: 0.04
+    unit: "1"
+    tolerance: {abs: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text; read with a steel scale
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: "text, PDF page 8", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "abs(h - f)/0.0254[m]", terms: {h: {kind: probe, field: u, component: 1, point: [0.10398125, -0.0174525]}, f: {kind: probe, field: u, component: 1, point: [0.44449, 0.127]}}}
+    spec: {sim: sims/railway-wheel-hot-rim.yaml, params: {rf: 355.6, ra: 330.2, rg: 355.6, za: 71.4375, zg: 139.7, ha: 150.8125, h0: 131.7625, h1: 131.7625, y0: -17.4625, ya: 79.375, y1: 158.75, tr: 25.4, tm: 25.4, th: 30.48}}
+  - id: sA_straight
+    metric_id: sA_straight
+    quantity: Stress along the radius at 11.75 in (number in psi), straight thick plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 36200
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.27305, 0.0612638346877]}, b: {kind: probe, field: u, component: 0, point: [0.32385, 0.0582522721448]}, t: {kind: probe, field: T, point: [0.29845, 0.0601399408824]}}}
+    spec: {sim: sims/railway-wheel-hot-rim.yaml, params: {rf: 355.6, ra: 330.2, rg: 355.6, za: 71.4375, zg: 139.7, ha: 150.8125, h0: 131.7625, h1: 131.7625, y0: -17.4625, ya: 79.375, y1: 158.75, tr: 25.4, tm: 25.4, th: 30.48}}
+  - id: sB_straight
+    metric_id: sB_straight
+    quantity: Stress along the radius at 10.75 in (number in psi), straight thick plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 57400
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.24765, 0.062387728493]}, b: {kind: probe, field: u, component: 0, point: [0.29845, 0.0601399408824]}, t: {kind: probe, field: T, point: [0.27305, 0.0612638346877]}}}
+    note: The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one.
+    spec: {sim: sims/railway-wheel-hot-rim.yaml, params: {rf: 355.6, ra: 330.2, rg: 355.6, za: 71.4375, zg: 139.7, ha: 150.8125, h0: 131.7625, h1: 131.7625, y0: -17.4625, ya: 79.375, y1: 158.75, tr: 25.4, tm: 25.4, th: 30.48}}
+  - id: sC_straight
+    metric_id: sC_straight
+    quantity: Stress along the radius at 9.75 in (number in psi), straight thick plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 65000
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.22225, 0.0629941252954]}, b: {kind: probe, field: u, component: 0, point: [0.27305, 0.0612638346877]}, t: {kind: probe, field: T, point: [0.24765, 0.062387728493]}}}
+    note: "Not graded: a permanent strain was left at this place. The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one."
+    spec: {sim: sims/railway-wheel-hot-rim.yaml, params: {rf: 355.6, ra: 330.2, rg: 355.6, za: 71.4375, zg: 139.7, ha: 150.8125, h0: 131.7625, h1: 131.7625, y0: -17.4625, ya: 79.375, y1: 158.75, tr: 25.4, tm: 25.4, th: 30.48}}
+  - id: sD_straight
+    metric_id: sD_straight
+    quantity: Stress along the radius at 8.75 in (number in psi), straight thick plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 62800
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.19685, 0.0633980232707]}, b: {kind: probe, field: u, component: 0, point: [0.24765, 0.062387728493]}, t: {kind: probe, field: T, point: [0.22225, 0.0629941252954]}}}
+    note: "Not graded: a permanent strain was left at this place. The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one."
+    spec: {sim: sims/railway-wheel-hot-rim.yaml, params: {rf: 355.6, ra: 330.2, rg: 355.6, za: 71.4375, zg: 139.7, ha: 150.8125, h0: 131.7625, h1: 131.7625, y0: -17.4625, ya: 79.375, y1: 158.75, tr: 25.4, tm: 25.4, th: 30.48}}
+  - id: sE_straight
+    metric_id: sE_straight
+    quantity: Stress along the radius at 7.75 in (number in psi), straight thick plate
+    definition: 29.0e6 psi times (strain over a 2 in gauge minus the free thermal strain there), plate face on the side without the flange; strain taken here as the difference of the radial movements over 2 in
+    value: 50800
+    unit: "1"
+    tolerance: {abs: 15000, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923), doi 10.6028/nbst.6821", locator: Table 5, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "29.0e6*((b - a)/0.0508[m] - 1.0e-5[1/K]*(t - 293.15[K]))", terms: {a: {kind: probe, field: u, component: 0, point: [0.17145, 0.063801921246]}, b: {kind: probe, field: u, component: 0, point: [0.22225, 0.0629941252954]}, t: {kind: probe, field: T, point: [0.19685, 0.0633980232707]}}}
+    note: The measured value lies above 48,000 psi, where the steel is no longer elastic; the simulated number is an elastic one.
+    spec: {sim: sims/railway-wheel-hot-rim.yaml, params: {rf: 355.6, ra: 330.2, rg: 355.6, za: 71.4375, zg: 139.7, ha: 150.8125, h0: 131.7625, h1: 131.7625, y0: -17.4625, ya: 79.375, y1: 158.75, tr: 25.4, tm: 25.4, th: 30.48}}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the movements by less than 0.1 % and the stresses by at most 110 psi.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: US government report
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: temperature curve of each wheel
+    assumption: the curve of a typical wheel for both; 10 % more or less rise changes all values by about 12 %
+  - input: definition of the strain on the sloped plate
+    assumption: difference of the radial movements over 2 in
+  - input: fillets and flange
+    assumption: 1 in radius, flange 1 in by 1 in
+assumptions:
+  - Elastic steel with one modulus; the proportional limit is 48,000 psi, the yield point 61,900 psi.
+  - Temperature uniform through the plate thickness on the outline, constant beyond the outer thermocouples.
+  - Bore free to grow.
+notes:
+  - The free expansion bends with temperature, so the model solves a scaled temperature that gives the same free strain.
+  - A hot tube with held ends agrees with the exact solution within 0.0001 %, and a wheel at one temperature is free of stress.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: null
+  known_issue: "Six of ten graded values miss: all four graded stresses of the thin conical plate, and those of the straight plate at 10.75 in (39,200 against 57,400 psi) and 7.75 in (71,700 against 50,800 psi). The hub movement of both wheels and the sign of the stress at 7.75 in are met. The paper does not say how strain is defined on the sloped plate; our reading is an inference. The difference of the radial movements used here also counts the turning of the plate, which a gauge between two holes would not see. The plate is also drawn steeper in the paper than in this model. Stress as 29.0e6 psi times strain holds only up to 48,000 psi. Above it the authors used measured tensile curves, so four of the graded measured values are compared with an elastic number. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, solved again with the measured values known and only the strain taken along the plate face: the thin plate gives -65,800; -29,300; 9,000; 39,700 psi at 11.75, 10.75, 9.75 and 8.75 in, against -57,300; -26,100; 23,200 and 58,400 measured. Seven of ten graded values would be within the limits; the thin plate at 8.75 in and the straight plate at 10.75 and 7.75 in still miss. The graded result is unchanged."
+    - date: 2026-12-27
+      text: "Not blind, checked against the drawings of the paper: the thin plate is drawn at about 22 degrees and thinner in the middle, this model has about 16 degrees; the straight plate lies slightly wrong. The temperature curve is that of a typical wheel, not the one of the straight wheel, whose heating was switched off earlier (about 79 instead of 90 minutes); the size of this was not worked out. With the drawn shape and the strain along the plate face again seven of ten values would be within the limits, but not the same ones: the thin plate would miss at 9.75 and 8.75 in, the straight plate at 10.75 in only. The graded result and this model are unchanged."
+  unc: {sA_thin: 3000, sB_thin: 3000, sC_thin: 3000, sD_thin: 3000, sE_thin: 3000, sA_straight: 3000, sB_straight: 3000, sC_straight: 3000, sD_straight: 3000, sE_straight: 3000}
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

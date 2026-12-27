@@ -1,0 +1,110 @@
+{
+ "finished_at": "2026-12-26T23:33:50-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 125.2,
+ "peak_mb": 1958,
+ "hook_used": [
+  "extract f_m3",
+  "extract second_m3",
+  "extract second_sum_m3",
+  "extract f_m6",
+  "extract second_m6",
+  "extract second_sum_m6",
+  "extract f_m12",
+  "extract second_m12",
+  "extract second_sum_m12"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.9e-1) has no meaning",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.7e-1) has no meaning",
+  "eigen: 3 rigid-body mode(s) at 0 Hz are left out of the reported residual: at 0 Hz a relative residual (here 9.8e-1) has no meaning",
+  "mesh: hFactor 0.7 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency"
+ ],
+ "limit_pct": 0.2,
+ "targets": [
+  {
+   "id": "f_m3",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    31086,
+    129067,
+    252383
+   ],
+   "values": [
+    354.58174673449065,
+    354.5749652009166,
+    354.5734261514638
+   ],
+   "last_change_pct": -0.00043405474267066424,
+   "last_change": -0.0015390494527878218,
+   "limit_abs": null,
+   "order": 1.4973750883803085,
+   "extrapolated": 354.57124579815604,
+   "pass": true
+  },
+  {
+   "id": "f_m6",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    31086,
+    129067,
+    252383
+   ],
+   "values": [
+    330.266450888974,
+    330.2414688134838,
+    330.2394155616392
+   ],
+   "last_change_pct": -0.0006217425848942248,
+   "last_change": -0.002053251844586157,
+   "limit_abs": null,
+   "order": 3.2181993239091753,
+   "extrapolated": 330.23846118819984,
+   "pass": true
+  },
+  {
+   "id": "f_m12",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.7
+   ],
+   "unknowns": [
+    31086,
+    129067,
+    252383
+   ],
+   "values": [
+    385.028213888999,
+    385.01592210580895,
+    385.0146983084113
+   ],
+   "last_change_pct": -0.0003178563086292385,
+   "last_change": -0.0012237973976425565,
+   "limit_abs": null,
+   "order": 2.902439885815307,
+   "extrapolated": 385.01402431726007,
+   "pass": true
+  }
+ ]
+}

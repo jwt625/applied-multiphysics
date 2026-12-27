@@ -1,0 +1,188 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-063",
+  "sims": [
+    "aln-plate-resonator-six-fingers"
+  ],
+  "title": "Aluminium nitride plate resonator with six fingers: measured series resonance against the bare margin",
+  "citation": "H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022), doi 10.3390/mi13050779",
+  "doi": "10.3390/mi13050779",
+  "run": {
+    "date": "2026-12-27T00:24:29-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-063",
+    "harness": "@amp/eval@0.0.0+5b59c0b"
+  },
+  "targets": [
+    {
+      "id": "f_m3",
+      "label": "Series resonance, margin 3 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {
+        "margin": 3
+      },
+      "study": "all",
+      "unit": "MHz",
+      "measured": 374.8,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 354.5749652009166,
+      "error_rel": -0.05396220597407524,
+      "limit": "5 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula passes (-1.72 %)."
+    },
+    {
+      "id": "f_m6",
+      "label": "Series resonance, margin 6 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {
+        "margin": 6
+      },
+      "study": "all",
+      "unit": "MHz",
+      "measured": 349.5,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 330.2414688134838,
+      "error_rel": -0.055103093523651565,
+      "limit": "5 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+5.40 %)."
+    },
+    {
+      "id": "f_m12",
+      "label": "Series resonance, margin 12 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {
+        "margin": 12
+      },
+      "study": "all",
+      "unit": "MHz",
+      "measured": 401.2,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 385.01592210580895,
+      "error_rel": -0.04033917720386599,
+      "limit": "5 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-8.18 %)."
+    },
+    {
+      "id": "ratio_m3",
+      "label": "Series resonance, margin 3 um over 12 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.934,
+      "measured_unc": 0.004,
+      "reference": "measured",
+      "simulated": 0.9209358492542377,
+      "error_rel": -0.013987313432293782,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+7.07 %)."
+    },
+    {
+      "id": "ratio_m6",
+      "label": "Series resonance, margin 6 um over 12 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.871,
+      "measured_unc": 0.004,
+      "reference": "measured",
+      "simulated": 0.8577345762929974,
+      "error_rel": -0.015230107585536815,
+      "limit": "2 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+14.81 %)."
+    },
+    {
+      "id": "ratio_w75",
+      "label": "Series resonance, fingers 7.5 um over 8.5 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.003,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.004507490260063,
+      "error_rel": 0.0015029813161147937,
+      "limit": "2 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the effect is below 1 % and the scatter between devices is not stated. The simple formula passes (-0.04 %)."
+    },
+    {
+      "id": "ratio_w100",
+      "label": "Series resonance, fingers 10 um over 8.5 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.991,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.9919680517839361,
+      "error_rel": 0.0009768433743048517,
+      "limit": "2 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the effect is below 1 % and the scatter between devices is not stated. The simple formula passes (+0.53 %)."
+    },
+    {
+      "id": "second_m3",
+      "label": "Second strongest resonance, margin 3 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {
+        "margin": 3
+      },
+      "study": "all",
+      "unit": "MHz",
+      "measured": 427.7,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 616.2252063187472,
+      "error_rel": 0.44078841786005885,
+      "limit": "5 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: which mode belongs to this small peak is not clear. The third strongest mode lies at 464 MHz."
+    },
+    {
+      "id": "second_m6",
+      "label": "Second strongest resonance, margin 6 um",
+      "sim": "aln-plate-resonator-six-fingers",
+      "params": {
+        "margin": 6
+      },
+      "study": "all",
+      "unit": "MHz",
+      "measured": 449.3,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 430.69465643998126,
+      "error_rel": -0.041409622880077344,
+      "limit": "5 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the stretch of this mode is 0.90 of that of the main one, so the two are close."
+    }
+  ],
+  "simple_formula": "A plate wave with half a wavelength per finger pitch is within the limit for one of the five graded values. It has no margin effect, so it misses both ratios.",
+  "known_issue": "Two of five graded values miss: the resonance with a margin of 3 um is 5.4 % low and that with 6 um 5.5 % low (limit 5 %). All three frequencies are 4 to 5.5 % low by nearly the same factor, while the ratios between the margins are met within 1.5 %. Cause open. The constants of the nitride film are not in the paper; three published sets change the result by -6.4 to +1.5 %, and none closes the whole gap. The mesh changes it by less than 0.001 %. Before this device was set up, the setup of another aluminium nitride resonator had been read as an example of the file format; no value was taken from it. No published value of this paper was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-27",
+      "text": "Checked against the paper again, with the measured values known: no fault found in layers, widths and electrodes. The seed layer, the sloped edge of the molybdenum and the finite finger length are left out and are far too small to explain the gap. Cause still open. The graded result is unchanged."
+    }
+  ]
+}

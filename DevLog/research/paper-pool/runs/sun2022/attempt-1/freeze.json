@@ -1,0 +1,93 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T23:31:15-08:00",
+ "setup": "DevLog/research/paper-pool/runs/sun2022/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/sun2022/setup.yaml": "aed23aa4e7afc181d9437bd9a4896cba60b05f896fa54e1f03d3971789e25ec5",
+  "DevLog/research/paper-pool/runs/blind/sun2022-aln-plate-resonator.yaml": "30949c0473a3f5234d9f46fa8fa18ea97a3d716bcfe6324616792da3b6b9b288",
+  "sims/aln-plate-resonator-six-fingers.yaml": "717091cf41981a6e9f9f5f9031ad3986dcdfa166bcb8f9b05bbb009dab9359d0",
+  "DevLog/research/paper-pool/runs/sun2022/hook.ts": "6dcc6b6e4b22c0b202d33b0764ca3a485f6380ffb04d9923ed76d6ddfc38019f",
+  "materials/aluminum.yaml": "91c37e7c089079ee08cd449df50b72464f3a847e798aaefbf4556de4354f78b3"
+ },
+ "limits": {
+  "f_m3": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "f_m6": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "f_m12": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "ratio_m3": {
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": true
+  },
+  "ratio_m6": {
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": true
+  },
+  "ratio_w75": {
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": false
+  },
+  "ratio_w100": {
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": false
+  },
+  "second_m3": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false
+  },
+  "second_m6": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "c834f0ddd6ba398ef8291f28b9c2de39fb2488f85bd5f521660b8194d40d4324",
+ "mesh_limit_pct": 0.2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "plate of nitride alone between smooth rigid faces, six half waves along 72 um (rule must find it among all modes)",
+   "unit": "MHz",
+   "exact": 456.9019291596418,
+   "simulated": 456.90193192088753,
+   "error_pct": 6.04341021670507e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

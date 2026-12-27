@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-27T00:03:40-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/hersh1979/setup.yaml": "f65407450a6bbb717553b401aea0bd003b7da33df6138cbb4b02c14cef2810a1",
+  "DevLog/research/paper-pool/runs/blind/hersh1979-clustered-hole-resonators.yaml": "38e9cbea67c7da30f88e169fac664753b9a849e00838e31fe2c79d3eee863a57",
+  "sims/clustered-hole-resonator.yaml": "046f58c07f26547d2689f72a75142241cd3a739756f00aa8ae91235e176950e3"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "Quarter of a round air volume with zero pressure on side and top",
+   "unit": "Hz",
+   "exact": 2992.4968671017227,
+   "simulated": 2992.951965798247,
+   "error_pct": 0.0152079924135462,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "Quarter of a round tube with zero pressure at one end",
+   "unit": "Hz",
+   "exact": 1430.6666666666667,
+   "simulated": 1430.7310857986565,
+   "error_pct": 0.004502735227607246,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

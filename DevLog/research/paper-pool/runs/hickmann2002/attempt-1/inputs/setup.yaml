@@ -1,0 +1,112 @@
+schema: amp-repro/1
+id: hickmann2002-acrylic-pipe-gap
+title: Stack of plastic pipes, fall of the transmitted microwave power with every row
+citation: 'J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002)'
+doi: 10.1063/1.1518162
+blind: DevLog/research/paper-pool/runs/blind/hickmann2002-acrylic-pipe-gap.yaml
+model: sims/plastic-pipe-stack-microwaves.yaml
+mesh: {levels: [2, 1, 0.5], use: 1, limit_pct: 1, converge: [decay_across, decay_along]}
+hook:
+  file: hook.ts
+  gap: 'No transmitted power for a periodic cell under a plane wave (reflection and transmission coefficients), no mean over a frequency sweep, and no quantity that compares several solves frequency by frequency.'
+targets:
+  - {id: lnT_across_6, label: 'Logarithm of the mean transmitted power, 6 rows, field across the pipes', unit: '1', study: band_across, params: {n: 6}, extract: {kind: hook}}
+  - {id: lnT_across_9, label: 'Logarithm of the mean transmitted power, 9 rows, field across the pipes', unit: '1', study: band_across, params: {n: 9}, extract: {kind: hook}}
+  - {id: lnT_across_12, label: 'Logarithm of the mean transmitted power, 12 rows, field across the pipes', unit: '1', study: band_across, params: {n: 12}, extract: {kind: hook}}
+  - {id: lnT_across_15, label: 'Logarithm of the mean transmitted power, 15 rows, field across the pipes', unit: '1', study: band_across, params: {n: 15}, extract: {kind: hook}}
+  - {id: decay_across, label: 'Rows for a fall of the power to 1/e, field across the pipes', unit: '1', extract: {kind: combine, expr: '-45/(-4.5*a - 1.5*b + 1.5*c + 4.5*d)', targets: {a: lnT_across_6, b: lnT_across_9, c: lnT_across_12, d: lnT_across_15}}, key: {target: 2, at: 'field across the pipes, 10.5 to 11.5 GHz'}, limit: {rel: 0.25}}
+  - {id: lnT_along_6, label: 'Logarithm of the mean transmitted power, 6 rows, field along the pipes', unit: '1', study: band_along, params: {n: 6}, extract: {kind: hook}}
+  - {id: lnT_along_9, label: 'Logarithm of the mean transmitted power, 9 rows, field along the pipes', unit: '1', study: band_along, params: {n: 9}, extract: {kind: hook}}
+  - {id: lnT_along_12, label: 'Logarithm of the mean transmitted power, 12 rows, field along the pipes', unit: '1', study: band_along, params: {n: 12}, extract: {kind: hook}}
+  - {id: lnT_along_15, label: 'Logarithm of the mean transmitted power, 15 rows, field along the pipes', unit: '1', study: band_along, params: {n: 15}, extract: {kind: hook}}
+  - {id: decay_along, label: 'Rows for a fall of the power to 1/e, field along the pipes', unit: '1', extract: {kind: combine, expr: '-45/(-4.5*a - 1.5*b + 1.5*c + 4.5*d)', targets: {a: lnT_along_6, b: lnT_along_9, c: lnT_along_12, d: lnT_along_15}}, key: {target: 2, at: 'field along the pipes, 10.25 to 10.75 GHz'}, limit: {rel: 0.25}}
+  - {id: sweep_across_6, label: 'Smallest transmitted power from 7 to 16 GHz, 6 rows, field across the pipes', unit: '1', study: full_across, params: {n: 6}, extract: {kind: hook}, note: report only}
+  - {id: sweep_across_9, label: 'Smallest transmitted power from 7 to 16 GHz, 9 rows, field across the pipes', unit: '1', study: full_across, params: {n: 9}, extract: {kind: hook}, note: report only}
+  - {id: sweep_across_12, label: 'Smallest transmitted power from 7 to 16 GHz, 12 rows, field across the pipes', unit: '1', study: full_across, params: {n: 12}, extract: {kind: hook}, note: report only}
+  - {id: centre_across, label: 'Centre of the range where the power falls with every added row, field across the pipes', unit: GHz, study: full_across, params: {n: 15}, extract: {kind: hook}, key: {target: 0, at: field across the pipes}, limit: {rel: 0.25}, gated: false, note: report only}
+  - {id: width_across, label: 'Width of the range where the power falls with every added row, field across the pipes', unit: GHz, study: full_across, params: {n: 15}, extract: {kind: hook}, key: {target: 1, at: field across the pipes}, limit: {rel: 0.25}, gated: false, note: report only}
+  - {id: sweep_along_6, label: 'Smallest transmitted power from 7 to 16 GHz, 6 rows, field along the pipes', unit: '1', study: full_along, params: {n: 6}, extract: {kind: hook}, note: report only}
+  - {id: sweep_along_9, label: 'Smallest transmitted power from 7 to 16 GHz, 9 rows, field along the pipes', unit: '1', study: full_along, params: {n: 9}, extract: {kind: hook}, note: report only}
+  - {id: sweep_along_12, label: 'Smallest transmitted power from 7 to 16 GHz, 12 rows, field along the pipes', unit: '1', study: full_along, params: {n: 12}, extract: {kind: hook}, note: report only}
+  - {id: centre_along, label: 'Centre of the range where the power falls with every added row, field along the pipes', unit: GHz, study: full_along, params: {n: 15}, extract: {kind: hook}, key: {target: 0, at: field along the pipes}, limit: {rel: 0.25}, gated: false, note: report only}
+  - {id: width_along, label: 'Width of the range where the power falls with every added row, field along the pipes', unit: GHz, study: full_along, params: {n: 15}, extract: {kind: hook}, key: {target: 1, at: field along the pipes}, limit: {rel: 0.25}, gated: false, note: report only}
+known:
+  - id: lnT_along plain plate of the plastic, 20 mm thick, at 11 GHz (Airy)
+    unit: '1'
+    model:
+      schema: amp-spec/0
+      id: plain-plate
+      title: Plain plate
+      params: {per: {value: 12.7, unit: mm}, n: {value: 1}, dy: {value: 11, unit: mm}, d_air: {value: 35, unit: mm}, d_pml: {value: 25, unit: mm}, th: {value: 20, unit: mm}, eps: {value: 2.59}}
+      geometry:
+        dim: 2
+        features:
+          - {id: pt, type: rect, settings: {size: [per, d_pml], center: [per/2, d_air + d_pml/2]}}
+          - {id: at, type: rect, settings: {size: [per, d_air - th/2], center: [per/2, (d_air + th/2)/2]}}
+          - {id: pl, type: rect, settings: {size: [per, th], center: [per/2, 0 mm]}}
+          - {id: ab, type: rect, settings: {size: [per, d_air - th/2], center: [per/2, -(d_air + th/2)/2]}}
+          - {id: pb, type: rect, settings: {size: [per, d_pml], center: [per/2, -d_air - d_pml/2]}}
+      materials:
+        - {id: v, override: {eps_r: 1, mu_r: 1}, select: ['dom:pt', 'dom:at', 'dom:ab', 'dom:pb']}
+        - {id: ac, override: {eps_r: eps, mu_r: 1}, select: ['dom:pl']}
+      physics:
+        - id: w
+          type: emw-2d
+          select: ['dom:pt', 'dom:at', 'dom:pl', 'dom:ab', 'dom:pb']
+          settings: {polarization: TM}
+          bcs:
+            - {id: absorb, type: pml, select: ['dom:pt', 'dom:pb'], settings: {R0: 1.0e-10, order: 2}}
+            - {id: inc, type: plane-wave, select: ['dom:at', 'dom:ab'], settings: {direction: -pi/2, amplitude: {value: 1, unit: V/m}}}
+            - {id: cell, type: periodic, select: ['bnd:pt.left', 'bnd:at.left', 'bnd:pl.left', 'bnd:ab.left', 'bnd:pb.left', 'bnd:pt.right', 'bnd:at.right', 'bnd:pl.right', 'bnd:ab.right', 'bnd:pb.right']}
+      mesh: {size: {hmax: 1.6 mm}}
+      studies: [{id: s, type: frequency, physics: [w], settings: {values: [11 GHz]}}]
+    study: s
+    extract: {kind: hook}
+    exact: '-log(1 + 0.25*(sqrt(eps) - 1/sqrt(eps))^2*sin(2*pi*11e9[Hz]/299792458[m/s]*sqrt(eps)*th)^2)'
+    limit: {abs: 0.001}
+  - id: lnT_across plain plate of the plastic, 20 mm thick, at 11 GHz (Airy)
+    unit: '1'
+    model:
+      schema: amp-spec/0
+      id: plain-plate
+      title: Plain plate
+      params: {per: {value: 12.7, unit: mm}, n: {value: 1}, dy: {value: 11, unit: mm}, d_air: {value: 35, unit: mm}, d_pml: {value: 25, unit: mm}, th: {value: 20, unit: mm}, eps: {value: 2.59}}
+      geometry:
+        dim: 2
+        features:
+          - {id: pt, type: rect, settings: {size: [per, d_pml], center: [per/2, d_air + d_pml/2]}}
+          - {id: at, type: rect, settings: {size: [per, d_air - th/2], center: [per/2, (d_air + th/2)/2]}}
+          - {id: pl, type: rect, settings: {size: [per, th], center: [per/2, 0 mm]}}
+          - {id: ab, type: rect, settings: {size: [per, d_air - th/2], center: [per/2, -(d_air + th/2)/2]}}
+          - {id: pb, type: rect, settings: {size: [per, d_pml], center: [per/2, -d_air - d_pml/2]}}
+      materials:
+        - {id: v, override: {eps_r: 1, mu_r: 1}, select: ['dom:pt', 'dom:at', 'dom:ab', 'dom:pb']}
+        - {id: ac, override: {eps_r: eps, mu_r: 1}, select: ['dom:pl']}
+      physics:
+        - id: w
+          type: emw-2d
+          select: ['dom:pt', 'dom:at', 'dom:pl', 'dom:ab', 'dom:pb']
+          settings: {polarization: TE}
+          bcs:
+            - {id: absorb, type: pml, select: ['dom:pt', 'dom:pb'], settings: {R0: 1.0e-10, order: 2}}
+            - {id: inc, type: plane-wave, select: ['dom:at', 'dom:ab'], settings: {direction: -pi/2, amplitude: {value: 1, unit: A/m}}}
+            - {id: cell, type: periodic, select: ['bnd:pt.left', 'bnd:at.left', 'bnd:pl.left', 'bnd:ab.left', 'bnd:pb.left', 'bnd:pt.right', 'bnd:at.right', 'bnd:pl.right', 'bnd:ab.right', 'bnd:pb.right']}
+      mesh: {size: {hmax: 1.6 mm}}
+      studies: [{id: s, type: frequency, physics: [w], settings: {values: [11 GHz]}}]
+    study: s
+    extract: {kind: hook}
+    exact: '-log(1 + 0.25*(sqrt(eps) - 1/sqrt(eps))^2*sin(2*pi*11e9[Hz]/299792458[m/s]*sqrt(eps)*th)^2)'
+    limit: {abs: 0.001}
+vary:
+  targets: [decay_across, decay_along]
+  level: 1
+  changes:
+    - {param: d_out, values: [12.5, 12.65]}
+    - {id: 'wave along the rows of touching pipes (a layer is then one row across the beam, 6.35 mm apart)', params: {per: 'a*sqrt(3)', dy: a/2}}
+    - {id: 'absorbing layers 40 mm away and 40 mm thick', params: {d_air: 40, d_pml: 40}}
+simple_formula: The blind file asks for none and none was made.
+assumptions:
+  - Direction of the wave, pipe diameter on the grid, permittivity without loss and the four stacks as fixed in the blind file; mean of the power over the band at steps of 0.05 GHz for each stack, then a straight line through the logarithms at 6, 9, 12 and 15 rows.
+  - Centre and width of the stop band are reported only; their limit in the table has no meaning for the result.
+  - No sourced loss tangent of the plastic was at hand, so loss was not varied.
+  - No published value of this paper was remembered; the averaging bands in the blind file show roughly where the band lies.

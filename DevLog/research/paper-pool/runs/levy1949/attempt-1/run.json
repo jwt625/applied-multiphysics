@@ -1,0 +1,67 @@
+{
+ "finished_at": "2026-12-26T23:43:14-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 3.9,
+ "peak_mb": 1011,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 336175 unknowns. solver: amg-pcg in the study settings usually needs less"
+ ],
+ "level": 0.5,
+ "values": {
+  "axis_m6": {
+   "value": 0.002278838817022392
+  },
+  "axis_m3p8": {
+   "value": 0.001191315244508087
+  },
+  "axis_m2p25": {
+   "value": 0
+  },
+  "axis_2p25": {
+   "value": 0
+  },
+  "axis_3p8": {
+   "value": -0.0004734667659537719
+  },
+  "axis_6": {
+   "value": -0.0006945662396406964
+  },
+  "across_3p8": {
+   "value": 0.00021626658553927522
+  },
+  "across_6": {
+   "value": 0.0004124369556258674
+  },
+  "across_7p5": {
+   "value": 0.0005127054368285258
+  },
+  "below_m7p5": {
+   "value": 0.0010043406958871342
+  },
+  "below_m3p95": {
+   "value": 0.0013663837827627022
+  },
+  "below_0": {
+   "value": 0.0015790918715932539
+  },
+  "below_4p07": {
+   "value": 0.001354786204885043
+  },
+  "below_7p5": {
+   "value": 0.0010043406958871342
+  },
+  "balance": {
+   "value": 0.9999998697207604
+  }
+ },
+ "residual_max": null
+}

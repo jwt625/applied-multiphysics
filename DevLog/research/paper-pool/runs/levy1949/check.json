@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-26T23:43:10-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/levy1949/setup.yaml": "90f8064537c5a77d52b272ea16e92a42b069da0b27e46fc38649c59ea94f0b31",
+  "DevLog/research/paper-pool/runs/blind/levy1949-pin-loaded-hole.yaml": "cf4de913041263715066835f5d0e9acbe0a38507713df0056ff44c005abc190f",
+  "sims/pin-loaded-reinforced-hole.yaml": "b992b3f65eb4d48dd57b8b539a8be9be7ce0749d8efeeb9abd8ab5a4cf022a90"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "plain pull of the composite strip (whole edge moved, no hole), strain at 10000 lb",
+   "unit": "1",
+   "exact": 0.0011490818835370473,
+   "simulated": 0.0011490818835370204,
+   "error_pct": -2.3425705819590803e-12,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

@@ -1,0 +1,106 @@
+{
+ "finished_at": "2026-12-26T23:50:02-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 16,
+ "solve_seconds": 261.1,
+ "peak_mb": 1007,
+ "hook_used": [
+  "extract lnT_across_6",
+  "extract lnT_across_9",
+  "extract lnT_across_12",
+  "extract lnT_across_15",
+  "extract lnT_along_6",
+  "extract lnT_along_9",
+  "extract lnT_along_12",
+  "extract lnT_along_15",
+  "extract sweep_across_6",
+  "extract sweep_across_9",
+  "extract sweep_across_12",
+  "extract centre_across",
+  "extract width_across",
+  "extract sweep_along_6",
+  "extract sweep_along_9",
+  "extract sweep_along_12",
+  "extract centre_along",
+  "extract width_along"
+ ],
+ "notes": [
+  "materials: library values evaluated at lambda = c0 / f for each of the 21 frequencies",
+  "periodic cell: Bloch wave vector (1.34750e-14, -220.064) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU",
+  "scattering width: not computed in a periodic cell",
+  "materials: library values evaluated at lambda = c0 / f for each of the 11 frequencies",
+  "periodic cell: Bloch wave vector (1.31542e-14, -214.824) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU",
+  "materials: library values evaluated at lambda = c0 / f for each of the 181 frequencies",
+  "periodic cell: Bloch wave vector (8.98334e-15, -146.709) 1/m at the first frequency (from the plane wave); reduced system solved by an envelope LU"
+ ],
+ "level": 1,
+ "values": {
+  "lnT_across_6": {
+   "value": -1.3381466776025916
+  },
+  "lnT_across_9": {
+   "value": -2.4055063517271864
+  },
+  "lnT_across_12": {
+   "value": -3.4432659178279503
+  },
+  "lnT_across_15": {
+   "value": -4.403442680291981
+  },
+  "lnT_along_6": {
+   "value": -0.7365491246628917
+  },
+  "lnT_along_9": {
+   "value": -1.4338725446588898
+  },
+  "lnT_along_12": {
+   "value": -2.201044118373868
+  },
+  "lnT_along_15": {
+   "value": -2.98871378865258
+  },
+  "sweep_across_6": {
+   "value": 0.17983069813561534
+  },
+  "sweep_across_9": {
+   "value": 0.04730827370420017
+  },
+  "sweep_across_12": {
+   "value": 0.011582314506092782
+  },
+  "centre_across": {
+   "value": 11.275
+  },
+  "width_across": {
+   "value": 1.85
+  },
+  "sweep_along_6": {
+   "value": 0.39126311355876986
+  },
+  "sweep_along_9": {
+   "value": 0.1786402426958462
+  },
+  "sweep_along_12": {
+   "value": 0.07419846090000778
+  },
+  "centre_along": {
+   "value": 10.675
+  },
+  "width_along": {
+   "value": 1.25
+  },
+  "decay_across": {
+   "value": 2.9315060717670143
+  },
+  "decay_along": {
+   "value": 3.9874180661128897
+  }
+ },
+ "residual_max": 3.9913011627576597e-13
+}

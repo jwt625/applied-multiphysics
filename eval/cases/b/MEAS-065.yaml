@@ -1,0 +1,178 @@
+# Eight sound absorbers made of plates with a central hole and thin air gaps: first absorption peak, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-065
+class: b
+title: "Stack of perforated plates with thin air gaps: measured first absorption peak of eight samples"
+status: unvalidated
+untestable_reason: null
+physics: [acoustics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585
+  doi: 10.1016/j.jsv.2020.115585
+  open_access: true
+  open_copy: {url: https://doi.org/10.1016/j.jsv.2020.115585, licence: CC BY 4.0}
+  note: Measured in an impedance tube at low sound level.
+geometry:
+  kind: analytic
+  spec: {hole_radius_mm: 4, gap_radius_mm: 50, samples_length_plate_gap_mm: [[31, 1, 1], [30, 1, 3], [35, 1, 6], [60, 1, 1], [58, 1, 3], [63, 1, 6], [33, 3, 1], [60, 3, 1]], layers: [16, 8, 5, 30, 15, 9, 8, 15], note: "Table 2; the number of layers is length over plate plus gap, rounded"}
+  symmetry: axisymmetric
+materials:
+  air:
+    c_m_s: 343.36
+    rho_kg_m3: 1.2046
+    source: 20 degC, library
+bcs: [{selection: "plates, back and tube wall", type: hard wall}, {selection: "tube, 50 mm in front", type: zero pressure}]
+initial: null
+study: {type: eigen}
+spec: {sim: sims/pancake-absorber-stack.yaml, params: &a1 {L: 30, tp: 1, n: 8}}
+references:
+  - id: f_31_1_1
+    metric_id: f_31_1_1
+    quantity: Lowest resonance, stack 31 mm, plates 1 mm, gaps 1 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 262
+    unit: Hz
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (+21.14 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 31, tp: 1, n: 16}}
+  - id: f_30_1_3
+    metric_id: f_30_1_3
+    quantity: Lowest resonance, stack 30 mm, plates 1 mm, gaps 3 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 229
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: With gaps of the nominal 3 mm the stack is 32 mm long and the model gives 233.6 Hz (+2.0 %). The simple formula misses (+16.59 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: *a1}
+  - id: f_35_1_6
+    metric_id: f_35_1_6
+    quantity: Lowest resonance, stack 35 mm, plates 1 mm, gaps 6 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 222
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula passes too (-4.59 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 35, tp: 1, n: 5}}
+  - id: f_60_1_1
+    metric_id: f_60_1_1
+    quantity: Lowest resonance, stack 60 mm, plates 1 mm, gaps 1 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 146
+    unit: Hz
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (+10.51 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 60, tp: 1, n: 30}}
+  - id: f_58_1_3
+    metric_id: f_58_1_3
+    quantity: Lowest resonance, stack 58 mm, plates 1 mm, gaps 3 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 135
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The table gives 135 Hz, the text of the paper 131 Hz. The simple formula passes too (+1.75 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 58, tp: 1, n: 15}}
+  - id: f_63_1_6
+    metric_id: f_63_1_6
+    quantity: Lowest resonance, stack 63 mm, plates 1 mm, gaps 6 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 134
+    unit: Hz
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-12.18 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 63, tp: 1, n: 9}}
+  - id: f_33_3_1
+    metric_id: f_33_3_1
+    quantity: Lowest resonance, stack 33 mm, plates 3 mm, gaps 1 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 337
+    unit: Hz
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (+17.25 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 33, tp: 3, n: 8}}
+  - id: f_60_3_1
+    metric_id: f_60_3_1
+    quantity: Lowest resonance, stack 60 mm, plates 3 mm, gaps 1 mm
+    definition: first peak of the absorbed sound at low level; here the lowest resonance with zero pressure 50 mm in front
+    value: 185
+    unit: Hz
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585", locator: "Table 2, measured column", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (+22.56 %).
+    spec: {sim: sims/pancake-absorber-stack.yaml, params: {L: 60, tp: 3, n: 15}}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the frequencies by 0.05 % or less.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY 4.0
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: order and number of layers
+    assumption: plate first, gap last; one more plate at the back raises the frequency by 1 to 23 %
+  - input: gap thickness
+    assumption: equal gaps that fill the printed length
+  - input: width of the spacer rings
+    assumption: not stated; the gaps are taken as open to the full radius of 50 mm
+assumptions:
+  - No friction and no heat loss in the air; both would lower the frequency.
+  - A tube piece of 25 mm instead of 50 mm changes the result by +0.3 to +0.7 %, 100 mm by -0.5 to -1.2 %.
+notes:
+  - A closed tube and a single thin gap agree with the exact frequencies within 0.0001 %.
+  - Solved twice before the measured values were opened, because a check of the pressure shape had read the wrong mode; the graded values are the same in both.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A quarter wave in a channel whose air is made softer by the gaps is within the limit for two of eight values.
+  known_issue: "Two of eight graded values miss: the 30 mm stack with 3 mm gaps (247 against 229 Hz, +8.0 %, limit 6 %) and the 60 mm stack with 3 mm plates and 1 mm gaps (208 against 185 Hz, +12.6 %, limit 8 %). Cause open. The number of layers is not stated: eight plates and gaps fill 30 mm only with gaps of 2.75 mm, and with the nominal 3 mm the model gives 234 Hz; for the 60 mm stack nominal gaps change nothing. Friction of the air in the narrow gaps is left out. An estimate made after the comparison (not blind, not a simulation) says it would lower the frequencies by 2 to 6 %. That alone would bring both misses inside only with the stack as modelled; with a plate at both ends, as the paper draws it, the frequencies rise and both still miss. Height and width of the peaks are not tested either. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, checked against the drawing of the paper: it shows a plate at both ends of the stack, while this model ends with an air gap at the rigid back. With one more plate at the back both misses get larger, so this does not explain them. The paper does not give the width of the spacer rings between the plates. The model has none; a real ring makes the open gap smaller and raises the frequencies further, so the agreement would get worse. The cause of the misses stays open. The graded result and this model are unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

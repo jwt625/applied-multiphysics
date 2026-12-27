@@ -65,6 +65,21 @@
    "solveMs": 207,
    "resultView": "default result view of the workbench"
   },
+  "aln-plate-resonator-six-fingers": {
+   "hash": "46e0bf845003e0bb5171e78bbbedd727847477ec1c9d064e0d589534ae9a10e2",
+   "materials": "562b64f51cf6eb665b72101476367fabc94600fe31d2dfb2b1c0bf2d88074044",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "aln-plate-resonator-six-fingers-geom.webp",
+    "mesh": "aln-plate-resonator-six-fingers-mesh.webp",
+    "result": "aln-plate-resonator-six-fingers-result.webp"
+   },
+   "status": "solved",
+   "cells": 26755,
+   "solveMs": 2519,
+   "resultView": "default result view of the workbench"
+  },
   "aln-stack-overtones": {
    "hash": "0a27a4656a02a2b4005cc32606f038d567d7ac9c4d7aab9ca0441dfe098c4888",
    "materials": "",
@@ -274,6 +289,21 @@
    "cells": 39568,
    "solveMs": 1755,
    "resultView": "1D plot warp_line (spec)"
+  },
+  "clustered-hole-resonator": {
+   "hash": "2fc160925e7c7196e59d3074458a08d7923b7d25f25d070b887f012f727b3fdd",
+   "materials": "",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "clustered-hole-resonator-geom.webp",
+    "mesh": "clustered-hole-resonator-mesh.webp",
+    "result": "clustered-hole-resonator-result.webp"
+   },
+   "status": "solved",
+   "cells": 29130,
+   "solveMs": 3851,
+   "resultView": "plot p_mode (first 3D plot group)"
   },
   "coax-line": {
    "hash": "b3f9dd376d54291016c7f053a876d5688eafa4a2db2467e5b233aa9ed4ecaffe",
@@ -1250,6 +1280,21 @@
    "solveMs": 266,
    "resultView": "default result view of the workbench"
   },
+  "pancake-absorber-stack": {
+   "hash": "07a1561cf09c4af11da20aa2119dcb94c7f3fcefdd201d5614ea3c559af9e74a",
+   "materials": "",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "pancake-absorber-stack-geom.webp",
+    "mesh": "pancake-absorber-stack-mesh.webp",
+    "result": "pancake-absorber-stack-result.webp"
+   },
+   "status": "solved",
+   "cells": 3826,
+   "solveMs": 383,
+   "resultView": "default result view of the workbench"
+  },
   "pec-post-scattering": {
    "hash": "f77dcc933d27ded0fd7b4892a94532c12dd8c3fa250d3d6251ace68adedabd08",
    "materials": "",
@@ -1264,6 +1309,21 @@
    "cells": 11028,
    "solveMs": 955,
    "resultView": "default plot"
+  },
+  "perforated-column-plate": {
+   "hash": "8bcb6f2ba5dd93c79beb7bd5cb776f668da08af22a36fe14dac0d0108c4bcb79",
+   "materials": "",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "perforated-column-plate-geom.webp",
+    "mesh": "perforated-column-plate-mesh.webp",
+    "result": "perforated-column-plate-result.webp"
+   },
+   "status": "solved",
+   "cells": 10155,
+   "solveMs": 643,
+   "resultView": "default result view of the workbench"
   },
   "phc-point-defect": {
    "hash": "553d1266627f61c4993d4c47ff029d755bfe13637b156982cd00f898254c4329",
@@ -1340,6 +1400,36 @@
    "solveMs": 12505,
    "resultView": "default result view of the workbench"
   },
+  "pin-loaded-reinforced-hole": {
+   "hash": "9d4f1c7e29538c06c321cf4c237e00019a9e8fa7fa9f5b2931c9d293e3c03240",
+   "materials": "",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "pin-loaded-reinforced-hole-geom.webp",
+    "mesh": "pin-loaded-reinforced-hole-mesh.webp",
+    "result": "pin-loaded-reinforced-hole-result.webp"
+   },
+   "status": "solved",
+   "cells": 20971,
+   "solveMs": 959,
+   "resultView": "default result view of the workbench"
+  },
+  "plastic-pipe-stack-microwaves": {
+   "hash": "d40500c057bccc698ce1223036a89808951a352889fdf7a4678db7780eca1d69",
+   "materials": "",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "plastic-pipe-stack-microwaves-geom.webp",
+    "mesh": "plastic-pipe-stack-microwaves-mesh.webp",
+    "result": "plastic-pipe-stack-microwaves-result.webp"
+   },
+   "status": "solved",
+   "cells": 5952,
+   "solveMs": 992,
+   "resultView": "default result view of the workbench"
+  },
   "poisson-square": {
    "hash": "d2289884e0ea99f3de5551ffd5bb645d9d373375a825974427c7e3a60ec59b2e",
    "materials": "",
@@ -1414,6 +1504,21 @@
    "cells": 5148,
    "solveMs": 6605,
    "resultView": "plot shape (first 3D plot group)"
+  },
+  "railway-wheel-hot-rim": {
+   "hash": "9abe80366c87c07fdd7042697335eac4fbdba0017dcb912639fe9c29011ab5d3",
+   "materials": "",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "railway-wheel-hot-rim-geom.webp",
+    "mesh": "railway-wheel-hot-rim-mesh.webp",
+    "result": "railway-wheel-hot-rim-result.webp"
+   },
+   "status": "solved",
+   "cells": 6501,
+   "solveMs": 596,
+   "resultView": "default result view of the workbench"
   },
   "ring-resonator-bus": {
    "hash": "877ee97b84a14ee13a0b04850718723081bc250b08f6a18c15cee09b61810ff1",

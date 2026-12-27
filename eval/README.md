@@ -143,7 +143,7 @@ How a target is judged:
 ```sh
 node packages/eval/src/cli.ts --case MEAS-013                    # run and judge one case
 node packages/eval/scripts/measured-record.ts --case MEAS-013    # the same run, and write eval/measured/MEAS-013.json
-node packages/eval/scripts/measured-record.ts --all              # every measured case, one after the other
+node packages/eval/scripts/measured-record.ts --all              # every measured case, one after the other in one process; MEAS-069 alone needs 2.4 GB, so run it by itself with --case
 ```
 
 - The record (`amp-measured/0`) holds, per target, the model, parameters and study, the measured and simulated values, the limit and the verdict. It is generated: change the case and run again, never edit it. A run with an error writes nothing.

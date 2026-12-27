@@ -1,0 +1,193 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-065",
+  "sims": [
+    "pancake-absorber-stack"
+  ],
+  "title": "Stack of perforated plates with thin air gaps: measured first absorption peak of eight samples",
+  "citation": "D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585",
+  "doi": "10.1016/j.jsv.2020.115585",
+  "run": {
+    "date": "2026-12-27T00:25:56-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-065",
+    "harness": "@amp/eval@0.0.0+5b59c0b"
+  },
+  "targets": [
+    {
+      "id": "f_31_1_1",
+      "label": "Lowest resonance, stack 31 mm, plates 1 mm, gaps 1 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 31,
+        "tp": 1,
+        "n": 16
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 262,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 278.57094123322577,
+      "error_rel": 0.06324786730238842,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+21.14 %)."
+    },
+    {
+      "id": "f_30_1_3",
+      "label": "Lowest resonance, stack 30 mm, plates 1 mm, gaps 3 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 30,
+        "tp": 1,
+        "n": 8
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 229,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 247.41651506586516,
+      "error_rel": 0.08042146316971684,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "With gaps of the nominal 3 mm the stack is 32 mm long and the model gives 233.6 Hz (+2.0 %). The simple formula misses (+16.59 %)."
+    },
+    {
+      "id": "f_35_1_6",
+      "label": "Lowest resonance, stack 35 mm, plates 1 mm, gaps 6 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 35,
+        "tp": 1,
+        "n": 5
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 222,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 221.00380441379528,
+      "error_rel": -0.004487367505426669,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-4.59 %)."
+    },
+    {
+      "id": "f_60_1_1",
+      "label": "Lowest resonance, stack 60 mm, plates 1 mm, gaps 1 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 60,
+        "tp": 1,
+        "n": 30
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 146,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 153.25799511254502,
+      "error_rel": 0.04971229529140423,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+10.51 %)."
+    },
+    {
+      "id": "f_58_1_3",
+      "label": "Lowest resonance, stack 58 mm, plates 1 mm, gaps 3 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 58,
+        "tp": 1,
+        "n": 15
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 135,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 138.5042356108166,
+      "error_rel": 0.025957300820863758,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The table gives 135 Hz, the text of the paper 131 Hz. The simple formula passes too (+1.75 %)."
+    },
+    {
+      "id": "f_63_1_6",
+      "label": "Lowest resonance, stack 63 mm, plates 1 mm, gaps 6 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 63,
+        "tp": 1,
+        "n": 9
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 134,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 132.4295304015496,
+      "error_rel": -0.011719922376495426,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-12.18 %)."
+    },
+    {
+      "id": "f_33_3_1",
+      "label": "Lowest resonance, stack 33 mm, plates 3 mm, gaps 1 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 33,
+        "tp": 3,
+        "n": 8
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 337,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 333.3105485156576,
+      "error_rel": -0.010947927253241499,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+17.25 %)."
+    },
+    {
+      "id": "f_60_3_1",
+      "label": "Lowest resonance, stack 60 mm, plates 3 mm, gaps 1 mm",
+      "sim": "pancake-absorber-stack",
+      "params": {
+        "L": 60,
+        "tp": 3,
+        "n": 15
+      },
+      "study": null,
+      "unit": "Hz",
+      "measured": 185,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 208.39161423921894,
+      "error_rel": 0.1264411580498321,
+      "limit": "8 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+22.56 %)."
+    }
+  ],
+  "simple_formula": "A quarter wave in a channel whose air is made softer by the gaps is within the limit for two of eight values.",
+  "known_issue": "Two of eight graded values miss: the 30 mm stack with 3 mm gaps (247 against 229 Hz, +8.0 %, limit 6 %) and the 60 mm stack with 3 mm plates and 1 mm gaps (208 against 185 Hz, +12.6 %, limit 8 %). Cause open. The number of layers is not stated: eight plates and gaps fill 30 mm only with gaps of 2.75 mm, and with the nominal 3 mm the model gives 234 Hz; for the 60 mm stack nominal gaps change nothing. Friction of the air in the narrow gaps is left out. An estimate made after the comparison (not blind, not a simulation) says it would lower the frequencies by 2 to 6 %. That alone would bring both misses inside only with the stack as modelled; with a plate at both ends, as the paper draws it, the frequencies rise and both still miss. Height and width of the peaks are not tested either. No published value of this paper was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-27",
+      "text": "Not blind, checked against the drawing of the paper: it shows a plate at both ends of the stack, while this model ends with an air gap at the rigid back. With one more plate at the back both misses get larger, so this does not explain them. The paper does not give the width of the spacer rings between the plates. The model has none; a real ring makes the open gap smaller and raises the frequencies further, so the agreement would get worse. The cause of the misses stays open. The graded result and this model are unchanged."
+    }
+  ]
+}

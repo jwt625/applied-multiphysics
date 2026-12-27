@@ -1,0 +1,103 @@
+# Sound absorber made of flat plates with a central hole, stacked with thin air gaps at the rigid end of a round tube: lowest
+# resonance. Sizes from D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, "Acoustic metamaterial for low frequency sound absorption
+# in linear and nonlinear regimes", J. Sound Vib. 485, 115585 (2020), doi 10.1016/j.jsv.2020.115585: text and Table 2 (hole radius
+# 4 mm, gap radius 50 mm, eight samples). z = 0 is the front face of the first plate, the tube lies at z < 0.
+# Assumed: first a plate, last a gap against the rigid back; all gaps of a sample equal so that the stack has the printed length;
+# number of layers = length over plate plus gap, rounded; a piece of 50 mm of the tube in front with zero pressure at its far end;
+# no friction and no heat loss; air at 20 degC. Gaps beyond the number n lie on top of the last one, so n can be 1 to 30.
+schema: amp-spec/0
+id: pancake-absorber-stack
+title: Stack of perforated plates with thin air gaps
+description: Section of the air in a stack of flat plates with a central hole. The gaps are elastic springs on the narrow channel and slow the sound down, so a short stack resonates at a low frequency.
+params:
+  n: {value: 8, range: [1, 30], description: number of plates and gaps}
+  L: {value: 30, unit: mm, description: length of the stack}
+  tp: {value: 1, unit: mm, description: plate thickness}
+  back: {value: 0, description: 1 puts one more plate at the back}
+  tc: {value: L/n - tp*(1 + back/n), description: gap thickness}
+  Ls: {value: n*(tp + tc) + back*tp, description: length of the channel}
+  r0: {value: 4, unit: mm, description: hole radius}
+  R: {value: 50, unit: mm, description: radius of gaps and tube}
+  Lt: {value: 50, unit: mm, description: modelled length of the tube}
+  c0: {value: 343.36, unit: m/s, description: speed of sound}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: tube, type: rect, settings: {size: [R, Lt], center: [R/2, -Lt/2]}}
+    - {id: channel, type: rect, settings: {size: [r0, Ls], center: [r0/2, Ls/2]}}
+    - {id: c1, type: rect, settings: {size: [R, tc], center: [R/2, 'min(1, n)*(tp + tc) - tc/2']}}
+    - {id: c2, type: rect, settings: {size: [R, tc], center: [R/2, 'min(2, n)*(tp + tc) - tc/2']}}
+    - {id: c3, type: rect, settings: {size: [R, tc], center: [R/2, 'min(3, n)*(tp + tc) - tc/2']}}
+    - {id: c4, type: rect, settings: {size: [R, tc], center: [R/2, 'min(4, n)*(tp + tc) - tc/2']}}
+    - {id: c5, type: rect, settings: {size: [R, tc], center: [R/2, 'min(5, n)*(tp + tc) - tc/2']}}
+    - {id: c6, type: rect, settings: {size: [R, tc], center: [R/2, 'min(6, n)*(tp + tc) - tc/2']}}
+    - {id: c7, type: rect, settings: {size: [R, tc], center: [R/2, 'min(7, n)*(tp + tc) - tc/2']}}
+    - {id: c8, type: rect, settings: {size: [R, tc], center: [R/2, 'min(8, n)*(tp + tc) - tc/2']}}
+    - {id: c9, type: rect, settings: {size: [R, tc], center: [R/2, 'min(9, n)*(tp + tc) - tc/2']}}
+    - {id: c10, type: rect, settings: {size: [R, tc], center: [R/2, 'min(10, n)*(tp + tc) - tc/2']}}
+    - {id: c11, type: rect, settings: {size: [R, tc], center: [R/2, 'min(11, n)*(tp + tc) - tc/2']}}
+    - {id: c12, type: rect, settings: {size: [R, tc], center: [R/2, 'min(12, n)*(tp + tc) - tc/2']}}
+    - {id: c13, type: rect, settings: {size: [R, tc], center: [R/2, 'min(13, n)*(tp + tc) - tc/2']}}
+    - {id: c14, type: rect, settings: {size: [R, tc], center: [R/2, 'min(14, n)*(tp + tc) - tc/2']}}
+    - {id: c15, type: rect, settings: {size: [R, tc], center: [R/2, 'min(15, n)*(tp + tc) - tc/2']}}
+    - {id: c16, type: rect, settings: {size: [R, tc], center: [R/2, 'min(16, n)*(tp + tc) - tc/2']}}
+    - {id: c17, type: rect, settings: {size: [R, tc], center: [R/2, 'min(17, n)*(tp + tc) - tc/2']}}
+    - {id: c18, type: rect, settings: {size: [R, tc], center: [R/2, 'min(18, n)*(tp + tc) - tc/2']}}
+    - {id: c19, type: rect, settings: {size: [R, tc], center: [R/2, 'min(19, n)*(tp + tc) - tc/2']}}
+    - {id: c20, type: rect, settings: {size: [R, tc], center: [R/2, 'min(20, n)*(tp + tc) - tc/2']}}
+    - {id: c21, type: rect, settings: {size: [R, tc], center: [R/2, 'min(21, n)*(tp + tc) - tc/2']}}
+    - {id: c22, type: rect, settings: {size: [R, tc], center: [R/2, 'min(22, n)*(tp + tc) - tc/2']}}
+    - {id: c23, type: rect, settings: {size: [R, tc], center: [R/2, 'min(23, n)*(tp + tc) - tc/2']}}
+    - {id: c24, type: rect, settings: {size: [R, tc], center: [R/2, 'min(24, n)*(tp + tc) - tc/2']}}
+    - {id: c25, type: rect, settings: {size: [R, tc], center: [R/2, 'min(25, n)*(tp + tc) - tc/2']}}
+    - {id: c26, type: rect, settings: {size: [R, tc], center: [R/2, 'min(26, n)*(tp + tc) - tc/2']}}
+    - {id: c27, type: rect, settings: {size: [R, tc], center: [R/2, 'min(27, n)*(tp + tc) - tc/2']}}
+    - {id: c28, type: rect, settings: {size: [R, tc], center: [R/2, 'min(28, n)*(tp + tc) - tc/2']}}
+    - {id: c29, type: rect, settings: {size: [R, tc], center: [R/2, 'min(29, n)*(tp + tc) - tc/2']}}
+    - {id: c30, type: rect, settings: {size: [R, tc], center: [R/2, 'min(30, n)*(tp + tc) - tc/2']}}
+    - {id: room, type: union, settings: {inputs: [channel, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30]}}
+materials:
+  - {id: air, override: {c: c0, rho: {value: 1.2046, unit: kg/m^3}}, select: ['dom:tube', 'dom:room']}
+physics:
+  - id: ac
+    type: acoustics
+    select: ['dom:tube', 'dom:room']
+    bcs:
+      - {id: far, type: pressure, select: ['bnd:tube.bottom'], settings: {p: 0 Pa}}
+mesh:
+  size: {hmax: R/10, grading: 0.3}
+  refine:
+    - {select: ['dom:room'], h: 'min(tc, r0/2)'}
+    - {select: ['bnd:channel.right'], h: 'min(tc, 1[mm])/4'}
+studies:
+  - {id: eig, type: eigen, physics: [ac], settings: {nModes: 3}}
+results:
+  datasets:
+    - {id: sol_eig, type: solution, data: eig}
+    - {id: axis, type: cutline, data: sol_eig, from: [0 mm, 0 mm], to: [0 mm, Ls], n: 121}
+  evaluations:
+    - id: ev
+      data: sol_eig
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: ac.f_0, unit: Hz, label: lowest resonance}
+        - {id: f_1, type: global, expr: ac.f_1, unit: Hz, label: second resonance}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: p_mode
+      type: plot2d
+      data: sol_eig
+      steps: 0
+      items: [{id: p_surf, type: surface, expr: ac.p, unit: Pa}]
+provenance:
+  values:
+    params.n: {basis: derived, source: 'length over plate plus gap, rounded; Brooke 2020, Table 2', date: '2026-12-26'}
+    params.L: {basis: paper_model_input, source: 'Brooke 2020, Table 2 (measured lengths 30 to 63 mm)', date: '2026-12-26'}
+    params.tp: {basis: paper_model_input, source: 'Brooke 2020, Table 2 (1 and 3 mm)', date: '2026-12-26'}
+    params.r0: {basis: paper_model_input, source: 'Brooke 2020, text', date: '2026-12-26'}
+    params.R: {basis: paper_model_input, source: 'Brooke 2020, text; only a tube diameter of 100 mm fits the sample', date: '2026-12-26'}
+    params.Lt: {basis: user, date: '2026-12-26', note: modelling choice}
+    params.c0: {basis: reference_correlation, source: 'materials/air.yaml c at 293.15 K (Lemmon 2000), straight line between 290 and 300 K', date: '2026-12-26'}
+    materials.air.override.rho: {basis: reference_correlation, source: 'materials/air.yaml rho at 293.15 K (Lemmon 2000), straight line between 290 and 300 K; it does not change the frequencies', date: '2026-12-26'}

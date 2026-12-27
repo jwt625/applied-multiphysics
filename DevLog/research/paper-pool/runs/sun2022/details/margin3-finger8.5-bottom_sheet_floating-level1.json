@@ -1,0 +1,58 @@
+{
+ "change": "bottom sheet floating",
+ "level": 1,
+ "modes_computed": 90,
+ "in_range": 37,
+ "completeness": "no mode missed (eigenvalue count)",
+ "relative_sum_is": "sum over that of the main mode",
+ "ranked": [
+  {
+   "f_MHz": 354.5749652120846,
+   "relative_sum": 1
+  },
+  {
+   "f_MHz": 616.2252063264413,
+   "relative_sum": 0.36407203145479083
+  },
+  {
+   "f_MHz": 464.29732560725296,
+   "relative_sum": 0.3130514181828338
+  },
+  {
+   "f_MHz": 578.3140197891888,
+   "relative_sum": 0.21793264308570512
+  },
+  {
+   "f_MHz": 691.5863087610593,
+   "relative_sum": 0.1411177639556573
+  },
+  {
+   "f_MHz": 799.4278203837313,
+   "relative_sum": 0.11215919192297116
+  },
+  {
+   "f_MHz": 289.51242115557955,
+   "relative_sum": 0.07184617988688793
+  },
+  {
+   "f_MHz": 234.43044828263882,
+   "relative_sum": 0.06760341260847472
+  },
+  {
+   "f_MHz": 391.99026807377805,
+   "relative_sum": 0.06157397415692832
+  },
+  {
+   "f_MHz": 501.65219220133747,
+   "relative_sum": 0.057191065219016866
+  },
+  {
+   "f_MHz": 445.1907397332893,
+   "relative_sum": 0.04076475779799049
+  },
+  {
+   "f_MHz": 339.58734270245316,
+   "relative_sum": 0.03621620687629378
+  }
+ ]
+}

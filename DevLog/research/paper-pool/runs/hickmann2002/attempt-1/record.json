@@ -1,0 +1,129 @@
+{
+ "schema": "amp-measured/0",
+ "case": "hickmann2002-acrylic-pipe-gap",
+ "sims": [
+  "plastic-pipe-stack-microwaves"
+ ],
+ "title": "Stack of plastic pipes, fall of the transmitted microwave power with every row",
+ "citation": "J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002)",
+ "doi": "10.1063/1.1518162",
+ "run": {
+  "date": "2026-12-26T23:50:02-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/hickmann2002/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+5b59c0b"
+ },
+ "targets": [
+  {
+   "id": "decay_across",
+   "label": "Rows for a fall of the power to 1/e, field across the pipes",
+   "sim": "plastic-pipe-stack-microwaves",
+   "params": {},
+   "study": null,
+   "unit": "1",
+   "measured": 5.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.9315060717670143,
+   "error_rel": -0.4362488323524973,
+   "limit": "25 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "decay_along",
+   "label": "Rows for a fall of the power to 1/e, field along the pipes",
+   "sim": "plastic-pipe-stack-microwaves",
+   "params": {},
+   "study": null,
+   "unit": "1",
+   "measured": 8.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.9874180661128897,
+   "error_rel": -0.507726164677421,
+   "limit": "25 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "centre_across",
+   "label": "Centre of the range where the power falls with every added row, field across the pipes",
+   "sim": "plastic-pipe-stack-microwaves",
+   "params": {
+    "n": 15
+   },
+   "study": "full_across",
+   "unit": "GHz",
+   "measured": 11,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 11.275,
+   "error_rel": 0.025000000000000033,
+   "limit": "25 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "width_across",
+   "label": "Width of the range where the power falls with every added row, field across the pipes",
+   "sim": "plastic-pipe-stack-microwaves",
+   "params": {
+    "n": 15
+   },
+   "study": "full_across",
+   "unit": "GHz",
+   "measured": 1.5,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.85,
+   "error_rel": 0.2333333333333334,
+   "limit": "25 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "centre_along",
+   "label": "Centre of the range where the power falls with every added row, field along the pipes",
+   "sim": "plastic-pipe-stack-microwaves",
+   "params": {
+    "n": 15
+   },
+   "study": "full_along",
+   "unit": "GHz",
+   "measured": 10.5,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 10.675,
+   "error_rel": 0.016666666666666736,
+   "limit": "25 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "width_along",
+   "label": "Width of the range where the power falls with every added row, field along the pipes",
+   "sim": "plastic-pipe-stack-microwaves",
+   "params": {
+    "n": 15
+   },
+   "study": "full_along",
+   "unit": "GHz",
+   "measured": 1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.25,
+   "error_rel": 0.25,
+   "limit": "25 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  }
+ ],
+ "simple_formula": "The blind file asks for none and none was made.",
+ "known_issue": null
+}

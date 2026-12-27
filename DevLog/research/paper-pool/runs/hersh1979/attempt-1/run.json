@@ -1,0 +1,618 @@
+{
+ "finished_at": "2026-12-27T00:10:23-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "5b59c0b",
+  "source": "2110abd9f0e2",
+  "node": "v23.7.0"
+ },
+ "solves": 21,
+ "solve_seconds": 220.9,
+ "peak_mb": 1968,
+ "hook_used": [],
+ "notes": [
+  "mesh: layer stack 'stack' (10 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 3.60 deg (below 5 deg) in a cell 915 um wide and 6.6 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 4.52 deg (below 5 deg) in a cell 915 um wide and 5.25 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 3.88 deg (below 5 deg) in a cell 13.8 mm wide and 889 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 4.11 deg (below 5 deg) in a cell 915 um wide and 5.78 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 1.58 deg (below 5 deg) in a cell 915 um wide and 15 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.84 deg (below 5 deg) in a cell 915 um wide and 28.3 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 1.29 deg (below 5 deg) in a cell 642 um wide and 7.73 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 1.80 deg (below 5 deg) in a cell 642 um wide and 5.53 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 2.82 deg (below 5 deg) in a cell 642 um wide and 3.54 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 2.50 deg (below 5 deg) in a cell 10.8 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.88 deg (below 5 deg) in a cell 13.9 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 2.33 deg (below 5 deg) in a cell 642 um wide and 4.27 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.71 deg (below 5 deg) in a cell 642 um wide and 14.1 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.32 deg (below 5 deg) in a cell 642 um wide and 31.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 1.36 deg (below 5 deg) in a cell 667 um wide and 7.73 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 1.90 deg (below 5 deg) in a cell 667 um wide and 5.53 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 2.97 deg (below 5 deg) in a cell 667 um wide and 3.54 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 2.48 deg (below 5 deg) in a cell 10.9 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.89 deg (below 5 deg) in a cell 13.9 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 2.46 deg (below 5 deg) in a cell 667 um wide and 4.27 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.75 deg (below 5 deg) in a cell 667 um wide and 14.1 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.34 deg (below 5 deg) in a cell 667 um wide and 31.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 1.29 deg (below 5 deg) in a cell 643 um wide and 7.73 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 1.81 deg (below 5 deg) in a cell 643 um wide and 5.53 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 2.83 deg (below 5 deg) in a cell 643 um wide and 3.54 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 2.50 deg (below 5 deg) in a cell 10.5 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 2.34 deg (below 5 deg) in a cell 643 um wide and 4.27 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.71 deg (below 5 deg) in a cell 643 um wide and 14.1 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.32 deg (below 5 deg) in a cell 643 um wide and 31.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.55 deg (below 5 deg) in a cell 310 um wide and 8.77 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.86 deg (below 5 deg) in a cell 310 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.55 deg (below 5 deg) in a cell 310 um wide and 3.13 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.76 deg (below 5 deg) in a cell 310 um wide and 1.29 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.65 deg (below 5 deg) in a cell 8.93 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.03 deg (below 5 deg) in a cell 13.7 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.56 deg (below 5 deg) in a cell 310 um wide and 3.11 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.38 deg (below 5 deg) in a cell 310 um wide and 12.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.14 deg (below 5 deg) in a cell 310 um wide and 33.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.56 deg (below 5 deg) in a cell 313 um wide and 8.77 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.87 deg (below 5 deg) in a cell 313 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.57 deg (below 5 deg) in a cell 313 um wide and 3.13 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.81 deg (below 5 deg) in a cell 313 um wide and 1.29 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.35 deg (below 5 deg) in a cell 9.98 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.03 deg (below 5 deg) in a cell 13.9 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.58 deg (below 5 deg) in a cell 313 um wide and 3.11 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.38 deg (below 5 deg) in a cell 313 um wide and 12.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.15 deg (below 5 deg) in a cell 313 um wide and 33.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.53 deg (below 5 deg) in a cell 292 um wide and 8.77 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.83 deg (below 5 deg) in a cell 292 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.49 deg (below 5 deg) in a cell 292 um wide and 3.13 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.61 deg (below 5 deg) in a cell 292 um wide and 1.29 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.57 deg (below 5 deg) in a cell 9.18 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.01 deg (below 5 deg) in a cell 13.9 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.50 deg (below 5 deg) in a cell 292 um wide and 3.11 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.36 deg (below 5 deg) in a cell 292 um wide and 12.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.14 deg (below 5 deg) in a cell 292 um wide and 33.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.52 deg (below 5 deg) in a cell 287 um wide and 8.77 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.81 deg (below 5 deg) in a cell 287 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.45 deg (below 5 deg) in a cell 287 um wide and 3.13 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.52 deg (below 5 deg) in a cell 287 um wide and 1.29 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.66 deg (below 5 deg) in a cell 8.89 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.04 deg (below 5 deg) in a cell 13.3 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.46 deg (below 5 deg) in a cell 287 um wide and 3.11 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.35 deg (below 5 deg) in a cell 287 um wide and 12.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.13 deg (below 5 deg) in a cell 287 um wide and 33.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.56 deg (below 5 deg) in a cell 312 um wide and 8.77 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.87 deg (below 5 deg) in a cell 312 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.57 deg (below 5 deg) in a cell 312 um wide and 3.13 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.79 deg (below 5 deg) in a cell 312 um wide and 1.29 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 2.39 deg (below 5 deg) in a cell 6.06 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 1.00 deg (below 5 deg) in a cell 13.7 mm wide and 223 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.57 deg (below 5 deg) in a cell 312 um wide and 3.11 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.38 deg (below 5 deg) in a cell 312 um wide and 12.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.15 deg (below 5 deg) in a cell 312 um wide and 33.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.35 deg (below 5 deg) in a cell 209 um wide and 9.33 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.58 deg (below 5 deg) in a cell 209 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.14 deg (below 5 deg) in a cell 209 um wide and 2.88 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.11 deg (below 5 deg) in a cell 209 um wide and 1.05 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.83 deg (below 5 deg) in a cell 10.5 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.63 deg (below 5 deg) in a cell 13.9 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.27 deg (below 5 deg) in a cell 209 um wide and 2.58 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.27 deg (below 5 deg) in a cell 209 um wide and 12.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.09 deg (below 5 deg) in a cell 209 um wide and 35 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 1.3 GB (estimate made before the solve) for the direct solver with 76445 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.33 deg (below 5 deg) in a cell 194 um wide and 9.33 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.55 deg (below 5 deg) in a cell 194 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.07 deg (below 5 deg) in a cell 194 um wide and 2.88 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 2.92 deg (below 5 deg) in a cell 194 um wide and 1.05 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.13 deg (below 5 deg) in a cell 9.07 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.68 deg (below 5 deg) in a cell 13.9 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.20 deg (below 5 deg) in a cell 194 um wide and 2.58 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.25 deg (below 5 deg) in a cell 194 um wide and 12.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.09 deg (below 5 deg) in a cell 194 um wide and 35 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 1.3 GB (estimate made before the solve) for the direct solver with 83107 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.36 deg (below 5 deg) in a cell 210 um wide and 9.33 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.59 deg (below 5 deg) in a cell 210 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.15 deg (below 5 deg) in a cell 210 um wide and 2.88 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.14 deg (below 5 deg) in a cell 210 um wide and 1.05 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.95 deg (below 5 deg) in a cell 9.92 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.69 deg (below 5 deg) in a cell 13.9 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.29 deg (below 5 deg) in a cell 210 um wide and 2.58 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.27 deg (below 5 deg) in a cell 210 um wide and 12.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.09 deg (below 5 deg) in a cell 210 um wide and 35 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 1.4 GB (estimate made before the solve) for the direct solver with 87270 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.35 deg (below 5 deg) in a cell 207 um wide and 9.33 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.57 deg (below 5 deg) in a cell 207 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.12 deg (below 5 deg) in a cell 207 um wide and 2.88 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.07 deg (below 5 deg) in a cell 207 um wide and 1.05 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.84 deg (below 5 deg) in a cell 10.7 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.67 deg (below 5 deg) in a cell 13.8 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.25 deg (below 5 deg) in a cell 207 um wide and 2.58 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.26 deg (below 5 deg) in a cell 207 um wide and 12.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.09 deg (below 5 deg) in a cell 207 um wide and 35 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 1.3 GB (estimate made before the solve) for the direct solver with 90513 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.34 deg (below 5 deg) in a cell 200 um wide and 9.33 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.57 deg (below 5 deg) in a cell 200 um wide and 5.64 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 1.12 deg (below 5 deg) in a cell 200 um wide and 2.88 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 3.05 deg (below 5 deg) in a cell 200 um wide and 1.05 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.62 deg (below 5 deg) in a cell 5.76 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.67 deg (below 5 deg) in a cell 14 mm wide and 149 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.25 deg (below 5 deg) in a cell 200 um wide and 2.58 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.26 deg (below 5 deg) in a cell 200 um wide and 12.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.09 deg (below 5 deg) in a cell 200 um wide and 35 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 1.4 GB (estimate made before the solve) for the direct solver with 91753 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.25 deg (below 5 deg) in a cell 149 um wide and 9.71 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.43 deg (below 5 deg) in a cell 149 um wide and 5.61 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 0.89 deg (below 5 deg) in a cell 149 um wide and 2.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 2.64 deg (below 5 deg) in a cell 149 um wide and 908 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.72 deg (below 5 deg) in a cell 9.12 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'pl': min dihedral angle 4.85 deg (below 5 deg) in a cell 152 um wide and 510 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.49 deg (below 5 deg) in a cell 13.6 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.07 deg (below 5 deg) in a cell 149 um wide and 2.25 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.20 deg (below 5 deg) in a cell 149 um wide and 11.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.07 deg (below 5 deg) in a cell 149 um wide and 35.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 2.4 GB (estimate made before the solve) for the direct solver with 132369 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.74 deg (below 5 deg) in a cell 9.68 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.51 deg (below 5 deg) in a cell 13.9 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.21 deg (below 5 deg) in a cell 149 um wide and 11.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 2.4 GB (estimate made before the solve) for the direct solver with 150158 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.25 deg (below 5 deg) in a cell 150 um wide and 9.71 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.43 deg (below 5 deg) in a cell 150 um wide and 5.61 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 0.90 deg (below 5 deg) in a cell 150 um wide and 2.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 2.67 deg (below 5 deg) in a cell 150 um wide and 908 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.91 deg (below 5 deg) in a cell 8.01 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.47 deg (below 5 deg) in a cell 13.9 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.08 deg (below 5 deg) in a cell 150 um wide and 2.25 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.21 deg (below 5 deg) in a cell 150 um wide and 11.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.07 deg (below 5 deg) in a cell 150 um wide and 35.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 2.3 GB (estimate made before the solve) for the direct solver with 154984 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 0.25 deg (below 5 deg) in a cell 148 um wide and 9.71 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.42 deg (below 5 deg) in a cell 148 um wide and 5.61 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 0.88 deg (below 5 deg) in a cell 148 um wide and 2.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 2.62 deg (below 5 deg) in a cell 148 um wide and 908 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 1.17 deg (below 5 deg) in a cell 6.51 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 0.49 deg (below 5 deg) in a cell 14 mm wide and 111 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 1.06 deg (below 5 deg) in a cell 148 um wide and 2.25 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.20 deg (below 5 deg) in a cell 148 um wide and 11.7 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.07 deg (below 5 deg) in a cell 148 um wide and 35.9 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "memory: about 2.1 GB (estimate made before the solve) for the direct solver with 159445 unknowns",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 1.26 deg (below 5 deg) in a cell 621 um wide and 7.73 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 1.76 deg (below 5 deg) in a cell 621 um wide and 5.53 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 2.75 deg (below 5 deg) in a cell 621 um wide and 3.54 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 2.61 deg (below 5 deg) in a cell 10.7 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 2.08 deg (below 5 deg) in a cell 13.7 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 2.28 deg (below 5 deg) in a cell 621 um wide and 4.27 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.69 deg (below 5 deg) in a cell 621 um wide and 14.1 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.31 deg (below 5 deg) in a cell 621 um wide and 31.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 1.24 deg (below 5 deg) in a cell 597 um wide and 7.73 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 1.74 deg (below 5 deg) in a cell 597 um wide and 5.53 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 2.72 deg (below 5 deg) in a cell 597 um wide and 3.54 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 3.48 deg (below 5 deg) in a cell 8.51 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o1': min dihedral angle 2.01 deg (below 5 deg) in a cell 13.7 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid, dom:rim) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 2.25 deg (below 5 deg) in a cell 597 um wide and 4.27 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.68 deg (below 5 deg) in a cell 597 um wide and 14.1 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.31 deg (below 5 deg) in a cell 597 um wide and 31.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c5': min dihedral angle 1.22 deg (below 5 deg) in a cell 589 um wide and 7.73 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 1.70 deg (below 5 deg) in a cell 589 um wide and 5.53 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 2.67 deg (below 5 deg) in a cell 589 um wide and 3.54 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 3.42 deg (below 5 deg) in a cell 8.62 mm wide and 445 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:holes, dom:mid) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'o2': min dihedral angle 2.21 deg (below 5 deg) in a cell 589 um wide and 4.27 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o3': min dihedral angle 0.67 deg (below 5 deg) in a cell 589 um wide and 14.1 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'o4': min dihedral angle 0.30 deg (below 5 deg) in a cell 589 um wide and 31.2 mm high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it"
+ ],
+ "level": 1,
+ "values": {
+  "f_1": {
+   "value": 487.3566914681228,
+   "mode": {
+    "value": 487.3566914681228,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -487.3566914681228,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_1": {
+   "value": 0.9881763590436794
+  },
+  "out_1": {
+   "value": 0.02510034956265819
+  },
+  "f_4_2": {
+   "value": 578.4599070427244,
+   "mode": {
+    "value": 578.4599070427244,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -578.4599070427244,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_4_2": {
+   "value": 0.9810390519372343
+  },
+  "out_4_2": {
+   "value": 0.0350481572248711
+  },
+  "f_4_2p5": {
+   "value": 593.1690432931647,
+   "mode": {
+    "value": 593.1690432931647,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -593.1690432931647,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_4_2p5": {
+   "value": 0.9791832495002994
+  },
+  "out_4_2p5": {
+   "value": 0.03587941224968648
+  },
+  "f_4_3": {
+   "value": 600.7063805918991,
+   "mode": {
+    "value": 600.7063805918991,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -600.7063805918991,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_4_3": {
+   "value": 0.9775435563739701
+  },
+  "out_4_3": {
+   "value": 0.035994225552682314
+  },
+  "f_16_1p5": {
+   "value": 574.1242496473649,
+   "mode": {
+    "value": 574.1242496473649,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -574.1242496473649,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_16_1p5": {
+   "value": 0.9832448129485064
+  },
+  "out_16_1p5": {
+   "value": 0.03514714872785937
+  },
+  "f_16_2p5": {
+   "value": 651.9754309354237,
+   "mode": {
+    "value": 651.9754309354237,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -651.9754309354237,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_16_2p5": {
+   "value": 0.9778951913068051
+  },
+  "out_16_2p5": {
+   "value": 0.04510020486359995
+  },
+  "f_16_3p5": {
+   "value": 691.476099568997,
+   "mode": {
+    "value": 691.476099568997,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -691.476099568997,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_16_3p5": {
+   "value": 0.9739742707055603
+  },
+  "out_16_3p5": {
+   "value": 0.05024823488982468
+  },
+  "f_16_5": {
+   "value": 723.0450086204113,
+   "mode": {
+    "value": 723.0450086204113,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -723.0450086204113,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_16_5": {
+   "value": 0.9695166422498643
+  },
+  "out_16_5": {
+   "value": 0.052896906491980394
+  },
+  "f_16_6": {
+   "value": 733.8060459402587,
+   "mode": {
+    "value": 733.8060459402587,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -733.8060459402587,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_16_6": {
+   "value": 0.9675903266767698
+  },
+  "out_16_6": {
+   "value": 0.052371431364010484
+  },
+  "f_36_1p5": {
+   "value": 589.3905237196068,
+   "mode": {
+    "value": 589.3905237196068,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -589.3905237196068,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_36_1p5": {
+   "value": 0.9824669683988311
+  },
+  "out_36_1p5": {
+   "value": 0.03693634806202449
+  },
+  "f_36_2": {
+   "value": 643.8406387703075,
+   "mode": {
+    "value": 643.8406387703075,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -643.8406387703075,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_36_2": {
+   "value": 0.9788995631626256
+  },
+  "out_36_2": {
+   "value": 0.04413504708883439
+  },
+  "f_36_2p5": {
+   "value": 680.3027968265101,
+   "mode": {
+    "value": 680.3027968265101,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -680.3027968265101,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_36_2p5": {
+   "value": 0.9758137894469138
+  },
+  "out_36_2p5": {
+   "value": 0.04975838858597496
+  },
+  "f_36_3p5": {
+   "value": 732.3004391825666,
+   "mode": {
+    "value": 732.3004391825666,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -732.3004391825666,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_36_3p5": {
+   "value": 0.9706446834035259
+  },
+  "out_36_3p5": {
+   "value": 0.05741544987214666
+  },
+  "f_36_5": {
+   "value": 774.6889131422407,
+   "mode": {
+    "value": 774.6889131422407,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -774.6889131422407,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_36_5": {
+   "value": 0.9647948520810791
+  },
+  "out_36_5": {
+   "value": 0.0624406447893505
+  },
+  "f_64_1p5": {
+   "value": 595.4664786276775,
+   "mode": {
+    "value": 595.4664786276775,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -595.4664786276775,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_64_1p5": {
+   "value": 0.9821540478359153
+  },
+  "out_64_1p5": {
+   "value": 0.03806187474734933
+  },
+  "f_64_2p5": {
+   "value": 694.2213134208049,
+   "mode": {
+    "value": 694.2213134208049,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -694.2213134208049,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_64_2p5": {
+   "value": 0.9748181695133142
+  },
+  "out_64_2p5": {
+   "value": 0.05283070445299963
+  },
+  "f_64_3p5": {
+   "value": 751.8526142040287,
+   "mode": {
+    "value": 751.8526142040287,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -751.8526142040287,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_64_3p5": {
+   "value": 0.9689206668836728
+  },
+  "out_64_3p5": {
+   "value": 0.06202548778373147
+  },
+  "f_64_5": {
+   "value": 804.3754467029745,
+   "mode": {
+    "value": 804.3754467029745,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -804.3754467029745,
+    "next": null,
+    "clear": true
+   }
+  },
+  "even_64_5": {
+   "value": 0.9621769561022337
+  },
+  "out_64_5": {
+   "value": 0.06871036259948644
+  },
+  "square_4_2": {
+   "value": 563.9518117643612,
+   "mode": {
+    "value": 563.9518117643612,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -563.9518117643612,
+    "next": null,
+    "clear": true
+   }
+  },
+  "square_4_2p5": {
+   "value": 581.5835275260091,
+   "mode": {
+    "value": 581.5835275260091,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -581.5835275260091,
+    "next": null,
+    "clear": true
+   }
+  },
+  "square_4_3": {
+   "value": 592.1150197860601,
+   "mode": {
+    "value": 592.1150197860601,
+    "unit": "Hz",
+    "numbers": [
+     0
+    ],
+    "score": -592.1150197860601,
+    "next": null,
+    "clear": true
+   }
+  },
+  "r_16_2p5": {
+   "value": 1.1355998833630108
+  },
+  "r_16_3p5": {
+   "value": 1.2044014862526906
+  },
+  "r_16_5": {
+   "value": 1.2593876831792346
+  },
+  "r_16_6": {
+   "value": 1.2781310777083055
+  },
+  "r_36_2": {
+   "value": 1.0923837640060268
+  },
+  "r_36_2p5": {
+   "value": 1.1542479382484157
+  },
+  "r_36_3p5": {
+   "value": 1.2424706704835773
+  },
+  "r_36_5": {
+   "value": 1.3143898348640344
+  },
+  "r_64_2p5": {
+   "value": 1.1658444905592664
+  },
+  "r_64_3p5": {
+   "value": 1.2626279416043056
+  },
+  "r_64_5": {
+   "value": 1.35083245753271
+  }
+ },
+ "residual_max": 2.114945118794515e-9
+}

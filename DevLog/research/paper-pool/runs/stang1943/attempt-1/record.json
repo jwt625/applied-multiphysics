@@ -1,0 +1,559 @@
+{
+ "schema": "amp-measured/0",
+ "case": "stang1943-perforated-plate-column",
+ "sims": [
+  "perforated-column-plate"
+ ],
+ "title": "Steel column plate with three elongated holes, stress on the edge of the middle hole",
+ "citation": "A. H. Stang, M. Greenspan, Perforated cover plates for steel columns: compressive properties of plates having ovaloid perforations and a width-to-thickness ratio of 53, J. Res. NBS 30, 15 (1943), RP1514",
+ "doi": "10.6028/jres.030.002",
+ "run": {
+  "date": "2026-12-26T23:41:50-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/stang1943/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+5b59c0b"
+ },
+ "targets": [
+  {
+   "id": "peak_30_2",
+   "label": "Largest edge stress over load per gross area, holes 30 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -2.16,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -2.0520020584679353,
+   "error_rel": 0.049999047005585585,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_30_2",
+   "label": "Apparent modulus over the whole length in ksi, holes 30 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 24700,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 26953.2321618303,
+   "error_rel": 0.09122397416317002,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_30_2",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 30 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 24700,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 24912.20128900321,
+   "error_rel": 0.008591145303773653,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "peak_30_4",
+   "label": "Largest edge stress over load per gross area, holes 30 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -1.97,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.8997381038812071,
+   "error_rel": 0.0356659371161385,
+   "limit": "6 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "C_30_4",
+   "label": "Stress at the middle of the straight edge over load per net area, holes 30 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -1.23,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.2465788119192653,
+   "error_rel": -0.01347870887745151,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "A_30_4",
+   "label": "Stress at the hole end over load per net area, holes 30 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 0.55,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.4047254179927083,
+   "error_rel": -0.26413560364962135,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "place_30_4",
+   "label": "Place of the largest edge stress from the start of the half circle in inches, holes 30 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 0.53,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.6597344572538566,
+   "error_rel": 0.2447819948185973,
+   "limit": "1",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_30_4",
+   "label": "Apparent modulus over the whole length in ksi, holes 30 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 26600,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 27972.643212704552,
+   "error_rel": 0.051603128297163604,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_30_4",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 30 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 762,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 26600,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 26634.905894852986,
+   "error_rel": 0.0013122516862024629,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "peak_42_2",
+   "label": "Largest edge stress over load per gross area, holes 42 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -2.37,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -2.319703465088465,
+   "error_rel": 0.021222166629339647,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_42_2",
+   "label": "Apparent modulus over the whole length in ksi, holes 42 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 25500,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 26729.215509308182,
+   "error_rel": 0.04820452977679145,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_42_2",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 42 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 25500,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 25764.981247232794,
+   "error_rel": 0.010391421460109568,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "peak_42_4",
+   "label": "Largest edge stress over load per gross area, holes 42 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -2.28,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -2.165696554336343,
+   "error_rel": 0.050133090203358203,
+   "limit": "6 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "C_42_4",
+   "label": "Stress at the middle of the straight edge over load per net area, holes 42 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -1.47,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.401893779559022,
+   "error_rel": 0.046330762204746884,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "A_42_4",
+   "label": "Stress at the hole end over load per net area, holes 42 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 1.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9514587424011662,
+   "error_rel": -0.13503750690803076,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "place_42_4",
+   "label": "Place of the largest edge stress from the start of the half circle in inches, holes 42 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 0.75,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.6950773746067418,
+   "error_rel": -0.07323016719101094,
+   "limit": "1",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_42_4",
+   "label": "Apparent modulus over the whole length in ksi, holes 42 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 26900,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 27827.77164912293,
+   "error_rel": 0.03448965238375202,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_42_4",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 42 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1066.8,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 26900,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 27212.606294874357,
+   "error_rel": 0.011621051854065298,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "peak_54_2",
+   "label": "Largest edge stress over load per gross area, holes 54 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -2.55,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -2.3591326745757772,
+   "error_rel": 0.07484993153891081,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_54_2",
+   "label": "Apparent modulus over the whole length in ksi, holes 54 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 25800,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 26689.271267296946,
+   "error_rel": 0.03446787857740102,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_54_2",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 54 in apart, 2 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 2
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 25800,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 26454.692596241304,
+   "error_rel": 0.025375682024856756,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "peak_54_4",
+   "label": "Largest edge stress over load per gross area, holes 54 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -2.39,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -2.208543171498008,
+   "error_rel": 0.07592335920585447,
+   "limit": "6 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "C_54_4",
+   "label": "Stress at the middle of the straight edge over load per net area, holes 54 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": -1.46,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.4215881569317952,
+   "error_rel": 0.026309481553564915,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "A_54_4",
+   "label": "Stress at the hole end over load per net area, holes 54 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 1.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.1410836376335007,
+   "error_rel": -0.04909696863874935,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "place_54_4",
+   "label": "Place of the largest edge stress from the start of the half circle in inches, holes 54 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 0.6,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.7068583470577035,
+   "error_rel": 0.17809724509617247,
+   "limit": "1",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Ewhole_54_4",
+   "label": "Apparent modulus over the whole length in ksi, holes 54 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 27000,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 27798.648002921975,
+   "error_rel": 0.02957955566377684,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  },
+  {
+   "id": "Espacing_54_4",
+   "label": "Apparent modulus over one hole spacing in ksi, holes 54 in apart, 4 angles",
+   "sim": "perforated-column-plate",
+   "params": {
+    "s": 1371.6,
+    "n_ang": 4
+   },
+   "study": null,
+   "unit": "1",
+   "measured": 27000,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 27649.681063844426,
+   "error_rel": 0.024062261623867622,
+   "limit": "6 %",
+   "gated": false,
+   "status": "info",
+   "note": "report only"
+  }
+ ],
+ "simple_formula": "Elliptical hole of the same length and width in a wide plate: -(1 + 2 width/length) = -2 at the side, +1 at the end, both over the mean stress; no angles, no neighbours, no finite width.",
+ "known_issue": null
+}
