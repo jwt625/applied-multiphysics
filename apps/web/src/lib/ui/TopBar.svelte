@@ -63,5 +63,5 @@
 		nav .btn { padding: 0 4px; font-size: 11px; }
 	}
 	/* mark, name and four links in 360 px */
-	@media (max-width: 370px) { .brand { font-size: 10px; } }
+	@media (max-width: 370px) { .brand { font-size: 10px; } nav .btn { padding: 0 2px; } }
 </style>
