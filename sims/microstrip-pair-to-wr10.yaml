@@ -1,0 +1,113 @@
+schema: amp-spec/0
+id: microstrip-pair-to-wr10
+title: Differential microstrip pair to WR-10 waveguide
+description: A pair of strips on a thin board feeds a WR-10 guide that stands on the board. In the guide each strip widens into a triangular probe whose long side lies on the wall; a closed cavity behind the board sends the wave the right way. One half is solved, cut between the strips.
+params:
+  f0: {value: 95 GHz, description: frequency of the single run}
+  a: {value: 2.54 mm, description: broad side of the guide}
+  b: {value: 1.27 mm, description: narrow side of the guide}
+  t_b: {value: 0.1 mm, description: thickness of the board}
+  h_c: {value: 0.1 mm, description: height of the channel over the strips outside the guide}
+  l_g: {value: 2.44 mm, description: guide from the board to port 1}
+  d_c: {value: 0.87 mm, description: end of the cavity below the strips}
+  pitch: {value: "b/5", description: strip width plus gap}
+  gap: {value: "pitch/3", description: gap between the strips}
+  w_s: {value: "pitch - gap", description: width of a strip}
+  l_p: {value: 1.5 mm, description: length of a probe along the wall}
+  x_p: {value: 0.7 mm, description: wide end of the probes from the middle of the guide}
+  x_e: {value: 3.24 mm, description: end of the board at port 2}
+  h_s: {value: 0.12 mm, description: cell size at the strips and probes}
+geometry:
+  dim: 3
+  features:
+    - {id: guide, type: rect, settings: {size: [a, "b/2"], center: [0 mm, "-b/4"]}}
+    - {id: channel, type: rect, settings: {size: ["x_e - a/2", "b/2"], center: ["(x_e + a/2)/2", "-b/4"]}}
+    - {id: strip_in, type: rect, settings: {size: ["a/2 - x_p", w_s], center: ["(a/2 + x_p)/2", "-(gap + w_s)/2"]}}
+    - {id: strip_out, type: rect, settings: {size: ["x_e - a/2", w_s], center: ["(x_e + a/2)/2", "-(gap + w_s)/2"]}}
+    - {id: tri, type: polygon, settings: {points: [["x_p - l_p", "-b/2"], [x_p, "-b/2"], [x_p, "-gap/2"]]}}
+    - {id: probe, type: union, settings: {inputs: [strip_in, tri]}}
+    - {id: inside, type: difference, settings: {base: guide, tools: [probe], keepTools: true}}
+    - {id: outside, type: difference, settings: {base: channel, tools: [strip_out], keepTools: true}}
+    - {id: g2, type: rect, settings: {size: [a, "b/2"], center: [0 mm, "-b/4"]}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-d_c"
+        layers:
+          - {id: cavity, thickness: "d_c - t_b", sketch: [g2]}
+          - {id: board, thickness: t_b, sketch: [inside, outside]}
+          - {id: low, thickness: h_c, sketch: [inside, outside]}
+          - {id: up, thickness: "l_g - h_c", sketch: [g2]}
+materials:
+  - {id: vacuum, select: ["dom:g2.cavity", "dom:strip_out.low", "dom:outside.low", "dom:probe.low", "dom:inside.low", "dom:g2.up"], override: {eps_r: {value: 1, unit: "1"}}}
+  - {id: laminate, select: ["dom:strip_out.board", "dom:outside.board", "dom:probe.board", "dom:inside.board"], override: {eps_r: {value: 4.5, unit: "1"}, sigma: {value: 0.004, unit: S/m}}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], bcs: [
+      {id: walls, type: pec, select: ["bnd:g2.cavity.bottom", "bnd:g2.bottom.cavity", "bnd:g2.bottom.up", "bnd:g2.right.cavity", "bnd:g2.right.up", "bnd:g2.top.cavity", "bnd:g2.top.up", "bnd:g2.left.cavity", "bnd:g2.left.up", "bnd:strip_out.board.bottom", "bnd:outside.board.bottom", "bnd:strip_out.low.top", "bnd:outside.low.top", "bnd:guide.bottom.board", "bnd:guide.bottom.low", "bnd:guide.top.board", "bnd:guide.top.low", "bnd:guide.left.board", "bnd:guide.left.low", "bnd:tri.e0.board", "bnd:tri.e0.low", "bnd:channel.bottom.board", "bnd:channel.bottom.low", "bnd:channel.top.board", "bnd:channel.top.low"]},
+      {id: strips, type: pec, select: ["bnd:strip_out.board.top", "bnd:probe.board.top"]},
+      {id: guide_port, type: port, select: ["bnd:g2.up.top"], settings: {mode: rectangular}},
+      {id: line_port, type: port, select: ["bnd:channel.right.board", "bnd:channel.right.low", "bnd:strip_out.right.board", "bnd:strip_out.right.low"], settings: {mode: numeric, excite: true}}]}
+mesh: {size: {hmax: 0.25 mm, grading: 0.6}, refine: [{select: ["dom:probe", "dom:strip_out"], h: h_s}]}
+studies:
+  - {id: s, type: frequency, physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 76 GHz, stop: 110 GHz, n: 18}}]}}
+  - {id: position, type: parametric, physics: [em], settings: {study: s, sweep: [{param: x_p, range: {start: 0.5 mm, stop: 0.9 mm, n: 9}}]}}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+    - {id: sol_x, type: solution, data: position}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: through, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}
+        - {id: reflection, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}
+        - {id: loss, type: global, expr: em.P_loss/em.P_in, unit: "1", label: "share lost in the board"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: through_f, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}
+        - {id: reflection_f, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}
+    - {id: ev_x, data: sol_x, items: [{id: through_x, type: global, expr: em.S12_dB, unit: "1", label: "strips to guide, dB"}, {id: reflection_x, type: global, expr: em.S22_dB, unit: "1", label: "reflection at the strips, dB"}]}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_x, from: ev_x}
+  plots:
+    - id: field
+      label: Electric field across the strips
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: Ey_mid, type: slice, expr: em.E_re.y, unit: V/m, normal: y, at: [-0.002 mm], colormap: balance}
+        - {id: Ey_board, type: slice, expr: em.E_re.y, unit: V/m, normal: z, at: [0.002 mm], colormap: balance}
+    - id: spectrum_dB
+      label: S parameters against frequency
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: position_dB
+      label: S parameters against the position of the probes
+      type: plot1d
+      items:
+        - {id: S_x, type: tablegraph, table: tbl_x}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.a: {basis: user, date: 2026-12-27, note: "standard size of WR-10"}
+    params.b: {basis: user, date: 2026-12-27, note: "standard size of WR-10"}
+    params.t_b: {basis: user, date: 2026-12-27, note: "design"}
+    params.h_c: {basis: user, date: 2026-12-27, note: "design"}
+    params.l_g: {basis: user, date: 2026-12-27, note: "modelling choice; the port is exact at any distance where other modes have died out"}
+    params.d_c: {basis: user, date: 2026-12-27, note: "design"}
+    params.l_p: {basis: user, date: 2026-12-27, note: "design"}
+    params.x_p: {basis: user, date: 2026-12-27, note: "design"}
+    params.x_e: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; at 95 GHz the reflection (amplitude) changes by 2e-3 and the transmission by 4e-4 with cells of 0.08 mm"}
+    materials.laminate.override.eps_r: {basis: user, date: 2026-12-27, note: "modelling input"}
+    materials.laminate.override.sigma: {basis: user, date: 2026-12-27, note: "modelling input"}
+assumptions:
+  - {text: "All metal is a perfect conductor without thickness; the laminate has the permittivity and conductivity typed in the model, constant over frequency", paths: [physics.em.bcs, materials]}
+  - {text: "One half is solved; the plane between the strips is an electric wall, which only the wave with opposite voltages on the strips has", paths: [physics.em.bcs]}
+missing: []
