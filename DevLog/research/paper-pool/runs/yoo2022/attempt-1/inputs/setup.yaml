@@ -1,0 +1,68 @@
+schema: amp-repro/1
+id: yoo2022-pn-junction-capacitance-resistance
+title: Junction in a silicon rib modulator, capacitance against reverse bias and series resistance
+citation: S. Yoo et al., Opt. Express 30(23), 41980 (2022)
+doi: 10.1364/oe.474256
+blind: DevLog/research/paper-pool/runs/blind/yoo2022-pn-junction-capacitance-resistance.yaml
+model: sims/silicon-rib-junction-capacitance.yaml
+study: s
+hook: {file: hook.ts, gap: 'no extraction integrates carriers along a line; the hook reads the edge of the depleted zone at half height from the electrons (report only, checks the edge used for the resistance)'}
+mesh: {levels: [2, 1, 0.5], limit_pct: 2, converge: [C0, C1, C2, C3, R0, R3, xn1]}
+targets:
+  - {id: C0, label: 'Capacitance at 0 V reverse bias', unit: nF/m, params: {Vr: 0}, extract: {kind: scalar, name: C_cathode}, key: {target: 0, at: 0}, limit: {rel: 0.2}, simple: '11.665*8.8541878128e-12[F/m]*h/sqrt(2*11.665*8.8541878128e-12[F/m]*(0.025852[V]*log(Na*Nd/(1.00e10[1/cm^3])^2) + Vr - 2*0.025852[V])/1.602176634e-19[C]*(1/Na + 1/Nd))'}
+  - {id: C1, label: 'Capacitance at 1 V reverse bias', unit: nF/m, params: {Vr: 1}, extract: {kind: scalar, name: C_cathode}, key: {target: 0, at: 1}, limit: {rel: 0.2}, simple: '11.665*8.8541878128e-12[F/m]*h/sqrt(2*11.665*8.8541878128e-12[F/m]*(0.025852[V]*log(Na*Nd/(1.00e10[1/cm^3])^2) + Vr - 2*0.025852[V])/1.602176634e-19[C]*(1/Na + 1/Nd))'}
+  - {id: C2, label: 'Capacitance at 2 V reverse bias', unit: nF/m, params: {Vr: 2}, extract: {kind: scalar, name: C_cathode}, key: {target: 0, at: 2}, limit: {rel: 0.2}, simple: '11.665*8.8541878128e-12[F/m]*h/sqrt(2*11.665*8.8541878128e-12[F/m]*(0.025852[V]*log(Na*Nd/(1.00e10[1/cm^3])^2) + Vr - 2*0.025852[V])/1.602176634e-19[C]*(1/Na + 1/Nd))'}
+  - {id: C3, label: 'Capacitance at 3 V reverse bias', unit: nF/m, params: {Vr: 3}, extract: {kind: scalar, name: C_cathode}, key: {target: 0, at: 3}, limit: {rel: 0.2}, simple: '11.665*8.8541878128e-12[F/m]*h/sqrt(2*11.665*8.8541878128e-12[F/m]*(0.025852[V]*log(Na*Nd/(1.00e10[1/cm^3])^2) + Vr - 2*0.025852[V])/1.602176634e-19[C]*(1/Na + 1/Nd))'}
+  - {id: R0, label: 'Series resistance times length at 0 V', unit: ohm*cm, model: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 0}, extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}, gated: false, simple: '(wr/2 - xn)/(s_N*h) + (wN - wr/2)/(s_N*ts) + wNp/(s_Np*ts) + wt/(s_Npp*ts) + (wr/2 + xp)/(s_P*h) + (wP - wr/2)/(s_P*ts) + wPp/(s_Pp*ts) + wt/(s_Ppp*ts)'}
+  - {id: R1, label: 'Series resistance times length at 1 V', unit: ohm*cm, model: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 1}, extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}, gated: false, simple: '(wr/2 - xn)/(s_N*h) + (wN - wr/2)/(s_N*ts) + wNp/(s_Np*ts) + wt/(s_Npp*ts) + (wr/2 + xp)/(s_P*h) + (wP - wr/2)/(s_P*ts) + wPp/(s_Pp*ts) + wt/(s_Ppp*ts)'}
+  - {id: R2, label: 'Series resistance times length at 2 V', unit: ohm*cm, model: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 2}, extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}, gated: false, simple: '(wr/2 - xn)/(s_N*h) + (wN - wr/2)/(s_N*ts) + wNp/(s_Np*ts) + wt/(s_Npp*ts) + (wr/2 + xp)/(s_P*h) + (wP - wr/2)/(s_P*ts) + wPp/(s_Pp*ts) + wt/(s_Ppp*ts)'}
+  - {id: R3, label: 'Series resistance times length at 3 V', unit: ohm*cm, model: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 3}, extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}, gated: false, simple: '(wr/2 - xn)/(s_N*h) + (wN - wr/2)/(s_N*ts) + wNp/(s_Np*ts) + wt/(s_Npp*ts) + (wr/2 + xp)/(s_P*h) + (wP - wr/2)/(s_P*ts) + wPp/(s_Pp*ts) + wt/(s_Ppp*ts)'}
+  - {id: R, label: 'Series resistance times length, mean of 0, 1, 2 and 3 V', unit: ohm*cm, extract: {kind: combine, expr: (a + b + c + d)/4, targets: {a: R0, b: R1, c: R2, d: R3}}, key: {target: 1}, limit: {rel: 0.25}}
+  - {id: xn1, label: 'Edge of the depleted zone on the n side at half height, 1 V, from the electrons', unit: nm, gated: false, params: {Vr: 1}, extract: {kind: hook}}
+  - {id: xn3, label: 'The same at 3 V', unit: nm, gated: false, params: {Vr: 3}, extract: {kind: hook}}
+  - {id: C0_sg25, label: 'Capacitance at 0 V, doping step smoothed with 25 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 0, sg: 25}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C1_sg25, label: 'Capacitance at 1 V, doping step smoothed with 25 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 1, sg: 25}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C2_sg25, label: 'Capacitance at 2 V, doping step smoothed with 25 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 2, sg: 25}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C3_sg25, label: 'Capacitance at 3 V, doping step smoothed with 25 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 3, sg: 25}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C0_sg50, label: 'Capacitance at 0 V, doping step smoothed with 50 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 0, sg: 50}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C1_sg50, label: 'Capacitance at 1 V, doping step smoothed with 50 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 1, sg: 50}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C2_sg50, label: 'Capacitance at 2 V, doping step smoothed with 50 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 2, sg: 50}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C3_sg50, label: 'Capacitance at 3 V, doping step smoothed with 50 nm straggle per side', unit: nF/m, gated: false, params: {Vr: 3, sg: 50}, extract: {kind: scalar, name: C_cathode}}
+  - {id: C1_box, label: 'Capacitance at 1 V, oxide 6 um below and 5 um above the silicon', unit: nF/m, gated: false, params: {Vr: 1, tbox: 6, ttop: 5}, extract: {kind: scalar, name: C_cathode}}
+known:
+  - id: abrupt junction in a plain strip, 2 V reverse
+    unit: nF/m
+    model: sims/pn-junction.yaml
+    set:
+      physics.sd.settings.mobility: {kind: constant, mu_n: 0.03 m^2/(V*s), mu_p: 0.02 m^2/(V*s)}
+      physics.sd.bcs.anode.settings.V: -2 V
+    params: {H: 100, Na: 6.0e+17, Nd: 5.0e+17}
+    extract: {kind: scalar, name: C_cathode}
+    level: 1
+    exact: 11.7*8.8541878128e-12[F/m]*H/sqrt(2*11.7*8.8541878128e-12[F/m]*(0.025852[V]*log(Na*Nd/ni^2) + 2[V] - 2*0.025852[V])/1.602176634e-19[C]*(1/Na + 1/Nd))
+    limit: {rel: 0.01}
+  - id: flat conductor with a contact on part of its top
+    unit: ohm*cm
+    model: sims/silicon-rib-junction-resistance.yaml
+    params: {ts: 0.22, Nd: 1.0e+18, Np: 1.0e+18, Npp: 1.0e+18, Vr: 0}
+    extract: {kind: scalar, name: R_n}
+    exact: (wN + wNp + wt - xn + 2*log(2)/3.141592653589793*h)/(s_N*h)
+    limit: {rel: 0.002}
+vary:
+  targets: [C0, C1, C2, C3, R0, R3]
+  level: 1
+  changes:
+    - {id: junction 50 nm towards the n side, params: {xj: 0.05}}
+    - {id: junction 50 nm towards the p side, params: {xj: -0.05}}
+    - {id: doping 20 % lower, params: {Nd: 4.0e+17, Na: 4.8e+17, Np: 1.6e+18, Npp: 8.0e+19}}
+    - {id: doping 20 % higher, params: {Nd: 6.0e+17, Na: 7.2e+17, Np: 2.4e+18, Npp: 1.2e+20}}
+    - {id: thin part 0.5 um, params: {wt: 0.5}}
+    - {id: thin part 9 um, params: {wt: 9}}
+simple_formula: Capacitance of a plate with the width of the abrupt depleted zone and the height of the rib, no field in the oxide; resistance as the sum of length over conductivity and thickness, no spreading.
+assumptions:
+  - No measured value of this paper is remembered by the runner.
+  - Doping abrupt at the printed values, phosphorus and boron, 1e20 cm^-3 in the contact regions; mobility and intrinsic density of materials/silicon.yaml, 300 K.
+  - Edge of the depleted zone in the resistance from the first integral of the abrupt junction, checked against the electrons at half height (xn1).
+  - The mean resistance is the mean of the values at 0, 1, 2 and 3 V.
+  - Bottom of the buried oxide and top of the upper oxide carry no field lines outwards; the silicon substrate is left out.
+  - When the junction moves, the outer ends of the N and P regions stay where they are.

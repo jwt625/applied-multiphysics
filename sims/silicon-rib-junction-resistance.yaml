@@ -1,0 +1,105 @@
+# Series resistance of a p-n junction in a silicon rib waveguide, both sides from the edge of the depleted zone to the metal.
+# S. Yoo et al., "53 GBd PAM-4 fully-integrated silicon photonics transmitter with a hybrid flip-chip bonded laser",
+# Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256: rib 400 x 220 nm, slab 90 nm, doping and widths of the regions
+# from p.41987 with Fig. 6(b), buried oxide from p.41982. The paper gives the doping as approximate values without a profile.
+# Two separate conductors, one per side, each with 1 V between the edge of the depleted zone and the contact; the resistance times
+# length is the sum of both. The edges follow from the exact first integral for an abrupt junction with full depletion.
+# Mobility: Masetti, Severi and Solmi 1983, phosphorus and boron, as in materials/silicon.yaml; intrinsic density 1.00e10 cm^-3.
+# Assumed: abrupt doping, all dopants ionized, 1e20 cm^-3 in the contact regions, thin part of these regions 1 um wide, contact
+# without resistance on the whole top of their full-height part, 300 K.
+schema: amp-spec/0
+id: silicon-rib-junction-resistance
+title: Junction in a silicon rib waveguide, series resistance
+description: Resistance times length of the doped silicon between the depleted zone in the rib and the metal contacts on both sides.
+params:
+  wr: {value: 0.4, unit: um, description: rib width}
+  h: {value: 0.22, unit: um, description: silicon thickness}
+  ts: {value: 0.09, unit: um, description: slab thickness}
+  xj: {value: 0, unit: um, description: junction position from the rib centre}
+  wN: {value: 0.39, unit: um, description: N region from the rib centre}
+  wP: {value: 0.37, unit: um, description: P region from the rib centre}
+  wNp: {value: 0.81, unit: um, description: N+ region}
+  wPp: {value: 0.83, unit: um, description: P+ region}
+  wt: {value: 1, unit: um, description: thin part of the N++ and P++ regions (assumed)}
+  wpp: {value: 18.8, unit: um, description: "N++ and P++ regions, thin and full-height part together"}
+  Nd: {value: 5.0e+17, unit: 1/cm^3, description: N doping}
+  Na: {value: 6.0e+17, unit: 1/cm^3, description: P doping}
+  Np: {value: 2.0e+18, unit: 1/cm^3, description: N+ and P+ doping}
+  Npp: {value: 1.0e+20, unit: 1/cm^3, description: "N++ and P++ doping (the paper: more than about 1e20)"}
+  Vr: {value: 1, unit: V, description: reverse bias}
+  VT: {value: 0.025852, unit: V, description: thermal voltage at 300 K}
+  Vbi: {value: "VT*log(Na*Nd/(1.00e10[1/cm^3])^2)", description: built-in voltage}
+  W0: {value: "sqrt(2*11.665*8.8541878128e-12[F/m]*(Vbi + Vr - 2*VT)/1.602176634e-19[C]*(1/Na + 1/Nd))", description: width of the depleted zone}
+  xn: {value: xj + W0*Na/(Na + Nd), description: edge of the depleted zone on the n side}
+  xp: {value: xj - W0*Nd/(Na + Nd), description: edge of the depleted zone on the p side}
+  s_N: {value: "1.602176634e-19[C]*Nd*(68.5 + (1414 - 68.5)/(1 + (Nd/9.2e16[1/cm^3])^0.711) - 56.1/(1 + (3.41e20[1/cm^3]/Nd)^1.98))*1[cm^2/(V*s)]", description: conductivity of the N region}
+  s_Np: {value: "1.602176634e-19[C]*Np*(68.5 + (1414 - 68.5)/(1 + (Np/9.2e16[1/cm^3])^0.711) - 56.1/(1 + (3.41e20[1/cm^3]/Np)^1.98))*1[cm^2/(V*s)]", description: conductivity of the N+ region}
+  s_Npp: {value: "1.602176634e-19[C]*Npp*(68.5 + (1414 - 68.5)/(1 + (Npp/9.2e16[1/cm^3])^0.711) - 56.1/(1 + (3.41e20[1/cm^3]/Npp)^1.98))*1[cm^2/(V*s)]", description: conductivity of the N++ region}
+  s_P: {value: "1.602176634e-19[C]*Na*(44.9*exp(-9.23e16[1/cm^3]/Na) + 470.5/(1 + (Na/2.23e17[1/cm^3])^0.719) - 29.0/(1 + (6.1e20[1/cm^3]/Na)^2))*1[cm^2/(V*s)]", description: conductivity of the P region}
+  s_Pp: {value: "1.602176634e-19[C]*Np*(44.9*exp(-9.23e16[1/cm^3]/Np) + 470.5/(1 + (Np/2.23e17[1/cm^3])^0.719) - 29.0/(1 + (6.1e20[1/cm^3]/Np)^2))*1[cm^2/(V*s)]", description: conductivity of the P+ region}
+  s_Ppp: {value: "1.602176634e-19[C]*Npp*(44.9*exp(-9.23e16[1/cm^3]/Npp) + 470.5/(1 + (Npp/2.23e17[1/cm^3])^0.719) - 29.0/(1 + (6.1e20[1/cm^3]/Npp)^2))*1[cm^2/(V*s)]", description: conductivity of the P++ region}
+  hs: {value: 0.03, unit: um, description: mesh size}
+geometry:
+  dim: 2
+  features:
+    - {id: rn, type: rect, settings: {size: ["wr/2 - (xn)", "h - (0[um])"], center: ["(xn + wr/2)/2", "(0[um] + h)/2"]}}
+    - {id: rp, type: rect, settings: {size: ["xp - (-wr/2)", "h - (0[um])"], center: ["(-wr/2 + xp)/2", "(0[um] + h)/2"]}}
+    - {id: sln, type: rect, settings: {size: ["wN - (wr/2)", "ts - (0[um])"], center: ["(wr/2 + wN)/2", "(0[um] + ts)/2"]}}
+    - {id: np, type: rect, settings: {size: ["wN + wNp - (wN)", "ts - (0[um])"], center: ["(wN + wN + wNp)/2", "(0[um] + ts)/2"]}}
+    - {id: nppt, type: rect, settings: {size: ["wN + wNp + wt - (wN + wNp)", "ts - (0[um])"], center: ["(wN + wNp + wN + wNp + wt)/2", "(0[um] + ts)/2"]}}
+    - {id: nppf, type: rect, settings: {size: ["wN + wNp + wpp - (wN + wNp + wt)", "h - (0[um])"], center: ["(wN + wNp + wt + wN + wNp + wpp)/2", "(0[um] + h)/2"]}}
+    - {id: slp, type: rect, settings: {size: ["-wr/2 - (-wP)", "ts - (0[um])"], center: ["(-wP + -wr/2)/2", "(0[um] + ts)/2"]}}
+    - {id: pp, type: rect, settings: {size: ["-wP - (-wP - wPp)", "ts - (0[um])"], center: ["(-wP - wPp + -wP)/2", "(0[um] + ts)/2"]}}
+    - {id: pppt, type: rect, settings: {size: ["-wP - wPp - (-wP - wPp - wt)", "ts - (0[um])"], center: ["(-wP - wPp - wt + -wP - wPp)/2", "(0[um] + ts)/2"]}}
+    - {id: pppf, type: rect, settings: {size: ["-wP - wPp - wt - (-wP - wPp - wpp)", "h - (0[um])"], center: ["(-wP - wPp - wpp + -wP - wPp - wt)/2", "(0[um] + h)/2"]}}
+materials:
+  - {id: N, override: {sigma: s_N}, select: ["dom:rn", "dom:sln"]}
+  - {id: Nplus, override: {sigma: s_Np}, select: ["dom:np"]}
+  - {id: Nplusplus, override: {sigma: s_Npp}, select: ["dom:nppt", "dom:nppf"]}
+  - {id: P, override: {sigma: s_P}, select: ["dom:rp", "dom:slp"]}
+  - {id: Pplus, override: {sigma: s_Pp}, select: ["dom:pp"]}
+  - {id: Pplusplus, override: {sigma: s_Ppp}, select: ["dom:pppt", "dom:pppf"]}
+physics:
+  - id: ec
+    type: currents
+    select: ["dom:rn", "dom:sln", "dom:np", "dom:nppt", "dom:nppf", "dom:rp", "dom:slp", "dom:pp", "dom:pppt", "dom:pppf"]
+    bcs:
+      - {id: n, type: terminal, select: ["bnd:rn.left"], settings: {V: 1 V}}
+      - {id: p, type: terminal, select: ["bnd:rp.right"], settings: {V: 1 V}}
+      - {id: metal, type: ground, select: ["bnd:nppf.top", "bnd:pppf.top"]}
+mesh:
+  size: {hmax: "5*hs", grading: 0.3}
+  refine:
+    - {select: ["dom:rn", "dom:rp", "dom:sln", "dom:slp", "dom:np", "dom:pp", "dom:nppt", "dom:pppt"], h: hs}
+studies:
+  - {id: s, type: stationary, physics: [ec]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: n_arm, type: cutline, data: sol, from: ["xn", "ts/2"], to: ["wN + wNp + wt", "ts/2"], n: 300}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: R, type: global, expr: ec.R_n + ec.R_p, unit: ohm*cm, label: 'series resistance times length, both sides'}
+        - {id: Rn, type: global, expr: ec.R_n, unit: ohm*cm, label: n side}
+        - {id: Rp, type: global, expr: ec.R_p, unit: ohm*cm, label: p side}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: V_arm
+      label: Potential along the n side
+      type: plot1d
+      items:
+        - {id: V_curve, type: linegraph, data: n_arm, x: arc, expr: ec.V, unit: V}
+    - id: potential
+      label: Potential in the two halves
+      type: plot2d
+      data: sol
+      items: [{id: V_surf, type: surface, expr: ec.V, unit: V}]
+provenance:
+  values:
+    params.wt: {basis: user, date: 2026-12-27, note: "assumed; the drawing gives no width"}
+    params.Npp: {basis: user, date: 2026-12-27, note: "the paper gives a lower bound"}
+    params.VT: {basis: user, date: 2026-12-27, note: "kT/q at 300 K"}
+# eval: [MEAS-071]

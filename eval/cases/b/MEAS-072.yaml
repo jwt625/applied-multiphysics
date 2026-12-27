@@ -1,0 +1,180 @@
+# Niobium lines between two ground planes and above one: inductance per length, one paper, two models.
+# The model of the microstrip is the one of the stripline with the upper plane replaced by oxide.
+schema: amp-eval/0
+id: MEAS-072
+class: b
+title: "Superconducting niobium lines: measured inductance per length between two planes and above one"
+status: unvalidated
+untestable_reason: null
+physics: [magnetostatics]
+dimension: 2D
+units: SI
+source:
+  citation: S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9
+  doi: 10.1088/1361-6668/ac04b9
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/2101.07457, licence: no open licence found}
+  note: Lines measured at 4.2 K as difference of two lengths.
+geometry:
+  kind: analytic
+  spec: {width_um: [0.2, 0.35, 1], metal_nm: 200, oxide_nm: [200, 280, 615, 1015, 2215], note: "Table I, Figs. 5 and 7"}
+  symmetry: none
+materials:
+  niobium:
+    penetration_depth_nm: 90
+    source: paper p.4, earlier measurements of the group on its own films
+bcs: [{selection: line, type: current 1 A}, {selection: planes, type: return current at one common voltage per length}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/niobium-line-ground-planes.yaml, params: &a1 {w: 0.35}}
+references:
+  - id: strip_035
+    metric_id: strip_035
+    quantity: Line 0.35 um wide, halfway between the planes
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.41
+    unit: uH/m
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed values
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Fig. 5, mean of nine places on one wafer", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: The simple formula passes too (+3.84 %).
+    spec: {sim: sims/niobium-line-ground-planes.yaml, params: *a1}
+  - id: strip_100
+    metric_id: strip_100
+    quantity: Line 1 um wide, halfway between the planes
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.189
+    unit: uH/m
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed values
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Fig. 5, mean of nine places on one wafer", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: The simple formula passes too (-0.20 %).
+    spec: {sim: sims/niobium-line-ground-planes.yaml, params: {w: 1}}
+  - id: layer_5
+    metric_id: layer_5
+    quantity: Line 1 um wide, close to the lower plane
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.305
+    unit: uH/m
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed values
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Table III, mean of two wafers", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: "Not graded: the thicknesses were measured on wafers of another process run than the lines. The simple formula misses (-12.49 %)."
+    spec: {sim: sims/niobium-line-ground-planes.yaml, params: {w: 1, hb: 0.239, ht: 0.668, tl: 0.138, tb: 0.196, tt: 0.204}}
+  - id: layer_6
+    metric_id: layer_6
+    quantity: Line 1 um wide, close to the upper plane
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.258
+    unit: uH/m
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed values
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Table III, mean of two wafers", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: "Not graded: the thicknesses were measured on wafers of another process run than the lines. The simple formula misses (-13.40 %)."
+    spec: {sim: sims/niobium-line-ground-planes.yaml, params: {w: 1, hb: 0.664, ht: 0.18, tl: 0.202, tb: 0.196, tt: 0.204}}
+  - id: micro_280
+    metric_id: micro_280
+    quantity: Microstrip 0.2 um wide, 280 nm above the plane
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.71
+    unit: uH/m
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.015 uH/m
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Fig. 7, mean of the places plotted", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: The simple formula passes too (+2.68 %).
+    spec: {sim: sims/niobium-microstrip.yaml, params: {w: 0.2, hb: 0.28, tb: 0.135}}
+  - id: micro_615
+    metric_id: micro_615
+    quantity: Microstrip 0.2 um wide, 615 nm above the plane
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.83
+    unit: uH/m
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.015 uH/m
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Fig. 7, mean of the places plotted", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: The simple formula passes too (+0.38 %).
+    spec: {sim: sims/niobium-microstrip.yaml, params: {w: 0.2, hb: 0.615, tb: 0.2}}
+  - id: micro_1015
+    metric_id: micro_1015
+    quantity: Microstrip 0.2 um wide, 1015 nm above the plane
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.915
+    unit: uH/m
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.015 uH/m
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Fig. 7, mean of the places plotted", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: The simple formula passes too (-0.14 %).
+    spec: {sim: sims/niobium-microstrip.yaml, params: {w: 0.2, hb: 1.015, tb: 0.2}}
+  - id: micro_2215
+    metric_id: micro_2215
+    quantity: Microstrip 0.2 um wide, 2215 nm above the plane
+    definition: inductance per length with the part of the moving carriers; 1 uH/m = 1 pH/um
+    value: 0.975
+    unit: uH/m
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.015 uH/m
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "Fig. 7, mean of the places plotted", accessed: 2026-12-27}
+    extract: {kind: scalar, name: L_per_m}
+    note: The simple formula misses (+7.87 %).
+    spec: {sim: sims/niobium-microstrip.yaml, params: {w: 0.2, hb: 2.215, tb: 0.2}}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the values by less than 0.002 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read as arXiv 2101.07457; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: real width of the lines
+    assumption: printed width; 25 nm either way changes the values by 2 to 7 %
+  - input: width of the ground planes
+    assumption: 47 um on each side of the line; twice as wide changes the values by at most 0.04 %
+assumptions:
+  - Penetration depth of 90 nm in all metals; 10 % either way changes the values by 5 to 9 %.
+  - Rectangular sections; the metal removed between line and plane is replaced by oxide.
+notes:
+  - Flat plates and a round line in a tube agree with the exact values within 0.001 %.
+  - One Compute at the finest mesh needs up to 1.9 GB on the command line.
+  - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: For the 0.35 um line and all four microstrips a round-wire formula gives the same values as the solver within 0.7 %, and it misses at the same microstrip. These values test the inputs (width, penetration depth, height) more than the solver. For the 1 um line flat plates with a correction for the edges are within the limit too.
+  known_issue: "One of six graded values misses: the microstrip 2215 nm above its plane is 1.047 against 0.975 uH/m (+7.4 %, limit 6 %). The three lower microstrips are met within 2 %, the two lines between planes within 7 % (limit 10 %). Width, penetration depth and reading of the figure do not explain why only the highest one is off. Cause open. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, checked against the paper: it names no other metal near this line and does not give the width of the planes. The calculation of the authors, with the same penetration depth and heights, is also about 7 % too high at this height. They suspected thinner oxide after polishing, but matching the value would take about 1.65 um instead of 2.215 um, and their section through the line shows 2.33 um. They leave the cause open too."
+    - date: 2026-12-27
+      text: "Not blind: the figure also shows microstrips at 1415 and 1815 nm, which were left out of this comparison before the run. The authors state that their calculation departs from the measurement more and more from 1415 nm upwards. So the excess is a trend with height, not one odd value. The graded result is unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

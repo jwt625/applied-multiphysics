@@ -1,0 +1,255 @@
+{
+ "finished_at": "2026-12-27T03:02:50-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 27,
+ "solve_seconds": 188.5,
+ "peak_mb": 1926,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "memory: about 1.4 GB (estimate made before the solve) for the direct solver with 343261 unknowns",
+  "memory: about 1.5 GB (estimate made before the solve) for the direct solver with 349283 unknowns",
+  "memory: about 1.5 GB (estimate made before the solve) for the direct solver with 365115 unknowns",
+  "memory: about 1.5 GB (estimate made before the solve) for the direct solver with 367745 unknowns",
+  "memory: about 1.4 GB (estimate made before the solve) for the direct solver with 336833 unknowns",
+  "memory: about 1.4 GB (estimate made before the solve) for the direct solver with 353253 unknowns",
+  "memory: about 1.5 GB (estimate made before the solve) for the direct solver with 363635 unknowns",
+  "memory: about 1.6 GB (estimate made before the solve) for the direct solver with 382781 unknowns",
+  "memory: about 1.6 GB (estimate made before the solve) for the direct solver with 384077 unknowns"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "strip_035",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.4234243610404099,
+    0.42344985382916417,
+    0.42345183025983385
+   ],
+   "last_change_pct": 0.0004667449172046645,
+   "last_change": 0.0000019764306696812284,
+   "limit_abs": null,
+   "order": 3.689119950444317,
+   "extrapolated": 0.42345199636881115,
+   "pass": true
+  },
+  {
+   "id": "strip_100",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.20155722924892205,
+    0.20156476821301317,
+    0.2015652997313197
+   ],
+   "last_change_pct": 0.0002636960373836317,
+   "last_change": 5.315183065346396e-7,
+   "limit_abs": null,
+   "order": 3.826175013270384,
+   "extrapolated": 0.20156534004725205,
+   "pass": true
+  },
+  {
+   "id": "layer_5",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.2825305338546752,
+    0.28254025374904906,
+    0.2825411080511811
+   ],
+   "last_change_pct": 0.000302364750059958,
+   "last_change": 8.543021320361888e-7,
+   "limit_abs": null,
+   "order": 3.5081223481832726,
+   "extrapolated": 0.2825411903730512,
+   "pass": true
+  },
+  {
+   "id": "layer_6",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.23880502869043904,
+    0.2388141755443992,
+    0.2388148390747841
+   ],
+   "last_change_pct": 0.00027784380194351144,
+   "last_change": 6.635303848867569e-7,
+   "limit_abs": null,
+   "order": 3.7850411797938714,
+   "extrapolated": 0.23881489097337877,
+   "pass": true
+  },
+  {
+   "id": "micro_280",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.724169559054586,
+    0.7242250161378783,
+    0.7242297735582046
+   ],
+   "last_change_pct": 0.0006568980938759239,
+   "last_change": 0.0000047574203263511805,
+   "limit_abs": null,
+   "order": 3.543120340666293,
+   "extrapolated": 0.7242302199723785,
+   "pass": true
+  },
+  {
+   "id": "micro_615",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.8292660600684693,
+    0.8293386811446671,
+    0.8293447217637194
+   ],
+   "last_change_pct": 0.000728365767765915,
+   "last_change": 0.00000604061905229436,
+   "limit_abs": null,
+   "order": 3.5876199981809154,
+   "extrapolated": 0.8293452698085977,
+   "pass": true
+  },
+  {
+   "id": "micro_1015",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    0.909762405729281,
+    0.9098384389969061,
+    0.9098463722411809
+   ],
+   "last_change_pct": 0.0008719398889800445,
+   "last_change": 0.000007933244274838103,
+   "limit_abs": null,
+   "order": 3.2606479168061484,
+   "extrapolated": 0.9098472964165575,
+   "pass": true
+  },
+  {
+   "id": "micro_2215",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    1.0471661688624017,
+    1.0472643409798217,
+    1.0472767039222188
+   ],
+   "last_change_pct": 0.0011804987445351856,
+   "last_change": 0.000012362942397148302,
+   "limit_abs": null,
+   "order": 2.9892911848669446,
+   "extrapolated": 1.0472784851110564,
+   "pass": true
+  },
+  {
+   "id": "micro_2330",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    23961,
+    85753,
+    343263
+   ],
+   "values": [
+    1.0564118233474995,
+    1.0565147608978116,
+    1.056527368707098
+   ],
+   "last_change_pct": 0.0011933396250496386,
+   "last_change": 0.000012607809286357963,
+   "limit_abs": null,
+   "order": 3.029379833014926,
+   "extrapolated": 1.0565291284470595,
+   "pass": true
+  }
+ ]
+}

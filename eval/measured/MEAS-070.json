@@ -1,0 +1,156 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-070",
+  "sims": [
+    "flax-laminate-curvature"
+  ],
+  "title": "Flax laminate that bends with humidity: measured curvature at six water contents",
+  "citation": "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896",
+  "doi": "10.1016/j.compositesa.2020.105896",
+  "run": {
+    "date": "2026-12-27T03:12:00-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-070",
+    "harness": "@amp/eval@0.0.0+d2d5d32",
+    "peak_mb": 677
+  },
+  "targets": [
+    {
+      "id": "k0",
+      "label": "Curvature, 0 % humidity (dry)",
+      "sim": "flax-laminate-curvature",
+      "params": {
+        "Cw": 0,
+        "eL": 0,
+        "eT": 0
+      },
+      "study": null,
+      "unit": "1/mm",
+      "measured": -0.0266,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -0.02940464199591266,
+      "error_rel": -0.105437669019273,
+      "limit": "15 % or 0.004 1/mm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-10.54 %)."
+    },
+    {
+      "id": "k10",
+      "label": "Curvature, 10 % humidity",
+      "sim": "flax-laminate-curvature",
+      "params": {
+        "Cw": 1.24,
+        "eL": -0.045,
+        "eT": 0.21
+      },
+      "study": null,
+      "unit": "1/mm",
+      "measured": -0.023,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -0.021407535824851047,
+      "error_rel": 0.06923757283256315,
+      "limit": "15 % or 0.004 1/mm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+6.92 %)."
+    },
+    {
+      "id": "k30",
+      "label": "Curvature, 30 % humidity",
+      "sim": "flax-laminate-curvature",
+      "params": {
+        "Cw": 2.15,
+        "eL": -0.07,
+        "eT": 0.32
+      },
+      "study": null,
+      "unit": "1/mm",
+      "measured": -0.0199,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -0.0171202184932363,
+      "error_rel": 0.1396875129026986,
+      "limit": "15 % or 0.004 1/mm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+13.97 %)."
+    },
+    {
+      "id": "k70",
+      "label": "Curvature, 70 % humidity",
+      "sim": "flax-laminate-curvature",
+      "params": {
+        "Cw": 4.75,
+        "eL": -0.065,
+        "eT": 1.59
+      },
+      "study": null,
+      "unit": "1/mm",
+      "measured": 0.0212,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.023844727180658925,
+      "error_rel": 0.12475128210655306,
+      "limit": "15 % or 0.004 1/mm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+12.48 %)."
+    },
+    {
+      "id": "k90",
+      "label": "Curvature, 90 % humidity",
+      "sim": "flax-laminate-curvature",
+      "params": {
+        "Cw": 9.36,
+        "eL": -0.09,
+        "eT": 2.78
+      },
+      "study": null,
+      "unit": "1/mm",
+      "measured": 0.0476,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.06316161751225709,
+      "error_rel": 0.3269247376524597,
+      "limit": "15 % or 0.004 1/mm",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+32.69 %)."
+    },
+    {
+      "id": "kw",
+      "label": "Curvature, in water",
+      "sim": "flax-laminate-curvature",
+      "params": {
+        "Cw": 31.1,
+        "eL": -0.17,
+        "eT": 3.43
+      },
+      "study": null,
+      "unit": "1/mm",
+      "measured": 0.0701,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.08534716322808647,
+      "error_rel": 0.21750589483718225,
+      "limit": "15 % or 0.004 1/mm",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+21.75 %)."
+    }
+  ],
+  "simple_formula": "The formula for a strip of two layers gives the same six numbers to five digits. It is within the limit for four of six, like the simulation, so this example tests the given moduli and free strains, not the solver.",
+  "known_issue": "Two of six graded values miss, both bent too strongly: 90 % humidity (0.0632 against 0.0476 1/mm, +33 %) and water (0.0853 against 0.0701 1/mm, +22 %). The limit is the larger of 15 % and 0.004 1/mm. The four states from dry to 70 % humidity are within it, by 7 to 14 %. Mesh, ply thickness and width do not explain the misses. Cause open. No published value of this paper was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-27",
+      "text": "Not blind, checked against the paper: no fault found in strip, plies, moduli or free strains. The calculation of the authors, which starts from the same data, is too strong at the same two states: about 0.062 and 0.083 1/mm, read from their figure. They state a deviation of 0.013 to 0.014 1/mm. So the misses belong to the given data or to what a linear elastic model leaves out, more than to this model."
+    },
+    {
+      "date": "2026-12-27",
+      "text": "Not blind: a strip that is not yet saturated is an unlikely reason in water. The measured curvature there stops rising after about 200 min and stays flat until the last reading. The measured strip is also slightly bent at 50 % humidity (0.0035 1/mm), which the model takes as straight. The graded result is unchanged."
+    }
+  ]
+}

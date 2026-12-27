@@ -85,4 +85,11 @@ export const MEASURED_MODELS: Array<Pick<CatalogEntry, 'id' | 'title' | 'physics
 	{"id":"pin-loaded-reinforced-hole","title":"Panel pulled by a pin in a reinforced hole","physics":["elastic"],"dimension":"2D","evalCases":["MEAS-067"],"types":["measured"]},
 	{"id":"plastic-pipe-stack-microwaves","title":"Microwaves through a stack of plastic pipes","physics":["emw-2d"],"dimension":"2D","evalCases":["MEAS-068"],"types":["measured"]},
 	{"id":"clustered-hole-resonator","title":"Cavity with a cluster of small holes","physics":["acoustics"],"dimension":"3D","evalCases":["MEAS-069"],"types":["measured"]},
+	{"id":"flax-laminate-curvature","title":"Flax laminate that bends with humidity","physics":["moisture","elastic"],"dimension":"2D","evalCases":["MEAS-070"],"couplings":[{"type":"moisture-swelling","from":"moisture","to":"elastic"}],"types":["measured"]},
+	{"id":"silicon-rib-junction-capacitance","title":"Junction in a silicon rib waveguide, capacitance","physics":["semiconductor"],"dimension":"2D","evalCases":["MEAS-071"],"types":["measured"]},
+	{"id":"silicon-rib-junction-resistance","title":"Junction in a silicon rib waveguide, series resistance","physics":["currents"],"dimension":"2D","evalCases":["MEAS-071"],"types":["measured"]},
+	{"id":"niobium-line-ground-planes","title":"Niobium line between ground planes, inductance","physics":["magnetostatics"],"dimension":"2D","evalCases":["MEAS-072"],"types":["measured"]},
+	{"id":"niobium-microstrip","title":"Niobium microstrip, inductance","physics":["magnetostatics"],"dimension":"2D","evalCases":["MEAS-072"],"types":["measured"]},
+	{"id":"niobium-line-slotted-planes","title":"Niobium line between ground planes with a slot, inductance","physics":["magnetostatics"],"dimension":"2D","evalCases":["MEAS-073"],"types":["measured"]},
+	{"id":"single-layer-coil-round-wire","title":"Single-layer coil of round wire, resistance against frequency","physics":["magnetostatics"],"dimension":"axisym","evalCases":["MEAS-074"],"types":["measured"]},
 ];

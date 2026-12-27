@@ -1,0 +1,167 @@
+# Coordinator: the key was not in the clone of the runner. Rows are [slot width in um, ratio]: first cell in 'at', value in cell 1.
+schema: amp-repro/1
+id: tolpygo2021-ground-slot-inductance
+title: Niobium stripline at slots in both ground planes, inductance over that without slots
+citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021)'
+doi: 10.1088/1361-6668/ac04b9
+blind: DevLog/research/paper-pool/runs/blind/tolpygo2021-ground-slot-inductance.yaml
+model: sims/niobium-line-slotted-planes.yaml
+study: std
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.1}
+targets:
+  - {id: L_0, label: "stripline, no slot", unit: uH/m, params: {s: 0}, extract: {kind: scalar, name: L_per_m}}
+  - {id: L_1, label: "stripline, slot 1 um", unit: uH/m, params: {s: 1}, extract: {kind: scalar, name: L_per_m}}
+  - {id: L_2, label: "stripline, slot 2 um", unit: uH/m, params: {s: 2}, extract: {kind: scalar, name: L_per_m}}
+  - {id: L_4, label: "stripline, slot 4 um", unit: uH/m, params: {s: 4}, extract: {kind: scalar, name: L_per_m}}
+  - {id: M_0, label: "microstrip, no slot", unit: uH/m, params: {s: 0}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_l_near", "dom:lo_r_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_l_near", "dom:lo_r_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_l_near", "dom:up_r_near", "dom:up_r_far"]}}
+  - {id: M_1, label: "microstrip, slot 1 um", unit: uH/m, params: {s: 1}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_l_near", "dom:lo_r_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_l_near", "dom:lo_r_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_l_near", "dom:up_r_near", "dom:up_r_far"]}}
+  - id: ratio_1
+    label: stripline, slot 1 um over no slot
+    unit: '1'
+    params: {s: 1}
+    extract: {kind: combine, expr: a/b, targets: {a: L_1, b: L_0}}
+    key: {target: 0, at: 1, column: 1}
+    limit: {rel: 0.04}
+    gated: true
+    simple: '(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))/(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))'
+  - id: ratio_2
+    label: stripline, slot 2 um over no slot
+    unit: '1'
+    params: {s: 2}
+    extract: {kind: combine, expr: a/b, targets: {a: L_2, b: L_0}}
+    key: {target: 0, at: 2, column: 1}
+    limit: {rel: 0.04}
+    gated: true
+    simple: '(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))/(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))'
+  - id: ratio_4
+    label: stripline, slot 4 um over no slot
+    unit: '1'
+    params: {s: 4}
+    extract: {kind: combine, expr: a/b, targets: {a: L_4, b: L_0}}
+    key: {target: 0, at: 4, column: 1}
+    limit: {rel: 0.04}
+    gated: true
+    simple: '(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (s/2)^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))/(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))'
+  - id: micro_1
+    label: microstrip, slot 1 um over no slot
+    unit: '1'
+    params: {s: 1}
+    extract: {kind: combine, expr: a/b, targets: {a: M_1, b: M_0}}
+    key: {target: 1, at: 1, column: 1}
+    limit: {rel: 0.04}
+    gated: false
+    simple: '(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (s/2)^2)/(0.2235*(w + tl))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))/(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2)/(0.2235*(w + tl))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))'
+known:
+  # line and planes as wide as the window: straight field between flat plates, exact with the current split over both sides.
+  # Potential given on the upper wall only: with both walls given, flux leaks through the planes and closes outside (0.1 % lower).
+  - id: line between two flat planes at different distances
+    unit: uH/m
+    level: 1
+    model:
+      schema: amp-spec/0
+      id: flat-plates
+      title: flat plates
+      params:
+        w: {value: 1, unit: um}
+        lam: {value: 0.09, unit: um}
+        tl: {value: 0.2, unit: um}
+        hb: {value: 0.615, unit: um}
+        ht: {value: 0.2, unit: um}
+        tb: {value: 0.2, unit: um}
+        tt: {value: 0.15, unit: um}
+        m: {value: 0.5, unit: um}
+      geometry:
+        dim: 2
+        features:
+          - {id: out_b, type: rect, settings: {size: ["w", "m"], center: ["0 um", "-(tl/2 + hb + tb + m/2)"]}}
+          - {id: lo, type: rect, settings: {size: ["w", "tb"], center: ["0 um", "-(tl/2 + hb + tb/2)"]}}
+          - {id: gap_b, type: rect, settings: {size: ["w", "hb"], center: ["0 um", "-(tl/2 + hb/2)"]}}
+          - {id: line, type: rect, settings: {size: ["w", "tl"], center: ["0 um", "0 um"]}}
+          - {id: gap_t, type: rect, settings: {size: ["w", "ht"], center: ["0 um", "(tl/2 + ht/2)"]}}
+          - {id: up, type: rect, settings: {size: ["w", "tt"], center: ["0 um", "(tl/2 + ht + tt/2)"]}}
+          - {id: out_t, type: rect, settings: {size: ["w", "m"], center: ["0 um", "(tl/2 + ht + tt + m/2)"]}}
+      materials:
+        - {id: niobium, override: {mu_r: 1, london_depth: lam}, select: ["dom:line", "dom:lo", "dom:up"]}
+        - {id: insulator, override: {mu_r: 1}, select: ["dom:out_b", "dom:gap_b", "dom:gap_t", "dom:out_t"]}
+      physics:
+        - id: mf
+          type: magnetostatics
+          select: ["dom:line", "dom:lo", "dom:up", "dom:out_b", "dom:gap_b", "dom:gap_t", "dom:out_t"]
+          settings: {model: planar}
+          bcs:
+            - {id: signal, type: coil-current, select: ["dom:line"], settings: {turns: 1, current: 1 A, netCurrent: true}}
+            - {id: ground, type: return-conductor, select: ["dom:lo", "dom:up"]}
+            - {id: far, type: magnetic-insulation, select: ["bnd:out_t.top"]}
+      mesh:
+        size: {hmax: 0.1 um}
+        refine:
+          - {select: ["bnd:line.top", "bnd:line.bottom", "bnd:lo.top", "bnd:lo.bottom", "bnd:up.top", "bnd:up.bottom"], h: 0.025 um}
+      studies:
+        - {id: std, type: stationary, physics: [mf]}
+    study: std
+    params: {w: 1}
+    extract: {kind: scalar, name: L_per_m}
+    exact: '1.25663706212e-6[H/m]/w*((hb + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam)))))*(ht + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam))))) - (lam*(2*exp(-(tl/lam))/(1 - exp(-2*(tl/lam)))))^2)/((hb + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam))))) + (ht + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam))))) - 2*(lam*(2*exp(-(tl/lam))/(1 - exp(-2*(tl/lam))))))'
+    limit: {rel: 0.0001}
+  # round line in a tube, both with volume currents: value from Bessel functions, validation/magnetics/reference.json
+  - id: round coaxial line with penetration depth 100 nm
+    unit: uH/m
+    level: 1
+    model:
+      schema: amp-spec/0
+      id: london-coax
+      title: coaxial line
+      params:
+        lam: {value: 0.1, unit: um}
+      geometry:
+        dim: 2
+        features:
+          - {id: sh, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: 2.4 um}}
+          - {id: hole, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: 2 um}}
+          - {id: core, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: 1 um}}
+          - {id: shell, type: difference, settings: {base: sh, tools: [hole], keepTools: true}}
+          - {id: gap, type: difference, settings: {base: hole, tools: [core], keepTools: true}}
+      materials:
+        - {id: niobium, override: {mu_r: 1, london_depth: lam}, select: ["dom:core", "dom:shell"]}
+        - {id: insulator, override: {mu_r: 1}, select: ["dom:gap"]}
+      physics:
+        - id: mf
+          type: magnetostatics
+          select: ["dom:core", "dom:shell", "dom:gap"]
+          settings: {model: planar}
+          bcs:
+            - {id: signal, type: coil-current, select: ["dom:core"], settings: {turns: 1, current: 1 A, netCurrent: true}}
+            - {id: ground, type: return-conductor, select: ["dom:shell"]}
+      mesh:
+        size: {hmax: 0.2 um}
+        refine:
+          - {select: ["bnd:core.edge", "bnd:hole.edge"], h: 0.03 um}
+      studies:
+        - {id: std, type: stationary, physics: [mf]}
+    study: std
+    params: {lam: 0.1}
+    extract: {kind: scalar, name: L_per_m}
+    exact: 0.16947875283257238
+    limit: {rel: 0.0005}
+vary:
+  targets: [ratio_1, ratio_2, ratio_4, micro_1, L_0]
+  level: 1
+  changes:
+    - {param: off, values: [0.1]}
+    - {param: w, values: [0.225, 0.275]}
+    - {param: hb, values: [0.585, 0.645]}
+    - {param: ht, values: [0.17, 0.23]}
+    - {param: tl, values: [0.19, 0.21]}
+    - {id: both planes 190 nm, params: {tb: 0.19, tt: 0.19}}
+    - {id: both planes 210 nm, params: {tb: 0.21, tt: 0.21}}
+    - {param: lam, values: [0.081, 0.099]}
+    - {id: planes twice as wide, params: {W: 40, X: 73}}
+    - {id: window twice as large, params: {X: 106, Y: 60}}
+simple_formula: >-
+  Round wire of radius 0.2235 (w + t) with uniform current between thin perfect planes moved back by lambda coth(t/lambda);
+  a slot of half width a moves a plane at distance y to sqrt(y^2 + a^2). This is exact for a thin wire over one thin perfect plane with a slot; for two planes it is an estimate.
+assumptions:
+  - printed sizes and 90 nm penetration depth in all metals; section only, no share of the slot ends
+  - upper and lower slot have the same width and are centred on the line
+  - plane width is not given, 20 um on each side of the slot; all plane parts at one voltage per length and no trapped flux
+  - no measured value of this paper is remembered by the runner

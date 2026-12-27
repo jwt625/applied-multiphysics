@@ -1,0 +1,69 @@
+# Abrupt silicon p-n junction without bias, as a thin strip. References: built-in voltage (kT/q) ln(N_A N_D / n_i^2) and
+# the peak field from the first integral of the Poisson-Boltzmann equation. Doping, intrinsic density and permittivity are
+# inputs of the comparison, not measured values.
+schema: amp-spec/0
+id: pn-junction
+title: Silicon p-n junction without bias
+description: Potential, carrier densities and field of an abrupt p-n junction in equilibrium, compared with the closed forms for the built-in voltage and the peak field.
+params:
+  L: {value: 1, unit: um, description: length of the strip with the junction in the middle}
+  H: {value: 10, unit: nm, description: height of the strip; nothing varies across it}
+  Na: {value: 1.0e+18, unit: 1/cm^3, description: acceptor density of the p side (example value)}
+  Nd: {value: 1.0e+18, unit: 1/cm^3, description: donor density of the n side (example value)}
+  ni: {value: 1.0e+10, unit: 1/cm^3, description: intrinsic density}
+  hm: {value: 20, unit: nm, description: mesh size away from the junction}
+  hj: {value: 1, unit: nm, description: mesh size at the junction}
+geometry:
+  dim: 2
+  features:
+    - {id: pside, type: rect, settings: {center: ["L/4", "H/2"], size: ["L/2", "H"]}}
+    - {id: nside, type: rect, settings: {center: ["3*L/4", "H/2"], size: ["L/2", "H"]}}
+materials:
+  - {id: silicon, T: 300 K, override: {eps_r: 11.7}, select: ["dom:pside", "dom:nside"]}
+physics:
+  - id: sd
+    type: semiconductor
+    select: ["dom:pside", "dom:nside"]
+    settings:
+      doping:
+        - {select: ["dom:pside"], type: acceptor, N: "Na"}
+        - {select: ["dom:nside"], type: donor, N: "Nd"}
+      ni: "ni"
+    bcs:
+      - {id: anode, type: contact, select: ["bnd:pside.left"], settings: {V: 0 V}}
+      - {id: cathode, type: contact, select: ["bnd:nside.right"], settings: {V: 0 V}}
+mesh:
+  size: {hmax: "hm", grading: 0.3}
+  refine:
+    - {select: ["bnd:pside.right"], h: "hj"}
+studies:
+  - {id: s, type: stationary, physics: [sd]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: V_bi, type: global, expr: "sd.psi_cathode - sd.psi_anode", unit: V, label: built-in voltage}
+        - {id: E_peak, type: global, expr: "sd.E_max", unit: V/m, label: peak field}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: potential
+      type: plot2d
+      data: sol
+      items:
+        - {id: psi_surf, type: surface, expr: sd.psi, unit: V}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-26, note: "modelling input, much longer than the depletion width"}
+    params.H: {basis: user, date: 2026-12-26, note: "modelling input"}
+    params.Na: {basis: user, date: 2026-12-26, note: "example value"}
+    params.Nd: {basis: user, date: 2026-12-26, note: "example value"}
+    params.ni: {basis: user, date: 2026-12-26, note: "input of the closed form"}
+    params.hm: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hj: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    materials.silicon.override.eps_r: {basis: user, date: 2026-12-26, note: "input of the closed form"}
+assumptions:
+  - Boltzmann statistics, all dopants ionized, no band-gap narrowing.

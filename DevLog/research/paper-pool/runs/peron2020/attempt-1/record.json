@@ -1,0 +1,145 @@
+{
+ "schema": "amp-measured/0",
+ "case": "peron2020-flax-laminate-curvature",
+ "sims": [
+  "flax-laminate-curvature"
+ ],
+ "title": "Flax laminate that bends with humidity, curvature at six water contents",
+ "citation": "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020)",
+ "doi": "10.1016/j.compositesa.2020.105896",
+ "run": {
+  "date": "2026-12-27T02:55:37-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/peron2020/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+7550537"
+ },
+ "targets": [
+  {
+   "id": "k0",
+   "label": "Curvature, 0 % humidity (dry)",
+   "sim": "flax-laminate-curvature",
+   "params": {
+    "Cw": 0,
+    "eL": 0,
+    "eT": 0
+   },
+   "study": "state",
+   "unit": "1/mm",
+   "measured": -0.0266,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -0.029404641915720963,
+   "error_rel": -0.10543766600454754,
+   "limit": "15 % or 0.004 1/mm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "k10",
+   "label": "Curvature, 10 % humidity",
+   "sim": "flax-laminate-curvature",
+   "params": {
+    "Cw": 1.24,
+    "eL": -0.045,
+    "eT": 0.21
+   },
+   "study": "state",
+   "unit": "1/mm",
+   "measured": -0.023,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -0.02140753576672027,
+   "error_rel": 0.06923757535998828,
+   "limit": "15 % or 0.004 1/mm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "k30",
+   "label": "Curvature, 30 % humidity",
+   "sim": "flax-laminate-curvature",
+   "params": {
+    "Cw": 2.15,
+    "eL": -0.07,
+    "eT": 0.32
+   },
+   "study": "state",
+   "unit": "1/mm",
+   "measured": -0.0199,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -0.0171202184525906,
+   "error_rel": 0.13968751494519602,
+   "limit": "15 % or 0.004 1/mm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "k70",
+   "label": "Curvature, 70 % humidity",
+   "sim": "flax-laminate-curvature",
+   "params": {
+    "Cw": 4.75,
+    "eL": -0.065,
+    "eT": 1.59
+   },
+   "study": "state",
+   "unit": "1/mm",
+   "measured": 0.0212,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.023844727191453096,
+   "error_rel": 0.12475128261571207,
+   "limit": "15 % or 0.004 1/mm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "k90",
+   "label": "Curvature, 90 % humidity",
+   "sim": "flax-laminate-curvature",
+   "params": {
+    "Cw": 9.36,
+    "eL": -0.09,
+    "eT": 2.78
+   },
+   "study": "state",
+   "unit": "1/mm",
+   "measured": 0.0476,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.06316161762071096,
+   "error_rel": 0.3269247399309024,
+   "limit": "15 % or 0.004 1/mm",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "kw",
+   "label": "Curvature, in water",
+   "sim": "flax-laminate-curvature",
+   "params": {
+    "Cw": 31.1,
+    "eL": -0.17,
+    "eT": 3.43
+   },
+   "study": "state",
+   "unit": "1/mm",
+   "measured": 0.0701,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.08534716331435677,
+   "error_rel": 0.21750589606785695,
+   "limit": "15 % or 0.004 1/mm",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Two-layer beam (Timoshenko 1925) with the moduli along the strip; no width, no shear, no ends. It is the same mechanics as the section solved here.",
+ "known_issue": null
+}

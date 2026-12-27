@@ -1,0 +1,214 @@
+{
+ "note": "Predictions frozen while the key was not in the clone. numerical_uncertainty_pct: sum of the last mesh step, planes twice as wide and window twice as large.",
+ "frozen_at": "2026-12-27T02:59:48-0800",
+ "setup_frozen_at": "2026-12-27T02:55:10-08:00",
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "key_present": false,
+ "predictions": {
+  "L_0": {
+   "value": 0.5735903610228404,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0006308100940710659,
+   "numerical_uncertainty_pct": 0.00068383356306434,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {
+    "off = 0.1": 0,
+    "w = 0.225": 5.9414,
+    "w = 0.275": -5.109,
+    "hb = 0.585": -0.3397,
+    "hb = 0.645": 0.3138,
+    "ht = 0.17": -2.1104,
+    "ht = 0.23": 1.8953,
+    "tl = 0.19": 2.3216,
+    "tl = 0.21": -2.1322,
+    "both planes 190 nm": 0.0321,
+    "both planes 210 nm": -0.0256,
+    "lam = 0.081": -7.6531,
+    "lam = 0.099": 8.3302,
+    "planes twice as wide": 0,
+    "window twice as large": 0
+   }
+  },
+  "L_1": {
+   "value": 0.6750967092658681,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0007884889919651528,
+   "numerical_uncertainty_pct": null,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {}
+  },
+  "L_2": {
+   "value": 0.7753706087807416,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0010944958287684159,
+   "numerical_uncertainty_pct": null,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {}
+  },
+  "L_4": {
+   "value": 0.9073107235303063,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0013650338126947048,
+   "numerical_uncertainty_pct": null,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {}
+  },
+  "M_0": {
+   "value": 0.7543854356653803,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0006342663643854607,
+   "numerical_uncertainty_pct": null,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {}
+  },
+  "M_1": {
+   "value": 0.7933762819476127,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.000757570900300486,
+   "numerical_uncertainty_pct": null,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {}
+  },
+  "ratio_1": {
+   "value": 1.1769666213742138,
+   "unit": "1",
+   "mesh_change_pct": 0.00015767790322307462,
+   "numerical_uncertainty_pct": 0.0013885240135125265,
+   "simple_estimate": 1.1333,
+   "limit": {
+    "limit": {
+     "rel": 0.04
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "off = 0.1": -0.3691,
+    "w = 0.225": -0.7794,
+    "w = 0.275": 0.7297,
+    "hb = 0.585": 0.1247,
+    "hb = 0.645": -0.1052,
+    "ht = 0.17": 1.7484,
+    "ht = 0.23": -1.4592,
+    "tl = 0.19": -0.1458,
+    "tl = 0.21": 0.1287,
+    "both planes 190 nm": 0.1088,
+    "both planes 210 nm": -0.1036,
+    "lam = 0.081": 1.2709,
+    "lam = 0.099": -1.1751,
+    "planes twice as wide": -0.001,
+    "window twice as large": 0.0002
+   }
+  },
+  "ratio_2": {
+   "value": 1.3517845861253344,
+   "unit": "1",
+   "mesh_change_pct": 0.00046368280972597375,
+   "numerical_uncertainty_pct": 0.007923406228427243,
+   "simple_estimate": 1.2846,
+   "limit": {
+    "limit": {
+     "rel": 0.04
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "off = 0.1": -0.1532,
+    "w = 0.225": -1.4061,
+    "w = 0.275": 1.3344,
+    "hb = 0.585": 0.2664,
+    "hb = 0.645": -0.2365,
+    "ht = 0.17": 2.1159,
+    "ht = 0.23": -1.8118,
+    "tl = 0.19": -0.3519,
+    "tl = 0.21": 0.3224,
+    "both planes 190 nm": 0.1033,
+    "both planes 210 nm": -0.102,
+    "lam = 0.081": 2.3262,
+    "lam = 0.099": -2.142,
+    "planes twice as wide": -0.0064,
+    "window twice as large": 0.001
+   }
+  },
+  "ratio_4": {
+   "value": 1.581809572100144,
+   "unit": "1",
+   "mesh_change_pct": 0.0007342190871062471,
+   "numerical_uncertainty_pct": 0.03905740678818992,
+   "simple_estimate": 1.4869,
+   "limit": {
+    "limit": {
+     "rel": 0.04
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "off = 0.1": -0.0457,
+    "w = 0.225": -2.0213,
+    "w = 0.275": 1.9283,
+    "hb = 0.585": 0.3569,
+    "hb = 0.645": -0.3262,
+    "ht = 0.17": 2.1986,
+    "ht = 0.23": -1.8977,
+    "tl = 0.19": -0.6039,
+    "tl = 0.21": 0.564,
+    "both planes 190 nm": 0.0642,
+    "both planes 210 nm": -0.0667,
+    "lam = 0.081": 3.3276,
+    "lam = 0.099": -3.0634,
+    "planes twice as wide": -0.0335,
+    "window twice as large": 0.0048
+   }
+  },
+  "micro_1": {
+   "value": 1.0516855766811588,
+   "unit": "1",
+   "mesh_change_pct": 0.00012330375385172232,
+   "numerical_uncertainty_pct": 0.006327991801524657,
+   "simple_estimate": 1.0428,
+   "limit": {
+    "limit": {
+     "rel": 0.04
+    },
+    "gated": false
+   },
+   "sensitivity_pct": {
+    "off = 0.1": 0,
+    "w = 0.225": -0.2052,
+    "w = 0.275": 0.19,
+    "hb = 0.585": 0.3669,
+    "hb = 0.645": -0.3319,
+    "ht = 0.17": 0,
+    "ht = 0.23": 0,
+    "tl = 0.19": -0.0462,
+    "tl = 0.21": 0.0415,
+    "both planes 190 nm": 0.0483,
+    "both planes 210 nm": -0.0448,
+    "lam = 0.081": 0.209,
+    "lam = 0.099": -0.2093,
+    "planes twice as wide": -0.0059,
+    "window twice as large": 0.0003
+   }
+  }
+ },
+ "sha256": {
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/setup.yaml": "eff2438f0919821587bced38347feccd97142defd2c48df2b6ac2e3aeba3c209",
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/check.json": "416f4b150eebca7d1b84f300dd3daabb04d7cda5d6c131f9eef87044afca0ccb",
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/attempt-1/freeze.json": "faff6cb28865ba9a6cfa29ed7c37c4d7907d356a4cb0748b4f6fa700c0e1cc6d",
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/attempt-1/run.json": "0aac56452f5ce6da4dcf60656101bc803341f0d78b4af5716514828fa529aecc",
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/attempt-1/converge.json": "7f8b335a6446948d4ca9183dcbf2701f047a0966d049a4d2b25ddac2b090a58e",
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/attempt-1/vary.json": "dc08430775dfee6a0aedfdd057d6e81697ee7e1286b4b3cd8c651bbe7a93082e",
+  "DevLog/research/paper-pool/runs/blind/tolpygo2021-ground-slot-inductance.yaml": "127ac0edad2027a561ffa77a96453de153f890166519048224342da99ec0e275",
+  "sims/niobium-line-slotted-planes.yaml": "b8f7257fdf4143c9baad91a0ac7350b3c1d86f37ca15b473b401891d565a4103"
+ }
+}

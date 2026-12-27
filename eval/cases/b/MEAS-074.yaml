@@ -1,0 +1,682 @@
+# Four single-layer coils of thick round copper wire: resistance and inductance at 1, 2 and 3 kHz against direct current, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-074
+class: b
+title: "Single-layer coils of thick copper wire: measured rise of the resistance from 1 to 3 kHz"
+status: unvalidated
+untestable_reason: null
+physics: [magnetostatics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145
+  doi: 10.6028/nbsscipaper.145
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/nbsscipaper.145, licence: US government publication}
+  note: Coils of 160 turns on wooden cylinders, measured turn by turn with a bridge.
+geometry:
+  kind: analytic
+  spec: {wire_mm: 5.19, pitch_mm: 6, turns: 160, mean_diameters_cm: [8.24, 15.77, 22.62, 30.39], note: p.94}
+  symmetry: upper half, rings instead of a helix
+materials:
+  copper:
+    conductivity_S_per_m: 58100000
+    source: resistivity the author calculates with, p.93; not measured on the wire
+bcs: [{selection: each turn, type: the same net current}, {selection: middle plane, type: symmetry}, {selection: outer edge of the air, type: no flux through it}]
+initial: null
+study: {type: frequency}
+spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 3}}
+references:
+  - id: R_8_24_1
+    metric_id: R_8_24_1
+    quantity: Resistance over direct-current resistance, coil 8.24 cm, 1 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 1.69
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula passes too (-1.03 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 1, hs: 0.6}, study: std}
+  - id: R_8_24_2
+    metric_id: R_8_24_2
+    quantity: Resistance over direct-current resistance, coil 8.24 cm, 2 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.5
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+8.92 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 2, hs: 0.6}, study: std}
+  - id: R_8_24_3
+    metric_id: R_8_24_3
+    quantity: Resistance over direct-current resistance, coil 8.24 cm, 3 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 3.04
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+16.28 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 3, hs: 0.6}, study: std}
+  - id: R_15_77_1
+    metric_id: R_15_77_1
+    quantity: Resistance over direct-current resistance, coil 15.77 cm, 1 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 1.59
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula passes too (+6.41 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 15.77, f: 1, hs: 0.6}, study: std}
+  - id: R_15_77_2
+    metric_id: R_15_77_2
+    quantity: Resistance over direct-current resistance, coil 15.77 cm, 2 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.33
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+18.92 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 15.77, f: 2, hs: 0.6}, study: std}
+  - id: R_15_77_3
+    metric_id: R_15_77_3
+    quantity: Resistance over direct-current resistance, coil 15.77 cm, 3 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.88
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+25.10 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 15.77, f: 3, hs: 0.6}, study: std}
+  - id: R_22_62_1
+    metric_id: R_22_62_1
+    quantity: Resistance over direct-current resistance, coil 22.62 cm, 1 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 1.55
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+8.16 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 22.62, f: 1, hs: 0.6}, study: std}
+  - id: R_22_62_2
+    metric_id: R_22_62_2
+    quantity: Resistance over direct-current resistance, coil 22.62 cm, 2 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.28
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+19.86 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 22.62, f: 2, hs: 0.6}, study: std}
+  - id: R_22_62_3
+    metric_id: R_22_62_3
+    quantity: Resistance over direct-current resistance, coil 22.62 cm, 3 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.84
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: The simple formula misses (+24.96 %).
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 22.62, f: 3, hs: 0.6}, study: std}
+  - id: R_30_39_1
+    metric_id: R_30_39_1
+    quantity: Resistance over direct-current resistance, coil 30.39 cm, 1 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 1.54
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: "Not graded: the author gives no accuracy for this coil, calls its method less good, and its wooden cylinder shrank later. The simple formula misses (+7.21 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 30.39, f: 1, hs: 0.6}, study: std}
+  - id: R_30_39_2
+    metric_id: R_30_39_2
+    quantity: Resistance over direct-current resistance, coil 30.39 cm, 2 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.4
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: "Not graded: the author gives no accuracy for this coil, calls its method less good, and its wooden cylinder shrank later. The simple formula misses (+11.23 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 30.39, f: 2, hs: 0.6}, study: std}
+  - id: R_30_39_3
+    metric_id: R_30_39_3
+    quantity: Resistance over direct-current resistance, coil 30.39 cm, 3 kHz
+    definition: sum over all turns, each measured by itself, over the direct-current resistance
+    value: 2.75
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R}, b: {kind: scalar, name: Rdc}}}
+    note: "Not graded: the author gives no accuracy for this coil, calls its method less good, and its wooden cylinder shrank later. The simple formula misses (+25.77 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 30.39, f: 3, hs: 0.6}, study: std}
+  - id: Rmid_8_24_1
+    metric_id: Rmid_8_24_1
+    quantity: Same ratio, middle turn, coil 8.24 cm, 1 kHz
+    value: 1.69
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula passes (+1.76 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 1, hs: 0.6}, study: std}
+  - id: Rmid_8_24_2
+    metric_id: Rmid_8_24_2
+    quantity: Same ratio, middle turn, coil 8.24 cm, 2 kHz
+    value: 2.5
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+13.62 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 2, hs: 0.6}, study: std}
+  - id: Rmid_8_24_3
+    metric_id: Rmid_8_24_3
+    quantity: Same ratio, middle turn, coil 8.24 cm, 3 kHz
+    value: 3.05
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+21.36 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 8.24, f: 3, hs: 0.6}, study: std}
+  - id: Rmid_15_77_1
+    metric_id: Rmid_15_77_1
+    quantity: Same ratio, middle turn, coil 15.77 cm, 1 kHz
+    value: 1.63
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+8.13 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 15.77, f: 1, hs: 0.6}, study: std}
+  - id: Rmid_15_77_2
+    metric_id: Rmid_15_77_2
+    quantity: Same ratio, middle turn, coil 15.77 cm, 2 kHz
+    value: 2.4
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+22.76 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 15.77, f: 2, hs: 0.6}, study: std}
+  - id: Rmid_15_77_3
+    metric_id: Rmid_15_77_3
+    quantity: Same ratio, middle turn, coil 15.77 cm, 3 kHz
+    value: 2.94
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+31.02 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 15.77, f: 3, hs: 0.6}, study: std}
+  - id: Rmid_22_62_1
+    metric_id: Rmid_22_62_1
+    quantity: Same ratio, middle turn, coil 22.62 cm, 1 kHz
+    value: 1.57
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+11.57 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 22.62, f: 1, hs: 0.6}, study: std}
+  - id: Rmid_22_62_2
+    metric_id: Rmid_22_62_2
+    quantity: Same ratio, middle turn, coil 22.62 cm, 2 kHz
+    value: 2.3
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+26.93 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 22.62, f: 2, hs: 0.6}, study: std}
+  - id: Rmid_22_62_3
+    metric_id: Rmid_22_62_3
+    quantity: Same ratio, middle turn, coil 22.62 cm, 3 kHz
+    value: 3
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+27.12 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 22.62, f: 3, hs: 0.6}, study: std}
+  - id: Rmid_30_39_1
+    metric_id: Rmid_30_39_1
+    quantity: Same ratio, middle turn, coil 30.39 cm, 1 kHz
+    value: 1.56
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+10.09 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 30.39, f: 1, hs: 0.6}, study: std}
+  - id: Rmid_30_39_2
+    metric_id: Rmid_30_39_2
+    quantity: Same ratio, middle turn, coil 30.39 cm, 2 kHz
+    value: 2.5
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+13.38 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 30.39, f: 2, hs: 0.6}, study: std}
+  - id: Rmid_30_39_3
+    metric_id: Rmid_30_39_3
+    quantity: Same ratio, middle turn, coil 30.39 cm, 3 kHz
+    value: 3.05
+    unit: "1"
+    tolerance: {rel: 0.07, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: expr, expr: a/b, terms: {a: {kind: scalar, name: R_middle}, b: {kind: scalar, name: Rdc_middle}}}
+    note: "Not graded: the paper does not say how many turns the middle value covers. The limit shown is a formal one. The simple formula misses (+21.09 %)."
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, params: {D: 30.39, f: 3, hs: 0.6}, study: std}
+  - id: Ldc_8_24
+    metric_id: Ldc_8_24
+    quantity: Direct-current inductance, upper half, coil 8.24 cm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: dc, params: {D: 8.24, hs: 0.6}}
+  - id: L_8_24_1
+    metric_id: L_8_24_1
+    quantity: Inductance, upper half, coil 8.24 cm, 1 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 8.24, f: 1, hs: 0.6}}
+  - id: Lratio_8_24_1
+    metric_id: Lratio_8_24_1
+    quantity: Inductance over direct-current inductance, coil 8.24 cm, 1 kHz
+    value: 0.987
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_8_24_1, b: Ldc_8_24}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: L_8_24_2
+    metric_id: L_8_24_2
+    quantity: Inductance, upper half, coil 8.24 cm, 2 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 8.24, f: 2, hs: 0.6}}
+  - id: Lratio_8_24_2
+    metric_id: Lratio_8_24_2
+    quantity: Inductance over direct-current inductance, coil 8.24 cm, 2 kHz
+    value: 0.966
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_8_24_2, b: Ldc_8_24}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: L_8_24_3
+    metric_id: L_8_24_3
+    quantity: Inductance, upper half, coil 8.24 cm, 3 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 8.24, f: 3, hs: 0.6}}
+  - id: Lratio_8_24_3
+    metric_id: Lratio_8_24_3
+    quantity: Inductance over direct-current inductance, coil 8.24 cm, 3 kHz
+    value: 0.964
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_8_24_3, b: Ldc_8_24}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: Ldc_15_77
+    metric_id: Ldc_15_77
+    quantity: Direct-current inductance, upper half, coil 15.77 cm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: dc, params: {D: 15.77, hs: 0.6}}
+  - id: L_15_77_1
+    metric_id: L_15_77_1
+    quantity: Inductance, upper half, coil 15.77 cm, 1 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 15.77, f: 1, hs: 0.6}}
+  - id: Lratio_15_77_1
+    metric_id: Lratio_15_77_1
+    quantity: Inductance over direct-current inductance, coil 15.77 cm, 1 kHz
+    value: 0.993
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_15_77_1, b: Ldc_15_77}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: L_15_77_2
+    metric_id: L_15_77_2
+    quantity: Inductance, upper half, coil 15.77 cm, 2 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 15.77, f: 2, hs: 0.6}}
+  - id: Lratio_15_77_2
+    metric_id: Lratio_15_77_2
+    quantity: Inductance over direct-current inductance, coil 15.77 cm, 2 kHz
+    value: 0.985
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_15_77_2, b: Ldc_15_77}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: L_15_77_3
+    metric_id: L_15_77_3
+    quantity: Inductance, upper half, coil 15.77 cm, 3 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 15.77, f: 3, hs: 0.6}}
+  - id: Lratio_15_77_3
+    metric_id: Lratio_15_77_3
+    quantity: Inductance over direct-current inductance, coil 15.77 cm, 3 kHz
+    value: 0.981
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_15_77_3, b: Ldc_15_77}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: Ldc_22_62
+    metric_id: Ldc_22_62
+    quantity: Direct-current inductance, upper half, coil 22.62 cm
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: dc, params: {D: 22.62, hs: 0.6}}
+  - id: L_22_62_1
+    metric_id: L_22_62_1
+    quantity: Inductance, upper half, coil 22.62 cm, 1 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 22.62, f: 1, hs: 0.6}}
+  - id: Lratio_22_62_1
+    metric_id: Lratio_22_62_1
+    quantity: Inductance over direct-current inductance, coil 22.62 cm, 1 kHz
+    value: 0.996
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_22_62_1, b: Ldc_22_62}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: L_22_62_2
+    metric_id: L_22_62_2
+    quantity: Inductance, upper half, coil 22.62 cm, 2 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 22.62, f: 2, hs: 0.6}}
+  - id: Lratio_22_62_2
+    metric_id: Lratio_22_62_2
+    quantity: Inductance over direct-current inductance, coil 22.62 cm, 2 kHz
+    value: 0.992
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_22_62_2, b: Ldc_22_62}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+  - id: L_22_62_3
+    metric_id: L_22_62_3
+    quantity: Inductance, upper half, coil 22.62 cm, 3 kHz
+    unit: uH
+    value: null
+    tolerance: {rule: {type: range, range: [10, 2000]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/single-layer-coil-round-wire.yaml, study: std, params: {D: 22.62, f: 3, hs: 0.6}}
+  - id: Lratio_22_62_3
+    metric_id: Lratio_22_62_3
+    quantity: Inductance over direct-current inductance, coil 22.62 cm, 3 kHz
+    value: 0.989
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: "C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145", locator: "Table 2, p.96", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_22_62_3, b: Ldc_22_62}}
+    note: "Not graded: the paper states neither the accuracy nor where the direct-current inductance comes from. The limit shown is a formal one."
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.75]
+  note: Finest of three meshes on the full coil, as in the original run, 2.7 cells per skin depth at 3 kHz. The middle one changes the graded values by at most 0.011 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: US government publication; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: conductivity of the wire
+    assumption: 5.81e7 S/m; 3 % either way changes the ratio by 1.5 % (smallest coil, 3 kHz)
+  - input: real wire diameter
+    assumption: printed value; 1 % either way changes the ratio by 1.8 % (smallest coil, 3 kHz)
+assumptions:
+  - Separate closed rings with the same net current; pitch angle, leads and wood are left out.
+  - Round wire, the same everywhere.
+  - The model opens with a coarser mesh at the wire surface (1.2 mm) to save memory in the browser; the values here use 0.6 mm and one finer step.
+  - Upper half only, so the inductances listed are half of those of the whole coil.
+notes:
+  - One round wire far from everything and an endless solid sheet agree with the exact values within 0.01 %.
+  - "First departure from the plan: a mesh with 4 cells per skin depth was asked for the full coil and needs about 3 GB. It was solved on a coil of 80 turns only, where the step from 2 to 4 cells changes the ratio by less than 0.02 %."
+  - "Second departure: three trial solves before the setup was fixed used 2.6 to 3.0 GB, above the 2 GB allowed. They used a coil size and a frequency that are not compared here."
+  - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Skin effect of one straight wire plus its loss in the field of the other turns is within the limit for two of nine values, both at 1 kHz. At 2 and 3 kHz it is 9 to 25 % too high, so there the result needs the field solution of all wires together.
+  known_issue: "Three of nine graded values miss: the 15.77 cm coil at 3 kHz (+7.4 %) and the 22.62 cm coil at 2 and 3 kHz (+7.9 and +8.5 %), each against a limit of 7 %. All nine are too high: by 0.2 to 1.5 % for the smallest coil and by 5.4 to 8.5 % for the two larger ones. The rise with frequency comes out right, the measured fall with coil diameter does not: at 3 kHz it is 3.04 to 2.84 in the measurement and 3.09 to 3.08 here. Mesh and size of the air region do not explain this; the finest mesh step was checked on a coil of half the length only. Cause open. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, checked against the paper: no fault found in wire, pitch, number of turns or diameters. The mean values are sums over the turns measured one after another, as in the model. The author states an accuracy of 1 or 2 % for the small coil and only 4 or 5 % for the larger ones, and a wire diameter that may be off by 1 % or more. He gives no temperature, and the conductivity is the one he calculates with."
+    - date: 2026-12-27
+      text: "Not blind, an untested idea: a lower conductivity and a thinner wire would lower all values and might bring the misses inside the limit. The effect was computed for the smallest coil only. It would act on all coils alike, so it would not explain the fall with diameter."
+    - date: 2026-12-27
+      text: "Not blind: the formula of the author does fall with the diameter, from 3.08 to 2.81 at 3 kHz for the middle turn, close to his measured values. It replaces the coil by two flat layers of wire and sets their distance to the radius of the coil, not to its diameter, so its agreement does not settle the question. The model gives 3.15 and 3.13 for the same turns. The graded result is unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

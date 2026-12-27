@@ -1,0 +1,264 @@
+{
+ "compared_at": "2026-12-27T03:06:49-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-27T03:06:49-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/tolpygo2021-nb-line-inductance.key.yaml",
+  "sha256": "da27ffe356c3b5b70987acb35351368fc78697b20708faf2dc044f74230f2b9c"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "strip_035",
+   "label": "symmetric stripline, width 0.35 um",
+   "unit": "uH/m",
+   "params": {
+    "w": 0.35
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.41,
+   "reference_kind": "measured",
+   "reference_uncertainty": "standard deviation 4.3 and 4.5 %, the centre die is about 12 % above the mean",
+   "uncertainty": null,
+   "simulated": 0.42345183025983385,
+   "interpolated": false,
+   "error_pct": 3.2809342097155794,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.42573213228066087,
+   "simple_error_pct": 3.837105434307535,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "strip_100",
+   "label": "symmetric stripline, width 1 um",
+   "unit": "uH/m",
+   "params": {
+    "w": 1
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.189,
+   "reference_kind": "measured",
+   "reference_uncertainty": "standard deviation 4.3 and 4.5 %, the centre die is about 12 % above the mean",
+   "uncertainty": null,
+   "simulated": 0.2015652997313197,
+   "interpolated": false,
+   "error_pct": 6.64830673614799,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.18861507918483625,
+   "simple_error_pct": -0.20366180696494862,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "layer_5",
+   "label": "asymmetric stripline, line on layer 5",
+   "unit": "uH/m",
+   "params": {
+    "w": 1,
+    "hb": 0.239,
+    "ht": 0.668,
+    "tl": 0.138,
+    "tb": 0.196,
+    "tt": 0.204
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.305,
+   "reference_kind": "measured",
+   "reference_uncertainty": "wafer difference 2.9 and 1.0 %; method about 1.4 %",
+   "uncertainty": null,
+   "simulated": 0.2825411080511811,
+   "interpolated": false,
+   "error_pct": -7.363571130760293,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.26691764202006935,
+   "simple_error_pct": -12.486019009813328,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "layer_6",
+   "label": "asymmetric stripline, line on layer 6",
+   "unit": "uH/m",
+   "params": {
+    "w": 1,
+    "hb": 0.664,
+    "ht": 0.18,
+    "tl": 0.202,
+    "tb": 0.196,
+    "tt": 0.204
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.258,
+   "reference_kind": "measured",
+   "reference_uncertainty": "wafer difference 2.9 and 1.0 %; method about 1.4 %",
+   "uncertainty": null,
+   "simulated": 0.2388148390747841,
+   "interpolated": false,
+   "error_pct": -7.436108885742601,
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.22342838063125184,
+   "simple_error_pct": -13.399852468507042,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "micro_280",
+   "label": "microstrip, height 280 nm",
+   "unit": "uH/m",
+   "params": {
+    "w": 0.2,
+    "hb": 0.28,
+    "tb": 0.135
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.71,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.015",
+   "uncertainty": null,
+   "simulated": 0.7242297735582046,
+   "interpolated": false,
+   "error_pct": 2.0041934589020634,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.7289943958432882,
+   "simple_error_pct": 2.6752670201814386,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "micro_615",
+   "label": "microstrip, height 615 nm",
+   "unit": "uH/m",
+   "params": {
+    "w": 0.2,
+    "hb": 0.615,
+    "tb": 0.2
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.83,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.015",
+   "uncertainty": null,
+   "simulated": 0.8293447217637194,
+   "interpolated": false,
+   "error_pct": -0.07894918509404002,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.8331734774988625,
+   "simple_error_pct": 0.3823466866099449,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "micro_1015",
+   "label": "microstrip, height 1015 nm",
+   "unit": "uH/m",
+   "params": {
+    "w": 0.2,
+    "hb": 1.015,
+    "tb": 0.2
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.915,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.015",
+   "uncertainty": null,
+   "simulated": 0.9098463722411809,
+   "interpolated": false,
+   "error_pct": -0.5632380064283183,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.9136759757496158,
+   "simple_error_pct": -0.14470210386713092,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "micro_2215",
+   "label": "microstrip, height 2215 nm",
+   "unit": "uH/m",
+   "params": {
+    "w": 0.2,
+    "hb": 2.215,
+    "tb": 0.2
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": 0.975,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.015",
+   "uncertainty": null,
+   "simulated": 1.0472767039222188,
+   "interpolated": false,
+   "error_pct": 7.412995274073729,
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 1.0517131397678536,
+   "simple_error_pct": 7.868014335164477,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "micro_2330",
+   "label": "microstrip, height 2330 nm from one section",
+   "unit": "uH/m",
+   "params": {
+    "w": 0.2,
+    "hb": 2.33,
+    "tb": 0.2
+   },
+   "study": "std",
+   "model": "sims/niobium-line-ground-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.056527368707098,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

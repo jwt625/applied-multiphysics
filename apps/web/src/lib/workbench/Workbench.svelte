@@ -415,6 +415,7 @@
 	const show1d = $derived(!!g1 && (split || pane === '1d'));
 	const show2d = $derived(!show1d || split);
 	/** the shown 2D group still exists (a delete or undo can remove it) */
+	const g1label = $derived(((s?.model.data as { results?: { plots?: Array<{ id?: unknown; label?: string }> } } | null)?.results?.plots ?? []).find((g) => g?.id === g1)?.label ?? g1);
 	const g2id = $derived(plot2d && ((s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []).some((g) => g?.id === plot2d) ? plot2d : null);
 	const activePtr = $derived.by(() => {
 		const ps = ((s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []);
@@ -517,7 +518,7 @@
 							{#if show1d && g1}
 								<div class="g1">
 									<div class="g1h compact">
-										<span class="mono" data-tip={`1D plot group ${g1}`}>{g1}</span>
+										<span class="mono g1n" data-tip={`${g1label} (1D plot group ${g1})`}>{g1label}</span>
 										<span class="gap"></span>
 										<button class:on={split} data-tip="Split: the field view above, this graph below" onclick={() => { split = !split; if (!split) pane = '1d'; }}>Split</button>
 										{#if !split}<button data-tip="Show the field view (2D)" onclick={() => (pane = '2d')}>Field</button>{/if}
@@ -576,6 +577,7 @@
 	.g2.hide { display: none; }
 	.g1 { display: grid; grid-template-rows: 24px minmax(0, 1fr); background: var(--bg); }
 	.gview.split .g1 { border-top: 1px solid var(--line); }
+	.g1n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.g1h { display: flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 11px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
 	.g1b { position: relative; min-height: 0; }
 	.g1btn { position: absolute; right: 90px; bottom: 22px; height: 20px; font-size: 11px; }

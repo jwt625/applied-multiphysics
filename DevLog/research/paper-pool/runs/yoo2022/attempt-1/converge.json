@@ -1,0 +1,213 @@
+{
+ "finished_at": "2026-12-27T03:03:22-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 18,
+ "solve_seconds": 29.2,
+ "peak_mb": 635,
+ "hook_used": [
+  "extract xn1",
+  "extract xn3"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.silicon (materials/silicon): library values at T = 300 K (material temperature)",
+  "materials.oxide (materials/sio2-thermal-oxide): library values at T = 300 K (material temperature)",
+  "semiconductor: intrinsic density 1.004e+10 1/cm^3 at 300 K (materials/silicon, A. B. Sproul, M. A. Green, Improved value for the silicon intrinsic carrier concentration from 275 to 375 K, J. Appl. Phys. 70, 846-854 (1991), doi:10.1063/1.349645, p.852 Eq. (14); data in Table II, saturation-current column)",
+  "semiconductor: net doping up to 1.0e+20 1/cm^3. Boltzmann statistics and an unchanged band gap are assumed; at this density both fail. The Boltzmann form does not hold at all (estimate for a band with the mass of the free electron, 2.51e+19 states per cm^3). Built-in voltage and injection from such regions are affected",
+  "semiconductor: no recombination is stated, so carriers recombine at the contacts only",
+  "semiconductor: reverse bias with a peak field of 4.04e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.99e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.76e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.00e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.95e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.73e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "semiconductor: reverse bias with a peak field of 3.99e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.93e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.72e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material"
+ ],
+ "limit_pct": 2,
+ "targets": [
+  {
+   "id": "C0",
+   "unit": "nF/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    0.46296315198020505,
+    0.4582854133011206,
+    0.45794263829890275
+   ],
+   "last_change_pct": -0.07479509324741507,
+   "last_change": -0.0003427750022178544,
+   "limit_abs": null,
+   "order": 3.770477462065922,
+   "extrapolated": 0.45791553433427845,
+   "pass": true
+  },
+  {
+   "id": "C1",
+   "unit": "nF/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    0.33703821135458356,
+    0.33826456483752854,
+    0.33735984894851256
+   ],
+   "last_change_pct": -0.26745807366802543,
+   "last_change": -0.0009047158890159723,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "C2",
+   "unit": "nF/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    0.28649468507356407,
+    0.287596179073367,
+    0.28626900383382375
+   ],
+   "last_change_pct": -0.46147179139145456,
+   "last_change": -0.0013271752395432324,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "C3",
+   "unit": "nF/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    0.2604753926193132,
+    0.25547510097813986,
+    0.2556984652578383
+   ],
+   "last_change_pct": 0.08743093900080989,
+   "last_change": 0.00022336427969843475,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R0",
+   "unit": "ohm*cm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    0.6640941892262793,
+    0.6646595794659698,
+    0.6648923738955254
+   ],
+   "last_change_pct": 0.03502461060482798,
+   "last_change": 0.00023279442955559393,
+   "limit_abs": null,
+   "order": 1.280190441207178,
+   "extrapolated": 0.6650553141514779,
+   "pass": true
+  },
+  {
+   "id": "R3",
+   "unit": "ohm*cm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    0.6496906919053262,
+    0.6502238315714876,
+    0.6504466362528747
+   ],
+   "last_change_pct": 0.03426584363244167,
+   "last_change": 0.00022280468138713427,
+   "limit_abs": null,
+   "order": 1.2587339784270652,
+   "extrapolated": 0.6506065986434642,
+   "pass": true
+  },
+  {
+   "id": "xn1",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5174,
+    21771,
+    87158
+   ],
+   "values": [
+    52.3130465392174,
+    51.20694167256698,
+    51.24687743441645
+   ],
+   "last_change_pct": 0.07798896115458476,
+   "last_change": 0.03993576184947045,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

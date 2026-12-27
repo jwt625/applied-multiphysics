@@ -1,0 +1,339 @@
+{
+ "finished_at": "2026-12-27T03:04:08-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 42,
+ "solve_seconds": 47.3,
+ "peak_mb": 329,
+ "hook_used": [
+  "extract xn1",
+  "extract xn3"
+ ],
+ "notes": [
+  "materials.silicon (materials/silicon): library values at T = 300 K (material temperature)",
+  "materials.oxide (materials/sio2-thermal-oxide): library values at T = 300 K (material temperature)",
+  "semiconductor: intrinsic density 1.004e+10 1/cm^3 at 300 K (materials/silicon, A. B. Sproul, M. A. Green, Improved value for the silicon intrinsic carrier concentration from 275 to 375 K, J. Appl. Phys. 70, 846-854 (1991), doi:10.1063/1.349645, p.852 Eq. (14); data in Table II, saturation-current column)",
+  "semiconductor: net doping up to 1.0e+20 1/cm^3. Boltzmann statistics and an unchanged band gap are assumed; at this density both fail. The Boltzmann form does not hold at all (estimate for a band with the mass of the free electron, 2.51e+19 states per cm^3). Built-in voltage and injection from such regions are affected",
+  "semiconductor: no recombination is stated, so carriers recombine at the contacts only",
+  "semiconductor: reverse bias with a peak field of 4.00e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.95e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.73e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.94e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: net doping up to 8.0e+19 1/cm^3. Boltzmann statistics and an unchanged band gap are assumed; at this density both fail. The Boltzmann form does not hold at all (estimate for a band with the mass of the free electron, 2.51e+19 states per cm^3). Built-in voltage and injection from such regions are affected",
+  "semiconductor: reverse bias with a peak field of 3.56e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.41e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.11e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: net doping up to 1.2e+20 1/cm^3. Boltzmann statistics and an unchanged band gap are assumed; at this density both fail. The Boltzmann form does not hold at all (estimate for a band with the mass of the free electron, 2.51e+19 states per cm^3). Built-in voltage and injection from such regions are affected",
+  "semiconductor: reverse bias with a peak field of 4.40e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.43e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 6.30e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 3.99e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.93e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.72e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.74e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material"
+ ],
+ "level": 1,
+ "base": {
+  "C0": 0.4582854133011206,
+  "C1": 0.33826456483752854,
+  "C2": 0.287596179073367,
+  "C3": 0.25547510097813986,
+  "R0": 0.6646595794659698,
+  "R3": 0.6502238315714876
+ },
+ "rows": [
+  {
+   "change": "junction 50 nm towards the n side",
+   "target": "C0",
+   "unit": "nF/m",
+   "value": 0.45842999653279654,
+   "change_pct": 0.031548730873720565,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the n side",
+   "target": "C1",
+   "unit": "nF/m",
+   "value": 0.3378203032690079,
+   "change_pct": -0.13133553280522126,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the n side",
+   "target": "C2",
+   "unit": "nF/m",
+   "value": 0.2868102841946716,
+   "change_pct": -0.27326332402174414,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the n side",
+   "target": "C3",
+   "unit": "nF/m",
+   "value": 0.2559412071818087,
+   "change_pct": 0.18244682236516763,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the n side",
+   "target": "R0",
+   "unit": "ohm*cm",
+   "value": 0.6690611365886304,
+   "change_pct": 0.6622272902764959,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the n side",
+   "target": "R3",
+   "unit": "ohm*cm",
+   "value": 0.6538400494486859,
+   "change_pct": 0.5561496982444458,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the p side",
+   "target": "C0",
+   "unit": "nF/m",
+   "value": 0.4593236692378588,
+   "change_pct": 0.22655225468761753,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the p side",
+   "target": "C1",
+   "unit": "nF/m",
+   "value": 0.33825717334585603,
+   "change_pct": -0.002185121482067842,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the p side",
+   "target": "C2",
+   "unit": "nF/m",
+   "value": 0.2867430376394614,
+   "change_pct": -0.2966456079682267,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the p side",
+   "target": "C3",
+   "unit": "nF/m",
+   "value": 0.2553648470936726,
+   "change_pct": -0.043156410955569324,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the p side",
+   "target": "R0",
+   "unit": "ohm*cm",
+   "value": 0.6592858997642183,
+   "change_pct": -0.8084860081410516,
+   "clear": true
+  },
+  {
+   "change": "junction 50 nm towards the p side",
+   "target": "R3",
+   "unit": "ohm*cm",
+   "value": 0.6440349886262017,
+   "change_pct": -0.9518019249353582,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % lower",
+   "target": "C0",
+   "unit": "nF/m",
+   "value": 0.421020984911127,
+   "change_pct": -8.13127088675386,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % lower",
+   "target": "C1",
+   "unit": "nF/m",
+   "value": 0.3107040271022891,
+   "change_pct": -8.147627803839574,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % lower",
+   "target": "C2",
+   "unit": "nF/m",
+   "value": 0.26443342763801214,
+   "change_pct": -8.053914871186773,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % lower",
+   "target": "C3",
+   "unit": "nF/m",
+   "value": 0.23672146795021937,
+   "change_pct": -7.340689153705505,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % lower",
+   "target": "R0",
+   "unit": "ohm*cm",
+   "value": 0.7613759987272959,
+   "change_pct": 14.551271395055231,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % lower",
+   "target": "R3",
+   "unit": "ohm*cm",
+   "value": 0.7426076700741896,
+   "change_pct": 14.208005615454766,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % higher",
+   "target": "C0",
+   "unit": "nF/m",
+   "value": 0.4918549714713338,
+   "change_pct": 7.325033089839139,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % higher",
+   "target": "C1",
+   "unit": "nF/m",
+   "value": 0.3620007500405946,
+   "change_pct": 7.01704750376877,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % higher",
+   "target": "C2",
+   "unit": "nF/m",
+   "value": 0.30644643614318046,
+   "change_pct": 6.554418466388845,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % higher",
+   "target": "C3",
+   "unit": "nF/m",
+   "value": 0.2755074499701356,
+   "change_pct": 7.8412138463974435,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % higher",
+   "target": "R0",
+   "unit": "ohm*cm",
+   "value": 0.5948914817270362,
+   "change_pct": -10.496816700511523,
+   "clear": true
+  },
+  {
+   "change": "doping 20 % higher",
+   "target": "R3",
+   "unit": "ohm*cm",
+   "value": 0.583095917557503,
+   "change_pct": -10.32381631595185,
+   "clear": true
+  },
+  {
+   "change": "thin part 0.5 um",
+   "target": "C0",
+   "unit": "nF/m",
+   "value": 0.45824014749286485,
+   "change_pct": -0.009877209036546208,
+   "clear": true
+  },
+  {
+   "change": "thin part 0.5 um",
+   "target": "C1",
+   "unit": "nF/m",
+   "value": 0.3385518085735644,
+   "change_pct": 0.08491688633534,
+   "clear": true
+  },
+  {
+   "change": "thin part 0.5 um",
+   "target": "C2",
+   "unit": "nF/m",
+   "value": 0.28739925172663233,
+   "change_pct": -0.06847356156439721,
+   "clear": true
+  },
+  {
+   "change": "thin part 0.5 um",
+   "target": "C3",
+   "unit": "nF/m",
+   "value": 0.2558818053547054,
+   "change_pct": 0.15919530905688095,
+   "clear": true
+  },
+  {
+   "change": "thin part 0.5 um",
+   "target": "R0",
+   "unit": "ohm*cm",
+   "value": 0.6529666538514879,
+   "change_pct": -1.7592352500022224,
+   "clear": true
+  },
+  {
+   "change": "thin part 0.5 um",
+   "target": "R3",
+   "unit": "ohm*cm",
+   "value": 0.6385058409921256,
+   "change_pct": -1.802147200763382,
+   "clear": true
+  },
+  {
+   "change": "thin part 9 um",
+   "target": "C0",
+   "unit": "nF/m",
+   "value": 0.45822215605564787,
+   "change_pct": -0.013803023975189621,
+   "clear": true
+  },
+  {
+   "change": "thin part 9 um",
+   "target": "C1",
+   "unit": "nF/m",
+   "value": 0.33802894079320916,
+   "change_pct": -0.06965673286900564,
+   "clear": true
+  },
+  {
+   "change": "thin part 9 um",
+   "target": "C2",
+   "unit": "nF/m",
+   "value": 0.2873860302186347,
+   "change_pct": -0.07307080901053364,
+   "clear": true
+  },
+  {
+   "change": "thin part 9 um",
+   "target": "C3",
+   "unit": "nF/m",
+   "value": 0.2557063791675113,
+   "change_pct": 0.09052866149614758,
+   "clear": true
+  },
+  {
+   "change": "thin part 9 um",
+   "target": "R0",
+   "unit": "ohm*cm",
+   "value": 0.8517067040569318,
+   "change_pct": 28.14179323816377,
+   "clear": true
+  },
+  {
+   "change": "thin part 9 um",
+   "target": "R3",
+   "unit": "ohm*cm",
+   "value": 0.8372401429516738,
+   "change_pct": 28.761835893987087,
+   "clear": true
+  }
+ ]
+}

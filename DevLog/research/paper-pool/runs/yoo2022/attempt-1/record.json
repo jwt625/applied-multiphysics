@@ -1,0 +1,112 @@
+{
+ "schema": "amp-measured/0",
+ "case": "yoo2022-pn-junction-capacitance-resistance",
+ "sims": [
+  "silicon-rib-junction-capacitance"
+ ],
+ "title": "Junction in a silicon rib modulator, capacitance against reverse bias and series resistance",
+ "citation": "S. Yoo et al., Opt. Express 30(23), 41980 (2022)",
+ "doi": "10.1364/oe.474256",
+ "run": {
+  "date": "2026-12-27T03:02:52-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/yoo2022/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+7550537"
+ },
+ "targets": [
+  {
+   "id": "C0",
+   "label": "Capacitance at 0 V reverse bias",
+   "sim": "silicon-rib-junction-capacitance",
+   "params": {
+    "Vr": 0
+   },
+   "study": "s",
+   "unit": "nF/m",
+   "measured": 0.37,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 0.45794263829890275,
+   "error_rel": 0.2376828062132507,
+   "limit": "20 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "C1",
+   "label": "Capacitance at 1 V reverse bias",
+   "sim": "silicon-rib-junction-capacitance",
+   "params": {
+    "Vr": 1
+   },
+   "study": "s",
+   "unit": "nF/m",
+   "measured": 0.29,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 0.33735984894851256,
+   "error_rel": 0.16330982396038823,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "C2",
+   "label": "Capacitance at 2 V reverse bias",
+   "sim": "silicon-rib-junction-capacitance",
+   "params": {
+    "Vr": 2
+   },
+   "study": "s",
+   "unit": "nF/m",
+   "measured": 0.26,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 0.28626900383382375,
+   "error_rel": 0.10103463013009133,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "C3",
+   "label": "Capacitance at 3 V reverse bias",
+   "sim": "silicon-rib-junction-capacitance",
+   "params": {
+    "Vr": 3
+   },
+   "study": "s",
+   "unit": "nF/m",
+   "measured": 0.23,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 0.2556984652578383,
+   "error_rel": 0.11173245764277513,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "R",
+   "label": "Series resistance times length, mean of 0, 1, 2 and 3 V",
+   "sim": "silicon-rib-junction-capacitance",
+   "params": {},
+   "study": "s",
+   "unit": "ohm*cm",
+   "measured": 1.2,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 0.6571505418373466,
+   "error_rel": -0.45237454846887787,
+   "limit": "25 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Capacitance of a plate with the width of the abrupt depleted zone and the height of the rib, no field in the oxide; resistance as the sum of length over conductivity and thickness, no spreading.",
+ "known_issue": null
+}

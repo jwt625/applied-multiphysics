@@ -1,0 +1,214 @@
+id: hickman1922-single-layer-coils
+paper:
+  citation: C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922)
+  doi: 10.6028/nbsscipaper.145
+  access: open
+  licence: not stated in the copy read; publication of a United States agency
+  pdf: local
+  pages_read: pp. 73-78 and 92-101 (text); pp. 93, 94, 96, 97, 100 as images; derivation pp. 79-91 skimmed
+engine:
+  readiness: chunk4
+  missing:
+  - axisymmetric eddy currents with a stated net current per turn (DevLog-070; built, not released on 2026-12-27)
+  closest_sim: sims/coil-current-crowding.yaml
+physics:
+- magnetostatics
+- eddy currents
+couplings: []
+dimension: axisymmetric
+study: frequency, 1, 2 and 3 kHz for each coil diameter
+geometry_paragraph: 'One layer of bare round copper wire lies in a groove on a wooden cylinder, open inside. All coils have the same wire, number of turns and pitch;
+  only the diameter differs. Neighbouring turns do not touch: the gap is pitch minus wire diameter. The mean diameter is taken from wire axis to wire axis. The helix
+  is replaced by separate closed rings, one per turn, each with the same net current.'
+geometry:
+- name: wire diameter
+  value: 0.519
+  unit: cm
+  kind: measured
+  locator: p.94; p.96 gives 1 % or more as possible error
+- name: pitch between wire axes
+  value: 0.6
+  unit: cm
+  kind: designed
+  locator: 'p.94, Fig. 3 and p.95; the worked example on p.93 prints another spacing, which would make the wires overlap: misprint'
+- name: number of turns
+  value: 160
+  unit: '1'
+  kind: designed
+  locator: p.94
+- name: mean coil diameters
+  value:
+  - 8.24
+  - 15.77
+  - 22.62
+  - 30.39
+  unit: cm
+  kind: measured
+  locator: 'p.94; rounded to 15.8, 22.6 and 30.4 in Table 2. p.96: better than 1 %'
+materials:
+- part: wire
+  material: copper, bare, No. 4
+  properties_given:
+    conductivity: N/A for the wire itself; the author calculates with a resistivity of 1.72e-6 ohm cm (p.93)
+  properties_needed:
+  - conductivity
+  in_repo: true
+- part: wood and air
+  material: non-magnetic insulator
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: each turn
+  type: same net current, turns in series
+  value: 1
+  unit: A
+  source: assumed
+  locator: linear problem, ratios only
+- where: far boundary
+  type: magnetic insulation
+  value: at least 3 coil lengths from the coil
+  unit: N/A
+  source: assumed
+  locator: N/A
+main_run:
+- axisymmetric, one ring per turn, 160 rings or 80 with the middle plane as symmetry plane; the middle plane lies between two turns
+- printed wire diameter, pitch and mean diameters 8.24, 15.77, 22.62, 30.39 cm; 5.81e7 S/m; relative permeability 1 everywhere
+- 'mesh: at least 2 second-order cells per skin depth at the wire surface at 3 kHz, second level twice as fine'
+- 'sensitivity runs for the smallest coil at 3 kHz only: conductivity 3 % either way, wire diameter 1 % either way at fixed pitch and mean diameter'
+identification: no choice of mode; one series resistance per coil and frequency
+report_only:
+- largest coil
+- middle turn
+- inductance ratio
+missing:
+- input: conductivity of the wire
+  assumption: 5.81e7 S/m, from the resistivity the author calculates with
+  range: 3 % either way
+- input: temperature of the wire
+  assumption: contained in the conductivity range
+  range: about 7 K either way
+- input: real wire diameter
+  assumption: printed value
+  range: 1 % either way
+- input: roundness of the wire after winding
+  assumption: round
+  range: N/A
+- input: helix and leads
+  assumption: separate closed rings, no leads
+  range: N/A
+targets:
+- quantity: alternating-current resistance over direct-current resistance, mean of all turns
+  definition: series resistance of the whole coil at the frequency, divided by the direct-current resistance of the same 160 turns; rows [mean diameter in cm, frequency
+    in kHz, ratio]
+  unit: '1'
+  basis: measured
+  conditions: room temperature, not stated
+  locator: Table 2, p.96, column Average
+  compute_at:
+  - - 8.24
+    - 1
+  - - 8.24
+    - 2
+  - - 8.24
+    - 3
+  limit: 5 %
+- quantity: alternating-current resistance over direct-current resistance, mean of all turns, larger coils
+  definition: as above
+  unit: '1'
+  basis: measured
+  conditions: as above
+  locator: Table 2, p.96, column Average
+  compute_at:
+  - - 15.77
+    - 1
+  - - 15.77
+    - 2
+  - - 15.77
+    - 3
+  - - 22.62
+    - 1
+  - - 22.62
+    - 2
+  - - 22.62
+    - 3
+  limit: 7 %
+- quantity: alternating-current resistance over direct-current resistance, mean of all turns, largest coil
+  definition: as above
+  unit: '1'
+  basis: measured
+  conditions: as above
+  locator: Table 2, p.96, column Average
+  compute_at:
+  - - 30.39
+    - 1
+  - - 30.39
+    - 2
+  - - 30.39
+    - 3
+  limit: report only
+- quantity: alternating-current resistance over direct-current resistance, middle turn
+  definition: in-phase voltage per ampere of the middle turn inside the whole coil, over its direct-current resistance
+  unit: '1'
+  basis: measured
+  conditions: as above
+  locator: Table 2, p.96, column Center wire
+  compute_at:
+  - - 8.24
+    - 1
+  - - 8.24
+    - 2
+  - - 8.24
+    - 3
+  - - 15.77
+    - 1
+  - - 15.77
+    - 2
+  - - 15.77
+    - 3
+  - - 22.62
+    - 1
+  - - 22.62
+    - 2
+  - - 22.62
+    - 3
+  - - 30.39
+    - 1
+  - - 30.39
+    - 2
+  - - 30.39
+    - 3
+  limit: report only
+- quantity: alternating-current inductance over direct-current inductance
+  definition: whole coil
+  unit: '1'
+  basis: measured
+  conditions: as above
+  locator: Table 2, p.96
+  compute_at:
+  - - 8.24
+    - 1
+  - - 8.24
+    - 2
+  - - 8.24
+    - 3
+  - - 15.77
+    - 1
+  - - 15.77
+    - 2
+  - - 15.77
+    - 3
+  - - 22.62
+    - 1
+  - - 22.62
+    - 2
+  - - 22.62
+    - 3
+  limit: report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-27, sixth round; choices under main_run, identification and report_only were fixed before any run. Second reading and leak check by another reader
+  finished 2026-12-27

@@ -1,0 +1,95 @@
+{
+ "schema": "amp-measured/0",
+ "case": "tolpygo2021-ground-slot-inductance",
+ "sims": [
+  "niobium-line-slotted-planes"
+ ],
+ "title": "Niobium stripline at slots in both ground planes, inductance over that without slots",
+ "citation": "S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, \"Inductance of superconductor integrated circuit features with sizes down to 120 nm\", Supercond. Sci. Technol. (2021)",
+ "doi": "10.1088/1361-6668/ac04b9",
+ "run": {
+  "date": "2026-12-27T02:56:12-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+7550537"
+ },
+ "targets": [
+  {
+   "id": "ratio_1",
+   "label": "stripline, slot 1 um over no slot",
+   "sim": "niobium-line-slotted-planes",
+   "params": {
+    "s": 1
+   },
+   "study": "std",
+   "unit": "1",
+   "measured": 1.155,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.1769666213742138,
+   "error_rel": 0.019018719804514105,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "ratio_2",
+   "label": "stripline, slot 2 um over no slot",
+   "sim": "niobium-line-slotted-planes",
+   "params": {
+    "s": 2
+   },
+   "study": "std",
+   "unit": "1",
+   "measured": 1.33,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.3517845861253344,
+   "error_rel": 0.016379388064161123,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "ratio_4",
+   "label": "stripline, slot 4 um over no slot",
+   "sim": "niobium-line-slotted-planes",
+   "params": {
+    "s": 4
+   },
+   "study": "std",
+   "unit": "1",
+   "measured": 1.565,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.581809572100144,
+   "error_rel": 0.010740940639069649,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "micro_1",
+   "label": "microstrip, slot 1 um over no slot",
+   "sim": "niobium-line-slotted-planes",
+   "params": {
+    "s": 1
+   },
+   "study": "std",
+   "unit": "1",
+   "measured": 1.035,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.0516855766811588,
+   "error_rel": 0.016121330126723562,
+   "limit": "4 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "Round wire of radius 0.2235 (w + t) with uniform current between thin perfect planes moved back by lambda coth(t/lambda); a slot of half width a moves a plane at distance y to sqrt(y^2 + a^2). This is exact for a thin wire over one thin perfect plane with a slot; for two planes it is an estimate.",
+ "known_issue": null
+}

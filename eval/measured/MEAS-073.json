@@ -1,0 +1,88 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-073",
+  "sims": [
+    "niobium-line-slotted-planes"
+  ],
+  "title": "Superconducting niobium line along slots in its ground planes: measured rise of the inductance",
+  "citation": "S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, \"Inductance of superconductor integrated circuit features with sizes down to 120 nm\", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9",
+  "doi": "10.1088/1361-6668/ac04b9",
+  "run": {
+    "date": "2026-12-27T03:12:33-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-073; values not computed by the case: node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/setup.yaml run",
+    "harness": "@amp/eval@0.0.0+d2d5d32",
+    "peak_mb": 1653
+  },
+  "targets": [
+    {
+      "id": "ratio_1",
+      "label": "Inductance with slots 1 um wide over that without",
+      "sim": "niobium-line-slotted-planes",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.155,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.1769666213742138,
+      "error_rel": 0.019018719804514105,
+      "limit": "4 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-1.88 %)."
+    },
+    {
+      "id": "ratio_2",
+      "label": "Inductance with slots 2 um wide over that without",
+      "sim": "niobium-line-slotted-planes",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.33,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.3517845861253344,
+      "error_rel": 0.016379388064161123,
+      "limit": "4 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-3.41 %)."
+    },
+    {
+      "id": "ratio_4",
+      "label": "Inductance with slots 4 um wide over that without",
+      "sim": "niobium-line-slotted-planes",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.565,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.581809572100144,
+      "error_rel": 0.010740940639069649,
+      "limit": "4 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-4.99 %)."
+    },
+    {
+      "id": "micro_1",
+      "label": "Microstrip without upper plane: slot 1 um wide over no slot",
+      "sim": "niobium-line-slotted-planes",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.035,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.0516855766811588,
+      "error_rel": 0.016121330126723562,
+      "limit": "4 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded. Computed on the command line; Compute here does not give this value. The simple formula passes (+0.75 %)."
+    }
+  ],
+  "simple_formula": "A round-wire formula, with the planes moved away according to the slot width, is within the limit for the slots of 1 and 2 um and misses at 4 um (-5.0 %). Only there does the field solution decide.",
+  "known_issue": "All three graded ratios are within the limit of 4 %, 1.1 to 1.9 % too high. The result holds for ratios, not for the inductance itself. Reading of the figure explains a part of the difference only; which input causes the rest is open. No published value of this paper was remembered."
+}

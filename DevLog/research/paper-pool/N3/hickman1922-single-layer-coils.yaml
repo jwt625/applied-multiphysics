@@ -1,0 +1,105 @@
+id: hickman1922-single-layer-coils
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ['axisymmetric eddy currents with a stated net current per turn (DevLog-070; built, not released on 2026-12-27)']
+  closest_sim: sims/coil-current-crowding.yaml
+paper: {citation: 'C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the Bureau of Standards 19, 73 (1922)', doi: 10.6028/nbsscipaper.145, access: open, licence: 'not stated in the copy read; publication of a United States agency', pdf: local, pages_read: 'pp. 73-78 and 92-101 (text); pp. 93, 94, 96, 97, 100 as images; derivation pp. 79-91 skimmed'}
+summary: Rise of the resistance with frequency of three long single-layer coils of thick copper wire, 1 to 3 kHz; a fourth coil is reported only.
+physics: [magnetostatics, eddy currents]
+couplings: []
+dimension: axisymmetric
+study: frequency, 1, 2 and 3 kHz for each coil diameter
+geometry_paragraph: 'One layer of bare round copper wire lies in a groove on a wooden cylinder, open inside. All coils have the same wire, number of turns and pitch; only the diameter differs. Neighbouring turns do not touch: the gap is pitch minus wire diameter. The mean diameter is taken from wire axis to wire axis. The helix is replaced by separate closed rings, one per turn, each with the same net current.'
+geometry:
+- {name: wire diameter, value: 0.519, unit: cm, kind: measured, locator: 'p.94; p.96 gives 1 % or more as possible error'}
+- {name: pitch between wire axes, value: 0.6, unit: cm, kind: designed, locator: 'p.94, Fig. 3 and p.95; the worked example on p.93 prints another spacing, which would make the wires overlap: misprint'}
+- {name: number of turns, value: 160, unit: '1', kind: designed, locator: p.94}
+- {name: mean coil diameters, value: [8.24, 15.77, 22.62, 30.39], unit: cm, kind: measured, locator: 'p.94; rounded to 15.8, 22.6 and 30.4 in Table 2. p.96: better than 1 %'}
+materials:
+- {part: wire, material: 'copper, bare, No. 4', properties_given: {conductivity: 'N/A for the wire itself; the author calculates with a resistivity of 1.72e-6 ohm cm (p.93)'}, properties_needed: [conductivity], in_repo: true}
+- {part: 'wood and air', material: non-magnetic insulator, properties_given: {}, properties_needed: [], in_repo: true}
+boundary_conditions:
+- {where: each turn, type: 'same net current, turns in series', value: 1, unit: A, source: assumed, locator: 'linear problem, ratios only'}
+- {where: far boundary, type: magnetic insulation, value: 'at least 3 coil lengths from the coil', unit: N/A, source: assumed, locator: N/A}
+targets:
+- quantity: alternating-current resistance over direct-current resistance, mean of all turns
+  definition: 'series resistance of the whole coil at the frequency, divided by the direct-current resistance of the same 160 turns; rows [mean diameter in cm, frequency in kHz, ratio]'
+  points: [[8.24, 1, 1.69], [8.24, 2, 2.50], [8.24, 3, 3.04]]
+  input_columns: 2
+  unit: '1'
+  basis: measured
+  uncertainty: '1 or 2 % (p.96)'
+  conditions: room temperature, not stated
+  locator: 'Table 2, p.96, column Average'
+  suggested_tolerance: 5 %
+  tolerance_reason: 'measurement 2 %, wire diameter 1 % or more (up to about 3 % on the ratio, our estimate), conductivity and temperature 3 % (about 2 %, our estimate), added as squares and rounded up'
+- quantity: alternating-current resistance over direct-current resistance, mean of all turns, larger coils
+  definition: as above
+  points: [[15.77, 1, 1.59], [15.77, 2, 2.33], [15.77, 3, 2.88], [22.62, 1, 1.55], [22.62, 2, 2.28], [22.62, 3, 2.84]]
+  input_columns: 2
+  unit: '1'
+  basis: measured
+  uncertainty: '4 or 5 % (p.96)'
+  conditions: as above
+  locator: 'Table 2, p.96, column Average'
+  suggested_tolerance: 7 %
+  tolerance_reason: 'measurement 5 %, the rest as above'
+- quantity: alternating-current resistance over direct-current resistance, mean of all turns, largest coil
+  definition: as above
+  points: [[30.39, 1, 1.54], [30.39, 2, 2.40], [30.39, 3, 2.75]]
+  input_columns: 2
+  unit: '1'
+  basis: measured
+  uncertainty: 'N/A: the paper gives none for this coil and calls its method less good (p.96)'
+  conditions: as above
+  locator: 'Table 2, p.96, column Average'
+  suggested_tolerance: report only
+  tolerance_reason: 'no accuracy stated; the wooden cylinder of this coil shrank later'
+- quantity: alternating-current resistance over direct-current resistance, middle turn
+  definition: 'in-phase voltage per ampere of the middle turn inside the whole coil, over its direct-current resistance'
+  points: [[8.24, 1, 1.69], [8.24, 2, 2.50], [8.24, 3, 3.05], [15.77, 1, 1.63], [15.77, 2, 2.40], [15.77, 3, 2.94], [22.62, 1, 1.57], [22.62, 2, 2.30], [22.62, 3, 3.00], [30.39, 1, 1.56], [30.39, 2, 2.50], [30.39, 3, 3.05]]
+  input_columns: 2
+  unit: '1'
+  basis: measured
+  uncertainty: as for the mean of the same coil
+  conditions: as above
+  locator: 'Table 2, p.96, column Center wire'
+  suggested_tolerance: report only
+  tolerance_reason: 'the paper moves the tap by 1 to 10 turns (p.95) and does not say how many turns the middle value covers'
+- quantity: alternating-current inductance over direct-current inductance
+  definition: whole coil
+  points: [[8.24, 1, 0.987], [8.24, 2, 0.966], [8.24, 3, 0.964], [15.77, 1, 0.993], [15.77, 2, 0.985], [15.77, 3, 0.981], [22.62, 1, 0.996], [22.62, 2, 0.992], [22.62, 3, 0.989]]
+  input_columns: 2
+  unit: '1'
+  basis: measured
+  uncertainty: N/A
+  conditions: as above
+  locator: 'Table 2, p.96'
+  suggested_tolerance: report only
+  tolerance_reason: 'neither the accuracy nor the source of the direct-current inductance is stated'
+fitted_by_authors: []
+authors_calculation: 'Columns Calculated in Table 2 and all of Table 3; not graded. Table 4 repeats the measured means and prints 3.33 where Table 2 has 2.33 (15.8 cm, 2 kHz): Table 2 is taken, because 2.33 lies between its neighbours and next to the middle turn.'
+missing:
+- {input: conductivity of the wire, assumption: '5.81e7 S/m, from the resistivity the author calculates with', range: 3 % either way, effect_on_target: about 2 % at 3 kHz (our estimate)}
+- {input: temperature of the wire, assumption: contained in the conductivity range, range: about 7 K either way, effect_on_target: as above}
+- {input: real wire diameter, assumption: printed value, range: 1 % either way, effect_on_target: up to 3 % (our estimate)}
+- {input: roundness of the wire after winding, assumption: round, range: N/A, effect_on_target: not quantified}
+- {input: helix and leads, assumption: 'separate closed rings, no leads', range: N/A, effect_on_target: small for 160 turns}
+main_run:
+- 'axisymmetric, one ring per turn, 160 rings or 80 with the middle plane as symmetry plane; the middle plane lies between two turns'
+- 'printed wire diameter, pitch and mean diameters 8.24, 15.77, 22.62, 30.39 cm; 5.81e7 S/m; relative permeability 1 everywhere'
+- 'mesh: at least 2 second-order cells per skin depth at the wire surface at 3 kHz, second level twice as fine'
+- 'sensitivity runs for the smallest coil at 3 kHz only: conductivity 3 % either way, wire diameter 1 % either way at fixed pitch and mean diameter'
+identification: no choice of mode; one series resistance per coil and frequency
+report_only: [largest coil, middle turn, inductance ratio]
+sanity_check: 'Direct-current resistance of one turn of the largest coil with 1.72e-6 ohm cm: 7.76e-4 ohm. The flat part of curve A in Fig. 3 reads 0.0024 ohm at 3 kHz: ratio 3.1 against 3.05 in the table. Conductivity, diameter and table agree.'
+simple_formula: {formula: 'the author replaces the coil by two flat floors of parallel wires and sums a series', result: 'within 3 % of all measured means of the three smaller coils', would_pass: 'all nine', note: 'Leave this field out of a blind copy. The formula of a single straight wire gives 1.33 at 3 kHz and fails.'}
+risks: ['the wires are thick against the gap, so current crowds on facing sides: mesh there']
+value: Net current in 160 separate conductors, crowding by the own field, by the neighbours and by the coil field at once.
+effort: small
+filter_stage: passes every stage
+second_reading: {by: 'independent reader, 2026-12-27', note: 'Sizes and all values of Table 2 read again from the page images: equal. Limits 5 and 7 % follow from p.96 and stay.'}
+changes:
+- '2026-12-27, second reader: DOI added from the scouting list of this repo; no value, limit or assumption changed.'

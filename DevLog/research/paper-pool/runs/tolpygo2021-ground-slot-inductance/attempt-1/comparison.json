@@ -1,0 +1,260 @@
+{
+ "compared_at": "2026-12-27T03:06:48-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-27T03:06:48-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/tolpygo2021-ground-slot-inductance.key.yaml",
+  "sha256": "a39c676727ceab0df8b69130a2d8225054ef0c3a0193b21f4c9ad9ac7f619c16"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "L_0",
+   "label": "stripline, no slot",
+   "unit": "uH/m",
+   "params": {
+    "s": 0
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.5735903610228404,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "L_1",
+   "label": "stripline, slot 1 um",
+   "unit": "uH/m",
+   "params": {
+    "s": 1
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.6750967092658681,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "L_2",
+   "label": "stripline, slot 2 um",
+   "unit": "uH/m",
+   "params": {
+    "s": 2
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7753706087807416,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "L_4",
+   "label": "stripline, slot 4 um",
+   "unit": "uH/m",
+   "params": {
+    "s": 4
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9073107235303063,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "M_0",
+   "label": "microstrip, no slot",
+   "unit": "uH/m",
+   "params": {
+    "s": 0
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7543854356653803,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "M_1",
+   "label": "microstrip, slot 1 um",
+   "unit": "uH/m",
+   "params": {
+    "s": 1
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7933762819476127,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "ratio_1",
+   "label": "stripline, slot 1 um over no slot",
+   "unit": "1",
+   "params": {
+    "s": 1
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": 1.155,
+   "reference_kind": "measured",
+   "reference_uncertainty": "value at 2 um printed on p.12, the others figure_read +/-0.01; three places on the wafer, one place only for the widest slot",
+   "uncertainty": null,
+   "simulated": 1.1769666213742138,
+   "interpolated": false,
+   "error_pct": 1.9018719804514104,
+   "limit": {
+    "rel": 0.04
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1.1333203272490966,
+   "simple_error_pct": -1.877027943801163,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "ratio_2",
+   "label": "stripline, slot 2 um over no slot",
+   "unit": "1",
+   "params": {
+    "s": 2
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": 1.33,
+   "reference_kind": "measured",
+   "reference_uncertainty": "value at 2 um printed on p.12, the others figure_read +/-0.01; three places on the wafer, one place only for the widest slot",
+   "uncertainty": null,
+   "simulated": 1.3517845861253344,
+   "interpolated": false,
+   "error_pct": 1.6379388064161122,
+   "limit": {
+    "rel": 0.04
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1.284627585630381,
+   "simple_error_pct": -3.411459727039025,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "ratio_4",
+   "label": "stripline, slot 4 um over no slot",
+   "unit": "1",
+   "params": {
+    "s": 4
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": 1.565,
+   "reference_kind": "measured",
+   "reference_uncertainty": "value at 2 um printed on p.12, the others figure_read +/-0.01; three places on the wafer, one place only for the widest slot",
+   "uncertainty": null,
+   "simulated": 1.581809572100144,
+   "interpolated": false,
+   "error_pct": 1.074094063906965,
+   "limit": {
+    "rel": 0.04
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 1.4869027997630841,
+   "simple_error_pct": -4.990236436863629,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "micro_1",
+   "label": "microstrip, slot 1 um over no slot",
+   "unit": "1",
+   "params": {
+    "s": 1
+   },
+   "study": "std",
+   "model": "sims/niobium-line-slotted-planes.yaml",
+   "reference": 1.035,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.01",
+   "uncertainty": null,
+   "simulated": 1.0516855766811588,
+   "interpolated": false,
+   "error_pct": 1.6121330126723563,
+   "limit": {
+    "rel": 0.04
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 1.042807977768451,
+   "simple_error_pct": 0.7543939872899509,
+   "simple_pass": true,
+   "note": null
+  }
+ ]
+}

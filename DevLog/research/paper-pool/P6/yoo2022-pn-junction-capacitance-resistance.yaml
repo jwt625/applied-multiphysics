@@ -1,0 +1,195 @@
+id: yoo2022-pn-junction-capacitance-resistance
+grade: B
+publication:
+  set: public
+  reason: Facts and numbers only, in our own fields, with the paper cited.
+  moves_to_public_when: null
+engine:
+  readiness: chunk4
+  missing:
+  - 'drift-diffusion: built, not released on 2026-12-27 (DevLog-069)'
+  closest_sim: sims/si-rib-waveguide.yaml
+paper:
+  citation: S. Yoo et al., 53 GBd PAM-4 fully-integrated silicon photonics transmitter with a hybrid flip-chip bonded laser, Opt. Express 30(23), 41980 (2022)
+  doi: 10.1364/oe.474256
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 41987-41990 (stand-alone modulator section); rest skimmed
+summary: Capacitance and series resistance of a lateral PN rib at reverse bias 0 to 3 V, from one fully dimensioned cross-section.
+physics:
+- drift-diffusion
+couplings: []
+dimension: 2D
+study: parametric (reverse bias 0 to 3 V)
+geometry:
+- name: rib width
+  value: 0.4
+  unit: um
+  kind: designed
+  locator: p.41987 text and Fig. 6(b)
+- name: silicon thickness
+  value: 0.22
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: slab thickness
+  value: 0.09
+  unit: um
+  kind: designed
+  locator: p.41987
+- name: junction position
+  value: 0
+  unit: um from rib centre
+  kind: designed
+  locator: p.41987
+- name: N and P region widths, counted from the junction
+  value: 0.39 and 0.37
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: N+ and P+ region widths
+  value: 0.81 and 0.83
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: N++ and P++ region width, thin and full-height part together
+  value: 18.8
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: junction length per segment and total
+  value: 0.21 and 2.1
+  unit: mm
+  kind: designed
+  locator: p.41987
+- name: buried oxide
+  value: 3
+  unit: um
+  kind: designed
+  locator: p.41982, stated for the transmitter die, which has the same phase shifter (p.41987)
+- name: thickness of the oxide above the silicon
+  value: N/A
+  unit: um
+  kind: N/A
+  locator: not given; take 2 um
+materials:
+- part: P and N
+  material: silicon
+  properties_given:
+    P: 6e17 cm^-3
+    N: 5e17 cm^-3 (p.41987)
+    doping_basis: 'nominal: stated as approximate values, no profile'
+  properties_needed:
+  - eps_r
+  - n_i
+  - mobility
+  in_repo: true
+- part: P+ and N+
+  material: silicon
+  properties_given:
+    doping: 2e18 cm^-3 (approximate)
+  properties_needed:
+  - mobility
+  in_repo: true
+- part: P++ and N++
+  material: silicon
+  properties_given:
+    doping: more than about 1e20 cm^-3
+  properties_needed:
+  - mobility
+  in_repo: true
+- part: cladding and buried layer
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - eps_r
+  in_repo: true
+boundary_conditions:
+- where: N++ and P++ contacts
+  type: ohmic contacts with reverse bias
+  value: 0 to 3
+  unit: V
+  source: paper
+  locator: pp.41987-41988
+- where: device
+  type: uniform temperature
+  value: 300
+  unit: K
+  source: assumed
+  locator: N/A
+targets:
+- quantity: junction capacitance
+  definition: small-signal capacitance of the junction per length at low frequency, fringe field in the oxide included, metal lines left out
+  points:
+  - - 0
+    - 0.37
+  - - 1
+    - 0.29
+  - - 2
+    - 0.26
+  - - 3
+    - 0.23
+  unit: V, fF/um
+  basis: derived
+  uncertainty: N/A; about 10 % (our estimate)
+  conditions: up to 40 GHz
+  locator: p.41989
+  suggested_tolerance: 20 %
+  tolerance_reason: doping 20 % either way moves it by about 10 %, unknown transition width by 10 to 20 %, the circuit fit by about 10 % (our estimates)
+  input_columns: 1
+- quantity: series resistance
+  definition: resistance in series with the junction times length, both sides from the edge of the depleted zone to the metal; mean over 0 to 3 V
+  value: 1.2
+  unit: ohm cm
+  basis: derived
+  uncertainty: N/A
+  conditions: 0 to 3 V
+  locator: p.41989
+  suggested_tolerance: 25 %
+  tolerance_reason: fitted by the authors together with the capacitance; doping 20 %, position of the via and contact resistance not given (our estimate up to 20
+    % together)
+fitted_by_authors:
+- Capacitance and resistance were adjusted by the authors until the line model matched the measured S-parameters; they are not independent measurements.
+missing:
+- input: transition of the doping at the junction
+  assumption: abrupt
+  range: 0 to 50 nm straggle per side
+  effect_on_target: lowers the capacitance near 0 V by an estimated 10 to 20 %
+- input: junction position
+  assumption: rib centre
+  range: 50 nm either way
+  effect_on_target: small on capacitance and resistance (estimate)
+- input: doping
+  assumption: printed approximate values
+  range: 20 % either way, all regions together
+  effect_on_target: about 10 % on the capacitance
+- input: width of the thin part of the heavily doped regions, and place of the via
+  assumption: thin part 1 um wide, contact on the whole top of the full-height part
+  range: thin part 0.5 to 9 um
+  effect_on_target: up to about 0.2 ohm cm on the resistance (estimate)
+- input: contact resistance
+  assumption: '0'
+  range: up to 1e-6 ohm cm^2
+  effect_on_target: small for wide contacts
+sanity_check: 'Hand model (abrupt junction, no fringe): capacitance 0.345, 0.239, 0.194, 0.167 fF/um against 0.37, 0.29, 0.26, 0.23 at 0 to 3 V.'
+risks:
+- Doping values carry an approximate sign in the paper.
+value: Two electrical quantities against bias from one dimensioned section.
+effort: small
+notes:
+- '2026-12-27: split from the record yoo2022-pn-segment-cv-vpil, so that the electrical part can run and be compared while the other part stays closed. Values, sizes
+  and assumptions as there; second reading and leak check of 2026-12-27 apply.'
+geometry_paragraph: 'A silicon rib on buried oxide, covered with oxide. The rib has full silicon height, the slab on both sides is thinner. The junction stands upright
+  in the middle of the rib. On the n side, going out from the junction: N (half the rib and a piece of slab), N+ slab, N++ region; the p side likewise. The widths
+  of N and P count from the junction, not from the rib edge. Each heavily doped region starts as thin slab and rises to full height further out; a metal via stands
+  on the full-height part. The drawing is marked as not to scale and does not give the width of the thin part or of the via.'
+authors_calculation: Dotted lines of Fig. 7 and the calculated curves of Fig. 8, not graded.
+main_run:
+- 2D cross-section, 300 K
+- doping abrupt at the printed values, 1e20 cm^-3 in the contact regions; donors phosphorus (assumed, not stated), acceptors boron (assumed)
+- mobility law and intrinsic density of the material library
+- each range under missing is one separate run
+identification: none; one capacitance per bias, one mean resistance
+report_only:
+- straggle, junction position and doping runs

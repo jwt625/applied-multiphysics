@@ -1,0 +1,233 @@
+{
+ "finished_at": "2026-12-27T02:55:50-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 24,
+ "solve_seconds": 26.1,
+ "peak_mb": 644,
+ "hook_used": [
+  "extract k0",
+  "extract k10",
+  "extract k30",
+  "extract k70",
+  "extract k90",
+  "extract kw",
+  "extract k30_c24",
+  "extract kw_part"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "moisture 'mo': w0 is not used in a steady study",
+  "material 'Along': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics 'solid' to turn it",
+  "material 'Across': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics 'solid' to turn it",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.2,
+ "targets": [
+  {
+   "id": "k0",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    -0.02940464397842612,
+    -0.02940464469790129,
+    -0.029404641915720963
+   ],
+   "last_change_pct": -0.000009461703598390159,
+   "last_change": 2.7821803263994305e-9,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "k10",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    -0.021407537376199777,
+    -0.021407537776811366,
+    -0.02140753576672027
+   ],
+   "last_change_pct": -0.00000938964170860146,
+   "last_change": 2.0100910970433095e-9,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "k30",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    -0.017120219987613344,
+    -0.017120219417391922,
+    -0.0171202184525906
+   ],
+   "last_change_pct": -0.000005635449518148761,
+   "last_change": 9.648013221674745e-10,
+   "limit_abs": null,
+   "order": 0.7587096446371792,
+   "extrapolated": -0.017120217058321955,
+   "pass": true
+  },
+  {
+   "id": "k70",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    0.02384472760487124,
+    0.02384472803070254,
+    0.023844727191453096
+   ],
+   "last_change_pct": -0.0000035196435987927543,
+   "last_change": -8.392494442455156e-10,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "k90",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    0.06316161419912796,
+    0.06316161662365744,
+    0.06316161762071096
+   ],
+   "last_change_pct": 0.0000015785750484553773,
+   "last_change": 9.970535230774402e-10,
+   "limit_abs": null,
+   "order": 1.281961938148292,
+   "extrapolated": 0.06316161831712601,
+   "pass": true
+  },
+  {
+   "id": "kw",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    0.08534716104739876,
+    0.08534715759453412,
+    0.08534716331435677
+   ],
+   "last_change_pct": 0.0000067018314453548555,
+   "last_change": 5.719822643301953e-9,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "k30_c24",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    -0.017132606686133877,
+    -0.017132606458646577,
+    -0.017132607289196543
+   ],
+   "last_change_pct": 0.000004847773560356927,
+   "last_change": -8.305499656080517e-10,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "kw_part",
+   "unit": "1/mm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    15706,
+    48690,
+    192036
+   ],
+   "values": [
+    0.07556858300618595,
+    0.07556858068069461,
+    0.075568574228354
+   ],
+   "last_change_pct": -0.000008538390616763536,
+   "last_change": -6.452340606255547e-9,
+   "limit_abs": null,
+   "order": 1.4722870294356798,
+   "extrapolated": 0.07556857059244165,
+   "pass": true
+  }
+ ]
+}

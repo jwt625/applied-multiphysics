@@ -1,0 +1,106 @@
+# Upright p-n junction in the middle of a silicon rib waveguide, capacitance against reverse bias.
+# S. Yoo et al., "53 GBd PAM-4 fully-integrated silicon photonics transmitter with a hybrid flip-chip bonded laser",
+# Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256: rib 400 x 220 nm, slab 90 nm, doping and widths of the regions
+# from p.41987 with Fig. 6(b), buried oxide from p.41982. The paper gives the doping as approximate values without a profile.
+# Assumed: abrupt doping at the printed values, phosphorus and boron, 1e20 cm^-3 in the contact regions, thin part of these
+# regions 1 um wide, contact on the whole top of their full-height part, 2 um of oxide above, 300 K. The capacitance is the one
+# at low frequency per length of the junction, with the field in the oxide; metal lines and the silicon substrate are left out.
+schema: amp-spec/0
+id: silicon-rib-junction-capacitance
+title: Junction in a silicon rib waveguide, capacitance
+description: Capacitance per length of a p-n junction in a rib waveguide between 0 and 3 V reverse bias, from the carriers in the silicon and the field in the oxide around it.
+params:
+  wr: {value: 0.4, unit: um, description: rib width}
+  h: {value: 0.22, unit: um, description: silicon thickness}
+  ts: {value: 0.09, unit: um, description: slab thickness}
+  xj: {value: 0, unit: um, description: junction position from the rib centre}
+  wN: {value: 0.39, unit: um, description: N region from the rib centre}
+  wP: {value: 0.37, unit: um, description: P region from the rib centre}
+  wNp: {value: 0.81, unit: um, description: N+ region}
+  wPp: {value: 0.83, unit: um, description: P+ region}
+  wt: {value: 1, unit: um, description: thin part of the N++ and P++ regions (assumed)}
+  wpp: {value: 18.8, unit: um, description: "N++ and P++ regions, thin and full-height part together"}
+  Nd: {value: 5.0e+17, unit: 1/cm^3, description: N doping}
+  Na: {value: 6.0e+17, unit: 1/cm^3, description: P doping}
+  Np: {value: 2.0e+18, unit: 1/cm^3, description: N+ and P+ doping}
+  Npp: {value: 1.0e+20, unit: 1/cm^3, description: "N++ and P++ doping (the paper: more than about 1e20)"}
+  Vr: {value: 1, unit: V, description: reverse bias}
+  sg: {value: 0.001, unit: nm, description: "straggle of the doping at the junction per side (0.001 nm = abrupt)"}
+  tbox: {value: 3, unit: um, description: buried oxide}
+  ttop: {value: 2, unit: um, description: oxide above the silicon (assumed)}
+  hm: {value: 0.5, unit: um, description: mesh size in the oxide}
+  hs: {value: 0.03, unit: um, description: mesh size in the thin silicon and the rib}
+  hj: {value: 0.004, unit: um, description: mesh size at the junction}
+  hn: {value: 0.01, unit: um, description: mesh size at the doping steps}
+geometry:
+  dim: 2
+  features:
+    - {id: ribn, type: rect, settings: {size: ["wr/2 - (xj)", "h - (0[um])"], center: ["(xj + wr/2)/2", "(0[um] + h)/2"]}}
+    - {id: ribp, type: rect, settings: {size: ["xj - (-wr/2)", "h - (0[um])"], center: ["(-wr/2 + xj)/2", "(0[um] + h)/2"]}}
+    - {id: sln, type: rect, settings: {size: ["wN - (wr/2)", "ts - (0[um])"], center: ["(wr/2 + wN)/2", "(0[um] + ts)/2"]}}
+    - {id: np, type: rect, settings: {size: ["wN + wNp - (wN)", "ts - (0[um])"], center: ["(wN + wN + wNp)/2", "(0[um] + ts)/2"]}}
+    - {id: nppt, type: rect, settings: {size: ["wN + wNp + wt - (wN + wNp)", "ts - (0[um])"], center: ["(wN + wNp + wN + wNp + wt)/2", "(0[um] + ts)/2"]}}
+    - {id: nppf, type: rect, settings: {size: ["wN + wNp + wpp - (wN + wNp + wt)", "h - (0[um])"], center: ["(wN + wNp + wt + wN + wNp + wpp)/2", "(0[um] + h)/2"]}}
+    - {id: slp, type: rect, settings: {size: ["-wr/2 - (-wP)", "ts - (0[um])"], center: ["(-wP + -wr/2)/2", "(0[um] + ts)/2"]}}
+    - {id: pp, type: rect, settings: {size: ["-wP - (-wP - wPp)", "ts - (0[um])"], center: ["(-wP - wPp + -wP)/2", "(0[um] + ts)/2"]}}
+    - {id: pppt, type: rect, settings: {size: ["-wP - wPp - (-wP - wPp - wt)", "ts - (0[um])"], center: ["(-wP - wPp - wt + -wP - wPp)/2", "(0[um] + ts)/2"]}}
+    - {id: pppf, type: rect, settings: {size: ["-wP - wPp - wt - (-wP - wPp - wpp)", "h - (0[um])"], center: ["(-wP - wPp - wpp + -wP - wPp - wt)/2", "(0[um] + h)/2"]}}
+    - {id: win, type: rect, settings: {size: ["wN + wNp + wpp - (-wP - wPp - wpp)", "h + ttop - (-tbox)"], center: ["(-wP - wPp - wpp + wN + wNp + wpp)/2", "(-tbox + h + ttop)/2"]}}
+    - {id: ox, type: difference, settings: {base: win, tools: [ribn, ribp, sln, slp, np, pp, nppt, pppt, nppf, pppf], keepTools: true}}
+materials:
+  - {id: silicon, ref: materials/silicon, T: 300 K, select: ["dom:ribn", "dom:ribp", "dom:sln", "dom:slp", "dom:np", "dom:pp", "dom:nppt", "dom:pppt", "dom:nppf", "dom:pppf"]}
+  - {id: oxide, ref: materials/sio2-thermal-oxide, T: 300 K, select: ["dom:ox"]}
+physics:
+  - id: sd
+    type: semiconductor
+    select: ["dom:ribn", "dom:ribp", "dom:sln", "dom:slp", "dom:np", "dom:pp", "dom:nppt", "dom:pppt", "dom:nppf", "dom:pppf", "dom:ox"]
+    settings:
+      doping:
+        - {select: ["dom:ribn", "dom:ribp", "dom:sln", "dom:slp"], type: donor, N: "Nd*(if(x > xj, 1 - 0.5*(0.3480242/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1) - 0.0958798/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^2 + 0.7478556/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^3)*exp(-min((x - xj)^2/(2*sg^2), 500)), 0.5*(0.3480242/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1) - 0.0958798/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^2 + 0.7478556/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^3)*exp(-min((x - xj)^2/(2*sg^2), 500))))"}
+        - {select: ["dom:ribn", "dom:ribp", "dom:sln", "dom:slp"], type: acceptor, N: "Na*(if(x > xj, 0.5*(0.3480242/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1) - 0.0958798/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^2 + 0.7478556/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^3)*exp(-min((x - xj)^2/(2*sg^2), 500)), 1 - 0.5*(0.3480242/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1) - 0.0958798/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^2 + 0.7478556/(0.47047*abs(x - xj)/(sqrt(2)*sg) + 1)^3)*exp(-min((x - xj)^2/(2*sg^2), 500))))"}
+        - {select: ["dom:np"], type: donor, N: Np}
+        - {select: ["dom:pp"], type: acceptor, N: Np}
+        - {select: ["dom:nppt", "dom:nppf"], type: donor, N: Npp}
+        - {select: ["dom:pppt", "dom:pppf"], type: acceptor, N: Npp}
+      mobility: {kind: low-field, donor: phosphorus}
+    bcs:
+      - {id: cathode, type: contact, select: ["bnd:nppf.top"], settings: {V: 0 V}}
+      - {id: anode, type: contact, select: ["bnd:pppf.top"], settings: {V: "-Vr"}}
+mesh:
+  size: {hmax: hm, grading: 0.3}
+  refine:
+    - {select: ["dom:ribn", "dom:ribp", "dom:sln", "dom:slp", "dom:np", "dom:pp"], h: hs}
+    - {select: ["dom:nppt", "dom:pppt", "dom:nppf", "dom:pppf"], h: "3*hs"}
+    - {select: ["bnd:ribp.right"], h: hj}
+    - {select: ["bnd:np.left", "bnd:pp.right", "bnd:np.right", "bnd:pp.left"], h: hn}
+studies:
+  - {id: s, type: stationary, physics: [sd]}
+  - {id: sweep, type: parametric, physics: [sd], settings: {study: s, sweep: [{param: Vr, values: ["0 V", "0.5 V", "1 V", "2 V", "3 V"]}]}}
+results:
+  datasets:
+    - {id: sol_sweep, type: solution, data: sweep}
+    - {id: sol, type: solution, data: s}
+  evaluations:
+    - id: ev
+      data: sol_sweep
+      items:
+        - {id: C, type: global, expr: sd.C_cathode, unit: nF/m, label: capacitance per length at low frequency}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: capacitance
+      label: Capacitance against reverse bias
+      type: plot1d
+      items: [{id: C_curve, type: tablegraph, table: tbl, columns: [C]}]
+    - id: electrons
+      label: Electron density
+      type: plot2d
+      data: sol
+      items: [{id: n_surf, type: surface, expr: "log10(sd.n/(1[1/cm^3]))", unit: "1"}]
+provenance:
+  values:
+    params.wt: {basis: user, date: 2026-12-27, note: "assumed; the drawing gives no width"}
+    params.ttop: {basis: user, date: 2026-12-27, note: "assumed; not given in the paper"}
+    params.Npp: {basis: user, date: 2026-12-27, note: "the paper gives a lower bound"}
+    params.sg: {basis: user, date: 2026-12-27, note: "abrupt; no profile given"}
+# eval: [MEAS-071]

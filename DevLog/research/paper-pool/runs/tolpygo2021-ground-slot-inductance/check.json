@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-27T02:55:09-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/setup.yaml": "eff2438f0919821587bced38347feccd97142defd2c48df2b6ac2e3aeba3c209",
+  "DevLog/research/paper-pool/runs/blind/tolpygo2021-ground-slot-inductance.yaml": "127ac0edad2027a561ffa77a96453de153f890166519048224342da99ec0e275",
+  "sims/niobium-line-slotted-planes.yaml": "b8f7257fdf4143c9baad91a0ac7350b3c1d86f37ca15b473b401891d565a4103"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "known": [
+  {
+   "id": "line between two flat planes at different distances",
+   "unit": "uH/m",
+   "exact": 0.33956117614994824,
+   "simulated": 0.3395608955285303,
+   "error_pct": -0.00008264237423283305,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "round coaxial line with penetration depth 100 nm",
+   "unit": "uH/m",
+   "exact": 0.16947875283257238,
+   "simulated": 0.16947848420998318,
+   "error_pct": -0.00015849927186284418,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

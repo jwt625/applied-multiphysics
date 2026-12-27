@@ -1,0 +1,134 @@
+id: tolpygo2021-ground-slot-inductance
+paper:
+  citation: S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, Inductance of superconductor integrated circuit features with sizes down to 120 nm, Supercond.
+    Sci. Technol. (2021)
+  doi: 10.1088/1361-6668/ac04b9
+  access: open
+  licence: N/A (arXiv 2101.07457)
+  pdf: local
+  pages_read: all; p. 11 as image
+engine:
+  readiness: chunk4
+  missing:
+  - as tolpygo2021-nb-line-inductance; ground planes in two parts each
+  closest_sim: sims/micro-coax-superconducting.yaml
+physics:
+- magnetostatics
+- London superconductor
+couplings: []
+dimension: 2D
+study: stationary, slot width 0, 1, 2, 4 um
+geometry_paragraph: 'Stripline of niobium: the line lies between a far plane below and a near plane above. A long slot is cut through both planes, one above the other,
+  and the line runs along the middle of the slots. In the section every plane is two half planes with the slot between them; the line is centred over the gap. The
+  microstrip has the lower plane only. The halves join again beyond the slot ends.'
+geometry:
+- name: line width and thickness
+  value:
+  - 250
+  - 200
+  unit: nm
+  kind: designed
+  locator: Fig. 14, p.11; Table I, p.2
+- name: dielectric below and above the line
+  value:
+  - 615
+  - 200
+  unit: nm
+  kind: designed
+  locator: Table I, process SFQ5ee, layers 4 to 6 and 6 to 7
+- name: thickness of both planes
+  value: 200
+  unit: nm
+  kind: designed
+  locator: Table I
+- name: slot width
+  value:
+  - 1
+  - 2
+  - 4
+  unit: um
+  kind: designed
+  locator: Fig. 14
+- name: slot length and line length
+  value:
+  - 30
+  - 35
+  unit: um
+  kind: designed
+  locator: caption of Fig. 14; the share of the ends is subtracted by the measuring method
+- name: width of the planes
+  value: N/A
+  unit: um
+  kind: N/A
+  locator: not given; wide against the slot
+materials:
+- part: all metals
+  material: niobium at 4.2 K
+  properties_given:
+    penetration_depth: 90 nm, from earlier measurements of the group (p.4)
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: line
+  type: net current
+  value: 1
+  unit: A
+  source: assumed
+  locator: linear problem
+- where: all ground parts together
+  type: net current
+  value: -1
+  unit: A
+  source: assumed
+  locator: parts joined around the slot ends
+main_run:
+- 2D section, line with net current 1 A at the middle of the slots
+- all halves of both planes together return the current, at one common voltage per length, because they join beyond the slot ends and no flux is trapped
+- the same mesh rules for the run without slot; ratio of the two
+identification: none
+report_only:
+- microstrip with one slot
+missing:
+- input: real slot width and offset of the slots to the line
+  assumption: printed, centred
+  range: 0.1 um offset of the upper slot (size discussed on p.12-13)
+- input: real line width and layer thicknesses on the measured wafer
+  assumption: printed
+  range: line width 25 nm, dielectric 30 nm, metal 10 nm either way (process spread, p.4, given there for a line on layer 1)
+- input: slot ends
+  assumption: long slot, section only
+  range: N/A
+- input: penetration depth
+  assumption: 90 nm
+  range: 10 % either way
+- input: width of the planes
+  assumption: at least 20 um on each side of the slot
+  range: twice as wide
+targets:
+- quantity: stripline inductance with slot over inductance without
+  definition: inductance per length with slots in both planes over the same without slots; rows [slot width in um, ratio]
+  unit: '1'
+  basis: measured
+  conditions: 4.2 K
+  locator: Fig. 14, p.11
+  compute_at:
+  - 1
+  - 2
+  - 4
+  limit: 4 %
+- quantity: microstrip inductance with slot over inductance without
+  definition: slot in the lower plane only
+  unit: '1'
+  basis: measured
+  conditions: 4.2 K
+  locator: Fig. 14, p.11
+  compute_at:
+  - 1
+  limit: report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-27, sixth round; choices under main_run, identification and report_only were fixed before any run. Second reading and leak check by another reader
+  finished 2026-12-27

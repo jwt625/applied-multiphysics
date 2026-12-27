@@ -1,0 +1,181 @@
+id: tolpygo2021-nb-line-inductance
+paper:
+  citation: S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, Inductance of superconductor integrated circuit features with sizes down to 120 nm, Supercond.
+    Sci. Technol. (2021)
+  doi: 10.1088/1361-6668/ac04b9
+  access: open
+  licence: N/A (arXiv 2101.07457)
+  pdf: local
+  pages_read: all; pp. 5, 7, 8, 9, 11, 14 as images
+engine:
+  readiness: chunk4
+  missing:
+  - 'planar 2D superconductors as volumes with prescribed net currents: built, not released on 2026-12-27 (DevLog-070)'
+  closest_sim: sims/micro-coax-superconducting.yaml
+physics:
+- magnetostatics
+- London superconductor
+couplings: []
+dimension: 2D
+study: stationary, parameter sets
+geometry_paragraph: 'Flat niobium lines of rectangular section in oxide, with wide niobium planes. Symmetric stripline: line on the second metal layer, planes on
+  the first and third, same distance above and below. Asymmetric stripline: planes far below and near above (layer 6) or near below and far above (layer 5). Microstrip:
+  line on layer 6, one plane below, nothing above; the height grows as deeper layers serve as the plane and the metal between is removed. Dielectric thickness is
+  the clear distance between facing metal surfaces. Both planes of a stripline are joined by vias far from the line.'
+geometry:
+- name: 'symmetric stripline: dielectric below and above, and all three metals'
+  value:
+  - 200
+  - 200
+  - 200
+  unit: nm
+  kind: designed
+  locator: Table I, p.2, process SFQ5ee; Fig. 5
+- name: symmetric stripline widths
+  value:
+  - 0.35
+  - 1.0
+  unit: um
+  kind: designed
+  locator: Fig. 5
+- name: 'asymmetric stripline, line on layer 5: dielectric below, above, line thickness; width 1 um'
+  value:
+  - 239
+  - 668
+  - 138
+  unit: nm
+  kind: measured
+  locator: Table II, p.9, sections of a wafer of process SC2; the lines were measured on process SC1 (Table III, p.14)
+- name: 'asymmetric stripline, line on layer 6: dielectric below, above, line thickness; width 1 um'
+  value:
+  - 664
+  - 180
+  - 202
+  unit: nm
+  kind: measured
+  locator: as above
+- name: thickness of the planes of the asymmetric striplines, below and above
+  value:
+  - 196
+  - 204
+  unit: nm
+  kind: measured
+  locator: Table II, p.9
+- name: microstrip width and thickness
+  value:
+  - 200
+  - 200
+  unit: nm
+  kind: designed
+  locator: Fig. 7, p.7
+- name: microstrip dielectric height
+  value:
+  - 280
+  - 615
+  - 1015
+  - 2215
+  unit: nm
+  kind: designed
+  locator: Fig. 7 and p.7, sums of Table I; a section shows 2.33 um for the largest (p.7), wafer not named
+- name: microstrip ground plane thickness
+  value:
+  - 135
+  - 200
+  - 200
+  - 200
+  unit: nm
+  kind: designed
+  locator: 'Table I: layer 5 below the first height, layers 4, 3 and 0 below the others'
+- name: width of the ground planes
+  value: N/A
+  unit: um
+  kind: N/A
+  locator: not given; wide against the line
+materials:
+- part: all metals
+  material: niobium at 4.2 K
+  properties_given:
+    penetration_depth: 90 nm, from earlier inductance and microwave measurements of the group on its own films (p.4)
+  properties_needed: []
+  in_repo: false
+- part: oxide
+  material: non-magnetic insulator
+  properties_given: {}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: line
+  type: net current
+  value: 1
+  unit: A
+  source: assumed
+  locator: linear problem
+- where: ground planes together
+  type: net current
+  value: -1
+  unit: A
+  source: assumed
+  locator: planes connected by vias (Fig. 16)
+main_run:
+- 2D sections in the magnetostatic solver with the penetration depth in all metals, lines and planes as volumes
+- line with net current 1 A; planes together return it, at one common voltage per length
+- printed sizes, 90 nm; one run per width, layer and height
+- 'mesh: at least 3 second-order cells per penetration depth near all surfaces facing the line; second level twice as fine'
+- inductance per length includes the kinetic part
+identification: none
+report_only:
+- 'asymmetric striplines: the sections were made on another process run type than the lines'
+- highest microstrip with 2330 nm
+missing:
+- input: real width on the measured wafers
+  assumption: printed width
+  range: 25 nm either way (process tolerance named on p.4)
+- input: penetration depth
+  assumption: 90 nm
+  range: 10 % either way
+- input: dielectric height of the highest microstrip
+  assumption: 2215 nm as the others, from Table I
+  range: 2330 nm, from one section
+- input: width of the ground planes
+  assumption: at least 20 times the height on each side
+  range: twice as wide
+targets:
+- quantity: inductance per length, symmetric stripline
+  definition: twice the magnetic and kinetic energy over the square of the current, per length; mean of nine places on one wafer; rows [width in um, value]
+  unit: pH/um
+  basis: measured
+  conditions: 4.2 K
+  locator: Fig. 5, p.5
+  compute_at:
+  - 0.35
+  - 1.0
+  limit: 10 %
+- quantity: inductance per length, asymmetric striplines
+  definition: as above, mean of two wafers of one run; rows [layer of the line, value]
+  unit: pH/um
+  basis: measured
+  conditions: width 1 um, planes on layers 4 and 7
+  locator: Table III, p.14
+  compute_at:
+  - 5
+  - 6
+  limit: report only
+- quantity: inductance per length, 200 nm microstrip against height
+  definition: as above, mean of the places plotted; rows [height in nm, value]
+  unit: pH/um
+  basis: measured
+  conditions: width 200 nm, 4.2 K
+  locator: Fig. 7, p.7
+  compute_at:
+  - 280
+  - 615
+  - 1015
+  - 2215
+  limit: 6 %
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-27, sixth round; choices under main_run, identification and report_only were fixed before any run. Second reading and leak check by another reader
+  finished 2026-12-27

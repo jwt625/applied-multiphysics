@@ -1,0 +1,180 @@
+# Single-layer coil of round copper wire, 160 turns, axisymmetric (r, z): resistance over direct-current resistance at 1 to 3 kHz.
+# Dimensions from C. N. Hickman, Alternating-current resistance and inductance of single-layer coils, Scientific Papers of the
+# Bureau of Standards 19, 73 (1922), doi 10.6028/nbsscipaper.145.
+# Assumed: round wire, separate closed rings instead of a helix, no leads, wood and air without loss, conductivity 5.81e7 S/m.
+# Upper half only: the plane z = 0 lies between two turns; the tangential magnetic field is zero there by symmetry, which is
+# the condition of a boundary without an entry. R, Rdc and L of the results are therefore half of those of the whole coil.
+schema: amp-spec/0
+id: single-layer-coil-round-wire
+title: Single-layer coil of round wire, resistance against frequency
+description: Coil of 160 turns of bare copper wire, 5.19 mm thick with 6 mm between turns. Current moves to the inner side of the wires; ratio of alternating-current to direct-current resistance at 1, 2 and 3 kHz. Opens with a coarse mesh at the wire surface; the comparison with the measurement uses 0.6 mm and finer.
+params:
+  d: {value: 0.519, unit: cm, description: wire diameter}
+  p: {value: 0.6, unit: cm, description: distance between wire axes along the coil}
+  D: {value: 8.24, unit: cm, description: 'mean coil diameter, wire axis to wire axis'}
+  sig: {value: 5.81e7, unit: S/m, description: conductivity of the wire}
+  f: {value: 3, unit: kHz, description: frequency}
+  I: {value: 1, unit: A, description: peak current}
+  Rb: {value: 3.2, unit: m, description: radius of the air region}
+  Zb: {value: 3.5, unit: m, description: height of the air region above the middle plane}
+  hs: {value: 1.2, unit: mm, description: 'mesh size at the wire surface, one cell per skin depth at 3 kHz; the comparison with the measurement uses 0.6 mm and finer'}
+  hi: {value: 2.6, unit: mm, description: mesh size inside the wire}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: [Rb, Zb], center: [Rb/2, Zb/2]}}
+    - {id: w01, type: circle, settings: {center: [D/2, 0.5*p], radius: d/2}}
+    - {id: w02, type: circle, settings: {center: [D/2, 1.5*p], radius: d/2}}
+    - {id: w03, type: circle, settings: {center: [D/2, 2.5*p], radius: d/2}}
+    - {id: w04, type: circle, settings: {center: [D/2, 3.5*p], radius: d/2}}
+    - {id: w05, type: circle, settings: {center: [D/2, 4.5*p], radius: d/2}}
+    - {id: w06, type: circle, settings: {center: [D/2, 5.5*p], radius: d/2}}
+    - {id: w07, type: circle, settings: {center: [D/2, 6.5*p], radius: d/2}}
+    - {id: w08, type: circle, settings: {center: [D/2, 7.5*p], radius: d/2}}
+    - {id: w09, type: circle, settings: {center: [D/2, 8.5*p], radius: d/2}}
+    - {id: w10, type: circle, settings: {center: [D/2, 9.5*p], radius: d/2}}
+    - {id: w11, type: circle, settings: {center: [D/2, 10.5*p], radius: d/2}}
+    - {id: w12, type: circle, settings: {center: [D/2, 11.5*p], radius: d/2}}
+    - {id: w13, type: circle, settings: {center: [D/2, 12.5*p], radius: d/2}}
+    - {id: w14, type: circle, settings: {center: [D/2, 13.5*p], radius: d/2}}
+    - {id: w15, type: circle, settings: {center: [D/2, 14.5*p], radius: d/2}}
+    - {id: w16, type: circle, settings: {center: [D/2, 15.5*p], radius: d/2}}
+    - {id: w17, type: circle, settings: {center: [D/2, 16.5*p], radius: d/2}}
+    - {id: w18, type: circle, settings: {center: [D/2, 17.5*p], radius: d/2}}
+    - {id: w19, type: circle, settings: {center: [D/2, 18.5*p], radius: d/2}}
+    - {id: w20, type: circle, settings: {center: [D/2, 19.5*p], radius: d/2}}
+    - {id: w21, type: circle, settings: {center: [D/2, 20.5*p], radius: d/2}}
+    - {id: w22, type: circle, settings: {center: [D/2, 21.5*p], radius: d/2}}
+    - {id: w23, type: circle, settings: {center: [D/2, 22.5*p], radius: d/2}}
+    - {id: w24, type: circle, settings: {center: [D/2, 23.5*p], radius: d/2}}
+    - {id: w25, type: circle, settings: {center: [D/2, 24.5*p], radius: d/2}}
+    - {id: w26, type: circle, settings: {center: [D/2, 25.5*p], radius: d/2}}
+    - {id: w27, type: circle, settings: {center: [D/2, 26.5*p], radius: d/2}}
+    - {id: w28, type: circle, settings: {center: [D/2, 27.5*p], radius: d/2}}
+    - {id: w29, type: circle, settings: {center: [D/2, 28.5*p], radius: d/2}}
+    - {id: w30, type: circle, settings: {center: [D/2, 29.5*p], radius: d/2}}
+    - {id: w31, type: circle, settings: {center: [D/2, 30.5*p], radius: d/2}}
+    - {id: w32, type: circle, settings: {center: [D/2, 31.5*p], radius: d/2}}
+    - {id: w33, type: circle, settings: {center: [D/2, 32.5*p], radius: d/2}}
+    - {id: w34, type: circle, settings: {center: [D/2, 33.5*p], radius: d/2}}
+    - {id: w35, type: circle, settings: {center: [D/2, 34.5*p], radius: d/2}}
+    - {id: w36, type: circle, settings: {center: [D/2, 35.5*p], radius: d/2}}
+    - {id: w37, type: circle, settings: {center: [D/2, 36.5*p], radius: d/2}}
+    - {id: w38, type: circle, settings: {center: [D/2, 37.5*p], radius: d/2}}
+    - {id: w39, type: circle, settings: {center: [D/2, 38.5*p], radius: d/2}}
+    - {id: w40, type: circle, settings: {center: [D/2, 39.5*p], radius: d/2}}
+    - {id: w41, type: circle, settings: {center: [D/2, 40.5*p], radius: d/2}}
+    - {id: w42, type: circle, settings: {center: [D/2, 41.5*p], radius: d/2}}
+    - {id: w43, type: circle, settings: {center: [D/2, 42.5*p], radius: d/2}}
+    - {id: w44, type: circle, settings: {center: [D/2, 43.5*p], radius: d/2}}
+    - {id: w45, type: circle, settings: {center: [D/2, 44.5*p], radius: d/2}}
+    - {id: w46, type: circle, settings: {center: [D/2, 45.5*p], radius: d/2}}
+    - {id: w47, type: circle, settings: {center: [D/2, 46.5*p], radius: d/2}}
+    - {id: w48, type: circle, settings: {center: [D/2, 47.5*p], radius: d/2}}
+    - {id: w49, type: circle, settings: {center: [D/2, 48.5*p], radius: d/2}}
+    - {id: w50, type: circle, settings: {center: [D/2, 49.5*p], radius: d/2}}
+    - {id: w51, type: circle, settings: {center: [D/2, 50.5*p], radius: d/2}}
+    - {id: w52, type: circle, settings: {center: [D/2, 51.5*p], radius: d/2}}
+    - {id: w53, type: circle, settings: {center: [D/2, 52.5*p], radius: d/2}}
+    - {id: w54, type: circle, settings: {center: [D/2, 53.5*p], radius: d/2}}
+    - {id: w55, type: circle, settings: {center: [D/2, 54.5*p], radius: d/2}}
+    - {id: w56, type: circle, settings: {center: [D/2, 55.5*p], radius: d/2}}
+    - {id: w57, type: circle, settings: {center: [D/2, 56.5*p], radius: d/2}}
+    - {id: w58, type: circle, settings: {center: [D/2, 57.5*p], radius: d/2}}
+    - {id: w59, type: circle, settings: {center: [D/2, 58.5*p], radius: d/2}}
+    - {id: w60, type: circle, settings: {center: [D/2, 59.5*p], radius: d/2}}
+    - {id: w61, type: circle, settings: {center: [D/2, 60.5*p], radius: d/2}}
+    - {id: w62, type: circle, settings: {center: [D/2, 61.5*p], radius: d/2}}
+    - {id: w63, type: circle, settings: {center: [D/2, 62.5*p], radius: d/2}}
+    - {id: w64, type: circle, settings: {center: [D/2, 63.5*p], radius: d/2}}
+    - {id: w65, type: circle, settings: {center: [D/2, 64.5*p], radius: d/2}}
+    - {id: w66, type: circle, settings: {center: [D/2, 65.5*p], radius: d/2}}
+    - {id: w67, type: circle, settings: {center: [D/2, 66.5*p], radius: d/2}}
+    - {id: w68, type: circle, settings: {center: [D/2, 67.5*p], radius: d/2}}
+    - {id: w69, type: circle, settings: {center: [D/2, 68.5*p], radius: d/2}}
+    - {id: w70, type: circle, settings: {center: [D/2, 69.5*p], radius: d/2}}
+    - {id: w71, type: circle, settings: {center: [D/2, 70.5*p], radius: d/2}}
+    - {id: w72, type: circle, settings: {center: [D/2, 71.5*p], radius: d/2}}
+    - {id: w73, type: circle, settings: {center: [D/2, 72.5*p], radius: d/2}}
+    - {id: w74, type: circle, settings: {center: [D/2, 73.5*p], radius: d/2}}
+    - {id: w75, type: circle, settings: {center: [D/2, 74.5*p], radius: d/2}}
+    - {id: w76, type: circle, settings: {center: [D/2, 75.5*p], radius: d/2}}
+    - {id: w77, type: circle, settings: {center: [D/2, 76.5*p], radius: d/2}}
+    - {id: w78, type: circle, settings: {center: [D/2, 77.5*p], radius: d/2}}
+    - {id: w79, type: circle, settings: {center: [D/2, 78.5*p], radius: d/2}}
+    - {id: w80, type: circle, settings: {center: [D/2, 79.5*p], radius: d/2}}
+    - {id: air, type: difference, settings: {base: box, tools: [w01, w02, w03, w04, w05, w06, w07, w08, w09, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21, w22, w23, w24, w25, w26, w27, w28, w29, w30, w31, w32, w33, w34, w35, w36, w37, w38, w39, w40, w41, w42, w43, w44, w45, w46, w47, w48, w49, w50, w51, w52, w53, w54, w55, w56, w57, w58, w59, w60, w61, w62, w63, w64, w65, w66, w67, w68, w69, w70, w71, w72, w73, w74, w75, w76, w77, w78, w79, w80], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air']}
+  - id: copper
+    ref: materials/copper
+    T: 293.15 K
+    override: {mu_r: 1, sigma: sig}
+    select: ['dom:w01', 'dom:w02', 'dom:w03', 'dom:w04', 'dom:w05', 'dom:w06', 'dom:w07', 'dom:w08', 'dom:w09', 'dom:w10', 'dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w16', 'dom:w17', 'dom:w18', 'dom:w19', 'dom:w20', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25', 'dom:w26', 'dom:w27', 'dom:w28', 'dom:w29', 'dom:w30', 'dom:w31', 'dom:w32', 'dom:w33', 'dom:w34', 'dom:w35', 'dom:w36', 'dom:w37', 'dom:w38', 'dom:w39', 'dom:w40', 'dom:w41', 'dom:w42', 'dom:w43', 'dom:w44', 'dom:w45', 'dom:w46', 'dom:w47', 'dom:w48', 'dom:w49', 'dom:w50', 'dom:w51', 'dom:w52', 'dom:w53', 'dom:w54', 'dom:w55', 'dom:w56', 'dom:w57', 'dom:w58', 'dom:w59', 'dom:w60', 'dom:w61', 'dom:w62', 'dom:w63', 'dom:w64', 'dom:w65', 'dom:w66', 'dom:w67', 'dom:w68', 'dom:w69', 'dom:w70', 'dom:w71', 'dom:w72', 'dom:w73', 'dom:w74', 'dom:w75', 'dom:w76', 'dom:w77', 'dom:w78', 'dom:w79', 'dom:w80']
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:w01', 'dom:w02', 'dom:w03', 'dom:w04', 'dom:w05', 'dom:w06', 'dom:w07', 'dom:w08', 'dom:w09', 'dom:w10', 'dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w16', 'dom:w17', 'dom:w18', 'dom:w19', 'dom:w20', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25', 'dom:w26', 'dom:w27', 'dom:w28', 'dom:w29', 'dom:w30', 'dom:w31', 'dom:w32', 'dom:w33', 'dom:w34', 'dom:w35', 'dom:w36', 'dom:w37', 'dom:w38', 'dom:w39', 'dom:w40', 'dom:w41', 'dom:w42', 'dom:w43', 'dom:w44', 'dom:w45', 'dom:w46', 'dom:w47', 'dom:w48', 'dom:w49', 'dom:w50', 'dom:w51', 'dom:w52', 'dom:w53', 'dom:w54', 'dom:w55', 'dom:w56', 'dom:w57', 'dom:w58', 'dom:w59', 'dom:w60', 'dom:w61', 'dom:w62', 'dom:w63', 'dom:w64', 'dom:w65', 'dom:w66', 'dom:w67', 'dom:w68', 'dom:w69', 'dom:w70', 'dom:w71', 'dom:w72', 'dom:w73', 'dom:w74', 'dom:w75', 'dom:w76', 'dom:w77', 'dom:w78', 'dom:w79', 'dom:w80']
+    settings: {netCurrent: true}
+    bcs:
+      - {id: middle, type: coil-current, select: ['dom:w01'], settings: {turns: 1, current: I}}
+      - id: others
+        type: coil-current
+        select: ['dom:w02', 'dom:w03', 'dom:w04', 'dom:w05', 'dom:w06', 'dom:w07', 'dom:w08', 'dom:w09', 'dom:w10', 'dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w16', 'dom:w17', 'dom:w18', 'dom:w19', 'dom:w20', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25', 'dom:w26', 'dom:w27', 'dom:w28', 'dom:w29', 'dom:w30', 'dom:w31', 'dom:w32', 'dom:w33', 'dom:w34', 'dom:w35', 'dom:w36', 'dom:w37', 'dom:w38', 'dom:w39', 'dom:w40', 'dom:w41', 'dom:w42', 'dom:w43', 'dom:w44', 'dom:w45', 'dom:w46', 'dom:w47', 'dom:w48', 'dom:w49', 'dom:w50', 'dom:w51', 'dom:w52', 'dom:w53', 'dom:w54', 'dom:w55', 'dom:w56', 'dom:w57', 'dom:w58', 'dom:w59', 'dom:w60', 'dom:w61', 'dom:w62', 'dom:w63', 'dom:w64', 'dom:w65', 'dom:w66', 'dom:w67', 'dom:w68', 'dom:w69', 'dom:w70', 'dom:w71', 'dom:w72', 'dom:w73', 'dom:w74', 'dom:w75', 'dom:w76', 'dom:w77', 'dom:w78', 'dom:w79', 'dom:w80']
+        settings: {turns: 79, current: I}
+      - {id: outer, type: magnetic-insulation, select: ['bnd:box.right', 'bnd:box.top']}
+mesh:
+  size: {hmax: Rb/8, grading: 1}
+  refine:
+    - select: ['dom:w01', 'dom:w02', 'dom:w03', 'dom:w04', 'dom:w05', 'dom:w06', 'dom:w07', 'dom:w08', 'dom:w09', 'dom:w10', 'dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w16', 'dom:w17', 'dom:w18', 'dom:w19', 'dom:w20', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25', 'dom:w26', 'dom:w27', 'dom:w28', 'dom:w29', 'dom:w30', 'dom:w31', 'dom:w32', 'dom:w33', 'dom:w34', 'dom:w35', 'dom:w36', 'dom:w37', 'dom:w38', 'dom:w39', 'dom:w40', 'dom:w41', 'dom:w42', 'dom:w43', 'dom:w44', 'dom:w45', 'dom:w46', 'dom:w47', 'dom:w48', 'dom:w49', 'dom:w50', 'dom:w51', 'dom:w52', 'dom:w53', 'dom:w54', 'dom:w55', 'dom:w56', 'dom:w57', 'dom:w58', 'dom:w59', 'dom:w60', 'dom:w61', 'dom:w62', 'dom:w63', 'dom:w64', 'dom:w65', 'dom:w66', 'dom:w67', 'dom:w68', 'dom:w69', 'dom:w70', 'dom:w71', 'dom:w72', 'dom:w73', 'dom:w74', 'dom:w75', 'dom:w76', 'dom:w77', 'dom:w78', 'dom:w79', 'dom:w80']
+      h: hi
+    - select: ['bnd:w01.edge', 'bnd:w02.edge', 'bnd:w03.edge', 'bnd:w04.edge', 'bnd:w05.edge', 'bnd:w06.edge', 'bnd:w07.edge', 'bnd:w08.edge', 'bnd:w09.edge', 'bnd:w10.edge', 'bnd:w11.edge', 'bnd:w12.edge', 'bnd:w13.edge', 'bnd:w14.edge', 'bnd:w15.edge', 'bnd:w16.edge', 'bnd:w17.edge', 'bnd:w18.edge', 'bnd:w19.edge', 'bnd:w20.edge', 'bnd:w21.edge', 'bnd:w22.edge', 'bnd:w23.edge', 'bnd:w24.edge', 'bnd:w25.edge', 'bnd:w26.edge', 'bnd:w27.edge', 'bnd:w28.edge', 'bnd:w29.edge', 'bnd:w30.edge', 'bnd:w31.edge', 'bnd:w32.edge', 'bnd:w33.edge', 'bnd:w34.edge', 'bnd:w35.edge', 'bnd:w36.edge', 'bnd:w37.edge', 'bnd:w38.edge', 'bnd:w39.edge', 'bnd:w40.edge', 'bnd:w41.edge', 'bnd:w42.edge', 'bnd:w43.edge', 'bnd:w44.edge', 'bnd:w45.edge', 'bnd:w46.edge', 'bnd:w47.edge', 'bnd:w48.edge', 'bnd:w49.edge', 'bnd:w50.edge', 'bnd:w51.edge', 'bnd:w52.edge', 'bnd:w53.edge', 'bnd:w54.edge', 'bnd:w55.edge', 'bnd:w56.edge', 'bnd:w57.edge', 'bnd:w58.edge', 'bnd:w59.edge', 'bnd:w60.edge', 'bnd:w61.edge', 'bnd:w62.edge', 'bnd:w63.edge', 'bnd:w64.edge', 'bnd:w65.edge', 'bnd:w66.edge', 'bnd:w67.edge', 'bnd:w68.edge', 'bnd:w69.edge', 'bnd:w70.edge', 'bnd:w71.edge', 'bnd:w72.edge', 'bnd:w73.edge', 'bnd:w74.edge', 'bnd:w75.edge', 'bnd:w76.edge', 'bnd:w77.edge', 'bnd:w78.edge', 'bnd:w79.edge', 'bnd:w80.edge']
+      h: hs
+studies:
+  - {id: std, type: frequency, physics: [mf], settings: {values: [f]}}
+  - {id: dc, type: stationary, physics: [mf]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: across, type: cutline, data: sol, from: [D/2 - d/2, p/2], to: [D/2 + d/2, p/2], n: 200}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: ratio, type: global, expr: mf.R/mf.Rdc, unit: '1', label: 'resistance over direct-current resistance, whole coil'}
+        - {id: ratio_mid, type: global, expr: mf.R_middle/mf.Rdc_middle, unit: '1', label: 'resistance over direct-current resistance, middle turn'}
+        - {id: L, type: global, expr: 2*mf.L, unit: uH, label: 'inductance, whole coil'}
+        - {id: cells, type: global, expr: mf.cellsPerDepth, unit: '1', label: mesh cells per skin depth}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: J_across
+      label: Current density across a wire
+      type: plot1d
+      items:
+        - {id: J_curve, type: linegraph, data: across, x: arc, expr: mf.normJ, unit: A/mm^2}
+    - id: current
+      label: Current density in the wires
+      type: plot2d
+      data: sol
+      items:
+        - {id: J_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
+provenance:
+  values:
+    params.d: {basis: measured, date: '2026-12-27', note: 'Hickman 1922, p.94; possible error 1 % or more, p.96'}
+    params.p: {basis: paper, date: '2026-12-27', note: 'Hickman 1922, p.94, Fig. 3 and p.95: designed pitch of the groove'}
+    params.D: {basis: measured, date: '2026-12-27', note: 'Hickman 1922, p.94: smallest of four coils; the others are 15.77, 22.62 and 30.39 cm'}
+    params.sig: {basis: paper_model_input, date: '2026-12-27', note: 'from the resistivity 1.72e-6 ohm cm the author calculates with, p.93; not measured on the wire'}
+    params.f: {basis: user, date: '2026-12-27', note: 'highest of the three frequencies'}
+    params.I: {basis: user, date: '2026-12-27', note: 'the problem is linear, so the ratios do not depend on it'}
+    params.Rb: {basis: user, date: '2026-12-27', note: 'modelling choice, more than 3 coil lengths of 0.96 m'}
+    params.Zb: {basis: user, date: '2026-12-27', note: 'modelling choice, more than 3 coil lengths beyond the end of the coil'}
+    params.hs: {basis: user, date: '2026-12-27', note: 'modelling choice; one cell per skin depth at 3 kHz, to save memory in the browser'}
+    params.hi: {basis: user, date: '2026-12-27', note: 'modelling choice, half the wire diameter; the cells grow from the surface inwards'}
+    materials.air_mat.override.mu_r: {basis: user, date: '2026-12-27', note: 'vacuum value'}
+    materials.copper.override.mu_r: {basis: user, date: '2026-12-27', note: 'non-magnetic'}
+assumptions:
+  - {text: 'Separate closed rings with the same net current; the pitch angle of the helix, the leads and the wooden cylinder are left out', paths: [geometry]}
+  - {text: 'Wire round after winding, conductivity from the resistivity the author calculates with', paths: [params.sig, params.d]}
+# eval: [MEAS-074]

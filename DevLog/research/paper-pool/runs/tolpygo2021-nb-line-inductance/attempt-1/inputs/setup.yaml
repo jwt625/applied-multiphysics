@@ -1,0 +1,131 @@
+# Coordinator: the key was not in the clone of the runner. Rows are [width, layer or height, value]: first cell in 'at', value in cell 1. 1 uH/m = 1 pH/um.
+schema: amp-repro/1
+id: tolpygo2021-nb-line-inductance
+title: Niobium striplines and microstrips, inductance per length
+citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021)'
+doi: 10.1088/1361-6668/ac04b9
+blind: DevLog/research/paper-pool/runs/blind/tolpygo2021-nb-line-inductance.yaml
+model: sims/niobium-line-ground-planes.yaml
+study: std
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.1}
+targets:
+  - {id: strip_035, label: "symmetric stripline, width 0.35 um", unit: uH/m, params: {w: 0.35}, extract: {kind: scalar, name: L_per_m}, key: {target: 0, at: 0.35, column: 1, unit: pH/um}, limit: {rel: 0.1}, gated: true, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: strip_100, label: "symmetric stripline, width 1 um", unit: uH/m, params: {w: 1}, extract: {kind: scalar, name: L_per_m}, key: {target: 0, at: 1, column: 1, unit: pH/um}, limit: {rel: 0.1}, gated: true, simple: "(1.25663706212e-6[H/m]*((hb + ht)/2 + (lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))) + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))/2 + lam*((1 + exp(-2*(tl/(2*lam))))/(1 - exp(-2*(tl/(2*lam))))))/(2*(w + 0.441*(hb + ht + tl + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))) + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam))))))))"}
+  - {id: layer_5, label: "asymmetric stripline, line on layer 5", unit: uH/m, params: {w: 1, hb: 0.239, ht: 0.668, tl: 0.138, tb: 0.196, tt: 0.204}, extract: {kind: scalar, name: L_per_m}, key: {target: 1, at: 5, column: 1, unit: pH/um}, limit: {rel: 0.1}, gated: false, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: layer_6, label: "asymmetric stripline, line on layer 6", unit: uH/m, params: {w: 1, hb: 0.664, ht: 0.18, tl: 0.202, tb: 0.196, tt: 0.204}, extract: {kind: scalar, name: L_per_m}, key: {target: 1, at: 6, column: 1, unit: pH/um}, limit: {rel: 0.1}, gated: false, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2))/(3.141592653589793*(0.2235*(w + tl)))*sin(3.141592653589793*sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)/(sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2) + sqrt((ht + tl/2 + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))))^2 + (0[um])^2)))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: micro_280, label: "microstrip, height 280 nm", unit: uH/m, params: {w: 0.2, hb: 0.28, tb: 0.135}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]}, key: {target: 2, at: 280, column: 1, unit: pH/um}, limit: {rel: 0.06}, gated: true, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2)/(0.2235*(w + tl))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: micro_615, label: "microstrip, height 615 nm", unit: uH/m, params: {w: 0.2, hb: 0.615, tb: 0.2}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]}, key: {target: 2, at: 615, column: 1, unit: pH/um}, limit: {rel: 0.06}, gated: true, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2)/(0.2235*(w + tl))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: micro_1015, label: "microstrip, height 1015 nm", unit: uH/m, params: {w: 0.2, hb: 1.015, tb: 0.2}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]}, key: {target: 2, at: 1015, column: 1, unit: pH/um}, limit: {rel: 0.06}, gated: true, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2)/(0.2235*(w + tl))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: micro_2215, label: "microstrip, height 2215 nm", unit: uH/m, params: {w: 0.2, hb: 2.215, tb: 0.2}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]}, key: {target: 2, at: 2215, column: 1, unit: pH/um}, limit: {rel: 0.06}, gated: true, simple: "(1.25663706212e-6[H/m]/(2*3.141592653589793)*log(2*sqrt((hb + tl/2 + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))))^2 + (0[um])^2)/(0.2235*(w + tl))) + 1.25663706212e-6[H/m]*lam^2/(w*tl))"}
+  - {id: micro_2330, label: "microstrip, height 2330 nm from one section", unit: uH/m, params: {w: 0.2, hb: 2.33, tb: 0.2}, extract: {kind: scalar, name: L_per_m}, set: {'physics.mf.bcs.ground.select': ["dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.niobium.select': ["dom:line", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"], 'materials.insulator.select': ["dom:oxide", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]}}
+known:
+  # line and planes as wide as the window: straight field between flat plates, exact with the current split over both sides.
+  # Potential given on the upper wall only: with both walls given, flux leaks through the planes and closes outside (0.1 % lower).
+  - id: line between two flat planes at different distances
+    unit: uH/m
+    level: 1
+    model:
+      schema: amp-spec/0
+      id: flat-plates
+      title: flat plates
+      params:
+        w: {value: 1, unit: um}
+        lam: {value: 0.09, unit: um}
+        tl: {value: 0.2, unit: um}
+        hb: {value: 0.615, unit: um}
+        ht: {value: 0.2, unit: um}
+        tb: {value: 0.2, unit: um}
+        tt: {value: 0.15, unit: um}
+        m: {value: 0.5, unit: um}
+      geometry:
+        dim: 2
+        features:
+          - {id: out_b, type: rect, settings: {size: ["w", "m"], center: ["0 um", "-(tl/2 + hb + tb + m/2)"]}}
+          - {id: lo, type: rect, settings: {size: ["w", "tb"], center: ["0 um", "-(tl/2 + hb + tb/2)"]}}
+          - {id: gap_b, type: rect, settings: {size: ["w", "hb"], center: ["0 um", "-(tl/2 + hb/2)"]}}
+          - {id: line, type: rect, settings: {size: ["w", "tl"], center: ["0 um", "0 um"]}}
+          - {id: gap_t, type: rect, settings: {size: ["w", "ht"], center: ["0 um", "(tl/2 + ht/2)"]}}
+          - {id: up, type: rect, settings: {size: ["w", "tt"], center: ["0 um", "(tl/2 + ht + tt/2)"]}}
+          - {id: out_t, type: rect, settings: {size: ["w", "m"], center: ["0 um", "(tl/2 + ht + tt + m/2)"]}}
+      materials:
+        - {id: niobium, override: {mu_r: 1, london_depth: lam}, select: ["dom:line", "dom:lo", "dom:up"]}
+        - {id: insulator, override: {mu_r: 1}, select: ["dom:out_b", "dom:gap_b", "dom:gap_t", "dom:out_t"]}
+      physics:
+        - id: mf
+          type: magnetostatics
+          select: ["dom:line", "dom:lo", "dom:up", "dom:out_b", "dom:gap_b", "dom:gap_t", "dom:out_t"]
+          settings: {model: planar}
+          bcs:
+            - {id: signal, type: coil-current, select: ["dom:line"], settings: {turns: 1, current: 1 A, netCurrent: true}}
+            - {id: ground, type: return-conductor, select: ["dom:lo", "dom:up"]}
+            - {id: far, type: magnetic-insulation, select: ["bnd:out_t.top"]}
+      mesh:
+        size: {hmax: 0.1 um}
+        refine:
+          - {select: ["bnd:line.top", "bnd:line.bottom", "bnd:lo.top", "bnd:lo.bottom", "bnd:up.top", "bnd:up.bottom"], h: 0.025 um}
+      studies:
+        - {id: std, type: stationary, physics: [mf]}
+    study: std
+    params: {w: 1}
+    extract: {kind: scalar, name: L_per_m}
+    exact: '1.25663706212e-6[H/m]/w*((hb + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam)))))*(ht + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam))))) - (lam*(2*exp(-(tl/lam))/(1 - exp(-2*(tl/lam)))))^2)/((hb + lam*((1 + exp(-2*(tb/lam)))/(1 - exp(-2*(tb/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam))))) + (ht + lam*((1 + exp(-2*(tt/lam)))/(1 - exp(-2*(tt/lam)))) + lam*((1 + exp(-2*(tl/lam)))/(1 - exp(-2*(tl/lam))))) - 2*(lam*(2*exp(-(tl/lam))/(1 - exp(-2*(tl/lam))))))'
+    limit: {rel: 0.0001}
+  # round line in a tube, both with volume currents: value from Bessel functions, validation/magnetics/reference.json
+  - id: round coaxial line with penetration depth 100 nm
+    unit: uH/m
+    level: 1
+    model:
+      schema: amp-spec/0
+      id: london-coax
+      title: coaxial line
+      params:
+        lam: {value: 0.1, unit: um}
+      geometry:
+        dim: 2
+        features:
+          - {id: sh, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: 2.4 um}}
+          - {id: hole, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: 2 um}}
+          - {id: core, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: 1 um}}
+          - {id: shell, type: difference, settings: {base: sh, tools: [hole], keepTools: true}}
+          - {id: gap, type: difference, settings: {base: hole, tools: [core], keepTools: true}}
+      materials:
+        - {id: niobium, override: {mu_r: 1, london_depth: lam}, select: ["dom:core", "dom:shell"]}
+        - {id: insulator, override: {mu_r: 1}, select: ["dom:gap"]}
+      physics:
+        - id: mf
+          type: magnetostatics
+          select: ["dom:core", "dom:shell", "dom:gap"]
+          settings: {model: planar}
+          bcs:
+            - {id: signal, type: coil-current, select: ["dom:core"], settings: {turns: 1, current: 1 A, netCurrent: true}}
+            - {id: ground, type: return-conductor, select: ["dom:shell"]}
+      mesh:
+        size: {hmax: 0.2 um}
+        refine:
+          - {select: ["bnd:core.edge", "bnd:hole.edge"], h: 0.03 um}
+      studies:
+        - {id: std, type: stationary, physics: [mf]}
+    study: std
+    params: {lam: 0.1}
+    extract: {kind: scalar, name: L_per_m}
+    exact: 0.16947875283257238
+    limit: {rel: 0.0005}
+vary:
+  targets: [strip_035, strip_100, layer_5, layer_6, micro_280, micro_615, micro_1015, micro_2215]
+  level: 1
+  changes:
+    - {id: 'width 25 nm smaller', params: {dw: -0.025}}
+    - {id: 'width 25 nm larger', params: {dw: 0.025}}
+    - {param: lam, values: [0.081, 0.099]}
+    - {id: planes twice as wide, params: {W: 94, X: 124}}
+    - {id: window twice as large, params: {X: 154, Y: 60}}
+simple_formula: >-
+  Narrow lines: round wire of radius 0.2235 (w + t) with uniform current between or over perfect planes moved back by
+  lambda coth(t/lambda), plus mu0 lambda^2/(w t). Symmetric stripline of 1 um width: flat plates with the fringing width
+  0.441 b added. The two asymmetric lines of 1 um width use the wire formula outside its range.
+assumptions:
+  - printed sizes and 90 nm penetration depth in all metals, rectangular section
+  - plane width is not given, 47 um on each side of the line, at least 20 times every height
+  - both planes at one voltage per length, joined by vias far away
+  - removed metal between line and plane is replaced by oxide; removed upper plane is kept in the drawing as oxide
+  - no measured value of this paper is remembered by the runner

@@ -1,0 +1,275 @@
+{
+ "finished_at": "2026-12-27T02:56:35-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 18,
+ "solve_seconds": 77.1,
+ "peak_mb": 1538,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 279301 unknowns",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 292385 unknowns",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 295603 unknowns",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 298999 unknowns"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "L_0",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    0.5735448204654628,
+    0.5735867427797687,
+    0.5735903610228404
+   ],
+   "last_change_pct": 0.0006308100940710659,
+   "last_change": 0.0000036182430717124348,
+   "limit_abs": null,
+   "order": 3.534357126681186,
+   "extrapolated": 0.573590702805907,
+   "pass": true
+  },
+  {
+   "id": "L_1",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    0.6750214240408443,
+    0.6750913862446019,
+    0.6750967092658681
+   ],
+   "last_change_pct": 0.0007884889919651528,
+   "last_change": 0.000005323021266212535,
+   "limit_abs": null,
+   "order": 3.716258498643917,
+   "extrapolated": 0.6750971476154002,
+   "pass": true
+  },
+  {
+   "id": "L_2",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    0.7752535657702536,
+    0.7753621224746532,
+    0.7753706087807416
+   ],
+   "last_change_pct": 0.0010944958287684159,
+   "last_change": 0.000008486306088406614,
+   "limit_abs": null,
+   "order": 3.677168303068546,
+   "extrapolated": 0.7753713284480181,
+   "pass": true
+  },
+  {
+   "id": "L_4",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    0.907144797835329,
+    0.9072983386012023,
+    0.9073107235303063
+   ],
+   "last_change_pct": 0.0013650338126947048,
+   "last_change": 0.000012384929103936848,
+   "limit_abs": null,
+   "order": 3.6319642343217504,
+   "extrapolated": 0.9073118101766146,
+   "pass": true
+  },
+  {
+   "id": "M_0",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    0.7543331434589657,
+    0.7543806508826524,
+    0.7543854356653803
+   ],
+   "last_change_pct": 0.0006342663643854607,
+   "last_change": 0.0000047847827279179356,
+   "limit_abs": null,
+   "order": 3.311627651942722,
+   "extrapolated": 0.7543859715439037,
+   "pass": true
+  },
+  {
+   "id": "M_1",
+   "unit": "uH/m",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    0.7932966981499209,
+    0.7933702716053034,
+    0.7933762819476127
+   ],
+   "last_change_pct": 0.000757570900300486,
+   "last_change": 0.00000601034230929276,
+   "limit_abs": null,
+   "order": 3.613666284478936,
+   "extrapolated": 0.7933768166212392,
+   "pass": true
+  },
+  {
+   "id": "ratio_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    1.1769288117588221,
+    1.1769647655608497,
+    1.1769666213742138
+   ],
+   "last_change_pct": 0.00015767790322307462,
+   "last_change": 0.0000018558133640933505,
+   "limit_abs": null,
+   "order": 4.276020806687756,
+   "extrapolated": 1.176966722378507,
+   "pass": true
+  },
+  {
+   "id": "ratio_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    1.3516878509008121,
+    1.3517783181616474,
+    1.3517845861253344
+   ],
+   "last_change_pct": 0.00046368280972597375,
+   "last_change": 0.0000062679636869678035,
+   "limit_abs": null,
+   "order": 3.8513270634612717,
+   "extrapolated": 1.3517850527250581,
+   "pass": true
+  },
+  {
+   "id": "ratio_4",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    1.5816458722426112,
+    1.5817979582376152,
+    1.581809572100144
+   ],
+   "last_change_pct": 0.0007342190871062471,
+   "last_change": 0.00001161386252879204,
+   "limit_abs": null,
+   "order": 3.710967539670295,
+   "extrapolated": 1.5818105323034273,
+   "pass": true
+  },
+  {
+   "id": "micro_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    18453,
+    69773,
+    279303
+   ],
+   "values": [
+    1.051652979892,
+    1.051684279914963,
+    1.0516855766811588
+   ],
+   "last_change_pct": 0.00012330375385172232,
+   "last_change": 0.0000012967661957574705,
+   "limit_abs": null,
+   "order": 4.593173422341575,
+   "extrapolated": 1.0516856327284934,
+   "pass": true
+  }
+ ]
+}

@@ -20,7 +20,7 @@ Selection was by text search for stated doping, layer stacks and electrical data
 
 | File | Main target | Main limit |
 |---|---|---|
-| yoo2022-pn-segment-cv-vpil | efficiency, C, R, loss at 0 to 3 V | lateral straggle |
+| yoo2022-pn-junction-capacitance-resistance, yoo2022-pn-junction-phase-loss (one record until 2026-12-27) | efficiency, C, R, loss at 0 to 3 V | lateral straggle |
 | (held privately) | phase to 5 V, line impedance and bandwidth | needs the graded profile |
 | feng2010-offset-pn-phase-shifter | phase and loss of an offset junction | doping transition |
 | cao2018-pn-two-wavelengths | one PN section at two wavelengths | doping transition |

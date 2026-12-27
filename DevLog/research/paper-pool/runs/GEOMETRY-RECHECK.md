@@ -318,6 +318,44 @@ All reruns below are **NOT blind**, one mesh level, in a working folder that is 
 - Not stated: layout for 16 holes and more (said in the case) and for four holes at 2.5 diameters. Figs. 29a to d show rows only for 2 and 3 diameters. The run takes a row (+5.4 %); its own 2 x 2 square gives +3.3 %. Both pass.
 - Walls without friction: errors are nearly all positive, as expected for a model without loss (inference).
 
+## 9. Five setups of round six (not blind; blind results unchanged)
+
+2026-12-27. Reader did not run these papers. Order: paper with figures as images, then record, model and result. No rerun was made; estimates by hand are marked. "Inference" marks what the paper does not state.
+
+| Paper | Within the limit | Finding |
+|---|---|---|
+| peron2020 | 4 of 6 | no geometry fault found; the authors' own calculation misses the same two states |
+| yoo2022 | 3 of 5 | no geometry fault found; contact on the whole top instead of a post in the middle, and post resistance left out: both make the simulated resistance too low |
+| tolpygo2021, lines | 5 of 6 | no geometry fault found; the authors' own calculation is as much too high at the same height |
+| tolpygo2021, slots | 3 of 3 | not a miss; same drawing rules as the lines |
+| hickman1922 | 6 of 9 | no geometry fault found |
+
+### peron2020 (90 % humidity and water)
+- Agrees with p. 5, Fig. 3 and pp. 11 and 12: strip 70 x 10 mm, one ply along and five across, moduli, water contents, free strains.
+- The authors' calculation from the same data gives about 0.0617 and 0.0834 1/mm (Fig. 3b, our reading), against 0.0476 and 0.0701 measured and 0.0632 and 0.0853 here. They state deviations of 0.013 to 0.014 1/mm.
+- "Not saturated" is unlikely in water: the measured curve is flat after about 200 min.
+- The measured strip is bent by 0.0035 1/mm at 50 % humidity; the model takes it as straight there. Too small to explain the misses.
+- p. 12 also gives 0.0795 for another strip of an earlier paper: not used.
+
+### yoo2022 (capacitance at 0 V, series resistance)
+- Regions as in Fig. 6(b), p. 41987. The figure says "not to scale" and gives no width for the thin part of the contact regions (1 um assumed; 0.5 to 9 um changes the resistance by -2 to +29 % in the frozen side runs, so it cannot close a gap of 45 % by itself).
+- The metal post stands on the middle of the thick part; the model has its contact on the whole top. By hand the way to the middle adds about 0.09 ohm cm: 38 % too low instead of 45 %.
+- p. 41989: resistance and capacitance were fitted by iteration to the microwave response of the whole modulator, with a line without junction that the authors simulated. The resistance includes posts and contacts; no value is given for them.
+- The capacitance hangs on the doping profile, which the paper does not give, and on the oxide drawn: 22 % too high at 1 V with the larger piece, where the frozen result is 16 % and passes.
+
+### tolpygo2021 (microstrip at 2215 nm)
+- pp. 6 and 7, Fig. 7: the paper names no other metal near the "isolated" microstrips and gives no width of the plane.
+- The authors' calculation is also about 7 % too high at this height. They suspect thinner oxide; matching would take about 1.65 um, against 2.215 um nominal and 2.33 um in their section.
+- The figure also has heights of 1415 and 1815 nm, left out of the grading before the run. The deviation grows from 1415 nm upwards: a trend, not one odd value.
+
+### hickman1922 (15.77 cm at 3 kHz, 22.62 cm at 2 and 3 kHz)
+- Agrees with p. 94: wire 5.19 mm (No. 4), pitch 6 mm, 160 turns, mean diameters 30.39, 22.62, 15.77 and 8.24 cm. The spacing in the worked example on p. 93 would make the wires overlap: misprint. The 15.77 cm coil was built in two sections, 110 and 50 turns, without a step in the pitch.
+- Definition: Table 2, column Average, is the mean over all turns, measured one after another (pp. 95 to 97), with negative values for the end turns. Their sum is the resistance of the whole coil, as in the model.
+- Conductivity: only the 1.72e-6 ohm cm of the worked example (p. 93). No temperature. How the direct-current resistance was obtained is not stated.
+- p. 96: accuracy 1 or 2 % for the small coil, 4 or 5 % for the larger ones; wire diameter off by 1 % or more.
+- The author's formula falls with the diameter (3.08, 2.93, 2.81, 2.68 at 3 kHz, middle turn), close to his measurement. It uses two flat layers whose distance is the **radius** of the coil (p. 96), so the agreement is no proof against the model.
+- Lower conductivity and a thinner wire might bring the misses inside the limit: untested, computed for the smallest coil only, and it would not explain the fall with diameter. Cause open.
+
 ## Records changed (dated line in each)
 - `K4/mueller2019-pdms-cavity-shrinkage.yaml`: layer, reference surface, pitch, straight-line remark.
 - `M5/wei2023-hot-spot-maps-array-cooler.yaml`: coefficient 4.28e4 over the whole back face, 5.7e4 kept as printed.
@@ -325,6 +363,7 @@ All reruns below are **NOT blind**, one mesh level, in a working folder that is 
 - Section 6: no record changed.
 - Section 7: no record changed.
 - Section 8: no record changed.
+- Section 9: no record changed.
 - Section 5, dated note at the end, targets unchanged: `K4/schall2016-graphene-heater-ring.yaml`, `K4/malik2014-germanium-midir-undercut-heater.yaml`, `K4/sun2025-sic-ring-heater.yaml`, `P2/baghban2017-tfln-sidewall-bragg.yaml`, `P5/renaud2023-visible-mzm-gap-sweep.yaml`, `P5/nelan2022-sin-loaded-index-fluid.yaml`.
 
 ## Open, for a decision

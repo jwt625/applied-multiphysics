@@ -1,0 +1,201 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-072",
+  "sims": [
+    "niobium-line-ground-planes",
+    "niobium-microstrip"
+  ],
+  "title": "Superconducting niobium lines: measured inductance per length between two planes and above one",
+  "citation": "S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, \"Inductance of superconductor integrated circuit features with sizes down to 120 nm\", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9",
+  "doi": "10.1088/1361-6668/ac04b9",
+  "run": {
+    "date": "2026-12-27T03:13:21-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-072",
+    "harness": "@amp/eval@0.0.0+d2d5d32",
+    "peak_mb": 2199
+  },
+  "targets": [
+    {
+      "id": "strip_035",
+      "label": "Line 0.35 um wide, halfway between the planes",
+      "sim": "niobium-line-ground-planes",
+      "params": {
+        "w": 0.35
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.41,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.42345183025983385,
+      "error_rel": 0.032809342097155796,
+      "limit": "10 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+3.84 %)."
+    },
+    {
+      "id": "strip_100",
+      "label": "Line 1 um wide, halfway between the planes",
+      "sim": "niobium-line-ground-planes",
+      "params": {
+        "w": 1
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.189,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.2015652997313197,
+      "error_rel": 0.0664830673614799,
+      "limit": "10 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-0.20 %)."
+    },
+    {
+      "id": "layer_5",
+      "label": "Line 1 um wide, close to the lower plane",
+      "sim": "niobium-line-ground-planes",
+      "params": {
+        "w": 1,
+        "hb": 0.239,
+        "ht": 0.668,
+        "tl": 0.138,
+        "tb": 0.196,
+        "tt": 0.204
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.305,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.2825411080511811,
+      "error_rel": -0.07363571130760294,
+      "limit": "10 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the thicknesses were measured on wafers of another process run than the lines. The simple formula misses (-12.49 %)."
+    },
+    {
+      "id": "layer_6",
+      "label": "Line 1 um wide, close to the upper plane",
+      "sim": "niobium-line-ground-planes",
+      "params": {
+        "w": 1,
+        "hb": 0.664,
+        "ht": 0.18,
+        "tl": 0.202,
+        "tb": 0.196,
+        "tt": 0.204
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.258,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.2388148390747841,
+      "error_rel": -0.07436108885742601,
+      "limit": "10 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the thicknesses were measured on wafers of another process run than the lines. The simple formula misses (-13.40 %)."
+    },
+    {
+      "id": "micro_280",
+      "label": "Microstrip 0.2 um wide, 280 nm above the plane",
+      "sim": "niobium-microstrip",
+      "params": {
+        "w": 0.2,
+        "hb": 0.28,
+        "tb": 0.135
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.71,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.7242297735582046,
+      "error_rel": 0.020041934589020635,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+2.68 %)."
+    },
+    {
+      "id": "micro_615",
+      "label": "Microstrip 0.2 um wide, 615 nm above the plane",
+      "sim": "niobium-microstrip",
+      "params": {
+        "w": 0.2,
+        "hb": 0.615,
+        "tb": 0.2
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.83,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.8293447217637194,
+      "error_rel": -0.0007894918509404001,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+0.38 %)."
+    },
+    {
+      "id": "micro_1015",
+      "label": "Microstrip 0.2 um wide, 1015 nm above the plane",
+      "sim": "niobium-microstrip",
+      "params": {
+        "w": 0.2,
+        "hb": 1.015,
+        "tb": 0.2
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.915,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.9098463722411809,
+      "error_rel": -0.005632380064283183,
+      "limit": "6 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-0.14 %)."
+    },
+    {
+      "id": "micro_2215",
+      "label": "Microstrip 0.2 um wide, 2215 nm above the plane",
+      "sim": "niobium-microstrip",
+      "params": {
+        "w": 0.2,
+        "hb": 2.215,
+        "tb": 0.2
+      },
+      "study": null,
+      "unit": "uH/m",
+      "measured": 0.975,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.0472767039222188,
+      "error_rel": 0.07412995274073729,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+7.87 %)."
+    }
+  ],
+  "simple_formula": "For the 0.35 um line and all four microstrips a round-wire formula gives the same values as the solver within 0.7 %, and it misses at the same microstrip. These values test the inputs (width, penetration depth, height) more than the solver. For the 1 um line flat plates with a correction for the edges are within the limit too.",
+  "known_issue": "One of six graded values misses: the microstrip 2215 nm above its plane is 1.047 against 0.975 uH/m (+7.4 %, limit 6 %). The three lower microstrips are met within 2 %, the two lines between planes within 7 % (limit 10 %). Width, penetration depth and reading of the figure do not explain why only the highest one is off. Cause open. No published value of this paper was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-27",
+      "text": "Not blind, checked against the paper: it names no other metal near this line and does not give the width of the planes. The calculation of the authors, with the same penetration depth and heights, is also about 7 % too high at this height. They suspected thinner oxide after polishing, but matching the value would take about 1.65 um instead of 2.215 um, and their section through the line shows 2.33 um. They leave the cause open too."
+    },
+    {
+      "date": "2026-12-27",
+      "text": "Not blind: the figure also shows microstrips at 1415 and 1815 nm, which were left out of this comparison before the run. The authors state that their calculation departs from the measurement more and more from 1415 nm upwards. So the excess is a trend with height, not one odd value. The graded result is unchanged."
+    }
+  ]
+}

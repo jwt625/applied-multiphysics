@@ -1,0 +1,89 @@
+{
+ "finished_at": "2026-12-27T03:18:07-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 5,
+ "solve_seconds": 76.6,
+ "peak_mb": 1380,
+ "hook_used": [],
+ "notes": [
+  "materials.copper (materials/copper): library values at T = 293.15 K (material temperature); override values as given",
+  "taken as insulating: air_mat"
+ ],
+ "level": 1,
+ "base": {
+  "R_8_24_3": 3.0868689044518876,
+  "Rmid_8_24_3": 3.1516096810520633
+ },
+ "rows": [
+  {
+   "change": "sig = 56357000",
+   "target": "R_8_24_3",
+   "unit": "1",
+   "value": 3.0397582920596418,
+   "change_pct": -1.5261617467558386,
+   "clear": true
+  },
+  {
+   "change": "sig = 56357000",
+   "target": "Rmid_8_24_3",
+   "unit": "1",
+   "value": 3.104525240669708,
+   "change_pct": -1.4939807002572025,
+   "clear": true
+  },
+  {
+   "change": "sig = 59843000",
+   "target": "R_8_24_3",
+   "unit": "1",
+   "value": 3.1331965642649866,
+   "change_pct": 1.5007977742846457,
+   "clear": true
+  },
+  {
+   "change": "sig = 59843000",
+   "target": "Rmid_8_24_3",
+   "unit": "1",
+   "value": 3.197887294872627,
+   "change_pct": 1.4683802407002178,
+   "clear": true
+  },
+  {
+   "change": "d = 0.51381",
+   "target": "R_8_24_3",
+   "unit": "1",
+   "value": 3.0325636000543845,
+   "change_pct": -1.7592358496074767,
+   "clear": true
+  },
+  {
+   "change": "d = 0.51381",
+   "target": "Rmid_8_24_3",
+   "unit": "1",
+   "value": 3.097729783235196,
+   "change_pct": -1.709599324459532,
+   "clear": true
+  },
+  {
+   "change": "d = 0.52419",
+   "target": "R_8_24_3",
+   "unit": "1",
+   "value": 3.141367862314499,
+   "change_pct": 1.7655093089315566,
+   "clear": true
+  },
+  {
+   "change": "d = 0.52419",
+   "target": "Rmid_8_24_3",
+   "unit": "1",
+   "value": 3.206009549068563,
+   "change_pct": 1.7260978839974905,
+   "clear": true
+  }
+ ]
+}

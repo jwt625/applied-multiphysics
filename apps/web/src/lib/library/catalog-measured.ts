@@ -91,6 +91,13 @@ const M: Record<string, { category: Category; tags: string[]; title?: string; ti
 	'pin-loaded-reinforced-hole': { category: 'structural', title: 'Pin pulling on a reinforced hole', tags: ['pin load', 'plane stress', 'aluminium', 'strain'] },
 	'plastic-pipe-stack-microwaves': { category: 'optics', title: 'Microwaves through stacked plastic pipes', tags: ['photonic crystal', 'stop band', 'transmission', 'microwave'] },
 	'clustered-hole-resonator': { category: 'acoustics', title: 'Helmholtz resonator with a cluster of holes', tags: ['Helmholtz resonator', 'eigenfrequency', 'pressure acoustics', '3D'] },
+	'flax-laminate-curvature': { category: 'multiphysics', title: 'Flax laminate that bends with humidity', tags: ['moisture', 'composite', 'swelling', 'curvature', 'anisotropic'] },
+	'silicon-rib-junction-capacitance': { category: 'semiconductor', title: 'Junction in a Si rib waveguide, capacitance', tags: ['p-n junction', 'depletion', 'silicon photonics', 'modulator', 'capacitance'] },
+	'silicon-rib-junction-resistance': { category: 'semiconductor', title: 'Junction in a Si rib waveguide, series resistance', tags: ['p-n junction', 'silicon photonics', 'modulator', 'series resistance'] },
+	'niobium-line-ground-planes': { category: 'rf', title: 'Niobium line between two ground planes', tags: ['superconducting', 'stripline', 'inductance', 'penetration depth'], time: 'one solve (study std) takes a few seconds; the study sweep solves 6 values of the line width and needs about 2.6 GB of memory' },
+	'niobium-microstrip': { category: 'rf', title: 'Niobium microstrip, inductance', tags: ['superconducting', 'microstrip', 'inductance', 'penetration depth'], time: 'one solve (study std) takes a few seconds; the study sweep solves 6 values of the height and needs about 2.8 GB of memory' },
+	'niobium-line-slotted-planes': { category: 'rf', title: 'Niobium line over slots in its planes', tags: ['superconducting', 'stripline', 'inductance', 'slotted plane'], time: 'one solve (study std) takes a few seconds; the study sweep solves 5 values of the slot width and needs about 2.2 GB of memory' },
+	'single-layer-coil-round-wire': { category: 'em-static', title: 'Coil of thick round wire, resistance', tags: ['skin effect', 'proximity effect', 'eddy currents', 'coil', 'copper'], time: 'opens with a coarser mesh in the wires (1.2 mm at the surface) that solves in about 15 s and needs about 1.3 GB of memory; the compared values were solved with 0.45 mm. Loading a row of the comparison sets 0.6 mm, which needs about 1.6 GB' },
 };
 
 /** In the order above; a model without a line here is not in the catalog (test/measured.test.ts names it). */

@@ -73,9 +73,9 @@ No record is rejected and none reaches grade A. Counts after audit: 19 B (8 in t
 ### 3.1 Grade B records labelled `chunk4`
 
 **yoo2022: correct with changes, B.** Printed VpiL, capacitance, loss and geometry match p.41987-41989 and Fig. 6b. Doping is a stated target ("approximately"), not a profile.
-- Major: the VpiL convention (secant from 0 V, or tangent) is not stated in the paper and is not in `missing`. The secant reading is supported: phase divided by the integral of the paper's own C(V) is constant within 7 %.
-- Minor: gate the loss change from 0 to 3 V (1.58 dB/cm), not the absolute level. R and C are fitted to S-parameters; the record says so.
-- Hand estimate: VpiL 1.29, 1.48, 1.65 V cm at 1, 2, 3 V (measured 1.63, 1.74, 1.77); C 0.345, 0.239, 0.194, 0.167 fF/um at 0 to 3 V (measured 0.37, 0.29, 0.26, 0.23); loss 7.9 dB/cm (measured 8.1). Abrupt VpiL is 21 % low at 1 V, so a 20 % gate can fail.
+- Major: the VpiL convention (secant from 0 V, or tangent) is not stated in the paper and is not in `missing`.
+- Minor: gate the loss change from 0 to 3 V, not the absolute level. R and C are fitted to S-parameters; the record says so.
+- Hand estimate: C 0.345, 0.239, 0.194, 0.167 fF/um at 0 to 3 V (measured 0.37, 0.29, 0.26, 0.23). 2026-12-27: estimates and measured values of phase and loss are taken out here until that part has been run blind.
 
 **Record held privately: correct with changes, B for the phase curve only.** Values and findings are in the private set and are not published here.
 

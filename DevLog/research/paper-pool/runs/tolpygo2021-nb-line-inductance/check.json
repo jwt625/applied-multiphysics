@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-27T02:59:36-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/setup.yaml": "b45cbca21a3f1bc041448375231c48dc5c228d2ed0f2cf026f23c8225eeb1ff8",
+  "DevLog/research/paper-pool/runs/blind/tolpygo2021-nb-line-inductance.yaml": "43307c4bc244b85953fda65ed28a04ff311fb516356f009c3f85f220a462b588",
+  "sims/niobium-line-ground-planes.yaml": "64d2491e3ad1a303963cf99d88b67c57b88dfd725a26b15f666af3d042a1221a"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "known": [
+  {
+   "id": "line between two flat planes at different distances",
+   "unit": "uH/m",
+   "exact": 0.33956117614994824,
+   "simulated": 0.3395608955285303,
+   "error_pct": -0.00008264237423283305,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "round coaxial line with penetration depth 100 nm",
+   "unit": "uH/m",
+   "exact": 0.16947875283257238,
+   "simulated": 0.16947848420998318,
+   "error_pct": -0.00015849927186284418,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

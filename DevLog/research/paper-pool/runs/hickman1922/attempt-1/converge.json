@@ -1,0 +1,850 @@
+{
+ "finished_at": "2026-12-27T03:17:05-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 36,
+ "solve_seconds": 614.4,
+ "peak_mb": 1663,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.copper (materials/copper): library values at T = 293.15 K (material temperature); override values as given",
+  "taken as insulating: air_mat",
+  "mesh: hFactor 0.75 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 65107 unknowns",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 65186 unknowns"
+ ],
+ "limit_pct": 0.2,
+ "targets": [
+  {
+   "id": "R_8_24_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.6944184025055604,
+    1.6960243459129052,
+    1.696120255813804
+   ],
+   "last_change_pct": 0.005654983734748598,
+   "last_change": 0.00009590990089880513,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_8_24_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.501056547719521,
+    2.5039169318567094,
+    2.503916660685295
+   ],
+   "last_change_pct": -0.000010829888597019277,
+   "last_change": -2.711714142122901e-7,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_8_24_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.083718772749468,
+    3.0868689044518876,
+    3.086647721176895
+   ],
+   "last_change_pct": -0.007165295379851777,
+   "last_change": -0.00022118327499276447,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_15_77_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.6750305211714642,
+    1.6760567272155786,
+    1.676131873315665
+   ],
+   "last_change_pct": 0.004483505770780383,
+   "last_change": 0.00007514610008629852,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_15_77_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.4858481209779963,
+    2.4876202079888676,
+    2.4875926124727097
+   ],
+   "last_change_pct": -0.001109313876346274,
+   "last_change": -0.00002759551615794109,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_15_77_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.0914487955907153,
+    3.093271599393824,
+    3.093013517745583
+   ],
+   "last_change_pct": -0.00834332324041176,
+   "last_change": -0.00025808164824114854,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_22_62_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.6504678009320592,
+    1.651529280176295,
+    1.6515664037686373
+   ],
+   "last_change_pct": 0.002247831315371762,
+   "last_change": 0.00003712359234220308,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_22_62_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.45768567671294,
+    2.4595199786679127,
+    2.4594228986724667
+   ],
+   "last_change_pct": -0.003947111480617771,
+   "last_change": -0.00009707999544605883,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_22_62_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.079794175284117,
+    3.081682055199151,
+    3.081335180156541
+   ],
+   "last_change_pct": -0.011256029544792767,
+   "last_change": -0.00034687504260988433,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_30_39_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.623692288929066,
+    1.6249428572624867,
+    1.6250606684375193
+   ],
+   "last_change_pct": 0.007250173414163896,
+   "last_change": 0.00011781117503262273,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_30_39_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.427697717477777,
+    2.4298516423191265,
+    2.429910872487063
+   ],
+   "last_change_pct": 0.002437604292571116,
+   "last_change": 0.00005923016793651925,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "R_30_39_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.0690845750256748,
+    3.071323937313393,
+    3.0711652019383413
+   ],
+   "last_change_pct": -0.005168304558289538,
+   "last_change": -0.00015873537505184387,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_8_24_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.7336737772442097,
+    1.7348923461634032,
+    1.734878791642263
+   ],
+   "last_change_pct": -0.0007812888891955971,
+   "last_change": -0.00001355452114015776,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_8_24_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.564015638192095,
+    2.565920926094947,
+    2.565701412160823
+   ],
+   "last_change_pct": -0.008554976573582618,
+   "last_change": -0.0002195139341241159,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_8_24_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.1498079555694005,
+    3.1516096810520633,
+    3.151134691895722
+   ],
+   "last_change_pct": -0.015071319243531445,
+   "last_change": -0.0004749891563413655,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_15_77_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.7277232895676289,
+    1.7278432168795708,
+    1.7278822792081763
+   ],
+   "last_change_pct": 0.0022607565445698086,
+   "last_change": 0.00003906232860551029,
+   "limit_abs": null,
+   "order": 0.48617733606687075,
+   "extrapolated": 1.7281424901171372,
+   "pass": true
+  },
+  {
+   "id": "Rmid_15_77_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.5604779656012275,
+    2.5601460490766392,
+    2.559964996047806
+   ],
+   "last_change_pct": -0.007071980479345097,
+   "last_change": -0.0001810530288333112,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_15_77_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.1556094233176033,
+    3.1544656596083693,
+    3.1539837148778522
+   ],
+   "last_change_pct": -0.015278173311195076,
+   "last_change": -0.0004819447305171032,
+   "limit_abs": null,
+   "order": 0.1848428673294977,
+   "extrapolated": 3.1451593479958264,
+   "pass": true
+  },
+  {
+   "id": "Rmid_22_62_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.704256621078207,
+    1.7048247750638383,
+    1.704793103543137
+   ],
+   "last_change_pct": -0.0018577581206380422,
+   "last_change": -0.000031671520701381795,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_22_62_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.5272070092203056,
+    2.5279517262356457,
+    2.527661851019314
+   ],
+   "last_change_pct": -0.01146680189038074,
+   "last_change": -0.00028987521633183633,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_22_62_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.1298612816385947,
+    3.130279768633073,
+    3.12968460922835
+   ],
+   "last_change_pct": -0.019012978031118788,
+   "last_change": -0.0005951594047228781,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_30_39_1",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    1.6754566819895118,
+    1.6775728355269384,
+    1.677392186875515
+   ],
+   "last_change_pct": -0.010768453541787348,
+   "last_change": -0.00018064865142330966,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_30_39_2",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    2.495173110965437,
+    2.499422105530113,
+    2.4988160204398806
+   ],
+   "last_change_pct": -0.02424900895656723,
+   "last_change": -0.0006060850902325221,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "Rmid_30_39_3",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    3.1204700240250336,
+    3.1258718370977405,
+    3.1247340054178134
+   ],
+   "last_change_pct": -0.03640045847124185,
+   "last_change": -0.0011378316799270927,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "L_8_24_1",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    81.68142081673102,
+    81.73744413879493,
+    81.74397208148277
+   ],
+   "last_change_pct": 0.007986477625543387,
+   "last_change": 0.006527942687839072,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "L_8_24_2",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    80.45978237075099,
+    80.51269815692982,
+    80.51901281833165
+   ],
+   "last_change_pct": 0.007843062704870896,
+   "last_change": 0.00631466140183079,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "L_8_24_3",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    79.83259723520317,
+    79.88404706885038,
+    79.89030238605015
+   ],
+   "last_change_pct": 0.007830496111926877,
+   "last_change": 0.006255317199773458,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "L_15_77_1",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    297.061627874904,
+    297.2117303987463,
+    297.2345796107295
+   ],
+   "last_change_pct": 0.007687856718363584,
+   "last_change": 0.02284921198321399,
+   "limit_abs": null,
+   "order": 1.922466345578168,
+   "extrapolated": 297.2655169872641,
+   "pass": true
+  },
+  {
+   "id": "L_15_77_2",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    294.79276761448756,
+    294.9389178638537,
+    294.96140419598123
+   ],
+   "last_change_pct": 0.007624064091094063,
+   "last_change": 0.02248633212752793,
+   "limit_abs": null,
+   "order": 1.9031188277917173,
+   "extrapolated": 294.99225330572585,
+   "pass": true
+  },
+  {
+   "id": "L_15_77_3",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    293.59204857822283,
+    293.7363119585495,
+    293.75868357199084
+   ],
+   "last_change_pct": 0.007616223303208436,
+   "last_change": 0.022371613441350746,
+   "limit_abs": null,
+   "order": 1.888823532191641,
+   "extrapolated": 293.7896770019636,
+   "pass": true
+  },
+  {
+   "id": "L_22_62_1",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    598.4717624440991,
+    598.8147117728322,
+    598.8497029987124
+   ],
+   "last_change_pct": 0.005843414530781743,
+   "last_change": 0.03499122588016235,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "L_22_62_2",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    595.344273704913,
+    595.6813631911635,
+    595.7160015296166
+   ],
+   "last_change_pct": 0.0058149105534477386,
+   "last_change": 0.03463833845307818,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "L_22_62_3",
+   "unit": "uH",
+   "levels": [
+    2,
+    1,
+    0.75
+   ],
+   "unknowns": [
+    29753,
+    44443,
+    65187
+   ],
+   "values": [
+    593.6391102548519,
+    593.9734441760296,
+    594.0079906457206
+   ],
+   "last_change_pct": 0.005816164010319369,
+   "last_change": 0.0345464696910085,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

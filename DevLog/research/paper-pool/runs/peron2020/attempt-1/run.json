@@ -1,0 +1,57 @@
+{
+ "finished_at": "2026-12-27T02:55:37-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 8,
+ "solve_seconds": 16,
+ "peak_mb": 644,
+ "hook_used": [
+  "extract k0",
+  "extract k10",
+  "extract k30",
+  "extract k70",
+  "extract k90",
+  "extract kw",
+  "extract k30_c24",
+  "extract kw_part"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "moisture 'mo': w0 is not used in a steady study",
+  "material 'Along': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics 'solid' to turn it",
+  "material 'Across': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics 'solid' to turn it"
+ ],
+ "level": 0.5,
+ "values": {
+  "k0": {
+   "value": -0.029404641915720963
+  },
+  "k10": {
+   "value": -0.02140753576672027
+  },
+  "k30": {
+   "value": -0.0171202184525906
+  },
+  "k70": {
+   "value": 0.023844727191453096
+  },
+  "k90": {
+   "value": 0.06316161762071096
+  },
+  "kw": {
+   "value": 0.08534716331435677
+  },
+  "k30_c24": {
+   "value": -0.017132607289196543
+  },
+  "kw_part": {
+   "value": 0.075568574228354
+  }
+ },
+ "residual_max": null
+}

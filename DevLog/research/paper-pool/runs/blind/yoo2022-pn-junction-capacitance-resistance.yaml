@@ -1,0 +1,170 @@
+id: yoo2022-pn-junction-capacitance-resistance
+paper:
+  citation: S. Yoo et al., 53 GBd PAM-4 fully-integrated silicon photonics transmitter with a hybrid flip-chip bonded laser, Opt. Express 30(23), 41980 (2022)
+  doi: 10.1364/oe.474256
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 41987-41990 (stand-alone modulator section); rest skimmed
+engine:
+  readiness: chunk4
+  missing:
+  - 'drift-diffusion: built, not released on 2026-12-27 (DevLog-069)'
+  closest_sim: sims/si-rib-waveguide.yaml
+physics:
+- drift-diffusion
+couplings: []
+dimension: 2D
+study: parametric (reverse bias 0 to 3 V)
+geometry_paragraph: 'A silicon rib on buried oxide, covered with oxide. The rib has full silicon height, the slab on both sides is thinner. The junction stands upright
+  in the middle of the rib. On the n side, going out from the junction: N (half the rib and a piece of slab), N+ slab, N++ region; the p side likewise. The widths
+  of N and P count from the junction, not from the rib edge. Each heavily doped region starts as thin slab and rises to full height further out; a metal via stands
+  on the full-height part. The drawing is marked as not to scale and does not give the width of the thin part or of the via.'
+geometry:
+- name: rib width
+  value: 0.4
+  unit: um
+  kind: designed
+  locator: p.41987 text and Fig. 6(b)
+- name: silicon thickness
+  value: 0.22
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: slab thickness
+  value: 0.09
+  unit: um
+  kind: designed
+  locator: p.41987
+- name: junction position
+  value: 0
+  unit: um from rib centre
+  kind: designed
+  locator: p.41987
+- name: N and P region widths, counted from the junction
+  value: 0.39 and 0.37
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: N+ and P+ region widths
+  value: 0.81 and 0.83
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: N++ and P++ region width, thin and full-height part together
+  value: 18.8
+  unit: um
+  kind: designed
+  locator: Fig. 6(b), p.41987
+- name: junction length per segment and total
+  value: 0.21 and 2.1
+  unit: mm
+  kind: designed
+  locator: p.41987
+- name: buried oxide
+  value: 3
+  unit: um
+  kind: designed
+  locator: p.41982, stated for the transmitter die, which has the same phase shifter (p.41987)
+- name: thickness of the oxide above the silicon
+  value: N/A
+  unit: um
+  kind: N/A
+  locator: not given; take 2 um
+materials:
+- part: P and N
+  material: silicon
+  properties_given:
+    P: 6e17 cm^-3
+    N: 5e17 cm^-3 (p.41987)
+    doping_basis: 'nominal: stated as approximate values, no profile'
+  properties_needed:
+  - eps_r
+  - n_i
+  - mobility
+  in_repo: true
+- part: P+ and N+
+  material: silicon
+  properties_given:
+    doping: 2e18 cm^-3 (approximate)
+  properties_needed:
+  - mobility
+  in_repo: true
+- part: P++ and N++
+  material: silicon
+  properties_given:
+    doping: more than about 1e20 cm^-3
+  properties_needed:
+  - mobility
+  in_repo: true
+- part: cladding and buried layer
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - eps_r
+  in_repo: true
+boundary_conditions:
+- where: N++ and P++ contacts
+  type: ohmic contacts with reverse bias
+  value: 0 to 3
+  unit: V
+  source: paper
+  locator: pp.41987-41988
+- where: device
+  type: uniform temperature
+  value: 300
+  unit: K
+  source: assumed
+  locator: N/A
+main_run:
+- 2D cross-section, 300 K
+- doping abrupt at the printed values, 1e20 cm^-3 in the contact regions; donors phosphorus (assumed, not stated), acceptors boron (assumed)
+- mobility law and intrinsic density of the material library
+- each range under missing is one separate run
+identification: none; one capacitance per bias, one mean resistance
+report_only:
+- straggle, junction position and doping runs
+missing:
+- input: transition of the doping at the junction
+  assumption: abrupt
+  range: 0 to 50 nm straggle per side
+- input: junction position
+  assumption: rib centre
+  range: 50 nm either way
+- input: doping
+  assumption: printed approximate values
+  range: 20 % either way, all regions together
+- input: width of the thin part of the heavily doped regions, and place of the via
+  assumption: thin part 1 um wide, contact on the whole top of the full-height part
+  range: thin part 0.5 to 9 um
+- input: contact resistance
+  assumption: '0'
+  range: up to 1e-6 ohm cm^2
+targets:
+- quantity: junction capacitance
+  definition: small-signal capacitance of the junction per length at low frequency, fringe field in the oxide included, metal lines left out
+  unit: V, fF/um
+  basis: derived
+  conditions: up to 40 GHz
+  locator: p.41989
+  compute_at:
+  - 0
+  - 1
+  - 2
+  - 3
+  limit: 20 %
+- quantity: series resistance
+  definition: resistance in series with the junction times length, both sides from the edge of the depleted zone to the metal; mean over 0 to 3 V
+  unit: ohm cm
+  basis: derived
+  conditions: 0 to 3 V
+  locator: p.41989
+  compute_at: withheld
+  limit: 25 %
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-27, sixth round; choices under main_run, identification and report_only were fixed before any run. Second reading and leak check by another reader
+  finished 2026-12-27

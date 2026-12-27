@@ -1,41 +1,174 @@
 id: tolpygo2021-ground-slot-inductance
 grade: B
-publication: {set: public, reason: "Four values are used, one stated and three read from a plot.", moves_to_public_when: null}
+publication:
+  set: public
+  reason: Four values are used, one stated and three read from a plot.
+  moves_to_public_when: null
 engine:
   readiness: chunk4
-  missing: ["planar 2D London magnetics; each ground plane cut into two parts with a shared net current"]
-  closest_sim: sims/microstrip-thick.yaml
-  note: "The ratio to the unslotted line depends little on penetration depth. A perfect-conductor electrostatic estimate runs now as a first look, but is not the test."
-paper: {citation: "S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, Inductance of superconductor integrated circuit features with sizes down to 120 nm, Supercond. Sci. Technol. (2021)", doi: 10.1088/1361-6668/ac04b9, access: open, licence: "N/A (arXiv 2101.07457)", pdf: local, pages_read: "all; p. 11 as image"}
+  missing:
+  - as tolpygo2021-nb-line-inductance; ground planes in two parts each
+  closest_sim: sims/micro-coax-superconducting.yaml
+paper:
+  citation: S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, Inductance of superconductor integrated circuit features with sizes down to 120 nm, Supercond.
+    Sci. Technol. (2021)
+  doi: 10.1088/1361-6668/ac04b9
+  access: open
+  licence: N/A (arXiv 2101.07457)
+  pdf: local
+  pages_read: all; p. 11 as image
 summary: Rise of the inductance of a 0.25 um niobium line when a long slot of 1 to 4 um is opened in the ground planes above and below it.
-physics: [magnetostatics, London superconductor]
+physics:
+- magnetostatics
+- London superconductor
 couplings: []
 dimension: 2D
-model_note: "Slots are 30 um long, so the section model is the long-slot limit; the slot ends are left out."
-already_modelled: "Not found in this repo."
-study: "stationary, slot width 0, 1, 2, 4 um"
+model_note: Slots are 30 um long, so the section model is the long-slot limit; the slot ends are left out.
+already_modelled: Not found in this repo.
+study: stationary, slot width 0, 1, 2, 4 um
 geometry:
-  - {name: "line width / thickness", value: [250, 200], unit: nm, kind: designed, locator: "Fig. 14 and text"}
-  - {name: "dielectric to lower / upper ground", value: [615, 200], unit: nm, kind: designed, locator: "process stack"}
-  - {name: ground thickness, value: 200, unit: nm, kind: designed, locator: "process stack"}
-  - {name: slot width, value: [1, 2, 4], unit: um, kind: designed, locator: "Fig. 14"}
-  - {name: slot length, value: 30, unit: um, kind: designed, locator: "text at Fig. 14"}
+- name: line width and thickness
+  value:
+  - 250
+  - 200
+  unit: nm
+  kind: designed
+  locator: Fig. 14, p.11; Table I, p.2
+- name: dielectric below and above the line
+  value:
+  - 615
+  - 200
+  unit: nm
+  kind: designed
+  locator: Table I, process SFQ5ee, layers 4 to 6 and 6 to 7
+- name: thickness of both planes
+  value: 200
+  unit: nm
+  kind: designed
+  locator: Table I
+- name: slot width
+  value:
+  - 1
+  - 2
+  - 4
+  unit: um
+  kind: designed
+  locator: Fig. 14
+- name: slot length and line length
+  value:
+  - 30
+  - 35
+  unit: um
+  kind: designed
+  locator: caption of Fig. 14; the share of the ends is subtracted by the measuring method
+- name: width of the planes
+  value: N/A
+  unit: um
+  kind: N/A
+  locator: not given; wide against the slot
 materials:
-  - {part: all metals, material: niobium, properties_given: {penetration_depth: "90 nm at 4.2 K, from earlier measurements of the group, not fitted to these data"}, properties_needed: [], in_repo: false}
+- part: all metals
+  material: niobium at 4.2 K
+  properties_given:
+    penetration_depth: 90 nm, from earlier measurements of the group (p.4)
+  properties_needed: []
+  in_repo: false
 boundary_conditions:
-  - {where: line, type: net current, value: 1, unit: A, source: assumed, locator: linear problem}
-  - {where: "all ground parts together", type: net current, value: -1, unit: A, source: assumed, locator: "parts joined around the slot ends"}
+- where: line
+  type: net current
+  value: 1
+  unit: A
+  source: assumed
+  locator: linear problem
+- where: all ground parts together
+  type: net current
+  value: -1
+  unit: A
+  source: assumed
+  locator: parts joined around the slot ends
 targets:
-  - {quantity: "stripline inductance with slot over inductance without", definition: "aligned slots in both planes", value: [1.155, 1.33, 1.565], unit: "1", basis: measured, uncertainty: "2 um value stated in the text; others figure_read +/-0.01", conditions: "slot 1, 2, 4 um", locator: "Fig. 14 and text", suggested_tolerance: "4 % on the ratio, that is 12 to 25 % on the rise", tolerance_reason: "method accuracy about 1.4 % per value, slot width and alignment"}
-  - {quantity: "microstrip inductance with slot over inductance without", definition: "slot in the lower plane only", value: 1.035, unit: "1", basis: measured, uncertainty: "figure_read +/-0.01", conditions: "slot 1 um", locator: "Fig. 14", suggested_tolerance: "report only", tolerance_reason: "the effect is of the size of the error"}
-fitted_by_authors: ["a straight-line dependence on slot width with a fitted slope, not used"]
+- quantity: stripline inductance with slot over inductance without
+  definition: inductance per length with slots in both planes over the same without slots; rows [slot width in um, ratio]
+  unit: '1'
+  basis: measured
+  uncertainty: value at 2 um printed on p.12, the others figure_read +/-0.01; three places on the wafer, one place only for the widest slot
+  conditions: 4.2 K
+  locator: Fig. 14, p.11
+  suggested_tolerance: 4 %
+  tolerance_reason: method 1.4 % per value and so 2 % on a ratio (p.3), reading 1 %, slot width and position (scatter of the three places up to 2 %),
+    unknown real line width and layer thickness about 2 % (our estimate); added as squares 3.6 %, rounded up. The limit is 11 to 30 % of the rise itself, so the test is not trivial
+  points:
+  - - 1
+    - 1.155
+  - - 2
+    - 1.33
+  - - 4
+    - 1.565
+  input_columns: 1
+- quantity: microstrip inductance with slot over inductance without
+  definition: slot in the lower plane only
+  unit: '1'
+  basis: measured
+  uncertainty: figure_read +/-0.01
+  conditions: 4.2 K
+  locator: Fig. 14, p.11
+  suggested_tolerance: report only
+  tolerance_reason: the effect is of the size of the error
+  points:
+  - - 1
+    - 1.035
+  input_columns: 1
+fitted_by_authors:
+- a straight-line dependence on slot width with a fitted slope, not used
 missing:
-  - {input: "real slot width and offset", assumption: "design, centred", range: "N/A", effect_on_target: "not computed"}
-  - {input: "slot end effect", assumption: none, range: "ends at 30 um", effect_on_target: "small for a 1 um slot; at 4 um a few percent of the rise (estimate); result range: hide in blind copies"}
-sanity_check: "The rise is close to linear in slot width, about 0.15 per um (measured). No closed formula was found for it."
-risks: ["how the measured section with slot is separated from the unslotted leads is described only briefly"]
-value: "Return current forced around an opening: a ratio test that does not lean on the assumed penetration depth."
+- input: real slot width and offset of the slots to the line
+  assumption: printed, centred
+  range: 0.1 um offset of the upper slot (size discussed on p.12-13)
+  effect_on_target: not computed
+- input: real line width and layer thicknesses on the measured wafer
+  assumption: printed
+  range: line width 25 nm, dielectric 30 nm, metal 10 nm either way (process spread, p.4, given there for a line on layer 1)
+  effect_on_target: about 2 % (estimate)
+- input: slot ends
+  assumption: long slot, section only
+  range: N/A
+  effect_on_target: small at 1 um, a few percent of the rise at 4 um (estimate)
+- input: penetration depth
+  assumption: 90 nm
+  range: 10 % either way
+  effect_on_target: small on the ratio
+- input: width of the planes
+  assumption: at least 20 um on each side of the slot
+  range: twice as wide
+  effect_on_target: to be shown by the runner
+sanity_check: The rise is close to linear in slot width, about 0.15 per um (measured). No closed formula was found for it.
+risks:
+- how the measured section with slot is separated from the unslotted leads is described only briefly
+value: 'Return current forced around an opening: a ratio test that does not lean on the assumed penetration depth.'
 effort: medium
-hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+hide_in_blind_copies:
+- 'targets: all but quantity, definition, unit and conditions'
+- missing.effect_on_target
+- fitted_by_authors
+- sanity_check
+- risks
+- value
+- changes
 changes:
 - '2026-12-26: values confirmed by the check, none changed. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'
+- '2026-12-27: read again with p.11 as image; graded values and the 4 % limit unchanged. The size of the rise is no longer named beside the limit; rows with inputs,
+  geometry paragraph, main run and the common voltage of the plane halves added.'
+- '2026-12-27, second reader: values read again (three places at 1 um mean 1.158, at 2 um 1.328, widest slot 1.564; stored values kept, inside the reading error).
+  Real line width and layer thicknesses added as open. Reason of the limit completed; it named a tenth to a quarter of the rise, right is 11 to 30 %; limit unchanged.
+  A slot of 0.5 um was also measured (about 1.055) and is not graded, because its rise is of the size of the limit.'
+geometry_paragraph: 'Stripline of niobium: the line lies between a far plane below and a near plane above. A long slot is cut through both planes, one above the other,
+  and the line runs along the middle of the slots. In the section every plane is two half planes with the slot between them; the line is centred over the gap. The
+  microstrip has the lower plane only. The halves join again beyond the slot ends.'
+authors_calculation: The lines in Fig. 14 are simulated (wxLL) and not graded.
+main_run:
+- 2D section, line with net current 1 A at the middle of the slots
+- all halves of both planes together return the current, at one common voltage per length, because they join beyond the slot ends and no flux is trapped
+- the same mesh rules for the run without slot; ratio of the two
+identification: none
+report_only:
+- microstrip with one slot

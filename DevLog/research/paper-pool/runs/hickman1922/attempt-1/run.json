@@ -1,0 +1,182 @@
+{
+ "finished_at": "2026-12-27T03:11:30-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 22,
+ "solve_seconds": 433.1,
+ "peak_mb": 1683,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 0.75 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.copper (materials/copper): library values at T = 293.15 K (material temperature); override values as given",
+  "taken as insulating: air_mat",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 65107 unknowns",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 65186 unknowns",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 65078 unknowns"
+ ],
+ "level": 0.75,
+ "values": {
+  "R_8_24_1": {
+   "value": 1.696120255813804
+  },
+  "Rmid_8_24_1": {
+   "value": 1.734878791642263
+  },
+  "L_8_24_1": {
+   "value": 81.74397208148277
+  },
+  "R_8_24_2": {
+   "value": 2.503916660685295
+  },
+  "Rmid_8_24_2": {
+   "value": 2.565701412160823
+  },
+  "L_8_24_2": {
+   "value": 80.51901281833165
+  },
+  "R_8_24_3": {
+   "value": 3.086647721176895
+  },
+  "Rmid_8_24_3": {
+   "value": 3.151134691895722
+  },
+  "L_8_24_3": {
+   "value": 79.89030238605015
+  },
+  "R_15_77_1": {
+   "value": 1.676131873315665
+  },
+  "Rmid_15_77_1": {
+   "value": 1.7278822792081763
+  },
+  "L_15_77_1": {
+   "value": 297.2345796107295
+  },
+  "R_15_77_2": {
+   "value": 2.4875926124727097
+  },
+  "Rmid_15_77_2": {
+   "value": 2.559964996047806
+  },
+  "L_15_77_2": {
+   "value": 294.96140419598123
+  },
+  "R_15_77_3": {
+   "value": 3.093013517745583
+  },
+  "Rmid_15_77_3": {
+   "value": 3.1539837148778522
+  },
+  "L_15_77_3": {
+   "value": 293.75868357199084
+  },
+  "R_22_62_1": {
+   "value": 1.6515664037686373
+  },
+  "Rmid_22_62_1": {
+   "value": 1.704793103543137
+  },
+  "L_22_62_1": {
+   "value": 598.8497029987124
+  },
+  "R_22_62_2": {
+   "value": 2.4594228986724667
+  },
+  "Rmid_22_62_2": {
+   "value": 2.527661851019314
+  },
+  "L_22_62_2": {
+   "value": 595.7160015296166
+  },
+  "R_22_62_3": {
+   "value": 3.081335180156541
+  },
+  "Rmid_22_62_3": {
+   "value": 3.12968460922835
+  },
+  "L_22_62_3": {
+   "value": 594.0079906457206
+  },
+  "R_30_39_1": {
+   "value": 1.6250606684375193
+  },
+  "Rmid_30_39_1": {
+   "value": 1.677392186875515
+  },
+  "R_30_39_2": {
+   "value": 2.429910872487063
+  },
+  "Rmid_30_39_2": {
+   "value": 2.4988160204398806
+  },
+  "R_30_39_3": {
+   "value": 3.0711652019383413
+  },
+  "Rmid_30_39_3": {
+   "value": 3.1247340054178134
+  },
+  "Ldc_8_24": {
+   "value": 83.00176614360593
+  },
+  "Ldc_15_77": {
+   "value": 299.5238150588447
+  },
+  "Ldc_22_62": {
+   "value": 601.9454002248266
+  },
+  "box_8_24_3": {
+   "value": 3.086606647410912
+  },
+  "box_22_62_3": {
+   "value": 3.0821174224220402
+  },
+  "box_30_39_3": {
+   "value": 3.0721146806042117
+  },
+  "short_8_24_2cells": {
+   "value": 3.0113586580753187
+  },
+  "short_8_24_4cells": {
+   "value": 3.010924149600192
+  },
+  "short_22_62_2cells": {
+   "value": 2.999231487253903
+  },
+  "short_22_62_4cells": {
+   "value": 2.9988667166271332
+  },
+  "Lratio_8_24_1": {
+   "value": 0.9848461771289664
+  },
+  "Lratio_8_24_2": {
+   "value": 0.9700879458278185
+  },
+  "Lratio_8_24_3": {
+   "value": 0.9625132825225374
+  },
+  "Lratio_15_77_1": {
+   "value": 0.9923570837007887
+  },
+  "Lratio_15_77_2": {
+   "value": 0.9847677859539578
+  },
+  "Lratio_15_77_3": {
+   "value": 0.9807523435633282
+  },
+  "Lratio_22_62_1": {
+   "value": 0.994857179363846
+  },
+  "Lratio_22_62_2": {
+   "value": 0.9896512230297245
+  },
+  "Lratio_22_62_3": {
+   "value": 0.9868137382956305
+  }
+ },
+ "residual_max": 1.8109029185802106e-12
+}

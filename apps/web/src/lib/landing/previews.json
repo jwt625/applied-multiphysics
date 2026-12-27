@@ -620,6 +620,21 @@
    "solveMs": 360,
    "resultView": "default result view of the workbench"
   },
+  "flax-laminate-curvature": {
+   "hash": "f3befe232a94b3debf16cdd847c3ea3755c71311aafe03478bdc6d05b1588fa4",
+   "materials": "",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "flax-laminate-curvature-geom.webp",
+    "mesh": "flax-laminate-curvature-mesh.webp",
+    "result": "flax-laminate-curvature-result.webp"
+   },
+   "status": "solved",
+   "cells": 7888,
+   "solveMs": 455,
+   "resultView": "1D plot line (spec)"
+  },
   "floquet-slab-oblique": {
    "hash": "98c7ce5835a38d121d5cf0d4e72603596138607084e6c73e9dc4027055cfd0fd",
    "materials": "",
@@ -1339,6 +1354,51 @@
    "cells": 1211,
    "solveMs": 116,
    "resultView": "default plot"
+  },
+  "niobium-line-ground-planes": {
+   "hash": "04a5ec7602f6e7b7b83c5bb873c261b36e2ab5ecf072b1604573f8aa2c5e478f",
+   "materials": "",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "niobium-line-ground-planes-geom.webp",
+    "mesh": "niobium-line-ground-planes-mesh.webp",
+    "result": "niobium-line-ground-planes-result.webp"
+   },
+   "status": "solved",
+   "cells": 42940,
+   "solveMs": 2025,
+   "resultView": "1D plot B_upright (spec)"
+  },
+  "niobium-line-slotted-planes": {
+   "hash": "109454cfa97efeca06e4bbd2d585b3ca5aa41e141fb6667bfaedcf312ee1bc56",
+   "materials": "",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "niobium-line-slotted-planes-geom.webp",
+    "mesh": "niobium-line-slotted-planes-mesh.webp",
+    "result": "niobium-line-slotted-planes-result.webp"
+   },
+   "status": "solved",
+   "cells": 36574,
+   "solveMs": 1469,
+   "resultView": "1D plot B_upright (spec)"
+  },
+  "niobium-microstrip": {
+   "hash": "1f3b5f1436b3a6fce437bc99001fdd2b6a52bc3edbfce564ea0efd8daef1f658",
+   "materials": "",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "niobium-microstrip-geom.webp",
+    "mesh": "niobium-microstrip-mesh.webp",
+    "result": "niobium-microstrip-result.webp"
+   },
+   "status": "solved",
+   "cells": 44190,
+   "solveMs": 1960,
+   "resultView": "1D plot B_upright (spec)"
   },
   "nitride-grating-antenna": {
    "hash": "3a90b0fecb1a7ff4d23c4c9b1ead71958aadf7468a4f6b75206da7478112fbec",
@@ -2090,6 +2150,36 @@
    "solveMs": 397,
    "resultView": "default result view of the workbench"
   },
+  "silicon-rib-junction-capacitance": {
+   "hash": "0f4d6d77a768595f7f5e83dd8ce9e3fce30ae5880eb725a711010eef88c095cc",
+   "materials": "b6dc5bf4c81527d329a8c705a7afbdbc1fdb7ef8393a40b1dd437ce24d1f54f9",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "silicon-rib-junction-capacitance-geom.webp",
+    "mesh": "silicon-rib-junction-capacitance-mesh.webp",
+    "result": "silicon-rib-junction-capacitance-result.webp"
+   },
+   "status": "solved",
+   "cells": 26587,
+   "solveMs": 1637,
+   "resultView": "1D plot capacitance (spec)"
+  },
+  "silicon-rib-junction-resistance": {
+   "hash": "5a78d348478c013b8f6727d17fb4e0541933c4d5f7c66f68184472ec3376e303",
+   "materials": "",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "silicon-rib-junction-resistance-geom.webp",
+    "mesh": "silicon-rib-junction-resistance-mesh.webp",
+    "result": "silicon-rib-junction-resistance-result.webp"
+   },
+   "status": "solved",
+   "cells": 3893,
+   "solveMs": 190,
+   "resultView": "1D plot V_arm (spec)"
+  },
   "silicon-slotline": {
    "hash": "4acacc648d3025e519994d7cdad610e7440ceadff01390c0f903cc53e51dc5f8",
    "materials": "",
@@ -2194,6 +2284,21 @@
    "cells": 4377,
    "solveMs": 439,
    "resultView": "default result view of the workbench"
+  },
+  "single-layer-coil-round-wire": {
+   "hash": "6df175025d7bc8aaf289fa244ba5ae6f0344a9844d4eb680e86e457d7f6ab0a8",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "7382af316e7a",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "single-layer-coil-round-wire-geom.webp",
+    "mesh": "single-layer-coil-round-wire-mesh.webp",
+    "result": "single-layer-coil-round-wire-result.webp"
+   },
+   "status": "solved",
+   "cells": 15800,
+   "solveMs": 11623,
+   "resultView": "1D plot J_across (spec)"
   },
   "single-layer-solenoid": {
    "hash": "8177342c00b4dcf3d1f802a74a8b35ac86a0017fa282195403ae05660c76d858",

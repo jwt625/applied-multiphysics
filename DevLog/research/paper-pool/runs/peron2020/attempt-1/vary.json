@@ -1,0 +1,566 @@
+{
+ "finished_at": "2026-12-27T02:58:10-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 72,
+ "solve_seconds": 142.8,
+ "peak_mb": 767,
+ "hook_used": [
+  "extract k0",
+  "extract k10",
+  "extract k30",
+  "extract k70",
+  "extract k90",
+  "extract kw"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "moisture 'mo': w0 is not used in a steady study",
+  "material 'Along': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics 'solid' to turn it",
+  "material 'Across': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics 'solid' to turn it"
+ ],
+ "level": 0.5,
+ "base": {
+  "k0": -0.029404641915720963,
+  "k10": -0.02140753576672027,
+  "k30": -0.0171202184525906,
+  "k70": 0.023844727191453096,
+  "k90": 0.06316161762071096,
+  "kw": 0.08534716331435677
+ },
+ "rows": [
+  {
+   "change": "nuT = 0.3",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.029404646664955535,
+   "change_pct": 0.000016151308979139856,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.3",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.021407539252023308,
+   "change_pct": 0.000016280729719930775,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.3",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.017120218030725012,
+   "change_pct": -0.000002464136705793152,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.3",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023844725058670236,
+   "change_pct": -0.000008944463247839707,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.3",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06316161599000031,
+   "change_pct": -0.000002581806346491078,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.3",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08534716388504113,
+   "change_pct": 6.686623699181382e-7,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.5",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.02940464554176255,
+   "change_pct": 0.000012331527776687778,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.5",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.02140753622367324,
+   "change_pct": 0.000002134542609333323,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.5",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.017120217521888925,
+   "change_pct": -0.000005436272199066394,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.5",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.02384472911923617,
+   "change_pct": 0.000008084735303448554,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.5",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06316161698100314,
+   "change_pct": -0.000001012811001732672,
+   "clear": true
+  },
+  {
+   "change": "nuT = 0.5",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08534715873114661,
+   "change_pct": -0.000005370079070310396,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.07[mm]",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.029062224885416262,
+   "change_pct": -1.1644999156464109,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.07[mm]",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.02120108401158311,
+   "change_pct": -0.9643882293921213,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.07[mm]",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.016974754854616775,
+   "change_pct": -0.849659707185646,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.07[mm]",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023684993872795414,
+   "change_pct": -0.6698894786053011,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.07[mm]",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06269269157993833,
+   "change_pct": -0.7424224686399805,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.07[mm]",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08427789950708225,
+   "change_pct": -1.2528404761809386,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.08[mm]",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.029545063885668563,
+   "change_pct": 0.47755034851324485,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.08[mm]",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.021488562552710803,
+   "change_pct": 0.3784965578172539,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.08[mm]",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.01717519955144464,
+   "change_pct": 0.3211471804889232,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.08[mm]",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.02389965802168136,
+   "change_pct": 0.23036887688927532,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.08[mm]",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06333034705307737,
+   "change_pct": 0.2671391878840801,
+   "clear": true
+  },
+  {
+   "change": "t0 = 0.08[mm]",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08579171711874228,
+   "change_pct": 0.5208770709204558,
+   "clear": true
+  },
+  {
+   "change": "dT = -0.02",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.030043873261732728,
+   "change_pct": 2.173913043538911,
+   "clear": true
+  },
+  {
+   "change": "dT = -0.02",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.02205137142882615,
+   "change_pct": 3.007518796753672,
+   "clear": true
+  },
+  {
+   "change": "dT = -0.02",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.017766264431970782,
+   "change_pct": 3.773584905877314,
+   "clear": true
+  },
+  {
+   "change": "dT = -0.02",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023195891077404024,
+   "change_pct": -2.7210884353570663,
+   "clear": true
+  },
+  {
+   "change": "dT = -0.02",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06251380615792645,
+   "change_pct": -1.0256410256536563,
+   "clear": true
+  },
+  {
+   "change": "dT = -0.02",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08471024418514748,
+   "change_pct": -0.7462686567136778,
+   "clear": true
+  },
+  {
+   "change": "dT = 0.02",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.02876541056970029,
+   "change_pct": -2.173913043569198,
+   "clear": true
+  },
+  {
+   "change": "dT = 0.02",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.020763700104621283,
+   "change_pct": -3.0075187967214756,
+   "clear": true
+  },
+  {
+   "change": "dT = 0.02",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.0164741724732108,
+   "change_pct": -3.7735849058750937,
+   "clear": true
+  },
+  {
+   "change": "dT = 0.02",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.024493563305502657,
+   "change_pct": 2.7210884353591203,
+   "clear": true
+  },
+  {
+   "change": "dT = 0.02",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06380942908349276,
+   "change_pct": 1.0256410256493709,
+   "clear": true
+  },
+  {
+   "change": "dT = 0.02",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08598408244357675,
+   "change_pct": 0.7462686567262233,
+   "clear": true
+  },
+  {
+   "change": "dL = -0.02",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.028765410569964137,
+   "change_pct": -2.1739130426719044,
+   "clear": true
+  },
+  {
+   "change": "dL = -0.02",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.02076370010392224,
+   "change_pct": -3.007518799986897,
+   "clear": true
+  },
+  {
+   "change": "dL = -0.02",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.01647417247388367,
+   "change_pct": -3.7735849019448153,
+   "clear": true
+  },
+  {
+   "change": "dL = -0.02",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.02449356330549657,
+   "change_pct": 2.721088435333585,
+   "clear": true
+  },
+  {
+   "change": "dL = -0.02",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06380942908245013,
+   "change_pct": 1.0256410239986469,
+   "clear": true
+  },
+  {
+   "change": "dL = -0.02",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08598408244317628,
+   "change_pct": 0.7462686562569987,
+   "clear": true
+  },
+  {
+   "change": "dL = 0.02",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.030043873261470695,
+   "change_pct": 2.1739130426477793,
+   "clear": true
+  },
+  {
+   "change": "dL = 0.02",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.0220513714295118,
+   "change_pct": 3.0075187999565323,
+   "clear": true
+  },
+  {
+   "change": "dL = 0.02",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.01776626443130375,
+   "change_pct": 3.773584901981142,
+   "clear": true
+  },
+  {
+   "change": "dL = 0.02",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023195891077403757,
+   "change_pct": -2.7210884353581877,
+   "clear": true
+  },
+  {
+   "change": "dL = 0.02",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.0625138061589691,
+   "change_pct": -1.025641024002888,
+   "clear": true
+  },
+  {
+   "change": "dL = 0.02",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08471024418550484,
+   "change_pct": -0.7462686562949794,
+   "clear": true
+  },
+  {
+   "change": "L = 50",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.029404642987869142,
+   "change_pct": 0.0000036461868191395297,
+   "clear": true
+  },
+  {
+   "change": "L = 50",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.0214075379974261,
+   "change_pct": 0.000010420189666682234,
+   "clear": true
+  },
+  {
+   "change": "L = 50",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.01712021950829422,
+   "change_pct": 0.000006166414423525168,
+   "clear": true
+  },
+  {
+   "change": "L = 50",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023844727554041364,
+   "change_pct": 0.0000015206224279751268,
+   "clear": true
+  },
+  {
+   "change": "L = 50",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06316161480909385,
+   "change_pct": -0.00000445146468575075,
+   "clear": true
+  },
+  {
+   "change": "L = 50",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.0853471590862909,
+   "change_pct": -0.000004953961807441232,
+   "clear": true
+  },
+  {
+   "change": "L = 100",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.029404621483295316,
+   "change_pct": -0.00006948707522713704,
+   "clear": true
+  },
+  {
+   "change": "L = 100",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.021407526366064213,
+   "change_pct": -0.00004391283592308781,
+   "clear": true
+  },
+  {
+   "change": "L = 100",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.017120212648999752,
+   "change_pct": -0.000033899046691932,
+   "clear": true
+  },
+  {
+   "change": "L = 100",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023844727807353982,
+   "change_pct": 0.0000025829647087860508,
+   "clear": true
+  },
+  {
+   "change": "L = 100",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06316164326286043,
+   "change_pct": 0.00004059767693131988,
+   "clear": true
+  },
+  {
+   "change": "L = 100",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.08534715212724467,
+   "change_pct": -0.000013107772611764545,
+   "clear": true
+  },
+  {
+   "change": "width kept straight (plane strain)",
+   "target": "k0",
+   "unit": "1/mm",
+   "value": -0.027620323269630223,
+   "change_pct": -6.068152950833139,
+   "clear": true
+  },
+  {
+   "change": "width kept straight (plane strain)",
+   "target": "k10",
+   "unit": "1/mm",
+   "value": -0.0203501882821068,
+   "change_pct": -4.939136835437163,
+   "clear": true
+  },
+  {
+   "change": "width kept straight (plane strain)",
+   "target": "k30",
+   "unit": "1/mm",
+   "value": -0.01644294254008969,
+   "change_pct": -3.9560004118897485,
+   "clear": true
+  },
+  {
+   "change": "width kept straight (plane strain)",
+   "target": "k70",
+   "unit": "1/mm",
+   "value": 0.023736014373436098,
+   "change_pct": -0.45591973916969675,
+   "clear": true
+  },
+  {
+   "change": "width kept straight (plane strain)",
+   "target": "k90",
+   "unit": "1/mm",
+   "value": 0.06197133666081096,
+   "change_pct": -1.8845004367172735,
+   "clear": true
+  },
+  {
+   "change": "width kept straight (plane strain)",
+   "target": "kw",
+   "unit": "1/mm",
+   "value": 0.0821492799354817,
+   "change_pct": -3.746912322201501,
+   "clear": true
+  }
+ ]
+}

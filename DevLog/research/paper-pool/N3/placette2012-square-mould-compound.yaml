@@ -1,0 +1,24 @@
+id: placette2012-square-mould-compound
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, with the paper cited.', moves_to_public_when: null}
+decision: 'not run: a controlling length is in doubt'
+engine: {readiness: chunk4, missing: ['moisture diffusion in 3D (DevLog-073; built, not released on 2026-12-27)'], closest_sim: null}
+paper: {citation: 'M. D. Placette, X. Fan, J.-H. Zhao, D. Edwards, Dual stage modeling of moisture absorption and desorption in epoxy mold compounds, Microelectronics Reliability 52, 1401-1408 (2012)', doi: 10.1016/j.microrel.2012.03.008, access: author copy, licence: publisher copyright, pdf: local, pages_read: 'all text; Tables 1, 4 and Figs. 8, 9 as images'}
+summary: Water uptake of a small square of moulding compound, to be predicted from the uptake of a 3 mm disc of the same compound.
+physics: [moisture diffusion]
+dimension: 3D
+geometry:
+- {name: disc, value: '50 mm diameter, 3 mm thick', unit: mm, kind: measured, locator: 'Table 1, p.1404'}
+- {name: square, value: '2.4 mm side, 1.4 mm thick', unit: mm, kind: measured, locator: 'Table 1, p.1404; the text gives the thickness only'}
+targets: []
+fitted_by_authors: ['All values of Table 4 are fits to the uptake curves; the two shapes share the first-stage values.']
+why_not_run:
+- 'With a side of 2.4 mm the four side faces have 2.3 times the area of the two large faces. Early uptake over the square root of time, divided by half the thickness, would then be about 2.2 times that of a wide plate (1 + 2 x 1.4 / 2.4); for the disc the same factor is 1.12.'
+- 'The measured points of both shapes fall on nearly one line in that scale (Figs. 8 and 9, up to about 0.1 %), the square slightly below the disc. This contradicts the printed side.'
+- 'A side of 24 mm gives 1.12, as for the disc, so a misprint is likely. This is our guess, not a statement of the paper. We found no second place that prints the side.'
+- 'The authors use the one-dimensional plate series for both shapes, so their fit does not notice the side faces.'
+missing:
+- {input: side of the square, assumption: none, range: '2.4 mm (printed) or 24 mm (guess)', effect_on_target: 'about a factor of two on early uptake, far more than any fair limit'}
+what_would_help: 'the side from the authors, or from their earlier conference paper (EuroSimE 2011, reference 18 of the paper; not cached)'
+value: 'would test diffusion through side faces with values from another shape'
+filter_stage: stopped in the full text, at the check of drawn or printed sizes against the data

@@ -77,7 +77,7 @@ test('every measured case has a record that matches its case file', () => {
     // same targets, reference values, limits and models as the case; the stored values and verdicts are fed back in
     const again = buildRecord(c, {
       meta: { started_at: r.run.date, harness: r.run.harness },
-      results: [{ case: id, status: 'fail', targets: c.references.map((x) => { const t = x.id ?? x.metric_id!, s = r.targets.find((y) => y.id === t); if (c['x-measured']?.paper_run && (x.spec as { status?: string } | undefined)?.status === 'pending') return { target: t, status: 'pending', value: null };
+      results: [{ case: id, status: 'fail', ...(r.run.peak_mb === undefined ? {} : { peak_mb: r.run.peak_mb }), targets: c.references.map((x) => { const t = x.id ?? x.metric_id!, s = r.targets.find((y) => y.id === t); if (c['x-measured']?.paper_run && (x.spec as { status?: string } | undefined)?.status === 'pending') return { target: t, status: 'pending', value: null };
         return { target: t, status: s?.status ?? 'info', value: s ? s.simulated : 0 }; }) }],
     }, readPaperRun(c));
     assert.deepEqual(again, r, id);

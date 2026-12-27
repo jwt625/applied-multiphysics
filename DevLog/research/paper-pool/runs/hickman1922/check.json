@@ -1,0 +1,43 @@
+{
+ "checked_at": "2026-12-27T03:04:08-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/hickman1922/setup.yaml": "48d8ce2d88789cdd2f6f0f66dd993eee746b6cf25093b7ff2a14385c38134d69",
+  "DevLog/research/paper-pool/runs/blind/hickman1922-single-layer-coils.yaml": "0b949b757e76091c7b69971331c016ed956ce543d26e50942c752de20c9507f3",
+  "sims/single-layer-coil-round-wire.yaml": "886e7586fa71881bbc86c5b0ebd21431e0eef5d88ecea292fe3c59078fbfb025",
+  "DevLog/research/paper-pool/runs/hickman1922/short-coil.yaml": "97b1b7950ccb07fad53a052bd4606cf062b7ff95c592dbf22aa3f3e320365cd5",
+  "materials/air.yaml": "d9310fa47483bd43de8eeb1cb35da130bb61db42ea7fdd3e40e0a89d28c86b3a",
+  "materials/copper.yaml": "3ce693e901029c22366b965cf310dc50fcb9b394b2f7829f155b71bed4d62e16"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "known": [
+  {
+   "id": "one round wire far from everything, 3 kHz (Bessel functions; ring of 1 m radius)",
+   "unit": "1",
+   "exact": 1.3325183,
+   "simulated": 1.332643843154877,
+   "error_pct": 0.009421495740591368,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "endless solenoid of a solid sheet, 3 kHz (Bessel functions; net current and full proximity effect)",
+   "unit": "1",
+   "exact": 4.1022885,
+   "simulated": 4.102300768593189,
+   "error_pct": 0.0002990670497249326,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

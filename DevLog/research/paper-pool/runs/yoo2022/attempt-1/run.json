@@ -1,0 +1,98 @@
+{
+ "finished_at": "2026-12-27T03:02:52-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 17,
+ "solve_seconds": 55.1,
+ "peak_mb": 635,
+ "hook_used": [
+  "extract xn1",
+  "extract xn3"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "materials.silicon (materials/silicon): library values at T = 300 K (material temperature)",
+  "materials.oxide (materials/sio2-thermal-oxide): library values at T = 300 K (material temperature)",
+  "semiconductor: intrinsic density 1.004e+10 1/cm^3 at 300 K (materials/silicon, A. B. Sproul, M. A. Green, Improved value for the silicon intrinsic carrier concentration from 275 to 375 K, J. Appl. Phys. 70, 846-854 (1991), doi:10.1063/1.349645, p.852 Eq. (14); data in Table II, saturation-current column)",
+  "semiconductor: net doping up to 1.0e+20 1/cm^3. Boltzmann statistics and an unchanged band gap are assumed; at this density both fail. The Boltzmann form does not hold at all (estimate for a band with the mass of the free electron, 2.51e+19 states per cm^3). Built-in voltage and injection from such regions are affected",
+  "semiconductor: no recombination is stated, so carriers recombine at the contacts only",
+  "semiconductor: reverse bias with a peak field of 3.99e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.93e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 5.72e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 2.81e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 3.67e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 4.40e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 2.79e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 3.04e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material",
+  "semiconductor: reverse bias with a peak field of 3.68e+5 V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material"
+ ],
+ "level": 0.5,
+ "values": {
+  "C0": {
+   "value": 0.45794263829890275
+  },
+  "C1": {
+   "value": 0.33735984894851256
+  },
+  "xn1": {
+   "value": 51.24687743441645
+  },
+  "C2": {
+   "value": 0.28626900383382375
+  },
+  "C3": {
+   "value": 0.2556984652578383
+  },
+  "xn3": {
+   "value": 74.159242466356
+  },
+  "R0": {
+   "value": 0.6648923738955254
+  },
+  "R1": {
+   "value": 0.6589285973085174
+  },
+  "R2": {
+   "value": 0.6543345598924685
+  },
+  "R3": {
+   "value": 0.6504466362528747
+  },
+  "C0_sg25": {
+   "value": 0.39614941882019644
+  },
+  "C1_sg25": {
+   "value": 0.31037701073013846
+  },
+  "C2_sg25": {
+   "value": 0.27034041238236706
+  },
+  "C3_sg25": {
+   "value": 0.24532927064946097
+  },
+  "C0_sg50": {
+   "value": 0.3458105824467701
+  },
+  "C1_sg50": {
+   "value": 0.2773529157145317
+  },
+  "C2_sg50": {
+   "value": 0.2459184475136612
+  },
+  "C3_sg50": {
+   "value": 0.22572131635044618
+  },
+  "C1_box": {
+   "value": 0.3547371188728098
+  },
+  "R": {
+   "value": 0.6571505418373466
+  }
+ },
+ "residual_max": 3.213972306592546e-8
+}

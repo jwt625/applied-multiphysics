@@ -1,0 +1,96 @@
+schema: amp-repro/1
+id: peron2020-flax-laminate-curvature
+title: Flax laminate that bends with humidity, curvature at six water contents
+citation: M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020)
+doi: 10.1016/j.compositesa.2020.105896
+blind: DevLog/research/paper-pool/runs/blind/peron2020-flax-laminate-curvature.yaml
+model: sims/flax-laminate-curvature.yaml
+study: state
+hook: {file: hook.ts, gap: 'no extraction fits a circle or a parabola to a displaced line; the hook fits the curvature of the middle line'}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.2}
+targets:
+  - id: k0
+    label: Curvature, 0 % humidity (dry)
+    unit: 1/mm
+    params: {Cw: 0, eL: 0, eT: 0}
+    extract: {kind: hook}
+    key: {target: 0, at: 0}
+    limit: {rel: 0.15, abs: 0.004}
+    simple: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+  - id: k10
+    label: Curvature, 10 % humidity
+    unit: 1/mm
+    params: {Cw: 1.24, eL: -0.045, eT: 0.21}
+    extract: {kind: hook}
+    key: {target: 0, at: 10}
+    limit: {rel: 0.15, abs: 0.004}
+    simple: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+  - id: k30
+    label: Curvature, 30 % humidity
+    unit: 1/mm
+    params: {Cw: 2.15, eL: -0.07, eT: 0.32}
+    extract: {kind: hook}
+    key: {target: 0, at: 30}
+    limit: {rel: 0.15, abs: 0.004}
+    simple: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+  - id: k70
+    label: Curvature, 70 % humidity
+    unit: 1/mm
+    params: {Cw: 4.75, eL: -0.065, eT: 1.59}
+    extract: {kind: hook}
+    key: {target: 0, at: 70}
+    limit: {rel: 0.15, abs: 0.004}
+    simple: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+  - id: k90
+    label: Curvature, 90 % humidity
+    unit: 1/mm
+    params: {Cw: 9.36, eL: -0.09, eT: 2.78}
+    extract: {kind: hook}
+    key: {target: 0, at: 90}
+    limit: {rel: 0.15, abs: 0.004}
+    simple: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+  - id: kw
+    label: Curvature, in water
+    unit: 1/mm
+    params: {Cw: 31.1, eL: -0.17, eT: 3.43}
+    extract: {kind: hook}
+    key: {target: 0, at: immersion}
+    limit: {rel: 0.15, abs: 0.004}
+    simple: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+  - {id: k30_c24, label: 'Curvature, 30 % humidity, water content 2.4 % as plotted in Fig. 3b', unit: 1/mm, gated: false, params: {Cw: 2.4, eL: -0.07, eT: 0.32}, extract: {kind: hook}}
+  - {id: kw_part, label: 'Curvature in water, uniform content of 21.7 % after 350 min', unit: 1/mm, gated: false, params: {Cw: 21.7, eL: -0.135, eT: 3.15}, extract: {kind: hook}}
+known:
+  - id: two layers, Timoshenko 1925, other sizes and moduli
+    unit: 1/mm
+    params: {L: 20, t0: '0.2[mm]', EL: '3000[MPa]', ET: '1000[MPa]', G: '400[MPa]', s0: 0.001, s90: 0.003}
+    extract: {kind: hook}
+    exact: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+    limit: {rel: 0.001}
+  - id: two layers, one ply 40 times stiffer, free strains of opposite sign
+    unit: 1/mm
+    params: {L: 20, t0: '0.1[mm]', EL: '40[GPa]', ET: '1000[MPa]', G: '400[MPa]', s0: -0.001, s90: 0.002}
+    extract: {kind: hook}
+    exact: 6*(s90 - s0)*(1 + t0/(h - t0))^2/(h*(3*(1 + t0/(h - t0))^2 + (1 + t0/(h - t0)*EL/ET)*((t0/(h - t0))^2 + (h - t0)/t0*ET/EL)))
+    limit: {rel: 0.001}
+vary:
+  targets: [k0, k10, k30, k70, k90, kw]
+  level: 0.5
+  changes:
+    - {param: nuT, values: [0.3, 0.5]}
+    - {param: t0, values: ['0.07[mm]', '0.08[mm]']}
+    - {param: dT, values: [-0.02, 0.02]}
+    - {param: dL, values: [-0.02, 0.02]}
+    - {param: L, values: [50, 100]}
+    - id: width kept straight (plane strain)
+      set: {physics.solid.settings.model: plane-strain}
+      params:
+        s0: ((eL + dL - eL50) + nuL*ET/EL*(eT + dT - eT50))/(1 + nuL*ET/EL)/100
+        s90: ((eT + dT - eT50) + nuL*(eL + dL - eL50))/(1 + nuL)/100
+simple_formula: Two-layer beam (Timoshenko 1925) with the moduli along the strip; no width, no shear, no ends. It is the same mechanics as the section solved here.
+assumptions:
+  - No measured value of this paper is remembered by the runner.
+  - Free strain of each ply = value of the state minus the value at 50 % humidity; moduli at the content of the state, no history.
+  - Curvature from a circle through the middle line in the small-displacement limit in which the equations are solved. At these bending angles a circle through the linearly displaced points would be wrong.
+  - Six equal plies; Poisson ratio across the fibres 0.4; shear across the fibres E/(2 (1 + nu)).
+  - Plane strain change; the free strain is entered so that the strain along the strip of a ply held in width is right although its free strains along the strip and along the width differ.
+  - Content after 350 min in water is 70 % of 31.1 %, from D = 9.6e-7 mm^2/s, 0.46 mm, both faces (series solution of a plate), taken as uniform; free strains at that content interpolated between 9.36 and 31.1 %. An estimate, not graded.

@@ -1,0 +1,83 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-27T03:01:54-08:00",
+ "setup": "DevLog/research/paper-pool/runs/yoo2022/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/yoo2022/setup.yaml": "907beab56503182cdcb504249b88a28e3724e422482706c2f3737671554cf454",
+  "DevLog/research/paper-pool/runs/blind/yoo2022-pn-junction-capacitance-resistance.yaml": "e8ce6373c1102a10d03a0c131666d3a632c6f3717f53e27a2b84af884b470888",
+  "sims/silicon-rib-junction-capacitance.yaml": "ec6a31360261f9a16ac9f74db58a374b13436fe73791d8f88ea9e8a0576b3e73",
+  "sims/silicon-rib-junction-resistance.yaml": "b664107b55c202d380bd6179f59ba82e82391c9d17629423ceea8b0c4f8b05cf",
+  "sims/pn-junction.yaml": "3d0db5e7f60321683373ae6fd2c8dcaf8d19eebd731ee4e7597b3e3b7f76ca46",
+  "DevLog/research/paper-pool/runs/yoo2022/hook.ts": "13e8423eb57ca2c39cb9d9766e4c4b8276fcabe9244f67c4a951c9e06c60b910",
+  "materials/silicon.yaml": "e3e413d5210a71296fd29d8b65e5885dbef8600c9cc0a1dd7830e8eadd5ed36d",
+  "materials/sio2-thermal-oxide.yaml": "91da736c27b7ab892fe2208a3836d0237f28dbfea818b405040ed83734e0ebef"
+ },
+ "limits": {
+  "C0": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "C1": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "C2": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "C3": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "R": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "31ea077c2cb5566a098d61a23523daf1f433cfc980d3ef569377cbff6cfeae6a",
+ "mesh_limit_pct": 2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "known": [
+  {
+   "id": "abrupt junction in a plain strip, 2 V reverse",
+   "unit": "nF/m",
+   "exact": 0.08880993844803742,
+   "simulated": 0.0888027051006452,
+   "error_pct": -0.008144749921712435,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  },
+  {
+   "id": "flat conductor with a contact on part of its top",
+   "unit": "ohm*cm",
+   "exact": 0.23317860230306653,
+   "simulated": 0.23307489650019114,
+   "error_pct": -0.0444748368208292,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

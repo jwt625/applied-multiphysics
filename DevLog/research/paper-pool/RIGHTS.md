@@ -194,7 +194,7 @@ Licence: "printed" was found on the version read; "arXiv version read" means the
 | P6/xue2026-lateral-si-ge-sacm-apd | B | gap | https://doi.org/10.1038/s41467-026-70461-9 | open | CC BY-NC-ND (printed) | none seen |
 | P6/yang2014-cu-travelling-wave-mzm | C | chunk4 | https://doi.org/10.1364/oe.22.029978 | free | unknown (copyright notice only); OpenAlex: other-oa | none seen |
 | P6/yanikgonul2022-si-lateral-apd-width-sweep | B | gap | https://doi.org/10.1109/jlt.2022.3225464 | paywalled | IEEE copyright | restricted-use mark |
-| P6/yoo2022-pn-segment-cv-vpil | B | chunk4 | https://doi.org/10.1364/oe.474256 | free | Optica Open Access Publishing Agreement (printed) | none seen |
+| P6/yoo2022-pn-junction-capacitance-resistance | B | chunk4 | https://doi.org/10.1364/oe.474256 | free | Optica Open Access Publishing Agreement (printed) | none seen |
 | P6/zaoui2009-ge-si-apd-space-charge-gain | C | gap | https://doi.org/10.1364/oe.17.012641 | free | unknown (copyright notice only); OpenAlex: other-oa | none seen |
 | X1/ma2026b-sin-stress-silicon-vs-sapphire | C | now | https://doi.org/10.1364/cleo_si.2026.sm4b.3 | free | arXiv non-exclusive (arXiv version read) | none seen |
 | X1/pintus2019-ceyig-mzi-nonreciprocal-shift | B | gap | https://doi.org/10.1109/jlt.2019.2896650 | free | IEEE copyright; OpenAlex: other-oa | content mining for academic research only |
@@ -296,6 +296,27 @@ Date: 2026-12-27. Seven papers published as measured examples. Same columns and 
 | levy1949 | S. Levy, F. C. Smith, J. Res. Natl. Bur. Stand. 42, 397 (1949), RP1979 | National Bureau of Standards, now NIST (US government) | yes, NIST | 14 comparisons with measured values (MEAS-067); dimensions |
 | hickmann2002 | J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao (2002); arXiv:physics/0209059 | AIP Publishing (by the DOI prefix) | arXiv version: yes; journal version: N/A | 6 comparisons with measured values (MEAS-068); dimensions |
 | hersh1979 | A. S. Hersh, B. Walker, NASA CR-3177 (1979) | NASA (US government); authors from a contractor | yes, NASA | 29 comparisons with measured values (MEAS-069); dimensions |
+
+## Papers of the sixth round
+
+Date: 2026-12-27. Same columns and wording as above; taken from the records and the scouting list. The publisher pages were not opened for this list. In the full table above, the record of yoo2022 was split on 2026-12-27 and only its electrical part is listed (phase and loss are held back until they have been run blind); the counts at the top are from before the split.
+
+| Record | Grade | Readiness | DOI | Class | Licence | Marks |
+|---|---|---|---|---|---|---|
+| N3/hickman1922-single-layer-coils | B | chunk4 | https://doi.org/10.6028/nbsscipaper.145 | free | work of a US government bureau of 1922, in the public domain in the US | not checked; DOI from the scouting list, not opened |
+| N3/peron2020-flax-laminate-curvature | B | chunk4 | https://doi.org/10.1016/j.compositesa.2020.105896 | open | CC BY-NC 4.0 (author version on HAL, printed); journal version not checked | not checked |
+| N3/placette2012-square-mould-compound | C, not run | chunk4 | https://doi.org/10.1016/j.microrel.2012.03.008 | not checked (author copy read) | publisher copyright | not checked |
+| M4/tolpygo2021-nb-line-inductance | B | chunk4 | https://doi.org/10.1088/1361-6668/ac04b9 | free | no licence stated in the arXiv copy read (2101.07457); licence on the arXiv page not checked | not checked |
+| M4/tolpygo2021-ground-slot-inductance | B | chunk4 | https://doi.org/10.1088/1361-6668/ac04b9 | free | the same paper | not checked |
+
+| Paper | Citation (full in the case) | Publisher | Free official copy | What our files hold |
+|---|---|---|---|---|
+| peron2020 | M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020) | Elsevier | author version on HAL: yes; journal version: N/A | 6 comparisons with measured values (MEAS-070); dimensions, water contents, fitted moduli and free strains |
+| yoo2022 | S. Yoo and others, Opt. Express 30(23), 41980 (2022) | Optica Publishing Group | yes, publisher | 5 comparisons with values the authors derived from measurements (MEAS-071); dimensions and doping |
+| tolpygo2021 | S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, Supercond. Sci. Technol. (2021); arXiv:2101.07457 | IOP Publishing (by the DOI prefix) | arXiv version: yes; journal version: N/A | 12 comparisons with measured values (MEAS-072, MEAS-073); dimensions |
+| hickman1922 | C. N. Hickman, Scientific Papers of the Bureau of Standards 19, 73 (1922) | Bureau of Standards, now NIST (US government) | yes, NIST | 33 comparisons with measured values (MEAS-074), nearly all measured values of Table 2; dimensions |
+
+hickman1922 repeats nearly all measured values of its Table 2 (p. 96), with the source named. Reason: a publication of the US Bureau of Standards of 1922 is in the public domain in the US.
 
 ## Not checked
 

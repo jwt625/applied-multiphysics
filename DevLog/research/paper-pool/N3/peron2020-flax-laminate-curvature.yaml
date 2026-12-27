@@ -1,0 +1,114 @@
+id: peron2020-flax-laminate-curvature
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, few points of two figures, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ['direction-dependent stiffness per ply (DevLog-072) and free strain per ply (DevLog-073 or thermal expansion); both built, not released on 2026-12-27']
+  gaps: ['free strain that differs between directions of one material', 'swelling that is not proportional to the moisture content, and stiffness that follows the local content: needed for the curve against time', 'large deflection of a plate that bends in two directions']
+  closest_sim: sims/package-moisture-warpage.yaml
+paper: {citation: 'M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Hygroscopic stresses in asymmetric biocomposite laminates submitted to various relative humidity conditions, Composites Part A 134, 105896 (2020)', doi: 10.1016/j.compositesa.2020.105896, access: open, licence: CC BY-NC 4.0 (author version on HAL), pdf: local, pages_read: 'all text; Figs. 1 to 5 as images'}
+summary: Curvature of a thin flax and polypropylene strip with one ply along and five plies across, held at six humidities, from stiffness and swelling measured on other laminates.
+physics: [linear elasticity, moisture swelling]
+couplings: [moisture -> swelling strain -> bending]
+dimension: 2D
+study: 'stationary, one state per humidity'
+geometry_paragraph: 'A strip of six bonded plies of equal thickness. The fibres of one outer ply run along the strip (0 degree ply), those of the other five run across it (90 degree plies). The strip is free. Bending is in the plane of length and thickness. Curvature is counted positive when the 0 degree ply lies on the inner, concave side.'
+geometry:
+- {name: length, value: 70, unit: mm, kind: measured, locator: p.5 of the author version}
+- {name: width, value: 10, unit: mm, kind: measured, locator: p.5}
+- {name: total thickness, value: 0.46, unit: mm, kind: measured, locator: p.5}
+- {name: number of 0 degree plies and of 90 degree plies, value: [1, 5], unit: '1', kind: designed, locator: p.5}
+- {name: position of the 0 degree ply, value: 'from 0.155 mm above the middle plane to the outer face at 0.23 mm', unit: mm, kind: figure_read, locator: 'Fig. 5; equal plies give 0.153'}
+materials:
+- part: every ply
+  material: flax fibres in polypropylene, 60 % fibres by volume
+  properties_given:
+    moisture_content_percent: {'0': 0, '10': 1.24, '30': 2.15, '50': 2.95, '70': 4.75, '90': 9.36, immersion: 31.1}
+    moisture_locator: 'Table 1; the text on p.12 prints 9.46 for 90 % and 2.94 for 50 %, and Fig. 3b plots 50 % at about 3.4'
+    modulus_along_fibres_MPa: '10180 + 31310 exp(-0.17 C), C in %'
+    modulus_across_fibres_MPa: '928 + 2572 exp(-0.35 C)'
+    shear_modulus_MPa: '362 + 1038 exp(-0.10 C)'
+    modulus_locator: 'Eqs. 11 to 13 and Table 2, fitted by the authors to tensile tests on single-direction laminates (Fig. 1); the axes of Fig. 1b and 1c say GPa, Table 2 says MPa: MPa is right'
+    poisson_ratio_along_across: '0.33, constant (p.10)'
+    free_swelling_across_fibres_percent: {'0': 0, '10': 0.21, '30': 0.32, '50': 0.82, '70': 1.59, '90': 2.78, immersion: 3.43}
+    free_swelling_along_fibres_percent: {'0': 0, '10': -0.045, '30': -0.07, '50': -0.10, '70': -0.065, '90': -0.09, immersion: -0.17}
+    swelling_locator: 'Fig. 2, markers, read to about 0.02 %; the last value along the fibres is printed on p.10. Measured on single-direction laminates, counted from the dry state'
+    diffusion_coefficient: '9.6e-7 mm2/s through the thickness, from immersion only (p.9, unit misprinted there as mm/s2)'
+  properties_needed: []
+  in_repo: false
+convention: 'All strains count from the state at 50 % humidity, where the paper calls the strip almost straight (p.11) and takes it as free of stress.'
+boundary_conditions:
+- {where: strip, type: free, value: 'supports only against rigid motion', unit: N/A, source: assumed, locator: 'support during the measurement is not described'}
+- {where: whole strip, type: uniform moisture content of the state, value: Table 1, unit: '%', source: paper, locator: 'values at the end of the exposure'}
+targets:
+- quantity: curvature at the end of the exposure
+  definition: 'curvature along the length, sign as in the geometry paragraph, unloaded strip, same content everywhere; rows [relative humidity in %, curvature]'
+  points: [[0, -0.0266], [10, -0.0230], [30, -0.0199], [70, 0.0212], [90, 0.0476], [immersion, 0.0701]]
+  input_columns: 1
+  unit: 1/mm
+  basis: measured
+  how_known_measured: 'legend Experience in Fig. 3a, coloured markers in Fig. 3b; the squares there are the calculation of the authors'
+  uncertainty: 'figure_read +/-0.0006; the paper states no measuring error'
+  conditions: strip first dried, then exposed to the humidity
+  locator: Fig. 3b
+  suggested_tolerance: the larger of 15 % and 0.004 1/mm absolute
+  tolerance_reason: '15 %: two laminates of the same lay-up in water end at 0.0701 (Fig. 3) and 0.0795 1/mm (p.12), 13 % apart. 0.004 1/mm: the strip taken as straight has a measured curvature of 0.0035 1/mm at 50 % humidity. Second reader, 2026-12-27: with 0.0006 for reading this gives 0.0036, rounded up; both numbers follow from the paper without a calculation'
+- quantity: curvature of a second laminate, from 50 % humidity into water
+  definition: as above
+  value: 0.0795
+  unit: 1/mm
+  basis: measured
+  uncertainty: N/A
+  conditions: 'another laminate of the same lay-up, from an earlier paper of the authors'
+  locator: 'p.12 and Fig. 4'
+  suggested_tolerance: report only
+  tolerance_reason: 'called similar; its thickness is not given in this paper'
+- quantity: curvature at 50 % humidity
+  definition: as above; zero by construction in the model
+  value: 0.0035
+  unit: 1/mm
+  basis: measured
+  uncertainty: 'figure_read +/-0.0006'
+  conditions: as above
+  locator: Fig. 3b
+  suggested_tolerance: report only
+  tolerance_reason: reference state
+- quantity: time to half of the change of curvature, dry strip into 90 % humidity
+  definition: from the first to the last measured curvature
+  value: 119
+  unit: min
+  basis: measured
+  uncertainty: 'figure_read +/-10 min'
+  conditions: both faces exposed (assumed)
+  locator: Fig. 3a
+  suggested_tolerance: report only
+  tolerance_reason: 'the diffusion coefficient is given for water only, and the engine lacks swelling that is not proportional to the content'
+fitted_by_authors: []
+authors_calculation: 'Lines in Fig. 3a, squares in Fig. 3b, dashed line in Fig. 4 and all stresses (Figs. 5 to 11) are calculated and not graded; no stress was measured.'
+missing:
+- {input: elastic constants through the thickness, assumption: 'as across the fibres; Poisson ratio across 0.4; shear across the fibres from both', range: Poisson ratio across 0.3 to 0.5, effect_on_target: negligible in a thin strip}
+- {input: thickness of each ply, assumption: six equal plies, range: '0.07 to 0.08 mm for the 0 degree ply', effect_on_target: about 3 % (our estimate)}
+- {input: bending across the width, assumption: 'free across the width (plane stress)', range: 'width kept straight (plane strain with the constants of a single ply)', effect_on_target: 'below 4 % (laminate formula, ours)'}
+- {input: moisture content at 30 and 50 % humidity, assumption: 'Table 1, which also fits the positions of the markers in Fig. 2', range: '2.4 % at 30 % humidity and 3.4 % at 50 %, as plotted in Fig. 3b; free strains stay as listed', effect_on_target: 'small, only the moduli change'}
+- {input: free strains read from Fig. 2, assumption: as listed, range: '0.02 % strain either way', effect_on_target: 'up to about 6 % at 30 % humidity, 1 % in water (estimate)'}
+- {input: content at the last measured time, assumption: 'equal to Table 1 everywhere', range: 'the points end at about 1440 min, in water at about 350 min; with the printed diffusion coefficient and both faces open the strip in water is then not yet saturated', effect_on_target: 'in water up to about 10 % (estimate)'}
+- {input: which strip was put into water, assumption: 'the same size as the others; the paper takes these data from two earlier ones', range: N/A, effect_on_target: curvature goes as one over thickness}
+- {input: 'heat shrinkage from pressing at 190 C', assumption: 'contained in the reference state at 50 % humidity', range: N/A, effect_on_target: not quantified}
+main_run:
+- '2D section in the plane of length and thickness, plane stress across the width; half length with a symmetry plane is allowed'
+- '0 degree ply: modulus along the section = modulus along fibres, through the thickness = modulus across fibres, Poisson ratio 0.33 and the shear modulus from the formula; 90 degree plies: modulus across fibres in both directions'
+- 'moduli from the three formulas at the content of Table 1; the same moduli for the whole state, no history'
+- 'free strain of the state minus that at 50 %: 0 degree ply takes the values along the fibres, 90 degree plies those across'
+- 'free strain equal in all directions of the section for each ply; only its part along the strip matters'
+- 'curvature from a circle through the middle line, end zones of three thicknesses left out'
+identification: none
+report_only: [second laminate, 50 % humidity, time to half of the change]
+sanity_check: 'Laminate formula, ours, at 0, 10, 30, 70, 90 % and water: -0.029, -0.021, -0.017, 0.024, 0.063, 0.085 1/mm in plane stress; with no bending across the width -0.028, -0.021, -0.017, 0.023, 0.062, 0.082; plate free in both directions 0.083 in water, equal to the 0.0835 the authors calculate. The geometry and property reading is right.'
+simple_formula: {formula: 'two-layer beam (Timoshenko) or laminate theory', result: 'gives the value of a correct solver within about 1 %', would_pass: 'four of six (0, 10, 30, 70 %)', note: 'So the case tests inputs and the ply set-up more than the solver. Leave this field out of a blind copy.'}
+risks: ['the strip relaxes: only the end state is graded']
+value: Swelling mismatch into bending with constants measured on other samples.
+effort: small
+filter_stage: passes every stage
+second_reading: {by: 'independent reader, 2026-12-27', note: 'Own reading of Fig. 3b before opening the record: -0.0267, -0.022 to -0.023, -0.0197, 0.0211, 0.0475, 0.0700; at 50 % 0.0035. Fig. 2 read again: equal within 0.02 % strain. All six graded values are measured markers; the squares are the calculation of the authors.'}
+changes:
+- '2026-12-27, second reader: three open inputs added (content at 30 and 50 %, reading of the strains, end time in water); Poisson ratio and shear modulus of the 0 degree ply named in the main run. Graded values and limit unchanged.'

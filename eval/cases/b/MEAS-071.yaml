@@ -1,0 +1,197 @@
+# Upright junction in a silicon rib: capacitance at four voltages and series resistance, one paper, two models of the same section.
+# The reference values were derived by the authors from a measured microwave response, not measured directly.
+schema: amp-eval/0
+id: MEAS-071
+class: b
+title: "Junction in a silicon rib modulator: capacitance and series resistance derived from the measured microwave response"
+status: unvalidated
+untestable_reason: null
+physics: [semiconductor-dd, currents]
+dimension: 2D
+units: SI
+source:
+  citation: S. Yoo et al., Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256
+  doi: 10.1364/oe.474256
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/oe.474256, licence: Optica Open Access Publishing Agreement}
+  note: Capacitance and resistance are not direct measurements. The authors adjusted them until a circuit model matched the measured microwave response of the whole modulator.
+geometry:
+  kind: analytic
+  spec: {rib_um: [0.4, 0.22], slab_um: 0.09, n_widths_um: [0.39, 0.81, 18.8], p_widths_um: [0.37, 0.83, 18.8], buried_oxide_um: 3, note: Fig. 6(b) and p.41987}
+  symmetry: none
+materials:
+  silicon:
+    doping_per_cm3:
+      p: 600000000000000000
+      n: 500000000000000000
+      p_plus_and_n_plus: 2000000000000000000
+      contacts: 100000000000000000000
+    source: paper, approximate values without a profile; mobility from the library
+  oxide:
+    source: library
+bcs: [{selection: "top of the thick silicon, both sides", type: contact without resistance}, {selection: edge of the oxide, type: no field lines outwards}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/silicon-rib-junction-capacitance.yaml, params: &a1 {Vr: 1}}
+references:
+  - id: C0
+    metric_id: C0
+    quantity: Capacitance per length at 0 V reverse bias (derived by the authors)
+    definition: "derived by the authors: adjusted until a circuit model of the electrode matched the measured microwave response; no uncertainty given"
+    value: 0.37
+    unit: nF/m
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "S. Yoo et al., Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256", locator: "text, p.41989", accessed: 2026-12-27}
+    extract: {kind: scalar, name: C_cathode}
+    note: "Not measured directly: the authors derived it with a circuit model from the measured microwave response. The simple formula passes (-4.22 %)."
+    spec: {sim: sims/silicon-rib-junction-capacitance.yaml, params: {Vr: 0}}
+  - id: C1
+    metric_id: C1
+    quantity: Capacitance per length at 1 V reverse bias (derived by the authors)
+    definition: "derived by the authors: adjusted until a circuit model of the electrode matched the measured microwave response; no uncertainty given"
+    value: 0.29
+    unit: nF/m
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "S. Yoo et al., Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256", locator: "text, p.41989", accessed: 2026-12-27}
+    extract: {kind: scalar, name: C_cathode}
+    note: "Not measured directly: the authors derived it with a circuit model from the measured microwave response. The pass depends on how much oxide is drawn: with 6 um below and 5 um above the silicon the value is 0.355 nF/m, 22 % too high and outside the limit. The simple formula passes too (-16.66 %)."
+    spec: {sim: sims/silicon-rib-junction-capacitance.yaml, params: *a1}
+  - id: C2
+    metric_id: C2
+    quantity: Capacitance per length at 2 V reverse bias (derived by the authors)
+    definition: "derived by the authors: adjusted until a circuit model of the electrode matched the measured microwave response; no uncertainty given"
+    value: 0.26
+    unit: nF/m
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "S. Yoo et al., Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256", locator: "text, p.41989", accessed: 2026-12-27}
+    extract: {kind: scalar, name: C_cathode}
+    note: "Not measured directly: the authors derived it with a circuit model from the measured microwave response. The simple formula misses (-24.97 %)."
+    spec: {sim: sims/silicon-rib-junction-capacitance.yaml, params: {Vr: 2}}
+  - id: C3
+    metric_id: C3
+    quantity: Capacitance per length at 3 V reverse bias (derived by the authors)
+    definition: "derived by the authors: adjusted until a circuit model of the electrode matched the measured microwave response; no uncertainty given"
+    value: 0.23
+    unit: nF/m
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "S. Yoo et al., Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256", locator: "text, p.41989", accessed: 2026-12-27}
+    extract: {kind: scalar, name: C_cathode}
+    note: "Not measured directly: the authors derived it with a circuit model from the measured microwave response. The simple formula misses (-26.96 %)."
+    spec: {sim: sims/silicon-rib-junction-capacitance.yaml, params: {Vr: 3}}
+  - id: R0
+    metric_id: R0
+    quantity: Series resistance times length at 0 V
+    unit: ohm*cm
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 10]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 0}}
+  - id: R1
+    metric_id: R1
+    quantity: Series resistance times length at 1 V
+    unit: ohm*cm
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 10]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 1}}
+  - id: R2
+    metric_id: R2
+    quantity: Series resistance times length at 2 V
+    unit: ohm*cm
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 10]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 2}}
+  - id: R3
+    metric_id: R3
+    quantity: Series resistance times length at 3 V
+    unit: ohm*cm
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 10]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: a + b, terms: {a: {kind: scalar, name: R_n}, b: {kind: scalar, name: R_p}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-rib-junction-resistance.yaml, params: {Vr: 3}}
+  - id: R
+    metric_id: R
+    quantity: Series resistance times length, mean of 0 to 3 V (derived by the authors)
+    definition: "derived by the authors: adjusted until a circuit model of the electrode matched the measured microwave response; no uncertainty given"
+    value: 1.2
+    unit: ohm*cm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "S. Yoo et al., Opt. Express 30(23), 41980 (2022), doi 10.1364/oe.474256", locator: "text, p.41989", accessed: 2026-12-27}
+    extract: {kind: combine, expr: (a + b + c + d)/4, targets: {a: R0, b: R1, c: R2, d: R3}}
+    note: "Not measured directly: the authors derived it together with the capacitance. The simple formula misses too (-47.96 %)."
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the values by less than 0.5 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read at the publisher; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: transition of the doping at the junction
+    assumption: abrupt
+  - input: width of the thin part of the contact regions
+    assumption: 1 um; 0.5 to 9 um changes the resistance by -2 to +29 %
+  - input: resistance of the metal contacts
+    assumption: none
+  - input: oxide above the silicon
+    assumption: 2 um
+assumptions:
+  - Doping at the printed values; 20 % lower gives 8 % less capacitance and 14 % more resistance.
+  - The silicon below the buried oxide and the metal lines are left out.
+  - The resistance runs from the edge of the depleted zone to the metal on both sides; the reference is compared with the mean over 0, 1, 2 and 3 V.
+notes:
+  - A plain abrupt junction and a flat conductor agree with the exact values within 0.05 %.
+  - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A plate as thick as the depleted zone is within the limit at 0 and 1 V and misses at 2 and 3 V, because it leaves out the field in the oxide. The sum of length over conductivity and thickness misses the resistance by the same amount as the simulation, so the resistance tests the assumed data, not the solver.
+  known_issue: "The reference values are not direct measurements: the authors adjusted capacitance and resistance until a circuit model matched the measured microwave response, and they give no uncertainty. Two of five graded values miss: the capacitance at 0 V (0.458 against 0.37 nF/m, +24 %, limit 20 %) and the series resistance (0.66 against 1.2 ohm cm, -45 %, limit 25 %). All four capacitances are 10 to 24 % too high. The pass at 1 V (+16 %) depends on how much oxide is drawn: with a larger piece it is 22 % too high and would miss. Only the voltage of 1 V was solved with more oxide. Cause open. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, checked against the drawing of the paper: widths, heights and doping regions are as drawn. The drawing is not to scale and gives no width for the thin part of the contact regions. The metal stands on the middle of the thick part, while the model has a contact on its whole top. By a hand estimate the way to the middle adds about 0.09 ohm cm, which leaves the resistance about 38 % too low."
+    - date: 2026-12-27
+      text: "Not blind: the resistance of the authors covers everything in series with the junction in their circuit model, so also the metal posts and their contacts, which this model leaves out. The paper gives no value for them. In runs made before the comparison a smoother step of the doping (25 nm on each side) lowers the four capacitances to 4 to 7 % above the references; the paper gives no profile, so this does not count. The graded result is unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

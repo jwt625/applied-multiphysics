@@ -1,0 +1,152 @@
+# Strip of six flax plies that bends when its water content changes: curvature at six states, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-070
+class: b
+title: "Flax laminate that bends with humidity: measured curvature at six water contents"
+status: unvalidated
+untestable_reason: null
+physics: [solid-linear]
+dimension: 2D
+units: SI
+source:
+  citation: M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896
+  doi: 10.1016/j.compositesa.2020.105896
+  open_access: true
+  open_copy: {url: https://doi.org/10.1016/j.compositesa.2020.105896, licence: CC BY-NC 4.0 for the author version on HAL}
+  note: Curvature of a strip dried first and then kept at each humidity or in water; straight at 50 % humidity.
+geometry:
+  kind: analytic
+  spec: {length_mm: 70, width_mm: 10, thickness_mm: 0.46, plies: "one along the strip, five across", note: text p.5}
+  symmetry: one half
+materials:
+  flax_polypropylene:
+    moduli: fits of the authors against water content (Eqs. 11 to 13, Table 2)
+    free_strain: read from Fig. 2
+    nu_along_to_across: 0.33
+    source: paper; Poisson ratio across the fibres 0.4 assumed
+bcs: [{selection: middle of the strip, type: symmetry}, {selection: all outer faces, type: water content of the state}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/flax-laminate-curvature.yaml, params: &a1 {Cw: 9.36, eL: -0.09, eT: 2.78}}
+references:
+  - id: k0
+    metric_id: k0
+    quantity: Curvature, 0 % humidity (dry)
+    definition: final curvature of the strip; positive with the ply along the strip on the inner side
+    value: -0.0266
+    unit: 1/mm
+    tolerance: {rel: 0.15, abs: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.0006 1/mm
+    provenance: {citation: "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896", locator: "Fig. 3b, markers of the measurement", accessed: 2026-12-27}
+    extract: {kind: result, node: curvature}
+    note: The simple formula passes too (-10.54 %).
+    spec: {sim: sims/flax-laminate-curvature.yaml, params: {Cw: 0, eL: 0, eT: 0}}
+  - id: k10
+    metric_id: k10
+    quantity: Curvature, 10 % humidity
+    definition: final curvature of the strip; positive with the ply along the strip on the inner side
+    value: -0.023
+    unit: 1/mm
+    tolerance: {rel: 0.15, abs: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.0006 1/mm
+    provenance: {citation: "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896", locator: "Fig. 3b, markers of the measurement", accessed: 2026-12-27}
+    extract: {kind: result, node: curvature}
+    note: The simple formula passes too (+6.92 %).
+    spec: {sim: sims/flax-laminate-curvature.yaml, params: {Cw: 1.24, eL: -0.045, eT: 0.21}}
+  - id: k30
+    metric_id: k30
+    quantity: Curvature, 30 % humidity
+    definition: final curvature of the strip; positive with the ply along the strip on the inner side
+    value: -0.0199
+    unit: 1/mm
+    tolerance: {rel: 0.15, abs: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.0006 1/mm
+    provenance: {citation: "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896", locator: "Fig. 3b, markers of the measurement", accessed: 2026-12-27}
+    extract: {kind: result, node: curvature}
+    note: The simple formula passes too (+13.97 %).
+    spec: {sim: sims/flax-laminate-curvature.yaml, params: {Cw: 2.15, eL: -0.07, eT: 0.32}}
+  - id: k70
+    metric_id: k70
+    quantity: Curvature, 70 % humidity
+    definition: final curvature of the strip; positive with the ply along the strip on the inner side
+    value: 0.0212
+    unit: 1/mm
+    tolerance: {rel: 0.15, abs: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.0006 1/mm
+    provenance: {citation: "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896", locator: "Fig. 3b, markers of the measurement", accessed: 2026-12-27}
+    extract: {kind: result, node: curvature}
+    note: The simple formula passes too (+12.48 %).
+    spec: {sim: sims/flax-laminate-curvature.yaml, params: {Cw: 4.75, eL: -0.065, eT: 1.59}}
+  - id: k90
+    metric_id: k90
+    quantity: Curvature, 90 % humidity
+    definition: final curvature of the strip; positive with the ply along the strip on the inner side
+    value: 0.0476
+    unit: 1/mm
+    tolerance: {rel: 0.15, abs: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.0006 1/mm
+    provenance: {citation: "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896", locator: "Fig. 3b, markers of the measurement", accessed: 2026-12-27}
+    extract: {kind: result, node: curvature}
+    note: The simple formula misses (+32.69 %).
+    spec: {sim: sims/flax-laminate-curvature.yaml, params: *a1}
+  - id: kw
+    metric_id: kw
+    quantity: Curvature, in water
+    definition: final curvature of the strip; positive with the ply along the strip on the inner side
+    value: 0.0701
+    unit: 1/mm
+    tolerance: {rel: 0.15, abs: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.0006 1/mm
+    provenance: {citation: "M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896", locator: "Fig. 3b, markers of the measurement", accessed: 2026-12-27}
+    extract: {kind: result, node: curvature}
+    note: The simple formula misses (+21.75 %).
+    spec: {sim: sims/flax-laminate-curvature.yaml, params: {Cw: 31.1, eL: -0.17, eT: 3.43}}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the curvatures by less than 0.0001 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY-NC 4.0 (author version); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: thickness of each ply
+    assumption: six equal plies; 0.07 to 0.08 mm for the ply along the strip changes the curvatures by up to 1.3 %
+  - input: state of the strip after about 350 min in water
+    assumption: saturated, 31.1 % water
+assumptions:
+  - Free strain of a ply is the value of the state minus the value at 50 % humidity; no history, no creep.
+  - Uniform water content.
+  - Free to contract across the width; a width kept straight lowers the curvatures by 0.5 to 6 %.
+notes:
+  - Two layered strips with other sizes and moduli agree with the exact curvature within 0.001 %.
+  - In the original run the curvature came from a circle through the middle line; here it is read from the end of its straight part. The six values of both ways are the same to five digits.
+  - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The formula for a strip of two layers gives the same six numbers to five digits. It is within the limit for four of six, like the simulation, so this example tests the given moduli and free strains, not the solver.
+  known_issue: "Two of six graded values miss, both bent too strongly: 90 % humidity (0.0632 against 0.0476 1/mm, +33 %) and water (0.0853 against 0.0701 1/mm, +22 %). The limit is the larger of 15 % and 0.004 1/mm. The four states from dry to 70 % humidity are within it, by 7 to 14 %. Mesh, ply thickness and width do not explain the misses. Cause open. No published value of this paper was remembered."
+  later_findings:
+    - date: 2026-12-27
+      text: "Not blind, checked against the paper: no fault found in strip, plies, moduli or free strains. The calculation of the authors, which starts from the same data, is too strong at the same two states: about 0.062 and 0.083 1/mm, read from their figure. They state a deviation of 0.013 to 0.014 1/mm. So the misses belong to the given data or to what a linear elastic model leaves out, more than to this model."
+    - date: 2026-12-27
+      text: "Not blind: a strip that is not yet saturated is an unlikely reason in water. The measured curvature there stops rising after about 200 min and stays flat until the last reading. The measured strip is also slightly bent at 50 % humidity (0.0035 1/mm), which the model takes as straight. The graded result is unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

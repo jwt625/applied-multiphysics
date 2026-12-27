@@ -1,0 +1,168 @@
+# Niobium line along slots in both ground planes: inductance over that without slots, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-073
+class: b
+title: "Superconducting niobium line along slots in its ground planes: measured rise of the inductance"
+status: unvalidated
+untestable_reason: null
+physics: [magnetostatics]
+dimension: 2D
+units: SI
+source:
+  citation: S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9
+  doi: 10.1088/1361-6668/ac04b9
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/2101.07457, licence: no open licence found}
+  note: Slots 30 um long; the ends are removed by the difference of two lengths.
+geometry:
+  kind: analytic
+  spec: {width_um: 0.25, metal_nm: 200, oxide_below_nm: 615, oxide_above_nm: 200, slot_um: [1, 2, 4], note: Table I and Fig. 14}
+  symmetry: none
+materials:
+  niobium:
+    penetration_depth_nm: 90
+    source: paper p.4, earlier measurements of the group on its own films
+bcs: [{selection: line, type: current 1 A}, {selection: planes, type: return current at one common voltage per length}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/niobium-line-slotted-planes.yaml, params: {s: 1}}
+references:
+  - id: L_0
+    metric_id: L_0
+    quantity: Inductance per length, planes without slot
+    unit: uH/m
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L_per_m}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/niobium-line-slotted-planes.yaml, params: {s: 0}}
+  - id: L_1
+    metric_id: L_1
+    quantity: Inductance per length, slots 1 um wide
+    unit: uH/m
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L_per_m}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/niobium-line-slotted-planes.yaml, params: {s: 1}}
+  - id: L_2
+    metric_id: L_2
+    quantity: Inductance per length, slots 2 um wide
+    unit: uH/m
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L_per_m}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/niobium-line-slotted-planes.yaml, params: {s: 2}}
+  - id: L_4
+    metric_id: L_4
+    quantity: Inductance per length, slots 4 um wide
+    unit: uH/m
+    value: null
+    tolerance: {rule: {type: range, range: [0.1, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: L_per_m}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/niobium-line-slotted-planes.yaml, params: {s: 4}}
+  - id: ratio_1
+    metric_id: ratio_1
+    quantity: Inductance with slots 1 um wide over that without
+    definition: mean of three places on the wafer
+    value: 1.155
+    unit: "1"
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: Fig. 14, accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_1, b: L_0}}
+    note: The simple formula passes too (-1.88 %).
+  - id: ratio_2
+    metric_id: ratio_2
+    quantity: Inductance with slots 2 um wide over that without
+    definition: mean of three places on the wafer
+    value: 1.33
+    unit: "1"
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: printed value
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: "text, p.12", accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_2, b: L_0}}
+    note: The simple formula passes too (-3.41 %).
+  - id: ratio_4
+    metric_id: ratio_4
+    quantity: Inductance with slots 4 um wide over that without
+    definition: one place on the wafer
+    value: 1.565
+    unit: "1"
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: Fig. 14, accessed: 2026-12-27}
+    extract: {kind: combine, expr: a/b, targets: {a: L_4, b: L_0}}
+    note: The simple formula misses (-4.99 %).
+  - id: micro_1
+    metric_id: micro_1
+    quantity: "Microstrip without upper plane: slot 1 um wide over no slot"
+    value: 1.035
+    unit: "1"
+    tolerance: {rel: 0.04, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: 'S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021), doi 10.1088/1361-6668/ac04b9', locator: Fig. 14, accessed: 2026-12-27}
+    extract: {kind: scalar, name: micro_1}
+    note: Not graded. Computed on the command line; Compute here does not give this value. The simple formula passes (+0.75 %).
+    spec: {status: pending, reason: Needs the model without the upper plane.}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run. The middle one changes the ratios by less than 0.001 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read as arXiv 2101.07457; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: real width of the line
+    assumption: printed width; 25 nm either way changes the ratios by 0.7 to 2 %
+  - input: width of the ground planes
+    assumption: 20 um on each side of the slot; twice as wide changes nothing visible
+assumptions:
+  - Both slots have the same width and are centred on the line.
+  - "Section only: the ends of the slots are left out."
+  - No trapped flux.
+notes:
+  - Flat plates and a round line in a tube agree with the exact values within 0.001 %.
+  - Setup and limits were fixed before the first run on 2026-12-27 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A round-wire formula, with the planes moved away according to the slot width, is within the limit for the slots of 1 and 2 um and misses at 4 um (-5.0 %). Only there does the field solution decide.
+  known_issue: All three graded ratios are within the limit of 4 %, 1.1 to 1.9 % too high. The result holds for ratios, not for the inductance itself. Reading of the figure explains a part of the difference only; which input causes the rest is open. No published value of this paper was remembered.
+  paper_run:
+    folder: DevLog/research/paper-pool/runs/tolpygo2021-ground-slot-inductance/attempt-1
+    sim: niobium-line-slotted-planes
+tags: [measured-paper, solver-test]
+created: 2026-12-27
+updated: 2026-12-27

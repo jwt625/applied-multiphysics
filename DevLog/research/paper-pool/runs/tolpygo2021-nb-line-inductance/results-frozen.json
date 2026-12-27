@@ -1,0 +1,201 @@
+{
+ "note": "Predictions frozen while the key was not in the clone. numerical_uncertainty_pct: sum of the last mesh step, planes twice as wide and window twice as large.",
+ "frozen_at": "2026-12-27T03:05:41-0800",
+ "setup_frozen_at": "2026-12-27T02:59:37-08:00",
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "key_present": false,
+ "predictions": {
+  "strip_035": {
+   "value": 0.42345183025983385,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0004667449172046645,
+   "numerical_uncertainty_pct": 0.000523194615276168,
+   "simple_estimate": 0.42573,
+   "limit": {
+    "limit": {
+     "rel": 0.1
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 4.7282,
+    "width 25 nm larger": -4.2625,
+    "lam = 0.081": -7.8788,
+    "lam = 0.099": 8.5233,
+    "planes twice as wide": 0,
+    "window twice as large": 0
+   }
+  },
+  "strip_100": {
+   "value": 0.2015652997313197,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0002636960373836317,
+   "numerical_uncertainty_pct": 0.0002869630541857404,
+   "simple_estimate": 0.18862,
+   "limit": {
+    "limit": {
+     "rel": 0.1
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 2.0277,
+    "width 25 nm larger": -1.9485,
+    "lam = 0.081": -6.9344,
+    "lam = 0.099": 7.4256,
+    "planes twice as wide": 0,
+    "window twice as large": 0
+   }
+  },
+  "layer_5": {
+   "value": 0.2825411080511811,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.000302364750059958,
+   "numerical_uncertainty_pct": 0.00034159731909788604,
+   "simple_estimate": 0.26692,
+   "limit": {
+    "limit": {
+     "rel": 0.1
+    },
+    "gated": false
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 1.9007,
+    "width 25 nm larger": -1.8294,
+    "lam = 0.081": -6.448,
+    "lam = 0.099": 6.95,
+    "planes twice as wide": 0,
+    "window twice as large": 0
+   }
+  },
+  "layer_6": {
+   "value": 0.2388148390747841,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.00027784380194351144,
+   "numerical_uncertainty_pct": 0.0003051120485930703,
+   "simple_estimate": 0.22343,
+   "limit": {
+    "limit": {
+     "rel": 0.1
+    },
+    "gated": false
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 1.8571,
+    "width 25 nm larger": -1.7893,
+    "lam = 0.081": -5.9367,
+    "lam = 0.099": 6.3164,
+    "planes twice as wide": 0,
+    "window twice as large": 0
+   }
+  },
+  "micro_280": {
+   "value": 0.7242297735582046,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0006568980938759239,
+   "numerical_uncertainty_pct": 0.00871256976433532,
+   "simple_estimate": 0.72899,
+   "limit": {
+    "limit": {
+     "rel": 0.06
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 6.8358,
+    "width 25 nm larger": -5.6095,
+    "lam = 0.081": -7.4757,
+    "lam = 0.099": 8.1761,
+    "planes twice as wide": -0.0028,
+    "window twice as large": 0.0052
+   }
+  },
+  "micro_615": {
+   "value": 0.8293447217637194,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.000728365767765915,
+   "numerical_uncertainty_pct": 0.020358680520626837,
+   "simple_estimate": 0.83317,
+   "limit": {
+    "limit": {
+     "rel": 0.06
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 5.9805,
+    "width 25 nm larger": -4.912,
+    "lam = 0.081": -6.2162,
+    "lam = 0.099": 6.8161,
+    "planes twice as wide": -0.0061,
+    "window twice as large": 0.0135
+   }
+  },
+  "micro_1015": {
+   "value": 0.9098463722411809,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0008719398889800445,
+   "numerical_uncertainty_pct": 0.03989752118334078,
+   "simple_estimate": 0.91368,
+   "limit": {
+    "limit": {
+     "rel": 0.06
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 5.4543,
+    "width 25 nm larger": -4.4809,
+    "lam = 0.081": -5.5753,
+    "lam = 0.099": 6.1216,
+    "planes twice as wide": -0.0119,
+    "window twice as large": 0.0271
+   }
+  },
+  "micro_2215": {
+   "value": 1.0472767039222188,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0011804987445351856,
+   "numerical_uncertainty_pct": 0.1272476425087099,
+   "simple_estimate": 1.0517,
+   "limit": {
+    "limit": {
+     "rel": 0.06
+    },
+    "gated": true
+   },
+   "sensitivity_pct": {
+    "width 25 nm smaller": 4.74,
+    "width 25 nm larger": -3.8947,
+    "lam = 0.081": -4.7647,
+    "lam = 0.099": 5.2376,
+    "planes twice as wide": -0.0378,
+    "window twice as large": 0.0882
+   }
+  },
+  "micro_2330": {
+   "value": 1.056527368707098,
+   "unit": "uH/m",
+   "mesh_change_pct": 0.0011933396250496386,
+   "numerical_uncertainty_pct": null,
+   "simple_estimate": null,
+   "limit": null,
+   "sensitivity_pct": {}
+  }
+ },
+ "sha256": {
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/setup.yaml": "b45cbca21a3f1bc041448375231c48dc5c228d2ed0f2cf026f23c8225eeb1ff8",
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/check.json": "85b8cbe815e6e412129e407754a34aa5bf1a31e7589ab4c3a15a25cbb8883ff2",
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/attempt-1/freeze.json": "f5e4c38ec09eda0b90814ea735573e73178474feee84a79e449d8ad11fae48f6",
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/attempt-1/run.json": "30514d0a7e9a8957c13693b28636ff4ce43d422a990e70ae952c641f7ecebed6",
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/attempt-1/converge.json": "0c6e0be2173b3ceaae607c0e4840d9826482a71aff9baaf7a81aa56b148917eb",
+  "DevLog/research/paper-pool/runs/tolpygo2021-nb-line-inductance/attempt-1/vary.json": "820cebb76a73e9ae20b2ccd8ee5daaa1df3f769e814ebe271da14de890158974",
+  "DevLog/research/paper-pool/runs/blind/tolpygo2021-nb-line-inductance.yaml": "43307c4bc244b85953fda65ed28a04ff311fb516356f009c3f85f220a462b588",
+  "sims/niobium-line-ground-planes.yaml": "64d2491e3ad1a303963cf99d88b67c57b88dfd725a26b15f666af3d042a1221a"
+ }
+}

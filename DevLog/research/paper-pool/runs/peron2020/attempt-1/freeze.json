@@ -1,0 +1,91 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-27T02:55:20-08:00",
+ "setup": "DevLog/research/paper-pool/runs/peron2020/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/peron2020/setup.yaml": "ba1a526067c7cedcf204d3d10f105877d09adea2d334b23c35cc35715802a9e7",
+  "DevLog/research/paper-pool/runs/blind/peron2020-flax-laminate-curvature.yaml": "6e9ee9d3da3bb65f68246e7cff72f942112296d7012f0816899b391f28a48f4f",
+  "sims/flax-laminate-curvature.yaml": "2c8847093a3581d90ffc7203068f672fa9bfaabd893b20186fcac08218329b65",
+  "DevLog/research/paper-pool/runs/peron2020/hook.ts": "07347609b2230d5510afb819ca03dd23222ce98136d7bb5d57a0f4218dfffbad"
+ },
+ "limits": {
+  "k0": {
+   "limit": {
+    "rel": 0.15,
+    "abs": 0.004
+   },
+   "gated": true
+  },
+  "k10": {
+   "limit": {
+    "rel": 0.15,
+    "abs": 0.004
+   },
+   "gated": true
+  },
+  "k30": {
+   "limit": {
+    "rel": 0.15,
+    "abs": 0.004
+   },
+   "gated": true
+  },
+  "k70": {
+   "limit": {
+    "rel": 0.15,
+    "abs": 0.004
+   },
+   "gated": true
+  },
+  "k90": {
+   "limit": {
+    "rel": 0.15,
+    "abs": 0.004
+   },
+   "gated": true
+  },
+  "kw": {
+   "limit": {
+    "rel": 0.15,
+    "abs": 0.004
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "eabcb6b8060986b4801b79ce746480b6188cf0e2d2a5e03e1a24dd62c5d0258a",
+ "mesh_limit_pct": 0.2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "known": [
+  {
+   "id": "two layers, Timoshenko 1925, other sizes and moduli",
+   "unit": "1/mm",
+   "exact": 0.00638888130474679,
+   "simulated": 0.006388881294834826,
+   "error_pct": -1.5514397544436065e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "two layers, one ply 40 times stiffer, free strains of opposite sign",
+   "unit": "1/mm",
+   "exact": 0.00922896756436499,
+   "simulated": 0.009228967507894533,
+   "error_pct": -6.118827111656344e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

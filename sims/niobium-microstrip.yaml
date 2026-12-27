@@ -1,0 +1,115 @@
+# Superconducting niobium microstrip above one wide ground plane: inductance per length.
+# From S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, "Inductance of superconductor integrated circuit features with sizes down to 120 nm", Supercond. Sci. Technol. (2021),
+# doi 10.1088/1361-6668/ac04b9, arXiv:2101.07457. Line and planes are drawn as volumes with the penetration depth of the films.
+# The line carries 1 A; all parts of the plane return it at one common voltage per length. 1 uH/m = 1 pH/um.
+# Assumed: printed sizes hold on the wafer, plane 47 um wide on each side of the line, rectangular section, nothing magnetic nearby.
+# Same drawing as the line between two planes; the outline of the missing upper plane is kept and filled with oxide.
+schema: amp-spec/0
+id: niobium-microstrip
+title: Niobium microstrip, inductance
+description: Superconducting line at 4.2 K above one plane, with volume currents in both. Inductance per length against the height above the plane.
+params:
+  w: {value: 0.2, unit: um, description: "line width"}
+  dw: {value: 0, unit: um, description: "deviation of the line width on the wafer"}
+  tl: {value: 0.2, unit: um, description: "line thickness"}
+  hb: {value: 0.615, unit: um, description: "oxide between lower plane and line"}
+  ht: {value: 0.2, unit: um, description: "oxide between line and the place of the missing upper plane"}
+  tb: {value: 0.2, unit: um, description: "thickness of the lower plane"}
+  tt: {value: 0.2, unit: um, description: "thickness of the missing upper plane"}
+  lam: {value: 0.09, unit: um, description: "penetration depth of all metals"}
+  hs: {value: 0.025, unit: um, description: "cell size at the metal surfaces near the line"}
+  W: {value: 47, unit: um, description: "width of a plane on each side of the line"}
+  xn: {value: 3, unit: um, description: "half width of the finely meshed part of a plane"}
+  X: {value: 77, unit: um, description: "half width of the window"}
+  Y: {value: 30, unit: um, description: "half height of the window"}
+geometry:
+  dim: 2
+  features:
+    - {id: box, type: rect, settings: {size: ["2*X", "2*Y"], center: ["0 um", "0 um"]}}
+    - {id: line, type: rect, settings: {size: ["w + dw", "tl"], center: ["0 um", "0 um"]}}
+    - {id: lo_l_far, type: rect, settings: {size: ["W - xn", "tb"], center: ["-(xn + (W - xn)/2)", "-(tl/2 + hb + tb/2)"]}}
+    - {id: lo_near, type: rect, settings: {size: ["2*xn", "tb"], center: ["0 um", "-(tl/2 + hb + tb/2)"]}}
+    - {id: lo_r_far, type: rect, settings: {size: ["W - xn", "tb"], center: ["(xn + (W - xn)/2)", "-(tl/2 + hb + tb/2)"]}}
+    - {id: up_l_far, type: rect, settings: {size: ["W - xn", "tt"], center: ["-(xn + (W - xn)/2)", "(tl/2 + ht + tt/2)"]}}
+    - {id: up_near, type: rect, settings: {size: ["2*xn", "tt"], center: ["0 um", "(tl/2 + ht + tt/2)"]}}
+    - {id: up_r_far, type: rect, settings: {size: ["W - xn", "tt"], center: ["(xn + (W - xn)/2)", "(tl/2 + ht + tt/2)"]}}
+    - {id: oxide, type: difference, settings: {base: box, tools: [line, lo_l_far, lo_near, lo_r_far, up_l_far, up_near, up_r_far], keepTools: true}}
+materials:
+  - {id: niobium, override: {mu_r: 1, london_depth: lam}, select: ["dom:line", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"]}
+  - {id: insulator, override: {mu_r: 1}, select: ["dom:oxide", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ["dom:line", "dom:oxide", "dom:lo_l_far", "dom:lo_near", "dom:lo_r_far", "dom:up_l_far", "dom:up_near", "dom:up_r_far"]
+    settings: {model: planar}
+    bcs:
+      - {id: signal, type: coil-current, select: ["dom:line"], settings: {turns: 1, current: 1 A, netCurrent: true}}
+      - {id: ground, type: return-conductor, select: ["dom:lo_l_far", "dom:lo_near", "dom:lo_r_far"]}
+      - {id: far, type: magnetic-insulation, select: ["bnd:box.left", "bnd:box.right", "bnd:box.top", "bnd:box.bottom"]}
+mesh:
+  size: {hmax: 5 um, grading: 0.3}
+  refine:
+    - {select: ["bnd:line.left", "bnd:line.right", "bnd:line.top", "bnd:line.bottom", "bnd:lo_near.left", "bnd:lo_near.right", "bnd:lo_near.top", "bnd:lo_near.bottom", "bnd:up_near.left", "bnd:up_near.right", "bnd:up_near.top", "bnd:up_near.bottom"], h: hs}
+    - {select: ["dom:lo_l_far", "dom:lo_r_far", "dom:up_l_far", "dom:up_r_far"], h: 0.3 um}
+studies:
+  - {id: std, type: stationary, physics: [mf]}
+  - id: sweep
+    type: parametric
+    physics: [mf]
+    settings:
+      study: std
+      sweep:
+        - {param: hb, values: [0.28 um, 0.615 um, 1.015 um, 1.415 um, 1.815 um, 2.215 um]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_s, type: solution, data: sweep}
+    - {id: upright, type: cutline, data: sol, from: ["0 um", "-(tl/2 + hb + tb)"], to: ["0 um", "tl/2 + ht + tt"], n: 400}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: L_all, type: global, expr: mf.L_per_m, unit: uH/m, label: inductance per metre}
+        - {id: L_kin, type: global, expr: mf.Lkin_per_m, unit: uH/m, label: part of the moving carriers}
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: L_all_s, type: global, expr: mf.L_per_m, unit: uH/m, label: inductance per metre}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_s, from: ev_s}
+  plots:
+    - id: B_upright
+      label: Flux density across line and plane
+      type: plot1d
+      items:
+        - {id: B_curve, type: linegraph, data: upright, x: arc, expr: mf.normB, unit: T}
+    - id: field
+      label: Magnetic flux density
+      type: plot2d
+      data: sol
+      items:
+        - {id: B_surf, type: surface, expr: mf.normB, unit: T}
+    - id: L_curve
+      label: Inductance against height
+      type: plot1d
+      items:
+        - {id: L_line, type: tablegraph, table: tbl_s}
+provenance:
+  values:
+    params.w: {basis: paper_model_input, source: 'Tolpygo 2021, Table I and Fig. 7 (designed)', date: '2026-12-27'}
+    params.dw: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.tl: {basis: paper_model_input, source: 'Tolpygo 2021, Table I and Fig. 7 (designed)', date: '2026-12-27'}
+    params.hb: {basis: paper_model_input, source: 'Tolpygo 2021, Table I and Fig. 7 (designed)', date: '2026-12-27'}
+    params.ht: {basis: paper_model_input, source: 'Tolpygo 2021, Table I and Fig. 7 (designed)', date: '2026-12-27'}
+    params.tb: {basis: paper_model_input, source: 'Tolpygo 2021, Table I and Fig. 7 (designed)', date: '2026-12-27'}
+    params.tt: {basis: paper_model_input, source: 'Tolpygo 2021, Table I and Fig. 7 (designed)', date: '2026-12-27'}
+    params.lam: {basis: paper_model_input, source: 'Tolpygo 2021, p. 4, earlier measurements of the group', date: '2026-12-27'}
+    params.hs: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.W: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.xn: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.X: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.Y: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+assumptions:
+  - {text: 'printed sizes hold on the wafer, plane 47 um wide on each side of the line, rectangular section, nothing magnetic nearby.', paths: [physics.mf]}
+# eval: [MEAS-072]

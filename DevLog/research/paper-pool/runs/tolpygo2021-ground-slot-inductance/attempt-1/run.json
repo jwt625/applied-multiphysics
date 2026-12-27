@@ -1,0 +1,55 @@
+{
+ "finished_at": "2026-12-27T02:56:12-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "7550537",
+  "source": "3f57b9bc9396",
+  "node": "v24.24.0"
+ },
+ "solves": 6,
+ "solve_seconds": 61.2,
+ "peak_mb": 1538,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 279301 unknowns",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 292385 unknowns",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 295603 unknowns",
+  "memory: about 1.2 GB (estimate made before the solve) for the direct solver with 298999 unknowns"
+ ],
+ "level": 0.5,
+ "values": {
+  "L_0": {
+   "value": 0.5735903610228404
+  },
+  "L_1": {
+   "value": 0.6750967092658681
+  },
+  "L_2": {
+   "value": 0.7753706087807416
+  },
+  "L_4": {
+   "value": 0.9073107235303063
+  },
+  "M_0": {
+   "value": 0.7543854356653803
+  },
+  "M_1": {
+   "value": 0.7933762819476127
+  },
+  "ratio_1": {
+   "value": 1.1769666213742138
+  },
+  "ratio_2": {
+   "value": 1.3517845861253344
+  },
+  "ratio_4": {
+   "value": 1.581809572100144
+  },
+  "micro_1": {
+   "value": 1.0516855766811588
+  }
+ },
+ "residual_max": 3.088130938187309e-13
+}
