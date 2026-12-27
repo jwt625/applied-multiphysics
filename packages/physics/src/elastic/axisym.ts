@@ -14,8 +14,10 @@ import { cellOrder, restrict, SpdSolver } from '../common/scalar.ts';
 import { gatherX, physGrad, shape } from '../common/lagrange.ts';
 import { makeSolution, StageTimer, scalar, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, solidConstraints, solidLoads, strainB, type SolidBc } from '../coupled/assemble.ts';
+import { turnMatrix, turnVector, type NodeFrames } from '../coupled/frames.ts';
+import { lawOf } from './crystal.ts';
 import { assembleSolid, solidDofMap } from './modal.ts';
-import { elasticPreconditioner, type ElasticProblem } from './index.ts';
+import { elasticPreconditioner, reactionScalars, solidMask, withNotes, type ElasticProblem } from './index.ts';
 import { constitutiveGroups } from './groups.ts';
 import { freeStrainAt } from './strain.ts';
 
@@ -43,7 +45,7 @@ export function axisymCellStress(p: ElasticProblem, u: Float64Array, e: number, 
     for (let i = 0; i < 3; i++) eps[i]! -= eth;
   }
   if (p.strains) { const e0 = freeStrainAt(p.strains, m.cells.conn, k, e, N); for (let i = 0; i < 3; i++) eps[i]! -= e0; }
-  const D = isoD('axisym', p.E[e]!, p.nu[e]!);
+  const D = lawOf(p.crystal, 'axisym', e)?.D ?? isoD('axisym', p.E[e]!, p.nu[e]!);
   for (let i = 0; i < 4; i++) { let s = 0; for (let j = 0; j < 4; j++) s += D[4 * i + j]! * eps[j]!; out[i] = s; }
 }
 
@@ -52,21 +54,22 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
   const m = p.mesh, nn = nNodes(m), nc = nCells(m), k = NPC[m.cells.type];
   if (m.dim !== 2 || !m.axisym) throw new Error('elastic axisym: needs a 2D axisymmetric (r, z) mesh');
   if (m.cells.type !== 'tri3' && m.cells.type !== 'tri6') throw new Error(`elastic axisym: cell type ${m.cells.type} not supported (tri3 / tri6)`);
-  const mask = p.mask ?? Uint8Array.from(p.E, (v) => (Number.isFinite(v) ? 1 : 0));
+  const mask = solidMask(p);
   const { dm, active } = timer.time('assemble', () => solidDofMap(m, mask));
   const pat = timer.time('assemble', () => dofPattern(m, dm));
   const K = new Float64Array(pat.nnz), F = new Float64Array(nn * 2);
   timer.time('assemble', () => {
     assembleSolid({
-      mesh: m, model: 'axisym', mask, D: (e) => isoD('axisym', p.E[e]!, p.nu[e]!), uDof: dm.map, pat, K, F,
+      mesh: m, model: 'axisym', mask, D: (e) => lawOf(p.crystal, 'axisym', e)?.D ?? isoD('axisym', p.E[e]!, p.nu[e]!), uDof: dm.map, pat, K, F,
       ...(p.body ? { body: p.body } : {}),
       ...(p.thermal ? { thermal: { eps: (e: number, dT: number) => { const v = p.thermal!.alpha[e]! * dT; return Float64Array.of(v, v, v, 0); }, T: p.thermal.T, Tref: p.thermal.Tref } } : {}),
       ...(p.strains ? { strains: p.strains } : {}),
     });
     solidLoads(m, 'axisym', p.bcs as SolidBc[], F, mask);
   });
-  const { fixed, value } = solidConstraints(m, 'axisym', p.bcs as Parameters<typeof solidConstraints>[2]);
-  requireSupports(m, mask, fixed, 'elastic');
+  const frames: NodeFrames = new Map(), { fixed, value } = solidConstraints(m, 'axisym', p.bcs, frames), F0 = p.reactions ? F.slice() : null;
+  if (frames.size) { turnMatrix(frames, pat, K, 2); turnVector(frames, 2, F, true); }
+  requireSupports(m, mask, fixed, 'elastic', frames);
   const N = nn * 2, free = new Uint8Array(N);
   for (let v = 0; v < nn; v++) if (active[v]) for (let d = 0; d < 2; d++) free[2 * v + d] = fixed[2 * v + d] ? 0 : 1;
   const R = timer.time('assemble', () => restrict(pat, K, free));
@@ -88,6 +91,14 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
   const uf = timer.time('solve', () => S.solve(b));
   const u = new Float64Array(N);
   for (let i = 0; i < N; i++) u[i] = free[i] ? uf[R.map[i]!]! : active[i >> 1] ? value[i]! : 0;
+  let reaction: Solution['scalars'] = {};
+  if (F0) {
+    const r = new Float64Array(N);
+    for (let i = 0; i < N; i++) { if (free[i] || !active[i >> 1]) continue; let s = -F[i]!; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) s += K[z]! * u[pat.colidx[z]!]!; r[i] = s; }
+    turnVector(frames, 2, r);
+    reaction = reactionScalars(p, r, F0);
+  }
+  turnVector(frames, 2, u);
   const t0 = performance.now();
   // nodal stresses: average of the element values at the element nodes
   // element values at the cell nodes are kept (FieldData.elementNodal: per-domain recovery and element-value integrals
@@ -118,7 +129,7 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
   timer.add('post', performance.now() - t0);
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   // constitutive group per cell (FieldData.cellGroup: per-material recovery in @amp/post, DevLog-066)
-  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains);
+  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains, p.crystal?.of);
   const fields: Solution['fields'] = [
     { name: 'u', unit: 'm', space, components: 2, data: u },
     ...(['srr', 'szz', 'sphi', 'srz'] as const).map((nm, j) => ({ name: nm, unit: 'Pa', space, components: 1 as const, data: comp(j), elementNodal: eComp(j), cellGroup })),
@@ -129,11 +140,12 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
   ];
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'elastic', model: 'axisym', bcs: p.bcs.map((x) => x.type), nn } }),
-    fields, scalars: { mises_max: scalar(mmax, 'Pa'), u_max: scalar(umax, 'm') },
+    fields, scalars: { mises_max: scalar(mmax, 'Pa'), u_max: scalar(umax, 'm'), ...reaction },
     stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...(S.kind === 'amg-pcg' ? { iterations: S.lastIterations, residual: S.lastResidual } : {}) },
     timer,
   });
   attachMesh(sol, m);
+  withNotes(sol, p.notes);
   return Object.assign(sol, { detail: { dof: R.pat.n }, u });
 }
 

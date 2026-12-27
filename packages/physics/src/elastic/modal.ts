@@ -15,8 +15,10 @@ import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.t
 import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
-import type { ElasticProblem } from './index.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { solidMask, withNotes, type ElasticProblem } from './index.ts';
+import { lawOf } from './crystal.ts';
+import { turnMatrix, turnVector, type NodeFrames } from '../coupled/frames.ts';
 
 /** Eigenvector normalisation of the elastic eigen study (C5 `normalization`; MC merges it into NORMALIZATION). */
 export const ELASTIC_MODAL_NORMALIZATION =
@@ -117,18 +119,19 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   const m = p.mesh, dim = m.dim, nn = nNodes(m), model = p.model as SolidModel;
   if ((dim === 3) !== (model === '3d')) throw new Error(`elastic: model ${model} on a ${dim}D mesh`);
   if ((model === 'axisym') !== !!m.axisym) throw new Error(`elastic: model ${model} on a ${m.axisym ? 'axisymmetric' : 'planar'} mesh`);
-  const mask = p.mask ?? Uint8Array.from(p.E, (v) => (Number.isFinite(v) ? 1 : 0));
+  const mask = solidMask(p);
   const nc = nCells(m);
   for (let e = 0; e < nc; e++) if (mask[e] && !(p.rho[e]! > 0)) throw new Error(`elastic eigen: density missing or not positive on cell ${e}`);
   const nv = voigtSize(model);
   const Dcache = new Map<string, Float64Array>();
-  const D = (e: number) => { const key = `${p.E[e]},${p.nu[e]}`; let v = Dcache.get(key); if (!v) { v = isoD(model, p.E[e]!, p.nu[e]!); Dcache.set(key, v); } return v; };
+  const D = (e: number) => { const law = lawOf(p.crystal, model, e); if (law) return law.D; const key = `${p.E[e]},${p.nu[e]}`; let v = Dcache.get(key); if (!v) { v = isoD(model, p.E[e]!, p.nu[e]!); Dcache.set(key, v); } return v; };
   timer.start('assemble');
   const { dm, active } = solidDofMap(m, mask);
   const pat = dofPattern(m, dm);
   const K = new Float64Array(pat.nnz), M = new Float64Array(pat.nnz);
   assembleSolid({ mesh: m, model, mask, D, rho: p.rho, uDof: dm.map, pat, K, M });
-  const { fixed } = solidConstraints(m, model, p.bcs as Parameters<typeof solidConstraints>[2]);
+  const frames: NodeFrames = new Map(), { fixed } = solidConstraints(m, model, p.bcs, frames);
+  if (frames.size) { turnMatrix(frames, pat, K, dim); turnMatrix(frames, pat, M, dim); }
   const free = new Uint8Array(nn * dim);
   for (let v = 0; v < nn; v++) if (active[v]) for (let d = 0; d < dim; d++) free[dim * v + d] = fixed[dim * v + d] ? 0 : 1;
   const R = restrict(pat, K, free);
@@ -150,6 +153,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   eig.vecs.forEach((x, i) => {
     const u = new Float64Array(nn * dim);
     for (let r = 0; r < R.pat.n; r++) u[R.inv[r]!] = x[r]!;
+    turnVector(frames, dim, u);
     fields.push({ name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u, step: i });
     scalars[`f_${i}`] = { ...FRESH, value: freqs[i]!, unit: 'Hz' };
   });
@@ -171,5 +175,6 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
     loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
   ].filter((x): x is string => !!x);
   if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
+  withNotes(sol, p.notes);
   return Object.assign(sol, { detail: { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
 }

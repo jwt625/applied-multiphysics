@@ -9,12 +9,13 @@
 // electrostatics form) or settings.euler (ZXZ, every material; advanced). Solvers: coupled/piezo.ts, coupled/fsi.ts.
 
 import * as z from 'zod';
-import { resolveQuantity, vector, quantity, type Registration } from '@amp/spec';
+import { resolveQuantity, vector, field, quantity, type Registration } from '@amp/spec';
 import type { CouplingNode, Mesh, RunContext, Solution, Spec } from '@amp/spec/types';
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
 import { refuseUnusedStiffness } from '../elastic/index.ts';
+import { unreadElasticSettings } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
 import { compileField, evalField, spaceOf } from '../common/field.ts';
 import { EPS0 } from '../electrostatics/index.ts';
@@ -24,40 +25,13 @@ import type { SolidBc, SolidModel } from '../coupled/assemble.ts';
 import { solvePiezo, PIEZO_NORMALIZATION, type PiezoCellMaterial } from '../coupled/piezo.ts';
 import { solveAcousticStructure, FSI_NORMALIZATION } from '../coupled/fsi.ts';
 import {
-  stiffnessMatrix, piezoMatrix, permittivityMatrix, isotropicStiffness, eulerZXZ, rotateStiffness, rotatePiezo, rotate2,
-  STIFFNESS_COMPONENTS, PIEZO_COMPONENTS, PERMITTIVITY_COMPONENTS, type Mat,
+  materialTensor, stiffnessMatrix, piezoMatrix, permittivityMatrix, isotropicStiffness, eulerZXZ, rotateStiffness, rotatePiezo, rotate2,
+  STIFFNESS_COMPONENTS, COMPLIANCE_COMPONENTS, PIEZO_COMPONENTS, PERMITTIVITY_COMPONENTS, type Mat,
 } from '../coupled/tensors.ts';
 
-export { PIEZO_NORMALIZATION, FSI_NORMALIZATION };
+export { PIEZO_NORMALIZATION, FSI_NORMALIZATION, materialTensor };
 
 // ------------------------------------------------------------------------------------------------ spec helpers
-
-type Tensor = { sym: string; c: Record<string, number> };
-
-/** Tensor property of a material: override tensor object, else flattened '<prop>.<component>' keys of ctx.materials. */
-export function materialTensor(spec: Spec, materials: RunContext['materials'], matId: string, prop: string, comps: Record<string, readonly string[]>): Tensor | null {
-  const mat = (spec.materials ?? []).find((m) => m.id === matId);
-  const ov = ((mat as { override?: Record<string, unknown> } | undefined)?.override ?? {})[prop] as { symmetry?: string; unit?: string; components?: Record<string, unknown> } | undefined;
-  if (ov && typeof ov === 'object' && typeof ov.symmetry === 'string' && ov.components) {
-    const scope = specScope(spec), c: Record<string, number> = {};
-    for (const [k, v] of Object.entries(ov.components)) {
-      const r = resolveQuantity(typeof v === 'number' ? (ov.unit ? { value: v, unit: ov.unit } : v) : v, scope);
-      if (r.na) throw new Error(`materials.${matId}.override.${prop}.${k} is N/A`);
-      c[k] = r.si;
-    }
-    return { sym: ov.symmetry, c };
-  }
-  const rec = materials[matId] ?? {};
-  // flattened keys carry no symmetry: it is inferred from the exact component key set (audit FE item 7), e.g. stiffness
-  // with C14 -> trigonal-3m, with C66 -> tetragonal-4mm, both or neither of a 6-key set -> error. Symmetries with the
-  // same key set (piezo e15, e31, e33: hexagonal-6mm and tetragonal-4mm) have the same tensor form in coupled/tensors.ts.
-  const pre = `${prop}.`;
-  const keys = new Set(Object.keys(rec).filter((k) => k.startsWith(pre) && typeof rec[k] === 'number').map((k) => k.slice(pre.length)));
-  if (!keys.size) return null;
-  const hit = Object.entries(comps).find(([, names]) => names.length === keys.size && names.every((n) => keys.has(n)));
-  if (!hit) throw new Error(`material '${matId}': ${prop} components {${[...keys].sort().join(', ')}} match no supported symmetry exactly (${Object.entries(comps).map(([sy, n]) => `${sy}: ${n.join(' ')}`).join('; ')}); the symmetry is ambiguous, give ${prop} as a tensor override {symmetry, components}`);
-  return { sym: hit[0], c: Object.fromEntries(hit[1].map((n) => [n, rec[`${pre}${n}`]!])) };
-}
 
 /** Cell -> spec material index (cells without a material: -1). */
 function materialOfCell(spec: Spec, m: Mesh): Int32Array {
@@ -73,8 +47,8 @@ export function solidBcsOf(spec: Spec, physicsId: string, mesh: Mesh): SolidBc[]
     const s = b.settings ?? {};
     switch (b.type) {
       case 'fixed': out.push({ type: 'fixed', select: b.select }); break;
-      case 'roller': out.push({ type: 'roller', select: b.select }); break;
-      case 'displacement': (['ux', 'uy', 'uz'] as const).slice(0, mesh.dim).forEach((k, c) => { if (s[k] !== undefined) out.push({ type: 'displacement', select: b.select, component: c, value: q(spec, s[k], `${b.id}.${k}`) }); }); break;
+      case 'roller': out.push({ type: 'roller', select: b.select, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
+      case 'displacement': (['ux', 'uy', 'uz'] as const).slice(0, mesh.dim).forEach((k, c) => { if (s[k] !== undefined) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); out.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0) }); } }); break;
       case 'free': break;
       case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); out.push({ type: 'pressure', select: b.select, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
       case 'boundary-load': {
@@ -135,6 +109,7 @@ export function piezoReadiness(spec: Spec, node: CouplingNode): string[] {
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in a piezoelectric run`);
     for (const b of es.bcs ?? []) if (!okV.has(b.type)) out.push(`${node.to}: condition '${b.type}' not supported in a piezoelectric run`);
     if (!(es.bcs ?? []).some((b) => b.type === 'ground' || b.type === 'potential')) out.push(`${node.to}: a ground or potential electrode is required (the potential is otherwise undetermined)`);
+    out.push(...unreadElasticSettings(el, 'a piezoelectric run', 'give the orientation under crystals in the settings of the coupling'));
     if ((el as { settings?: { model?: string } }).settings?.model === 'plane-stress') out.push(`${node.from}: piezoelectric runs support plane-strain and 3d (not plane-stress)`);
     if ((spec.geometry as { axisym?: boolean }).axisym) out.push('piezoelectric: axisymmetric geometry is not supported');
   } catch (e) { out.push((e as Error).message); }
@@ -214,6 +189,7 @@ export function fsiReadiness(spec: Spec, node: CouplingNode): string[] {
     const el = physicsNode(spec, node.from), ac = physicsNode(spec, node.to);
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement']);
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in an acoustic-structure run`);
+    out.push(...unreadElasticSettings(el, 'an acoustic-structure run', 'this run solves isotropic solids from E and nu'));
     for (const b of ac.bcs ?? []) if (b.type !== 'sound-hard' && b.type !== 'pressure') out.push(`${node.to}: condition '${b.type}' not supported (sound-hard, pressure p = 0)`);
     const st = (spec.studies ?? []).filter((s) => s.physics.includes(node.from) && s.physics.includes(node.to));
     if (!st.length || st.some((s) => s.type !== 'eigen')) out.push('acoustic-structure: eigen studies only (driven response not implemented)');
@@ -264,11 +240,12 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
   // elastic prescribed displacement components (lane MT, DevLog-033 E1; kept here so it reaches L4_REGISTRATIONS through
   // COUPLING_REGISTRATIONS; MC may move it to registrations.ts). Point selections (pnt:) also work for 'fixed'.
   { kind: 'bc', type: 'displacement', owner: '@amp/physics', for: ['elastic'], select: ['bnd', 'pnt'],
-    description: 'Prescribed displacement components ux, uy (, uz) on boundaries or points (any subset; the others stay free), e.g. to remove rigid-body motion',
-    settings: z.strictObject({ ux: quantity('m').optional(), uy: quantity('m').optional(), uz: quantity('m').optional() }),
+    description: 'Prescribed displacement components ux, uy (, uz) on boundaries or points (any subset; the others stay free), constant or an expression of the position, e.g. to remove rigid-body motion',
+    settings: z.strictObject({ ux: field('m', { vars: 'space' }).optional(), uy: field('m', { vars: 'space' }).optional(), uz: field('m', { vars: 'space' }).optional() }),
     check: (n) => { const st = (n.settings ?? {}) as Record<string, unknown>; return ['ux', 'uy', 'uz'].some((k) => st[k] !== undefined) ? [] : [{ path: ['settings'], message: 'give at least one of ux, uy, uz' }]; } },
   // tensor material properties needed by the piezoelectric coupling (provisional until @amp/materials adopts them)
   { kind: 'property', type: 'C', ...own, unit: 'Pa', scalar: false, tensor: STIFFNESS_COMPONENTS, description: 'Elastic stiffness tensor c^E (Voigt, crystal frame; z = c / poling axis)' },
+  { kind: 'property', type: 'compliance', ...own, unit: '1/Pa', scalar: false, tensor: COMPLIANCE_COMPONENTS, description: 'Elastic compliance tensor s (Voigt), e.g. from engineering constants: S11 = 1/E1, S12 = -nu12/E1, S66 = 1/G12; instead of C' },
   { kind: 'property', type: 'e_piezo', ...own, unit: 'C/m^2', scalar: false, tensor: PIEZO_COMPONENTS, description: 'Piezoelectric stress constants e (3x6 Voigt, crystal frame)' },
   // eps_r gains the uniaxial tensor form of @amp/materials (properties.ts: eps_r scalar | uniaxial); piezoelectric materials give the clamped eps^S
   { kind: 'property', type: 'eps_r', ...own, unit: '1', tensor: PERMITTIVITY_COMPONENTS, description: 'Relative permittivity (real part); scalar, or uniaxial perp / par in the crystal frame (piezoelectric: clamped eps^S)' },

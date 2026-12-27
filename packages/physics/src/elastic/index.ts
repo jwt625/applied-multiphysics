@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Linear elasticity (C4 type 'elastic'), small strain, isotropic: 2D plane stress / plane strain on tri3/tri6 and 3D on
+// Linear elasticity (C4 type 'elastic'), small strain, isotropic or with a stiffness tensor per material (crystal.ts,
+// DevLog-072): 2D plane stress / plane strain on tri3/tri6 and 3D on
 // tet4/tet10 (isoparametric; P2 is the default element). Loads: boundary traction (constant vector, or a function of
 // the point and outward normal), normal pressure, body force; thermal strain alpha (T - T_ref) per node (coupling
-// input). Constraints: fixed, roller (zero normal displacement on boundaries whose normal is a coordinate axis),
-// prescribed component. Derived: stresses (nodal averages of element values at the nodes), von Mises, principal
+// input). Constraints: fixed, roller (zero displacement along the normal of a flat boundary or a given direction),
+// prescribed component. Optional: force of every support (`reactions`). Derived: stresses (nodal averages of element values at the nodes), von Mises, principal
 // stresses, K_t = max over a selection of sigma_1 / sigma_ref.
 
 import { requireSupports } from '../common/determined.ts';
@@ -13,7 +14,7 @@ import { cellPattern, cellBlockSlots, restrict, SpdSolver, facetTable, cellOrder
 import { defaultRule, gatherX, physGrad, shapeTable, facetJac, shape, REF_DIM, isAffineTet10, tetQuadrature } from '../common/lagrange.ts';
 import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
-import { bcsOf, cellProps, physicsNode, optionalCellProp } from '../common/ctx.ts';
+import { bcsOf, cellProps, physicsNode, qVec } from '../common/ctx.ts';
 import { selectEntities } from '../common/mesh.ts';
 import { compileField, spaceOf, evalField } from '../common/field.ts';
 import { eigenStudy, q } from '../common/ctx.ts';
@@ -22,21 +23,25 @@ import { solveElasticAxisym } from './axisym.ts';
 import { constitutiveGroups } from './groups.ts';
 import { freeStrainAt, strainInputs, type StressFreeStrain } from './strain.ts';
 export { constitutiveGroups } from './groups.ts';
-import { bcNodes, solidKernel, solidKernelWork } from '../coupled/assemble.ts';
+import { bcNodes, solidConstraints, solidKernel, solidKernelWork, type SolidModel } from '../coupled/assemble.ts';
+import { rollerDirection, supportForces, turnMatrix, turnVector, type NodeFrames, type Support } from '../coupled/frames.ts';
+import { crystalMaterials, crystalsOfPhysics, lawOf, type CrystalCells } from './crystal.ts';
 import { buildAMGSA, buildTwoLevel, rigidBodyModes } from '@amp/core/la/amg-sa';
 
 export type Model = 'plane-stress' | 'plane-strain' | '3d' | 'axisym';   // axisym: elastic/axisym.ts (lane MT)
 export type VecFn = (x: Float64Array, n: Float64Array) => number[];
 export type ElasticBc =
-  | { type: 'fixed'; select: string[] }
-  | { type: 'roller'; select: string[] }
-  | { type: 'displacement'; select: string[]; component: number; value: number }
+  | { type: 'fixed'; select: string[]; id?: string }
+  | { type: 'roller'; select: string[]; /** direction to hold; absent = normal of the flat boundary */ normal?: number[]; id?: string }
+  | { type: 'displacement'; select: string[]; component: number; value: number | ((x: Float64Array) => number); id?: string }
   | { type: 'traction'; select: string[]; t: number[] | VecFn }
   | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number) };   // traction = -p n (p > 0 pushes inward)
 
 export interface ElasticProblem {
   mesh: Mesh; model: Model;
   E: Float64Array; nu: Float64Array;
+  /** cells with a stiffness tensor (their E and nu are not read) */
+  crystal?: CrystalCells;
   mask?: Uint8Array;
   /** body force per cell (dim components), N/m^3 */
   body?: Float64Array;
@@ -47,6 +52,9 @@ export interface ElasticProblem {
   /** out-of-plane thickness for 2D reaction forces (m); stiffness is per unit thickness either way */
   thickness?: number;
   bcs: ElasticBc[];
+  /** also return the force of each support on the body (scalars R<x|y|z>_<condition>, R._total, load_.) */
+  reactions?: boolean;
+  notes?: string[];
   solver?: 'cholesky' | 'amg-pcg';
   spec?: unknown;
 }
@@ -124,7 +132,45 @@ function facetCellMap(m: Mesh): Int32Array {
   return out;
 }
 
-export interface ElasticDetail { dof: number; reaction?: number[] }
+export interface ElasticDetail { dof: number }
+
+/** Cells that take part: the mask of the problem, else every cell with E or a stiffness tensor. */
+export const solidMask = (p: ElasticProblem): Uint8Array => p.mask ?? Uint8Array.from(p.E, (v, e) => (Number.isFinite(v) || (p.crystal && p.crystal.of[e]! >= 0) ? 1 : 0));
+
+/** Append notes to a solution. */
+export function withNotes<T extends Solution>(sol: T, notes: readonly string[] | undefined): T {
+  if (notes?.length) (sol as T & { notes?: string[] }).notes = [...((sol as T & { notes?: string[] }).notes ?? []), ...notes];
+  return sol;
+}
+
+/**
+ * Force of each support on the body, and the sum of the applied loads, as scalars. r = K u - F per node in coordinate
+ * components. 2D: per metre of thickness, or in N with `thickness`. Axisymmetric: only the axial force, full circle.
+ */
+export function reactionScalars(p: ElasticProblem, r: Float64Array, F: Float64Array): Solution['scalars'] {
+  const m = p.mesh, dim = m.dim, axi = p.model === 'axisym', unitV = (d: number) => Array.from({ length: dim }, (_, i) => (i === d ? 1 : 0));
+  const by = new Map<string, Support[]>(), all: Support[] = [];
+  p.bcs.forEach((b, i) => {
+    if (b.type !== 'fixed' && b.type !== 'roller' && b.type !== 'displacement') return;
+    const id = b.id ?? `${b.type}${i}`;
+    let dirs: number[][];
+    if (b.type === 'fixed') dirs = Array.from({ length: dim }, (_, d) => unitV(d));
+    else if (b.type === 'displacement') dirs = [unitV(b.component)];
+    else { const d = rollerDirection(m, b.select, b.normal); dirs = ['axis' in d ? unitV(d.axis) : d.n]; }
+    const s: Support = { id, nodes: bcNodes(m, b.select), dirs };
+    all.push(s); const l = by.get(id); if (l) l.push(s); else by.set(id, [s]);
+  });
+  const f = supportForces(dim, r, all), k = axi ? 2 * Math.PI : dim === 2 ? p.thickness ?? 1 : 1;
+  const u = dim === 2 && !axi && p.thickness === undefined ? 'N/m' : 'N', out: Solution['scalars'] = {};
+  const comps = axi ? [[1, 'z']] as const : (['x', 'y', 'z'] as const).slice(0, dim).map((c, d) => [d, c] as const);
+  for (const [d, c] of comps) {
+    let tot = 0, load = 0;
+    for (const [id, l] of by) { let s = 0; for (const x of l) s += f[all.indexOf(x)]![d]!; out[`R${c}_${id}`] = scalar(s * k, u); tot += s; }
+    for (let i = d; i < F.length; i += dim) load += F[i]!;
+    out[`R${c}_total`] = scalar(tot * k, u); out[`load_${c}`] = scalar(load * k, u);
+  }
+  return out;
+}
 
 export async function solveElastic(p: ElasticProblem): Promise<Solution & { detail: ElasticDetail; u: Float64Array }> {
   const timer = new StageTimer();
@@ -133,7 +179,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   if (p.model === 'axisym' || m.axisym) throw new Error('elastic: axisymmetric problems go through solveElasticAxisym (elastic/axisym.ts)');
   if (m.cells.type === 'hex8') throw new Error('elastic: hex8 cells are not supported (trilinear hexes lock in bending); split the box mesh into tet10 with elastic/hex2tet.ts hexToTet10');
   const nv = dim === 2 ? 3 : 6, nd = k * dim;
-  const mask = p.mask ?? Uint8Array.from(p.E, (v) => (Number.isFinite(v) ? 1 : 0));
+  const mask = solidMask(p);
   const node = cellPattern(m);
   const pat = blockPatternCached(node, dim);
   const K = new Float64Array(pat.nnz), F = new Float64Array(nn * dim);
@@ -153,12 +199,19 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
     const slots = cellBlockSlots(m, pat, dim);   // pat has the core blockPattern layout (checked by blockElementSlots)
     for (let e = 0; e < nc; e++) {
       if (!mask[e]) continue;
-      const D = dMatrix(p.model, p.E[e]!, p.nu[e]!);
+      const law = lawOf(p.crystal, p.model as SolidModel, e);
+      const D = law ? law.D : dMatrix(p.model, p.E[e]!, p.nu[e]!);
       gatherX(m.nodes, dim, m.cells.conn, e, k, X);
       Ke.fill(0); Fe.fill(0);
       // body force and thermal load at point q of table tt (DB = D B at that point)
       const loads = (tt: typeof t, q: number, w: number) => {
         if (p.body) for (let a = 0; a < k; a++) for (let d = 0; d < dim; d++) Fe[dim * a + d]! += p.body[dim * e + d]! * tt.N[q * k + a]! * w;
+        if (law) {   // F += B^T beta e0 with the sum e0 of all stress-free strains
+          let e0 = p.strains ? freeStrainAt(p.strains, m.cells.conn, k, e, tt.N, q * k) : 0;
+          if (p.thermal) { let T = 0; for (let a = 0; a < k; a++) T += tt.N[q * k + a]! * p.thermal.T[m.cells.conn[k * e + a]!]!; e0 += p.thermal.alpha[e]! * (T - p.thermal.Tref); }
+          if (e0) for (let a = 0; a < nd; a++) { let s = 0; for (let l = 0; l < nv; l++) s += B[l * nd + a]! * law.beta[l]!; Fe[a]! += s * e0 * w; }
+          return;
+        }
         if (p.thermal) {
           let T = 0; for (let a = 0; a < k; a++) T += tt.N[q * k + a]! * p.thermal.T[m.cells.conn[k * e + a]!]!;
           const al = p.thermal.alpha[e]!, nu = p.nu[e]!;
@@ -226,28 +279,11 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
     }
   });
   // constraints
-  const fixed = new Uint8Array(nn * dim), uc = new Float64Array(nn * dim);
+  const frames: NodeFrames = new Map(), { fixed, value: uc } = solidConstraints(m, p.model as SolidModel, p.bcs, frames);
   for (let v = 0; v < nn; v++) if (!active[v]) for (let d = 0; d < dim; d++) fixed[dim * v + d] = 1;
-  for (const b of p.bcs) {
-    // bcNodes: boundary facets as before, plus pnt: selections through Mesh.pointNode (lane MT)
-    if (b.type === 'fixed') for (const v of bcNodes(m, b.select)) for (let d = 0; d < dim; d++) fixed[dim * v + d] = 1;
-    else if (b.type === 'displacement') for (const v of bcNodes(m, b.select)) { fixed[dim * v + b.component] = 1; uc[dim * v + b.component] = b.value; }
-    else if (b.type === 'roller') {
-      const fs = facetsOn(m, b.select);
-      // axis of the normal: all nodes share one coordinate
-      const ns = facetNodes(m, fs);
-      let axis = -1;
-      for (let d = 0; d < dim; d++) {
-        let lo = Infinity, hi = -Infinity;
-        for (const v of ns) { const x = m.nodes[dim * v + d]!; lo = Math.min(lo, x); hi = Math.max(hi, x); }
-        let span = 0; for (let e = 0; e < dim; e++) { let l = Infinity, h = -Infinity; for (const v of ns) { const x = m.nodes[dim * v + e]!; l = Math.min(l, x); h = Math.max(h, x); } span = Math.max(span, h - l); }
-        if (hi - lo <= 1e-12 * span) axis = d;
-      }
-      if (axis < 0) throw new Error(`elastic: roller on ${b.select.join(', ')} needs a boundary normal to a coordinate axis; opposite or perpendicular sides each need their own roller condition`);
-      for (const v of ns) fixed[dim * v + axis] = 1;
-    }
-  }
-  requireSupports(m, mask, fixed, 'elastic');
+  const F0 = p.reactions ? F.slice() : null;
+  if (frames.size) { turnMatrix(frames, pat, K, dim); turnVector(frames, dim, F, true); }
+  requireSupports(m, mask, fixed, 'elastic', frames);
   const N = nn * dim, free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = timer.time('assemble', () => restrict(pat, K, free));
   const b = new Float64Array(R.pat.n);
@@ -263,6 +299,14 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   const uf = timer.time('solve', () => S.solve(b));
   const u = new Float64Array(N);
   for (let i = 0; i < N; i++) u[i] = free[i] ? uf[R.map[i]!]! : uc[i]!;
+  let reaction: Solution['scalars'] = {};
+  if (F0) {
+    const r = new Float64Array(N);
+    for (let i = 0; i < N; i++) { if (free[i] || !active[Math.floor(i / dim)]) continue; let s = -F[i]!; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) s += K[z]! * u[pat.colidx[z]!]!; r[i] = s; }
+    turnVector(frames, dim, r);
+    reaction = reactionScalars(p, r, F0);
+  }
+  turnVector(frames, dim, u);
   // stresses: nodal averages of element stresses evaluated at the element nodes
   const t0 = performance.now();
   const { nodal: sig, element: sigE } = nodalStress(p, u, mask);
@@ -278,7 +322,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const comp = (j: number) => Float64Array.from({ length: nn }, (_, v) => sig[nsc * v + j]!);
   const names = dim === 2 ? ['sxx', 'syy', 'sxy', 'szz'] : ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'];
-  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains);
+  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains, p.crystal?.of);
   const fields: Solution['fields'] = [
     { name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u },
     ...names.map((nm, j) => ({ name: nm, unit: 'Pa', space, components: 1 as const, data: comp(j), elementNodal: eComp(j), cellGroup })),
@@ -292,11 +336,12 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   timer.add('post', performance.now() - t0);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'elastic', model: p.model, bcs: p.bcs.map((x) => x.type), nn } }),
-    fields, scalars: { mises_max: scalar(mmax, 'Pa'), u_max: scalar(umax, 'm') },
+    fields, scalars: { mises_max: scalar(mmax, 'Pa'), u_max: scalar(umax, 'm'), ...reaction },
     stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...(S.kind === 'amg-pcg' ? { iterations: S.lastIterations, residual: S.lastResidual } : {}) },
     timer,
   });
   attachMesh(sol, m);
+  withNotes(sol, p.notes);
   return Object.assign(sol, { detail: { dof: R.pat.n }, u });
 }
 
@@ -378,6 +423,13 @@ export function cellStress(p: ElasticProblem, u: Float64Array, e: number, ref: A
   for (let i = 0; i < nv; i++) { let s = 0; for (let a = 0; a < k; a++) for (let d = 0; d < dim; d++) s += B[i * nd + dim * a + d]! * u[dim * m.cells.conn[k * e + a]! + d]!; eps[i] = s; }
   let dT = 0;
   if (p.thermal) { for (let a = 0; a < k; a++) dT += N[a]! * p.thermal.T[m.cells.conn[k * e + a]!]!; dT -= p.thermal.Tref; }
+  const law = lawOf(p.crystal, p.model as SolidModel, e);
+  if (law) {
+    const e0 = (p.thermal ? p.thermal.alpha[e]! * dT : 0) + (p.strains ? freeStrainAt(p.strains, m.cells.conn, k, e, N) : 0);
+    for (let i = 0; i < nv; i++) { let s = -law.beta[i]! * e0; for (let j = 0; j < nv; j++) s += law.D[nv * i + j]! * eps[j]!; out[i] = s; }
+    if (dim === 2) out[3] = law.zz ? law.zz[0]! * eps[0]! + law.zz[1]! * eps[1]! + law.zz[2]! * eps[2]! - law.zzBeta! * e0 : 0;
+    return;
+  }
   const E = p.E[e]!, nu = p.nu[e]!, al = p.thermal ? p.thermal.alpha[e]! : 0;
   const eth = al * dT * (p.model === 'plane-strain' ? 1 + nu : 1);
   for (let i = 0; i < (dim === 2 ? 2 : 3); i++) eps[i]! -= eth;
@@ -445,7 +497,7 @@ export function stressErrorL2(p: ElasticProblem, u: Float64Array, exact: (x: Flo
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nc = nCells(m), nv = dim === 2 ? 3 : 6;
   const r = defaultRule(m.cells.type, 2 * cellOrder(m) + 2), t = shapeTable(m.cells.type, r);
   const X = new Float64Array(k * dim), G = new Float64Array(k * dim), P = new Float64Array(dim), s = new Float64Array(nv + 1);
-  const mask = p.mask ?? Uint8Array.from(p.E, (v) => (Number.isFinite(v) ? 1 : 0));
+  const mask = solidMask(p);
   let num = 0, den = 0;
   for (let e = 0; e < nc; e++) {
     if (!mask[e]) continue;
@@ -465,22 +517,25 @@ export function stressErrorL2(p: ElasticProblem, u: Float64Array, exact: (x: Flo
 
 export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
   const spec = ctx.spec as Spec, m = ctx.mesh;
-  const ph = physicsNode(spec, ctx.physicsId) as { settings?: { model?: Model; thickness?: unknown } };
+  const ph = physicsNode(spec, ctx.physicsId) as { settings?: { model?: Model; thickness?: unknown; reactions?: boolean } };
   const model = ph.settings?.model ?? (m.dim === 3 ? '3d' : m.axisym ? 'axisym' : undefined);
   if (model && (model === 'axisym') !== !!m.axisym) throw new Error(`elastic: settings.model ${model} on a ${m.axisym ? 'axisymmetric' : 'planar'} mesh`);
   if (!model) throw new Error('elastic: settings.model (plane-stress | plane-strain) required in 2D');
-  const { mask, values } = cellProps(ctx, ['E', 'nu']);
+  // materials with a stiffness tensor need no E and nu: NaN on their cells, so that nothing can read them by mistake
+  const cr = crystalsOfPhysics(ctx), ids = cr ? crystalMaterials(spec, ctx.physicsId) : null;
+  const { mask, values } = cellProps(ids ? { ...ctx, materials: Object.fromEntries(Object.entries(ctx.materials).map(([id, r]) => [id, ids.has(id) ? { ...r, E: 1, nu: 0 } : r])) } : ctx, ['E', 'nu']);
+  if (cr) for (let e = 0; e < mask.length; e++) if (cr.cells.of[e]! >= 0) { values.E![e] = NaN; values.nu![e] = NaN; }
   const sp = spaceOf(m);
   const bcs: ElasticBc[] = [];
   for (const b of bcsOf(spec, ctx.physicsId)) {
     const s = b.settings ?? {};
     switch (b.type) {
-      case 'fixed': bcs.push({ type: 'fixed', select: b.select }); break;
-      case 'roller': bcs.push({ type: 'roller', select: b.select }); break;
+      case 'fixed': bcs.push({ type: 'fixed', select: b.select, id: b.id }); break;
+      case 'roller': bcs.push({ type: 'roller', select: b.select, id: b.id, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
       case 'displacement': {   // prescribed components (lane MT): ux / uy / uz, any subset; bnd: or pnt: selections
         const comps = (['ux', 'uy', 'uz'] as const).slice(0, m.dim);
         let n = 0;
-        comps.forEach((k, c) => { if (s[k] !== undefined) { bcs.push({ type: 'displacement', select: b.select, component: c, value: q(spec, s[k], `${b.id}.${k}`) }); n++; } });
+        comps.forEach((k, c) => { if (s[k] !== undefined) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); bcs.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0), id: b.id }); n++; } });
         if (!n) throw new Error(`${b.id}: displacement needs at least one of ${comps.join(', ')}`);
         break;
       }
@@ -499,8 +554,10 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
       default: throw new Error(`elastic: unsupported condition '${b.type}'`);
     }
   }
-  void optionalCellProp;
   const out: ElasticProblem = { mesh: m, model, E: values.E!, nu: values.nu!, mask, bcs, spec };
+  if (cr) { out.crystal = cr.cells; if (cr.notes.length) out.notes = cr.notes; }
+  if (ph.settings?.reactions) out.reactions = true;
+  if (ph.settings?.thickness !== undefined) out.thickness = q(spec, ph.settings.thickness, `${ctx.physicsId}.thickness`);
   // coupled inputs (C11): thermal strain (alpha per cell, nodal T, Tref) and further stress-free strains (strain.ts)
   const st = strainInputs(ctx, values.E!.length, m.nodes.length / m.dim);
   if (st.thermal) out.thermal = st.thermal;
@@ -514,7 +571,7 @@ export function refuseUnusedStiffness(ctx: RunContext): void {
   for (const mat of ctx.spec.materials ?? []) {
     if (!('C' in ((mat as { override?: Record<string, unknown> }).override ?? {}))) continue;
     if (selectEntities(m.entities, 'domains', mat.select).some((d) => doms.has(d)))
-      throw new Error(`elastic: material '${mat.id}' overrides the stiffness tensor C, but this study solves isotropic elasticity from E and nu and would ignore it. C is used only with a piezoelectric or optomechanical coupling; remove C or add the coupling`);
+      throw new Error(`elastic: material '${mat.id}' overrides the stiffness tensor C, but this coupled study solves isotropic elasticity from E and nu and would ignore it. C is used by an elastic study of its own and with a piezoelectric or optomechanical coupling; remove C or the coupling`);
   }
 }
 
@@ -532,7 +589,6 @@ export const elasticModule: PhysicsModule = {
   },
   async run(ctx) {
     // eigen study -> solid modal analysis; axisymmetric mesh -> axisym solve (lane MT, DevLog-033); else unchanged
-    refuseUnusedStiffness(ctx);
     const p = elasticProblemFromContext(ctx);
     if (ctx.study.type === 'eigen') {
       const { nModes, shiftHz } = eigenStudy(ctx);

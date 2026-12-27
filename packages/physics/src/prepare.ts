@@ -24,6 +24,7 @@ import { makeResolver, geometryFromSpec, isStack3D } from '@amp/geom/spec';
 import { physicsRegistry } from './registrations.ts';
 import { boxMesh } from './common/mesh.ts';
 import { hexToTet10 } from './elastic/hex2tet.ts';
+import { crystalMaterials } from './elastic/crystal.ts';
 import { COUPLING_NEEDS } from './couplings/index.ts';
 import { selectEntities } from './common/mesh.ts';
 import { semiMaterials, type SemiMaterials } from './semi/materials.ts';
@@ -139,12 +140,14 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   // a stationary single-physics elastic run resolves exactly as before
   const fsi = ((spec as { couplings?: Array<{ type: string; to: string }> }).couplings ?? []).some((c) => c.type === 'acoustic-structure' && ((study as { physics?: string[] }).physics ?? []).includes(c.to));
   if (types.includes('elastic') && (study.type === 'eigen' || fsi) && !mctx.props.includes('rho')) mctx.props.push('rho');
+  // the stiffness tensor of a library crystal, where elasticity is asked to use it (settings.crystals, DevLog-072)
+  if (solvedNodes.some((n) => n.type === 'elastic' && (n as { settings?: { crystals?: unknown } }).settings?.crystals !== undefined) && !mctx.optional.includes('C')) mctx.optional.push('C');
   mctx.nodes = solvedNodes;
   mctx.pockelsNote = args.pockelsOutsideRange === 'note';
   const materials = resolveMaterials(spec, types, args.case, args.T, lib, notes, mctx);
   opticalPermittivity(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
   lossTangents(spec, study, solvedNodes, materials, lib, args.T, mctx, notes);
-  isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, notes);
+  isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, materials, notes);
   const conductivityOfT = heatConductivity(spec.materials ?? [], solvedNodes, (m) => libraryOf(lib, m) as ConductivityLibrary | null, notes);
   const unused = unusedMeshSettings(raw);
   if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (boxes and single cylinders use one cell size, mesh.size.hmax, in every direction)`);
@@ -829,17 +832,18 @@ function searchFrequency(spec: Spec, study: StudyNode, physicsId: string): numbe
 }
 
 /** Note where plain elasticity solves a crystal, whose library entry has a stiffness tensor, as isotropic (E, nu). */
-function isotropicNotes(spec: Spec, nodes: Array<{ id: string; type: string; select?: unknown }>, types: string[], lib: MaterialLibrary | null, runT: number | undefined, mc: MatContext, notes: string[]): void {
+function isotropicNotes(spec: Spec, nodes: Array<{ id: string; type: string; select?: unknown }>, types: string[], lib: MaterialLibrary | null, runT: number | undefined, mc: MatContext, table: Record<string, Record<string, number>>, notes: string[]): void {
   if (!lib || !types.includes('elastic')) return;
+  const wet = new Set(((spec as { couplings?: Array<{ type: string; from: string }> }).couplings ?? []).filter((c) => c.type === 'acoustic-structure').map((c) => c.from));
   const used = new Set(((spec as { couplings?: Array<{ type: string; from: string; to: string }> }).couplings ?? []).filter((c) => c.type === 'piezoelectric' || c.type === 'optomechanical').flatMap((c) => [c.from, c.to]));
   for (const ph of nodes) {
     if (ph.type !== 'elastic' || used.has(ph.id)) continue;
-    const doms = new Set(mc.domainsOf!((ph.select ?? []) as string[]));
+    const doms = new Set(mc.domainsOf!((ph.select ?? []) as string[])), tensor = crystalMaterials(spec, ph.id);
     for (const m of spec.materials ?? []) {
-      const id = (m as { ref?: string }).ref?.replace(/^materials\//, '');
-      if (!id || !mc.domainsOf!(m.select).some((d) => doms.has(d))) continue;
+      const id = (m as { ref?: string }).ref?.replace(/^materials\//, ''), r = table[m.id] ?? {};
+      if (!id || tensor.has(m.id) || !mc.domainsOf!(m.select).some((d) => doms.has(d))) continue;
       if (typeof libraryValue(libraryOf(lib, m as { id: string })!, id, 'C', {}, runT).value === 'object')
-        notes.push(`material '${m.id}' is a crystal with a direction-dependent stiffness in the library; this study solves it as isotropic, from E and nu`);
+        notes.push(`material '${m.id}' is a crystal with a direction-dependent stiffness in the library; this study solves it as isotropic, from E and nu (E = ${Number(((r.E ?? NaN) / 1e9).toPrecision(5))} GPa, nu = ${Number((r.nu ?? NaN).toPrecision(5))})${wet.has(ph.id) ? '' : `. To use the direction-dependent stiffness, list the orientation of the material under crystals in the settings of physics '${ph.id}'`}`);
     }
   }
 }

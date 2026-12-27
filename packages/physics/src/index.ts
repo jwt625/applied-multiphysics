@@ -10,6 +10,7 @@ import type { PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types'
 import { heatModule as heat0 } from './heat/index.ts';
 import { moistureModule as moist0 } from './moisture/index.ts';
 import { elasticModule as elastic0 } from './elastic/index.ts';
+import { crystalMaterials } from './elastic/crystal.ts';
 import { electrostaticsModule as es0 } from './electrostatics/index.ts';
 import { magnetostaticsModule as ms0 } from './magnetostatics/index.ts';
 import { emModes as modes0 } from './modes/index.ts';
@@ -69,6 +70,9 @@ function eigenSolverReasons(spec: Spec, physicsId: string, type: string): string
   return out;
 }
 
+/** The spec without the materials that elasticity solves with a stiffness tensor: they need no E and nu. */
+const withoutCrystals = (spec: Spec, physicsId: string): Spec => { const ids = crystalMaterials(spec, physicsId); return ids.size ? { ...spec, materials: (spec.materials ?? []).filter((x) => !ids.has(x.id)) } : spec; };
+
 function wrap(m: PhysicsModule): PhysicsModule {
   const needs = NEEDS[m.type];
   return {
@@ -77,7 +81,7 @@ function wrap(m: PhysicsModule): PhysicsModule {
     readiness(spec, physicsId) {
       const r = m.readiness(spec, physicsId);
       let extra: string[] = [];
-      try { extra = needs ? specReadiness(spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
+      try { extra = needs ? specReadiness(m.type === 'elastic' ? withoutCrystals(spec as Spec, physicsId) : spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
       try { extra.push(...eigenSolverReasons(spec as Spec, physicsId, m.type)); } catch { /* malformed studies: reported by validation */ }
       const reasons = [...r.reasons, ...extra.filter((x) => !r.reasons.includes(x))];
       return { ready: reasons.length === 0, reasons };

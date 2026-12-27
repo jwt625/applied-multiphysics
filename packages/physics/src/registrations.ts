@@ -17,16 +17,26 @@ import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
+import { orientationIssues } from './elastic/crystal.ts';
 
 const own = { owner: '@amp/physics' } as const;
 /** Permittivity source of the 3D and axisymmetric wave eigen solvers (prepareRun binds it; absent = eps_r as stored). */
 const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ description: "Which value a library material gives: 'low-frequency' its permittivity eps_r, 'optical' the square of its refractive index at the wavelength of the search frequency. Default: 'optical' from 3 THz on, 'low-frequency' below. An eps_r override always wins" });
 
+const DIR = z.tuple([z.number(), z.number(), z.number()]).optional(), AXIS = z.enum(['x', 'y', 'z', '+x', '+y', '+z', '-x', '-y', '-z']).optional();
+/** Orientation of the stiffness tensor per material (elastic/crystal.ts). */
+const ORIENTATIONS = z.array(z.strictObject({ material: z.string().min(1), x: DIR, y: DIR, z: DIR, cut: AXIS, propagation: AXIS, rotation: quantity('1').optional() })
+  .superRefine((c, k) => { for (const message of orientationIssues(c)) k.addIssue({ code: 'custom', message }); })
+  .meta({ description: 'Material solved with its stiffness tensor (C or compliance, from the library or the model) and its orientation: two of x, y, z = crystal direction along that model axis, e.g. x: [1, 1, 0], z: [0, 0, 1]; or cut (model y) and propagation (model z). rotation = counter-clockwise turn of the model axes about z (angle with unit)' })).min(1);
+
 export const L4_REGISTRATIONS: Registration[] = [
+  { kind: 'bc', type: 'roller', ...own, for: ['elastic'], select: ['bnd'], description: 'Zero displacement along the normal of a flat boundary (symmetry plane), or along a given direction',
+    settings: z.strictObject({ normal: vector('1').optional().meta({ description: 'direction to hold, e.g. [1, 1, 0]; needed on a curved boundary, else the normal of the boundary' }) }) },
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0',
     settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
   { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study); axisym = axisymmetric (r, z), azimuthal order 0',
-    settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional() }),
+    settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional(), crystals: ORIENTATIONS.optional(),
+      reactions: z.boolean().optional().meta({ description: 'also return the force of every support on the solid (R<x|y|z>_<condition>), their sum (R<x|y|z>_total) and the applied load (load_<x|y|z>); 2D: per metre, or in N when thickness is given; axisymmetric: axial force on the full circle' }) }),
     check: (n, ctx) => {
       const model = (n.settings as { model?: string } | undefined)?.model;
       const want = ctx.space === '3d' ? ['3d'] : ctx.space === '2d-axisym' ? ['axisym'] : ['plane-stress', 'plane-strain'];
@@ -76,7 +86,7 @@ export const L4_REGISTRATIONS: Registration[] = [
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
   heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
   moisture: { fields: ['w', 'C'], scalars: ['mass', 'mass_full', 'w_max', 'w_min'] },
-  elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>'] },
+  elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },

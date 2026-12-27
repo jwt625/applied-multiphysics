@@ -19,7 +19,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Physics | Works now |
 |---|---|
 | Heat | steady and transient; convection and radiation; conductivity per direction and against temperature; heat carried by a given flow, first-order reaction; energy balance, rise times; 2D, axisymmetric, 3D |
-| Solid mechanics | linear elasticity and vibration modes; 2D, axisymmetric, 3D |
+| Solid mechanics | linear elasticity and vibration modes; stiffness by direction with crystal orientation; support forces; 2D, axisymmetric, 3D |
 | Electrostatics, currents | capacitance matrix, conduction, Joule heating |
 | Magnetic fields | planar and axisymmetric conductors and coils; inductance; eddy currents, resistance and inductance against frequency; superconductors by their penetration depth |
 | Moisture | uptake and drying with several materials, steady or in time; swelling into solid mechanics; 2D, axisymmetric, 3D |

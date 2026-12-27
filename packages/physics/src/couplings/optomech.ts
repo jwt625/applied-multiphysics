@@ -29,6 +29,7 @@ import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solu
 import { solveAxisymModes, nodalFields, unnamedWallsNote } from '../em-axisym/index.ts';
 import { materialTensor, solidBcsOf } from './twoway.ts';
 import { STIFFNESS_COMPONENTS } from '../coupled/tensors.ts';
+import { unreadElasticSettings } from '../elastic/crystal.ts';
 import { isoD } from '../coupled/assemble.ts';
 import { cubicT4, azimuthalAverage, axisymD, type T4 } from '../optomech/tensors.ts';
 import {
@@ -74,6 +75,8 @@ export function optomechReadiness(spec: Spec, node: CouplingNode): string[] {
     const el = physicsNode(spec, node.from), op = physicsNode(spec, node.to);
     if (!(spec.geometry as { axisym?: boolean }).axisym) out.push('optomechanical: needs an axisymmetric geometry (emw-axisym); 3D is not implemented');
     for (const b of el.bcs ?? []) if (!['fixed', 'roller', 'free'].includes(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in an optomechanical run (fixed, roller, free)`);
+    out.push(...unreadElasticSettings(el, 'an optomechanical run', 'the run uses the stiffness tensor of the material with its z axis along the rotation axis'));
+    for (const b of el.bcs ?? []) if (b.type === 'roller' && (b.settings as { normal?: unknown } | undefined)?.normal !== undefined) out.push(`${node.from}: a direction (normal) of the roller '${b.id}' is not supported in an optomechanical run`);
     for (const b of op.bcs ?? []) if (b.type !== 'pec') out.push(`${node.to}: condition '${b.type}' not supported (pec; other boundaries are PMC)`);
     const az = ((op as { settings?: { azimuthal?: number[] } }).settings ?? {}).azimuthal;
     if (!az?.length) out.push(`${node.to}: settings.azimuthal (list of azimuthal orders m) is required`);

@@ -9,6 +9,7 @@ import type { Mesh } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { cellPattern, cellOrder, facetTable, type Csr } from '../common/scalar.ts';
 import { facetJac, gatherX } from '../common/lagrange.ts';
+import { buildFrames, rollerDirection, type NodeFrames } from './frames.ts';
 
 export type SolidModel = 'plane-stress' | 'plane-strain' | '3d' | 'axisym';
 
@@ -208,32 +209,29 @@ export function bcNodes(m: Mesh, select: readonly string[]): Int32Array {
 
 export type SolidBc =
   | { type: 'fixed'; select: string[] }
-  | { type: 'roller'; select: string[] }
-  | { type: 'displacement'; select: string[]; component: number; value: number }
+  | { type: 'roller'; select: string[]; normal?: number[] }
+  | { type: 'displacement'; select: string[]; component: number; value: number | ((x: Float64Array) => number) }
   | { type: 'traction'; select: string[]; t: number[] | ((x: Float64Array, n: Float64Array) => number[]) }
   | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number) };
 
 /**
  * Constrained displacement components (flags + values over node * dim + c) from fixed / roller / displacement
- * conditions; a roller fixes the component along the boundary normal, which must be a coordinate axis. Axisym:
- * nodes on r = 0 get u_r = 0.
+ * conditions; a roller fixes the component along the boundary normal, or along its `normal`. A direction that is not a
+ * coordinate axis gives node frames (frames.ts): the caller passes `frames` to receive them and turns its unknowns;
+ * without it such a roller is an error. Axisym: nodes on r = 0 get u_r = 0.
  */
-export function solidConstraints(m: Mesh, model: SolidModel, bcs: readonly { type: string; select: string[]; component?: number; value?: number }[]): { fixed: Uint8Array; value: Float64Array } {
+export function solidConstraints(m: Mesh, model: SolidModel, bcs: readonly { type: string; select: string[]; component?: number; value?: number | ((x: Float64Array) => number); normal?: number[] }[], frames?: NodeFrames): { fixed: Uint8Array; value: Float64Array } {
   const dim = m.dim, nn = nNodes(m), fixed = new Uint8Array(nn * dim), value = new Float64Array(nn * dim);
+  const oblique: Array<{ select: string[]; n: number[] }> = [];
   for (const b of bcs) {
     if (b.type === 'fixed') for (const v of bcNodes(m, b.select)) for (let d = 0; d < dim; d++) fixed[dim * v + d] = 1;
-    else if (b.type === 'displacement') for (const v of bcNodes(m, b.select)) { fixed[dim * v + b.component!] = 1; value[dim * v + b.component!] = b.value!; }
+    else if (b.type === 'displacement') for (const v of bcNodes(m, b.select)) { fixed[dim * v + b.component!] = 1; value[dim * v + b.component!] = typeof b.value === 'function' ? b.value(m.nodes.subarray(dim * v, dim * v + dim)) : b.value!; }
     else if (b.type === 'roller') {
       if (b.select.some((x) => x.startsWith('pnt:'))) throw new Error(`elastic: roller on ${b.select.join(', ')}: a point has no normal; use a displacement condition with the components to fix`);
-      const ns = facetNodes(m, facetsOn(m, b.select));
-      let span = 0;
-      const lo = new Float64Array(dim).fill(Infinity), hi = new Float64Array(dim).fill(-Infinity);
-      for (const v of ns) for (let d = 0; d < dim; d++) { const x = m.nodes[dim * v + d]!; lo[d] = Math.min(lo[d]!, x); hi[d] = Math.max(hi[d]!, x); }
-      for (let d = 0; d < dim; d++) span = Math.max(span, hi[d]! - lo[d]!);
-      let axis = -1;
-      for (let d = 0; d < dim; d++) if (hi[d]! - lo[d]! <= 1e-12 * span) axis = d;
-      if (axis < 0) throw new Error(`elastic: roller on ${b.select.join(', ')} needs a boundary normal to a coordinate axis; opposite or perpendicular sides each need their own roller condition`);
-      for (const v of ns) fixed[dim * v + axis] = 1;
+      const dir = rollerDirection(m, b.select, b.normal);
+      if ('axis' in dir) for (const v of facetNodes(m, facetsOn(m, b.select))) fixed[dim * v + dir.axis] = 1;
+      else if (frames) oblique.push({ select: b.select, n: dir.n });
+      else throw new Error(`elastic: roller on ${b.select.join(', ')} holds a direction that is not a coordinate axis; this coupled study takes only rollers along x, y or z`);
     }
   }
   if (model === 'axisym') {
@@ -241,6 +239,7 @@ export function solidConstraints(m: Mesh, model: SolidModel, bcs: readonly { typ
     for (let v = 0; v < nn; v++) rmax = Math.max(rmax, Math.abs(m.nodes[2 * v]!));
     for (let v = 0; v < nn; v++) if (Math.abs(m.nodes[2 * v]!) <= 1e-12 * rmax) { fixed[2 * v] = 1; value[2 * v] = 0; }
   }
+  if (oblique.length) for (const [v, Q] of buildFrames(m, oblique, fixed, value)) frames!.set(v, Q);
   return { fixed, value };
 }
 

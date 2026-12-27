@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emwAxisymModule, prepareRun, runStudy, solveElectrostatics } from '../src/index.ts';
+import { refuseUnusedStiffness } from '../src/elastic/index.ts';
 import { unnamedWallsNote } from '../src/em-axisym/index.ts';
 import { eigenCheckNote, rigidModeResiduals } from '../src/common/eigen.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
@@ -130,10 +131,12 @@ test('free plate: three 0 Hz modes, the note and detail give the residual of the
   assert.ok(notesOf(s).some((x) => /1 load condition\(s\) have no effect on the eigenfrequencies/.test(x)));
 });
 
-test('an override stiffness tensor that isotropic elasticity would ignore is an error', async () => {
+test('an override stiffness tensor is solved, and stops where the study would ignore it', async () => {
   const C = { symmetry: 'cubic', unit: 'GPa', components: { C11: 166, C12: 64, C44: 80 } };
   const ctx = await prepareRun({ spec: plate({ override: { C } }), library: null } as Any);
-  await assert.rejects(runStudy(ctx), /overrides the stiffness tensor C.*would ignore it/);
+  const s: Any = await runStudy(ctx);   // DevLog-072: elasticity takes the tensor, and says that E and nu are not used
+  assert.ok(notesOf(s).some((x) => /E and nu of the model are not used/.test(x)));
+  assert.throws(() => refuseUnusedStiffness(ctx), /overrides the stiffness tensor C.*would ignore it/);   // acoustic-structure
 });
 
 test('messages: tensor where a scalar is needed; two opposite sides in one roller condition', async () => {

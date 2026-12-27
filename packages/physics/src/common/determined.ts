@@ -56,9 +56,10 @@ export function requireHeld(m: Mesh, mask: ArrayLike<number>, held: ArrayLike<nu
 
 /**
  * Every connected solid body must be held against all rigid motions: translations and rotations (axisymmetric: the shift
- * along the axis). `fixed[dim * v + d]` marks displacement components that are given.
+ * along the axis). `fixed[dim * v + d]` marks displacement components that are given; at a node in `frames` component d is
+ * the one along column d of its frame.
  */
-export function requireSupports(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<number>, who: string): void {
+export function requireSupports(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<number>, who: string, frames?: Frames): void {
   const dim = m.dim, axi = !!m.axisym, B = bodiesOf(m, mask), nr = axi ? 1 : dim === 3 ? 6 : 3;
   // per body: centre and size, so that rotations and translations count alike; then an orthonormal basis of the motions
   // that the given components stop, complete when it has nr vectors
@@ -71,20 +72,29 @@ export function requireSupports(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLi
     for (let d = 0; d < dim; d++) x[d] = (m.nodes[dim * v + d]! - (lo[dim * b + d]! + hi[dim * b + d]!) / 2) / (L || 1);
     for (let d = 0; d < dim; d++) {
       if (!fixed[dim * v + d]) continue;
-      const row = axi ? [d === 1 ? 1 : 0] : motionRow(dim, x, d);
+      const row = axi ? [frames?.get(v)?.[2 + d] ?? (d === 1 ? 1 : 0)] : motionRow(dim, x, d, frames?.get(v));
       for (const q of basis[b]!) { let s = 0; for (let i = 0; i < nr; i++) s += q[i]! * row[i]!; for (let i = 0; i < nr; i++) row[i] = row[i]! - s * q[i]!; }
       const len = Math.hypot(...row);
       if (len > 1e-6) basis[b]!.push(row.map((r) => r / len));
     }
   }
   const bad = [...basis.keys()].filter((b) => basis[b]!.length < nr);
-  if (!bad.length) { if (!axi) requireNoHinge(m, mask, fixed, B, lo, hi, who); return; }
+  if (!bad.length) { if (!axi) requireNoHinge(m, mask, fixed, B, lo, hi, who, frames); return; }
   const free = nr - basis[bad[0]!]!.length, held = nr - free;
   throw new Error(`${who}: the solid${where(B, bad)} can still move as a rigid body (${axi ? 'nothing holds it along the axis' : held ? `${free} of ${nr} rigid motions are free` : 'nothing holds it'}), so a stationary study has no unique displacement. Add a support: fixed, roller, or a displacement condition on a few points`);
 }
 
-/** Component d of each rigid motion (translations, then rotations) at the point x. */
-const motionRow = (dim: number, x: number[], d: number): number[] => (dim === 2
+/** Local directions at a node: dim x dim, column = direction. */
+type Frames = ReadonlyMap<number, Float64Array>;
+
+/** Component d (or along column d of Q) of each rigid motion (translations, then rotations) at the point x. */
+const motionRow = (dim: number, x: number[], d: number, Q?: Float64Array): number[] => {
+  if (!Q) return axisRow(dim, x, d);
+  const out = new Array<number>(dim === 3 ? 6 : 3).fill(0);
+  for (let c = 0; c < dim; c++) axisRow(dim, x, c).forEach((t, i) => { out[i]! += Q[dim * c + d]! * t; });
+  return out;
+};
+const axisRow = (dim: number, x: number[], d: number): number[] => (dim === 2
   ? [d === 0 ? 1 : 0, d === 1 ? 1 : 0, d === 0 ? -x[1]! : x[0]!]
   : [d === 0 ? 1 : 0, d === 1 ? 1 : 0, d === 2 ? 1 : 0, [0, -x[2]!, x[1]!][d]!, [x[2]!, 0, -x[0]!][d]!, [-x[1]!, x[0]!, 0][d]!]);
 
@@ -95,7 +105,7 @@ const TET = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]], HEX = [[0, 1, 2, 3], [
  * through whole sides; the unknowns are the rigid motions of each part, the rows the given components and the equal
  * displacement of shared nodes.
  */
-function requireNoHinge(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<number>, B: Bodies, lo: Float64Array, hi: Float64Array, who: string): void {
+function requireNoHinge(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<number>, B: Bodies, lo: Float64Array, hi: Float64Array, who: string, frames?: Frames): void {
   const dim = m.dim, k = NPC[m.cells.type], conn = m.cells.conn, nc = nCells(m), n = B.ofNode.length, nr = dim === 3 ? 6 : 3;
   const sides = dim === 3 ? (m.cells.type.startsWith('hex') ? HEX : TET) : m.cells.type.startsWith('quad') ? [[0, 1], [1, 2], [2, 3], [3, 0]] : [[0, 1], [1, 2], [2, 0]];
   const up = Int32Array.from({ length: nc }, (_, c) => c), root = (c: number): number => { while (up[c] !== c) { up[c] = up[up[c]!]!; c = up[c]!; } return c; };
@@ -126,15 +136,15 @@ function requireNoHinge(m: Mesh, mask: ArrayLike<number>, fixed: ArrayLike<numbe
     const mine = body.flatMap((q, p) => (q === b ? [p] : [])), N = nr * mine.length; if (mine.length < 2) continue;
     const at = new Map(mine.map((p, i) => [p, nr * i])), basis: Float64Array[] = [];
     let L = 0; for (let d = 0; d < dim; d++) L = Math.max(L, hi[dim * b + d]! - lo[dim * b + d]!);
-    const add = (v: number, d: number, p: number, q: number): void => {
+    const add = (v: number, d: number, p: number, q: number, Q?: Float64Array): void => {
       if (basis.length === N) return;
       const x = [0, 0, 0], row = new Float64Array(N); for (let e = 0; e < dim; e++) x[e] = (m.nodes[dim * v + e]! - (lo[dim * b + e]! + hi[dim * b + e]!) / 2) / (L || 1);
-      motionRow(dim, x, d).forEach((r, i) => { row[at.get(p)! + i] = r; if (q >= 0) row[at.get(q)! + i] = -r; });
+      motionRow(dim, x, d, Q).forEach((r, i) => { row[at.get(p)! + i] = r; if (q >= 0) row[at.get(q)! + i] = -r; });
       for (const u of basis) { let t = 0; for (let i = 0; i < N; i++) t += u[i]! * row[i]!; if (t) for (let i = 0; i < N; i++) row[i] = row[i]! - t * u[i]!; }
       const len = Math.hypot(...row); if (len > 1e-6) basis.push(row.map((r) => r / len));
     };
     for (const [v, p, q] of links) if (at.has(p)) for (let d = 0; d < dim; d++) add(v, d, p, q);
-    for (let v = 0; v < n; v++) if (B.ofNode[v] === b) for (let d = 0; d < dim; d++) if (fixed[dim * v + d]) add(v, d, first[v]!, -1);
+    for (let v = 0; v < n; v++) if (B.ofNode[v] === b) for (let d = 0; d < dim; d++) if (fixed[dim * v + d]) add(v, d, first[v]!, -1, frames?.get(v));
     if (basis.length < N) throw new Error(`${who}: ${mine.length} parts of the solid${where(B, [b])} touch only at a point${dim === 3 ? ' or along an edge' : ''} and can turn about it, so a stationary study has no unique displacement. Join them over a side, or support each part`);
   }
 }

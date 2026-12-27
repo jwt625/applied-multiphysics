@@ -11,10 +11,14 @@
 //     e = [[0, 0, 0, 0, e15, -e22], [-e22, e22, 0, e15, 0, 0], [e31, e31, e33, 0, 0, 0]]
 //   tetragonal-4mm: as 6mm with an independent C66 (C11 C12 C13 C33 C44 C66; e15 e31 e33), e.g. for data sets that
 //     list C66 apart from (C11 - C12) / 2;
-//   cubic: C11 C12 C44; isotropic: from E, nu.
+//   cubic: C11 C12 C44; orthotropic: nine constants (mirror planes = coordinate planes); isotropic: from E, nu.
 // Rotation: R (3x3) maps crystal-frame components to model-frame components (columns of R = crystal axes in the
 // model frame); c'_ijkl = R_ia R_jb R_kc R_ld c_abcd, e'_ijk = R_ia R_jb R_kc e_abc, eps'_ij = R_ia R_jb eps_ab.
 // Euler angles ZXZ: R = Rz(phi) Rx(theta) Rz(psi).
+
+import { resolveQuantity } from '@amp/spec';
+import type { RunContext, Spec } from '@amp/spec/types';
+import { specScope } from '../common/ctx.ts';
 
 export type Mat = number[][];
 
@@ -23,6 +27,11 @@ export const STIFFNESS_COMPONENTS: Record<string, readonly string[]> = {
   'tetragonal-4mm': ['C11', 'C12', 'C13', 'C33', 'C44', 'C66'],
   'trigonal-3m': ['C11', 'C12', 'C13', 'C14', 'C33', 'C44'],
   cubic: ['C11', 'C12', 'C44'],
+  orthotropic: ['C11', 'C22', 'C33', 'C12', 'C13', 'C23', 'C44', 'C55', 'C66'],
+};
+/** Compliance S = C^-1 (Voigt, engineering shear): S11 = 1 / E1, S12 = -nu12 / E1, S44 = 1 / G23, S55 = 1 / G13, S66 = 1 / G12. */
+export const COMPLIANCE_COMPONENTS: Record<string, readonly string[]> = {
+  orthotropic: ['S11', 'S22', 'S33', 'S12', 'S13', 'S23', 'S44', 'S55', 'S66'],
 };
 export const PIEZO_COMPONENTS: Record<string, readonly string[]> = {
   'hexagonal-6mm': ['e15', 'e31', 'e33'],
@@ -53,6 +62,10 @@ export function stiffnessMatrix(sym: string, c: Record<string, number>): Mat {
   if (sym === 'cubic') {
     const [a, b, f] = ['C11', 'C12', 'C44'].map((k) => get(c, k)) as [number, number, number];
     return [[a, b, b, 0, 0, 0], [b, a, b, 0, 0, 0], [b, b, a, 0, 0, 0], [0, 0, 0, f, 0, 0], [0, 0, 0, 0, f, 0], [0, 0, 0, 0, 0, f]];
+  }
+  if (sym === 'orthotropic') {
+    const [a, b, z, d, e, f, g, h, i] = STIFFNESS_COMPONENTS.orthotropic!.map((k) => get(c, k)) as [number, number, number, number, number, number, number, number, number];
+    return [[a, d, e, 0, 0, 0], [d, b, f, 0, 0, 0], [e, f, z, 0, 0, 0], [0, 0, 0, g, 0, 0], [0, 0, 0, 0, h, 0], [0, 0, 0, 0, 0, i]];
   }
   throw new Error(`stiffness symmetry '${sym}' not supported (${Object.keys(STIFFNESS_COMPONENTS).join(', ')})`);
 }
@@ -117,4 +130,33 @@ export function rotatePiezo(e: Mat, R: Mat): Mat {
 
 export function rotate2(A: Mat, R: Mat): Mat {
   return mul(mul(R, A), R[0]!.map((_, j) => R.map((row) => row[j]!)));
+}
+
+// ------------------------------------------------------------------------------------------------ spec materials
+
+type Tensor = { sym: string; c: Record<string, number> };
+
+/** Tensor property of a material: override tensor object, else flattened '<prop>.<component>' keys of ctx.materials. */
+export function materialTensor(spec: Spec, materials: RunContext['materials'], matId: string, prop: string, comps: Record<string, readonly string[]>): Tensor | null {
+  const mat = (spec.materials ?? []).find((m) => m.id === matId);
+  const ov = ((mat as { override?: Record<string, unknown> } | undefined)?.override ?? {})[prop] as { symmetry?: string; unit?: string; components?: Record<string, unknown> } | undefined;
+  if (ov && typeof ov === 'object' && typeof ov.symmetry === 'string' && ov.components) {
+    const scope = specScope(spec), c: Record<string, number> = {};
+    for (const [k, v] of Object.entries(ov.components)) {
+      const r = resolveQuantity(typeof v === 'number' ? (ov.unit ? { value: v, unit: ov.unit } : v) : v, scope);
+      if (r.na) throw new Error(`materials.${matId}.override.${prop}.${k} is N/A`);
+      c[k] = r.si;
+    }
+    return { sym: ov.symmetry, c };
+  }
+  const rec = materials[matId] ?? {};
+  // flattened keys carry no symmetry: it is inferred from the exact component key set (audit FE item 7), e.g. stiffness
+  // with C14 -> trigonal-3m, with C66 -> tetragonal-4mm, both or neither of a 6-key set -> error. Symmetries with the
+  // same key set (piezo e15, e31, e33: hexagonal-6mm and tetragonal-4mm) have the same tensor form in coupled/tensors.ts.
+  const pre = `${prop}.`;
+  const keys = new Set(Object.keys(rec).filter((k) => k.startsWith(pre) && typeof rec[k] === 'number').map((k) => k.slice(pre.length)));
+  if (!keys.size) return null;
+  const hit = Object.entries(comps).find(([, names]) => names.length === keys.size && names.every((n) => keys.has(n)));
+  if (!hit) throw new Error(`material '${matId}': ${prop} components {${[...keys].sort().join(', ')}} match no supported symmetry exactly (${Object.entries(comps).map(([sy, n]) => `${sy}: ${n.join(' ')}`).join('; ')}); the symmetry is ambiguous, give ${prop} as a tensor override {symmetry, components}`);
+  return { sym: hit[0], c: Object.fromEntries(hit[1].map((n) => [n, rec[`${pre}${n}`]!])) };
 }
