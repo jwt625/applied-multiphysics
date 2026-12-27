@@ -1,0 +1,64 @@
+schema: amp-repro/0
+id: sabatier2024
+title: Low-frequency inductance of two octagonal four-turn spiral inductors, turns as rings
+citation: 'Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024)'
+doi: 10.70675/dd496556za397z40f3z9866zcb5b7da001dd
+blind: DevLog/research/paper-pool/runs/blind/sabatier2024-spiral-inductors-65nm.yaml
+model: sims/octagon-spiral-rings.yaml
+params: {tm: 3, kring: 1.027, Rb: 5}
+mesh: {levels: [1, 0.5, 0.25], limit_pct: 0.1, converge: [L_LA, L_LB]}
+targets:
+  - id: L_LA
+    label: Inductance of LA (515-1)
+    unit: nH
+    params: {w: 8.5, s: 8.5, di: 163}
+    extract: &sum
+      kind: expr
+      expr: 'a + b + c + d + 2*(ab + ac + ad + bc + bd + cd)'
+      terms: {a: {kind: scalar, name: L_r1_r1}, b: {kind: scalar, name: L_r2_r2}, c: {kind: scalar, name: L_r3_r3}, d: {kind: scalar, name: L_r4_r4}, ab: {kind: scalar, name: L_r1_r2}, ac: {kind: scalar, name: L_r1_r3}, ad: {kind: scalar, name: L_r1_r4}, bc: {kind: scalar, name: L_r2_r3}, bd: {kind: scalar, name: L_r2_r4}, cd: {kind: scalar, name: L_r3_r4}}
+    key: {target: 0}
+    limit: {rel: 0.10}
+    simple: &wheeler '2.25*1.25663706212e-6[H/m]*16*(di + 4*w + 3*s)/(1 + 3.55*(4*w + 3*s)/(di + 4*w + 3*s))'
+  - id: L_LB
+    label: Inductance of LB (718-1)
+    unit: nH
+    params: {w: 12, s: 12, di: 63}
+    extract: *sum
+    key: {target: 1}
+    limit: {rel: 0.15}
+    simple: *wheeler
+  - {id: LA_ring1, label: 'LA, self inductance of turn 1 (innermost)', unit: nH, params: {w: 8.5, s: 8.5, di: 163}, extract: {kind: scalar, name: L_r1_r1}}
+  - {id: LA_ring2, label: 'LA, self inductance of turn 2', unit: nH, params: {w: 8.5, s: 8.5, di: 163}, extract: {kind: scalar, name: L_r2_r2}}
+  - {id: LA_ring3, label: 'LA, self inductance of turn 3', unit: nH, params: {w: 8.5, s: 8.5, di: 163}, extract: {kind: scalar, name: L_r3_r3}}
+  - {id: LA_ring4, label: 'LA, self inductance of turn 4 (outermost)', unit: nH, params: {w: 8.5, s: 8.5, di: 163}, extract: {kind: scalar, name: L_r4_r4}}
+  - {id: LB_ring1, label: 'LB, self inductance of turn 1 (innermost)', unit: nH, params: {w: 12, s: 12, di: 63}, extract: {kind: scalar, name: L_r1_r1}}
+  - {id: LB_ring2, label: 'LB, self inductance of turn 2', unit: nH, params: {w: 12, s: 12, di: 63}, extract: {kind: scalar, name: L_r2_r2}}
+  - {id: LB_ring3, label: 'LB, self inductance of turn 3', unit: nH, params: {w: 12, s: 12, di: 63}, extract: {kind: scalar, name: L_r3_r3}}
+  - {id: LB_ring4, label: 'LB, self inductance of turn 4 (outermost)', unit: nH, params: {w: 12, s: 12, di: 63}, extract: {kind: scalar, name: L_r4_r4}}
+known:
+  - id: one thin ring, square section 1 um, radius 100 um, textbook formula
+    unit: nH
+    params: {w: 1, tm: 1, s: 9, di: 199, kring: 1}
+    extract: {kind: scalar, name: L_r1_r1}
+    exact: '1.25663706212e-6[H/m]*r1*(log(8*r1/(0.447049*w)) - 2)'
+    limit: {rel: 0.002}
+  - id: four rings of another size in series, filament formula of Maxwell averaged over the sections
+    unit: nH
+    params: {w: 6, s: 4, di: 100, tm: 2, kring: 1}
+    extract: *sum
+    exact: 2.9400398
+    limit: {rel: 0.002}
+vary:
+  targets: [L_LA, L_LB]
+  level: 0.5
+  changes:
+    - {param: tm, values: [2.7, 5]}
+    - {param: kring, values: [1.0, 1.055]}
+    - {param: Rb, values: [2.5, 10]}
+simple_formula: 'Modified Wheeler formula for an octagonal planar spiral, 2.25 mu0 n^2 d_avg/(1 + 3.55 rho), n = 4, d_avg and rho from the inner and outer diameter (Mohan et al., IEEE J. Solid-State Circuits 34, 1419 (1999)). It has no metal thickness.'
+assumptions:
+  - Metal 3 um thick in total; the thesis gives no thickness.
+  - Each octagonal turn is a ring of equal area; the track width is not scaled.
+  - Uniform current density, no feed line, underpass, metal fill or plate, nothing magnetic.
+  - The exact value of the second known answer was computed with an independent script (elliptic integrals averaged over the sections, one coil size that is not in the thesis).
+  - No published value of this thesis was remembered before the first solve.

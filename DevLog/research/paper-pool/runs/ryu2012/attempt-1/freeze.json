@@ -1,0 +1,60 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:14:38-08:00",
+ "setup": "DevLog/research/paper-pool/runs/ryu2012/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/ryu2012/setup.yaml": "40a4b9a9ce44d70c538f59e5ee305bed79061677e01e2b692582d9672588704a",
+  "DevLog/research/paper-pool/runs/blind/ryu2012-tsv-raman.yaml": "a31423f2192e6b69de07b24e251cd3ba659eb839d6928781d666063743e9d218",
+  "sims/copper-via-array-surface-stress.yaml": "d1c0ebffd78d0e88a00a3d708ceb22c2360a13f34eed1a7ef3460fec04947ce6"
+ },
+ "limits": {
+  "span_1": {
+   "limit": {
+    "abs": 15
+   },
+   "gated": true
+  },
+  "span_2": {
+   "limit": {
+    "abs": 15
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "53df2a273cde6fa8567828ee4dfef52a984eb372731988494ac825e4043f51ea",
+ "mesh_limit_pct": 2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "one material throughout, held at the sides, free top: even stress",
+   "unit": "MPa",
+   "exact": 263.25000000000006,
+   "simulated": 263.25000000040814,
+   "error_pct": 1.5500933869816436e-10,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "via through the whole height between smooth plates, same stiffness everywhere: even stress sum in the silicon (Goodier potential of a periodic array)",
+   "unit": "MPa",
+   "exact": 63.95863168689732,
+   "simulated": 63.68658022915495,
+   "error_pct": -0.4253553438637758,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

@@ -1,0 +1,129 @@
+# Written from the blind file only. The model is linear: unit loads on beam 1 (load case A) and beam 2 (load case B) give a 2 x 2 compliance; its
+# inverse gives the loads for the prescribed end displacements D1 = 0.375 mm, D2 = 0.30 mm. The engine reports no reaction forces, so this
+# replaces the reaction at a prescribed point. D is read at mid-height of the end face, the slide at the inner silicon faces at x = 0.
+schema: amp-repro/0
+id: yang2021
+title: Stiffness of a cracked silicon/epoxy joint in opening and shear
+citation: T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022)
+doi: 10.1016/j.ijsolstr.2021.111129
+blind: DevLog/research/paper-pool/runs/blind/yang2021-silicon-epoxy-dcb-stiffness.yaml
+model: sims/bonded-beams-opening-shear.yaml
+mesh:
+  levels: [1, 0.5, 0.25]
+  limit_pct: 0.5
+  converge: [shear_stiffness, opening_stiffness, load1, load2]
+targets:
+  - {id: D1As, label: 'D1 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}}
+  - {id: D2As, label: 'D2 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}}
+  - {id: U1As, label: 'U1 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 4e-05]}}
+  - {id: U2As, label: 'U2 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 0.0]}}
+  - {id: M1As, label: 'M1 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00054]}}
+  - {id: M2As, label: 'M2 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, -0.0005]}}
+  - {id: T1As, label: 'T1 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00104]}}
+  - {id: T2As, label: 'T2 for a unit load on beam 1, plane stress', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, -0.001]}}
+  - {id: D1Bs, label: 'D1 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}}
+  - {id: D2Bs, label: 'D2 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}}
+  - {id: U1Bs, label: 'U1 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 4e-05]}}
+  - {id: U2Bs, label: 'U2 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 0.0]}}
+  - {id: M1Bs, label: 'M1 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00054]}}
+  - {id: M2Bs, label: 'M2 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, -0.0005]}}
+  - {id: T1Bs, label: 'T1 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00104]}}
+  - {id: T2Bs, label: 'T2 for a unit load on beam 2, plane stress', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-stress}, extract: {kind: probe, field: u, component: 0, point: [0, -0.001]}}
+  - {id: D1Ae, label: 'D1 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}}
+  - {id: D2Ae, label: 'D2 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}}
+  - {id: U1Ae, label: 'U1 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 4e-05]}}
+  - {id: U2Ae, label: 'U2 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 0.0]}}
+  - {id: M1Ae, label: 'M1 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00054]}}
+  - {id: M2Ae, label: 'M2 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, -0.0005]}}
+  - {id: T1Ae, label: 'T1 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00104]}}
+  - {id: T2Ae, label: 'T2 for a unit load on beam 1, plane strain', unit: um, params: {P1: 1, P2: 0}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, -0.001]}}
+  - {id: D1Be, label: 'D1 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}}
+  - {id: D2Be, label: 'D2 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 1, point: [0, -0.0005]}}
+  - {id: U1Be, label: 'U1 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 4e-05]}}
+  - {id: U2Be, label: 'U2 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 0.0]}}
+  - {id: M1Be, label: 'M1 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00054]}}
+  - {id: M2Be, label: 'M2 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, -0.0005]}}
+  - {id: T1Be, label: 'T1 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, 0.00104]}}
+  - {id: T2Be, label: 'T2 for a unit load on beam 2, plane strain', unit: um, params: {P1: 0, P2: 1}, set: {physics.solid.settings.model: plane-strain}, extract: {kind: probe, field: u, component: 0, point: [0, -0.001]}}
+  - id: shear_stiffness
+    label: 'Shear stiffness: (P1 + P2) over the slide of the inner silicon faces at the loaded end'
+    unit: N/mm
+    extract: {kind: combine, expr: '(((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As)) + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As)))*1[N]/((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U2As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U2Bs) - (((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U1As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U1Bs))) + ((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae)) + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae)))*1[N]/((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U2Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U2Be) - (((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U1Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U1Be))))/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs, U1Ae: U1Ae, U1As: U1As, U1Be: U1Be, U1Bs: U1Bs, U2Ae: U2Ae, U2As: U2As, U2Be: U2Be, U2Bs: U2Bs}}
+    key: {target: 0}
+    limit: {rel: 0.3}
+    simple: E_si*b*h^2/(3*a^2)
+  - id: opening_stiffness
+    label: 'Opening stiffness: (P1 - P2)/(D1 - D2)'
+    unit: N/mm
+    extract: {kind: combine, expr: '(((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As)) - ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As)))*1[N]/(0.375[mm] - 0.3[mm])) + ((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae)) - ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae)))*1[N]/(0.375[mm] - 0.3[mm])))/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs}}
+    key: {target: 1}
+    limit: {rel: 0.2}
+    simple: E_si*b*h^3/(4*a^3)
+  - id: load1
+    label: 'Load on beam 1 at D1 = 0.375 mm, D2 = 0.30 mm'
+    unit: N
+    extract: {kind: combine, expr: '(((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*1[N] + ((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*1[N])/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs}}
+  - id: load2
+    label: 'Load on beam 2 at D1 = 0.375 mm, D2 = 0.30 mm'
+    unit: N
+    extract: {kind: combine, expr: '(((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*1[N] + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*1[N])/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs}}
+  - id: rotation1
+    label: 'End rotation of beam 1 (radian), clockwise positive'
+    unit: '1'
+    extract: {kind: combine, expr: '((((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*T1As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*T1Bs) - (((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U1As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U1Bs))/1[mm]) + (((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*T1Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*T1Be) - (((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U1Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U1Be))/1[mm]))/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs, T1Ae: T1Ae, T1As: T1As, T1Be: T1Be, T1Bs: T1Bs, U1Ae: U1Ae, U1As: U1As, U1Be: U1Be, U1Bs: U1Bs}}
+  - id: rotation2
+    label: 'End rotation of beam 2 (radian), clockwise positive'
+    unit: '1'
+    extract: {kind: combine, expr: '((((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U2As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U2Bs) - (((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*T2As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*T2Bs))/1[mm]) + (((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U2Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*U2Be) - (((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*T2Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*T2Be))/1[mm]))/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs, T2Ae: T2Ae, T2As: T2As, T2Be: T2Be, T2Bs: T2Bs, U2Ae: U2Ae, U2As: U2As, U2Be: U2Be, U2Bs: U2Bs}}
+  - id: shear_stiffness_mid
+    label: 'Shear stiffness with the slide taken at mid-thickness of the beams'
+    unit: N/mm
+    extract: {kind: combine, expr: '(((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As)) + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As)))*1[N]/((((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*M2As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*M2Bs) - (((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*M1As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*M1Bs))) + ((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae)) + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae)))*1[N]/((((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*M2Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*M2Be) - (((D2Be*0.375[mm] - D1Be*0.3[mm])/(D1Ae*D2Be - D1Be*D2Ae))*M1Ae + ((D1Ae*0.3[mm] - D2Ae*0.375[mm])/(D1Ae*D2Be - D1Be*D2Ae))*M1Be))))/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs, M1Ae: M1Ae, M1As: M1As, M1Be: M1Be, M1Bs: M1Bs, M2Ae: M2Ae, M2As: M2As, M2Be: M2Be, M2Bs: M2Bs}}
+  - id: opening_stiffness_even
+    label: 'Opening stiffness for equal and opposite end displacements'
+    unit: N/mm
+    extract: {kind: combine, expr: '(((((D2Bs*1[mm] - D1Bs*-1[mm])/(D1As*D2Bs - D1Bs*D2As)) - ((D1As*-1[mm] - D2As*1[mm])/(D1As*D2Bs - D1Bs*D2As)))*1[N]/2[mm]) + ((((D2Be*1[mm] - D1Be*-1[mm])/(D1Ae*D2Be - D1Be*D2Ae)) - ((D1Ae*-1[mm] - D2Ae*1[mm])/(D1Ae*D2Be - D1Be*D2Ae)))*1[N]/2[mm]))/2', targets: {D1Ae: D1Ae, D1As: D1As, D1Be: D1Be, D1Bs: D1Bs, D2Ae: D2Ae, D2As: D2As, D2Be: D2Be, D2Bs: D2Bs}}
+  - {id: slide_combined, label: 'Slide at D1 = 0.375 mm, D2 = 0.30 mm from the unit loads, plane stress', unit: um, extract: {kind: combine, expr: '(((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U2As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U2Bs) - (((D2Bs*0.375[mm] - D1Bs*0.3[mm])/(D1As*D2Bs - D1Bs*D2As))*U1As + ((D1As*0.3[mm] - D2As*0.375[mm])/(D1As*D2Bs - D1Bs*D2As))*U1Bs)', targets: {D1As: D1As, D1Bs: D1Bs, D2As: D2As, D2Bs: D2Bs, U1As: U1As, U1Bs: U1Bs, U2As: U2As, U2Bs: U2Bs}}}
+  - id: slide_direct
+    label: 'The same slide with the displacements prescribed on the whole end faces, plane stress'
+    unit: um
+    set:
+      physics.solid.bcs.load1: {id: load1, type: displacement, select: ['bnd:upper.left'], settings: {uy: 0.375 mm}}
+      physics.solid.bcs.load2: {id: load2, type: displacement, select: ['bnd:lower.left'], settings: {uy: 0.3 mm}}
+    extract: {kind: expr, expr: u2 - u1, terms: {u1: {kind: probe, field: u, component: 0, point: [0, 0.00004]}, u2: {kind: probe, field: u, component: 0, point: [0, 0]}}}
+known:
+  - id: solid silicon cantilever without crack, plane stress (beam formula with shear)
+    unit: um
+    params: {a: 0.002, E_ep: 130, nu_ep: 0.22, P1: 1, P2: 1}
+    set: {physics.solid.settings.model: plane-stress}
+    level: 0.5
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00002]}
+    exact: 4*(P1 + P2)*L^3/(E_si*b*(2*h + t_ep)^3)*(1 + (12 + 11*nu_si)/20*((2*h + t_ep)/L)^2)
+    limit: {rel: 0.005}
+  - id: solid silicon cantilever without crack, plane strain (beam formula with shear)
+    unit: um
+    params: {a: 0.002, E_ep: 130, nu_ep: 0.22, P1: 1, P2: 1}
+    set: {physics.solid.settings.model: plane-strain}
+    level: 0.5
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00002]}
+    exact: 4*(P1 + P2)*L^3/(E_si/(1 - nu_si^2)*b*(2*h + t_ep)^3)*(1 + (12 + 11*nu_si/(1 - nu_si))/20*((2*h + t_ep)/L)^2)
+    limit: {rel: 0.005}
+  - id: upper beam alone, cracked up to the clamp, plane stress (beam formula with shear)
+    unit: um
+    params: {a: 38, P1: 1, P2: 0}
+    level: 0.5
+    extract: {kind: probe, field: u, component: 1, point: [0, 0.00054]}
+    exact: 4*P1*L^3/(E_si*b*h^3)*(1 + (12 + 11*nu_si)/20*(h/L)^2)
+    limit: {rel: 0.005}
+vary:
+  targets: [shear_stiffness, opening_stiffness, load1, load2]
+  level: 0.5
+  changes:
+    - {param: a, values: [11.5, 12.5]}
+    - {param: E_si, values: [169]}
+    - {param: slot, values: [0.002]}
+simple_formula: Beam theory with the bonded part rigid in shear and the arms clamped at the crack tip. Opening E b h^3/(4 a^3), shear E b h^2/(3 a^2).
+assumptions:
+  - Mean of plane stress and plane strain, crack 12.0 mm, silicon 130 GPa and 0.22, epoxy 2.4 GPa and 0.33, no contact, no loading tabs, ideal clamp
+  - Loads and rotations of the worked point are shown only; no key place is given for them
+  - No measured value of this paper was remembered

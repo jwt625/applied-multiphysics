@@ -1,0 +1,133 @@
+id: goppl2008-cpw-resonator-frequency
+engine:
+  readiness: now
+  missing:
+  - London penetration (small here, chunk4)
+  closest_sim: sims/cpw-sapphire.yaml
+  note: 2D electrostatics with and without dielectrics gives C', L' and the effective permittivity; frequency by f = c / (2 l sqrt(eps_eff)) outside the solver. By
+    code reading, not run.
+paper:
+  citation: M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for
+    circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008); read as arXiv:0807.4094v1
+  doi: 10.1063/1.3010859
+  access: open
+  licence: unknown (no licence statement on the arXiv copy)
+  pdf: local
+  pages_read: all text (8 pp.); p.2 and p.3 as images
+physics:
+- electrostatics
+couplings: []
+dimension: 2D
+study: parametric (resonator length)
+geometry:
+- name: centre conductor width w
+  value: 10
+  unit: um
+  kind: designed
+  locator: Sec. II, p.1
+- name: gap s
+  value: 6.6
+  unit: um
+  kind: designed
+  locator: Sec. II, p.1; made to within 0.1 um, p.2
+- name: aluminium thickness
+  value: 200
+  unit: nm
+  kind: measured
+  locator: p.2, +/-5 nm
+- name: thermal oxide thickness
+  value: 550
+  unit: nm
+  kind: measured
+  locator: p.2, +/-50 nm
+- name: substrate thickness
+  value: 500
+  unit: um
+  kind: measured
+  locator: p.2, +/-25 um
+- name: resonator length
+  value:
+  - 28.449
+  - 18.97
+  - 14.22
+  - 11.38
+  - 9.48
+  - 8.13
+  unit: mm
+  kind: designed
+  locator: Table I, p.3
+materials:
+- part: substrate
+  material: silicon, above 3000 ohm cm at room temperature
+  properties_given:
+    eps_r: 11.6, Sec. III, p.3 (their simulation input)
+  properties_needed:
+  - eps_r at 20 mK
+  in_repo: room temperature and 150-370 K only
+- part: oxide
+  material: thermal SiO2
+  properties_given:
+    eps_r: 3.78, Sec. III, p.3
+  properties_needed:
+  - eps_r at 20 mK
+  in_repo: room temperature only
+- part: metal
+  material: superconducting aluminium
+  properties_given:
+    penetration_depth: 43 nm, derived by the authors, p.4
+    Tc: 1.23 K, p.4
+  properties_needed: []
+  in_repo: perfect conductor assumed
+boundary_conditions:
+- where: centre conductor
+  type: terminal
+  value: 1
+  unit: V
+  source: assumed
+  locator: linear problem
+- where: both ground planes
+  type: ground
+  value: 0
+  unit: V
+  source: paper
+  locator: Fig. 1(b), p.2
+- where: outer box
+  type: zero charge
+  value: null
+  unit: null
+  source: assumed
+  locator: far from the gaps
+fitted_by_authors:
+- the authors fitted an effective permittivity to the measured frequencies; it is withheld and must not be an input
+targets:
+- quantity: fundamental resonance frequency
+  definition: Lorentzian fit of transmission, devices with 10 um gap couplers
+  unit: mm, GHz
+  basis: measured
+  conditions: 20 mK; the other three lengths are in Table I
+  locator: Table I, p.3
+  compute_at: all six lengths, mm
+- quantity: effective permittivity
+  definition: (c / 2 l f)^2 fitted over the six lengths
+  unit: '1'
+  basis: derived
+  conditions: 20 mK
+  locator: Sec. III, p.3
+  compute_at: withheld
+- quantity: effective permittivity
+  definition: authors' finite-element value
+  unit: '1'
+  basis: paper_sim
+  conditions: eps 11.6 and 3.78
+  locator: Sec. III, p.3
+  compute_at: withheld
+missing:
+- input: permittivities at 20 mK
+  assumption: 11.6 and 3.78 as the authors
+  range: silicon 11.45 to 11.7 (estimate)
+- input: kinetic inductance
+  assumption: neglected
+  range: 'authors: about two orders below the geometric inductance'
+- input: metal over-etch or trench
+  assumption: none (lift-off process)
+  range: N/A

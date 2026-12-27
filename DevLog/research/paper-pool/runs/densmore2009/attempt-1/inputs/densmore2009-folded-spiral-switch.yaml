@@ -1,0 +1,198 @@
+id: densmore2009-folded-spiral-switch
+paper:
+  citation: A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Compact and low power thermo-optic switch using folded
+    silicon waveguides, Opt. Express 17(13), 10457 (2009)
+  doi: 10.1364/OE.17.010457
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 10457-10464 (text), 10463 page image
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- heat conduction
+- waveguide modes
+couplings:
+- thermo-optic
+dimension: 2D
+study: stationary, and transient for the rise time
+geometry:
+- name: silicon wire
+  value: 0.45 wide x 0.26 thick
+  unit: um
+  kind: designed
+  locator: p.10459
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.10459
+- name: upper cladding
+  value: 1.5
+  unit: um
+  kind: designed
+  locator: p.10459
+- name: straight-device heater width
+  value: 10
+  unit: um
+  kind: designed
+  locator: p.10459
+- name: spiral heater
+  value: stripe 10 um, pitch 12 um, total length 1.355 mm
+  unit: N/A
+  kind: designed
+  locator: p.10459
+- name: spiral wire pitch and count
+  value: 2 um, 59 wires in the cross-section; one at the centre and 29 on each side, from 8 to 64 um off the centre, none between
+  unit: N/A
+  kind: designed; positions figure_read
+  locator: p.10460; positions from Fig. 3b (second reader)
+- name: radius of the active spiral
+  value: 65
+  unit: um
+  kind: designed
+  locator: Fig. 5 caption p.10463
+- name: active waveguide length
+  value: 6.3 for the densest spiral
+  unit: mm
+  kind: designed
+  locator: p.10459
+materials:
+- part: wires and substrate
+  material: silicon
+  properties_given: none used
+  properties_needed:
+  - k
+  - n
+  - dn/dT
+  in_repo: true
+- part: claddings
+  material: silicon dioxide
+  properties_given: N/A
+  properties_needed:
+  - k
+  - n
+  in_repo: true
+- part: heater
+  material: Cr/Au 20/60 nm
+  properties_given: about 80 ohm
+  properties_needed: []
+  in_repo: gold yes, chromium no; not needed if the heater is a plain source
+boundary_conditions:
+- where: heater stripes
+  type: heat flux
+  value: total power divided by the total stripe length
+  unit: mW
+  source: paper
+  locator: p.10460
+- where: silicon under the oxide
+  type: temperature
+  value: 0 rise
+  unit: K
+  source: assumed
+  locator: N/A; see main_run
+- where: top
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none
+missing:
+- input: power lost at the probe contacts
+  assumption: none
+  range: 0-15 percent
+- input: substrate thickness and mount
+  assumption: as in main_run
+  range: sink 20 um below the oxide
+- input: cladding k
+  assumption: 1.38 W/(m K)
+  range: 1.0-1.4 (assumed)
+- input: wire count of the shorter spirals
+  assumption: 'same area with larger pitch: use the mean temperature of the wire plane under the heater'
+  range: N/A
+- input: heat capacity of the oxide
+  assumption: fused silica
+  range: N/A
+- input: reference plane of the two oxide thicknesses
+  assumption: wire axis, total 3.5 um (Fig. 3a)
+  range: bottom and top face of the wire, total 3.76 um (second reader)
+targets:
+- quantity: switching power, straight wire
+  definition: heater power for a pi phase change at 1550 nm TM, rows [heated length, power]
+  unit: mm, mW
+  basis: measured
+  conditions: 10 um heater of the same length as the wire
+  locator: Fig. 4 p.10463
+  compute_at:
+  - 1.5
+  - 2.0
+  - 2.5
+  - 3.6
+  - 4.6
+  - 5.6
+  - 6.6
+  - 7.6
+  graded: true
+  limit: 20 percent
+- quantity: switching power, spiral
+  definition: as above, rows [active waveguide length, power]
+  unit: mm, mW
+  basis: measured
+  conditions: same heater and same area for all lengths
+  locator: Fig. 4 p.10463
+  compute_at:
+  - 2.1
+  - 3.0
+  - 4.0
+  - 4.9
+  - 6.3
+  graded: true
+  limit: 25 percent either way; the key file holds one more condition of the record, to be applied after the freeze
+- quantity: ratio straight to spiral at 6.3 mm
+  definition: quotient of the two powers at 6.3 mm active length
+  unit: '1'
+  basis: measured
+  conditions: as above
+  locator: p.10462
+  compute_at: withheld
+  graded: true
+  limit: 15 percent
+- quantity: rise time
+  definition: 10-90 percent of the optical signal of the interferometer over a pi swing after a step of the heater power
+  unit: us
+  basis: measured
+  conditions: square wave
+  locator: p.10464
+  compute_at:
+    spiral: withheld
+    straight: withheld
+  graded: true
+  limit: 50 percent
+main_run:
+- oxide 1.38 W/(m K) and silicon 148 W/(m K) at 300 K from the material files; one oxide film 3.5 um thick, wire axis 2 um above the silicon and 1.5 um below the heater, as in the thermal
+  model of Fig. 3a (second reader), no other material above; silicon
+  wires left out of the heat model (preparer), included in one sensitivity run
+- 'spiral: 2D section with 12 stripes of 10 um at 12 um pitch, centred at 6, 18, 30, 42, 54 and 66 um on each side, and wires at 0 and at 8, 10, ... 64 um on each side
+  (second reader, Fig. 3b); heat per stripe length = total power / 1.355 mm; oxide on a sink,
+  plus the rise of the wafer under a disc of 65 um radius, power / (4 k a) (preparer)'
+- 'straight: 2D section, one 10 um stripe, heat per length = power / length; silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated
+  (preparer; not stated in the paper)'
+- phase = 2 pi / 1550 nm x d(neff)/dT x mean temperature of the wires x length; d(neff)/dT of the TM mode of a 450 x 260 nm wire from the mode solver with library
+  dn/dT
+- 'transient: density and heat capacity of the oxide: fused silica as stand-in'
+identification: 'Fundamental TM mode: largest vertical electric field share.'
+report_only:
+- power at every spiral length, also with the substrate and cladding ranges
+- d(neff)/dT of the mode
+- temperature spread between the wires
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

@@ -1,0 +1,16 @@
+# Place of each measured dip in the key: the key has one row per dip, in ascending order per pitch (order fixed in the setup before the freeze).
+p1500_1: {target: 0, at: 1500, nth: 0}
+p1500_2: {target: 0, at: 1500, nth: 1}
+p1250_1: {target: 0, at: 1250, nth: 0}
+p1250_2: {target: 0, at: 1250, nth: 1}
+p1000_1: {target: 0, at: 1000, nth: 0}
+p1000_2: {target: 0, at: 1000, nth: 1}
+p1000_3: {target: 0, at: 1000, nth: 2}
+p900_1: {target: 0, at: 900, nth: 0}
+p900_2: {target: 0, at: 900, nth: 1}
+p750_1: {target: 0, at: 750, nth: 0}
+p750_2: {target: 0, at: 750, nth: 1}
+p750_3: {target: 0, at: 750, nth: 2}
+p500_1: {target: 0, at: 500, nth: 0}
+p500_2: {target: 0, at: 500, nth: 1}
+p500_3: {target: 0, at: 500, nth: 2}

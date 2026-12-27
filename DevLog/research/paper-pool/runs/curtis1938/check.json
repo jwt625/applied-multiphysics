@@ -1,0 +1,31 @@
+{
+ "checked_at": "2026-12-26T14:33:44-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/curtis1938/setup.yaml": "2d2d5d51c18c0de925fa0e71f61302838fcfce2f9c24b17e12b37393a2006ff2",
+  "DevLog/research/paper-pool/runs/blind/curtis1938-solenoid-inductance.yaml": "c5982c11eb168ccbf71f1b1b6a6dff6954b8ff6620537816eb1419576e3b40b8",
+  "sims/single-layer-solenoid.yaml": "34d02c4199be4182c2f30ca608c0de1a835c9a5006f88892bc58cd35c8fa98f2",
+  "materials/air.yaml": "5c96de3b303d484bb9f2d11045fa0d90b71b5b9f0e7d51ebe2f60b3940489867",
+  "materials/copper.yaml": "51d8535bacc48b8292ed814ebd47977203a5ae98c9a3947fe42aa9f286073122"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "coil 200 mm long, 200 mm wide, 2 mm thick, 200 turns (exact integral)",
+   "unit": "mH",
+   "exact": 5.3835811,
+   "simulated": 5.3835712573051016,
+   "error_pct": -0.00018282802312086233,
+   "limit": {
+    "rel": 0.00005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

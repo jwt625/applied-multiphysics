@@ -1,0 +1,438 @@
+{
+ "finished_at": "2026-12-26T16:07:04-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 92,
+ "peak_mb": 715,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 5.2e-8",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 8.6e-9",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 2.9e-7",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.2e-7",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 9.4e-9",
+  "eigen: the reported residual 1.0e+0 belongs to the 3 rigid-body mode(s) at 0 Hz, where a relative residual has no meaning; the largest residual of the other modes is 1.1e-8"
+ ],
+ "level": 0.5,
+ "base": {
+  "m7": 4427.751842556655,
+  "m8": 4580.810491448763,
+  "m9": 4931.353501658613,
+  "m10": 5420.048961728421,
+  "m12": 5994.971714193448,
+  "m15": 6419.210083848868,
+  "m18": 7252.824871954711,
+  "m25": 8368.961561995491,
+  "m30": 9252.47347640157,
+  "m95": 17998.662128607368
+ },
+ "rows": [
+  {
+   "change": "L = 1473.5",
+   "target": "m7",
+   "unit": "Hz",
+   "value": 4429.029196033593,
+   "change_pct": 0.02884880459335104,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m8",
+   "unit": "Hz",
+   "value": 4581.3534186543275,
+   "change_pct": 0.011852208393636765,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m9",
+   "unit": "Hz",
+   "value": 4932.707133191301,
+   "change_pct": 0.02744949296846766,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m10",
+   "unit": "Hz",
+   "value": 5421.414516858751,
+   "change_pct": 0.02519451650662141,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m12",
+   "unit": "Hz",
+   "value": 5996.059108526015,
+   "change_pct": 0.018138439752646285,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m15",
+   "unit": "Hz",
+   "value": 6421.095015660387,
+   "change_pct": 0.029363921524572234,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m18",
+   "unit": "Hz",
+   "value": 7253.966662228725,
+   "change_pct": 0.015742697420262353,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m25",
+   "unit": "Hz",
+   "value": 8370.437634894883,
+   "change_pct": 0.017637467784470395,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m30",
+   "unit": "Hz",
+   "value": 9254.11535858435,
+   "change_pct": 0.017745332499097266,
+   "clear": true
+  },
+  {
+   "change": "L = 1473.5",
+   "target": "m95",
+   "unit": "Hz",
+   "value": 18001.74362709132,
+   "change_pct": 0.017120708538964635,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m7",
+   "unit": "Hz",
+   "value": 4426.474658803827,
+   "change_pct": -0.028844971404051734,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m8",
+   "unit": "Hz",
+   "value": 4580.268182062233,
+   "change_pct": -0.011838721281798303,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m9",
+   "unit": "Hz",
+   "value": 4930.00039863937,
+   "change_pct": -0.02743877555699825,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m10",
+   "unit": "Hz",
+   "value": 5418.686024782565,
+   "change_pct": -0.02514621095639491,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m12",
+   "unit": "Hz",
+   "value": 5993.884521613173,
+   "change_pct": -0.018135074394109996,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m15",
+   "unit": "Hz",
+   "value": 6417.325074665923,
+   "change_pct": -0.02936512683526793,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m18",
+   "unit": "Hz",
+   "value": 7251.686479861876,
+   "change_pct": -0.01569584421149406,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m25",
+   "unit": "Hz",
+   "value": 8367.487058225995,
+   "change_pct": -0.017618718386658294,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m30",
+   "unit": "Hz",
+   "value": 9250.829990089213,
+   "change_pct": -0.01776266980445529,
+   "clear": true
+  },
+  {
+   "change": "L = 1474.5",
+   "target": "m95",
+   "unit": "Hz",
+   "value": 17995.64073605289,
+   "change_pct": -0.016786761887566115,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m7",
+   "unit": "Hz",
+   "value": 4428.678524847103,
+   "change_pct": 0.020928957254140457,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m8",
+   "unit": "Hz",
+   "value": 4585.018241722891,
+   "change_pct": 0.09185602159229589,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m9",
+   "unit": "Hz",
+   "value": 4932.6774488459105,
+   "change_pct": 0.026847541691177312,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m10",
+   "unit": "Hz",
+   "value": 5422.02752303039,
+   "change_pct": 0.03650449130514488,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m12",
+   "unit": "Hz",
+   "value": 5998.899625593028,
+   "change_pct": 0.06552009895692823,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m15",
+   "unit": "Hz",
+   "value": 6420.429905350913,
+   "change_pct": 0.019002673009782534,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m18",
+   "unit": "Hz",
+   "value": 7258.314480283924,
+   "change_pct": 0.0756892442066448,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m25",
+   "unit": "Hz",
+   "value": 8374.6405622321,
+   "change_pct": 0.0678578840939803,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m30",
+   "unit": "Hz",
+   "value": 9258.676686545834,
+   "change_pct": 0.06704380358490969,
+   "clear": true
+  },
+  {
+   "change": "W = 354.5",
+   "target": "m95",
+   "unit": "Hz",
+   "value": 18011.402606280615,
+   "change_pct": 0.0707856927487871,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m7",
+   "unit": "Hz",
+   "value": 4426.811886090486,
+   "change_pct": -0.021228752188295896,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m8",
+   "unit": "Hz",
+   "value": 4576.6215699531485,
+   "change_pct": -0.0914449856293853,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m9",
+   "unit": "Hz",
+   "value": 4930.024964277361,
+   "change_pct": -0.026940623518578732,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m10",
+   "unit": "Hz",
+   "value": 5418.091911862108,
+   "change_pct": -0.036107604933688364,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m12",
+   "unit": "Hz",
+   "value": 5991.041002107302,
+   "change_pct": -0.06556681621765481,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m15",
+   "unit": "Hz",
+   "value": 6418.003249459408,
+   "change_pct": -0.018800356643511318,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m18",
+   "unit": "Hz",
+   "value": 7247.342479121046,
+   "change_pct": -0.07558975889331299,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m25",
+   "unit": "Hz",
+   "value": 8363.311709628804,
+   "change_pct": -0.0675095987098806,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m30",
+   "unit": "Hz",
+   "value": 9246.265999649377,
+   "change_pct": -0.06708991674524434,
+   "clear": true
+  },
+  {
+   "change": "W = 355.5",
+   "target": "m95",
+   "unit": "Hz",
+   "value": 17986.05309886726,
+   "change_pct": -0.07005537217160684,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m7",
+   "unit": "Hz",
+   "value": 4480.5330166676695,
+   "change_pct": 1.1920535745412852,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m8",
+   "unit": "Hz",
+   "value": 4665.943254758402,
+   "change_pct": 1.8584650788012524,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m9",
+   "unit": "Hz",
+   "value": 4985.336204908055,
+   "change_pct": 1.0946833000571976,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m10",
+   "unit": "Hz",
+   "value": 5498.632519338889,
+   "change_pct": 1.4498680392991847,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m12",
+   "unit": "Hz",
+   "value": 6124.824439382709,
+   "change_pct": 2.1660273205597713,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m15",
+   "unit": "Hz",
+   "value": 6506.6381900445385,
+   "change_pct": 1.3619760851205864,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m18",
+   "unit": "Hz",
+   "value": 7303.813080929163,
+   "change_pct": 0.703011721289637,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m25",
+   "unit": "Hz",
+   "value": 8104.601745499576,
+   "change_pct": -3.158812650023468,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m30",
+   "unit": "Hz",
+   "value": 9359.776465566321,
+   "change_pct": 1.1597222022676101,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.33 with its own fitted E",
+   "target": "m95",
+   "unit": "Hz",
+   "value": 18199.3296865832,
+   "change_pct": 1.1149026329956513,
+   "clear": true
+  }
+ ]
+}

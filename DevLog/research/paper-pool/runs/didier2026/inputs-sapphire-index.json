@@ -1,0 +1,9 @@
+{
+ "source": "refractiveindex.info database (CC0 1.0), main/Al2O3/nk/Malitson-o.yml and Malitson-e.yml, fetched 2026-12-26 from raw.githubusercontent.com/polyanskiy/refractiveindex.info-database",
+ "sha256": {"Malitson-o.yml": "459f0cb41f105b9a01dc96a7d2eab0a71c5d43f7355fba3c4d3d6969fc76a41b", "Malitson-e.yml": "d92e8619f7b4fde45947c8a6ca1529e2da4b6b3c36f9b9dbeb366408c2fa7f22"},
+ "reference": "I. H. Malitson and M. J. Dodge, J. Opt. Soc. Am. 62, 1405 (1972); M. J. Dodge, Handbook of Laser Science and Technology IV, CRC Press, 1986, p. 30 (as cited by the entries; not read)",
+ "formula": "n^2 - 1 = c0 + sum c1 L^2 / (L^2 - c2^2), L in um (database formula 1)",
+ "range_um": [0.2, 5.0],
+ "o": [0, 1.4313493, 0.0726631, 0.65054713, 0.1193242, 5.3414021, 18.028251],
+ "e": [0, 1.5039759, 0.0740288, 0.55069141, 0.1216529, 6.5927379, 20.072248]
+}

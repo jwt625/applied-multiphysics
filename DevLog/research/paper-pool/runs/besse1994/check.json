@@ -1,0 +1,74 @@
+{
+ "checked_at": "2026-12-26T15:30:37-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/besse1994/setup.yaml": "ad02f55ddd0f70bc435c7ea106785eefac322109c7845c290b1dccddd42017da",
+  "DevLog/research/paper-pool/runs/blind/besse1994-inp-mmi.yaml": "179b5fe263b725c29e47aab189098315f8720a4c8ceedffa836d4489aa578aa5",
+  "sims/inp-multimode-coupler-lateral.yaml": "ecbc4e4782527d9083f7e0c96f7bb15ca3100c018d482729e7b4fcf21670947e",
+  "DevLog/research/paper-pool/runs/besse1994/hook.ts": "104916f00c9ba0721af6f5afaa4d65149dc353dc0ac59097dee16f4cdf801088"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "index of the first mode of a 12 um guide",
+   "unit": "1",
+   "exact": 3.2995016933856167,
+   "simulated": 3.2995016931269543,
+   "error_pct": -7.839440208101678e-9,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "index of the sixth mode of a 12 um guide",
+   "unit": "1",
+   "exact": 3.2824116824114853,
+   "simulated": 3.2824116607273752,
+   "error_pct": -6.606151847776687e-7,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "known_total_250",
+   "unit": "1",
+   "exact": 0.9427467329448257,
+   "simulated": 0.9427606592298838,
+   "error_pct": 0.0014772032160381698,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "known_same_250",
+   "unit": "1",
+   "exact": 0.461765045025675,
+   "simulated": 0.4617711697388456,
+   "error_pct": 0.0013263700309407156,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "known_same_0",
+   "unit": "1",
+   "exact": 0.9943788243289423,
+   "simulated": 0.9943851828650704,
+   "error_pct": 0.0006394480627003318,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

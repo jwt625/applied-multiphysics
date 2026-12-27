@@ -1,0 +1,99 @@
+{
+ "schema": "amp-measured/0",
+ "case": "zhu2019",
+ "sims": [
+  "aln-block-heater"
+ ],
+ "title": "Heater over a silicon guide with an aluminum nitride block and air trenches, power for a half-wave phase shift",
+ "citation": "S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5",
+ "doi": "10.1364/OFC.2019.M1C.5",
+ "run": {
+  "date": "2026-12-26T15:17:03-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/zhu2019/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "plain",
+   "label": "No block, no trench",
+   "sim": "aln-block-heater",
+   "params": {
+    "block": 0,
+    "trench": 0
+   },
+   "study": "mode",
+   "unit": "mW",
+   "measured": 15.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 18.316699071043942,
+   "error_rel": 0.21302642854595646,
+   "limit": "20 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "block",
+   "label": "Block, no trench",
+   "sim": "aln-block-heater",
+   "params": {
+    "block": 1,
+    "trench": 0
+   },
+   "study": "mode",
+   "unit": "mW",
+   "measured": 13.7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 15.021689598388035,
+   "error_rel": 0.09647369331299528,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "trench",
+   "label": "Trenches, no block",
+   "sim": "aln-block-heater",
+   "params": {
+    "block": 0,
+    "trench": 1
+   },
+   "study": "mode",
+   "unit": "mW",
+   "measured": 12.8,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 14.409275259774864,
+   "error_rel": 0.1257246296699112,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "both",
+   "label": "Block and trenches",
+   "sim": "aln-block-heater",
+   "params": {
+    "block": 1,
+    "trench": 1
+   },
+   "study": "mode",
+   "unit": "mW",
+   "measured": 11.5,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 12.431432773784053,
+   "error_rel": 0.08099415424209155,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Heat flows straight down through a column of oxide, as wide as the heater plus the oxide thickness between heater and wafer; the mode index changes like that of silicon; block and trenches have no effect.",
+ "known_issue": null
+}

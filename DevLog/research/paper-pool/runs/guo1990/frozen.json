@@ -1,0 +1,10 @@
+{
+ "frozen_at": "2026-12-26T21:51:50.278Z",
+ "sha256": {
+  "setup.json": "0ece91b106f6474c9c028976eaf973d78c272331d2010e805f63e47127a47e7b",
+  "run.ts": "4366fece2731647cd0ed7240a9b2b92148aa57b3dabd7768dbdae1641fbc5599",
+  "runs/blind/guo1990-pzt5a-rod-modes.yaml": "53eb2744a367eaa38c3e33450d59887f4c5c111147e68047d80d85fca871d4dd",
+  "runs/blind/guo1990-pzt5a-disc-radial-modes.yaml": "2562b075c86d7fd3d5402663a86c3ccf6470f7c8ea3682bf99cdf64df554f7de",
+  "M3/observations/pzt-5a.csv": "2dbbaff289a763b853bc6b9c73097e7217de70c5ec0906fec3291024b249cab9"
+ }
+}

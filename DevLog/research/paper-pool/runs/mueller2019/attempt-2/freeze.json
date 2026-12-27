@@ -1,0 +1,209 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 2,
+ "frozen_at": "2026-12-26T15:03:24-08:00",
+ "setup": "DevLog/research/paper-pool/runs/mueller2019/setup.yaml",
+ "reason": "geometry corrected after the key was opened: 0.5 mm silicone layer over wells and metal; not blind",
+ "files": {
+  "DevLog/research/paper-pool/runs/mueller2019/setup.yaml": "9ec7d6cbbe060b8ecf3787bc3e6593318b963ece18b67024befb169ee9b5e935",
+  "DevLog/research/paper-pool/runs/blind/mueller2019-pdms-cavity-shrinkage.yaml": "536e1413c021750833fa397f5a12236e486d4c9d18e0a8ccea1ab456a881f02b",
+  "sims/silicone-layer-well-shrinkage.yaml": "c4f2b0079b387bc6ecd9a6fc8834f6cc470f656721aa37b14686360d76e6bafb",
+  "DevLog/research/paper-pool/runs/mueller2019/hook-layer.ts": "e27d321f61c688c7f5787b0240e62df249957fff67e33120a892262655b27953"
+ },
+ "limits": {
+  "dip_S182_60_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_60_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_75_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_75_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_90_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_90_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_105_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_105_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_120_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_120_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_135_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S182_135_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_60_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_60_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_75_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_75_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_90_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_90_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_105_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_105_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_120_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_120_1p0": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "dip_S184_135_0p75": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "1b4a910b141952a8219075477c6b706cc70b11061025b872db9ec74c8739103f",
+ "mesh_limit_pct": 0.5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "thick tube under inner pressure, Poisson ratio 0.4965, element size as in the finest well mesh (locking test)",
+   "unit": "um",
+   "exact": 4.21217984375,
+   "simulated": 4.211921555567972,
+   "error_pct": -0.006131936232767199,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "thick tube under inner pressure, Poisson ratio 0.4999, element size as in the finest well mesh (locking test)",
+   "unit": "um",
+   "exact": 4.21856249375,
+   "simulated": 4.217621233178443,
+   "error_pct": -0.022312353389375428,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "layer far from the well sinks by (1 + nu)/(1 - nu) alpha dT thickness, Poisson ratio 0.4965",
+   "unit": "um",
+   "exact": -32.8427507447865,
+   "simulated": -32.79669402795258,
+   "error_pct": -0.14023404187978317,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "layer far from the well sinks by (1 + nu)/(1 - nu) alpha dT thickness, Poisson ratio 0.4999",
+   "unit": "um",
+   "exact": -33.14116176764647,
+   "simulated": -33.0932322755699,
+   "error_pct": -0.14462224472576723,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": "2026-12-26T14:42:28-08:00"
+}

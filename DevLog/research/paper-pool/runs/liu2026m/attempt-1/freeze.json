@@ -1,0 +1,98 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:36:42-08:00",
+ "setup": "DevLog/research/paper-pool/runs/liu2026m/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/liu2026m/setup.yaml": "bb1e2974e9bf88c1ad0a4462100c1131f1470d33ff094624f713db6034f90136",
+  "DevLog/research/paper-pool/runs/blind/liu2026m-sic-microdisk-breathing-mode.yaml": "8cdf566dc5e71d645274f9e7b17027b34fa8946c2a7c8d497522e306b8066e67",
+  "sims/sic-microdisk-breathing.yaml": "999f62b8c53c5dc8d08e968271ce13d8b89dc98b0076313fc8904b3848b4964a",
+  "DevLog/research/paper-pool/runs/liu2026m/hook.ts": "758df51c9fb6eace1cabe416b19383bfc71a8847a4021beef83c23e3ce70c2b7",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "f_43": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "f_45": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "f_47": {
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": true
+  },
+  "f_authors": {
+   "limit": {
+    "rel": 0.005
+   },
+   "gated": false
+  },
+  "fsr": {
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": true
+  },
+  "pull": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  },
+  "mass": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  },
+  "g0": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "27d53296aa4e91b012678e7777392fe8bb30efed895a8980c6659f3f39acad6e",
+ "mesh_limit_pct": 0.1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "strain-free disk between two smooth plates, breathing",
+   "unit": "MHz",
+   "exact": 997.5592266398938,
+   "simulated": 997.5592266438987,
+   "error_pct": 4.014566457044566e-10,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "cavity of the same outer size filled with vacuum, azimuthal order 38",
+   "unit": "THz",
+   "exact": 279.5895021117429,
+   "simulated": 279.5895052844417,
+   "error_pct": 0.0000011347703665620656,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

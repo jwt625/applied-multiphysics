@@ -1,0 +1,218 @@
+{
+ "finished_at": "2026-12-26T15:07:14-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 230,
+ "peak_mb": 1749,
+ "hook_used": [
+  "extract dip_S182_60_0p75",
+  "extract dip_S182_60_1p0",
+  "extract dip_S182_75_0p75",
+  "extract dip_S182_75_1p0",
+  "extract dip_S182_90_0p75",
+  "extract dip_S182_90_1p0",
+  "extract dip_S182_105_0p75",
+  "extract dip_S182_105_1p0",
+  "extract dip_S182_120_0p75",
+  "extract dip_S182_120_1p0",
+  "extract dip_S182_135_0p75",
+  "extract dip_S182_135_1p0",
+  "extract dip_S184_60_0p75",
+  "extract dip_S184_60_1p0",
+  "extract dip_S184_75_0p75",
+  "extract dip_S184_75_1p0",
+  "extract dip_S184_90_0p75",
+  "extract dip_S184_90_1p0",
+  "extract dip_S184_105_0p75",
+  "extract dip_S184_105_1p0",
+  "extract dip_S184_120_0p75",
+  "extract dip_S184_120_1p0",
+  "extract dip_S184_135_0p75",
+  "extract dip_S184_135_1p0",
+  "extract nu_S182_60",
+  "extract alpha_S182_60",
+  "extract nu_S182_75",
+  "extract alpha_S182_75",
+  "extract nu_S182_90",
+  "extract alpha_S182_90",
+  "extract nu_S182_105",
+  "extract alpha_S182_105",
+  "extract nu_S182_120",
+  "extract alpha_S182_120",
+  "extract nu_S182_135",
+  "extract alpha_S182_135",
+  "extract nu_S184_60",
+  "extract alpha_S184_60",
+  "extract nu_S184_75",
+  "extract alpha_S184_75",
+  "extract nu_S184_90",
+  "extract alpha_S184_90",
+  "extract nu_S184_105",
+  "extract alpha_S184_105",
+  "extract nu_S184_120",
+  "extract alpha_S184_120",
+  "extract nu_S184_135",
+  "extract alpha_S184_135",
+  "extract interp"
+ ],
+ "notes": [
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.25,
+ "values": {
+  "dip_S182_60_0p75": {
+   "value": 29.493826782548823
+  },
+  "dip_S182_60_1p0": {
+   "value": 42.106605485231285
+  },
+  "dip_S182_75_0p75": {
+   "value": 41.22220675644551
+  },
+  "dip_S182_75_1p0": {
+   "value": 58.85052522758873
+  },
+  "dip_S182_90_0p75": {
+   "value": 51.73858070949209
+  },
+  "dip_S182_90_1p0": {
+   "value": 73.86413510742454
+  },
+  "dip_S182_105_0p75": {
+   "value": 61.51229096948075
+  },
+  "dip_S182_105_1p0": {
+   "value": 87.8174876201117
+  },
+  "dip_S182_120_0p75": {
+   "value": 73.6379630492698
+  },
+  "dip_S182_120_1p0": {
+   "value": 105.12859798471155
+  },
+  "dip_S182_135_0p75": {
+   "value": 78.93935991409745
+  },
+  "dip_S182_135_1p0": {
+   "value": 112.69709114619938
+  },
+  "dip_S184_60_0p75": {
+   "value": 30.507544089817962
+  },
+  "dip_S184_60_1p0": {
+   "value": 43.389076091245414
+  },
+  "dip_S184_75_0p75": {
+   "value": 42.47313748374815
+  },
+  "dip_S184_75_1p0": {
+   "value": 60.56578361713192
+  },
+  "dip_S184_90_0p75": {
+   "value": 53.808335062224636
+  },
+  "dip_S184_90_1p0": {
+   "value": 76.81900192154995
+  },
+  "dip_S184_105_0p75": {
+   "value": 65.85014417410268
+  },
+  "dip_S184_105_1p0": {
+   "value": 94.0103860488371
+  },
+  "dip_S184_120_0p75": {
+   "value": 72.98514730152854
+  },
+  "dip_S184_120_1p0": {
+   "value": 104.1966112558554
+  },
+  "dip_S184_135_0p75": {
+   "value": 80.8766413897786
+  },
+  "dip_S184_135_1p0": {
+   "value": 115.4628342086805
+  },
+  "nu_S182_60": {
+   "value": 0.4999
+  },
+  "alpha_S182_60": {
+   "value": 298.29764918958426
+  },
+  "nu_S182_75": {
+   "value": 0.4999
+  },
+  "alpha_S182_75": {
+   "value": 292.34052461724957
+  },
+  "nu_S182_90": {
+   "value": 0.4999
+  },
+  "alpha_S182_90": {
+   "value": 283.0419134843428
+  },
+  "nu_S182_105": {
+   "value": 0.4999
+  },
+  "alpha_S182_105": {
+   "value": 274.19782698708366
+  },
+  "nu_S182_120": {
+   "value": 0.4999
+  },
+  "alpha_S182_120": {
+   "value": 276.2338205539109
+  },
+  "nu_S182_135": {
+   "value": 0.4999
+  },
+  "alpha_S182_135": {
+   "value": 257.4491076540826
+  },
+  "nu_S184_60": {
+   "value": 0.49742272346935373
+  },
+  "alpha_S184_60": {
+   "value": 312.30569198566195
+  },
+  "nu_S184_75": {
+   "value": 0.49914689391755007
+  },
+  "alpha_S184_75": {
+   "value": 301.86396461021945
+  },
+  "nu_S184_90": {
+   "value": 0.4999
+  },
+  "alpha_S184_90": {
+   "value": 293.4434510277749
+  },
+  "nu_S184_105": {
+   "value": 0.4999
+  },
+  "alpha_S184_105": {
+   "value": 291.9102084642816
+  },
+  "nu_S184_120": {
+   "value": 0.4999
+  },
+  "alpha_S184_120": {
+   "value": 273.9891164013214
+  },
+  "nu_S184_135": {
+   "value": 0.4999
+  },
+  "alpha_S184_135": {
+   "value": 263.2020779758014
+  },
+  "interp": {
+   "value": 0.0002263373449693974
+  }
+ },
+ "residual_max": null
+}

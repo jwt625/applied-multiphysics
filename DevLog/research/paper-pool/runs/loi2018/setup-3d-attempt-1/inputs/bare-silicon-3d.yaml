@@ -1,0 +1,59 @@
+# End effect of the 0.5 mm laser: the bare-silicon case of sims/laser-coupon-on-substrate.yaml in 3D, half of the length.
+# z = 0 is the middle of the laser. The coupon and its heat end at z = L_cav/2, the silicon goes on to z = L_sub/2.
+# Assumed: coupon as long as the laser, insulated end faces, silicon 2 mm long; the rest as in the cross-section model.
+schema: amp-spec/0
+id: laser-coupon-bare-silicon-3d
+title: Ridge laser printed on bare silicon, end effect in 3D
+description: Half of a 0.5 mm long laser coupon on silicon, to size the heat flow along the laser that the cross-section model leaves out.
+params:
+  w_src: {value: 2.5, unit: um, description: width of the heated active stripe}
+  t_src: {value: 0.106, unit: um, description: thickness of the active stripe}
+  t_low: {value: 1.615, unit: um, description: InP below the active stripe}
+  h_ridge: {value: 1.5, unit: um, description: ridge height}
+  W: {value: 2000, unit: um, description: silicon width}
+  x_c: {value: 13, unit: um, description: centre of the coupon and of the silicon relative to the ridge}
+  t_sub: {value: 500, unit: um, description: silicon thickness}
+  L_cav: {value: 500, unit: um, description: laser length}
+  L_sub: {value: 2000, unit: um, description: silicon length along the laser}
+  k_sub: {value: 131, unit: W/(m*K), description: conductivity of silicon}
+  k_inp: {value: 68, unit: W/(m*K), description: conductivity of the coupon}
+  P_el: {value: 1, unit: W, description: electrical power}
+  share_opt: {value: 0.075, unit: '1', description: part of the power that leaves as light}
+  T_stage: {value: 293.15, unit: K, description: stage temperature}
+geometry:
+  dim: 3
+  features:
+    - id: outline
+      type: polygon
+      settings:
+        points: [[-17 um, 0 um], [43 um, 0 um], [43 um, 3.5 um], [36 um, 3.5 um], [36 um, 0.9 um], [16.5 um, 0.9 um], [16.5 um, 3.5 um], [6 um, 3.5 um],
+          [6 um, t_low + t_src], [w_src/2, t_low + t_src], [w_src/2, t_low + t_src + h_ridge], [-w_src/2, t_low + t_src + h_ridge], [-w_src/2, t_low + t_src],
+          [-6 um, t_low + t_src], [-6 um, 3.5 um], [-17 um, 3.5 um]]
+    - {id: active, type: rect, settings: {size: [w_src, t_src], center: [0 um, t_low + t_src/2]}}
+    - {id: coupon, type: difference, settings: {base: outline, tools: [active], keepTools: true}}
+    - {id: silicon, type: rect, settings: {size: [W, t_sub], center: [x_c, -t_sub/2]}}
+    - id: half
+      type: extrude
+      settings:
+        layers:
+          - {id: inner, thickness: 0.6*L_cav/2, sketch: [coupon, active, silicon], nz: 2}
+          - {id: end, thickness: 0.4*L_cav/2, sketch: [coupon, active, silicon], nz: 4}
+          - {id: near, thickness: 0.4*L_cav/2, sketch: [silicon], nz: 3}
+          - {id: far, thickness: L_sub/2 - 0.7*L_cav, sketch: [silicon], nz: 3}
+materials:
+  - {id: InP, override: {k: k_inp}, select: ['dom:coupon', 'dom:active']}
+  - {id: Si, override: {k: k_sub}, select: ['dom:silicon']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:half']
+    bcs:
+      - {id: heat, type: heat-source, select: ['dom:active'], settings: {Q: '(1 - share_opt)*P_el/(w_src*t_src*L_cav)'}}
+      - {id: stage, type: temperature, select: ['bnd:silicon.bottom'], settings: {T: T_stage}}
+mesh:
+  size: {hmax: 120 um, grading: 0.8}
+  refine:
+    - {select: ['dom:active'], h: 0.25 um}
+    - {select: ['dom:coupon'], h: 4 um}
+studies:
+  - {id: steady, type: stationary, physics: [ht], settings: {solver: auto}}

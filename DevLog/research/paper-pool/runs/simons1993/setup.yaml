@@ -1,0 +1,124 @@
+schema: amp-repro/0
+id: silicon-slotline-permittivity
+title: Slot line on silicon, effective permittivity from 4.6 to 38.5 GHz
+citation: R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)
+doi: null
+blind: DevLog/research/paper-pool/runs/blind/simons1993-slotline-ring.yaml
+model: sims/silicon-slotline.yaml
+study: mode
+params: {s: 101.6, h: 381, eps_Si: 11.7, kB: 1}
+mode:
+  rule: {kind: energy-share, domains: ['dom:up_slot', 'dom:up_edge', 'dom:dn_slot', 'dom:dn_edge']}
+  density: {'dom:up_slot': 1, 'dom:up_edge': 1, 'dom:above': 1, 'dom:below': 1, 'dom:dn_slot': 11.7, 'dom:dn_edge': 11.7, 'dom:wafer': 11.7}
+  range: {min: 1}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [eps_m_4p6, eps_m_9p0, eps_m_19p6, eps_m_30p8, eps_m_38p5]}
+targets:
+  - {id: n_m_4p6, label: 'Phase index of the slot mode, 4.6 GHz', unit: '1', params: {f: 4.6}, extract: {kind: mode}}
+  - {id: eps_m_4p6, label: 'Effective permittivity, 4.6 GHz', unit: '1', params: {f: 4.6}, extract: {kind: combine, expr: 'n^2', targets: {n: n_m_4p6}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 0, at: 4.6}, limit: {rel: 0.08}}
+  - {id: n_m_9p0, label: 'Phase index of the slot mode, 9.0 GHz', unit: '1', params: {f: 9.0}, extract: {kind: mode}}
+  - {id: eps_m_9p0, label: 'Effective permittivity, 9.0 GHz', unit: '1', params: {f: 9.0}, extract: {kind: combine, expr: 'n^2', targets: {n: n_m_9p0}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 0, at: 9}, limit: {rel: 0.08}}
+  - {id: n_m_19p6, label: 'Phase index of the slot mode, 19.6 GHz', unit: '1', params: {f: 19.6}, extract: {kind: mode}}
+  - {id: eps_m_19p6, label: 'Effective permittivity, 19.6 GHz', unit: '1', params: {f: 19.6}, extract: {kind: combine, expr: 'n^2', targets: {n: n_m_19p6}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 0, at: 19.6}, limit: {rel: 0.08}}
+  - {id: n_m_30p8, label: 'Phase index of the slot mode, 30.8 GHz', unit: '1', params: {f: 30.8}, extract: {kind: mode}}
+  - {id: eps_m_30p8, label: 'Effective permittivity, 30.8 GHz', unit: '1', params: {f: 30.8}, extract: {kind: combine, expr: 'n^2', targets: {n: n_m_30p8}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 0, at: 30.8}, limit: {rel: 0.08}}
+  - {id: n_m_38p5, label: 'Phase index of the slot mode, 38.5 GHz', unit: '1', params: {f: 38.5}, extract: {kind: mode}}
+  - {id: eps_m_38p5, label: 'Effective permittivity, 38.5 GHz', unit: '1', params: {f: 38.5}, extract: {kind: combine, expr: 'n^2', targets: {n: n_m_38p5}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 0, at: 38.5}, limit: {rel: 0.08}}
+  - {id: n_a_5, label: 'Phase index of the slot mode, 5 GHz', unit: '1', params: {f: 5}, extract: {kind: mode}}
+  - {id: eps_a_5, label: 'Effective permittivity, 5 GHz', unit: '1', params: {f: 5}, extract: {kind: combine, expr: 'n^2', targets: {n: n_a_5}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 1, at: 5}, limit: {rel: 0.03}, gated: false, note: 'Comparison with a calculation by the authors.'}
+  - {id: n_a_10, label: 'Phase index of the slot mode, 10 GHz', unit: '1', params: {f: 10}, extract: {kind: mode}}
+  - {id: eps_a_10, label: 'Effective permittivity, 10 GHz', unit: '1', params: {f: 10}, extract: {kind: combine, expr: 'n^2', targets: {n: n_a_10}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 1, at: 10}, limit: {rel: 0.03}, gated: false, note: 'Comparison with a calculation by the authors.'}
+  - {id: n_a_20, label: 'Phase index of the slot mode, 20 GHz', unit: '1', params: {f: 20}, extract: {kind: mode}}
+  - {id: eps_a_20, label: 'Effective permittivity, 20 GHz', unit: '1', params: {f: 20}, extract: {kind: combine, expr: 'n^2', targets: {n: n_a_20}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 1, at: 20}, limit: {rel: 0.03}, gated: false, note: 'Comparison with a calculation by the authors.'}
+  - {id: n_a_30, label: 'Phase index of the slot mode, 30 GHz', unit: '1', params: {f: 30}, extract: {kind: mode}}
+  - {id: eps_a_30, label: 'Effective permittivity, 30 GHz', unit: '1', params: {f: 30}, extract: {kind: combine, expr: 'n^2', targets: {n: n_a_30}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 1, at: 30}, limit: {rel: 0.03}, gated: false, note: 'Comparison with a calculation by the authors.'}
+  - {id: n_a_40, label: 'Phase index of the slot mode, 40 GHz', unit: '1', params: {f: 40}, extract: {kind: mode}}
+  - {id: eps_a_40, label: 'Effective permittivity, 40 GHz', unit: '1', params: {f: 40}, extract: {kind: combine, expr: 'n^2', targets: {n: n_a_40}}, simple: '1/(0.987 - 0.483*log10(eps_Si) + (s/h)*(0.111 - 0.0022*eps_Si) - (0.121 + 0.094*(s/h) - 0.0032*eps_Si)*log10(100*h/lam0))^2', key: {target: 1, at: 40}, limit: {rel: 0.03}, gated: false, note: 'Comparison with a calculation by the authors.'}
+  - {id: eps_mean, label: 'Mean effective permittivity of the five measured frequencies', unit: '1', extract: {kind: combine, expr: '(a^2 + b^2 + c^2 + d^2 + e^2)/5', targets: {a: n_m_4p6, b: n_m_9p0, c: n_m_19p6, d: n_m_30p8, e: n_m_38p5}}, note: 'Limit 4 % against the mean of the five measured values; the command cannot read a mean from the key, so this is graded by hand.'}
+  - {id: other1_4p6, label: 'Index of mode 2 in the list, 4.6 GHz', unit: '1', params: {f: 4.6}, extract: {kind: scalar, name: neff_1}}
+  - {id: other2_4p6, label: 'Index of mode 3 in the list, 4.6 GHz', unit: '1', params: {f: 4.6}, extract: {kind: scalar, name: neff_2}}
+  - {id: other1_9p0, label: 'Index of mode 2 in the list, 9.0 GHz', unit: '1', params: {f: 9.0}, extract: {kind: scalar, name: neff_1}}
+  - {id: other2_9p0, label: 'Index of mode 3 in the list, 9.0 GHz', unit: '1', params: {f: 9.0}, extract: {kind: scalar, name: neff_2}}
+  - {id: other1_19p6, label: 'Index of mode 2 in the list, 19.6 GHz', unit: '1', params: {f: 19.6}, extract: {kind: scalar, name: neff_1}}
+  - {id: other2_19p6, label: 'Index of mode 3 in the list, 19.6 GHz', unit: '1', params: {f: 19.6}, extract: {kind: scalar, name: neff_2}}
+  - {id: other1_30p8, label: 'Index of mode 2 in the list, 30.8 GHz', unit: '1', params: {f: 30.8}, extract: {kind: scalar, name: neff_1}}
+  - {id: other2_30p8, label: 'Index of mode 3 in the list, 30.8 GHz', unit: '1', params: {f: 30.8}, extract: {kind: scalar, name: neff_2}}
+  - {id: other1_38p5, label: 'Index of mode 2 in the list, 38.5 GHz', unit: '1', params: {f: 38.5}, extract: {kind: scalar, name: neff_1}}
+  - {id: other2_38p5, label: 'Index of mode 3 in the list, 38.5 GHz', unit: '1', params: {f: 38.5}, extract: {kind: scalar, name: neff_2}}
+known:
+  - id: slot closed, grounded silicon slab in the box, 38.5 GHz (root of the slab equation)
+    unit: '1'
+    params: {f: 38.5}
+    set: {physics.ewg.bcs.metal.select: ['bnd:up_edge.bottom', 'bnd:up_box.bottom', 'bnd:up_slot.bottom']}
+    mode: {rule: {kind: value, order: highest}}
+    extract: {kind: mode}
+    exact: 0.9679467154530969
+    limit: {rel: 0.0001}
+vary:
+  targets: [eps_m_4p6, eps_m_9p0, eps_m_19p6, eps_m_30p8, eps_m_38p5]
+  level: 1
+  changes:
+    - {id: box half as large, params: {kB: 0.5}}
+    - {id: magnetic box walls, set: {physics.ewg.bcs.box: null}}
+    - id: metal 2.5 um thick within three slot widths of the slot
+      model:
+        schema: amp-spec/0
+        id: silicon-slotline-thick
+        title: Slot line on silicon (effective permittivity)
+        description: Hybrid mode of a slot in a thin metal sheet on a 381 um silicon wafer, from 4.6 to 40 GHz; effective permittivity from the phase index.
+        params:
+          f: {value: 10, unit: GHz, description: frequency}
+          s: {value: 101.6, unit: um, description: slot width}
+          h: {value: 381, unit: um, description: silicon thickness}
+          eps_Si: {value: 11.7, unit: "1", description: relative permittivity of the silicon}
+          tm: {value: 2.5, unit: um, description: metal thickness}
+          kB: {value: 1, unit: "1", description: "box: half width, height above and height below, in free-space wavelengths"}
+          lam0: {value: "299792458[m/s]/f", description: free-space wavelength}
+          B: {value: "kB*lam0", description: box size}
+        geometry:
+          dim: 2
+          features:
+            - {id: up_slot, type: rect, settings: {center: ["s/4", "s/2"], size: ["s/2", "s"]}}
+            - {id: up_edge0, type: rect, settings: {center: ["s", "s/2"], size: ["s", "s"]}}
+            - {id: dn_slot, type: rect, settings: {center: ["s/4", "-s/2"], size: ["s/2", "s"]}}
+            - {id: dn_edge, type: rect, settings: {center: ["s", "-s/2"], size: ["s", "s"]}}
+            - {id: up_box, type: rect, settings: {center: ["B/2", "B/2"], size: ["B", "B"]}}
+            - {id: si_box, type: rect, settings: {center: ["B/2", "-h/2"], size: ["B", "h"]}}
+            - {id: below, type: rect, settings: {center: ["B/2", "-h - B/2"], size: ["B", "B"]}}
+            - {id: metal_bar, type: rect, settings: {center: ["2*s", "tm/2"], size: ["3*s", "tm"]}}
+            - {id: above, type: difference, settings: {base: up_box, tools: [up_slot, up_edge0, metal_bar], keepTools: true}}
+            - {id: up_edge, type: difference, settings: {base: up_edge0, tools: [metal_bar]}}
+            - {id: wafer, type: difference, settings: {base: si_box, tools: [dn_slot, dn_edge], keepTools: true}}
+        materials:
+          - {id: air, override: {eps_r: 1}, select: ["dom:up_slot", "dom:up_edge", "dom:above", "dom:below"]}
+          - {id: silicon, override: {eps_r: "eps_Si"}, select: ["dom:dn_slot", "dom:dn_edge", "dom:wafer"]}
+        physics:
+          - id: ewg
+            type: em-modes
+            select: ["dom:up_slot", "dom:up_edge", "dom:above", "dom:below", "dom:dn_slot", "dom:dn_edge", "dom:wafer"]
+            settings: {order: 2}
+            bcs:
+              - {id: metal, type: pec, select: ["bnd:metal_bar.left", "bnd:metal_bar.top", "bnd:metal_bar.right", "bnd:metal_bar.bottom", "bnd:up_box.bottom"]}
+              - {id: middle, type: pec, select: ["bnd:up_slot.left", "bnd:dn_slot.left", "bnd:up_box.left", "bnd:si_box.left", "bnd:below.left"]}
+              - {id: box, type: pec, select: ["bnd:up_box.top", "bnd:up_box.right", "bnd:si_box.right", "bnd:below.right", "bnd:below.bottom"]}
+        mesh:
+          size: {hmax: "lam0/12", grading: 0.3}
+          refine:
+            - {select: ["dom:wafer"], h: "h/2"}
+            - {select: ["dom:up_slot", "dom:up_edge", "dom:dn_slot", "dom:dn_edge"], h: "s/6"}
+            - {select: ["bnd:up_slot.bottom", "bnd:metal_bar.left"], h: "s/40"}
+        studies:
+          - {id: mode, type: mode, physics: [ewg], settings: {wavelength: "lam0", nModes: 4}}
+          - id: sweep
+            type: parametric
+            physics: [ewg]
+            settings:
+              study: mode
+              sweep:
+                - {param: f, values: ["4.6 GHz", "9 GHz", "14 GHz", "19.6 GHz", "25 GHz", "30.8 GHz", "38.5 GHz"]}
+simple_formula: 'Closed-form fit of slot-line wavelength by Garg and Gupta for permittivity 9.7 to 20 and slot width 0.2 to 1 of the thickness; coefficients written from memory, not checked against the source. Its stated range starts near h/wavelength = 0.01, so 4.6 to 5 GHz lie outside.'
+assumptions:
+  - 'Straight, infinitely long slot; the ring of the measurement and its feed line are not modelled.'
+  - 'Perfectly conducting sheets of zero thickness, lossless silicon 11.7, oxide and chromium left out.'
+  - 'Slot mode: index above 1 and the largest share of electric energy (permittivity times field squared) inside a square of one slot width around the slot. The share is the score of the mode in run.json.'
+  - 'The limit on the mean is 4 %: mean of the five simulated values against the mean of the five measured values, graded by hand after compare.'
+  - 'No measured value was remembered. Attenuation is not computed: the engine has no conductor or radiation loss for this mode.'

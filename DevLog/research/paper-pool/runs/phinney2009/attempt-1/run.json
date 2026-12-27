@@ -1,0 +1,111 @@
+{
+ "finished_at": "2026-12-26T14:43:59-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 17.2,
+ "peak_mb": 1071,
+ "hook_used": [
+  "extract position"
+ ],
+ "notes": [
+  "mesh: layer stack 'device' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "materials.gas_air (materials/air): library values at T = 379.575 K (material temperature)",
+  "linear solver (study setting 'auto'; auto: direct factor 1.18e+5 flop/DOF < 3e+5): direct (Cholesky), 20564 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 2173 MiB > 1024 MiB): amg-pcg, rtol 1e-10, 1 solve(s), iterations 321-321, max relative residual 9.73e-11, 183275 DOF"
+ ],
+ "level": 0.5,
+ "values": {
+  "mean_vacuum": {
+   "value": 159.15198935801106
+  },
+  "peak_vacuum": {
+   "value": 265.5749999736569
+  },
+  "vprof_30": {
+   "value": 0.28499643754813975
+  },
+  "vprof_60": {
+   "value": 0.5399932500898391
+  },
+  "vprof_90": {
+   "value": 0.7649904376249971
+  },
+  "vprof_120": {
+   "value": 0.959988000155292
+  },
+  "vprof_150": {
+   "value": 1.1249859376779026
+  },
+  "vprof_180": {
+   "value": 1.2599842501948861
+  },
+  "vprof_210": {
+   "value": 1.3649829377080764
+  },
+  "vprof_240": {
+   "value": 1.4399820002183974
+  },
+  "vprof_270": {
+   "value": 1.4849814377261603
+  },
+  "vprof_300": {
+   "value": 1.499981250228843
+  },
+  "mean_gas": {
+   "value": 23.964709726551746
+  },
+  "max_gas": {
+   "value": 30.21269872304879
+  },
+  "base": {
+   "value": 299.99625277986263
+  },
+  "position": {
+   "value": 197.83409851979587
+  },
+  "prof_30": {
+   "value": 0.45724822085239647
+  },
+  "prof_60": {
+   "value": 0.7719239720254206
+  },
+  "prof_90": {
+   "value": 0.9856232360236283
+  },
+  "prof_120": {
+   "value": 1.1263024176561185
+  },
+  "prof_150": {
+   "value": 1.212099243273287
+  },
+  "prof_180": {
+   "value": 1.2541247165261693
+  },
+  "prof_210": {
+   "value": 1.2577055065670766
+  },
+  "prof_240": {
+   "value": 1.2231654662098281
+  },
+  "prof_270": {
+   "value": 1.1455994784621746
+  },
+  "prof_300": {
+   "value": 1.0127219857807277
+  },
+  "heat_ratio": {
+   "value": 6.641098146983951
+  },
+  "peak": {
+   "value": 227.49175028488634
+  }
+ },
+ "residual_max": 9.725492286198851e-11
+}

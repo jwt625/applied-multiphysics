@@ -1,0 +1,146 @@
+id: kim2020-polymer-phase-shifter-transient
+paper:
+  citation: S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020)
+  doi: 10.1364/OE.383514
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 3768-3778 (text), 3770-3774 page images
+engine:
+  readiness: now
+  missing:
+  - 'the thermo-optic coupling uses only the last time step: take the phase as proportional to the mean core temperature'
+  - slow relaxation of the polymer is outside the model
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- transient heat conduction
+couplings:
+- temperature -> phase, proportional
+dimension: 2D
+study: response to a sinusoidal heater power
+geometry:
+- name: polymer film total thickness
+  value: 18
+  unit: um
+  kind: designed
+  locator: p.3769 text; Fig. 2 p.3770
+- name: core width x height
+  value: 4.0 x 3.0
+  unit: um
+  kind: designed
+  locator: p.3769-3770
+- name: core centre height above silicon
+  value: 11.5
+  unit: um
+  kind: figure_read
+  locator: Fig. 2 p.3770, reading error +-0.7 um
+- name: heater width
+  value: 10
+  unit: um
+  kind: designed
+  locator: p.3771
+- name: heater length
+  value: 2
+  unit: mm
+  kind: designed
+  locator: p.3771
+- name: heater thickness
+  value: 10-100, left out of the model
+  unit: nm
+  kind: designed
+  locator: p.3770
+materials:
+- part: core and cladding
+  material: UV-cured low-loss polymer from ChemOptics (grade not named)
+  properties_given: k 0.2 W/(m K), called typical
+  properties_needed:
+  - 'diffusivity: calibrated, see fitted_by_authors'
+  in_repo: false
+- part: substrate
+  material: silicon
+  properties_given: N/A
+  properties_needed:
+  - k
+  - rho
+  - cp
+  in_repo: true
+- part: heater
+  material: Cr-Au
+  properties_given: N/A
+  properties_needed: []
+  in_repo: gold only, no chromium
+boundary_conditions:
+- where: heater strip
+  type: heat flux or source
+  value: 'linear problem: any power, sinusoidal'
+  unit: mW
+  source: paper
+  locator: p.3771
+- where: silicon bottom
+  type: temperature
+  value: 25 (repeated at 50 with no change)
+  unit: degC
+  source: paper
+  locator: p.3773, Fig. 7
+- where: polymer top
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- 'not by the authors, in this case: the polymer diffusivity is set so that the phase lag is 90 deg at 500 Hz (measured point, Fig. 7b p.3773). That point is an input
+  and is not a target'
+missing:
+- input: core depth
+  assumption: centre 11.5 um above the silicon
+  range: +-0.7 um, with a new calibration each time
+- input: polymer k
+  assumption: 0.2 W/(m K); no effect on these targets once the diffusivity is set
+  range: N/A
+targets:
+- quantity: magnitude of the phase response
+  definition: phase amplitude per power, relative to its value at 10 Hz, rows [frequency, magnitude]
+  unit: Hz, dB (20 log10)
+  basis: measured
+  conditions: small and large drive agree
+  locator: Fig. 7a p.3773
+  compute_at:
+  - 100
+  - 200
+  - 500
+  - 1000
+  - 2000
+  graded: true
+  limit: 2 dB
+- quantity: phase lag of the phase response
+  definition: lag of the optical phase behind the drive power, positive number, rows [frequency, lag]
+  unit: Hz, deg
+  basis: measured
+  conditions: as above
+  locator: Fig. 7b p.3773
+  compute_at:
+  - 100
+  - 200
+  - 1000
+  - 2000
+  graded: true
+  limit: 15 deg
+main_run:
+- 2D section, polymer 18 um on silicon, heater 10 um wide on top without thickness, insulated beside and above it; silicon as a perfect sink at 25 degC (preparer);
+  half width 200 um
+- 'one unknown, the diffusivity k/(rho cp): set it by the lag of 90 deg at 500 Hz of the mean temperature over the 4 x 3 um core, to 0.1 deg, then change nothing'
+- 'frequencies 10, 100, 200, 500, 1000 and 2000 Hz: either sinusoidal steps until periodic, or the Fourier transform of one step response, checked against each other
+  at 500 Hz'
+- 'known answer first: a 1D layer heated on one face against its closed form'
+identification: N/A
+report_only:
+- the calibrated diffusivity
+- power for a pi phase shift with the k and dn/dT -2.5e-4 1/K that the paper calls typical
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

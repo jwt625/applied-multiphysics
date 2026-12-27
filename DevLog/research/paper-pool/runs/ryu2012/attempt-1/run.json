@@ -1,0 +1,67 @@
+{
+ "finished_at": "2026-12-26T15:15:45-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 66.1,
+ "peak_mb": 1817,
+ "hook_used": [],
+ "notes": [
+  "mesh: layer stack 'cell' (7 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 130-130, max relative residual 8.26e-11, 90117 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 145-145, max relative residual 8.32e-11, 270706 DOF",
+  "linear solver (study setting 'amg-pcg'): amg-pcg, rtol 1e-10, 1 solve(s), iterations 145-145, max relative residual 8.48e-11, 273568 DOF"
+ ],
+ "level": 0.5,
+ "values": {
+  "span_1": {
+   "value": 70.13513366747661
+  },
+  "span_2": {
+   "value": 70.13513366747661
+  },
+  "at_surface": {
+   "value": 72.23388197205404
+  },
+  "deep_1um": {
+   "value": 61.95088002623451
+  },
+  "x_5p5": {
+   "value": -120.01845948660672
+  },
+  "x_6": {
+   "value": -7.045214893452823
+  },
+  "x_7": {
+   "value": 44.63458915523559
+  },
+  "x_8": {
+   "value": 57.70540553114909
+  },
+  "x_10": {
+   "value": 64.37356449093458
+  },
+  "x_12p5": {
+   "value": 68.47087909043323
+  },
+  "x_15": {
+   "value": 70.19542630088667
+  },
+  "x_20": {
+   "value": 71.18723263378322
+  },
+  "x_25": {
+   "value": 71.58215832388424
+  },
+  "free_edge": {
+   "value": -22.303692158017235
+  }
+ },
+ "residual_max": null
+}

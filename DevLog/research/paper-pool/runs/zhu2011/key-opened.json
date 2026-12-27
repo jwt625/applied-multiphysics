@@ -1,0 +1,14 @@
+[
+ {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:58:25-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/zhu2011-al-si-plasmonic-slot.key.yaml",
+  "sha256": "f78edfbf1fc88aca07f6bd5d8b9fd0298fcfd23cb9d171c0ce1f5d9bcd9bb1d7"
+ },
+ {
+  "attempt": 2,
+  "opened_at": "2026-12-26T15:05:52-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/zhu2011-al-si-plasmonic-slot.key.yaml",
+  "sha256": "f78edfbf1fc88aca07f6bd5d8b9fd0298fcfd23cb9d171c0ce1f5d9bcd9bb1d7"
+ }
+]

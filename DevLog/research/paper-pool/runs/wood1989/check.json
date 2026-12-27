@@ -1,0 +1,218 @@
+{
+ "checked_at": "2026-12-26T16:13:10-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/wood1989/setup.yaml": "3625afdbbb7dfd52616213b733c75471ff257a3700a06b12a0715a69171a88e8",
+  "DevLog/research/paper-pool/runs/blind/wood1989-thermal-strains.yaml": "6f2d0c4d2809c9b489cad495d65f6dced8ba583e4e816978849511efe4ad980b",
+  "sims/steel-brass-joint-cooling.yaml": "7f5aff50417abf4d699892db37e6fd778c37e608d57f941425fe79bdb894f81c",
+  "DevLog/research/paper-pool/runs/wood1989/plane-stress.yaml": "c5b9adb9a3274075363eb2774eef65dd17d11509372621624be7762a21750b1c",
+  "DevLog/research/paper-pool/runs/wood1989/hook.ts": "d4f2ac84b319283169b493e93ffff66b6fb847d39efe0a9156ed2cafd12d2746"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "ex_steel_0 of a free block of one metal",
+   "unit": "1",
+   "exact": 0,
+   "simulated": 1.0268478775610212e-14,
+   "error_pct": null,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_steel_0 of a free block of one metal",
+   "unit": "1",
+   "exact": 0,
+   "simulated": -1.1482727993865958e-14,
+   "error_pct": null,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "ey_steel_0 of a free block of one metal",
+   "unit": "1",
+   "exact": 0,
+   "simulated": -7.367248163594954e-14,
+   "error_pct": null,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "gxy_steel_0 of a free block of one metal",
+   "unit": "1",
+   "exact": 0,
+   "simulated": -1.0864517543102575e-13,
+   "error_pct": null,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "ex_steel_0 of two metals held along x and z",
+   "unit": "1",
+   "exact": 0.001655999586,
+   "simulated": 0.0016559995859885682,
+   "error_pct": -6.903255744816761e-10,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_steel_0 of two metals held along x and z",
+   "unit": "1",
+   "exact": 0.001655999586,
+   "simulated": 0.0016559995859899484,
+   "error_pct": -6.069811320230656e-10,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "ey_steel_0 of two metals held along x and z",
+   "unit": "1",
+   "exact": -0.001352788394197183,
+   "simulated": -0.0013527883941968884,
+   "error_pct": -2.178257574314557e-11,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "ex_brass_0 of two metals held along x and z",
+   "unit": "1",
+   "exact": 0.002591999352,
+   "simulated": 0.0025919993519885683,
+   "error_pct": -4.410471987625897e-10,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_brass_0 of two metals held along x and z",
+   "unit": "1",
+   "exact": 0.002591999352,
+   "simulated": 0.0025919993519854154,
+   "error_pct": -5.626832333405218e-10,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "ey_brass_0 of two metals held along x and z",
+   "unit": "1",
+   "exact": -0.0025533127945074636,
+   "simulated": -0.0025533127945014224,
+   "error_pct": -2.365996287778671e-10,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "ex_steel_0 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": -0.0004304227203562941,
+   "simulated": -0.00043047443480307324,
+   "error_pct": 0.012014804129378831,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_steel_0 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": -0.0004304227203562941,
+   "simulated": -0.00043016327254401465,
+   "error_pct": -0.06027744354775155,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "ex_steel_0p268 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": -0.00024681188455612777,
+   "simulated": -0.00024684753123441704,
+   "error_pct": 0.014442853249696519,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_steel_0p268 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": -0.00024681188455612777,
+   "simulated": -0.0002468475075525274,
+   "error_pct": 0.014433258132484639,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "ex_brass_0 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": 0.0005055770456437059,
+   "simulated": 0.0005055253311969268,
+   "error_pct": -0.010228796426725584,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_brass_0 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": 0.0005055770456437059,
+   "simulated": 0.0005052138159692266,
+   "error_pct": -0.07184457395942312,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "ex_brass_0p277 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": 0.0003158001743129367,
+   "simulated": 0.00031574870855123095,
+   "error_pct": -0.01629693897975404,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "hx_brass_0p277 of a long strip of two metals, Poisson ratios zero",
+   "unit": "1",
+   "exact": 0.0003158001743129367,
+   "simulated": 0.00031574873713405424,
+   "error_pct": -0.01628788805907444,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

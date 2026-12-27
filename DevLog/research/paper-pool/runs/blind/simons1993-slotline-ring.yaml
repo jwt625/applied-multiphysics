@@ -1,0 +1,127 @@
+id: simons1993-slotline-ring
+engine:
+  readiness: now
+  missing:
+  - 'loss only: conductor and radiation loss of a hybrid mode at GHz'
+  closest_sim: sims/si-slot-slab.yaml
+  note: Not run at GHz with sheet metal before. The box must be several decay lengths of the field in air wide; find it by doubling the box.
+paper:
+  citation: R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058,
+    1993 (IEEE AP-S Symposium)
+  doi: N/A
+  access: open
+  licence: public use permitted (NASA notice)
+  pdf: local
+  pages_read: all; figure page as image
+physics:
+- electromagnetic modes
+couplings: []
+dimension: 2D
+study: mode, frequency sweep
+geometry:
+- name: slot width
+  value: 101.6
+  unit: um
+  kind: designed
+  locator: figure captions and text (0.004 in)
+- name: silicon thickness
+  value: 381
+  unit: um
+  kind: designed
+  locator: same (0.015 in)
+- name: gold thickness
+  value: 2.5
+  unit: um
+  kind: designed
+  locator: fabrication paragraph
+- name: oxide / chromium thickness
+  value:
+  - 0.07
+  - 0.02
+  unit: um
+  kind: designed
+  locator: fabrication paragraph
+- name: layout
+  value: metal with the slot on one face of the silicon, the other face bare; air above and below
+  unit: N/A
+  kind: designed
+  locator: Fig. 1
+materials:
+- part: substrate
+  material: silicon
+  properties_given:
+    eps_r: 11.7
+    resistivity: 5000-10000 ohm cm
+  properties_needed: []
+  in_repo: true
+- part: metal
+  material: gold
+  properties_given: {}
+  properties_needed:
+  - none for permittivity (perfect conductor)
+  in_repo: true
+boundary_conditions:
+- where: metal sheets
+  type: perfect conductor
+  value: 0
+  unit: V/m
+  source: assumed
+  locator: N/A
+- where: outer box
+  type: perfect conductor or magnetic wall, size checked
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+fitted_by_authors: []
+targets:
+- quantity: effective permittivity
+  definition: square of the phase index of the slot mode, (c / phase velocity)^2, measured on a slot resonator; how it was measured is withheld because it reveals
+    the values
+  unit: '1'
+  basis: measured
+  conditions: room temperature assumed
+  locator: Fig. 2
+  compute_at: 4.6, 9.0, 19.6, 30.8, 38.5 GHz
+  graded: true
+  limit: 8 % per point, 4 % on the mean of all points (mean of the five simulated values against mean of the five measured values)
+- quantity: authors' computed effective permittivity
+  definition: curve computed by the authors with a published method
+  unit: '1'
+  basis: paper_sim
+  conditions: simulated
+  locator: Fig. 2
+  compute_at: 5, 10, 20, 30, 40 GHz
+  graded: false
+  limit: 3 %, comparison with a calculation
+- quantity: attenuation
+  definition: withheld
+  unit: dB/cm
+  basis: measured
+  conditions: 10 GHz
+  locator: Table 1
+  compute_at: 10 GHz
+  graded: false
+  limit: report only
+missing:
+- input: ring curvature and feed line
+  assumption: 'none: straight, infinitely long slot'
+  range: not modelled
+main_run:
+- silicon 11.7, lossless; metal as a perfect conductor of zero thickness; oxide and chromium left out
+- half section with an electric wall in the middle of the slot (the field crosses the slot)
+- 'outer box: perfect conductor; half width, and height above and below, at least one wavelength in air at each frequency (65 mm at 4.6 GHz, 7.8 mm at 38.5 GHz);
+  halve it once and report the change'
+identification: Slot mode = the bound mode (index above 1) with the largest share of electric energy within one slot width of the slot; report that share. Box and
+  slab modes are listed beside it.
+report_only:
+- metal 2.5 um thick
+- box walls magnetic
+- attenuation
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

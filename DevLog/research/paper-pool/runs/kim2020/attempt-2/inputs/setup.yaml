@@ -1,0 +1,101 @@
+# Written before any solve of the film. Main run = the values under main_run of the blind file; the core depth is a separate change.
+# The diffusivity is set inside the run by the one calibration point that the blind file gives (lag of 90 degrees at 500 Hz), again for every
+# mesh and every change. The response at all frequencies comes from one step response; a sinusoidal run at 500 Hz checks it.
+schema: amp-repro/0
+id: kim2020-polymer-phase-shifter
+title: Heater on a polymer waveguide, amplitude and lag against frequency
+citation: S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020)
+doi: 10.1364/OE.383514
+blind: DevLog/research/paper-pool/runs/blind/kim2020-polymer-phase-shifter-transient.yaml
+model: sims/polymer-heater-frequency.yaml
+study: steady
+hook: {file: hook.ts, gap: 'No study with a sinusoidal drive, no growing time steps, and no way to find a model input from a calibration value before predicting a target.'}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [mag_100, mag_200, mag_500, mag_1000, mag_2000, lag_100, lag_200, lag_1000, lag_2000]}
+targets:
+  - id: mag_100
+    label: Phase amplitude per power at 100 Hz, relative to 10 Hz
+    unit: dB
+    extract: {kind: hook}
+    key: {target: 0, at: 100}
+    limit: {abs: 2}
+    simple: -2.12863
+  - id: mag_200
+    label: Phase amplitude per power at 200 Hz, relative to 10 Hz
+    unit: dB
+    extract: {kind: hook}
+    key: {target: 0, at: 200}
+    limit: {abs: 2}
+    simple: -5.52124
+  - id: mag_500
+    label: Phase amplitude per power at 500 Hz, relative to 10 Hz
+    unit: dB
+    extract: {kind: hook}
+    key: {target: 0, at: 500}
+    limit: {abs: 2}
+    simple: -12.48768
+  - id: mag_1000
+    label: Phase amplitude per power at 1000 Hz, relative to 10 Hz
+    unit: dB
+    extract: {kind: hook}
+    key: {target: 0, at: 1000}
+    limit: {abs: 2}
+    simple: -18.798
+  - id: mag_2000
+    label: Phase amplitude per power at 2000 Hz, relative to 10 Hz
+    unit: dB
+    extract: {kind: hook}
+    key: {target: 0, at: 2000}
+    limit: {abs: 2}
+    simple: -25.99474
+  - id: lag_100
+    label: Lag of the phase behind the power at 100 Hz
+    unit: deg
+    extract: {kind: hook}
+    key: {target: 1, at: 100}
+    limit: {abs: 15}
+    simple: 41.5303
+  - id: lag_200
+    label: Lag of the phase behind the power at 200 Hz
+    unit: deg
+    extract: {kind: hook}
+    key: {target: 1, at: 200}
+    limit: {abs: 15}
+    simple: 63.7276
+  - id: lag_1000
+    label: Lag of the phase behind the power at 1000 Hz
+    unit: deg
+    extract: {kind: hook}
+    key: {target: 1, at: 1000}
+    limit: {abs: 15}
+    simple: 109.4614
+  - id: lag_2000
+    label: Lag of the phase behind the power at 2000 Hz
+    unit: deg
+    extract: {kind: hook}
+    key: {target: 1, at: 2000}
+    limit: {abs: 15}
+    simple: 134.3962
+  - {id: lag_500_sine, label: Lag at 500 Hz from a sinusoidal run (90 was set), unit: deg, extract: {kind: hook}}
+  - {id: D, label: Diffusivity of the polymer that gives 90 degrees at 500 Hz, unit: mm^2/s, extract: {kind: hook}}
+  - {id: Ppi, label: 'Power for a half-wave shift, 1550 nm assumed', unit: mW, extract: {kind: hook}}
+known:
+  - {id: 'layer_dB at 200 Hz, layer heated on its whole face (closed form)', unit: dB, params: {w_h: 400, f: 200}, extract: {kind: hook}, exact: -5.0911457, limit: {abs: 0.02}}
+  - {id: 'layer_lag at 200 Hz, layer heated on its whole face (closed form)', unit: deg, params: {w_h: 400, f: 200}, extract: {kind: hook}, exact: 61.382798, limit: {abs: 0.1}}
+  - {id: 'layer_dB at 1500 Hz, layer heated on its whole face (closed form)', unit: dB, params: {w_h: 400, f: 1500}, extract: {kind: hook}, exact: -22.128128, limit: {abs: 0.02}}
+  - {id: 'layer_lag at 1500 Hz, layer heated on its whole face (closed form)', unit: deg, params: {w_h: 400, f: 1500}, extract: {kind: hook}, exact: 120.345623, limit: {abs: 0.1}}
+vary:
+  targets: [mag_100, mag_200, mag_500, mag_1000, mag_2000, lag_100, lag_200, lag_1000, lag_2000]
+  level: 1
+  changes:
+    - {id: core centre 0.7 um lower, params: {y_core: 10.8}}
+    - {id: core centre 0.7 um higher, params: {y_core: 12.2}}
+    - {id: heat conductivity 0.25 W/(m K), params: {k_p: 0.25}}
+    - {id: film 300 um to each side, params: {X: 300}}
+    - {id: time step 2 us, params: {dt: 2}}
+    - {id: time step 8 us, params: {dt: 8}}
+assumptions:
+  - 'silicon as a perfect sink, one polymer for core and cladding, no heat loss to the air, heater without thickness'
+  - 'optical phase proportional to the mean core temperature; no slow relaxation of the polymer'
+  - 'wavelength 1550 nm for the reported half-wave power (not given in the blind file)'
+  - 'No published value of this paper was remembered'
+simple_formula: 'Layer of 18 um heated on its whole top face (one dimension, closed form) with its own calibration at 500 Hz (diffusivity 0.1032 mm^2/s), mean over the core height.'

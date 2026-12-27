@@ -1,0 +1,123 @@
+schema: amp-repro/0
+id: silicon-disk-cavity-modes
+title: Silicon disk resonator in a metal cavity, lowest hybrid mode
+citation: J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006)
+doi: 10.1109/TMTT.2006.883655
+blind: DevLog/research/paper-pool/runs/blind/krupka2006-silicon-dielectric-resonator.yaml
+model: sims/dielectric-disk-cavity.yaml
+study: order1
+params: {D_c: 24, L_c: 16.12, D_d: 15.455, h_d: 6, D_s: 4.8, h_s: 4.26, D_r: 0.9, eps_Si: 11.65, eps_q: 4.435, eps_rod: 1, td_Si: 0}
+mode: {rule: {kind: value, order: lowest}, where: [{scalar: m, min: 0.5, max: 1.5}]}
+mesh: {levels: [1, 0.5, 0.25], limit_pct: 0.05, converge: [HE111, TE011]}
+targets:
+  - id: HE111
+    label: Lowest mode of azimuthal order 1 (HE111)
+    unit: GHz
+    extract: {kind: mode}
+    key: {target: 0}
+    limit: {rel: 0.008746}
+    simple: '299792458[m/s]/(2*pi*(D_d/2))*6.324/sqrt(eps_Si + 2)*(0.27 + 0.36*(D_d/(4*h_d)) + 0.02*(D_d/(4*h_d))^2)'
+  - id: TE011
+    label: Lowest mode of azimuthal order 0 without axial electric field (TE011)
+    unit: GHz
+    study: order0
+    mode: {rule: {kind: value, order: lowest}, where: [{scalar: m, max: 0.5}, {scalar: ezFraction, max: 0.01}]}
+    extract: {kind: mode}
+    key: {target: 1}
+    limit: {rel: 0.003}
+    gated: false
+    simple: '299792458[m/s]/(2*pi*(D_d/2))*2.327/sqrt(eps_Si + 1)*(1 + 0.2123*(D_d/(2*h_d)) - 0.00898*(D_d/(2*h_d))^2)'
+    note: 'Consistency only: the authors obtained the silicon permittivity from this mode.'
+  - {id: m1_1, label: 'Mode 1 of azimuthal order 1, by frequency', unit: GHz, study: order1, extract: {kind: scalar, name: f_0}}
+  - {id: m1_2, label: 'Mode 2 of azimuthal order 1, by frequency', unit: GHz, study: order1, extract: {kind: scalar, name: f_1}}
+  - {id: m1_3, label: 'Mode 3 of azimuthal order 1, by frequency', unit: GHz, study: order1, extract: {kind: scalar, name: f_2}}
+  - {id: m0_1, label: 'Mode 1 of azimuthal order 0, by frequency', unit: GHz, study: order0, extract: {kind: scalar, name: f_0}}
+  - {id: m0_2, label: 'Mode 2 of azimuthal order 0, by frequency', unit: GHz, study: order0, extract: {kind: scalar, name: f_1}}
+  - {id: m0_3, label: 'Mode 3 of azimuthal order 0, by frequency', unit: GHz, study: order0, extract: {kind: scalar, name: f_2}}
+  - {id: m0_ez_1, label: 'Axial electric energy share, mode 1 of azimuthal order 0', unit: '1', study: order0, extract: {kind: scalar, name: ezFraction_0}}
+  - {id: m0_ez_2, label: 'Axial electric energy share, mode 2 of azimuthal order 0', unit: '1', study: order0, extract: {kind: scalar, name: ezFraction_1}}
+  - {id: m0_ez_3, label: 'Axial electric energy share, mode 3 of azimuthal order 0', unit: '1', study: order0, extract: {kind: scalar, name: ezFraction_2}}
+  - {id: q_HE111, label: 'Total over silicon electric energy, HE111', unit: '1', params: {td_Si: 1}, extract: {kind: mode, name: Q}}
+  - {id: q_TE011, label: 'Total over silicon electric energy, TE011', unit: '1', study: order0, params: {td_Si: 1}, mode: {rule: {kind: value, order: lowest}, where: [{scalar: m, max: 0.5}, {scalar: ezFraction, max: 0.01}]}, extract: {kind: mode, name: Q}}
+  - {id: share_TE011, label: 'Electric energy share of the silicon, TE011', unit: '1', extract: {kind: combine, expr: '1/q', targets: {q: q_TE011}}, key: {target: 2, column: 0}, limit: {rel: 0.01}, gated: false}
+  - {id: share_HE111, label: 'Electric energy share of the silicon, HE111', unit: '1', extract: {kind: combine, expr: '1/q', targets: {q: q_HE111}}, key: {target: 2, column: 1}, limit: {rel: 0.01}, gated: false}
+  - id: composite_TE011
+    label: Silicon core in a ceramic ring, TE011
+    unit: GHz
+    study: order0
+    mode: {rule: {kind: value, order: lowest}, where: [{scalar: m, max: 0.5}, {scalar: ezFraction, max: 0.01}]}
+    extract: {kind: mode}
+    note: 'Report only: the paper contradicts itself on this case.'
+    model:
+      schema: amp-spec/0
+      id: composite-disk-cavity
+      title: Silicon disk resonator in a metal cavity (lowest hybrid mode)
+      description: Microwave modes of a silicon disk on a quartz support in a closed metal cavity, for azimuthal orders 1 and 0.
+      params:
+        D_c: {value: 24, unit: mm, description: cavity diameter}
+        L_c: {value: 16.12, unit: mm, description: cavity length}
+        D_d: {value: 15.455, unit: mm, description: disk diameter}
+        h_d: {value: 6, unit: mm, description: disk height}
+        D_s: {value: 4.8, unit: mm, description: support diameter}
+        h_s: {value: 4.26, unit: mm, description: support height}
+        D_r: {value: 0.9, unit: mm, description: diameter of the rod between disk and lid}
+        eps_Si: {value: 11.65, unit: "1", description: relative permittivity of the disk}
+        eps_q: {value: 4.435, unit: "1", description: relative permittivity of the support}
+        eps_rod: {value: 1, unit: "1", description: "relative permittivity of the rod (1: no rod)"}
+        td_Si: {value: 0, unit: "1", description: "loss tangent of the disk (1 with the rest lossless: Q is one over the electric energy share of the disk)"}
+        D_core: {value: 7.97, unit: mm, description: silicon core diameter}
+        D_ri: {value: 8, unit: mm, description: ring inner diameter}
+        D_ro: {value: 16.14, unit: mm, description: ring outer diameter}
+        hm: {value: 1, unit: mm, description: mesh size}
+      geometry:
+        dim: 2
+        axisym: true
+        features:
+          - {id: cav, type: rect, settings: {center: ["D_c/4", "L_c/2"], size: ["D_c/2", "L_c"]}}
+          - {id: disk, type: rect, settings: {center: ["D_core/4", "h_s + h_d/2"], size: ["D_core/2", "h_d"]}}
+          - {id: support, type: rect, settings: {center: ["D_s/4", "h_s/2"], size: ["D_s/2", "h_s"]}}
+          - {id: rod, type: rect, settings: {center: ["D_r/4", "(h_s + h_d + L_c)/2"], size: ["D_r/2", "L_c - h_s - h_d"]}}
+          - {id: ring, type: rect, settings: {center: ["(D_ri + D_ro)/4", "h_s + h_d/2"], size: ["(D_ro - D_ri)/2", "h_d"]}}
+          - {id: air, type: difference, settings: {base: cav, tools: [disk, support, rod, ring], keepTools: true}}
+      materials:
+        - {id: vacuum, override: {eps_r: 1, mu_r: 1, tan_delta: 0}, select: ["dom:air"]}
+        - {id: silicon, override: {eps_r: "eps_Si", mu_r: 1, tan_delta: "td_Si"}, select: ["dom:disk"]}
+        - {id: quartz, override: {eps_r: "eps_q", mu_r: 1, tan_delta: 0}, select: ["dom:support"]}
+        - {id: rod_fill, override: {eps_r: "eps_rod", mu_r: 1, tan_delta: 0}, select: ["dom:rod"]}
+        - {id: ceramic, override: {eps_r: 29.86, mu_r: 1, tan_delta: 0}, select: ["dom:ring"]}
+      physics:
+        - id: hyb
+          type: emw-axisym
+          select: ["dom:air", "dom:disk", "dom:support", "dom:rod", "dom:ring"]
+          settings: {azimuthal: [1], order: 2}
+          bcs:
+            - {id: walls, type: pec, select: ["bnd:cav.right", "bnd:cav.top", "bnd:cav.bottom", "bnd:support.bottom", "bnd:rod.top"]}
+        - id: sym
+          type: emw-axisym
+          select: ["dom:air", "dom:disk", "dom:support", "dom:rod", "dom:ring"]
+          settings: {azimuthal: [0], order: 2}
+          bcs:
+            - {id: walls0, type: pec, select: ["bnd:cav.right", "bnd:cav.top", "bnd:cav.bottom", "bnd:support.bottom", "bnd:rod.top"]}
+      mesh:
+        size: {hmax: "hm"}
+      studies:
+        - {id: order1, type: eigen, physics: [hyb], settings: {nModes: 6, shift: "1 GHz"}}
+        - {id: order0, type: eigen, physics: [sym], settings: {nModes: 6, shift: "1 GHz"}}
+known:
+  - {id: 'empty cavity, TE111', unit: GHz, params: {eps_Si: 1, eps_q: 1}, extract: {kind: mode}, exact: '299792458[m/s]/(2*pi)*sqrt((1.8411837813406593/(D_c/2))^2 + (pi/L_c)^2)', limit: {rel: 0.0001}}
+  - {id: 'empty cavity, TE011', unit: GHz, study: order0, params: {eps_Si: 1, eps_q: 1}, mode: {rule: {kind: value, order: lowest}, where: [{scalar: m, max: 0.5}, {scalar: ezFraction, max: 0.01}]}, extract: {kind: mode}, exact: '299792458[m/s]/(2*pi)*sqrt((3.8317059702075125/(D_c/2))^2 + (pi/L_c)^2)', limit: {rel: 0.0001}}
+  - {id: 'silicon layer across the whole cavity, lowest mode of order 1 (root of the layered TE11 equation)', unit: GHz, params: {D_d: 24, eps_q: 1}, set: {physics.hyb.bcs.walls.select: ['bnd:cav.right', 'bnd:cav.top', 'bnd:cav.bottom', 'bnd:support.bottom', 'bnd:rod.top', 'bnd:disk.right']}, extract: {kind: mode}, exact: 4.073923214800664, limit: {rel: 0.0001}}
+vary:
+  targets: [HE111, TE011]
+  level: 0.5
+  changes:
+    - {param: D_s, values: [3, 8]}
+    - {param: eps_q, values: [4.7]}
+    - {param: eps_Si, values: [11.64, 11.66]}
+    - {id: 'rod of 0.9 mm between disk and lid, permittivity as the support', params: {eps_rod: 4.435}}
+simple_formula: 'Isolated dielectric disk, fits of the kind given by Mongia and Bhartia (1994) for the lowest hybrid and transverse electric modes; coefficients written from memory, not checked against the source; no cavity, no support.'
+assumptions:
+  - 'Quartz permittivity 4.435 in all directions (sourced across the crystal axis only), support diameter 4.8 mm from a sketch; coupling holes, spring and upper rod left out; perfectly conducting walls.'
+  - 'Rule for the limit, from the blind file: spread = (largest minus smallest HE111 frequency for support diameters 3, 4.8 and 8 mm)/(value at 4.8 mm). It replaces 2 %; above 2 % the target is context, not graded. Attempt 1, frozen with 2 %, found 6.790059, 6.782307 and 6.730744 GHz: spread 0.8746 %. That is the limit of attempt 2, set before the key was opened; nothing else changed.'
+  - 'No measured value was remembered.'
+  - 'The energy share of the silicon is one over Q with loss tangent 1 in the silicon and 0 elsewhere (first order, does not change the mode).'

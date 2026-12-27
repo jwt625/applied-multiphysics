@@ -1,0 +1,87 @@
+{
+ "finished_at": "2026-12-26T14:40:17-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 8.9,
+ "peak_mb": 467,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'half' (4 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'inner': min dihedral angle 0.06 deg (below 5 deg) in a cell 164 nm wide and 75 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 0.19 deg (below 5 deg) in a cell 164 nm wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'near': min dihedral angle 0.96 deg (below 5 deg) in a cell 1.68 um wide and 33.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'far': min dihedral angle 0.15 deg (below 5 deg) in a cell 1.68 um wide and 217 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.27e+5 flop/DOF < 3e+5): direct (Cholesky), 17378 DOF",
+  "mesh: layer stack 'half' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "linear solver (study setting 'auto'; auto: direct factor 5.55e+4 flop/DOF < 3e+5): direct (Cholesky), 11414 DOF",
+  "mesh: hFactor 1.4 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh warning: flat tetrahedra in layer 'inner': min dihedral angle 0.06 deg (below 5 deg) in a cell 154 nm wide and 75 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 0.18 deg (below 5 deg) in a cell 154 nm wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'near': min dihedral angle 1.22 deg (below 5 deg) in a cell 2.14 um wide and 33.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'far': min dihedral angle 0.19 deg (below 5 deg) in a cell 2.14 um wide and 217 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.21e+5 flop/DOF < 3e+5): direct (Cholesky), 24153 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 5.34e+4 flop/DOF < 3e+5): direct (Cholesky), 15249 DOF",
+  "mesh warning: flat tetrahedra in layer 'inner': min dihedral angle 0.05 deg (below 5 deg) in a cell 139 nm wide and 75 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 0.16 deg (below 5 deg) in a cell 139 nm wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'near': min dihedral angle 0.97 deg (below 5 deg) in a cell 1.64 um wide and 33.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'far': min dihedral angle 0.15 deg (below 5 deg) in a cell 1.64 um wide and 217 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.92e+5 flop/DOF < 3e+5): direct (Cholesky), 37835 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 8.77e+4 flop/DOF < 3e+5): direct (Cholesky), 23387 DOF"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "bare_3d",
+   "unit": "K/W",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    17378,
+    24153,
+    37835
+   ],
+   "values": [
+    35.80713061046504,
+    35.81765062141278,
+    35.85129865042188
+   ],
+   "last_change_pct": 0.0939425909442182,
+   "order": 3.7657548757110324,
+   "extrapolated": 35.8644916716452,
+   "pass": true
+  },
+  {
+   "id": "bare_3d_ends_closed",
+   "unit": "K/W",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    17378,
+    24153,
+    37835
+   ],
+   "values": [
+    38.45895966056338,
+    38.50947219369942,
+    38.55271190514895
+   ],
+   "last_change_pct": 0.11228331365342736,
+   "order": 0.28019203704483087,
+   "extrapolated": 38.99007786953361,
+   "pass": true
+  }
+ ]
+}

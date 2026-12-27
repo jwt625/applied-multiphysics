@@ -1,0 +1,79 @@
+id: spinner1960-cylinder-longitudinal
+engine:
+  readiness: now
+  missing:
+  - 'steels are not in materials/: use per-case overrides'
+  closest_sim: sims/gaas-microdisk-om.yaml (elastic eigenmodes, axisymmetric)
+paper:
+  citation: S. Spinner, T. W. Reichard, W. E. Tefft, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960)
+  doi: 10.6028/jres.064a.014
+  access: open
+  licence: N/A in the file; US government work (National Bureau of Standards)
+  pdf: local
+  pages_read: 1-9
+physics:
+- linear elasticity
+couplings: []
+dimension: 2D axisymmetric
+study: eigenfrequency
+geometry:
+- name: 'II-1r: length x diameter'
+  value:
+  - 14.364
+  - 3.1252
+  unit: cm
+  kind: measured
+  locator: Table 2
+- name: 'I-20: length x diameter'
+  value:
+  - 30.201
+  - 2.5378
+  unit: cm
+  kind: measured
+  locator: Table 1
+- name: 'I-1: length x diameter'
+  value:
+  - 5.05
+  - 2.5378
+  unit: cm
+  kind: measured
+  locator: Table 1
+materials:
+- part: II-1r
+  material: tool steel, annealed
+  properties_given:
+    E: 211.3 GPa
+    rho: 7.816 g/cm3
+    nu: 0.285 from E and G; 0.292 fitted
+  properties_needed: []
+  in_repo: false
+- part: I-20, I-1
+  material: steel SAE 1020, cold drawn
+  properties_given:
+    E: 208.4 GPa
+    rho: 7.853 and 7.849 g/cm3
+    nu: 0.269 from E and G; 0.292 fitted
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: whole surface
+  type: free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.148
+fitted_by_authors:
+- E is taken from the first longitudinal frequency of the longest bars
+- 'nu = 0.292 is fitted to the same dispersion: use 0.285 (set II) from E and G for a prediction'
+targets:
+- quantity: longitudinal resonance frequencies
+  definition: rows [bar, f1, f2, ...]
+  unit: Hz
+  basis: measured
+  conditions: room temperature, value not stated
+  locator: Tables 1, 2 and 3
+  compute_at: withheld
+missing:
+- input: Poisson ratio
+  assumption: 0.285 (set II)
+  range: 0.269 to 0.292

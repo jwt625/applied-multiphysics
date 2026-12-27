@@ -1,0 +1,48 @@
+# Written before any run from ../blind/soltani2007-si-microdisk-mode-families.yaml and materials/ only.
+# Meridional (r, z) section, z = 0 at the disk bottom, z up. `R` is the radius at the TOP edge of the silicon.
+# azimuthal is a placeholder: the spec schema allows at most 64, so run.ts sets the real order after preparation.
+# eps_si and eps_ox are numbers at one wavelength: run.ts sets them from materials/ at each resonance wavelength.
+schema: amp-spec/0
+id: soltani2007-disk
+title: Silicon microdisk whispering-gallery modes
+description: Silicon disk of 20 um radius on oxide, air above and beside; TE-like modes per azimuthal order.
+params:
+  R: {value: 20, unit: um, description: disk radius at the top edge}
+  td: {value: 225, unit: nm, description: disk thickness}
+  cot: {value: 0.0874886635, unit: "1", description: cotangent of the 85 deg sidewall angle}
+  tc: {value: 30, unit: nm, description: residual top oxide}
+  Ri: {value: 10, unit: um, description: inner window wall}
+  Ro: {value: 22, unit: um, description: outer window wall}
+  Ht: {value: 1.2, unit: um, description: window height above the buried oxide}
+  Hb: {value: 1.2, unit: um, description: oxide depth in the window}
+  eps_si: {value: 12.08, unit: "1", description: silicon permittivity (placeholder; set per solve)}
+  eps_ox: {value: 2.085, unit: "1", description: oxide permittivity (placeholder; set per solve)}
+  eps_cap: {value: 2.085, unit: "1", description: top layer permittivity (oxide; 1 for no layer)}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: disk, type: polygon, settings: {points: [["Ri", "0 um"], ["R + td*cot", "0 um"], ["R", "td"], ["Ri", "td"]]}}
+    - {id: cap, type: polygon, settings: {points: [["Ri", "td"], ["R", "td"], ["R", "td + tc"], ["Ri", "td + tc"]]}}
+    - {id: airr, type: rect, settings: {size: ["Ro - Ri", "Ht"], center: ["(Ro + Ri)/2", "Ht/2"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [disk, cap], keepTools: true}}
+    - {id: box, type: rect, settings: {size: ["Ro - Ri", "Hb"], center: ["(Ro + Ri)/2", "-Hb/2"]}}
+materials:
+  - {id: si, override: {eps_r: "eps_si", mu_r: 1}, select: ["dom:disk"]}
+  - {id: top, override: {eps_r: "eps_cap", mu_r: 1}, select: ["dom:cap"]}
+  - {id: ox, override: {eps_r: "eps_ox", mu_r: 1}, select: ["dom:box"]}
+  - {id: gas, override: {eps_r: 1, mu_r: 1}, select: ["dom:air"]}
+physics:
+  - id: opt
+    type: emw-axisym
+    select: ["dom:disk", "dom:cap", "dom:air", "dom:box"]
+    settings: {azimuthal: [1], order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:airr.right", "bnd:airr.top", "bnd:airr.left", "bnd:disk.e3", "bnd:cap.e3", "bnd:box.right", "bnd:box.bottom", "bnd:box.left"]}
+mesh:
+  size: {hmax: "0.3 um", grading: 0.3}
+  refine:
+    - {select: ["dom:disk"], h: "0.11 um"}
+    - {select: ["bnd:disk.e1"], h: "0.03 um"}
+studies:
+  - {id: eig, type: eigen, physics: [opt], settings: {nModes: 3, shift: "196 THz"}}

@@ -1,0 +1,70 @@
+{
+ "schema": "amp-measured/0",
+ "case": "phinney2009-actuator-gas",
+ "sims": [
+  "microactuator-legs-in-gas"
+ ],
+ "title": "Legs of a thermal microactuator, heat loss through gas at 630 Torr",
+ "citation": "L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009)",
+ "doi": "10.2172/976937",
+ "run": {
+  "date": "2026-12-26T14:43:59-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/phinney2009/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "heat_ratio",
+   "label": "Heat at 630 Torr over heat at 0.05 Torr, same mean leg temperature",
+   "sim": "microactuator-legs-in-gas",
+   "params": {},
+   "study": "with_gas",
+   "unit": "1",
+   "measured": 5.97,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 6.641098146983951,
+   "error_rel": 0.11241174991355964,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "peak",
+   "label": "Peak temperature of the leg at 630 Torr",
+   "sim": "microactuator-legs-in-gas",
+   "params": {},
+   "study": "with_gas",
+   "unit": "degC",
+   "measured": 231,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 227.49175028488634,
+   "error_rel": -0.015187228203955254,
+   "limit": "20 degC",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "position",
+   "label": "Distance from the anchor to the peak at 630 Torr",
+   "sim": "microactuator-legs-in-gas",
+   "params": {},
+   "study": "with_gas",
+   "unit": "um",
+   "measured": 210,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 197.83409851979587,
+   "error_rel": -0.057932864191448226,
+   "limit": "25 um",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Fin with even heating; the gas conducts only straight down below the 3.8 um leg, no heat into the shuttle; mean rise P L/(3 k A) without gas.",
+ "known_issue": null
+}

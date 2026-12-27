@@ -1,0 +1,55 @@
+# Blind prediction, written 2026-12-26 from runs/blind/godbole2026-glass-core-sequential-rdl-warpage.yaml only.
+# Full five-dielectric stack; run.ts removes the upper layers to get each build-up state, and sets the film CTEs one at
+# a time to get unit responses. Quarter model (rollers on x = 0, y = 0), centre of the glass bottom pinned.
+schema: amp-spec/0
+id: godbole2026-glass-core-warpage
+title: Glass core with one-sided build-up, 3D quarter model
+params:
+  L: {value: 100, unit: mm, description: panel side (full)}
+  t_glass: {value: 1.1, unit: mm}
+  t_d: {value: 15, unit: um, description: dielectric thickness per layer}
+  t_c: {value: 7, unit: um, description: copper thickness per layer}
+  T_ref: {value: 125, unit: degC, description: start of the 100 K unit cooling step}
+  T_use: {value: 25, unit: degC, description: end of the 100 K unit cooling step}
+geometry:
+  dim: 3
+  features:
+    - {id: quarter, type: rect, settings: {size: ["L/2", "L/2"], center: ["L/4", "L/4"]}}
+    - id: plate
+      type: extrude
+      settings:
+        layers:
+          - {id: glass, thickness: "t_glass", sketch: [quarter], nz: 2}
+          - {id: d1, thickness: "t_d", sketch: [quarter], nz: 1}
+          - {id: c1, thickness: "t_c", sketch: [quarter], nz: 1}
+          - {id: d2, thickness: "t_d", sketch: [quarter], nz: 1}
+          - {id: c2, thickness: "t_c", sketch: [quarter], nz: 1}
+          - {id: d3, thickness: "t_d", sketch: [quarter], nz: 1}
+          - {id: c3, thickness: "t_c", sketch: [quarter], nz: 1}
+          - {id: d4, thickness: "t_d", sketch: [quarter], nz: 1}
+          - {id: c4, thickness: "t_c", sketch: [quarter], nz: 1}
+          - {id: d5, thickness: "t_d", sketch: [quarter], nz: 1}
+materials:
+  - {id: glass, override: {E: {value: 77, unit: GPa}, nu: 0.22, alpha: {value: 3.8, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ["dom:plate.glass"]}
+  - {id: abf, override: {E: {value: 13, unit: GPa}, nu: 0.29, alpha: {value: 20, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ["dom:plate.d1", "dom:plate.d2", "dom:plate.d3", "dom:plate.d4", "dom:plate.d5"]}
+  - {id: copper, override: {E: {value: 121.3, unit: GPa}, nu: 0.3, alpha: {value: 17.1, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ["dom:plate.c1", "dom:plate.c2", "dom:plate.c3", "dom:plate.c4"]}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:plate"]
+    bcs:
+      - {id: uniform, type: temperature, select: ["bnd:plate.top", "bnd:plate.bottom"], settings: {T: "T_use"}}
+  - id: solid
+    type: elastic
+    select: ["dom:plate"]
+    settings: {model: 3d}
+    bcs:
+      - {id: sym_x, type: roller, select: ["bnd:quarter.left"]}
+      - {id: sym_y, type: roller, select: ["bnd:quarter.bottom"]}
+      - {id: centre_z, type: fixed, select: ["pnt:quarter.p0.glass.bottom"]}
+couplings:
+  - {id: th2sm, type: thermal-expansion, from: ht, to: solid, settings: {Tref: "T_ref"}}
+mesh:
+  size: {hmax: "L/20"}
+studies:
+  - {id: std1, type: stationary, physics: [ht, solid]}

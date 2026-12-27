@@ -1,0 +1,159 @@
+id: soldano1994-inp-metal-clad-splitter
+paper:
+  citation: L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, Mach-Zehnder interferometer polarization splitter in InGaAsP/InP,
+    IEEE Photon. Technol. Lett. 6(3), 402-405 (1994)
+  doi: 10.1109/68.275500
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: all 4; figure pages viewed
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/si-rib-waveguide.yaml
+physics:
+- em-modes
+couplings: []
+dimension: 2D
+study: polarisation; with and without the metal cladding
+geometry:
+- name: InGaAsP film
+  value: 580
+  unit: nm
+  kind: designed
+  locator: Fig. 2
+- name: InP ridge width
+  value: 2
+  unit: um
+  kind: designed
+  locator: Fig. 2
+- name: InP ridge height
+  value: 300
+  unit: nm
+  kind: designed
+  locator: Fig. 2
+- name: oxide on top of the metal-clad ridge
+  value: 120
+  unit: nm
+  kind: designed
+  locator: Fig. 2
+- name: titanium
+  value: 5
+  unit: nm
+  kind: designed
+  locator: Fig. 2
+- name: gold
+  value: 40
+  unit: nm
+  kind: designed
+  locator: Fig. 2
+- name: reference guide (other arm)
+  value: 'same ridge, bare, in air: oxide and metal removed'
+  unit: '-'
+  kind: designed
+  locator: Fig. 2, p.403; fabrication text
+materials:
+- part: substrate and ridge
+  material: inp
+  properties_given:
+    n_1550nm: 3.17
+  properties_needed: []
+  in_repo: true
+- part: film
+  material: InGaAsP
+  properties_given:
+    n_1550nm: 3.39
+  properties_needed: []
+  in_repo: false
+- part: buffer
+  material: SiO2
+  properties_given:
+    n_1550nm: 1.444
+  properties_needed: []
+  in_repo: true
+- part: adhesion layer
+  material: titanium
+  properties_given:
+    n_1550nm: 3.70 - j 4.50
+  properties_needed: []
+  in_repo: false
+- part: metal
+  material: gold
+  properties_given:
+    n_1550nm: 0.18 - j 10.2
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: outer window
+  type: pec far from the ridge
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+- where: above
+  type: air
+  value: 1
+  unit: '1'
+  source: paper
+  locator: Fig. 2
+fitted_by_authors:
+- none
+missing:
+- input: indices at 1507 nm
+  assumption: the 1550 nm values of the paper
+  range: N/A
+- input: ridge side walls and lateral metal coverage
+  assumption: stack on the ridge top as drawn
+  range: N/A
+- input: titanium thickness
+  assumption: 5 nm (printed as approximate)
+  range: 3-7 nm (assumption)
+- input: oxide thickness
+  assumption: 120 nm
+  range: +/-10 %
+- input: gold index
+  assumption: paper value 0.18 - j 10.2
+  range: library value
+targets:
+- quantity: excess loss, TE
+  definition: loss of the metal-clad guide minus loss of the reference guide
+  unit: dB/cm
+  basis: measured
+  conditions: 'wavelength of the loss measurement not stated: use 1507 nm (preparer)'
+  locator: Sec. V text
+  compute_at: withheld
+  graded: true
+  limit: factor of 1.5
+- quantity: excess loss, TM
+  definition: as above
+  unit: dB/cm
+  basis: measured
+  conditions: as above
+  locator: Sec. V text
+  compute_at: withheld
+  graded: false
+  limit: report only
+- quantity: length of best TM extinction
+  definition: 'length of the metal-clad arm at which the two arms differ in phase by pi for TM: wavelength / (2 x index difference)'
+  unit: mm
+  basis: measured
+  conditions: 1507 nm
+  locator: Fig. 4; Sec. V text
+  compute_at: withheld
+  graded: true
+  limit: 10 %
+main_run:
+- 'two sections with the indices of the paper at 1507 nm; metal-clad: InP ridge 2 um x 300 nm, oxide 120 nm, Ti 5 nm, Au 40 nm, air; reference: ridge in air'
+- one mesh for both sections, the stack replaced by air for the reference, so that mesh errors cancel in the index difference
+- at least three elements across the titanium; show that the TM index difference changes by less than 2 % on the next mesh
+- 'known answer first: planar stack of the same layers against a multilayer solution'
+identification: 'Fundamental TE and TM mode: more than half of the electric energy in the horizontal or vertical component.'
+report_only:
+- index difference for both polarisations
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

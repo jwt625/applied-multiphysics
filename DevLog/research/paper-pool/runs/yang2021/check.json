@@ -1,0 +1,51 @@
+{
+ "checked_at": "2026-12-26T14:38:54-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/yang2021/setup.yaml": "0c520bf77210ad5fdcada6d5893319f1c9f43b4004cc2f1f1fed00ac526fd711",
+  "DevLog/research/paper-pool/runs/blind/yang2021-silicon-epoxy-dcb-stiffness.yaml": "12f1aabeb4732f0d393371366a542e1038da169e9a7b2f02a49e87bbb5b8845e",
+  "sims/bonded-beams-opening-shear.yaml": "1c694cf5b9203576e2b62520b201cd5ebe3ae32ae6e6894f97556b3aee8e3597"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "solid silicon cantilever without crack, plane stress (beam formula with shear)",
+   "unit": "um",
+   "exact": 79.71469889003124,
+   "simulated": 79.67500334409122,
+   "error_pct": -0.049797021744735215,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "solid silicon cantilever without crack, plane strain (beam formula with shear)",
+   "unit": "um",
+   "exact": 75.86395303358782,
+   "simulated": 75.80341815660849,
+   "error_pct": -0.07979399248089214,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "upper beam alone, cracked up to the clamp, plane stress (beam formula with shear)",
+   "unit": "um",
+   "exact": 337.8424492307692,
+   "simulated": 337.75964852913444,
+   "error_pct": -0.024508673147294324,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

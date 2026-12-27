@@ -1,0 +1,5 @@
+# The key lists the four spots as [value, value, value, value] without the position; order as in the blind file.
+spot1: {target: 0, column: 0}
+spot2: {target: 0, column: 1}
+spot3: {target: 0, column: 2}
+spot4: {target: 0, column: 3}

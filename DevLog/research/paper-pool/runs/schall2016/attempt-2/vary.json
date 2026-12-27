@@ -1,0 +1,332 @@
+{
+ "finished_at": "2026-12-26T15:14:55-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 20,
+ "solve_seconds": 67.2,
+ "peak_mb": 560,
+ "hook_used": [
+  "edit",
+  "extract shift",
+  "extract rise",
+  "extract fall",
+  "extract core_rise"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "shift": 0.19717162022124005,
+  "rise": 6.107260908351307
+ },
+ "rows": [
+  {
+   "change": "k_hsq = 0.3",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19746250580289734,
+   "change_pct": 0.14752913291016245,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.3",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.445027892860797,
+   "change_pct": 5.530580559406162,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.5",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19759209554830354,
+   "change_pct": 0.21325347257972194,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.5",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.224659751762616,
+   "change_pct": 1.9222830852170247,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 1.4",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1960044518935332,
+   "change_pct": -0.5919555392389753,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 1.4",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.028198314736626,
+   "change_pct": -1.294567152134729,
+   "clear": true
+  },
+  {
+   "change": "k_al = 1.5",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.197581110667797,
+   "change_pct": 0.207682244583407,
+   "clear": true
+  },
+  {
+   "change": "k_al = 1.5",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.109297276913008,
+   "change_pct": 0.033343402095620256,
+   "clear": true
+  },
+  {
+   "change": "k_al = 2",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19655648951934854,
+   "change_pct": -0.3119773024136463,
+   "clear": true
+  },
+  {
+   "change": "k_al = 2",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.105327545596424,
+   "change_pct": -0.031656789907885674,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.1",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1774544581994773,
+   "change_pct": -9.999999999816778,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.1",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.107260908233809,
+   "change_pct": -1.9239054793729338e-9,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.2",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.15773729617771418,
+   "change_pct": -19.999999999633754,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.2",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.1072609082826075,
+   "change_pct": -1.1248890707804549e-9,
+   "clear": true
+  },
+  {
+   "change": "c_film = 0.8",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_film = 0.8",
+   "target": "rise",
+   "unit": "us",
+   "value": 5.583547247838431,
+   "change_pct": -8.575262599256728,
+   "clear": true
+  },
+  {
+   "change": "c_film = 1.2",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_film = 1.2",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.63561825411031,
+   "change_pct": 8.651298080887715,
+   "clear": true
+  },
+  {
+   "change": "18 um is the outer diameter",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.20123052434153307,
+   "change_pct": 2.0585640650204517,
+   "clear": true
+  },
+  {
+   "change": "18 um is the outer diameter",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.104366590051108,
+   "change_pct": -0.04739143035860094,
+   "clear": true
+  },
+  {
+   "change": "alumina index 1.75 (sapphire)",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19597010798047457,
+   "change_pct": -0.6093738233815316,
+   "clear": true
+  },
+  {
+   "change": "alumina index 1.75 (sapphire)",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.107260908351307,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1901531503806322,
+   "change_pct": -3.559574056719028,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "rise",
+   "unit": "us",
+   "value": 5.359318694572189,
+   "change_pct": -12.246770278904451,
+   "clear": true
+  },
+  {
+   "change": "HSQ level with the rib and films that follow it",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19865492055067466,
+   "change_pct": 0.7522889591160542,
+   "clear": true
+  },
+  {
+   "change": "HSQ level with the rib and films that follow it",
+   "target": "rise",
+   "unit": "us",
+   "value": 5.914278084486878,
+   "change_pct": -3.15989159068899,
+   "clear": true
+  },
+  {
+   "change": "lowest shift",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1527890664503684,
+   "change_pct": -22.50960544984688,
+   "clear": true
+  },
+  {
+   "change": "lowest shift",
+   "target": "rise",
+   "unit": "us",
+   "value": 5.699691814212458,
+   "change_pct": -6.673516986666206,
+   "clear": true
+  },
+  {
+   "change": "highest shift",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19946330089370473,
+   "change_pct": 1.1622771420619626,
+   "clear": true
+  },
+  {
+   "change": "highest shift",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.02327926705819,
+   "change_pct": -1.3751114051518076,
+   "clear": true
+  },
+  {
+   "change": "films out to 90 um",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717264773149057,
+   "change_pct": 0.0005211248197634077,
+   "clear": true
+  },
+  {
+   "change": "films out to 90 um",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.107198479817244,
+   "change_pct": -0.001022201851208493,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19716342362487294,
+   "change_pct": -0.004157087291722927,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.105653103565129,
+   "change_pct": -0.026326119193298414,
+   "clear": true
+  },
+  {
+   "change": "time step 5 ns",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 5 ns",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.10728853790701,
+   "change_pct": 0.00045240503259158515,
+   "clear": true
+  },
+  {
+   "change": "time step 20 ns",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 20 ns",
+   "target": "rise",
+   "unit": "us",
+   "value": 6.107008478727088,
+   "change_pct": -0.00413327067579905,
+   "clear": true
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+id: moldover1988-steel-shell
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/lame-cylinder.yaml
+  note: 'By code reading, not run: axisymmetric elastic, stationary with pressure load and eigenfrequency (azimuthal order 0).'
+paper:
+  citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator,
+    J. Res. NBS 93, 85-144 (1988)
+  doi: 10.6028/jres.093.010
+  access: open
+  licence: public domain (US government)
+  pdf: local
+  pages_read: sections 3 and 6.8; pp. 97-99 as images
+physics:
+- solid mechanics
+couplings: []
+dimension: 2D-axisym
+study: stationary (two load cases) and eigenfrequency
+geometry:
+- name: inner radius
+  value: 88.93
+  unit: mm
+  kind: measured
+  locator: Table 2, mean of 88.918 and 88.938
+- name: outer radius of the belt
+  value: 107.96
+  unit: mm
+  kind: measured
+  locator: Table 2
+- name: outer radius of the sphere
+  value: 108.0
+  unit: mm
+  kind: designed
+  locator: Table 3; Fig. 2 scales to the same value
+- name: belt half height
+  value: 46.0
+  unit: mm
+  kind: designed
+  locator: Fig. 2, +/-0.3; includes a 1.27 mm rim later removed
+- name: boss diameter
+  value: 50.8
+  unit: mm
+  kind: designed
+  locator: Fig. 2, +/-0.3
+- name: boss end, distance from the equator
+  value: 160.0
+  unit: mm
+  kind: designed
+  locator: Fig. 2, +/-0.3; same remark on the rim
+materials:
+- part: shell
+  material: stainless steel 316L
+  properties_given:
+    E: 197 GPa
+    nu: 0.297
+    density: 7.96 g/cm3
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: inner surface
+  type: pressure
+  value: 1
+  unit: Pa
+  source: paper
+  locator: section 6.8.3
+- where: outer surface
+  type: pressure (second case)
+  value: 1
+  unit: Pa
+  source: paper
+  locator: section 6.8.2
+- where: equator
+  type: symmetry (joint taken as bonded)
+  value: 0
+  unit: m
+  source: assumed
+  locator: N/A
+fitted_by_authors: []
+targets:
+- quantity: relative volume change per inside pressure
+  definition: mercury level against pressure, minus mercury compressibility
+  unit: 1/Pa
+  basis: measured
+  conditions: 273.16 K, 50-250 kPa
+  locator: section 6.8.3, p. 120
+  compute_at: withheld
+- quantity: relative volume change per outside pressure
+  definition: shift of gas resonances
+  unit: 1/Pa
+  basis: measured
+  conditions: 438 to 36 kPa outside
+  locator: section 6.8.2, p. 120
+  compute_at: withheld
+- quantity: strongest shell resonance
+  definition: shaken shell, needle pick-up
+  unit: kHz
+  basis: measured
+  conditions: 22.5 C
+  locator: section 3, p. 104
+  compute_at: withheld
+missing:
+- input: modulus of this bar and its texture
+  assumption: handbook 197 GPa, isotropic
+  range: 2 % (authors); up to 10 % for texture (cited estimate)
+- input: bolted joint, ports, valve, blocks
+  assumption: bonded, left out
+  range: N/A
+- input: rim removed or not in the two heights
+  assumption: 46.0 and 160.0 mm
+  range: -1.3 mm
+coordinator:
+- '2026-12-26: two measured frequencies removed from a definition'
+- '2026-12-26: rule fixed before the run: compare the axisymmetric mode below 20 kHz with the largest change of the enclosed volume'

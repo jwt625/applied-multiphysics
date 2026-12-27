@@ -1,0 +1,15 @@
+{
+ "frozen_at": "2026-12-26T21:06:25.050Z",
+ "sha256": {
+  "setup.yaml": "555b568b0f827f09d1a39a40c2a43ce1ff6468c9b65649e3981765678522de1a",
+  "plan.json": "d6e1e4baf7a1d4c369d7943dbcd6a03eeee834d366f47e7e18663fa6bb8d30c4",
+  "run.ts": "605c459327076e5e4225627348bba6a05adf5589703ae5cae34fa92bcc834297",
+  "tmm.ts": "793e984ae7f3597c898c80df308ab93d227e4c81cfb9d051d349df1916aaa14b",
+  "DevLog/research/paper-pool/runs/blind/tian2020-hbar-sin-photonics.yaml": "d9c7f13a84d634151f6a21bca81223d5076cc6b4854984721300ffe58d10fea1",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "materials/fused-silica.yaml": "3e38000df1593681d3f4cd5f3b18a6f356e981450b0c385748260dd19c1a56e0",
+  "materials/aluminum.yaml": "5116e188f1ede319037c74b256941f66ccb769dcb5f8ea98feeaf3c2db3dac09",
+  "materials/si3n4-lpcvd.yaml": "9a113975b79a412a66a568177cf150aac858514d2f45f568f1eadac233c30aae"
+ }
+}

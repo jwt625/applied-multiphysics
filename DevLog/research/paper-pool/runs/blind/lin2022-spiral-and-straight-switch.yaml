@@ -1,0 +1,171 @@
+id: lin2022-spiral-and-straight-switch
+paper:
+  citation: D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, Improving Performance of Silicon Thermo-Optic Switch by Combing Spiral Phase Shifter
+    and Optimized Pulse Driving, IEEE Photonics J. 14(3), 6623607 (2022)
+  doi: 10.1109/JPHOT.2022.3166167
+  access: open
+  licence: CC BY 4.0
+  pdf: local
+  pages_read: 1-5 (text)
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- heat conduction
+- waveguide modes
+couplings:
+- thermo-optic
+dimension: 2D
+study: stationary
+geometry:
+- name: silicon waveguide
+  value: 450 x 220
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.2
+- name: cladding between waveguide and heater
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.2; from the top of the silicon to the heater (Fig. 1e)
+- name: oxide over heater
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.2
+- name: heater width
+  value: 10 (spiral), 2 (straight)
+  unit: um
+  kind: designed
+  locator: p.2
+- name: spacing of the spiral passes, centre to centre
+  value: 4
+  unit: um
+  kind: designed
+  locator: p.2 calls 4 um the gap; Fig. 1c gives radii of 24, 28 and 32 um, so 4 um is the pitch
+- name: heated lengths of the three passes
+  value: 150.72, 175.84, 200.96
+  unit: um
+  kind: designed
+  locator: p.3; equal to 2 x 3.14 x 24, 28 and 32 um
+- name: heater length along its centre line
+  value: 175.84 (spiral, radius 28 um), 200 (straight)
+  unit: um
+  kind: derived / designed
+  locator: Fig. 1c, 1d
+- name: silicon film left beside the guides
+  value: 220 nm thick, on both sides, inner edge about 2.2 um from the axis of the outermost guide (spiral) or of the single guide (straight)
+  unit: '-'
+  kind: figure_read
+  locator: Fig. 1e and 1f, scaled by the 4 um pitch and the 2 um heater; reading error about 0.3 um (second reader)
+materials:
+- part: waveguide and substrate
+  material: silicon
+  properties_given: n 3.476, dn/dT 1.86e-4 1/K
+  properties_needed:
+  - k
+  in_repo: true
+- part: claddings
+  material: silicon dioxide
+  properties_given: N/A
+  properties_needed:
+  - k
+  - n
+  in_repo: true
+- part: heater
+  material: titanium nitride
+  properties_given: N/A
+  properties_needed:
+  - 'none: plain heat source'
+  in_repo: index only
+boundary_conditions:
+- where: heater
+  type: heat source
+  value: 'linear problem: any power'
+  unit: mW
+  source: paper
+  locator: p.2
+- where: silicon substrate
+  type: temperature
+  value: 293.15
+  unit: K
+  source: paper
+  locator: p.2, initial temperature
+- where: top
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none
+missing:
+- input: cladding k
+  assumption: 1.38 W/(m K)
+  range: 1.1-1.4 (assumed)
+- input: power in leads and pads
+  assumption: none
+  range: 0-10 percent (assumed)
+- input: substrate
+  assumption: silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated (preparer; not stated in the paper)
+  range: sink at the top of the silicon
+- input: curvature of the spiral
+  assumption: 'ignored: straight 2D section'
+  range: N/A
+- input: silicon film beside the guides
+  assumption: present, as drawn in Fig. 1e and 1f (second reader)
+  range: absent
+targets:
+- quantity: switching power, spiral
+  definition: heater power for a pi phase change
+  unit: mW
+  basis: measured
+  conditions: 1550 nm TE
+  locator: p.4
+  compute_at: withheld
+  graded: true
+  limit: 25 percent
+- quantity: switching power, straight
+  definition: as above
+  unit: mW
+  basis: measured
+  conditions: 1550 nm TE
+  locator: p.4
+  compute_at: withheld
+  graded: true
+  limit: 20 percent
+- quantity: ratio spiral to straight
+  definition: quotient of the two powers
+  unit: '1'
+  basis: measured
+  conditions: as above
+  locator: p.4
+  compute_at: withheld
+  graded: true
+  limit: 20 percent
+main_run:
+- oxide 1.38 W/(m K) and silicon 148 W/(m K) at 300 K from the material files
+- 'spiral: one 10 um stripe centred over three guides at 4 um pitch; heat per length = power / 175.84 um; phase = 2 pi / 1550 nm x d(neff)/dT x sum over the guides
+  of temperature x length (150.72, 175.84, 200.96 um)'
+- 'straight: one 2 um stripe over one guide; heat per length = power / 200 um and phase over 200 um'
+- silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated (preparer; not stated in the paper)
+- the 220 nm silicon film beside the guides is part of the heat model, from 2.2 um off the outer guide axis to the side of the model; it is left out of the mode solve
+  (second reader)
+- heater as a heat source without thickness, 1 um above the top of the silicon, under 1 um of oxide (second reader; thickness not given)
+- silicon n 3.476 and dn/dT 1.86e-4 1/K as given; oxide index and dn/dT from the library
+identification: Fundamental TE mode of a 450 x 220 nm guide.
+report_only:
+- temperature of each of the three guides per mW
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

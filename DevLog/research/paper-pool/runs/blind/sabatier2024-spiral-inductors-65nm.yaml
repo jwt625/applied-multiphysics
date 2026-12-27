@@ -1,0 +1,130 @@
+id: sabatier2024-spiral-inductors-65nm
+paper:
+  citation: 'Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications: use of magnetic and superconducting
+    material, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024)'
+  doi: 10.70675/dd496556za397z40f3z9866zcb5b7da001dd
+  access: open
+  licence: HAL authorisation
+  pdf: local
+  pages_read: chapters 3, 4 and 5 in full, front matter, start of chapter 6 and p. 153; chapters 1-2, French summary and references not read; pp. 104, 105, 113, 122,
+    126, 143-146 as images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/coplanar-rings.yaml
+  note: Replace each turn by a concentric ring, take the inductance matrix of the axisymmetric magnetostatic solver and sum all its entries (turns in series).
+physics:
+- magnetostatics
+couplings: []
+dimension: 2D axisymmetric
+study: stationary, one unit-current solve per ring
+geometry:
+- name: 'inductor LA (515-1): turns, track width, spacing, inner diameter'
+  value:
+  - 4
+  - 8.5
+  - 8.5
+  - 163
+  unit: 1, um, um, um
+  kind: designed
+  locator: Table 4.2, p. 104
+- name: 'inductor LB (718-1): turns, track width, spacing, inner diameter'
+  value:
+  - 4
+  - 12
+  - 12
+  - 63
+  unit: 1, um, um, um
+  kind: designed
+  locator: Table 4.2, p. 104
+- name: outline
+  value: octagonal
+  unit: N/A
+  kind: read from photograph
+  locator: Fig. 4.8, p. 104 and Fig. 5.1, p. 126
+- name: 'track stack: one aluminium layer on two copper layers, thickness'
+  value: N/A
+  unit: um
+  kind: not given
+  locator: p. 126, no thickness
+- name: ring rule
+  value: 'each octagonal turn becomes a ring of equal area: ring diameter = 1.027 d with d = inner diameter + track width + 2 (n - 1)(width + spacing), n = 1 to 4;
+    inner diameter measured across the flats'
+  unit: '-'
+  kind: derived
+  locator: geometry of an octagon
+materials:
+- part: tracks
+  material: aluminium and copper
+  properties_given: {}
+  properties_needed:
+  - none for inductance
+  in_repo: true
+- part: surroundings
+  material: oxide, nitride, silicon
+  properties_given: {}
+  properties_needed:
+  - mu_r = 1
+  in_repo: true
+boundary_conditions:
+- where: each ring
+  type: total current
+  value: 1
+  unit: A
+  source: assumed
+  locator: N/A
+- where: far boundary
+  type: open or far wall
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none
+missing:
+- input: metal thickness of the three layers
+  assumption: 3 um in total
+  range: 2.7 to 5 um
+- input: ring that replaces each octagon
+  assumption: equal area
+  range: equal diameter (1.000) to equal perimeter (1.055)
+- input: feed line, underpass and what the calibration removed
+  assumption: none
+  range: N/A
+- input: metal fill and plate around the coil
+  assumption: ignored
+  range: N/A
+targets:
+- quantity: inductance of LA at 300 K
+  definition: Im(Z)/omega from one-port S11 at low frequency
+  unit: nH
+  basis: measured
+  conditions: 300 K, low frequency
+  locator: Fig. 4.9 left, p. 105
+  compute_at: withheld
+  graded: true
+  limit: 10 %
+- quantity: inductance of LB at 300 K
+  definition: as above
+  unit: nH
+  basis: measured
+  conditions: 300 K, low-frequency end
+  locator: Fig. 4.9 right, p. 105
+  compute_at: withheld
+  graded: true
+  limit: 15 %
+main_run:
+- four rings per coil, rectangular section width x 3 um, uniform current density, mu_r = 1 everywhere
+- inductance = sum of the 4 x 4 matrix
+- 'known answer first: one thin ring against the textbook formula; then move the outer boundary until the inductance changes by less than 0.5 %'
+identification: 'N/A: linear, stationary'
+report_only:
+- self inductance of each ring
+- result with equal diameter and equal perimeter
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

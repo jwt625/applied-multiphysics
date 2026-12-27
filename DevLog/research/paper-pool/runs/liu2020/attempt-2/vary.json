@@ -1,0 +1,322 @@
+{
+ "finished_at": "2026-12-26T16:29:32-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 8,
+ "solve_seconds": 114.9,
+ "peak_mb": 1137,
+ "hook_used": [
+  "edit"
+ ],
+ "notes": [
+  "mesh: hFactor 0.7 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'stack' (4 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.76 deg (below 5 deg) in a cell 16.6 um wide and 200 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.90 deg (below 5 deg) in a cell 16.6 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 3.78 deg (below 5 deg) in a cell 16.6 um wide and 1 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "eigen: the check that no mode was missed did not run: the model is too large for it. A mode may be absent from the list; compare with a coarser mesh or another search frequency",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.76 deg (below 5 deg) in a cell 16.4 um wide and 200 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.90 deg (below 5 deg) in a cell 16.4 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 3.77 deg (below 5 deg) in a cell 16.4 um wide and 1 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 0.76 deg (below 5 deg) in a cell 16.7 um wide and 200 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 1.90 deg (below 5 deg) in a cell 16.7 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'al': min dihedral angle 3.78 deg (below 5 deg) in a cell 16.7 um wide and 1 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_al) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'ox': min dihedral angle 1.06 deg (below 5 deg) in a cell 11.7 um wide and 200 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_ox) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'aln': min dihedral angle 2.64 deg (below 5 deg) in a cell 11.7 um wide and 500 nm high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:s_aln) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped"
+ ],
+ "level": 0.7,
+ "base": {
+  "f1": 11.952118003014238,
+  "f2": 75.3117296386525,
+  "f3": 211.56186463191634,
+  "r21": 6.301119987240707,
+  "r31": 17.700784461679675
+ },
+ "rows": [
+  {
+   "change": "no end plate",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 12.206825129986328,
+   "change_pct": 2.1310626861938076,
+   "clear": true
+  },
+  {
+   "change": "no end plate",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 76.45728613285362,
+   "change_pct": 1.5210864226562482,
+   "clear": true
+  },
+  {
+   "change": "no end plate",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 213.94446470456012,
+   "change_pct": 1.1261954401796892,
+   "clear": true
+  },
+  {
+   "change": "no end plate",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.263486641177046,
+   "change_pct": -0.5972485231175662,
+   "clear": true
+  },
+  {
+   "change": "no end plate",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.52662649184684,
+   "change_pct": -0.9838997260820159,
+   "clear": true
+  },
+  {
+   "change": "plate 80 um",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 12.175106232099552,
+   "change_pct": 1.8656796145175125,
+   "clear": true
+  },
+  {
+   "change": "plate 80 um",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 76.3045206111876,
+   "change_pct": 1.3182421613453066,
+   "clear": true
+  },
+  {
+   "change": "plate 80 um",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 213.59079823105068,
+   "change_pct": 0.9590261471103867,
+   "clear": true
+  },
+  {
+   "change": "plate 80 um",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.2672570700049794,
+   "change_pct": -0.5374110841294466,
+   "clear": true
+  },
+  {
+   "change": "plate 80 um",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.543238979543407,
+   "change_pct": -0.8900480228847263,
+   "clear": true
+  },
+  {
+   "change": "plate 100 um",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 11.701847852088179,
+   "change_pct": -2.093939759153507,
+   "clear": true
+  },
+  {
+   "change": "plate 100 um",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 74.32834199324085,
+   "change_pct": -1.3057562880708695,
+   "clear": true
+  },
+  {
+   "change": "plate 100 um",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 209.75039803059013,
+   "change_pct": -0.8562349384081402,
+   "clear": true
+  },
+  {
+   "change": "plate 100 um",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.351846557291981,
+   "change_pct": 0.8050405349206313,
+   "clear": true
+  },
+  {
+   "change": "plate 100 um",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.92455351341459,
+   "change_pct": 1.2641759025954658,
+   "clear": true
+  },
+  {
+   "change": "t_si = 9.5",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 11.41986178104405,
+   "change_pct": -4.453237675832488,
+   "clear": true
+  },
+  {
+   "change": "t_si = 9.5",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 71.94003295896515,
+   "change_pct": -4.476987443874714,
+   "clear": true
+  },
+  {
+   "change": "t_si = 9.5",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 202.062734327408,
+   "change_pct": -4.4900012206998134,
+   "clear": true
+  },
+  {
+   "change": "t_si = 9.5",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.299553737014504,
+   "change_pct": -0.02485669578383698,
+   "clear": true
+  },
+  {
+   "change": "t_si = 9.5",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.693973727669288,
+   "change_pct": -0.038477017926130674,
+   "clear": true
+  },
+  {
+   "change": "t_si = 10.5",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 12.484438762471264,
+   "change_pct": 4.453777642780787,
+   "clear": true
+  },
+  {
+   "change": "t_si = 10.5",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 78.68353749574918,
+   "change_pct": 4.477135066841109,
+   "clear": true
+  },
+  {
+   "change": "t_si = 10.5",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 221.05942043672366,
+   "change_pct": 4.489256994086133,
+   "clear": true
+  },
+  {
+   "change": "t_si = 10.5",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.302529011738607,
+   "change_pct": 0.02236149288941114,
+   "clear": true
+  },
+  {
+   "change": "t_si = 10.5",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.70679680861885,
+   "change_pct": 0.03396655640992563,
+   "clear": true
+  },
+  {
+   "change": "uc = 10",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 11.739439461758241,
+   "change_pct": -1.7794213645009216,
+   "clear": true
+  },
+  {
+   "change": "uc = 10",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 73.96533567198853,
+   "change_pct": -1.7877613130438008,
+   "clear": true
+  },
+  {
+   "change": "uc = 10",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 207.77299545113488,
+   "change_pct": -1.7909036618548813,
+   "clear": true
+  },
+  {
+   "change": "uc = 10",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.3005849566271,
+   "change_pct": -0.008491039921321164,
+   "clear": true
+  },
+  {
+   "change": "uc = 10",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.698715183801138,
+   "change_pct": -0.011690317358625801,
+   "clear": true
+  },
+  {
+   "change": "element size 20 um",
+   "target": "f1",
+   "unit": "kHz",
+   "value": 11.951641719399527,
+   "change_pct": -0.003984930659073349,
+   "clear": true
+  },
+  {
+   "change": "element size 20 um",
+   "target": "f2",
+   "unit": "kHz",
+   "value": 75.30820543619632,
+   "change_pct": -0.004679486811798306,
+   "clear": true
+  },
+  {
+   "change": "element size 20 um",
+   "target": "f3",
+   "unit": "kHz",
+   "value": 211.5482829191569,
+   "change_pct": -0.006419735798357529,
+   "clear": true
+  },
+  {
+   "change": "element size 20 um",
+   "target": "r21",
+   "unit": "1",
+   "value": 6.301076220680078,
+   "change_pct": -0.0006945838314065256,
+   "clear": true
+  },
+  {
+   "change": "element size 20 um",
+   "target": "r31",
+   "unit": "1",
+   "value": 17.700353464894985,
+   "change_pct": -0.002434902168446662,
+   "clear": true
+  }
+ ]
+}

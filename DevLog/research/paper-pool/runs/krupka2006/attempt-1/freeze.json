@@ -1,0 +1,83 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:37:27-08:00",
+ "setup": "DevLog/research/paper-pool/runs/krupka2006/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/krupka2006/setup.yaml": "34f44592a598d910c716af3568cd0a84c899c8fc733f0e4a721b9e674b4df499",
+  "DevLog/research/paper-pool/runs/blind/krupka2006-silicon-dielectric-resonator.yaml": "6a275403be64c5d0ad5b3b58b72bac75a1194c1f3ee40506c9a80866d6898433",
+  "sims/dielectric-disk-cavity.yaml": "574beb37af0cc7b384706d220eac3139239a6ec4b34a504cb266043121023087"
+ },
+ "limits": {
+  "HE111": {
+   "limit": {
+    "rel": 0.02
+   },
+   "gated": true
+  },
+  "TE011": {
+   "limit": {
+    "rel": 0.003
+   },
+   "gated": false
+  },
+  "share_TE011": {
+   "limit": {
+    "rel": 0.01
+   },
+   "gated": false
+  },
+  "share_HE111": {
+   "limit": {
+    "rel": 0.01
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "066121117a14b147c629338411deaf110a6bf6b76810b6d26b15ab876f0fd348",
+ "mesh_limit_pct": 0.05,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "empty cavity, TE111",
+   "unit": "GHz",
+   "exact": 11.834730834998098,
+   "simulated": 11.834730893276225,
+   "error_pct": 4.924330498923268e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "empty cavity, TE011",
+   "unit": "GHz",
+   "exact": 17.848875613364132,
+   "simulated": 17.848876176536155,
+   "error_pct": 0.000003155224082007635,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "silicon layer across the whole cavity, lowest mode of order 1 (root of the layered TE11 equation)",
+   "unit": "GHz",
+   "exact": 4.073923214800664,
+   "simulated": 4.07392324124255,
+   "error_pct": 6.490521453628162e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

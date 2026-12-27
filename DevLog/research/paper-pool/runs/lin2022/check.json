@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-26T15:11:54-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/lin2022/setup.yaml": "e4bf2193b3780ca339b9db4c29411719f590dff0c9c22a3c0224aaa60437f51d",
+  "DevLog/research/paper-pool/runs/blind/lin2022-spiral-and-straight-switch.yaml": "539b1f83b41fd60ff58028978bde990a84032cabd365cdeb6b86addc5c10a94f",
+  "sims/silicon-spiral-heater-switch.yaml": "e081196af47a187e151667922a0e261e702c595954b2b3a800b92d3e0ef1dccf"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "temperature below a strip in one uniform material (Fourier series)",
+   "unit": "K",
+   "exact": 1.2222471974679865,
+   "simulated": 1.2222464028707805,
+   "error_pct": -0.00006501117021384673,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "index change of a silicon guide with metal walls, 1 K warmer",
+   "unit": "1",
+   "exact": 0.00020034497406795637,
+   "simulated": 0.00020034497431442588,
+   "error_pct": 1.2302254770446552e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

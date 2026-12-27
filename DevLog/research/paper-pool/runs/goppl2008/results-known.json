@@ -1,0 +1,48 @@
+{
+ "run_at": "2026-12-26T21:46:34.762Z",
+ "max_rss_MB": 395,
+ "seconds": 3,
+ "rows": [
+  {
+   "test": "line on half space",
+   "level": 0,
+   "C_pF_per_m": 161.0462344929431,
+   "exact_pF_per_m": 160.95986253937642,
+   "error": 0.0005366055375797263,
+   "dof": 22974
+  },
+  {
+   "test": "line on half space",
+   "level": 1,
+   "C_pF_per_m": 161.000708061122,
+   "exact_pF_per_m": 160.95986253937642,
+   "error": 0.00025376215598815755,
+   "dof": 92001
+  },
+  {
+   "test": "infinite comb, sheets, half space 11.6",
+   "level": 0,
+   "error": 0.04784150140925325
+  },
+  {
+   "test": "infinite comb, sheets, half space 11.6",
+   "level": 1,
+   "error": 0.026146980676745146
+  },
+  {
+   "test": "infinite comb, sheets, half space 11.6",
+   "level": 2,
+   "error": 0.015865945529862202
+  },
+  {
+   "test": "infinite comb, sheets, half space 11.6",
+   "level": 3,
+   "error": 0.0048616280425408664
+  },
+  {
+   "test": "infinite comb, sheets, half space 11.6",
+   "level": 4,
+   "error": 0.0014158409188431698
+  }
+ ]
+}

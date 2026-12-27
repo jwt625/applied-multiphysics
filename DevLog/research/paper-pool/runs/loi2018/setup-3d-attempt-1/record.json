@@ -1,0 +1,16 @@
+{
+ "schema": "amp-measured/0",
+ "case": "loi2018-end-effect",
+ "sims": [],
+ "title": "Laser coupon on bare silicon, end effect of the 0.5 mm length",
+ "citation": "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018)",
+ "doi": "10.1109/JLT.2018.2881179",
+ "run": {
+  "date": "2026-12-26T14:40:11-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/loi2018/setup-3d.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [],
+ "simple_formula": null,
+ "known_issue": null
+}

@@ -1,0 +1,78 @@
+{
+ "step": 3,
+ "f": 917403612.622881,
+ "list": [
+  {
+   "step": 0,
+   "f_MHz": 65.38712257219534,
+   "radial_share": 0.003277224007684233,
+   "sign_changes": 0
+  },
+  {
+   "step": 1,
+   "f_MHz": 271.37024714703176,
+   "radial_share": 0.027893308046223024,
+   "sign_changes": 0
+  },
+  {
+   "step": 2,
+   "f_MHz": 652.5889581205645,
+   "radial_share": 0.05453610319647147,
+   "sign_changes": 0
+  },
+  {
+   "step": 3,
+   "f_MHz": 917.403612622881,
+   "radial_share": 0.9984085485289572,
+   "sign_changes": 0
+  },
+  {
+   "step": 4,
+   "f_MHz": 1220.8885805378584,
+   "radial_share": 0.07865644906523668,
+   "sign_changes": 1
+  },
+  {
+   "step": 5,
+   "f_MHz": 1629.4311341167063,
+   "radial_share": 0.08191585507522811,
+   "sign_changes": 1
+  },
+  {
+   "step": 6,
+   "f_MHz": 2020.0335012948947,
+   "radial_share": 0.5118130827231924,
+   "sign_changes": 1
+  },
+  {
+   "step": 7,
+   "f_MHz": 2154.6553241750335,
+   "radial_share": 0.6731110553895386,
+   "sign_changes": 1
+  },
+  {
+   "step": 8,
+   "f_MHz": 2337.04127707321,
+   "radial_share": 0.5598999030528388,
+   "sign_changes": 1
+  },
+  {
+   "step": 9,
+   "f_MHz": 2486.1716372015917,
+   "radial_share": 0.9802329067704296,
+   "sign_changes": 1
+  },
+  {
+   "step": 10,
+   "f_MHz": 2743.4663735003865,
+   "radial_share": 0.6903626109575287,
+   "sign_changes": 1
+  },
+  {
+   "step": 11,
+   "f_MHz": 2911.154246620791,
+   "radial_share": 0.12636485024512306,
+   "sign_changes": 2
+  }
+ ]
+}

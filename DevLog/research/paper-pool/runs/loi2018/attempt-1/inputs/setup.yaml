@@ -1,0 +1,225 @@
+schema: amp-repro/0
+id: loi2018-printed-laser
+title: InP lasers printed on nine attach layers and substrates, thermal impedance
+citation: R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018)
+doi: 10.1109/JLT.2018.2881179
+blind: DevLog/research/paper-pool/runs/blind/loi2018-transfer-printed-laser-thermal.yaml
+model: sims/laser-coupon-on-substrate.yaml
+study: steady
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [inp, bare, au, ox50, ox1000, soi, bcb50, bcb1200, aln]}
+targets:
+  - id: inp
+    label: InP wafer, InAlAs release layer 0.5 um
+    unit: K/W
+    params: {t_a: 0.25, k_a: 15, t_b: 0.25, k_b: 15, t_sub: 350, k_sub: 68}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: on InP wafer}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0.5[um]/(15[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*350[um])/(w_src + 2*t_low))/(2*68[W/(m*K)]))'
+  - id: bare
+    label: Silicon, no attach layer
+    unit: K/W
+    params: {t_sub: 500, k_sub: 131}
+    set:
+      geometry.features.attach_a: null
+      geometry.features.attach_b: null
+      geometry.features.substrate.settings.center: [x_c, -t_sub/2]
+      materials.layer_a: null
+      materials.layer_b: null
+      physics.ht.select: ['dom:coupon', 'dom:active', 'dom:substrate']
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: bare Si}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0[m*K/W] + log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: au
+    label: Ti and gold 0.16 um on silicon
+    unit: K/W
+    params: {t_a: 0.08, k_a: 318, t_b: 0.08, k_b: 318, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: Ti-Au on Si}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0.16[um]/(318[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: ox50
+    label: Oxide 50 nm on silicon
+    unit: K/W
+    params: {t_a: 0.025, k_a: 1.4, t_b: 0.025, k_b: 1.4, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: SiO2 50 nm on Si}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0.05[um]/(1.4[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: ox1000
+    label: Oxide 1 um on silicon
+    unit: K/W
+    params: {t_a: 0.5, k_a: 1.4, t_b: 0.5, k_b: 1.4, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: SiO2 1 um on Si}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 1[um]/(1.4[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: soi
+    label: Silicon 0.22 um on oxide 2 um on silicon
+    unit: K/W
+    params: {t_a: 0.22, k_a: 131, t_b: 2, k_b: 1.4, t_sub: 770, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: SOI 2 um BOX}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0.22[um]/(131[W/(m*K)]*(w_src + 2*t_low)) + 2[um]/(1.4[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*770[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: bcb50
+    label: BCB 50 nm on silicon
+    unit: K/W
+    params: {t_a: 0.025, k_a: 0.29, t_b: 0.025, k_b: 0.29, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: BCB 50 nm on Si}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0.05[um]/(0.29[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: bcb1200
+    label: BCB 1.2 um on silicon
+    unit: K/W
+    params: {t_a: 0.6, k_a: 0.29, t_b: 0.6, k_b: 0.29, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: BCB 1.2 um on Si}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 1.2[um]/(0.29[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: aln
+    label: BCB 60 nm on aluminium nitride
+    unit: K/W
+    params: {t_a: 0.03, k_a: 0.29, t_b: 0.03, k_b: 0.29, t_sub: 650, k_sub: 170}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    key: {target: 0, at: BCB 60 nm on AlN}
+    limit: {rel: 0.15}
+    simple: '(1 - share_opt)/L_cav*(log((w_src + 2*t_low)/w_src)/(2*k_inp) + 0.06[um]/(0.29[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*650[um])/(w_src + 2*t_low))/(2*170[W/(m*K)]))'
+  - id: d_inp
+    label: InP wafer, InAlAs release layer 0.5 um, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: inp, b: bare}}
+    key: {target: 1, at: on InP wafer}
+    limit: {abs: 10}
+    simple: '(1 - share_opt)/L_cav*(0.5[um]/(15[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*350[um])/(w_src + 2*t_low))/(2*68[W/(m*K)]) - log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: d_au
+    label: Ti and gold 0.16 um on silicon, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: au, b: bare}}
+    note: No limit in the record.
+    simple: '(1 - share_opt)/L_cav*(0.16[um]/(318[W/(m*K)]*(w_src + 2*t_low)))'
+  - id: d_ox50
+    label: Oxide 50 nm on silicon, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: ox50, b: bare}}
+    note: No limit in the record.
+    simple: '(1 - share_opt)/L_cav*(0.05[um]/(1.4[W/(m*K)]*(w_src + 2*t_low)))'
+  - id: d_ox1000
+    label: Oxide 1 um on silicon, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: ox1000, b: bare}}
+    key: {target: 1, at: SiO2 1 um on Si}
+    limit: {abs: 10}
+    simple: '(1 - share_opt)/L_cav*(1[um]/(1.4[W/(m*K)]*(w_src + 2*t_low)))'
+  - id: d_soi
+    label: Silicon 0.22 um on oxide 2 um on silicon, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: soi, b: bare}}
+    key: {target: 1, at: SOI 2 um BOX}
+    limit: {abs: 10}
+    simple: '(1 - share_opt)/L_cav*(0.22[um]/(131[W/(m*K)]*(w_src + 2*t_low)) + 2[um]/(1.4[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*770[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]) - log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: d_bcb50
+    label: BCB 50 nm on silicon, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: bcb50, b: bare}}
+    key: {target: 1, at: BCB 50 nm on Si}
+    limit: {abs: 10}
+    simple: '(1 - share_opt)/L_cav*(0.05[um]/(0.29[W/(m*K)]*(w_src + 2*t_low)))'
+  - id: d_bcb1200
+    label: BCB 1.2 um on silicon, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: bcb1200, b: bare}}
+    key: {target: 1, at: BCB 1.2 um on Si}
+    limit: {abs: 19}
+    simple: '(1 - share_opt)/L_cav*(1.2[um]/(0.29[W/(m*K)]*(w_src + 2*t_low)))'
+  - id: d_aln
+    label: BCB 60 nm on aluminium nitride, minus bare silicon
+    unit: K/W
+    extract: {kind: combine, expr: 'a - b', targets: {a: aln, b: bare}}
+    key: {target: 1, at: BCB 60 nm on AlN}
+    limit: {abs: 8.5}
+    simple: '(1 - share_opt)/L_cav*(0.06[um]/(0.29[W/(m*K)]*(w_src + 2*t_low)) + log(((w_src + 2*t_low) + 2*650[um])/(w_src + 2*t_low))/(2*170[W/(m*K)]) - log(((w_src + 2*t_low) + 2*500[um])/(w_src + 2*t_low))/(2*131[W/(m*K)]))'
+  - id: mean_inp
+    label: InP wafer, InAlAs release layer 0.5 um, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.25, k_a: 15, t_b: 0.25, k_b: 15, t_sub: 350, k_sub: 68}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_bare
+    label: Silicon, no attach layer, mean over the active stripe
+    unit: K/W
+    params: {t_sub: 500, k_sub: 131}
+    set:
+      geometry.features.attach_a: null
+      geometry.features.attach_b: null
+      geometry.features.substrate.settings.center: [x_c, -t_sub/2]
+      materials.layer_a: null
+      materials.layer_b: null
+      physics.ht.select: ['dom:coupon', 'dom:active', 'dom:substrate']
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_au
+    label: Ti and gold 0.16 um on silicon, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.08, k_a: 318, t_b: 0.08, k_b: 318, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_ox50
+    label: Oxide 50 nm on silicon, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.025, k_a: 1.4, t_b: 0.025, k_b: 1.4, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_ox1000
+    label: Oxide 1 um on silicon, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.5, k_a: 1.4, t_b: 0.5, k_b: 1.4, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_soi
+    label: Silicon 0.22 um on oxide 2 um on silicon, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.22, k_a: 131, t_b: 2, k_b: 1.4, t_sub: 770, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_bcb50
+    label: BCB 50 nm on silicon, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.025, k_a: 0.29, t_b: 0.025, k_b: 0.29, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_bcb1200
+    label: BCB 1.2 um on silicon, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.6, k_a: 0.29, t_b: 0.6, k_b: 0.29, t_sub: 500, k_sub: 131}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+  - id: mean_aln
+    label: BCB 60 nm on aluminium nitride, mean over the active stripe
+    unit: K/W
+    params: {t_a: 0.03, k_a: 0.29, t_b: 0.03, k_b: 0.29, t_sub: 650, k_sub: 170}
+    extract: {kind: expr, expr: '(T - T0)/P', terms: {T: {kind: reduce, field: T, op: mean, points: [[-1.1875e-6, 1.668e-6], [-1.0625e-6, 1.668e-6], [-9.3750e-7, 1.668e-6], [-8.1250e-7, 1.668e-6], [-6.8750e-7, 1.668e-6], [-5.6250e-7, 1.668e-6], [-4.3750e-7, 1.668e-6], [-3.1250e-7, 1.668e-6], [-1.8750e-7, 1.668e-6], [-6.2500e-8, 1.668e-6], [6.2500e-8, 1.668e-6], [1.8750e-7, 1.668e-6], [3.1250e-7, 1.668e-6], [4.3750e-7, 1.668e-6], [5.6250e-7, 1.668e-6], [6.8750e-7, 1.668e-6], [8.1250e-7, 1.668e-6], [9.3750e-7, 1.668e-6], [1.0625e-6, 1.668e-6], [1.1875e-6, 1.668e-6]]}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+known:
+  - id: layers with a cosine heat flux of 60 um period on top, two films on silicon
+    unit: K
+    params: {W: 120, w_att: 120, t_sub: 100, t_a: 0.3, t_b: 0.7, k_b: 0.29}
+    set:
+      physics.ht.select: ['dom:attach_a', 'dom:attach_b', 'dom:substrate']
+      physics.ht.bcs.heat: {id: heat, type: heat-flux, select: ['bnd:attach_a.top'], settings: {q: 'if(1 > 0, 1e6[W/m^2]*cos(2*pi*(x - x_c)/60[um]), 0[W/m^2])'}}
+    extract: {kind: expr, expr: 'T - T0', terms: {T: {kind: probe, field: T, point: [1.3e-5, 0]}, T0: {value: 293.15, unit: K}}}
+    exact: '1e6[W/m^2]*(((((1 - exp(-2*(2*pi/60[um])*t_sub))/(1 + exp(-2*(2*pi/60[um])*t_sub))/(k_sub*(2*pi/60[um]))) + (1 - exp(-2*(2*pi/60[um])*t_b))/(1 + exp(-2*(2*pi/60[um])*t_b))/(k_b*(2*pi/60[um])))/(1 + ((1 - exp(-2*(2*pi/60[um])*t_sub))/(1 + exp(-2*(2*pi/60[um])*t_sub))/(k_sub*(2*pi/60[um])))*k_b*(2*pi/60[um])*((1 - exp(-2*(2*pi/60[um])*t_b))/(1 + exp(-2*(2*pi/60[um])*t_b))))) + (1 - exp(-2*(2*pi/60[um])*t_a))/(1 + exp(-2*(2*pi/60[um])*t_a))/(k_a*(2*pi/60[um])))/(1 + ((((1 - exp(-2*(2*pi/60[um])*t_sub))/(1 + exp(-2*(2*pi/60[um])*t_sub))/(k_sub*(2*pi/60[um]))) + (1 - exp(-2*(2*pi/60[um])*t_b))/(1 + exp(-2*(2*pi/60[um])*t_b))/(k_b*(2*pi/60[um])))/(1 + ((1 - exp(-2*(2*pi/60[um])*t_sub))/(1 + exp(-2*(2*pi/60[um])*t_sub))/(k_sub*(2*pi/60[um])))*k_b*(2*pi/60[um])*((1 - exp(-2*(2*pi/60[um])*t_b))/(1 + exp(-2*(2*pi/60[um])*t_b)))))*k_a*(2*pi/60[um])*((1 - exp(-2*(2*pi/60[um])*t_a))/(1 + exp(-2*(2*pi/60[um])*t_a))))'
+    limit: {rel: 0.002}
+vary:
+  targets: [inp, bare, au, ox50, ox1000, soi, bcb50, bcb1200, aln, d_inp, d_ox1000, d_soi, d_bcb50, d_bcb1200, d_aln]
+  level: 1
+  changes:
+    - {param: share_opt, values: [0, 0.3]}
+    - {param: W, values: ['500[um]', '5000[um]']}
+    - {param: h_ridge, values: ['1[um]', '2[um]']}
+    - id: flat coupon, 1.721 um thick outside the ridge
+      set:
+        geometry.features.outline.settings.points: [[-17 um, 0 um], [43 um, 0 um], [43 um, t_low + t_src], [w_src/2, t_low + t_src], [w_src/2, t_low + t_src + h_ridge], [-w_src/2, t_low + t_src + h_ridge], [-w_src/2, t_low + t_src], [-17 um, t_low + t_src]]
+simple_formula: Heat spreads at 45 degrees from the 2.5 um stripe; ln((w + 2 t)/w)/(2 k) for the coupon below the stripe and for the substrate, t/(k w) for a film with w = 2.5 um + 2 x 1.615 um; per 0.5 mm length, times 0.925.
+assumptions:
+  - 7.5 % of the electrical power leaves as light (middle of 5 to 10 %, an estimate)
+  - Substrate 2 mm wide, insulated sides and top
+  - No resistance of heat sink, paste or printed interfaces; the devices sat on a copper heat sink with paste
+  - Whole coupon InP with 68 W/(m K); ridge 1.5 um high; no metal, no oxide
+  - Titanium counted as gold (0.16 um in all)
+  - Attach layers end 30 um beside the coupon; the insulating top beyond them loses no heat
+  - Cross-section, no heat flow along the laser; the size of this is given by the separate 3D run (setup-3d.yaml)
+  - No measured value was known to the runner before the run

@@ -1,0 +1,110 @@
+{
+ "compared_at": "2026-12-26T15:09:57-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T15:09:57-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/sun2016-emc-silicon-strip-heating.key.yaml",
+  "sha256": "f901b823869d39e468c03ae3a3b095a33dbb0444918a247a73465a78cd3ded82"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "step_102",
+   "label": "Size of the change of the centre-to-end height, 25.5 to 102 degC",
+   "unit": "um",
+   "params": {},
+   "study": "heating",
+   "model": "sims/molded-silicon-strip-heating.yaml",
+   "reference": 73,
+   "reference_kind": "measured",
+   "reference_uncertainty": "fringe step 25 um; heights printed in Fig. 4.34, 195 and 122 um. The record has 74, from 196 um read in Fig. 4.35 (second reader)",
+   "uncertainty": null,
+   "simulated": 76.19503021606572,
+   "interpolated": false,
+   "error_pct": 4.376753720637969,
+   "limit": {
+    "rel": 0.12
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 76.22545148999319,
+   "simple_error_pct": 4.418426698620809,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "step_51",
+   "label": "Same, 25.5 to 51 degC",
+   "unit": "um",
+   "params": {
+    "T_to": 324.15
+   },
+   "study": "heating",
+   "model": "sims/molded-silicon-strip-heating.yaml",
+   "reference": 23,
+   "reference_kind": "measured",
+   "reference_uncertainty": "differences of the heights printed in Fig. 4.34 (second reader)",
+   "uncertainty": null,
+   "simulated": 25.39834340535665,
+   "interpolated": false,
+   "error_pct": 10.427580023289776,
+   "limit": {
+    "rel": 0.12
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 25.408483829997728,
+   "simple_error_pct": 10.471668826077078,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "step_76",
+   "label": "Same, 25.5 to 76.5 degC",
+   "unit": "um",
+   "params": {
+    "T_to": 349.65
+   },
+   "study": "heating",
+   "model": "sims/molded-silicon-strip-heating.yaml",
+   "reference": 47,
+   "reference_kind": "measured",
+   "reference_uncertainty": "differences of the heights printed in Fig. 4.34 (second reader)",
+   "uncertainty": null,
+   "simulated": 50.796686810713,
+   "interpolated": false,
+   "error_pct": 8.07805704407021,
+   "limit": {
+    "rel": 0.12
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 50.816967659995456,
+   "simple_error_pct": 8.121207787224373,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "signed_102",
+   "label": "Height of the end above the centre after heating to 102 degC (negative: ends move to the silicon side)",
+   "unit": "um",
+   "params": {},
+   "study": "heating",
+   "model": "sims/molded-silicon-strip-heating.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": -76.19503021606572,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

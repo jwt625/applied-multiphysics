@@ -1,0 +1,42 @@
+{
+ "checked_at": "2026-12-26T14:43:36-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/phinney2009/setup.yaml": "3cc6cb54263c52a28f72a2e165856f0c9a22ca45cad7d4ef8dd5412fbc344f10",
+  "DevLog/research/paper-pool/runs/blind/phinney2009-thermal-actuator-pressure.yaml": "20958fc5c2572d9963c3dbff40206bc2479336e3bb8671b576db146b0e596988",
+  "sims/microactuator-legs-in-gas.yaml": "a9947bc923a095b84271ef514089e226b040d2e2e497e0dc83d0812492415f73",
+  "DevLog/research/paper-pool/runs/phinney2009/hook.ts": "2a6dc30f09e69f7cac4a90ee49cee83442ad91ad0e14eff176aa996d867758d5",
+  "materials/air.yaml": "5c96de3b303d484bb9f2d11045fa0d90b71b5b9f0e7d51ebe2f60b3940489867"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "straight leg without gas, mean rise",
+   "unit": "K",
+   "exact": 159.15,
+   "simulated": 159.15198935801106,
+   "error_pct": 0.001249989325202705,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "whole block with the conductivity of the gas, even heat flux from the top",
+   "unit": "K",
+   "exact": 18.431511327457834,
+   "simulated": 18.431511327608632,
+   "error_pct": 8.181455513067704e-10,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

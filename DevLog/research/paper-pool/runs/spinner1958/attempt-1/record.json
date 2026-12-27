@@ -1,0 +1,502 @@
+{
+ "schema": "amp-measured/0",
+ "case": "spinner1958",
+ "sims": [
+  "steel-bar-rectangular"
+ ],
+ "title": "Twelve steel bars from square to flat, first and second torsional resonance",
+ "citation": "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958)",
+ "doi": "10.6028/jres.060.047",
+ "run": {
+  "date": "2026-12-26T16:19:02-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/spinner1958/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+415ce3b"
+ },
+ "targets": [
+  {
+   "id": "t2_1",
+   "label": "Second torsional resonance, width/depth 1",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.15,
+    "d": 3.15,
+    "cells": 2
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 19585,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 19587.397814169763,
+   "error_rel": 0.00012243115495341172,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_1p237",
+   "label": "First torsional resonance, width/depth 1.237",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.237",
+    "cells": 2
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 9584,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 9586.618933978705,
+   "error_rel": 0.00027326105787825255,
+   "limit": "0.15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_1p237",
+   "label": "Second torsional resonance, width/depth 1.237",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.237",
+    "cells": 2
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 19160,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 19163.336387082265,
+   "error_rel": 0.0001741329374877344,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_1p65",
+   "label": "First torsional resonance, width/depth 1.65",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.65",
+    "cells": 2
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 8725,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 8725.992923765389,
+   "error_rel": 0.00011380215076088203,
+   "limit": "0.15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_1p65",
+   "label": "Second torsional resonance, width/depth 1.65",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.65",
+    "cells": 2
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 17465,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 17464.10628959578,
+   "error_rel": -0.00005117150897336079,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_1p98",
+   "label": "First torsional resonance, width/depth 1.98",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.98",
+    "cells": 1.5
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 7958,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 7958.020003582491,
+   "error_rel": 0.0000025136444447061945,
+   "limit": "0.15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_1p98",
+   "label": "Second torsional resonance, width/depth 1.98",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/1.98",
+    "cells": 1.5
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 15966,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 15965.790648401215,
+   "error_rel": -0.000013112338643702912,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_2p198",
+   "label": "First torsional resonance, width/depth 2.198",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.198",
+    "cells": 1.5
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 7477,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 7478.422589635304,
+   "error_rel": 0.00019026208844505362,
+   "limit": "0.15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_2p198",
+   "label": "Second torsional resonance, width/depth 2.198",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.198",
+    "cells": 1.5
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 15025,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 15031.395677117524,
+   "error_rel": 0.00042566902612469344,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_2p473",
+   "label": "First torsional resonance, width/depth 2.473",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.473",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 6920,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6923.877037538782,
+   "error_rel": 0.0005602655402864354,
+   "limit": "0.15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_2p473",
+   "label": "Second torsional resonance, width/depth 2.473",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.473",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 13939,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 13949.360501087589,
+   "error_rel": 0.0007432743444715546,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_2p827",
+   "label": "First torsional resonance, width/depth 2.827",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.827",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 6294,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6295.1809407952915,
+   "error_rel": 0.00018762961475873253,
+   "limit": "0.15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_2p827",
+   "label": "Second torsional resonance, width/depth 2.827",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/2.827",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 12709,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 12717.566007908343,
+   "error_rel": 0.0006740111659723603,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_3p298",
+   "label": "First torsional resonance, width/depth 3.298",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.298",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 5589.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 5594.41546701827,
+   "error_rel": 0.0009510416736629105,
+   "limit": "0.35 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_3p298",
+   "label": "Second torsional resonance, width/depth 3.298",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.298",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 11333,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 11336.517100560926,
+   "error_rel": 0.0003103415301267394,
+   "limit": "0.4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_3p957",
+   "label": "First torsional resonance, width/depth 3.957",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.957",
+    "cells": 1
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 4822.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4821.211139103633,
+   "error_rel": -0.00020506426451962425,
+   "limit": "0.35 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_3p957",
+   "label": "Second torsional resonance, width/depth 3.957",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/3.957",
+    "cells": 1
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 9789,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 9801.263257636063,
+   "error_rel": 0.001252758978042999,
+   "limit": "0.4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_4p938",
+   "label": "First torsional resonance, width/depth 4.938",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/4.938",
+    "cells": 0.8
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 3981.4,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3982.817461235511,
+   "error_rel": 0.00035602080562388295,
+   "limit": "0.35 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_4p938",
+   "label": "Second torsional resonance, width/depth 4.938",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/4.938",
+    "cells": 0.8
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 8115,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 8122.4768217980045,
+   "error_rel": 0.0009213582006166967,
+   "limit": "0.4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_6p586",
+   "label": "First torsional resonance, width/depth 6.586",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/6.586",
+    "cells": 0.5
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 3069.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3070.4918681865543,
+   "error_rel": 0.0003883192215013439,
+   "limit": "0.35 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_6p586",
+   "label": "Second torsional resonance, width/depth 6.586",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/6.586",
+    "cells": 0.5
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 6268,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6279.935655310818,
+   "error_rel": 0.0019042206941318155,
+   "limit": "0.4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t1_9p908",
+   "label": "First torsional resonance, width/depth 9.908",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/9.908",
+    "cells": 0.5
+   },
+   "study": "twist_odd",
+   "unit": "Hz",
+   "measured": 2091.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2091.495019763418,
+   "error_rel": 0.00009325288739913159,
+   "limit": "0.35 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "t2_9p908",
+   "label": "Second torsional resonance, width/depth 9.908",
+   "sim": "steel-bar-rectangular",
+   "params": {
+    "w": 3.143,
+    "d": "3.143[cm]/9.908",
+    "cells": 0.5
+   },
+   "study": "twist_even",
+   "unit": "Hz",
+   "measured": 4289.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4287.207414607795,
+   "error_rel": -0.0004412546669943686,
+   "limit": "0.4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Saint-Venant torsion, f_n = n/(2L) sqrt(G/rho) sqrt(K/Ip) with the series for a rectangle (simple.py), and its own fit of G to the square bar; no warping inertia and no end effect.",
+ "known_issue": null
+}

@@ -1,0 +1,497 @@
+{
+ "finished_at": "2026-12-26T15:33:43-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 84,
+ "solve_seconds": 127,
+ "peak_mb": 295,
+ "hook_used": [
+  "edit",
+  "extract p530_l1440",
+  "extract r530_l1440",
+  "extract p1060_l1440",
+  "extract p530_l1460",
+  "extract r530_l1460",
+  "extract p1060_l1460",
+  "extract p530_l1480",
+  "extract r530_l1480",
+  "extract p1060_l1480",
+  "extract p530_l1500",
+  "extract r530_l1500",
+  "extract p1060_l1500",
+  "extract p530_l1520",
+  "extract r530_l1520",
+  "extract p1060_l1520",
+  "extract p530_l1540",
+  "extract r530_l1540",
+  "extract p1060_l1540",
+  "extract p530_l1560",
+  "extract r530_l1560",
+  "extract p1060_l1560",
+  "extract p530_w17500",
+  "extract r530_w17500",
+  "extract p1060_w17500",
+  "extract p530_w17750",
+  "extract r530_w17750",
+  "extract p1060_w17750",
+  "extract p530_w18000",
+  "extract r530_w18000",
+  "extract p1060_w18000",
+  "extract p530_w18500",
+  "extract r530_w18500",
+  "extract p1060_w18500",
+  "extract p1060_w18250"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "t530_l1480": 0.5670904816886195,
+  "t530_l1560": 0,
+  "t530_w17500": 0.25393483236498393,
+  "t530_w18500": 1.3510867871163774,
+  "t1060_l1460": 2.0561421003425906,
+  "t1060_l1480": 1.348976469832943,
+  "t1060_l1560": 0,
+  "t1060_w17500": 1.0422537210938514,
+  "t1060_w18500": 2.994149029225135
+ },
+ "rows": [
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t530_l1480",
+   "unit": "1",
+   "value": 0.17176002352347225,
+   "change_pct": -69.71206023207722,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t530_l1560",
+   "unit": "1",
+   "value": 0.3487252378336624,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t530_w17500",
+   "unit": "1",
+   "value": 1.4833385951702958,
+   "change_pct": 484.14144343863524,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t530_w18500",
+   "unit": "1",
+   "value": 0.9948730546065812,
+   "change_pct": -26.364977876074324,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t1060_l1460",
+   "unit": "1",
+   "value": 1.1583307008976138,
+   "change_pct": -43.66485172865169,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t1060_l1480",
+   "unit": "1",
+   "value": 0.49779436952649025,
+   "change_pct": -63.09836526739885,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t1060_l1560",
+   "unit": "1",
+   "value": 1.3546742950731208,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t1060_w17500",
+   "unit": "1",
+   "value": 3.695079686678548,
+   "change_pct": 254.5278478641976,
+   "clear": true
+  },
+  {
+   "change": "TM, equivalent width 19.0 um",
+   "target": "t1060_w18500",
+   "unit": "1",
+   "value": 2.125389043956466,
+   "change_pct": -29.015255312575327,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t530_l1480",
+   "unit": "1",
+   "value": 0.49642472951866196,
+   "change_pct": -12.461107081102273,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t530_l1560",
+   "unit": "1",
+   "value": 0,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t530_w17500",
+   "unit": "1",
+   "value": 0.4353776238744299,
+   "change_pct": 71.45250213198631,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t530_w18500",
+   "unit": "1",
+   "value": 1.2399548744918119,
+   "change_pct": -8.22537187723923,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t1060_l1460",
+   "unit": "1",
+   "value": 1.8612496955350324,
+   "change_pct": -9.478547459102437,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t1060_l1480",
+   "unit": "1",
+   "value": 1.1628097516706,
+   "change_pct": -13.80059047178175,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t1060_l1560",
+   "unit": "1",
+   "value": 0.05684487219279412,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t1060_w17500",
+   "unit": "1",
+   "value": 1.6361025922699537,
+   "change_pct": 56.977380762225,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um smaller",
+   "target": "t1060_w18500",
+   "unit": "1",
+   "value": 2.6634722534778503,
+   "change_pct": -11.044098757931952,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t530_l1480",
+   "unit": "1",
+   "value": 0.6737083197961287,
+   "change_pct": 18.800851283914042,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t530_l1560",
+   "unit": "1",
+   "value": 0,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t530_w17500",
+   "unit": "1",
+   "value": 0.13421036956773114,
+   "change_pct": -47.147711750379806,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t530_w18500",
+   "unit": "1",
+   "value": 1.3471492576063284,
+   "change_pct": -0.2914342400204273,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t1060_l1460",
+   "unit": "1",
+   "value": 2.4537100578221573,
+   "change_pct": 19.335626531518656,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t1060_l1480",
+   "unit": "1",
+   "value": 1.776639615960297,
+   "change_pct": 31.702787683191836,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t1060_l1560",
+   "unit": "1",
+   "value": 0,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t1060_w17500",
+   "unit": "1",
+   "value": 0.7289348824505882,
+   "change_pct": -30.06166658867221,
+   "clear": true
+  },
+  {
+   "change": "equivalent width 0.05 um larger",
+   "target": "t1060_w18500",
+   "unit": "1",
+   "value": 3.0887290534732643,
+   "change_pct": 3.158828212121634,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t530_l1480",
+   "unit": "1",
+   "value": 0.27530225179921175,
+   "change_pct": -51.453557996697974,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t530_l1560",
+   "unit": "1",
+   "value": 0.05799005197426747,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t530_w17500",
+   "unit": "1",
+   "value": 0.5267624188431802,
+   "change_pct": 107.44000101807912,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t530_w18500",
+   "unit": "1",
+   "value": 0.8859743654962239,
+   "change_pct": -34.4250588530173,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t1060_l1460",
+   "unit": "1",
+   "value": 1.1708537807228643,
+   "change_pct": -43.05579461031517,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t1060_l1480",
+   "unit": "1",
+   "value": 0.5993945904268235,
+   "change_pct": -55.566712701738055,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t1060_l1560",
+   "unit": "1",
+   "value": 0.31398640465811944,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t1060_w17500",
+   "unit": "1",
+   "value": 2.5005116010085047,
+   "change_pct": 139.91390487761493,
+   "clear": true
+  },
+  {
+   "change": "index 3.25 inside",
+   "target": "t1060_w18500",
+   "unit": "1",
+   "value": 2.359682831607592,
+   "change_pct": -21.190201002845154,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t530_l1480",
+   "unit": "1",
+   "value": 0.3797213529167723,
+   "change_pct": -33.04042914173415,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t530_l1560",
+   "unit": "1",
+   "value": 0.01797398561420603,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t530_w17500",
+   "unit": "1",
+   "value": 0.4203577880241588,
+   "change_pct": 65.53766338757848,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t530_w18500",
+   "unit": "1",
+   "value": 1.0842008741487787,
+   "change_pct": -19.753424836402466,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t1060_l1460",
+   "unit": "1",
+   "value": 1.7746777174279627,
+   "change_pct": -13.688955781204559,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t1060_l1480",
+   "unit": "1",
+   "value": 1.0951164927299286,
+   "change_pct": -18.818710539439753,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t1060_l1560",
+   "unit": "1",
+   "value": 0.05598906437933608,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t1060_w17500",
+   "unit": "1",
+   "value": 1.304033466146027,
+   "change_pct": 25.116700449621465,
+   "clear": true
+  },
+  {
+   "change": "coupler 5 um longer",
+   "target": "t1060_w18500",
+   "unit": "1",
+   "value": 2.699527035971486,
+   "change_pct": -9.839924144654056,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t530_l1480",
+   "unit": "1",
+   "value": 0.566995808739366,
+   "change_pct": -0.016694505076453314,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t530_l1560",
+   "unit": "1",
+   "value": 0,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t530_w17500",
+   "unit": "1",
+   "value": 0.2539486128940876,
+   "change_pct": 0.0054267974878952074,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t530_w18500",
+   "unit": "1",
+   "value": 1.3510564203629722,
+   "change_pct": -0.0022475797776144724,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t1060_l1460",
+   "unit": "1",
+   "value": 2.0560972551413013,
+   "change_pct": -0.002181036090931343,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t1060_l1480",
+   "unit": "1",
+   "value": 1.3489695550933392,
+   "change_pct": -0.000512591565415832,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t1060_l1560",
+   "unit": "1",
+   "value": 0,
+   "change_pct": null,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t1060_w17500",
+   "unit": "1",
+   "value": 1.042276561238755,
+   "change_pct": 0.002191418887864671,
+   "clear": true
+  },
+  {
+   "change": "window 10 um narrower on each side",
+   "target": "t1060_w18500",
+   "unit": "1",
+   "value": 2.994113429831727,
+   "change_pct": -0.0011889653140251255,
+   "clear": true
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "schema": "amp-measured/0",
+ "case": "lin2022",
+ "sims": [
+  "silicon-spiral-heater-switch"
+ ],
+ "title": "Three waveguide passes under one heater, power for a half-wave phase shift",
+ "citation": "D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022)",
+ "doi": "10.1109/JPHOT.2022.3166167",
+ "run": {
+  "date": "2026-12-26T15:12:11-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/lin2022/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "P_spiral",
+   "label": "Switching power, three passes",
+   "sim": "silicon-spiral-heater-switch",
+   "params": {},
+   "study": "heat",
+   "unit": "mW",
+   "measured": 8.73,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 11.807008329846068,
+   "error_rel": 0.3524637262137535,
+   "limit": "25 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "P_straight",
+   "label": "Switching power, single guide",
+   "sim": "silicon-spiral-heater-switch",
+   "params": {
+    "w_h": 2,
+    "x_film": 2.2,
+    "k_side": "k_film",
+    "L_h": 200
+   },
+   "study": "heat",
+   "unit": "mW",
+   "measured": 21.5,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 20.314148233966783,
+   "error_rel": -0.055155896094568224,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "ratio",
+   "label": "Power of the three passes over power of the single guide",
+   "sim": "silicon-spiral-heater-switch",
+   "params": {},
+   "study": "heat",
+   "unit": "1",
+   "measured": 0.41,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.5812209399015738,
+   "error_rel": 0.4176120485404239,
+   "limit": "20 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Heat flows straight down through a column of oxide, as wide as the heater plus the oxide thickness between heater and wafer; the mode index changes like that of silicon.",
+ "known_issue": null
+}

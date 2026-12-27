@@ -1,0 +1,217 @@
+{
+ "finished_at": "2026-12-26T14:44:25-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 16,
+ "solve_seconds": 20.7,
+ "peak_mb": 351,
+ "hook_used": [
+  "extract position"
+ ],
+ "notes": [
+  "mesh: layer stack 'device' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'span': min dihedral angle 1.18 deg (below 5 deg) in a cell 1.75 um wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "materials.gas_air (materials/air): library values at T = 379.575 K (material temperature)",
+  "linear solver (study setting 'auto'; auto: direct factor 1.33e+4 flop/DOF < 3e+5): direct (Cholesky), 3014 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 5.18e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 183-183, max relative residual 8.45e-11, 23237 DOF",
+  "materials.gas_air (materials/air): library values at T = 300 K (material temperature)",
+  "linear solver (study setting 'auto'; auto: direct factor 5.18e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 191-191, max relative residual 9.45e-11, 23237 DOF",
+  "materials.gas_air (materials/air): library values at T = 560.15 K (material temperature)",
+  "linear solver (study setting 'auto'; auto: direct factor 5.18e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 181-181, max relative residual 7.67e-11, 23237 DOF",
+  "mesh warning: flat tetrahedra in layer 'span': min dihedral angle 1.16 deg (below 5 deg) in a cell 1.39 um wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.40e+4 flop/DOF < 3e+5): direct (Cholesky), 3187 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 4.72e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 213-213, max relative residual 7.13e-11, 23446 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.68 deg (below 5 deg) in a cell 1.57 um wide and 5 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'span': min dihedral angle 0.94 deg (below 5 deg) in a cell 1.57 um wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.19e+4 flop/DOF < 3e+5): direct (Cholesky), 3118 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 4.67e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 220-220, max relative residual 7.44e-11, 23152 DOF",
+  "materials.gas_air (materials/air): library values at T = 384.575 K (material temperature)",
+  "linear solver (study setting 'auto'; auto: direct factor 5.18e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 183-183, max relative residual 8.32e-11, 23237 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.69 deg (below 5 deg) in a cell 1.57 um wide and 5 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.04e+4 flop/DOF < 3e+5): direct (Cholesky), 3005 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 6.15e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 205-205, max relative residual 9.51e-11, 37007 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.10e+4 flop/DOF < 3e+5): direct (Cholesky), 2966 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 4.92e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 200-200, max relative residual 8.31e-11, 22724 DOF"
+ ],
+ "level": 1,
+ "base": {
+  "heat_ratio": 6.7055525031136805,
+  "peak": 227.42795859206313,
+  "position": 193.88363580162797
+ },
+ "rows": [
+  {
+   "change": "gas conductivity at 300 K",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 5.767756907312555,
+   "change_pct": -13.985359079146209,
+   "clear": true
+  },
+  {
+   "change": "gas conductivity at 300 K",
+   "target": "peak",
+   "unit": "degC",
+   "value": 228.57660526691723,
+   "change_pct": 0.5050595722553286,
+   "clear": true
+  },
+  {
+   "change": "gas conductivity at 300 K",
+   "target": "position",
+   "unit": "um",
+   "value": 200.39237991172968,
+   "change_pct": 3.357036339446995,
+   "clear": true
+  },
+  {
+   "change": "gas conductivity at 560 K (287 C)",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 8.570141694321189,
+   "change_pct": 27.806645169681367,
+   "clear": true
+  },
+  {
+   "change": "gas conductivity at 560 K (287 C)",
+   "target": "peak",
+   "unit": "degC",
+   "value": 225.86079013134957,
+   "change_pct": -0.6890834664372014,
+   "clear": true
+  },
+  {
+   "change": "gas conductivity at 560 K (287 C)",
+   "target": "position",
+   "unit": "um",
+   "value": 185.36522616727922,
+   "change_pct": -4.393568131280745,
+   "clear": true
+  },
+  {
+   "change": "edge = 0",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 6.791265590895329,
+   "change_pct": 1.2782404990766771,
+   "clear": true
+  },
+  {
+   "change": "edge = 0",
+   "target": "peak",
+   "unit": "degC",
+   "value": 227.2700946504625,
+   "change_pct": -0.06941272417776423,
+   "clear": true
+  },
+  {
+   "change": "edge = 0",
+   "target": "position",
+   "unit": "um",
+   "value": 193.82435530409853,
+   "change_pct": -0.030575297025114967,
+   "clear": true
+  },
+  {
+   "change": "edge = 0.15",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 6.670205669629476,
+   "change_pct": -0.5271278312680705,
+   "clear": true
+  },
+  {
+   "change": "edge = 0.15",
+   "target": "peak",
+   "unit": "degC",
+   "value": 227.57590588362933,
+   "change_pct": 0.06505237635781036,
+   "clear": true
+  },
+  {
+   "change": "edge = 0.15",
+   "target": "position",
+   "unit": "um",
+   "value": 193.95381029565553,
+   "change_pct": 0.036194129400035635,
+   "clear": true
+  },
+  {
+   "change": "T_sub = 310",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 6.4281802396743775,
+   "change_pct": -4.136456515857667,
+   "clear": true
+  },
+  {
+   "change": "T_sub = 310",
+   "target": "peak",
+   "unit": "degC",
+   "value": 225.10571294204203,
+   "change_pct": -1.0210906629059213,
+   "clear": true
+  },
+  {
+   "change": "T_sub = 310",
+   "target": "position",
+   "unit": "um",
+   "value": 195.53736733377423,
+   "change_pct": 0.8529505470169063,
+   "clear": true
+  },
+  {
+   "change": "g_out = 100",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 6.748506559037516,
+   "change_pct": 0.6405744478756858,
+   "clear": true
+  },
+  {
+   "change": "g_out = 100",
+   "target": "peak",
+   "unit": "degC",
+   "value": 227.6087116284857,
+   "change_pct": 0.07947705178446007,
+   "clear": true
+  },
+  {
+   "change": "g_out = 100",
+   "target": "position",
+   "unit": "um",
+   "value": 193.62290470711451,
+   "change_pct": -0.13447813346156856,
+   "clear": true
+  },
+  {
+   "change": "legs 86 um apart",
+   "target": "heat_ratio",
+   "unit": "1",
+   "value": 6.702161876456659,
+   "change_pct": -0.05056446363588263,
+   "clear": true
+  },
+  {
+   "change": "legs 86 um apart",
+   "target": "peak",
+   "unit": "degC",
+   "value": 227.21882315737798,
+   "change_pct": -0.0919567831412782,
+   "clear": true
+  },
+  {
+   "change": "legs 86 um apart",
+   "target": "position",
+   "unit": "um",
+   "value": 193.8396483564893,
+   "change_pct": -0.022687549135747,
+   "clear": true
+  }
+ ]
+}

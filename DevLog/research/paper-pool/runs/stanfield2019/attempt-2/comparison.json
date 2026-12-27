@@ -1,0 +1,80 @@
+{
+ "compared_at": "2026-12-26T15:20:55-08:00",
+ "key": {
+  "attempt": 2,
+  "opened_at": "2026-12-26T15:20:55-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/stanfield2019-aln-ring-modulator.key.yaml",
+  "sha256": "e5402dab337c5a9b7c04222ffe16151235c9a3da1d9acf033e8e3e4ec4854a5d"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "f_first",
+   "label": "First vibration of the undercut disk, order 0, mainly vertical",
+   "unit": "MHz",
+   "params": {},
+   "study": "modes",
+   "model": "sims/undercut-ring-modulator-disk-vibration.yaml",
+   "reference": 7.26,
+   "reference_kind": "measured",
+   "reference_uncertainty": "the feature is a dip with neighbours near 8 MHz",
+   "uncertainty": null,
+   "simulated": 6.182681007062677,
+   "interpolated": false,
+   "error_pct": -14.839104585913534,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6.246018548655038,
+   "simple_error_pct": -13.9666866576441,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "f_next",
+   "label": "Next vibration of order 0",
+   "unit": "MHz",
+   "params": {},
+   "study": "modes",
+   "model": "sims/undercut-ring-modulator-disk-vibration.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 37.50099566876199,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "f_third",
+   "label": "The one after that",
+   "unit": "MHz",
+   "params": {},
+   "study": "modes",
+   "model": "sims/undercut-ring-modulator-disk-vibration.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 92.44884180533273,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

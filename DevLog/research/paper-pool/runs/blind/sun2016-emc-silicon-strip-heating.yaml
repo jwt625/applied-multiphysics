@@ -1,0 +1,127 @@
+id: sun2016-emc-silicon-strip-heating
+paper:
+  citation: Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis,
+    University of Maryland (2016)
+  doi: N/A
+  access: open repository copy
+  licence: copyright of the author; cite numbers only
+  pdf: local
+  pages_read: PDF 43-123 text in part, 82 and 90-108 as page images
+engine:
+  readiness: now
+  missing:
+  - 'no viscoelasticity: only the glassy range up to 102 C is used'
+  closest_sim: sims/bimetal-strip.yaml
+physics:
+- linear elasticity
+- thermal strain
+couplings:
+- temperature -> thermal strain -> bending
+dimension: 2D plane stress
+study: stationary, difference of two uniform temperatures
+geometry:
+- name: strip length
+  value: 30
+  unit: mm
+  kind: designed
+  locator: PDF p.102
+- name: strip width
+  value: 3
+  unit: mm
+  kind: designed
+  locator: PDF p.102
+- name: molding compound thickness
+  value: 0.4
+  unit: mm
+  kind: designed
+  locator: PDF p.102
+- name: silicon thickness
+  value: 0.4
+  unit: mm
+  kind: designed
+  locator: PDF p.102
+materials:
+- part: mold
+  material: epoxy molding compound (grade not found in the parts read)
+  properties_given:
+    E_1s: 29.3 GPa at 25 C, 27.7 at 65 C, 24.5 at 105 C (Fig. 4.18, read on the page image)
+    nu: 0.21 below 100 C (p.89)
+    CTE: 8 ppm/C below Tg = 128 C (PDF p.103)
+  properties_needed: []
+  in_repo: false
+- part: chip
+  material: silicon
+  properties_given:
+    E: 112 GPa (PDF p.103)
+    nu: 0.28 (PDF p.103)
+    CTE: 2.6 ppm/C (PDF p.103)
+  properties_needed:
+  - crystal direction
+  in_repo: true
+boundary_conditions:
+- where: whole strip
+  type: uniform temperature
+  value: from 25.5 to 102, heated at 80 C/min
+  unit: C
+  source: paper
+  locator: PDF p.102-104
+- where: strip
+  type: free; remove rigid-body motion only
+  value: N/A
+  unit: '-'
+  source: paper
+  locator: PDF p.102
+fitted_by_authors:
+- none
+missing:
+- input: Poisson ratio of the compound
+  assumption: '0.21'
+  range: 0.21 to 0.25
+- input: silicon direction
+  assumption: 112 GPa as the thesis
+  range: 112 to 169 GPa
+- input: modulus of the compound over the range
+  assumption: 27.7 GPa, the value near the middle of the range
+  range: 24.5 to 29.3 GPa
+- input: plane state
+  assumption: plane stress
+  range: plane strain
+- input: temperatures of the two states
+  assumption: 25.5 and 102 C, as plotted in Fig. 4.35 (step 76.5 K)
+  range: step of 75 K, from the labels 25 and 100 C in Fig. 4.34 (second reader)
+targets:
+- quantity: size of the warpage change between 25.5 and 102 C
+  definition: 'centre-to-end height over the 30 mm length: absolute value of the difference between the two temperatures'
+  unit: um
+  basis: measured
+  conditions: heating at 80 C/min
+  locator: Fig. 4.35
+  compute_at: withheld
+  graded: true
+  limit: 12 %
+- quantity: size of the change from 25.5 C at two temperatures between
+  definition: as above, rows [temperature, change]
+  unit: C, um
+  basis: measured
+  conditions: as above
+  locator: Fig. 4.35
+  compute_at:
+  - 51
+  - 76.5
+  graded: false
+  limit: report only
+main_run:
+- 2D plane stress, 30 mm long, two layers of 0.4 mm; uniform temperature change of +76.5 K
+- compound 27.7 GPa, 0.21, 8 ppm/C; silicon 112 GPa, 0.28, 2.6 ppm/C
+- height difference between the centre and the end of the bottom face; give its absolute value and separately the direction of bending
+identification: 'N/A: linear, stationary'
+report_only:
+- direction of bending
+- the two temperatures between
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

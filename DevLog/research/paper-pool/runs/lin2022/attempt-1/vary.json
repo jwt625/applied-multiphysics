@@ -1,0 +1,217 @@
+{
+ "finished_at": "2026-12-26T15:12:51-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 27,
+ "solve_seconds": 30.5,
+ "peak_mb": 517,
+ "hook_used": [],
+ "notes": [
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 5.686988171064605e-9 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 1,
+ "base": {
+  "P_spiral": 11.813165538281076,
+  "P_straight": 20.31826368285969,
+  "ratio": 0.5814062521615251
+ },
+ "rows": [
+  {
+   "change": "k_ox = 1.1",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 9.625962528940583,
+   "change_pct": -18.514961144434714,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.1",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 16.562694637149022,
+   "change_pct": -18.48371053909904,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.1",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.5811833605475156,
+   "change_pct": -0.038336638655123156,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 10.417398127921535,
+   "change_pct": -11.815354706039594,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 17.918888529434557,
+   "change_pct": -11.808957649512275,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.2",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.581364079072725,
+   "change_pct": -0.007253635240977996,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 11.96603055921067,
+   "change_pct": 1.2940225076354839,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 20.581701367061008,
+   "change_pct": 1.2965560852699731,
+   "clear": true
+  },
+  {
+   "change": "k_ox = 1.4",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.5813917103258105,
+   "change_pct": -0.0025011488370640933,
+   "clear": true
+  },
+  {
+   "change": "temperature fixed at the top of the wafer",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 12.942877895799295,
+   "change_pct": 9.563163691030452,
+   "clear": true
+  },
+  {
+   "change": "temperature fixed at the top of the wafer",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 21.366221829539082,
+   "change_pct": 5.157715063829205,
+   "clear": true
+  },
+  {
+   "change": "temperature fixed at the top of the wafer",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.6057635270783156,
+   "change_pct": 4.18937271937414,
+   "clear": true
+  },
+  {
+   "change": "no silicon film beside the guides",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 11.17335414180182,
+   "change_pct": -5.416087621949595,
+   "clear": true
+  },
+  {
+   "change": "no silicon film beside the guides",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 17.160725678891453,
+   "change_pct": -15.540392886188936,
+   "clear": true
+  },
+  {
+   "change": "no silicon film beside the guides",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.6511003293727609,
+   "change_pct": 11.987156476582484,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00018",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 12.201988154686514,
+   "change_pct": 3.2914345874985207,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00018",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 20.987026041296478,
+   "change_pct": 3.2914345874984763,
+   "clear": true
+  },
+  {
+   "change": "dndT_si = 0.00018",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.5814062521615251,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller (3 um wide and 0.8 um above and below)",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 11.812583145833342,
+   "change_pct": -0.004930028668836961,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller (3 um wide and 0.8 um above and below)",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 20.32733601536313,
+   "change_pct": 0.044651121006422656,
+   "clear": true
+  },
+  {
+   "change": "optical window smaller (3 um wide and 0.8 um above and below)",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.5811181129148231,
+   "change_pct": -0.049559021016853944,
+   "clear": true
+  },
+  {
+   "change": "wafer 2000 um wide",
+   "target": "P_spiral",
+   "unit": "mW",
+   "value": 11.818570067037774,
+   "change_pct": 0.0457500467523575,
+   "clear": true
+  },
+  {
+   "change": "wafer 2000 um wide",
+   "target": "P_straight",
+   "unit": "mW",
+   "value": 20.323412089752335,
+   "change_pct": 0.025338813261810422,
+   "clear": true
+  },
+  {
+   "change": "wafer 2000 um wide",
+   "target": "ratio",
+   "unit": "1",
+   "value": 0.5815248942866756,
+   "change_pct": 0.020406062836353378,
+   "clear": true
+  }
+ ]
+}

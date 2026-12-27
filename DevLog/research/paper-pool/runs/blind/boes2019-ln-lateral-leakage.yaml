@@ -1,0 +1,132 @@
+id: boes2019-ln-lateral-leakage
+paper:
+  citation: A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Improved second harmonic performance in periodically poled LNOI
+    waveguides through engineering of lateral leakage, Opt. Express 27(17), 23919 (2019)
+  doi: 10.1364/oe.27.023919
+  access: open
+  licence: arXiv 1906.02383, non-exclusive distribution licence
+  pdf: local
+  pages_read: all 9; figure pages viewed
+engine:
+  readiness: now
+  missing:
+  - anisotropic index together with lateral absorbing layers has not been run
+  closest_sim: sims/leaky-si-wire.yaml
+physics:
+- em-modes
+couplings: []
+dimension: 2D
+study: parametric (wavelength)
+geometry:
+- name: nitride ridge width
+  value: 2
+  unit: um
+  kind: designed
+  locator: Sec. 2.2
+- name: nitride thickness
+  value: 400
+  unit: nm
+  kind: designed
+  locator: Sec. 2.2
+- name: nitride etch depth
+  value: 380
+  unit: nm
+  kind: designed
+  locator: Sec. 2.2; Fig. 5 inset (20 nm nitride left beside the ridge)
+- name: LN thickness
+  value: 700
+  unit: nm
+  kind: designed
+  locator: Secs. 2.2 and 3.1
+- name: chip length (not needed)
+  value: 5
+  unit: mm
+  kind: designed
+  locator: Sec. 3.1, approximate
+materials:
+- part: film
+  material: linbo3-congruent, X-cut, propagation along Y
+  properties_given:
+    n: Zelmon 1997 (paper ref. 19)
+  properties_needed:
+  - n_o(lambda)
+  - n_e(lambda)
+  in_repo: true
+- part: loading ridge
+  material: sputtered SiN
+  properties_given: {}
+  properties_needed:
+  - n(lambda) of the deposited film
+  in_repo: false
+- part: claddings above and below
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - n(lambda)
+  in_repo: true
+boundary_conditions:
+- where: both lateral sides
+  type: PML
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+- where: top and bottom in oxide
+  type: pec or PML far away
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none used here
+missing:
+- input: LN thickness
+  assumption: 700 nm
+  range: 690-710 nm
+- input: index of the sputtered nitride
+  assumption: '1.98, no dispersion: sputtered film of an earlier device of the group (doi 10.1364/optica.3.000531)'
+  range: +/-0.02 (assumption)
+- input: oxide thicknesses
+  assumption: 2 um below the LN and 1 um above the nitride, as for the earlier guides of the group (same source); silicon below and air above left out
+  range: N/A
+- input: lithium niobate index
+  assumption: Zelmon 1997 bulk values
+  range: +/-0.001 on n_o and n_e (assumption)
+targets:
+- quantity: leakage onset wavelength
+  definition: 'measured: TE transmission falls sharply on the short-wavelength side of it. Model: wavelength where the effective index of the guided TE mode equals
+    that of the TM slab mode outside the ridge'
+  unit: nm
+  basis: measured
+  conditions: TE
+  locator: Sec. 3.1, Fig. 6
+  compute_at: withheld
+  graded: true
+  limit: 40 nm
+- quantity: extra TE loss on the leaky side
+  definition: mean over the 25 nm next to the onset (preparer), minus the loss far on the guided side
+  unit: dB/cm
+  basis: measured
+  conditions: as above
+  locator: Sec. 3.1
+  compute_at: withheld
+  graded: true
+  limit: factor of 2
+main_run:
+- 'section from below: oxide, 700 nm LN, 20 nm nitride, ridge 2 um wide and 380 nm high of the same nitride, oxide'
+- 'X-cut, propagation along Y: horizontal axis Z (extraordinary), vertical axis X (ordinary)'
+- 'onset: difference of the two effective indices from separate solves (TM slab mode of the layers outside the ridge) for 1300 to 1750 nm in 25 nm steps, then the
+  zero by interpolation (preparer)'
+- 'loss: full section with absorbing layers on both sides, wavelengths 5 nm apart around the computed onset'
+identification: 'TE guided mode: fundamental, more than half of the electric energy in the horizontal component; follow it by field overlap from the longest wavelength
+  down.'
+report_only:
+- TM transmission or loss across the TE onset
+- change of the onset per nm of LN thickness
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

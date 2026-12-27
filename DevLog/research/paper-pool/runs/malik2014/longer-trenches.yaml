@@ -1,0 +1,98 @@
+# Variant of sims/germanium-heater-length.yaml: the trenches are 10 um longer than the heater at each end. Same source and assumptions.
+schema: amp-spec/0
+id: germanium-heater-length-long-trench
+title: Germanium waveguide on a silicon island with a side heater, longer trenches (3D)
+description: Temperature rise along a germanium waveguide for heaters of 70 to 700 um length, with heat flow along the guide.
+params:
+  L_h: {value: 70, unit: um, description: heater length}
+  d_end: {value: 200, unit: um, description: guide beyond the heater at each end}
+  d_f: {value: 20, unit: um, description: length of the finer mesh on each side of the heater end}
+  W: {value: 400, unit: um, description: model width}
+  t_sub: {value: 200, unit: um, description: silicon substrate}
+  t_box: {value: 2, unit: um, description: buried oxide}
+  t_si: {value: 3.22, unit: um, description: silicon layer}
+  w_isl: {value: 12, unit: um, description: silicon island}
+  w_tr: {value: 2.4, unit: um, description: air trench}
+  w_g: {value: 2.2, unit: um, description: guide width}
+  t_g: {value: 2, unit: um, description: guide and strip height}
+  gap: {value: 2, unit: um, description: guide to strip}
+  w_s: {value: 4, unit: um, description: strip width}
+  w_m: {value: 2, unit: um, description: metal width}
+  P_h: {value: 100, unit: mW, description: heater power}
+  T_sink: {value: 293, unit: K, description: temperature of the substrate bottom}
+  k_si: {value: 130, unit: W/(m*K), description: 'heat conductivity, silicon'}
+  k_ox: {value: 1.4, unit: W/(m*K), description: 'heat conductivity, oxide'}
+  k_ge: {value: 59.9, unit: W/(m*K), description: 'heat conductivity, germanium'}
+  x_g: {value: '-(w_g + gap + w_s)/2 + w_g/2', description: guide centre across}
+  x_s: {value: '(w_g + gap + w_s)/2 - w_s/2', description: strip centre across}
+  y_g: {value: t_si + t_g/2, description: guide centre height}
+geometry:
+  dim: 3
+  features:
+    - {id: sub, type: rect, settings: {size: [W, t_sub], center: [0 um, -t_box - t_sub/2]}}
+    - {id: box, type: rect, settings: {size: [W, t_box], center: [0 um, -t_box/2]}}
+    - {id: isl, type: rect, settings: {size: [w_isl, t_si], center: [0 um, t_si/2]}}
+    - {id: fill_l, type: rect, settings: {size: [w_tr, t_si], center: [-(w_isl + w_tr)/2, t_si/2]}}
+    - {id: fill_r, type: rect, settings: {size: [w_tr, t_si], center: [(w_isl + w_tr)/2, t_si/2]}}
+    - {id: si_l, type: rect, settings: {size: [W/2 - w_isl/2 - w_tr, t_si], center: [-(W/2 + w_isl/2 + w_tr)/2, t_si/2]}}
+    - {id: si_r, type: rect, settings: {size: [W/2 - w_isl/2 - w_tr, t_si], center: [(W/2 + w_isl/2 + w_tr)/2, t_si/2]}}
+    - {id: guide, type: rect, settings: {size: [w_g, t_g], center: [x_g, t_si + t_g/2]}}
+    - {id: strip_l, type: rect, settings: {size: [(w_s - w_m)/2, t_g], center: [x_s - (w_s + w_m)/4, t_si + t_g/2]}}
+    - {id: strip_m, type: rect, settings: {size: [w_m, t_g], center: [x_s, t_si + t_g/2]}}
+    - {id: strip_r, type: rect, settings: {size: [(w_s - w_m)/2, t_g], center: [x_s + (w_s + w_m)/4, t_si + t_g/2]}}
+    - id: stack
+      type: extrude
+      settings:
+        layers:
+          - {id: mid, thickness: L_h/2 - d_f, sketch: [sub, box, isl, si_l, si_r, guide, strip_l, strip_m, strip_r], nz: 12}
+          - {id: end, thickness: d_f, sketch: [sub, box, isl, si_l, si_r, guide, strip_l, strip_m, strip_r], nz: 8}
+          - {id: out0, thickness: d_f/2, sketch: [sub, box, isl, si_l, si_r, guide], nz: 5}
+          - {id: out1, thickness: d_f/2, sketch: [sub, box, isl, fill_l, fill_r, si_l, si_r, guide], nz: 5}
+          - {id: out2, thickness: (d_end - d_f)/4, sketch: [sub, box, isl, fill_l, fill_r, si_l, si_r, guide], nz: 5}
+          - {id: out3, thickness: 3*(d_end - d_f)/4, sketch: [sub, box, isl, fill_l, fill_r, si_l, si_r, guide], nz: 5}
+materials:
+  - {id: Si, override: {k: k_si}, select: ['dom:sub', 'dom:isl', 'dom:fill_l', 'dom:fill_r', 'dom:si_l', 'dom:si_r']}
+  - {id: SiO2, override: {k: k_ox}, select: ['dom:box']}
+  - {id: Ge, override: {k: k_ge}, select: ['dom:guide', 'dom:strip_l', 'dom:strip_m', 'dom:strip_r']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:stack']
+    bcs:
+      - {id: metal, type: heat-flux, select: ['bnd:strip_m.top'], settings: {q: P_h/(w_m*L_h)}}
+      - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
+mesh:
+  size: {hmax: 60 um, grading: 0.45}
+  refine:
+    - {select: ['dom:guide', 'dom:strip_l', 'dom:strip_m', 'dom:strip_r'], h: 1.2 um}
+    - {select: ['dom:isl', 'dom:fill_l', 'dom:fill_r'], h: 1.8 um}
+studies:
+  - {id: steady, type: stationary, physics: [ht], settings: {solver: auto}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: steady}
+    - {id: along, type: cutline, data: sol, from: [x_g, y_g, 0 um], to: [x_g, y_g, L_h/2 + d_end], n: 400}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: rise_integral, type: integral, expr: ht.T - T_sink, unit: K*um^3, over: ['dom:guide'], label: temperature rise summed over half of the guide}
+        - {id: T_max, type: global, expr: ht.T_max, unit: K, label: hottest point}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: T_line
+      type: plot1d
+      items: [{id: T_along, type: linegraph, data: along, x: arc, expr: ht.T, unit: K}]
+    - id: T_3d
+      type: plot3d
+      data: sol
+      items: [{id: T_vol, type: volume, expr: ht.T, unit: K}]
+provenance:
+  values:
+    params.w_isl: {basis: paper_model_input, source: 'Malik 2014, read in Fig. 8a and 10a, 12 to 16 um', date: '2026-12-26'}
+    params.w_tr: {basis: paper_model_input, source: 'Malik 2014, read in Fig. 10a, +-0.4 um', date: '2026-12-26'}
+    params.k_si: {basis: paper_model_input, source: 'Malik 2014', date: '2026-12-26'}
+    params.k_ox: {basis: paper_model_input, source: 'Malik 2014', date: '2026-12-26'}
+    params.k_ge: {basis: measured, source: 'materials/germanium.yaml k at 300 K', date: '2026-12-26'}
+    params.P_h: {basis: user, date: '2026-12-26', note: 'any value: the temperature rise is proportional to it'}

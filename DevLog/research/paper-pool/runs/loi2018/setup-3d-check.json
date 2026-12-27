@@ -1,0 +1,17 @@
+{
+ "checked_at": "2026-12-26T14:40:06-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/loi2018/setup-3d.yaml": "88aea1b0944dcb9dc74cca6dc2aca810d66269183370a3d793a508c75bd2865d",
+  "DevLog/research/paper-pool/runs/blind/loi2018-transfer-printed-laser-thermal.yaml": "9f649f1e363ca876b86c184ac858cc099e3efdd44a4833278bfdd5ecd9ab5194",
+  "DevLog/research/paper-pool/runs/loi2018/bare-silicon-3d.yaml": "565fab867da4cbbd72f5e218a33d04ee0659be9389f7632e83f3a78c324a74c6"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [],
+ "no_known_reason": "The case with closed ends is the cross-section problem, whose own known answer is in setup.yaml; both are solved here on the same 3D mesh.",
+ "pass": true
+}

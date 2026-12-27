@@ -1,0 +1,16 @@
+# Fixed 2026-12-26 before any rib result. Inputs: the blind file and materials/ only.
+crystal: Y-cut film and substrate, light along crystal Z; lab x = crystal x, lab y = crystal y
+index_seen: {E_x: n_o, E_y: n_o, E_z: n_e, off_diagonal: 0}
+indices: library values at 1550 nm (Zelmon 1997 LN, Malitson 1965 oxide, Ciddor air); lossless
+mode_rule: >-
+  Bound reference = same section with oxide in place of the substrate and no absorbing layer; its highest-index mode
+  with TE fraction >= 0.5 is the quasi-TE fundamental (E_x even about x = 0). Leaky mode = among modes with
+  |n - n_bound| < 0.02, TE fraction >= 0.5 and layer energy < 0.5, the one with the largest energy share in the rib,
+  which must be at least half of the bound value.
+geometry: vertical walls, nominal dimensions, straight guide (no bend)
+absorbing_layers: all four outer sides as in the paper (x = 0 is a mirror); thickness and strength are ours
+compared: >-
+  The model contains leakage only. It is compared with (a) the measured difference between 1 and 2 um oxide, and
+  (b) the authors' calculated leakage at 1 um. Each measured total loss is an upper bound for the leakage, not a target.
+simple_formula: exact leaky mode of a uniform 500 nm film on the same oxide and substrate (one-dimensional)
+known_values: none seen or remembered for this paper before the first result

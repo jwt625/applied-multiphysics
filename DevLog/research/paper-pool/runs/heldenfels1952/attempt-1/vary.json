@@ -1,0 +1,90 @@
+{
+ "finished_at": "2026-12-26T14:33:05-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 2,
+ "peak_mb": 266,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "sx_x0_y1p5": -6.283706279576904,
+  "sx_x16p2_y1p5": -0.4066558253206654,
+  "txy_x16p2_y5p75": -1.5764502917666576,
+  "sy_x16p2_y5p75": 2.457970015959735
+ },
+ "rows": [
+  {
+   "change": "nu = 0.25",
+   "target": "sx_x0_y1p5",
+   "unit": "1",
+   "value": -6.283704291620367,
+   "change_pct": -0.000031636687791714024,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.25",
+   "target": "sx_x16p2_y1p5",
+   "unit": "1",
+   "value": -0.4067028867366142,
+   "change_pct": 0.011572787851177324,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.25",
+   "target": "txy_x16p2_y5p75",
+   "unit": "1",
+   "value": -1.5764680750957931,
+   "change_pct": 0.0011280615207720501,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.25",
+   "target": "sy_x16p2_y5p75",
+   "unit": "1",
+   "value": 2.458031625414394,
+   "change_pct": 0.002506517746736492,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.4",
+   "target": "sx_x0_y1p5",
+   "unit": "1",
+   "value": -6.283708422553791,
+   "change_pct": 0.00003410370872369839,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.4",
+   "target": "sx_x16p2_y1p5",
+   "unit": "1",
+   "value": -0.40661059411652434,
+   "change_pct": -0.01112272376903034,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.4",
+   "target": "txy_x16p2_y5p75",
+   "unit": "1",
+   "value": -1.5764353632781487,
+   "change_pct": -0.000946968552506533,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.4",
+   "target": "sy_x16p2_y5p75",
+   "unit": "1",
+   "value": 2.4578942475801306,
+   "change_pct": -0.003082559148903652,
+   "clear": true
+  }
+ ]
+}

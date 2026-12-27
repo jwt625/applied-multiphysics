@@ -1,0 +1,87 @@
+{
+ "schema": "amp-measured/0",
+ "case": "silicon-disk-cavity-modes",
+ "sims": [
+  "dielectric-disk-cavity"
+ ],
+ "title": "Silicon disk resonator in a metal cavity, lowest hybrid mode",
+ "citation": "J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006)",
+ "doi": "10.1109/TMTT.2006.883655",
+ "run": {
+  "date": "2026-12-26T14:38:46-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/krupka2006/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "HE111",
+   "label": "Lowest mode of azimuthal order 1 (HE111)",
+   "sim": "dielectric-disk-cavity",
+   "params": {},
+   "study": "order1",
+   "unit": "GHz",
+   "measured": 6.797,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.782920261052855,
+   "error_rel": -0.002071463726224067,
+   "limit": "0.8746 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "TE011",
+   "label": "Lowest mode of azimuthal order 0 without axial electric field (TE011)",
+   "sim": "dielectric-disk-cavity",
+   "params": {},
+   "study": "order0",
+   "unit": "GHz",
+   "measured": 6.685,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.690085138859042,
+   "error_rel": 0.0007606789617117001,
+   "limit": "0.3 %",
+   "gated": false,
+   "status": "info",
+   "note": "Consistency only: the authors obtained the silicon permittivity from this mode."
+  },
+  {
+   "id": "share_TE011",
+   "label": "Electric energy share of the silicon, TE011",
+   "sim": "dielectric-disk-cavity",
+   "params": {},
+   "study": "order1",
+   "unit": "1",
+   "measured": 0.9605,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 0.9611919825779297,
+   "error_rel": 0.0007204399561995668,
+   "limit": "1 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "share_HE111",
+   "label": "Electric energy share of the silicon, HE111",
+   "sim": "dielectric-disk-cavity",
+   "params": {},
+   "study": "order1",
+   "unit": "1",
+   "measured": 0.4346,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 0.4207694856721312,
+   "error_rel": -0.031823548844612984,
+   "limit": "1 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "Isolated dielectric disk, fits of the kind given by Mongia and Bhartia (1994) for the lowest hybrid and transverse electric modes; coefficients written from memory, not checked against the source; no cavity, no support.",
+ "known_issue": null
+}

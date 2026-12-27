@@ -1,0 +1,64 @@
+{
+ "checked_at": "2026-12-26T15:23:31-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/kim2020/setup.yaml": "b22e0743cd346084dabd99ce270f276be6cffcd15fb02d140bbbee355b6d1754",
+  "DevLog/research/paper-pool/runs/blind/kim2020-polymer-phase-shifter-transient.yaml": "adf13e5137b0f1d1f8bf994c6663922ce4bbc6ee396c50eb9fbcf0f2562a8cbf",
+  "sims/polymer-heater-frequency.yaml": "d67cdc87dce07d942b83a02fd9fb050423a2fb2a3fc76316b70c3bee8b1aaf27",
+  "DevLog/research/paper-pool/runs/kim2020/hook.ts": "e2abfca5bcfbe1dc266f0b727435418f4270d3c49aa2b0ce91f1c7b78ba8ba17",
+  "DevLog/research/paper-pool/runs/shared-heat/step-response.ts": "cee683e99975084bb897d4e1fa832a0a86563188affd5de3227ea3fe33e10ba6"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "layer_dB at 200 Hz, layer heated on its whole face (closed form)",
+   "unit": "dB",
+   "exact": -5.0911457,
+   "simulated": -5.091278531359485,
+   "error_pct": 0.0026090661574551532,
+   "limit": {
+    "abs": 0.02
+   },
+   "pass": true
+  },
+  {
+   "id": "layer_lag at 200 Hz, layer heated on its whole face (closed form)",
+   "unit": "deg",
+   "exact": 61.382798,
+   "simulated": 61.38306121476653,
+   "error_pct": 0.0004288086810966263,
+   "limit": {
+    "abs": 0.1
+   },
+   "pass": true
+  },
+  {
+   "id": "layer_dB at 1500 Hz, layer heated on its whole face (closed form)",
+   "unit": "dB",
+   "exact": -22.128128,
+   "simulated": -22.135261296720714,
+   "error_pct": 0.03223633160795991,
+   "limit": {
+    "abs": 0.02
+   },
+   "pass": true
+  },
+  {
+   "id": "layer_lag at 1500 Hz, layer heated on its whole face (closed form)",
+   "unit": "deg",
+   "exact": 120.345623,
+   "simulated": 120.36067280579505,
+   "error_pct": 0.01250548663083162,
+   "limit": {
+    "abs": 0.1
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

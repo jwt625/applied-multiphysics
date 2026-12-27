@@ -1,0 +1,70 @@
+# Rigid disk bonded in the middle of a stretched rubber sheet: difference of the principal stresses along and across the load.
+# Sizes from W. E. Thibodeau, L. A. Wood, "Photoelastic determination of stresses around a circular inclusion in rubber",
+# J. Res. Natl. Bur. Stand. 20, 393 (1938), doi 10.6028/jres.020.027 (pp. 400-402).
+# Assumed: plane stress, small strain in the stretched size of the sheet, Poisson ratio 0.5, disk 10^4 times stiffer than the sheet
+# and of the same thickness. Quarter model, load along y, disk centre at x = y = 0; the clamp moves up and lets nothing slide.
+schema: amp-spec/0
+id: rigid-disk-in-stretched-sheet
+title: Rigid disk in a stretched rubber sheet
+description: Quarter of a rubber sheet with a bonded rigid disk, pulled along y between clamps; difference of the principal stresses over the mean stress.
+params:
+  W: {value: 28.3, unit: cm, description: width of the stretched sheet}
+  L: {value: 46.1, unit: cm, description: distance between the clamps}
+  a: {value: 2.61, unit: cm, description: radius of the disk}
+  nu: {value: 0.499999, description: 'Poisson ratio of the sheet (0.5; the model checker wants less than 0.5)'}
+  E_s: {value: 1, unit: MPa, description: 'Young modulus of the sheet, any value: only stress ratios are used'}
+  stiff: {value: 10000, description: Young modulus of the disk over that of the sheet}
+  pull: {value: 0.01, description: 'mean strain between the clamps, any small value: the model is linear'}
+geometry:
+  dim: 2
+  features:
+    - {id: quarter, type: rect, settings: {size: [W/2, L/2], center: [W/4, L/4]}}
+    - {id: circ, type: circle, settings: {center: {value: [0, 0], unit: cm}, radius: a}}
+    - {id: disk, type: intersection, settings: {inputs: [quarter, circ]}}
+    - {id: sheet, type: difference, settings: {base: quarter, tools: [circ]}}
+materials:
+  - {id: rubber, override: {E: E_s, nu: nu}, select: ['dom:sheet']}
+  - {id: hard, override: {E: E_s*stiff, nu: {value: 0.3, unit: '1'}}, select: ['dom:disk']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:sheet', 'dom:disk']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: mirror_x, type: roller, select: ['bnd:quarter.left']}
+      - {id: mirror_y, type: roller, select: ['bnd:quarter.bottom']}
+      - {id: clamp, type: displacement, select: ['bnd:quarter.top'], settings: {ux: 0 m, uy: pull*L/2}}
+      - {id: side, type: free, select: ['bnd:quarter.right']}
+mesh:
+  size: {hmax: W/20, grading: 0.3}
+  refine:
+    - {select: ['bnd:circ.edge'], h: a/12}
+studies:
+  - {id: pull, type: stationary, physics: [solid]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: pull}
+    - {id: across, type: cutline, data: sol, from: [1.001*a, 0 cm], to: [4*a, 0 cm], n: 200}
+    - {id: along, type: cutline, data: sol, from: [0 cm, 1.001*a], to: [0 cm, 4*a], n: 200}
+  plots:
+    - id: map
+      type: plot2d
+      data: sol
+      items: [{id: diff, type: surface, expr: solid.s1 - solid.s2, unit: kPa}]
+    - id: lines
+      type: plot1d
+      items:
+        - {id: x_axis, type: linegraph, data: across, x: arc, expr: solid.syy - solid.sxx, unit: kPa}
+        - {id: y_axis, type: linegraph, data: along, x: arc, expr: solid.syy - solid.sxx, unit: kPa}
+provenance:
+  values:
+    params.W: {basis: paper_model_input, source: 'Thibodeau 1938, pp. 400-402: width at mid-height under load', date: '2026-12-26'}
+    params.L: {basis: paper_model_input, source: 'Thibodeau 1938, pp. 400-402: distance between clamps under load', date: '2026-12-26'}
+    params.a: {basis: paper_model_input, source: 'Thibodeau 1938, pp. 400-402: disk diameter 5.22 cm', date: '2026-12-26'}
+    params.nu: {basis: paper_model_input, source: 'Thibodeau 1938: rubber keeps its volume', date: '2026-12-26'}
+    params.E_s: {basis: user, date: '2026-12-26', note: 'does not enter a stress ratio'}
+    params.stiff: {basis: user, date: '2026-12-26', note: 'the authors take the disk as rigid'}
+    params.pull: {basis: user, date: '2026-12-26', note: 'linear model; the sheet was stretched by 12 percent'}
+    materials.hard.override.nu: {basis: user, date: '2026-12-26', note: 'has no effect for a rigid disk'}
+    mesh.size.hmax: {basis: user, date: '2026-12-26', note: 'modelling choice, checked by refinement'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-26', note: 'modelling choice, checked by refinement'}

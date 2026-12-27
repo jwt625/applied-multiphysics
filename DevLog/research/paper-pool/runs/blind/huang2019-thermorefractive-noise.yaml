@@ -1,0 +1,164 @@
+id: huang2019-thermorefractive-noise
+engine:
+  readiness: now
+  missing:
+  - 'now, with post-processing: axisymmetric step run, Fourier transform and fluctuation formula outside the engine'
+  - source must be a Gaussian or uniform stand-in, because em-modes rejects axisymmetric meshes
+  - a harmonic (frequency-domain) heat study would do this directly; today it needs a transient step response and a Fourier transform outside the solver
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators,
+    Phys. Rev. A 99, 061801 (2019)
+  doi: 10.1103/PhysRevA.99.061801
+  access: arXiv 1901.07112
+  licence: arxiv-nonexclusive-distrib-1.0
+  pdf: local
+  pages_read: all 5 (text), 4 page image
+physics:
+- transient heat conduction
+- waveguide modes
+couplings:
+- thermo-optic
+- fluctuation-dissipation (post-processing)
+dimension: 2D axisymmetric
+study: transient step with mode-weighted heat source, then Fourier transform
+geometry:
+- name: core width x thickness
+  value: 2.0 x 0.8
+  unit: um
+  kind: figure_read
+  locator: Fig. 4b, p.4; labels in the image, 2.0 um is the width at the top; which ring is shown is not stated
+- name: free spectral range of rings (nominal labels)
+  value: 20, 88, 99, 1000
+  unit: GHz
+  kind: measured
+  locator: p.3 and Fig. 4, p.4
+- name: cladding
+  value: oxide below and at the sides, air on top
+  unit: N/A
+  kind: figure_read
+  locator: Fig. 4b, p.4; core top is flush with the oxide surface
+- name: ring radius, 1 THz and 20 GHz ring
+  value: 23; 1200
+  unit: um
+  kind: designed
+  locator: p.3, stated as approximate
+- name: ring radius, 99 GHz and 88 GHz ring
+  value: about 230 to 245; about 260 to 275
+  unit: um
+  kind: derived
+  locator: scaled with the free spectral range from the two stated radii
+- name: core sidewall
+  value: core is narrower at the bottom, wall about 80 deg from horizontal, rounded lower corners
+  unit: deg
+  kind: figure_read
+  locator: Fig. 4b, p.4; reading error about 5 deg, image tilt unknown
+materials:
+- part: core
+  material: silicon nitride
+  properties_given: rho 3290 kg/m3, n 1.996, dn/dT 2.45e-5 1/K, k 30 W/(m K), C 800 J/(kg K); described as median literature values; Table I, p.2; dn/dT is a cited
+    measured value; temperature of the values not stated
+  properties_needed: []
+  in_repo: n and dn/dT yes; rho, k, cp no (take them from the paper)
+- part: cladding
+  material: silicon dioxide
+  properties_given: 'not stated: Table I lists silicon nitride only (p.2)'
+  properties_needed:
+  - k
+  - rho
+  - cp
+  - dn/dT
+  in_repo: n, dn/dT and k yes; rho and cp no (fused-silica is a stand-in)
+- part: substrate
+  material: silicon
+  properties_given: not stated; the paper does not name the substrate
+  properties_needed:
+  - k
+  - rho
+  - cp
+  in_repo: true
+boundary_conditions:
+- where: core
+  type: heat source
+  value: 1 W total weighted by the mode intensity
+  unit: W
+  source: derived
+  locator: method of p.2 (fluctuation-dissipation theorem); 1 W is a free scale
+- where: substrate bottom
+  type: temperature
+  value: 300
+  unit: K
+  source: assumed
+  locator: N/A
+- where: top surface
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors: []
+targets:
+- quantity: frequency noise, 1 THz ring
+  definition: square root of the spectral density of the cavity frequency, taken as one-sided (the paper says single-sided for its temperature noise formula, p.2)
+  unit: Hz, Hz/sqrt(Hz)
+  basis: measured
+  conditions: 1550 nm; homodyne detection scaled with a calibration tone at 50 kHz; cavity linewidth and bias-tee response divided out by the authors; 30-point moving
+    average
+  locator: Fig. 4, p.4
+  compute_at:
+  - 100000.0
+  - 1000000.0
+  - 3000000.0
+  - 10000000.0
+- quantity: frequency noise, 88 GHz ring
+  definition: as above
+  unit: Hz, Hz/sqrt(Hz)
+  basis: measured
+  conditions: as above
+  locator: Fig. 4, p.4
+  compute_at:
+  - 100000.0
+  - 1000000.0
+- quantity: frequency noise, 99 GHz ring
+  definition: as above
+  unit: Hz, Hz/sqrt(Hz)
+  basis: measured
+  conditions: as above
+  locator: Fig. 4, p.4
+  compute_at:
+  - 100000.0
+  - 1000000.0
+missing:
+- input: oxide thickness under the core and beside it
+  assumption: N/A in the paper; vary
+  range: 2-4 um (assumed)
+- input: oxide dn/dT
+  assumption: about 1e-5 1/K
+  range: 0.8e-5 to 1.2e-5 (assumed)
+- input: nitride film k
+  assumption: 30 W/(m K) as in the paper
+  range: 2-30 (literature spread)
+- input: chip thickness and mount
+  assumption: N/A in the paper; silicon on a fixed-temperature base
+  range: N/A
+- input: waveguide width of each ring
+  assumption: N/A per ring in the paper; 2.0 um for the 1 THz ring
+  range: N/A
+- input: bath temperature
+  assumption: 300 K
+  range: not stated in the paper
+- input: one-sided or two-sided density in the figure
+  assumption: one-sided
+  range: factor 2 in density if wrong
+convention: 'Convert temperature noise to frequency noise with S_f = (f0 (1/n0) dn/dT)^2 S_T (p.2), f0 the optical frequency at 1550 nm; report the square root. Authors''
+  own model: finite elements with the fluctuation-dissipation theorem (their refs 14 and 15) for a nitride core in oxide with the actual section and a finite chip;
+  chip size and oxide values not given (p.2-3). Use the fundamental mode; polarisation not stated.'
+second_reader:
+- '2026-12-26: ring radii are stated on p.3; the file had them as derived only'
+- '2026-12-26: core taper and flush top read from Fig. 4b'
+- '2026-12-26: conversion from temperature to frequency noise added (p.2)'
+- '2026-12-26: Table I covers the nitride only; oxide and substrate values marked as not stated'
+- '2026-12-26: corrections made by the authors to the measured spectrum added (p.3-4)'
+- '2026-12-26: frequencies given as evaluation points'
+- '2026-12-26: bath temperature and one-sided convention listed as missing'
+- '2026-12-26: target locators reduced to figure and page'

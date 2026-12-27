@@ -1,0 +1,67 @@
+id: tefft1961-square-bar-torsion
+engine:
+  readiness: now
+  missing:
+  - 'no torsion label in the output: pick torsional modes among bending and longitudinal ones by mode shape or symmetry'
+  - 'SAE 1010 steel is not in materials/: use per-case overrides'
+  closest_sim: sims/gaas-microdisk-om.yaml (elastic eigenmodes, axisymmetric); sims/pzt4-cube.yaml (3D eigenmodes)
+paper:
+  citation: W. E. Tefft, S. Spinner, "Torsional Resonance Vibrations of Uniform Bars of Square Cross Section", J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961)
+  doi: 10.6028/jres.065a.020
+  access: open
+  licence: N/A in the file; US government work (National Bureau of Standards)
+  pdf: local
+  pages_read: 1-5 (Table 1 from the page image)
+physics:
+- linear elasticity
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry:
+- name: edge of the square section t
+  value: 3.495
+  unit: cm
+  kind: measured
+  locator: p.168, plus or minus 0.0003 cm
+- name: t/l of bars A, A1, A12, A2, A11
+  value:
+  - 0.12225
+  - 0.17497
+  - 0.21609
+  - 0.42339
+  - 1.0
+  unit: '-'
+  kind: measured
+  locator: Table 1
+materials:
+- part: bar
+  material: steel SAE 1010
+  properties_given:
+    rho: 7.8541 g/cm3
+    G_over_rho: 104.117e9 (cm/s)^2, plus or minus 0.008e9, from two round bars of the same steel
+    G: 81.77 GPa
+  properties_needed:
+  - nu
+  in_repo: false
+boundary_conditions:
+- where: whole surface
+  type: free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.168
+fitted_by_authors:
+- 'the correction polynomial for the shape factor is fitted to these same frequencies: do not use it as a prediction'
+- G/rho comes from round bars and is independent of the square bars
+targets:
+- quantity: torsional resonance frequency
+  definition: rows [t/l, f1, f2, ...]
+  unit: Hz
+  basis: measured
+  conditions: 25.0 plus or minus 0.5 C
+  locator: Table 1
+  compute_at: withheld
+missing:
+- input: Poisson ratio
+  assumption: 0.285, with G held fixed
+  range: 0.27 to 0.29 (values for the other steels in the companion paper, 10.6028/jres.064a.014)

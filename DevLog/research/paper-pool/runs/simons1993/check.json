@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-26T14:42:13-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/simons1993/setup.yaml": "0b50b2d4d1ddd0cc299f1827936d3f6ac98298c23c585fa9169cf78c6221d25a",
+  "DevLog/research/paper-pool/runs/blind/simons1993-slotline-ring.yaml": "2ab1f6a0b0bac874eb0b80bb0a80cf739d9aec1513f57cd8023ffd8aca1cdd7d",
+  "sims/silicon-slotline.yaml": "42a3da18b29732c46d9cdfa212fe85ca5e79c801685521332a00a5536c952841"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "slot closed, grounded silicon slab in the box, 38.5 GHz (root of the slab equation)",
+   "unit": "1",
+   "exact": 0.9679467154530969,
+   "simulated": 0.9679464898276398,
+   "error_pct": -0.0000233096980939429,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

@@ -1,0 +1,50 @@
+{
+ "finished_at": "2026-12-26T15:09:34-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 3.1,
+ "peak_mb": 478,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.05,
+ "targets": [
+  {
+   "id": "step_102",
+   "unit": "um",
+   "levels": [
+    2,
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    1984,
+    10567,
+    41666,
+    165460
+   ],
+   "values": [
+    76.19667936332236,
+    76.1954320635144,
+    76.19511772956167,
+    76.19503021606572
+   ],
+   "last_change_pct": -0.00011485446648196174,
+   "last_change": -0.00008751349595570446,
+   "limit_abs": null,
+   "order": 1.844720687567856,
+   "extrapolated": 76.19499645098085,
+   "pass": true
+  }
+ ]
+}

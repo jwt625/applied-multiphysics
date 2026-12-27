@@ -1,0 +1,53 @@
+{
+ "schema": "amp-measured/0",
+ "case": "yang2021",
+ "sims": [
+  "bonded-beams-opening-shear"
+ ],
+ "title": "Stiffness of a cracked silicon/epoxy joint in opening and shear",
+ "citation": "T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022)",
+ "doi": "10.1016/j.ijsolstr.2021.111129",
+ "run": {
+  "date": "2026-12-26T14:39:25-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/yang2021/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "shear_stiffness",
+   "label": "Shear stiffness: (P1 + P2) over the slide of the inner silicon faces at the loaded end",
+   "sim": "bonded-beams-opening-shear",
+   "params": {},
+   "study": null,
+   "unit": "N/mm",
+   "measured": 1330,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1442.9761812364873,
+   "error_rel": 0.08494449717029118,
+   "limit": "30 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "opening_stiffness",
+   "label": "Opening stiffness: (P1 - P2)/(D1 - D2)",
+   "sim": "bonded-beams-opening-shear",
+   "params": {},
+   "study": null,
+   "unit": "N/mm",
+   "measured": 70,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 77.46305063040386,
+   "error_rel": 0.10661500900576937,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Beam theory with the bonded part rigid in shear and the arms clamped at the crack tip. Opening E b h^3/(4 a^3), shear E b h^2/(3 a^2).",
+ "known_issue": null
+}

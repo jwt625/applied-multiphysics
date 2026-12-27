@@ -1,0 +1,105 @@
+{
+ "finished_at": "2026-12-26T15:20:20-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 11,
+ "solve_seconds": 5.8,
+ "peak_mb": 259,
+ "hook_used": [
+  "extract f_first",
+  "extract f_next",
+  "extract f_third"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "f_first": 6.202787671953913
+ },
+ "rows": [
+  {
+   "change": "aluminium nitride of bulk crystal",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.312501250561136,
+   "change_pct": 1.768778562311546,
+   "clear": true
+  },
+  {
+   "change": "E_sin = 233.1",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.182154478734604,
+   "change_pct": -0.3326438741826143,
+   "clear": true
+  },
+  {
+   "change": "E_sin = 284.9",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.2230531632354795,
+   "change_pct": 0.32671586314645396,
+   "clear": true
+  },
+  {
+   "change": "rho_sin = 2843.1",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.214168772494924,
+   "change_pct": 0.18348363901719011,
+   "clear": true
+  },
+  {
+   "change": "rho_sin = 3474.9",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.191468149941292,
+   "change_pct": -0.18249088331367957,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 70",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.126255247216203,
+   "change_pct": -1.2338391830459372,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 75",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.252939093253748,
+   "change_pct": 0.8085303568683644,
+   "clear": true
+  },
+  {
+   "change": "held inside 7.5 um",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 5.786936014681682,
+   "change_pct": -6.7042703904329315,
+   "clear": true
+  },
+  {
+   "change": "held inside 8.5 um",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.666791932975719,
+   "change_pct": 7.480576243481862,
+   "clear": true
+  },
+  {
+   "change": "silicon release layer included, held at its base",
+   "target": "f_first",
+   "unit": "MHz",
+   "value": 6.125419090064859,
+   "change_pct": -1.2473195276194726,
+   "clear": true
+  }
+ ]
+}

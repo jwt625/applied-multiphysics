@@ -1,0 +1,67 @@
+id: guo1990-pzt5a-rod-modes
+engine:
+  readiness: now
+  missing:
+  - now as a 3D quarter rod; axisymmetric piezoelectric eigenmode would make it cheap
+  closest_sim: sims/pzt4-cube.yaml
+paper:
+  citation: N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (title page October 1989; file name of
+    the college copy says 1990)
+  doi: N/A
+  access: free copy, Imperial College non-destructive evaluation group
+  licence: N/A
+  pdf: local
+  pages_read: 105-128, 156-157, 160, 226-227
+physics:
+- linear elasticity
+- electrostatics
+couplings:
+- piezoelectric
+dimension: 3D (quarter) or 2D axisymmetric
+study: eigenfrequency
+geometry:
+- name: diameter
+  value: 5.0
+  unit: mm
+  kind: measured
+  locator: p.117
+- name: length
+  value: 10.07
+  unit: mm
+  kind: measured
+  locator: p.117
+materials:
+- part: rod
+  material: PZT-5A (Vernitron); poled along the axis
+  properties_given: handbook set, p.227 Table A.1; see guo1990-pzt5a-disc-radial-modes
+  properties_needed: []
+  in_repo: no; rows in M3/observations/pzt-5a.csv
+boundary_conditions:
+- where: all surfaces
+  type: traction free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.105
+- where: both end faces
+  type: potential (short circuit)
+  value: 0
+  unit: V
+  source: paper
+  locator: p.105
+fitted_by_authors: []
+targets:
+- quantity: resonances below 650 kHz
+  definition: impedance minimum
+  unit: mode number, kHz
+  basis: measured
+  conditions: N/A
+  locator: p.127 Table 4.3
+  compute_at: all axisymmetric modes below 650 kHz, numbered from 1, each with its electromechanical coupling
+missing:
+- input: constants of this batch
+  assumption: handbook set of Table A.1
+  range: 1 to 4 percent in speed on sister discs
+- input: electrode thickness
+  assumption: none
+  range: N/A

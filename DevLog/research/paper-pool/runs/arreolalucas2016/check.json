@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-26T16:04:52-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/arreolalucas2016/setup.yaml": "787949d579e1949adef6b1923890052762fee8af1347bab8d7525bdc8e3a9eef",
+  "DevLog/research/paper-pool/runs/blind/arreolalucas2016-plate-in-plane.yaml": "6d792acda55625e6afa84d339fbeac08112a9920d28e1a93b2356bf4429b383e",
+  "sims/free-plate-in-plane-modes.yaml": "5efc21d64005a243953c526b8b0f31920db326edc5881fcc67f21aa64f099450"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "free square plate, shear mode with zero average rotation (Lame), first",
+   "unit": "Hz",
+   "exact": 6111.843288654407,
+   "simulated": 6111.843705904826,
+   "error_pct": 0.000006826916187918641,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "free square plate, the same mode with three half waves per side",
+   "unit": "Hz",
+   "exact": 18335.52986596322,
+   "simulated": 18335.6352930749,
+   "error_pct": 0.0005749880829908349,
+   "limit": {
+    "rel": 0.0002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

@@ -1,0 +1,127 @@
+# Written before any solve of the ring. Main run = the values under main_run of the blind file; every range is a separate change.
+# Choices left open there and fixed here: both oxides in the mode run warm up with the ring; the rise time is 10 to 90 % of the mean ring
+# temperature; silicon film conductivity as bulk (148), as stated; the optical mode is that of a straight guide.
+schema: amp-repro/0
+id: schall2016-graphene-heater-ring
+title: Graphene heater above a silicon ring, tuning and speed
+citation: D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Opt. Express 24(8), 7871 (2016)
+doi: 10.1364/OE.24.007871
+blind: DevLog/research/paper-pool/runs/blind/schall2016-graphene-heater-ring.yaml
+model: sims/graphene-heater-ring.yaml
+study: steady
+hook: {file: hook.ts, gap: 'The mode solver takes no axisymmetric mesh, so the ring temperature and the mode are joined in a script; time steps cannot grow, and a rise time cannot be read from a solution.'}
+mesh: {levels: [2, 1, 0.5], use: 1, limit_pct: 1, converge: [shift, rise]}
+targets:
+  - id: shift
+    label: Resonance shift per milliwatt of heater power
+    unit: nm
+    extract: {kind: hook}
+    key: {target: 0}
+    limit: {rel: 0.25}
+    simple: 1.35[um]*dndT_si/3.496*1[mW]*t_box/(k_ox*2*pi*R0*w_h)
+    note: Value for 1 mW, that is nm/mW.
+  - id: rise
+    label: Rise time, 10 to 90 %
+    unit: us
+    extract: {kind: hook}
+    key: {target: 1, at: rise}
+    limit: {rel: 0.4}
+    simple: log(9)*4*t_box^2*2200[kg/m^3]*770[J/(kg*K)]/(pi^2*k_ox)
+  - id: fall
+    label: Fall time, 90 to 10 % (same value as the rise in a linear model)
+    unit: us
+    extract: {kind: hook}
+    key: {target: 1, at: fall}
+    limit: {rel: 0.4}
+    simple: log(9)*4*t_box^2*2200[kg/m^3]*770[J/(kg*K)]/(pi^2*k_ox)
+  - {id: core_rise, label: Mean temperature rise of the ring at 1 mW, unit: K, extract: {kind: hook}}
+  - {id: heater_rise, label: Hottest point (heater) at 1 mW, unit: K, extract: {kind: expr, expr: 'a - 293', terms: {a: {kind: scalar, name: T_max}}}}
+  - {id: ng, label: Group index of the TE mode at 1350 nm, unit: '1', model: sims/graphene-heater-ring-mode.yaml, study: mode, extract: {kind: scalar, name: ng_0}}
+  - {id: slope, label: Index change per kelvin, unit: '1', model: sims/graphene-heater-ring-mode.yaml, study: mode, extract: {kind: scalar, name: dneff_0}}
+  - {id: te, label: TE share of the mode, unit: '1', model: sims/graphene-heater-ring-mode.yaml, study: mode, extract: {kind: scalar, name: teFraction_0}}
+known:
+  - id: rise of one layer heated from above, 2.46 um thick, ring at 2.00 to 2.22 um (Fourier series)
+    unit: us
+    model: &column
+      schema: amp-spec/0
+      id: column
+      title: Layer heated from above
+      params:
+        q: {value: 1.0e+7, unit: W/m^2}
+        k1: {value: 1.38, unit: W/(m*K)}
+        k2: {value: 1.38, unit: W/(m*K)}
+        k3: {value: 1.38, unit: W/(m*K)}
+        dt: {value: 10, unit: ns}
+      geometry:
+        dim: 2
+        axisym: true
+        features:
+          - {id: low, type: rect, settings: {size: [1 um, 2 um], center: [0.5 um, 1 um]}}
+          - {id: core, type: rect, settings: {size: [1 um, 0.22 um], center: [0.5 um, 2.11 um]}}
+          - {id: up, type: rect, settings: {size: [1 um, 0.24 um], center: [0.5 um, 2.34 um]}}
+      materials:
+        - {id: a, override: {k: k1, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:low']}
+        - {id: b, override: {k: k2, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:core']}
+        - {id: c, override: {k: k3, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:up']}
+      physics:
+        - id: ht
+          type: heat
+          select: ['dom:low', 'dom:core', 'dom:up']
+          settings: {T0: 293 K}
+          bcs:
+            - {id: heater, type: heat-flux, select: ['bnd:up.top'], settings: {q: q}}
+            - {id: sink, type: temperature, select: ['bnd:low.bottom'], settings: {T: 293 K}}
+      mesh: {size: {hmax: 0.15 um}}
+      studies:
+        - {id: steady, type: stationary, physics: [ht]}
+        - {id: step, type: time, physics: [ht], settings: {start: 0 us, stop: 1 us, dt: 0.1 us, method: bdf2}}
+    extract: {kind: hook}
+    exact: 6.461987418
+    limit: {rel: 0.002}
+  - id: core_rise of three layers with different conductivity
+    unit: K
+    model: *column
+    params: {k2: 148, k3: 0.8}
+    extract: {kind: hook}
+    exact: q*(2[um]/k1 + 0.11[um]/k2)
+    limit: {rel: 1.0e-6}
+  - id: index change when all indices grow by the same share equals the group index
+    unit: '1'
+    model: sims/graphene-heater-ring-mode.yaml
+    study: mode
+    set:
+      materials.Si.override.n: 3.5
+      materials.SiO2.override.n: 1.45
+      materials.Al2O3.override.n: 1.45
+      materials.Si.override.dndT: {value: 3.5e-5, unit: 1/K}
+      materials.SiO2.override.dndT: {value: 1.45e-5, unit: 1/K}
+      materials.Al2O3.override.dndT: {value: 1.45e-5, unit: 1/K}
+      materials.Air.override.dndT: {value: 1.0e-5, unit: 1/K}
+      physics.ewg.settings.dispersion: false
+    extract: {kind: expr, expr: a/b/1e-5, terms: {a: {kind: scalar, name: dneff_0}, b: {kind: scalar, name: ng_0}}}
+    exact: 1
+    limit: {rel: 0.001}
+vary:
+  targets: [shift, rise]
+  level: 1
+  changes:
+    - {param: k_hsq, values: [0.3, 0.5, 1.4]}
+    - {param: k_al, values: [1.5, 2]}
+    - {param: f_lost, values: [0.1, 0.2]}
+    - {param: c_film, values: [0.8, 1.2]}
+    - {id: 18 um is the outer diameter, params: {R0: 8.825}}
+    - {id: alumina index 1.75 (sapphire), params: {n_al: 1.75}}
+    - {id: sink at the top of the silicon, params: {k_sub: 1.48e+7}}
+    - {id: HSQ level with the rib and films that follow it, model: heater-follows-rib.yaml}
+    - {id: lowest shift, params: {k_hsq: 0.3, k_al: 1.5, f_lost: 0.2, k_sub: 1.48e+7}}
+    - {id: highest shift, params: {k_hsq: 1.4, k_al: 2, R0: 8.825}}
+    - {id: films out to 90 um, params: {r_film: 90}}
+    - {id: silicon 900 um in radius, params: {R_sub: 900}}
+    - {id: time step 5 ns, params: {dt: 5}}
+    - {id: time step 20 ns, params: {dt: 20}}
+assumptions:
+  - 'HSQ 0.8 W/(m K) and alumina 1.7 W/(m K) are assumed; the ranges 0.3 to 1.4 and 1.5 to 2 were run'
+  - 'heater closed all round, no thickness, even heat flow, no heat loss to the contacts; surfaces insulated'
+  - 'HSQ with a flat top 40 nm above the rib; the variant that follows the rib was run'
+  - 'Remembered before the first solve: a rise time of a few microseconds from the abstract, not certain and not used'
+simple_formula: 'Heat straight down through the 2 um oxide below a heater of width 3.5 um; index slope over index of silicon, 1.8e-4/3.496; rise time ln(9) times the slowest time constant 4 t^2/(pi^2 D) of the oxide.'

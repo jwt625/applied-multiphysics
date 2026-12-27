@@ -1,0 +1,195 @@
+{
+ "finished_at": "2026-12-26T15:40:29-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 243.6,
+ "peak_mb": 1580,
+ "hook_used": [],
+ "notes": [
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 3.7, kappa 4.5: eps = -6.559999999999999 - j 33.300000000000004); Au (n 0.17999999999999994, kappa 10.2: eps = -104.0076 - j 3.6719999999999984); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 1, kappa 0: eps = 1 - j 0); Au (n 1, kappa 0: eps = 1 - j 0); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Ti (n 3.7, kappa 4.5: eps = -6.559999999999999 - j 33.300000000000004); Au (n 0.498, kappa 10.41: eps = -108.120096 - j 10.368360000000001); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)"
+ ],
+ "level": 1,
+ "base": {
+  "loss_te": 1.4125219410756085,
+  "loss_tm": 0.6674717139642985,
+  "length_tm": 2.1275243851032655
+ },
+ "rows": [
+  {
+   "change": "t_ti = 3",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 0.9477787283728731,
+   "change_pct": -32.901663272489934,
+   "clear": true
+  },
+  {
+   "change": "t_ti = 3",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.42258694587556017,
+   "change_pct": -36.68841135368871,
+   "clear": true
+  },
+  {
+   "change": "t_ti = 3",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 2.1315948137865752,
+   "change_pct": 0.19132230454375065,
+   "clear": true
+  },
+  {
+   "change": "t_ti = 7",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 1.8923967260602403,
+   "change_pct": 33.9729083867693,
+   "clear": true
+  },
+  {
+   "change": "t_ti = 7",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.9276441916770479,
+   "change_pct": 38.97880198810424,
+   "clear": true
+  },
+  {
+   "change": "t_ti = 7",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 2.1238483145937037,
+   "change_pct": -0.17278629261789913,
+   "clear": true
+  },
+  {
+   "change": "t_ox = 108",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 1.8876646365576766,
+   "change_pct": 33.63789840462628,
+   "clear": true
+  },
+  {
+   "change": "t_ox = 108",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.9343060055129715,
+   "change_pct": 39.97686882697553,
+   "clear": true
+  },
+  {
+   "change": "t_ox = 108",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 1.9893692942216188,
+   "change_pct": -6.493701874770331,
+   "clear": true
+  },
+  {
+   "change": "t_ox = 132",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 1.0547835792204843,
+   "change_pct": -25.32621628395473,
+   "clear": true
+  },
+  {
+   "change": "t_ox = 132",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.48192040663695623,
+   "change_pct": -27.79912668138428,
+   "clear": true
+  },
+  {
+   "change": "t_ox = 132",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 2.2392028773551647,
+   "change_pct": 5.249222666205933,
+   "clear": true
+  },
+  {
+   "change": "gold of the library at 1507 nm (Johnson and Christy, 0.498 - j 10.41)",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 1.790762886559142,
+   "change_pct": 26.777704082636088,
+   "clear": true
+  },
+  {
+   "change": "gold of the library at 1507 nm (Johnson and Christy, 0.498 - j 10.41)",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.7832500800623425,
+   "change_pct": 17.345808620174232,
+   "clear": true
+  },
+  {
+   "change": "gold of the library at 1507 nm (Johnson and Christy, 0.498 - j 10.41)",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 2.129778405018052,
+   "change_pct": 0.10594566767689884,
+   "clear": true
+  },
+  {
+   "change": "window 3 um narrower",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 1.4125352605375376,
+   "change_pct": 0.0009429561086404803,
+   "clear": true
+  },
+  {
+   "change": "window 3 um narrower",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.6674547867596803,
+   "change_pct": -0.0025360182707490075,
+   "clear": true
+  },
+  {
+   "change": "window 3 um narrower",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 2.127568299578819,
+   "change_pct": 0.0020641115026087675,
+   "clear": true
+  },
+  {
+   "change": "window 1 um deeper and higher",
+   "target": "loss_te",
+   "unit": "dB/cm",
+   "value": 1.4125773131497101,
+   "change_pct": 0.0039200859463850435,
+   "clear": true
+  },
+  {
+   "change": "window 1 um deeper and higher",
+   "target": "loss_tm",
+   "unit": "dB/cm",
+   "value": 0.6674623180837054,
+   "change_pct": -0.0014076822128283872,
+   "clear": true
+  },
+  {
+   "change": "window 1 um deeper and higher",
+   "target": "length_tm",
+   "unit": "mm",
+   "value": 2.127523475764037,
+   "change_pct": -0.000042741659500578066,
+   "clear": true
+  }
+ ]
+}

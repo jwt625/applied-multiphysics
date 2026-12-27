@@ -1,0 +1,33 @@
+{
+ "finished_at": "2026-12-26T15:09:31-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 4.9,
+ "peak_mb": 483,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.25,
+ "values": {
+  "step_102": {
+   "value": 76.19503021606572
+  },
+  "signed_102": {
+   "value": -76.19503021606572
+  },
+  "step_51": {
+   "value": 25.39834340535665
+  },
+  "step_76": {
+   "value": 50.796686810713
+  }
+ },
+ "residual_max": null
+}

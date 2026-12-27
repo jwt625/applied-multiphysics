@@ -1,0 +1,177 @@
+id: cai2019-ln-buried-oxide-leakage
+engine:
+  readiness: now
+  missing:
+  - 'untested combination: no sim in the repository has an anisotropic index together with absorbing layers'
+  - '45 degree in-plane propagation: solver rejects eps_xz (optional target only)'
+  closest_sim: sims/leaky-si-wire.yaml
+paper:
+  citation: 'L. Cai, A. Mahmoud, G. Piazza, Low-loss waveguides on Y-cut thin film lithium niobate: towards acousto-optic applications, Opt. Express 27(7), 9794 (2019)'
+  doi: 10.1364/oe.27.009794
+  access: open
+  licence: arXiv 1903.07567, non-exclusive distribution licence
+  pdf: local
+  pages_read: main text; figure pages viewed
+physics:
+- em-modes
+couplings: []
+dimension: 2D
+study: parametric (buried oxide 1, 1.5, 2 um; width 1, 2 um)
+geometry:
+- name: LN film
+  value: 500
+  unit: nm
+  kind: designed
+  locator: Sec. 2.1, p.3; Fig. 2(a), p.4
+- name: etch depth
+  value: 300
+  unit: nm
+  kind: designed
+  locator: p.4, stated as approximate
+- name: rib width W (top of the rib; drawn with vertical walls, so top and bottom are equal in the paper model)
+  value:
+  - 1
+  - 2
+  unit: um
+  kind: designed
+  locator: Fig. 2(a), p.4; Table 1, p.7
+- name: buried oxide
+  value:
+  - 1
+  - 1.5
+  - 2
+  unit: um
+  kind: designed
+  locator: p.4; Table 1, p.7
+- name: racetrack bend radius
+  value: 100
+  unit: um
+  kind: designed
+  locator: Sec. 3.2, p.5
+- name: straight length
+  value:
+  - 300
+  - 700
+  - 2000
+  - 4000
+  unit: um
+  kind: designed
+  locator: Sec. 3.2, p.5
+- name: LN slab left beside the rib
+  value: 200
+  unit: nm
+  kind: derived
+  locator: film minus etch depth; slab continues sideways, Fig. 2(a), p.4
+- name: substrate
+  value: lithium niobate, thick, below the buried oxide (not silicon)
+  unit: N/A
+  kind: designed
+  locator: Fig. 2(a), p.4; Fig. 3(a), p.5
+- name: racetrack total length
+  value: 2 pi R + 2 L
+  unit: um
+  kind: designed
+  locator: Sec. 3.2, p.5
+- name: gap between feeding guide and racetrack
+  value: 200
+  unit: nm
+  kind: designed
+  locator: Fig. 3(c) caption, p.5; not part of the leakage model
+materials:
+- part: film and substrate
+  material: linbo3-congruent, Y-cut, propagation along Z
+  properties_given:
+    crystal_axes: section plane is crystal x (horizontal) and y (vertical, film normal); light along z; Sec. 2.2, p.3 and Fig. 2(a), p.4
+    index_use: 'follows from the axes: n_o for both transverse directions, n_e along propagation'
+    loss: none, lossless dielectric in the paper model, p.3
+    index_values: not stated in the paper
+  properties_needed:
+  - n_o
+  - n_e
+  in_repo: true
+- part: buried oxide
+  material: sio2-thermal-oxide
+  properties_given:
+    loss: none in the paper model, p.3
+    index_values: not stated in the paper
+  properties_needed:
+  - n
+  in_repo: true
+- part: top cladding
+  material: air
+  properties_given:
+    note: no oxide over-cladding, p.6
+  properties_needed:
+  - n
+  in_repo: true
+boundary_conditions:
+- where: all four sides of the window; the lower layer lies inside the LN substrate, the side layers cut through slab and oxide
+  type: PML
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: Fig. 2(a), p.4; p.3; window size and layer thickness not stated
+fitted_by_authors: []
+targets:
+- quantity: loss, width 1 um
+  definition: 'straight-guide propagation loss: slope of the intrinsic single-pass racetrack loss (from Lorentzian fits) against total racetrack length, four straight
+    lengths, so the bend part drops out; p.5'
+  unit: '[um oxide, dB/cm]'
+  basis: measured
+  conditions: about 1550 nm, quasi-TE, propagation along Z
+  locator: Table 1, p.7
+  compute_at:
+  - 1
+  - 1.5
+  - 2
+- quantity: loss, width 2 um
+  definition: as above
+  unit: '[um oxide, dB/cm]'
+  basis: measured
+  conditions: as above
+  locator: Table 1, p.7
+  compute_at:
+  - 1
+  - 1.5
+  - 2
+- quantity: leakage difference
+  definition: loss at 1 um oxide minus loss at 2 um oxide
+  unit: dB/cm
+  basis: derived
+  conditions: assumes the same roughness loss on all three wafers
+  locator: Table 1, p.7
+  compute_at:
+    width_1um: one value
+    width_2um: one value
+- quantity: simulated leakage at 1 um oxide
+  definition: calculated leakage of the straight guide
+  unit: dB/cm
+  basis: paper_sim
+  conditions: about 1550 nm
+  locator: Fig. 2(c), p.4
+  compute_at:
+    width_1um: one value
+    width_2um: one value
+missing:
+- input: sidewall angle
+  assumption: vertical as drawn in the paper model; the scanning electron images on p.5 show sloped walls without an angle
+  range: 60-90 deg
+- input: actual etch depth and film thickness
+  assumption: nominal
+  range: +/-20 nm (our assumption)
+- input: actual buried oxide thickness
+  assumption: nominal
+  range: +/-50 nm (our assumption)
+- input: refractive indices used by the authors
+  assumption: library values at 1550 nm
+  range: N/A
+convention: 'Quasi-TE fundamental mode, E mainly along crystal x. Wavelength 1550 nm (p.5). Authors'' own model: full-vectorial finite-difference mode solver (Lumerical),
+  all loss comes from leakage into the substrate; they state that the 100 um bend behaves like the straight guide (p.3). Loss in dB/cm of power.'
+second_reader:
+- '2026-12-26: substrate stated as lithium niobate in geometry (was only implied by the materials list)'
+- '2026-12-26: crystal axes and index assignment added (Sec. 2.2, Fig. 2a)'
+- '2026-12-26: PML on all four sides is stated by the paper, was marked assumed and listed as below and beside only'
+- '2026-12-26: rib width reference and wall shape of the paper model added'
+- '2026-12-26: individual straight lengths and the loss extraction method added (p.5)'
+- '2026-12-26: wavelength, lossless materials and the paper statement on the bend added'
+- '2026-12-26: target locators reduced to page, table or figure'

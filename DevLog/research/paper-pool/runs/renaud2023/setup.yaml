@@ -1,0 +1,138 @@
+# Blind run of Renaud 2023. Written before the first solve of the real case.
+schema: amp-repro/0
+id: renaud2023
+title: Thin-film lithium niobate modulator for visible light, half-wave voltage against gap and wavelength
+citation: D. Renaud et al., Nat. Commun. 14, 1496 (2023)
+doi: 10.1038/s41467-023-36870-w
+blind: DevLog/research/paper-pool/runs/blind/renaud2023-visible-mzm-gap-sweep.yaml
+model: sims/visible-ln-mzm-oxide-gap.yaml
+study: std1
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [2, 1.4, 1], limit_pct: 0.5, converge: [VpiL_3um_738nm_clamped, VpiL_3um_738nm_unclamped, VpiL_2p5um_738nm_clamped, VpiL_3um_532nm_clamped]}
+targets:   # a point passes only when the clamped and the unclamped result are both within the limit
+  - {id: VpiL_2p5um_738nm_clamped, label: 'Half-wave voltage times length, gap 2.5 um, 738 nm, clamped crystal', unit: V*cm, params: {g: 2.5, lambda0: 0.738}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_2p5um_738nm_clamped, label: 'Half-wave voltage, gap 2.5 um, 738 nm, clamped crystal', unit: V, params: {g: 2.5, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_2p5um_738nm_clamped}}, key: {target: 0, at: 2.5}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: overlap_2p5um_738nm_clamped, label: 'Overlap factor, gap 2.5 um, 738 nm, clamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*2.5[um]/(2*2.1832269^3*30.8[pm/V]*a)', targets: {a: VpiL_2p5um_738nm_clamped}}}
+  - {id: VpiL_2p5um_738nm_unclamped, label: 'Half-wave voltage times length, gap 2.5 um, 738 nm, unclamped crystal', unit: V*cm, params: {g: 2.5, lambda0: 0.738}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_2p5um_738nm_unclamped, label: 'Half-wave voltage, gap 2.5 um, 738 nm, unclamped crystal', unit: V, params: {g: 2.5, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_2p5um_738nm_unclamped}}, key: {target: 0, at: 2.5}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: overlap_2p5um_738nm_unclamped, label: 'Overlap factor, gap 2.5 um, 738 nm, unclamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*2.5[um]/(2*2.1832269^3*32.2[pm/V]*a)', targets: {a: VpiL_2p5um_738nm_unclamped}}}
+  - {id: VpiL_3um_738nm_clamped, label: 'Half-wave voltage times length, gap 3 um, 738 nm, clamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.738}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_738nm_clamped, label: 'Half-wave voltage, gap 3 um, 738 nm, clamped crystal', unit: V, params: {g: 3, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_738nm_clamped}}, key: {target: 0, at: 3}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: Vpi_3um_738nm_clamped_w, label: 'Half-wave voltage, gap 3 um, 738 nm, clamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_738nm_clamped}}, key: {target: 1, at: 738}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: overlap_3um_738nm_clamped, label: 'Overlap factor, gap 3 um, 738 nm, clamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*3[um]/(2*2.1832269^3*30.8[pm/V]*a)', targets: {a: VpiL_3um_738nm_clamped}}}
+  - {id: VpiL_3um_738nm_unclamped, label: 'Half-wave voltage times length, gap 3 um, 738 nm, unclamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.738}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_738nm_unclamped, label: 'Half-wave voltage, gap 3 um, 738 nm, unclamped crystal', unit: V, params: {g: 3, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_738nm_unclamped}}, key: {target: 0, at: 3}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: Vpi_3um_738nm_unclamped_w, label: 'Half-wave voltage, gap 3 um, 738 nm, unclamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_738nm_unclamped}}, key: {target: 1, at: 738}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: overlap_3um_738nm_unclamped, label: 'Overlap factor, gap 3 um, 738 nm, unclamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*3[um]/(2*2.1832269^3*32.2[pm/V]*a)', targets: {a: VpiL_3um_738nm_unclamped}}}
+  - {id: VpiL_4um_738nm_clamped, label: 'Half-wave voltage times length, gap 4 um, 738 nm, clamped crystal', unit: V*cm, params: {g: 4, lambda0: 0.738}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_4um_738nm_clamped, label: 'Half-wave voltage, gap 4 um, 738 nm, clamped crystal', unit: V, params: {g: 4, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_4um_738nm_clamped}}, key: {target: 0, at: 4}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: overlap_4um_738nm_clamped, label: 'Overlap factor, gap 4 um, 738 nm, clamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*4[um]/(2*2.1832269^3*30.8[pm/V]*a)', targets: {a: VpiL_4um_738nm_clamped}}}
+  - {id: VpiL_4um_738nm_unclamped, label: 'Half-wave voltage times length, gap 4 um, 738 nm, unclamped crystal', unit: V*cm, params: {g: 4, lambda0: 0.738}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_4um_738nm_unclamped, label: 'Half-wave voltage, gap 4 um, 738 nm, unclamped crystal', unit: V, params: {g: 4, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_4um_738nm_unclamped}}, key: {target: 0, at: 4}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: overlap_4um_738nm_unclamped, label: 'Overlap factor, gap 4 um, 738 nm, unclamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*4[um]/(2*2.1832269^3*32.2[pm/V]*a)', targets: {a: VpiL_4um_738nm_unclamped}}}
+  - {id: VpiL_5um_738nm_clamped, label: 'Half-wave voltage times length, gap 5 um, 738 nm, clamped crystal', unit: V*cm, params: {g: 5, lambda0: 0.738}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_5um_738nm_clamped, label: 'Half-wave voltage, gap 5 um, 738 nm, clamped crystal', unit: V, params: {g: 5, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_5um_738nm_clamped}}, key: {target: 0, at: 5}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: overlap_5um_738nm_clamped, label: 'Overlap factor, gap 5 um, 738 nm, clamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*5[um]/(2*2.1832269^3*30.8[pm/V]*a)', targets: {a: VpiL_5um_738nm_clamped}}}
+  - {id: VpiL_5um_738nm_unclamped, label: 'Half-wave voltage times length, gap 5 um, 738 nm, unclamped crystal', unit: V*cm, params: {g: 5, lambda0: 0.738}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_5um_738nm_unclamped, label: 'Half-wave voltage, gap 5 um, 738 nm, unclamped crystal', unit: V, params: {g: 5, lambda0: 0.738}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_5um_738nm_unclamped}}, key: {target: 0, at: 5}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: overlap_5um_738nm_unclamped, label: 'Overlap factor, gap 5 um, 738 nm, unclamped crystal', unit: '1', extract: {kind: combine, expr: '738[nm]*5[um]/(2*2.1832269^3*32.2[pm/V]*a)', targets: {a: VpiL_5um_738nm_unclamped}}}
+  - {id: VpiL_3um_532nm_clamped, label: 'Half-wave voltage times length, gap 3 um, 532 nm, clamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.532}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_532nm_clamped_w, label: 'Half-wave voltage, gap 3 um, 532 nm, clamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.532}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_532nm_clamped}}, key: {target: 1, at: 532}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: VpiL_3um_532nm_unclamped, label: 'Half-wave voltage times length, gap 3 um, 532 nm, unclamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.532}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_532nm_unclamped_w, label: 'Half-wave voltage, gap 3 um, 532 nm, unclamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.532}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_532nm_unclamped}}, key: {target: 1, at: 532}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: VpiL_3um_638nm_clamped, label: 'Half-wave voltage times length, gap 3 um, 638 nm, clamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.638}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_638nm_clamped_w, label: 'Half-wave voltage, gap 3 um, 638 nm, clamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.638}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_638nm_clamped}}, key: {target: 1, at: 638}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: VpiL_3um_638nm_unclamped, label: 'Half-wave voltage times length, gap 3 um, 638 nm, unclamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.638}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_638nm_unclamped_w, label: 'Half-wave voltage, gap 3 um, 638 nm, unclamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.638}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_638nm_unclamped}}, key: {target: 1, at: 638}, limit: {rel: 0.12}, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: VpiL_3um_838nm_clamped, label: 'Half-wave voltage times length, gap 3 um, 838 nm, clamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.838}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_838nm_clamped_w, label: 'Half-wave voltage, gap 3 um, 838 nm, clamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.838}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_838nm_clamped}}, key: {target: 2, at: 838}, limit: {rel: 0.12}, gated: false, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: VpiL_3um_838nm_unclamped, label: 'Half-wave voltage times length, gap 3 um, 838 nm, unclamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.838}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_838nm_unclamped_w, label: 'Half-wave voltage, gap 3 um, 838 nm, unclamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.838}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_838nm_unclamped}}, key: {target: 2, at: 838}, limit: {rel: 0.12}, gated: false, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: VpiL_3um_938nm_clamped, label: 'Half-wave voltage times length, gap 3 um, 938 nm, clamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.938}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_938nm_clamped_w, label: 'Half-wave voltage, gap 3 um, 938 nm, clamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.938}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_938nm_clamped}}, key: {target: 2, at: 938}, limit: {rel: 0.12}, gated: false, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*30.8[pm/V]*10[mm])'}
+  - {id: VpiL_3um_938nm_unclamped, label: 'Half-wave voltage times length, gap 3 um, 938 nm, unclamped crystal', unit: V*cm, params: {g: 3, lambda0: 0.938}, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi_3um_938nm_unclamped_w, label: 'Half-wave voltage, gap 3 um, 938 nm, unclamped crystal, wavelength series', unit: V, params: {g: 3, lambda0: 0.938}, extract: {kind: combine, expr: 'a/10[mm]', targets: {a: VpiL_3um_938nm_unclamped}}, key: {target: 2, at: 938}, limit: {rel: 0.12}, gated: false, simple: 'lambda0*g/(2*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*10[mm])'}
+  - {id: neff_532, label: 'Mode index at 532 nm', unit: '1', params: {g: 3, lambda0: 0.532}, extract: {kind: mode}}
+  - {id: te_532, label: 'TE share of that mode', unit: '1', params: {g: 3, lambda0: 0.532}, extract: {kind: mode, name: teFraction}}
+known:
+  - id: mode index of a plate between metal walls, clamped constants
+    unit: '1'
+    model: plates.yaml
+    study: std1
+    params: {lambda0: 0.738}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode}
+    exact: n_m
+    limit: {rel: 1.0e-5}
+  - id: index change per volt in a uniform field, with sign, clamped constants
+    unit: '1/V'
+    model: plates.yaml
+    study: std1
+    params: {lambda0: 0.738}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode, name: dneffdV}
+    exact: '-n_e^4*30.8[pm/V]/(2*n_m*d)'
+    limit: {rel: 0.0005}
+  - id: half-wave voltage times length of two plates with opposite fields, clamped constants
+    unit: 'V*cm'
+    model: plates.yaml
+    study: std1
+    params: {lambda0: 0.738}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode, name: VpiL}
+    exact: 'lambda0*n_m*d/(2*n_e^4*30.8[pm/V])'
+    limit: {rel: 0.0005}
+  - id: mode index of a plate between metal walls, unclamped constants
+    unit: '1'
+    model: plates.yaml
+    study: std1
+    params: {lambda0: 0.738}
+    set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode}
+    exact: n_m
+    limit: {rel: 1.0e-5}
+  - id: index change per volt in a uniform field, with sign, unclamped constants
+    unit: '1/V'
+    model: plates.yaml
+    study: std1
+    params: {lambda0: 0.738}
+    set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode, name: dneffdV}
+    exact: '-n_e^4*32.2[pm/V]/(2*n_m*d)'
+    limit: {rel: 0.0005}
+  - id: half-wave voltage times length of two plates with opposite fields, unclamped constants
+    unit: 'V*cm'
+    model: plates.yaml
+    study: std1
+    params: {lambda0: 0.738}
+    set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode, name: VpiL}
+    exact: 'lambda0*n_m*d/(2*n_e^4*32.2[pm/V])'
+    limit: {rel: 0.0005}
+vary:
+  targets: [VpiL_3um_738nm_clamped, VpiL_3um_738nm_unclamped]
+  level: 1
+  changes:
+    - {id: side walls 55 degrees, params: {cot_wall: 0.70020754}}
+    - {id: side walls 75 degrees, params: {cot_wall: 0.26794919}}
+    - {param: ws, values: [10, 50]}
+    - {param: g, values: [2.8, 3.2]}
+    - {id: film 10 nm thinner with the same etch, params: {t_film: 290, t_slab: 110}}
+    - {id: film 10 nm thicker with the same etch, params: {t_film: 310, t_slab: 130}}
+    - {param: t_slab, values: [110, 130]}
+    - {param: off, values: [-0.3, 0.3]}
+    - {id: top oxide 1 um above the rib, params: {t_cov: 1.18}}
+    - {id: optical window larger, params: {winW: 9, winB: 1.9, winT: 2.4}}
+    - {id: metal as conductor in the optical mode, set: {physics.ewg.select: ['dom:win&boxl', 'dom:win&slab', 'dom:win&rib_a', 'dom:win&cov_a', 'dom:win&air'], physics.ewg.bcs.walls.select: ['bnd:win.left', 'bnd:win.right', 'bnd:win.top', 'bnd:win.bottom', 'bnd:sig.right', 'bnd:sig.top', 'bnd:sig.bottom', 'bnd:gnd_r.left', 'bnd:gnd_r.top', 'bnd:gnd_r.bottom']}}
+    - {id: static domain half as large, params: {Wd: 500, Hd: 250}}
+simple_formula: 'Uniform field V/g and all of the light in the film: lambda g / (2 n_e^3 r33 L). It leaves out the overlap factor, so it should be low.'
+assumptions:
+  - 'Main run and all assumed values as fixed in the blind file: side walls 60 degrees, 20 um signal, 100 um grounds, ribs centred, oxide between the electrodes up to 1 um above the slab and none on the metal, air above.'
+  - 'Constants of lithium niobate from materials/linbo3-congruent.yaml, clamped (eps 44.3/27.9, r13 8.6, r22 3.4, r33 30.8, r51 28) and unclamped (85.2/28.7, 10.0, 6.81, 32.2, 32); no dispersion of the Pockels coefficients.'
+  - 'Optical index from the library at each wavelength; the metal is replaced by air in the optical problem.'
+  - 'Fundamental TE mode: highest index with a TE share above 0.5. A plot at 532 nm is checked for nodes.'
+  - 'A shorter electrode (3 to 8 percent, tapers) raises the half-wave voltage by 3 to 9 percent; not solved.'
+  - 'Remembered before the first solve: the abstract of this paper gives a half-wave voltage times length of about 0.55 V cm at 738 nm, without the gap. No other value of the figure is remembered. So this run is not strictly blind. The value was not used.'

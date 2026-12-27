@@ -1,0 +1,60 @@
+# Blind setup, written 2026-12-26 from the three blind files only (spinner1960-bar-flexure, spinner1960-cylinder-longitudinal,
+# tefft1961-square-bar-torsion). Lengths in cm, density in g/cm3, moduli in GPa.
+# Elastic constants. An isotropic solid has two constants; the files give E and G per steel and ask for nu = 0.285.
+#   bending and lengthwise modes depend mainly on E: E from the file is held, G = E / (2 (1 + nu)).
+#     set II: G becomes 82.22 (file 82.21, consistent). set I: G becomes 81.09 (file 82.09); the variant nu = 0.269 with E held
+#     reproduces both measured constants of set I.
+#   twisting modes depend mainly on G: G / rho from the file is held, E = 2 G (1 + nu).
+nu: 0.285
+nu_variants: [0.269, 0.292]
+convergence_limit_pct: 0.02      # last refinement step; measurements about 0.1 %
+steels:
+  setI: {E: 208.4, G_file: 82.09}
+  setII: {E: 211.3, G_file: 82.21}
+  tefft: {G_over_rho_cm2_s2: 104.117e9, rho: 7.8541}
+# density: per bar where the blind files give it (I-1, II-1r); else the middle of the given range (I 7.847-7.852, II 7.812-7.819),
+# at most 0.045 % off in density, 0.022 % in frequency
+rho_default: {setI: 7.8495, setII: 7.8155}
+flexure:
+  round:
+    - {bar: I-1, set: setI, L: 5.05, D: 2.5378, rho: 7.849}
+    - {bar: I-4, set: setI, L: 5.639, D: 2.5378}
+    - {bar: I-5, set: setI, L: 7.511, D: 2.5378}
+    - {bar: I-8, set: setI, L: 10.117, D: 2.5378}
+    - {bar: I-19, set: setI, L: 29.987, D: 2.5378}
+    - {bar: II-1r, set: setII, L: 14.364, D: 3.1252, rho: 7.816}
+    - {bar: II-2ar, set: setII, L: 7.315, D: 2.446}
+    - {bar: II-3br, set: setII, L: 6.447, D: 1.8124}
+  # w = width, d = depth; edgewise = displacement along the width, flatwise = displacement along the depth
+  rect:
+    - {bar: I-12b, set: setI, L: 5.177, w: 1.796, d: 1.796}
+    - {bar: I-12c, set: setI, L: 6.942, w: 1.796, d: 1.796}
+    - {bar: II-1, set: setII, L: 15.202, w: 3.1496, d: 3.1496}
+    - {bar: II-2a, set: setII, L: 7.882, w: 3.1433, d: 2.5405}
+    - {bar: II-2b, set: setII, L: 7.01, w: 3.1433, d: 2.5405}
+    - {bar: II-3a, set: setII, L: 7.546, w: 3.1433, d: 1.9055}
+longitudinal:                    # axisymmetric; II-1r graded, the others reported
+  - {bar: II-1r, set: setII, L: 14.364, D: 3.1252, rho: 7.816}
+  - {bar: I-20, set: setI, L: 30.201, D: 2.5378, rho: 7.853}
+  - {bar: I-1, set: setI, L: 5.05, D: 2.5378, rho: 7.849}
+torsion:                         # length = t / (t/l)
+  t: 3.495
+  bars: [{bar: A, tl: 0.12225, n: 12}, {bar: A1, tl: 0.17497, n: 9}, {bar: A12, tl: 0.21609, n: 8}, {bar: A2, tl: 0.42339, n: 5}, {bar: A11, tl: 1.0, n: 3}]
+# meshes (P2 elements). boxes: cells per half of the smaller edge; round 3D: element size in radii; axisymmetric: cells per radius
+levels: {box: [2, 4, 6], box_extra: 8, box_extra_max_dof: 45000, round_h_over_R: [1, 0.5, 0.25], round_extra_I1: 0.166666666666667, axi: [8, 16, 32]}
+symmetry:
+  model: one eighth of the bar (x, y, z >= 0), free outer surface; S = roller, A = both tangential displacements 0
+  first bending along x: planes A S S; the only rigid motion left is translation along x (f = 0)
+  first bending along y: planes S A S
+  twisting, odd overtones: planes A A A (no rigid motion); even overtones A A S (rigid rotation about z, f = 0)
+  lengthwise, odd overtones: u_z = 0 at mid-length; even overtones u_r = 0 at mid-length (rigid translation along z, f = 0)
+mode_rules:
+  bending: lowest non-zero mode of its class
+  twisting: overlap with the mirror image in x = y below -0.9 (the other modes of the class have +1); overtone from the sign changes of the twist along the bar
+  lengthwise: overtone from the sign changes of u_z on the axis; if two modes share the count the lower one is taken. The end-resonance modes appear as an extra mode; the plain frequency order is also stored
+formulas:
+  bending: Euler-Bernoulli; Timoshenko, exact free-free frequency equation, shear factor of Cowper (1966), round 6(1+nu)/(7+6nu), rectangle 10(1+nu)/(12+11nu)
+  twisting: n/(2L) sqrt(G/rho) sqrt(K/Ip) with the Saint-Venant series for a square
+  lengthwise: n/(2L) sqrt(E/rho) (1 - (n pi nu D / L)^2 / 16), Rayleigh correction to first order
+assumptions:
+  - isotropic, homogeneous, no damping, no air or support loading, sharp edges, dimensions exact, room temperature values of the constants

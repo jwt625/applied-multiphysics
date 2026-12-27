@@ -1,0 +1,79 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:13:26-08:00",
+ "setup": "DevLog/research/paper-pool/runs/wendel2019/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/wendel2019/setup.yaml": "ec9bd140f9cb18899e5e9db0e3c4a7cbeec00fbf121a01c3257836ec37b317e1",
+  "DevLog/research/paper-pool/runs/blind/wendel2019-niobium-line-on-rutile.yaml": "2b5e7323a0ce8fa91d7effdf8b9768e27de9c9a39dba31d190ad9fe5bf44e3d2",
+  "sims/rutile-cpw-quarter-wave.yaml": "d5333f279ae201666d99062a8ae475288f642483aae673ba7aee58615881d3b7",
+  "DevLog/research/paper-pool/runs/wendel2019/with-plate.yaml": "feedf061ce5299d402661fad60fb9cd9186368245e774e8393dbf54353e3e05e",
+  "DevLog/research/paper-pool/runs/wendel2019/hook.ts": "3ec55782a88607c502e03354a8de2102421164be96ff69faa22a3f85bda49c6c"
+ },
+ "limits": {
+  "f1": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": true
+  },
+  "f1_raw": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  },
+  "f17": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "c4da264df3f7ef80ffb77481238a845afddb006e5aa6afb54855806d25c4d9ed",
+ "mesh_limit_pct": 0.1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "isotropic crystal 400 um thick, conformal formula",
+   "unit": "GHz",
+   "exact": 0.80830467,
+   "simulated": 0.8080656723138168,
+   "error_pct": -0.029567772531013947,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "uniform line on a half space, 250 across and 130 down, exact",
+   "unit": "GHz",
+   "exact": 0.6825923070904661,
+   "simulated": 0.6824997617493899,
+   "error_pct": -0.013557923245688386,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "half of the line along a and half along c on a half space, exact root",
+   "unit": "GHz",
+   "exact": 0.77566812,
+   "simulated": 0.7756615981512229,
+   "error_pct": -0.0008408040254370697,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

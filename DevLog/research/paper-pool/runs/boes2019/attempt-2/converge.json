@@ -1,0 +1,87 @@
+{
+ "finished_at": "2026-12-26T16:51:07-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 449.3,
+ "peak_mb": 707,
+ "hook_used": [
+  "edit",
+  "extract onset",
+  "extract extra_loss",
+  "extract guided_loss",
+  "extract crossings",
+  "extract te_share",
+  "extract follow",
+  "extract loss_minus_5",
+  "extract loss_minus_10",
+  "extract loss_minus_25",
+  "extract loss_minus_50",
+  "extract loss_plus_25",
+  "extract tm_loss_minus_15",
+  "extract tm_loss_plus_15"
+ ],
+ "notes": [
+  "mesh: hFactor 1.5 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "em-modes pml: dom:p_b x 0.000006 -> 0.000018 m; dom:p_film x 0.000006 -> 0.000018 m; dom:p_rest x 0.000006 -> 0.000018 m; dom:p_t x 0.000006 -> 0.000018 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: Arnoldi did not reach the requested tolerance; see ritzResidual per mode",
+  "em-modes: 7 returned mode(s) have Re n_eff above the shift n_target = 1.9 (max 1.9718663069049474); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.971866, PML fraction 0.933), 1 (n_eff 1.968954, PML fraction 0.941), 2 (n_eff 1.949817, PML fraction 0.927), 3 (n_eff 1.945677, PML fraction 0.935), 4 (n_eff 1.925928, PML fraction 0.931), 5 (n_eff 1.917788, PML fraction 0.933), 6 (n_eff 1.909654, PML fraction 0.969), 7 (n_eff 1.885564, PML fraction 0.926), 8 (n_eff 1.884497, PML fraction 0.924), 9 (n_eff 1.849286, PML fraction 0.912) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 7 returned mode(s) have Re n_eff above the shift n_target = 1.9 (max 1.9610344012300083); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 1.961034, PML fraction 0.949), 1 (n_eff 1.955517, PML fraction 0.971), 2 (n_eff 1.945622, PML fraction 0.992), 3 (n_eff 1.939360, PML fraction 0.953), 4 (n_eff 1.934648, PML fraction 0.953), 5 (n_eff 1.910704, PML fraction 0.941), 6 (n_eff 1.904415, PML fraction 0.933), 7 (n_eff 1.879453, PML fraction 0.929), 8 (n_eff 1.869158, PML fraction 0.922), 9 (n_eff 1.844244, PML fraction 0.920) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "limit_pct": 5,
+ "targets": [
+  {
+   "id": "onset",
+   "unit": "nm",
+   "levels": [
+    1.5,
+    1
+   ],
+   "unknowns": [
+    33257,
+    50325
+   ],
+   "values": [
+    1533.3381076782819,
+    1532.987337089031
+   ],
+   "last_change_pct": -0.022876271547311866,
+   "last_change": -0.35077058925094207,
+   "limit_abs": 2,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "extra_loss",
+   "unit": "dB/cm",
+   "levels": [
+    1.5,
+    1
+   ],
+   "unknowns": [
+    33257,
+    50325
+   ],
+   "values": [
+    49.69631786960609,
+    50.77030901482141
+   ],
+   "last_change_pct": 2.161108088597774,
+   "last_change": 1.0739911452153166,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

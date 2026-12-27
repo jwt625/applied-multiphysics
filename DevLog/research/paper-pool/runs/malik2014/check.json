@@ -1,0 +1,31 @@
+{
+ "checked_at": "2026-12-26T15:25:51-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/malik2014/setup.yaml": "97b8867bf40542573ba195f3ee0ba86e3483e6f5c505ad0dc828c62a79f56891",
+  "DevLog/research/paper-pool/runs/blind/malik2014-germanium-midir-undercut-heater.yaml": "bef856516cf5929af8f1c38149b16df6e510f2e42e825d663b8bdcbae61c7395",
+  "sims/germanium-heater-length.yaml": "cc346e5484f7c2855d94631808fe3257c1beaea38bcb561e1560d2ed4566e21c",
+  "DevLog/research/paper-pool/runs/malik2014/longer-trenches.yaml": "bb2e8aa223fd1c16d551c6703b7305cd3662f6a7e77f8bce3694bfe15c63aeba",
+  "DevLog/research/paper-pool/runs/malik2014/hook.ts": "be2c273d92c452dfd97ade5ab8ec96616e30abe869d578b41b4fa7d3080dc54c"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "power for 2 pi of a stack that is equally warm along the guide (closed form)",
+   "unit": "mW",
+   "exact": 27.5170852007,
+   "simulated": 27.517085200702752,
+   "error_pct": 1.0014211682118912e-11,
+   "limit": {
+    "rel": 0.00001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

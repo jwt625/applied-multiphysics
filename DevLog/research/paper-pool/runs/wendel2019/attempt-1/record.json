@@ -1,0 +1,70 @@
+{
+ "schema": "amp-measured/0",
+ "case": "wendel2019",
+ "sims": [
+  "rutile-cpw-quarter-wave"
+ ],
+ "title": "First resonance of a niobium coplanar resonator on a rutile crystal",
+ "citation": "L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518",
+ "doi": "10.1063/1.5139986",
+ "run": {
+  "date": "2026-12-26T15:13:30-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/wendel2019/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "f1",
+   "label": "First resonance, perfect conductor",
+   "sim": "rutile-cpw-quarter-wave",
+   "params": {},
+   "study": null,
+   "unit": "GHz",
+   "measured": 0.754,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.7111890326886153,
+   "error_rel": -0.056778471235258185,
+   "limit": "10 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f1_raw",
+   "label": "First resonance against the uncorrected measurement",
+   "sim": "rutile-cpw-quarter-wave",
+   "params": {},
+   "study": null,
+   "unit": "GHz",
+   "measured": 0.747,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.7111890326886153,
+   "error_rel": -0.0479397152762847,
+   "limit": "10 %",
+   "gated": false,
+   "status": "info",
+   "note": "the model has no penetration depth; reported only, the limit is the one of the first target"
+  },
+  {
+   "id": "f17",
+   "label": "Mode 17 (ninth resonance), perfect conductor",
+   "sim": "rutile-cpw-quarter-wave",
+   "params": {},
+   "study": null,
+   "unit": "GHz",
+   "measured": 12.68,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 11.910651381971881,
+   "error_rel": -0.06067418123250145,
+   "limit": "10 %",
+   "gated": false,
+   "status": "info",
+   "note": "reported only, the limit is the one of the first target"
+  }
+ ],
+ "simple_formula": "Quarter wave on a uniform line with half of its field in the crystal: f = c/(4 l sqrt((1 + sqrt(250 x 130))/2)); crystal infinitely thick, whole line along a. Mode 17: 17 times that.",
+ "known_issue": null
+}

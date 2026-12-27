@@ -1,0 +1,98 @@
+{
+ "metal engine": {
+  "f3dB_kHz": 14.667596703934917,
+  "own_solver_f3dB_kHz": 14.647070619029439,
+  "tau_temperature_us": 11.47386885469166,
+  "max_step_difference_percent": 0.038974131615632235
+ },
+ "metal sine drive V 0 to Vpi": {
+  "peak_to_peak": {
+   "f3dB_kHz": 24.807677183501564,
+   "peaking_dB": 0.0
+  },
+  "fundamental": {
+   "f3dB_kHz": 21.371909104749506,
+   "peaking_dB": 0.0
+  }
+ },
+ "metal sine drive V Vpi/4 to 3 Vpi/4": {
+  "peak_to_peak": {
+   "f3dB_kHz": 15.131036954633196,
+   "peaking_dB": 0.0
+  },
+  "fundamental": {
+   "f3dB_kHz": 15.280678852123664,
+   "peaking_dB": 0.0
+  }
+ },
+ "metal sine drive small signal": {
+  "peak_to_peak": {
+   "f3dB_kHz": 14.649658316535348,
+   "peaking_dB": 0.0
+  },
+  "fundamental": {
+   "f3dB_kHz": 14.64835291653634,
+   "peaking_dB": 0.0
+  }
+ },
+ "doped engine": {
+  "f3dB_kHz": 23.459995950451372,
+  "own_solver_f3dB_kHz": 23.46952910457007,
+  "tau_temperature_us": 4.254597859505713,
+  "max_step_difference_percent": 0.18840034149592844
+ },
+ "doped sine drive V 0 to Vpi": {
+  "peak_to_peak": {
+   "f3dB_kHz": 59.9277601754532,
+   "peaking_dB": 0.0
+  },
+  "fundamental": {
+   "f3dB_kHz": 44.447414920785576,
+   "peaking_dB": 0.0
+  }
+ },
+ "doped sine drive V Vpi/4 to 3 Vpi/4": {
+  "peak_to_peak": {
+   "f3dB_kHz": 25.29427331603137,
+   "peaking_dB": 0.0
+  },
+  "fundamental": {
+   "f3dB_kHz": 25.339075393887057,
+   "peaking_dB": 0.0
+  }
+ },
+ "doped sine drive small signal": {
+  "peak_to_peak": {
+   "f3dB_kHz": 23.506688352396232,
+   "peaking_dB": 0.0
+  },
+  "fundamental": {
+   "f3dB_kHz": 23.503682096018785,
+   "peaking_dB": 0.0
+  }
+ },
+ "TiN 2.0 um, top oxide 0.44 um: paper Fig. 1(c) minus ours, us, at 10 30 50 63 80 %": [
+  1.56,
+  1.64,
+  1.74,
+  1.86,
+  2.14
+ ],
+ "TiN 2.0 um, top oxide 0.5 um: paper Fig. 1(c) minus ours, us, at 10 30 50 63 80 %": [
+  1.54,
+  1.58,
+  1.62,
+  1.68,
+  1.84
+ ],
+ "TiN 2.0 um, top oxide 1.0 um: paper Fig. 1(c) minus ours, us, at 10 30 50 63 80 %": [
+  1.46,
+  1.19,
+  0.76,
+  0.34,
+  -0.55
+ ],
+ "TiN thickness from 0.54 kohm, 2.3e6 S/m, 320 x 7.5 um (nm)": 34.35319377348363,
+ "doped heater: 6 parallel strips of 100 um (Fig. 4b), 1 x 0.09 um, 1e5 S/m (kohm; measured 1.02)": 1.851851851851852,
+ "inductance for R/(2 pi L) = 33 kHz with 540 ohm (mH)": 2.6043536142310146
+}

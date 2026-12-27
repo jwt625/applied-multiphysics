@@ -1,0 +1,86 @@
+# Jacques et al., Opt. Express 27(8), 10456 (2019), doi 10.1364/OE.27.010456: two N++ silicon heater strips beside a 500 nm rib on a 90 nm slab.
+# Written from the paper-pool record P4/jacques2019-tin-and-doped-si-heaters.yaml and materials/ only, before any result.
+# Basis tags: [paper] = record, stated in the paper; [record-assumed] = record "missing" list; [assumed] = chosen here, not in the record;
+# [library] = materials/; [numerical] = modelling choice, checked in the convergence runs.
+schema: amp-spec/0
+id: jacques2019-doped
+title: Jacques 2019, doped-silicon heaters beside rib
+description: Heat conduction in the cross-section feeds the mode solver through dn/dT; P_pi for a 320 um heater at 1550 nm (TE).
+params:
+  W: {value: 40, unit: um, description: "[paper] window width"}
+  H_win: {value: 18, unit: um, description: "[paper] window height, oxide top to silicon bottom (air is a boundary condition)"}
+  t_box: {value: 2, unit: um, description: "[paper] buried oxide"}
+  w_wg: {value: 0.5, unit: um, description: "[paper] core width"}
+  t_wg: {value: 0.22, unit: um, description: "[paper] core height"}
+  g_h: {value: 2, unit: um, description: "[paper] TiN height above the core top (read as core top to TiN bottom)"}
+  t_h: {value: 0.12, unit: um, description: "[record-assumed] TiN thickness, range 0.05 to 0.2 um"}
+  t_top: {value: 1, unit: um, description: "[record-assumed] oxide above the TiN top, range 0.5 to 3 um; same chip surface assumed for this device"}
+  t_slab: {value: 0.09, unit: um, description: "[paper] slab height"}
+  b: {value: 0.8, unit: um, description: "[paper] slab buffer between rib and N++, each side"}
+  w_n: {value: 1.0, unit: um, description: "[paper] N++ strip width, each"}
+  t_n: {value: 0.09, unit: um, description: "[assumed] N++ strip thickness = slab height; not in the record"}
+  t_sub: {value: "H_win - t_box - t_wg - g_h - t_h - t_top", description: "silicon in the window (derived)"}
+  h_ox: {value: "t_wg + g_h + t_h + t_top", description: "oxide above the buried oxide (derived)"}
+  L_h: {value: 320, unit: um, description: "[paper] heater length"}
+  P_h: {value: 10, unit: mW, description: "[numerical] drive; the model is linear in P up to dn squared"}
+  T_sink: {value: 300, unit: K, description: "[paper] window bottom"}
+  T_ref: {value: 300, unit: K, description: "temperature of zero index change"}
+  h_air: {value: 10, unit: W/(m^2*K), description: "[paper] convection at the oxide surface; ambient = T_sink [assumed]"}
+  k_ox: {value: 1.38, unit: W/(m*K), description: "[paper]"}
+  k_core: {value: 90, unit: W/(m*K), description: "[paper] 220 nm film"}
+  k_npp: {value: 25, unit: W/(m*K), description: "[paper]"}
+  k_slab: {value: 55, unit: W/(m*K), description: "[paper] 90 nm film"}
+  dndT_si: {value: 1.8e-4, unit: 1/K, description: "[paper]"}
+  dndT_ox: {value: 8.161870601597343e-6, unit: 1/K, description: "[library] sio2-thermal-oxide dndT, not in the record"}
+  n_ox: {value: 1.4444232909003691, unit: "1", description: "[library] sio2-thermal-oxide n at 1.55 um; the record calls the printed 1.55 a probable misprint"}
+  lambda0: {value: 1.55, unit: um, description: "[paper]"}
+  wx: {value: 6, unit: um, description: "[numerical] optical window width, conducting walls"}
+  wy: {value: 1.5, unit: um, description: "[numerical] optical window extent below and above the core"}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: ["W", "t_sub"], center: ["0 um", "-t_box - t_sub/2"]}}
+    - {id: boxl, type: rect, settings: {size: ["W", "t_box"], center: ["0 um", "-t_box/2"]}}
+    - {id: cladr, type: rect, settings: {size: ["W", "h_ox"], center: ["0 um", "h_ox/2"]}}
+    - {id: core, type: rect, settings: {size: ["w_wg", "t_wg"], center: ["0 um", "t_wg/2"]}}
+    - {id: slab_l, type: rect, settings: {size: ["b", "t_slab"], center: ["-(w_wg + b)/2", "t_slab/2"]}}
+    - {id: slab_r, type: rect, settings: {size: ["b", "t_slab"], center: ["(w_wg + b)/2", "t_slab/2"]}}
+    - {id: npp_l, type: rect, settings: {size: ["w_n", "t_n"], center: ["-(w_wg/2 + b + w_n/2)", "t_n/2"]}}
+    - {id: npp_r, type: rect, settings: {size: ["w_n", "t_n"], center: ["w_wg/2 + b + w_n/2", "t_n/2"]}}
+    - {id: clad, type: difference, settings: {base: cladr, tools: [core, slab_l, slab_r, npp_l, npp_r], keepTools: true}}
+    - {id: win, type: rect, settings: {size: ["wx", "2*wy + t_wg"], center: ["0 um", "t_wg/2"]}}
+    - {id: opt, type: fragment, settings: {inputs: [win, boxl, core, slab_l, slab_r, npp_l, npp_r, clad]}}
+materials:
+  - {id: Si_sub, override: {n: 3.476, dndT: "dndT_si", k: {value: 148, unit: W/(m*K)}, rho: {value: 2330, unit: kg/m^3}, cp: {value: 711, unit: J/(kg*K)}}, select: ["dom:sub"]}
+  - {id: Si_core, override: {n: 3.476, dndT: "dndT_si", k: "k_core", rho: {value: 2330, unit: kg/m^3}, cp: {value: 711, unit: J/(kg*K)}}, select: ["dom:core"]}
+  - {id: SiO2, override: {n: "n_ox", dndT: "dndT_ox", k: "k_ox", rho: {value: 2203, unit: kg/m^3}, cp: {value: 709, unit: J/(kg*K)}}, select: ["dom:boxl", "dom:clad"]}
+  - {id: Si_slab, override: {n: 3.476, dndT: "dndT_si", k: "k_slab", rho: {value: 2330, unit: kg/m^3}, cp: {value: 711, unit: J/(kg*K)}}, select: ["dom:slab_l", "dom:slab_r"]}
+  # rho, cp and dn/dT of N++ silicon are not in the record: undoped values [assumed]. kappa 0.137 [paper] is not used (loss does not enter P_pi).
+  - {id: Si_npp, override: {n: 3.072, dndT: "dndT_si", k: "k_npp", rho: {value: 2330, unit: kg/m^3}, cp: {value: 711, unit: J/(kg*K)}}, select: ["dom:npp_l", "dom:npp_r"]}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:sub", "dom:boxl", "dom:core", "dom:slab_l", "dom:slab_r", "dom:npp_l", "dom:npp_r", "dom:clad"]
+    settings: {T0: "T_sink"}
+    bcs:
+      - {id: src, type: heat-source, select: ["dom:npp_l", "dom:npp_r"], settings: {Q: "P_h/(L_h*2*w_n*t_n)"}}
+      - {id: sink, type: temperature, select: ["bnd:sub.bottom"], settings: {T: "T_sink"}}
+      - {id: top, type: convection, select: ["bnd:cladr.top"], settings: {h: "h_air", T_ext: "T_sink"}}
+      - {id: sides, type: insulation, select: ["bnd:sub.left", "bnd:sub.right", "bnd:boxl.left", "bnd:boxl.right", "bnd:cladr.left", "bnd:cladr.right"]}
+  - id: ewg
+    type: em-modes
+    select: ["dom:win&boxl", "dom:win&core", "dom:win&slab_l", "dom:win&slab_r", "dom:win&npp_l", "dom:win&npp_r", "dom:win&clad"]
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:win.left", "bnd:win.right", "bnd:win.top", "bnd:win.bottom"]}
+couplings:
+  - {id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: "T_ref", power: "P_h/L_h"}}
+mesh:
+  size: {hmax: "1.5 um", grading: 0.3}
+  refine:
+    - {select: ["dom:win&core", "dom:win&slab_l", "dom:win&slab_r", "dom:win&npp_l", "dom:win&npp_r", "dom:win&clad"], h: "0.08 um"}
+    - {select: ["bnd:core.left", "bnd:core.right", "bnd:core.top", "bnd:core.bottom"], h: "0.03 um"}
+    - {select: ["dom:npp_l", "dom:npp_r"], h: "0.045 um"}
+studies:
+  - {id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: "lambda0", nModes: 2}}
+  - {id: step, type: time, physics: [ht], settings: {start: "0 s", stop: "40 us", dt: "0.05 us", method: bdf2}}

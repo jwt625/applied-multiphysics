@@ -1,0 +1,52 @@
+{
+ "checked_at": "2026-12-26T16:26:57-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/liu2020/setup.yaml": "eb4ca0c92d7a1d6f95ac628e949bf3972afd4fc787d90c8947d83b0ad0b1bd06",
+  "DevLog/research/paper-pool/runs/blind/liu2020-aln-cantilever.yaml": "29e4e9c958f6093fa3af31a3c0d24b14c77aa96b397d5d8c54b6ed4edd001e03",
+  "sims/layered-cantilever-bending.yaml": "eb3d1e97c511fc4755bd8c36b979aa223e7756ebbaf3fb0bb6192898f5e9d265",
+  "DevLog/research/paper-pool/runs/liu2020/hook.ts": "2ed8bd4101773a41e7628a8678a971dc8f232f8af4d566f4ab04055cce9d2632"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "uniform beam with Poisson ratio 0, bending mode 1, against the thin-beam formula",
+   "unit": "kHz",
+   "exact": 12.971695675287293,
+   "simulated": 12.970769359415874,
+   "error_pct": -0.007141054605408481,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "uniform beam with Poisson ratio 0, bending mode 2, against the thin-beam formula",
+   "unit": "kHz",
+   "exact": 81.29222916180902,
+   "simulated": 81.2512464306221,
+   "error_pct": -0.05041408214472298,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "uniform beam with Poisson ratio 0, bending mode 3, against the thin-beam formula",
+   "unit": "kHz",
+   "exact": 227.62059555260404,
+   "simulated": 227.3474074308498,
+   "error_pct": -0.12001906993126532,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

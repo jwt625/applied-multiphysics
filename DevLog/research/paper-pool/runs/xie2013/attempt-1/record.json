@@ -1,0 +1,87 @@
+{
+ "schema": "amp-measured/0",
+ "case": "folded-channel-cell-index",
+ "sims": [
+  "folded-channel-acoustic-cell"
+ ],
+ "title": "Folded-channel acoustic cell, refractive index from reflection and transmission",
+ "citation": "Y. Xie, B.-I. Popa, L. Zigoneanu, S. A. Cummer, Phys. Rev. Lett. 110, 175501 (2013)",
+ "doi": "10.1103/PhysRevLett.110.175501",
+ "run": {
+  "date": "2026-12-26T14:34:08-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/xie2013/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "f_zero",
+   "label": "Frequency where the real index crosses zero",
+   "sim": "folded-channel-acoustic-cell",
+   "params": {},
+   "study": "band",
+   "unit": "Hz",
+   "measured": 2815,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2801.4329339080286,
+   "error_rel": -0.004819561666774904,
+   "limit": "5 %",
+   "gated": true,
+   "status": "pass",
+   "note": "0 would mean no crossing between 2000 and 3000 Hz."
+  },
+  {
+   "id": "n_2000",
+   "label": "Real part of the index, 2000 Hz",
+   "sim": "folded-channel-acoustic-cell",
+   "params": {},
+   "study": "band",
+   "unit": "1",
+   "measured": -1.87,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.8877089605593693,
+   "error_rel": -0.009470032384689419,
+   "limit": "0.35",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "n_2100",
+   "label": "Real part of the index, 2100 Hz",
+   "sim": "folded-channel-acoustic-cell",
+   "params": {},
+   "study": "band",
+   "unit": "1",
+   "measured": -1.62,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.573411062777951,
+   "error_rel": 0.02875860322348713,
+   "limit": "0.35",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "n_2200",
+   "label": "Real part of the index, 2200 Hz",
+   "sim": "folded-channel-acoustic-cell",
+   "params": {},
+   "study": "band",
+   "unit": "1",
+   "measured": -1.58,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.2876337216579994,
+   "error_rel": 0.18504194831772194,
+   "limit": "0.35",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "One straight path along the channel centre line, 64.02 mm from a corner opening to the cell centre, twice: n = (128.04 mm - wavelength)/26 mm, zero at c/128.04 mm; no reflection at bends.",
+ "known_issue": null
+}

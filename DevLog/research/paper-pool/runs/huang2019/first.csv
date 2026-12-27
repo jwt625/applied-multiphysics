@@ -1,0 +1,37 @@
+conversion,ring,radius_um,frequency_Hz,noise_Hz_per_sqrtHz,dT_rms_uK
+each material,1 THz,23,100000,131.94,56.267
+each material,1 THz,23,300000,81.237,56.267
+each material,1 THz,23,1000000,42.298,56.267
+each material,1 THz,23,3000000,23.011,56.267
+each material,1 THz,23,10000000,13.036,56.267
+each material,1 THz,23,30000000,7.4981,56.267
+each material,99 GHz,237.5,100000,41.06,17.51
+each material,99 GHz,237.5,300000,25.28,17.51
+each material,99 GHz,237.5,1000000,13.163,17.51
+each material,99 GHz,237.5,3000000,7.161,17.51
+each material,99 GHz,237.5,10000000,4.0568,17.51
+each material,99 GHz,237.5,30000000,2.3334,17.51
+each material,88 GHz,267.5,100000,38.689,16.499
+each material,88 GHz,267.5,300000,23.821,16.499
+each material,88 GHz,267.5,1000000,12.403,16.499
+each material,88 GHz,267.5,3000000,6.7475,16.499
+each material,88 GHz,267.5,10000000,3.8225,16.499
+each material,88 GHz,267.5,30000000,2.1986,16.499
+record (nitride only),1 THz,23,100000,133.72,53.996
+record (nitride only),1 THz,23,300000,81.76,53.996
+record (nitride only),1 THz,23,1000000,41.876,53.996
+record (nitride only),1 THz,23,3000000,22.235,53.996
+record (nitride only),1 THz,23,10000000,12.36,53.996
+record (nitride only),1 THz,23,30000000,7.0743,53.996
+record (nitride only),99 GHz,237.5,100000,41.613,16.803
+record (nitride only),99 GHz,237.5,300000,25.443,16.803
+record (nitride only),99 GHz,237.5,1000000,13.032,16.803
+record (nitride only),99 GHz,237.5,3000000,6.9194,16.803
+record (nitride only),99 GHz,237.5,10000000,3.8462,16.803
+record (nitride only),99 GHz,237.5,30000000,2.2015,16.803
+record (nitride only),88 GHz,267.5,100000,39.21,15.833
+record (nitride only),88 GHz,267.5,300000,23.974,15.833
+record (nitride only),88 GHz,267.5,1000000,12.279,15.833
+record (nitride only),88 GHz,267.5,3000000,6.5199,15.833
+record (nitride only),88 GHz,267.5,10000000,3.6241,15.833
+record (nitride only),88 GHz,267.5,30000000,2.0744,15.833

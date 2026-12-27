@@ -1,0 +1,52 @@
+# Blind setup, written only from runs/blind/laer2015-si-nanowire-brillouin.yaml and materials/.
+# Model frame: x = [1-10] across the wire, y = [001] film normal, z = [110] wire axis.
+# Plane strain in x-y at zero phonon wavevector. x-y is a mirror plane of the crystal here, so u_z decouples exactly.
+# The electrostatics node only exists because the anisotropic solver is the piezoelectric one; Si has no e_piezo,
+# so V is decoupled. Its eps_r = 1 has no effect on any frequency.
+schema: amp-spec/0
+id: laer2015-si-wire
+title: Silicon wire on an oxide pillar, mechanical modes
+params:
+  w: {value: 450, unit: nm, description: wire width at mid-height}
+  h: {value: 230, unit: nm, description: wire height}
+  wp: {value: 15, unit: nm, description: oxide pillar width}
+  hp: {value: 100, unit: nm, description: "oxide pillar height (assumed, range 50 to 200 nm)"}
+  ins: {value: 0, unit: nm, description: "sidewall inset at top and outset at bottom, (h/2)/tan(angle)"}
+  f_shift: {value: 9.5, unit: GHz, description: "eigen search shift, overwritten by run.ts with the closed-form estimate"}
+geometry:
+  dim: 2
+  features:
+    - {id: wire, type: polygon, settings: {points: [["-w/2 - ins", "0 nm"], ["w/2 + ins", "0 nm"], ["w/2 - ins", "h"], ["-w/2 + ins", "h"]]}}
+    - {id: pillar, type: rect, settings: {size: ["wp", "hp"], center: ["0 nm", "-hp/2"]}}
+materials:
+  - {id: Si, ref: materials/silicon, override: {C: {symmetry: cubic, unit: GPa, components: {C11: 166, C12: 64, C44: 79}}, eps_r: 1}, select: ["dom:wire"]}
+  - {id: Ox, ref: materials/fused-silica, override: {eps_r: 1}, select: ["dom:pillar"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:wire", "dom:pillar"]
+    settings: {model: plane-strain}
+    bcs:
+      - {id: base, type: fixed, select: ["bnd:pillar.bottom"]}
+  - id: es
+    type: electrostatics
+    select: ["dom:wire"]
+    bcs:
+      - {id: gnd, type: ground, select: ["bnd:wire.e2"]}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: {value: [3.141592653589793, 1.5707963267948966, 2.356194490192345], unit: "1"}}}
+mesh:
+  size: {hmax: "40 nm", grading: 0.3}
+  refine:
+    - {select: ["dom:pillar"], h: "wp/3"}
+studies:
+  - {id: eig, type: eigen, physics: [solid, es], settings: {nModes: 20, shift: "f_shift"}}
+provenance:
+  values:
+    params.w: {basis: measured, source: "blind file, p.2 Fig. 1c", date: 2026-12-26}
+    params.h: {basis: measured, source: "blind file, p.2 Fig. 1c", date: 2026-12-26}
+    params.wp: {basis: measured, source: "blind file, p.2", date: 2026-12-26}
+    params.hp: {basis: user, date: 2026-12-26, note: "assumed; not stated in the paper"}
+    materials.Si.override.C: {basis: paper_model_input, source: "blind file, Methods p.5", date: 2026-12-26}
+assumptions:
+  - {text: "Vertical sidewalls, straight pillar, rigid clamp at the pillar base, no loss", paths: [geometry]}

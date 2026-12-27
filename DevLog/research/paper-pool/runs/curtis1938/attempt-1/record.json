@@ -1,0 +1,87 @@
+{
+ "schema": "amp-measured/0",
+ "case": "curtis1938-solenoid-inductance",
+ "sims": [
+  "single-layer-solenoid"
+ ],
+ "title": "Single-layer solenoid of 1000 turns, inductance",
+ "citation": "H. L. Curtis, C. Moon, C. M. Sparks, J. Res. Natl. Bur. Stand. 21, 375-423 (1938), RP1137",
+ "doi": "10.6028/jres.021.023",
+ "run": {
+  "date": "2026-12-26T14:34:23-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/curtis1938/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "L_bridge",
+   "label": "Inductance, electrical measurement",
+   "sim": "single-layer-solenoid",
+   "params": {},
+   "study": "std",
+   "unit": "mH",
+   "measured": 103.358,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 103.31499211930763,
+   "error_rel": -0.0004161059685014388,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "L_dimensions",
+   "label": "Inductance computed by the authors from the dimensions",
+   "sim": "single-layer-solenoid",
+   "params": {},
+   "study": "std",
+   "unit": "mH",
+   "measured": 103.356559,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 103.31499211930763,
+   "error_rel": -0.0004021697422451139,
+   "limit": "0.2 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "L_bridge_round",
+   "label": "Electrical measurement, simulated value corrected for round wires",
+   "sim": "single-layer-solenoid",
+   "params": {},
+   "study": "std",
+   "unit": "mH",
+   "measured": 103.358,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 103.35598854133049,
+   "error_rel": -0.000019461083510849226,
+   "limit": "0.01 %",
+   "gated": false,
+   "status": "info",
+   "note": "Not graded. The factor 1.00039681 is computed outside the solver: 1000 round-wire rings (Maxwell mutual inductance between rings, self inductance mu0 R (ln(8R/a) - 7/4)) divided by the exact value of the uniform block."
+  },
+  {
+   "id": "L_dimensions_round",
+   "label": "Value from the dimensions, simulated value corrected for round wires",
+   "sim": "single-layer-solenoid",
+   "params": {},
+   "study": "std",
+   "unit": "mH",
+   "measured": 103.356559,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 103.35598854133049,
+   "error_rel": -0.000005519327220583561,
+   "limit": "0.01 %",
+   "gated": false,
+   "status": "info",
+   "note": "Not graded. Same factor."
+  }
+ ],
+ "simple_formula": "Wheeler, L = mu0 N^2 pi R^2 / (l + 0.9 R), with R the mean winding radius and l turns times pitch.",
+ "known_issue": null
+}

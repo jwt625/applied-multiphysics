@@ -1,0 +1,167 @@
+{
+ "schema": "amp-measured/0",
+ "case": "malik2014-germanium-heater-length",
+ "sims": [
+  "germanium-heater-length"
+ ],
+ "title": "Germanium waveguide with a side heater, power against heater length",
+ "citation": "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014)",
+ "doi": "10.1364/OE.22.028479",
+ "run": {
+  "date": "2026-12-26T15:27:37-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/malik2014/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "ratio_70",
+   "label": "Power for 2 pi, 70 um heater over 700 um heater",
+   "sim": "germanium-heater-length",
+   "params": {},
+   "study": "steady",
+   "unit": "1",
+   "measured": 2.42,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.401962004740246,
+   "error_rel": -0.4206768575453529,
+   "limit": "20 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "ratio_140",
+   "label": "Power for 2 pi, 140 um heater over 700 um heater",
+   "sim": "germanium-heater-length",
+   "params": {},
+   "study": "steady",
+   "unit": "1",
+   "measured": 1.42,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.1427084828623018,
+   "error_rel": -0.19527571629415366,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p_70",
+   "label": "Power for a phase of 2 pi, 70 um heater",
+   "sim": "germanium-heater-length",
+   "params": {
+    "L_h": 70
+   },
+   "study": "steady",
+   "unit": "mW",
+   "measured": 237,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 162.45356140733097,
+   "error_rel": -0.3145419349901647,
+   "limit": "20 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "p_140",
+   "label": "Power for a phase of 2 pi, 140 um heater",
+   "sim": "germanium-heater-length",
+   "params": {
+    "L_h": 140
+   },
+   "study": "steady",
+   "unit": "mW",
+   "measured": 139,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 132.41233504451753,
+   "error_rel": -0.04739327306102494,
+   "limit": "20 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "p_210",
+   "label": "Power for a phase of 2 pi, 210 um heater",
+   "sim": "germanium-heater-length",
+   "params": {
+    "L_h": 210
+   },
+   "study": "steady",
+   "unit": "mW",
+   "measured": 105,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 124.43786058610146,
+   "error_rel": 0.1851224817723949,
+   "limit": "20 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "p_280",
+   "label": "Power for a phase of 2 pi, 280 um heater",
+   "sim": "germanium-heater-length",
+   "params": {
+    "L_h": 280
+   },
+   "study": "steady",
+   "unit": "mW",
+   "measured": 100,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 121.04216463378229,
+   "error_rel": 0.21042164633782293,
+   "limit": "20 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "p_560",
+   "label": "Power for a phase of 2 pi, 560 um heater",
+   "sim": "germanium-heater-length",
+   "params": {
+    "L_h": 560
+   },
+   "study": "steady",
+   "unit": "mW",
+   "measured": 98,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 116.65789179767519,
+   "error_rel": 0.1903866509966856,
+   "limit": "20 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "p_700",
+   "label": "Power for a phase of 2 pi, 700 um heater",
+   "sim": "germanium-heater-length",
+   "params": {
+    "L_h": 700
+   },
+   "study": "steady",
+   "unit": "mW",
+   "measured": 98,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 115.87586600639023,
+   "error_rel": 0.18240679598357373,
+   "limit": "20 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "No heat flow along the guide: the power for a given phase does not depend on the length, ratio 1.",
+ "known_issue": null
+}

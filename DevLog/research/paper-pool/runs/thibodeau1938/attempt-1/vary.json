@@ -1,0 +1,1111 @@
+{
+ "finished_at": "2026-12-26T16:04:23-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 8,
+ "solve_seconds": 4.8,
+ "peak_mb": 287,
+ "hook_used": [
+  "edit",
+  "extract peak_x",
+  "extract place_x",
+  "extract peak_y",
+  "extract place_y"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "x_2p17": 1.097035050795964,
+  "x_1p77": 1.097319093373284,
+  "x_1p58": 1.0638804566516982,
+  "x_1p33": 0.9220402656412555,
+  "x_1p23": 0.7947068307669477,
+  "x_1p16": 0.6583797798492875,
+  "x_1p11": 0.5222818421160415,
+  "x_1p09": 0.4577422858903747,
+  "x_1p06": 0.3482410650417073,
+  "y_3p58": 1.1254898063401921,
+  "y_3p02": 1.1718032799183484,
+  "y_2p56": 1.2212238431005327,
+  "y_2p12": 1.2830243068202323,
+  "y_1p85": 1.3264302753198027,
+  "y_1p54": 1.3586138926677696,
+  "y_1p35": 1.3293316212561874,
+  "y_1p19": 1.2120281815043776,
+  "y_1p095": 1.049224806606762,
+  "y_1p06": 0.9592122652054162
+ },
+ "rows": [
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.1068648338274614,
+   "change_pct": 0.8960318108674148,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.1068959810020225,
+   "change_pct": 0.8727532115838876,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.0746995181634267,
+   "change_pct": 1.0169433458509847,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.9318190615065238,
+   "change_pct": 1.0605606099498788,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.8032703599323403,
+   "change_pct": 1.0775708517728688,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.6629564401492224,
+   "change_pct": 0.6951398630411276,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.5276161708243468,
+   "change_pct": 1.0213505962016756,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.4618185394137427,
+   "change_pct": 0.8905127730201023,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.35145276431270234,
+   "change_pct": 0.9222632232101624,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.0849689647871725,
+   "change_pct": -3.6002850780837425,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.1471521560510891,
+   "change_pct": -2.103691318305323,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.2076824504755808,
+   "change_pct": -1.1088378843449376,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.2772124566985508,
+   "change_pct": -0.45298051570707987,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.324896609231304,
+   "change_pct": -0.1156235738157485,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.362641200097108,
+   "change_pct": 0.2964276643329766,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.3367825220080518,
+   "change_pct": 0.5604997754302676,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.220000129805641,
+   "change_pct": 0.6577362162791145,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.0574589109847072,
+   "change_pct": 0.7847798037271536,
+   "clear": true
+  },
+  {
+   "change": "size before stretching (29.8 cm wide, 41.2 cm between clamps)",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 0.9679824315469584,
+   "change_pct": 0.9143092368261163,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.0769653536065462,
+   "change_pct": -1.8294490385567963,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.070026377433006,
+   "change_pct": -2.487217811582676,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.0330184005815137,
+   "change_pct": -2.9008951031317176,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.8882625219184436,
+   "change_pct": -3.6633697010314825,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.7617643077392455,
+   "change_pct": -4.1452422141521446,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.6276188746172309,
+   "change_pct": -4.672212934470476,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.4945065739912822,
+   "change_pct": -5.3180612238455165,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.43160058054828737,
+   "change_pct": -5.711009480200834,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.32499616145852733,
+   "change_pct": -6.674946155587957,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.1208974281817627,
+   "change_pct": -0.4080337407375234,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.1666174785121786,
+   "change_pct": -0.4425488044828785,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.2161153188955298,
+   "change_pct": -0.41831186263388,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.2790591469310653,
+   "change_pct": -0.3090479165584914,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.3245896089189304,
+   "change_pct": -0.13876842493123487,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.3633538413105752,
+   "change_pct": 0.348881214036334,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.3439571483599622,
+   "change_pct": 1.10021659531081,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.243343535614552,
+   "change_pct": 2.583715014885657,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.0978808736655215,
+   "change_pct": 4.6373347973076795,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.45",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 1.0165386714305154,
+   "change_pct": 5.976404629565768,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.0930380945519627,
+   "change_pct": -0.36434170823451684,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.091895472074321,
+   "change_pct": -0.4942610888406307,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.057763414559925,
+   "change_pct": -0.5749745710175946,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.9153947373441252,
+   "change_pct": -0.7207416579045445,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.7882687744346911,
+   "change_pct": -0.8101171505023319,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.6524173121176702,
+   "change_pct": -0.905627407479348,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.5169535737519778,
+   "change_pct": -1.0201902372244054,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.4527587016581534,
+   "change_pct": -1.0887314512635582,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.34386569721519294,
+   "change_pct": -1.25641926404928,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.1245154665693178,
+   "change_pct": -0.0865702883656172,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.1707033088526464,
+   "change_pct": -0.09386994255372594,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.220126881572683,
+   "change_pct": -0.0898247716049072,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.2821358270808287,
+   "change_pct": -0.06924886260382124,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.3259479359115631,
+   "change_pct": -0.03636372127613363,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.359422595309436,
+   "change_pct": 0.059524096288954276,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.3321031100187595,
+   "change_pct": 0.2084873870639603,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.2181361882669302,
+   "change_pct": 0.5039492361449183,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.058813319924881,
+   "change_pct": 0.913866433365107,
+   "clear": true
+  },
+  {
+   "change": "nu = 0.49",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 0.9705448005650544,
+   "change_pct": 1.1814418737870591,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.0965046018925277,
+   "change_pct": -0.04835295855418753,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.0970760300895863,
+   "change_pct": -0.02215064744297557,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.064266008478151,
+   "change_pct": 0.03624014559551192,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.9246392704345094,
+   "change_pct": 0.2818754115305744,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.7991724548521877,
+   "change_pct": 0.5619209389367219,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.6648008696191118,
+   "change_pct": 0.9752865999764104,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.5306285003630696,
+   "change_pct": 1.5981138102009185,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.46699666089488284,
+   "change_pct": 2.02174352026645,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.35902931956410683,
+   "change_pct": 3.097927156037006,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.1239861312079822,
+   "change_pct": -0.13360184372522843,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.169800761674832,
+   "change_pct": -0.17089201556560463,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.2185837474916184,
+   "change_pct": -0.2161844140064817,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.279503652245031,
+   "change_pct": -0.27440279630607245,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.3222375665686183,
+   "change_pct": -0.31608964520758454,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.35379095512112,
+   "change_pct": -0.3549895649292423,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.324681267085703,
+   "change_pct": -0.3498264914581495,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.2086638991316947,
+   "change_pct": -0.27757459966872844,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.0477998229923895,
+   "change_pct": -0.13581299311641315,
+   "clear": true
+  },
+  {
+   "change": "stiff = 100",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 0.9588851978483283,
+   "change_pct": -0.0340974953044304,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.0969866092364042,
+   "change_pct": -0.004415680203173622,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.0972968836850652,
+   "change_pct": -0.0020239954223733037,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.063915633604712,
+   "change_pct": 0.0033064760983192443,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.9222775154665896,
+   "change_pct": 0.0257309614530854,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.7951144911270617,
+   "change_pct": 0.051296949306522954,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.658965961880843,
+   "change_pct": 0.08903402709141695,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.5230438161370145,
+   "change_pct": 0.14589326289533577,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.45858712845648747,
+   "change_pct": 0.18456729739735334,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.3492259404485942,
+   "change_pct": 0.2828142645293408,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.1253525259157477,
+   "change_pct": -0.012197393852086957,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.1716204570329216,
+   "change_pct": -0.015601841073487055,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.2209828116563106,
+   "change_pct": -0.019736876706411,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.282702883313638,
+   "change_pct": -0.025052020050253532,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.3260474956130477,
+   "change_pct": -0.028857883740840418,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.3581735765026512,
+   "change_pct": -0.03240921997740287,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.3289070651383987,
+   "change_pct": -0.031937562531425545,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.2117210490385275,
+   "change_pct": -0.025340373312843223,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.049094738787959,
+   "change_pct": -0.01239656344226292,
+   "clear": true
+  },
+  {
+   "change": "stiff = 1000",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 0.9591824408804498,
+   "change_pct": -0.0031092518359421284,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.0599405922516434,
+   "change_pct": -3.3813375896610154,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.0509794540420692,
+   "change_pct": -4.222986696491482,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.0149522685476229,
+   "change_pct": -4.599030633391344,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.874313063686541,
+   "change_pct": -5.1762600542744615,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.7506797755532819,
+   "change_pct": -5.540037345743787,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.6190565729815828,
+   "change_pct": -5.972723961344373,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.4880360448339419,
+   "change_pct": -6.556957282556786,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.42597079304844265,
+   "change_pct": -6.940912784610209,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.32073627606318567,
+   "change_pct": -7.898203784561575,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.097741661459385,
+   "change_pct": -2.46542836056749,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.1292297155504538,
+   "change_pct": -3.6331665133128133,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.16949118910581,
+   "change_pct": -4.236131998813586,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.2241397006944927,
+   "change_pct": -4.589516021849615,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.2639278341822273,
+   "change_pct": -4.712078900830729,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.2938946872823278,
+   "change_pct": -4.763620167195503,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.26653473550151,
+   "change_pct": -4.723944330409879,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.1563842866754652,
+   "change_pct": -4.5909736818039,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.00326419482494,
+   "change_pct": -4.380435107177904,
+   "clear": true
+  },
+  {
+   "change": "clamps free to slide sideways",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 0.9185655561452692,
+   "change_pct": -4.2375093120230805,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_2p17",
+   "unit": "1",
+   "value": 1.096223567258408,
+   "change_pct": -0.07397061169260866,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p77",
+   "unit": "1",
+   "value": 1.094509976358263,
+   "change_pct": -0.25599818976860256,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p58",
+   "unit": "1",
+   "value": 1.0588550668767154,
+   "change_pct": -0.4723641404974166,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p33",
+   "unit": "1",
+   "value": 0.9078431299991483,
+   "change_pct": -1.5397522398041374,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p23",
+   "unit": "1",
+   "value": 0.7725527782624939,
+   "change_pct": -2.7877012813736113,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p16",
+   "unit": "1",
+   "value": 0.6275096312197765,
+   "change_pct": -4.688805697613862,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p11",
+   "unit": "1",
+   "value": 0.4896159446449585,
+   "change_pct": -6.254457811272173,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p09",
+   "unit": "1",
+   "value": 0.4201625855851089,
+   "change_pct": -8.20979434577862,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "x_1p06",
+   "unit": "1",
+   "value": 0.30636651358367345,
+   "change_pct": -12.024587465874747,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_3p58",
+   "unit": "1",
+   "value": 1.1272166727237658,
+   "change_pct": 0.15343243215937274,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_3p02",
+   "unit": "1",
+   "value": 1.1740160509231694,
+   "change_pct": 0.18883468264188075,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_2p56",
+   "unit": "1",
+   "value": 1.2236490211202984,
+   "change_pct": 0.198585872153334,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_2p12",
+   "unit": "1",
+   "value": 1.2855016115960316,
+   "change_pct": 0.19308323019529006,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_1p85",
+   "unit": "1",
+   "value": 1.329032093416603,
+   "change_pct": 0.19615189318360482,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_1p54",
+   "unit": "1",
+   "value": 1.357269411016478,
+   "change_pct": -0.09895980444094565,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_1p35",
+   "unit": "1",
+   "value": 1.3239376141361656,
+   "change_pct": -0.40576836011202433,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_1p19",
+   "unit": "1",
+   "value": 1.1983757141461555,
+   "change_pct": -1.126415009696935,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_1p095",
+   "unit": "1",
+   "value": 1.0242614663383682,
+   "change_pct": -2.3792175052671727,
+   "clear": true
+  },
+  {
+   "change": "disk radius 1 percent larger, same points",
+   "target": "y_1p06",
+   "unit": "1",
+   "value": 0.9285010304955293,
+   "change_pct": -3.2017141381433523,
+   "clear": true
+  }
+ ]
+}

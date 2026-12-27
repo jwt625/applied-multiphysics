@@ -1,0 +1,20 @@
+{
+ "written": "2026-12-26, before the first run of the rod and the disc",
+ "sources": ["runs/blind/guo1990-pzt5a-rod-modes.yaml", "runs/blind/guo1990-pzt5a-disc-radial-modes.yaml", "M3/observations/pzt-5a.csv set vernitron-guo"],
+ "constants": {"C11": 121e9, "C12": 75.4e9, "C13": 75.2e9, "C33": 111e9, "C44": 21.1e9, "e31": -5.4, "e33": 15.8, "e15": 12.3, "eps11r": 916, "eps33r": 830, "rho": 7750, "Qm": 75},
+ "constants_note": "stiffness at constant field, permittivity at constant strain, SI units, poling along z. C66 = (C11 - C12) / 2 = 22.8 GPa (listed 22.6): required by isotropy about the poling axis; axisymmetric modes do not contain it",
+ "rod": {"radius": 2.5e-3, "length": 10.07e-3, "fmax": 650e3, "mesh": {"nr": 6, "nt": 6, "nz": 12}},
+ "disc": {"radius": 20.05e-3, "length": 2.03e-3, "fmax": 1150e3, "mesh": {"nr": 48, "nt": 6, "nz": 2}},
+ "model": "quarter in angle (symmetry planes x = 0, y = 0) and half in height, tet10, curved to the exact circle; nz counts the half height. Electrodes full, massless, at zero volt; all outer surfaces free; no damping, no holder",
+ "parity": "about the mid-plane the modes separate. Extensional: u_z = 0 and V = 0 on the mid-plane. Flexural (for the rod: even bar modes): u_x = u_y = 0 on the mid-plane, V free; their net electrode charge is zero by symmetry, so coupling is zero",
+ "rule": {
+  "axisymmetric": "share of |u|^2 (weight r, at the mesh nodes) kept by the angular average of u_r and u_z above 0.5; shares between 0.01 and 0.99 are flagged as mixed",
+  "torsion": "axisymmetric torsion modes are excluded by the symmetry planes; no charge, never excited",
+  "coupling": "kappa = Qm^2 / (w^2 CS): Qm = modal electrode charge = (1/L) integral of e31 (Sxx + Syy) + e33 Szz over the body, mode normalised to unit mass; CS = eps33S A / L. keff^2 = kappa / (1 + kappa)",
+  "threshold": "a mode counts as excited when a single resonance of that kappa with the handbook quality factor 75 gives a local minimum of |Z| on the falling capacitor background; kappa_min is computed from Qm alone in run.ts (kappaMin)",
+  "numbering": "excited modes numbered 1, 2, 3, ... in order of frequency, separately for rod and disc, edge and thickness-shear type modes included",
+  "thickness_mode": "mode with the largest keff^2 above half of the short-circuit thickness resonance of the infinite plate; the mode with the largest Qm^2 is reported too"
+ },
+ "robustness": "numbering repeated with kappa_min divided and multiplied by 10",
+ "sensitivity": "C11, C12, C13, C33, C44, e31, e33, e15, eps11, eps33, rho each -5 % and +5 %, one at a time (assumed batch spread)"
+}

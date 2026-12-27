@@ -1,0 +1,89 @@
+{
+ "checked_at": "2026-12-26T15:32:45-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/nelan2022/setup.yaml": "082d0a1d4dc6e96f3820f844f82d661408641c624e72686f0569ee9898b005d0",
+  "DevLog/research/paper-pool/runs/blind/nelan2022-sin-loaded-index-fluid.yaml": "ebc86928ed43744cc093418b19c0dcc7fc09cf1794f9f37744a1ecec3b783861",
+  "sims/nitride-loaded-ln-mzm.yaml": "68584851cd2c0741ec768a00e35591996e152fbd6aa382aba7eb6f2baac3b360",
+  "DevLog/research/paper-pool/runs/renaud2023/plates.yaml": "a6e0c0b6ace2ee3010b8bb56c1db4bf590bfc8d11f42f0e2cd7519cd865ebecf",
+  "sims/cpw-halfspace.yaml": "3adb8011b802988f67f81fd4ee116d1f795677826d4aca6c2f0a06a831b9df72",
+  "materials/linbo3-congruent.yaml": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "mode index of a plate between metal walls, unclamped constants",
+   "unit": "1",
+   "exact": 1.992118534724114,
+   "simulated": 1.9921184689400964,
+   "error_pct": -0.000003302214024447636,
+   "limit": {
+    "rel": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "index change per volt in a uniform field, with sign, unclamped constants",
+   "unit": "1/V",
+   "exact": -0.00008436332251076736,
+   "simulated": -0.00008436329761657072,
+   "error_pct": -0.000029508317012094665,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "half-wave voltage times length of two plates with opposite fields, unclamped constants",
+   "unit": "V*cm",
+   "exact": 0.4593228294802436,
+   "simulated": 0.45932296501872016,
+   "error_pct": 0.000029508325694038717,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "line index of two plates",
+   "unit": "1",
+   "exact": 5.282045058497703,
+   "simulated": 5.282045058497597,
+   "error_pct": -1.9984014443252818e-12,
+   "limit": {
+    "rel": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "impedance of two plates",
+   "unit": "ohm",
+   "exact": 71.32281332244979,
+   "simulated": 71.3228133222334,
+   "error_pct": -3.0339064593931653e-10,
+   "limit": {
+    "rel": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "impedance of a flat coplanar line on a half space (conformal map)",
+   "unit": "ohm",
+   "exact": 39.3285,
+   "simulated": 39.283029115138326,
+   "error_pct": -0.11561815187884905,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

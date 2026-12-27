@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-26T14:39:37-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/loi2018/setup.yaml": "b8ad247a874a33ea8f9eb57d6db47cd0201671d4ef29f0f91e92af746f9e3eb9",
+  "DevLog/research/paper-pool/runs/blind/loi2018-transfer-printed-laser-thermal.yaml": "9f649f1e363ca876b86c184ac858cc099e3efdd44a4833278bfdd5ecd9ab5194",
+  "sims/laser-coupon-on-substrate.yaml": "212e7201be1e8231608e297b52c9804d52dd1b325c93efb972a78450a71b79c3"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "layers with a cosine heat flux of 60 um period on top, two films on silicon",
+   "unit": "K",
+   "exact": 2.665724282449925,
+   "simulated": 2.665721918360191,
+   "error_pct": -0.00008868470567913178,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

@@ -1,0 +1,53 @@
+{
+ "checked_at": "2026-12-26T15:01:18-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/zhu2011/setup.yaml": "4d3d575b16746f94179e5eddd8dfe8a41b0c5aabf368547a7c418a318364f3cc",
+  "DevLog/research/paper-pool/runs/blind/zhu2011-al-si-plasmonic-slot.yaml": "ff7174affbe91bf79690b736829e5c95c06b6b8381a9beb9e55d782542852700",
+  "sims/al-si-plasmonic-slot.yaml": "fc7bf98b0ed150a008da0fddc63f6caf4a412df5fe2b2462e54edd132dbe8447",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/aluminum.yaml": "5116e188f1ede319037c74b256941f66ccb769dcb5f8ea98feeaf3c2db3dac09"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "loss of a very high slot, 12 nm oxide",
+   "unit": "dB/um",
+   "exact": 1.428296,
+   "simulated": 1.4282959830669142,
+   "error_pct": -0.0000011855445847253065,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "index of a very high slot, 12 nm oxide",
+   "unit": "1",
+   "exact": 2.6076048,
+   "simulated": 2.6076047410929113,
+   "error_pct": -0.0000022590497028573964,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "loss of a very high slot, 7 nm hafnia",
+   "unit": "dB/um",
+   "exact": 2.093064,
+   "simulated": 2.093064807644184,
+   "error_pct": 0.00003858669319622976,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

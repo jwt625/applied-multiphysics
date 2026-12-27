@@ -1,0 +1,41 @@
+{
+ "checked_at": "2026-12-26T14:33:06-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/xie2013/setup.yaml": "43b0919d7838083902b66b6324efb2fa16acfc66a4ce028636575bbf76adba44",
+  "DevLog/research/paper-pool/runs/blind/xie2013-labyrinth-cell-index.yaml": "9860f34df0ba51d318185d88b3bb25b19f863d482c36c752b904f154e4790898",
+  "sims/folded-channel-acoustic-cell.yaml": "180f15138c6890b9869882d012cc171b35f6f0f0eb09907b523d6701eadd55f8",
+  "DevLog/research/paper-pool/runs/xie2013/hook.ts": "91de0924ac917b734d31cea81e1ee834668a83914f8542bd1cd8a665032e8c71"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "n_2100 empty duct (index 1)",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9999999975712116,
+   "error_pct": -2.428788392627723e-7,
+   "limit": {
+    "abs": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "n_2100 slab of a fluid with half the speed of sound and three times the density (index 2)",
+   "unit": "1",
+   "exact": 2,
+   "simulated": 1.9999999886066722,
+   "error_pct": -5.696663918364209e-7,
+   "limit": {
+    "abs": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

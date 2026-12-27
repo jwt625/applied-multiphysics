@@ -1,0 +1,88 @@
+# Strip of silicon with a layer of epoxy molding compound of the same size on top, heated evenly: change of its bending between two
+# temperatures. Sizes and constants from Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and
+# residual stress of electronic packages", PhD thesis, University of Maryland (2016), DOI N/A: strip 30 x 3 mm, both layers 0.4 mm,
+# silicon and compound constants (PDF p.89, p.102-104 and Fig. 4.18).
+# Assumed: 2D plane stress (3 mm wide strip), linear elastic, constant 27.7 GPa for the compound (its value at 65 degC), compound on top,
+# free strip without gravity, no viscoelasticity (all temperatures below the glass transition at 128 degC).
+# Half model: mirror plane at x = 0. The bottom of the silicon at the centre is held, so the height of the end is read directly.
+schema: amp-spec/0
+id: molded-silicon-strip-heating
+title: Molding compound on a silicon strip, bending on heating
+description: Strip of silicon under an equally thick layer of molding compound, heated evenly; height of the strip end relative to the centre.
+params:
+  L: {value: 30, unit: mm, description: strip length (half of it is modelled)}
+  t_mold: {value: 0.4, unit: mm, description: molding compound thickness}
+  t_si: {value: 0.4, unit: mm, description: silicon thickness}
+  E_mold: {value: 27.7, unit: GPa, description: Young modulus of the compound}
+  nu_mold: {value: 0.21, description: Poisson ratio of the compound}
+  a_mold: {value: 8.0e-6, unit: 1/K, description: thermal expansion of the compound}
+  E_si: {value: 112, unit: GPa, description: Young modulus of the silicon}
+  nu_si: {value: 0.28, description: Poisson ratio of the silicon}
+  a_si: {value: 2.6e-6, unit: 1/K, description: thermal expansion of the silicon}
+  T_from: {value: 298.65, unit: K, description: first temperature (25.5 degC)}
+  T_to: {value: 375.15, unit: K, description: second temperature (102 degC)}
+geometry:
+  dim: 2
+  features:
+    - {id: chip, type: rect, settings: {size: [L/2, t_si], center: [L/4, t_si/2]}}
+    - {id: mold, type: rect, settings: {size: [L/2, t_mold], center: [L/4, t_si + t_mold/2]}}
+materials:
+  - {id: Mold, override: {E: E_mold, nu: nu_mold, alpha: a_mold, k: {value: 1, unit: W/(m*K)}}, select: ['dom:mold']}
+  - {id: Si, override: {E: E_si, nu: nu_si, alpha: a_si, k: {value: 1, unit: W/(m*K)}}, select: ['dom:chip']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:mold', 'dom:chip']
+    bcs:
+      - {id: even, type: temperature, select: ['bnd:mold.top', 'bnd:mold.right', 'bnd:chip.right', 'bnd:chip.bottom'], settings: {T: T_to}}
+      - {id: mirror_t, type: insulation, select: ['bnd:mold.left', 'bnd:chip.left']}
+  - id: solid
+    type: elastic
+    select: ['dom:mold', 'dom:chip']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: mirror, type: roller, select: ['bnd:mold.left', 'bnd:chip.left']}
+      - {id: pin, type: fixed, select: ['pnt:chip.p0']}
+      - {id: open, type: free, select: ['bnd:mold.top', 'bnd:mold.right', 'bnd:chip.right', 'bnd:chip.bottom']}
+couplings:
+  - {id: expansion, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_from}}
+mesh: {size: {hmax: t_si/2}}
+studies:
+  - {id: heating, type: stationary, physics: [ht, solid]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: heating}
+    - {id: ends, type: cutpoint, data: sol, points: [[0 mm, 0 mm], [L/2, 0 mm]]}
+    - {id: bottom, type: cutline, data: sol, from: [0 mm, 0 mm], to: [L/2, 0 mm], n: 200}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: height, type: point, data: ends, expr: solid.u.y, unit: um, label: 'height of the bottom face at the centre and at the end; negative = ends down'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: shape
+      type: plot1d
+      items: [{id: uy_curve, type: linegraph, data: bottom, x: arc, expr: solid.u.y, unit: um}]
+    - id: stress
+      type: plot2d
+      data: sol
+      items:
+        - {id: sxx_surf, type: surface, expr: solid.sxx, unit: MPa}
+        - {id: bent, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.L: {basis: paper_model_input, source: 'Sun 2016, PDF p.102', date: '2026-12-26'}
+    params.t_mold: {basis: paper_model_input, source: 'Sun 2016, PDF p.102', date: '2026-12-26'}
+    params.t_si: {basis: paper_model_input, source: 'Sun 2016, PDF p.102', date: '2026-12-26'}
+    params.E_mold: {basis: paper_model_input, source: 'Sun 2016, Fig. 4.18 at 65 degC (measured there, read from the figure)', date: '2026-12-26'}
+    params.nu_mold: {basis: paper_model_input, source: 'Sun 2016, p.89', date: '2026-12-26'}
+    params.a_mold: {basis: paper_model_input, source: 'Sun 2016, PDF p.103', date: '2026-12-26'}
+    params.E_si: {basis: paper_model_input, source: 'Sun 2016, PDF p.103', date: '2026-12-26'}
+    params.nu_si: {basis: paper_model_input, source: 'Sun 2016, PDF p.103', date: '2026-12-26'}
+    params.a_si: {basis: paper_model_input, source: 'Sun 2016, PDF p.103', date: '2026-12-26'}
+    params.T_from: {basis: paper_model_input, source: 'Sun 2016, Fig. 4.35', date: '2026-12-26'}
+    params.T_to: {basis: paper_model_input, source: 'Sun 2016, Fig. 4.35', date: '2026-12-26'}
+    materials.Mold.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}
+    materials.Si.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}

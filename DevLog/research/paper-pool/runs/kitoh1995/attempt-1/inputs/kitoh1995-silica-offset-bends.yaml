@@ -1,0 +1,167 @@
+id: kitoh1995-silica-offset-bends
+paper:
+  citation: T. Kitoh, N. Takato, M. Yasu, M. Kawachi, Bending loss reduction in silica-based waveguides by using lateral offsets, J. Lightwave Technol. 13(4), 555-562
+    (1995)
+  doi: 10.1109/50.372465
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: pp. 555-561; Figs. 10-13 images viewed
+engine:
+  readiness: now
+  missing:
+  - mode overlap at the junctions is done outside the engine
+  closest_sim: sims/si-wire-bend.yaml
+physics:
+- em-modes (bent)
+couplings: []
+dimension: 2D
+study: parametric (radius, junction offset)
+geometry:
+- name: core width and height
+  value:
+  - 8
+  - 8
+  unit: um
+  kind: designed
+  locator: Sec. III-A
+- name: buffer thickness
+  value: 20
+  unit: um
+  kind: designed
+  locator: Sec. III-A
+- name: over-cladding thickness
+  value: 30
+  unit: um
+  kind: designed
+  locator: Sec. III-A
+- name: S-bend lateral shift
+  value: 100
+  unit: um
+  kind: designed
+  locator: Sec. III-A
+- name: S-bend
+  value: two arcs of equal radius and opposite curvature; cos(angle) = 1 - H/(2R) with the lateral shift H = 100 um
+  unit: '-'
+  kind: derived
+  locator: Sec. III-A
+- name: bend radius
+  value: 10-80
+  unit: mm
+  kind: designed
+  locator: Sec. III-A
+- name: junction offset
+  value: 0-1.0 in steps of 0.1
+  unit: um
+  kind: designed
+  locator: Sec. III-A
+- name: junctions of one S-bend
+  value: 'straight to arc, arc to arc, arc to straight; lateral shift of the axes: the offset, twice the offset, the offset, each arc axis is moved toward its own
+    centre of curvature'
+  unit: '-'
+  kind: designed; the doubling is inferred from the theory section
+  locator: p.556
+materials:
+- part: core
+  material: GeO2-doped silica
+  properties_given:
+    relative_index_difference: 0.30 %, core above cladding
+  properties_needed: []
+  in_repo: false
+- part: cladding
+  material: fused-silica
+  properties_given: {}
+  properties_needed:
+  - n(1.55 um)
+  in_repo: true
+boundary_conditions:
+- where: outer side of the bend
+  type: PML in cladding
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- 'laws for the best offset and for the loss against radius: fits to the same data, not used here'
+missing:
+- input: fabricated index difference and core size
+  assumption: 0.30 %, 8 um
+  range: +/-0.02 %, +/-0.3 um (assumption)
+- input: stress in the films
+  assumption: isotropic index
+  range: N/A
+- input: true lateral shift of the S-bend
+  assumption: 100 um (experiment section)
+  range: 50 um, implied by an angle printed in the theory section
+targets:
+- quantity: excess loss, 40 mm radius, TM
+  definition: loss per S-bend minus a straight guide of the same length, rows [offset, loss]
+  unit: um, dB
+  basis: measured
+  conditions: 1.55 um; 12 S-bends in series, value per S-bend
+  locator: Fig. 10(a)
+  compute_at:
+  - 0
+  - 0.2
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1.0
+  graded: true
+  limit: 0.03 dB at 0 to 0.4 um, 15 % at 0.6 to 1.0 um
+- quantity: excess loss without offset, 30 mm radius
+  definition: as above
+  unit: dB
+  basis: measured
+  conditions: 1.55 um
+  locator: Fig. 11(a)
+  compute_at:
+    TM: withheld
+    TE: withheld
+  graded: true
+  limit: 30 %
+- quantity: excess loss without offset, smaller radii, TM
+  definition: as above, rows [radius, loss]
+  unit: mm, dB
+  basis: measured
+  conditions: 1.55 um
+  locator: Fig. 11(a)
+  compute_at:
+  - 10
+  - 15
+  - 20
+  graded: false
+  limit: report only
+- quantity: excess loss, 15 mm radius, TM
+  definition: as the first target, rows [offset, loss]
+  unit: um, dB
+  basis: measured
+  conditions: 1.55 um
+  locator: Fig. 10(a)
+  compute_at:
+  - 0
+  - 0.2
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1.0
+  graded: false
+  limit: report only
+main_run:
+- core 8 x 8 um, cladding index of fused silica at 1.55 um, core 0.30 % above; 20 um below and 30 um above the core, wide window with absorbing layers on the outer
+  side
+- 'modes: straight, and bent at 10, 15, 20, 30 and 40 mm; loss per S-bend = radiation loss over both arcs + the three junction losses from field overlaps with the
+  shifts of the list'
+- 'phase between the junctions ignored: add the losses (preparer)'
+- 'known answer first: overlap of two equal modes shifted by 1 um against a Gaussian of the same size'
+identification: Fundamental mode of each polarisation.
+report_only:
+- shift of the mode centre at every radius
+- offset with the least loss at every radius
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

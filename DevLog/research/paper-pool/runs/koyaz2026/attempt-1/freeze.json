@@ -1,0 +1,143 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:34:53-08:00",
+ "setup": "DevLog/research/paper-pool/runs/koyaz2026/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/koyaz2026/setup.yaml": "052b3038814574f2f14ee290add049d45d7f1c1e00665bcc716ccde6f305e5cb",
+  "DevLog/research/paper-pool/runs/blind/koyaz2026-ln-backward-phase-matching.yaml": "65783b8ee2fb35d58083ed97b4b2def4a79ece34e9c0b0a443cf8a929e176419",
+  "sims/ln-strip-backward-phase-matching.yaml": "2678a7b2bc5601ebcac0d713152e702dd3c1944f9cfd49e7b7a91132ae8e7563",
+  "DevLog/research/paper-pool/runs/koyaz2026/hook.ts": "ff2e713da0faf9c4a7892c90436977e7d6ccea42a63ab45883285124092b2608",
+  "DevLog/research/paper-pool/runs/shared-optics/wavelength-root.ts": "db0854eca17fc96b2ec8032356d752463c422e32d66df0b2b2b979ad95e9525a",
+  "DevLog/research/paper-pool/runs/shared-optics/slab.ts": "1a041a36303c58ca66125b71ec2ddbe50ab07332bd6086ac1a4aff9d6bdb501e",
+  "materials/linbo3-congruent.yaml": "83da79fcc15a33cf765421277d30e4ccb3d96e10ded1e4cca31a5a65b698f9fc",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "pump_1060": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1140": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1180": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1220": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1260": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1300": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1340": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1460": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1620": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1660": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1700": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1740": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1780": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "pump_1820": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "signal": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "00eeb4445450fcffc9ffa7832d09855e35af1d2ca449ae70f57f5132e735e0a9",
+ "mesh_limit_pct": 0.01,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "pump wavelength, very wide strip",
+   "unit": "nm",
+   "exact": 1995.9965357648223,
+   "simulated": 1995.9964827433869,
+   "error_pct": -0.000002656389153088412,
+   "limit": {
+    "abs": 0.01
+   },
+   "pass": true
+  },
+  {
+   "id": "signal wavelength, very wide strip",
+   "unit": "nm",
+   "exact": 2007.1809913824657,
+   "simulated": 2007.1809211976333,
+   "error_pct": -0.0000034966867734631535,
+   "limit": {
+    "abs": 0.01
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

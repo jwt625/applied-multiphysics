@@ -1,0 +1,104 @@
+# Blind run of Besse 1994. Written before the first solve of a graded quantity.
+schema: amp-repro/0
+id: besse1994
+title: InP multimode interference couplers, excess loss against wavelength and width
+citation: P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, J. Lightwave Technol. 12(6), 1004-1009 (1994)
+doi: 10.1109/50.296191
+blind: DevLog/research/paper-pool/runs/blind/besse1994-inp-mmi.yaml
+model: sims/inp-multimode-coupler-lateral.yaml
+study: modes
+hook: {file: hook.ts, gap: 'no propagation of a field through a long uniform guide as a sum of its modes, and no overlap of a mode with a mode of another section'}
+mesh:
+  levels: [2, 1, 0.5]
+  use: 1
+  limit_pct: 0.1
+  converge: [p530_l1440, p530_l1520, p1060_l1440, p1060_l1520, p1060_w17500]
+# Unit '1' with 'dB' in the label: the unit list of the command has no dB for combinations.
+targets:
+  - {id: p530_l1440, label: '3 dB coupler, total output over input, 1.44 um', unit: '1', params: {lambda0: 1.44}, extract: {kind: hook}}
+  - {id: r530_l1440, label: '3 dB coupler, same side over opposite side, dB, 1.44 um', unit: '1', params: {lambda0: 1.44}, extract: {kind: hook}}
+  - {id: p530_l1460, label: '3 dB coupler, total output over input, 1.46 um', unit: '1', params: {lambda0: 1.46}, extract: {kind: hook}}
+  - {id: r530_l1460, label: '3 dB coupler, same side over opposite side, dB, 1.46 um', unit: '1', params: {lambda0: 1.46}, extract: {kind: hook}}
+  - {id: p530_l1480, label: '3 dB coupler, total output over input, 1.48 um', unit: '1', params: {lambda0: 1.48}, extract: {kind: hook}}
+  - {id: r530_l1480, label: '3 dB coupler, same side over opposite side, dB, 1.48 um', unit: '1', params: {lambda0: 1.48}, extract: {kind: hook}}
+  - {id: p530_l1500, label: '3 dB coupler, total output over input, 1.5 um', unit: '1', params: {lambda0: 1.5}, extract: {kind: hook}}
+  - {id: r530_l1500, label: '3 dB coupler, same side over opposite side, dB, 1.5 um', unit: '1', params: {lambda0: 1.5}, extract: {kind: hook}}
+  - {id: p530_l1520, label: '3 dB coupler, total output over input, 1.52 um', unit: '1', params: {lambda0: 1.52}, extract: {kind: hook}}
+  - {id: r530_l1520, label: '3 dB coupler, same side over opposite side, dB, 1.52 um', unit: '1', params: {lambda0: 1.52}, extract: {kind: hook}}
+  - {id: p530_l1540, label: '3 dB coupler, total output over input, 1.54 um', unit: '1', params: {lambda0: 1.54}, extract: {kind: hook}}
+  - {id: r530_l1540, label: '3 dB coupler, same side over opposite side, dB, 1.54 um', unit: '1', params: {lambda0: 1.54}, extract: {kind: hook}}
+  - {id: p530_l1560, label: '3 dB coupler, total output over input, 1.56 um', unit: '1', params: {lambda0: 1.56}, extract: {kind: hook}}
+  - {id: r530_l1560, label: '3 dB coupler, same side over opposite side, dB, 1.56 um', unit: '1', params: {lambda0: 1.56}, extract: {kind: hook}}
+  - {id: p530_w17500, label: '3 dB coupler, total output over input, 17.5 um wide', unit: '1', params: {W: 17.5}, extract: {kind: hook}}
+  - {id: r530_w17500, label: '3 dB coupler, same side over opposite side, dB, 17.5 um wide', unit: '1', params: {W: 17.5}, extract: {kind: hook}}
+  - {id: p530_w17750, label: '3 dB coupler, total output over input, 17.75 um wide', unit: '1', params: {W: 17.75}, extract: {kind: hook}}
+  - {id: r530_w17750, label: '3 dB coupler, same side over opposite side, dB, 17.75 um wide', unit: '1', params: {W: 17.75}, extract: {kind: hook}}
+  - {id: p530_w18000, label: '3 dB coupler, total output over input, 18 um wide', unit: '1', params: {W: 18}, extract: {kind: hook}}
+  - {id: r530_w18000, label: '3 dB coupler, same side over opposite side, dB, 18 um wide', unit: '1', params: {W: 18}, extract: {kind: hook}}
+  - {id: p530_w18500, label: '3 dB coupler, total output over input, 18.5 um wide', unit: '1', params: {W: 18.5}, extract: {kind: hook}}
+  - {id: r530_w18500, label: '3 dB coupler, same side over opposite side, dB, 18.5 um wide', unit: '1', params: {W: 18.5}, extract: {kind: hook}}
+  - {id: best530_l, label: '3 dB coupler, largest total output of a fine scan in wavelength', unit: '1', extract: {kind: hook}}
+  - {id: best530_w, label: '3 dB coupler, largest total output of a fine scan in width', unit: '1', extract: {kind: hook}}
+  - {id: t530_l1440, label: 'Excess loss in dB, 3 dB coupler, 1.44 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/a)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.44}, limit: {abs: 0.6}, gated: false}
+  - {id: t530_l1460, label: 'Excess loss in dB, 3 dB coupler, 1.46 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/b)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.46}, limit: {abs: 0.6}, gated: false}
+  - {id: t530_l1480, label: 'Excess loss in dB, 3 dB coupler, 1.48 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/c)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.48}, limit: {abs: 0.6}}
+  - {id: t530_l1500, label: 'Excess loss in dB, 3 dB coupler, 1.5 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/d)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.5}, limit: {abs: 0.6}}
+  - {id: t530_l1520, label: 'Excess loss in dB, 3 dB coupler, 1.52 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/e)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.52}, limit: {abs: 0.6}}
+  - {id: t530_l1540, label: 'Excess loss in dB, 3 dB coupler, 1.54 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/f)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.54}, limit: {abs: 0.6}}
+  - {id: t530_l1560, label: 'Excess loss in dB, 3 dB coupler, 1.56 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/g)', targets: {a: p530_l1440, b: p530_l1460, c: p530_l1480, d: p530_l1500, e: p530_l1520, f: p530_l1540, g: p530_l1560}}, key: {target: 0, at: 1.56}, limit: {abs: 0.6}}
+  - {id: t530_w17500, label: 'Excess loss in dB, 3 dB coupler, 17.5 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d)/a)', targets: {a: p530_w17500, b: p530_w17750, c: p530_w18000, d: p530_w18500}}, key: {target: 1, at: 17.5}, limit: {abs: 0.6}}
+  - {id: t530_w17750, label: 'Excess loss in dB, 3 dB coupler, 17.75 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d)/b)', targets: {a: p530_w17500, b: p530_w17750, c: p530_w18000, d: p530_w18500}}, key: {target: 1, at: 17.75}, limit: {abs: 0.6}}
+  - {id: t530_w18000, label: 'Excess loss in dB, 3 dB coupler, 18 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d)/c)', targets: {a: p530_w17500, b: p530_w17750, c: p530_w18000, d: p530_w18500}}, key: {target: 1, at: 18}, limit: {abs: 0.6}}
+  - {id: t530_w18500, label: 'Excess loss in dB, 3 dB coupler, 18.5 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d)/d)', targets: {a: p530_w17500, b: p530_w17750, c: p530_w18000, d: p530_w18500}}, key: {target: 1, at: 18.5}, limit: {abs: 0.6}}
+  - {id: p1060_l1440, label: 'Cross coupler, total output over input, 1.44 um', unit: '1', params: {lambda0: 1.44}, extract: {kind: hook}}
+  - {id: p1060_l1460, label: 'Cross coupler, total output over input, 1.46 um', unit: '1', params: {lambda0: 1.46}, extract: {kind: hook}}
+  - {id: p1060_l1480, label: 'Cross coupler, total output over input, 1.48 um', unit: '1', params: {lambda0: 1.48}, extract: {kind: hook}}
+  - {id: p1060_l1500, label: 'Cross coupler, total output over input, 1.5 um', unit: '1', params: {lambda0: 1.5}, extract: {kind: hook}}
+  - {id: p1060_l1520, label: 'Cross coupler, total output over input, 1.52 um', unit: '1', params: {lambda0: 1.52}, extract: {kind: hook}}
+  - {id: p1060_l1540, label: 'Cross coupler, total output over input, 1.54 um', unit: '1', params: {lambda0: 1.54}, extract: {kind: hook}}
+  - {id: p1060_l1560, label: 'Cross coupler, total output over input, 1.56 um', unit: '1', params: {lambda0: 1.56}, extract: {kind: hook}}
+  - {id: p1060_w17500, label: 'Cross coupler, total output over input, 17.5 um wide', unit: '1', params: {W: 17.5}, extract: {kind: hook}}
+  - {id: p1060_w17750, label: 'Cross coupler, total output over input, 17.75 um wide', unit: '1', params: {W: 17.75}, extract: {kind: hook}}
+  - {id: p1060_w18000, label: 'Cross coupler, total output over input, 18 um wide', unit: '1', params: {W: 18}, extract: {kind: hook}}
+  - {id: p1060_w18250, label: 'Cross coupler, total output over input, 18.25 um wide', unit: '1', params: {W: 18.25}, extract: {kind: hook}}
+  - {id: p1060_w18500, label: 'Cross coupler, total output over input, 18.5 um wide', unit: '1', params: {W: 18.5}, extract: {kind: hook}}
+  - {id: best1060_l, label: 'Cross coupler, largest total output of a fine scan in wavelength', unit: '1', extract: {kind: hook}}
+  - {id: best1060_w, label: 'Cross coupler, largest total output of a fine scan in width', unit: '1', extract: {kind: hook}}
+  - {id: t1060_l1440, label: 'Excess loss in dB, Cross coupler, 1.44 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/a)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.44}, limit: {abs: 0.6}, gated: false}
+  - {id: t1060_l1460, label: 'Excess loss in dB, Cross coupler, 1.46 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/b)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.46}, limit: {abs: 0.6}}
+  - {id: t1060_l1480, label: 'Excess loss in dB, Cross coupler, 1.48 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/c)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.48}, limit: {abs: 0.6}}
+  - {id: t1060_l1500, label: 'Excess loss in dB, Cross coupler, 1.5 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/d)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.5}, limit: {abs: 0.6}}
+  - {id: t1060_l1520, label: 'Excess loss in dB, Cross coupler, 1.52 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/e)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.52}, limit: {abs: 0.6}}
+  - {id: t1060_l1540, label: 'Excess loss in dB, Cross coupler, 1.54 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/f)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.54}, limit: {abs: 0.6}}
+  - {id: t1060_l1560, label: 'Excess loss in dB, Cross coupler, 1.56 um', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e, f, g)/g)', targets: {a: p1060_l1440, b: p1060_l1460, c: p1060_l1480, d: p1060_l1500, e: p1060_l1520, f: p1060_l1540, g: p1060_l1560}}, key: {target: 2, at: 1.56}, limit: {abs: 0.6}}
+  - {id: t1060_w17500, label: 'Excess loss in dB, Cross coupler, 17.5 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e)/a)', targets: {a: p1060_w17500, b: p1060_w17750, c: p1060_w18000, d: p1060_w18250, e: p1060_w18500}}, key: {target: 3, at: 17.5}, limit: {abs: 1.0}}
+  - {id: t1060_w17750, label: 'Excess loss in dB, Cross coupler, 17.75 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e)/b)', targets: {a: p1060_w17500, b: p1060_w17750, c: p1060_w18000, d: p1060_w18250, e: p1060_w18500}}, key: {target: 3, at: 17.75}, limit: {abs: 1.0}, gated: false}
+  - {id: t1060_w18000, label: 'Excess loss in dB, Cross coupler, 18 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e)/c)', targets: {a: p1060_w17500, b: p1060_w17750, c: p1060_w18000, d: p1060_w18250, e: p1060_w18500}}, key: {target: 3, at: 18}, limit: {abs: 1.0}}
+  - {id: t1060_w18250, label: 'Excess loss in dB, Cross coupler, 18.25 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e)/d)', targets: {a: p1060_w17500, b: p1060_w17750, c: p1060_w18000, d: p1060_w18250, e: p1060_w18500}}, key: {target: 3, at: 18.25}, limit: {abs: 1.0}}
+  - {id: t1060_w18500, label: 'Excess loss in dB, Cross coupler, 18.5 um wide', unit: '1', extract: {kind: combine, expr: '10*log10(max(a, b, c, d, e)/e)', targets: {a: p1060_w17500, b: p1060_w17750, c: p1060_w18000, d: p1060_w18250, e: p1060_w18500}}, key: {target: 3, at: 18.5}, limit: {abs: 1.0}}
+known:
+  # exact values from slab-modes.ts in this folder (dispersion equation of the slab and closed-form fields, no finite elements)
+  - {id: index of the first mode of a 12 um guide, unit: '1', params: &test {W: 12, n_side: 3.27, lambda0: 1.5}, extract: {kind: scalar, name: neff_0}, exact: 3.2995016933856167, limit: {abs: 1.0e-7}}
+  - {id: index of the sixth mode of a 12 um guide, unit: '1', params: *test, extract: {kind: scalar, name: neff_5}, exact: 3.2824116824114853, limit: {abs: 1.0e-6}}
+  - {id: known_total_250, unit: '1', params: *test, extract: {kind: hook}, exact: 0.9427467329448257, limit: {rel: 0.001}}
+  - {id: known_same_250, unit: '1', params: *test, extract: {kind: hook}, exact: 0.461765045025675, limit: {rel: 0.002}}
+  # length zero: the light in the guided modes is all found at the input position (0.56 % of the input is not in guided modes)
+  - {id: known_same_0, unit: '1', params: *test, extract: {kind: hook}, exact: 0.9943788243289423, limit: {rel: 0.001}}
+vary:
+  targets: [t530_l1480, t530_l1560, t530_w17500, t530_w18500, t1060_l1460, t1060_l1480, t1060_l1560, t1060_w17500, t1060_w18500]
+  level: 1
+  changes:
+    - {id: 'TM, equivalent width 19.0 um', params: {W_eq: 19.0}}
+    - {id: equivalent width 0.05 um smaller, params: {W_eq: 19.15}}
+    - {id: equivalent width 0.05 um larger, params: {W_eq: 19.25}}
+    - {id: index 3.25 inside, params: {n_in: 3.25}}
+    - {id: coupler 5 um longer}
+    - {id: window 10 um narrower on each side, params: {margin: 15}}
+simple_formula: 'Self-image at 4 n We^2/(3 lambda), half of it for the 3 dB coupler, We = W + 1.2 um. Away from it the image is out of focus: 5 log10(1 + (d/(2 zR))^2) dB, zR = pi n w0^2/lambda, w0 = 0.352 x 4.2 um; relative to the best point of the list.'
+assumptions:
+  - 'No published loss value of this paper was remembered before the run; only the title subject (bandwidth and tolerances of these couplers).'
+  - 'Main run as fixed in the blind file: index 3.3 at every wavelength, side index set once so that the first mode of the 18 um guide has the lateral wave number pi/19.2 um at 1.52 um, kept for every width, wavelength and access guide.'
+  - 'Access guides 3 um wide, straight, centred 3.2 um on each side of the centre (1/3 and 2/3 of 19.2 um), not moved when the width changes. Input: first mode of one access guide.'
+  - 'All guided modes of the coupler (index above the side index); light outside them is lost. No reflection at the ends. Overlap of scalar fields.'
+  - 'Loss: total of both outputs against the largest total in the same list of points, report-only points included in the list.'
+  - 'No loss from the material, the etched walls or the access guides; it would cancel if it does not depend on wavelength or width.'

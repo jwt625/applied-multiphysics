@@ -1,0 +1,367 @@
+{
+ "schema": "amp-measured/0",
+ "case": "zhu2011",
+ "sims": [
+  "al-si-plasmonic-slot"
+ ],
+ "title": "Silicon fin between metal walls, loss of the slot mode",
+ "citation": "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011)",
+ "doi": "10.1364/oe.19.008888",
+ "run": {
+  "date": "2026-12-26T15:04:17-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/zhu2011/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "al12_134",
+   "label": "Loss, aluminium, 12 nm oxide, 134 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 134,
+    "t_side": 12,
+    "t_top": 10
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 0.95,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.0214934866572225,
+   "error_rel": 0.0752563017444448,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "al12_80",
+   "label": "Loss, aluminium, 12 nm oxide, 80 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 80,
+    "t_side": 12,
+    "t_top": 10
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.29,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.3469743328389383,
+   "error_rel": 0.044166149487549045,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "al12_50",
+   "label": "Loss, aluminium, 12 nm oxide, 50 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 50,
+    "t_side": 12,
+    "t_top": 10
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.42,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.6211800409621173,
+   "error_rel": 0.1416760851845897,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "al12_21",
+   "label": "Loss, aluminium, 12 nm oxide, 21 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 21,
+    "t_side": 12,
+    "t_top": 10
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.72,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.0301519474648906,
+   "error_rel": 0.1803208996888899,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "al7_136",
+   "label": "Loss, aluminium, 7 nm oxide, 136 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 136,
+    "t_side": 7,
+    "t_top": 7
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.04,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.1930663601312368,
+   "error_rel": 0.1471791924338815,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "al7_82",
+   "label": "Loss, aluminium, 7 nm oxide, 82 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 82,
+    "t_side": 7,
+    "t_top": 7
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.53,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.6104643848898486,
+   "error_rel": 0.052591101235195115,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "al7_52",
+   "label": "Loss, aluminium, 7 nm oxide, 52 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 52,
+    "t_side": 7,
+    "t_top": 7
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.68,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.001123739953961,
+   "error_rel": 0.1911450833059292,
+   "limit": "15 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "al7_23",
+   "label": "Loss, aluminium, 7 nm oxide, 23 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 23,
+    "t_side": 7,
+    "t_top": 7
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.9,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.636917019876948,
+   "error_rel": 0.3878510630931306,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "hf7_139",
+   "label": "Loss, aluminium, 7 nm hafnia, 139 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 139,
+    "t_side": 7,
+    "t_top": 7,
+    "n_ins": 1.9
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.37,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.3533486724745092,
+   "error_rel": -0.012154253668241547,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "hf7_85",
+   "label": "Loss, aluminium, 7 nm hafnia, 85 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 85,
+    "t_side": 7,
+    "t_top": 7,
+    "n_ins": 1.9
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 1.9,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.8272384034109788,
+   "error_rel": -0.03829557715211639,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "hf7_55",
+   "label": "Loss, aluminium, 7 nm hafnia, 55 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 55,
+    "t_side": 7,
+    "t_top": 7,
+    "n_ins": 1.9
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 2.23,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.3058647589566243,
+   "error_rel": 0.034020071280997474,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "hf7_26",
+   "label": "Loss, aluminium, 7 nm hafnia, 26 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 26,
+    "t_side": 7,
+    "t_top": 7,
+    "n_ins": 1.9
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 3.11,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.145230753224736,
+   "error_rel": 0.011328216470976281,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "cu12_134",
+   "label": "Loss, copper, 12 nm oxide, 134 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 134,
+    "t_side": 12,
+    "t_top": 10,
+    "eps_re": -109,
+    "eps_im": 9.8
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 0.37,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.7050285247051086,
+   "error_rel": 0.9054824992029962,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "cu12_80",
+   "label": "Loss, copper, 12 nm oxide, 80 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 80,
+    "t_side": 12,
+    "t_top": 10,
+    "eps_re": -109,
+    "eps_im": 9.8
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 0.48,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9114064868769072,
+   "error_rel": 0.8987635143268901,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "cu12_50",
+   "label": "Loss, copper, 12 nm oxide, 50 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 50,
+    "t_side": 12,
+    "t_top": 10,
+    "eps_re": -109,
+    "eps_im": 9.8
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 0.57,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.0797875532408912,
+   "error_rel": 0.8943641284927917,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "cu12_21",
+   "label": "Loss, copper, 12 nm oxide, 21 nm core",
+   "sim": "al-si-plasmonic-slot",
+   "params": {
+    "w_core": 21,
+    "t_side": 12,
+    "t_top": 10,
+    "eps_re": -109,
+    "eps_im": 9.8
+   },
+   "study": "modes",
+   "unit": "dB/um",
+   "measured": 0.63,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.316749527866942,
+   "error_rel": 1.0900786156618127,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "Infinitely high slot metal / insulator / silicon / insulator / metal, exact dispersion equation (index and loss, field across the layers).",
+ "known_issue": null
+}

@@ -1,0 +1,179 @@
+id: besse1994-inp-mmi
+paper:
+  citation: P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, Optical bandwidth and fabrication tolerances of multimode interference couplers, J.
+    Lightwave Technol. 12(6), 1004 (1994)
+  doi: 10.1109/50.296191
+  access: paywalled
+  licence: other-oa per the source registry; check before reuse
+  pdf: local
+  pages_read: 1-6 (text); page images p.1006-1008
+engine:
+  readiness: now
+  missing:
+  - 'use modal propagation in 2D: the device is about 2300 wavelengths long, too large for a driven solve'
+  closest_sim: sims/mmi-1x2-splitter.yaml
+physics:
+- electromagnetic waves (mode analysis)
+- mode propagation outside the engine
+couplings: []
+dimension: 2D
+study: parametric (wavelength, width)
+geometry:
+- name: MMI width W
+  value: 18, and 17.5 to 18.5 for the width scan
+  unit: um
+  kind: designed
+  locator: Section III, p.1006
+- name: MMI length (3 dB, cross)
+  value:
+  - 530
+  - 1060
+  unit: um
+  kind: designed
+  locator: Section III, p.1006
+- name: access guide width
+  value: 3
+  unit: um
+  kind: designed
+  locator: Section II.B, p.1006
+- name: access guide positions
+  value: 1/3 and 2/3 of the equivalent width
+  unit: '1'
+  kind: designed
+  locator: Section III, p.1006
+- name: equivalent width for W = 18 um (TE, TM)
+  value:
+  - 19.2
+  - 19.0
+  unit: um
+  kind: designed
+  locator: Section II.B, p.1006
+- name: section
+  value: ridge etched down to the top of the InGaAsP core; the core, 0.6 um thick, runs on beside the ridge
+  unit: '-'
+  kind: designed
+  locator: Fig. 3; contained in the 2D model through the side index (second reader)
+materials:
+- part: core
+  material: InGaAsP, gap wavelength 1.25 um
+  properties_given:
+    n_effective: 3.3 for the 2D model (p.1006)
+  properties_needed: []
+  in_repo: false
+- part: cladding
+  material: InP
+  properties_given:
+    side index: see main_run
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: one access guide
+  type: fundamental mode, TE
+  value: 1
+  unit: W/m
+  source: paper
+  locator: p.1007
+- where: both output guides
+  type: overlap with the fundamental mode of each guide
+  value: N/A
+  unit: '-'
+  source: paper
+  locator: p.1007
+- where: lateral cladding
+  type: far window
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: open region beside the ridge
+fitted_by_authors:
+- none
+missing:
+- input: lateral index outside the ridge
+  assumption: from the stated equivalent width, see main_run
+  range: 'TM: equivalent width 19.0 um'
+- input: quaternary index and dispersion
+  assumption: constant 3.3
+  range: N/A
+- input: best wavelength and width of the measured devices
+  assumption: 'not told here: the loss is relative to the best point of the list'
+  range: N/A
+targets:
+- quantity: excess loss of the 3 dB coupler against wavelength (TE)
+  definition: -10 log10 of the total output of both guides over the largest total output in the same list of points, rows [wavelength, loss]
+  unit: um, dB
+  basis: measured
+  conditions: W = 18 um, L = 530 um
+  locator: Fig. 6(a), p.1007
+  compute_at:
+  - 1.44
+  - 1.46
+  - 1.48
+  - 1.5
+  - 1.52
+  - 1.54
+  - 1.56
+  graded: true
+  limit: 0.6 dB from 1.48 to 1.56 um; the two shorter wavelengths are report only
+- quantity: excess loss of the 3 dB coupler against width (TE)
+  definition: as above, rows [width, loss]
+  unit: um, dB
+  basis: measured
+  conditions: 1.52 um, L = 530 um
+  locator: Fig. 6(b), p.1007
+  compute_at:
+  - 17.5
+  - 17.75
+  - 18.0
+  - 18.5
+  graded: true
+  limit: 0.6 dB
+- quantity: excess loss of the cross coupler against wavelength (TE)
+  definition: as the first target
+  unit: um, dB
+  basis: measured
+  conditions: W = 18 um, L = 1060 um
+  locator: Fig. 7(a), p.1008
+  compute_at:
+  - 1.44
+  - 1.46
+  - 1.48
+  - 1.5
+  - 1.52
+  - 1.54
+  - 1.56
+  graded: true
+  limit: 0.6 dB from 1.46 to 1.56 um; 1.44 um is report only
+- quantity: excess loss of the cross coupler against width (TE)
+  definition: as the second target
+  unit: um, dB
+  basis: measured
+  conditions: 1.52 um, L = 1060 um
+  locator: Fig. 7(b), p.1008
+  compute_at:
+  - 17.5
+  - 17.75
+  - 18.0
+  - 18.25
+  - 18.5
+  graded: true
+  limit: 1.0 dB; 17.75 um is report only
+main_run:
+- 2D slab section across the coupler, index 3.3 inside; scalar lateral modes, field and slope continuous (preparer)
+- 'side index: choose it once so that the lateral wave number of the fundamental mode of the 18 um guide is pi / 19.2 um at 1.52 um (preparer); keep it for every
+  width, wavelength and access guide'
+- access guides 3 um wide, centred at 1/3 and 2/3 of the equivalent width, measured from the edge of the equivalent guide; positions fixed at those of W = 18 um relative
+  to the centre of the coupler (preparer)
+- expand the input mode in all guided modes of the coupler, propagate over L, project on both output guides
+- 'known answer first: all input power is conserved for L = 0'
+identification: 'N/A: all guided modes are used'
+report_only:
+- bar over cross power ratio in dB for the 3 dB coupler at every point
+- loss relative to the input power
+- loss relative to the value at the wavelength or width where the full model scan is best
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

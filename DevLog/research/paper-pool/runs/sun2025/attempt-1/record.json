@@ -1,0 +1,73 @@
+{
+ "schema": "amp-measured/0",
+ "case": "sun2025-sic-ring-heater",
+ "sims": [
+  "sic-ring-heater"
+ ],
+ "title": "Heater above a silicon carbide ring, tuning and speed",
+ "citation": "W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035",
+ "doi": null,
+ "run": {
+  "date": "2026-12-26T15:17:17-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/sun2025/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "rate_36",
+   "label": "Tuning rate, 36 um ring",
+   "sim": "sic-ring-heater",
+   "params": {},
+   "study": "steady",
+   "unit": "pm",
+   "measured": 11.7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 10.97114176744644,
+   "error_rel": -0.06229557543192815,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": "Value for 1 mW, that is pm/mW."
+  },
+  {
+   "id": "rate_18",
+   "label": "Tuning rate, 18 um ring",
+   "sim": "sic-ring-heater",
+   "params": {
+    "R0": 18,
+    "w_core": 2
+   },
+   "study": "steady",
+   "unit": "pm",
+   "measured": 21.6,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 21.83427804243134,
+   "error_rel": 0.010846205668117509,
+   "limit": "20 %",
+   "gated": true,
+   "status": "pass",
+   "note": "Value for 1 mW, that is pm/mW."
+  },
+  {
+   "id": "tau_36",
+   "label": "Thermal time constant, 36 um ring",
+   "sim": "sic-ring-heater",
+   "params": {},
+   "study": "steady",
+   "unit": "us",
+   "measured": 7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.148781376564257,
+   "error_rel": -0.40731694620510617,
+   "limit": "35 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Heat straight down through the 2 um oxide below a heater of width 2.2 um; index slope over index of the carbide, 4.5e-5/2.6; slowest time constant 4 t^2/(pi^2 D) of the oxide.",
+ "known_issue": null
+}

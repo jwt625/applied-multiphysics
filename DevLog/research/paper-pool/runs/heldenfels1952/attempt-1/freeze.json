@@ -1,0 +1,298 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:33:00-08:00",
+ "setup": "DevLog/research/paper-pool/runs/heldenfels1952/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/heldenfels1952/setup.yaml": "478ff888ecbbf3bbe30d6e77151bdb015e9f84cea24f65e861d7b29cfd426bd2",
+  "DevLog/research/paper-pool/runs/blind/heldenfels1952-plate-thermal-stress.yaml": "e59be138d5449e4a8c8468415f22326f4ab6797fc62162c0249fa693ec3c4e19",
+  "sims/heated-plate-thermal-stress.yaml": "3b084fe57d2dfc2fed6d87329bf832bc01c1d6184349c63ef8cf2d72a1b6715f",
+  "sims/kirsch-exact.yaml": "e08d848a914472321bbb17052d6959a9666208d3c8d08d6bf40c754cf9226771"
+ },
+ "limits": {
+  "sx_x0_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x0_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x0_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x7p2_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x7p2_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x7p2_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x12p6_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x12p6_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x12p6_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x16p2_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x16p2_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sx_x16p2_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x0_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x0_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x0_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x7p2_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x7p2_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x7p2_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x12p6_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x12p6_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x12p6_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x16p2_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x16p2_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "txy_x16p2_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x0_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x0_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x0_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x7p2_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x7p2_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x7p2_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x12p6_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x12p6_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x12p6_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x16p2_y1p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x16p2_y5p75": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  },
+  "sy_x16p2_y9p5": {
+   "limit": {
+    "abs": 0.7
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "d015ac1a34ae23aea4dd284f60fcbbe19a6bbcda90cd1b96bb3b3e4d20b7a6c4",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "long plate, stress along the length at y = 1.5 in (strip formula)",
+   "unit": "MPa",
+   "exact": -51.22459930959434,
+   "simulated": -51.22413015292607,
+   "error_pct": -0.0009158815775789364,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "long plate, stress along the length at y = 9.5 in (strip formula)",
+   "unit": "MPa",
+   "exact": 39.841355018573374,
+   "simulated": 39.84090675703268,
+   "error_pct": -0.0011251162027159367,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "plate free to bend, no stress from a straight temperature profile (1 + stress in MPa)",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 1.0000000000107478,
+   "error_pct": 1.0747847056791215e-9,
+   "limit": {
+    "abs": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "hole in a stretched plate, shear stress at twice the hole radius and 45 degrees (Kirsch)",
+   "unit": "MPa",
+   "exact": -12.5,
+   "simulated": -12.498268022163241,
+   "error_pct": -0.01385582269406438,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "hole in a stretched plate, stress across the pull at the same point (Kirsch)",
+   "unit": "MPa",
+   "exact": -15.625,
+   "simulated": -15.625472281617446,
+   "error_pct": 0.003022602351654413,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

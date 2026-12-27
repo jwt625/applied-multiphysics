@@ -1,0 +1,103 @@
+id: guo1990-pzt5a-disc-radial-modes
+engine:
+  readiness: now
+  missing:
+  - now as a 3D quarter disc; an axisymmetric piezoelectric eigenmode would make it cheap and remove the non-axisymmetric modes
+  - electrical impedance spectrum (driven piezoelectricity with loss) is not available, so only frequencies can be compared
+  closest_sim: sims/pzt4-cube.yaml
+paper:
+  citation: N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (title page October 1989; file name of
+    the college copy says 1990)
+  doi: N/A
+  access: free copy, Imperial College non-destructive evaluation group
+  licence: N/A
+  pdf: local
+  pages_read: 105-128, 156-157, 160, 226-227; tables on 126, 127, 128 and 227 on page images
+physics:
+- linear elasticity
+- electrostatics
+couplings:
+- piezoelectric
+dimension: 3D (quarter) or 2D axisymmetric
+study: eigenfrequency
+geometry:
+- name: diameter
+  value: 40.1
+  unit: mm
+  kind: measured
+  locator: p.109
+- name: thickness
+  value: 2.03
+  unit: mm
+  kind: measured
+  locator: p.109
+- name: electrodes
+  value: full on both faces; thickness not stated
+  unit: N/A
+  kind: designed
+  locator: p.109
+materials:
+- part: disc
+  material: PZT-5A (Vernitron); poled through the thickness
+  properties_given: c11E 121, c12E 75.4, c13E 75.2, c33E 111, c44E 21.1, c66E 22.6 GPa; e31 -5.4, e33 15.8, e15 12.3 C/m2; clamped permittivity 916 (11) and 830 (33);
+    7750 kg/m3; handbook values, p.227 Table A.1
+  properties_needed: []
+  in_repo: no; rows in M3/observations/pzt-5a.csv
+boundary_conditions:
+- where: all surfaces
+  type: traction free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.105
+- where: both electrodes
+  type: potential (short circuit)
+  value: 0
+  unit: V
+  source: paper
+  locator: p.105; resonance = impedance minimum
+fitted_by_authors:
+- none for the constants used in Table 4.1; the author later changes constants to improve other plots
+targets:
+- quantity: resonance, radial modes 6 to 11
+  definition: impedance minimum
+  unit: mode number, kHz
+  basis: measured
+  conditions: N/A
+  locator: p.126 Table 4.1
+  compute_at:
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+- quantity: resonance, radial modes 1 to 5
+  definition: impedance minimum
+  unit: mode number, kHz
+  basis: measured
+  conditions: N/A
+  locator: p.126 Table 4.1
+  compute_at:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+- quantity: strongest thickness-extensional mode
+  definition: largest modal constant
+  unit: kHz
+  basis: measured
+  conditions: N/A
+  locator: p.126 Table 4.1
+  compute_at: withheld
+missing:
+- input: constants of this batch
+  assumption: handbook set of Table A.1
+  range: the thesis cites up to 20 percent between batches for single constants
+- input: electrode thickness and mass
+  assumption: none
+  range: N/A
+- input: temperature and holder
+  assumption: room temperature, free
+  range: N/A

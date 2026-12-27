@@ -1,0 +1,24 @@
+{
+  "written": "before the first run; see frozen.json for time and hashes",
+  "source": "DevLog/research/paper-pool/P1/dulkeith2006-si-wire-group-index.yaml targets",
+  "rule": "pass if |simulated / measured - 1| <= limit at every point; evaluated on mesh level 1 of setup.yaml; paper reproduced if every TE point passes",
+  "gated": [
+    {"id": "TE-text-1270", "pol": "TE", "lambda_nm": 1270, "measured": 4.16, "limit": 0.02},
+    {"id": "TE-inset-1485", "pol": "TE", "lambda_nm": 1485, "measured": 4.17, "limit": 0.02},
+    {"id": "TE-inset-1500", "pol": "TE", "lambda_nm": 1500, "measured": 4.23, "limit": 0.02},
+    {"id": "TE-inset-1550", "pol": "TE", "lambda_nm": 1550, "measured": 4.23, "limit": 0.02},
+    {"id": "TE-inset-1620", "pol": "TE", "lambda_nm": 1620, "measured": 4.33, "limit": 0.02},
+    {"id": "TE-text-1631", "pol": "TE", "lambda_nm": 1631, "measured": 4.37, "limit": 0.02}
+  ],
+  "secondary": [
+    {"id": "TM-1250", "pol": "TM", "lambda_nm": 1250, "measured": 5.0, "limit": 0.05},
+    {"id": "TM-1300", "pol": "TM", "lambda_nm": 1300, "measured": 5.0, "limit": 0.05},
+    {"id": "TM-1350", "pol": "TM", "lambda_nm": 1350, "measured": 5.0, "limit": 0.05}
+  ],
+  "context_only": [
+    {"id": "TM-1480", "pol": "TM", "lambda_nm": 1480, "measured": 4.2},
+    {"id": "TM-1510", "pol": "TM", "lambda_nm": 1510, "measured": 4.2},
+    {"id": "D-TE", "measured_ps_nm_km": 4400, "range": [3700, 4900], "definition": "least-squares slope of n_g over 1475-1630 nm divided by c"},
+    {"id": "TM-leakage", "definition": "TM loss of setup-leakage.yaml against wavelength; paper: no TM signal beyond 1500 nm"}
+  ]
+}

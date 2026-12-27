@@ -1,0 +1,144 @@
+id: thibodeau1938-rigid-disk-in-rubber
+paper:
+  cache_id: thibodeau1938-photoelastic-determination
+  citation: W. E. Thibodeau, L. A. Wood, Photoelastic determination of stresses around a circular inclusion in rubber, J. Res. NBS 20, 393-409 (1938)
+  doi: 10.6028/jres.020.027
+  access: open (NIST)
+  licence: N/A in the file; report of a United States government laboratory
+  pdf: local copy only, not redistributed
+  pages_read: all; tables 2 to 4 as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+physics:
+- linear elasticity
+couplings: []
+dimension: 2D plane stress
+study: static
+geometry_paragraph: A soft rubber sheet has a round hole in the middle filled by a hard rubber disk of nearly the same thickness. The disk is cemented to the sheet
+  around its whole rim, so nothing slides. Wooden bars clamp the full width at top and bottom and a weight pulls the lower one down. The long sides and both faces
+  are free. Light goes through the sheet, so the value is the mean over the thickness. Distance r is counted from the centre of the disk in the stretched sheet, along
+  the axis of the load and across it, and divided by the disk radius a.
+geometry:
+- name: sheet before stretching
+  value: 46.0 x 29.8 x 0.651
+  unit: cm
+  kind: measured
+  locator: pp.400-402
+- name: distance between clamps
+  value: 41.2 unloaded, 46.1 loaded
+  unit: cm
+  kind: measured
+  locator: pp.400-402
+- name: width at mid-height and mean thickness under load
+  value: 28.3 and 0.611
+  unit: cm
+  kind: measured
+  locator: pp.400-402
+- name: disk diameter
+  value: 5.22
+  unit: cm
+  kind: measured
+  locator: pp.400-402
+- name: disk thickness
+  value: 0.62
+  unit: cm
+  kind: measured
+  locator: pp.400-402
+materials:
+- part: sheet
+  material: soft rubber
+  properties_given:
+    nu: 0.5
+    E: not needed for ratios
+  properties_needed:
+  - E, any value
+  in_repo: false
+- part: disk
+  material: hard rubber
+  properties_given:
+    stiffness: taken as rigid by the authors
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: disk rim
+  type: bonded
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: pp.400-402
+- where: clamps
+  type: uniform displacement; mean stress T on the reduced section
+  value: 1.58
+  unit: kg/cm2
+  source: paper
+  locator: pp.400-402
+- where: sides
+  type: free
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: pp.400-402
+main_run:
+- 'plane stress, small strain; sheet in its loaded size: width 28.3 cm, 46.1 cm between the clamps, disk radius 2.61 cm in the middle. The points were read on the
+  stretched sheet, so model coordinates and printed r/a are the same (second reader)'
+- sheet nu 0.5; disk at least 1000 times stiffer than the sheet, bonded around its rim
+- 'clamps: uniform displacement along the load, no sideways motion; long sides free'
+- T = total clamp force over width times thickness of the loaded sheet; divide by the T of the model, not by 1.58
+- principal stress difference in the sheet on both axes through the centre of the disk
+identification: 'N/A: linear, stationary'
+report_only:
+- the same with the unloaded size (29.8 cm wide, 41.2 cm between the clamps)
+- largest value on each axis and its place
+missing:
+- input: strain level
+  assumption: small strain
+  range: 12 % stretch
+- input: Poisson ratio in the plane
+  assumption: 0.5 with free faces
+  range: N/A
+targets:
+- quantity: principal stress difference over applied stress, across the load (x axis)
+  definition: P = stress along the load, Q = stress across it, on both axes; positive when the stress along the load is larger. (P - Q)/T = 0.593 times the compensator
+    reading, r measured in the stretched sheet, T on the reduced section; first two printed points are left out because the authors could not repeat them
+  unit: '[r/a, 1]'
+  basis: measured
+  conditions: 27.35 kg load
+  locator: Table 2
+  compute_at:
+  - 2.17
+  - 1.77
+  - 1.58
+  - 1.33
+  - 1.23
+  - 1.16
+  - 1.11
+  - 1.09
+  - 1.06
+  limit: 0.10 absolute
+- quantity: the same, along the load (y axis)
+  definition: as above
+  unit: '[r/a, 1]'
+  basis: measured
+  conditions: as above
+  locator: Table 3
+  compute_at:
+  - 3.58
+  - 3.02
+  - 2.56
+  - 2.12
+  - 1.85
+  - 1.54
+  - 1.35
+  - 1.19
+  - 1.095
+  - 1.06
+  limit: 0.10 absolute
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fourth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26
+  15:59 PST; wording changed there, no limit and no graded value changed

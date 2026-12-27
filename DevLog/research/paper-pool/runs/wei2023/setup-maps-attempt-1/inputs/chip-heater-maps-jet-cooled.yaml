@@ -1,0 +1,226 @@
+# Silicon chip with two heater maps on its front face, cooled on its back face by an array of 8 by 8 water jets.
+# T. Wei, "High efficiency polymer based direct multi-jet impingement cooling solution for high power devices", PhD thesis,
+# KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663.
+# The front face has 33 by 33 cells of 0.24 mm. Map 1 heats 72 cells (24 L-shaped groups), map 2 heats 104 cells, each map in its own
+# study. Heaters are named by map and first cell: a_ = map 1, b_ = map 2, ab_ = both; r = row from the top, c = column from the left.
+# The flow is not solved: the back face gives its heat to the coolant through one heat transfer coefficient.
+# z = 0 is the cooled back face, z = t_chip the heated front face. Graded: map 1, sensors on the diagonal from the top left corner.
+# Assumed: the same heat transfer coefficient everywhere on the back face, uniform heat in each cell, constant conductivity,
+# insulated edges and front face. The cells of map 2 are read from a figure and are fewer than the thesis states (104 of 127).
+schema: amp-spec/0
+id: chip-heater-maps-jet-cooled
+title: Chip with two heater maps, cooled by an array of water jets
+description: Temperature of a silicon chip with patterned heating on the front face and jet cooling on the back face, compared with sensors along the chip diagonal.
+params:
+  a_chip: {value: 8, unit: mm, description: chip side}
+  t_chip: {value: 0.2, unit: mm, description: chip thickness}
+  p_cell: {value: 0.24, unit: mm, description: size of one heater and sensor cell}
+  margin: {value: 0.04, unit: mm, description: distance from the chip edge to the first cell}
+  P_map1: {value: 4.1, unit: W, description: heat of map 1}
+  P_map2: {value: 5.5, unit: W, description: heat of map 2}
+  k_si: {value: 149, unit: W/(m*K), description: thermal conductivity of silicon}
+  h_cool: {value: 5.7e+4, unit: W/(m^2*K), description: heat transfer coefficient on the back face}
+  T_in: {value: 283.15, unit: K, description: coolant inlet temperature}
+geometry:
+  dim: 3
+  features:
+    - {id: outline, type: rect, settings: {size: [a_chip, a_chip], center: [a_chip/2, a_chip/2]}}
+    - {id: a_r2_c2, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 2*p_cell, a_chip - margin - 1.5*p_cell]}}
+    - {id: a_r2_c6, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 6*p_cell, a_chip - margin - 1.5*p_cell]}}
+    - {id: a_r2_c10, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 10*p_cell, a_chip - margin - 1.5*p_cell]}}
+    - {id: a_r2_c23, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 23*p_cell, a_chip - margin - 1.5*p_cell]}}
+    - {id: a_r2_c27, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 27*p_cell, a_chip - margin - 1.5*p_cell]}}
+    - {id: a_r2_c31, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 31*p_cell, a_chip - margin - 1.5*p_cell]}}
+    - {id: a_r3_c2, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 1.5*p_cell, a_chip - margin - 2.5*p_cell]}}
+    - {id: a_r3_c7, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 6.5*p_cell, a_chip - margin - 2.5*p_cell]}}
+    - {id: a_r3_c10, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 9.5*p_cell, a_chip - margin - 2.5*p_cell]}}
+    - {id: a_r3_c24, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 23.5*p_cell, a_chip - margin - 2.5*p_cell]}}
+    - {id: a_r3_c27, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 26.5*p_cell, a_chip - margin - 2.5*p_cell]}}
+    - {id: a_r3_c32, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 31.5*p_cell, a_chip - margin - 2.5*p_cell]}}
+    - {id: b_r4_c25, type: rect, settings: {size: [5*p_cell, 2*p_cell], center: [margin + 26.5*p_cell, a_chip - margin - 4*p_cell]}}
+    - {id: a_r6_c2, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 1.5*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: b_r6_c5, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 4.5*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: a_r6_c7, type: rect, settings: {size: [1*p_cell, 2*p_cell], center: [margin + 6.5*p_cell, a_chip - margin - 6*p_cell]}}
+    - {id: a_r6_c10, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 9.5*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: a_r6_c24, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 23.5*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: b_r6_c25, type: rect, settings: {size: [2*p_cell, 2*p_cell], center: [margin + 25*p_cell, a_chip - margin - 6*p_cell]}}
+    - {id: a_r6_c27, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 26.5*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: b_r6_c28, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 28*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: a_r6_c32, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 31.5*p_cell, a_chip - margin - 5.5*p_cell]}}
+    - {id: a_r7_c2, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 2*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: b_r7_c4, type: rect, settings: {size: [2*p_cell, 2*p_cell], center: [margin + 4*p_cell, a_chip - margin - 7*p_cell]}}
+    - {id: ab_r7_c6, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 5.5*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: a_r7_c10, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 10*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: a_r7_c23, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 23*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: ab_r7_c27, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 27*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: b_r7_c29, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 28.5*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: a_r7_c31, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 31*p_cell, a_chip - margin - 6.5*p_cell]}}
+    - {id: b_r8_c27, type: rect, settings: {size: [3*p_cell, 2*p_cell], center: [margin + 27.5*p_cell, a_chip - margin - 8*p_cell]}}
+    - {id: b_r9_c4, type: rect, settings: {size: [3*p_cell, 1*p_cell], center: [margin + 4.5*p_cell, a_chip - margin - 8.5*p_cell]}}
+    - {id: b_r13_c7, type: rect, settings: {size: [6*p_cell, 1*p_cell], center: [margin + 9*p_cell, a_chip - margin - 12.5*p_cell]}}
+    - {id: b_r14_c7, type: rect, settings: {size: [4*p_cell, 1*p_cell], center: [margin + 8*p_cell, a_chip - margin - 13.5*p_cell]}}
+    - {id: b_r14_c12, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 11.5*p_cell, a_chip - margin - 13.5*p_cell]}}
+    - {id: b_r14_c29, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 29*p_cell, a_chip - margin - 13.5*p_cell]}}
+    - {id: b_r15_c7, type: rect, settings: {size: [6*p_cell, 1*p_cell], center: [margin + 9*p_cell, a_chip - margin - 14.5*p_cell]}}
+    - {id: b_r15_c28, type: rect, settings: {size: [3*p_cell, 1*p_cell], center: [margin + 28.5*p_cell, a_chip - margin - 14.5*p_cell]}}
+    - {id: b_r21_c19, type: rect, settings: {size: [9*p_cell, 2*p_cell], center: [margin + 22.5*p_cell, a_chip - margin - 21*p_cell]}}
+    - {id: b_r23_c19, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 18.5*p_cell, a_chip - margin - 22.5*p_cell]}}
+    - {id: b_r23_c21, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 21*p_cell, a_chip - margin - 22.5*p_cell]}}
+    - {id: b_r23_c24, type: rect, settings: {size: [4*p_cell, 1*p_cell], center: [margin + 25*p_cell, a_chip - margin - 22.5*p_cell]}}
+    - {id: b_r24_c4, type: rect, settings: {size: [3*p_cell, 1*p_cell], center: [margin + 4.5*p_cell, a_chip - margin - 23.5*p_cell]}}
+    - {id: b_r25_c4, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 4*p_cell, a_chip - margin - 24.5*p_cell]}}
+    - {id: b_r26_c4, type: rect, settings: {size: [3*p_cell, 1*p_cell], center: [margin + 4.5*p_cell, a_chip - margin - 25.5*p_cell]}}
+    - {id: a_r27_c2, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 2*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: b_r27_c4, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 4*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: a_r27_c6, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 6*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: a_r27_c10, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 10*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: a_r27_c23, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 23*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: a_r27_c27, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 27*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: a_r27_c31, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 31*p_cell, a_chip - margin - 26.5*p_cell]}}
+    - {id: a_r28_c2, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 1.5*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: b_r28_c4, type: rect, settings: {size: [3*p_cell, 2*p_cell], center: [margin + 4.5*p_cell, a_chip - margin - 28*p_cell]}}
+    - {id: a_r28_c7, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 6.5*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: a_r28_c10, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 9.5*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: a_r28_c24, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 23.5*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: a_r28_c27, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 26.5*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: b_r28_c29, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 29*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: a_r28_c32, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 31.5*p_cell, a_chip - margin - 27.5*p_cell]}}
+    - {id: b_r29_c28, type: rect, settings: {size: [3*p_cell, 1*p_cell], center: [margin + 28.5*p_cell, a_chip - margin - 28.5*p_cell]}}
+    - {id: b_r30_c4, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 4*p_cell, a_chip - margin - 29.5*p_cell]}}
+    - {id: a_r31_c2, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 1.5*p_cell, a_chip - margin - 30.5*p_cell]}}
+    - {id: a_r31_c7, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 6.5*p_cell, a_chip - margin - 30.5*p_cell]}}
+    - {id: a_r31_c10, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 9.5*p_cell, a_chip - margin - 30.5*p_cell]}}
+    - {id: a_r31_c24, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 23.5*p_cell, a_chip - margin - 30.5*p_cell]}}
+    - {id: a_r31_c27, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 26.5*p_cell, a_chip - margin - 30.5*p_cell]}}
+    - {id: a_r31_c32, type: rect, settings: {size: [1*p_cell, 1*p_cell], center: [margin + 31.5*p_cell, a_chip - margin - 30.5*p_cell]}}
+    - {id: a_r32_c2, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 2*p_cell, a_chip - margin - 31.5*p_cell]}}
+    - {id: a_r32_c6, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 6*p_cell, a_chip - margin - 31.5*p_cell]}}
+    - {id: a_r32_c10, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 10*p_cell, a_chip - margin - 31.5*p_cell]}}
+    - {id: a_r32_c23, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 23*p_cell, a_chip - margin - 31.5*p_cell]}}
+    - {id: a_r32_c27, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 27*p_cell, a_chip - margin - 31.5*p_cell]}}
+    - {id: a_r32_c31, type: rect, settings: {size: [2*p_cell, 1*p_cell], center: [margin + 31*p_cell, a_chip - margin - 31.5*p_cell]}}
+    - id: rest
+      type: difference
+      settings:
+        base: outline
+        keepTools: true
+        tools: [a_r2_c2, a_r2_c6, a_r2_c10, a_r2_c23, a_r2_c27, a_r2_c31, a_r3_c2, a_r3_c7,
+              a_r3_c10, a_r3_c24, a_r3_c27, a_r3_c32, b_r4_c25, a_r6_c2, b_r6_c5, a_r6_c7,
+              a_r6_c10, a_r6_c24, b_r6_c25, a_r6_c27, b_r6_c28, a_r6_c32, a_r7_c2, b_r7_c4,
+              ab_r7_c6, a_r7_c10, a_r7_c23, ab_r7_c27, b_r7_c29, a_r7_c31, b_r8_c27, b_r9_c4,
+              b_r13_c7, b_r14_c7, b_r14_c12, b_r14_c29, b_r15_c7, b_r15_c28, b_r21_c19, b_r23_c19,
+              b_r23_c21, b_r23_c24, b_r24_c4, b_r25_c4, b_r26_c4, a_r27_c2, b_r27_c4, a_r27_c6,
+              a_r27_c10, a_r27_c23, a_r27_c27, a_r27_c31, a_r28_c2, b_r28_c4, a_r28_c7, a_r28_c10,
+              a_r28_c24, a_r28_c27, b_r28_c29, a_r28_c32, b_r29_c28, b_r30_c4, a_r31_c2, a_r31_c7,
+              a_r31_c10, a_r31_c24, a_r31_c27, a_r31_c32, a_r32_c2, a_r32_c6, a_r32_c10, a_r32_c23,
+              a_r32_c27, a_r32_c31]
+    - id: chip
+      type: extrude
+      settings:
+        layers:
+          - id: si
+            thickness: t_chip
+            nz: 1
+            sketch: [rest, a_r2_c2, a_r2_c6, a_r2_c10, a_r2_c23, a_r2_c27, a_r2_c31, a_r3_c2, a_r3_c7,
+              a_r3_c10, a_r3_c24, a_r3_c27, a_r3_c32, b_r4_c25, a_r6_c2, b_r6_c5, a_r6_c7,
+              a_r6_c10, a_r6_c24, b_r6_c25, a_r6_c27, b_r6_c28, a_r6_c32, a_r7_c2, b_r7_c4,
+              ab_r7_c6, a_r7_c10, a_r7_c23, ab_r7_c27, b_r7_c29, a_r7_c31, b_r8_c27, b_r9_c4,
+              b_r13_c7, b_r14_c7, b_r14_c12, b_r14_c29, b_r15_c7, b_r15_c28, b_r21_c19, b_r23_c19,
+              b_r23_c21, b_r23_c24, b_r24_c4, b_r25_c4, b_r26_c4, a_r27_c2, b_r27_c4, a_r27_c6,
+              a_r27_c10, a_r27_c23, a_r27_c27, a_r27_c31, a_r28_c2, b_r28_c4, a_r28_c7, a_r28_c10,
+              a_r28_c24, a_r28_c27, b_r28_c29, a_r28_c32, b_r29_c28, b_r30_c4, a_r31_c2, a_r31_c7,
+              a_r31_c10, a_r31_c24, a_r31_c27, a_r31_c32, a_r32_c2, a_r32_c6, a_r32_c10, a_r32_c23,
+              a_r32_c27, a_r32_c31]
+materials:
+  - {id: silicon, override: {k: k_si}, select: ["dom:chip"]}
+physics:
+  - id: map1
+    type: heat
+    select: ["dom:chip"]
+    bcs:
+      - id: heaters1
+        type: heat-flux
+        settings: {q: "P_map1/(72*p_cell^2)"}
+        select: ["bnd:a_r2_c2.si.top", "bnd:a_r2_c6.si.top", "bnd:a_r2_c10.si.top", "bnd:a_r2_c23.si.top", "bnd:a_r2_c27.si.top", "bnd:a_r2_c31.si.top", "bnd:a_r3_c2.si.top", "bnd:a_r3_c7.si.top",
+              "bnd:a_r3_c10.si.top", "bnd:a_r3_c24.si.top", "bnd:a_r3_c27.si.top", "bnd:a_r3_c32.si.top", "bnd:a_r6_c2.si.top", "bnd:a_r6_c7.si.top", "bnd:a_r6_c10.si.top", "bnd:a_r6_c24.si.top",
+              "bnd:a_r6_c27.si.top", "bnd:a_r6_c32.si.top", "bnd:a_r7_c2.si.top", "bnd:ab_r7_c6.si.top", "bnd:a_r7_c10.si.top", "bnd:a_r7_c23.si.top", "bnd:ab_r7_c27.si.top", "bnd:a_r7_c31.si.top",
+              "bnd:a_r27_c2.si.top", "bnd:a_r27_c6.si.top", "bnd:a_r27_c10.si.top", "bnd:a_r27_c23.si.top", "bnd:a_r27_c27.si.top", "bnd:a_r27_c31.si.top", "bnd:a_r28_c2.si.top", "bnd:a_r28_c7.si.top",
+              "bnd:a_r28_c10.si.top", "bnd:a_r28_c24.si.top", "bnd:a_r28_c27.si.top", "bnd:a_r28_c32.si.top", "bnd:a_r31_c2.si.top", "bnd:a_r31_c7.si.top", "bnd:a_r31_c10.si.top", "bnd:a_r31_c24.si.top",
+              "bnd:a_r31_c27.si.top", "bnd:a_r31_c32.si.top", "bnd:a_r32_c2.si.top", "bnd:a_r32_c6.si.top", "bnd:a_r32_c10.si.top", "bnd:a_r32_c23.si.top", "bnd:a_r32_c27.si.top", "bnd:a_r32_c31.si.top"]
+      - {id: coolant1, type: convection, select: ["bnd:chip.bottom"], settings: {h: h_cool, T_ext: T_in}}
+  - id: map2
+    type: heat
+    select: ["dom:chip"]
+    bcs:
+      - id: heaters2
+        type: heat-flux
+        settings: {q: "P_map2/(104*p_cell^2)"}
+        select: ["bnd:b_r4_c25.si.top", "bnd:b_r6_c5.si.top", "bnd:b_r6_c25.si.top", "bnd:b_r6_c28.si.top", "bnd:b_r7_c4.si.top", "bnd:ab_r7_c6.si.top", "bnd:ab_r7_c27.si.top", "bnd:b_r7_c29.si.top",
+              "bnd:b_r8_c27.si.top", "bnd:b_r9_c4.si.top", "bnd:b_r13_c7.si.top", "bnd:b_r14_c7.si.top", "bnd:b_r14_c12.si.top", "bnd:b_r14_c29.si.top", "bnd:b_r15_c7.si.top", "bnd:b_r15_c28.si.top",
+              "bnd:b_r21_c19.si.top", "bnd:b_r23_c19.si.top", "bnd:b_r23_c21.si.top", "bnd:b_r23_c24.si.top", "bnd:b_r24_c4.si.top", "bnd:b_r25_c4.si.top", "bnd:b_r26_c4.si.top", "bnd:b_r27_c4.si.top",
+              "bnd:b_r28_c4.si.top", "bnd:b_r28_c29.si.top", "bnd:b_r29_c28.si.top", "bnd:b_r30_c4.si.top"]
+      - {id: coolant2, type: convection, select: ["bnd:chip.bottom"], settings: {h: h_cool, T_ext: T_in}}
+mesh:
+  size: {hmax: 0.4 mm}
+  refine:
+    - {select: ["dom:a_r2_c2", "dom:a_r2_c6", "dom:a_r2_c10", "dom:a_r2_c23", "dom:a_r2_c27", "dom:a_r2_c31", "dom:a_r3_c2", "dom:a_r3_c7",
+              "dom:a_r3_c10", "dom:a_r3_c24", "dom:a_r3_c27", "dom:a_r3_c32", "dom:b_r4_c25", "dom:a_r6_c2", "dom:b_r6_c5", "dom:a_r6_c7",
+              "dom:a_r6_c10", "dom:a_r6_c24", "dom:b_r6_c25", "dom:a_r6_c27", "dom:b_r6_c28", "dom:a_r6_c32", "dom:a_r7_c2", "dom:b_r7_c4",
+              "dom:ab_r7_c6", "dom:a_r7_c10", "dom:a_r7_c23", "dom:ab_r7_c27", "dom:b_r7_c29", "dom:a_r7_c31", "dom:b_r8_c27", "dom:b_r9_c4",
+              "dom:b_r13_c7", "dom:b_r14_c7", "dom:b_r14_c12", "dom:b_r14_c29", "dom:b_r15_c7", "dom:b_r15_c28", "dom:b_r21_c19", "dom:b_r23_c19",
+              "dom:b_r23_c21", "dom:b_r23_c24", "dom:b_r24_c4", "dom:b_r25_c4", "dom:b_r26_c4", "dom:a_r27_c2", "dom:b_r27_c4", "dom:a_r27_c6",
+              "dom:a_r27_c10", "dom:a_r27_c23", "dom:a_r27_c27", "dom:a_r27_c31", "dom:a_r28_c2", "dom:b_r28_c4", "dom:a_r28_c7", "dom:a_r28_c10",
+              "dom:a_r28_c24", "dom:a_r28_c27", "dom:b_r28_c29", "dom:a_r28_c32", "dom:b_r29_c28", "dom:b_r30_c4", "dom:a_r31_c2", "dom:a_r31_c7",
+              "dom:a_r31_c10", "dom:a_r31_c24", "dom:a_r31_c27", "dom:a_r31_c32", "dom:a_r32_c2", "dom:a_r32_c6", "dom:a_r32_c10", "dom:a_r32_c23",
+              "dom:a_r32_c27", "dom:a_r32_c31"], h: p_cell}
+studies:
+  - {id: steady1, type: stationary, physics: [map1], settings: {solver: auto}}
+  - {id: steady2, type: stationary, physics: [map2], settings: {solver: auto}}
+results:
+  datasets:
+    - {id: sol1, type: solution, data: steady1}
+    - {id: diag1, type: cutline, data: sol1, from: ["0 mm", a_chip, t_chip], to: [a_chip, "0 mm", t_chip], n: 401}
+    - {id: sol2, type: solution, data: steady2}
+    - {id: diag2, type: cutline, data: sol2, from: ["0 mm", a_chip, t_chip], to: [a_chip, "0 mm", t_chip], n: 401}
+  evaluations:
+    - id: ev1
+      data: sol1
+      items:
+        - {id: rise_max1, type: global, expr: "map1.T_max - T_in", unit: K, label: "highest rise above the coolant, map 1"}
+    - id: ev2
+      data: sol2
+      items:
+        - {id: rise_max2, type: global, expr: "map2.T_max - T_in", unit: K, label: "highest rise above the coolant, map 2"}
+  tables:
+    - {id: tbl1, from: ev1}
+    - {id: tbl2, from: ev2}
+  plots:
+    - id: rise_map1
+      type: plot3d
+      data: sol1
+      items:
+        - {id: rise_vol1, type: volume, expr: "map1.T - T_in", unit: K}
+    - id: rise_diag1
+      type: plot1d
+      items:
+        - {id: rise_curve1, type: linegraph, data: diag1, x: arc, expr: "map1.T - T_in", unit: K}
+    - id: rise_map2
+      type: plot3d
+      data: sol2
+      items:
+        - {id: rise_vol2, type: volume, expr: "map2.T - T_in", unit: K}
+    - id: rise_diag2
+      type: plot1d
+      items:
+        - {id: rise_curve2, type: linegraph, data: diag2, x: arc, expr: "map2.T - T_in", unit: K}
+provenance:
+  values:
+    params.a_chip: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), Table 2.5: 8 x 8 x 0.2 mm", date: '2026-12-26'}
+    params.t_chip: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), Table 2.5", date: '2026-12-26'}
+    params.p_cell: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.46: heater and sensor pitch 0.24 mm", date: '2026-12-26'}
+    params.margin: {basis: derived, source: "Wei thesis (arXiv:2310.11663): 33 cells of 0.24 mm centred on 8 mm", date: '2026-12-26', note: "margin assumed"}
+    params.k_si: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.51: 149 W/(m K); Table 2.5 has 150", date: '2026-12-26'}
+    params.P_map1: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.184-185: 4.1 W over 72 cells", date: '2026-12-26'}
+    params.P_map2: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), p.184-185: 5.5 W; the text states 127 cells, the figure shows 104", date: '2026-12-26'}
+    params.h_cool: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663), Table 7.1, p.196: measured with uniform power on the same cooler", date: '2026-12-26'}
+    params.T_in: {basis: paper_model_input, source: "Wei thesis (arXiv:2310.11663): coolant inlet at 10 C", date: '2026-12-26'}

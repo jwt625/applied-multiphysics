@@ -1,0 +1,79 @@
+{
+ "finished_at": "2026-12-26T15:09:40-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 8,
+ "solve_seconds": 5.5,
+ "peak_mb": 282,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "step_102": 76.19511772956167
+ },
+ "rows": [
+  {
+   "change": "nu_mold = 0.25",
+   "target": "step_102",
+   "unit": "um",
+   "value": 76.19425834586161,
+   "change_pct": -0.0011278723961116732,
+   "clear": true
+  },
+  {
+   "change": "E_si = 130",
+   "target": "step_102",
+   "unit": "um",
+   "value": 73.71140058665598,
+   "change_pct": -3.2596801696942235,
+   "clear": true
+  },
+  {
+   "change": "E_si = 169",
+   "target": "step_102",
+   "unit": "um",
+   "value": 68.76384821480727,
+   "change_pct": -9.752947086623198,
+   "clear": true
+  },
+  {
+   "change": "E_mold = 24.5",
+   "target": "step_102",
+   "unit": "um",
+   "value": 74.16712953247378,
+   "change_pct": -2.66157236515574,
+   "clear": true
+  },
+  {
+   "change": "E_mold = 29.3",
+   "target": "step_102",
+   "unit": "um",
+   "value": 77.06627973486945,
+   "change_pct": 1.14333048004438,
+   "clear": true
+  },
+  {
+   "change": "plane strain",
+   "target": "step_102",
+   "unit": "um",
+   "value": 88.93785827025248,
+   "change_pct": 16.723828140693264,
+   "clear": true
+  },
+  {
+   "change": "temperature step of 75 K",
+   "target": "step_102",
+   "unit": "um",
+   "value": 74.70109581329665,
+   "change_pct": -1.9607843137243286,
+   "clear": true
+  }
+ ]
+}

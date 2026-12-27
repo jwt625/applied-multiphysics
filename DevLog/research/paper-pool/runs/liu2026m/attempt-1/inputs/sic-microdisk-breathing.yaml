@@ -1,0 +1,84 @@
+# Undercut 4H silicon carbide disk on an oxide pedestal: radial breathing vibration, axisymmetric (r, z). Inputs from
+# Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, "Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding
+# 10^13 Hz", CLEO 2026, doi 10.1364/cleo_si.2026.sm4b.2, read as arXiv 2505.07206v1: disk radius 4.3, 4.5 and 4.7 um (p.3, Fig. 5),
+# thickness 600 nm (p.3), pedestal 2 um high, undercut 3.4 um, isotropic elastic values of the disk (Fig. 1 caption).
+# Assumed: vertical side wall (slant = 0), pedestal clamped at its base, no loss, oxide with the library elastic values, silicon
+# below the pedestal replaced by a wall for the light, one refractive index for all field directions (across the crystal axis).
+# The study `breathing` shows the mode nearest the thin-disk formula; `modes` lists the lowest twelve.
+schema: amp-spec/0
+id: sic-microdisk-breathing
+title: Silicon carbide microdisk, breathing vibration
+description: Undercut silicon carbide disk on an oxide pedestal; frequency and shape of the vibration in which the disk grows and shrinks along its radius.
+params:
+  R: {value: 4.3, unit: um, description: disk radius (at the bottom face)}
+  h: {value: 600, unit: nm, description: disk thickness}
+  hp: {value: 2, unit: um, description: oxide pedestal height}
+  u_cut: {value: 3.4, unit: um, description: undercut width}
+  slant: {value: 0, unit: nm, description: 'side-wall slant, radius lost from bottom to top face; 0 = vertical'}
+  E_disk: {value: 535, unit: GPa, description: Young modulus of the disk}
+  nu_disk: {value: 0.183, description: Poisson ratio of the disk}
+  rho_disk: {value: 3210, unit: kg/m^3, description: density of the disk}
+  n_disk: {value: 2.56, description: refractive index of the disk near 1550 nm (rounded; the paper run evaluates the library fit per mode)}
+  n_ox: {value: 1.444, description: refractive index of the oxide near 1550 nm}
+  gap_r: {value: 2.5, unit: um, description: air beside the disk up to the wall}
+  gap_z: {value: 2, unit: um, description: air above the disk up to the wall}
+  f_thin: {value: '1.97302/(2*pi*R)*sqrt(E_disk/(rho_disk*(1 - nu_disk^2)))', description: breathing frequency of a thin free disk}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: disk, type: polygon, settings: {points: [[0 um, 0 um], [R, 0 um], [R - slant, h], [0 um, h]]}}
+    - {id: ped, type: rect, settings: {size: [R - u_cut, hp], center: [(R - u_cut)/2, -hp/2]}}
+    - {id: box, type: rect, settings: {size: [R + gap_r, hp + h + gap_z], center: [(R + gap_r)/2, (h + gap_z - hp)/2]}}
+    - {id: air, type: difference, settings: {base: box, tools: [disk, ped], keepTools: true}}
+materials:
+  - {id: SiC, override: {rho: rho_disk, E: E_disk, nu: nu_disk, eps_r: n_disk^2, mu_r: 1}, select: ['dom:disk']}
+  - {id: Ox, ref: materials/sio2-thermal-oxide, override: {rho: {value: 2200, unit: kg/m^3}, eps_r: n_ox^2, mu_r: 1}, select: ['dom:ped']}
+  - {id: Air, override: {eps_r: 1, mu_r: 1}, select: ['dom:air']}
+physics:
+  - {id: mech, type: elastic, select: ['dom:disk', 'dom:ped'], settings: {model: axisym}, bcs: [{id: base, type: fixed, select: ['bnd:ped.bottom']}]}
+  - id: opt
+    type: emw-axisym
+    select: ['dom:disk', 'dom:ped', 'dom:air']
+    settings: {azimuthal: [38], order: 2}
+    bcs: [{id: wall, type: pec, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}]
+mesh: {size: {hmax: 0.4 um, grading: 0.3}, refine: [{select: ['dom:disk', 'dom:ped'], h: h/3}]}
+studies:
+  - {id: breathing, type: eigen, physics: [mech], settings: {nModes: 1, shift: f_thin}}
+  - {id: modes, type: eigen, physics: [mech], settings: {nModes: 12}}
+  - {id: light, type: eigen, physics: [opt], settings: {nModes: 8, shift: 193 THz}}
+results:
+  datasets:
+    - {id: sol_b, type: solution, data: breathing}
+    - {id: sol_m, type: solution, data: modes}
+    - {id: sol_l, type: solution, data: light}
+  evaluations:
+    - id: ev_b
+      data: sol_b
+      items:
+        - {id: f_b, type: global, expr: mech.f_0, unit: MHz, label: breathing frequency}
+        - {id: f_t, type: global, expr: f_thin, unit: MHz, label: thin free disk formula}
+  tables:
+    - {id: tbl_b, from: ev_b}
+  plots:
+    - id: u_mode
+      type: plot2d
+      data: sol_b
+      items: [{id: ur_surf, type: surface, expr: mech.u.r, unit: nm}]
+    - id: e_mode
+      type: plot2d
+      data: sol_l
+      steps: first
+      items: [{id: er_surf, type: surface, expr: opt.E_rphiz.r, unit: V/m}]
+provenance:
+  values:
+    params.R: {basis: paper_model_input, source: 'Liu 2026, p.3 and Fig. 5 (4.3, 4.5, 4.7 um)', date: '2026-12-26'}
+    params.h: {basis: paper_model_input, source: 'Liu 2026, p.3: 700 nm film less about 100 nm lost in etching', date: '2026-12-26'}
+    params.hp: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption', date: '2026-12-26'}
+    params.u_cut: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption (approximate)', date: '2026-12-26'}
+    params.E_disk: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption', date: '2026-12-26'}
+    params.nu_disk: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption', date: '2026-12-26'}
+    params.rho_disk: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption', date: '2026-12-26'}
+    params.n_ox: {basis: reference_correlation, source: 'materials/sio2-thermal-oxide.yaml index near 1.55 um', date: '2026-12-26', note: the light does not reach the pedestal}
+    params.f_thin: {basis: derived, source: 'first root of x J0(x) = (1 - nu) J1(x) for nu = 0.183', date: '2026-12-26', note: search frequency and comparison only}
+    materials.Ox.override.rho: {basis: datasheet, source: materials/fused-silica.yaml, date: '2026-12-26', note: no density in the entry for thermal oxide}

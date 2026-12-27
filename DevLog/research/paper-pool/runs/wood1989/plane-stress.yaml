@@ -1,0 +1,42 @@
+# The model sims/steel-brass-joint-cooling.yaml as a sheet in plane stress, for comparison only (values in Wood 1989, Fig. 1).
+schema: amp-spec/0
+id: steel-brass-joint-plane-stress
+title: Steel and brass joined edge to edge, plane stress
+params:
+  W: {value: 11.176, unit: cm}
+  h: {value: 5.588, unit: cm}
+  th: {value: 0.4064, unit: cm}
+  x_r: {value: 2.794, unit: cm}
+  E_s: {value: 203.395, unit: GPa}
+  nu_s: {value: 0.29}
+  a_s: {value: 12.42e-6, unit: 1/K}
+  E_b: {value: 109.627, unit: GPa}
+  nu_b: {value: 0.33}
+  a_b: {value: 19.44e-6, unit: 1/K}
+  T_hot: {value: 427.5944, unit: K}
+  T_cold: {value: 294.2611, unit: K}
+geometry:
+  dim: 2
+  features:
+    - {id: steel, type: rect, settings: {size: [W/2, h], center: [W/4, h/2]}}
+    - {id: brass, type: rect, settings: {size: [W/2, h], center: [W/4, -h/2]}}
+materials:
+  - {id: Steel, override: {E: E_s, nu: nu_s, alpha: a_s, k: {value: 1, unit: W/(m*K)}}, select: ['dom:steel']}
+  - {id: Brass, override: {E: E_b, nu: nu_b, alpha: a_b, k: {value: 1, unit: W/(m*K)}}, select: ['dom:brass']}
+physics:
+  - {id: ht, type: heat, select: ['dom:steel', 'dom:brass'], bcs: [{id: even, type: temperature, select: ['bnd:steel.top', 'bnd:brass.bottom'], settings: {T: T_cold}}]}
+  - id: solid
+    type: elastic
+    select: ['dom:steel', 'dom:brass']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: mirror_x, type: roller, select: ['bnd:steel.right', 'bnd:brass.right']}
+      - {id: hold, type: displacement, select: ['pnt:brass.p0'], settings: {uy: 0 m}}
+couplings:
+  - {id: shrink, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_hot}}
+mesh:
+  size: {hmax: 0.4 cm, grading: 0.3}
+  refine:
+    - {select: ['bnd:steel.bottom'], h: 0.04 cm}
+studies:
+  - {id: cooling, type: stationary, physics: [ht, solid]}

@@ -1,0 +1,74 @@
+# Lateral modes of an InP/InGaAsP multimode interference coupler, 18 um wide, in the 2D (effective index) picture. Geometry from
+# P. A. Besse, M. Bachmann, H. Melchior, L. B. Soldano, M. K. Smit, "Optical bandwidth and fabrication tolerances of
+# multimode interference couplers", J. Lightwave Technol. 12(6), 1004-1009 (1994), doi 10.1109/50.296191: width p.1006, index 3.3
+# and equivalent width 19.2 um (TE) p.1006. The ridge ends at the top of the 0.6 um core, which runs on beside it; that layer
+# structure is contained in the two indices. The section is a thin strip between metal plates, so every mode is constant over
+# the height and the solver gives the exact modes of a slab (field across the plane, field and slope continuous).
+# Light power against length, wavelength and width follows from these modes outside the engine.
+# Assumed: constant index 3.3 (no dispersion); side index chosen once so that the first mode has the lateral wave number
+# pi/19.2 um at 1.52 um.
+schema: amp-spec/0
+id: inp-multimode-coupler-lateral
+title: InP multimode coupler, lateral modes
+description: 'Lateral modes of an 18 um wide InP multimode interference coupler (index 3.3 inside, side index from an equivalent width of 19.2 um). The index differences set the length after which the input is imaged on the output guides: about 530 um for equal splitting, 1060 um for crossing over.'
+params:
+  W: {value: 18, unit: um, description: width of the coupler or of an access guide}
+  W_design: {value: 18, unit: um, description: width for which the equivalent width is given}
+  W_eq: {value: 19.2, unit: um, description: equivalent width of the 18 um coupler}
+  lambda_design: {value: 1.52, unit: um, description: wavelength at which the side index is set}
+  n_in: {value: 3.3, unit: '1', description: index inside}
+  n_side: {value: 'sqrt(n_in^2 - (lambda_design/(2*W_eq*cos(pi*W_design/(2*W_eq))))^2)', description: index beside the guide}
+  margin: {value: 25, unit: um, description: width of the region on each side}
+  height: {value: 0.2, unit: um, description: height of the strip (no effect)}
+  lambda0: {value: 1.52, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: left, type: rect, settings: {size: [margin, height], center: [-(W + margin)/2, 0 um]}}
+    - {id: guide, type: rect, settings: {size: [W, height], center: [0 um, 0 um]}}
+    - {id: right, type: rect, settings: {size: [margin, height], center: [(W + margin)/2, 0 um]}}
+materials:
+  - {id: inside, override: {n: n_in}, select: ['dom:guide']}
+  - {id: beside, override: {n: n_side}, select: ['dom:left', 'dom:right']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:left', 'dom:guide', 'dom:right']
+    settings: {order: 2}
+    bcs:
+      - {id: plates, type: pec, select: ['bnd:left.top', 'bnd:left.bottom', 'bnd:guide.top', 'bnd:guide.bottom', 'bnd:right.top', 'bnd:right.bottom']}
+mesh: {size: {hmax: 0.2 um}}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 12}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: n_0, type: global, expr: ewg.neff_0, unit: '1', label: 'Index, first mode'}
+        - {id: n_1, type: global, expr: ewg.neff_1, unit: '1', label: 'Index, second mode'}
+        - {id: beat, type: global, expr: 'lambda0/(2*(ewg.neff_0 - ewg.neff_1))', unit: um, label: 'Beat length of the first two modes (crossing over)'}
+        - {id: half, type: global, expr: 'lambda0/(4*(ewg.neff_0 - ewg.neff_1))', unit: um, label: 'Half of it (equal splitting)'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.W: {basis: paper_model_input, source: 'Besse 1994, Section III, p.1006', date: '2026-12-26'}
+    params.W_design: {basis: paper_model_input, source: 'Besse 1994, Section III, p.1006', date: '2026-12-26'}
+    params.W_eq: {basis: paper_model_input, source: 'Besse 1994, Section II.B, p.1006, TE', date: '2026-12-26'}
+    params.n_in: {basis: paper_model_input, source: 'Besse 1994, p.1006', date: '2026-12-26'}
+    params.n_side: {basis: derived, source: 'first even mode of the 18 um slab has lateral wave number pi/W_eq', date: '2026-12-26'}
+    params.lambda_design: {basis: user, date: '2026-12-26', note: 'modelling choice: wavelength of the width scan in the paper'}
+    params.margin: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.height: {basis: user, date: '2026-12-26', note: 'modelling choice: strip'}
+    params.lambda0: {basis: paper_model_input, source: 'Besse 1994, Fig. 6(b)', date: '2026-12-26'}
+assumptions:
+  - {text: '2D effective-index picture; polarisation TE of the device is the field in the wafer plane and enters only through the equivalent width', paths: [params.n_side]}

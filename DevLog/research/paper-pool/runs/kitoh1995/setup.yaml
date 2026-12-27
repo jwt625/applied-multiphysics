@@ -1,0 +1,128 @@
+# Blind run of Kitoh 1995. Written before the first solve of the real case.
+schema: amp-repro/0
+id: kitoh1995
+title: Silica S-bends with offset junctions, excess loss against offset and radius
+citation: T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995)
+doi: 10.1109/50.372465
+blind: DevLog/research/paper-pool/runs/blind/kitoh1995-silica-offset-bends.yaml
+model: sims/silica-offset-bend.yaml
+study: tm_bend
+hook:
+  file: hook.ts
+  gap: the overlap of the modes of two solves at a lateral shift (junction loss) is not available, and the solution keeps only the real part of a complex mode field
+mesh: {levels: [2, 1, 0.5], limit_pct: 1, converge: [loss_TM_40_0, loss_TM_40_400, loss_TM_40_1000, loss_TM_30_0, loss_TE_30_0, loss_TM_15_0, loss_TM_10_0]}
+targets:
+  - {id: loss_TM_40_0, label: 'Excess loss per S-bend, 40 mm, offset 0 um, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}, key: {target: 0, at: 0}, limit: {abs: 0.03}}
+  - {id: loss_TM_40_200, label: 'Excess loss per S-bend, 40 mm, offset 0.2 um, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}, key: {target: 0, at: 0.2}, limit: {abs: 0.03}}
+  - {id: loss_TM_40_400, label: 'Excess loss per S-bend, 40 mm, offset 0.4 um, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}, key: {target: 0, at: 0.4}, limit: {abs: 0.03}}
+  - {id: loss_TM_40_600, label: 'Excess loss per S-bend, 40 mm, offset 0.6 um, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}, key: {target: 0, at: 0.6}, limit: {rel: 0.15}}
+  - {id: loss_TM_40_800, label: 'Excess loss per S-bend, 40 mm, offset 0.8 um, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}, key: {target: 0, at: 0.8}, limit: {rel: 0.15}}
+  - {id: loss_TM_40_1000, label: 'Excess loss per S-bend, 40 mm, offset 1.0 um, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}, key: {target: 0, at: 1.0}, limit: {rel: 0.15}}
+  - {id: loss_TM_30_0, label: 'Excess loss per S-bend, 30 mm, no offset, TM', unit: dB, study: tm_bend, params: {R: 30}, extract: {kind: hook}, key: {target: 1, at: TM}, limit: {rel: 0.3}}
+  - {id: loss_TE_30_0, label: 'Excess loss per S-bend, 30 mm, no offset, TE', unit: dB, study: te_bend, params: {R: 30}, extract: {kind: hook}, key: {target: 1, at: TE}, limit: {rel: 0.3}}
+  - {id: loss_TM_10_0, label: 'Excess loss per S-bend, 10 mm, no offset, TM', unit: dB, study: tm_bend, params: {R: 10}, extract: {kind: hook}, key: {target: 2, at: 10}, gated: false, limit: {rel: 0.3}}
+  - {id: loss_TM_15_0, label: 'Excess loss per S-bend, 15 mm, no offset, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 2, at: 15}, gated: false, limit: {rel: 0.3}}
+  - {id: loss_TM_20_0, label: 'Excess loss per S-bend, 20 mm, no offset, TM', unit: dB, study: tm_bend, params: {R: 20}, extract: {kind: hook}, key: {target: 2, at: 20}, gated: false, limit: {rel: 0.3}}
+  - {id: loss_TM_15_00, label: 'Excess loss per S-bend, 15 mm, offset 0 um, TM (second table)', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 3, at: 0}, gated: false, limit: {rel: 0.15}}
+  - {id: loss_TM_15_200, label: 'Excess loss per S-bend, 15 mm, offset 0.2 um, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 3, at: 0.2}, gated: false, limit: {rel: 0.15}}
+  - {id: loss_TM_15_400, label: 'Excess loss per S-bend, 15 mm, offset 0.4 um, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 3, at: 0.4}, gated: false, limit: {rel: 0.15}}
+  - {id: loss_TM_15_600, label: 'Excess loss per S-bend, 15 mm, offset 0.6 um, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 3, at: 0.6}, gated: false, limit: {rel: 0.15}}
+  - {id: loss_TM_15_800, label: 'Excess loss per S-bend, 15 mm, offset 0.8 um, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 3, at: 0.8}, gated: false, limit: {rel: 0.15}}
+  - {id: loss_TM_15_1000, label: 'Excess loss per S-bend, 15 mm, offset 1.0 um, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}, key: {target: 3, at: 1.0}, gated: false, limit: {rel: 0.15}}
+  - {id: radiation_TM_10, label: 'Radiation loss of both arcs, 10 mm, TM', unit: dB, study: tm_bend, params: {R: 10}, extract: {kind: hook}}
+  - {id: centre_TM_10, label: 'Outward shift of the mode centre, 10 mm, TM', unit: um, study: tm_bend, params: {R: 10}, extract: {kind: hook}}
+  - {id: best_TM_10, label: 'Offset with the least junction loss, 10 mm, TM', unit: um, study: tm_bend, params: {R: 10}, extract: {kind: hook}}
+  - {id: core_TM_10, label: 'Share of the electric energy in the core, 10 mm, TM', unit: '1', study: tm_bend, params: {R: 10}, extract: {kind: hook}}
+  - {id: radiation_TM_15, label: 'Radiation loss of both arcs, 15 mm, TM', unit: dB, study: tm_bend, params: {R: 15}, extract: {kind: hook}}
+  - {id: centre_TM_15, label: 'Outward shift of the mode centre, 15 mm, TM', unit: um, study: tm_bend, params: {R: 15}, extract: {kind: hook}}
+  - {id: best_TM_15, label: 'Offset with the least junction loss, 15 mm, TM', unit: um, study: tm_bend, params: {R: 15}, extract: {kind: hook}}
+  - {id: core_TM_15, label: 'Share of the electric energy in the core, 15 mm, TM', unit: '1', study: tm_bend, params: {R: 15}, extract: {kind: hook}}
+  - {id: radiation_TM_20, label: 'Radiation loss of both arcs, 20 mm, TM', unit: dB, study: tm_bend, params: {R: 20}, extract: {kind: hook}}
+  - {id: centre_TM_20, label: 'Outward shift of the mode centre, 20 mm, TM', unit: um, study: tm_bend, params: {R: 20}, extract: {kind: hook}}
+  - {id: best_TM_20, label: 'Offset with the least junction loss, 20 mm, TM', unit: um, study: tm_bend, params: {R: 20}, extract: {kind: hook}}
+  - {id: core_TM_20, label: 'Share of the electric energy in the core, 20 mm, TM', unit: '1', study: tm_bend, params: {R: 20}, extract: {kind: hook}}
+  - {id: radiation_TM_30, label: 'Radiation loss of both arcs, 30 mm, TM', unit: dB, study: tm_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: centre_TM_30, label: 'Outward shift of the mode centre, 30 mm, TM', unit: um, study: tm_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: best_TM_30, label: 'Offset with the least junction loss, 30 mm, TM', unit: um, study: tm_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: core_TM_30, label: 'Share of the electric energy in the core, 30 mm, TM', unit: '1', study: tm_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: radiation_TM_40, label: 'Radiation loss of both arcs, 40 mm, TM', unit: dB, study: tm_bend, params: {R: 40}, extract: {kind: hook}}
+  - {id: centre_TM_40, label: 'Outward shift of the mode centre, 40 mm, TM', unit: um, study: tm_bend, params: {R: 40}, extract: {kind: hook}}
+  - {id: best_TM_40, label: 'Offset with the least junction loss, 40 mm, TM', unit: um, study: tm_bend, params: {R: 40}, extract: {kind: hook}}
+  - {id: core_TM_40, label: 'Share of the electric energy in the core, 40 mm, TM', unit: '1', study: tm_bend, params: {R: 40}, extract: {kind: hook}}
+  - {id: radiation_TE_30, label: 'Radiation loss of both arcs, 30 mm, TE', unit: dB, study: te_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: centre_TE_30, label: 'Outward shift of the mode centre, 30 mm, TE', unit: um, study: te_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: best_TE_30, label: 'Offset with the least junction loss, 30 mm, TE', unit: um, study: te_bend, params: {R: 30}, extract: {kind: hook}}
+  - {id: core_TE_30, label: 'Share of the electric energy in the core, 30 mm, TE', unit: '1', study: te_bend, params: {R: 30}, extract: {kind: hook}}
+known:
+  - id: gauss_TM_40
+    unit: '1'
+    study: tm_bend
+    params: {R: 40}
+    extract: {kind: hook}       # loss of two equal modes 1 um apart, divided by that of Gaussian beams of the same size
+    exact: 1
+    limit: {rel: 0.1}
+  - id: wall_overlap
+    unit: dB
+    study: m
+    model:
+      schema: amp-spec/0
+      id: metal-wall-guide
+      title: Guide between metal walls, 8 um wide
+      params: {}
+      geometry: {dim: 2, features: [{id: core, type: rect, settings: {size: [8 um, 4 um], center: [0 um, 2 um]}}]}
+      materials: [{id: glass, override: {n: 1.4444182}, select: ['dom:core']}]
+      physics: [{id: ewg, type: em-modes, select: ['dom:core'], settings: {order: 2}, bcs: [{id: walls, type: pec, select: ['bnd:core.left', 'bnd:core.right', 'bnd:core.top', 'bnd:core.bottom']}]}]
+      mesh: {size: {hmax: 1.2 um}}
+      studies: [{id: m, type: mode, physics: [ewg], settings: {wavelength: 1.55 um, nModes: 3}}]
+    extract: {kind: hook}       # field cos(pi x/a): overlap (1 - d/a) cos(pi d/a) + sin(pi d/a)/pi, d = 1 um, a = 8 um
+    exact: 0.6284125015641482
+    limit: {rel: 0.001}
+  - id: radiation loss of a bent slab, radius 10 mm
+    unit: dB/m
+    study: m
+    model: &slab
+      schema: amp-spec/0
+      id: bent-slab
+      title: Bent slab, 8 um core
+      params: {R: {value: 10, unit: mm}}
+      geometry:
+        dim: 2
+        features:
+          - {id: c_in, type: rect, settings: {size: [26 um, 1 um], center: [-17 um, 0.5 um]}}
+          - {id: core, type: rect, settings: {size: [8 um, 1 um], center: [0 um, 0.5 um]}}
+          - {id: c_out, type: rect, settings: {size: [66 um, 1 um], center: [37 um, 0.5 um]}}
+          - {id: p_out, type: rect, settings: {size: [20 um, 1 um], center: [80 um, 0.5 um]}}
+      materials:
+        - {id: Core, override: {n: 1.4487514546}, select: ['dom:core']}
+        - {id: Clad, override: {n: 1.4444182}, select: ['dom:c_in', 'dom:c_out', 'dom:p_out']}
+      physics:
+        - id: ewg
+          type: em-modes
+          select: ['dom:c_in', 'dom:core', 'dom:c_out', 'dom:p_out']
+          settings: {order: 2, bend: {radius: R, x0: 0 um, model: metric}, pml: [{select: ['dom:p_out'], strength: 4, power: 2}]}
+          bcs: [{id: walls, type: pec, select: ['bnd:c_in.left', 'bnd:p_out.right', 'bnd:c_in.top', 'bnd:c_in.bottom', 'bnd:core.top', 'bnd:core.bottom', 'bnd:c_out.top', 'bnd:c_out.bottom', 'bnd:p_out.top', 'bnd:p_out.bottom']}]
+      mesh: {size: {hmax: 1 um}}
+      studies: [{id: m, type: mode, physics: [ewg], settings: {wavelength: 1.55 um, nModes: 6, neffShift: 1.4478}}]
+    mode: {rule: {kind: value, order: nearest, target: 1.447508952381729}}
+    extract: {kind: mode, name: lossDbPerM}
+    exact: 5.1637227              # runs/shared-optics/bent-slab.ts
+    limit: {rel: 0.02}
+  - {id: index of the bent slab, unit: '1', study: m, model: *slab, mode: {rule: {kind: value, order: nearest, target: 1.447508952381729}}, extract: {kind: mode}, exact: 1.447508952381729, limit: {abs: 1.0e-7}}
+vary:
+  targets: [loss_TM_40_0, loss_TM_40_400, loss_TM_40_1000, loss_TM_30_0, loss_TE_30_0, loss_TM_15_0, loss_TM_10_0]
+  level: 1
+  changes:
+    - {param: delta, values: [0.0028, 0.0032]}
+    - {id: core 7.7 um, params: {w_core: 7.7, h_core: 7.7}}
+    - {id: core 8.3 um, params: {w_core: 8.3, h_core: 8.3}}
+    - {id: lateral shift of the S-bend 50 um, params: {H_s: 50}}
+    - {id: 30 um of cladding above and below, params: {Hc: 30}}
+    - {id: absorbing layer 20 um farther out, params: {Xo: 90}}
+    - {id: absorbing layer twice as strong, set: {physics.te.settings.pml.0.strength: 8, physics.tm.settings.pml.0.strength: 8}}
+simple_formula: 'Gaussian mode of the size given by the Marcuse formula, moved outward by k^2 n^2 w^4/(4R); junction losses only, no radiation.'
+assumptions:
+  - 'Remembered before the first solve: no loss value of this paper; only that an offset lowers the loss.'
+  - 'Core index 1.003 times the cladding index; fused silica at 1.55 um, 1.4444.'
+  - 'Mirror plane at mid-height of the core, 20 um of cladding above and below; the silicon wafer and the air above are left out.'
+  - 'Mode: largest share of the electric energy in the core, separately for each polarisation, which the mirror plane separates.'
+  - 'Loss per S-bend: radiation over both arcs plus three junctions (offset, twice the offset, offset), powers added without phase. Overlap of the transverse electric fields within 20 um of the axis.'

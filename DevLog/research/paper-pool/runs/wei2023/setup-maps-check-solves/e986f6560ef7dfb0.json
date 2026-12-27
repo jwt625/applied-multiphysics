@@ -1,0 +1,41 @@
+{
+ "values": {
+  "heat flux with a cosine pattern of 2 mm period on the whole front face": 2.0895920963598655
+ },
+ "modes": {},
+ "unknowns": 156735,
+ "residual": null,
+ "seconds": 6.047571583,
+ "peak_mb": 938,
+ "notes": [
+  "mesh: layer stack 'chip' (1 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+5 flop/DOF < 3e+5): direct (Cholesky), 156735 DOF"
+ ],
+ "hook_used": [],
+ "started": "2026-12-26T22:35:10.551Z",
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "job": {
+  "params": {},
+  "set": {
+   "physics.map1.bcs.heaters1": {
+    "id": "heaters1",
+    "type": "heat-flux",
+    "select": [
+     "bnd:chip.top"
+    ],
+    "settings": {
+     "q": "if(1 > 0, 1e5[W/m^2]*(1 + cos(8*pi*x/a_chip)*cos(8*pi*y/a_chip)), 0[W/m^2])"
+    }
+   }
+  },
+  "study": "steady1",
+  "level": 0.5,
+  "change": null
+ }
+}

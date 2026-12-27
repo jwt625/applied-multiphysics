@@ -1,0 +1,18 @@
+{
+  "fixed_before_any_run": "2026-12-26T12:28:21-0800",
+  "graded_model": "paper window 40 x 18 um, finest mesh level; the die model (725 um silicon, arm pitch) is reported beside it with the same limits",
+  "targets": [
+    {"id": "tin_ppi_measured", "quantity": "P_pi TiN", "value": 29.2, "unit": "mW", "basis": "measured", "rel_limit": 0.15},
+    {"id": "npp_ppi_measured", "quantity": "P_pi N++", "value": 22.8, "unit": "mW", "basis": "measured", "rel_limit": 0.15},
+    {"id": "tin_ppi_paper_model", "quantity": "P_pi TiN", "value": 32.2, "unit": "mW", "basis": "paper_sim", "rel_limit": 0.10},
+    {"id": "npp_ppi_paper_model", "quantity": "P_pi N++", "value": 25.5, "unit": "mW", "basis": "paper_sim", "rel_limit": 0.10},
+    {"id": "npp_rise", "quantity": "1/e rise time N++, in transmission", "value": 2.2, "unit": "us", "basis": "measured", "rel_limit": 0.5},
+    {"id": "npp_fall", "quantity": "1/e fall time N++, in transmission", "value": 2.0, "unit": "us", "basis": "measured", "rel_limit": 0.5},
+    {"id": "tin_rise", "quantity": "1/e rise time TiN, in transmission", "value": 3.7, "unit": "us", "basis": "measured", "rel_limit": null},
+    {"id": "tin_fall", "quantity": "1/e fall time TiN, in transmission", "value": 7.2, "unit": "us", "basis": "measured", "rel_limit": null},
+    {"id": "tin_pitch", "quantity": "P_pi increase, arm pitch 200 to 50 um, TiN (die model)", "value": 2.3, "unit": "mW", "basis": "measured", "factor_limit": 2},
+    {"id": "npp_pitch", "quantity": "P_pi increase, arm pitch 200 to 50 um, N++ (die model)", "value": [0.5, 0.6], "unit": "mW", "basis": "measured", "factor_limit": 2}
+  ],
+  "convergence": "three nested mesh levels; P_pi change of the last halving under 0.5 %",
+  "limits_source": "suggested_tolerance of the record"
+}

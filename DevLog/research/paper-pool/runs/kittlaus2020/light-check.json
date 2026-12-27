@@ -1,0 +1,18 @@
+{
+ "checked_at": "2026-12-26T14:56:50-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/kittlaus2020/light.yaml": "529205f39e32ddba4d6fd49f2015d8b11597e302c72c4ad6aa2d28b59bde6d79",
+  "DevLog/research/paper-pool/runs/blind/kittlaus2020-aln-soi-saw-transducer.yaml": "5eb1a4f95b02b5d18b39d49cbf0b98061204969b137e34a78c37f97f16b84efa",
+  "DevLog/research/paper-pool/runs/kittlaus2020/light-hook.ts": "b8724b0172590ce0a9b71ba44b8001e6f8b21f4ca301588620fcde0e12e80e6b",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [],
+ "no_known_reason": "The mode solver has its own exact and published checks in eval/cases (rib and strip waveguides); the target here is context only.",
+ "pass": true
+}

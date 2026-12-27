@@ -1,0 +1,193 @@
+id: xu2020-thick-film-iq-arm
+engine:
+  readiness: now
+  missing:
+  - 'EO bandwidth: line loss is chunk4, the travelling-wave EO response step is a gap'
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper:
+  citation: M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nat. Commun. 11, 3911 (2020)
+  doi: 10.1038/s41467-020-17806-0
+  access: open
+  licence: CC-BY-4.0 (journal); arXiv version read
+  pdf: local
+  pages_read: eo-modulator-atlas copy; preprint p.2-5, 7-8; p.3-4 viewed
+physics:
+- electrostatics
+- em-modes
+couplings:
+- electrostatics -> electro-optic (Pockels) -> optical mode
+dimension: 2D
+study: stationary
+geometry:
+- name: LN film thickness
+  value: 600
+  unit: nm
+  kind: designed
+  locator: Fig. 1d, p.3
+- name: slab thickness; rib height
+  value: 300; 300
+  unit: nm
+  kind: designed
+  locator: p.3
+- name: rib top width
+  value: 4
+  unit: um
+  kind: designed
+  locator: p.3; the 4 um is the top width
+- name: sidewall angle
+  value: 64
+  unit: deg
+  kind: measured
+  locator: p.3, Fig. 1d; measured from the horizontal, the rib is wider at its base
+- name: electrode gap
+  value: 7
+  unit: um
+  kind: designed
+  locator: p.3
+- name: signal width; ground width
+  value: 19.5; 80
+  unit: um
+  kind: designed
+  locator: p.3
+- name: gold thickness
+  value: 900
+  unit: nm
+  kind: designed
+  locator: p.3; lift-off, p.8
+- name: electrode lengths
+  value:
+  - 7.5
+  - 13
+  unit: mm
+  kind: designed
+  locator: p.3, given as arm lengths
+- name: distance from rib to each electrode edge
+  value: 1.5
+  unit: um
+  kind: designed
+  locator: p.3; with the 4 um top width it adds up to the 7 um gap, so it is counted from the top edge and the rib is centred
+- name: electrode layout
+  value: ground, signal, ground, signal, ground for the I and Q modulators; the middle ground is shared
+  unit: N/A
+  kind: designed
+  locator: Fig. 1a, p.3; probe on p.8
+- name: level of the electrode bottom
+  value: on the LN slab as seen in the image; not stated in words
+  unit: N/A
+  kind: figure_read
+  locator: Fig. 1e, p.3
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given:
+    cut: X-cut wafer, NANOLN (p.7)
+    propagation_loss: 0.15 dB/cm for the 4 um wide guide (p.3)
+    index_and_pockels: not stated in the paper
+  properties_needed:
+  - n_o, n_e at the wavelength
+  - eps_r tensor (clamped or unclamped, by drive frequency)
+  - r_eo r33, r13, r51, r22 (clamped or unclamped)
+  in_repo: true
+- part: buried layer
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed:
+  - n
+  - eps_r
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed:
+  - ideal conductor
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - eps_r
+  in_repo: true
+- part: cover
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under a single-ended
+  drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra factor 2. Single-drive
+  push-pull is stated on p.2; each of the I and Q branches is one such modulator'
+boundary_conditions:
+- where: signal electrode boundary
+  type: terminal
+  value: 1
+  unit: V
+  source: assumed
+  locator: linear problem; the measurement uses a 100 kHz triangular sweep, p.5
+- where: both ground electrodes
+  type: ground
+  value: 0
+  unit: V
+  source: paper
+  locator: p.5
+- where: outer box
+  type: zero-charge
+  value: 0
+  unit: C/m^2
+  source: assumed
+  locator: far truncation
+- where: optical window
+  type: PEC walls around one arm, metal absent or as conductor
+  value: null
+  unit: '1'
+  source: assumed
+  locator: as in sims/tfln-mzm-pushpull.yaml
+fitted_by_authors:
+- none stated
+targets:
+- quantity: Vpi and VpiL
+  definition: voltage between adjacent maximum and minimum of the normalised optical transmission of one sub-modulator (I or Q); VpiL is that voltage times the arm
+    length
+  unit: V; V cm
+  basis: measured
+  conditions: TE0, 100 kHz triangular sweep; bias set with separate thermo-optic shifters
+  locator: p.5; Fig. 3a-b, p.4
+  compute_at:
+    arm_length_mm:
+    - 7.5
+    - 13
+- quantity: EO 3 dB bandwidth
+  definition: frequency at which the electro-optic response is 3 dB below its value at 1.5 GHz
+  unit: GHz
+  basis: measured
+  conditions: 50 ohm termination (p.8)
+  locator: p.5; Fig. 4a
+  compute_at:
+    arm_length_mm:
+    - 7.5
+    - 13
+missing:
+- input: buried oxide thickness and substrate
+  assumption: 4.7 um on silicon; not in the main text, may be in the supplement, which is not held
+  range: 2-4.7 um; silicon or quartz
+- input: cover material in the gap
+  assumption: air, none mentioned and none visible in Fig. 1e; the resist used for the rib etch (HSQ, p.7) is not said to be removed
+  range: air or 0.8 um oxide
+- input: wavelength for Fig. 3a-b
+  assumption: 1550 nm; Fig. 3c shows 1530, 1550 and 1570 nm but the wavelength of Fig. 3a-b is not named
+  range: 1530-1570 nm
+- input: LN Pockels and permittivity set
+  assumption: '100 kHz drive: unclamped as lead, clamped as the other bound; line index, impedance and loss with the clamped set'
+  range: clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together
+- input: fabricated gap, film, etch depth and rib centring
+  assumption: design values
+  range: gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)
+- input: r33 dispersion in the infrared
+  assumption: 'none: visible-wavelength library values'
+  range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library value)
+second_reader:
+- '2026-12-26: rib-to-electrode distance added (p.3); it fixes the rib as centred and the 7 um gap as counted at the rib top level'
+- '2026-12-26: shared ground layout, electrode level, X-cut wafer and guide loss added'
+- '2026-12-26: definition of the measured voltage, sweep and separate thermal bias added'
+- '2026-12-26: arm lengths given as evaluation points'
+- '2026-12-26: possible resist residue noted under cover material'
+- '2026-12-26: supplement not held: buried oxide stays an assumption'
+- '2026-12-26: target locators reduced to page or figure'

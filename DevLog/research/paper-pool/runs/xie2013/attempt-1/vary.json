@@ -1,0 +1,211 @@
+{
+ "finished_at": "2026-12-26T14:35:00-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 49.1,
+ "peak_mb": 671,
+ "hook_used": [
+  "extract f_zero",
+  "extract n_2000",
+  "extract n_2100",
+  "extract n_2200",
+  "extract n_2300",
+  "extract n_2400",
+  "extract n_2500",
+  "extract n_2600",
+  "extract n_2700",
+  "extract n_2800",
+  "extract n_2900",
+  "extract n_3000",
+  "extract k_2000",
+  "extract k_2100",
+  "extract k_2200",
+  "extract k_2300",
+  "extract k_2400",
+  "extract k_2500",
+  "extract k_2600",
+  "extract k_2700",
+  "extract k_2800",
+  "extract k_2900",
+  "extract k_3000",
+  "extract power"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "f_zero": 2800,
+  "n_2000": -1.8894009464477033,
+  "n_2100": -1.5751068848793852,
+  "n_2200": -1.2893334359431865
+ },
+ "rows": [
+  {
+   "change": "air at 15 degC",
+   "target": "f_zero",
+   "unit": "Hz",
+   "value": 2775,
+   "change_pct": -0.8928571428571397,
+   "clear": true
+  },
+  {
+   "change": "air at 15 degC",
+   "target": "n_2000",
+   "unit": "1",
+   "value": -1.8393735032016907,
+   "change_pct": -2.6477939126721695,
+   "clear": true
+  },
+  {
+   "change": "air at 15 degC",
+   "target": "n_2100",
+   "unit": "1",
+   "value": -1.5274542445977655,
+   "change_pct": -3.0253591511200106,
+   "clear": true
+  },
+  {
+   "change": "air at 15 degC",
+   "target": "n_2200",
+   "unit": "1",
+   "value": -1.2438366434028332,
+   "change_pct": -3.528706482902233,
+   "clear": true
+  },
+  {
+   "change": "air at 25 degC",
+   "target": "f_zero",
+   "unit": "Hz",
+   "value": 2825,
+   "change_pct": 0.8928571428571397,
+   "clear": true
+  },
+  {
+   "change": "air at 25 degC",
+   "target": "n_2000",
+   "unit": "1",
+   "value": -1.9528959004194566,
+   "change_pct": 3.360586544170596,
+   "clear": true
+  },
+  {
+   "change": "air at 25 degC",
+   "target": "n_2100",
+   "unit": "1",
+   "value": -1.6355871485061346,
+   "change_pct": 3.8397561592387275,
+   "clear": true
+  },
+  {
+   "change": "air at 25 degC",
+   "target": "n_2200",
+   "unit": "1",
+   "value": -1.347076519693467,
+   "change_pct": 4.478522168165111,
+   "clear": true
+  },
+  {
+   "change": "tw = 0.9",
+   "target": "f_zero",
+   "unit": "Hz",
+   "value": 2825,
+   "change_pct": 0.8928571428571397,
+   "clear": true
+  },
+  {
+   "change": "tw = 0.9",
+   "target": "n_2000",
+   "unit": "1",
+   "value": -1.911538484945474,
+   "change_pct": 1.1716697051195935,
+   "clear": true
+  },
+  {
+   "change": "tw = 0.9",
+   "target": "n_2100",
+   "unit": "1",
+   "value": -1.597279018464884,
+   "change_pct": 1.4076589848184495,
+   "clear": true
+  },
+  {
+   "change": "tw = 0.9",
+   "target": "n_2200",
+   "unit": "1",
+   "value": -1.3115594218477622,
+   "change_pct": 1.7238353776435344,
+   "clear": true
+  },
+  {
+   "change": "tw = 1.1",
+   "target": "f_zero",
+   "unit": "Hz",
+   "value": 2775,
+   "change_pct": -0.8928571428571397,
+   "clear": true
+  },
+  {
+   "change": "tw = 1.1",
+   "target": "n_2000",
+   "unit": "1",
+   "value": -1.8668881318485784,
+   "change_pct": -1.1915318790038487,
+   "clear": true
+  },
+  {
+   "change": "tw = 1.1",
+   "target": "n_2100",
+   "unit": "1",
+   "value": -1.5525025244855153,
+   "change_pct": -1.4351000945311054,
+   "clear": true
+  },
+  {
+   "change": "tw = 1.1",
+   "target": "n_2200",
+   "unit": "1",
+   "value": -1.2666038384285934,
+   "change_pct": -1.7628952201930392,
+   "clear": true
+  },
+  {
+   "change": "ports twice as far",
+   "target": "f_zero",
+   "unit": "Hz",
+   "value": 2800,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "ports twice as far",
+   "target": "n_2000",
+   "unit": "1",
+   "value": -1.8892776379753828,
+   "change_pct": -0.006526326376210534,
+   "clear": true
+  },
+  {
+   "change": "ports twice as far",
+   "target": "n_2100",
+   "unit": "1",
+   "value": -1.5749802285580787,
+   "change_pct": -0.008041125495816814,
+   "clear": true
+  },
+  {
+   "change": "ports twice as far",
+   "target": "n_2200",
+   "unit": "1",
+   "value": -1.2892043248886191,
+   "change_pct": -0.010013783166407109,
+   "clear": true
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "finished_at": "2026-12-26T15:14:33-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 10.8,
+ "peak_mb": 839,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 41.66666666666667 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 0.5,
+ "values": {
+  "narrow_210": {
+   "value": 44.43745065459852,
+   "mode": {
+    "value": 3.174388085439043,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.174388085439043,
+    "next": {
+     "value": 2.9544220485810473,
+     "score": 2.9544220485810473
+    },
+    "clear": true
+   }
+  },
+  "narrow_240": {
+   "value": 44.43745065459852,
+   "mode": {
+    "value": 3.174388085439043,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.174388085439043,
+    "next": {
+     "value": 2.9544220485810473,
+     "score": 2.9544220485810473
+    },
+    "clear": true
+   }
+  },
+  "narrow_270": {
+   "value": 44.43745065459852,
+   "mode": {
+    "value": 3.174388085439043,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.174388085439043,
+    "next": {
+     "value": 2.9544220485810473,
+     "score": 2.9544220485810473
+    },
+    "clear": true
+   }
+  },
+  "rib_narrow": {
+   "value": 0.09188165223189616
+  },
+  "heater_narrow": {
+   "value": 0.19636286462588806
+  },
+  "neff": {
+   "value": 3.174388085439043,
+   "mode": {
+    "value": 3.174388085439043,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.174388085439043,
+    "next": {
+     "value": 2.9544220485810473,
+     "score": 2.9544220485810473
+    },
+    "clear": true
+   }
+  },
+  "wide_210": {
+   "value": 67.98989099546064,
+   "mode": {
+    "value": 3.1741364222642208,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.1741364222642208,
+    "next": {
+     "value": 2.955623207787326,
+     "score": 2.955623207787326
+    },
+    "clear": true
+   }
+  },
+  "wide_240": {
+   "value": 67.98989099546064,
+   "mode": {
+    "value": 3.1741364222642208,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.1741364222642208,
+    "next": {
+     "value": 2.955623207787326,
+     "score": 2.955623207787326
+    },
+    "clear": true
+   }
+  },
+  "wide_270": {
+   "value": 67.98989099546064,
+   "mode": {
+    "value": 3.1741364222642208,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 3.1741364222642208,
+    "next": {
+     "value": 2.955623207787326,
+     "score": 2.955623207787326
+    },
+    "clear": true
+   }
+  },
+  "rib_wide": {
+   "value": 0.06008658691882829
+  },
+  "heater_wide": {
+   "value": 0.16579048972946475
+  },
+  "ratio_210": {
+   "value": 1.5300133107078868
+  },
+  "ratio_240": {
+   "value": 1.5300133107078868
+  },
+  "ratio_270": {
+   "value": 1.5300133107078868
+  }
+ },
+ "residual_max": null
+}

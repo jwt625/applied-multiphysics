@@ -1,0 +1,140 @@
+id: xu2008a-si-ring-1p5um
+engine:
+  readiness: now
+  missing:
+  - 'radiation-limited Q of the full 3D ring: the axisymmetric optical solver has a closed boundary; the bent-waveguide mode solver with absorbing layers gives the
+    bend loss instead'
+  - PMMA index (override)
+  - use the bent mode solver with a wavelength-dependent index for the spacing, not the axisymmetric optical module (fixed permittivity)
+  closest_sim: sims/si-wire-bend.yaml
+paper:
+  citation: Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008)
+  doi: 10.1364/oe.16.004309
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: all 7 PDF pages
+physics:
+- optical ring modes
+- bend radiation
+couplings: []
+dimension: axisymmetric
+study: eigen (azimuthal order; radius 1.0 to 1.6 um)
+geometry:
+- name: ring radius to waveguide centre
+  value: 1.5
+  unit: um
+  kind: designed
+  locator: p.2 (definition), p.6
+- name: ring waveguide width
+  value: 440
+  unit: nm
+  kind: measured
+  locator: p.6 (average)
+- name: waveguide height
+  value: 250
+  unit: nm
+  kind: measured
+  locator: p.6
+- name: sidewall angle
+  value: 84
+  unit: deg
+  kind: measured
+  locator: p.6 (approximate)
+- name: buried oxide
+  value: 3
+  unit: um
+  kind: designed
+  locator: p.5
+- name: PMMA cladding
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.5 (approximate)
+materials:
+- part: ring
+  material: Si
+  properties_given: {}
+  properties_needed:
+  - n versus wavelength
+  in_repo: true
+- part: lower cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - n versus wavelength
+  in_repo: true
+- part: upper cladding
+  material: PMMA
+  properties_given:
+    n: stated only as matched to the oxide (p.5)
+  properties_needed:
+  - n versus wavelength
+  in_repo: false
+boundary_conditions:
+- where: outer window
+  type: closed for frequency, absorbing for bend loss
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: ring radiates outward
+- where: mode
+  type: quasi-TE fundamental
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.2
+fitted_by_authors:
+- 'a group index, withheld: it was computed from the measured spacing'
+targets:
+- quantity: free spectral range
+  definition: spacing in vacuum wavelength of two adjacent resonances of one ring, m x wavelength = 2 pi x 1.5 um x index of the bent mode at that wavelength (index
+    referred to the waveguide centre)
+  unit: nm
+  basis: measured
+  conditions: near 1.54 um
+  locator: p.6-7
+  compute_at: the resonance nearest 1540 nm and the next one at longer wavelength
+  graded: true
+  limit: 3 %
+- quantity: radiation-limited Q
+  definition: roughness-free intrinsic Q from radiation alone, calculated by the authors with a time-domain code; Q = pi n_g / (wavelength x power loss per length)
+  unit: '[um, 1]'
+  basis: paper_sim
+  conditions: 450 x 250 nm, all-oxide cladding, near 1546 nm
+  locator: p.2-3 and Fig. 1
+  compute_at:
+  - 1.0
+  - 1.1
+  - 1.2
+  - 1.3
+  - 1.4
+  - 1.5
+  - 1.6
+  graded: false
+  limit: factor 1.5; slope of log Q against radius within 15 %; comparison with a calculation, not a measurement
+missing:
+- input: exact radius of the ring whose spacing is quoted
+  assumption: 1.5 um
+  range: +/- 0.02 um (our estimate), up to +/- 0.04 um
+- input: PMMA index
+  assumption: equal to oxide
+  range: 1.44 to 1.49
+main_run:
+- 440 nm mean width at mid-height, 250 nm high, 84 deg walls, 3 um oxide below, 2 um cladding above with the index of the oxide
+- bent mode solver with an absorbing layer on the outer side; silicon and oxide index at each wavelength from the library
+- solve the resonance condition by iteration for each order m
+identification: 'Quasi-TE fundamental of the bent guide: the mode of largest index with the electric field mostly radial, followed continuously from a large radius
+  to 1.5 um.'
+report_only:
+- spacing to the next resonance at shorter wavelength
+- cladding index 1.49
+- radius 1.46 to 1.54 um
+- loaded and measured intrinsic Q (limited by roughness, not a target)
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

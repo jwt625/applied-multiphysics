@@ -1,0 +1,123 @@
+id: spinner1960-bar-flexure
+engine:
+  readiness: now
+  missing:
+  - 'steels are not in materials/: use per-case overrides'
+  closest_sim: sims/pzt4-cube.yaml (3D eigenmodes); eval/cases/c/SM-61.yaml (Timoshenko beam, no measurement)
+paper:
+  citation: S. Spinner, T. W. Reichard, W. E. Tefft, "A Comparison of Experimental and Theoretical Relations Between Young's Modulus and the Flexural and Longitudinal
+    Resonance Frequencies of Uniform Bars", J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960)
+  doi: 10.6028/jres.064a.014
+  access: open
+  licence: N/A in the file; US government work (National Bureau of Standards)
+  pdf: local
+  pages_read: 1-9 (tables and footnote 3 from page images)
+physics:
+- linear elasticity
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry:
+- name: 'round, set I: length'
+  value:
+  - 5.05
+  - 5.639
+  - 7.511
+  - 10.117
+  - 29.987
+  unit: cm
+  kind: measured
+  locator: Table 1, bars I-1, I-4, I-5, I-8, I-19; dimensions to 0.001 cm
+- name: 'round, set I: diameter'
+  value: 2.5378
+  unit: cm
+  kind: measured
+  locator: Table 1
+- name: 'round, set II: length x diameter'
+  value:
+  - - 14.364
+    - 3.1252
+  - - 7.315
+    - 2.446
+  - - 6.447
+    - 1.8124
+  unit: cm
+  kind: measured
+  locator: Table 2, bars II-1r, II-2ar, II-3br
+- name: 'square, set I: length x edge'
+  value:
+  - - 5.177
+    - 1.796
+  - - 6.942
+    - 1.796
+  unit: cm
+  kind: measured
+  locator: Table 1, bars I-12b, I-12c
+- name: 'rectangular, set II: length x width x depth'
+  value:
+  - - 15.202
+    - 3.1496
+    - 3.1496
+  - - 7.882
+    - 3.1433
+    - 2.5405
+  - - 7.01
+    - 3.1433
+    - 2.5405
+  - - 7.546
+    - 3.1433
+    - 1.9055
+  unit: cm
+  kind: measured
+  locator: Table 2, bars II-1, II-2a, II-2b, II-3a
+materials:
+- part: set I
+  material: steel SAE 1020, cold drawn
+  properties_given:
+    E: 208.4 GPa (Table 4, from longitudinal resonance of long bars)
+    G: 82.09 GPa
+    rho: 7.847 to 7.852 g/cm3 per bar (Table 1)
+    nu: 0.269 from E and G; 0.292 fitted to longitudinal dispersion
+  properties_needed: []
+  in_repo: false
+- part: set II
+  material: tool steel (trade name Stentor), hot rolled and annealed
+  properties_given:
+    E: 211.3 GPa (Table 4)
+    G: 82.21 GPa
+    rho: 7.812 to 7.819 g/cm3 per bar (Table 2)
+    nu: 0.285 from E and G; 0.292 fitted to longitudinal dispersion
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: whole surface
+  type: free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.148
+fitted_by_authors:
+- 'the empirical correction factors T are fitted to these frequencies: do not use them as a prediction'
+- E comes from longitudinal, not bending, resonance
+targets:
+- quantity: first bending frequency, round bars
+  definition: rows [bar, density g/cm3, frequency]
+  unit: Hz
+  basis: measured
+  conditions: room temperature, value not stated
+  locator: Tables 1 and 2
+  compute_at: withheld
+- quantity: first bending frequency, square and rectangular bars
+  definition: rows [bar and bending direction, density g/cm3, frequency]; edgewise bends in the width direction
+  unit: Hz
+  basis: measured
+  conditions: as above
+  locator: Tables 1 and 2
+  compute_at: withheld
+missing:
+- input: Poisson ratio
+  assumption: 0.285
+  range: 0.269 to 0.292
+- input: elastic anisotropy from cold drawing (set I)
+  assumption: isotropic
+  range: N/A

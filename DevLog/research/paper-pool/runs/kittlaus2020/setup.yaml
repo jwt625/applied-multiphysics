@@ -1,0 +1,77 @@
+schema: amp-repro/0
+id: kittlaus2020-aln-soi-saw
+title: Surface acoustic waves of a transducer on aluminium nitride over silicon-on-insulator
+citation: 'E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (2020); read as arXiv 2004.01270 with its supplement'
+doi: 10.1038/s41566-020-00711-9
+blind: DevLog/research/paper-pool/runs/blind/kittlaus2020-aln-soi-saw-transducer.yaml
+model: sims/aln-on-soi-surface-waves.yaml
+study: short
+params: {p: 750}
+mesh: {levels: [1, 0.5, 0.25], use: 0.5, limit_pct: 0.1}
+hook:
+  file: hook.ts
+  gap: 'The command cannot solve a model with grounded and with floating electrodes, pair the modes of the two solves, and rank them by coupling; its mode rules return one mode, not the N best sorted by frequency.'
+targets:
+  - {id: p1500_1, label: 'Resonance 1 of 2, pitch 1500 nm', unit: GHz, params: {p: 1500}, extract: {kind: hook}, key: {target: 0, at: 1500, column: 1}, limit: {rel: 0.04}}
+  - {id: p1500_2, label: 'Resonance 2 of 2, pitch 1500 nm', unit: GHz, params: {p: 1500}, extract: {kind: hook}, key: {target: 0, at: 1500, column: 2}, limit: {rel: 0.04}}
+  - {id: p1250_1, label: 'Resonance 1 of 2, pitch 1250 nm', unit: GHz, params: {p: 1250}, extract: {kind: hook}, key: {target: 0, at: 1250, column: 1}, limit: {rel: 0.04}}
+  - {id: p1250_2, label: 'Resonance 2 of 2, pitch 1250 nm', unit: GHz, params: {p: 1250}, extract: {kind: hook}, key: {target: 0, at: 1250, column: 2}, limit: {rel: 0.04}}
+  - {id: p1000_1, label: 'Resonance 1 of 3, pitch 1000 nm', unit: GHz, params: {p: 1000}, extract: {kind: hook}, key: {target: 0, at: 1000, column: 1}, limit: {rel: 0.04}}
+  - {id: p1000_2, label: 'Resonance 2 of 3, pitch 1000 nm', unit: GHz, params: {p: 1000}, extract: {kind: hook}, key: {target: 0, at: 1000, column: 2}, limit: {rel: 0.04}}
+  - {id: p1000_3, label: 'Resonance 3 of 3, pitch 1000 nm', unit: GHz, params: {p: 1000}, extract: {kind: hook}, key: {target: 0, at: 1000, column: 3}, limit: {rel: 0.04}}
+  - {id: p900_1, label: 'Resonance 1 of 2, pitch 900 nm', unit: GHz, params: {p: 900}, extract: {kind: hook}, key: {target: 0, at: 900, column: 1}, limit: {rel: 0.04}}
+  - {id: p900_2, label: 'Resonance 2 of 2, pitch 900 nm', unit: GHz, params: {p: 900}, extract: {kind: hook}, key: {target: 0, at: 900, column: 2}, limit: {rel: 0.04}}
+  - {id: p750_1, label: 'Resonance 1 of 3, pitch 750 nm', unit: GHz, params: {p: 750}, extract: {kind: hook}, key: {target: 0, at: 750, column: 1}, limit: {rel: 0.04}}
+  - {id: p750_2, label: 'Resonance 2 of 3, pitch 750 nm', unit: GHz, params: {p: 750}, extract: {kind: hook}, key: {target: 0, at: 750, column: 2}, limit: {rel: 0.04}}
+  - {id: p750_3, label: 'Resonance 3 of 3, pitch 750 nm', unit: GHz, params: {p: 750}, extract: {kind: hook}, key: {target: 0, at: 750, column: 3}, limit: {rel: 0.04}}
+  - {id: p500_1, label: 'Resonance 1 of 3, pitch 500 nm', unit: GHz, params: {p: 500}, extract: {kind: hook}, key: {target: 0, at: 500, column: 1}, limit: {rel: 0.04}}
+  - {id: p500_2, label: 'Resonance 2 of 3, pitch 500 nm', unit: GHz, params: {p: 500}, extract: {kind: hook}, key: {target: 0, at: 500, column: 2}, limit: {rel: 0.04}}
+  - {id: p500_3, label: 'Resonance 3 of 3, pitch 500 nm', unit: GHz, params: {p: 500}, extract: {kind: hook}, key: {target: 0, at: 500, column: 3}, limit: {rel: 0.04}}
+  - {id: k2, label: 'Coupling K2 of the strongest mode, pitch 750 nm', unit: '%', params: {p: 750}, extract: {kind: hook}, key: {target: 2}, limit: {rel: 0.4}, gated: false}
+known:
+  - id: Rayleigh wave on a uniform isotropic half-space (all layers oxide, no fingers)
+    unit: GHz
+    set:
+      physics.solid.select: ['dom:aln', 'dom:ox', 'dom:si', 'dom:box', 'dom:sub']
+      physics.solid.bcs.side_l.select: ['bnd:aln.left', 'bnd:ox.left', 'bnd:si.left', 'bnd:box.left', 'bnd:sub.left']
+      physics.solid.bcs.side_r.select: ['bnd:aln.right', 'bnd:ox.right', 'bnd:si.right', 'bnd:box.right', 'bnd:sub.right']
+      materials.AlN.override: {rho: {value: 2200, unit: kg/m^3}, E: E_ox, nu: 0.16, eps_r: 3.9}
+      materials.Si.override: {rho: {value: 2200, unit: kg/m^3}, E: E_ox, nu: 0.16, eps_r: 3.9}
+    mode: {rule: {kind: pattern, pattern: {y: 'cos(pi*x/p)*exp(pi*y/p)'}}}
+    extract: {kind: mode}
+    exact: 0.9040031517474528*sqrt(E_ox/(2*(1 + 0.16))/2200[kg/m^3])/(2*p)
+    limit: {rel: 0.0005}
+  - id: thickness vibration of the aluminium nitride alone, full electrodes, upper one floating
+    unit: GHz
+    study: open
+    set:
+      physics.solid.select: ['dom:aln']
+      physics.solid.bcs: [{id: side_l, type: roller, select: ['bnd:aln.left']}, {id: side_r, type: roller, select: ['bnd:aln.right']}]
+      physics.eo.select: ['dom:aln']
+      physics.eo.bcs: [{id: zero, type: ground, select: ['bnd:aln.bottom']}, {id: float, type: terminal, select: ['bnd:aln.top']}]
+      studies.open.settings.shift: 9 GHz
+    mode: {rule: {kind: pattern, pattern: {y: 'sin(pi*(y + t_aln/2)/t_aln)'}}}
+    extract: {kind: mode}
+    exact: sqrt((395e9[Pa] + (1.55[C/m^2])^2/(10.73*8.8541878128e-12[F/m]))/3260[kg/m^3])/(2*t_aln)
+    limit: {rel: 0.0005}
+vary:
+  targets: [p1500_1, p1500_2, p1250_1, p1250_2, p1000_1, p1000_2, p1000_3, p900_1, p900_2, p750_1, p750_2, p750_3, p500_1, p500_2, p500_3, k2]
+  level: 0.5
+  changes:
+    - id: silicon <100> along the wave
+      set: {materials.Si.override.C.components.C11: 165.64, materials.Si.override.C.components.C12: 63.94}
+    - id: aluminium nitride 5 % softer
+      set: {materials.AlN.override.C.components: {C11: 327.75, C12: 118.75, C13: 114, C33: 375.25, C44: 112.1}}
+    - id: aluminium nitride 5 % stiffer
+      set: {materials.AlN.override.C.components: {C11: 362.25, C12: 131.25, C13: 126, C33: 414.75, C44: 123.9}}
+    - {param: E_ox, values: [69.35, 76.65]}
+    - {param: n_deep, values: [7]}
+simple_formula: none asked for by the blind file; no one-line formula gives the set of guided waves of a five-layer stack
+assumptions:
+  - 'Remembered before any solve: no measured value of this paper is remembered, only that it works in the low GHz range.'
+  - 'Mode rule, applied before the key is open: grounded fingers; phase speed 2 x pitch x f below sqrt(C44/density) of silicon, 5843 m/s; at least half of the kinetic energy above the wafer; rank by K2 = (fo^2 - fs^2)/fo^2; keep as many as there are measured dips; sort by frequency. A missing mode is entered as 0 GHz and fails.'
+  - 'The open mode that belongs to a grounded one is the one of most similar shape (largest mass-weighted overlap). The value from pairing by number is written to details/ as a check.'
+  - 'No mode may be missed: the forty lowest modes are asked for, the highest must lie 5 % above the speed limit, and the eigenvalue count of the solver must confirm the list, else the run stops. The solver skips this count on the finest mesh of the large pitches; that mesh is used for the convergence check only, not for results.'
+  - 'Floating fingers: one finger is the zero of the potential, the other carries no net charge. With no other electrode both are then free of charge.'
+  - 'Aluminium nitride constants of Tsubouchi 1985, a film of another laboratory, with e15 negative as printed. Silicon <110> along the wave. Oxide 73 GPa, 0.16, 2200 kg/m3 for the deposited and the buried layer. No electric field in the air.'
+  - 'Key layout assumed: one row per pitch with the pitch first and the dips in ascending order after it.'

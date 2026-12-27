@@ -1,0 +1,122 @@
+id: goppl2008-finger-capacitor-q
+engine:
+  readiness: now
+  missing:
+  - circuit post-processing is done outside the solver
+  closest_sim: sims/two-spheres.yaml
+  note: 3D electrostatics with two terminals and ground gives the coupling capacitance; loaded quality factor from the authors' closed-form circuit, Eqs. 14 to 21.
+    By code reading, not run; a 200 nm film or sheet electrodes on a 550 nm oxide makes a demanding 3D mesh under 2 GB.
+paper:
+  citation: M. Goppl et al., Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008); read as arXiv:0807.4094v1
+  doi: 10.1063/1.3010859
+  access: open
+  licence: unknown (no licence statement on the arXiv copy)
+  pdf: local
+  pages_read: all text (8 pp.); p.2 and p.3 as images
+physics:
+- electrostatics
+couplings:
+- capacitance -> circuit quality factor
+dimension: 3D
+study: parametric (1 to 8 finger pairs)
+geometry:
+- name: finger length
+  value: 100
+  unit: um
+  kind: designed
+  locator: Sec. II, p.2
+- name: finger width
+  value: 3.3
+  unit: um
+  kind: designed
+  locator: Sec. II, p.2
+- name: finger separation
+  value: 3.3
+  unit: um
+  kind: designed
+  locator: Sec. II, p.2
+- name: line, oxide, metal and substrate
+  value: as in goppl2008-cpw-resonator-frequency
+  unit: null
+  kind: designed
+  locator: Sec. II
+- name: resonator length, devices A to L
+  value: 28.449
+  unit: mm
+  kind: designed
+  locator: Table I with Table II device I, p.3
+- name: distance from fingers to ground plane, and tapers
+  value: N/A
+  unit: um
+  kind: figure_read
+  locator: only in the photographs of Fig. 2, p.2 (devices D, E, H), 100 um scale bar
+materials:
+- part: substrate
+  material: silicon
+  properties_given:
+    eps_r: 11.6, p.3
+  properties_needed: []
+  in_repo: true
+- part: oxide
+  material: thermal SiO2
+  properties_given:
+    eps_r: 3.78, p.3
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: resonator side of the capacitor
+  type: terminal
+  value: 1
+  unit: V
+  source: assumed
+  locator: linear problem
+- where: feed line side
+  type: terminal
+  value: 0
+  unit: V
+  source: assumed
+  locator: linear problem
+- where: ground planes
+  type: ground
+  value: 0
+  unit: V
+  source: paper
+  locator: Fig. 1(a), p.2
+- where: feed line (circuit)
+  type: load resistance
+  value: 50
+  unit: ohm
+  source: paper
+  locator: Sec. IV, p.5
+fitted_by_authors:
+- the authors adjusted the resonator length to match the frequencies (amount withheld), so frequency shifts of the finger devices are not targets
+- internal quality factor 2.3e5 from the weakly coupled devices; it matters below 1 % to 4 % for 2 to 8 pairs
+targets:
+- quantity: loaded quality factor
+  definition: f0 over full width at half maximum
+  unit: finger pairs, 1
+  basis: measured
+  conditions: 20 mK, equal couplers at both ends; other devices in Table II
+  locator: Table II, p.3
+  compute_at:
+  - 8
+  - 6
+  - 4
+  - 2
+- quantity: coupling capacitance
+  definition: authors' finite-element values, 8, 4 and 1 pairs
+  unit: fF
+  basis: paper_sim
+  conditions: null
+  locator: Table II, p.3
+  compute_at: withheld
+missing:
+- input: ground distance and taper at the fingers
+  assumption: 0.66 x the width of the finger block, no taper
+  range: +/-30 %
+- input: end gap between finger tip and opposite pad
+  assumption: 3.3 um, as the separation
+  range: 2 to 5 um
+coordinator:
+- '2026-12-26: distance from finger block to ground plane fixed before the run as 0.66 x the width of the finger block (inferred by the independent reader from two photographs); range +/-30 %'
+- '2026-12-26: end gap between finger tip and opposite pad 3.3 um, assumed; range 2 to 5 um'

@@ -1,0 +1,102 @@
+{
+ "finished_at": "2026-12-26T14:44:04-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 20.9,
+ "peak_mb": 1071,
+ "hook_used": [
+  "extract position"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'device' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'span': min dihedral angle 2.05 deg (below 5 deg) in a cell 2.24 um wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "materials.gas_air (materials/air): library values at T = 379.575 K (material temperature)",
+  "linear solver (study setting 'auto'; auto: direct factor 2.33e+3 flop/DOF < 3e+5): direct (Cholesky), 1308 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.21e+5 flop/DOF < 3e+5): direct (Cholesky), 8547 DOF",
+  "mesh warning: flat tetrahedra in layer 'span': min dihedral angle 1.18 deg (below 5 deg) in a cell 1.75 um wide and 25 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.33e+4 flop/DOF < 3e+5): direct (Cholesky), 3014 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 5.18e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 183-183, max relative residual 8.45e-11, 23237 DOF",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.18e+5 flop/DOF < 3e+5): direct (Cholesky), 20564 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 2173 MiB > 1024 MiB): amg-pcg, rtol 1e-10, 1 solve(s), iterations 321-321, max relative residual 9.73e-11, 183275 DOF"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "heat_ratio",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    1308,
+    3014,
+    20564
+   ],
+   "values": [
+    6.690327840061789,
+    6.7055525031136805,
+    6.641098146983951
+   ],
+   "last_change_pct": -0.9612087311194784,
+   "order": null,
+   "extrapolated": null,
+   "pass": false
+  },
+  {
+   "id": "peak",
+   "unit": "degC",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    1308,
+    3014,
+    20564
+   ],
+   "values": [
+    226.52976528194836,
+    227.42795859206313,
+    227.49175028488634
+   ],
+   "last_change_pct": 0.028049186748235755,
+   "order": 3.81558550818475,
+   "extrapolated": 227.49662728894398,
+   "pass": true
+  },
+  {
+   "id": "position",
+   "unit": "um",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    1308,
+    3014,
+    20564
+   ],
+   "values": [
+    193.58561474314644,
+    193.88363580162797,
+    197.83409851979587
+   ],
+   "last_change_pct": 2.0375431386121745,
+   "order": 3.728535464477335,
+   "extrapolated": 198.15643661317458,
+   "pass": false
+  }
+ ]
+}

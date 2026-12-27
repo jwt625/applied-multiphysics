@@ -1,0 +1,196 @@
+id: didier2026-midir-ln-on-sapphire
+engine:
+  readiness: now
+  missing:
+  - 'blocked by sapphire n at 4 um: the repository entry has no refractive index'
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper:
+  citation: P. Didier et al., Thin film lithium niobate on sapphire for integrated mid-infrared modulator, Nat. Commun. 17, 3050 (2026)
+  doi: 10.1038/s41467-026-69880-5
+  access: open
+  licence: CC-BY-4.0
+  pdf: local
+  pages_read: eo-modulator-atlas copy; p.1-7; p.3-5 viewed
+physics:
+- electrostatics
+- em-modes
+couplings:
+- electrostatics -> electro-optic (Pockels) -> optical mode
+dimension: 2D
+study: parametric (gap 10-15.6 um; wavelength 3.95-4.5 um; film thickness)
+geometry:
+- name: film thickness, thick platform
+  value: 1.5
+  unit: um
+  kind: designed
+  locator: p.7
+- name: etch depth, thick platform
+  value: 0.92
+  unit: um
+  kind: designed
+  locator: p.7; the fabrication text on the same page says about 1 um
+- name: rib top width, thick platform
+  value: 2.5
+  unit: um
+  kind: designed
+  locator: p.7
+- name: film thickness, thin platform
+  value: 0.9
+  unit: um
+  kind: designed
+  locator: p.7
+- name: etch depth, thin platform
+  value: 0.4
+  unit: um
+  kind: designed
+  locator: p.7
+- name: rib top width, thin platform
+  value: 4
+  unit: um
+  kind: designed
+  locator: p.7
+- name: sidewall angle
+  value: 65
+  unit: deg
+  kind: measured
+  locator: p.2, Fig. 1c; printed as approximate
+- name: gold electrode thickness
+  value: 900
+  unit: nm
+  kind: designed
+  locator: p.7
+- name: gaps, thick platform
+  value:
+  - 10
+  - 10.5
+  - 11
+  - 12
+  unit: um
+  kind: designed
+  locator: p.3 (range 10-12), Fig. 3c
+- name: gaps, thin platform
+  value:
+  - 13.2
+  - 15.6
+  unit: um
+  kind: designed
+  locator: p.3
+- name: electrode length of the 10.5 um device
+  value: 8
+  unit: mm
+  kind: designed
+  locator: p.3
+- name: top cladding
+  value: air
+  unit: null
+  kind: figure_read
+  locator: Fig. 1b
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given:
+    r33: up to 33 pm/V at 1300 nm quoted, p.2
+  properties_needed:
+  - n_o, n_e at the wavelength
+  - eps_r tensor (clamped or unclamped, by drive frequency)
+  - r_eo r33, r13, r51, r22 (clamped or unclamped)
+  in_repo: true
+- part: substrate
+  material: sapphire
+  properties_given: {}
+  properties_needed:
+  - n at 3.95-4.5 um
+  - eps_r tensor and wafer orientation
+  in_repo: false
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed:
+  - ideal conductor; complex n at 4 um only for the loss curve
+  in_repo: true
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under a single-ended
+  drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra factor 2'
+boundary_conditions:
+- where: signal electrode boundary
+  type: terminal
+  value: 1
+  unit: V
+  source: assumed
+  locator: linear problem; paper drive is 100 kHz triangle, p.3
+- where: both ground electrodes
+  type: ground
+  value: 0
+  unit: V
+  source: paper
+  locator: p.3
+- where: outer box
+  type: zero-charge
+  value: 0
+  unit: C/m^2
+  source: assumed
+  locator: far truncation
+- where: optical window
+  type: PEC walls around one arm, metal absent or as conductor
+  value: null
+  unit: '1'
+  source: assumed
+  locator: as in sims/tfln-mzm-pushpull.yaml
+fitted_by_authors:
+- none stated for VpiL
+targets:
+- quantity: VpiL of the described device
+  definition: Vpi times the 0.8 cm electrode length
+  unit: V cm
+  basis: measured
+  conditions: film 1.5 um, gap 10.5 um, 4.0 um wavelength, TE0
+  locator: p.3 text, Fig. 3b
+  compute_at: gap 10.5 um
+- quantity: VpiL against gap, film 1.5 um
+  definition: same
+  unit: V cm
+  basis: measured
+  conditions: 4.0 um wavelength
+  locator: Fig. 3c bottom
+  compute_at: gaps 10, 10.5, 11, 12 um
+- quantity: VpiL against gap, film 0.9 um
+  definition: same
+  unit: V cm
+  basis: measured
+  conditions: 4.0 um wavelength
+  locator: p.3 text, Fig. 3c
+  compute_at: gaps 13.2, 15.6 um
+- quantity: VpiL against wavelength, gap 10.5 um
+  definition: same
+  unit: V cm
+  basis: measured
+  conditions: film 1.5 um
+  locator: Fig. 3d top
+  compute_at: wavelengths 3.95, 4.0, 4.3, 4.5 um
+- quantity: optical mode area
+  definition: as defined by the authors (definition not given)
+  unit: um^2
+  basis: paper_sim
+  conditions: 4.0 um
+  locator: p.2
+  compute_at: withheld
+missing:
+- input: signal and ground widths
+  assumption: 20 and 100 um (widths are in a supplement we do not hold)
+  range: 10-60 um
+- input: sapphire orientation
+  assumption: c-plane
+  range: c- or r-plane
+- input: rib offset in the gap
+  assumption: '0'
+  range: 0-1 um
+- input: etch depth, thick platform
+  assumption: 0.92 um
+  range: 0.92-1.0 um (both on p.7)
+- input: LN Pockels and permittivity set
+  assumption: '100 kHz drive, light near 4 um: clamped 3390 nm set and unclamped set as a bracket, no lead'
+  range: clamped 3390 nm r33 28 pm/V; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together
+- input: fabricated gap, film, etch depth and rib centring
+  assumption: design values
+  range: gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)
+coordinator:
+- '2026-12-26: measured voltage removed from a definition; evaluation points added'

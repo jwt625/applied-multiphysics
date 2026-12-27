@@ -1,0 +1,68 @@
+# Blind run of Koyaz 2026. Written before the first solve of the real case.
+schema: amp-repro/0
+id: koyaz2026
+title: Lithium niobate strip, wavelength of backward phase matching against width
+citation: Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)
+doi: null
+blind: DevLog/research/paper-pool/runs/blind/koyaz2026-ln-backward-phase-matching.yaml
+model: sims/ln-strip-backward-phase-matching.yaml
+study: modes
+hook:
+  file: hook.ts
+  gap: a study cannot search for the wavelength at which a condition on the mode index holds, with the material index taken at each wavelength
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.01, converge: [pump_1060, pump_1260, pump_1820, signal]}
+targets:
+  - {id: pump_1060, label: 'Pump wavelength, top width 1.06 um', unit: nm, params: {w_top: 1.06}, extract: {kind: hook}, key: {target: 0, at: 1.06}, limit: {abs: 12}}
+  - {id: te_1060, label: 'TE share of the mode, top width 1.06 um', unit: '1', params: {w_top: 1.06}, extract: {kind: hook}}
+  - {id: pump_1140, label: 'Pump wavelength, top width 1.14 um', unit: nm, params: {w_top: 1.14}, extract: {kind: hook}, key: {target: 0, at: 1.14}, limit: {abs: 12}}
+  - {id: te_1140, label: 'TE share of the mode, top width 1.14 um', unit: '1', params: {w_top: 1.14}, extract: {kind: hook}}
+  - {id: pump_1180, label: 'Pump wavelength, top width 1.18 um', unit: nm, params: {w_top: 1.18}, extract: {kind: hook}, key: {target: 0, at: 1.18}, limit: {abs: 12}}
+  - {id: te_1180, label: 'TE share of the mode, top width 1.18 um', unit: '1', params: {w_top: 1.18}, extract: {kind: hook}}
+  - {id: pump_1220, label: 'Pump wavelength, top width 1.22 um', unit: nm, params: {w_top: 1.22}, extract: {kind: hook}, key: {target: 0, at: 1.22}, limit: {abs: 12}}
+  - {id: te_1220, label: 'TE share of the mode, top width 1.22 um', unit: '1', params: {w_top: 1.22}, extract: {kind: hook}}
+  - {id: pump_1260, label: 'Pump wavelength, top width 1.26 um', unit: nm, params: {w_top: 1.26}, extract: {kind: hook}, key: {target: 0, at: 1.26}, limit: {abs: 12}}
+  - {id: te_1260, label: 'TE share of the mode, top width 1.26 um', unit: '1', params: {w_top: 1.26}, extract: {kind: hook}}
+  - {id: pump_1300, label: 'Pump wavelength, top width 1.3 um', unit: nm, params: {w_top: 1.3}, extract: {kind: hook}, key: {target: 0, at: 1.3}, limit: {abs: 12}}
+  - {id: te_1300, label: 'TE share of the mode, top width 1.3 um', unit: '1', params: {w_top: 1.3}, extract: {kind: hook}}
+  - {id: pump_1340, label: 'Pump wavelength, top width 1.34 um', unit: nm, params: {w_top: 1.34}, extract: {kind: hook}, key: {target: 0, at: 1.34}, limit: {abs: 12}}
+  - {id: te_1340, label: 'TE share of the mode, top width 1.34 um', unit: '1', params: {w_top: 1.34}, extract: {kind: hook}}
+  - {id: pump_1460, label: 'Pump wavelength, top width 1.46 um', unit: nm, params: {w_top: 1.46}, extract: {kind: hook}, key: {target: 0, at: 1.46}, limit: {abs: 12}}
+  - {id: te_1460, label: 'TE share of the mode, top width 1.46 um', unit: '1', params: {w_top: 1.46}, extract: {kind: hook}}
+  - {id: pump_1620, label: 'Pump wavelength, top width 1.62 um', unit: nm, params: {w_top: 1.62}, extract: {kind: hook}, key: {target: 0, at: 1.62}, limit: {abs: 12}}
+  - {id: te_1620, label: 'TE share of the mode, top width 1.62 um', unit: '1', params: {w_top: 1.62}, extract: {kind: hook}}
+  - {id: pump_1660, label: 'Pump wavelength, top width 1.66 um', unit: nm, params: {w_top: 1.66}, extract: {kind: hook}, key: {target: 0, at: 1.66}, limit: {abs: 12}}
+  - {id: te_1660, label: 'TE share of the mode, top width 1.66 um', unit: '1', params: {w_top: 1.66}, extract: {kind: hook}}
+  - {id: pump_1700, label: 'Pump wavelength, top width 1.7 um', unit: nm, params: {w_top: 1.7}, extract: {kind: hook}, key: {target: 0, at: 1.7}, limit: {abs: 12}}
+  - {id: te_1700, label: 'TE share of the mode, top width 1.7 um', unit: '1', params: {w_top: 1.7}, extract: {kind: hook}}
+  - {id: pump_1740, label: 'Pump wavelength, top width 1.74 um', unit: nm, params: {w_top: 1.74}, extract: {kind: hook}, key: {target: 0, at: 1.74}, limit: {abs: 12}}
+  - {id: te_1740, label: 'TE share of the mode, top width 1.74 um', unit: '1', params: {w_top: 1.74}, extract: {kind: hook}}
+  - {id: pump_1780, label: 'Pump wavelength, top width 1.78 um', unit: nm, params: {w_top: 1.78}, extract: {kind: hook}, key: {target: 0, at: 1.78}, limit: {abs: 12}}
+  - {id: te_1780, label: 'TE share of the mode, top width 1.78 um', unit: '1', params: {w_top: 1.78}, extract: {kind: hook}}
+  - {id: pump_1820, label: 'Pump wavelength, top width 1.82 um', unit: nm, params: {w_top: 1.82}, extract: {kind: hook}, key: {target: 0, at: 1.82}, limit: {abs: 12}}
+  - {id: te_1820, label: 'TE share of the mode, top width 1.82 um', unit: '1', params: {w_top: 1.82}, extract: {kind: hook}}
+  - {id: signal, label: 'Signal wavelength of the difference process, top width 1.26 um', unit: nm, params: {w_top: 1.26}, extract: {kind: hook}, key: {target: 1}, limit: {abs: 12}}
+  - {id: pump_change, label: 'Change of the pump wavelength from 1.06 to 1.82 um', unit: nm, extract: {kind: combine, expr: 'b - a', targets: {a: pump_1060, b: pump_1820}}}
+  - {id: signal_minus_pump, label: 'Signal minus pump wavelength, top width 1.26 um', unit: nm, extract: {kind: combine, expr: 's - p', targets: {s: signal, p: pump_1260}}}
+known:
+  # 0.8 um film that fills the window from side to side; exact values from runs/shared-optics/slab-check.ts
+  - {id: 'pump wavelength, very wide strip', unit: nm, params: &wide {Wx: 0.1, w_top: 0.2, cot_wall: 0}, set: &side {'physics.ewg.bcs.mirror.select': ['bnd:core.e3', 'bnd:win.left', 'bnd:core.e1']}, extract: {kind: hook}, exact: 1995.9965357648223, limit: {abs: 0.01}}
+  - {id: 'signal wavelength, very wide strip', unit: nm, params: *wide, set: *side, extract: {kind: hook}, exact: 2007.1809913824657, limit: {abs: 0.01}}
+vary:
+  targets: [pump_1060, pump_1260, pump_1820, signal]
+  level: 1
+  changes:
+    - {param: t_film, values: [795, 805]}
+    - {id: 5 % MgO-doped index, set: {materials.LN.override: {n: {symmetry: uniaxial, components: {perp: 'sqrt(1 + 2.4272*lambda0^2/(lambda0^2 - 0.01478[um^2]) + 1.4617*lambda0^2/(lambda0^2 - 0.05612[um^2]) + 9.6536*lambda0^2/(lambda0^2 - 371.216[um^2]))', par: 'sqrt(1 + 2.2454*lambda0^2/(lambda0^2 - 0.01242[um^2]) + 1.3005*lambda0^2/(lambda0^2 - 0.05313[um^2]) + 6.8972*lambda0^2/(lambda0^2 - 331.33[um^2]))'}}}}}
+    - {id: '20 C', set: {materials.LN.override: {n: {symmetry: uniaxial, components: {perp: 'sqrt(1 + 2.6734*lambda0^2/(lambda0^2 - 0.01764[um^2]) + 1.229*lambda0^2/(lambda0^2 - 0.05914[um^2]) + 12.614*lambda0^2/(lambda0^2 - 474.6[um^2])) + -1.000e-6', par: 'sqrt(1 + 2.9804*lambda0^2/(lambda0^2 - 0.02047[um^2]) + 0.5981*lambda0^2/(lambda0^2 - 0.0666[um^2]) + 8.9543*lambda0^2/(lambda0^2 - 416.08[um^2])) + -3.510e-5'}}}}}
+    - {id: '25 C', set: {materials.LN.override: {n: {symmetry: uniaxial, components: {perp: 'sqrt(1 + 2.6734*lambda0^2/(lambda0^2 - 0.01764[um^2]) + 1.229*lambda0^2/(lambda0^2 - 0.05914[um^2]) + 12.614*lambda0^2/(lambda0^2 - 474.6[um^2])) + 4.000e-6', par: 'sqrt(1 + 2.9804*lambda0^2/(lambda0^2 - 0.02047[um^2]) + 0.5981*lambda0^2/(lambda0^2 - 0.0666[um^2]) + 8.9543*lambda0^2/(lambda0^2 - 416.08[um^2])) + 1.404e-4'}}}}}
+    - {id: '45 C', set: {materials.LN.override: {n: {symmetry: uniaxial, components: {perp: 'sqrt(1 + 2.6734*lambda0^2/(lambda0^2 - 0.01764[um^2]) + 1.229*lambda0^2/(lambda0^2 - 0.05914[um^2]) + 12.614*lambda0^2/(lambda0^2 - 474.6[um^2])) + 2.400e-5', par: 'sqrt(1 + 2.9804*lambda0^2/(lambda0^2 - 0.02047[um^2]) + 0.5981*lambda0^2/(lambda0^2 - 0.0666[um^2]) + 8.9543*lambda0^2/(lambda0^2 - 416.08[um^2])) + 8.424e-4'}}}}}
+    - {id: window 1 um smaller on each side, params: {Wx: 2.5, Wt: 1.5, Wb: 1.5}}
+simple_formula: Effective-index method with the width at mid-height (slab of the film, then slab of the width), solved for the matching wavelength.
+assumptions:
+  - Undoped (congruent) film, library index fit, which holds at 21 C; the blind file asks for 25 C, a shift of 4 K that is run as a change and not in the main run.
+  - Film 800 nm, top width as listed, walls 75 degrees, oxide on all sides with the index of bulk silica.
+  - 'Mode: highest index with a TE share of at least 0.5, on the half with a mirror plane that the fundamental TE mode has. Not followed by overlap from width to width; the TE share is reported at every width.'
+  - 'Limits that the report cannot grade by itself, fixed here: change from 1.06 to 1.82 um within 4 nm of the measured change; signal minus pump within 1.5 nm of the measured difference.'
+  - 'Index change with temperature at 1 um: 3.51e-5 per K along the optic axis and 0.10e-5 across, interpolated in 1/wavelength^2 between the two library fits at 632 and 1523 nm (estimate).'
+  - 'MgO-doped fit: Zelmon 1997, coefficients from materials/observations/optical-linbo3.csv, read by a text search of the repo.'
+  - No published value of this paper was known to the runner.

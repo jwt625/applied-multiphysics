@@ -1,0 +1,154 @@
+{
+ "finished_at": "2026-12-26T14:40:17-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 20,
+ "solve_seconds": 43,
+ "peak_mb": 950,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "shear_stiffness": 1443.0710231782784,
+  "opening_stiffness": 77.46684334995801,
+  "load1": 6.749838591245938,
+  "load2": 0.9398253399990844
+ },
+ "rows": [
+  {
+   "change": "a = 11.5",
+   "target": "shear_stiffness",
+   "unit": "N/mm",
+   "value": 1572.5046222060066,
+   "change_pct": 8.969315920616182,
+   "clear": true
+  },
+  {
+   "change": "a = 11.5",
+   "target": "opening_stiffness",
+   "unit": "N/mm",
+   "value": 87.26321394423779,
+   "change_pct": 12.645888448073816,
+   "clear": true
+  },
+  {
+   "change": "a = 11.5",
+   "target": "load1",
+   "unit": "N",
+   "value": 7.1655384736594625,
+   "change_pct": 6.158664044984086,
+   "clear": true
+  },
+  {
+   "change": "a = 11.5",
+   "target": "load2",
+   "unit": "N",
+   "value": 0.620797427841625,
+   "change_pct": -33.9454469441918,
+   "clear": true
+  },
+  {
+   "change": "a = 12.5",
+   "target": "shear_stiffness",
+   "unit": "N/mm",
+   "value": 1329.2804679288906,
+   "change_pct": -7.885305256755193,
+   "clear": true
+  },
+  {
+   "change": "a = 12.5",
+   "target": "opening_stiffness",
+   "unit": "N/mm",
+   "value": 69.08365742163072,
+   "change_pct": -10.82164390054734,
+   "clear": true
+  },
+  {
+   "change": "a = 12.5",
+   "target": "load1",
+   "unit": "N",
+   "value": 6.38457305813639,
+   "change_pct": -5.411470632546256,
+   "clear": true
+  },
+  {
+   "change": "a = 12.5",
+   "target": "load2",
+   "unit": "N",
+   "value": 1.2032987515140843,
+   "change_pct": 28.03429534207458,
+   "clear": true
+  },
+  {
+   "change": "E_si = 169",
+   "target": "shear_stiffness",
+   "unit": "N/mm",
+   "value": 1838.2122685225193,
+   "change_pct": 27.381967969529697,
+   "clear": true
+  },
+  {
+   "change": "E_si = 169",
+   "target": "opening_stiffness",
+   "unit": "N/mm",
+   "value": 99.84611248066786,
+   "change_pct": 28.888835743068864,
+   "clear": true
+  },
+  {
+   "change": "E_si = 169",
+   "target": "load1",
+   "unit": "N",
+   "value": 8.721888438153773,
+   "change_pct": 29.216251918459847,
+   "clear": true
+  },
+  {
+   "change": "E_si = 169",
+   "target": "load2",
+   "unit": "N",
+   "value": 1.2334300021036801,
+   "change_pct": 31.240343243445846,
+   "clear": true
+  },
+  {
+   "change": "slot = 0.002",
+   "target": "shear_stiffness",
+   "unit": "N/mm",
+   "value": 1442.6014392515608,
+   "change_pct": -0.03254059704445034,
+   "clear": true
+  },
+  {
+   "change": "slot = 0.002",
+   "target": "opening_stiffness",
+   "unit": "N/mm",
+   "value": 77.46877397722575,
+   "change_pct": 0.002492198189907313,
+   "clear": true
+  },
+  {
+   "change": "slot = 0.002",
+   "target": "load1",
+   "unit": "N",
+   "value": 6.749724573037012,
+   "change_pct": -0.001689199043575229,
+   "clear": true
+  },
+  {
+   "change": "slot = 0.002",
+   "target": "load2",
+   "unit": "N",
+   "value": 0.9395665247450784,
+   "change_pct": -0.02753865457663096,
+   "clear": true
+  }
+ ]
+}

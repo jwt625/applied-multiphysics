@@ -1,0 +1,86 @@
+case,layers,reference_um,value_um,error_pct,verdict
+baseline 5 mm mesh,1,88,117.00,33.0,pass
+baseline 5 mm mesh,2,238,308.89,29.8,pass
+baseline 5 mm mesh,3,566.4,488.61,-13.7,not gated
+baseline 5 mm mesh,4,638,656.60,2.9,pass
+baseline 5 mm mesh,5,773.6,813.32,5.1,pass
+plate formula,1,88,116.99,32.9,pass
+plate formula,2,238,308.88,29.8,pass
+plate formula,3,566.4,488.62,-13.7,not gated
+plate formula,4,638,656.64,2.9,pass
+plate formula,5,773.6,813.41,5.1,pass
+Stoney formula,1,88,116.61,32.5,pass
+Stoney formula,2,238,317.29,33.3,pass
+Stoney formula,3,566.4,517.98,-8.5,not gated
+Stoney formula,4,638,718.66,12.6,pass
+Stoney formula,5,773.6,919.35,18.8,pass
+plate formula with large deflection,1,88,116.91,32.9,pass
+plate formula with large deflection,2,238,307.53,29.2,pass
+plate formula with large deflection,3,566.4,483.52,-14.6,not gated
+plate formula with large deflection,4,638,644.91,1.1,pass
+plate formula with large deflection,5,773.6,792.33,2.4,pass
+dielectric 12 um,1,88,93.55,6.3,pass
+dielectric 12 um,2,238,263.19,10.6,pass
+dielectric 12 um,3,566.4,422.01,-25.5,not gated
+dielectric 12 um,4,638,570.53,-10.6,pass
+dielectric 12 um,5,773.6,709.27,-8.3,pass
+dielectric 9 um,1,88,70.12,-20.3,pass
+dielectric 9 um,2,238,217.52,-8.6,pass
+dielectric 9 um,3,566.4,355.39,-37.3,not gated
+dielectric 9 um,4,638,484.31,-24.1,pass
+dielectric 9 um,5,773.6,604.80,-21.8,pass
+copper 6 um,1,88,117.01,33.0,pass
+copper 6 um,2,238,298.66,25.5,pass
+copper 6 um,3,566.4,470.54,-16.9,not gated
+copper 6 um,4,638,632.82,-0.8,pass
+copper 6 um,5,773.6,785.74,1.6,pass
+copper 5 um,1,88,117.01,33.0,pass
+copper 5 um,2,238,288.29,21.1,pass
+copper 5 um,3,566.4,452.00,-20.2,not gated
+copper 5 um,4,638,608.15,-4.7,pass
+copper 5 um,5,773.6,756.76,-2.2,pass
+dielectric 9 um and copper 5 um,1,88,70.12,-20.3,pass
+dielectric 9 um and copper 5 um,2,238,196.11,-17.6,pass
+dielectric 9 um and copper 5 um,3,566.4,316.41,-44.1,not gated
+dielectric 9 um and copper 5 um,4,638,431.18,-32.4,pass
+dielectric 9 um and copper 5 um,5,773.6,540.60,-30.1,pass
+copper coverage 0.8,1,88,117.01,33.0,pass
+copper coverage 0.8,2,238,294.85,23.9,pass
+copper coverage 0.8,3,566.4,464.12,-18.1,not gated
+copper coverage 0.8,4,638,624.80,-2.1,pass
+copper coverage 0.8,5,773.6,776.93,0.4,pass
+copper coverage 0.6,1,88,117.01,33.0,pass
+copper coverage 0.6,2,238,280.54,17.9,pass
+copper coverage 0.6,3,566.4,438.72,-22.5,not gated
+copper coverage 0.6,4,638,591.25,-7.3,pass
+copper coverage 0.6,5,773.6,737.91,-4.6,pass
+dielectric stress-free 165 C,1,88,93.54,6.3,pass
+dielectric stress-free 165 C,2,238,262.92,10.5,pass
+dielectric stress-free 165 C,3,566.4,421.05,-25.7,not gated
+dielectric stress-free 165 C,4,638,568.34,-10.9,pass
+dielectric stress-free 165 C,5,773.6,705.23,-8.8,pass
+dielectric stress-free 150 C,1,88,70.08,-20.4,pass
+dielectric stress-free 150 C,2,238,216.92,-8.9,pass
+dielectric stress-free 150 C,3,566.4,353.43,-37.6,not gated
+dielectric stress-free 150 C,4,638,479.99,-24.8,pass
+dielectric stress-free 150 C,5,773.6,597.04,-22.8,pass
+copper stress 172 MPa at room temperature,1,88,117.01,33.0,pass
+copper stress 172 MPa at room temperature,2,238,374.04,57.2,miss
+copper stress 172 MPa at room temperature,3,566.4,614.05,8.4,not gated
+copper stress 172 MPa at room temperature,4,638,837.66,31.3,pass
+copper stress 172 MPa at room temperature,5,773.6,1045.52,35.1,miss
+room 20 C,1,88,119.81,36.1,miss
+room 20 C,2,238,324.13,36.2,miss
+room 20 C,3,566.4,515.38,-9.0,not gated
+room 20 C,4,638,694.04,8.8,pass
+room 20 C,5,773.6,860.59,11.2,pass
+room 27 C,1,88,115.89,31.7,pass
+room 27 C,2,238,302.83,27.2,pass
+room 27 C,3,566.4,477.98,-15.6,not gated
+room 27 C,4,638,641.74,0.6,pass
+room 27 C,5,773.6,794.56,2.7,pass
+plane-strain formula over the half diagonal vs authors model,1,146.36,142.81,-2.4,within 10 %
+plane-strain formula over the half diagonal vs authors model,2,393.82,378.10,-4.0,within 10 %
+plane-strain formula over the half diagonal vs authors model,3,626.84,599.74,-4.3,within 10 %
+plane-strain formula over the half diagonal vs authors model,4,845.72,808.03,-4.5,within 10 %
+plane-strain formula over the half diagonal vs authors model,5,1050.9,1003.37,-4.5,within 10 %

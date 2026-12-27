@@ -1,0 +1,47 @@
+{
+ "finished_at": "2026-12-26T14:35:25-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 4.5,
+ "peak_mb": 780,
+ "hook_used": [],
+ "notes": [
+  "mesh: layer stack 'chip' (1 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.20e+5 flop/DOF < 3e+5): direct (Cholesky), 114375 DOF"
+ ],
+ "level": 0.5,
+ "values": {
+  "spot1": {
+   "value": 2.246636374834111
+  },
+  "spot2": {
+   "value": 2.281562664022772
+  },
+  "spot3": {
+   "value": 2.2410879822040215
+  },
+  "spot4": {
+   "value": 2.2016926460195236
+  },
+  "gap1": {
+   "value": 0.8861094716794469
+  },
+  "gap2": {
+   "value": 0.7597271062751929
+  },
+  "gap3": {
+   "value": 0.7384608715137233
+  },
+  "spot_mean": {
+   "value": 2.242744916770107
+  }
+ },
+ "residual_max": null
+}

@@ -1,0 +1,138 @@
+{
+ "finished_at": "2026-12-26T14:34:18-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 53.8,
+ "peak_mb": 1121,
+ "hook_used": [
+  "extract f_zero",
+  "extract n_2000",
+  "extract n_2100",
+  "extract n_2200",
+  "extract n_2300",
+  "extract n_2400",
+  "extract n_2500",
+  "extract n_2600",
+  "extract n_2700",
+  "extract n_2800",
+  "extract n_2900",
+  "extract n_3000",
+  "extract k_2000",
+  "extract k_2100",
+  "extract k_2200",
+  "extract k_2300",
+  "extract k_2400",
+  "extract k_2500",
+  "extract k_2600",
+  "extract k_2700",
+  "extract k_2800",
+  "extract k_2900",
+  "extract k_3000",
+  "extract power"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "f_zero",
+   "unit": "Hz",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    12941,
+    49219,
+    191783
+   ],
+   "values": [
+    2800,
+    2800,
+    2801.4329339080286
+   ],
+   "last_change_pct": 0.05117621100101388,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "n_2000",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    12941,
+    49219,
+    191783
+   ],
+   "values": [
+    -1.893660095043955,
+    -1.8894009464477033,
+    -1.8877089605593693
+   ],
+   "last_change_pct": -0.08955144706130902,
+   "order": 1.3318475285507765,
+   "extrapolated": -1.8865937931266652,
+   "pass": true
+  },
+  {
+   "id": "n_2100",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    12941,
+    49219,
+    191783
+   ],
+   "values": [
+    -1.5793750438416276,
+    -1.5751068848793852,
+    -1.573411062777951
+   ],
+   "last_change_pct": -0.10766393809295005,
+   "order": 1.3316290752145066,
+   "extrapolated": -1.5722930861071935,
+   "pass": true
+  },
+  {
+   "id": "n_2200",
+   "unit": "1",
+   "levels": [
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    12941,
+    49219,
+    191783
+   ],
+   "values": [
+    -1.293610685675682,
+    -1.2893334359431865,
+    -1.2876337216579994
+   ],
+   "last_change_pct": -0.13182891545380215,
+   "order": 1.3313911874179654,
+   "extrapolated": -1.2865128724164163,
+   "pass": true
+  }
+ ]
+}

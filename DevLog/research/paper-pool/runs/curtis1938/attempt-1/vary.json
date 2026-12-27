@@ -1,0 +1,87 @@
+{
+ "finished_at": "2026-12-26T14:35:05-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 40.8,
+ "peak_mb": 1466,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "L_bridge": 103.31499211930763
+ },
+ "rows": [
+  {
+   "change": "Rb = 25*D",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.31302654019254,
+   "change_pct": -0.0019025110245651788,
+   "clear": true
+  },
+  {
+   "change": "Rb = 100*D",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.31523826215356,
+   "change_pct": 0.0002382450415616688,
+   "clear": true
+  },
+  {
+   "change": "d_w = 0.36",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.39716404095914,
+   "change_pct": 0.07953533167444071,
+   "clear": true
+  },
+  {
+   "change": "d_w = 0.9",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.27398878148885,
+   "change_pct": -0.03968769389386395,
+   "clear": true
+  },
+  {
+   "change": "D = 347.33617",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.12237985095395,
+   "change_pct": -0.18643206024857584,
+   "clear": true
+  },
+  {
+   "change": "D = 348.03153",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.50775842733479,
+   "change_pct": 0.18658115736440717,
+   "clear": true
+  },
+  {
+   "change": "p = 0.9989924",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.40428177288301,
+   "change_pct": 0.08642468217223698,
+   "clear": true
+  },
+  {
+   "change": "p = 1.0009924",
+   "target": "L_bridge",
+   "unit": "mH",
+   "value": 103.22585569647104,
+   "change_pct": -0.0862763680353873,
+   "clear": true
+  }
+ ]
+}

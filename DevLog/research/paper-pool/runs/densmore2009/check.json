@@ -1,0 +1,54 @@
+{
+ "checked_at": "2026-12-26T15:21:26-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/densmore2009/setup.yaml": "73f2b425df6b523e5bf314fd058d9225021e634bb7eac1058b195827d6f33100",
+  "DevLog/research/paper-pool/runs/blind/densmore2009-folded-spiral-switch.yaml": "65ab10904b28d45f0866edf7bc057f8f7d4dee0566ce8f57d5281b9b6ad810d6",
+  "sims/folded-spiral-heater-switch.yaml": "01874dbe27cb08e3b1e26fa76b7c29d42e4b000c35e9a23cf78de14b9f34ed12",
+  "sims/folded-spiral-heater-step.yaml": "600d3e2e1d4355e80144d8efe5e530b58838e0416615f3b2edce651a3d2462fd",
+  "DevLog/research/paper-pool/runs/shared-thermal/metal-wall-guide-warm.yaml": "b388dfc721f4bdcc37196ae6badd45a470ea0d54a5df4f5ea0d9c1606d754247",
+  "DevLog/research/paper-pool/runs/densmore2009/hook.ts": "0f73bd67d30efb63d2e7079a48b4ea29070fca6b2a0b1ff9e4284499b3c4f0a6"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "temperature below a strip on one uniform material (Fourier series)",
+   "unit": "K",
+   "exact": 1.1402351080888844,
+   "simulated": 1.1402347973616997,
+   "error_pct": -0.000027251150436224947,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "index change of a silicon guide with metal walls, 1 K warmer",
+   "unit": "1",
+   "exact": 0.00020034497406795637,
+   "simulated": 0.00020034497431442588,
+   "error_pct": 1.2302254770446552e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "rise time of an oxide slab on a sink (Fourier series)",
+   "unit": "us",
+   "exact": 8.29357032600695,
+   "simulated": 8.286534744207605,
+   "error_pct": -0.08483176150665406,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

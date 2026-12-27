@@ -1,0 +1,112 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:40:08-08:00",
+ "setup": "DevLog/research/paper-pool/runs/xu2008a/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/xu2008a/setup.yaml": "6683de1db45b438238d8d6d4ee1f15a81a3d39f3d7b64b29fd75a6508825a367",
+  "DevLog/research/paper-pool/runs/blind/xu2008a-si-ring-1p5um.yaml": "489f2980fe84711fbb498a1505700e4a02583b601412d72f4025e356b7ce8027",
+  "sims/si-ring-tight-bend.yaml": "445fb13de7e9d278301b0d05b1bf3c38e8dbdd5de9a0225f8ce55541066147d0",
+  "DevLog/research/paper-pool/runs/xu2008a/hook.ts": "54364fa0640a49e62d019eb84062d4c9fce71701173b7dc56378de28afccfb22",
+  "DevLog/research/paper-pool/runs/shared-optics/wavelength-root.ts": "db0854eca17fc96b2ec8032356d752463c422e32d66df0b2b2b979ad95e9525a",
+  "DevLog/research/paper-pool/runs/shared-optics/slab.ts": "1a041a36303c58ca66125b71ec2ddbe50ab07332bd6086ac1a4aff9d6bdb501e",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "spacing": {
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": true
+  },
+  "Q_1000": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  },
+  "Q_1100": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  },
+  "Q_1200": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  },
+  "Q_1300": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  },
+  "Q_1400": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  },
+  "Q_1500": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  },
+  "Q_1600": {
+   "limit": {
+    "factor": 1.5
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "1ce82e4a48ca00c93624c1e90c634e22eb510752b8ac10438c1cae6e68b9409f",
+ "mesh_limit_pct": 0.1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "spacing, of a ring between metal walls",
+   "unit": "nm",
+   "exact": 67.4884614211528,
+   "simulated": 67.48843417177612,
+   "error_pct": -0.000040376348953152785,
+   "limit": {
+    "abs": 0.02
+   },
+   "pass": true
+  },
+  {
+   "id": "spacing_short, of a ring between metal walls",
+   "unit": "nm",
+   "exact": 61.5715685000107,
+   "simulated": 61.571573138472814,
+   "error_pct": 0.000007533448043162139,
+   "limit": {
+    "abs": 0.02
+   },
+   "pass": true
+  },
+  {
+   "id": "line of a ring between metal walls",
+   "unit": "nm",
+   "exact": 1549.8063071688873,
+   "simulated": 1549.8005860296994,
+   "error_pct": -0.00036915188442732116,
+   "limit": {
+    "abs": 0.02
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

@@ -1,0 +1,42 @@
+# Line cross-section, half model x >= 0, written before any run from ../blind/goppl2008-cpw-resonator-frequency.yaml only.
+# Metal is a real 200 nm thick perfect conductor (cut out of the air) on 550 nm oxide on 500 um silicon, air below.
+schema: amp-spec/0
+id: goppl2008-line
+title: Coplanar line on oxidised silicon
+description: Centre conductor 10 um, gaps 6.6 um; capacitance per length with and without dielectrics.
+params:
+  w: {value: 10, unit: um, description: centre conductor width}
+  s: {value: 6.6, unit: um, description: gap}
+  tm: {value: 200, unit: nm, description: metal thickness}
+  tox: {value: 550, unit: nm, description: oxide thickness}
+  h: {value: 500, unit: um, description: silicon thickness}
+  eps_si: {value: 11.6, description: silicon relative permittivity}
+  eps_ox: {value: 3.78, description: oxide relative permittivity}
+  R: {value: 2, unit: mm, description: window half size (modelling choice)}
+geometry:
+  dim: 2
+  features:
+    - {id: airbox, type: rect, settings: {size: ["R", "R"], center: ["R/2", "R/2"]}}
+    - {id: sig, type: rect, settings: {size: ["w/2", "tm"], center: ["w/4", "tm/2"]}}
+    - {id: gnd, type: rect, settings: {size: ["R - w/2 - s", "tm"], center: ["(R + w/2 + s)/2", "tm/2"]}}
+    - {id: air, type: difference, settings: {base: airbox, tools: [sig, gnd]}}
+    - {id: ox, type: rect, settings: {size: ["R", "tox"], center: ["R/2", "-tox/2"]}}
+    - {id: si, type: rect, settings: {size: ["R", "h"], center: ["R/2", "-tox - h/2"]}}
+    - {id: below, type: rect, settings: {size: ["R", "R - h"], center: ["R/2", "-tox - (R + h)/2"]}}
+materials:
+  - {id: airm, override: {eps_r: 1}, select: ["dom:air", "dom:below"]}
+  - {id: oxide, override: {eps_r: "eps_ox"}, select: ["dom:ox"]}
+  - {id: silicon, override: {eps_r: "eps_si"}, select: ["dom:si"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:air", "dom:ox", "dom:si", "dom:below"]
+    bcs:
+      - {id: signal, type: terminal, select: ["bnd:sig.bottom", "bnd:sig.right", "bnd:sig.top"]}
+      - {id: grounds, type: ground, select: ["bnd:gnd.bottom", "bnd:gnd.left", "bnd:gnd.top"]}
+mesh:
+  size: {hmax: "0.2 mm", grading: 0.3}
+  refine:
+    - {select: ["bnd:sig.bottom", "bnd:sig.right", "bnd:sig.top", "bnd:gnd.left"], h: "0.05 um"}
+studies:
+  - {id: std1, type: stationary, physics: [es]}

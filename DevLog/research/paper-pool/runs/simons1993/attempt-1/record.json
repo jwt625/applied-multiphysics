@@ -1,0 +1,209 @@
+{
+ "schema": "amp-measured/0",
+ "case": "silicon-slotline-permittivity",
+ "sims": [
+  "silicon-slotline"
+ ],
+ "title": "Slot line on silicon, effective permittivity from 4.6 to 38.5 GHz",
+ "citation": "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)",
+ "doi": null,
+ "run": {
+  "date": "2026-12-26T14:43:04-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/simons1993/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "eps_m_4p6",
+   "label": "Effective permittivity, 4.6 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 4.6
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 4.07,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.855624487697766,
+   "error_rel": -0.05267211604477503,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "eps_m_9p0",
+   "label": "Effective permittivity, 9.0 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 9
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 4.55,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.267971646836386,
+   "error_rel": -0.0619842534425524,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "eps_m_19p6",
+   "label": "Effective permittivity, 19.6 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 19.6
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 4.86,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.902820964673072,
+   "error_rel": 0.008810898080879,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "eps_m_30p8",
+   "label": "Effective permittivity, 30.8 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 30.8
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 5.34,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 5.382721275198604,
+   "error_rel": 0.008000238801236813,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "eps_m_38p5",
+   "label": "Effective permittivity, 38.5 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 38.5
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 6.09,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 5.665152104936565,
+   "error_rel": -0.0697615591237167,
+   "limit": "8 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "eps_a_5",
+   "label": "Effective permittivity, 5 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 5
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 3.75,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 3.9014169184655803,
+   "error_rel": 0.040377844924154735,
+   "limit": "3 %",
+   "gated": false,
+   "status": "info",
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "eps_a_10",
+   "label": "Effective permittivity, 10 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 10
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 4.39,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 4.34280898744309,
+   "error_rel": -0.010749661174694747,
+   "limit": "3 %",
+   "gated": false,
+   "status": "info",
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "eps_a_20",
+   "label": "Effective permittivity, 20 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 20
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 4.9,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 4.922182694776036,
+   "error_rel": 0.004527080566537905,
+   "limit": "3 %",
+   "gated": false,
+   "status": "info",
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "eps_a_30",
+   "label": "Effective permittivity, 30 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 30
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 5.38,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 5.351723482373487,
+   "error_rel": -0.005255858294890925,
+   "limit": "3 %",
+   "gated": false,
+   "status": "info",
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "eps_a_40",
+   "label": "Effective permittivity, 40 GHz",
+   "sim": "silicon-slotline",
+   "params": {
+    "f": 40
+   },
+   "study": "mode",
+   "unit": "1",
+   "measured": 5.68,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 5.717544841235179,
+   "error_rel": 0.00661000725971459,
+   "limit": "3 %",
+   "gated": false,
+   "status": "info",
+   "note": "Comparison with a calculation by the authors."
+  }
+ ],
+ "simple_formula": "Closed-form fit of slot-line wavelength by Garg and Gupta for permittivity 9.7 to 20 and slot width 0.2 to 1 of the thickness; coefficients written from memory, not checked against the source. Its stated range starts near h/wavelength = 0.01, so 4.6 to 5 GHz lie outside.",
+ "known_issue": null
+}

@@ -1,0 +1,57 @@
+{
+ "checked_at": "2026-12-26T15:17:02-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/sun2025/setup.yaml": "4acdf34b7eb8086384fe216021b9d79e134fe6822f6a3c87c0eece4b83aab6aa",
+  "DevLog/research/paper-pool/runs/blind/sun2025-sic-ring-heater.yaml": "9ab99a0ea012e1ac8894d926950a02560488b852a5a72047dcf373252ba14505",
+  "sims/sic-ring-heater.yaml": "99227f900fc018d92b938c099132b099a47bb9d2fd68182d5af37c4f5f7dbc37",
+  "sims/sic-ring-heater-mode.yaml": "aafe5b5c829c02f566910bb241488df3d3c0dc848c9f1e08a361c8ff15324960",
+  "DevLog/research/paper-pool/runs/sun2025/flat-oxide.yaml": "59d73a0bdae7b0afbec6a197431c0dcab4b4353ce91f555fbaef448a8d263be9",
+  "DevLog/research/paper-pool/runs/sun2025/hook.ts": "399fb78738c7900797facb8ebf920219f77821676d6ba6bdd153c3ea3fdc35e7",
+  "DevLog/research/paper-pool/runs/shared-heat/step-response.ts": "cee683e99975084bb897d4e1fa832a0a86563188affd5de3227ea3fe33e10ba6",
+  "materials/sic-4h.yaml": "583ea5dc8e0b243aacc8cf6075e69d718a86aa00986e7977414d0a36d7ed8dc8",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "tau of one layer heated from above, 2.46 um thick, ring at 2.00 to 2.22 um (Fourier series)",
+   "unit": "us",
+   "exact": 2.77843001,
+   "simulated": 2.7785282127464037,
+   "error_pct": 0.003534468964483395,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "core_rise of three layers with different conductivity",
+   "unit": "K",
+   "exact": 14.495726596161377,
+   "simulated": 14.495726593622495,
+   "error_pct": -1.751470080080253e-8,
+   "limit": {
+    "rel": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "index change when all indices grow by the same share equals the group index",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9999902700164731,
+   "error_pct": -0.0009729983526884922,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

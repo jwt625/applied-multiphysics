@@ -1,0 +1,88 @@
+{
+ "checked_at": "2026-12-26T15:32:42-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/renaud2023/setup.yaml": "d300829414851fe0577a420765a68d600f07585181e025159499532e315f3b6f",
+  "DevLog/research/paper-pool/runs/blind/renaud2023-visible-mzm-gap-sweep.yaml": "451827f9c1d7faf6fe198fa3561876666fec5811099823cd94a5cc0d5ba9e868",
+  "sims/visible-ln-mzm-oxide-gap.yaml": "96becff33fceaa9b8d9a4cc5da9181007dba2147b36973f65f0b370f878b5463",
+  "DevLog/research/paper-pool/runs/renaud2023/plates.yaml": "a6e0c0b6ace2ee3010b8bb56c1db4bf590bfc8d11f42f0e2cd7519cd865ebecf",
+  "materials/linbo3-congruent.yaml": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "mode index of a plate between metal walls, clamped constants",
+   "unit": "1",
+   "exact": 2.151817562945618,
+   "simulated": 2.151817583334591,
+   "error_pct": 9.475233264666372e-7,
+   "limit": {
+    "rel": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "index change per volt in a uniform field, with sign, clamped constants",
+   "unit": "1/V",
+   "exact": -0.00008129817478685772,
+   "simulated": -0.00008129814597146939,
+   "error_pct": -0.00003544407781719272,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "half-wave voltage times length of two plates with opposite fields, clamped constants",
+   "unit": "V*cm",
+   "exact": 0.22694236430732928,
+   "simulated": 0.2269424447449861,
+   "error_pct": 0.00003544409041822405,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "mode index of a plate between metal walls, unclamped constants",
+   "unit": "1",
+   "exact": 2.151817562945618,
+   "simulated": 2.151817583334591,
+   "error_pct": 9.475233264666372e-7,
+   "limit": {
+    "rel": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "index change per volt in a uniform field, with sign, unclamped constants",
+   "unit": "1/V",
+   "exact": -0.00008499354636807855,
+   "simulated": -0.00008499351781389035,
+   "error_pct": -0.000033595713344602984,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "half-wave voltage times length of two plates with opposite fields, unclamped constants",
+   "unit": "V*cm",
+   "exact": 0.2170753049896193,
+   "simulated": 0.21707537791764084,
+   "error_pct": 0.00003359572455785553,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

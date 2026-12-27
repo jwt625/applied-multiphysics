@@ -1,0 +1,53 @@
+{
+ "schema": "amp-measured/0",
+ "case": "boes2019",
+ "sims": [
+  "nitride-loaded-ln-leakage"
+ ],
+ "title": "Nitride-loaded lithium niobate guide, onset of sideways leakage of the TE mode",
+ "citation": "A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Opt. Express 27(17), 23919 (2019)",
+ "doi": "10.1364/oe.27.023919",
+ "run": {
+  "date": "2026-12-26T16:47:59-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/boes2019/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+0332fd1"
+ },
+ "targets": [
+  {
+   "id": "onset",
+   "label": "Onset of the leakage of the TE mode",
+   "sim": "nitride-loaded-ln-leakage",
+   "params": {},
+   "study": "te_modes",
+   "unit": "nm",
+   "measured": 1485,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1532.987337089031,
+   "error_rel": 0.03231470511045853,
+   "limit": "40 nm",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "extra_loss",
+   "label": "Extra TE loss, mean over the 25 nm below the onset",
+   "sim": "nitride-loaded-ln-leakage",
+   "params": {},
+   "study": "te_modes",
+   "unit": "dB/cm",
+   "measured": 9,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 50.77030901482141,
+   "error_rel": 4.641145446091268,
+   "limit": "4.5 to 18 dB/cm",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": null,
+ "known_issue": null
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:35:48-08:00",
+ "setup": "DevLog/research/paper-pool/runs/wei2023/setup-maps.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/wei2023/setup-maps.yaml": "3be9ef75d0c25ce2e3ac7fa625b38b184254702cef0bb8e47c234200c1bae5cf",
+  "DevLog/research/paper-pool/runs/blind/wei2023-hot-spot-maps-array-cooler.yaml": "b20de710a3a433b325a62084046a69fdc9e2eb8c6addbe9194e05fc0663aa889",
+  "sims/chip-heater-maps-jet-cooled.yaml": "7be10c2605d7f66ebfe9ecf1f5310889994576b57232a3e5738a0a6118880d58"
+ },
+ "limits": {
+  "outer": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true
+  },
+  "inner": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "8590d0b93a6d9ce79a9c9e6a4d585d01278794cc63d7dad52f5c99a4514b0e71",
+ "mesh_limit_pct": 0.5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "heat flux with a cosine pattern of 2 mm period on the whole front face",
+   "unit": "K",
+   "exact": 2.089799933033754,
+   "simulated": 2.0895920963598655,
+   "error_pct": -0.009945290484658642,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

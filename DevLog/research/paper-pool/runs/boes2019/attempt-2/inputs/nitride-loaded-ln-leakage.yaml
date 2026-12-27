@@ -1,0 +1,87 @@
+# Silicon nitride ridge on an x-cut lithium niobate film, light along the crystal y axis: the TE mode of the ridge leaks
+# sideways into the TM slab mode of the film when that mode has the higher index, which happens on the short-wavelength side of
+# an onset. The model gives the mode index and the leakage loss with absorbing layers beside the film.
+# Geometry from A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, "Improved second
+# harmonic performance in periodically poled LNOI waveguides through engineering of lateral leakage", Opt. Express 27(17),
+# 23919 (2019), doi 10.1364/oe.27.023919, Secs. 2.2 and 3.1: ridge 2 um wide, nitride 400 nm etched by 380 nm, film 700 nm.
+# Half section: x = 0 is the mirror plane of the fundamental TE mode (metal wall). Horizontal axis: optic axis Z.
+# Assumed: nitride index 1.98 without dispersion (sputtered film of an earlier device of the same group); 2 um of oxide below
+# and 1 um above the ridge, both closed by metal walls; undoped film with the index fit of the material library.
+schema: amp-spec/0
+id: nitride-loaded-ln-leakage
+title: Nitride ridge on lithium niobate, sideways leakage
+description: 'Silicon nitride ridge (2 um x 380 nm on 20 nm) on 700 nm of x-cut LiNbO3 in oxide. Index and leakage loss of the fundamental TE mode against wavelength.'
+params:
+  w_ridge: {value: 2, unit: um, description: ridge width}
+  t_etch: {value: 380, unit: nm, description: ridge height}
+  t_rest: {value: 20, unit: nm, description: nitride left beside the ridge}
+  t_ln: {value: 700, unit: nm, description: lithium niobate film}
+  n_sin: {value: 1.98, unit: '1', description: index of the nitride}
+  t_below: {value: 2, unit: um, description: oxide below the film}
+  t_above: {value: 1, unit: um, description: oxide above the ridge}
+  Wx: {value: 6, unit: um, description: half width of the window}
+  Wp: {value: 12, unit: um, description: absorbing layer}
+  n_shift: {value: 1.9, unit: '1', description: start value of the mode search (selection only)}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: ox_b, type: rect, settings: {size: [Wx, t_below], center: [Wx/2, -t_below/2]}}
+    - {id: film, type: rect, settings: {size: [Wx, t_ln], center: [Wx/2, t_ln/2]}}
+    - {id: rest, type: rect, settings: {size: [Wx, t_rest], center: [Wx/2, t_ln + t_rest/2]}}
+    - {id: ridge, type: rect, settings: {size: [w_ridge/2, t_etch], center: [w_ridge/4, t_ln + t_rest + t_etch/2]}}
+    - {id: up, type: rect, settings: {size: [Wx, t_etch + t_above], center: [Wx/2, t_ln + t_rest + (t_etch + t_above)/2]}}
+    - {id: ox_t, type: difference, settings: {base: up, tools: [ridge], keepTools: true}}
+    - {id: p_b, type: rect, settings: {size: [Wp, t_below], center: [Wx + Wp/2, -t_below/2]}}
+    - {id: p_film, type: rect, settings: {size: [Wp, t_ln], center: [Wx + Wp/2, t_ln/2]}}
+    - {id: p_rest, type: rect, settings: {size: [Wp, t_rest], center: [Wx + Wp/2, t_ln + t_rest/2]}}
+    - {id: p_t, type: rect, settings: {size: [Wp, t_etch + t_above], center: [Wx + Wp/2, t_ln + t_rest + (t_etch + t_above)/2]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, T: {value: 294.15, unit: K}, select: ['dom:film', 'dom:p_film']}
+  - {id: SiN, override: {n: n_sin}, select: ['dom:rest', 'dom:ridge', 'dom:p_rest']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:ox_b', 'dom:ox_t', 'dom:p_b', 'dom:p_t']}
+physics:
+  - id: te
+    type: em-modes
+    select: ['dom:ox_b', 'dom:film', 'dom:rest', 'dom:ridge', 'dom:ox_t', 'dom:p_b', 'dom:p_film', 'dom:p_rest', 'dom:p_t']
+    settings: {order: 2, crystals: [{material: LN, cut: x, propagation: y}], pml: [{select: ['dom:p_b', 'dom:p_film', 'dom:p_rest', 'dom:p_t'], strength: 6, power: 2}]}
+    bcs:
+      - {id: walls_te, type: pec, select: ['bnd:ox_b.bottom', 'bnd:p_b.bottom', 'bnd:up.top', 'bnd:p_t.top', 'bnd:p_b.right', 'bnd:p_film.right', 'bnd:p_rest.right', 'bnd:p_t.right']}
+      - {id: mirror, type: pec, select: ['bnd:ox_b.left', 'bnd:film.left', 'bnd:rest.left', 'bnd:ridge.left', 'bnd:up.left']}
+  - id: tm
+    type: em-modes
+    select: ['dom:ox_b', 'dom:film', 'dom:rest', 'dom:ridge', 'dom:ox_t', 'dom:p_b', 'dom:p_film', 'dom:p_rest', 'dom:p_t']
+    settings: {order: 2, crystals: [{material: LN, cut: x, propagation: y}], pml: [{select: ['dom:p_b', 'dom:p_film', 'dom:p_rest', 'dom:p_t'], strength: 6, power: 2}]}
+    bcs:
+      - {id: walls_tm, type: pec, select: ['bnd:ox_b.bottom', 'bnd:p_b.bottom', 'bnd:up.top', 'bnd:p_t.top', 'bnd:p_b.right', 'bnd:p_film.right', 'bnd:p_rest.right', 'bnd:p_t.right']}
+mesh:
+  size: {hmax: 0.6 um, grading: 0.6}
+  refine:
+    - {select: ['dom:film', 'dom:p_film'], h: 0.2 um}
+    - {select: ['dom:ridge'], h: 0.15 um}
+    - {select: ['bnd:ridge.right'], h: 0.05 um}
+studies:
+  - {id: te_modes, type: mode, physics: [te], settings: {wavelength: lambda0, nModes: 10, neffShift: n_shift}}
+  - {id: tm_modes, type: mode, physics: [tm], settings: {wavelength: lambda0, nModes: 10, neffShift: n_shift}}
+results:
+  datasets:
+    - {id: sol_te, type: solution, data: te_modes}
+    - {id: sol_tm, type: solution, data: tm_modes}
+  evaluations:
+    - {id: ev_te, data: sol_te, items: [{id: n_te, type: global, expr: te.neff_0, unit: '1', label: 'Mode index, first mode of the list'}, {id: share, type: global, expr: te.teFraction_0, unit: '1', label: 'TE share of that mode'}, {id: loss, type: global, expr: te.lossDbPerM_0, unit: dB/m, label: 'Leakage loss of that mode'}]}
+    - {id: ev_tm, data: sol_tm, items: [{id: n_tm, type: global, expr: tm.neff_0, unit: '1', label: 'Mode index, first mode of the list, other symmetry'}]}
+  tables:
+    - {id: tbl_te, from: ev_te}
+    - {id: tbl_tm, from: ev_tm}
+  plots:
+    - {id: E_te, type: plot2d, data: sol_te, items: [{id: E_te_surf, type: surface, expr: te.normE, unit: V/m}]}
+    - {id: E_tm, type: plot2d, data: sol_tm, items: [{id: E_tm_surf, type: surface, expr: tm.normE, unit: V/m}]}
+provenance:
+  values:
+    params.w_ridge: {basis: paper_model_input, source: 'Boes 2019, Sec. 2.2', date: '2026-12-26'}
+    params.t_etch: {basis: paper_model_input, source: 'Boes 2019, Sec. 2.2', date: '2026-12-26'}
+    params.t_rest: {basis: paper_model_input, source: 'Boes 2019, Fig. 5 inset', date: '2026-12-26'}
+    params.t_ln: {basis: paper_model_input, source: 'Boes 2019, Secs. 2.2 and 3.1', date: '2026-12-26'}
+    params.n_sin: {basis: measured, source: 'earlier device of the group, doi 10.1364/optica.3.000531', date: '2026-12-26', note: 'sputtered film; not stated in Boes 2019'}
+    params.t_below: {basis: user, date: '2026-12-26', note: 'as in the earlier device of the group'}
+    params.t_above: {basis: user, date: '2026-12-26', note: 'as in the earlier device of the group'}

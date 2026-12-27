@@ -1,0 +1,136 @@
+# Written before any solve of the device. Main run = the values under main_run of the blind file; every range is a separate change.
+# Choices left open there and fixed here: guide and strip centred on the island; the germanium strip is as long as the heater; the phase is
+# taken over the whole guide (heater length plus 200 um at each end); solved at 100 mW and scaled, since the rise is proportional to power.
+schema: amp-repro/0
+id: malik2014-germanium-heater-length
+title: Germanium waveguide with a side heater, power against heater length
+citation: A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014)
+doi: 10.1364/OE.22.028479
+blind: DevLog/research/paper-pool/runs/blind/malik2014-germanium-midir-undercut-heater.yaml
+model: sims/germanium-heater-length.yaml
+study: steady
+hook: {file: hook.ts, gap: 'The heat-to-optics link has no 3D to waveguide transfer and no index that is quadratic in temperature, so the phase is summed along a line in a script; the mesh level does not scale the slices along the guide.'}
+mesh: {levels: [2, 1.4, 1], limit_pct: 1, converge: [ratio_70, ratio_140, p_70, p_140, p_700]}
+targets:
+  - id: ratio_70
+    label: Power for 2 pi, 70 um heater over 700 um heater
+    unit: '1'
+    extract: {kind: combine, expr: a/b, targets: {a: p_70, b: p_700}}
+    key: {target: 0, at: 70}
+    limit: {rel: 0.2}
+    simple: 1
+  - id: ratio_140
+    label: Power for 2 pi, 140 um heater over 700 um heater
+    unit: '1'
+    extract: {kind: combine, expr: a/b, targets: {a: p_140, b: p_700}}
+    key: {target: 0, at: 140}
+    limit: {rel: 0.2}
+    simple: 1
+  - id: p_70
+    label: Power for a phase of 2 pi, 70 um heater
+    unit: mW
+    params: {L_h: 70}
+    extract: {kind: hook}
+    key: {target: 1, at: 70}
+    limit: {rel: 0.2}
+    gated: false
+  - id: p_140
+    label: Power for a phase of 2 pi, 140 um heater
+    unit: mW
+    params: {L_h: 140}
+    extract: {kind: hook}
+    key: {target: 1, at: 140}
+    limit: {rel: 0.2}
+    gated: false
+  - id: p_210
+    label: Power for a phase of 2 pi, 210 um heater
+    unit: mW
+    params: {L_h: 210}
+    extract: {kind: hook}
+    key: {target: 1, at: 210}
+    limit: {rel: 0.2}
+    gated: false
+  - id: p_280
+    label: Power for a phase of 2 pi, 280 um heater
+    unit: mW
+    params: {L_h: 280}
+    extract: {kind: hook}
+    key: {target: 1, at: 280}
+    limit: {rel: 0.2}
+    gated: false
+  - id: p_560
+    label: Power for a phase of 2 pi, 560 um heater
+    unit: mW
+    params: {L_h: 560}
+    extract: {kind: hook}
+    key: {target: 1, at: 560}
+    limit: {rel: 0.2}
+    gated: false
+  - id: p_700
+    label: Power for a phase of 2 pi, 700 um heater
+    unit: mW
+    params: {L_h: 700}
+    extract: {kind: hook}
+    key: {target: 1, at: 700}
+    limit: {rel: 0.2}
+    gated: false
+  - {id: mid_700, label: 'Rise of the guide in the middle of the 700 um heater at 100 mW', unit: K, params: {L_h: 700}, extract: {kind: hook}}
+known:
+  - id: power for 2 pi of a stack that is equally warm along the guide (closed form)
+    unit: mW
+    model:
+      schema: amp-spec/0
+      id: column
+      title: Stack heated on its whole face
+      params:
+        L_h: {value: 100, unit: um}
+        d_end: {value: 20, unit: um}
+        w: {value: 10, unit: um}
+        x_g: {value: 0, unit: um}
+        y_g: {value: 11.22, unit: um}
+        P_h: {value: 100, unit: mW}
+        T_sink: {value: 293, unit: K}
+        q: {value: 2.0e+8, unit: W/m^2}
+      geometry:
+        dim: 3
+        features:
+          - {id: sub, type: rect, settings: {size: [w, 5 um], center: [0 um, 2.5 um]}}
+          - {id: box, type: rect, settings: {size: [w, 2 um], center: [0 um, 6 um]}}
+          - {id: isl, type: rect, settings: {size: [w, 3.22 um], center: [0 um, 8.61 um]}}
+          - {id: guide, type: rect, settings: {size: [w, 2 um], center: [0 um, 11.22 um]}}
+          - {id: stack, type: extrude, settings: {layers: [{id: mid, thickness: L_h/2 + d_end, sketch: [sub, box, isl, guide], nz: 5}]}}
+      materials:
+        - {id: Si, override: {k: {value: 130, unit: W/(m*K)}}, select: ['dom:sub', 'dom:isl']}
+        - {id: SiO2, override: {k: {value: 1.4, unit: W/(m*K)}}, select: ['dom:box']}
+        - {id: Ge, override: {k: {value: 59.9, unit: W/(m*K)}}, select: ['dom:guide']}
+      physics:
+        - id: ht
+          type: heat
+          select: ['dom:stack']
+          bcs:
+            - {id: metal, type: heat-flux, select: ['bnd:guide.top'], settings: {q: q}}
+            - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
+      mesh: {size: {hmax: 3 um}}
+      studies: [{id: steady, type: stationary, physics: [ht], settings: {solver: amg-pcg}}]
+    extract: {kind: hook}
+    exact: 27.5170852007
+    limit: {rel: 1.0e-5}
+vary:
+  targets: [ratio_70, ratio_140, p_700]
+  level: 1.4
+  changes:
+    - {param: w_isl, values: [14, 16]}
+    - {param: w_tr, values: [2, 5]}
+    - {param: t_box, values: [1.9, 2.1]}
+    - {param: t_sub, values: [50, 100]}
+    - {id: trenches 10 um longer at each end, model: longer-trenches.yaml}
+    - {id: 'island 16 um, oxide 1.9 um, trench 2 um, substrate 50 um', params: {w_isl: 16, t_box: 1.9, w_tr: 2, t_sub: 50}}
+    - {id: 'oxide 2.1 um, trench 5 um', params: {t_box: 2.1, w_tr: 5}}
+    - {id: guide 400 um longer at each end, params: {d_end: 400}}
+    - {id: model 600 um wide, params: {W: 600}}
+assumptions:
+  - 'island 12 um and trenches 2.4 um wide are read in figures; their ranges were run'
+  - 'trenches and germanium strip as long as the heater; silicon layer whole beyond the ends; guide and strip centred on the island'
+  - 'constant conductivities; substrate bottom at 293 K; no heat loss to the air'
+  - 'Remembered before the first solve, from the abstract: about 105 mW for a phase of 2 pi on this layer stack (length not remembered) and 16 mW with the oxide removed; the dependence on length was not remembered. Not used'
+simple_formula: 'No heat flow along the guide: the power for a given phase does not depend on the length, ratio 1.'

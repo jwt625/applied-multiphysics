@@ -1,0 +1,103 @@
+schema: amp-repro/0
+id: folded-channel-cell-index
+title: Folded-channel acoustic cell, refractive index from reflection and transmission
+citation: Y. Xie, B.-I. Popa, L. Zigoneanu, S. A. Cummer, Phys. Rev. Lett. 110, 175501 (2013)
+doi: 10.1103/PhysRevLett.110.175501
+blind: DevLog/research/paper-pool/runs/blind/xie2013-labyrinth-cell-index.yaml
+model: sims/folded-channel-acoustic-cell.yaml
+study: band
+params: {a: 26, tw: 1, La: 100, c0: 343, rho0: 1.2046}
+mesh: {levels: [1, 0.5, 0.25], limit_pct: 1, converge: [f_zero, n_2000, n_2100, n_2200]}
+hook: {file: hook.ts, gap: 'no refractive index retrieval from S-parameters, no moving of the port reference planes, and no search for a zero over a frequency sweep'}
+targets:
+  - {id: f_zero, label: Frequency where the real index crosses zero, unit: Hz, extract: {kind: hook}, key: {target: 0}, limit: {rel: 0.05}, simple: 'c0/(2*64.02[mm])', note: '0 would mean no crossing between 2000 and 3000 Hz.'}
+  - {id: n_2000, label: 'Real part of the index, 2000 Hz', unit: '1', extract: {kind: hook}, key: {target: 1, at: 2000}, limit: {abs: 0.35}, simple: '(2*64.02[mm] - c0/2000[Hz])/a'}
+  - {id: n_2100, label: 'Real part of the index, 2100 Hz', unit: '1', extract: {kind: hook}, key: {target: 1, at: 2100}, limit: {abs: 0.35}, simple: '(2*64.02[mm] - c0/2100[Hz])/a'}
+  - {id: n_2200, label: 'Real part of the index, 2200 Hz', unit: '1', extract: {kind: hook}, key: {target: 1, at: 2200}, limit: {abs: 0.35}, simple: '(2*64.02[mm] - c0/2200[Hz])/a'}
+  - {id: n_2300, label: 'Real part of the index, 2300 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2300[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_2400, label: 'Real part of the index, 2400 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2400[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_2500, label: 'Real part of the index, 2500 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2500[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_2600, label: 'Real part of the index, 2600 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2600[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_2700, label: 'Real part of the index, 2700 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2700[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_2800, label: 'Real part of the index, 2800 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2800[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_2900, label: 'Real part of the index, 2900 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/2900[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: n_3000, label: 'Real part of the index, 3000 Hz', unit: '1', extract: {kind: hook}, simple: '(2*64.02[mm] - c0/3000[Hz])/a', note: 'Report only; not every frequency has a measured value.'}
+  - {id: k_2000, label: 'Imaginary part of the index, 2000 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2100, label: 'Imaginary part of the index, 2100 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2200, label: 'Imaginary part of the index, 2200 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2300, label: 'Imaginary part of the index, 2300 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2400, label: 'Imaginary part of the index, 2400 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2500, label: 'Imaginary part of the index, 2500 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2600, label: 'Imaginary part of the index, 2600 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2700, label: 'Imaginary part of the index, 2700 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2800, label: 'Imaginary part of the index, 2800 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_2900, label: 'Imaginary part of the index, 2900 Hz', unit: '1', extract: {kind: hook}}
+  - {id: k_3000, label: 'Imaginary part of the index, 3000 Hz', unit: '1', extract: {kind: hook}}
+  - {id: power, label: 'Largest error of reflected plus transmitted power, 2000 to 3000 Hz', unit: '1', extract: {kind: hook}}
+known:
+  - id: n_2100 empty duct (index 1)
+    unit: '1'
+    model:
+      schema: amp-spec/0
+      id: fluid-slab
+      title: Fluid slab in a duct
+      params: {a: {value: 26, unit: mm}, tw: {value: 1, unit: mm}, La: {value: 100, unit: mm}, c0: {value: 343, unit: m/s}, rho0: {value: 1.2046, unit: kg/m^3}}
+      geometry:
+        dim: 2
+        features:
+          - {id: d1, type: rect, settings: {center: ["-La/2", "a/2"], size: ["La", "a"]}}
+          - {id: d2, type: rect, settings: {center: ["a + La/2", "a/2"], size: ["La", "a"]}}
+          - {id: slab, type: rect, settings: {center: ["a/2", "a/2"], size: ["a", "a"]}}
+      materials:
+        - {id: air, override: {c: c0, rho: rho0}, select: ["dom:d1", "dom:d2"]}
+        - {id: fill, override: {c: "c0*1", rho: "rho0*1"}, select: ["dom:slab"]}
+      physics:
+        - id: ac
+          type: acoustics
+          select: ["dom:d1", "dom:d2", "dom:slab"]
+          bcs: [{id: p1, type: port, select: ["bnd:d1.left"], settings: {excite: true}}, {id: p2, type: port, select: ["bnd:d2.right"]}]
+      mesh: {size: {hmax: "4[mm]"}}
+      studies: [{id: band, type: frequency, physics: [ac], settings: {values: ["2000 Hz", "2100 Hz", "2200 Hz"]}}]
+    extract: {kind: hook}
+    exact: 1
+    limit: {abs: 0.001}
+  - id: n_2100 slab of a fluid with half the speed of sound and three times the density (index 2)
+    unit: '1'
+    model:
+      schema: amp-spec/0
+      id: fluid-slab
+      title: Fluid slab in a duct
+      params: {a: {value: 26, unit: mm}, tw: {value: 1, unit: mm}, La: {value: 100, unit: mm}, c0: {value: 343, unit: m/s}, rho0: {value: 1.2046, unit: kg/m^3}}
+      geometry:
+        dim: 2
+        features:
+          - {id: d1, type: rect, settings: {center: ["-La/2", "a/2"], size: ["La", "a"]}}
+          - {id: d2, type: rect, settings: {center: ["a + La/2", "a/2"], size: ["La", "a"]}}
+          - {id: slab, type: rect, settings: {center: ["a/2", "a/2"], size: ["a", "a"]}}
+      materials:
+        - {id: air, override: {c: c0, rho: rho0}, select: ["dom:d1", "dom:d2"]}
+        - {id: fill, override: {c: "c0*0.5", rho: "rho0*3"}, select: ["dom:slab"]}
+      physics:
+        - id: ac
+          type: acoustics
+          select: ["dom:d1", "dom:d2", "dom:slab"]
+          bcs: [{id: p1, type: port, select: ["bnd:d1.left"], settings: {excite: true}}, {id: p2, type: port, select: ["bnd:d2.right"]}]
+      mesh: {size: {hmax: "4[mm]"}}
+      studies: [{id: band, type: frequency, physics: [ac], settings: {values: ["2000 Hz", "2100 Hz", "2200 Hz"]}}]
+    extract: {kind: hook}
+    exact: 2
+    limit: {abs: 0.001}
+vary:
+  targets: [f_zero, n_2000, n_2100, n_2200]
+  level: 0.5
+  changes:
+    - {id: air at 15 degC, params: {c0: 340.4, rho0: 1.2255}}
+    - {id: air at 25 degC, params: {c0: 346.3, rho0: 1.1842}}
+    - {param: tw, values: [0.9, 1.1]}
+    - {id: ports twice as far, params: {La: 200}}
+simple_formula: 'One straight path along the channel centre line, 64.02 mm from a corner opening to the cell centre, twice: n = (128.04 mm - wavelength)/26 mm, zero at c/128.04 mm; no reflection at bends.'
+assumptions:
+  - 'Remembered before the run: the title of the paper names a negative index; its sign was therefore known, no measured number was remembered.'
+  - 'Rigid walls, air 343 m/s, no viscous or thermal loss, 2D; wall positions read from Fig. 1a on a 2.5 mm grid.'
+  - 'Wall thickness changes move both faces of a wall about its centre line; the channels change by the opposite amount and the outer faces stay at the cell edge.'
+  - 'Zero crossing: first sign change without a jump, parabola through three points of the 25 Hz sweep on each side.'

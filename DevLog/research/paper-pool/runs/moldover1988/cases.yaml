@@ -1,0 +1,9 @@
+# Fixed before the first solve, 2026-12-26.
+blindness: "From memory of this paper I hold a vague recollection of a shell breathing mode near 13.6 kHz and a first argon radial mode near 2.5 kHz. No remembered pressure compliance. No input was set from these."
+mode_rule: "Among axisymmetric modes below 20 kHz: largest |change of enclosed volume| at equal modal mass (blind file, coordinator rule). The same at equal largest displacement is reported as a second view."
+radial_mode_numbering: "Mode n = 2 is the first non-trivial radial mode (n = 1 is the constant pressure); modes 2 to 6 are the first five non-zero ones. Identified by uniform pressure on the wall (spread below 0.05, f > 0), nearest to the search frequency (the search frequency is the Bessel value)."
+shell_levels: [1, 0.5, 0.25, 0.125]
+argon_levels: [1, 0.5, 0.25, 0.125]
+sensitivity_level: 0.25
+fillet_radii_mm: [3, 6]
+argon: {volume_cm3: 2943.1524, T_K: 273.1630, p_Pa: 100261, M_over_gamma_g_mol: 23.96868, R_J_molK: 8.314462618, A1: 2.2502e-4, A2: 5.321e-11}

@@ -1,0 +1,132 @@
+{
+ "compared_at": "2026-12-26T16:29:37-08:00",
+ "key": {
+  "attempt": 2,
+  "opened_at": "2026-12-26T16:29:37-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/liu2020-aln-cantilever.key.yaml",
+  "sha256": "66c33cb47ef982b10b598a68a2eb18ea384829367b286525fa6a32963591a45f"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "f1",
+   "label": "Bending resonance 1 out of the plane",
+   "unit": "kHz",
+   "params": {},
+   "study": "modes",
+   "model": "sims/layered-cantilever-bending.yaml",
+   "reference": 11.463,
+   "reference_kind": "measured",
+   "reference_uncertainty": "printed digits; quality factor 1411",
+   "uncertainty": null,
+   "simulated": 11.951460319337567,
+   "interpolated": false,
+   "error_pct": 4.261190956447421,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 12.1638,
+   "simple_error_pct": 6.113582831719454,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "f2",
+   "label": "Bending resonance 2 out of the plane",
+   "unit": "kHz",
+   "params": {},
+   "study": "modes",
+   "model": "sims/layered-cantilever-bending.yaml",
+   "reference": 72.208,
+   "reference_kind": "measured",
+   "reference_uncertainty": "printed digits; quality factor 1411",
+   "uncertainty": null,
+   "simulated": 75.30701868161019,
+   "interpolated": false,
+   "error_pct": 4.291794097067069,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 76.2295,
+   "simple_error_pct": 5.569327498338139,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "f3",
+   "label": "Bending resonance 3 out of the plane",
+   "unit": "kHz",
+   "params": {},
+   "study": "modes",
+   "model": "sims/layered-cantilever-bending.yaml",
+   "reference": 202.701,
+   "reference_kind": "measured",
+   "reference_uncertainty": "printed digits; quality factor 1411",
+   "uncertainty": null,
+   "simulated": 211.54381822750835,
+   "interpolated": false,
+   "error_pct": 4.36249363718401,
+   "limit": {
+    "rel": 0.05
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 213.445,
+   "simple_error_pct": 5.300417856843332,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "r21",
+   "label": "Second over first bending resonance",
+   "unit": "1",
+   "params": {},
+   "study": "modes",
+   "model": "sims/layered-cantilever-bending.yaml",
+   "reference": 6.299,
+   "reference_kind": "measured",
+   "reference_uncertainty": "below 0.1 % from the printed digits",
+   "uncertainty": null,
+   "simulated": 6.301072560962511,
+   "interpolated": false,
+   "error_pct": 0.032903015756632716,
+   "limit": {
+    "rel": 0.015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6.266893,
+   "simple_error_pct": -0.5097158279092042,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "r31",
+   "label": "Third over first bending resonance",
+   "unit": "1",
+   "params": {},
+   "study": "modes",
+   "model": "sims/layered-cantilever-bending.yaml",
+   "reference": 17.68,
+   "reference_kind": "measured",
+   "reference_uncertainty": "below 0.1 % from the printed digits",
+   "uncertainty": null,
+   "simulated": 17.700248553327715,
+   "interpolated": false,
+   "error_pct": 0.11452801655947287,
+   "limit": {
+    "rel": 0.015
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 17.54748,
+   "simple_error_pct": -0.7495475113122145,
+   "simple_pass": true,
+   "note": null
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+# Blind setup, written only from runs/blind/moldover1988-steel-shell.yaml. Upper half section (r, z), z = polar axis.
+# Drawn: spherical shell 88.93 / 108.0 mm; belt = square-cornered cylinder around the equator, |z| <= 46 mm, outer
+# radius 107.96 mm (the sphere is cut to the same radius at the equator); boss = plain solid cylinder, 50.8 mm
+# diameter, on each pole, flat end 160 mm from the equator, no hole. The file gives no fillet: corners are sharp in
+# the baseline; run.ts adds fillets at both concave corners as a variation.
+schema: amp-spec/0
+id: moldover1988-shell
+title: Steel spherical shell with belt and bosses
+params:
+  a: {value: 88.93, unit: mm, description: inner radius}
+  b: {value: 108.0, unit: mm, description: outer radius of the sphere}
+  rbelt: {value: 107.96, unit: mm, description: outer radius of the belt}
+  hbelt: {value: 46.0, unit: mm, description: belt half height}
+  rboss: {value: 25.4, unit: mm, description: boss radius}
+  zboss: {value: 160.0, unit: mm, description: boss end above the equator}
+  wide: {value: 120, unit: mm, description: construction width}
+  pin: {value: 1, unit: Pa, description: inside pressure}
+  pout: {value: 0, unit: Pa, description: outside pressure}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: outer, type: circle, settings: {center: ["0 mm", "0 mm"], radius: "b"}}
+    - {id: inner, type: circle, settings: {center: ["0 mm", "0 mm"], radius: "a"}}
+    - {id: belt, type: rect, settings: {size: ["wide", "2*hbelt"], center: ["wide/2", "0 mm"]}}
+    - {id: boss, type: rect, settings: {size: ["rboss", "zboss"], center: ["rboss/2", "zboss/2"]}}
+    - {id: clip, type: rect, settings: {size: ["rbelt", "2*b"], center: ["rbelt/2", "b"]}}
+    - {id: body, type: union, settings: {inputs: [outer, belt, boss]}}
+    - {id: half, type: intersection, settings: {inputs: [body, clip]}}
+    - {id: shell, type: difference, settings: {base: half, tools: [inner]}}
+materials:
+  - {id: steel, override: {E: {value: 197, unit: GPa}, nu: 0.297, rho: {value: 7960, unit: kg/m^3}}, select: ["dom:shell"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:shell"]
+    settings: {model: axisym}
+    bcs:
+      - {id: equator, type: roller, select: ["bnd:clip.bottom"]}
+      - {id: p_in, type: pressure, select: ["bnd:inner.edge"], settings: {p: "pin"}}
+      - {id: p_out, type: pressure, select: ["bnd:outer.edge", "bnd:belt.top", "bnd:clip.right", "bnd:boss.right", "bnd:boss.top"], settings: {p: "pout"}}
+mesh:
+  size: {hmax: "6 mm"}
+studies:
+  - {id: stat, type: stationary, physics: [solid]}
+  - {id: eig, type: eigen, physics: [solid], settings: {nModes: 16}}
+provenance:
+  values:
+    params.a: {basis: measured, source: "blind file, Table 2", date: 2026-12-26}
+    params.b: {basis: paper_model_input, source: "blind file, Table 3", date: 2026-12-26}
+    params.rbelt: {basis: measured, source: "blind file, Table 2", date: 2026-12-26}
+    params.hbelt: {basis: paper_model_input, source: "blind file, Fig. 2", date: 2026-12-26}
+    params.rboss: {basis: paper_model_input, source: "blind file, Fig. 2, half of 50.8 mm", date: 2026-12-26}
+    params.zboss: {basis: paper_model_input, source: "blind file, Fig. 2", date: 2026-12-26}
+assumptions:
+  - {text: "Bosses equal on both poles, solid; joint bonded; isotropic steel; no ports, valve or blocks", paths: [geometry]}

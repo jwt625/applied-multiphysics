@@ -1,0 +1,59 @@
+{
+ "finished_at": "2026-12-26T15:13:26-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 5.8,
+ "peak_mb": 550,
+ "hook_used": [
+  "edit",
+  "extract shift",
+  "extract rise",
+  "extract fall",
+  "extract core_rise"
+ ],
+ "notes": [
+  "materials.Si (materials/silicon): library values at T = 293 K (material temperature); override values as given",
+  "materials.Si (materials/silicon).rho: the library value does not depend on temperature and is stated for T = 25 degC; used as-is at the material temperature 293 K",
+  "materials.Si.dn_dlambda: -119872.68634178 1/m from materials/silicon n alternative li1980_eq22 at lambda = 0.00000135 m, central difference h = 1.35e-10 m (smooth); source: H. H. Li, Refractive index of silicon and germanium and its wavelength and temperature derivatives, J. Phys. Chem. Ref. Data 9(3), 561-658 (1980), doi:10.1063/1",
+  "materials.Si: n 3.496300143715651 (override) differs from the library n 3.4962595627363693 whose slope gives dn_dlambda",
+  "materials.SiO2 (materials/sio2-thermal-oxide).rho: sio2-thermal-oxide.rho is N/A: thermal-oxide film density not read from a source",
+  "materials.SiO2 (materials/sio2-thermal-oxide).cp: sio2-thermal-oxide.cp is N/A: thermal-oxide film heat capacity not read from a source (bulk value in fused-silica)",
+  "materials.SiO2.dn_dlambda: -11374.68179070435 1/m from materials/sio2-thermal-oxide n at lambda = 0.00000135 m, central difference h = 1.35e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.00000135 m for Si (n 3.496300143715651, dn/dlambda -119872.68634178 1/m, material n_g 3.658128270277054); SiO2 (n 1.4467501773893658, dn/dlambda -11374.68179070435 1/m, material n_g 1.4621059978068167); Al2O3 (n 1.446, dn/dlambda -11374.7 1/m, material n_g 1.461355845); Air (n 1, dn/dlambda 0 1/m, material n_g 1)",
+  "thermo-optic: no heater power per length given (coupling settings.power): Ppi not reported"
+ ],
+ "level": 1,
+ "values": {
+  "shift": {
+   "value": 0.19717162022124005
+  },
+  "rise": {
+   "value": 6.107260908351307
+  },
+  "fall": {
+   "value": 6.107260908351307
+  },
+  "core_rise": {
+   "value": 3.235993778756354
+  },
+  "heater_rise": {
+   "value": 4.904876845995659
+  },
+  "ng": {
+   "value": 4.227103615018252
+  },
+  "slope": {
+   "value": 0.00019078571417940893
+  },
+  "te": {
+   "value": 0.9749138889546743
+  }
+ },
+ "residual_max": null
+}

@@ -1,0 +1,323 @@
+{
+ "schema": "amp-measured/0",
+ "case": "kittlaus2020-aln-soi-saw",
+ "sims": [
+  "aln-on-soi-surface-waves"
+ ],
+ "title": "Surface acoustic waves of a transducer on aluminium nitride over silicon-on-insulator",
+ "citation": "E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (2020); read as arXiv 2004.01270 with its supplement",
+ "doi": "10.1038/s41566-020-00711-9",
+ "run": {
+  "date": "2026-12-26T14:52:07-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/kittlaus2020/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "p1500_1",
+   "label": "Resonance 1 of 2, pitch 1500 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1500
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 1.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.3048919688106388,
+   "error_rel": 0.0037630529312606175,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p1500_2",
+   "label": "Resonance 2 of 2, pitch 1500 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1500
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 1.49,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.5116034760908899,
+   "error_rel": 0.01449897724220796,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p1250_1",
+   "label": "Resonance 1 of 2, pitch 1250 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1250
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 1.61,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.6042756166933625,
+   "error_rel": -0.0035555175817624865,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p1250_2",
+   "label": "Resonance 2 of 2, pitch 1250 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1250
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 1.75,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.744433381037238,
+   "error_rel": -0.0031809251215782247,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p1000_1",
+   "label": "Resonance 1 of 3, pitch 1000 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1000
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 2.01,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.0406982120362467,
+   "error_rel": 0.015272742306590498,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p1000_2",
+   "label": "Resonance 2 of 3, pitch 1000 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1000
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 2.19,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.1432704738280814,
+   "error_rel": -0.02133768318352443,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p1000_3",
+   "label": "Resonance 3 of 3, pitch 1000 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 1000
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 2.37,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.351473140046636,
+   "error_rel": -0.007817240486651526,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p900_1",
+   "label": "Resonance 1 of 2, pitch 900 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 900
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 2.44,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.401383878915813,
+   "error_rel": -0.015826279132863476,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p900_2",
+   "label": "Resonance 2 of 2, pitch 900 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 900
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 2.6,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.5567787931695034,
+   "error_rel": -0.01662354108865257,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p750_1",
+   "label": "Resonance 1 of 3, pitch 750 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 750
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 2.87,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.894062808081169,
+   "error_rel": 0.00838425368681843,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p750_2",
+   "label": "Resonance 2 of 3, pitch 750 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 750
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 3.11,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.035105501132064,
+   "error_rel": -0.024081832433419895,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p750_3",
+   "label": "Resonance 3 of 3, pitch 750 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 750
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 3.26,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.234247627190347,
+   "error_rel": -0.007899500861856657,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p500_1",
+   "label": "Resonance 1 of 3, pitch 500 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 500
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 4.67,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.676637798029952,
+   "error_rel": 0.0014213700278269598,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p500_2",
+   "label": "Resonance 2 of 3, pitch 500 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 500
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 4.93,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.847718778729952,
+   "error_rel": -0.016689902894532996,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "p500_3",
+   "label": "Resonance 3 of 3, pitch 500 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 500
+   },
+   "study": "short",
+   "unit": "GHz",
+   "measured": 5.11,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 5.091859933146028,
+   "error_rel": -0.0035499152356109507,
+   "limit": "4 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "k2",
+   "label": "Coupling K2 of the strongest mode, pitch 750 nm",
+   "sim": "aln-on-soi-surface-waves",
+   "params": {
+    "p": 750
+   },
+   "study": "short",
+   "unit": "%",
+   "measured": 0.22,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 0.421608429388709,
+   "error_rel": 0.9164019517668591,
+   "limit": "40 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "none asked for by the blind file; no one-line formula gives the set of guided waves of a five-layer stack",
+ "known_issue": null
+}

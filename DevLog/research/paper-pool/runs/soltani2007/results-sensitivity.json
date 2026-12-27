@@ -1,0 +1,593 @@
+{
+ "run_at": "2026-12-26T21:15:49.975Z",
+ "seconds": 280,
+ "peak_rss_MB": 906,
+ "solves": 325,
+ "rows": [
+  {
+   "case": "base",
+   "p": 1,
+   "spacing_nm": 5.080034333091135,
+   "change_nm": -2.9878509621994453e-7,
+   "change_pct": -0.00000588155628644671,
+   "wavelength_change_nm": 2.9823434033460217e-7,
+   "dof": 37965
+  },
+  {
+   "case": "base",
+   "p": 2,
+   "spacing_nm": 5.161702270590183,
+   "change_nm": -3.117646087957837e-7,
+   "change_pct": -0.000006039956856884743,
+   "wavelength_change_nm": 6.104301064624451e-9,
+   "dof": 37965
+  },
+  {
+   "case": "base",
+   "p": 3,
+   "spacing_nm": 5.2171305894900115,
+   "change_nm": -3.2305723607350956e-7,
+   "change_pct": -0.000006192239399016586,
+   "wavelength_change_nm": 7.134644874895457e-9,
+   "dof": 37965
+  },
+  {
+   "case": "base",
+   "p": 4,
+   "spacing_nm": 5.259951920418189,
+   "change_nm": -3.333962581564265e-7,
+   "change_pct": -0.000006338389435533998,
+   "wavelength_change_nm": 8.047550181800034e-9,
+   "dof": 37965
+  },
+  {
+   "case": "base",
+   "p": 5,
+   "spacing_nm": 5.281180471416576,
+   "change_nm": -3.4277741178811993e-7,
+   "change_pct": -0.000006490544901538442,
+   "wavelength_change_nm": 8.946130947151687e-9,
+   "dof": 37965
+  },
+  {
+   "case": "no top oxide",
+   "p": 1,
+   "spacing_nm": 5.057589248010402,
+   "change_nm": -0.02244538386582917,
+   "change_pct": -0.44183525295258264,
+   "wavelength_change_nm": -2.967124903711124,
+   "dof": 37965
+  },
+  {
+   "case": "no top oxide",
+   "p": 2,
+   "spacing_nm": 5.138871191440899,
+   "change_nm": -0.0228313909138933,
+   "change_pct": -0.44232286827106115,
+   "wavelength_change_nm": -2.9775304642453193,
+   "dof": 37965
+  },
+  {
+   "case": "no top oxide",
+   "p": 3,
+   "spacing_nm": 5.194049436783985,
+   "change_nm": -0.023081475763262915,
+   "change_pct": -0.4424170324680121,
+   "wavelength_change_nm": -2.97845708729767,
+   "dof": 37965
+  },
+  {
+   "case": "no top oxide",
+   "p": 4,
+   "spacing_nm": 5.236695474435749,
+   "change_nm": -0.02325677937869841,
+   "change_pct": -0.4421481081284151,
+   "wavelength_change_nm": -2.9752859605356434,
+   "dof": 37965
+  },
+  {
+   "case": "no top oxide",
+   "p": 5,
+   "spacing_nm": 5.257857491293123,
+   "change_nm": -0.023323322900864696,
+   "change_pct": -0.4416308344940556,
+   "wavelength_change_nm": -2.961264309181047,
+   "dof": 37965
+  },
+  {
+   "case": "top oxide 60 nm",
+   "p": 1,
+   "spacing_nm": 5.096606306062142,
+   "change_nm": 0.016571674185911434,
+   "change_pct": 0.326211834894341,
+   "wavelength_change_nm": 1.612082589207489,
+   "dof": 37064
+  },
+  {
+   "case": "top oxide 60 nm",
+   "p": 2,
+   "spacing_nm": 5.178529318257972,
+   "change_nm": 0.01682673590318018,
+   "change_pct": 0.3259919694075686,
+   "wavelength_change_nm": 1.6254990550630737,
+   "dof": 37064
+  },
+  {
+   "case": "top oxide 60 nm",
+   "p": 3,
+   "spacing_nm": 5.234054852947622,
+   "change_nm": 0.016923940400374704,
+   "change_pct": 0.32439171422116164,
+   "wavelength_change_nm": 1.6229730402441191,
+   "dof": 37064
+  },
+  {
+   "case": "top oxide 60 nm",
+   "p": 4,
+   "spacing_nm": 5.2773004366683836,
+   "change_nm": 0.017348182853936578,
+   "change_pct": 0.32981635605828785,
+   "wavelength_change_nm": 1.6207636399084322,
+   "dof": 37064
+  },
+  {
+   "case": "top oxide 60 nm",
+   "p": 5,
+   "spacing_nm": 5.298343014543377,
+   "change_nm": 0.017162200349389423,
+   "change_pct": 0.32496899752538777,
+   "wavelength_change_nm": 1.6091585545080989,
+   "dof": 37064
+  },
+  {
+   "case": "radius -20 nm",
+   "p": 1,
+   "spacing_nm": 5.0766820242545805,
+   "change_nm": -0.0033526076216503498,
+   "change_pct": -0.06599576311180355,
+   "wavelength_change_nm": -1.1727616016720503,
+   "dof": 38250
+  },
+  {
+   "case": "radius -20 nm",
+   "p": 2,
+   "spacing_nm": 5.158298358303966,
+   "change_nm": -0.0034042240508256327,
+   "change_pct": -0.0659515730810023,
+   "wavelength_change_nm": -1.1702864635587957,
+   "dof": 38250
+  },
+  {
+   "case": "radius -20 nm",
+   "p": 3,
+   "spacing_nm": 5.213612016891489,
+   "change_nm": -0.0035188956557590245,
+   "change_pct": -0.06744886633562874,
+   "wavelength_change_nm": -1.1744341354084327,
+   "dof": 38250
+  },
+  {
+   "case": "radius -20 nm",
+   "p": 4,
+   "spacing_nm": 5.256670363713056,
+   "change_nm": -0.0032818901013911272,
+   "change_pct": -0.062393914298575215,
+   "wavelength_change_nm": -1.1779585620269017,
+   "dof": 38250
+  },
+  {
+   "case": "radius -20 nm",
+   "p": 5,
+   "spacing_nm": 5.27762581318234,
+   "change_nm": -0.0035550010116480735,
+   "change_pct": -0.06731451046124715,
+   "wavelength_change_nm": -1.1727605908148462,
+   "dof": 38250
+  },
+  {
+   "case": "radius +20 nm",
+   "p": 1,
+   "spacing_nm": 5.083408561623969,
+   "change_nm": 0.0033739297477382024,
+   "change_pct": 0.06641548714190204,
+   "wavelength_change_nm": 1.1680308030728384,
+   "dof": 37934
+  },
+  {
+   "case": "radius +20 nm",
+   "p": 2,
+   "spacing_nm": 5.16505677194931,
+   "change_nm": 0.0033541895945177203,
+   "change_pct": 0.0649822329163996,
+   "wavelength_change_nm": 1.1743492818175127,
+   "dof": 37934
+  },
+  {
+   "case": "radius +20 nm",
+   "p": 3,
+   "spacing_nm": 5.220576421666465,
+   "change_nm": 0.0034455091192171494,
+   "change_pct": 0.06604222084845013,
+   "wavelength_change_nm": 1.1739934252051398,
+   "dof": 37934
+  },
+  {
+   "case": "radius +20 nm",
+   "p": 4,
+   "spacing_nm": 5.263603508506719,
+   "change_nm": 0.003651254692272232,
+   "change_pct": 0.06941611855173502,
+   "wavelength_change_nm": 1.1776538332900373,
+   "dof": 37934
+  },
+  {
+   "case": "radius +20 nm",
+   "p": 5,
+   "spacing_nm": 5.284549655751675,
+   "change_nm": 0.003368841557687574,
+   "change_pct": 0.06378955154562327,
+   "wavelength_change_nm": 1.1700883697145628,
+   "dof": 37934
+  },
+  {
+   "case": "thickness -5 nm",
+   "p": 1,
+   "spacing_nm": 5.0379517561170815,
+   "change_nm": -0.042082875759149374,
+   "change_pct": -0.828397418692528,
+   "wavelength_change_nm": -6.784377877196789,
+   "dof": 38040
+  },
+  {
+   "case": "thickness -5 nm",
+   "p": 2,
+   "spacing_nm": 5.1189993897264685,
+   "change_nm": -0.04270319262832345,
+   "change_pct": -0.8273082756512062,
+   "wavelength_change_nm": -6.804396078237005,
+   "dof": 38040
+  },
+  {
+   "case": "thickness -5 nm",
+   "p": 3,
+   "spacing_nm": 5.173855689875609,
+   "change_nm": -0.04327522267163886,
+   "change_pct": -0.8294831660743185,
+   "wavelength_change_nm": -6.80571755403696,
+   "dof": 38040
+  },
+  {
+   "case": "thickness -5 nm",
+   "p": 4,
+   "spacing_nm": 5.216449938571486,
+   "change_nm": -0.043502315242960776,
+   "change_pct": -0.8270477210399307,
+   "wavelength_change_nm": -6.798518467060717,
+   "dof": 38040
+  },
+  {
+   "case": "thickness -5 nm",
+   "p": 5,
+   "spacing_nm": 5.237424350009633,
+   "change_nm": -0.04375646418435508,
+   "change_pct": -0.8285356196620408,
+   "wavelength_change_nm": -6.774969072488943,
+   "dof": 38040
+  },
+  {
+   "case": "thickness +5 nm",
+   "p": 1,
+   "spacing_nm": 5.121225558142157,
+   "change_nm": 0.041190926265926464,
+   "change_pct": 0.8108394775000471,
+   "wavelength_change_nm": 6.579335436070664,
+   "dof": 38169
+  },
+  {
+   "case": "thickness +5 nm",
+   "p": 2,
+   "spacing_nm": 5.203578401574418,
+   "change_nm": 0.041875819219626464,
+   "change_pct": 0.8112791961857324,
+   "wavelength_change_nm": 6.599255091708756,
+   "dof": 38169
+  },
+  {
+   "case": "thickness +5 nm",
+   "p": 3,
+   "spacing_nm": 5.259423037917031,
+   "change_nm": 0.04229212536978366,
+   "change_pct": 0.8106395273323574,
+   "wavelength_change_nm": 6.599423798079783,
+   "dof": 38169
+  },
+  {
+   "case": "thickness +5 nm",
+   "p": 4,
+   "spacing_nm": 5.302638639591862,
+   "change_nm": 0.042686385777415126,
+   "change_pct": 0.8115356132075036,
+   "wavelength_change_nm": 6.591601928743671,
+   "dof": 38169
+  },
+  {
+   "case": "thickness +5 nm",
+   "p": 5,
+   "spacing_nm": 5.323946084351633,
+   "change_nm": 0.042765270157644864,
+   "change_pct": 0.809767202870737,
+   "wavelength_change_nm": 6.5685418455638,
+   "dof": 38169
+  },
+  {
+   "case": "20 um at the bottom edge",
+   "p": 1,
+   "spacing_nm": 5.076758342722314,
+   "change_nm": -0.003276289153916423,
+   "change_pct": -0.06449344131156387,
+   "wavelength_change_nm": -1.1559807133738786,
+   "dof": 38339
+  },
+  {
+   "case": "20 um at the bottom edge",
+   "p": 2,
+   "spacing_nm": 5.158363035914192,
+   "change_nm": -0.003339546440599861,
+   "change_pct": -0.06469854446895518,
+   "wavelength_change_nm": -1.1526692941667989,
+   "dof": 38339
+  },
+  {
+   "case": "20 um at the bottom edge",
+   "p": 3,
+   "spacing_nm": 5.213650214084396,
+   "change_nm": -0.0034806984628517057,
+   "change_pct": -0.06671671693114778,
+   "wavelength_change_nm": -1.1561692851120142,
+   "dof": 38339
+  },
+  {
+   "case": "20 um at the bottom edge",
+   "p": 4,
+   "spacing_nm": 5.256771939478995,
+   "change_nm": -0.0031803143354522945,
+   "change_pct": -0.0604627985576478,
+   "wavelength_change_nm": -1.1626165994504163,
+   "dof": 38339
+  },
+  {
+   "case": "20 um at the bottom edge",
+   "p": 5,
+   "spacing_nm": 5.27765309897319,
+   "change_nm": -0.0035277152207982,
+   "change_pct": -0.06679784966492353,
+   "wavelength_change_nm": -1.1549895689259984,
+   "dof": 38339
+  },
+  {
+   "case": "vertical wall",
+   "p": 1,
+   "spacing_nm": 5.0783119544733495,
+   "change_nm": -0.0017226774028813452,
+   "change_pct": -0.03391074131802174,
+   "wavelength_change_nm": -0.5719782802617601,
+   "dof": 38132
+  },
+  {
+   "case": "vertical wall",
+   "p": 2,
+   "spacing_nm": 5.1599767063232775,
+   "change_nm": -0.0017258760315144173,
+   "change_pct": -0.03343617738484905,
+   "wavelength_change_nm": -0.5760607706079099,
+   "dof": 38132
+  },
+  {
+   "case": "vertical wall",
+   "p": 3,
+   "spacing_nm": 5.215285610266619,
+   "change_nm": -0.0018453022806284025,
+   "change_pct": -0.035370058976103014,
+   "wavelength_change_nm": -0.5786362280863386,
+   "dof": 38132
+  },
+  {
+   "case": "vertical wall",
+   "p": 4,
+   "spacing_nm": 5.258294227923216,
+   "change_nm": -0.0016580258912313184,
+   "change_pct": -0.031521690905633726,
+   "wavelength_change_nm": -0.5834400453906028,
+   "dof": 38132
+  },
+  {
+   "case": "vertical wall",
+   "p": 5,
+   "spacing_nm": 5.279242554039627,
+   "change_nm": -0.00193826015436116,
+   "change_pct": -0.03670126478442226,
+   "wavelength_change_nm": -0.5776939147200437,
+   "dof": 38132
+  },
+  {
+   "case": "silicon index -0.002",
+   "p": 1,
+   "spacing_nm": 5.077206241898182,
+   "change_nm": -0.0028283899780490174,
+   "change_pct": -0.05567658850791357,
+   "wavelength_change_nm": -0.8233479943579596,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index -0.002",
+   "p": 2,
+   "spacing_nm": 5.158830663322078,
+   "change_nm": -0.0028719190327137767,
+   "change_pct": -0.055638987076311874,
+   "wavelength_change_nm": -0.8246197808459783,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index -0.002",
+   "p": 3,
+   "spacing_nm": 5.214228882087411,
+   "change_nm": -0.002902030459836169,
+   "change_pct": -0.05562502663785107,
+   "wavelength_change_nm": -0.8246691748228159,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index -0.002",
+   "p": 4,
+   "spacing_nm": 5.2570268515565886,
+   "change_nm": -0.0029254022578584227,
+   "change_pct": -0.055616517350265404,
+   "wavelength_change_nm": -0.8241980613394162,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index -0.002",
+   "p": 5,
+   "spacing_nm": 5.278242419295964,
+   "change_nm": -0.002938394898023944,
+   "change_pct": -0.05563897547545826,
+   "wavelength_change_nm": -0.822357424061579,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index +0.002",
+   "p": 1,
+   "spacing_nm": 5.08286255212073,
+   "change_nm": 0.0028279202444991824,
+   "change_pct": 0.055667341847520646,
+   "wavelength_change_nm": 0.8234135713840942,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index +0.002",
+   "p": 2,
+   "spacing_nm": 5.164574009952389,
+   "change_nm": 0.002871427597597176,
+   "change_pct": 0.05562946628139276,
+   "wavelength_change_nm": 0.8246848991827846,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index +0.002",
+   "p": 3,
+   "spacing_nm": 5.22003243198867,
+   "change_nm": 0.0029015194414228063,
+   "change_pct": 0.055615231629402295,
+   "wavelength_change_nm": 0.8247343523017889,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index +0.002",
+   "p": 4,
+   "spacing_nm": 5.2628771268474,
+   "change_nm": 0.002924873032952746,
+   "change_pct": 0.055606455948953304,
+   "wavelength_change_nm": 0.8242632803893457,
+   "dof": 37965
+  },
+  {
+   "case": "silicon index +0.002",
+   "p": 5,
+   "spacing_nm": 5.284118662251558,
+   "change_nm": 0.002937848057570136,
+   "change_pct": 0.05562862096435417,
+   "wavelength_change_nm": 0.8224226371720533,
+   "dof": 37965
+  },
+  {
+   "case": "oxide index +0.01",
+   "p": 1,
+   "spacing_nm": 5.082808934208003,
+   "change_nm": 0.00277430233177256,
+   "change_pct": 0.05461187831996561,
+   "wavelength_change_nm": 0.27480451455573984,
+   "dof": 37965
+  },
+  {
+   "case": "oxide index +0.01",
+   "p": 2,
+   "spacing_nm": 5.164534061057736,
+   "change_nm": 0.0028314787029444233,
+   "change_pct": 0.054855518266849757,
+   "wavelength_change_nm": 0.27644043014402087,
+   "dof": 37965
+  },
+  {
+   "case": "oxide index +0.01",
+   "p": 3,
+   "spacing_nm": 5.219997694149242,
+   "change_nm": 0.0028667816019947168,
+   "change_pct": 0.05494938980925568,
+   "wavelength_change_nm": 0.2768245704561423,
+   "dof": 37965
+  },
+  {
+   "case": "oxide index +0.01",
+   "p": 4,
+   "spacing_nm": 5.262846094894883,
+   "change_nm": 0.0028938410804357773,
+   "change_pct": 0.05501648951922178,
+   "wavelength_change_nm": 0.27670965599497777,
+   "dof": 37965
+  },
+  {
+   "case": "oxide index +0.01",
+   "p": 5,
+   "spacing_nm": 5.284078456896168,
+   "change_nm": 0.002897642702180292,
+   "change_pct": 0.05486732615540557,
+   "wavelength_change_nm": 0.27527623302705706,
+   "dof": 37965
+  },
+  {
+   "case": "index fixed at 1531.5 nm",
+   "p": 1,
+   "spacing_nm": 5.260607704396023,
+   "change_nm": 0.18057307251979182,
+   "change_pct": 3.5545638092057574,
+   "wavelength_change_nm": -0.01843126027517883,
+   "dof": 37965
+  },
+  {
+   "case": "index fixed at 1531.5 nm",
+   "p": 2,
+   "spacing_nm": 5.344895652952687,
+   "change_nm": 0.1831930705978948,
+   "change_pct": 3.5490822587131987,
+   "wavelength_change_nm": 0.06625256842198723,
+   "dof": 37965
+  },
+  {
+   "case": "index fixed at 1531.5 nm",
+   "p": 3,
+   "spacing_nm": 5.402262223223829,
+   "change_nm": 0.1851313106765815,
+   "change_pct": 3.548527222718123,
+   "wavelength_change_nm": 0.07239489253709053,
+   "dof": 37965
+  },
+  {
+   "case": "index fixed at 1531.5 nm",
+   "p": 4,
+   "spacing_nm": 5.446682483101938,
+   "change_nm": 0.18673022928749106,
+   "change_pct": 3.5500365835464898,
+   "wavelength_change_nm": 0.04536423636670861,
+   "dof": 37965
+  },
+  {
+   "case": "index fixed at 1531.5 nm",
+   "p": 5,
+   "spacing_nm": 5.469032715586991,
+   "change_nm": 0.18785190139300312,
+   "change_pct": 3.5570056773690073,
+   "wavelength_change_nm": -0.06908774140367768,
+   "dof": 37965
+  }
+ ]
+}

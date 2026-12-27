@@ -1,0 +1,69 @@
+# Fully etched x-cut lithium niobate strip, 800 nm thick, 75 degree walls, buried in oxide: index of the fundamental TE mode
+# for quasi-phase matching of light generated backwards. Geometry from Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch,
+# L. G. Villanueva, C.-S. Bres, "Backward-wave difference-frequency generation in thin-film lithium niobate",
+# arXiv 2606.15675v1 (2026), doi N/A: thickness and wall angle p.2, widths p.5, poling period 1425 nm used in third order p.4.
+# Two pump waves of wavelength L that enter from both ends make the harmonic at L/2; it is phase matched where
+# L / (2 n(L/2)) = 1425 nm / 3 = 475 nm, so lambda0 below is the harmonic wavelength L/2 and the table gives lambda0/n.
+# Half cross-section: the wall at x = 0 is a mirror plane for the TE mode. Light travels along the crystal y axis; the
+# field of the TE mode lies along the optic axis.
+# Assumed: undoped (congruent) film with the index fit of the material library (21 C), 800 nm as built, top width as drawn.
+schema: amp-spec/0
+id: ln-strip-backward-phase-matching
+title: Lithium niobate strip, backward phase matching
+description: 'Fully etched x-cut LiNbO3 strip (800 nm, 75 degree walls) in oxide. Mode index at the harmonic wavelength and the poling period it matches; 475 nm is the third order of the 1425 nm poling.'
+params:
+  w_top: {value: 1.26, unit: um, description: top width}
+  t_film: {value: 800, unit: nm, description: film thickness}
+  cot_wall: {value: 0.2679491924311227, unit: '1', description: cotangent of the side-wall angle (75 degrees)}
+  Wx: {value: 3.5, unit: um, description: half width of the window}
+  Wt: {value: 2.5, unit: um, description: oxide above the strip}
+  Wb: {value: 2.5, unit: um, description: oxide below the strip}
+  lambda0: {value: 1, unit: um, description: vacuum wavelength of the harmonic}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: polygon, settings: {points: [[0 um, 0 um], [w_top/2 + t_film*cot_wall, 0 um], [w_top/2, t_film], [0 um, t_film]]}}
+    - {id: win, type: rect, settings: {size: [Wx, Wb + t_film + Wt], center: [Wx/2, (t_film + Wt - Wb)/2]}}
+    - {id: oxide, type: difference, settings: {base: win, tools: [core], keepTools: true}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, T: {value: 294.15, unit: K}, select: ['dom:core']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:oxide']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:core', 'dom:oxide']
+    settings: {order: 2, crystals: [{material: LN, cut: x, propagation: y}], dispersion: true}
+    bcs:
+      - {id: walls, type: pec, select: ['bnd:win.right', 'bnd:win.top', 'bnd:win.bottom']}
+      - {id: mirror, type: pec, select: ['bnd:core.e3', 'bnd:win.left']}
+mesh: {size: {hmax: 0.35 um, grading: 0.3}, refine: [{select: ['dom:core'], h: 0.12 um}, {select: ['bnd:core.e0', 'bnd:core.e1', 'bnd:core.e2'], h: 0.06 um}]}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 6}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: n_0, type: global, expr: ewg.neff_0, unit: '1', label: 'Index, first mode'}
+        - {id: te_0, type: global, expr: ewg.teFraction_0, unit: '1', label: 'TE share, first mode'}
+        - {id: period_0, type: global, expr: lambda0/ewg.neff_0, unit: nm, label: 'Matched period, first mode'}
+        - {id: n_1, type: global, expr: ewg.neff_1, unit: '1', label: 'Index, second mode'}
+        - {id: te_1, type: global, expr: ewg.teFraction_1, unit: '1', label: 'TE share, second mode'}
+        - {id: period_1, type: global, expr: lambda0/ewg.neff_1, unit: nm, label: 'Matched period, second mode'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.w_top: {basis: paper_model_input, source: 'Koyaz 2026, Fig. 5c (one of 14 widths, 1.06 to 1.82 um)', date: '2026-12-26'}
+    params.t_film: {basis: paper_model_input, source: 'Koyaz 2026, p.2', date: '2026-12-26'}
+    params.cot_wall: {basis: paper_model_input, source: 'Koyaz 2026, Fig. 1a inset: 75 degrees', date: '2026-12-26'}
+    params.Wx: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.lambda0: {basis: user, date: '2026-12-26', note: 'start value; the matching wavelength is found by a search'}

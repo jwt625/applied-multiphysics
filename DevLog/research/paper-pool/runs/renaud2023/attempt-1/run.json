@@ -1,0 +1,405 @@
+{
+ "finished_at": "2026-12-26T15:36:48-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 16,
+ "solve_seconds": 134.2,
+ "peak_mb": 815,
+ "hook_used": [],
+ "notes": [
+  "materials.Si (materials/silicon): library values at T = 300 K (material temperature)",
+  "electro-optic: Pockels materials LN; other materials have no r_eo (no linear EO effect); V_t = 1 V (terminal 'sig_t' at 1 V, other terminals and ground at 0 V)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2206 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: VpiL = lambda / (2 |dn_A/dV - dn_B/dV|), V = full terminal voltage V_t; arm B: mirror image of arm A about x = 0 m, field-resolved; VpiLsingle = lambda / (2 |dn_A/dV|)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2077 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2547 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2405 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.3357 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.3178 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.4234 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.4016 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2672 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2548 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2309 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2178 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2924 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.2762 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.3417 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.3231 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points"
+ ],
+ "level": 1,
+ "values": {
+  "VpiL_2p5um_738nm_clamped": {
+   "value": 0.49979431088880705,
+   "mode": {
+    "value": 1.9811495807420565,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811495807420565,
+    "next": {
+     "value": 1.862117162255256,
+     "score": 1.862117162255256
+    },
+    "clear": true
+   }
+  },
+  "VpiL_2p5um_738nm_unclamped": {
+   "value": 0.4754980951775048,
+   "mode": {
+    "value": 1.9811495807420565,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811495807420565,
+    "next": {
+     "value": 1.862117162255256,
+     "score": 1.862117162255256
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_738nm_clamped": {
+   "value": 0.6153724164098855,
+   "mode": {
+    "value": 1.9811492233627965,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811492233627965,
+    "next": {
+     "value": 1.8621146712416679,
+     "score": 1.8621146712416679
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_738nm_unclamped": {
+   "value": 0.586461785876318,
+   "mode": {
+    "value": 1.9811492233627965,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811492233627965,
+    "next": {
+     "value": 1.8621146712416679,
+     "score": 1.8621146712416679
+    },
+    "clear": true
+   }
+  },
+  "VpiL_4um_738nm_clamped": {
+   "value": 0.8564806375791665,
+   "mode": {
+    "value": 1.9811497210885984,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811497210885984,
+    "next": {
+     "value": 1.8621194044917133,
+     "score": 1.8621194044917133
+    },
+    "clear": true
+   }
+  },
+  "VpiL_4um_738nm_unclamped": {
+   "value": 0.8178317080124505,
+   "mode": {
+    "value": 1.9811497210885984,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811497210885984,
+    "next": {
+     "value": 1.8621194044917133,
+     "score": 1.8621194044917133
+    },
+    "clear": true
+   }
+  },
+  "VpiL_5um_738nm_clamped": {
+   "value": 1.1126710047421402,
+   "mode": {
+    "value": 1.9811488985461654,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811488985461654,
+    "next": {
+     "value": 1.8621155577878226,
+     "score": 1.8621155577878226
+    },
+    "clear": true
+   }
+  },
+  "VpiL_5um_738nm_unclamped": {
+   "value": 1.0634387405993764,
+   "mode": {
+    "value": 1.9811488985461654,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 1.9811488985461654,
+    "next": {
+     "value": 1.8621155577878226,
+     "score": 1.8621155577878226
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_532nm_clamped": {
+   "value": 0.40796519880040816,
+   "mode": {
+    "value": 2.110910512289997,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.110910512289997,
+    "next": {
+     "value": 2.043291958571985,
+     "score": 2.043291958571985
+    },
+    "clear": true
+   }
+  },
+  "neff_532": {
+   "value": 2.110910512289997,
+   "mode": {
+    "value": 2.110910512289997,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.110910512289997,
+    "next": {
+     "value": 2.043291958571985,
+     "score": 2.043291958571985
+    },
+    "clear": true
+   }
+  },
+  "te_532": {
+   "value": 0.9626327325980214,
+   "mode": {
+    "value": 2.110910512289997,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.110910512289997,
+    "next": {
+     "value": 2.043291958571985,
+     "score": 2.043291958571985
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_532nm_unclamped": {
+   "value": 0.3905633535606706,
+   "mode": {
+    "value": 2.110910512289997,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.110910512289997,
+    "next": {
+     "value": 2.043291958571985,
+     "score": 2.043291958571985
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_638nm_clamped": {
+   "value": 0.5114760980464035,
+   "mode": {
+    "value": 2.03789360401255,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.03789360401255,
+    "next": {
+     "value": 1.9440673393179462,
+     "score": 1.9440673393179462
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_638nm_unclamped": {
+   "value": 0.48774264879902085,
+   "mode": {
+    "value": 2.03789360401255,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.03789360401255,
+    "next": {
+     "value": 1.9440673393179462,
+     "score": 1.9440673393179462
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_838nm_clamped": {
+   "value": 0.7243606954837327,
+   "mode": {
+    "value": 1.9302831837412369,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9302831837412369,
+    "next": {
+     "value": 1.7880981141917627,
+     "score": 1.7880981141917627
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_838nm_unclamped": {
+   "value": 0.6901221822431279,
+   "mode": {
+    "value": 1.9302831837412369,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.9302831837412369,
+    "next": {
+     "value": 1.7880981141917627,
+     "score": 1.7880981141917627
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_938nm_clamped": {
+   "value": 0.8408570193765554,
+   "mode": {
+    "value": 1.883206853569064,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.883206853569064,
+    "next": {
+     "value": 1.722725952844984,
+     "score": 1.722725952844984
+    },
+    "clear": true
+   }
+  },
+  "VpiL_3um_938nm_unclamped": {
+   "value": 0.8009258556556679,
+   "mode": {
+    "value": 1.883206853569064,
+    "unit": "1",
+    "numbers": [
+     0
+    ],
+    "score": 1.883206853569064,
+    "next": {
+     "value": 1.722725952844984,
+     "score": 1.722725952844984
+    },
+    "clear": true
+   }
+  },
+  "Vpi_2p5um_738nm_clamped": {
+   "value": 0.49979431088880705
+  },
+  "overlap_2p5um_738nm_clamped": {
+   "value": 0.5758743417701062
+  },
+  "Vpi_2p5um_738nm_unclamped": {
+   "value": 0.4754980951775048
+  },
+  "overlap_2p5um_738nm_unclamped": {
+   "value": 0.5789820510595338
+  },
+  "Vpi_3um_738nm_clamped": {
+   "value": 0.6153724164098855
+  },
+  "Vpi_3um_738nm_clamped_w": {
+   "value": 0.6153724164098855
+  },
+  "overlap_3um_738nm_clamped": {
+   "value": 0.5612576296143106
+  },
+  "Vpi_3um_738nm_unclamped": {
+   "value": 0.586461785876318
+  },
+  "Vpi_3um_738nm_unclamped_w": {
+   "value": 0.586461785876318
+  },
+  "overlap_3um_738nm_unclamped": {
+   "value": 0.5633203097986687
+  },
+  "Vpi_4um_738nm_clamped": {
+   "value": 0.8564806375791665
+  },
+  "overlap_4um_738nm_clamped": {
+   "value": 0.5376770139104179
+  },
+  "Vpi_4um_738nm_unclamped": {
+   "value": 0.8178317080124505
+  },
+  "overlap_4um_738nm_unclamped": {
+   "value": 0.5386044287078818
+  },
+  "Vpi_5um_738nm_clamped": {
+   "value": 1.1126710047421402
+  },
+  "overlap_5um_738nm_clamped": {
+   "value": 0.5173473894383311
+  },
+  "Vpi_5um_738nm_unclamped": {
+   "value": 1.0634387405993764
+  },
+  "overlap_5um_738nm_unclamped": {
+   "value": 0.5177634628311653
+  },
+  "Vpi_3um_532nm_clamped_w": {
+   "value": 0.40796519880040816
+  },
+  "Vpi_3um_532nm_unclamped_w": {
+   "value": 0.3905633535606706
+  },
+  "Vpi_3um_638nm_clamped_w": {
+   "value": 0.5114760980464035
+  },
+  "Vpi_3um_638nm_unclamped_w": {
+   "value": 0.48774264879902085
+  },
+  "Vpi_3um_838nm_clamped_w": {
+   "value": 0.7243606954837327
+  },
+  "Vpi_3um_838nm_unclamped_w": {
+   "value": 0.6901221822431279
+  },
+  "Vpi_3um_938nm_clamped_w": {
+   "value": 0.8408570193765554
+  },
+  "Vpi_3um_938nm_unclamped_w": {
+   "value": 0.8009258556556679
+  }
+ },
+ "residual_max": null
+}

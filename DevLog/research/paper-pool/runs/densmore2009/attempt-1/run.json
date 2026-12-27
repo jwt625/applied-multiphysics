@@ -1,0 +1,127 @@
+{
+ "finished_at": "2026-12-26T15:23:40-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 123.7,
+ "peak_mb": 1035,
+ "hook_used": [
+  "extract time_spiral",
+  "extract time_straight",
+  "extract time_spiral_k1p0",
+  "extract time_straight_k1p0",
+  "extract time_spiral_thin",
+  "extract time_spiral_dt"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = 7.380073800738008e-10 W/m (couplings.to.settings.power, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm"
+ ],
+ "level": 0.5,
+ "values": {
+  "rise_wires": {
+   "value": 1.1443056581111666
+  },
+  "rise_plane": {
+   "value": 1.149712426051595
+  },
+  "spread_wires": {
+   "value": 0.269302048556483
+  },
+  "rise_straight_1mm": {
+   "value": 1.384652002688199
+  },
+  "slope": {
+   "value": 0.00017656319362080453,
+   "mode": {
+    "value": 2.0230207890467202,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.0230207890467202,
+    "next": null,
+    "clear": true
+   }
+  },
+  "neff": {
+   "value": 2.0230207890467202,
+   "mode": {
+    "value": 2.0230207890467202,
+    "unit": "1",
+    "numbers": [
+     1
+    ],
+    "score": 2.0230207890467202,
+    "next": null,
+    "clear": true
+   }
+  },
+  "time_spiral": {
+   "value": 14.783293699494271
+  },
+  "time_straight": {
+   "value": 8.455534228899502
+  },
+  "time_spiral_k1p0": {
+   "value": 17.108063629051532
+  },
+  "time_straight_k1p0": {
+   "value": 11.09552945182805
+  },
+  "time_spiral_thin": {
+   "value": 9.255659107608514
+  },
+  "time_spiral_dt": {
+   "value": 14.756441885138077
+  },
+  "straight_1p5": {
+   "value": 31.700118722696207
+  },
+  "straight_2p0": {
+   "value": 31.700118722696207
+  },
+  "straight_2p5": {
+   "value": 31.700118722696207
+  },
+  "straight_3p6": {
+   "value": 31.700118722696207
+  },
+  "straight_4p6": {
+   "value": 31.700118722696207
+  },
+  "straight_5p6": {
+   "value": 31.700118722696207
+  },
+  "straight_6p6": {
+   "value": 31.700118722696207
+  },
+  "straight_7p6": {
+   "value": 31.700118722696207
+  },
+  "spiral_2p1": {
+   "value": 18.179963499376505
+  },
+  "spiral_3p0": {
+   "value": 12.725974449563555
+  },
+  "spiral_4p0": {
+   "value": 9.544480837172667
+  },
+  "spiral_4p9": {
+   "value": 7.791412928304219
+  },
+  "spiral_6p3": {
+   "value": 6.088620871600216
+  },
+  "ratio": {
+   "value": 5.206453052539098
+  }
+ },
+ "residual_max": null
+}

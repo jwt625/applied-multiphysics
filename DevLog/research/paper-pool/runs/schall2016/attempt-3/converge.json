@@ -1,0 +1,108 @@
+{
+ "finished_at": "2026-12-26T15:57:46-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "0c67f41",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 29.8,
+ "peak_mb": 1038,
+ "hook_used": [
+  "edit",
+  "extract shift",
+  "extract rise",
+  "extract fall",
+  "extract rise_bare",
+  "extract fall_bare",
+  "extract rise_step",
+  "extract fall_step",
+  "extract rise_second",
+  "extract sag",
+  "extract core_rise"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "shift",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16888,
+    20486,
+    81076
+   ],
+   "values": [
+    0.19717295642584934,
+    0.19717162022124005,
+    0.19716925378221398
+   ],
+   "last_change_pct": -0.0012001925142279823,
+   "last_change": -0.000002366439026069145,
+   "limit_abs": null,
+   "order": 0.8245768093108825,
+   "extrapolated": 0.1971661845324561,
+   "pass": true
+  },
+  {
+   "id": "rise",
+   "unit": "us",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16888,
+    20486,
+    81076
+   ],
+   "values": [
+    2.9596857187041348,
+    2.959740388842534,
+    2.9597506815133787
+   ],
+   "last_change_pct": 0.0003477558668141256,
+   "last_change": 0.000010292670844513907,
+   "limit_abs": null,
+   "order": 2.4091356321187227,
+   "extrapolated": 2.9597530687400266,
+   "pass": true
+  },
+  {
+   "id": "rise_bare",
+   "unit": "us",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    16888,
+    20486,
+    81076
+   ],
+   "values": [
+    4.583421626511317,
+    4.583486537217416,
+    4.5834814155995325
+   ],
+   "last_change_pct": -0.0001117406551065514,
+   "last_change": -0.0000051216178835744586,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

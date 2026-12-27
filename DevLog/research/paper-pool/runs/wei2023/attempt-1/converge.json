@@ -1,0 +1,209 @@
+{
+ "finished_at": "2026-12-26T14:35:28-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 6,
+ "peak_mb": 780,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'chip' (1 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "linear solver (study setting 'auto'; auto: direct factor 5.46e+3 flop/DOF < 3e+5): direct (Cholesky), 5727 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.36e+4 flop/DOF < 3e+5): direct (Cholesky), 17376 DOF",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "linear solver (study setting 'auto'; auto: direct factor 1.20e+5 flop/DOF < 3e+5): direct (Cholesky), 114375 DOF"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "spot1",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    2.2322088694327817,
+    2.2475585579362587,
+    2.246636374834111
+   ],
+   "last_change_pct": -0.04103043717778032,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "spot2",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    2.2572811971086253,
+    2.2857067675153075,
+    2.281562664022772
+   ],
+   "last_change_pct": -0.18130512414943345,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "spot3",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    2.2161909183041075,
+    2.244975573312786,
+    2.2410879822040215
+   ],
+   "last_change_pct": -0.17316852597321075,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "spot4",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    2.1898366456582607,
+    2.196435362238958,
+    2.2016926460195236
+   ],
+   "last_change_pct": 0.2393552694947676,
+   "order": 0.32786784276212394,
+   "extrapolated": 2.222296758835821,
+   "pass": true
+  },
+  {
+   "id": "spot_mean",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    2.223879407625944,
+    2.2436690652508275,
+    2.242744916770107
+   ],
+   "last_change_pct": -0.0411891617633553,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "gap1",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    0.8873432324676287,
+    0.8857828136515309,
+    0.8861094716794469
+   ],
+   "last_change_pct": 0.03687789183550727,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "gap2",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    0.7588378529679858,
+    0.7595316916622323,
+    0.7597271062751929
+   ],
+   "last_change_pct": 0.02572830272993265,
+   "order": 1.8280619445942978,
+   "extrapolated": 0.75980372149583,
+   "pass": true
+  },
+  {
+   "id": "gap3",
+   "unit": "K",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    5727,
+    17376,
+    114375
+   ],
+   "values": [
+    0.7355170116514955,
+    0.7384921196955361,
+    0.7384608715137233
+   ],
+   "last_change_pct": -0.004231349391470296,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  }
+ ]
+}

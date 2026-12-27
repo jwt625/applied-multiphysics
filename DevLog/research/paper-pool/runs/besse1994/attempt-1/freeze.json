@@ -1,0 +1,220 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:29:04-08:00",
+ "setup": "DevLog/research/paper-pool/runs/besse1994/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/besse1994/setup.yaml": "ad02f55ddd0f70bc435c7ea106785eefac322109c7845c290b1dccddd42017da",
+  "DevLog/research/paper-pool/runs/blind/besse1994-inp-mmi.yaml": "179b5fe263b725c29e47aab189098315f8720a4c8ceedffa836d4489aa578aa5",
+  "sims/inp-multimode-coupler-lateral.yaml": "dc5876de2f998f284cfa68f3c193589a93acd3f52a1edccb16f4639b13bd9451",
+  "DevLog/research/paper-pool/runs/besse1994/hook.ts": "104916f00c9ba0721af6f5afaa4d65149dc353dc0ac59097dee16f4cdf801088"
+ },
+ "limits": {
+  "t530_l1440": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": false
+  },
+  "t530_l1460": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": false
+  },
+  "t530_l1480": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_l1500": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_l1520": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_l1540": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_l1560": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_w17500": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_w17750": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_w18000": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t530_w18500": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_l1440": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": false
+  },
+  "t1060_l1460": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_l1480": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_l1500": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_l1520": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_l1540": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_l1560": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "t1060_w17500": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  },
+  "t1060_w17750": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": false
+  },
+  "t1060_w18000": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  },
+  "t1060_w18250": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  },
+  "t1060_w18500": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "ac58eb2100d77f42ae55641b2e4ac24d9d62d53056f80c1d54187c9d61a3369b",
+ "mesh_limit_pct": 0.1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "index of the first mode of a 12 um guide",
+   "unit": "1",
+   "exact": 3.2995016933856167,
+   "simulated": 3.2995016931269543,
+   "error_pct": -7.839440208101678e-9,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  },
+  {
+   "id": "index of the sixth mode of a 12 um guide",
+   "unit": "1",
+   "exact": 3.2824116824114853,
+   "simulated": 3.282411660727376,
+   "error_pct": -6.606151625732082e-7,
+   "limit": {
+    "abs": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "known_total_250",
+   "unit": "1",
+   "exact": 0.9427467329448257,
+   "simulated": 0.9427606592299351,
+   "error_pct": 0.0014772032214782627,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "known_same_250",
+   "unit": "1",
+   "exact": 0.461765045025675,
+   "simulated": 0.46177116973868637,
+   "error_pct": 0.0013263699964571884,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "known_same_0",
+   "unit": "1",
+   "exact": 0.9943788243289423,
+   "simulated": 0.994385182865108,
+   "error_pct": 0.0006394480664750901,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

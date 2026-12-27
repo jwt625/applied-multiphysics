@@ -1,0 +1,107 @@
+# Silicon disk on a quartz support in a closed metal cavity: lowest hybrid mode (azimuthal order 1) and lowest transverse
+# electric mode (order 0). J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006),
+# doi:10.1109/TMTT.2006.883655. Dimensions: Table I caption; support diameter from the sketch in Fig. 1a.
+# Assumed: perfectly conducting walls, quartz permittivity 4.435 in all directions (sourced across the crystal axis only),
+# support diameter 4.8 mm, no coupling holes, no upper rod. Every permittivity is stated here; none comes from the library.
+schema: amp-spec/0
+id: dielectric-disk-cavity
+title: Silicon disk resonator in a metal cavity (lowest hybrid mode)
+description: Microwave modes of a silicon disk on a quartz support in a closed metal cavity, for azimuthal orders 1 and 0.
+params:
+  D_c: {value: 24, unit: mm, description: cavity diameter}
+  L_c: {value: 16.12, unit: mm, description: cavity length}
+  D_d: {value: 15.455, unit: mm, description: disk diameter}
+  h_d: {value: 6, unit: mm, description: disk height}
+  D_s: {value: 4.8, unit: mm, description: support diameter}
+  h_s: {value: 4.26, unit: mm, description: support height}
+  D_r: {value: 0.9, unit: mm, description: diameter of the rod between disk and lid}
+  eps_Si: {value: 11.65, unit: "1", description: relative permittivity of the disk}
+  eps_q: {value: 4.435, unit: "1", description: relative permittivity of the support}
+  eps_rod: {value: 1, unit: "1", description: "relative permittivity of the rod (1: no rod)"}
+  td_Si: {value: 0, unit: "1", description: "loss tangent of the disk (1 with the rest lossless: Q is one over the electric energy share of the disk)"}
+  hm: {value: 1, unit: mm, description: mesh size}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: cav, type: rect, settings: {center: ["D_c/4", "L_c/2"], size: ["D_c/2", "L_c"]}}
+    - {id: disk, type: rect, settings: {center: ["D_d/4", "h_s + h_d/2"], size: ["D_d/2", "h_d"]}}
+    - {id: support, type: rect, settings: {center: ["D_s/4", "h_s/2"], size: ["D_s/2", "h_s"]}}
+    - {id: rod, type: rect, settings: {center: ["D_r/4", "(h_s + h_d + L_c)/2"], size: ["D_r/2", "L_c - h_s - h_d"]}}
+    - {id: air, type: difference, settings: {base: cav, tools: [disk, support, rod], keepTools: true}}
+materials:
+  - {id: vacuum, override: {eps_r: 1, mu_r: 1, tan_delta: 0}, select: ["dom:air"]}
+  - {id: silicon, override: {eps_r: "eps_Si", mu_r: 1, tan_delta: "td_Si"}, select: ["dom:disk"]}
+  - {id: quartz, override: {eps_r: "eps_q", mu_r: 1, tan_delta: 0}, select: ["dom:support"]}
+  - {id: rod_fill, override: {eps_r: "eps_rod", mu_r: 1, tan_delta: 0}, select: ["dom:rod"]}
+physics:
+  - id: hyb
+    type: emw-axisym
+    select: ["dom:air", "dom:disk", "dom:support", "dom:rod"]
+    settings: {azimuthal: [1], order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:cav.right", "bnd:cav.top", "bnd:cav.bottom", "bnd:support.bottom", "bnd:rod.top"]}
+  - id: sym
+    type: emw-axisym
+    select: ["dom:air", "dom:disk", "dom:support", "dom:rod"]
+    settings: {azimuthal: [0], order: 2}
+    bcs:
+      - {id: walls0, type: pec, select: ["bnd:cav.right", "bnd:cav.top", "bnd:cav.bottom", "bnd:support.bottom", "bnd:rod.top"]}
+mesh:
+  size: {hmax: "hm"}
+studies:
+  - {id: order1, type: eigen, physics: [hyb], settings: {nModes: 6, shift: "1 GHz"}}
+  - {id: order0, type: eigen, physics: [sym], settings: {nModes: 6, shift: "1 GHz"}}
+results:
+  datasets:
+    - {id: sol_1, type: solution, data: order1}
+    - {id: sol_0, type: solution, data: order0}
+  evaluations:
+    - id: ev_1
+      data: sol_1
+      items:
+        - {id: f_1, type: global, expr: hyb.f_0, unit: GHz, label: "lowest mode of azimuthal order 1"}
+        - {id: f_2, type: global, expr: hyb.f_1, unit: GHz, label: "second mode of order 1"}
+        - {id: f_3, type: global, expr: hyb.f_2, unit: GHz, label: "third mode of order 1"}
+    - id: ev_0
+      data: sol_0
+      items:
+        - {id: g_1, type: global, expr: sym.f_0, unit: GHz, label: "lowest mode of azimuthal order 0"}
+        - {id: g_2, type: global, expr: sym.f_1, unit: GHz, label: "second mode of order 0"}
+        - {id: g_3, type: global, expr: sym.f_2, unit: GHz, label: "third mode of order 0"}
+        - {id: e_1, type: global, expr: sym.ezFraction_0, unit: "1", label: "axial field share of the lowest mode"}
+        - {id: e_2, type: global, expr: sym.ezFraction_1, unit: "1", label: "axial field share of the second mode"}
+        - {id: e_3, type: global, expr: sym.ezFraction_2, unit: "1", label: "axial field share of the third mode"}
+  tables:
+    - {id: tbl_1, from: ev_1}
+    - {id: tbl_0, from: ev_0}
+  plots:
+    - id: E_order1
+      type: plot2d
+      data: sol_1
+      steps: 0
+      items:
+        - {id: E1_surf, type: surface, expr: "sqrt(hyb.E_rphiz.r^2 + hyb.E_rphiz.phi^2 + hyb.E_rphiz.z^2)", unit: V/m}
+    - id: E_order0
+      type: plot2d
+      data: sol_0
+      steps: 0
+      items:
+        - {id: E0_surf, type: surface, expr: "sqrt(sym.E_rphiz.r^2 + sym.E_rphiz.phi^2 + sym.E_rphiz.z^2)", unit: V/m}
+provenance:
+  values:
+    params.D_c: {basis: paper_exact, source: "Krupka et al. 2006", locator: "Table I caption, p. 3997", date: 2026-12-26}
+    params.L_c: {basis: paper_exact, source: "Krupka et al. 2006", locator: "Table I caption, p. 3997", date: 2026-12-26}
+    params.D_d: {basis: paper_exact, source: "Krupka et al. 2006", locator: "Table I caption, p. 3997", date: 2026-12-26}
+    params.h_d: {basis: paper_exact, source: "Krupka et al. 2006", locator: "Table I caption, p. 3997", date: 2026-12-26}
+    params.h_s: {basis: paper_exact, source: "Krupka et al. 2006", locator: "Table I caption and Fig. 1, p. 3996-3997", date: 2026-12-26}
+    params.D_s: {basis: figure_digitized, source: "Krupka et al. 2006", locator: "Fig. 1a, p. 3996, scaled by the disk diameter; the figure is a sketch", date: 2026-12-26}
+    params.D_r: {basis: figure_digitized, source: "Krupka et al. 2006", locator: "Fig. 1a, p. 3996, scaled by the disk diameter; the figure is a sketch", date: 2026-12-26}
+    params.eps_Si: {basis: paper_exact, source: "Krupka et al. 2006", locator: "Fig. 2, near 295 K", date: 2026-12-26, note: "obtained by the authors from the order-0 transverse electric modes of the same disk"}
+    params.eps_q: {basis: paper_exact, source: "M. Naftaly, A. Gregory, Appl. Sci. 11(15), 6733 (2021), doi:10.3390/app11156733", locator: "Sec. 3.1 and Table 1", date: 2026-12-26, note: "single crystal, across the axis, 36 GHz; used in all directions"}
+    params.eps_rod: {basis: user, date: 2026-12-26, note: "1 leaves the rod out"}
+    params.td_Si: {basis: user, date: 2026-12-26, note: "0 for frequencies"}
+    params.hm: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - {text: "Assumed: perfectly conducting walls; quartz permittivity 4.435 in all directions; support diameter 4.8 mm from a sketch; no coupling holes and no upper rod", paths: [params.eps_q, params.D_s, params.eps_rod]}
+missing: []

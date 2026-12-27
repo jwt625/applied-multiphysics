@@ -1,0 +1,33 @@
+{
+ "finished_at": "2026-12-26T14:34:23-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 1,
+ "solve_seconds": 3.8,
+ "peak_mb": 856,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "values": {
+  "L_bridge": {
+   "value": 103.31499211930763
+  },
+  "L_dimensions": {
+   "value": 103.31499211930763
+  },
+  "L_bridge_round": {
+   "value": 103.35598854133049
+  },
+  "L_dimensions_round": {
+   "value": 103.35598854133049
+  }
+ },
+ "residual_max": null
+}

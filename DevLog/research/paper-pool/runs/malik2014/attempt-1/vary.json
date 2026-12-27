@@ -1,0 +1,448 @@
+{
+ "finished_at": "2026-12-26T15:34:25-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 42,
+ "solve_seconds": 379.3,
+ "peak_mb": 1007,
+ "hook_used": [
+  "edit",
+  "extract p_70",
+  "extract p_140",
+  "extract p_700",
+  "extract mid_700"
+ ],
+ "notes": [
+  "mesh: hFactor 1.4 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: layer stack 'stack' (5 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.31 deg (below 5 deg) in a cell 80 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.63 deg (below 5 deg) in a cell 80 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.63 deg (below 5 deg) in a cell 80 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 3.04 deg (below 5 deg) in a cell 1.69 um wide and 11.2 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out3': min dihedral angle 1.01 deg (below 5 deg) in a cell 1.69 um wide and 33.8 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.43e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 160-160, max relative residual 9.07e-11, 124595 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.37 deg (below 5 deg) in a cell 80 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.43e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 132-132, max relative residual 8.73e-11, 124595 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 0.93 deg (below 5 deg) in a cell 1.69 um wide and 36.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.43e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 189-189, max relative residual 9.29e-11, 124595 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.21 deg (below 5 deg) in a cell 82.1 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.42 deg (below 5 deg) in a cell 82.1 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.42 deg (below 5 deg) in a cell 82.1 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 3.60 deg (below 5 deg) in a cell 1.42 um wide and 11.2 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out3': min dihedral angle 1.20 deg (below 5 deg) in a cell 1.42 um wide and 33.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.74e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 180-180, max relative residual 9.06e-11, 123828 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.03 deg (below 5 deg) in a cell 82.1 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.74e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 133-133, max relative residual 9.07e-11, 123828 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.10 deg (below 5 deg) in a cell 1.41 um wide and 36.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.74e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 174-174, max relative residual 9.58e-11, 123828 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.26 deg (below 5 deg) in a cell 81 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.51 deg (below 5 deg) in a cell 81 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.51 deg (below 5 deg) in a cell 81 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.55e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 180-180, max relative residual 9.81e-11, 119816 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.18 deg (below 5 deg) in a cell 81 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.55e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 134-134, max relative residual 9.68e-11, 119816 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.55e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 176-176, max relative residual 9.90e-11, 119816 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.27 deg (below 5 deg) in a cell 80.1 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.54 deg (below 5 deg) in a cell 80.1 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.54 deg (below 5 deg) in a cell 80.1 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.37e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 173-173, max relative residual 8.49e-11, 122825 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.23 deg (below 5 deg) in a cell 80.1 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.37e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 134-134, max relative residual 8.02e-11, 122825 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.37e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 180-180, max relative residual 9.79e-11, 122825 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.25 deg (below 5 deg) in a cell 83.6 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.50 deg (below 5 deg) in a cell 83.6 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.50 deg (below 5 deg) in a cell 83.6 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 3.10 deg (below 5 deg) in a cell 1.69 um wide and 11.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out3': min dihedral angle 1.03 deg (below 5 deg) in a cell 1.69 um wide and 33.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.46e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 162-162, max relative residual 9.34e-11, 123760 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.15 deg (below 5 deg) in a cell 83.6 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.46e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 129-129, max relative residual 8.81e-11, 123760 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 0.95 deg (below 5 deg) in a cell 1.69 um wide and 36.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.46e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 173-173, max relative residual 9.75e-11, 123760 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.28 deg (below 5 deg) in a cell 80.7 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.55 deg (below 5 deg) in a cell 80.7 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.55 deg (below 5 deg) in a cell 80.7 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 3.22 deg (below 5 deg) in a cell 2 um wide and 11.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out3': min dihedral angle 1.07 deg (below 5 deg) in a cell 2 um wide and 33.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.48e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 165-165, max relative residual 9.78e-11, 125657 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.24 deg (below 5 deg) in a cell 80.7 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.48e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 136-136, max relative residual 9.72e-11, 125657 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 0.99 deg (below 5 deg) in a cell 2 um wide and 36.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 3.22 deg (below 5 deg) in a cell 2 um wide and 11.2 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.48e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 176-176, max relative residual 9.01e-11, 125657 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.27 deg (below 5 deg) in a cell 82.5 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.53 deg (below 5 deg) in a cell 82.5 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.53 deg (below 5 deg) in a cell 82.5 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 163-163, max relative residual 8.71e-11, 121409 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.20 deg (below 5 deg) in a cell 82.5 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 133-133, max relative residual 9.64e-11, 121409 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 191-191, max relative residual 9.14e-11, 121409 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 2.93 deg (below 5 deg) in a cell 37 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 8.58e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 127-127, max relative residual 8.14e-11, 119698 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 8.58e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 120-120, max relative residual 9.58e-11, 119698 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 8.58e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 176-176, max relative residual 9.92e-11, 119698 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.69 deg (below 5 deg) in a cell 69.6 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 3.37 deg (below 5 deg) in a cell 69.6 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 3.37 deg (below 5 deg) in a cell 69.6 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 131-131, max relative residual 9.52e-11, 122530 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 126-126, max relative residual 9.60e-11, 122530 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.22e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 177-177, max relative residual 9.47e-11, 122530 DOF",
+  "mesh: layer stack 'stack' (6 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'out0': min dihedral angle 1.97 deg (below 5 deg) in a cell 80 um wide and 2.5 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (6 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 1.97 deg (below 5 deg) in a cell 80 um wide and 2.5 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.66e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 162-162, max relative residual 9.80e-11, 132871 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.66e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 133-133, max relative residual 8.11e-11, 132871 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.66e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 190-190, max relative residual 9.09e-11, 132871 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 3.13 deg (below 5 deg) in a cell 41.5 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 3.09 deg (below 5 deg) in a cell 2 um wide and 11.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out3': min dihedral angle 1.03 deg (below 5 deg) in a cell 2 um wide and 33.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 5.96e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 129-129, max relative residual 9.33e-11, 117102 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 5.96e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 126-126, max relative residual 8.30e-11, 117102 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 0.95 deg (below 5 deg) in a cell 2 um wide and 36.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 5.96e+5 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 165-165, max relative residual 9.58e-11, 117102 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.35 deg (below 5 deg) in a cell 80 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.70 deg (below 5 deg) in a cell 80 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.70 deg (below 5 deg) in a cell 80 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.33e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 168-168, max relative residual 9.08e-11, 118568 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 4.49 deg (below 5 deg) in a cell 80 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.33e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 138-138, max relative residual 9.01e-11, 118568 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.33e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 190-190, max relative residual 8.62e-11, 118568 DOF",
+  "mesh warning: flat tetrahedra in layer 'out2': min dihedral angle 1.44 deg (below 5 deg) in a cell 1.69 um wide and 23.7 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "mesh warning: flat tetrahedra in layer 'out3': min dihedral angle 0.48 deg (below 5 deg) in a cell 1.69 um wide and 71.3 um high; the cell is much taller than wide (in-plane cells refined below this layer's z cell height, possibly for another layer: the 2D mesh is shared by all layers). Remedy: more z cells in this layer (nz or dz), or less in-plane refinement over it",
+  "linear solver (study setting 'auto'; auto: direct factor 1.43e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 194-194, max relative residual 9.61e-11, 124595 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.43e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 185-185, max relative residual 9.97e-11, 124595 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.43e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 198-198, max relative residual 9.18e-11, 124595 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 1.20 deg (below 5 deg) in a cell 81.7 um wide and 1.67 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'end': min dihedral angle 2.40 deg (below 5 deg) in a cell 81.7 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh warning: flat tetrahedra in layer 'out1': min dihedral angle 2.40 deg (below 5 deg) in a cell 81.7 um wide and 3.33 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:fill_r, ... (8 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.45e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 176-176, max relative residual 8.81e-11, 177577 DOF",
+  "mesh warning: flat tetrahedra in layer 'mid': min dihedral angle 3.97 deg (below 5 deg) in a cell 81.7 um wide and 5.56 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:sub, dom:box, dom:si_r, dom:isl, ... (9 domains)) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "linear solver (study setting 'auto'; auto: direct factor 1.45e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 131-131, max relative residual 7.92e-11, 177577 DOF",
+  "linear solver (study setting 'auto'; auto: direct factor 1.45e+6 flop/DOF >= 3e+5): amg-pcg, rtol 1e-10, 1 solve(s), iterations 187-187, max relative residual 9.31e-11, 177577 DOF"
+ ],
+ "level": 1.4,
+ "base": {
+  "ratio_70": 1.4008550389222798,
+  "ratio_140": 1.1422574165397017,
+  "p_700": 116.21397978819672
+ },
+ "rows": [
+  {
+   "change": "w_isl = 14",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.365512818290056,
+   "change_pct": -2.522903487530992,
+   "clear": true
+  },
+  {
+   "change": "w_isl = 14",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.131022395825846,
+   "change_pct": -0.9835804566619033,
+   "clear": true
+  },
+  {
+   "change": "w_isl = 14",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 130.70127684345775,
+   "change_pct": 12.466053638008546,
+   "clear": true
+  },
+  {
+   "change": "w_isl = 16",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.332251320642284,
+   "change_pct": -4.89727461970475,
+   "clear": true
+  },
+  {
+   "change": "w_isl = 16",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.1200426052896024,
+   "change_pct": -1.9448165473414658,
+   "clear": true
+  },
+  {
+   "change": "w_isl = 16",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 145.03257829131795,
+   "change_pct": 24.797875914450174,
+   "clear": true
+  },
+  {
+   "change": "w_tr = 2",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.4019126861517082,
+   "change_pct": 0.07550011957282443,
+   "clear": true
+  },
+  {
+   "change": "w_tr = 2",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.142554030101823,
+   "change_pct": 0.02596731330666291,
+   "clear": true
+  },
+  {
+   "change": "w_tr = 2",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 116.57129399369958,
+   "change_pct": 0.3074623260937104,
+   "clear": true
+  },
+  {
+   "change": "w_tr = 5",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.3857821127654437,
+   "change_pct": -1.0759804360936709,
+   "clear": true
+  },
+  {
+   "change": "w_tr = 5",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.137428909288844,
+   "change_pct": -0.42271620923108877,
+   "clear": true
+  },
+  {
+   "change": "w_tr = 5",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 116.06654012649055,
+   "change_pct": -0.12686912708340659,
+   "clear": true
+  },
+  {
+   "change": "t_box = 1.9",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.3832970460167198,
+   "change_pct": -1.253376860397204,
+   "clear": true
+  },
+  {
+   "change": "t_box = 1.9",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.13567036415293,
+   "change_pct": -0.5766696973372398,
+   "clear": true
+  },
+  {
+   "change": "t_box = 1.9",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 120.67349401265433,
+   "change_pct": 3.8373302700632106,
+   "clear": true
+  },
+  {
+   "change": "t_box = 2.1",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.41818976291569,
+   "change_pct": 1.2374388149930526,
+   "clear": true
+  },
+  {
+   "change": "t_box = 2.1",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.1488563057911054,
+   "change_pct": 0.5777059667858575,
+   "clear": true
+  },
+  {
+   "change": "t_box = 2.1",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 112.17520754066271,
+   "change_pct": -3.4752895089685376,
+   "clear": true
+  },
+  {
+   "change": "t_sub = 50",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.4156313631064248,
+   "change_pct": 1.0548075120972333,
+   "clear": true
+  },
+  {
+   "change": "t_sub = 50",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.1462655283208765,
+   "change_pct": 0.35089391612941334,
+   "clear": true
+  },
+  {
+   "change": "t_sub = 50",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 120.40420308310223,
+   "change_pct": 3.605610359908762,
+   "clear": true
+  },
+  {
+   "change": "t_sub = 100",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.4096116798541836,
+   "change_pct": 0.6250925819305753,
+   "clear": true
+  },
+  {
+   "change": "t_sub = 100",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.1446822158743197,
+   "change_pct": 0.21228133864636956,
+   "clear": true
+  },
+  {
+   "change": "t_sub = 100",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 118.53527118136704,
+   "change_pct": 1.9974287064266516,
+   "clear": true
+  },
+  {
+   "change": "trenches 10 um longer at each end",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.190434253530139,
+   "change_pct": -15.020882214481224,
+   "clear": true
+  },
+  {
+   "change": "trenches 10 um longer at each end",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.0680562858628682,
+   "change_pct": -6.496007782695323,
+   "clear": true
+  },
+  {
+   "change": "trenches 10 um longer at each end",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 114.5417018386238,
+   "change_pct": -1.4389645313074295,
+   "clear": true
+  },
+  {
+   "change": "island 16 um, oxide 1.9 um, trench 2 um, substrate 50 um",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.331078286797442,
+   "change_pct": -4.981011609775066,
+   "clear": true
+  },
+  {
+   "change": "island 16 um, oxide 1.9 um, trench 2 um, substrate 50 um",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.11790349113273,
+   "change_pct": -2.1320873083712,
+   "clear": true
+  },
+  {
+   "change": "island 16 um, oxide 1.9 um, trench 2 um, substrate 50 um",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 158.15199653252026,
+   "change_pct": 36.08689489918231,
+   "clear": true
+  },
+  {
+   "change": "oxide 2.1 um, trench 5 um",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.403575633494478,
+   "change_pct": 0.1942095717691883,
+   "clear": true
+  },
+  {
+   "change": "oxide 2.1 um, trench 5 um",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.144287115524614,
+   "change_pct": 0.1776919068786631,
+   "clear": true
+  },
+  {
+   "change": "oxide 2.1 um, trench 5 um",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 111.9503461662248,
+   "change_pct": -3.6687786011136647,
+   "clear": true
+  },
+  {
+   "change": "guide 400 um longer at each end",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.401162544427906,
+   "change_pct": 0.02195127240738337,
+   "clear": true
+  },
+  {
+   "change": "guide 400 um longer at each end",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.1423816776857085,
+   "change_pct": 0.0108785589139071,
+   "clear": true
+  },
+  {
+   "change": "guide 400 um longer at each end",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 116.21532581441303,
+   "change_pct": 0.0011582308933499874,
+   "clear": true
+  },
+  {
+   "change": "model 600 um wide",
+   "target": "ratio_70",
+   "unit": "1",
+   "value": 1.4031510244269003,
+   "change_pct": 0.16389886468102244,
+   "clear": true
+  },
+  {
+   "change": "model 600 um wide",
+   "target": "ratio_140",
+   "unit": "1",
+   "value": 1.1429651373504772,
+   "change_pct": 0.061958084099766886,
+   "clear": true
+  },
+  {
+   "change": "model 600 um wide",
+   "target": "p_700",
+   "unit": "mW",
+   "value": 116.584245542427,
+   "change_pct": 0.31860689643801177,
+   "clear": true
+  }
+ ]
+}

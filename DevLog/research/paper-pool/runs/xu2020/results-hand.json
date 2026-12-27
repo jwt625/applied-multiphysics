@@ -1,0 +1,60 @@
+{
+ "run_at": "2026-12-26T21:10:57.999Z",
+ "formula": "VpiL = lambda g / (2 n_e^3 r33 overlap)",
+ "rows": [
+  {
+   "name": "main",
+   "n_e": 2.1375596497855565,
+   "r33": 28.4,
+   "VpiL_overlap_1_Vcm": 1.9558100529081142,
+   "Vpi_7p5mm_V": 2.6077467372108187,
+   "Vpi_13mm_V": 1.50446927146778,
+   "overlap_implied_by_simulation": 0.6738350214647838
+  },
+  {
+   "name": "a_clamped_1550",
+   "n_e": 2.1375596497855565,
+   "r33": 28,
+   "VpiL_overlap_1_Vcm": 1.983750196521087,
+   "Vpi_7p5mm_V": 2.645000262028116,
+   "Vpi_13mm_V": 1.5259616896316055,
+   "overlap_implied_by_simulation": 0.66282831825447
+  },
+  {
+   "name": "b_library_unclamped",
+   "n_e": 2.1375596497855565,
+   "r33": 32.2,
+   "VpiL_overlap_1_Vcm": 1.7250001708879015,
+   "Vpi_7p5mm_V": 2.300000227850535,
+   "Vpi_13mm_V": 1.3269232083753089,
+   "overlap_implied_by_simulation": 0.6739272357249826
+  },
+  {
+   "name": "c_library_clamped",
+   "n_e": 2.1375596497855565,
+   "r33": 30.8,
+   "VpiL_overlap_1_Vcm": 1.8034092695646247,
+   "Vpi_7p5mm_V": 2.404545692752833,
+   "Vpi_13mm_V": 1.3872378996650958,
+   "overlap_implied_by_simulation": 0.6630959718108446
+  },
+  {
+   "name": "d_r33_27",
+   "n_e": 2.1375596497855565,
+   "r33": 27,
+   "VpiL_overlap_1_Vcm": 2.057222426021868,
+   "Vpi_7p5mm_V": 2.7429632346958237,
+   "Vpi_13mm_V": 1.5824787892475907,
+   "overlap_implied_by_simulation": 0.6739349828705195
+  },
+  {
+   "name": "d_r33_29",
+   "n_e": 2.1375596497855565,
+   "r33": 29,
+   "VpiL_overlap_1_Vcm": 1.9153450173307047,
+   "Vpi_7p5mm_V": 2.5537933564409396,
+   "Vpi_13mm_V": 1.473342321023619,
+   "overlap_implied_by_simulation": 0.6737951353866343
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+id: renaud2023-visible-mzm-gap-sweep
+paper:
+  citation: D. Renaud et al., Nat. Commun. 14, 1496 (2023) (title withheld)
+  doi: 10.1038/s41467-023-36870-w
+  access: open
+  licence: CC-BY-4.0
+  pdf: local
+  pages_read: eo-modulator-atlas copy; text p.1-5; figures p.2-3 viewed
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+physics:
+- electrostatics
+- em-modes
+couplings:
+- electrostatics -> electro-optic (Pockels) -> optical mode
+dimension: 2D
+study: parametric (electrode gap; wavelength)
+geometry:
+- name: LN film thickness
+  value: 300
+  unit: nm
+  kind: designed
+  locator: p.2 text, Fig. 1c
+- name: etch depth
+  value: 180
+  unit: nm
+  kind: designed
+  locator: p.5 Methods, Fig. 1c
+- name: slab thickness
+  value: 120
+  unit: nm
+  kind: designed
+  locator: Fig. 1c
+- name: rib top width, electrode region
+  value: 600
+  unit: nm
+  kind: designed
+  locator: p.2 text, Fig. 1c
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.2 text, Fig. 1c
+- name: SiO2 top cladding
+  value: 1
+  unit: um
+  kind: designed
+  locator: 'p.5 Methods (about 1 um PECVD). Fig. 1c: the oxide fills the space between the electrodes over the rib, its top about 1 um above the slab; none on the metal
+    (second reader)'
+- name: electrode stack Ti/Au
+  value: 10/800
+  unit: nm
+  kind: designed
+  locator: p.5 Methods; seated on the LN slab, Fig. 1c
+- name: electrode gap
+  value:
+  - 2.5
+  - 3
+  - 4
+  - 5
+  unit: um
+  kind: designed
+  locator: Fig. 2b abscissa
+- name: electrode length L
+  value: 10
+  unit: mm
+  kind: designed
+  locator: p.2 text, Fig. 2 caption
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed:
+  - n_o, n_e at the wavelength
+  - eps_r tensor (clamped or unclamped, by drive frequency)
+  - r_eo r33, r13, r51, r22 (clamped or unclamped)
+  in_repo: true
+- part: buried oxide and cladding
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed:
+  - n at 532-938 nm
+  - eps_r
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - eps_r
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed:
+  - ideal conductor is enough
+  in_repo: true
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under a single-ended
+  drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra factor 2'
+boundary_conditions:
+- where: signal electrode boundary
+  type: terminal
+  value: 1
+  unit: V
+  source: assumed
+  locator: linear problem; the paper drives at 1 MHz
+- where: both ground electrodes
+  type: ground
+  value: 0
+  unit: V
+  source: paper
+  locator: p.5 Methods, Fig. 2 caption
+- where: outer box
+  type: zero-charge
+  value: 0
+  unit: C/m^2
+  source: assumed
+  locator: far truncation
+- where: optical window
+  type: PEC walls around one arm, metal absent or as conductor
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: as in sims/tfln-mzm-pushpull.yaml
+fitted_by_authors:
+- none
+missing:
+- input: sidewall angle
+  assumption: 60 deg from the film plane
+  range: 55-75 deg
+- input: signal and ground widths
+  assumption: 20 um signal, 100 um grounds
+  range: 10-50 um signal
+- input: electrode seat
+  assumption: on the slab, as drawn in Fig. 1c
+  range: N/A
+- input: electrode taper near the pads
+  assumption: ignored
+  range: electrode length 3 to 8 % shorter (estimate)
+- input: Pockels dispersion
+  assumption: constant 633 nm values
+  range: N/A
+- input: Pockels and permittivity set
+  assumption: '1 MHz lies among the acoustic resonances of a chip: run both sets'
+  range: 'clamped: r33 30.8 pm/V, eps 44.3/27.9; unclamped: r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent.yaml), always r and eps together'
+- input: fabricated gap, film, etch depth and rib centring
+  assumption: design values
+  range: gap +-0.2 um, film and etch +-10 nm, offset 0-0.3 um (estimates)
+- input: reference plane of the top oxide
+  assumption: 1 um above the slab (Fig. 1c)
+  range: 1 um above the top of the rib (second reader)
+targets:
+- quantity: Vpi against gap
+  definition: signal-to-ground voltage between adjacent transmission extremes, rows [gap, Vpi]
+  unit: um, V
+  basis: measured
+  conditions: 738 nm, TE0, 1 MHz, L = 10 mm
+  locator: Fig. 2b
+  compute_at:
+  - 2.5
+  - 3
+  - 4
+  - 5
+  graded: true
+  limit: 12 %
+- quantity: Vpi against wavelength
+  definition: as above, rows [wavelength, Vpi]
+  unit: nm, V
+  basis: measured
+  conditions: gap 3 um, 1 MHz, L = 10 mm
+  locator: p.2 text, Fig. 2a
+  compute_at:
+  - 532
+  - 638
+  - 738
+  graded: true
+  limit: 12 %
+- quantity: Vpi at the two longest wavelengths
+  definition: as above
+  unit: nm, V
+  basis: measured
+  conditions: as above
+  locator: p.2 text, Fig. 2a
+  compute_at:
+  - 838
+  - 938
+  graded: false
+  limit: report only
+main_run:
+- rib 600 nm top width, 180 nm high, walls 60 deg, slab 120 nm, oxide 2 um below, silicon substrate below; electrodes 800 nm high on the slab; oxide between the
+  electrodes up to 1 um above the slab, from one electrode wall to the other; no oxide on the metal, air above (second reader)
+- two results for every point, clamped and unclamped set. A point passes only if both are within the limit; give both (preparer)
+- Vpi = wavelength / (2 L x change of neff per volt of one arm), push-pull over both arms as in the convention
+- 'closest sim: remove its override of the Pockels constants'
+identification: Fundamental TE mode; at the short wavelengths check that it is the mode without a node.
+report_only:
+- overlap factor of each gap
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

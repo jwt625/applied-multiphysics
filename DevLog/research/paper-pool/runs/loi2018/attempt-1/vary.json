@@ -1,0 +1,875 @@
+{
+ "finished_at": "2026-12-26T14:41:06-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 72,
+ "solve_seconds": 42.6,
+ "peak_mb": 298,
+ "hook_used": [],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "inp": 62.01454072708577,
+  "bare": 38.5772886413348,
+  "au": 38.134057815092206,
+  "ox50": 44.44219795945156,
+  "ox1000": 90.90906592291657,
+  "soi": 113.41245719545725,
+  "bcb50": 58.31305419491662,
+  "bcb1200": 228.3859261404856,
+  "aln": 57.12485230705528,
+  "d_inp": 23.43725208575097,
+  "d_ox1000": 52.331777281581765,
+  "d_soi": 74.83516855412245,
+  "d_bcb50": 19.735765553581814,
+  "d_bcb1200": 189.8086374991508,
+  "d_aln": 18.547563665720475
+ },
+ "rows": [
+  {
+   "change": "share_opt = 0",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 67.04274673198546,
+   "change_pct": 8.10810810810947,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 41.70517690955148,
+   "change_pct": 8.108108108109002,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "au",
+   "unit": "K/W",
+   "value": 41.22600844875484,
+   "change_pct": 8.108108108125167,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 48.045619415624856,
+   "change_pct": 8.108108108111578,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 98.28007126802049,
+   "change_pct": 8.108108108110956,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 122.60806183292436,
+   "change_pct": 8.108108108106006,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 63.041139670183384,
+   "change_pct": 8.108108108113687,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 246.90370393566684,
+   "change_pct": 8.108108108111068,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 61.75659708870364,
+   "change_pct": 8.108108108099765,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 25.337569822433977,
+   "change_pct": 8.108108108110223,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 56.57489435846901,
+   "change_pct": 8.108108108112377,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 80.90288492337288,
+   "change_pct": 8.10810810810445,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 21.3359627606319,
+   "change_pct": 8.108108108122858,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 205.19852702611536,
+   "change_pct": 8.108108108111466,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 20.05142017915216,
+   "change_pct": 8.108108108080557,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 46.9299227123866,
+   "change_pct": -24.324324324328572,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 29.19362383668482,
+   "change_pct": -24.324324324326852,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "au",
+   "unit": "K/W",
+   "value": 28.858205914104417,
+   "change_pct": -24.324324324375233,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 33.63193359093157,
+   "change_pct": -24.324324324335013,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 68.79604988760485,
+   "change_pct": -24.32432432433278,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 85.82564328305602,
+   "change_pct": -24.324324324317892,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 44.12879776911615,
+   "change_pct": -24.324324324341372,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 172.83259275494197,
+   "change_pct": -24.324324324333123,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 43.2296179621103,
+   "change_pct": -24.324324324299095,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 17.736298875701777,
+   "change_pct": -24.324324324331403,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 39.60242605092003,
+   "change_pct": -24.324324324337145,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 56.6320194463712,
+   "change_pct": -24.324324324313274,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 14.935173932431326,
+   "change_pct": -24.32432432436975,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 143.63896891825715,
+   "change_pct": -24.324324324334402,
+   "clear": true
+  },
+  {
+   "change": "share_opt = 0.3",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 14.035994125425475,
+   "change_pct": -24.324324324241363,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 66.1633170715138,
+   "change_pct": 6.6900057563693105,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 43.33442013132225,
+   "change_pct": 12.331430376603159,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "au",
+   "unit": "K/W",
+   "value": 42.89255483226009,
+   "change_pct": 12.47833902240696,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 49.19976095875444,
+   "change_pct": 10.705057845346921,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 95.6702921044548,
+   "change_pct": 5.237350239166871,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 123.59204447909076,
+   "change_pct": 8.975722363628712,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 63.071478528106695,
+   "change_pct": 8.160135665822988,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 233.1466344098451,
+   "change_pct": 2.0845015933385724,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 63.06339764709338,
+   "change_pct": 10.395729879733363,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 22.828896940191555,
+   "change_pct": -2.595676077270481,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 52.335871973132555,
+   "change_pct": 0.007824484020013678,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 80.25762434776851,
+   "change_pct": 7.245865678413521,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 19.737058396784448,
+   "change_pct": 0.006550762873236415,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 189.81221427852284,
+   "change_pct": 0.00188441338559997,
+   "clear": true
+  },
+  {
+   "change": "W = 500[um]",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 19.728977515771135,
+   "change_pct": 6.369644398278274,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 62.009044962056635,
+   "change_pct": -0.008862058744130152,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 38.543805233926946,
+   "change_pct": -0.0867956473539766,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "au",
+   "unit": "K/W",
+   "value": 38.10034381500259,
+   "change_pct": -0.08840915974138719,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 44.408749765036134,
+   "change_pct": -0.07526224163337814,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 90.87839130501311,
+   "change_pct": -0.03374208896774755,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 113.10528177188189,
+   "change_pct": -0.27084804541882557,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 58.280812813170314,
+   "change_pct": -0.05529016133940523,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 228.35976698046863,
+   "change_pct": -0.011453928207849629,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 57.01340319858309,
+   "change_pct": -0.19509741202152764,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 23.46523972812969,
+   "change_pct": 0.11941520395104543,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 52.334586071086164,
+   "change_pct": 0.005367273290346475,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 74.56147653795495,
+   "change_pct": -0.36572646451589197,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 19.737007579243368,
+   "change_pct": 0.006293273286916978,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 189.8159617465417,
+   "change_pct": 0.003858753472663068,
+   "clear": true
+  },
+  {
+   "change": "W = 5000[um]",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 18.469597964656145,
+   "change_pct": -0.4203554842538426,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 62.022963521453846,
+   "change_pct": 0.013581966856990313,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 38.58519463972863,
+   "change_pct": 0.02049391927807509,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "au",
+   "unit": "K/W",
+   "value": 38.14117177630044,
+   "change_pct": 0.018655138256540305,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 44.45073826741816,
+   "change_pct": 0.01921666424866686,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 90.92358487440197,
+   "change_pct": 0.015970851023494603,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 113.42250723755285,
+   "change_pct": 0.008861497532208773,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 58.32262248758775,
+   "change_pct": 0.016408491723218788,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 228.4098127919175,
+   "change_pct": 0.01045889816222445,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 57.134535172410835,
+   "change_pct": 0.016950355168554587,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 23.43776888172522,
+   "change_pct": 0.0022050194807832213,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 52.33839023467334,
+   "change_pct": 0.012636591828307786,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 74.83731259782422,
+   "change_pct": 0.002865021544273816,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 19.737427847859124,
+   "change_pct": 0.008422750426362313,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 189.82461815218886,
+   "change_pct": 0.008419349745425464,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 1[um]",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 18.54934053268221,
+   "change_pct": 0.009580055870173076,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 62.01397381961891,
+   "change_pct": -0.0009141524878075735,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 38.576956792734904,
+   "change_pct": -0.000860217531051255,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "au",
+   "unit": "K/W",
+   "value": 38.13323693689739,
+   "change_pct": -0.0021526117120695965,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 44.441250426236365,
+   "change_pct": -0.0021320575009808884,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 90.91230754725478,
+   "change_pct": 0.003565787752091154,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 113.41151530831866,
+   "change_pct": -0.0008304970740335982,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 58.312056854023126,
+   "change_pct": -0.0017103218263203601,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 228.38641788965504,
+   "change_pct": 0.00021531500551397187,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 57.12423005704238,
+   "change_pct": -0.0010892807381868153,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 23.437017026884007,
+   "change_pct": -0.0010029284410295602,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 52.33535075451988,
+   "change_pct": 0.006828495273314417,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 74.83455851558375,
+   "change_pct": -0.0008151762740493673,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 19.73510006128822,
+   "change_pct": -0.003372011548197218,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 189.80946109692013,
+   "change_pct": 0.0004339095313055097,
+   "clear": true
+  },
+  {
+   "change": "h_ridge = 2[um]",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 18.547273264307478,
+   "change_pct": -0.0015657119082135296,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "inp",
+   "unit": "K/W",
+   "value": 62.58259311923928,
+   "change_pct": 0.9159987085180399,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "bare",
+   "unit": "K/W",
+   "value": 38.73010644698007,
+   "change_pct": 0.3961341271701668,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "au",
+   "unit": "K/W",
+   "value": 38.28197800220329,
+   "change_pct": 0.38789521909348146,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "ox50",
+   "unit": "K/W",
+   "value": 44.70688550758325,
+   "change_pct": 0.5955770872835497,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "ox1000",
+   "unit": "K/W",
+   "value": 93.95362159158782,
+   "change_pct": 3.3490121560074027,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "soi",
+   "unit": "K/W",
+   "value": 117.15626127743496,
+   "change_pct": 3.301051907838981,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "bcb50",
+   "unit": "K/W",
+   "value": 59.310640196649786,
+   "change_pct": 1.7107421580057292,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "bcb1200",
+   "unit": "K/W",
+   "value": 231.29311720046712,
+   "change_pct": 1.2729291638545304,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "aln",
+   "unit": "K/W",
+   "value": 58.232420257922456,
+   "change_pct": 1.9388548173636,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "d_inp",
+   "unit": "K/W",
+   "value": 23.852486672259204,
+   "change_pct": 1.771686309423126,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "d_ox1000",
+   "unit": "K/W",
+   "value": 55.223515144607745,
+   "change_pct": 5.525778051577346,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "d_soi",
+   "unit": "K/W",
+   "value": 78.42615483045489,
+   "change_pct": 4.798527678514364,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "d_bcb50",
+   "unit": "K/W",
+   "value": 20.580533749669712,
+   "change_pct": 4.280392335399341,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "d_bcb1200",
+   "unit": "K/W",
+   "value": 192.56301075348705,
+   "change_pct": 1.4511316716809386,
+   "clear": true
+  },
+  {
+   "change": "flat coupon, 1.721 um thick outside the ridge",
+   "target": "d_aln",
+   "unit": "K/W",
+   "value": 19.502313810942383,
+   "change_pct": 5.147577128884451,
+   "clear": true
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:14:22-08:00",
+ "setup": "DevLog/research/paper-pool/runs/seo2025/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/seo2025/setup.yaml": "071a75ee8ea6f8bf95dc50fc1f3b74fae091e556f3a010c1e3442c881fe19e54",
+  "DevLog/research/paper-pool/runs/blind/seo2025-soi500-heater-slab.yaml": "258b1663c37e77063c585793a79068c8f059240af7172973567edaa4813a3b20",
+  "sims/thick-silicon-rib-heater.yaml": "26bf1ccd8d87e17abb67e94bf8386c0c10c603367444e152e70452c04dc33966",
+  "DevLog/research/paper-pool/runs/shared-thermal/metal-wall-guide-warm.yaml": "b388dfc721f4bdcc37196ae6badd45a470ea0d54a5df4f5ea0d9c1606d754247"
+ },
+ "limits": {
+  "narrow_210": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "narrow_240": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "narrow_270": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "wide_210": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "wide_240": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "wide_270": {
+   "limit": {
+    "rel": 0.2
+   },
+   "gated": true
+  },
+  "ratio_210": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "ratio_240": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  },
+  "ratio_270": {
+   "limit": {
+    "rel": 0.06
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "5a029ea02ff750792d9056e19e9b66b65eef3a7286b09911ad7af2b51bd5986f",
+ "mesh_limit_pct": 0.5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "temperature below a heated strip in one uniform material (Fourier series)",
+   "unit": "K",
+   "exact": 1.15739134,
+   "simulated": 1.157390496397113,
+   "error_pct": -0.00007288830128349133,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "index change of a silicon guide with metal walls, 1 K warmer",
+   "unit": "1",
+   "exact": 0.00020034497406795637,
+   "simulated": 0.00020034497431442588,
+   "error_pct": 1.2302254770446552e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

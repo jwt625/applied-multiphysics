@@ -1,0 +1,491 @@
+{
+ "finished_at": "2026-12-26T15:59:21-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "0c67f41",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 20,
+ "solve_seconds": 96.3,
+ "peak_mb": 587,
+ "hook_used": [
+  "edit",
+  "extract shift",
+  "extract rise",
+  "extract fall",
+  "extract rise_bare",
+  "extract fall_bare",
+  "extract rise_step",
+  "extract fall_step",
+  "extract rise_second",
+  "extract sag",
+  "extract core_rise"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "shift": 0.19717162022124005,
+  "rise": 2.959740388842534,
+  "rise_bare": 4.583486537217416
+ },
+ "rows": [
+  {
+   "change": "k_hsq = 0.3",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19746250580289734,
+   "change_pct": 0.14752913291016245,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.3",
+   "target": "rise",
+   "unit": "us",
+   "value": 3.1916643421680497,
+   "change_pct": 7.835955957482277,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.3",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.740200716782074,
+   "change_pct": 3.4191041752202445,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.5",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19759209554830354,
+   "change_pct": 0.21325347257972194,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.5",
+   "target": "rise",
+   "unit": "us",
+   "value": 3.041975059433742,
+   "change_pct": 2.7784420181314218,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 0.5",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.638729560181865,
+   "change_pct": 1.2052620317716922,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 1.4",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1960044518935332,
+   "change_pct": -0.5919555392389753,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 1.4",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.902230379787969,
+   "change_pct": -1.9430761316554412,
+   "clear": true
+  },
+  {
+   "change": "k_hsq = 1.4",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.546226591875474,
+   "change_pct": -0.8129170891938986,
+   "clear": true
+  },
+  {
+   "change": "k_al = 1.5",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.197581110667797,
+   "change_pct": 0.207682244583407,
+   "clear": true
+  },
+  {
+   "change": "k_al = 1.5",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.962961130728676,
+   "change_pct": 0.10881839158201068,
+   "clear": true
+  },
+  {
+   "change": "k_al = 1.5",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.584156030510895,
+   "change_pct": 0.014606638157288465,
+   "clear": true
+  },
+  {
+   "change": "k_al = 2",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19655648951934854,
+   "change_pct": -0.3119773024136463,
+   "clear": true
+  },
+  {
+   "change": "k_al = 2",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.955906969874386,
+   "change_pct": -0.1295187572058487,
+   "clear": true
+  },
+  {
+   "change": "k_al = 2",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.582894122785466,
+   "change_pct": -0.012924973753924984,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.1",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1774544581994773,
+   "change_pct": -9.999999999816778,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.1",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9597403847142565,
+   "change_pct": -1.3948107113748165e-7,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.1",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583486543950006,
+   "change_pct": 1.4688794625072887e-7,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.2",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.15773729617771418,
+   "change_pct": -19.999999999633754,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.2",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9597403830192506,
+   "change_pct": -1.9674981643902356e-7,
+   "clear": true
+  },
+  {
+   "change": "f_lost = 0.2",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583486533872381,
+   "change_pct": -7.298015525236679e-8,
+   "clear": true
+  },
+  {
+   "change": "c_film = 0.8",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_film = 0.8",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.7607224500639522,
+   "change_pct": -6.72416876591031,
+   "clear": true
+  },
+  {
+   "change": "c_film = 0.8",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.369769095090048,
+   "change_pct": -4.66277015088854,
+   "clear": true
+  },
+  {
+   "change": "c_film = 1.2",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "c_film = 1.2",
+   "target": "rise",
+   "unit": "us",
+   "value": 3.1477110799796657,
+   "change_pct": 6.350918203695599,
+   "clear": true
+  },
+  {
+   "change": "c_film = 1.2",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.767929317701449,
+   "change_pct": 4.024071609818791,
+   "clear": true
+  },
+  {
+   "change": "18 um is the outer diameter",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.20123052434153307,
+   "change_pct": 2.0585640650204517,
+   "clear": true
+  },
+  {
+   "change": "18 um is the outer diameter",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9645373015464402,
+   "change_pct": 0.16207207638849752,
+   "clear": true
+  },
+  {
+   "change": "18 um is the outer diameter",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.588376658433016,
+   "change_pct": 0.10668998754317371,
+   "clear": true
+  },
+  {
+   "change": "alumina index 1.75 (sapphire)",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19597010798047457,
+   "change_pct": -0.6093738233815316,
+   "clear": true
+  },
+  {
+   "change": "alumina index 1.75 (sapphire)",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.959740388842534,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "alumina index 1.75 (sapphire)",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583486537217416,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1901531503806322,
+   "change_pct": -3.559574056719028,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.876673056169411,
+   "change_pct": -2.806574961313013,
+   "clear": true
+  },
+  {
+   "change": "sink at the top of the silicon",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.442531587958809,
+   "change_pct": -3.075277915928576,
+   "clear": true
+  },
+  {
+   "change": "HSQ level with the rib and films that follow it",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19865492055067466,
+   "change_pct": 0.7522889591160542,
+   "clear": true
+  },
+  {
+   "change": "HSQ level with the rib and films that follow it",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.8793433807576387,
+   "change_pct": -2.7163533797751827,
+   "clear": true
+  },
+  {
+   "change": "HSQ level with the rib and films that follow it",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.506843376588705,
+   "change_pct": -1.6721585196416977,
+   "clear": true
+  },
+  {
+   "change": "lowest shift",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.1527890664503684,
+   "change_pct": -22.50960544984688,
+   "clear": true
+  },
+  {
+   "change": "lowest shift",
+   "target": "rise",
+   "unit": "us",
+   "value": 3.114360290048638,
+   "change_pct": 5.224103498704857,
+   "clear": true
+  },
+  {
+   "change": "lowest shift",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.61749104728648,
+   "change_pct": 0.741891784626203,
+   "clear": true
+  },
+  {
+   "change": "highest shift",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19946330089370473,
+   "change_pct": 1.1622771420619626,
+   "clear": true
+  },
+  {
+   "change": "highest shift",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9041781282404506,
+   "change_pct": -1.8772680472766812,
+   "clear": true
+  },
+  {
+   "change": "highest shift",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.550886143721426,
+   "change_pct": -0.7112575379305319,
+   "clear": true
+  },
+  {
+   "change": "films out to 90 um",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717264773149057,
+   "change_pct": 0.0005211248197634077,
+   "clear": true
+  },
+  {
+   "change": "films out to 90 um",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9597324710892456,
+   "change_pct": -0.00026751512796074906,
+   "clear": true
+  },
+  {
+   "change": "films out to 90 um",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583484010797625,
+   "change_pct": -0.00005512004388474878,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19716342362487294,
+   "change_pct": -0.004157087291722927,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.959732108620033,
+   "change_pct": -0.0002797617835725852,
+   "clear": true
+  },
+  {
+   "change": "silicon 900 um in radius",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583483748336235,
+   "change_pct": -0.000060846282812221375,
+   "clear": true
+  },
+  {
+   "change": "time step 5 ns",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 5 ns",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9597343899003863,
+   "change_pct": -0.00020268474122397961,
+   "clear": true
+  },
+  {
+   "change": "time step 5 ns",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583721278185316,
+   "change_pct": 0.0051214499266816205,
+   "clear": true
+  },
+  {
+   "change": "time step 20 ns",
+   "target": "shift",
+   "unit": "nm",
+   "value": 0.19717162022124005,
+   "change_pct": 0,
+   "clear": true
+  },
+  {
+   "change": "time step 20 ns",
+   "target": "rise",
+   "unit": "us",
+   "value": 2.9592538670398976,
+   "change_pct": -0.016437989104400863,
+   "clear": true
+  },
+  {
+   "change": "time step 20 ns",
+   "target": "rise_bare",
+   "unit": "us",
+   "value": 4.583318097810902,
+   "change_pct": -0.0036749187577345133,
+   "clear": true
+  }
+ ]
+}

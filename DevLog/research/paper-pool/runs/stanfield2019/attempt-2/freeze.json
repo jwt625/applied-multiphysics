@@ -1,0 +1,55 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 2,
+ "frozen_at": "2026-12-26T15:20:28-08:00",
+ "setup": "DevLog/research/paper-pool/runs/stanfield2019/setup.yaml",
+ "reason": "Last mesh change 0.216 %, above the accepted 0.2 %: one finer mesh added, nothing else changed. Key not opened.",
+ "files": {
+  "DevLog/research/paper-pool/runs/stanfield2019/setup.yaml": "faae369f1d948ea3cd0ef48d316cc017f16d34384c650af96d24b4da6c629cf7",
+  "DevLog/research/paper-pool/runs/blind/stanfield2019-aln-ring-modulator.yaml": "ceb5a272d21dea306bd946805932ebff308e9dd1c10e280f08bd8cd71d392029",
+  "sims/undercut-ring-modulator-disk-vibration.yaml": "732e690792b58fa6e9e643307f51794cf4c3d5f21223e16f535d3afb24490540",
+  "DevLog/research/paper-pool/runs/stanfield2019/hook.ts": "dac03b6afb405bf8d6c8dbabd47a820233a04e21d7ea04d4e4baf57235b5e3df"
+ },
+ "limits": {
+  "f_first": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "0599c26821bf7789597fc109996fffe1325c6b07268debbec8f35583b4b7541c",
+ "mesh_limit_pct": 0.2,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "radial, aluminium nitride layer alone between smooth plates, breathing (order 0, plane strain)",
+   "unit": "MHz",
+   "exact": 174.96287164186603,
+   "simulated": 174.9628716419438,
+   "error_pct": 4.445332990599127e-11,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "plate, lower aluminium layer alone held at its rim, bending (thin plate)",
+   "unit": "MHz",
+   "exact": 0.8955300682875403,
+   "simulated": 0.8957479473824251,
+   "error_pct": 0.024329623605101602,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

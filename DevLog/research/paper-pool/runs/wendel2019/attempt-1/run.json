@@ -1,0 +1,62 @@
+{
+ "finished_at": "2026-12-26T15:13:30-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 4.1,
+ "peak_mb": 368,
+ "hook_used": [
+  "extract f1",
+  "extract f1_raw",
+  "extract f17",
+  "extract quarters",
+  "extract C_a",
+  "extract C_45",
+  "extract C_c",
+  "extract L",
+  "extract f_iso130",
+  "extract f_iso250"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "values": {
+  "f1": {
+   "value": 0.7111890326886153
+  },
+  "f1_raw": {
+   "value": 0.7111890326886153
+  },
+  "f17": {
+   "value": 11.910651381971881
+  },
+  "quarters": {
+   "value": 1.0119480739596618
+  },
+  "C_a": {
+   "value": 2629.902091623947
+  },
+  "C_45": {
+   "value": 2289.3463248537587
+  },
+  "C_c": {
+   "value": 1888.2068423936923
+  },
+  "L": {
+   "value": 381.11194026345385
+  },
+  "f_iso130": {
+   "value": 0.8080656723138168
+  },
+  "f_iso250": {
+   "value": 0.5838122653650806
+  }
+ },
+ "residual_max": null
+}

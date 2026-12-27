@@ -1,0 +1,51 @@
+{
+ "finished_at": "2026-12-26T15:10:39-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 2,
+ "solve_seconds": 4.9,
+ "peak_mb": 681,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.25,
+ "values": {
+  "L_LA": {
+   "value": 4.955884845924611
+  },
+  "LA_ring1": {
+   "value": 0.39992068845481893
+  },
+  "LA_ring2": {
+   "value": 0.5031516126611153
+  },
+  "LA_ring3": {
+   "value": 0.6100325894423808
+  },
+  "LA_ring4": {
+   "value": 0.7200404392150537
+  },
+  "L_LB": {
+   "value": 2.2605680859990356
+  },
+  "LB_ring1": {
+   "value": 0.1223233594950413
+  },
+  "LB_ring2": {
+   "value": 0.23950956291782338
+  },
+  "LB_ring3": {
+   "value": 0.3691770942575657
+  },
+  "LB_ring4": {
+   "value": 0.5076806608803697
+  }
+ },
+ "residual_max": null
+}

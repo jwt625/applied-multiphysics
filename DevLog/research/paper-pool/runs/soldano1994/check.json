@@ -1,0 +1,62 @@
+{
+ "checked_at": "2026-12-26T15:20:53-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/soldano1994/setup.yaml": "4b7c748b948bb0416898b8f31347748901ae78f1365553bfb7e168b6e6584245",
+  "DevLog/research/paper-pool/runs/blind/soldano1994-inp-metal-clad-splitter.yaml": "9d9ba917f136254637b5eecd84b596089b35b5b4a7db5b02ba5e8c7120a43ada",
+  "sims/inp-ridge-metal-clad.yaml": "da507cf43b0953e7c727f0a472701b29bb2ba3a1948a1e1460a44a96643c2946"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "flat layers, loss TE",
+   "unit": "dB/cm",
+   "exact": 1.8604093271498212,
+   "simulated": 1.8604075045597022,
+   "error_pct": -0.0000979671566092577,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "flat layers, loss TM",
+   "unit": "dB/cm",
+   "exact": 0.780393490888511,
+   "simulated": 0.7803954825751521,
+   "error_pct": 0.0002552156911139747,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "flat layers, index TM with metal",
+   "unit": "1",
+   "exact": 3.2960008747425795,
+   "simulated": 3.296000871836641,
+   "error_pct": -8.816558594304524e-8,
+   "limit": {
+    "abs": 0.000002
+   },
+   "pass": true
+  },
+  {
+   "id": "flat layers, index TM without metal",
+   "unit": "1",
+   "exact": 3.295584686121947,
+   "simulated": 3.295584682699126,
+   "error_pct": -1.0386081994440133e-7,
+   "limit": {
+    "abs": 0.000002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

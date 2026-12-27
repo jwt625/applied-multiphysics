@@ -1,0 +1,61 @@
+{
+ "schema": "amp-measured/0",
+ "case": "sabatier2024",
+ "sims": [
+  "octagon-spiral-rings"
+ ],
+ "title": "Low-frequency inductance of two octagonal four-turn spiral inductors, turns as rings",
+ "citation": "Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024)",
+ "doi": "10.70675/dd496556za397z40f3z9866zcb5b7da001dd",
+ "run": {
+  "date": "2026-12-26T15:10:39-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/sabatier2024/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "L_LA",
+   "label": "Inductance of LA (515-1)",
+   "sim": "octagon-spiral-rings",
+   "params": {
+    "w": 8.5,
+    "s": 8.5,
+    "di": 163
+   },
+   "study": null,
+   "unit": "nH",
+   "measured": 4.85,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.955884845924611,
+   "error_rel": 0.021831926994765317,
+   "limit": "10 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "L_LB",
+   "label": "Inductance of LB (718-1)",
+   "sim": "octagon-spiral-rings",
+   "params": {
+    "w": 12,
+    "s": 12,
+    "di": 63
+   },
+   "study": null,
+   "unit": "nH",
+   "measured": 1.94,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.2605680859990356,
+   "error_rel": 0.16524128144280187,
+   "limit": "15 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Modified Wheeler formula for an octagonal planar spiral, 2.25 mu0 n^2 d_avg/(1 + 3.55 rho), n = 4, d_avg and rho from the inner and outer diameter (Mohan et al., IEEE J. Solid-State Circuits 34, 1419 (1999)). It has no metal thickness.",
+ "known_issue": null
+}

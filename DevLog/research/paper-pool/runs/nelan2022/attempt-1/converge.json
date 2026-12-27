@@ -1,0 +1,108 @@
+{
+ "finished_at": "2026-12-26T15:42:24-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 6,
+ "solve_seconds": 15.1,
+ "peak_mb": 699,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.Si (materials/silicon): library values at T = 300 K (material temperature)",
+  "materials.LN.dn_dlambda.perp: -33912.406551745415 1/m from materials/linbo3-congruent n (perp) at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.LN.dn_dlambda.par: -28877.27989204565 1/m from materials/linbo3-congruent n (par) at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.SiO2.dn_dlambda: -11981.910774672144 1/m from materials/sio2-thermal-oxide n at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.Buffer.dn_dlambda: -11981.910774672144 1/m from materials/sio2-thermal-oxide n at lambda = 0.00000155 m, central difference h = 1.55e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.Si (materials/silicon).n: the library value does not depend on temperature and is stated for T = 293 K; used as-is at the material temperature 300 K",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.00000155 m for LN (n.perp 2.2111110086535737, n.par 2.1375596497855565, dn/dlambda perp -33912.406551745415, par -28877.27989204565 1/m); SiO2 (n 1.4444232909003691, dn/dlambda -11981.910774672144 1/m, material n_g 1.462995252601111); Buffer (n 1.4444232909003691, dn/dlambda -11981.910774672144 1/m, material n_g 1.462995252601111); Nitride (n 1.943, dn/dlambda 0 1/m, material n_g 1.943); Cover (n 1, dn/dlambda 0 1/m, material n_g 1)",
+  "electro-optic: Pockels materials LN; other materials have no r_eo (no linear EO effect); V_t = 1 V (terminal 'sig_t' at 1 V, other terminals and ground at 0 V)",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5658 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: VpiL = lambda / (2 |dn_A/dV - dn_B/dV|), V = full terminal voltage V_t; arm B: mirror image of arm A about x = 0 m, field-resolved; VpiLsingle = lambda / (2 |dn_A/dV|)",
+  "mesh: hFactor 1.4 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5663 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points",
+  "electro-optic: direct check = central difference of two re-solves at +-0.5665 V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points"
+ ],
+ "limit_pct": 0.5,
+ "targets": [
+  {
+   "id": "index_10GHz",
+   "unit": "1",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    48438,
+    66922,
+    93046
+   ],
+   "values": [
+    1.8501623066242487,
+    1.8500272226296075,
+    1.849952598967248
+   ],
+   "last_change_pct": -0.00403365212395812,
+   "last_change": -0.00007462366235944096,
+   "limit_abs": null,
+   "order": 1.540084230399406,
+   "extrapolated": 1.8498426959073773,
+   "pass": true
+  },
+  {
+   "id": "Z0",
+   "unit": "ohm",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    48438,
+    66922,
+    93046
+   ],
+   "values": [
+    42.37226815842558,
+    42.387474715481645,
+    42.39393936811163
+   ],
+   "last_change_pct": 0.015251327599430375,
+   "last_change": 0.006464652629986745,
+   "limit_abs": null,
+   "order": 2.291107053472693,
+   "extrapolated": 42.39950419988853,
+   "pass": true
+  },
+  {
+   "id": "VpiL",
+   "unit": "V*cm",
+   "levels": [
+    2,
+    1.4,
+    1
+   ],
+   "unknowns": [
+    48438,
+    66922,
+    93046
+   ],
+   "values": [
+    2.192465061581552,
+    2.194233512074059,
+    2.1951582680679453
+   ],
+   "last_change_pct": 0.04214483047486617,
+   "last_change": 0.000924755993886528,
+   "limit_abs": null,
+   "order": 1.6976135055869264,
+   "extrapolated": 2.1963586420294727,
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+# Each row of the key is [value, uncertainty or limit]; the default takes the last cell, so the column is given here.
+inp: {target: 0, at: on InP wafer, column: 0}
+bare: {target: 0, at: bare Si, column: 0}
+au: {target: 0, at: Ti-Au on Si, column: 0}
+ox50: {target: 0, at: SiO2 50 nm on Si, column: 0}
+ox1000: {target: 0, at: SiO2 1 um on Si, column: 0}
+soi: {target: 0, at: SOI 2 um BOX, column: 0}
+bcb50: {target: 0, at: BCB 50 nm on Si, column: 0}
+bcb1200: {target: 0, at: BCB 1.2 um on Si, column: 0}
+aln: {target: 0, at: BCB 60 nm on AlN, column: 0}
+d_inp: {target: 1, at: on InP wafer, column: 0}
+d_ox1000: {target: 1, at: SiO2 1 um on Si, column: 0}
+d_soi: {target: 1, at: SOI 2 um BOX, column: 0}
+d_bcb50: {target: 1, at: BCB 50 nm on Si, column: 0}
+d_bcb1200: {target: 1, at: BCB 1.2 um on Si, column: 0}
+d_aln: {target: 1, at: BCB 60 nm on AlN, column: 0}

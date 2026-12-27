@@ -1,0 +1,171 @@
+{
+ "schema": "amp-measured/0",
+ "case": "liu2026m-sic-microdisk",
+ "sims": [
+  "sic-microdisk-breathing"
+ ],
+ "title": "Silicon carbide microdisk, breathing vibration and spacing of its optical resonances",
+ "citation": "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025)",
+ "doi": "10.1364/cleo_si.2026.sm4b.2",
+ "run": {
+  "date": "2026-12-26T14:49:03-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/liu2026m/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "f_43",
+   "label": "Breathing frequency, disk radius 4.3 um",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4.3
+   },
+   "study": "modes",
+   "unit": "MHz",
+   "measured": 950.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 960.1656868580533,
+   "error_rel": 0.010594344656408015,
+   "limit": "5 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_45",
+   "label": "Breathing frequency, disk radius 4.5 um",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4.5
+   },
+   "study": "modes",
+   "unit": "MHz",
+   "measured": 906,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 918.2608104498854,
+   "error_rel": 0.013532903366319439,
+   "limit": "5 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_47",
+   "label": "Breathing frequency, disk radius 4.7 um",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4.7
+   },
+   "study": "modes",
+   "unit": "MHz",
+   "measured": 867,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 879.9838480143658,
+   "error_rel": 0.014975603246096628,
+   "limit": "5 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "f_authors",
+   "label": "Breathing frequency at 4.3 um, model of the authors",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4.3
+   },
+   "study": "modes",
+   "unit": "MHz",
+   "measured": 945.93,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 960.1656868580533,
+   "error_rel": 0.015049408368540303,
+   "limit": "0.5 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "fsr",
+   "label": "Spacing of the TE00 optical resonances, 1520 to 1600 nm, disk radius 4.5 um",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4.5
+   },
+   "study": "modes",
+   "unit": "THz",
+   "measured": 4.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 4.137604430356125,
+   "error_rel": -0.014856088010446572,
+   "limit": "3 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pull",
+   "label": "Optical frequency pull per displacement, disk radius 4 um, model of the authors",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4
+   },
+   "study": "modes",
+   "unit": "GHz/nm",
+   "measured": 44,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 41.89435279265375,
+   "error_rel": -0.047855618348778446,
+   "limit": "10 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "mass",
+   "label": "Effective mass, disk radius 4 um, model of the authors",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4
+   },
+   "study": "modes",
+   "unit": "pg",
+   "measured": 71,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 70.60667614903717,
+   "error_rel": -0.005539772548772248,
+   "limit": "10 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "g0",
+   "label": "Vacuum coupling rate, disk radius 4 um, model of the authors",
+   "sim": "sic-microdisk-breathing",
+   "params": {
+    "R": 4
+   },
+   "study": "modes",
+   "unit": "kHz",
+   "measured": 15,
+   "measured_unc": null,
+   "reference": "simulated_by_authors",
+   "simulated": 14.223377877029412,
+   "error_rel": -0.05177480819803921,
+   "limit": "10 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "Vibration: thin free disk, f = x/(2 pi R) sqrt(E/(rho (1 - nu^2))) with x J0(x) = (1 - nu) J1(x). Ratios: inverse ratio of the radii. Light: spacing c/(2 pi R n_g) with the group index of a 600 nm film in air at 1560 nm. Pull: optical frequency over radius.",
+ "known_issue": null
+}

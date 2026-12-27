@@ -1,0 +1,30 @@
+# Exact-case test: Gaussian heat profile in a uniform medium (nitride values of model.yaml), square box with cold walls far away.
+schema: amp-spec/0
+id: huang2019-gauss
+title: Gaussian heat source in a uniform medium
+description: Mesh and materials for the exact-case test of run.mjs.
+params:
+  W: {value: 400, unit: um, description: "[numerical] box side"}
+  k0: {value: 30, unit: W/(m*K)}
+  rho0: {value: 3290, unit: kg/m^3}
+  cp0: {value: 800, unit: J/(kg*K)}
+geometry:
+  dim: 2
+  features:
+    - {id: box, type: rect, settings: {size: ["W", "W"], center: ["0 um", "0 um"]}}
+    - {id: inner, type: rect, settings: {size: ["5 um", "4 um"], center: ["0 um", "0 um"]}}
+    - {id: opt, type: fragment, settings: {inputs: [box, inner]}}
+materials:
+  - {id: M, override: {k: "k0", rho: "rho0", cp: "cp0"}, select: ["dom:box", "dom:inner"]}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:box", "dom:inner"]
+    bcs:
+      - {id: cold, type: temperature, select: ["bnd:box.left", "bnd:box.right", "bnd:box.top", "bnd:box.bottom"], settings: {T: "300 K"}}
+mesh:
+  size: {hmax: "20 um", grading: 0.25}
+  refine:
+    - {select: ["dom:inner"], h: "0.16 um"}
+studies:
+  - {id: st, type: stationary, physics: [ht]}

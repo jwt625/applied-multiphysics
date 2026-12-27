@@ -1,0 +1,140 @@
+id: laer2015-si-nanowire-brillouin
+engine:
+  readiness: now
+  missing:
+  - readiness 'now' covers phonon frequency only, through the piezoelectric module, which accepts a stiffness tensor C with zero piezoelectric constants (read in
+    code, not run); the plain elastic module is isotropic
+  - 'gap for Q versus pillar width: no elastic absorbing layer'
+  - 'gap for coupling strength: photoelastic plus moving-boundary overlap exists for axisymmetric geometry only, not for a waveguide cross-section'
+  closest_sim: sims/ln-fbar-2d.yaml
+paper:
+  citation: R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics
+    9, 199 (2015); read as arXiv 1407.4977v1
+  doi: 10.1038/nphoton.2015.11
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: all 10 PDF pages
+physics:
+- anisotropic linear elasticity
+- optical waveguide modes
+couplings:
+- optical mode -> electrostriction and radiation pressure -> mechanical mode
+dimension: 2D
+study: eigen (waveguide width, pillar width)
+geometry:
+- name: wire width
+  value: 450
+  unit: nm
+  kind: measured
+  locator: p.2, Fig. 1c; sweep 364 to 501 nm in Fig. 3b, p.4
+- name: wire height
+  value: 230
+  unit: nm
+  kind: measured
+  locator: p.2, Fig. 1c
+- name: oxide pillar width
+  value: 15
+  unit: nm
+  kind: measured
+  locator: p.2 (narrowest reliable pillar); 3.5 to 27.5 % of wire width in Fig. 4b, p.4
+- name: pillar height
+  value: N/A
+  unit: nm
+  kind: designed
+  locator: not stated in the pages read
+- name: wire axis
+  value: <110>
+  unit: crystal direction
+  kind: designed
+  locator: p.3 and Methods p.5
+materials:
+- part: wire
+  material: Si
+  properties_given:
+    C11: 166 GPa
+    C12: 64 GPa
+    C44: 79 GPa
+    p11: -0.09
+    p12: 0.017
+    p44: -0.051
+    locator: Methods, p.5
+  properties_needed:
+  - rho
+  - n at 1550 nm
+  in_repo: true
+- part: pillar
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  - n
+  in_repo: yes; density only in fused-silica (N/A in sio2-thermal-oxide)
+boundary_conditions:
+- where: wire surfaces
+  type: traction free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.2 (acoustic confinement by air)
+- where: pillar base
+  type: fixed for frequency; absorbing for Q
+  value: 0
+  unit: m
+  source: assumed
+  locator: paper uses an artificial absorbing layer for Q, p.4
+- where: out of plane
+  type: plane strain with zero phonon wavevector (forward scattering)
+  value: 0
+  unit: 1/m
+  source: paper
+  locator: p.2
+- where: optical mode
+  type: quasi-TE fundamental at 1550 nm
+  value: 1550
+  unit: nm
+  source: paper
+  locator: p.2-3
+fitted_by_authors:
+- None for the frequency. Gain and Q come from fits of measured spectra; material constants are literature values.
+targets:
+- quantity: phonon frequency versus wire width
+  definition: forward-Brillouin resonance
+  unit: '[nm, GHz]'
+  basis: measured
+  conditions: 1550 nm quasi-TE, room temperature assumed
+  locator: Fig. 3b, p.4; 9.2 GHz also in the text
+  compute_at: withheld
+- quantity: mechanical Q versus pillar width
+  definition: resonance frequency over linewidth
+  unit: '[% of wire width, 1]'
+  basis: measured
+  conditions: 450 nm wide short wires
+  locator: Fig. 4b, p.4
+  compute_at: withheld
+- quantity: non-resonant Brillouin coupling
+  definition: 2 gamma_SBS / Q_m
+  unit: '[nm, 1/(W m)]'
+  basis: measured
+  conditions: pillar neglected, rectangular section in the authors' model
+  locator: Fig. 4c, p.4
+  compute_at: withheld
+- quantity: frequency sensitivity to width and height
+  definition: derivative at 450 x 230 nm
+  unit: MHz/nm
+  basis: paper_sim
+  conditions: anisotropic Si
+  locator: p.3
+  compute_at: withheld
+missing:
+- input: pillar height and undercut shape
+  assumption: straight pillar, height swept 50 to 200 nm
+  range: 50 to 200 nm
+- input: sidewall angle value
+  assumption: vertical sidewalls
+  range: 80 to 90 deg; the authors modelled the exact micrograph shape but do not state the angle (p.3)
+- input: width reference plane
+  assumption: mid-height
+  range: within the stated +/- 10 nm

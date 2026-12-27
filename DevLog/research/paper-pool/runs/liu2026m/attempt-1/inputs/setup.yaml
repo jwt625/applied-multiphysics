@@ -1,0 +1,59 @@
+schema: amp-repro/0
+id: liu2026m-sic-microdisk
+title: Silicon carbide microdisk, breathing vibration and spacing of its optical resonances
+citation: 'Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025)'
+doi: 10.1364/cleo_si.2026.sm4b.2
+blind: DevLog/research/paper-pool/runs/blind/liu2026m-sic-microdisk-breathing-mode.yaml
+model: sims/sic-microdisk-breathing.yaml
+study: modes
+params: {R: 4.3}
+mesh: {levels: [1, 0.5, 0.25], limit_pct: 0.1, converge: [f_43, f_45, f_47, fsr]}
+hook:
+  file: hook.ts
+  gap: 'The command has no mode rule that joins a share of the kinetic energy per direction, a sign count along a line and "the lowest that fits"; the axisymmetric light solver cannot take the material index at the wavelength of each mode, search over azimuthal orders, or use a different index along the axis.'
+targets:
+  - {id: f_43, label: 'Breathing frequency, disk radius 4.3 um', unit: MHz, params: {R: 4.3}, extract: {kind: hook}, key: {target: 0, at: 4.3}, limit: {rel: 0.05}}
+  - {id: f_45, label: 'Breathing frequency, disk radius 4.5 um', unit: MHz, params: {R: 4.5}, extract: {kind: hook}, key: {target: 0, at: 4.5}, limit: {rel: 0.05}}
+  - {id: f_47, label: 'Breathing frequency, disk radius 4.7 um', unit: MHz, params: {R: 4.7}, extract: {kind: hook}, key: {target: 0, at: 4.7}, limit: {rel: 0.05}}
+  - {id: ratio_45, label: 'Breathing frequency at 4.5 um over that at 4.3 um', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f_45, b: f_43}}, simple: 4.3/4.5}
+  - {id: ratio_47, label: 'Breathing frequency at 4.7 um over that at 4.3 um', unit: '1', extract: {kind: combine, expr: a/b, targets: {a: f_47, b: f_43}}, simple: 4.3/4.7}
+  - {id: f_authors, label: 'Breathing frequency at 4.3 um, model of the authors', unit: MHz, params: {R: 4.3}, extract: {kind: hook}, key: {target: 1}, limit: {rel: 0.005}, gated: false}
+  - {id: fsr, label: 'Spacing of the TE00 optical resonances, 1520 to 1600 nm, disk radius 4.5 um', unit: THz, params: {R: 4.5}, extract: {kind: hook}, key: {target: 2}, limit: {rel: 0.03}}
+  - {id: pull, label: 'Optical frequency pull per displacement, disk radius 4 um, model of the authors', unit: GHz/nm, params: {R: 4.0}, extract: {kind: hook}, key: {target: 3, column: 0}, limit: {rel: 0.1}, gated: false}
+  - {id: mass, label: 'Effective mass, disk radius 4 um, model of the authors', unit: pg, params: {R: 4.0}, extract: {kind: hook}, key: {target: 3, column: 1}, limit: {rel: 0.1}, gated: false}
+  - {id: g0, label: 'Vacuum coupling rate, disk radius 4 um, model of the authors', unit: kHz, params: {R: 4.0}, extract: {kind: hook}, key: {target: 3, column: 2}, limit: {rel: 0.1}, gated: false}
+known:
+  - id: strain-free disk between two smooth plates, breathing
+    unit: MHz
+    set:
+      physics.mech.select: ['dom:disk']
+      physics.mech.bcs: [{id: low, type: roller, select: ['bnd:disk.e0']}, {id: high, type: roller, select: ['bnd:disk.e2']}]
+    extract: {kind: hook}
+    exact: 2.0002699563283683/(2*pi*R)*sqrt(E_disk*(1 - nu_disk)/((1 + nu_disk)*(1 - 2*nu_disk))/rho_disk)
+    limit: {rel: 0.0001}
+  - id: cavity of the same outer size filled with vacuum, azimuthal order 38
+    unit: THz
+    params: {R: 4.5}
+    extract: {kind: hook}
+    exact: 299792458[m/s]/(2*pi)*sqrt((40.738791835447685/(R + gap_r))^2 + (pi/(hp + h + gap_z))^2)
+    limit: {rel: 0.0001}
+vary:
+  targets: [f_43, f_45, f_47, fsr]
+  level: 0.5
+  changes:
+    - {param: u_cut, values: [3.2, 3.6]}
+    - {param: E_disk, values: [508.25, 561.75]}
+    - {param: h, values: [550, 650]}
+    - {id: side wall at 75 degrees, params: {slant: 160.77}}
+    - {id: walls for the light 0.5 um further out, params: {gap_r: 3.0, gap_z: 2.5}}
+    - {id: walls for the light 0.5 um further in, params: {gap_r: 2.0, gap_z: 1.5}}
+simple_formula: 'Vibration: thin free disk, f = x/(2 pi R) sqrt(E/(rho (1 - nu^2))) with x J0(x) = (1 - nu) J1(x). Ratios: inverse ratio of the radii. Light: spacing c/(2 pi R n_g) with the group index of a 600 nm film in air at 1560 nm. Pull: optical frequency over radius.'
+assumptions:
+  - 'Remembered before any solve: the abstract of the preprint gives a mechanical frequency of about 0.95 GHz for the 4.3 um disk (measured). It was not used; every input is from the blind file. The absolute value at 4.3 um is therefore not strictly blind. No value for 4.5 or 4.7 um, the optical spacing or the coupling is remembered.'
+  - 'Limits for the two frequency ratios (graded): 0.7 % each. The command cannot form a ratio of measured values, so these two are judged from the measured frequencies after the key is open, with this limit.'
+  - 'Breathing mode: the lowest of the lowest twelve torsion-free modes whose radial displacement at mid-thickness has no sign change between axis and rim (values below 5 % of the largest are skipped) and that has more than half of its kinetic energy (disk and pedestal) in the radial direction.'
+  - 'TE00: less than half of the electric energy along the axis, more than half of it in the disk, no sign change of the radial field along the radius at mid-thickness (0.4 R to the rim) or across the thickness at the peak (values below 10 % of the largest are skipped). Exactly one mode must fit, else the run stops.'
+  - 'Spacing: mean over neighbouring TE00 modes with wavelength between 1520 and 1600 nm; index of 4H-SiC across the axis (library fit) at the wavelength of each mode, found by repetition to 1e-9. The slightly larger index along the axis is not used; the share of the field along the axis is written to details/.'
+  - 'Pedestal radius = disk radius less 3.4 um at all radii; vertical wall; 600 nm disk; pedestal base fixed; oxide 73 GPa, 0.16, 2200 kg/m3.'
+  - 'Side wall at 75 degrees: the bottom radius is kept and the top radius is 161 nm smaller.'
+  - 'Coupling: moving boundary only (no strain-optic part), light mode nearest 1550 nm, displacement measured at its largest value anywhere in the solid, pull and rate as frequencies (not angular). The definitions of the authors are not in the blind file.'

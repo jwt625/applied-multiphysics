@@ -1,0 +1,76 @@
+id: moldover1988-argon-sphere-modes
+engine:
+  readiness: now
+  missing:
+  - 'half widths only: thermal boundary layer at the wall and bulk absorption'
+  closest_sim: sims/box-acoustics.yaml
+  note: 'By code reading, not run: axisymmetric or 3D acoustic eigenfrequencies. The module returns frequency only. The spherical boundary needs curved or fine elements:
+    a faceted sphere of 1 % smaller volume shifts f by 0.3 %.'
+paper:
+  citation: M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator,
+    J. Res. NBS 93, 85-144 (1988)
+  doi: 10.6028/jres.093.010
+  access: open
+  licence: public domain (US government)
+  pdf: local
+  pages_read: sections 2, 3, 6, 8.2, 9 and Appendix 1; pp. 97-99, 118, 142 as images
+physics:
+- pressure acoustics
+couplings: []
+dimension: 2D-axisym
+study: eigenfrequency
+geometry:
+- name: cavity volume
+  value: 2943.1524
+  unit: cm3
+  kind: measured
+  locator: Table 6, mean of three fillings, spread 0.5 ppm (one standard deviation), at 273.16 K
+- name: equivalent radius
+  value: 88.9013
+  unit: mm
+  kind: measured
+  locator: derived from the volume
+materials:
+- part: gas
+  material: argon
+  properties_given:
+    mass_over_heat_ratio: 23.96868 g/mol, from the argon comparison in the paper
+    pressure_dependence: 2.2502e-4 m2/s2 per Pa and 5.321e-11 per Pa2
+  properties_needed:
+  - sound speed from the stated mass over heat ratio, the fixed gas constant and the pressure terms
+  in_repo: false
+boundary_conditions:
+- where: wall
+  type: sound hard
+  value: 0
+  unit: m/s
+  source: assumed
+  locator: wall motion and heat exchange shift f by up to about 0.02 % here
+fitted_by_authors:
+- 'the sound speed at zero pressure and its pressure terms come from these frequencies. Zero-pressure value: use gamma R T / M with the present fixed gas constant
+  instead. The first pressure term changes f by only 0.012 %'
+targets:
+- quantity: resonance frequency
+  definition: radial modes 2 to 6
+  unit: Hz
+  basis: measured
+  conditions: argon, 100.261 kPa, 273.1630 K
+  locator: Appendix 1, p. 142
+  compute_at: withheld
+- quantity: frequency ratio to mode 2, modes 3 and 6
+  definition: independent of sound speed and size
+  unit: '1'
+  basis: derived
+  conditions: same
+  locator: same
+  compute_at: withheld
+- quantity: half width, modes 2 and 6
+  definition: half width of the resonance
+  unit: Hz
+  basis: measured
+  conditions: same
+  locator: same
+  compute_at: withheld
+missing: []
+coordinator:
+- '2026-12-26: exact formula exists for a sphere, so this part is an accuracy test, not a prediction the formula cannot make'

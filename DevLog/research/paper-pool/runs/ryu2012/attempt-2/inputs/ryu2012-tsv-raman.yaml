@@ -1,0 +1,155 @@
+id: ryu2012-tsv-raman
+paper:
+  citation: S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, "Micro-Raman spectroscopy and analysis of near-surface stresses in silicon
+    around through-silicon vias for three-dimensional interconnects", J. Appl. Phys. 111, 063513 (2012); reference temperature from the companion T. Jiang et al.,
+    Microelectron. Reliab. 53, 53-62 (2013), 10.1016/j.microrel.2012.05.008
+  doi: 10.1063/1.3696980
+  access: author-hosted copy
+  licence: N/A; publisher copyright (AIP; Elsevier for the companion), numbers only
+  pdf: local
+  pages_read: 1-9 (companion 2-6)
+engine:
+  readiness: now
+  missing:
+  - 'isotropic silicon only: use the isotropic values that the authors print'
+  - 'no freely expanding periodic cell: use expansion relative to silicon with rollers on the side faces'
+  closest_sim: sims/tsv-stress-3d.yaml
+physics:
+- linear elasticity
+- thermal strain
+couplings:
+- temperature -> thermal strain -> stress -> Raman shift
+dimension: 3D
+study: stationary
+geometry:
+- name: via diameter
+  value: 10
+  unit: um
+  kind: designed
+  locator: Ryu Sec. III, p.063513-2
+- name: via depth (blind)
+  value: 55
+  unit: um
+  kind: designed
+  locator: Ryu Sec. III, p.063513-2
+- name: via pitch along the scan and across
+  value:
+  - 50
+  - 40
+  unit: um
+  kind: designed
+  locator: 'Ryu Fig. 6, p.063513-6: via edges at 20/30, 70/80 and 120/130 um, read on the page image. The text (Sec. III) gives 40 along [110] and 50 across'
+- name: sidewall oxide
+  value: 0.4
+  unit: um
+  kind: designed
+  locator: Ryu Sec. III (the 0.1 um Ta barrier is neglected by the authors)
+- name: silicon thickness
+  value: 700
+  unit: um
+  kind: designed
+  locator: Ryu Sec. III (the authors model 100 um)
+materials:
+- part: via
+  material: copper
+  properties_given:
+    E: 110 GPa
+    nu: 0.35
+    CTE: 17 ppm/K (single CTE values only in the companion, p.56; Ryu p.063513-3 prints the difference, 14.7 ppm/K)
+  properties_needed: []
+  in_repo: true
+- part: liner
+  material: silicon oxide
+  properties_given:
+    E: 70 GPa
+    nu: 0.16
+    CTE: 0.55 ppm/K
+  properties_needed: []
+  in_repo: true
+- part: wafer
+  material: silicon (001)
+  properties_given:
+    E: 130 GPa
+    nu: 0.28
+    CTE: 2.3 ppm/K
+  properties_needed:
+  - cubic constants for the anisotropic version
+  in_repo: true
+boundary_conditions:
+- where: whole body
+  type: uniform temperature change
+  value: -270
+  unit: K
+  source: paper
+  locator: 'Jiang p.54, sample B: 300 C from wafer curvature, 30 C room temperature'
+- where: side faces of the periodic cell
+  type: roller with all CTE values taken relative to silicon
+  value: 0
+  unit: m
+  source: derived
+  locator: N/A
+- where: bottom
+  type: normal displacement zero
+  value: 0
+  unit: m
+  source: paper
+  locator: Ryu Sec. V
+- where: top
+  type: free (surface oxide polished off)
+  value: 0
+  unit: Pa
+  source: paper
+  locator: Ryu Sec. III and V
+fitted_by_authors:
+- none
+missing:
+- input: number and layout of vias beyond the scanned row
+  assumption: infinite array
+  range: N/A
+- input: cubic elastic constants
+  assumption: isotropic
+  range: N/A
+- input: copper plasticity
+  assumption: elastic
+  range: 'N/A: the engine has no plasticity'
+- input: silicon thickness in the model
+  assumption: 100 um, as the authors model it
+  range: 200 um
+targets:
+- quantity: sigma_r + sigma_theta in silicon, first full span between two vias along the 50 um pitch
+  definition: sum of the two in-plane normal stresses, averaged along the line through the via centres over the middle 30 um of the 40 um wide silicon span (preparer),
+    0.2 um below the surface
+  unit: MPa
+  basis: measured
+  conditions: annealed 1 h at 300 C; 442 nm laser, 0.8 um spot
+  locator: Ryu Fig. 6, first full span
+  compute_at: withheld
+  graded: true
+  limit: 15 MPa
+- quantity: same, second full span
+  definition: as above; an infinite array gives one value for both spans
+  unit: MPa
+  basis: measured
+  conditions: as above
+  locator: Ryu Fig. 6, second full span
+  compute_at: withheld
+  graded: true
+  limit: 15 MPa
+main_run:
+- 'quarter cell of the 50 x 40 um array: one via, symmetry planes through the via axis and half way to the neighbours; rollers (zero normal displacement) on all four
+  side planes'
+- 'expansion relative to silicon: copper 14.7, oxide -1.75, silicon 0 ppm/K; uniform change of -270 K; no initial stress'
+- via 10 um, 55 um deep, oxide liner 0.4 um on the side wall and under the via (preparer; the text names the side wall), barrier left out
+- top free and flat, bottom normal displacement zero; mesh refined at the top so that 0.2 um depth lies inside at least the second element
+identification: 'N/A: linear, stationary'
+report_only:
+- profile of the stress sum along the whole line, up to 0.5 um from the via edge
+- value at the surface and at 1 um depth
+- result with full expansion values and a free cell edge, if the engine allows it
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

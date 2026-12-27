@@ -1,0 +1,69 @@
+# Blind run of Zhu 2011. Written before the first solve of the real case.
+schema: amp-repro/0
+id: zhu2011
+title: Silicon fin between metal walls, loss of the slot mode
+citation: S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011)
+doi: 10.1364/oe.19.008888
+blind: DevLog/research/paper-pool/runs/blind/zhu2011-al-si-plasmonic-slot.yaml
+model: sims/al-si-plasmonic-slot.yaml
+study: modes
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [2, 1, 0.5], limit_pct: 1, converge: [al12_134, al12_50, al7_52, hf7_55]}
+targets:
+  - {id: al12_134, label: 'Loss, aluminium, 12 nm oxide, 134 nm core', unit: dB/um, params: {w_core: 134, t_side: 12, t_top: 10}, extract: {kind: mode, name: lossDbPerM}, key: {target: 0, at: 134}, limit: {rel: 0.15}, simple: 0.814397}
+  - {id: n_al12_134, label: 'Mode index, aluminium, 12 nm oxide, 134 nm core', unit: '1', params: {w_core: 134, t_side: 12, t_top: 10}, extract: {kind: mode}}
+  - {id: al12_80, label: 'Loss, aluminium, 12 nm oxide, 80 nm core', unit: dB/um, params: {w_core: 80, t_side: 12, t_top: 10}, extract: {kind: mode, name: lossDbPerM}, key: {target: 0, at: 80}, limit: {rel: 0.15}, simple: 1.148124}
+  - {id: n_al12_80, label: 'Mode index, aluminium, 12 nm oxide, 80 nm core', unit: '1', params: {w_core: 80, t_side: 12, t_top: 10}, extract: {kind: mode}}
+  - {id: al12_50, label: 'Loss, aluminium, 12 nm oxide, 50 nm core', unit: dB/um, params: {w_core: 50, t_side: 12, t_top: 10}, extract: {kind: mode, name: lossDbPerM}, key: {target: 0, at: 50}, limit: {rel: 0.15}, simple: 1.428296}
+  - {id: n_al12_50, label: 'Mode index, aluminium, 12 nm oxide, 50 nm core', unit: '1', params: {w_core: 50, t_side: 12, t_top: 10}, extract: {kind: mode}}
+  - {id: al12_21, label: 'Loss, aluminium, 12 nm oxide, 21 nm core', unit: dB/um, params: {w_core: 21, t_side: 12, t_top: 10}, extract: {kind: mode, name: lossDbPerM}, key: {target: 0, at: 21}, limit: {rel: 0.15}, simple: 1.831741, gated: false}
+  - {id: n_al12_21, label: 'Mode index, aluminium, 12 nm oxide, 21 nm core', unit: '1', params: {w_core: 21, t_side: 12, t_top: 10}, extract: {kind: mode}}
+  - {id: al7_136, label: 'Loss, aluminium, 7 nm oxide, 136 nm core', unit: dB/um, params: {w_core: 136, t_side: 7, t_top: 7}, extract: {kind: mode, name: lossDbPerM}, key: {target: 1, at: 136}, limit: {rel: 0.15}, simple: 0.981837}
+  - {id: n_al7_136, label: 'Mode index, aluminium, 7 nm oxide, 136 nm core', unit: '1', params: {w_core: 136, t_side: 7, t_top: 7}, extract: {kind: mode}}
+  - {id: al7_82, label: 'Loss, aluminium, 7 nm oxide, 82 nm core', unit: dB/um, params: {w_core: 82, t_side: 7, t_top: 7}, extract: {kind: mode, name: lossDbPerM}, key: {target: 1, at: 82}, limit: {rel: 0.15}, simple: 1.401739}
+  - {id: n_al7_82, label: 'Mode index, aluminium, 7 nm oxide, 82 nm core', unit: '1', params: {w_core: 82, t_side: 7, t_top: 7}, extract: {kind: mode}}
+  - {id: al7_52, label: 'Loss, aluminium, 7 nm oxide, 52 nm core', unit: dB/um, params: {w_core: 52, t_side: 7, t_top: 7}, extract: {kind: mode, name: lossDbPerM}, key: {target: 1, at: 52}, limit: {rel: 0.15}, simple: 1.796607}
+  - {id: n_al7_52, label: 'Mode index, aluminium, 7 nm oxide, 52 nm core', unit: '1', params: {w_core: 52, t_side: 7, t_top: 7}, extract: {kind: mode}}
+  - {id: al7_23, label: 'Loss, aluminium, 7 nm oxide, 23 nm core', unit: dB/um, params: {w_core: 23, t_side: 7, t_top: 7}, extract: {kind: mode, name: lossDbPerM}, key: {target: 1, at: 23}, limit: {rel: 0.15}, simple: 2.430864, gated: false}
+  - {id: n_al7_23, label: 'Mode index, aluminium, 7 nm oxide, 23 nm core', unit: '1', params: {w_core: 23, t_side: 7, t_top: 7}, extract: {kind: mode}}
+  - {id: hf7_139, label: 'Loss, aluminium, 7 nm hafnia, 139 nm core', unit: dB/um, params: {w_core: 139, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode, name: lossDbPerM}, key: {target: 2, at: 139}, limit: {rel: 0.15}, simple: 1.143322}
+  - {id: n_hf7_139, label: 'Mode index, aluminium, 7 nm hafnia, 139 nm core', unit: '1', params: {w_core: 139, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode}}
+  - {id: hf7_85, label: 'Loss, aluminium, 7 nm hafnia, 85 nm core', unit: dB/um, params: {w_core: 85, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode, name: lossDbPerM}, key: {target: 2, at: 85}, limit: {rel: 0.15}, simple: 1.614271}
+  - {id: n_hf7_85, label: 'Mode index, aluminium, 7 nm hafnia, 85 nm core', unit: '1', params: {w_core: 85, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode}}
+  - {id: hf7_55, label: 'Loss, aluminium, 7 nm hafnia, 55 nm core', unit: dB/um, params: {w_core: 55, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode, name: lossDbPerM}, key: {target: 2, at: 55}, limit: {rel: 0.15}, simple: 2.093064}
+  - {id: n_hf7_55, label: 'Mode index, aluminium, 7 nm hafnia, 55 nm core', unit: '1', params: {w_core: 55, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode}}
+  - {id: hf7_26, label: 'Loss, aluminium, 7 nm hafnia, 26 nm core', unit: dB/um, params: {w_core: 26, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode, name: lossDbPerM}, key: {target: 2, at: 26}, limit: {rel: 0.15}, simple: 2.934065, gated: false}
+  - {id: n_hf7_26, label: 'Mode index, aluminium, 7 nm hafnia, 26 nm core', unit: '1', params: {w_core: 26, t_side: 7, t_top: 7, n_ins: 1.9}, extract: {kind: mode}}
+  - {id: cu12_134, label: 'Loss, copper, 12 nm oxide, 134 nm core', unit: dB/um, params: {w_core: 134, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode, name: lossDbPerM}, key: {target: 3, at: 134}, limit: {rel: 0.15}, simple: 0.569056, gated: false}
+  - {id: n_cu12_134, label: 'Mode index, copper, 12 nm oxide, 134 nm core', unit: '1', params: {w_core: 134, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode}}
+  - {id: cu12_80, label: 'Loss, copper, 12 nm oxide, 80 nm core', unit: dB/um, params: {w_core: 80, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode, name: lossDbPerM}, key: {target: 3, at: 80}, limit: {rel: 0.15}, simple: 0.775944, gated: false}
+  - {id: n_cu12_80, label: 'Mode index, copper, 12 nm oxide, 80 nm core', unit: '1', params: {w_core: 80, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode}}
+  - {id: cu12_50, label: 'Loss, copper, 12 nm oxide, 50 nm core', unit: dB/um, params: {w_core: 50, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode, name: lossDbPerM}, key: {target: 3, at: 50}, limit: {rel: 0.15}, simple: 0.944441, gated: false}
+  - {id: n_cu12_50, label: 'Mode index, copper, 12 nm oxide, 50 nm core', unit: '1', params: {w_core: 50, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode}}
+  - {id: cu12_21, label: 'Loss, copper, 12 nm oxide, 21 nm core', unit: dB/um, params: {w_core: 21, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode, name: lossDbPerM}, key: {target: 3, at: 21}, limit: {rel: 0.15}, simple: 1.176865, gated: false}
+  - {id: n_cu12_21, label: 'Mode index, copper, 12 nm oxide, 21 nm core', unit: '1', params: {w_core: 21, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, extract: {kind: mode}}
+known:
+  # infinitely high slot (no variation along the height); exact values from runs/shared-optics/slot-check.ts
+  - {id: 'loss of a very high slot, 12 nm oxide', unit: dB/um, model: &slot {schema: amp-spec/0, id: flat-slot, title: Very high slot, params: {w_core: {value: 50, unit: nm}, ti: {value: 12, unit: nm}, n_ins: {value: 1.44, unit: '1'}, h: {value: 5, unit: nm}, Tm: {value: 0.3, unit: um}, lambda0: {value: 1.55, unit: um}, er: {value: 232, unit: '1'}, ei: {value: 47, unit: '1'}},
+      geometry: {dim: 2, features: [{id: core, type: rect, settings: {size: [w_core/2, h], center: [w_core/4, 0 um]}}, {id: ins, type: rect, settings: {size: [ti, h], center: [w_core/2 + ti/2, 0 um]}}, {id: metal, type: rect, settings: {size: [Tm, h], center: [w_core/2 + ti + Tm/2, 0 um]}}]},
+      materials: [{id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:core']}, {id: Ins, override: {n: n_ins}, select: ['dom:ins']}, {id: Metal, override: {n: 'sqrt((sqrt(er^2 + ei^2) - er)/2)', kappa: 'sqrt((sqrt(er^2 + ei^2) + er)/2)'}, select: ['dom:metal']}],
+      physics: [{id: ewg, type: em-modes, select: ['dom:core', 'dom:ins', 'dom:metal'], settings: {order: 2, loss: true}, bcs: [{id: walls, type: pec, select: ['bnd:core.left', 'bnd:metal.right']}]}],
+      mesh: {size: {hmax: 0.006 um}}, studies: [{id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 1, neffShift: 4.5}}]}, extract: {kind: mode, name: lossDbPerM}, exact: 1.428296, limit: {rel: 0.001}}
+  - {id: 'index of a very high slot, 12 nm oxide', unit: '1', model: *slot, extract: {kind: mode}, exact: 2.6076048, limit: {rel: 0.0001}}
+  - {id: 'loss of a very high slot, 7 nm hafnia', unit: dB/um, model: *slot, params: {w_core: 55, ti: 7, n_ins: 1.9}, extract: {kind: mode, name: lossDbPerM}, exact: 2.093064, limit: {rel: 0.001}}
+vary:
+  targets: [al12_134, al12_50, al7_52, hf7_55]
+  level: 1
+  changes:
+    - {id: insulator 1 nm thinner, params: {dt: -1}}
+    - {id: insulator 1 nm thicker, params: {dt: 1}}
+    - {id: aluminium of the material library (Rakic), set: {materials.Metal.override: null, materials.Metal.ref: materials/aluminum}}
+    - {id: conducting walls 0.5 um further out, params: {Wx: 1.5, Wb: 1.5, Tm: 0.5}}
+    - {id: modes with the other symmetry about the fin, set: {physics.ewg.bcs.mirror: null}}
+simple_formula: Infinitely high slot metal / insulator / silicon / insulator / metal, exact dispersion equation (index and loss, field across the layers).
+assumptions:
+  - Rectangular core with the width at mid-height; top insulator 10 nm for the 12 nm oxide samples and 7 nm for the others; permittivities as listed in the blind file; silicon from the library; buried oxide 1.44.
+  - 'Mode: highest index with a TE share of at least 0.5 on the half with a mirror plane at the middle of the fin; the other symmetry is solved as a change.'
+  - The narrowest core of each series and the copper samples are reported, not graded (blind file).
+  - 'The simulation of the authors (50 nm core) is compared by hand from the key: index and loss within 5 %, not graded.'
+  - 'Remembered from the abstract before the first solve, not used: copper guides with 12 nm oxide lose about 0.37 to 0.63 dB/um for cores of 134 to 21 nm, about 2.6 times less than aluminium. This run is therefore only partly blind for the copper series and for the size of the aluminium loss.'

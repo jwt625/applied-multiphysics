@@ -1,0 +1,41 @@
+{
+ "checked_at": "2026-12-26T15:16:32-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/zhu2019/setup.yaml": "2cacfa44fbb481e04230ce11d2bcf619ec76c42945b48d7a239e582aec180d50",
+  "DevLog/research/paper-pool/runs/blind/zhu2019-aln-block-heater.yaml": "f4814760fd16c7a96c51a689ccceee250abd0379c5b04f57638c2a5d3058ad8f",
+  "sims/aln-block-heater.yaml": "24cb07a5ae7e9efdb6ae7e9d7165ce74b8eaac6adc765e675e8e8cf013c846bf",
+  "DevLog/research/paper-pool/runs/shared-thermal/metal-wall-guide-warm.yaml": "b388dfc721f4bdcc37196ae6badd45a470ea0d54a5df4f5ea0d9c1606d754247"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "temperature below a heated strip in one uniform material (Fourier series)",
+   "unit": "K",
+   "exact": 0.17420077114823834,
+   "simulated": 0.1742007069546503,
+   "error_pct": -0.00003685034666300879,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "index change of a silicon guide with metal walls, 1 K warmer",
+   "unit": "1",
+   "exact": 0.00020034497406795637,
+   "simulated": 0.00020034497431442588,
+   "error_pct": 1.2302254770446552e-7,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

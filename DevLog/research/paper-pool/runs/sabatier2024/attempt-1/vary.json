@@ -1,0 +1,120 @@
+{
+ "finished_at": "2026-12-26T15:10:55-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 14,
+ "solve_seconds": 11.9,
+ "peak_mb": 341,
+ "hook_used": [],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "L_LA": 4.9558820712745035,
+  "L_LB": 2.2605670035251304
+ },
+ "rows": [
+  {
+   "change": "tm = 2.7",
+   "target": "L_LA",
+   "unit": "nH",
+   "value": 4.97153372845142,
+   "change_pct": 0.31581980668260456,
+   "clear": true
+  },
+  {
+   "change": "tm = 2.7",
+   "target": "L_LB",
+   "unit": "nH",
+   "value": 2.26836636847547,
+   "change_pct": 0.3450180834355887,
+   "clear": true
+  },
+  {
+   "change": "tm = 5",
+   "target": "L_LA",
+   "unit": "nH",
+   "value": 4.859361553958871,
+   "change_pct": -1.9475951188404839,
+   "clear": true
+  },
+  {
+   "change": "tm = 5",
+   "target": "L_LB",
+   "unit": "nH",
+   "value": 2.211892198431456,
+   "change_pct": -2.1532122258606345,
+   "clear": true
+  },
+  {
+   "change": "kring = 1",
+   "target": "L_LA",
+   "unit": "nH",
+   "value": 4.811773569894566,
+   "change_pct": -2.907827492813553,
+   "clear": true
+  },
+  {
+   "change": "kring = 1",
+   "target": "L_LB",
+   "unit": "nH",
+   "value": 2.192157050127208,
+   "change_pct": -3.0262298481418037,
+   "clear": true
+  },
+  {
+   "change": "kring = 1.055",
+   "target": "L_LA",
+   "unit": "nH",
+   "value": 5.105780211359192,
+   "change_pct": 3.0246510697567786,
+   "clear": true
+  },
+  {
+   "change": "kring = 1.055",
+   "target": "L_LB",
+   "unit": "nH",
+   "value": 2.3318143385404775,
+   "change_pct": 3.1517462169554866,
+   "clear": true
+  },
+  {
+   "change": "Rb = 2.5",
+   "target": "L_LA",
+   "unit": "nH",
+   "value": 4.955562579816114,
+   "change_pct": -0.0064467122864231285,
+   "clear": true
+  },
+  {
+   "change": "Rb = 2.5",
+   "target": "L_LB",
+   "unit": "nH",
+   "value": 2.2604929695884284,
+   "change_pct": -0.0032750162497485746,
+   "clear": true
+  },
+  {
+   "change": "Rb = 10",
+   "target": "L_LA",
+   "unit": "nH",
+   "value": 4.955921958591136,
+   "change_pct": 0.0008048479777977846,
+   "clear": true
+  },
+  {
+   "change": "Rb = 10",
+   "target": "L_LB",
+   "unit": "nH",
+   "value": 2.260576240933097,
+   "change_pct": 0.00040863234542776183,
+   "clear": true
+  }
+ ]
+}

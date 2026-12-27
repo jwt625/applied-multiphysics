@@ -1,0 +1,10 @@
+eps_m_4p6: {target: 0, column: 0}
+eps_m_9p0: {target: 0, column: 1}
+eps_m_19p6: {target: 0, column: 2}
+eps_m_30p8: {target: 0, column: 3}
+eps_m_38p5: {target: 0, column: 4}
+eps_a_5: {target: 1, column: 0}
+eps_a_10: {target: 1, column: 1}
+eps_a_20: {target: 1, column: 2}
+eps_a_30: {target: 1, column: 3}
+eps_a_40: {target: 1, column: 4}

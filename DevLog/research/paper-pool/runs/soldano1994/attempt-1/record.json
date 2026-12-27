@@ -1,0 +1,70 @@
+{
+ "schema": "amp-measured/0",
+ "case": "soldano1994",
+ "sims": [
+  "inp-ridge-metal-clad"
+ ],
+ "title": "Metal-clad InP ridge guide, loss and length for a phase difference of pi between two arms",
+ "citation": "L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994)",
+ "doi": "10.1109/68.275500",
+ "run": {
+  "date": "2026-12-26T15:36:00-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/soldano1994/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "loss_te",
+   "label": "Excess loss of the metal-clad guide, TE",
+   "sim": "inp-ridge-metal-clad",
+   "params": {},
+   "study": "te_modes",
+   "unit": "dB/cm",
+   "measured": 2.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.412288539438049,
+   "error_rel": -0.3274816478866433,
+   "limit": "1.4 to 3.15 dB/cm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "loss_tm",
+   "label": "Excess loss of the metal-clad guide, TM",
+   "sim": "inp-ridge-metal-clad",
+   "params": {},
+   "study": "tm_modes",
+   "unit": "dB/cm",
+   "measured": 0.9,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.6674106075399283,
+   "error_rel": -0.25843265828896855,
+   "limit": "0.6 to 1.35 dB/cm",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "length_tm",
+   "label": "Length for a phase difference of pi between the arms, TM",
+   "sim": "inp-ridge-metal-clad",
+   "params": {},
+   "study": "te_modes",
+   "unit": "mm",
+   "measured": 1.76,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.1275919002175034,
+   "error_rel": 0.2088590342144906,
+   "limit": "10 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "The same layers infinitely wide (no ridge walls), solved exactly by matching the fields of the layers; runs/shared-optics/stack.ts.",
+ "known_issue": null
+}

@@ -1,0 +1,49 @@
+# Known answer: two LN plates between a thin signal conductor (1 V) and outer grounds, zero charge above and below:
+# the static field is exactly uniform, E = V/d, away from the signal in both plates. The optical window is plate A with
+# metal walls. Its mode with E along crystal z has n_eff^2 = n_e^2 - (lambda/2H)^2 exactly.
+schema: amp-spec/0
+id: didier2026-known-answer
+title: Uniform field across bulk lithium niobate plates
+params:
+  d: {value: 5, unit: um, description: plate width between the conductors}
+  H: {value: 3, unit: um, description: plate height}
+  ws: {value: 1, unit: um, description: signal width}
+  lambda0: {value: 4.0, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: pa, type: rect, settings: {size: ["d", "H"], center: ["ws/2 + d/2", "0 um"]}}
+    - {id: pb, type: rect, settings: {size: ["d", "H"], center: ["-(ws/2 + d/2)", "0 um"]}}
+    - {id: sig, type: rect, settings: {size: ["ws", "H"], center: ["0 um", "0 um"]}}
+materials:
+  - id: LN
+    ref: materials/linbo3-congruent
+    override:
+      eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}
+      r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 8.0, r22: 4.9, r33: 27.6, r51: 29.0}}
+    select: ["dom:pa", "dom:pb"]
+  - {id: Air, override: {n: 1, eps_r: 1}, select: ["dom:sig"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:pa", "dom:pb"]
+    bcs:
+      - {id: sig_t, type: terminal, select: ["bnd:pa.left", "bnd:pb.right"]}
+      - {id: gnds, type: ground, select: ["bnd:pa.right", "bnd:pb.left"]}
+      - {id: outer, type: zero-charge, select: ["bnd:pa.top", "bnd:pa.bottom", "bnd:pb.top", "bnd:pb.bottom"]}
+  - id: ewg
+    type: em-modes
+    select: ["dom:pa"]
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:pa.left", "bnd:pa.right", "bnd:pa.top", "bnd:pa.bottom"]}
+couplings:
+  - id: eo
+    type: electro-optic
+    from: es
+    to: ewg
+    settings: {armB: mirror, mirrorX: "0 um", terminal: sig_t, crystals: [{material: LN, cut: x, propagation: y}]}
+mesh:
+  size: {hmax: "0.4 um", grading: 0.3}
+studies:
+  - {id: std1, type: mode, physics: [es, ewg], settings: {wavelength: "lambda0", nModes: 8, neffShift: 1.96}}

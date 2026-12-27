@@ -1,0 +1,13 @@
+{
+ "frozen_at": "2026-12-26T21:10:19.994Z",
+ "sha256": {
+  "setup.yaml": "859bcf0d3478ce62853ad31b46c29c529cc4bdb6c9154768da958e58ab19a18f",
+  "setup-known.yaml": "594da538498a906eec4ce610ba430a09cfa2848fe7f78ca4ee1cfd243275d1f7",
+  "ASSUMPTIONS.md": "09b6fd10c27a4e53e61bda502478b530df6972ccaf4e868fc31e01d879bf7e5f",
+  "run.ts": "4cc1b5cbcd25bcfff5fe155c5d939d945240e3591f613d1fadcbac1176eca630",
+  "DevLog/research/paper-pool/runs/blind/xu2020-thick-film-iq-arm.yaml": "472b8953090deb9bcb5cd9d865d3ca6cc74c6e6291428e14b165aaa8da1e7aba",
+  "materials/linbo3-congruent.yaml": "83da79fcc15a33cf765421277d30e4ccb3d96e10ded1e4cca31a5a65b698f9fc",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53"
+ }
+}

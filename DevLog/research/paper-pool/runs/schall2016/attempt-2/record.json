@@ -1,0 +1,70 @@
+{
+ "schema": "amp-measured/0",
+ "case": "schall2016-graphene-heater-ring",
+ "sims": [
+  "graphene-heater-ring"
+ ],
+ "title": "Graphene heater above a silicon ring, tuning and speed",
+ "citation": "D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Opt. Express 24(8), 7871 (2016)",
+ "doi": "10.1364/OE.24.007871",
+ "run": {
+  "date": "2026-12-26T15:13:26-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/schall2016/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "shift",
+   "label": "Resonance shift per milliwatt of heater power",
+   "sim": "graphene-heater-ring",
+   "params": {},
+   "study": "steady",
+   "unit": "nm",
+   "measured": 0.33,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.19717162022124005,
+   "error_rel": -0.40251024175381805,
+   "limit": "25 %",
+   "gated": true,
+   "status": "fail",
+   "note": "Value for 1 mW, that is nm/mW."
+  },
+  {
+   "id": "rise",
+   "label": "Rise time, 10 to 90 %",
+   "sim": "graphene-heater-ring",
+   "params": {},
+   "study": "steady",
+   "unit": "us",
+   "measured": 3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.107260908351307,
+   "error_rel": 1.0357536361171025,
+   "limit": "40 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "fall",
+   "label": "Fall time, 90 to 10 % (same value as the rise in a linear model)",
+   "sim": "graphene-heater-ring",
+   "params": {},
+   "study": "steady",
+   "unit": "us",
+   "measured": 3.6,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.107260908351307,
+   "error_rel": 0.6964613634309186,
+   "limit": "40 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Heat straight down through the 2 um oxide below a heater of width 3.5 um; index slope over index of silicon, 1.8e-4/3.496; rise time ln(9) times the slowest time constant 4 t^2/(pi^2 D) of the oxide.",
+ "known_issue": null
+}

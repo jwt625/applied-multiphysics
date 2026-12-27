@@ -1,0 +1,102 @@
+# Blind run of Baghban 2017. Written before the first solve of a graded quantity.
+schema: amp-repro/0
+id: baghban2017
+title: Side-wall Bragg gratings in thin-film lithium niobate, stop band
+citation: M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017)
+doi: 10.1364/OE.25.032323
+blind: DevLog/research/paper-pool/runs/blind/baghban2017-tfln-sidewall-bragg.yaml
+model: sims/tfln-etched-grating-guide.yaml
+study: modes
+hook: {file: hook.ts, gap: 'no transfer matrix over a guide whose section changes along its length, and no map of the mode index over two parameters that a script can use'}
+mesh:
+  levels: [2, 1, 0.5]
+  use: 1
+  limit_pct: 2
+  converge: [width_rect_500_50, width_rect_500_125, width_sine_500_50, width_sine_1000_125, depth_sine_500_50, depth_sine_500_125, centre_rect_500_50, centre_sine_500_50, at_700_1550]
+# Unit '1' with 'dB' in the label: the unit list of the command has no dB.
+targets:
+  - {id: width_rect_500_50, label: '3 dB stop band, rectangular, 252.5 um, corrugation 50 nm', unit: nm, extract: {kind: hook}, key: {target: 0, at: 50}, limit: {rel: 0.2}}
+  - {id: width_rect_500_75, label: '3 dB stop band, rectangular, 252.5 um, corrugation 75 nm', unit: nm, extract: {kind: hook}}
+  - {id: width_rect_500_100, label: '3 dB stop band, rectangular, 252.5 um, corrugation 100 nm', unit: nm, extract: {kind: hook}}
+  - {id: width_rect_500_125, label: '3 dB stop band, rectangular, 252.5 um, corrugation 125 nm', unit: nm, extract: {kind: hook}, key: {target: 0, at: 125}, limit: {rel: 0.2}}
+  - {id: width_sine_500_50, label: '3 dB stop band, sinusoidal, 252.5 um, corrugation 50 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '252.5,50'}, limit: {rel: 0.25}}
+  - {id: width_sine_500_75, label: '3 dB stop band, sinusoidal, 252.5 um, corrugation 75 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '252.5,75'}, limit: {rel: 0.25}}
+  - {id: width_sine_500_100, label: '3 dB stop band, sinusoidal, 252.5 um, corrugation 100 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '252.5,100'}, limit: {rel: 0.25}}
+  - {id: width_sine_500_125, label: '3 dB stop band, sinusoidal, 252.5 um, corrugation 125 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '252.5,125'}, limit: {rel: 0.25}}
+  - {id: width_sine_1000_50, label: '3 dB stop band, sinusoidal, 505 um, corrugation 50 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '505,50'}, limit: {rel: 0.25}}
+  - {id: width_sine_1000_75, label: '3 dB stop band, sinusoidal, 505 um, corrugation 75 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '505,75'}, limit: {rel: 0.25}}
+  - {id: width_sine_1000_100, label: '3 dB stop band, sinusoidal, 505 um, corrugation 100 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '505,100'}, limit: {rel: 0.25}}
+  - {id: width_sine_1000_125, label: '3 dB stop band, sinusoidal, 505 um, corrugation 125 nm', unit: nm, extract: {kind: hook}, key: {target: 1, at: '505,125'}, limit: {rel: 0.25}}
+  - {id: depth_sine_500_50, label: 'Extinction in dB, sinusoidal, 252.5 um, corrugation 50 nm', unit: '1', extract: {kind: hook}, key: {target: 2, at: 50}, limit: {abs: 3}}
+  - {id: depth_sine_500_75, label: 'Extinction in dB, sinusoidal, 252.5 um, corrugation 75 nm', unit: '1', extract: {kind: hook}, key: {target: 2, at: 75}, limit: {abs: 3}}
+  - {id: depth_sine_500_100, label: 'Extinction in dB, sinusoidal, 252.5 um, corrugation 100 nm', unit: '1', extract: {kind: hook}, key: {target: 2, at: 100}, limit: {abs: 3}}
+  - {id: depth_sine_500_125, label: 'Extinction in dB, sinusoidal, 252.5 um, corrugation 125 nm', unit: '1', extract: {kind: hook}, key: {target: 2, at: 125}, limit: {abs: 3}}
+  - {id: centre_rect_500_50, label: 'Centre wavelength, rectangular, corrugation 50 nm', unit: nm, extract: {kind: hook}, key: {target: 3, at: rectangular}, limit: {abs: 20}}
+  - {id: centre_rect_500_75, label: 'Centre wavelength, rectangular, corrugation 75 nm', unit: nm, extract: {kind: hook}}
+  - {id: centre_rect_500_100, label: 'Centre wavelength, rectangular, corrugation 100 nm', unit: nm, extract: {kind: hook}}
+  - {id: centre_rect_500_125, label: 'Centre wavelength, rectangular, corrugation 125 nm', unit: nm, extract: {kind: hook}}
+  - {id: centre_sine_500_50, label: 'Centre wavelength, sinusoidal, corrugation 50 nm', unit: nm, extract: {kind: hook}, key: {target: 3, at: sinusoidal}, limit: {abs: 20}}
+  - {id: centre_sine_500_75, label: 'Centre wavelength, sinusoidal, corrugation 75 nm', unit: nm, extract: {kind: hook}}
+  - {id: centre_sine_500_100, label: 'Centre wavelength, sinusoidal, corrugation 100 nm', unit: nm, extract: {kind: hook}}
+  - {id: centre_sine_500_125, label: 'Centre wavelength, sinusoidal, corrugation 125 nm', unit: nm, extract: {kind: hook}}
+  - {id: centre_difference, label: 'Centre wavelength, sinusoidal minus rectangular, corrugation 50 nm', unit: nm, extract: {kind: combine, expr: 's - r', targets: {s: centre_sine_500_50, r: centre_rect_500_50}}, key: {target: 4}, limit: {abs: 6}}
+  - {id: depth_rect_500_50, label: 'Extinction in dB, rectangular, 252.5 um, corrugation 50 nm', unit: '1', extract: {kind: hook}}
+  - {id: at_700_1550, label: 'Mode index at top width 700 nm and 1550 nm', unit: '1', extract: {kind: hook}}
+  - {id: at_760_1550, label: 'Mode index at top width 760 nm and 1550 nm', unit: '1', extract: {kind: hook}}
+  - {id: index_725_1500, label: 'Interpolated minus solved index at 725 nm and 1500 nm', unit: '1', extract: {kind: hook}}
+  - {id: index_585_1550, label: 'Interpolated minus solved index at 585 nm and 1550 nm', unit: '1', extract: {kind: hook}}
+known:
+  # 100 pairs of quarter-wave layers with an index ratio of 1.01 (100 slices of index 1.616 and 101 of 1.6, equal optical length): exact
+  - {id: known_quarter, unit: '1', extract: {kind: hook}, exact: '4*1.01^200/(1 + 1.01^200)^2', limit: {rel: 1.0e-9}}
+  # weak gratings, index 1.55 +- 0.002, 1000 periods, against coupled-mode theory (grating.ts), which is good to the order of the index step
+  - {id: known_rect_width, unit: nm, extract: {kind: hook}, exact: 3.351497527756025, limit: {rel: 0.005}}
+  - {id: known_sine_width, unit: nm, extract: {kind: hook}, exact: 2.777995203170168, limit: {rel: 0.005}}
+  - {id: known_rect_depth, unit: '1', extract: {kind: hook}, exact: 16.44426435155883, limit: {rel: 0.005}}
+  - {id: known_sine_depth, unit: '1', extract: {kind: hook}, exact: 11.733737371172271, limit: {rel: 0.005}}
+  # strong sine, index step 0.02, 1000 periods: the first transmission peak beside the band is very narrow
+  - {id: known_strong_width, unit: nm, extract: {kind: hook}, exact: 20.419155501222832, limit: {rel: 0.005}}
+  # unetched film: the field lies along the optic axis everywhere, so the index is that of a slab with the extraordinary index; library indices 2.13755965 and 1.44442329 (vacuum)
+  - id: flat 300 nm film on oxide, TE index at 1550 nm
+    unit: '1'
+    study: m
+    model:
+      schema: amp-spec/0
+      id: flat-ln-film
+      title: Flat lithium niobate film on oxide
+      geometry:
+        dim: 2
+        features:
+          - {id: box, type: rect, settings: {size: [0.1 um, 2 um], center: [0.05 um, -1 um]}}
+          - {id: film, type: rect, settings: {size: [0.1 um, 0.3 um], center: [0.05 um, 0.15 um]}}
+          - {id: air, type: rect, settings: {size: [0.1 um, 1.5 um], center: [0.05 um, 1.05 um]}}
+      materials:
+        - {id: LN, ref: materials/linbo3-congruent, T: {value: 294.15, unit: K}, select: ['dom:film']}
+        - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:box']}
+        - {id: Air, override: {n: 1}, select: ['dom:air']}
+      physics:
+        - {id: ewg, type: em-modes, select: ['dom:box', 'dom:film', 'dom:air'], settings: {order: 2, crystals: [{material: LN, cut: y, propagation: x}]}, bcs: [{id: sides, type: pec, select: ['bnd:box.left', 'bnd:box.right', 'bnd:film.left', 'bnd:film.right', 'bnd:air.left', 'bnd:air.right']}]}
+      mesh: {size: {hmax: 0.05 um}}
+      studies: [{id: m, type: mode, physics: [ewg], settings: {wavelength: 1.55 um, nModes: 1}}]
+    extract: {kind: scalar, name: neff_0}
+    exact: 1.7382842883606902
+    limit: {abs: 1.0e-5}
+vary:
+  targets: [width_rect_500_50, width_rect_500_125, width_sine_500_50, width_sine_500_125, width_sine_1000_50, width_sine_1000_125, depth_sine_500_50, depth_sine_500_125, centre_rect_500_50, centre_sine_500_50]
+  level: 1
+  changes:
+    - {id: named width at half the etch depth, params: {w_offset: -270}}
+    - {id: film 290 nm and etch 270 nm, params: {t_film: 290, t_slab: 20}}
+    - {id: film 310 nm and etch 270 nm, params: {t_film: 310, t_slab: 40}}
+    - {id: etch 260 nm, params: {t_slab: 40}}
+    - {id: etch 280 nm, params: {t_slab: 20}}
+    - {id: window 1 um wider and 0.5 um higher, params: {Wx: 4, Wt: 2}}
+simple_formula: 'Effective-index method (film 300 nm in the extraordinary index, then a slab as wide as the guide at half the etch depth with oxide index beside it), centre at 2 x period x index, stop band and depth from coupled-mode theory with the first Fourier part of the index change.'
+assumptions:
+  - 'No published stop-band width, extinction or centre wavelength of this paper was remembered before the run.'
+  - 'Width named in the paper = top width, as fixed in the blind file; bottom 270 nm wider on each side; 30 nm film left.'
+  - 'Congruent lithium niobate and silica with the library index fits (21 C and 20 C); air above; metal wall 2 um below the film.'
+  - 'Mode: highest index with more than half of the transverse field along the film, on the half section with the mirror plane of the fundamental mode.'
+  - 'Index at 8 top widths (550 to 900 nm) and 5 wavelengths (1350 to 1750 nm), cubic in width and fourth order in wavelength.'
+  - 'Transfer matrix with 40 slices per period and the local mode index; ends in a guide of the mean width. No loss, no light scattered out of the guide, no fabrication scatter between periods.'
+  - 'Level outside the band: 0 dB, since the model has no loss. Stop band: the widest region where the transmission stays below -3 dB. Extinction: lowest transmission in it; no noise floor or resolution of the measurement is included.'
+  - 'Corrugation: the top width swings by the full stated value to each side of the mean, as the blind file states.'

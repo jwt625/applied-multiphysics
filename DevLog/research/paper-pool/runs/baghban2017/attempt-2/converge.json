@@ -1,0 +1,279 @@
+{
+ "finished_at": "2026-12-26T15:37:50-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 67.1,
+ "peak_mb": 621,
+ "hook_used": [
+  "edit",
+  "extract width_rect_500_50",
+  "extract width_rect_500_75",
+  "extract width_rect_500_100",
+  "extract width_rect_500_125",
+  "extract width_sine_500_50",
+  "extract width_sine_500_75",
+  "extract width_sine_500_100",
+  "extract width_sine_500_125",
+  "extract width_sine_1000_50",
+  "extract width_sine_1000_75",
+  "extract width_sine_1000_100",
+  "extract width_sine_1000_125",
+  "extract depth_sine_500_50",
+  "extract depth_sine_500_75",
+  "extract depth_sine_500_100",
+  "extract depth_sine_500_125",
+  "extract centre_rect_500_50",
+  "extract centre_rect_500_75",
+  "extract centre_rect_500_100",
+  "extract centre_rect_500_125",
+  "extract centre_sine_500_50",
+  "extract centre_sine_500_75",
+  "extract centre_sine_500_100",
+  "extract centre_sine_500_125",
+  "extract depth_rect_500_50",
+  "extract at_700_1550",
+  "extract at_760_1550",
+  "extract index_725_1500",
+  "extract index_585_1550"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 2,
+ "targets": [
+  {
+   "id": "width_rect_500_50",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    11.363129483158652,
+    11.36158636430551,
+    11.36194058305362
+   ],
+   "last_change_pct": 0.0031176874140115274,
+   "last_change": 0.0003542187481109238,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "width_rect_500_125",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    27.161353049132142,
+    27.16558727420537,
+    27.166828364943996
+   ],
+   "last_change_pct": 0.004568613687960799,
+   "last_change": 0.0012410907386239955,
+   "limit_abs": null,
+   "order": 1.7704893612177095,
+   "extrapolated": 27.167342978071673,
+   "pass": true
+  },
+  {
+   "id": "width_sine_500_50",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    8.316518919755822,
+    8.325085974907331,
+    8.324992428758726
+   ],
+   "last_change_pct": -0.0011236658562729929,
+   "last_change": -0.00009354614860512811,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "width_sine_1000_125",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    18.705343983714595,
+    18.702965950243122,
+    18.703351842080274
+   ],
+   "last_change_pct": 0.002063265463769781,
+   "last_change": 0.0003858918371513198,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "depth_sine_500_50",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    36.8576267968698,
+    36.911973228318324,
+    36.91175580052773
+   ],
+   "last_change_pct": -0.0005890440731848301,
+   "last_change": -0.00021742779059508166,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "depth_sine_500_125",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    102.14944565971122,
+    102.13711371799471,
+    102.14018402691141
+   ],
+   "last_change_pct": 0.0030060658706032584,
+   "last_change": 0.0030703089167047892,
+   "limit_abs": null,
+   "order": null,
+   "extrapolated": null,
+   "pass": true
+  },
+  {
+   "id": "centre_rect_500_50",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    1602.3196300409722,
+    1602.3524862083148,
+    1602.3530500741415
+   ],
+   "last_change_pct": 0.000035189874370011864,
+   "last_change": 0.0005638658267343999,
+   "limit_abs": null,
+   "order": 5.864668479520342,
+   "extrapolated": 1602.3530599199764,
+   "pass": true
+  },
+  {
+   "id": "centre_sine_500_50",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    1611.9546353172916,
+    1611.990004525874,
+    1611.9906970527743
+   ],
+   "last_change_pct": 0.00004296099220812977,
+   "last_change": 0.0006925269003659196,
+   "limit_abs": null,
+   "order": 5.67448001559682,
+   "extrapolated": 1611.9907108832072,
+   "pass": true
+  },
+  {
+   "id": "at_700_1550",
+   "unit": "1",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    4320,
+    9989,
+    40305
+   ],
+   "values": [
+    1.6072789778328787,
+    1.6073177153461966,
+    1.6073191677600784
+   ],
+   "last_change_pct": 0.00009036258781236484,
+   "last_change": 0.0000014524138818305943,
+   "limit_abs": null,
+   "order": 4.737206816440551,
+   "extrapolated": 1.6073192243378027,
+   "pass": true
+  }
+ ]
+}

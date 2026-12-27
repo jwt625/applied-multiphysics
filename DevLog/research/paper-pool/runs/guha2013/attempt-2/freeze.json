@@ -1,0 +1,102 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 2,
+ "frozen_at": "2026-12-26T15:40:26-08:00",
+ "setup": "DevLog/research/paper-pool/runs/guha2013/setup.yaml",
+ "reason": "key not opened; the mode search returns 14 modes instead of 6, because in one sensitivity run (flat coating, 200 nm, TM) the 6 modes nearest the start value were all modes of the absorbing layer",
+ "files": {
+  "DevLog/research/paper-pool/runs/guha2013/setup.yaml": "ca2aa418d11c525c3f243ee121f2fb6687f49c5b61b027e695e0a90a5336dd35",
+  "DevLog/research/paper-pool/runs/blind/guha2013-tio2-clad-ring.yaml": "ed04455114e3fcaa748109c5d5dffe2468836d62a8888e31215b49a50f672c6c",
+  "sims/silicon-strip-titania-coating.yaml": "8a928caaf847824a7dd1247006f5f363d4341acab70ff09fe2ca32f258792a6a"
+ },
+ "limits": {
+  "drift_te_150": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": true
+  },
+  "drift_te_200": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": true
+  },
+  "drift_te_250": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": true
+  },
+  "drift_te_450": {
+   "limit": {
+    "abs": 0.02
+   },
+   "gated": true
+  },
+  "drift_tm_150": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": false
+  },
+  "drift_tm_200": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": false
+  },
+  "drift_tm_250": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": false
+  },
+  "drift_tm_350": {
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": false
+  },
+  "drift_tm_450": {
+   "limit": {
+    "abs": 0.01
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "702c4666d10e8497a9b22bf1577e35defd9f4662a5f470a094450c0cfb062284",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "flat layers, field along the layers",
+   "unit": "1",
+   "exact": 2.9197237818390183,
+   "simulated": 2.9197149470183748,
+   "error_pct": -0.00030259097447693506,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "flat layers, field across the layers",
+   "unit": "1",
+   "exact": 2.450559394698808,
+   "simulated": 2.4505508031175607,
+   "error_pct": -0.00035059673583193174,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

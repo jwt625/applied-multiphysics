@@ -1,0 +1,163 @@
+id: liu2026m-sic-microdisk-breathing-mode
+engine:
+  readiness: now
+  missing:
+  - elastic values for 4H-SiC in materials/ (the entry holds N/A); the paper's isotropic values can be given as overrides
+  - 'gap for Q (anchor loss): no elastic absorbing layer'
+  - 'optical spacing: index updated per azimuthal order (re-solve at each resonance wavelength): the axisymmetric optical module takes a fixed permittivity; with
+    one index the spacing is wrong by about 2 %'
+  - hexagonal elastic constants on axisymmetric meshes (isotropic only)
+  closest_sim: sims/gaas-microdisk-om.yaml
+paper:
+  citation: Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read
+    as arXiv 2505.07206v1 (2025)
+  doi: 10.1364/cleo_si.2026.sm4b.2
+  access: open
+  licence: CC-BY-4.0 (arXiv version)
+  pdf: local
+  pages_read: PDF pp. 1-10 of 13
+physics:
+- linear elasticity
+- optical whispering-gallery modes
+couplings:
+- mechanical breathing mode -> moving boundary -> optical resonance
+dimension: axisymmetric
+study: eigen (disk radius)
+geometry:
+- name: disk radius
+  value:
+  - 4.3
+  - 4.5
+  - 4.7
+  unit: um
+  kind: designed
+  locator: p.3 and Fig. 5, p.7
+- name: disk thickness
+  value: 600
+  unit: nm
+  kind: designed
+  locator: 'p.3: 700 nm film less about 100 nm lost in etching'
+- name: oxide pedestal height
+  value: 2
+  unit: um
+  kind: designed
+  locator: Fig. 1 caption, p.2
+- name: undercut width
+  value: 3.4
+  unit: um
+  kind: measured
+  locator: Fig. 1 caption, p.2 (approximate); close to 80 % of radius at 4.3 um, p.3
+- name: pedestal radius
+  value: disk radius less 3.4 um at every radius
+  unit: um
+  kind: derived
+  locator: from the undercut row; p.3 says the undercut width is similar for the two larger disks
+materials:
+- part: disk
+  material: 4H-SiC
+  properties_given:
+    E: 535 GPa
+    nu: 0.183
+    rho: 3210 kg/m3
+    locator: Fig. 1 caption, p.2
+  properties_needed:
+  - n at 1550 nm
+  in_repo: optics only; E, nu and density N/A
+- part: pedestal
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: yes; density only in fused-silica (N/A in sio2-thermal-oxide)
+boundary_conditions:
+- where: disk and pedestal side surfaces
+  type: traction free
+  value: 0
+  unit: Pa
+  source: assumed
+  locator: operated in ambient air
+- where: pedestal base
+  type: fixed (real part of frequency only)
+  value: 0
+  unit: m
+  source: assumed
+  locator: silicon substrate below
+- where: optical domain
+  type: closed window far from the disk
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: engine has no open axisymmetric boundary
+fitted_by_authors:
+- not stated whether E = 535 GPa was chosen to match; no source is given with the value
+targets:
+- quantity: fundamental radial breathing frequency
+  definition: peak of the thermal-motion spectrum
+  unit: '[um, MHz]'
+  basis: measured
+  conditions: ambient air
+  locator: p.5 (4.3 um); Fig. 5, p.7
+  compute_at:
+  - 4.3
+  - 4.5
+  - 4.7
+  graded: true
+  limit: ratios f(4.5)/f(4.3) and f(4.7)/f(4.3) within 0.7 %; absolute value 5 % at each radius
+- quantity: breathing frequency from the authors' model
+  definition: same mode at 4.3 um
+  unit: MHz
+  basis: paper_sim
+  conditions: isotropic SiC as listed
+  locator: p.5
+  compute_at: withheld
+  graded: false
+  limit: 0.5 %, comparison with a calculation
+- quantity: optical free spectral range
+  definition: spacing of the TE00 family
+  unit: THz
+  basis: measured
+  conditions: 4.5 um disk, 1520 to 1600 nm
+  locator: p.4
+  compute_at: disk radius 4.5 um, resonances between 1520 and 1600 nm
+  graded: true
+  limit: 3 %
+- quantity: optomechanical coupling
+  definition: frequency pull, effective mass and vacuum rate
+  unit: GHz/nm, pg, kHz
+  basis: paper_sim
+  conditions: 4 um disk, TE00
+  locator: p.3
+  compute_at: disk radius 4 um
+  graded: false
+  limit: 10 %, comparison with a calculation
+missing:
+- input: source of E and hexagonal elastic constants
+  assumption: paper's isotropic set
+  range: E +/- 5 %
+- input: sidewall angle
+  assumption: vertical
+  range: 75 to 90 deg
+- input: final thickness per device
+  assumption: 600 nm
+  range: +/- 50 nm
+main_run:
+- isotropic constants of the paper; hexagonal constants are not in the library and not supported on this mesh, so they are not run
+- vertical walls, 600 nm disk, oxide pedestal 2 um high with library elastic values and the density of fused silica, base fixed
+- 'optics: library index of 4H-SiC, c axis along the disk axis, air around; re-solve each azimuthal order with the index at its own resonance wavelength; spacing
+  = mean over adjacent resonances in the band'
+identification: 'Mechanics: fundamental radial breathing mode = lowest torsion-free axisymmetric mode whose radial displacement at mid-thickness has one sign from
+  axis to rim and carries more than half of the kinetic energy. Optics: TE00 = field mostly in the disk plane, one maximum along the radius and one across the thickness.'
+report_only:
+- undercut 3.2 and 3.6 um
+- E +/-5 %
+- walls at 75 deg
+- coupling, effective mass, authors model
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

@@ -1,0 +1,98 @@
+# Blind run of Nelan 2022. Written before the first solve of the real case.
+schema: amp-repro/0
+id: nelan2022
+title: Nitride-loaded lithium niobate modulator, line index, impedance and half-wave voltage
+citation: S. P. Nelan et al., IEEE Access 10, 100300 (2022)
+doi: 10.1109/access.2022.3207764
+blind: DevLog/research/paper-pool/runs/blind/nelan2022-sin-loaded-index-fluid.yaml
+model: sims/nitride-loaded-ln-mzm.yaml
+study: std1
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [2, 1.4, 1], limit_pct: 0.5, converge: [index_10GHz, Z0, VpiL]}
+targets:
+  - {id: index_10GHz, label: 'Index of the line, 10 GHz (static model)', unit: '1', study: line, extract: {kind: expr, expr: 'c0*sqrt(C*L)', terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}, key: {target: 0, at: 10}, limit: {rel: 0.03}, simple: 1.56525}
+  - {id: index_20GHz, label: 'Index of the line, 20 GHz (static model)', unit: '1', study: line, extract: {kind: expr, expr: 'c0*sqrt(C*L)', terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}, key: {target: 0, at: 20}, limit: {rel: 0.03}, simple: 1.56525}
+  - {id: index_40GHz, label: 'Index of the line, 40 GHz (static model)', unit: '1', study: line, extract: {kind: expr, expr: 'c0*sqrt(C*L)', terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}, key: {target: 0, at: 40}, limit: {rel: 0.03}, simple: 1.56525}
+  - {id: Z0, label: 'Impedance of the line', unit: ohm, study: line, extract: {kind: scalar, name: Z0}, key: {target: 1}, limit: {rel: 0.06}, simple: 56.5522}
+  - {id: VpiL, label: 'Half-wave voltage times length', unit: V*cm, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: VpiL}}
+  - {id: Vpi, label: 'Half-wave voltage, 11 mm', unit: V, extract: {kind: combine, expr: 'a/11[mm]', targets: {a: VpiL}}, key: {target: 2}, limit: {rel: 0.1}, simple: 'lambda0*pi*g/(4*(sqrt(1 + 2.9804*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.02047) + 0.5981*(lambda0/1[um])^2/((lambda0/1[um])^2 - 0.0666) + 8.9543*(lambda0/1[um])^2/((lambda0/1[um])^2 - 416.08)))^3*32.2[pm/V]*11[mm])'}
+  - {id: neff, label: 'Mode index', unit: '1', set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode}}
+  - {id: ng, label: 'Group index of the mode', unit: '1', set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}, extract: {kind: mode, name: ng}}
+  - {id: index_cover_3, label: 'Index of the line, cover permittivity 3', unit: '1', study: line, params: {eps_cover: 3}, extract: {kind: expr, expr: 'c0*sqrt(C*L)', terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}}
+  - {id: index_cover_4, label: 'Index of the line, cover permittivity 4', unit: '1', study: line, params: {eps_cover: 4}, extract: {kind: expr, expr: 'c0*sqrt(C*L)', terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}}
+known:
+  - id: mode index of a plate between metal walls, unclamped constants
+    unit: '1'
+    model: ../renaud2023/plates.yaml
+    study: std1
+    params: {lambda0: 1.55}
+    set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode}
+    exact: n_m
+    limit: {rel: 1.0e-5}
+  - id: index change per volt in a uniform field, with sign, unclamped constants
+    unit: '1/V'
+    model: ../renaud2023/plates.yaml
+    study: std1
+    params: {lambda0: 1.55}
+    set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode, name: dneffdV}
+    exact: '-n_e^4*32.2[pm/V]/(2*n_m*d)'
+    limit: {rel: 0.0005}
+  - id: half-wave voltage times length of two plates with opposite fields, unclamped constants
+    unit: 'V*cm'
+    model: ../renaud2023/plates.yaml
+    study: std1
+    params: {lambda0: 1.55}
+    set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}}
+    mode: {rule: {kind: value, order: nearest, target: n_m}, where: [{scalar: teFraction, min: 0.5}]}
+    extract: {kind: mode, name: VpiL}
+    exact: 'lambda0*n_m*d/(2*n_e^4*32.2[pm/V])'
+    limit: {rel: 0.0005}
+  - id: line index of two plates
+    unit: '1'
+    model: ../renaud2023/plates.yaml
+    study: line
+    extract: {kind: expr, expr: 'c0*sqrt(C*L)', terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}
+    exact: sqrt(27.9)
+    limit: {rel: 1.0e-6}
+  - id: impedance of two plates
+    unit: ohm
+    model: ../renaud2023/plates.yaml
+    study: line
+    extract: {kind: scalar, name: Z0}
+    exact: 376.730313668[ohm]*d/(2*sqrt(27.9)*H)
+    limit: {rel: 1.0e-6}
+  - id: impedance of a flat coplanar line on a half space (conformal map)
+    unit: ohm
+    model: sims/cpw-halfspace.yaml
+    study: std1
+    extract: {kind: scalar, name: Z0}
+    exact: 39.3285
+    limit: {rel: 0.01}
+vary:
+  targets: [index_10GHz, Z0, VpiL]
+  level: 1
+  changes:
+    - {param: eps_ox, values: [4.7, 5.5]}
+    - {param: eps_strip, values: [3.9, 7.5]}
+    - {id: gaps etched 300 nm into the oxide, set: {materials.Buffer.select: ['dom:buf'], materials.Cover.select: ['dom:air', 'dom:sig', 'dom:gnd_r', 'dom:gnd_l', 'dom:rec_a', 'dom:rec_b']}}
+    - {id: clamped constants, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 44.3, par: 27.9}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 28}}}}}
+    - {id: Pockels constants measured at 3390 nm with the clamped permittivity, set: {materials.LN.override: {eps_r: {symmetry: uniaxial, components: {perp: 44.3, par: 27.9}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 6.5, r22: 3.1, r33: 28, r51: 23}}}}}
+    - {param: g, values: [3.8, 4.2]}
+    - {param: t_film, values: [290, 310]}
+    - {param: off, values: [-0.3, 0.3]}
+    - {param: eps_cover, values: [3, 4]}
+    - {id: optical window larger, params: {winW: 22, winB: 4.5, winT: 5}}
+    - {id: metal as conductor in the optical mode, set: {physics.ewg.select: ['dom:win&boxl', 'dom:win&film', 'dom:win&strip_a', 'dom:win&buf', 'dom:win&rec_a', 'dom:win&air'], physics.ewg.bcs.walls.select: ['bnd:win.left', 'bnd:win.right', 'bnd:win.top', 'bnd:win.bottom', 'bnd:sig.right', 'bnd:sig.top', 'bnd:sig.bottom', 'bnd:gnd_r.left', 'bnd:gnd_r.top', 'bnd:gnd_r.bottom']}}
+    - {id: static domain half as wide, params: {Wd: 500}}
+simple_formula: 'Line: flat coplanar electrodes on an oxide half space (conformal map). Half-wave voltage: field 2 V / (pi g) in the middle between two flat electrodes, all of the light in the film.'
+assumptions:
+  - 'Main run as fixed in the blind file: flat oxide, nitride permittivity 7.0, oxide 3.9, strips centred, air above.'
+  - 'Constants of lithium niobate from materials/linbo3-congruent.yaml: clamped (44.3/27.9) for the line, unclamped (85.2/28.7, r13 10.0, r22 6.81, r33 32.2, r51 32) for the half-wave voltage.'
+  - 'Oxide index of the library (silica) for the deposited oxide; the metal is replaced by air in the optical problem.'
+  - 'Ideal conductors: no loss and no inner inductance, so one line index for all frequencies.'
+  - 'Group index without dispersion of the nitride.'
+  - 'Remembered before the first solve: that the device has a high extinction ratio. No line index, impedance or half-wave voltage is remembered.'

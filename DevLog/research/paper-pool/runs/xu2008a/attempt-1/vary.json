@@ -1,0 +1,362 @@
+{
+ "finished_at": "2026-12-26T14:54:58-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 609.5,
+ "peak_mb": 731,
+ "hook_used": [
+  "edit",
+  "extract spacing",
+  "extract spacing_short",
+  "extract line",
+  "extract order"
+ ],
+ "notes": [
+  "materials.Si (materials/silicon): library values at T = 293 K (material temperature)",
+  "materials.Si.dn_dlambda: -88003.05389894475 1/m from materials/silicon n at lambda = 0.0000015399999999999999 m, central difference h = 1.5399999999999999e-10 m (piecewise-linear: slope of the table segment(s) around lambda, only as good as the node spacing); source: H. H. Li, Refractive index of silicon and germanium and its wavelength and temperature derivatives, J. Phys. Chem. Ref. Data 9(3), 561-658 (1980), doi:10.1063/1",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.SiO2.dn_dlambda: -11940.101153106421 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015399999999999999 m, central difference h = 1.5399999999999999e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.PMMA (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.PMMA.dn_dlambda: -11940.101153106421 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015399999999999999 m, central difference h = 1.5399999999999999e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.0000015399999999999999 m for Si (n 3.477567073829253, dn/dlambda -88003.05389894475 1/m, material n_g 3.613091776833628); SiO2 (n 1.4445429001319097, dn/dlambda -11940.101153106421 1/m, material n_g 1.4629306559076936); PMMA (n 1.4445429001319097, dn/dlambda -11940.101153106421 1/m, material n_g 1.4629306559076936)",
+  "em-modes bend: metric model, radius 0.0000015 m, centre of curvature at x = -0.0000015 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes pml: dom:p_ot x 0.000002 -> 0.0000029999999999999997 m; dom:p_top y 0.000002 -> 0.0000029999999999999997 m; dom:p_bot y -0.000003 -> -0.000004 m; dom:p_ob x 0.000002 -> 0.0000029999999999999997 m; dom:p_ct x 0.000002 -> 0.0000029999999999999997 m y 0.000002 -> 0.0000029999999999999997 m; dom:p_cb x 0.000002 -> 0.0000029999999999999997 m y -0.000003 -> -0.000004 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7285867455624913); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.728587, PML fraction 0.799), 1 (n_eff 2.675722, PML fraction 0.816), 2 (n_eff 2.595449, PML fraction 0.821), 4 (n_eff 2.495062, PML fraction 0.757), 5 (n_eff 2.286018, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "materials.Si.dn_dlambda: -88003.01830796935 1/m from materials/silicon n at lambda = 0.0000015459999999999999 m, central difference h = 1.546e-10 m (piecewise-linear: slope of the table segment(s) around lambda, only as good as the node spacing); source: H. H. Li, Refractive index of silicon and germanium and its wavelength and temperature derivatives, J. Phys. Chem. Ref. Data 9(3), 561-658 (1980), doi:10.1063/1",
+  "materials.SiO2.dn_dlambda: -11965.067841931525 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015459999999999999 m, central difference h = 1.546e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "materials.PMMA.dn_dlambda: -11965.067841931525 1/m from materials/sio2-thermal-oxide n at lambda = 0.0000015459999999999999 m, central difference h = 1.546e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.0000015459999999999999 m for Si (n 3.4770390556129027, dn/dlambda -88003.01830796935 1/m, material n_g 3.6130917219170233); SiO2 (n 1.44447118480489, dn/dlambda -11965.067841931525 1/m, material n_g 1.462969179688516); PMMA (n 1.44447118480489, dn/dlambda -11965.067841931525 1/m, material n_g 1.462969179688516)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.6515222358016035); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.651522, PML fraction 0.808), 2 (n_eff 2.488841, PML fraction 0.725), 3 (n_eff 2.445057, PML fraction 0.741), 4 (n_eff 2.379560, PML fraction 0.769) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes pml: dom:p_ot x 0.0000015 -> 0.0000024999999999999998 m; dom:p_top y 0.000002 -> 0.0000029999999999999997 m; dom:p_bot y -0.000003 -> -0.000004 m; dom:p_ob x 0.0000015 -> 0.0000024999999999999998 m; dom:p_ct x 0.0000015 -> 0.0000024999999999999998 m y 0.000002 -> 0.0000029999999999999997 m; dom:p_cb x 0.0000015 -> 0.0000024999999999999998 m y -0.000003 -> -0.000004 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: mode(s) 0 (n_eff 2.640758, PML fraction 0.884), 1 (n_eff 2.613784, PML fraction 0.899), 2 (n_eff 2.570329, PML fraction 0.909), 4 (n_eff 2.496498, PML fraction 0.911) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.639952, PML fraction 0.880), 1 (n_eff 2.606765, PML fraction 0.898), 2 (n_eff 2.562045, PML fraction 0.911), 4 (n_eff 2.308902, PML fraction 0.857) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes pml: dom:p_ot x 0.000003 -> 0.000004 m; dom:p_top y 0.000002 -> 0.0000029999999999999997 m; dom:p_bot y -0.000003 -> -0.000004 m; dom:p_ob x 0.000003 -> 0.000004 m; dom:p_ct x 0.000003 -> 0.000004 m y 0.000002 -> 0.0000029999999999999997 m; dom:p_cb x 0.000003 -> 0.000004 m y -0.000003 -> -0.000004 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7557688326872083); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.755769, PML fraction 0.618), 1 (n_eff 2.713971, PML fraction 0.638), 3 (n_eff 2.511523, PML fraction 0.726), 5 (n_eff 2.483384, PML fraction 0.594) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.6601778498978765); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.660178, PML fraction 0.657), 1 (n_eff 2.563142, PML fraction 0.702), 2 (n_eff 2.537540, PML fraction 0.807), 5 (n_eff 2.439211, PML fraction 0.557) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes pml: dom:p_ot x 0.000002 -> 0.0000035 m; dom:p_top y 0.000002 -> 0.0000035 m; dom:p_bot y -0.000003 -> -0.0000045 m; dom:p_ob x 0.000002 -> 0.0000035 m; dom:p_ct x 0.000002 -> 0.0000035 m y 0.000002 -> 0.0000035 m; dom:p_cb x 0.000002 -> 0.0000035 m y -0.000003 -> -0.0000045 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.754146734824259); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.754147, PML fraction 0.987), 2 (n_eff 2.474229, PML fraction 0.971), 3 (n_eff 2.397067, PML fraction 0.977), 4 (n_eff 2.191417, PML fraction 0.980) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.613531, PML fraction 0.992), 2 (n_eff 2.241362, PML fraction 0.889), 3 (n_eff 2.195448, PML fraction 0.986), 4 (n_eff 2.076097, PML fraction 0.974) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.585532, PML fraction 0.951), 2 (n_eff 2.448526, PML fraction 0.755), 3 (n_eff 2.424625, PML fraction 0.836), 4 (n_eff 2.305457, PML fraction 0.985) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.567856, PML fraction 0.711), 2 (n_eff 2.537209, PML fraction 0.932), 3 (n_eff 2.478083, PML fraction 0.957), 4 (n_eff 2.460962, PML fraction 0.886) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.772569072506294); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.772569, PML fraction 0.834), 1 (n_eff 2.750266, PML fraction 0.836), 3 (n_eff 2.479710, PML fraction 0.744), 4 (n_eff 2.448283, PML fraction 0.760) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.776273733290305); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.776274, PML fraction 0.920), 1 (n_eff 2.769540, PML fraction 0.883), 3 (n_eff 2.454789, PML fraction 0.734), 4 (n_eff 2.424069, PML fraction 0.767) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes pml: dom:p_ot x 0.000002 -> 0.0000029999999999999997 m; dom:p_top y 0.0000015 -> 0.0000024999999999999998 m; dom:p_bot y -0.000002 -> -0.0000029999999999999997 m; dom:p_ob x 0.000002 -> 0.0000029999999999999997 m; dom:p_ct x 0.000002 -> 0.0000029999999999999997 m y 0.0000015 -> 0.0000024999999999999998 m; dom:p_cb x 0.000002 -> 0.0000029999999999999997 m y -0.000002 -> -0.0000029999999999999997 m; s = 1 - j a xi^p (a, p per entry; defaults a 2, p 2)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.759571608768257); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.759572, PML fraction 0.882), 1 (n_eff 2.694352, PML fraction 0.859), 3 (n_eff 2.501930, PML fraction 0.744), 4 (n_eff 2.434480, PML fraction 0.806) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 3 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.760143606321853); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.760144, PML fraction 0.815), 1 (n_eff 2.737286, PML fraction 0.891), 2 (n_eff 2.670592, PML fraction 0.872), 4 (n_eff 2.483135, PML fraction 0.749) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "materials.PMMA (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature); override values as given",
+  "materials.PMMA: n 1.49 (override) differs from the library n 1.4445429001319097 whose slope gives dn_dlambda",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.0000015399999999999999 m for Si (n 3.477567073829253, dn/dlambda -88003.05389894475 1/m, material n_g 3.613091776833628); SiO2 (n 1.4445429001319097, dn/dlambda -11940.101153106421 1/m, material n_g 1.4629306559076936); PMMA (n 1.49, dn/dlambda -11940.101153106421 1/m, material n_g 1.5083877557757839)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.709418715454916); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.709419, PML fraction 0.824), 1 (n_eff 2.609511, PML fraction 0.771), 3 (n_eff 2.502071, PML fraction 0.782), 4 (n_eff 2.394587, PML fraction 0.916) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "materials.PMMA: n 1.49 (override) differs from the library n 1.44447118480489 whose slope gives dn_dlambda",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.0000015459999999999999 m for Si (n 3.4770390556129027, dn/dlambda -88003.01830796935 1/m, material n_g 3.6130917219170233); SiO2 (n 1.44447118480489, dn/dlambda -11965.067841931525 1/m, material n_g 1.462969179688516); PMMA (n 1.49, dn/dlambda -11965.067841931525 1/m, material n_g 1.5084979948836261)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.6863652307166395); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.686365, PML fraction 0.810), 1 (n_eff 2.587391, PML fraction 0.751), 3 (n_eff 2.488014, PML fraction 0.768), 4 (n_eff 2.434439, PML fraction 0.762) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.00000146 m, centre of curvature at x = -0.00000146 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7145989228183858); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.714599, PML fraction 0.816), 1 (n_eff 2.632760, PML fraction 0.822), 2 (n_eff 2.529841, PML fraction 0.759), 4 (n_eff 2.315295, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.689931536461915); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.689932, PML fraction 0.808), 2 (n_eff 2.523045, PML fraction 0.728), 3 (n_eff 2.478640, PML fraction 0.743), 4 (n_eff 2.411616, PML fraction 0.770) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.00000148 m, centre of curvature at x = -0.00000148 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.6948954182329303); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.694895, PML fraction 0.816), 1 (n_eff 2.613850, PML fraction 0.822), 3 (n_eff 2.512212, PML fraction 0.758), 4 (n_eff 2.300457, PML fraction 0.913) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.670464559072628); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.670465, PML fraction 0.808), 2 (n_eff 2.505710, PML fraction 0.727), 3 (n_eff 2.461617, PML fraction 0.742), 4 (n_eff 2.395367, PML fraction 0.770) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.0000015199999999999998 m, centre of curvature at x = -0.0000015199999999999998 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.7093729685695482); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.709373, PML fraction 0.800), 1 (n_eff 2.657057, PML fraction 0.816), 2 (n_eff 2.577535, PML fraction 0.821), 4 (n_eff 2.478373, PML fraction 0.756), 5 (n_eff 2.271964, PML fraction 0.914) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: mode(s) 0 (n_eff 2.633084, PML fraction 0.808), 2 (n_eff 2.472421, PML fraction 0.724), 3 (n_eff 2.428941, PML fraction 0.741), 4 (n_eff 2.364179, PML fraction 0.768) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes bend: metric model, radius 0.0000015399999999999999 m, centre of curvature at x = -0.0000015399999999999999 m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = 0 m; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)",
+  "em-modes: 1 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.6906647617450044); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.690665, PML fraction 0.800), 1 (n_eff 2.638881, PML fraction 0.815), 2 (n_eff 2.560090, PML fraction 0.820), 4 (n_eff 2.462127, PML fraction 0.755), 5 (n_eff 2.258280, PML fraction 0.914) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff",
+  "em-modes: 2 returned mode(s) have Re n_eff above the shift n_target = 2.65 (max 2.715822096948166); modes above the shift compete by |mu| and the list may not be the highest-n_eff set",
+  "em-modes: mode(s) 0 (n_eff 2.715822, PML fraction 0.810), 1 (n_eff 2.673139, PML fraction 0.793), 2 (n_eff 2.615129, PML fraction 0.808), 4 (n_eff 2.456432, PML fraction 0.723), 5 (n_eff 2.413253, PML fraction 0.740) hold more than 0.5 of int |E|^2 in the PML: PML or radiation modes, not guided or leaky modes of the window; move neffShift closer to the expected n_eff"
+ ],
+ "level": 1,
+ "base": {
+  "spacing": 60.70795066748901,
+  "spacing_short": 56.24968579705749,
+  "Q_1500": 32714.70420485153
+ },
+ "rows": [
+  {
+   "change": "absorbing layer 0.5 um closer",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.70688095123693,
+   "change_pct": -0.0017620694494069333,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 0.5 um closer",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.24896357255514,
+   "change_pct": -0.0012839618428350796,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 0.5 um closer",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 32742.735642527827,
+   "change_pct": 0.08568452125006232,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 1 um further out",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.70778815993633,
+   "change_pct": -0.0002676874295559628,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 1 um further out",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.24958402615539,
+   "change_pct": -0.00018092705880157212,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 1 um further out",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 32894.62866905348,
+   "change_pct": 0.5499804096509964,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 1.5 um thick",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.70816486889918,
+   "change_pct": 0.0003528391385509977,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 1.5 um thick",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.24981098034454,
+   "change_pct": 0.0002225493090035613,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer 1.5 um thick",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 32985.77785500827,
+   "change_pct": 0.8285988112848086,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer twice as strong",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.70795400726178,
+   "change_pct": 0.000005501376243444156,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer twice as strong",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.24967505387942,
+   "change_pct": -0.000019099089909602185,
+   "clear": true
+  },
+  {
+   "change": "absorbing layer twice as strong",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 32799.925658825516,
+   "change_pct": 0.26049892867852087,
+   "clear": true
+  },
+  {
+   "change": "inner wall 0.2 um closer to the guide",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.70967455431769,
+   "change_pct": 0.002839639305429742,
+   "clear": true
+  },
+  {
+   "change": "inner wall 0.2 um closer to the guide",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.25054795514449,
+   "change_pct": 0.0015327340495918662,
+   "clear": true
+  },
+  {
+   "change": "inner wall 0.2 um closer to the guide",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 32822.151747962394,
+   "change_pct": 0.3284380700435463,
+   "clear": true
+  },
+  {
+   "change": "oxide 2 um and cladding 1.5 um",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.7081288444575,
+   "change_pct": 0.0002934985723124228,
+   "clear": true
+  },
+  {
+   "change": "oxide 2 um and cladding 1.5 um",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.24982044369754,
+   "change_pct": 0.0002393731416194811,
+   "clear": true
+  },
+  {
+   "change": "oxide 2 um and cladding 1.5 um",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 32871.79495812751,
+   "change_pct": 0.48018393286490824,
+   "clear": true
+  },
+  {
+   "change": "cladding index 1.49",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 61.557763016092316,
+   "change_pct": 1.3998369888285733,
+   "clear": true
+  },
+  {
+   "change": "cladding index 1.49",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.8711106239834,
+   "change_pct": 1.1047614188778532,
+   "clear": true
+  },
+  {
+   "change": "cladding index 1.49",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 21259.159451617357,
+   "change_pct": -35.01650108618538,
+   "clear": true
+  },
+  {
+   "change": "R = 1.46",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.48868684884002,
+   "change_pct": -0.36117809321212224,
+   "clear": true
+  },
+  {
+   "change": "R = 1.46",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.128179959848445,
+   "change_pct": -0.21601158386452823,
+   "clear": true
+  },
+  {
+   "change": "R = 1.46",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 25072.597779707256,
+   "change_pct": -23.359851818592826,
+   "clear": true
+  },
+  {
+   "change": "R = 1.48",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.59690679228148,
+   "change_pct": -0.18291488015422797,
+   "clear": true
+  },
+  {
+   "change": "R = 1.48",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.19184212881851,
+   "change_pct": -0.10283376239232922,
+   "clear": true
+  },
+  {
+   "change": "R = 1.48",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 28638.995564514033,
+   "change_pct": -12.45833865657595,
+   "clear": true
+  },
+  {
+   "change": "R = 1.52",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.81826275463381,
+   "change_pct": 0.1817094563922872,
+   "clear": true
+  },
+  {
+   "change": "R = 1.52",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.31975856671574,
+   "change_pct": 0.12457450857781271,
+   "clear": true
+  },
+  {
+   "change": "R = 1.52",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 37372.96199184876,
+   "change_pct": 14.239033792964628,
+   "clear": true
+  },
+  {
+   "change": "R = 1.54",
+   "target": "spacing",
+   "unit": "nm",
+   "value": 60.88982599658801,
+   "change_pct": 0.29959062544406834,
+   "clear": true
+  },
+  {
+   "change": "R = 1.54",
+   "target": "spacing_short",
+   "unit": "nm",
+   "value": 56.42057069684816,
+   "change_pct": 0.3037970743644758,
+   "clear": true
+  },
+  {
+   "change": "R = 1.54",
+   "target": "Q_1500",
+   "unit": "1",
+   "value": 42697.4110636389,
+   "change_pct": 30.514434109744926,
+   "clear": true
+  }
+ ]
+}

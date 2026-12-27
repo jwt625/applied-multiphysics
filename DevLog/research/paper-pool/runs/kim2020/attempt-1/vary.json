@@ -1,0 +1,475 @@
+{
+ "finished_at": "2026-12-26T15:22:33-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 7,
+ "solve_seconds": 11.4,
+ "peak_mb": 359,
+ "hook_used": [
+  "edit",
+  "extract mag_100",
+  "extract mag_200",
+  "extract mag_500",
+  "extract mag_1000",
+  "extract mag_2000",
+  "extract lag_100",
+  "extract lag_200",
+  "extract lag_1000",
+  "extract lag_2000",
+  "extract lag_500_sine",
+  "extract D",
+  "extract Ppi"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "mag_100": -3.324824494085273,
+  "mag_200": -6.70626782606102,
+  "mag_500": -12.751068462699157,
+  "mag_1000": -18.670932632608256,
+  "mag_2000": -26.419030344761207,
+  "lag_100": 44.76000492935237,
+  "lag_200": 62.77989212092833,
+  "lag_1000": 117.75227214479013,
+  "lag_2000": 156.21289208617492
+ },
+ "rows": [
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "mag_100",
+   "unit": "dB",
+   "value": -2.7096923604744716,
+   "change_pct": -18.501191106631232,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "mag_200",
+   "unit": "dB",
+   "value": -5.8772971786806645,
+   "change_pct": -12.361132434331335,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "mag_500",
+   "unit": "dB",
+   "value": -11.883528884074765,
+   "change_pct": -6.80366183557256,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "mag_1000",
+   "unit": "dB",
+   "value": -17.86657615183369,
+   "change_pct": -4.308068036032542,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "mag_2000",
+   "unit": "dB",
+   "value": -25.5958602628265,
+   "change_pct": -3.115822462795048,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "lag_100",
+   "unit": "deg",
+   "value": 41.9564272260454,
+   "change_pct": -6.263577735820269,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "lag_200",
+   "unit": "deg",
+   "value": 61.147439139992805,
+   "change_pct": -2.6002800033345874,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "lag_1000",
+   "unit": "deg",
+   "value": 118.28315469613271,
+   "change_pct": 0.45084697023070053,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um lower",
+   "target": "lag_2000",
+   "unit": "deg",
+   "value": 157.07542471866805,
+   "change_pct": 0.552152015735885,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "mag_100",
+   "unit": "dB",
+   "value": -4.081395486666922,
+   "change_pct": 22.755215919744277,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "mag_200",
+   "unit": "dB",
+   "value": -7.625491676543197,
+   "change_pct": 13.706936172605722,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "mag_500",
+   "unit": "dB",
+   "value": -13.644230688393149,
+   "change_pct": 7.004606933973956,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "mag_1000",
+   "unit": "dB",
+   "value": -19.55065622010906,
+   "change_pct": 4.711728143480065,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "mag_2000",
+   "unit": "dB",
+   "value": -27.383136883740203,
+   "change_pct": 3.6492881320686843,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "lag_100",
+   "unit": "deg",
+   "value": 47.488293732324706,
+   "change_pct": 6.095371989521836,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "lag_200",
+   "unit": "deg",
+   "value": 64.06954452963228,
+   "change_pct": 2.0542443848418745,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "lag_1000",
+   "unit": "deg",
+   "value": 117.59801386786124,
+   "change_pct": -0.13100237822945004,
+   "clear": true
+  },
+  {
+   "change": "core centre 0.7 um higher",
+   "target": "lag_2000",
+   "unit": "deg",
+   "value": 155.57621471863445,
+   "change_pct": -0.4075703093629701,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "mag_100",
+   "unit": "dB",
+   "value": -3.3243860445022544,
+   "change_pct": -0.01318714969161805,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "mag_200",
+   "unit": "dB",
+   "value": -6.705770655932305,
+   "change_pct": -0.007413514366105822,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "mag_500",
+   "unit": "dB",
+   "value": -12.751800888180787,
+   "change_pct": 0.005744032225796225,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "mag_1000",
+   "unit": "dB",
+   "value": -18.67741399476841,
+   "change_pct": 0.03471364975542457,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "mag_2000",
+   "unit": "dB",
+   "value": -26.45754083476708,
+   "change_pct": 0.1457679918729804,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "lag_100",
+   "unit": "deg",
+   "value": 44.75703189476547,
+   "change_pct": -0.006642167693216017,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "lag_200",
+   "unit": "deg",
+   "value": 62.77713099572128,
+   "change_pct": -0.004398104414915505,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "lag_1000",
+   "unit": "deg",
+   "value": 117.7703710984569,
+   "change_pct": 0.015370364696254413,
+   "clear": true
+  },
+  {
+   "change": "heat conductivity 0.25 W/(m K)",
+   "target": "lag_2000",
+   "unit": "deg",
+   "value": 156.3327653390577,
+   "change_pct": 0.07673710619009455,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "mag_100",
+   "unit": "dB",
+   "value": -3.3248252100356988,
+   "change_pct": 0.0000215334802433631,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "mag_200",
+   "unit": "dB",
+   "value": -6.706265129275654,
+   "change_pct": -0.00004021290881395245,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "mag_500",
+   "unit": "dB",
+   "value": -12.751059061434812,
+   "change_pct": -0.00007372922804504967,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "mag_1000",
+   "unit": "dB",
+   "value": -18.670932977379856,
+   "change_pct": 0.000001846568720154096,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "mag_2000",
+   "unit": "dB",
+   "value": -26.419039895352782,
+   "change_pct": 0.00003615042434290672,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "lag_100",
+   "unit": "deg",
+   "value": 44.75998701888406,
+   "change_pct": -0.00004001444668944032,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "lag_200",
+   "unit": "deg",
+   "value": 62.779841739859215,
+   "change_pct": -0.00008025032763869788,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "lag_1000",
+   "unit": "deg",
+   "value": 117.75227836382223,
+   "change_pct": 0.00000528145400746638,
+   "clear": true
+  },
+  {
+   "change": "film 300 um to each side",
+   "target": "lag_2000",
+   "unit": "deg",
+   "value": 156.21287009270003,
+   "change_pct": -0.000014079167598435305,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "mag_100",
+   "unit": "dB",
+   "value": -3.325570196860511,
+   "change_pct": 0.022428334986224208,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "mag_200",
+   "unit": "dB",
+   "value": -6.70712405908397,
+   "change_pct": 0.012767653263456857,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "mag_500",
+   "unit": "dB",
+   "value": -12.750377901465232,
+   "change_pct": -0.005415712698475517,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "mag_1000",
+   "unit": "dB",
+   "value": -18.66246246555318,
+   "change_pct": -0.04536552737748334,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "mag_2000",
+   "unit": "dB",
+   "value": -26.369173030649605,
+   "change_pct": -0.1887174262680258,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "lag_100",
+   "unit": "deg",
+   "value": 44.76519941029954,
+   "change_pct": 0.011605184037333238,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "lag_200",
+   "unit": "deg",
+   "value": 62.78479388241091,
+   "change_pct": 0.007807852669028392,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "lag_1000",
+   "unit": "deg",
+   "value": 117.72830106091348,
+   "change_pct": -0.020357215567923248,
+   "clear": true
+  },
+  {
+   "change": "time step 2 us",
+   "target": "lag_2000",
+   "unit": "deg",
+   "value": 156.04821642482887,
+   "change_pct": -0.10541745892215237,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "mag_100",
+   "unit": "dB",
+   "value": -3.3222117203770942,
+   "change_pct": -0.07858380834318002,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "mag_200",
+   "unit": "dB",
+   "value": -6.703309206958305,
+   "change_pct": -0.0441172225662978,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "mag_500",
+   "unit": "dB",
+   "value": -12.754155648306904,
+   "change_pct": 0.024211191530953968,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "mag_1000",
+   "unit": "dB",
+   "value": -18.70534674148003,
+   "change_pct": 0.18431917434951206,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "mag_2000",
+   "unit": "dB",
+   "value": -26.6244819600188,
+   "change_pct": 0.7776652381881854,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "lag_100",
+   "unit": "deg",
+   "value": 44.74216667109388,
+   "change_pct": -0.03985311951294479,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "lag_200",
+   "unit": "deg",
+   "value": 62.763976082101735,
+   "change_pct": -0.0253521283469893,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "lag_1000",
+   "unit": "deg",
+   "value": 117.84731476088191,
+   "change_pct": 0.08071404004410532,
+   "clear": true
+  },
+  {
+   "change": "time step 8 us",
+   "target": "lag_2000",
+   "unit": "deg",
+   "value": 156.79338147587038,
+   "change_pct": 0.3716014612771046,
+   "clear": true
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+id: sun2022-aln-plate-resonator
+paper:
+  cache_id: sun2022-high-quality
+  citation: H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized
+    lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022)
+  doi: 10.3390/mi13050779
+  access: open
+  licence: CC BY 4.0
+  pdf: local copy only, not redistributed
+  pages_read: all; Figs. 1, 3, 5 and 7 as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-on-soi-surface-waves.yaml
+physics:
+- linear elasticity
+- electrostatics
+- piezoelectricity
+couplings:
+- strain <-> electric field
+dimension: 2D plane strain, cross-section of the fingers
+study: eigenfrequency
+geometry_paragraph: A thin aluminium nitride plate hangs free in air. Six equal aluminium fingers lie side by side on its top face. A molybdenum sheet covers the
+  bottom face under the whole finger area, no further. Left and right of that area the plate goes on as a bare margin of equal width on both sides and then ends in
+  a free edge. Every second finger carries the signal; the others and the bottom sheet are grounded. The fingers are long against their pitch, so a cross-section is enough. Anchors
+  at the finger ends are left out.
+geometry:
+- name: aluminium nitride thickness
+  value: 1
+  unit: um
+  kind: designed
+  locator: section 2, p.2; Fig. 5c
+- name: finger thickness, aluminium
+  value: 200
+  unit: nm
+  kind: designed
+  locator: section 2, p.2
+- name: bottom sheet thickness, molybdenum
+  value: 200
+  unit: nm
+  kind: designed
+  locator: section 2, p.2; Fig. 5c
+- name: finger pitch, centre to centre
+  value: 12
+  unit: um
+  kind: designed
+  locator: Table 1
+- name: finger width
+  value: 8.5
+  unit: um
+  kind: designed
+  locator: Table 1; two more devices have 7.5 and 10 um
+- name: number of fingers
+  value: 6
+  unit: N/A
+  kind: designed
+  locator: Table 1
+- name: width of the bottom sheet, centred under the fingers
+  value: 72
+  unit: um
+  kind: designed
+  locator: Table 1
+- name: bare margin on each side, three devices
+  value:
+  - 3
+  - 6
+  - 12
+  unit: um
+  kind: designed
+  locator: p.2-3; the plate is 72 um plus two margins wide
+- name: finger length
+  value: 192
+  unit: um
+  kind: designed
+  locator: Table 1
+materials:
+- part: plate
+  material: aluminium nitride film, axis normal to the plate
+  properties_given: {}
+  properties_needed:
+  - stiffness, piezoelectric constants, permittivity, density
+  in_repo: materials/observations/aln.csv; values under main_run
+- part: bottom sheet
+  material: molybdenum film
+  properties_given: {}
+  properties_needed:
+  - E, nu, density
+  in_repo: materials/observations/molybdenum.csv; values under main_run
+- part: fingers
+  material: aluminium
+  properties_given: {}
+  properties_needed:
+  - E, nu, density
+  in_repo: aluminum
+boundary_conditions:
+- where: all outer faces
+  type: free
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: Fig. 1
+- where: fingers and bottom sheet
+  type: 'all grounded: the series resonance is the resonance with shorted electrodes'
+  value: 0
+  unit: V
+  source: ours
+  locator: definition of the series resonance
+- where: bare faces of the plate
+  type: no charge
+  value: N/A
+  unit: N/A
+  source: assumption
+  locator: the field in air is left out
+main_run:
+- 2D plane strain, full width, one run per margin; axis of the nitride along the plate normal
+- 'nitride: C11 392, C13 106, C33 385, C44 112 GPa (thin film, Carlotti 2017 as quoted in urban2021), C12 125 GPa (tsubouchi1985; has no effect in plane strain),
+  e31 -0.54, e33 1.52, e15 -0.3 C/m2 (thin film, quoted in urban2021), relative permittivity 9.04 across and 10.73 along the axis (tsubouchi1985), density 3260 kg/m3'
+- 'molybdenum: E 322.2 GPa, nu 0.296 (Katahara 1979 as quoted in gong2024), 10,200 kg/m3; aluminium from the library'
+- electric field in the nitride only; metal as electrodes with stiffness and mass
+- at least 3 second-order elements through the nitride, 2 through each metal
+identification: 'all modes from 150 to 800 MHz. For each: stretch of every finger = sideways displacement of the nitride top at its right edge minus that at its left
+  edge; add the six with alternating sign; modes scaled to equal kinetic energy as the engine does. The main mode is the one with the largest absolute sum. Freeze
+  this rule before the first solve'
+report_only:
+- devices with 7.5 and 10 um fingers
+- second largest sum and its frequency
+- bottom sheet floating instead of grounded (terminal without charge)
+missing:
+- input: film constants of aluminium nitride
+  assumption: set under main_run
+  range: 'the two other complete sets of the library: tsubouchi1985 (C11 345, C13 120, C33 395, C44 118 GPa) and the bulk crystal quoted from Sotnikov 2010 (402.5,
+    101, 387.6, 122.9 GPa)'
+- input: molybdenum film
+  assumption: 'dense metal: E 322 GPa, nu 0.296, 10,200 kg/m3'
+  range: E 160 GPa and 9,200 kg/m3, as measured on some sputtered films of this thickness
+- input: thin nitride seed layer under the molybdenum, named in the paper (p.6), thickness not given
+  assumption: left out
+  range: N/A
+- input: sloped edge of the bottom sheet
+  assumption: upright
+  range: N/A
+targets:
+- quantity: series resonance of the main mode
+  definition: frequency of the largest admittance; bottom sheet grounded
+  unit: '[margin um, MHz]'
+  basis: measured
+  conditions: room temperature, air
+  locator: text p.7 and Fig. 7
+  compute_at:
+  - 3
+  - 6
+  - 12
+  limit: 5 %
+- quantity: series resonance over that of the device with 12 um margin
+  definition: as above, same electrodes
+  unit: '[margin um, ratio]'
+  basis: measured
+  conditions: as above
+  locator: from the values above
+  compute_at:
+  - 3
+  - 6
+  limit: 2 %
+- quantity: series resonance over that of the device with 8.5 um fingers
+  definition: margin 12 um
+  unit: '[finger width um, ratio]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 9 and text
+  compute_at:
+  - 7.5
+  - 10
+  limit: report only
+- quantity: next strong resonance above the main one
+  definition: second largest admittance peak named in the text
+  unit: '[margin um, MHz]'
+  basis: measured
+  conditions: as above
+  locator: text p.7 and Fig. 7
+  compute_at:
+  - 3
+  - 6
+  limit: report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fifth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26

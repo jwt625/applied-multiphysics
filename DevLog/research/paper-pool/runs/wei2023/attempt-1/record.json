@@ -1,0 +1,87 @@
+{
+ "schema": "amp-measured/0",
+ "case": "wei2023-hot-spots",
+ "sims": [
+  "chip-hot-spots-jet-cooled"
+ ],
+ "title": "Chip with sixteen hot spots, cooled by water jets",
+ "citation": "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023)",
+ "doi": "10.48550/arXiv.2310.11663",
+ "run": {
+  "date": "2026-12-26T14:35:25-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/wei2023/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "spot1",
+   "label": "Hot spot at x = 1.2 mm, highest sensor",
+   "sim": "chip-hot-spots-jet-cooled",
+   "params": {},
+   "study": "steady",
+   "unit": "K",
+   "measured": 2.12,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.246636374834111,
+   "error_rel": 0.05973413907269379,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot2",
+   "label": "Hot spot at x = 2.9 mm, highest sensor",
+   "sim": "chip-hot-spots-jet-cooled",
+   "params": {},
+   "study": "steady",
+   "unit": "K",
+   "measured": 2.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.281562664022772,
+   "error_rel": 0.03707393819216899,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot3",
+   "label": "Hot spot at x = 4.85 mm, highest sensor",
+   "sim": "chip-hot-spots-jet-cooled",
+   "params": {},
+   "study": "steady",
+   "unit": "K",
+   "measured": 1.9,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.2410879822040215,
+   "error_rel": 0.1795199906336956,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": "The limit of the record holds for the mean of the four spots."
+  },
+  {
+   "id": "spot4",
+   "label": "Hot spot at x = 6.8 mm, highest sensor",
+   "sim": "chip-hot-spots-jet-cooled",
+   "params": {},
+   "study": "steady",
+   "unit": "K",
+   "measured": 1.95,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 2.2016926460195236,
+   "error_rel": 0.12907315180488393,
+   "limit": "15 %",
+   "gated": false,
+   "status": "info",
+   "note": "The limit of the record holds for the mean of the four spots."
+  }
+ ],
+ "simple_formula": "Thin plate with a disc source of the same area, one spot alone, P/(2 pi k t) (ln(2/(a sqrt(h/(k t)))) + 1/2 - 0.5772); no temperature drop through the thickness and no neighbours.",
+ "known_issue": null
+}

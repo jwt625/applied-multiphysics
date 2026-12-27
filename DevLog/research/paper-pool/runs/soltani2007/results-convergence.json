@@ -1,0 +1,197 @@
+{
+ "run_at": "2026-12-26T21:11:09.145Z",
+ "seconds": 251,
+ "peak_rss_MB": 1149,
+ "solves": 90,
+ "rows": [
+  {
+   "case": "base mesh",
+   "p": 1,
+   "spacing_nm": 5.080034333091135,
+   "change_nm": -2.9878509621994453e-7,
+   "change_pct": -0.00000588155628644671,
+   "wavelength_change_nm": 2.9823434033460217e-7,
+   "dof": 37965
+  },
+  {
+   "case": "base mesh",
+   "p": 3,
+   "spacing_nm": 5.2171305894900115,
+   "change_nm": -3.2305723607350956e-7,
+   "change_pct": -0.000006192239399016586,
+   "wavelength_change_nm": 7.134644874895457e-9,
+   "dof": 37965
+  },
+  {
+   "case": "base mesh",
+   "p": 5,
+   "spacing_nm": 5.281180471416576,
+   "change_nm": -3.4277741178811993e-7,
+   "change_pct": -0.000006490544901538442,
+   "wavelength_change_nm": 8.946130947151687e-9,
+   "dof": 37965
+  },
+  {
+   "case": "mesh halved",
+   "p": 1,
+   "spacing_nm": 5.079744391036002,
+   "change_nm": -0.0002902408402292167,
+   "change_pct": -0.005713363417014783,
+   "wavelength_change_nm": 0.0488691070332834,
+   "dof": 152412
+  },
+  {
+   "case": "mesh halved",
+   "p": 3,
+   "spacing_nm": 5.216643605207821,
+   "change_nm": -0.0004873073394264793,
+   "change_pct": -0.00934052350985981,
+   "wavelength_change_nm": 0.08099494394798512,
+   "dof": 152412
+  },
+  {
+   "case": "mesh halved",
+   "p": 5,
+   "spacing_nm": 5.280627617342077,
+   "change_nm": -0.0005531968519107977,
+   "change_pct": -0.010474870514265433,
+   "wavelength_change_nm": 0.10172258967929793,
+   "dof": 152412
+  },
+  {
+   "case": "element order 1, mesh halved",
+   "p": 1,
+   "spacing_nm": 5.073854362949021,
+   "change_nm": -0.006180268927209909,
+   "change_pct": -0.1216580077708529,
+   "wavelength_change_nm": -2.1247030808004865,
+   "dof": 35623
+  },
+  {
+   "case": "element order 1, mesh halved",
+   "p": 3,
+   "spacing_nm": 5.209687463367118,
+   "change_nm": -0.007443449180129846,
+   "change_pct": -0.1426732298825062,
+   "wavelength_change_nm": -2.4247971390892644,
+   "dof": 35623
+  },
+  {
+   "case": "element order 1, mesh halved",
+   "p": 5,
+   "spacing_nm": 5.276080750394442,
+   "change_nm": -0.005100063799545751,
+   "change_pct": -0.09657052047600256,
+   "wavelength_change_nm": -2.682639826082891,
+   "dof": 35623
+  },
+  {
+   "case": "element order 1, mesh quartered",
+   "p": 1,
+   "spacing_nm": 5.078282316983575,
+   "change_nm": -0.0017523148926557042,
+   "change_pct": -0.03449415249376919,
+   "wavelength_change_nm": -0.49486999753173677,
+   "dof": 143229
+  },
+  {
+   "case": "element order 1, mesh quartered",
+   "p": 3,
+   "spacing_nm": 5.214932877726994,
+   "change_nm": -0.0021980348202532696,
+   "change_pct": -0.042131103418685534,
+   "wavelength_change_nm": -0.5485975660027407,
+   "dof": 143229
+  },
+  {
+   "case": "element order 1, mesh quartered",
+   "p": 5,
+   "spacing_nm": 5.2794939984829625,
+   "change_nm": -0.0016868157110252469,
+   "change_pct": -0.031940124195173336,
+   "wavelength_change_nm": -0.5990936372255646,
+   "dof": 143229
+  },
+  {
+   "case": "window: inner wall 8 um",
+   "p": 1,
+   "spacing_nm": 5.080049381905383,
+   "change_nm": 0.000014750029151855415,
+   "change_pct": 0.00029035292514745237,
+   "wavelength_change_nm": -0.0033870841990619738,
+   "dof": 45299
+  },
+  {
+   "case": "window: inner wall 8 um",
+   "p": 3,
+   "spacing_nm": 5.2169669910935,
+   "change_nm": -0.00016392145374766187,
+   "change_pct": -0.0031419846750146974,
+   "wavelength_change_nm": 0.0030418552599940085,
+   "dof": 45299
+  },
+  {
+   "case": "window: inner wall 8 um",
+   "p": 5,
+   "spacing_nm": 5.281095340498325,
+   "change_nm": -0.00008547369566258567,
+   "change_pct": -0.0016184580431843898,
+   "wavelength_change_nm": 0.0014238240490840326,
+   "dof": 45299
+  },
+  {
+   "case": "window: outer wall 23 um",
+   "p": 1,
+   "spacing_nm": 5.080004475004046,
+   "change_nm": -0.000030156872185216343,
+   "change_pct": -0.0005936351692548136,
+   "wavelength_change_nm": -0.006726754705709936,
+   "dof": 39564
+  },
+  {
+   "case": "window: outer wall 23 um",
+   "p": 3,
+   "spacing_nm": 5.217035560927911,
+   "change_nm": -0.00009535161933627023,
+   "change_pct": -0.0018276639197845057,
+   "wavelength_change_nm": -0.0022226303125307822,
+   "dof": 39564
+  },
+  {
+   "case": "window: outer wall 23 um",
+   "p": 5,
+   "spacing_nm": 5.281027683922844,
+   "change_nm": -0.000153130271144164,
+   "change_pct": -0.0028995460775060877,
+   "wavelength_change_nm": -0.001967143409615346,
+   "dof": 39564
+  },
+  {
+   "case": "window: 1.8 um above and below",
+   "p": 1,
+   "spacing_nm": 5.080035138740698,
+   "change_nm": 5.068644668426714e-7,
+   "change_pct": 0.000009977578963038525,
+   "wavelength_change_nm": -0.0003957633713298492,
+   "dof": 44753
+  },
+  {
+   "case": "window: 1.8 um above and below",
+   "p": 3,
+   "spacing_nm": 5.217036298036362,
+   "change_nm": -0.00009461451088554895,
+   "change_pct": -0.001813535302674918,
+   "wavelength_change_nm": 0.002933043754069331,
+   "dof": 44753
+  },
+  {
+   "case": "window: 1.8 um above and below",
+   "p": 5,
+   "spacing_nm": 5.281163705153688,
+   "change_nm": -0.000017109040300056222,
+   "change_pct": -0.0003239624035256128,
+   "wavelength_change_nm": -0.0015859996766494078,
+   "dof": 44753
+  }
+ ]
+}

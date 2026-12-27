@@ -1,0 +1,815 @@
+{
+ "compared_at": "2026-12-26T14:43:48-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T14:43:44-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/simons1993-slotline-ring.key.yaml",
+  "sha256": "8fd3b945b27be6fb17aef1df6cdae6d3a519ee13d021cadafa1cb3dd381bbffb"
+ },
+ "key_map": {
+  "eps_m_4p6": {
+   "target": 0,
+   "column": 0
+  },
+  "eps_m_9p0": {
+   "target": 0,
+   "column": 1
+  },
+  "eps_m_19p6": {
+   "target": 0,
+   "column": 2
+  },
+  "eps_m_30p8": {
+   "target": 0,
+   "column": 3
+  },
+  "eps_m_38p5": {
+   "target": 0,
+   "column": 4
+  },
+  "eps_a_5": {
+   "target": 1,
+   "column": 0
+  },
+  "eps_a_10": {
+   "target": 1,
+   "column": 1
+  },
+  "eps_a_20": {
+   "target": 1,
+   "column": 2
+  },
+  "eps_a_30": {
+   "target": 1,
+   "column": 3
+  },
+  "eps_a_40": {
+   "target": 1,
+   "column": 4
+  }
+ },
+ "rows": [
+  {
+   "id": "n_m_4p6",
+   "label": "Phase index of the slot mode, 4.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 4.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.963574416134455,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_m_4p6",
+   "label": "Effective permittivity, 4.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 4.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 4.07,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.05, after correcting a tilt of the printed frequency axis; point-to-point scatter about 5 to 8 %",
+   "uncertainty": null,
+   "simulated": 3.855624487697766,
+   "interpolated": false,
+   "error_pct": -5.267211604477503,
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 3.7106705310717953,
+   "simple_error_pct": -8.828733880299875,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "n_m_9p0",
+   "label": "Phase index of the slot mode, 9.0 GHz",
+   "unit": "1",
+   "params": {
+    "f": 9
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.0659069792312494,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_m_9p0",
+   "label": "Effective permittivity, 9.0 GHz",
+   "unit": "1",
+   "params": {
+    "f": 9
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 4.55,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.05, after correcting a tilt of the printed frequency axis; point-to-point scatter about 5 to 8 %",
+   "uncertainty": null,
+   "simulated": 4.267971646836386,
+   "interpolated": false,
+   "error_pct": -6.19842534425524,
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 4.208375910302952,
+   "simple_error_pct": -7.508221751583462,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "n_m_19p6",
+   "label": "Phase index of the slot mode, 19.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 19.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.2142314614044016,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_m_19p6",
+   "label": "Effective permittivity, 19.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 19.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 4.86,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.05, after correcting a tilt of the printed frequency axis; point-to-point scatter about 5 to 8 %",
+   "uncertainty": null,
+   "simulated": 4.902820964673072,
+   "interpolated": false,
+   "error_pct": 0.8810898080879002,
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 4.921918897243526,
+   "simple_error_pct": 1.2740513836116472,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "n_m_30p8",
+   "label": "Phase index of the slot mode, 30.8 GHz",
+   "unit": "1",
+   "params": {
+    "f": 30.8
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.3200692393113194,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_m_30p8",
+   "label": "Effective permittivity, 30.8 GHz",
+   "unit": "1",
+   "params": {
+    "f": 30.8
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 5.34,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.05, after correcting a tilt of the printed frequency axis; point-to-point scatter about 5 to 8 %",
+   "uncertainty": null,
+   "simulated": 5.382721275198604,
+   "interpolated": false,
+   "error_pct": 0.8000238801236813,
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 5.422844938019274,
+   "simple_error_pct": 1.5514033336942772,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "n_m_38p5",
+   "label": "Phase index of the slot mode, 38.5 GHz",
+   "unit": "1",
+   "params": {
+    "f": 38.5
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.380157999994237,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_m_38p5",
+   "label": "Effective permittivity, 38.5 GHz",
+   "unit": "1",
+   "params": {
+    "f": 38.5
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 6.09,
+   "reference_kind": "measured",
+   "reference_uncertainty": "figure_read +/-0.05, after correcting a tilt of the printed frequency axis; point-to-point scatter about 5 to 8 %",
+   "uncertainty": null,
+   "simulated": 5.665152104936565,
+   "interpolated": false,
+   "error_pct": -6.97615591237167,
+   "limit": {
+    "rel": 0.08
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 5.6988251409859965,
+   "simple_error_pct": -6.423232496124851,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "n_a_5",
+   "label": "Phase index of the slot mode, 5 GHz",
+   "unit": "1",
+   "params": {
+    "f": 5
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.975200475512696,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_a_5",
+   "label": "Effective permittivity, 5 GHz",
+   "unit": "1",
+   "params": {
+    "f": 5
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 3.75,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "figure_read +/-0.05",
+   "uncertainty": null,
+   "simulated": 3.9014169184655803,
+   "interpolated": false,
+   "error_pct": 4.037784492415473,
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 3.767550291929787,
+   "simple_error_pct": 0.4680077847943191,
+   "simple_pass": true,
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "n_a_10",
+   "label": "Phase index of the slot mode, 10 GHz",
+   "unit": "1",
+   "params": {
+    "f": 10
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.0839407351081483,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_a_10",
+   "label": "Effective permittivity, 10 GHz",
+   "unit": "1",
+   "params": {
+    "f": 10
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 4.39,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "figure_read +/-0.05",
+   "uncertainty": null,
+   "simulated": 4.34280898744309,
+   "interpolated": false,
+   "error_pct": -1.0749661174694747,
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 4.295528989329317,
+   "simple_error_pct": -2.151959240790035,
+   "simple_pass": true,
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "n_a_20",
+   "label": "Phase index of the slot mode, 20 GHz",
+   "unit": "1",
+   "params": {
+    "f": 20
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.21859926412501,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_a_20",
+   "label": "Effective permittivity, 20 GHz",
+   "unit": "1",
+   "params": {
+    "f": 20
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 4.9,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "figure_read +/-0.05",
+   "uncertainty": null,
+   "simulated": 4.922182694776036,
+   "interpolated": false,
+   "error_pct": 0.45270805665379055,
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 4.942799409780414,
+   "simple_error_pct": 0.873457342457421,
+   "simple_pass": true,
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "n_a_30",
+   "label": "Phase index of the slot mode, 30 GHz",
+   "unit": "1",
+   "params": {
+    "f": 30
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.3133792344476265,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_a_30",
+   "label": "Effective permittivity, 30 GHz",
+   "unit": "1",
+   "params": {
+    "f": 30
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 5.38,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "figure_read +/-0.05",
+   "uncertainty": null,
+   "simulated": 5.351723482373487,
+   "interpolated": false,
+   "error_pct": -0.5255858294890925,
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 5.391623511706589,
+   "simple_error_pct": 0.2160504034682019,
+   "simple_pass": true,
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "n_a_40",
+   "label": "Phase index of the slot mode, 40 GHz",
+   "unit": "1",
+   "params": {
+    "f": 40
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 2.391138816805745,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "eps_a_40",
+   "label": "Effective permittivity, 40 GHz",
+   "unit": "1",
+   "params": {
+    "f": 40
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": 5.68,
+   "reference_kind": "simulated_by_authors",
+   "reference_uncertainty": "figure_read +/-0.05",
+   "uncertainty": null,
+   "simulated": 5.717544841235179,
+   "interpolated": false,
+   "error_pct": 0.6610007259714591,
+   "limit": {
+    "rel": 0.03
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 5.748204378945854,
+   "simple_error_pct": 1.20078131946926,
+   "simple_pass": true,
+   "note": "Comparison with a calculation by the authors."
+  },
+  {
+   "id": "eps_mean",
+   "label": "Mean effective permittivity of the five measured frequencies",
+   "unit": "1",
+   "params": {},
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 4.814858095868479,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": "Limit 4 % against the mean of the five measured values; the command cannot read a mean from the key, so this is graded by hand."
+  },
+  {
+   "id": "other1_4p6",
+   "label": "Index of mode 2 in the list, 4.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 4.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.869090113799885,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other2_4p6",
+   "label": "Index of mode 3 in the list, 4.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 4.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8674478609708157,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other1_9p0",
+   "label": "Index of mode 2 in the list, 9.0 GHz",
+   "unit": "1",
+   "params": {
+    "f": 9
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8727302995537585,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other2_9p0",
+   "label": "Index of mode 3 in the list, 9.0 GHz",
+   "unit": "1",
+   "params": {
+    "f": 9
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8690255326736639,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other1_19p6",
+   "label": "Index of mode 2 in the list, 19.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 19.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8856184378818264,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other2_19p6",
+   "label": "Index of mode 3 in the list, 19.6 GHz",
+   "unit": "1",
+   "params": {
+    "f": 19.6
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.873199830955028,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other1_30p8",
+   "label": "Index of mode 2 in the list, 30.8 GHz",
+   "unit": "1",
+   "params": {
+    "f": 30.8
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9149916134066611,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other2_30p8",
+   "label": "Index of mode 3 in the list, 30.8 GHz",
+   "unit": "1",
+   "params": {
+    "f": 30.8
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8789411701101062,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other1_38p5",
+   "label": "Index of mode 2 in the list, 38.5 GHz",
+   "unit": "1",
+   "params": {
+    "f": 38.5
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9643425483583378,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "other2_38p5",
+   "label": "Index of mode 3 in the list, 38.5 GHz",
+   "unit": "1",
+   "params": {
+    "f": 38.5
+   },
+   "study": "mode",
+   "model": "sims/silicon-slotline.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.8848297140501794,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

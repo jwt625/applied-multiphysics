@@ -1,0 +1,266 @@
+id: burgess1923-heated-rim-wheels
+paper:
+  cache_id: burgess1923-thermal-stresses
+  citation: G. K. Burgess, G. W. Quick, Thermal stresses in steel car wheels, Technologic Papers of the Bureau of Standards 17, 367 (1923)
+  doi: 10.6028/nbst.6821
+  access: open (NIST)
+  licence: N/A in the file; report of a United States government laboratory
+  pdf: local copy only, not redistributed
+  pages_read: all; Figs. 2 to 7 and 38, and stress tables, as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/heated-plate-thermal-stress.yaml
+physics:
+- heat conduction
+- linear elasticity
+- thermal expansion
+couplings:
+- temperature -> stress
+dimension: axisymmetric section
+study: static
+geometry_paragraph: 'Each wheel is one solid ring-shaped piece of steel: a heavy rim with a flange, a plate and a long hub, joined by fillets. Rim and hub each have
+  a sloped inner outline with an apex, where the plate joins. In the thin-plate wheel the plate is a cone, because the hub apex lies 2 1/8 in further along the axis
+  than the rim apex. In the straight-plate wheel the plate is nearly flat and about twice as thick; its apexes differ by 5/16 in. Nothing holds the wheel except a
+  cooled axle, on which it may grow. Strain is measured along the radius on the plate surface at the side without the flange, over a gauge length of 2 in, at five
+  places A (near the rim) to E (near the hub).'
+geometry:
+- name: 'both wheels: tread diameter, bore'
+  value:
+  - 33
+  - 6.0
+  unit: in
+  kind: designed
+  locator: Figs. 6 and 7
+- name: 'thin plate: rim, r inner at the face, at the apex and at the flange side'
+  value:
+  - 14.0
+  - 13.0
+  - 14.0
+  unit: in
+  kind: designed
+  locator: 'Fig. 6: measured on the drawing at the face, because the printed depth 2 3/8 in starts at the lower corner of the tapered tread, 3 1/2 in at the apex; flange side taken like the face'
+  uncertainty: flange side 1/8 in
+- name: 'thin plate: rim, z of the apex and of the flange side'
+  value:
+  - 2.125
+  - 4.625
+  unit: in
+  kind: designed
+  locator: Fig. 6; z runs along the axis from the outer rim face (the side without the flange) towards the flange
+- name: 'thin plate: plate thickness at rim and hub'
+  value:
+  - 0.5
+  - 0.6875
+  unit: in
+  kind: designed
+  locator: Fig. 6
+- name: 'thin plate: hub, z of start, apex and end'
+  value:
+  - 0.5
+  - 4.25
+  - 7.0625
+  unit: in
+  kind: designed
+  locator: 'Fig. 6: 3 3/4 + 2 13/16 in long, starts 1/2 in inside the rim face'
+- name: 'thin plate: hub, r at start, apex and end'
+  value:
+  - 4.875
+  - 5.875
+  - 5.25
+  unit: in
+  kind: designed
+  locator: Fig. 6; 5 7/8 in at the apex, 5.86 in measured on the drawing
+- name: 'straight plate: rim, r inner at the face, at the apex and at the flange side'
+  value:
+  - 14.0
+  - 13.0
+  - 14.0
+  unit: in
+  kind: designed
+  locator: 'Fig. 7: measured on the drawing at the face, because the printed depth 2 3/16 in starts at the lower corner of the tapered tread, 3 1/2 in at the apex; flange side taken like the face'
+  uncertainty: flange side 1/8 in
+- name: 'straight plate: rim, z of the apex and of the flange side'
+  value:
+  - 2.8125
+  - 5.5
+  unit: in
+  kind: designed
+  locator: 'Fig. 7: 2 13/16 + 2 11/16 in'
+- name: 'straight plate: plate thickness at rim, middle and hub'
+  value:
+  - 1.0
+  - 1.0
+  - 1.2
+  unit: in
+  kind: designed
+  locator: 'Fig. 7: 1 in is dimensioned; the ends are measured on the drawing'
+  uncertainty: 1/16 in
+- name: 'straight plate: hub, z of start, apex and end'
+  value:
+  - -0.6875
+  - 3.125
+  - 6.25
+  unit: in
+  kind: designed
+  locator: 'Fig. 7: 3 13/16 + 3 1/8 in; the hub apex lies 5/16 in further than the rim apex and the hub stands out 11/16 in at the face'
+- name: 'straight plate: hub, r at both ends and at the apex'
+  value:
+  - 5.1875
+  - 5.9375
+  unit: in
+  kind: designed
+  locator: 'Fig. 7: the drawing is to scale and gives 5.96 in at the apex; the printed 5 5/16 in does not fit it, 5 15/16 in does'
+- name: flange
+  value: 1
+  unit: in
+  kind: figure_read
+  locator: 'Figs. 6 and 7: height over the tread, at the end of the rim away from the face'
+  uncertainty: 1/8 in
+- name: fillets between plate, rim and hub
+  value: trace the drawing or 1 in radius
+  unit: in
+  kind: figure_read
+  locator: Figs. 6 and 7
+  uncertainty: 1/4 in
+- name: strain gauge places A to E, radius of the middle of each 2 in gauge
+  value:
+  - 11.75
+  - 10.75
+  - 9.75
+  - 8.75
+  - 7.75
+  unit: in
+  kind: measured
+  locator: Fig. 10
+- name: thermocouples 1 to 7, radius
+  value:
+  - 15.75
+  - 13.75
+  - 11.75
+  - 9.75
+  - 7.75
+  - 5.75
+  - 4.0
+  unit: in
+  kind: measured
+  locator: Fig. 10; the last by drawing
+materials:
+- part: wheel
+  material: wrought steel
+  properties_given:
+    E: 29.0e6 psi
+    total expansion from 0 C:
+      50 C: 0.00057
+      100 C: 0.00117
+      150 C: 0.00181
+      200 C: 0.00248
+      250 C: 0.00318
+      300 C: 0.00392
+    proportional limit: 48,000 psi
+    yield point: 61,900 psi
+    expansion law from 0 C: 11.04e-6 T + 6.70e-9 T^2, T in C
+  properties_needed:
+  - Poisson ratio, 0.29 assumed
+  in_repo: structural-steel; use the values given
+boundary_conditions:
+- where: whole section, as a function of the radius
+  type: measured temperature
+  value:
+  - - 15.75
+    - 378
+  - - 13.75
+    - 286
+  - - 11.75
+    - 225
+  - - 9.75
+    - 175
+  - - 7.75
+    - 131
+  - - 5.75
+    - 101
+  - - 4.0
+    - 89
+  unit: '[radius in, C]'
+  source: paper
+  locator: Fig. 38, read by eye at 90 min, 5 C; one typical wheel, used for both
+- where: start
+  type: uniform
+  value: 19
+  unit: C
+  source: paper
+  locator: Fig. 38
+- where: bore
+  type: on a cooled axle; free to grow
+  value: N/A
+  unit: N/A
+  source: assumption
+  locator: text
+main_run:
+- axisymmetric, small strain, linear elastic, E = 29.0e6 psi; two runs, one per wheel
+- temperature given as a function of radius on the whole outline; report how far the temperature inside the rim departs from the curve
+- 'free thermal strain from 0 C: 11.04e-6 T + 6.70e-9 T^2, T in C (law of the paper, equal to the printed table); subtract its value at 19 C. The engine takes one
+  expansion coefficient, so a scaled temperature with the same free strain may be used'
+- bore free; one point held along the axis
+- strain at a place = difference of the radial displacement at the two ends of the 2 in gauge, over 2 in
+- movement = axial displacement of the hub end at the side without the flange, minus that of the flange
+identification: 'N/A: linear, stationary'
+report_only:
+- radial stress itself at the five places
+- stress on the flange side
+- temperature rise times 0.9 and 1.1
+- bore held at zero radial growth
+missing:
+- input: temperature curve of each wheel
+  assumption: the typical curve for both, uniform through the thickness, linear between the thermocouples, constant beyond them
+  range: all rises above 19 C times 0.9 and 1.1
+- input: Poisson ratio
+  assumption: 0.29
+  range: N/A
+- input: fillets and flange
+  assumption: 1 in radius; flange as a 1 in step
+  range: 0.5 to 1.5 in
+targets:
+- quantity: sideways movement of the hub against the rim
+  definition: size of the axial shift of the hub against the rim at the largest temperature difference; report the direction as well
+  unit: '[wheel, in]'
+  basis: measured
+  conditions: rim at about 380 C
+  locator: text, PDF page 8
+  compute_at:
+  - thin conical plate
+  - straight thick plate
+  limit: 0.02 in
+- quantity: radial stress on the plate face, thin conical plate
+  definition: surface at the side without the flange; paper stress = 29.0e6 psi times (mean radial strain over the 2 in gauge minus the free thermal strain there);
+    this is not the radial stress of a two-axis state
+  unit: '[radius in, psi]'
+  basis: measured
+  conditions: largest temperature difference
+  locator: Table 5
+  compute_at:
+  - 11.75
+  - 10.75
+  - 9.75
+  - 8.75
+  - 7.75
+  limit: 15,000 psi at 11.75, 10.75, 9.75 and 8.75 in; sign only at 7.75 in
+- quantity: radial stress on the plate face, straight thick plate
+  definition: as for the thin plate
+  unit: '[radius in, psi]'
+  basis: measured
+  conditions: as above
+  locator: Table 5
+  compute_at:
+  - 11.75
+  - 10.75
+  - 9.75
+  - 8.75
+  - 7.75
+  limit: 15,000 psi at 11.75, 10.75 and 7.75 in; 9.75 and 8.75 in report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fifth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26

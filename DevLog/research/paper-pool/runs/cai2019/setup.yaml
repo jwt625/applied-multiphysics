@@ -1,0 +1,61 @@
+# Written 2026-12-26 before any run, from ../blind/cai2019-ln-buried-oxide-leakage.yaml and materials/ only.
+# Half section x >= 0; PEC at x = 0 keeps the modes with E_x even (quasi-TE fundamental). Film bottom at y = 0.
+# Crystal: Y-cut film (crystal y = lab y, up), light along crystal Z (lab z), so lab x = crystal x.
+# Permittivity seen: E_x -> n_o, E_y -> n_o, E_z -> n_e, in film and substrate. No off-diagonal term.
+schema: amp-spec/0
+id: cai2019-ln-rib-leakage
+title: Lithium niobate rib leakage into the substrate
+description: Y-cut lithium niobate rib, light along Z, oxide on a lithium niobate substrate; leakage of the quasi-TE mode.
+params:
+  w_rib: {value: 1, unit: um, description: rib width at the top}
+  t_film: {value: 500, unit: nm, description: film thickness}
+  t_slab: {value: 200, unit: nm, description: slab left beside the rib}
+  cot_wall: {value: 0, unit: "1", description: cotangent of the sidewall angle}
+  t_box: {value: 1, unit: um, description: buried oxide thickness}
+  Wx: {value: 3, unit: um, description: half width of the window without the side layer}
+  Wt: {value: 1.5, unit: um, description: air height above the film bottom without the top layer}
+  Ws: {value: 0.8, unit: um, description: substrate depth above the bottom layer}
+  Lp: {value: 1.5, unit: um, description: absorbing layer thickness on the side and at the bottom}
+  Lt: {value: 1, unit: um, description: absorbing layer thickness at the top}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: slab, type: rect, settings: {size: ["Wx", "t_slab"], center: ["Wx/2", "t_slab/2"]}}
+    - {id: rib, type: polygon, settings: {points: [["0 um", "t_slab"], ["w_rib/2 + (t_film - t_slab)*cot_wall", "t_slab"], ["w_rib/2", "t_film"], ["0 um", "t_film"]]}}
+    - {id: airr, type: rect, settings: {size: ["Wx", "Wt - t_slab"], center: ["Wx/2", "(Wt + t_slab)/2"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [rib], keepTools: true}}
+    - {id: box, type: rect, settings: {size: ["Wx", "t_box"], center: ["Wx/2", "-t_box/2"]}}
+    - {id: sub, type: rect, settings: {size: ["Wx", "Ws"], center: ["Wx/2", "-t_box - Ws/2"]}}
+    - {id: pt, type: rect, settings: {size: ["Wx", "Lt"], center: ["Wx/2", "Wt + Lt/2"]}}
+    - {id: pb, type: rect, settings: {size: ["Wx", "Lp"], center: ["Wx/2", "-t_box - Ws - Lp/2"]}}
+    - {id: pr_top, type: rect, settings: {size: ["Lp", "Lt"], center: ["Wx + Lp/2", "Wt + Lt/2"]}}
+    - {id: pr_air, type: rect, settings: {size: ["Lp", "Wt - t_slab"], center: ["Wx + Lp/2", "(Wt + t_slab)/2"]}}
+    - {id: pr_slab, type: rect, settings: {size: ["Lp", "t_slab"], center: ["Wx + Lp/2", "t_slab/2"]}}
+    - {id: pr_box, type: rect, settings: {size: ["Lp", "t_box"], center: ["Wx + Lp/2", "-t_box/2"]}}
+    - {id: pr_sub, type: rect, settings: {size: ["Lp", "Ws"], center: ["Wx + Lp/2", "-t_box - Ws/2"]}}
+    - {id: pr_bot, type: rect, settings: {size: ["Lp", "Lp"], center: ["Wx + Lp/2", "-t_box - Ws - Lp/2"]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ["dom:slab", "dom:rib", "dom:pr_slab"]}
+  - {id: LNsub, ref: materials/linbo3-congruent, select: ["dom:sub", "dom:pb", "dom:pr_sub", "dom:pr_bot"]}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, select: ["dom:box", "dom:pr_box"]}
+  - {id: Air, ref: materials/air, select: ["dom:air", "dom:pt", "dom:pr_top", "dom:pr_air"]}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ["dom:slab", "dom:rib", "dom:air", "dom:box", "dom:sub", "dom:pt", "dom:pb", "dom:pr_top", "dom:pr_air", "dom:pr_slab", "dom:pr_box", "dom:pr_sub", "dom:pr_bot"]
+    settings:
+      order: 2
+      crystals: [{material: LN, cut: y, propagation: z}, {material: LNsub, cut: y, propagation: z}]
+      pml: [{select: ["dom:pt", "dom:pb", "dom:pr_top", "dom:pr_air", "dom:pr_slab", "dom:pr_box", "dom:pr_sub", "dom:pr_bot"], strength: 3, power: 2}]
+    bcs:
+      - {id: sym, type: pec, select: ["bnd:slab.left", "bnd:rib.e3", "bnd:airr.left", "bnd:box.left", "bnd:sub.left", "bnd:pt.left", "bnd:pb.left"]}
+      - {id: walls, type: pec, select: ["bnd:pt.top", "bnd:pr_top.top", "bnd:pb.bottom", "bnd:pr_bot.bottom", "bnd:pr_top.right", "bnd:pr_air.right", "bnd:pr_slab.right", "bnd:pr_box.right", "bnd:pr_sub.right", "bnd:pr_bot.right"]}
+mesh:
+  size: {hmax: "0.2 um", grading: 0.3}
+  refine:
+    - {select: ["dom:rib", "dom:slab"], h: "0.06 um"}
+    - {select: ["dom:box"], h: "0.1 um"}
+    - {select: ["bnd:rib.e1"], h: "0.02 um"}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: "lambda0", nModes: 6, neffShift: 1.9}}

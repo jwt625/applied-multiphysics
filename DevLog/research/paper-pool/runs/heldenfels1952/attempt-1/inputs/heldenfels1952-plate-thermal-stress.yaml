@@ -1,0 +1,163 @@
+id: heldenfels1952-plate-thermal-stress
+engine:
+  readiness: now
+  missing:
+  - '7075-T6 aluminium is not in materials/: use per-case overrides for E, nu and expansion'
+  closest_sim: sims/lame-cylinder.yaml (quarter model, plane stress, rollers); sims/bimetal-strip.yaml (heat to stress)
+paper:
+  citation: R. R. Heldenfels, W. M. Roberts, "Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate", NACA Technical Note 2769, August 1952
+  doi: N/A
+  access: open, NASA technical reports server 19930081138
+  licence: public use permitted (US government work)
+  pdf: local
+  pages_read: printed 1-12 and 24-34 (tables and plots from page images)
+physics:
+- steady heat conduction
+- linear elasticity
+- thermal strain
+couplings:
+- temperature -> thermal strain -> stress
+dimension: 2D plane stress
+study: stationary
+geometry:
+- name: plate length (x)
+  value: 36
+  unit: in
+  kind: designed
+  locator: printed p.6
+- name: plate width (y)
+  value: 24
+  unit: in
+  kind: designed
+  locator: printed p.6
+- name: plate thickness
+  value: 0.25
+  unit: in
+  kind: designed
+  locator: printed p.6 (does not enter plane stress)
+- name: origin
+  value: plate centre; half-length 18 in, half-width 12 in
+  unit: '-'
+  kind: designed
+  locator: printed p.8-9
+materials:
+- part: plate
+  material: aluminium alloy 75S-T6 (later name 7075-T6)
+  properties_given:
+    E: 10.4e6 psi (71.7 GPa), printed p.8
+    alpha: 12.7e-6 per F (22.9e-6 per K), printed p.8
+  properties_needed:
+  - nu (enter any handbook value; it does not change these stresses)
+  in_repo: false
+boundary_conditions:
+- where: centre line y = 0
+  type: temperature above the edge
+  value: 150
+  unit: F
+  source: paper
+  locator: printed p.9 and Fig. 6; equals 83.3 K
+- where: long edges y = 12 in
+  type: temperature reference
+  value: 0
+  unit: F
+  source: paper
+  locator: Fig. 6; a uniform offset gives no stress in a free plate
+- where: ends x = 18 in and both faces
+  type: insulated
+  value: 0
+  unit: W/m2
+  source: paper
+  locator: printed p.6
+- where: whole outline
+  type: free of traction
+  value: 0
+  unit: Pa
+  source: paper
+  locator: printed p.6 (the jig only prevents buckling)
+- where: x = 0 and y = 0
+  type: symmetry (roller) of the quarter model
+  value: 0
+  unit: m
+  source: derived
+  locator: printed p.9
+fitted_by_authors:
+- none; three tests are scaled linearly to a common 150 F
+targets:
+- quantity: sigma_x
+  definition: normal stress along the length at the points [x in, y in]
+  unit: ksi
+  basis: measured (read from a plot)
+  conditions: mean of three tests, scaled by the authors to 150 F; stress-free at 80 F
+  locator: Fig. 7(a), printed p.29
+  compute_at: &id001
+  - - 0
+    - 1.5
+  - - 0
+    - 5.75
+  - - 0
+    - 9.5
+  - - 7.2
+    - 1.5
+  - - 7.2
+    - 5.75
+  - - 7.2
+    - 9.5
+  - - 12.6
+    - 1.5
+  - - 12.6
+    - 5.75
+  - - 12.6
+    - 9.5
+  - - 16.2
+    - 1.5
+  - - 16.2
+    - 5.75
+  - - 16.2
+    - 9.5
+  graded: true
+  limit: 0.7 ksi (4.8 MPa) per point
+- quantity: tau_xy
+  definition: in-plane shear stress at the points [x in, y in]; positive for positive displacement gradient du/dy + dv/dx, x along the length from the centre, y across
+    the width
+  unit: ksi
+  basis: measured (read from a plot)
+  conditions: as above
+  locator: Fig. 8(a), printed p.31
+  compute_at: *id001
+  graded: true
+  limit: 0.7 ksi (4.8 MPa) per point
+- quantity: sigma_y
+  definition: normal stress across the width at the points [x in, y in]
+  unit: ksi
+  basis: measured (read from a plot)
+  conditions: as above
+  locator: Fig. 9(a), printed p.33
+  compute_at: *id001
+  graded: true
+  limit: 0.7 ksi (4.8 MPa) per point
+missing:
+- input: Poisson ratio
+  assumption: any
+  range: N/A
+- input: change of E and alpha with temperature
+  assumption: constant
+  range: N/A
+- input: actual temperature profile
+  assumption: straight line from centre to edge
+  range: measured points lie close to the line of Fig. 6
+main_run:
+- quarter plate, plane stress, constant E and expansion, any Poisson ratio (0.33)
+- temperature straight from 150 F above the edge at y = 0 to 0 at y = 12 in; solve it as conduction with insulated ends
+- stress = E times elastic strain with the E of the list; 1 ksi = 6.894757 MPa
+- mesh line on y = 0
+identification: 'N/A: linear, stationary. All 36 values count one by one; state how many pass.'
+report_only:
+- stress at the ends of the plate where no gauge is listed
+- any closed-form solution the runner derives
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

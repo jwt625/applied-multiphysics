@@ -1,0 +1,88 @@
+schema: amp-repro/0
+id: wendel2019
+title: First resonance of a niobium coplanar resonator on a rutile crystal
+citation: 'L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518'
+doi: 10.1063/1.5139986
+blind: DevLog/research/paper-pool/runs/blind/wendel2019-niobium-line-on-rutile.yaml
+model: sims/rutile-cpw-quarter-wave.yaml
+params: {w: 120, s: 50, h: 400, eps_n: 130, eps_t0: 250, eps_t90: 130, l: 11.533, s1: 3.29, s2: 3.28, s3: 1.03, s4: 0.62, s5: 0.5, rb: 0.3, end: 1, R: 3}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.1, converge: [f1, f17]}
+hook: {file: hook.ts, gap: 'The engine has no transmission line whose section changes along its path; the resonances of the path are solved here from the capacitances of the sections.'}
+targets:
+  - id: f1
+    label: First resonance, perfect conductor
+    unit: GHz
+    extract: {kind: hook}
+    key: {target: 0}
+    limit: {rel: 0.10}
+    simple: &half 'c0/(4*l*sqrt((1 + sqrt(eps_t0*eps_n))/2))'
+  - id: f1_raw
+    label: First resonance against the uncorrected measurement
+    unit: GHz
+    extract: {kind: hook}
+    key: {target: 1}
+    limit: {rel: 0.10}
+    gated: false
+    note: the model has no penetration depth; reported only, the limit is the one of the first target
+  - id: f17
+    label: Mode 17 (ninth resonance), perfect conductor
+    unit: GHz
+    extract: {kind: hook}
+    key: {target: 2}
+    limit: {rel: 0.10}
+    gated: false
+    note: reported only, the limit is the one of the first target
+    simple: '17*c0/(4*l*sqrt((1 + sqrt(eps_t0*eps_n))/2))'
+  - {id: quarters, label: Quarter waves along the path at the first resonance, unit: '1', extract: {kind: hook}}
+  - {id: C_a, label: 'Capacitance per length, line along a', unit: pF/m, extract: {kind: hook}}
+  - {id: C_45, label: 'Capacitance per length, line at 45 degrees', unit: pF/m, extract: {kind: hook}}
+  - {id: C_c, label: 'Capacitance per length, line along c', unit: pF/m, extract: {kind: hook}}
+  - {id: L, label: Inductance per length, unit: nH/m, extract: {kind: hook}}
+  - {id: f_iso130, label: 'First resonance, permittivity 130 in all directions', unit: GHz, params: {eps_n: 130, eps_t0: 130, eps_t90: 130}, extract: {kind: hook}}
+  - {id: f_iso250, label: 'First resonance, permittivity 250 in all directions', unit: GHz, params: {eps_n: 250, eps_t0: 250, eps_t90: 250}, extract: {kind: hook}}
+known:
+  - id: isotropic crystal 400 um thick, conformal formula
+    unit: GHz
+    params: {eps_t0: 130, eps_t90: 130}
+    extract: {kind: hook}
+    exact: 0.80830467
+    limit: {rel: 0.005}
+  - id: uniform line on a half space, 250 across and 130 down, exact
+    unit: GHz
+    params: {eps_t0: 250, eps_t90: 250, R: 10}
+    set: &halfspace
+      materials.air.select: ["dom:sig_a", "dom:gap_a", "dom:gnd_a", "dom:sig_m", "dom:gap_m", "dom:gnd_m", "dom:sig_c", "dom:gap_c", "dom:gnd_c", "dom:sig_v", "dom:gap_v", "dom:gnd_v", "dom:low_v", "dom:sub_v"]
+      materials.rutile_a.select: ["dom:sub_a", "dom:low_a"]
+      materials.rutile_45.select: ["dom:sub_m", "dom:low_m"]
+      materials.rutile_c.select: ["dom:sub_c", "dom:low_c"]
+    extract: {kind: hook}
+    exact: *half
+    limit: {rel: 0.002}
+  - id: half of the line along a and half along c on a half space, exact root
+    unit: GHz
+    params: {s1: 1, s2: 0, s3: 0, s4: 1, s5: 0, rb: 0, R: 10}
+    set: *halfspace
+    extract: {kind: hook}
+    exact: 0.77566812
+    limit: {rel: 0.002}
+vary:
+  targets: [f1, f17]
+  level: 1
+  changes:
+    - {id: surface normal c, params: {eps_n: 250, eps_t0: 130, eps_t90: 130}}
+    - {id: permittivity 120 and 240, params: {eps_n: 120, eps_t0: 240, eps_t90: 120}}
+    - {param: end, values: [-1]}
+    - {param: h, values: [300, 500]}
+    - {id: metal plate over the last 0.8 mm, model: with-plate.yaml, params: {l_plate: 0.8}}
+    - {id: metal plate over the last 1.4 mm, model: with-plate.yaml, params: {l_plate: 1.4}}
+    - {id: straights 1 to 3 longer by 0.05 mm, params: {s1: 3.34, s2: 3.33, s3: 1.08, s4: 0.57, s5: 0.55}}
+    - {id: straights 1 to 3 shorter by 0.05 mm, params: {s1: 3.24, s2: 3.23, s3: 0.98, s4: 0.67, s5: 0.45}}
+    - {param: R, values: [6]}
+simple_formula: 'Quarter wave on a uniform line with half of its field in the crystal: f = c/(4 l sqrt((1 + sqrt(250 x 130))/2)); crystal infinitely thick, whole line along a. Mode 17: 17 times that.'
+assumptions:
+  - Permittivities 130 and 250 quoted in the paper from the literature, taken to hold at 1.4 K.
+  - Surface normal of the crystal is a (inferred), crystal 400 um thick.
+  - Path as read from the photograph, scaled to 11.533 mm; far end shorted, coupling end open.
+  - Thin perfect conductors, wide grounds, no feed line chip, no coupling between neighbouring straights.
+  - With the plate, the ratio of capacitance with and without it is taken from the line along a for every direction.
+  - No published resonance of this device was remembered before the first solve.

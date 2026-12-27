@@ -1,0 +1,189 @@
+{
+ "finished_at": "2026-12-26T15:05:52-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 24,
+ "solve_seconds": 84.6,
+ "peak_mb": 599,
+ "hook_used": [],
+ "notes": [
+  "materials.Si (materials/silicon): library values at T = 293 K (material temperature)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Metal (n 1.535074311068572, kappa 15.308705142516223: eps = -232 - j 46.99999999999999); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "materials.Metal (materials/aluminum).eps_r: aluminum has no property 'eps_r' (have rho, E, G, nu, k, cp, alpha, rho_e, tcr, n, kappa, mu_r)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Metal (n 1.5785092140921408, kappa 15.658109304426379: eps = -242.68469565039015 - j 49.43293962459784); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)"
+ ],
+ "level": 1,
+ "base": {
+  "al12_134": 1.0215734358621897,
+  "al12_50": 1.6213882953131014,
+  "al7_52": 2.0013530858238755,
+  "hf7_55": 2.3059747229570258
+ },
+ "rows": [
+  {
+   "change": "insulator 1 nm thinner",
+   "target": "al12_134",
+   "unit": "dB/um",
+   "value": 1.0517753533625063,
+   "change_pct": 2.9564117899000264,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thinner",
+   "target": "al12_50",
+   "unit": "dB/um",
+   "value": 1.6870777038542317,
+   "change_pct": 4.051429798217776,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thinner",
+   "target": "al7_52",
+   "unit": "dB/um",
+   "value": 2.1182648299824547,
+   "change_pct": 5.84163509111395,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thinner",
+   "target": "hf7_55",
+   "unit": "dB/um",
+   "value": 2.415966876064656,
+   "change_pct": 4.769876790608696,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thicker",
+   "target": "al12_134",
+   "unit": "dB/um",
+   "value": 0.9939009980974082,
+   "change_pct": -2.7088055340266926,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thicker",
+   "target": "al12_50",
+   "unit": "dB/um",
+   "value": 1.5615267484632005,
+   "change_pct": -3.6919932765606345,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thicker",
+   "target": "al7_52",
+   "unit": "dB/um",
+   "value": 1.9000973449754253,
+   "change_pct": -5.059364165457458,
+   "clear": true
+  },
+  {
+   "change": "insulator 1 nm thicker",
+   "target": "hf7_55",
+   "unit": "dB/um",
+   "value": 2.2081343066995798,
+   "change_pct": -4.24290931220539,
+   "clear": true
+  },
+  {
+   "change": "aluminium of the material library (Rakic)",
+   "target": "al12_134",
+   "unit": "dB/um",
+   "value": 1.0027595081444167,
+   "change_pct": -1.8416617990751116,
+   "clear": true
+  },
+  {
+   "change": "aluminium of the material library (Rakic)",
+   "target": "al12_50",
+   "unit": "dB/um",
+   "value": 1.5945865163486908,
+   "change_pct": -1.653014212689563,
+   "clear": true
+  },
+  {
+   "change": "aluminium of the material library (Rakic)",
+   "target": "al7_52",
+   "unit": "dB/um",
+   "value": 1.967578257625244,
+   "change_pct": -1.687599676332363,
+   "clear": true
+  },
+  {
+   "change": "aluminium of the material library (Rakic)",
+   "target": "hf7_55",
+   "unit": "dB/um",
+   "value": 2.2645997555226542,
+   "change_pct": -1.794250692449706,
+   "clear": true
+  },
+  {
+   "change": "conducting walls 0.5 um further out",
+   "target": "al12_134",
+   "unit": "dB/um",
+   "value": 1.021569962982102,
+   "change_pct": -0.00033995403225794973,
+   "clear": true
+  },
+  {
+   "change": "conducting walls 0.5 um further out",
+   "target": "al12_50",
+   "unit": "dB/um",
+   "value": 1.6213587432288332,
+   "change_pct": -0.0018226407797250488,
+   "clear": true
+  },
+  {
+   "change": "conducting walls 0.5 um further out",
+   "target": "al7_52",
+   "unit": "dB/um",
+   "value": 2.001419204104241,
+   "change_pct": 0.0033036789377050013,
+   "clear": true
+  },
+  {
+   "change": "conducting walls 0.5 um further out",
+   "target": "hf7_55",
+   "unit": "dB/um",
+   "value": 2.306028332965925,
+   "change_pct": 0.0023248307262635493,
+   "clear": true
+  },
+  {
+   "change": "modes with the other symmetry about the fin",
+   "target": "al12_134",
+   "unit": "dB/um",
+   "value": 0.028230625949480264,
+   "change_pct": -97.23655442100899,
+   "clear": true
+  },
+  {
+   "change": "modes with the other symmetry about the fin",
+   "target": "al12_50",
+   "unit": "dB/um",
+   "value": 0.027684900048250104,
+   "change_pct": -98.2925188168511,
+   "clear": true
+  },
+  {
+   "change": "modes with the other symmetry about the fin",
+   "target": "al7_52",
+   "unit": "dB/um",
+   "value": 0.027667581230074616,
+   "change_pct": -98.61755622103608,
+   "clear": true
+  },
+  {
+   "change": "modes with the other symmetry about the fin",
+   "target": "hf7_55",
+   "unit": "dB/um",
+   "value": 0.027678157713500573,
+   "change_pct": -98.79971981314661,
+   "clear": true
+  }
+ ]
+}

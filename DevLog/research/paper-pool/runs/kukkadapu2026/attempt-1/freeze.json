@@ -1,0 +1,86 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:35:10-08:00",
+ "setup": "DevLog/research/paper-pool/runs/kukkadapu2026/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/kukkadapu2026/setup.yaml": "854c5498069ac277f09b7d5148a53b976723ec28371f75070baaab572d712807",
+  "DevLog/research/paper-pool/runs/blind/kukkadapu2026-lvdt-nonlinearity.yaml": "25bc30f74bed85889a5d509b3e1517d053d3fb928dea25908b2f4289af22ff0a",
+  "sims/lvdt-voice-coil.yaml": "1c531de2add805fdb3ff254e4c11e8fe8c55ee20d5de73941625274af156da34",
+  "materials/air.yaml": "5c96de3b303d484bb9f2d11045fa0d90b71b5b9f0e7d51ebe2f60b3940489867",
+  "materials/copper.yaml": "51d8535bacc48b8292ed814ebd47977203a5ae98c9a3947fe42aa9f286073122"
+ },
+ "limits": {
+  "dep_m5": {
+   "limit": {
+    "abs": 0.2
+   },
+   "gated": true
+  },
+  "dep_m4": {
+   "limit": {
+    "abs": 0.2
+   },
+   "gated": true
+  },
+  "dep_p4": {
+   "limit": {
+    "abs": 0.2
+   },
+   "gated": true
+  },
+  "dep_p5": {
+   "limit": {
+    "abs": 0.2
+   },
+   "gated": true
+  },
+  "resp_1": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  },
+  "resp_2": {
+   "limit": {
+    "rel": 0.1
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "7905e748725ed4a77e92729d5780c8245c8a7728b2d2bf8771cc3a9bfde44f14",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "mutual inductance of two coils at 5 mm, no magnetic material (exact integral)",
+   "unit": "uH",
+   "exact": 1234.1158361,
+   "simulated": 1234.1130721812858,
+   "error_pct": -0.00022395942369524136,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "difference of the two mutual inductances at 5 mm, no magnetic material (exact integral)",
+   "unit": "uH",
+   "exact": 394.9951662,
+   "simulated": 394.9951651599114,
+   "error_pct": -2.6331680169633387e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

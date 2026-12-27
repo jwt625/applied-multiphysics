@@ -1,0 +1,40 @@
+{
+ "checked_at": "2026-12-26T16:14:55-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/guha2013/setup.yaml": "26cae93ad324fc4145b5a0cbc661544f9973e18e4543781e6765f56cba562a2b",
+  "DevLog/research/paper-pool/runs/blind/guha2013-tio2-clad-ring.yaml": "ed04455114e3fcaa748109c5d5dffe2468836d62a8888e31215b49a50f672c6c",
+  "sims/silicon-strip-titania-coating.yaml": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "flat layers, field along the layers",
+   "unit": "1",
+   "exact": 2.9197237818390183,
+   "simulated": 2.9197149470183748,
+   "error_pct": -0.00030259097447693506,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  },
+  {
+   "id": "flat layers, field across the layers",
+   "unit": "1",
+   "exact": 2.450559394698808,
+   "simulated": 2.4505508031175607,
+   "error_pct": -0.00035059673583193174,
+   "limit": {
+    "abs": 0.00001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

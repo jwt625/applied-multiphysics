@@ -1,0 +1,80 @@
+{
+ "finished_at": "2026-12-26T15:13:32-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 3,
+ "solve_seconds": 2.4,
+ "peak_mb": 339,
+ "hook_used": [
+  "extract f1",
+  "extract f1_raw",
+  "extract f17",
+  "extract quarters",
+  "extract C_a",
+  "extract C_45",
+  "extract C_c",
+  "extract L"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.1,
+ "targets": [
+  {
+   "id": "f1",
+   "unit": "GHz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9220,
+    30052,
+    120276
+   ],
+   "values": [
+    0.7107602582958595,
+    0.7111106990617659,
+    0.7111890326886153
+   ],
+   "last_change_pct": 0.01101567265866521,
+   "last_change": 0.00007833362684939171,
+   "limit_abs": null,
+   "order": 2.161466947985532,
+   "extrapolated": 0.7112115832071966,
+   "pass": true
+  },
+  {
+   "id": "f17",
+   "unit": "GHz",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    9220,
+    30052,
+    120276
+   ],
+   "values": [
+    11.902914547997307,
+    11.909202801482719,
+    11.910651381971881
+   ],
+   "last_change_pct": 0.012163538679366148,
+   "last_change": 0.0014485804891624099,
+   "limit_abs": null,
+   "order": 2.118019526184742,
+   "extrapolated": 11.91108496197516,
+   "pass": true
+  }
+ ]
+}

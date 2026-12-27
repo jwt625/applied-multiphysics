@@ -1,0 +1,824 @@
+{
+ "finished_at": "2026-12-26T14:56:39-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 42,
+ "solve_seconds": 190,
+ "peak_mb": 567,
+ "hook_used": [
+  "edit",
+  "extract p1500_1",
+  "extract p1500_2",
+  "extract p1250_1",
+  "extract p1250_2",
+  "extract p1000_1",
+  "extract p1000_2",
+  "extract p1000_3",
+  "extract p900_1",
+  "extract p900_2",
+  "extract p750_1",
+  "extract p750_2",
+  "extract p750_3",
+  "extract k2",
+  "extract p500_1",
+  "extract p500_2",
+  "extract p500_3"
+ ],
+ "notes": [
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "level": 0.5,
+ "base": {
+  "p1500_1": 1.3048919688106388,
+  "p1500_2": 1.5116034760908899,
+  "p1250_1": 1.6042756166933625,
+  "p1250_2": 1.744433381037238,
+  "p1000_1": 2.0406982120362467,
+  "p1000_2": 2.1432704738280814,
+  "p1000_3": 2.351473140046636,
+  "p900_1": 2.401383878915813,
+  "p900_2": 2.5567787931695034,
+  "p750_1": 2.894062808081169,
+  "p750_2": 3.035105501132064,
+  "p750_3": 3.234247627190347,
+  "p500_1": 4.676637798029952,
+  "p500_2": 4.847718778729952,
+  "p500_3": 5.091859933146028,
+  "k2": 0.421608429388709
+ },
+ "rows": [
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1500_1",
+   "unit": "GHz",
+   "value": 1.3033731178944863,
+   "change_pct": -0.11639667899381312,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1500_2",
+   "unit": "GHz",
+   "value": 1.4998623694603548,
+   "change_pct": -0.7767319152307328,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1250_1",
+   "unit": "GHz",
+   "value": 1.6031911212011767,
+   "change_pct": -0.0676003225942634,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1250_2",
+   "unit": "GHz",
+   "value": 1.7342277189681505,
+   "change_pct": -0.5850416633863875,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1000_1",
+   "unit": "GHz",
+   "value": 2.038170444445288,
+   "change_pct": -0.12386778094132245,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1000_2",
+   "unit": "GHz",
+   "value": 2.136595017069415,
+   "change_pct": -0.31146123833560857,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p1000_3",
+   "unit": "GHz",
+   "value": 2.343522907731311,
+   "change_pct": -0.3380958166150805,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p900_1",
+   "unit": "GHz",
+   "value": 2.3967012062893978,
+   "change_pct": -0.19499891989486207,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p900_2",
+   "unit": "GHz",
+   "value": 2.549379037675817,
+   "change_pct": -0.2894171178771887,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p750_1",
+   "unit": "GHz",
+   "value": 2.8890746360069066,
+   "change_pct": -0.17235880507961987,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p750_2",
+   "unit": "GHz",
+   "value": 3.028098174251375,
+   "change_pct": -0.23087589140065035,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p750_3",
+   "unit": "GHz",
+   "value": 3.2204116219059524,
+   "change_pct": -0.4277967205749911,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p500_1",
+   "unit": "GHz",
+   "value": 4.654292335487577,
+   "change_pct": -0.47781041653017775,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p500_2",
+   "unit": "GHz",
+   "value": 4.838060826869215,
+   "change_pct": -0.19922673532780655,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "p500_3",
+   "unit": "GHz",
+   "value": 5.061823373771445,
+   "change_pct": -0.5898936688940815,
+   "clear": true
+  },
+  {
+   "change": "silicon <100> along the wave",
+   "target": "k2",
+   "unit": "%",
+   "value": 0.4222123379043152,
+   "change_pct": 0.1432391938846811,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1500_1",
+   "unit": "GHz",
+   "value": 1.2944027338249333,
+   "change_pct": -0.8038393396861854,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1500_2",
+   "unit": "GHz",
+   "value": 1.5097638493279557,
+   "change_pct": -0.1217003527731686,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1250_1",
+   "unit": "GHz",
+   "value": 1.5903994653167892,
+   "change_pct": -0.8649480944660892,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1250_2",
+   "unit": "GHz",
+   "value": 1.7402245968243852,
+   "change_pct": -0.24126941496328547,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1000_1",
+   "unit": "GHz",
+   "value": 2.033324593910012,
+   "change_pct": -0.3613282004533591,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1000_2",
+   "unit": "GHz",
+   "value": 2.124133177799851,
+   "change_pct": -0.8929015848405553,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p1000_3",
+   "unit": "GHz",
+   "value": 2.3477465890208262,
+   "change_pct": -0.15847729503454255,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p900_1",
+   "unit": "GHz",
+   "value": 2.25363600160619,
+   "change_pct": -6.152613857653144,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p900_2",
+   "unit": "GHz",
+   "value": 2.374891784823409,
+   "change_pct": -7.113912585320648,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p750_1",
+   "unit": "GHz",
+   "value": 2.8820775899277407,
+   "change_pct": -0.4141312386158891,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p750_2",
+   "unit": "GHz",
+   "value": 3.000974884031362,
+   "change_pct": -1.1245281947520946,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p750_3",
+   "unit": "GHz",
+   "value": 3.230865382722937,
+   "change_pct": -0.10457592792140202,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p500_1",
+   "unit": "GHz",
+   "value": 4.657452426739915,
+   "change_pct": -0.4102385542476439,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p500_2",
+   "unit": "GHz",
+   "value": 4.802352365438776,
+   "change_pct": -0.9358301370580246,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "p500_3",
+   "unit": "GHz",
+   "value": 5.072127943025453,
+   "change_pct": -0.38752028491843005,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % softer",
+   "target": "k2",
+   "unit": "%",
+   "value": 0.35847531662654974,
+   "change_pct": -14.974347845392021,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1500_1",
+   "unit": "GHz",
+   "value": 1.3149253755384689,
+   "change_pct": 0.7689070794860697,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1500_2",
+   "unit": "GHz",
+   "value": 1.513531319970235,
+   "change_pct": 0.12753634864155483,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1250_1",
+   "unit": "GHz",
+   "value": 1.6169331116694496,
+   "change_pct": 0.7889850624405836,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1250_2",
+   "unit": "GHz",
+   "value": 1.749272352260673,
+   "change_pct": 0.2773950141081061,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1000_1",
+   "unit": "GHz",
+   "value": 2.045525683294027,
+   "change_pct": 0.23655978278942502,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1000_2",
+   "unit": "GHz",
+   "value": 2.1634359786361226,
+   "change_pct": 0.9408754076672299,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p1000_3",
+   "unit": "GHz",
+   "value": 2.3557968399201434,
+   "change_pct": 0.18387196518951932,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p900_1",
+   "unit": "GHz",
+   "value": 2.425160874749451,
+   "change_pct": 0.99013723055279,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p900_2",
+   "unit": "GHz",
+   "value": 2.566478484167167,
+   "change_pct": 0.37937153669986845,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p750_1",
+   "unit": "GHz",
+   "value": 2.9011490867764795,
+   "change_pct": 0.24485573276169514,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p750_2",
+   "unit": "GHz",
+   "value": 3.071232131107165,
+   "change_pct": 1.1902923954908884,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p750_3",
+   "unit": "GHz",
+   "value": 3.2388145714019285,
+   "change_pct": 0.14120576832730158,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p500_1",
+   "unit": "GHz",
+   "value": 4.68696669716643,
+   "change_pct": 0.2208616442528344,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p500_2",
+   "unit": "GHz",
+   "value": 4.889758263753067,
+   "change_pct": 0.8672013980590032,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "p500_3",
+   "unit": "GHz",
+   "value": 5.11558208639734,
+   "change_pct": 0.46588385310619707,
+   "clear": true
+  },
+  {
+   "change": "aluminium nitride 5 % stiffer",
+   "target": "k2",
+   "unit": "%",
+   "value": 0.43838881543188934,
+   "change_pct": 3.9800878904414416,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1500_1",
+   "unit": "GHz",
+   "value": 1.2842002701291384,
+   "change_pct": -1.5857020486040874,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1500_2",
+   "unit": "GHz",
+   "value": 1.4829376010579132,
+   "change_pct": -1.8963885361727661,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1250_1",
+   "unit": "GHz",
+   "value": 1.579020041764285,
+   "change_pct": -1.5742665827666702,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1250_2",
+   "unit": "GHz",
+   "value": 1.7112114684365085,
+   "change_pct": -1.904452927917255,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1000_1",
+   "unit": "GHz",
+   "value": 1.9977364936121829,
+   "change_pct": -2.1052460462145373,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1000_2",
+   "unit": "GHz",
+   "value": 2.113718554380728,
+   "change_pct": -1.3788236159746559,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p1000_3",
+   "unit": "GHz",
+   "value": 2.303910714020681,
+   "change_pct": -2.0226650781565714,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p900_1",
+   "unit": "GHz",
+   "value": 2.369034608671,
+   "change_pct": -1.3471094950224471,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p900_2",
+   "unit": "GHz",
+   "value": 2.50837444691236,
+   "change_pct": -1.8931769297546142,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p750_1",
+   "unit": "GHz",
+   "value": 2.834842102397755,
+   "change_pct": -2.0462826694033986,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p750_2",
+   "unit": "GHz",
+   "value": 3.000295516895273,
+   "change_pct": -1.1469118363037767,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p750_3",
+   "unit": "GHz",
+   "value": 3.1696711877664834,
+   "change_pct": -1.9966448728591213,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p500_1",
+   "unit": "GHz",
+   "value": 4.582309095330446,
+   "change_pct": -2.0170196361848247,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p500_2",
+   "unit": "GHz",
+   "value": 4.777364374317459,
+   "change_pct": -1.4512888973919558,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "p500_3",
+   "unit": "GHz",
+   "value": 5.008951219118573,
+   "change_pct": -1.6282599112311003,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 69.35",
+   "target": "k2",
+   "unit": "%",
+   "value": 0.4635956235925165,
+   "change_pct": 9.958812793350646,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1500_1",
+   "unit": "GHz",
+   "value": 1.3247909388535795,
+   "change_pct": 1.5249515299782024,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1500_2",
+   "unit": "GHz",
+   "value": 1.539231880141293,
+   "change_pct": 1.8277547311449815,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1250_1",
+   "unit": "GHz",
+   "value": 1.6280068597353659,
+   "change_pct": 1.4792497495484502,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1250_2",
+   "unit": "GHz",
+   "value": 1.7771771815669726,
+   "change_pct": 1.8770450557570095,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1000_1",
+   "unit": "GHz",
+   "value": 2.080424367139561,
+   "change_pct": 1.9466942671388265,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1000_2",
+   "unit": "GHz",
+   "value": 2.1731899925428624,
+   "change_pct": 1.3959749401736499,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p1000_3",
+   "unit": "GHz",
+   "value": 2.3976238728266828,
+   "change_pct": 1.9626306588018894,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p900_1",
+   "unit": "GHz",
+   "value": 2.305289308674757,
+   "change_pct": -4.001633020225038,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p900_2",
+   "unit": "GHz",
+   "value": 2.4311082594924964,
+   "change_pct": -4.915189926196939,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p750_1",
+   "unit": "GHz",
+   "value": 2.9478027075789424,
+   "change_pct": 1.8569016314267328,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p750_2",
+   "unit": "GHz",
+   "value": 3.071441544373738,
+   "change_pct": 1.1971920985323736,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p750_3",
+   "unit": "GHz",
+   "value": 3.2965022809531357,
+   "change_pct": 1.924857368354016,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p500_1",
+   "unit": "GHz",
+   "value": 4.761796760288512,
+   "change_pct": 1.8209441469774212,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p500_2",
+   "unit": "GHz",
+   "value": 4.912819881730692,
+   "change_pct": 1.3429224336688028,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "p500_3",
+   "unit": "GHz",
+   "value": 5.17456598701103,
+   "change_pct": 1.624279829981523,
+   "clear": true
+  },
+  {
+   "change": "E_ox = 76.65",
+   "target": "k2",
+   "unit": "%",
+   "value": 0.3526199376403971,
+   "change_pct": -16.36316708570995,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1500_1",
+   "unit": "GHz",
+   "value": 1.304885762911236,
+   "change_pct": -0.0004755872172634845,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1500_2",
+   "unit": "GHz",
+   "value": 1.5115999967142293,
+   "change_pct": -0.00023017786844325983,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1250_1",
+   "unit": "GHz",
+   "value": 1.604275653711972,
+   "change_pct": 0.000002307496860254332,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1250_2",
+   "unit": "GHz",
+   "value": 1.7444352017117486,
+   "change_pct": 0.00010437053832301757,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1000_1",
+   "unit": "GHz",
+   "value": 2.040698055631676,
+   "change_pct": -0.000007664267542839553,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1000_2",
+   "unit": "GHz",
+   "value": 2.143272189429332,
+   "change_pct": 0.00008004595180022278,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p1000_3",
+   "unit": "GHz",
+   "value": 2.351474365580453,
+   "change_pct": 0.00005211770426338802,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p900_1",
+   "unit": "GHz",
+   "value": 2.4013825175613377,
+   "change_pct": -0.00005669041452938117,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p900_2",
+   "unit": "GHz",
+   "value": 2.556778014683106,
+   "change_pct": -0.000030447937049427054,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p750_1",
+   "unit": "GHz",
+   "value": 2.8940625727301406,
+   "change_pct": -0.000008132201823052299,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p750_2",
+   "unit": "GHz",
+   "value": 3.035108307191813,
+   "change_pct": 0.00009245345007347083,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p750_3",
+   "unit": "GHz",
+   "value": 3.2342567796548463,
+   "change_pct": 0.00028298589205277835,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p500_1",
+   "unit": "GHz",
+   "value": 4.67663758792895,
+   "change_pct": -0.000004492565186531294,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p500_2",
+   "unit": "GHz",
+   "value": 4.8477174020810345,
+   "change_pct": -0.00002839787084374379,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "p500_3",
+   "unit": "GHz",
+   "value": 5.09184363005671,
+   "change_pct": -0.0003201794537277536,
+   "clear": true
+  },
+  {
+   "change": "n_deep = 7",
+   "target": "k2",
+   "unit": "%",
+   "value": 0.42160605667619366,
+   "change_pct": -0.0005627763464799429,
+   "clear": true
+  }
+ ]
+}

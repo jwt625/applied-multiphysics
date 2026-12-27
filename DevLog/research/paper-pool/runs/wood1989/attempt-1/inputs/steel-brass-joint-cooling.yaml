@@ -1,0 +1,94 @@
+# Steel and brass plates joined edge to edge at 310 F and cooled to 70 F: strain close to the joint on the free front face.
+# Sizes and constants from J. D. Wood, M. Y. Tsai, D. Post, J. Morton, V. J. Parks, F. P. Gerstle Jr., "Thermal strains in a bimaterial
+# joint: experimental and numerical analysis", SEM Spring Conference, SAND89-0815C (1989) (Fig. 1 and p. 1).
+# Assumed: uniform temperature, linear elastic, constant properties, perfect bond, silver-solder film left out, no stress at 310 F.
+# Quarter model: x from the left side edge (0) to the middle (W/2, mirror plane), y up into the steel with the joint at y = 0,
+# z from half thickness (0, mirror plane) to the free front face (th/2).
+schema: amp-spec/0
+id: steel-brass-joint-cooling
+title: Steel and brass joined edge to edge, cooled
+description: Two bonded plates of steel and brass cooled by 240 F; stress and strain close to the joint on the free front face.
+params:
+  W: {value: 11.176, unit: cm, description: 'width along the joint (4.40 in)'}
+  h: {value: 5.588, unit: cm, description: 'height of each plate (2.20 in)'}
+  th: {value: 0.4064, unit: cm, description: 'thickness (0.16 in)'}
+  x_r: {value: 2.794, unit: cm, description: 'distance of the measuring line from the side edge (1.10 in)'}
+  E_s: {value: 203.395, unit: GPa, description: 'Young modulus of the steel (29.5e6 psi)'}
+  nu_s: {value: 0.29, description: Poisson ratio of the steel}
+  a_s: {value: 12.42e-6, unit: 1/K, description: 'thermal expansion of the steel (6.9e-6 per F)'}
+  E_b: {value: 109.627, unit: GPa, description: 'Young modulus of the brass (15.9e6 psi)'}
+  nu_b: {value: 0.33, description: Poisson ratio of the brass}
+  a_b: {value: 19.44e-6, unit: 1/K, description: 'thermal expansion of the brass (10.8e-6 per F)'}
+  T_hot: {value: 427.5944, unit: K, description: 'stress-free temperature (310 F)'}
+  T_cold: {value: 294.2611, unit: K, description: 'temperature of the reading (70 F)'}
+geometry:
+  dim: 3
+  features:
+    - {id: steel, type: rect, settings: {size: [W/2, h], center: [W/4, h/2]}}
+    - {id: brass, type: rect, settings: {size: [W/2, h], center: [W/4, -h/2]}}
+    - id: plate
+      type: extrude
+      settings:
+        layers:
+          - {id: core, thickness: 0.3*th, sketch: [steel, brass], nz: 2}
+          - {id: skin, thickness: 0.2*th, sketch: [steel, brass], nz: 1}
+materials:
+  - {id: Steel, override: {E: E_s, nu: nu_s, alpha: a_s, k: {value: 1, unit: W/(m*K)}}, select: ['dom:steel.core', 'dom:steel.skin']}
+  - {id: Brass, override: {E: E_b, nu: nu_b, alpha: a_b, k: {value: 1, unit: W/(m*K)}}, select: ['dom:brass.core', 'dom:brass.skin']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:plate']
+    bcs:
+      - {id: even, type: temperature, select: ['bnd:plate.top', 'bnd:plate.bottom'], settings: {T: T_cold}}
+  - id: solid
+    type: elastic
+    select: ['dom:plate']
+    settings: {model: 3d}
+    bcs:
+      - {id: mirror_x, type: roller, select: ['bnd:steel.right', 'bnd:brass.right']}
+      - {id: mirror_z, type: roller, select: ['bnd:plate.bottom']}
+      - {id: hold, type: displacement, select: ['pnt:brass.p0.core.bottom'], settings: {uy: 0 m}}
+      - {id: face, type: free, select: ['bnd:plate.top']}
+      - {id: side, type: free, select: ['bnd:steel.left', 'bnd:brass.left']}
+couplings:
+  - {id: shrink, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_hot}}
+mesh:
+  size: {hmax: 1.0 cm, grading: 0.35}
+  refine:
+    - {select: ['bnd:steel.bottom'], h: 0.18 cm}
+studies:
+  - {id: cooling, type: stationary, physics: [ht, solid], settings: {solver: amg-pcg}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: cooling}
+    - {id: line_s, type: cutline, data: sol, from: [x_r, 0.001*h, th/2], to: [x_r, 0.5*h, th/2], n: 200}
+    - {id: line_b, type: cutline, data: sol, from: [x_r, -0.001*h, th/2], to: [x_r, -0.5*h, th/2], n: 200}
+  plots:
+    - id: strain
+      type: plot1d
+      items:
+        - {id: ex_s, type: linegraph, data: line_s, x: arc, expr: '(solid.sxx - nu_s*(solid.syy + solid.szz))/E_s', unit: '1'}
+        - {id: ex_b, type: linegraph, data: line_b, x: arc, expr: '(solid.sxx - nu_b*(solid.syy + solid.szz))/E_b', unit: '1'}
+    - id: solid_view
+      type: plot3d
+      data: sol
+      items: [{id: sxx_vol, type: volume, expr: solid.sxx, unit: MPa}]
+provenance:
+  values:
+    params.W: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.h: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.th: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.x_r: {basis: paper_model_input, source: 'Wood 1989, Fig. 5', date: '2026-12-26'}
+    params.E_s: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.nu_s: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.a_s: {basis: paper_model_input, source: 'Wood 1989, Fig. 1, measured on a free corner', date: '2026-12-26'}
+    params.E_b: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.nu_b: {basis: paper_model_input, source: 'Wood 1989, Fig. 1', date: '2026-12-26'}
+    params.a_b: {basis: paper_model_input, source: 'Wood 1989, Fig. 1, measured on a free corner', date: '2026-12-26'}
+    params.T_hot: {basis: paper_model_input, source: 'Wood 1989, p. 1', date: '2026-12-26'}
+    params.T_cold: {basis: paper_model_input, source: 'Wood 1989, p. 1', date: '2026-12-26'}
+    materials.Steel.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}
+    materials.Brass.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}
+    mesh.size.hmax: {basis: user, date: '2026-12-26', note: 'modelling choice, checked by refinement'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-26', note: 'modelling choice, checked by refinement'}

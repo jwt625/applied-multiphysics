@@ -1,0 +1,304 @@
+{
+ "schema": "amp-measured/0",
+ "case": "koyaz2026",
+ "sims": [
+  "ln-strip-backward-phase-matching"
+ ],
+ "title": "Lithium niobate strip, wavelength of backward phase matching against width",
+ "citation": "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)",
+ "doi": null,
+ "run": {
+  "date": "2026-12-26T14:36:10-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/koyaz2026/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "pump_1060",
+   "label": "Pump wavelength, top width 1.06 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.06
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1975.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1969.8122491314114,
+   "error_rel": -0.0027781860317868637,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1140",
+   "label": "Pump wavelength, top width 1.14 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.14
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1977.7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1972.7039929822045,
+   "error_rel": -0.002526170307830101,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1180",
+   "label": "Pump wavelength, top width 1.18 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.18
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1978.8,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1974.0511072265351,
+   "error_rel": -0.002399885169529428,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1220",
+   "label": "Pump wavelength, top width 1.22 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.22
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1979.7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1975.4866432624171,
+   "error_rel": -0.0021282804150037373,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1260",
+   "label": "Pump wavelength, top width 1.26 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.26
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1980.4,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1975.0865148261282,
+   "error_rel": -0.0026830363430982974,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1300",
+   "label": "Pump wavelength, top width 1.3 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.3
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1981.6,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1976.538736485116,
+   "error_rel": -0.0025541297511525417,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1340",
+   "label": "Pump wavelength, top width 1.34 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.34
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1982.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1977.6018478608437,
+   "error_rel": -0.002269387083979728,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1460",
+   "label": "Pump wavelength, top width 1.46 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.46
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1984.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1980.1108622227896,
+   "error_rel": -0.002060849600448772,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1620",
+   "label": "Pump wavelength, top width 1.62 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.62
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1986.2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1982.667904885681,
+   "error_rel": -0.0017783179510215302,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1660",
+   "label": "Pump wavelength, top width 1.66 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.66
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1986.7,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1983.208443223068,
+   "error_rel": -0.0017574655342689671,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1700",
+   "label": "Pump wavelength, top width 1.7 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.7
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1987.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1983.716437243147,
+   "error_rel": -0.0017027642075652084,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1740",
+   "label": "Pump wavelength, top width 1.74 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.74
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1987.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1984.1945561241014,
+   "error_rel": -0.0015626447319974702,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1780",
+   "label": "Pump wavelength, top width 1.78 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.78
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1987.8,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1984.645147608907,
+   "error_rel": -0.0015871075516112512,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "pump_1820",
+   "label": "Pump wavelength, top width 1.82 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.82
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1988.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1985.0703483969103,
+   "error_rel": -0.0015238929646846904,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "signal",
+   "label": "Signal wavelength of the difference process, top width 1.26 um",
+   "sim": "ln-strip-backward-phase-matching",
+   "params": {
+    "w_top": 1.26
+   },
+   "study": "modes",
+   "unit": "nm",
+   "measured": 1983.4,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1978.598590092506,
+   "error_rel": -0.0024207975736080414,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Effective-index method with the width at mid-height (slab of the film, then slab of the width), solved for the matching wavelength.",
+ "known_issue": null
+}

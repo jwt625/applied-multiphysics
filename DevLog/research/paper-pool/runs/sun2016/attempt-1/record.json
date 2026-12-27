@@ -1,0 +1,74 @@
+{
+ "schema": "amp-measured/0",
+ "case": "sun2016-molded-silicon-strip",
+ "sims": [
+  "molded-silicon-strip-heating"
+ ],
+ "title": "Molding compound on a silicon strip, change of bending on heating",
+ "citation": "Y. Sun, \"Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages\", PhD thesis, University of Maryland (2016)",
+ "doi": null,
+ "run": {
+  "date": "2026-12-26T15:09:31-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/sun2016/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "step_102",
+   "label": "Size of the change of the centre-to-end height, 25.5 to 102 degC",
+   "sim": "molded-silicon-strip-heating",
+   "params": {},
+   "study": "heating",
+   "unit": "um",
+   "measured": 73,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 76.19503021606572,
+   "error_rel": 0.043767537206379686,
+   "limit": "12 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "step_51",
+   "label": "Same, 25.5 to 51 degC",
+   "sim": "molded-silicon-strip-heating",
+   "params": {
+    "T_to": 324.15
+   },
+   "study": "heating",
+   "unit": "um",
+   "measured": 23,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 25.39834340535665,
+   "error_rel": 0.10427580023289776,
+   "limit": "12 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  },
+  {
+   "id": "step_76",
+   "label": "Same, 25.5 to 76.5 degC",
+   "sim": "molded-silicon-strip-heating",
+   "params": {
+    "T_to": 349.65
+   },
+   "study": "heating",
+   "unit": "um",
+   "measured": 47,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 50.796686810713,
+   "error_rel": 0.0807805704407021,
+   "limit": "12 %",
+   "gated": false,
+   "status": "info",
+   "note": null
+  }
+ ],
+ "simple_formula": "Timoshenko 1925 for two bonded strips: curvature from the thickness and stiffness ratios, height = curvature (L/2)^2/2.",
+ "known_issue": null
+}

@@ -1,0 +1,31 @@
+# Fixed before the first run.
+mode_rule: >-
+  Score every computed mode by its mass-weighted projection on the width-breathing shape s(x) = sin(pi x / w) in u_x over
+  the wire: score = (int rho u_x s dA)^2 / (int rho |u|^2 dA over all solids * int rho s^2 dA over the wire), 0 to 1.
+  The answer is the mode with the largest score among the nModes nearest the closed-form estimate. If the runner-up has
+  more than half the winner's score the case is flagged as mixed. No measured frequency enters.
+closed_form: >-
+  f = sqrt(C' / rho) / (2 w), C' = C11' - C12^2 / C11 (free top and bottom, plane strain along z),
+  C11' = (C11 + C12 + 2 C44) / 2 along [1-10]. No pillar, thin-plate limit.
+levels: [1, 0.5, 0.25, 0.125]
+convergence_limit_pct: 0.1
+sweep_level: 0.25
+widths_nm: [360, 375, 390, 405, 420, 435, 450, 465, 480, 495, 510]
+pillar_widths_nm: [15, 30, 45, 60, 80, 100, 124]
+sensitivity:
+  - {id: width -10 nm, w: 440}
+  - {id: width +10 nm, w: 460}
+  - {id: height -10 nm, h: 220}
+  - {id: height +10 nm, h: 240}
+  - {id: sidewall 85 deg, angle: 85}
+  - {id: sidewall 80 deg, angle: 80}
+  - {id: pillar height 50 nm, hp: 50}
+  - {id: pillar height 150 nm, hp: 150}
+  - {id: pillar height 200 nm, hp: 200}
+  - {id: no pillar, free: true}
+  - {id: silicon C from materials/, libC: true}
+  - {id: isotropic silicon (library Hill average), iso: true}
+  - {id: wire axis 100, axis100: true}
+  - {id: oxide substrate 1.0 x 0.5 um, sub: [1000, 500]}
+  - {id: oxide substrate 2.0 x 1.0 um, sub: [2000, 1000]}
+  - {id: oxide substrate 3.0 x 1.5 um, sub: [3000, 1500]}

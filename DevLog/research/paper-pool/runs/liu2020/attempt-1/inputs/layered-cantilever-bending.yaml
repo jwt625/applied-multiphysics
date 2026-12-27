@@ -1,0 +1,106 @@
+# Layered silicon cantilever with a bare plate at its free end: out-of-plane bending resonances. Sizes and constants from
+# Z. Liu, J. Chen, X. Zou, "Modeling the piezoelectric cantilever resonator with different width layers", Sensors 21, 87 (2021),
+# doi 10.3390/s21010087 (Table 2, Fig. 4). On the silicon lie oxide, aluminium nitride and aluminium, each centred and narrower than
+# the layer below. x runs along the beam from the fixed end, y across it, z up. Half of the beam, y >= 0; y = 0 is a mirror plane, so
+# twisting and sideways bending are not in the list.
+# Assumed: the plate at the free end (90 x 90 um, silicon only, part of the 1100 um) is read from a photograph, about 10 um uncertain;
+# the metal is one strip; 20 nm chromium left out; ideal clamp; isotropic constants as printed; no piezoelectric effect, initial stress or air.
+schema: amp-spec/0
+id: layered-cantilever-bending
+title: Layered silicon cantilever with an end plate, bending resonances
+description: Silicon beam, 1100 um long, with narrower oxide, aluminium nitride and aluminium layers on top and a bare plate at the free end. First three bending resonances out of the plane.
+params:
+  L: {value: 1100, unit: um, description: total length with the plate}
+  Lp: {value: 90, unit: um, description: length of the plate at the free end}
+  wp: {value: 90, unit: um, description: width of the plate}
+  Lf: {value: 1010, unit: um, description: length of the three upper layers}
+  uc: {value: 0, unit: um, description: 'undercut at the fixed end, added to the beam length'}
+  w_si: {value: 70, unit: um, description: silicon width}
+  w_ox: {value: 60, unit: um, description: oxide width}
+  w_aln: {value: 50, unit: um, description: aluminium nitride width}
+  w_al: {value: 30, unit: um, description: aluminium width}
+  t_si: {value: 10, unit: um, description: silicon thickness}
+  t_ox: {value: 0.2, unit: um, description: oxide thickness}
+  t_aln: {value: 0.5, unit: um, description: aluminium nitride thickness}
+  t_al: {value: 1.0, unit: um, description: aluminium thickness}
+  E_si: {value: 160, unit: GPa, description: Young modulus of silicon}
+  nu_si: {value: 0.22, unit: '1', description: Poisson ratio of silicon}
+  rho_si: {value: 2320, unit: kg/m^3, description: density of silicon}
+  E_ox: {value: 70, unit: GPa, description: Young modulus of the oxide}
+  nu_ox: {value: 0.17, unit: '1', description: Poisson ratio of the oxide}
+  rho_ox: {value: 2700, unit: kg/m^3, description: density of the oxide as printed}
+  E_aln: {value: 345, unit: GPa, description: Young modulus of aluminium nitride}
+  nu_aln: {value: 0.32, unit: '1', description: Poisson ratio of aluminium nitride}
+  rho_aln: {value: 3300, unit: kg/m^3, description: density of aluminium nitride}
+  E_al: {value: 70, unit: GPa, description: Young modulus of aluminium}
+  nu_al: {value: 0.33, unit: '1', description: Poisson ratio of aluminium}
+  rho_al: {value: 2700, unit: kg/m^3, description: density of aluminium}
+  h: {value: 30, unit: um, description: mesh element size in the plane}
+geometry:
+  dim: 3
+  features:
+    - {id: arm, type: rect, settings: {size: [L - Lp + uc, w_si/2], center: [(L - Lp - uc)/2, w_si/4]}}
+    - {id: pad, type: rect, settings: {size: [Lp, wp/2], center: [L - Lp/2, wp/4]}}
+    - {id: s_ox, type: rect, settings: {size: [Lf + uc, w_ox/2], center: [(Lf - uc)/2, w_ox/4]}}
+    - {id: s_aln, type: rect, settings: {size: [Lf + uc, w_aln/2], center: [(Lf - uc)/2, w_aln/4]}}
+    - {id: s_al, type: rect, settings: {size: [Lf + uc, w_al/2], center: [(Lf - uc)/2, w_al/4]}}
+    - id: stack
+      type: extrude
+      settings:
+        layers:
+          - {id: si, thickness: t_si, sketch: [arm, pad], nz: 1}
+          - {id: ox, thickness: t_ox, sketch: [s_ox], nz: 1}
+          - {id: aln, thickness: t_aln, sketch: [s_aln], nz: 1}
+          - {id: al, thickness: t_al, sketch: [s_al], nz: 1}
+materials:
+  - {id: Si, override: {E: E_si, nu: nu_si, rho: rho_si}, select: ['dom:arm.si', 'dom:pad.si']}
+  - {id: Ox, override: {E: E_ox, nu: nu_ox, rho: rho_ox}, select: ['dom:s_ox.ox']}
+  - {id: AlN, override: {E: E_aln, nu: nu_aln, rho: rho_aln}, select: ['dom:s_aln.aln']}
+  - {id: Al, override: {E: E_al, nu: nu_al, rho: rho_al}, select: ['dom:s_al.al']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:stack']
+    settings: {model: 3d}
+    bcs:
+      - {id: clamp, type: fixed, select: ['bnd:arm.left', 'bnd:s_ox.left', 'bnd:s_aln.left', 'bnd:s_al.left']}
+      - {id: mirror, type: roller, select: ['bnd:arm.bottom', 'bnd:pad.bottom', 'bnd:s_ox.bottom', 'bnd:s_aln.bottom', 'bnd:s_al.bottom']}
+mesh: {size: {hmax: h}}
+studies:
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 6}}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+  evaluations:
+    - id: ev_modes
+      data: sol_modes
+      steps: first
+      items:
+        - {id: f1, type: global, expr: solid.f_0, unit: kHz, label: first bending resonance}
+        - {id: f2, type: global, expr: solid.f_1, unit: kHz, label: second bending resonance}
+        - {id: f3, type: global, expr: solid.f_2, unit: kHz, label: third bending resonance}
+        - {id: r21, type: global, expr: solid.f_1/solid.f_0, unit: '1', label: second over first}
+        - {id: r31, type: global, expr: solid.f_2/solid.f_0, unit: '1', label: third over first}
+  tables:
+    - {id: tbl_modes, from: ev_modes}
+  plots:
+    - id: u_mode2
+      type: plot3d
+      data: sol_modes
+      steps: [1]
+      items:
+        - {id: uz_mode2, type: volume, expr: solid.u.z, unit: nm}
+provenance:
+  values:
+    params.L: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.t_si: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.t_ox: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.t_aln: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.t_al: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.w_si: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.w_ox: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.w_aln: {basis: paper_model_input, source: 'Liu 2021, Table 2', date: '2026-12-26'}
+    params.w_al: {basis: paper_model_input, source: 'Liu 2021, Table 2 and Fig. 4; total width of several strips', date: '2026-12-26'}
+    params.Lp: {basis: user, note: 'read from the photograph Fig. 4b of Liu 2021, about 10 um uncertain', date: '2026-12-26'}
+    params.wp: {basis: user, note: 'read from the photograph Fig. 4b of Liu 2021, about 10 um uncertain', date: '2026-12-26'}
+    params.h: {basis: user, note: modelling choice, date: '2026-12-26'}

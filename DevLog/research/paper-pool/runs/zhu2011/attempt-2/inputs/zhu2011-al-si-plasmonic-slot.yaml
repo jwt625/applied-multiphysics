@@ -1,0 +1,206 @@
+id: zhu2011-al-si-plasmonic-slot
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/au-air-spp.yaml
+paper:
+  citation: S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902
+    (2011)
+  doi: 10.1364/oe.19.008888
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: main text; figure pages viewed
+physics:
+- em-modes
+couplings: []
+dimension: 2D
+study: parametric (silicon width 21-139 nm; insulator)
+geometry:
+- name: silicon height
+  value: 340
+  unit: nm
+  kind: measured
+  locator: Fig. 4 and text; about 278 nm for the narrowest Cu sample
+- name: silicon width at mid height, 12 nm oxide
+  value:
+  - 134
+  - 80
+  - 50
+  - 21
+  unit: nm
+  kind: derived
+  locator: Table 1; imaged on the copper samples (Fig. 4), carried over to aluminium
+- name: silicon width, 7 nm oxide
+  value:
+  - 136
+  - 82
+  - 52
+  - 23
+  unit: nm
+  kind: derived
+  locator: Table 1; only 82 nm is imaged (Fig. 7 inset), the others follow from oxidation consumption (p. 8894)
+- name: silicon width, 7 nm hafnia
+  value:
+  - 139
+  - 85
+  - 55
+  - 26
+  unit: nm
+  kind: derived
+  locator: Table 1; only 85 nm is imaged (Fig. 7 inset)
+- name: top insulator, 12 nm oxide samples only
+  value: 10
+  unit: nm
+  kind: measured
+  locator: Fig. 4 and text, approximate
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: fabrication section
+- name: layout
+  value: silicon core on the buried oxide; insulator on both side walls and on top; metal on both sides and above
+  unit: N/A
+  kind: designed
+  locator: Fig. 4 and text
+materials:
+- part: metal
+  material: aluminum
+  properties_given:
+    eps_1550nm: -232 + 47 i
+    n_kappa: 1.535 and 15.31 (square root of the value above, derived)
+  properties_needed: []
+  in_repo: true
+- part: metal (informative case)
+  material: copper
+  properties_given:
+    eps_1550nm: -109 + 9.8 i
+    n_kappa: 0.469 and 10.45 (derived)
+  properties_needed:
+  - optical constants of the deposited film
+  in_repo: false
+- part: core
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+- part: insulator
+  material: SiO2
+  properties_given:
+    n: about 1.44
+  properties_needed: []
+  in_repo: true
+- part: insulator
+  material: HfO2
+  properties_given:
+    n: about 1.9
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: outer metal
+  type: pec beyond several skin depths
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+- where: buried oxide side
+  type: pec or PML far away
+  value: N/A
+  unit: N/A
+  source: assumed
+  locator: N/A
+fitted_by_authors: []
+targets:
+- quantity: loss, Al, 12 nm oxide
+  definition: slope of transmission against length
+  unit: '[nm, dB/um]'
+  basis: measured
+  conditions: 1550 nm, TE
+  locator: Table 1
+  compute_at:
+  - 134
+  - 80
+  - 50
+  - 21
+  graded: true
+  limit: 15 %; 21 nm context only
+- quantity: loss, Al, 7 nm oxide
+  definition: as above
+  unit: '[nm, dB/um]'
+  basis: measured
+  conditions: as above
+  locator: Table 1
+  compute_at:
+  - 136
+  - 82
+  - 52
+  - 23
+  graded: true
+  limit: 15 %; 23 nm context only
+- quantity: loss, Al, 7 nm hafnia
+  definition: as above
+  unit: '[nm, dB/um]'
+  basis: measured
+  conditions: as above
+  locator: Table 1
+  compute_at:
+  - 139
+  - 85
+  - 55
+  - 26
+  graded: true
+  limit: 15 %; 26 nm context only
+- quantity: loss, Cu, 12 nm oxide
+  definition: as above
+  unit: '[nm, dB/um]'
+  basis: measured
+  conditions: as above
+  locator: Table 1
+  compute_at:
+  - 134
+  - 80
+  - 50
+  - 21
+  graded: false
+  limit: 'not a gate: constants of the deposited copper are not known'
+- quantity: index and loss, 50 nm core, 12 nm oxide
+  definition: 3D time-domain simulation
+  unit: '[1, dB/um]'
+  basis: paper_sim
+  conditions: 1550 nm
+  locator: simulation section
+  compute_at: 50 nm core, 12 nm oxide, aluminium and copper
+  graded: false
+  limit: 5 %, comparison with a calculation
+missing:
+- input: core taper profile
+  assumption: rectangle with mid-height width
+  range: N/A; shown in micrographs
+- input: insulator thickness error
+  assumption: nominal
+  range: +/-1 nm (our assumption)
+- input: top insulator of the 7 nm oxide and hafnia samples
+  assumption: 7 nm, as the side walls
+  range: N/A; not stated
+main_run:
+- rectangular core of the listed mid-height width, 340 nm high; insulator of nominal thickness on the sides
+- top insulator 10 nm for the 12 nm oxide series, 7 nm for the two others
+- permittivities from the materials list (not the library values); silicon from the library at 1550 nm; oxide 1.44; hafnia 1.9
+- metal at least 200 nm thick around the core (preparer), oxide window at least 1 um
+identification: TE = electric field across the narrow core. Take the mode of largest real index whose field in the insulator and core is mostly horizontal; report
+  the next one.
+report_only:
+- narrowest core of each series
+- copper series
+- index
+- library permittivity of aluminium instead of the listed one
+- insulator +/-1 nm
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

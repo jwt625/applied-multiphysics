@@ -1,0 +1,51 @@
+# Blind run of Zhu 2019. Written before the first solve of the real case.
+schema: amp-repro/0
+id: zhu2019
+title: Heater over a silicon guide with an aluminum nitride block and air trenches, power for a half-wave phase shift
+citation: S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5
+doi: 10.1364/OFC.2019.M1C.5
+blind: DevLog/research/paper-pool/runs/blind/zhu2019-aln-block-heater.yaml
+model: sims/aln-block-heater.yaml
+study: mode
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [plain, block, trench, both]}
+targets:
+  - {id: plain, label: 'No block, no trench', unit: mW, params: {block: 0, trench: 0}, extract: &power {kind: mode, name: Ppi}, key: {target: 0, at: 'no block, no trench'}, limit: {rel: 0.2}, simple: &column 'lambda0*k_ox*(w_h + t_box + t_core + g_h)/(2*dndT_si*t_box)'}
+  - {id: block, label: 'Block, no trench', unit: mW, params: {block: 1, trench: 0}, extract: *power, key: {target: 0, at: 'block, no trench'}, limit: {rel: 0.2}, simple: *column}
+  - {id: trench, label: 'Trenches, no block', unit: mW, params: {block: 0, trench: 1}, extract: *power, key: {target: 0, at: 'no block, trench'}, limit: {rel: 0.2}, simple: *column}
+  - {id: both, label: Block and trenches, unit: mW, params: {block: 1, trench: 1}, extract: *power, key: {target: 0, at: 'block, trench'}, limit: {rel: 0.2}, simple: *column}
+  - {id: gain_plain, label: 'Power with block over power without, no trench', unit: '1', extract: {kind: combine, expr: 'b/a', targets: {a: plain, b: block}}}
+  - {id: gain_trench, label: 'Power with block over power without, with trenches', unit: '1', extract: {kind: combine, expr: 'b/a', targets: {a: trench, b: both}}}
+known:
+  - id: temperature below a heated strip in one uniform material (Fourier series)
+    unit: K
+    params: {block: 0, trench: 0, k_core: 1.38, k_heater: 1.38, k_air: 1.38, L_h: 1000, P_h: 1}
+    extract: {kind: expr, expr: 'b - T0', terms: {b: {kind: probe, field: T, point: [0, 0.11e-6]}, T0: {value: 300, unit: K}}}
+    exact: 0.17420077114823834
+    limit: {rel: 0.002}
+  - id: index change of a silicon guide with metal walls, 1 K warmer
+    unit: '1'
+    model: DevLog/research/paper-pool/runs/shared-thermal/metal-wall-guide-warm.yaml
+    mode: {rule: {kind: value, order: highest}}
+    extract: {kind: mode, name: dneff}
+    exact: 'sqrt((3.476 + 1.86e-4)^2 - (1.55[um]/(2*a))^2) - sqrt(3.476^2 - (1.55[um]/(2*a))^2)'
+    limit: {rel: 0.001}
+vary:
+  targets: [plain, block, trench, both, gain_plain, gain_trench]
+  level: 1
+  changes:
+    - {param: k_aln, values: [20, 50, 100, 200]}
+    - {param: g_b, values: [0, 0.15]}
+    - {id: 'block 1.0 um high, heater 1.11 um above the core', params: {g_h: 1.11}}
+    - {param: W, values: [50, 200]}
+    - {param: k_ox, values: [1.2]}
+    - {id: air layer 40 um thick, params: {t_air: 40}}
+    - {id: optical window smaller, params: {wx: 3, y_lo: 0.9, y_hi: 0.8}}
+simple_formula: 'Heat flows straight down through a column of oxide, as wide as the heater plus the oxide thickness between heater and wafer; the mode index changes like that of silicon; block and trenches have no effect.'
+assumptions:
+  - 'Wafer at 300 K at its top face; sides 50 um from the centre, insulated; 20 um of still air above the oxide, insulated on top.'
+  - 'Block 1 um wide with vertical walls from 0.11 um above the core up to the heater; heater 1.0 um above the core.'
+  - 'Trenches filled with air down to the wafer; the oxide surface is flat.'
+  - 'All conductivities, indices and slopes as printed; aluminum nitride 285 W/(m K), the value of a single crystal; no interface resistance.'
+  - 'The optical window ends below the heater, so the metal is not in the mode calculation.'
+  - 'Remembered before the first solve: no value of this paper.'

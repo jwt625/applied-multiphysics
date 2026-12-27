@@ -1,0 +1,10 @@
+2026-12-26T21:59:58Z
+Before opening any key file. Correction: run.ts recognises the first twisting mode of the cube (bar A11) in a degenerate pair; only that case was run again. first-result.json is unchanged.
+Graded values: finest mesh in results.json. Lengthwise II-1r: overtones 1 to 9 are identified; above 9 the sign-change count is ambiguous and nothing is predicted. precheck.json gives mesh-extrapolated values, reported only.
+setup.yaml sha256 72b97c5e8eb0d40a40e60453d0ff2edbfb01999e6008599bc7b12cf9e690e92f
+model.ts sha256 e89d9d1ca28bc869e7bfc322cec67769c0fe2388e9986e7e326a3e8b499ea1a6
+formulas.ts sha256 957d8e371509e7be4188cb9af6a24324a5d2d969cafc6dd00905f5f180ca5d8c
+run.ts sha256 22ff76421193bade124a39ac8baac33596df790f984f162e3055f69869cf978f
+precheck.ts sha256 9c795e9c4a0fbdc583a9cb46f0211d584b2a4e8283b258c1e5ca2757b97b2e9b
+results.json sha256 5502c335e09e61f42bedda8a4799143bd3c40dc35d153dc6666415d3849e68f3
+first-result.json sha256 18ba06bce4e1366ec8e919da46d388e3f85eb513aed1a78a16caaa3820582e66

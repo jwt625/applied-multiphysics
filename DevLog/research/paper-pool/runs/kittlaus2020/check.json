@@ -1,0 +1,43 @@
+{
+ "checked_at": "2026-12-26T14:51:40-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/kittlaus2020/setup.yaml": "84d6e3d27e5a7373dd2bf2cf8007bd42564fe488c3dda9e1515628c9df447ef1",
+  "DevLog/research/paper-pool/runs/blind/kittlaus2020-aln-soi-saw-transducer.yaml": "5eb1a4f95b02b5d18b39d49cbf0b98061204969b137e34a78c37f97f16b84efa",
+  "sims/aln-on-soi-surface-waves.yaml": "0cc5d54847a93038a9edf425a5ebf919bd04a2de0331f37d77b408006173bf65",
+  "DevLog/research/paper-pool/runs/kittlaus2020/hook.ts": "9a8f47aa3b2b04af2ddbc01236d817ae9d867c5c3dc1f208d83e0eaadfcf0a68",
+  "materials/aluminum.yaml": "5116e188f1ede319037c74b256941f66ccb769dcb5f8ea98feeaf3c2db3dac09",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "Rayleigh wave on a uniform isotropic half-space (all layers oxide, no fingers)",
+   "unit": "GHz",
+   "exact": 2.2792123147639383,
+   "simulated": 2.2792268743606114,
+   "error_pct": 0.0006387994913259476,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  },
+  {
+   "id": "thickness vibration of the aluminium nitride alone, full electrodes, upper one floating",
+   "unit": "GHz",
+   "exact": 9.462011312505755,
+   "simulated": 9.46204457746897,
+   "error_pct": 0.0003515633422379594,
+   "limit": {
+    "rel": 0.0005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

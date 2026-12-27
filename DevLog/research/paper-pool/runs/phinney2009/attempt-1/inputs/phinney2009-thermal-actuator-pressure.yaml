@@ -1,0 +1,175 @@
+id: phinney2009-thermal-actuator-pressure
+engine:
+  readiness: now
+  missing:
+  - now with constant conductivities and the legs as a heat source; temperature-dependent conductivity of silicon and gas is a gap
+  - rarefied gas (pressure jump at the walls) between 0.5 and 200 Torr is a gap
+  closest_sim: sims/hot-arm-actuator.yaml
+paper:
+  citation: L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521
+    (2009)
+  doi: 10.2172/976937
+  access: OSTI
+  licence: approved for public release; no licence stated
+  pdf: local; folder is named baker2009-thermal-microactuators, but the first author is Phinney
+  pages_read: all 39; 11, 12, 14 on page images
+physics:
+- steady heat conduction
+- electric currents
+couplings:
+- Joule heating
+dimension: 3D
+study: stationary
+geometry:
+- name: leg length (each side of the shuttle)
+  value: 300
+  unit: um
+  kind: designed
+  locator: p.12 Table 1 P123
+- name: leg section, flange and web width
+  value: 4.0 and 2.0
+  unit: um
+  kind: designed
+  locator: p.12 Table 1
+- name: layer thicknesses t1, t2, t3
+  value: 2.5, 2.0, 2.25
+  unit: um
+  kind: designed
+  locator: p.12 Table 1
+- name: gap to the substrate
+  value: 2.0
+  unit: um
+  kind: designed
+  locator: p.12 Table 1
+- name: leg offset at the shuttle
+  value: 3.5
+  unit: um
+  kind: designed
+  locator: p.12 Table 1
+- name: shuttle
+  value: 10 x 100, height t1 + t2 + t3
+  unit: um
+  kind: designed
+  locator: p.10; Table 1, p.12
+- name: number of legs
+  value: 2 on each side
+  unit: '1'
+  kind: designed
+  locator: p.10
+- name: layers on the substrate
+  value: polysilicon 0.300, nitride 0.800, oxide 0.630
+  unit: um
+  kind: designed
+  locator: p.10
+- name: leg section, order of the parts
+  value: t1 = 2.5 um flange on top, t2 = 2.0 um web, t3 = 2.25 um flange next to the gap, as drawn; the shuttle is solid over the full height
+  unit: '-'
+  kind: figure_read
+  locator: Fig. 1b, p.11
+materials:
+- part: legs and shuttle
+  material: doped polysilicon (SUMMiT V)
+  properties_given: N/A
+  properties_needed:
+  - k
+  in_repo: no; k from the 0.05 Torr case
+- part: gas
+  material: nitrogen
+  properties_given: N/A
+  properties_needed:
+  - k at 300 to 560 K
+  in_repo: no; air is a stand-in
+boundary_conditions:
+- where: legs (heat in the shuttle neglected, preparer)
+  type: total heat at 0.05 Torr, used to calibrate the conductivity
+  value: 8.245
+  unit: mW
+  source: paper
+  locator: p.22 Table 3
+- where: legs
+  type: 'calibration temperature at 0.05 Torr: length-averaged leg temperature'
+  value: 186
+  unit: degC
+  source: paper
+  locator: p.22 Table 3; the peak of this case, 287 degC, is a check and not a second calibration
+- where: legs (heat in the shuttle neglected, preparer)
+  type: 'at 630 Torr: heat adjusted until the mean leg temperature equals that of the 0.05 Torr case; this heat is the target, not an input'
+  value: N/A
+  unit: mW
+  source: paper
+  locator: p.22 Table 3; the test held the resistance constant
+- where: substrate
+  type: temperature
+  value: 300 (range 300 to 310)
+  unit: K
+  source: paper
+  locator: p.18
+fitted_by_authors:
+- a leg edge bias of 0.10 to 0.15 um per side in their own thermal model
+targets:
+- quantity: heat needed at 630 Torr for the same mean leg temperature
+  definition: total heat (voltage times current) at 630 Torr divided by the 0.05 Torr value, with the length-averaged leg temperature equal in both cases
+  unit: '1'
+  basis: derived
+  conditions: the test held the total resistance constant, not the temperature
+  locator: p.22 Table 3
+  compute_at: withheld
+  graded: true
+  limit: 20 %
+- quantity: peak temperature at 630 Torr
+  definition: highest temperature along a leg
+  unit: degC
+  basis: measured
+  conditions: same total resistance as in the 0.05 Torr case
+  locator: p.22 Table 3
+  compute_at: withheld
+  graded: true
+  limit: 20 K
+- quantity: position of the peak at 630 Torr
+  definition: distance from the anchor along the leg to the highest temperature; the leg ends at the shuttle at 300 um
+  unit: um
+  basis: measured
+  conditions: N/A
+  locator: p.22 Table 3
+  compute_at: withheld
+  graded: true
+  limit: 25 um
+missing:
+- input: polysilicon conductivity
+  assumption: one constant fitted at 0.05 Torr
+  range: 'N/A: result of the calibration'
+- input: gas conductivity against temperature
+  assumption: one value at the mean gas temperature
+  range: nitrogen has no entry; use air of materials/air.yaml (table 200 to 650 K, 0.10 MPa) as stand-in, labelled as such
+- input: true gap and leg widths
+  assumption: nominal with 0.1 um edge bias
+  range: gap tolerance not stated
+- input: distance between the two legs of one side
+  assumption: about 80 um, scaled on the 300 um legs of Fig. 2, p.11
+  range: 80 to 86 um (reading)
+- input: small side plates on the shuttle
+  assumption: left out
+  range: drawn in Fig. 2, p.11, size not given
+- input: layers on the substrate
+  assumption: 'left out: the 2.0 um gap ends on the surface held at 300 K'
+  range: solid layers of the geometry list, 1.73 um in all
+main_run:
+- 'step 1: no gas, 8.245 mW uniform per volume in the legs, shuttle unheated (preparer); find the one constant k of the polysilicon that gives a length-averaged leg
+  temperature of 186 degC'
+- 'step 2: same k, gas as a conducting solid, change the heat until the average is 186 degC again'
+- 'gas conductivity: one value at the mean of 186 degC and the substrate temperature'
+- leg section flange 4.0, web 2.0, flange 4.0 um less 0.1 um per side; gap 2.0 um; leg distance 80 um
+- gas above and beside the legs to at least 50 um (preparer), outer faces insulated; substrate surface at 300 K
+- anchor at the substrate temperature; symmetry planes through the shuttle where the four legs allow it
+identification: 'N/A: stationary.'
+report_only:
+- temperature profile along the leg in both cases
+- gas conductivity at 300 K and at the peak temperature as bounds
+- leg distance 86 um
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

@@ -1,0 +1,59 @@
+# Blind run of Spinner and Valore 1958. The shear modulus was fitted to the first resonance of the square bar by CALIBRATION-RULE.md
+# (calibration.json) before this file was written; no other resonance had been solved then. One eighth of each bar.
+schema: amp-repro/0
+id: spinner1958
+title: Twelve steel bars from square to flat, first and second torsional resonance
+citation: S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958)
+doi: 10.6028/jres.060.047
+blind: DevLog/research/paper-pool/runs/blind/spinner1958-torsion-bars.yaml
+model: sims/steel-bar-rectangular.yaml
+params: {L: 15.202, E: 211.2933, nu: 0.285, rho: 7814}
+mesh: {levels: [1, 0.5, 0.3333333333333333], limit_pct: 0.03}
+targets:
+  - {id: t1_1, label: 'First torsional resonance, width/depth 1 (used for the fit)', unit: Hz, study: twist_odd, params: {w: 3.15, d: 3.15, cells: 2}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}}
+  - {id: t2_1, label: 'Second torsional resonance, width/depth 1', unit: Hz, study: twist_even, params: {w: 3.15, d: 3.15, cells: 2}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 1}, limit: {rel: 0.002}, simple: 19594}
+  - {id: t1_1p237, label: 'First torsional resonance, width/depth 1.237', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/1.237', cells: 2}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 1.237}, limit: {rel: 0.0015}, simple: 9587}
+  - {id: t2_1p237, label: 'Second torsional resonance, width/depth 1.237', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/1.237', cells: 2}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 1.237}, limit: {rel: 0.002}, simple: 19174.1}
+  - {id: t1_1p65, label: 'First torsional resonance, width/depth 1.65', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/1.65', cells: 2}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 1.65}, limit: {rel: 0.0015}, simple: 8722.9}
+  - {id: t2_1p65, label: 'Second torsional resonance, width/depth 1.65', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/1.65', cells: 2}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 1.65}, limit: {rel: 0.002}, simple: 17445.9}
+  - {id: t1_1p98, label: 'First torsional resonance, width/depth 1.98', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/1.98', cells: 1.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 1.98}, limit: {rel: 0.0015}, simple: 7948.5}
+  - {id: t2_1p98, label: 'Second torsional resonance, width/depth 1.98', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/1.98', cells: 1.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 1.98}, limit: {rel: 0.002}, simple: 15897}
+  - {id: t1_2p198, label: 'First torsional resonance, width/depth 2.198', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/2.198', cells: 1.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 2.198}, limit: {rel: 0.0015}, simple: 7464.7}
+  - {id: t2_2p198, label: 'Second torsional resonance, width/depth 2.198', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/2.198', cells: 1.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 2.198}, limit: {rel: 0.002}, simple: 14929.3}
+  - {id: t1_2p473, label: 'First torsional resonance, width/depth 2.473', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/2.473', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 2.473}, limit: {rel: 0.0015}, simple: 6905}
+  - {id: t2_2p473, label: 'Second torsional resonance, width/depth 2.473', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/2.473', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 2.473}, limit: {rel: 0.002}, simple: 13810}
+  - {id: t1_2p827, label: 'First torsional resonance, width/depth 2.827', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/2.827', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 2.827}, limit: {rel: 0.0015}, simple: 6272}
+  - {id: t2_2p827, label: 'Second torsional resonance, width/depth 2.827', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/2.827', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 2.827}, limit: {rel: 0.002}, simple: 12544.1}
+  - {id: t1_3p298, label: 'First torsional resonance, width/depth 3.298', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/3.298', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 3.298}, limit: {rel: 0.0035}, simple: 5567.9}
+  - {id: t2_3p298, label: 'Second torsional resonance, width/depth 3.298', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/3.298', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 3.298}, limit: {rel: 0.004}, simple: 11135.8}
+  - {id: t1_3p957, label: 'First torsional resonance, width/depth 3.957', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/3.957', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 3.957}, limit: {rel: 0.0035}, simple: 4793}
+  - {id: t2_3p957, label: 'Second torsional resonance, width/depth 3.957', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/3.957', cells: 1}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 3.957}, limit: {rel: 0.004}, simple: 9586}
+  - {id: t1_4p938, label: 'First torsional resonance, width/depth 4.938', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/4.938', cells: 0.8}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 4.938}, limit: {rel: 0.0035}, simple: 3955.1}
+  - {id: t2_4p938, label: 'Second torsional resonance, width/depth 4.938', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/4.938', cells: 0.8}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 4.938}, limit: {rel: 0.004}, simple: 7910.3}
+  - {id: t1_6p586, label: 'First torsional resonance, width/depth 6.586', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/6.586', cells: 0.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 6.586}, limit: {rel: 0.0035}, simple: 3045.6}
+  - {id: t2_6p586, label: 'Second torsional resonance, width/depth 6.586', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/6.586', cells: 0.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 6.586}, limit: {rel: 0.004}, simple: 6091.3}
+  - {id: t1_9p908, label: 'First torsional resonance, width/depth 9.908', unit: Hz, study: twist_odd, params: {w: 3.143, d: '3.143[cm]/9.908', cells: 0.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*sin(pi*z/L)', y: 'x*sin(pi*z/L)'}}}, extract: {kind: mode}, key: {target: 0, at: 9.908}, limit: {rel: 0.0035}, simple: 2073.2}
+  - {id: t2_9p908, label: 'Second torsional resonance, width/depth 9.908', unit: Hz, study: twist_even, params: {w: 3.143, d: '3.143[cm]/9.908', cells: 0.5}, mode: {rule: {kind: pattern, pattern: {x: '-y*cos(2*pi*z/L)', y: 'x*cos(2*pi*z/L)'}}}, extract: {kind: mode}, key: {target: 1, at: 9.908}, limit: {rel: 0.004}, simple: 4146.3}
+known:
+  - id: square bar, shear vibration of the section with free faces (Lame), two half waves per edge
+    unit: Hz
+    study: twist_even
+    params: {L: 3.15, w: 3.15, d: 3.15, cells: 2}
+    level: 0.1666666666666667
+    set: {studies.twist_even.settings.shift: 'sqrt(2)*sqrt(E/(2*(1 + nu))/rho)/w'}
+    mode: {rule: {kind: pattern, pattern: {x: 'cos(2*pi*x/w)*sin(2*pi*y/w)', y: '-sin(2*pi*x/w)*cos(2*pi*y/w)'}}}
+    extract: {kind: mode}
+    exact: sqrt(2)*sqrt(E/(2*(1 + nu))/rho)/w
+    limit: {rel: 0.0001}
+vary:
+  targets: [t1_1, t2_1, t1_1p237, t2_1p237, t1_1p65, t2_1p65, t1_1p98, t2_1p98, t1_2p198, t2_2p198, t1_2p473, t2_2p473, t1_2p827, t2_2p827, t1_3p298, t2_3p298, t1_3p957, t2_3p957, t1_4p938, t2_4p938, t1_6p586, t2_6p586, t1_9p908, t2_9p908]
+  level: 0.5
+  changes:
+    - {id: Poisson ratio 0.27 with its own fit, params: {nu: 0.27, E: 208.8277}}
+    - {id: Poisson ratio 0.29 with its own fit, params: {nu: 0.29, E: 212.1152}}
+simple_formula: Saint-Venant torsion, f_n = n/(2L) sqrt(G/rho) sqrt(K/Ip) with the series for a rectangle (simple.py), and its own fit of G to the square bar; no warping inertia and no end effect.
+assumptions:
+  - 'shear modulus 82.215 GPa from the first resonance of the square bar (9797 Hz), one value for all bars; Poisson ratio 0.285'
+  - depth is 3.143 cm divided by the listed ratio; the rounding of the ratio and the 0.001 cm uncertainty enter flat bars directly, since their frequency goes nearly with the depth
+  - uniform isotropic steel, sharp edges, no air or supports
+  - no published value of this paper was remembered by the runner

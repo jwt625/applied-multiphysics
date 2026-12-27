@@ -1,0 +1,28 @@
+{
+ "written_before_first_run": "2026-12-26",
+ "main_constants": {
+  "rule": "sourced values in materials/ where they exist, blind-file values elsewhere",
+  "Si": "materials/silicon.yaml C (Hall 1967) and rho; layer normal assumed [100] (cut not stated)",
+  "SiO2": "materials/sio2-thermal-oxide.yaml E 73 GPa, nu 0.16; rho 2200 kg/m3 from materials/fused-silica.yaml (N/A for the film)",
+  "Al": "materials/aluminum.yaml rho, E 68.9 GPa, nu 0.300",
+  "Mo": "blind file: rho 10200, v 6636 m/s (no Mo file in materials/)",
+  "AlN": "blind file: rho 3300, v 11050 m/s stiffened, kt2 6.5 %, e33 1.55 C/m2; C33E and eps33 derived (materials/aln.yaml has optical data only)",
+  "placeholders": "Mo C12, C44 and AlN C11, C12, C13, C44, e15, e31, eps perpendicular: invented fillers, required by the engine input, cannot enter a mode with zero lateral displacement; checked by changing them"
+ },
+ "labelled_variant": "all five layers with the velocities and densities of the blind-file table (authors' model table), nominal thicknesses",
+ "electrical_condition": "parallel resonances: Mo grounded, Al one floating equipotential with zero net charge; series (both at zero volt) as a variant",
+ "mode_counting": "mode number = number of sign changes of the thickness displacement along the left side; list must be contiguous; the solver's inertia count must pass in every search window and the windows must overlap over 1 to 5 GHz; the count must equal that of the phase formula",
+ "metrics": {
+  "band": "modes with 1.0 GHz <= f <= 5.0 GHz",
+  "mean_spacing": "(f_last - f_first) / (number of modes - 1)",
+  "local_spacing": "f(n+1) - f(n), placed at the midpoint frequency",
+  "maxima": "discrete local maxima of the local spacing, vertex of the parabola through three points",
+  "range": "maximum and minimum of the local spacing between the last two consecutive maxima below 3.5 GHz, end points included",
+  "deviation": "f(n) - (f_ref + (n - n_ref) mean), f_ref the mode nearest 3.0 GHz; linear interpolation between modes at 1.2, 3.0, 4.9 GHz"
+ },
+ "sensitivity_ranges": {
+  "from_blind_file": "oxide velocity +/- 2 %; kt2 5.5 %; AlN constant-field C33 403 GPa; nitride waveguide present: NOT run, materials/si3n4-lpcvd.yaml has N/A for rho, E, nu",
+  "assumed_here": "Si thickness +/- 5 um; SiO2, AlN thickness +/- 5 %; Al, Mo thickness +/- 10 %"
+ },
+ "not_graded": "S11 dip depth and its envelope period"
+}

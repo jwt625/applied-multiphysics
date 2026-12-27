@@ -1,0 +1,61 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T14:35:20-08:00",
+ "setup": "DevLog/research/paper-pool/runs/wei2023/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/wei2023/setup.yaml": "a12fa1a2637b0bc7b4ed70fb2a0dc5252012b864b68a4ea6a114095654034e57",
+  "DevLog/research/paper-pool/runs/blind/wei2023-hot-spot-chip-conduction.yaml": "aece547b69eda322184ac0ae0b49dfd9824ec1c13d033713e9e9bea64cd8de94",
+  "sims/chip-hot-spots-jet-cooled.yaml": "f41c4c1ab4f00be47cba99bcdc3f662e1a76e05107c22265ebe06460d0764050"
+ },
+ "limits": {
+  "spot1": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false
+  },
+  "spot2": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false
+  },
+  "spot3": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false
+  },
+  "spot4": {
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false
+  }
+ },
+ "limits_sha256": "f890d8410738df4b96f44373446f556b118d887d7137258a02682d63d4ca5bf2",
+ "mesh_limit_pct": 0.5,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "heat flux with a cosine pattern of 2 mm period on the whole front face",
+   "unit": "K",
+   "exact": 1.8040854365766825,
+   "simulated": 1.8041528863412282,
+   "error_pct": 0.0037387234095520583,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

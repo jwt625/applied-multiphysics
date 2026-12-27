@@ -1,0 +1,38 @@
+# Written and hashed before the first run (2026-12-26). run.ts reads the numbers under baseline and sensitivity.
+model_choice:
+  chosen: 3D quarter model of the square plate
+  why: >-
+    Free square plate with equal film strain in x and y bends to a near-spherical cap. Plane strain forbids the second
+    curvature: its curvature is about (1 + nu_glass) = 1.22 times the biaxial one. Generalised plane strain with only
+    a uniform out-of-plane strain still forbids it. 3D gives the height range directly.
+  conversion_if_2d: >-
+    Spherical cap: height range over the full panel = kappa L^2 / 4 (centre to corner), twice the centre-to-edge-middle
+    value kappa L^2 / 8. A plane-strain section gives about 1.22 kappa L^2 / 8 = 0.61 of the panel range.
+height_range: maximum minus minimum of u_z over the glass bottom surface (centre to corner by symmetry)
+sequence: >-
+  Linear superposition over temperature steps. The structure present in each step is run alone; its response to that
+  step is added to the sum: D1 at 180 C, cool to 66.5 C, add C1, heat to 180 C, add D2, and so on, last step to 25 C.
+  For linear elasticity and small deflection this equals layer birth with a stress-free new layer.
+leaves_out: [copper yield and hardening, dielectric relaxation and cure shrinkage, large-deflection stiffening, gravity and support, bare-glass bow, copper pattern, Ti/Cu seed layer]
+baseline: {T_d_C: 180, T_c_C: 66.5, T_room_C: 25, coverage: 1.0, a_glass_ppm: 3.8, a_abf_low_ppm: 20, a_abf_high_ppm: 49, T_break_C: 150, a_cu_ppm: 17.1, cu_yield_MPa: 172.38}
+state_compared: n dielectric and n-1 copper layers, at room temperature after the cure of dielectric n
+known_bias_before_running:
+  - copper elastic holds 96 MPa at 25 C; after yielding in compression at 180 C it would cool to at most about 172 MPa tension. Elastic copper therefore predicts too LITTLE warpage for n = 2 to 5; no effect at n = 1.
+  - small-deflection theory predicts too MUCH warpage; expected few percent at n = 5 (closed-form estimate reported beside the result, not used for the verdict).
+  - dielectric stress-free at 180 C with no relaxation above 150 C, and full copper sheets, both push the prediction HIGH.
+verdict_uses: engine result at baseline, finest converged mesh; limits taken from the key file unchanged
+mesh_hmax_mm: [10, 5, 2.5]
+sensitivity:
+  - {id: dielectric 12 um, t_d: 12}
+  - {id: dielectric 9 um, t_d: 9}
+  - {id: copper 6 um, t_c: 6}
+  - {id: copper 5 um, t_c: 5}
+  - {id: dielectric 9 um and copper 5 um, t_d: 9, t_c: 5}
+  - {id: copper coverage 0.8, coverage: 0.8}
+  - {id: copper coverage 0.6, coverage: 0.6}
+  - {id: dielectric stress-free 165 C, T_d_C: 165}
+  - {id: dielectric stress-free 150 C, T_d_C: 150}
+  - {id: copper stress 172 MPa at room temperature, cu_stress_MPa: 172.38}
+  - {id: room 20 C, T_room_C: 20}
+  - {id: room 27 C, T_room_C: 27}
+coverage_rule: copper modulus multiplied by the coverage, same expansion; gaps carry no load (dielectric filling the gaps is ignored)

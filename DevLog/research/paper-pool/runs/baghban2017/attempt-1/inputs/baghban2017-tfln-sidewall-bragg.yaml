@@ -1,0 +1,201 @@
+id: baghban2017-tfln-sidewall-bragg
+paper:
+  citation: M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Bragg gratings in thin-film LiNbO3 waveguides, Opt. Express 25(26), 32323
+    (2017)
+  doi: 10.1364/OE.25.032323
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 1-10 (text); page images p.32325, p.32329-32330
+engine:
+  readiness: now
+  missing:
+  - transfer matrix outside the engine
+  closest_sim: sims/tfln-rib-air.yaml
+physics:
+- electromagnetic waves (mode analysis, anisotropic)
+- transfer matrix outside the engine
+couplings: []
+dimension: 2D
+study: parametric (wavelength, corrugation, shape, length)
+geometry:
+- name: LN film thickness
+  value: 300
+  unit: nm
+  kind: designed
+  locator: Section 2.1, p.32325
+- name: etch depth
+  value: 270
+  unit: nm
+  kind: designed
+  locator: Section 2.1, p.32325
+- name: buried oxide thickness
+  value: 2
+  unit: um
+  kind: designed
+  locator: Section 2.1, p.32325
+- name: sidewall angle
+  value: 45
+  unit: deg
+  kind: measured
+  locator: Section 2.1, p.32326
+- name: grating period
+  value: 505
+  unit: nm
+  kind: designed
+  locator: Section 2.2
+- name: grating length
+  value:
+  - 252.5
+  - 505
+  unit: um
+  kind: designed
+  locator: Fig. 5 and Fig. 6 captions, p.32329-32330
+- name: mean top width w0 (rectangular, sinusoidal)
+  value:
+  - 700
+  - 760
+  unit: nm
+  kind: designed
+  locator: Section 2.2
+- name: corrugation dw
+  value:
+  - 50
+  - 75
+  - 100
+  - 125
+  unit: nm
+  kind: designed
+  locator: Fig. 5, p.32329; local top width w = w0 + dw f(x), f = +1 or -1 for half a period each (rectangular) or a sine; f swings by dw to each side
+materials:
+- part: waveguide
+  material: congruent LiNbO3, Y-cut, propagation along X, TE field along Z
+  properties_given: {}
+  properties_needed:
+  - n_o
+  - n_e
+  in_repo: true
+- part: lower cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+- part: upper cladding
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: both grating ends
+  type: fundamental TE mode in and out
+  value: 1
+  unit: W/m
+  source: paper
+  locator: Section 3 (TE operation)
+- where: window edges
+  type: conducting walls or PML
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: numerical truncation
+fitted_by_authors:
+- none
+missing:
+- input: whether w0 is the top or mid-height width
+  assumption: 'top width: the mask that defines the pattern sits on the top surface. Fixed before any run; do not select the width definition from the results'
+  range: mid-height, as a sensitivity run
+- input: film and etch thickness
+  assumption: nominal
+  range: +/-10 nm
+- input: waveguide loss inside the grating
+  assumption: 'none: the plotted spectra are already corrected for propagation loss (p.32328)'
+  range: N/A
+targets:
+- quantity: 3 dB stop-band width, rectangular
+  definition: full width of the transmission dip at 3 dB below the level outside the band, rows [corrugation, width]
+  unit: nm, nm
+  basis: measured
+  conditions: L = 252.5 um, w0 = 700 nm
+  locator: p.32329 text, Fig. 5(c)
+  compute_at:
+  - 50
+  - 125
+  graded: true
+  limit: 20 %
+- quantity: 3 dB stop-band width, sinusoidal
+  definition: as above; rows [L in um, corrugation in nm, width in nm]
+  unit: um, nm, nm
+  basis: measured
+  conditions: w0 = 760 nm
+  locator: Fig. 6, p.32330
+  compute_at:
+  - - 252.5
+    - 50
+  - - 252.5
+    - 75
+  - - 252.5
+    - 100
+  - - 252.5
+    - 125
+  - - 505
+    - 50
+  - - 505
+    - 75
+  - - 505
+    - 100
+  - - 505
+    - 125
+  graded: true
+  limit: 25 %
+- quantity: extinction, sinusoidal, 252.5 um
+  definition: depth of the transmission dip below the level outside the band, rows [corrugation, depth]
+  unit: nm, dB
+  basis: measured
+  conditions: w0 = 760 nm
+  locator: Fig. 6, p.32330
+  compute_at:
+  - 50
+  - 75
+  - 100
+  - 125
+  graded: true
+  limit: 3 dB
+- quantity: centre wavelength at 50 nm corrugation
+  definition: middle of the 3 dB band
+  unit: nm
+  basis: measured
+  conditions: L = 252.5 um
+  locator: Fig. 5(c,d), p.32329
+  compute_at:
+    rectangular: withheld
+    sinusoidal: withheld
+  graded: true
+  limit: 20 nm
+- quantity: difference of the two centre wavelengths
+  definition: sinusoidal (760 nm) minus rectangular (700 nm), 50 nm corrugation
+  unit: nm
+  basis: measured
+  conditions: as above
+  locator: Fig. 5(c,d), p.32329
+  compute_at: withheld
+  graded: true
+  limit: 6 nm
+main_run:
+- 'section: 300 nm film, 270 nm etch, 45 deg walls (bottom of the rib 270 nm wider on each side than the top), 30 nm film left, oxide 2 um below, air above'
+- TE field along the crystal axis Z (extraordinary index); vertical along Y and propagation along X (ordinary index)
+- effective index of the fundamental TE mode on a grid of top widths from 550 to 900 nm and wavelengths from 1350 to 1750 nm (preparer); interpolate
+- 'transfer matrix over the whole grating: at least 20 slices per period, index n(w(x), wavelength), Fresnel steps between slices; period 505 nm, L = 252.5 or 505
+  um'
+- 'known answer first: uniform index steps against coupled-mode theory'
+identification: Widest transmission dip of the first Bragg order in the scan 1350 to 1750 nm.
+report_only:
+- centre wavelength for the other corrugations
+- result with the mid-height width
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

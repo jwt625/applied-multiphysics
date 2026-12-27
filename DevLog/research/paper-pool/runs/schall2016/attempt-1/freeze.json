@@ -1,0 +1,83 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:13:09-08:00",
+ "setup": "DevLog/research/paper-pool/runs/schall2016/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/schall2016/setup.yaml": "82f6c9a94c5a1377ddef1f6ce575020cb86dc1fcfc180f1a712f22626852d7d2",
+  "DevLog/research/paper-pool/runs/blind/schall2016-graphene-heater-ring.yaml": "ca061b8414ccea40e0674eca480663ab6ed0468cf5855d12562a7d6d89db9fb9",
+  "sims/graphene-heater-ring.yaml": "bcc8cb749761bdfbe13b3f9a8b889d503e585e83dbd410ab3747cc7f6aba2efc",
+  "sims/graphene-heater-ring-mode.yaml": "a247cea01ba76f9b33bcd4e46c174aeaa49a3b7d164aae835c81beab2716d011",
+  "DevLog/research/paper-pool/runs/schall2016/heater-follows-rib.yaml": "c4f2a0ad88cefd0fa3cc398498c2141ff4c9ed61d03ee5a31a032d69f115328c",
+  "DevLog/research/paper-pool/runs/schall2016/hook.ts": "57277f10e4a035caf382e5c9c22ebe70bf4fafd1755f064add380895f4619fbe",
+  "DevLog/research/paper-pool/runs/shared-heat/step-response.ts": "cee683e99975084bb897d4e1fa832a0a86563188affd5de3227ea3fe33e10ba6",
+  "materials/silicon.yaml": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+  "materials/sio2-thermal-oxide.yaml": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976"
+ },
+ "limits": {
+  "shift": {
+   "limit": {
+    "rel": 0.25
+   },
+   "gated": true
+  },
+  "rise": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": true
+  },
+  "fall": {
+   "limit": {
+    "rel": 0.4
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "6e4d2bd8bc532242b8e2c11eb02ee2a0bc3a9e857dd7fa608b302c4a5280470d",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "rise of one layer heated from above, 2.46 um thick, ring at 2.00 to 2.22 um (Fourier series)",
+   "unit": "us",
+   "exact": 6.461987418,
+   "simulated": 6.46188539856139,
+   "error_pct": -0.001578762569631742,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "core_rise of three layers with different conductivity",
+   "unit": "K",
+   "exact": 14.500186055620837,
+   "simulated": 14.500186054531374,
+   "error_pct": -7.513434319150747e-9,
+   "limit": {
+    "rel": 0.000001
+   },
+   "pass": true
+  },
+  {
+   "id": "index change when all indices grow by the same share equals the group index",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9999900083609843,
+   "error_pct": -0.0009991639015716203,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

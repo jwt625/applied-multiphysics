@@ -1,0 +1,115 @@
+id: arreolalucas2016-plate-in-plane
+paper:
+  cache_id: arreolalucas2016-plane-vibrations
+  citation: 'A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate: plane wave expansion modelling and
+    experiment, J. Sound Vib., arXiv:1602.06224'
+  doi: 10.1016/j.jsv.2014.12.043
+  access: open (arXiv)
+  licence: N/A; no open licence stated on the copy read
+  pdf: local copy only, not redistributed
+  pages_read: all; pages 6 to 17 as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+physics:
+- linear elasticity
+couplings: []
+dimension: 2D plane stress
+study: eigenfrequency
+geometry_paragraph: One flat rectangular aluminium plate of uniform thickness, with nothing bonded to it and all edges free. Coils and magnets close to the corners
+  of a long side, without contact, drive and sense motion in the plane of the plate. The quantity is the frequency of each in-plane mode, counted from the lowest.
+geometry:
+- name: length
+  value: 1474
+  unit: mm
+  kind: measured
+  locator: section 4, pp.10-11
+- name: width
+  value: 355
+  unit: mm
+  kind: measured
+  locator: section 4, pp.10-11
+- name: thickness
+  value: 6.35
+  unit: mm
+  kind: measured
+  locator: section 4, pp.10-11
+materials:
+- part: plate
+  material: aluminium
+  properties_given:
+    density: 2708 kg/m3, measured
+  properties_needed:
+  - E
+  - nu
+  in_repo: aluminium, for a first guess
+boundary_conditions:
+- where: all edges
+  type: free
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: section 4, pp.10-11
+calibration_input:
+  what: measured frequencies of the six lowest in-plane modes, in order; inputs, not targets
+  value:
+  - 731
+  - 1632
+  - 1740
+  - 2634
+  - 3445
+  - 3580
+  unit: Hz
+  locator: Table 3, p.13
+main_run:
+- 2D plane stress, whole plate or quarter plates with all four symmetry combinations; all edges free
+- 'one pair E and nu for the whole run: least sum of squares of the relative frequency errors of the six calibration modes, nu searched from 0.25 to 0.49, the physical range (widened by the coordinator 2026-12-26 before any run; second
+  reader). Freeze this rule, find the pair, then solve the higher modes once. If the best nu lies at an end of the range, keep that end and say so'
+- density 2708 kg/m3
+identification: count all modes above 0 Hz in rising order; when two modes lie within 0.5 % of each other, say so
+report_only:
+- E and nu found, with the misfit of the six modes
+- mode 95
+- size of the plate changed by 0.5 mm in each direction
+missing:
+- input: E and nu
+  assumption: calibrated on the six lowest modes
+  range: N/A
+- input: plate size tolerance
+  assumption: none
+  range: 0.5 mm (ours)
+targets:
+- quantity: in-plane mode frequencies
+  definition: mode number in order of rising frequency, rigid motions not counted; the six lowest modes are the calibration input and are not listed
+  unit: '[mode, Hz]'
+  basis: measured
+  conditions: temperature not stated
+  locator: Table 3, p.13
+  compute_at:
+  - 7
+  - 8
+  - 9
+  - 10
+  - 12
+  - 15
+  - 18
+  - 25
+  - 30
+  limit: 2 %
+- quantity: in-plane mode frequency, high mode
+  definition: mode number in order of rising frequency, rigid motions not counted; the six lowest modes are the calibration input and are not listed
+  unit: '[mode, Hz]'
+  basis: measured
+  conditions: temperature not stated
+  locator: Table 3, p.13
+  compute_at:
+  - 95
+  limit: report only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fourth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26
+  15:59 PST; wording changed there, no limit and no graded value changed

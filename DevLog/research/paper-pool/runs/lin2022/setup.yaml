@@ -1,0 +1,69 @@
+# Blind run of Lin 2022. Written before the first solve of the real case.
+schema: amp-repro/0
+id: lin2022
+title: Three waveguide passes under one heater, power for a half-wave phase shift
+citation: D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022)
+doi: 10.1109/JPHOT.2022.3166167
+blind: DevLog/research/paper-pool/runs/blind/lin2022-spiral-and-straight-switch.yaml
+model: sims/silicon-spiral-heater-switch.yaml
+study: heat
+mode: {rule: {kind: value, order: highest}, where: [{scalar: teFraction, min: 0.5}]}
+mesh: {levels: [2, 1, 0.5], limit_pct: 0.5, converge: [P_spiral, P_straight, ratio]}
+targets:
+  # temperature rise times guide length, summed over the three passes, at 10 mW
+  - {id: heat_spiral, label: 'Sum of temperature rise times length over the three passes, 10 mW', unit: K*um, extract: &sum {kind: expr, expr: 'La*(a - T0) + Lb*(b - T0) + Lc*(c - T0)', terms: {a: {kind: probe, field: T, point: [-4.0e-6, 0.11e-6]}, b: {kind: probe, field: T, point: [0, 0.11e-6]}, c: {kind: probe, field: T, point: [4.0e-6, 0.11e-6]}, T0: {value: 293.15, unit: K}, La: {value: 150.72, unit: um}, Lb: {value: 175.84, unit: um}, Lc: {value: 200.96, unit: um}}}}
+  - {id: rise_middle, label: 'Temperature rise of the middle pass per mW', unit: K, extract: {kind: expr, expr: '(b - T0)/10', terms: {b: {kind: probe, field: T, point: [0, 0.11e-6]}, T0: {value: 293.15, unit: K}}}}
+  - {id: rise_outer, label: 'Temperature rise of an outer pass per mW', unit: K, extract: {kind: expr, expr: '(c - T0)/10', terms: {c: {kind: probe, field: T, point: [4.0e-6, 0.11e-6]}, T0: {value: 293.15, unit: K}}}}
+  - {id: heat_straight, label: 'Temperature rise times length of the single guide, 10 mW', unit: K*um, params: &single {w_h: 2, x_film: 2.2, k_side: k_film, L_h: 200}, extract: {kind: expr, expr: 'L*(b - T0)', terms: {b: {kind: probe, field: T, point: [0, 0.11e-6]}, T0: {value: 293.15, unit: K}, L: {value: 200, unit: um}}}}
+  - {id: rise_single, label: 'Temperature rise of the single guide per mW', unit: K, params: *single, extract: {kind: expr, expr: '(b - T0)/10', terms: {b: {kind: probe, field: T, point: [0, 0.11e-6]}, T0: {value: 293.15, unit: K}}}}
+  - {id: slope, label: 'Change of the mode index for a whole section 1 K warmer', unit: '1', study: mode, params: {T_sink: 294.15, P_h: 1.0e-9}, extract: {kind: mode, name: dneff}}
+  - {id: neff, label: 'Mode index', unit: '1', study: mode, params: {T_sink: 294.15, P_h: 1.0e-9}, extract: {kind: mode}}
+  - {id: P_spiral, label: 'Switching power, three passes', unit: mW, key: {target: 0}, limit: {rel: 0.25}, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h)', targets: {s: slope, h: heat_spiral}}, simple: 'lambda0*L_h*k_ox*(w_h + t_box + t_wg + g_h)/(2*dndT_si*3*175.84[um]*t_box)'}
+  - {id: P_straight, label: 'Switching power, single guide', unit: mW, params: *single, key: {target: 1}, limit: {rel: 0.2}, extract: {kind: combine, expr: '1.55[um]*10[mW]*1[K]/(2*s*h)', targets: {s: slope, h: heat_straight}}, simple: 'lambda0*k_ox*(w_h + t_box + t_wg + g_h)/(2*dndT_si*t_box)'}
+  - {id: ratio, label: 'Power of the three passes over power of the single guide', unit: '1', key: {target: 2}, limit: {rel: 0.2}, extract: {kind: combine, expr: 'b/a', targets: {a: heat_spiral, b: heat_straight}}, simple: '(10[um] + t_box + t_wg + g_h)/(2[um] + t_box + t_wg + g_h)/3'}
+  - {id: P_coupled, label: 'Single guide, optical mode solved in the computed temperature field', unit: mW, study: mode, params: *single, set: {physics.ewg.select: ['dom:win&boxl', 'dom:win&guide_m', 'dom:win&side_ox', 'dom:win&clad_m', 'dom:win&clad_l', 'dom:win&clad_r']}, extract: {kind: mode, name: Ppi}}
+known:
+  - id: temperature below a strip in one uniform material (Fourier series)
+    unit: K
+    params: {w_h: 2, x_film: 2.2, L_h: 200, P_h: 0.2, k_si: 1.38}
+    extract: {kind: expr, expr: 'b - T0', terms: {b: {kind: probe, field: T, point: [0, 0.11e-6]}, T0: {value: 293.15, unit: K}}}
+    exact: 1.2222471974679865
+    limit: {rel: 0.002}
+  - id: index change of a silicon guide with metal walls, 1 K warmer
+    unit: '1'
+    study: mode
+    model: &metal
+      schema: amp-spec/0
+      id: metal-wall-guide-warm
+      title: Silicon between metal walls, 1 K warmer
+      params: {a: {value: 0.6, unit: um}, b: {value: 0.2, unit: um}}
+      geometry: {dim: 2, features: [{id: core, type: rect, settings: {size: [a, b], center: [0 um, 0 um]}}]}
+      materials: [{id: Si, override: {n: 3.476, dndT: {value: 1.86e-4, unit: 1/K}, k: {value: 148, unit: W/(m*K)}}, select: ['dom:core']}]
+      physics:
+        - {id: ht, type: heat, select: ['dom:core'], bcs: [{id: t, type: temperature, select: ['bnd:core.bottom'], settings: {T: 294.15 K}}]}
+        - {id: ewg, type: em-modes, select: ['dom:core'], settings: {order: 2}, bcs: [{id: walls, type: pec, select: ['bnd:core.left', 'bnd:core.right', 'bnd:core.top', 'bnd:core.bottom']}]}
+      couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: 293.15 K}}]
+      mesh: {size: {hmax: 0.05 um}}
+      studies: [{id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: 1.55 um, nModes: 1}}]
+    mode: {rule: {kind: value, order: highest}}
+    extract: {kind: mode, name: dneff}
+    exact: 'sqrt((3.476 + 1.86e-4)^2 - (1.55[um]/(2*a))^2) - sqrt(3.476^2 - (1.55[um]/(2*a))^2)'
+    limit: {rel: 0.001}
+vary:
+  targets: [P_spiral, P_straight, ratio]
+  level: 1
+  changes:
+    - {param: k_ox, values: [1.1, 1.2, 1.4]}
+    - {id: temperature fixed at the top of the wafer, set: {physics.ht.bcs.sink.select: ['bnd:sub.top']}}
+    - {id: no silicon film beside the guides, params: {k_film: k_ox}}
+    - {param: dndT_si, values: [1.8e-4]}
+    - {id: optical window smaller (3 um wide and 0.8 um above and below), params: {wx: 3, wy: 0.8}}
+    - {id: wafer 2000 um wide, params: {W: 2000}}
+simple_formula: 'Heat flows straight down through a column of oxide, as wide as the heater plus the oxide thickness between heater and wafer; the mode index changes like that of silicon.'
+assumptions:
+  - 'Straight 2D section; the inner pass is on one side, the outer pass on the other, which gives the same temperature by symmetry.'
+  - 'Wafer 300 um thick, 1000 um wide, fixed temperature below, insulated sides and top; heater without thickness; all heat is made in the heater, none in the leads.'
+  - 'Silicon film beside the guides from 2.2 um off the outer guide axis; left out of the optical mode.'
+  - 'Index and slope of silicon as printed; oxide 1.4444 and 8.16e-6 1/K from the material library; oxide 1.38 W/(m K), silicon 148 W/(m K).'
+  - 'Power lost in leads (0 to 10 percent) would raise the measured power by up to 11 percent.'
+  - 'Remembered before the first solve: no value of this paper.'

@@ -1,0 +1,51 @@
+{
+ "checked_at": "2026-12-26T14:38:22-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/krupka2006/setup.yaml": "9e432944b2c3329db824ffcba7ad2c8970be23b0be4c0ead1cd99d0d19a1310d",
+  "DevLog/research/paper-pool/runs/blind/krupka2006-silicon-dielectric-resonator.yaml": "6a275403be64c5d0ad5b3b58b72bac75a1194c1f3ee40506c9a80866d6898433",
+  "sims/dielectric-disk-cavity.yaml": "574beb37af0cc7b384706d220eac3139239a6ec4b34a504cb266043121023087"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "empty cavity, TE111",
+   "unit": "GHz",
+   "exact": 11.834730834998098,
+   "simulated": 11.834730893276225,
+   "error_pct": 4.924330498923268e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "empty cavity, TE011",
+   "unit": "GHz",
+   "exact": 17.848875613364132,
+   "simulated": 17.848876176536155,
+   "error_pct": 0.000003155224082007635,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  },
+  {
+   "id": "silicon layer across the whole cavity, lowest mode of order 1 (root of the layered TE11 equation)",
+   "unit": "GHz",
+   "exact": 4.073923214800664,
+   "simulated": 4.07392324124255,
+   "error_pct": 6.490521453628162e-7,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

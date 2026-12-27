@@ -1,0 +1,123 @@
+{
+ "finished_at": "2026-12-26T15:04:35-08:00",
+ "after_key": true,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 12,
+ "solve_seconds": 60.9,
+ "peak_mb": 993,
+ "hook_used": [],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.Si (materials/silicon): library values at T = 293 K (material temperature)",
+  "em-modes loss: complex permittivity eps = (n - j kappa)^2 for Metal (n 1.535074311068572, kappa 15.308705142516223: eps = -232 - j 46.99999999999999); n_g is the real part of the complex group index with eps_g = eps (no material dispersion)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 1,
+ "targets": [
+  {
+   "id": "al12_134",
+   "unit": "dB/um",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    10438,
+    39416,
+    158225
+   ],
+   "values": [
+    1.0223028379627708,
+    1.0215734358621897,
+    1.0214934866572225
+   ],
+   "last_change_pct": -0.007826084954898338,
+   "last_change": -0.00007994920496723346,
+   "limit_abs": null,
+   "order": 3.1895587620422554,
+   "extrapolated": 1.0214836447188493,
+   "pass": true
+  },
+  {
+   "id": "al12_50",
+   "unit": "dB/um",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    10438,
+    39416,
+    158225
+   ],
+   "values": [
+    1.6226325366877514,
+    1.6213882953131014,
+    1.6211800409621173
+   ],
+   "last_change_pct": -0.012844199726003147,
+   "last_change": -0.00020825435098403844,
+   "limit_abs": null,
+   "order": 2.5788478432436137,
+   "extrapolated": 1.6211381776243405,
+   "pass": true
+  },
+  {
+   "id": "al7_52",
+   "unit": "dB/um",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    10438,
+    39416,
+    158225
+   ],
+   "values": [
+    2.002523477813851,
+    2.0013530858238755,
+    2.001123739953961
+   ],
+   "last_change_pct": -0.011459540624747522,
+   "last_change": -0.00022934586991452122,
+   "limit_abs": null,
+   "order": 2.3513949684321274,
+   "extrapolated": 2.001067845214133,
+   "pass": true
+  },
+  {
+   "id": "hf7_55",
+   "unit": "dB/um",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    10438,
+    39416,
+    158225
+   ],
+   "values": [
+    2.3069831297813086,
+    2.3059747229570258,
+    2.3058647589566243
+   ],
+   "last_change_pct": -0.004768655931342014,
+   "last_change": -0.00010996400040141907,
+   "limit_abs": null,
+   "order": 3.19697458451306,
+   "extrapolated": 2.3058513000240546,
+   "pass": true
+  }
+ ]
+}

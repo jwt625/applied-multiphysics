@@ -1,0 +1,183 @@
+id: levy1949-pin-loaded-hole
+paper:
+  cache_id: levy1949-stress-distribution
+  citation: S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res. NBS 42, 397 (1949), RP1979
+  doi: 10.6028/jres.042.034
+  access: open (NIST)
+  licence: N/A in the file; report of a United States government laboratory
+  pdf: local copy only, not redistributed
+  pages_read: all; Fig. 5 as page image
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+physics:
+- linear elasticity
+couplings: []
+dimension: 2D plane stress, two thicknesses
+study: static
+geometry_paragraph: 'The panel is a sandwich: a balsa core with an aluminium face of 0.013 in bonded on each side, so 0.026 in of aluminium carries the load. Around
+  the hole a further aluminium sheet of 0.020 in is bonded on each face out to 5 in radius, making 0.066 in; inside that ring the core is spruce. A steel fitting
+  of 2 in radius with a 1.25 in pin fills the centre, and the part inside 2.5 in radius is taken as rigid. Small angles run along both long edges. The pin pulls towards
+  the near (upper) end; the far (lower) end is held. Gauges sit on the outer face of the aluminium, front and back.'
+geometry:
+- name: panel width
+  value: 16
+  unit: in
+  kind: measured
+  locator: text and Fig. 5
+- name: panel length
+  value: 46
+  unit: in
+  kind: measured
+  locator: text; the hole centre is 19 in from the upper end
+- name: aluminium thickness, sheet and ring
+  value:
+  - 0.026
+  - 0.066
+  unit: in
+  kind: designed
+  locator: text
+- name: ring outer radius
+  value: 5
+  unit: in
+  kind: designed
+  locator: text
+- name: radius taken as rigid
+  value: 2.5
+  unit: in
+  kind: designed
+  locator: text
+- name: width of sheet with the same stiffness, edge angles included
+  value: 31.56
+  unit: in
+  kind: designed
+  locator: 'text: authors lump the angles this way'
+- name: edge angles, one on each face at both long edges
+  value:
+  - 0.75
+  - 0.375
+  - 0.125
+  unit: in
+  kind: designed
+  locator: text; the 3/4 in leg lies on the sheet, flush with the edge; area of the four together 0.50 in2
+- name: gauge distances on the ring lines
+  value:
+  - 2.25
+  - 3.8
+  - 6.0
+  unit: in
+  kind: measured
+  locator: Fig. 5
+- name: lower end
+  value:
+  - 5
+  - 2
+  unit: in
+  kind: measured
+  locator: 'text: clamped between steel plates over the last 5 in; doubler sheets of 0.125 in reach 2 in further'
+materials:
+- part: sheet and ring
+  material: aluminium alloy
+  properties_given:
+    E: 10.6e6 psi
+    nu: 0.3
+  properties_needed: []
+  in_repo: aluminum; use the values given
+- part: core
+  material: balsa and spruce
+  properties_given: {}
+  properties_needed:
+  - stiffness; neglected by the authors
+  in_repo: false
+boundary_conditions:
+- where: rigid centre
+  type: force along the panel towards the upper end
+  value: 10000
+  unit: lb
+  source: paper
+  locator: text
+- where: lower end
+  type: held; far enough to give plain tension
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: text
+- where: upper end
+  type: free
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: text
+- where: long edges
+  type: stiffened by the angles
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: text
+main_run:
+- 2D plane stress, half model (middle line is a symmetry line); x across, y up, hole centre at the origin; panel from y = -27 to 19 in
+- 'thickness: sheet 0.026 in; ring from 2.5 to 5 in radius 0.066 in; strip 7.25 to 8 in from the middle line 0.296 in (sheet and angle share)'
+- 'one thickness per physics in the engine: use 0.026 in and multiply E of ring and strip by their thickness over 0.026 in; strains are then right everywhere'
+- 'circle of 2.5 in radius: moved up by a given amount, no sideways movement; lower end held at y = -22 in; upper end free; scale the result to 10,000 lb through
+  a cross-section below the hole'
+- E = 10.6e6 psi, nu = 0.3, no core
+identification: 'N/A: linear, stationary'
+report_only:
+- 2.25 in from the centre, inside the part taken as rigid
+- 'nominal angle area 0.50 in2: strip 0.359 in thick'
+- held at y = -20 in instead of -22 in
+missing:
+- input: share of the edge angles that acts
+  assumption: 'area 0.4046 in2 for all four, from the effective width of the authors: (31.56 - 16) in x 0.026 in'
+  range: nominal area 0.50 in2
+- input: core
+  assumption: no stiffness
+  range: N/A
+targets:
+- quantity: longitudinal strain on the axis of the panel
+  definition: 'mean of back and front gauge; read at: centre of the hole; y positive towards the upper end (direction of the pin force)'
+  unit: '[y in, strain]'
+  basis: measured
+  conditions: 10,000 lb
+  locator: Fig. 5; back / front pairs printed as numbers
+  compute_at:
+  - -6
+  - -3.8
+  - -2.25
+  - 2.25
+  - 3.8
+  - 6
+  limit: 8 % at 3.8 and 6 in; 2.25 in report only
+- quantity: longitudinal strain on the line across the hole centre
+  definition: mean of the four gauges, both sides and both faces; distance from the hole centre across the panel; the outermost gauge sits on the leg of the edge
+    angle, about 7.5 in from the middle line
+  unit: '[distance from hole centre in, strain]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 5
+  compute_at:
+  - 3.8
+  - 6
+  - 7.5
+  limit: 10 %
+- quantity: longitudinal strain across the section 12 in below the hole centre
+  definition: mean of back and front; section 12 in below the hole centre; places from the middle line, negative is left, read from Fig. 5; the outermost gauges sit
+    on the leg of the edge angle
+  unit: '[place in, strain]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 5
+  compute_at:
+  - -7.5
+  - -3.95
+  - 0
+  - 4.07
+  - 7.5
+  limit: 8 %
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fifth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26

@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-26T16:12:27-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/spinner1958/setup.yaml": "46ad218678ac9e97cb892d70f112817c5cf98f3d25f66cb9af5a0cbd7c531db9",
+  "DevLog/research/paper-pool/runs/blind/spinner1958-torsion-bars.yaml": "96864bb4cf95055246818829dcf7675f3381dd8d5ff7c6556bff29048dfaab50",
+  "sims/steel-bar-rectangular.yaml": "1298b66872ce0c13ed8566a60c3874b7f2e10f9acd51bafe91433628cd6167e6"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "square bar, shear vibration of the section with free faces (Lame), two half waves per edge",
+   "unit": "Hz",
+   "exact": 145627.7172661831,
+   "simulated": 145634.40813837835,
+   "error_pct": 0.004594504618249395,
+   "limit": {
+    "rel": 0.0001
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

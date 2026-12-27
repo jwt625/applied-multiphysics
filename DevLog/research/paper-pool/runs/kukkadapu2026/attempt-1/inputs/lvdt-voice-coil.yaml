@@ -1,0 +1,105 @@
+# Position sensor (linear variable differential transformer) with a magnet inside the moving coil, axisymmetric (r, z).
+# Dimensions from K. A. Kukkadapu et al., "Experimental characterisation of a combined LVDT position sensor and voice-coil
+# actuator for gravitational wave detectors", JINST 21, P07008 (2026), doi 10.1088/1748-0221/21/07/P07008, Table 1 and Fig. 1.
+# The two outer coils are wound in opposition: the output is the difference of their mutual inductances with the inner coil.
+# Assumed: relative permeability of the magnet 1.05 (the paper names only the grade N40; range 1.0 to 1.1), no remanence in this
+# linear problem, turns = height / wire diameter x layers (713 and 468, not printed), coils as uniform blocks of bare 0.202 mm
+# wire, no eddy currents in the magnet, coils aligned on one axis.
+schema: amp-spec/0
+id: lvdt-voice-coil
+title: Coil position sensor with a magnet core, output against position
+description: An inner coil with a magnet moves between two outer coils wound in opposition. Mutual inductance difference against position.
+params:
+  pos: {value: 5, unit: mm, description: position of the inner coil and magnet}
+  dw: {value: 0.202, unit: mm, description: spacing of the wires}
+  dc: {value: 54.5, unit: mm, description: distance between the outer coil centres}
+  r_s: {value: 35, unit: mm, description: outer coils inner radius}
+  h_s: {value: 13.5, unit: mm, description: outer coils height}
+  w_s: {value: 7*dw, description: outer coils thickness (7 layers)}
+  r_p: {value: 11, unit: mm, description: inner coil outer radius}
+  h_p: {value: 24, unit: mm, description: inner coil height}
+  w_p: {value: 6*dw, description: inner coil thickness (6 layers)}
+  r_m: {value: 5, unit: mm, description: magnet radius}
+  h_m: {value: 40, unit: mm, description: magnet height}
+  mu_m: {value: 1.05, unit: '1', description: relative permeability of the magnet (assumed)}
+  I: {value: 20, unit: mA, description: coil current}
+  Rb: {value: 300, unit: mm, description: distance to the outer boundary}
+  hc: {value: 1, unit: mm, description: mesh size in coils and magnet}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: [Rb, 2*Rb], center: [Rb/2, 0 m]}}
+    - {id: magnet, type: rect, settings: {size: [r_m, h_m], center: [r_m/2, pos]}}
+    - {id: inner, type: rect, settings: {size: [w_p, h_p], center: [r_p - w_p/2, pos]}}
+    - {id: upper, type: rect, settings: {size: [w_s, h_s], center: [r_s + w_s/2, dc/2]}}
+    - {id: lower, type: rect, settings: {size: [w_s, h_s], center: [r_s + w_s/2, -dc/2]}}
+    - {id: air, type: difference, settings: {base: box, tools: [magnet, inner, upper, lower], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air']}
+  - {id: copper, ref: materials/copper, override: {mu_r: 1}, select: ['dom:inner', 'dom:upper', 'dom:lower']}
+  - {id: ndfeb, override: {mu_r: mu_m}, select: ['dom:magnet']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:magnet', 'dom:inner', 'dom:upper', 'dom:lower']
+    settings: {inductance: true}
+    bcs:
+      - {id: prim, type: coil-current, select: ['dom:inner'], settings: {turns: 713, current: I}}
+      - {id: up, type: coil-current, select: ['dom:upper'], settings: {turns: 468, current: I}}
+      - {id: lo, type: coil-current, select: ['dom:lower'], settings: {turns: 468, current: I}}
+      - {id: outer, type: magnetic-insulation, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}
+mesh:
+  size: {hmax: Rb/10, grading: 0.2}
+  refine:
+    - {select: ['dom:magnet', 'dom:inner', 'dom:upper', 'dom:lower'], h: hc}
+studies:
+  - {id: std, type: stationary, physics: [mf]}
+  - id: positions
+    type: parametric
+    physics: [mf]
+    settings:
+      study: std
+      sweep:
+        - {param: pos, values: [-5 mm, -4 mm, -3 mm, -2 mm, -1 mm, 0 mm, 1 mm, 2 mm, 3 mm, 4 mm, 5 mm]}
+results:
+  datasets:
+    - {id: sol_x, type: solution, data: positions}
+    - {id: sol, type: solution, data: std}
+  evaluations:
+    - id: ev_x
+      data: sol_x
+      items:
+        - {id: dM, type: global, expr: mf.L_up_prim - mf.L_lo_prim, unit: uH, label: mutual inductance difference}
+    - id: ev
+      data: sol
+      items:
+        - {id: M_up, type: global, expr: mf.L_up_prim, unit: uH, label: mutual inductance with the upper coil}
+        - {id: M_lo, type: global, expr: mf.L_lo_prim, unit: uH, label: mutual inductance with the lower coil}
+        - {id: L_p, type: global, expr: mf.L_prim_prim, unit: mH, label: inductance of the inner coil}
+  tables:
+    - {id: tbl_x, from: ev_x}
+    - {id: tbl, from: ev}
+  plots:
+    - id: output
+      type: plot1d
+      items:
+        - {id: output_curve, type: tablegraph, table: tbl_x}
+provenance:
+  values:
+    params.pos: {basis: user, date: '2026-12-26', note: 'largest position measured'}
+    params.dw: {basis: derived, source: '32 AWG bare copper, 0.202 mm; insulation not stated (Kukkadapu 2026, Table 1)', date: '2026-12-26'}
+    params.dc: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.r_s: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.h_s: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.r_p: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.h_p: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.r_m: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.h_m: {basis: paper_model_input, source: 'Kukkadapu 2026, Table 1', date: '2026-12-26'}
+    params.mu_m: {basis: inference, date: '2026-12-26', note: 'assumed, range 1.0 to 1.1; the paper names only the grade N40'}
+    params.I: {basis: paper_model_input, source: 'Kukkadapu 2026, p. 4 (linear problem)', date: '2026-12-26'}
+    params.Rb: {basis: paper_model_input, source: 'Kukkadapu 2026, p. 4', date: '2026-12-26'}
+    params.hc: {basis: user, date: '2026-12-26', note: 'modelling choice; checked on finer meshes'}
+    physics.mf.bcs.prim.settings.turns: {basis: derived, source: '24 mm / 0.202 mm x 6 layers', date: '2026-12-26'}
+    physics.mf.bcs.up.settings.turns: {basis: derived, source: '13.5 mm / 0.202 mm x 7 layers', date: '2026-12-26'}
+    physics.mf.bcs.lo.settings.turns: {basis: derived, source: '13.5 mm / 0.202 mm x 7 layers', date: '2026-12-26'}

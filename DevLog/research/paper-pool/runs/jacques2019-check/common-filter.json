@@ -1,0 +1,76 @@
+{
+ "20 log": {
+  "zero_kHz": 5.1426204277042045,
+  "pole_kHz": 8.18188965654778,
+  "high_frequency_gain_dB": 4.033382951290991,
+  "rms_dB_npp_heat_model_only": 3.5478925696785173,
+  "rms_dB_npp_with_shelf": 0.2887661769095351,
+  "f3dB_kHz_npp_with_shelf": 84.27253496644197,
+  "peak_npp": [
+   10.000424502018634,
+   1.6775436489637527
+  ],
+  "npp no shelf": {
+   "one_over_e_us": 3.4099706320799656,
+   "one_over_e_of_peak_us": 3.4099706320799656,
+   "overshoot_percent": 0.0,
+   "peak_us": 99.98
+  },
+  "npp shelf after interferometer": {
+   "one_over_e_us": 1.759141578150566,
+   "one_over_e_of_peak_us": 2.497550280268973,
+   "overshoot_percent": 28.736768194398323,
+   "peak_us": 12.120000000000001
+  },
+  "npp shelf on phase, then interferometer": {
+   "one_over_e_us": 1.2891186964499828,
+   "one_over_e_of_peak_us": 1.2892537301111977,
+   "overshoot_percent": 0.007913440407070205,
+   "peak_us": 5.08
+  },
+  "rms_dB_tin_heat_model_only": 2.940307804658006,
+  "rms_dB_tin_with_shelf": 0.9576194556635912,
+  "f3dB_kHz_tin_with_shelf": 29.913252644776293,
+  "peak_tin": [
+   7.369298565567314,
+   1.1517805381317583
+  ],
+  "tin no shelf": {
+   "one_over_e_us": 10.19572644038216,
+   "one_over_e_of_peak_us": 10.19572644038216,
+   "overshoot_percent": 0.0,
+   "peak_us": 99.98
+  },
+  "tin shelf after interferometer": {
+   "one_over_e_us": 7.204978997125596,
+   "one_over_e_of_peak_us": 8.536570826866718,
+   "overshoot_percent": 23.560348493596717,
+   "peak_us": 21.22
+  },
+  "tin shelf on phase, then interferometer": {
+   "one_over_e_us": 6.134757330091128,
+   "one_over_e_of_peak_us": 6.135554278558572,
+   "overshoot_percent": 0.016473529338822956,
+   "peak_us": 14.280000000000001
+  }
+ },
+ "10 log": {
+  "zero_kHz": 2621972.024158971,
+  "pole_kHz": 200.3363445517647,
+  "high_frequency_gain_dB": -82.33736616848388,
+  "rms_dB_npp_heat_model_only": 1.7173874755517304,
+  "rms_dB_npp_with_shelf": 1.1594315415065624,
+  "f3dB_kHz_npp_with_shelf": 58.15574581394983,
+  "peak_npp": [
+   1.0,
+   0.0
+  ],
+  "rms_dB_tin_heat_model_only": 5.134157285497543,
+  "rms_dB_tin_with_shelf": 4.567915714416898,
+  "f3dB_kHz_tin_with_shelf": 26.233808803194908,
+  "peak_tin": [
+   1.0,
+   0.0
+  ]
+ }
+}

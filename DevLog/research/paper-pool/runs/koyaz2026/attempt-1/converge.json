@@ -1,0 +1,128 @@
+{
+ "finished_at": "2026-12-26T14:36:25-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "adfc765",
+  "source": "817f1b882542",
+  "node": "v23.7.0"
+ },
+ "solves": 9,
+ "solve_seconds": 41.2,
+ "peak_mb": 541,
+ "hook_used": [
+  "edit",
+  "extract pump_1060",
+  "extract te_1060",
+  "extract pump_1260",
+  "extract te_1260",
+  "extract signal",
+  "extract pump_1820",
+  "extract te_1820"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "materials.LN (materials/linbo3-congruent): library values at T = 294.15 K (material temperature)",
+  "materials.LN.dn_dlambda.perp: -70503.04107192317 1/m from materials/linbo3-congruent n (perp) at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.LN.dn_dlambda.par: -60640.07194606091 1/m from materials/linbo3-congruent n (par) at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium n",
+  "materials.SiO2 (materials/sio2-thermal-oxide): library values at T = 293.15 K (material temperature)",
+  "materials.SiO2.dn_dlambda: -12629.398520314084 1/m from materials/sio2-thermal-oxide n at lambda = 0.000001 m, central difference h = 1e-10 m (smooth); source: I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965), doi:10.1364/JOSA.55.001205",
+  "em-modes dispersion: n_g with eps_g = n (n - lambda dn/dlambda) at lambda = 0.000001 m for LN (n.perp 2.2362967225511574, n.par 2.159140321285541, dn/dlambda perp -70503.04107192317, par -60640.07194606091 1/m); SiO2 (n 1.4508185255893151, dn/dlambda -12629.398520314084 1/m, material n_g 1.4634479241096292)",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.01,
+ "targets": [
+  {
+   "id": "pump_1060",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2744,
+    11142,
+    44977
+   ],
+   "values": [
+    1969.7990329495528,
+    1969.8113941650379,
+    1969.8122491314114
+   ],
+   "last_change_pct": 0.00004340346371201065,
+   "order": 3.853809122228585,
+   "extrapolated": 1969.8123126592816,
+   "pass": true
+  },
+  {
+   "id": "pump_1260",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2744,
+    11142,
+    44977
+   ],
+   "values": [
+    1975.0747788088743,
+    1975.0858476928572,
+    1975.0865148261282
+   ],
+   "last_change_pct": 0.00003377743158505808,
+   "order": 4.052390967292482,
+   "extrapolated": 1975.08655761381,
+   "pass": true
+  },
+  {
+   "id": "pump_1820",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2744,
+    11142,
+    44977
+   ],
+   "values": [
+    1985.0584964463267,
+    1985.069503882003,
+    1985.0703483969103
+   ],
+   "last_change_pct": 0.00004254334196041043,
+   "order": 3.704211713728116,
+   "extrapolated": 1985.0704185741208,
+   "pass": true
+  },
+  {
+   "id": "signal",
+   "unit": "nm",
+   "levels": [
+    2,
+    1,
+    0.5
+   ],
+   "unknowns": [
+    2744,
+    11142,
+    44977
+   ],
+   "values": [
+    1978.5899579652325,
+    1978.5978956462743,
+    1978.598590092506
+   ],
+   "last_change_pct": 0.00003509789598954427,
+   "order": 3.5147826908879285,
+   "extrapolated": 1978.5986566726433,
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,1030 @@
+{
+ "compared_at": "2026-12-26T15:50:31-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T15:50:31-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/kitoh1995-silica-offset-bends.key.yaml",
+  "sha256": "12dc86e6e4aa6a8b0acd4926455f4dbf1fa825ec16d4766bdab067dfd2add800"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "loss_TM_40_0",
+   "label": "Excess loss per S-bend, 40 mm, offset 0 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.05,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.04953766069881081,
+   "interpolated": false,
+   "error_pct": -0.9246786023783815,
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.03696575387672714,
+   "simple_error_pct": -26.068492246545727,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_40_200",
+   "label": "Excess loss per S-bend, 40 mm, offset 0.2 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.015,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.00965306908290747,
+   "interpolated": false,
+   "error_pct": -35.64620611395021,
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.00010023748237454114,
+   "simple_error_pct": -99.33175011750306,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_40_400",
+   "label": "Excess loss per S-bend, 40 mm, offset 0.4 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.04,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.03769289061160413,
+   "interpolated": false,
+   "error_pct": -5.767773470989681,
+   "limit": {
+    "abs": 0.03
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.0296669852631303,
+   "simple_error_pct": -25.832536842174253,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_40_600",
+   "label": "Excess loss per S-bend, 40 mm, offset 0.6 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.135,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.1331102861600802,
+   "interpolated": false,
+   "error_pct": -1.3997880295702336,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.12566599721899444,
+   "simple_error_pct": -6.914076134078202,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_40_800",
+   "label": "Excess loss per S-bend, 40 mm, offset 0.8 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.295,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.2951669869939128,
+   "interpolated": false,
+   "error_pct": 0.056605760648413904,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.2880972733499669,
+   "simple_error_pct": -2.339907338994274,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_40_1000",
+   "label": "Excess loss per S-bend, 40 mm, offset 1.0 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.51,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.5229904547074697,
+   "interpolated": false,
+   "error_pct": 2.5471479818568104,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.5169608136560478,
+   "simple_error_pct": 1.3648654227544779,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_30_0",
+   "label": "Excess loss per S-bend, 30 mm, no offset, TM",
+   "unit": "dB",
+   "params": {
+    "R": 30
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.08,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.0896540829885538,
+   "interpolated": false,
+   "error_pct": 12.067603735692254,
+   "limit": {
+    "rel": 0.3
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.06571689578084823,
+   "simple_error_pct": -17.853880273939716,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TE_30_0",
+   "label": "Excess loss per S-bend, 30 mm, no offset, TE",
+   "unit": "dB",
+   "params": {
+    "R": 30
+   },
+   "study": "te_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.06,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.08943202269417574,
+   "interpolated": false,
+   "error_pct": 49.053371156959585,
+   "limit": {
+    "rel": 0.3
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 0.06571689578084823,
+   "simple_error_pct": 9.528159634747054,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "loss_TM_10_0",
+   "label": "Excess loss per S-bend, 10 mm, no offset, TM",
+   "unit": "dB",
+   "params": {
+    "R": 10
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 1.33,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 1.7815554791356254,
+   "interpolated": false,
+   "error_pct": 33.95153978463348,
+   "limit": {
+    "rel": 0.3
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.5914520620276342,
+   "simple_error_pct": -55.52992014829818,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_0",
+   "label": "Excess loss per S-bend, 15 mm, no offset, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.44,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.48081345776012985,
+   "interpolated": false,
+   "error_pct": 9.275785854574965,
+   "limit": {
+    "rel": 0.3
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.2628675831233929,
+   "simple_error_pct": -40.25736747195616,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_20_0",
+   "label": "Excess loss per S-bend, 20 mm, no offset, TM",
+   "unit": "dB",
+   "params": {
+    "R": 20
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.22,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.2199607882141206,
+   "interpolated": false,
+   "error_pct": -0.01782353903609116,
+   "limit": {
+    "rel": 0.3
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.14786301550690856,
+   "simple_error_pct": -32.78953840595066,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_00",
+   "label": "Excess loss per S-bend, 15 mm, offset 0 um, TM (second table)",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.435,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.48081345776012985,
+   "interpolated": false,
+   "error_pct": 10.531829370144793,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.2628675831233929,
+   "simple_error_pct": -39.570670546346456,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_200",
+   "label": "Excess loss per S-bend, 15 mm, offset 0.2 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.285,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.31239955894821686,
+   "interpolated": false,
+   "error_pct": 9.61388033270768,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.10919931925919574,
+   "simple_error_pct": -61.68444938273833,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_400",
+   "label": "Excess loss per S-bend, 15 mm, offset 0.4 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.195,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.21069057743242148,
+   "interpolated": false,
+   "error_pct": 8.046449965344344,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.02196331957010688,
+   "simple_error_pct": -88.73675919481698,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_600",
+   "label": "Excess loss per S-bend, 15 mm, offset 0.6 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.178,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.17490045512353553,
+   "interpolated": false,
+   "error_pct": -1.7413173463283518,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.0011595840561263889,
+   "simple_error_pct": -99.34854828307506,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_800",
+   "label": "Excess loss per S-bend, 15 mm, offset 0.8 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.22,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.20404353789697943,
+   "interpolated": false,
+   "error_pct": -7.252937319554804,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.04678811271725424,
+   "simple_error_pct": -78.7326760376117,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "loss_TM_15_1000",
+   "label": "Excess loss per S-bend, 15 mm, offset 1.0 um, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": 0.32,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.01 dB (figure_read)",
+   "uncertainty": null,
+   "simulated": 0.296988743301092,
+   "interpolated": false,
+   "error_pct": -7.191017718408757,
+   "limit": {
+    "rel": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.1588489055534905,
+   "simple_error_pct": -50.35971701453422,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "radiation_TM_10",
+   "label": "Radiation loss of both arcs, 10 mm, TM",
+   "unit": "dB",
+   "params": {
+    "R": 10
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.5188885008881713,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "centre_TM_10",
+   "label": "Outward shift of the mode centre, 10 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 10
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.4136243041286718,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "best_TM_10",
+   "label": "Offset with the least junction loss, 10 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 10
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.9686370052106931,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "core_TM_10",
+   "label": "Share of the electric energy in the core, 10 mm, TM",
+   "unit": "1",
+   "params": {
+    "R": 10
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.6560089453864877,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "radiation_TM_15",
+   "label": "Radiation loss of both arcs, 15 mm, TM",
+   "unit": "dB",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.05066495639022229,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "centre_TM_15",
+   "label": "Outward shift of the mode centre, 15 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7530789587347498,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "best_TM_15",
+   "label": "Offset with the least junction loss, 15 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.609992193205295,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "core_TM_15",
+   "label": "Share of the electric energy in the core, 15 mm, TM",
+   "unit": "1",
+   "params": {
+    "R": 15
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7180335323098072,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "radiation_TM_20",
+   "label": "Radiation loss of both arcs, 20 mm, TM",
+   "unit": "dB",
+   "params": {
+    "R": 20
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.004719330805424099,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "centre_TM_20",
+   "label": "Outward shift of the mode centre, 20 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 20
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.5212455846874048,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "best_TM_20",
+   "label": "Offset with the least junction loss, 20 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 20
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.4445020505298516,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "core_TM_20",
+   "label": "Share of the electric energy in the core, 20 mm, TM",
+   "unit": "1",
+   "params": {
+    "R": 20
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7312109421147798,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "radiation_TM_30",
+   "label": "Radiation loss of both arcs, 30 mm, TM",
+   "unit": "dB",
+   "params": {
+    "R": 30
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.00003929580592805317,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "centre_TM_30",
+   "label": "Outward shift of the mode centre, 30 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 30
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.3331687949753971,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "best_TM_30",
+   "label": "Offset with the least junction loss, 30 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 30
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.2911347474506497,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "core_TM_30",
+   "label": "Share of the electric energy in the core, 30 mm, TM",
+   "unit": "1",
+   "params": {
+    "R": 30
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7373830744801749,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "radiation_TM_40",
+   "label": "Radiation loss of both arcs, 40 mm, TM",
+   "unit": "dB",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 3.1501570081237066e-7,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "centre_TM_40",
+   "label": "Outward shift of the mode centre, 40 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.24704467054827234,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "best_TM_40",
+   "label": "Offset with the least junction loss, 40 mm, TM",
+   "unit": "um",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.21733394464615197,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "core_TM_40",
+   "label": "Share of the electric energy in the core, 40 mm, TM",
+   "unit": "1",
+   "params": {
+    "R": 40
+   },
+   "study": "tm_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7391851755495146,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "radiation_TE_30",
+   "label": "Radiation loss of both arcs, 30 mm, TE",
+   "unit": "dB",
+   "params": {
+    "R": 30
+   },
+   "study": "te_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.000024624204482431733,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "centre_TE_30",
+   "label": "Outward shift of the mode centre, 30 mm, TE",
+   "unit": "um",
+   "params": {
+    "R": 30
+   },
+   "study": "te_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.33320150426196987,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "best_TE_30",
+   "label": "Offset with the least junction loss, 30 mm, TE",
+   "unit": "um",
+   "params": {
+    "R": 30
+   },
+   "study": "te_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.2911347474506497,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "core_TE_30",
+   "label": "Share of the electric energy in the core, 30 mm, TE",
+   "unit": "1",
+   "params": {
+    "R": 30
+   },
+   "study": "te_bend",
+   "model": "sims/silica-offset-bend.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 0.7374111812393818,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}

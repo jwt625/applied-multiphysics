@@ -1,0 +1,91 @@
+# Written before any run from ../blind/didier2026-midir-ln-on-sapphire.yaml, materials/ and the coordinator's fixed
+# values. x lateral (crystal z of the film), y film normal (crystal x), z along the guide (crystal y).
+# y = 0 is the top of the sapphire. Electrodes stand on the etched slab (assumed). Values below are the 1.5 um film,
+# 10.5 um gap, 4.0 um wavelength; run.ts sets the other cases.
+schema: amp-spec/0
+id: didier2026-pushpull
+title: Lithium niobate on sapphire push-pull modulator near 4 um
+description: Static field of the signal electrode and the TE0 mode of one rib; the other rib is its mirror image.
+params:
+  t_film: {value: 1.5, unit: um, description: film thickness}
+  t_slab: {value: 0.58, unit: um, description: slab left after the etch}
+  w_top: {value: 2.5, unit: um, description: rib top width}
+  cot_wall: {value: 0.46630766, unit: "1", description: cotangent of the 65 degree sidewall angle}
+  t_el: {value: 0.9, unit: um, description: electrode thickness}
+  ws: {value: 20, unit: um, description: signal width}
+  g: {value: 10.5, unit: um, description: electrode gap}
+  wg: {value: 100, unit: um, description: ground width}
+  off: {value: 0, unit: um, description: rib shift away from the signal}
+  Wd: {value: 1000, unit: um, description: width of the static domain}
+  Hd: {value: 500, unit: um, description: height of the static domain above and below the film}
+  winW: {value: 22, unit: um, description: optical window width}
+  winB: {value: 10, unit: um, description: optical window depth into the sapphire}
+  winT: {value: 5, unit: um, description: optical window height above the sapphire}
+  lambda0: {value: 4.0, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: ["Wd", "Hd"], center: ["0 um", "-Hd/2"]}}
+    - {id: slab, type: rect, settings: {size: ["Wd", "t_slab"], center: ["0 um", "t_slab/2"]}}
+    - id: rib_a
+      type: polygon
+      settings: {points: [["ws/2 + g/2 + off - w_top/2 - (t_film - t_slab)*cot_wall", t_slab], ["ws/2 + g/2 + off + w_top/2 + (t_film - t_slab)*cot_wall", t_slab], ["ws/2 + g/2 + off + w_top/2", t_film], ["ws/2 + g/2 + off - w_top/2", t_film]]}
+    - id: rib_b
+      type: polygon
+      settings: {points: [["-(ws/2 + g/2 + off) - w_top/2 - (t_film - t_slab)*cot_wall", t_slab], ["-(ws/2 + g/2 + off) + w_top/2 + (t_film - t_slab)*cot_wall", t_slab], ["-(ws/2 + g/2 + off) + w_top/2", t_film], ["-(ws/2 + g/2 + off) - w_top/2", t_film]]}
+    - {id: sig, type: rect, settings: {size: ["ws", "t_el"], center: ["0 um", "t_slab + t_el/2"]}}
+    - {id: gnd_r, type: rect, settings: {size: ["wg", "t_el"], center: ["ws/2 + g + wg/2", "t_slab + t_el/2"]}}
+    - {id: gnd_l, type: rect, settings: {size: ["wg", "t_el"], center: ["-(ws/2 + g + wg/2)", "t_slab + t_el/2"]}}
+    - {id: airr, type: rect, settings: {size: ["Wd", "Hd - t_slab"], center: ["0 um", "(Hd + t_slab)/2"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [rib_a, rib_b, sig, gnd_r, gnd_l], keepTools: true}}
+    - {id: win, type: rect, settings: {size: ["winW", "winT + winB"], center: ["ws/2 + g/2", "(winT - winB)/2"]}}
+    - {id: winb, type: rect, settings: {size: ["winW", "winT + winB"], center: ["-(ws/2 + g/2)", "(winT - winB)/2"]}}
+    - {id: opt, type: fragment, settings: {inputs: [win, winb, sub, slab, rib_a, rib_b, air, sig, gnd_r, gnd_l]}}
+materials:
+  - id: LN
+    ref: materials/linbo3-congruent
+    override:   # main run; run.ts replaces both tensors together for the variants. Index: library (Zelmon 1997)
+      eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}
+      r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 8.0, r22: 4.9, r33: 27.6, r51: 29.0}}
+    select: ["dom:slab", "dom:rib_a", "dom:rib_b"]
+  - id: Sapphire
+    override:   # permittivity: materials/sapphire.yaml; index: Malitson (inputs-sapphire-index.json), set by run.ts
+      eps_r: {symmetry: uniaxial, components: {perp: 9.3, par: 11.5}}
+      n: {symmetry: uniaxial, components: {perp: 1.0, par: 1.0}}
+    select: ["dom:sub"]
+  - {id: Air, override: {n: 1, eps_r: 1}, select: ["dom:air", "dom:sig", "dom:gnd_r", "dom:gnd_l"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:sub", "dom:slab", "dom:rib_a", "dom:rib_b", "dom:air"]
+    bcs:
+      - {id: sig_t, type: terminal, select: ["bnd:sig.left", "bnd:sig.right", "bnd:sig.top", "bnd:sig.bottom"]}
+      - {id: gnds, type: ground, select: ["bnd:gnd_r.left", "bnd:gnd_r.right", "bnd:gnd_r.top", "bnd:gnd_r.bottom", "bnd:gnd_l.left", "bnd:gnd_l.right", "bnd:gnd_l.top", "bnd:gnd_l.bottom"]}
+      - {id: outer, type: zero-charge, select: ["bnd:sub.left", "bnd:sub.right", "bnd:sub.bottom", "bnd:slab.left", "bnd:slab.right", "bnd:airr.left", "bnd:airr.right", "bnd:airr.top"]}
+  - id: ewg
+    type: em-modes
+    select: ["dom:win&sub", "dom:win&slab", "dom:win&rib_a", "dom:win&air", "dom:win&sig", "dom:win&gnd_r"]
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:win.left", "bnd:win.right", "bnd:win.top", "bnd:win.bottom"]}
+couplings:
+  - id: eo
+    type: electro-optic
+    from: es
+    to: ewg
+    settings:
+      armB: mirror
+      mirrorX: "0 um"
+      terminal: sig_t
+      crystals:
+        - {material: LN, cut: x, propagation: y}
+        - {material: Sapphire, cut: z, propagation: x}   # c-plane
+mesh:
+  size: {hmax: "20 um", grading: 0.3}
+  refine:
+    - {select: ["dom:win&slab", "dom:win&rib_a", "dom:winb&slab", "dom:winb&rib_b"], h: "0.25 um"}
+    - {select: ["bnd:rib_a.e1", "bnd:rib_a.e2", "bnd:rib_a.e3", "bnd:rib_b.e1", "bnd:rib_b.e2", "bnd:rib_b.e3"], h: "0.12 um"}
+    - {select: ["dom:win&sub", "dom:win&air", "dom:win&sig", "dom:win&gnd_r", "dom:winb&sub", "dom:winb&air"], h: "0.8 um"}
+    - {select: ["bnd:sig.right", "bnd:gnd_r.left", "bnd:sig.left", "bnd:gnd_l.right"], h: "0.15 um"}
+studies:
+  - {id: std1, type: mode, physics: [es, ewg], settings: {wavelength: "lambda0", nModes: 4}}

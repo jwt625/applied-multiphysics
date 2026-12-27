@@ -1,0 +1,67 @@
+# Huang et al., Phys. Rev. A 99, 061801 (2019): thermorefractive noise of silicon nitride rings. Straight cross-section, 2D.
+# Written from the blind record runs/blind/huang2019-thermorefractive-noise.yaml and materials/ only, before any result.
+# Basis tags: [paper] = record, stated in or read from the paper; [record-assumed] = record "missing" list; [assumed] = chosen here;
+# [library] = materials/; [numerical] = modelling choice, checked in the convergence runs.
+schema: amp-spec/0
+id: huang2019-trn
+title: Huang 2019, thermorefractive noise of SiN rings
+description: Mode of the nitride core at 1550 nm; its intensity profile is the heat source of a transient run (run.mjs), from which the noise follows.
+params:
+  WL: {value: 200, unit: um, description: "[numerical] model width left of the core centre"}
+  WR: {value: 200, unit: um, description: "[numerical] model width right of the core centre"}
+  w_top: {value: 2.0, unit: um, description: "[paper] core width at the top; [assumed] the same for all rings"}
+  t_wg: {value: 0.8, unit: um, description: "[paper] core thickness"}
+  ang: {value: 80, unit: deg, description: "[paper, read from image] sidewall angle from horizontal"}
+  t_box: {value: 3, unit: um, description: "[record-assumed] oxide under the core, range 2 to 4 um"}
+  t_sub: {value: 200, unit: um, description: "[assumed] silicon on a fixed-temperature base; chip thickness and mount N/A"}
+  T0: {value: 300, unit: K, description: "[record-assumed] bath temperature"}
+  n_sin: {value: 1.996, unit: "1", description: "[paper]"}
+  dndT_sin: {value: 2.45e-5, unit: 1/K, description: "[paper]"}
+  k_sin: {value: 30, unit: W/(m*K), description: "[paper]"}
+  rho_sin: {value: 3290, unit: kg/m^3, description: "[paper]"}
+  cp_sin: {value: 800, unit: J/(kg*K), description: "[paper]"}
+  n_ox: {value: 1.4444232909003691, unit: "1", description: "[library] sio2-thermal-oxide at 1.55 um"}
+  dndT_ox: {value: 1.0e-5, unit: 1/K, description: "[record-assumed] range 0.8e-5 to 1.2e-5"}
+  k_ox: {value: 1.38, unit: W/(m*K), description: "[library] sio2-thermal-oxide"}
+  rho_ox: {value: 2200, unit: kg/m^3, description: "[library] fused-silica (stand-in)"}
+  cp_ox: {value: 770, unit: J/(kg*K), description: "[library] fused-silica (stand-in)"}
+  n_si: {value: 3.476687, unit: "1", description: "[library] silicon at 1.55 um"}
+  dndT_si: {value: 1.818e-4, unit: 1/K, description: "[library] silicon at 1.55 um"}
+  k_si: {value: 148, unit: W/(m*K), description: "[library] silicon at 300 K"}
+  rho_si: {value: 2329, unit: kg/m^3, description: "[library]"}
+  cp_si: {value: 713.9, unit: J/(kg*K), description: "[library] silicon at 300 K"}
+  lambda0: {value: 1.55, unit: um, description: "[paper]"}
+  wx: {value: 6, unit: um, description: "[numerical] optical window width, conducting walls"}
+  wyb: {value: 1.8, unit: um, description: "[numerical] optical window below the core"}
+  wyt: {value: 1.5, unit: um, description: "[numerical] air above the core in the optical window (not in the heat model)"}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: ["WL + WR", "t_sub"], center: ["(WR - WL)/2", "-t_box - t_sub/2"]}}
+    - {id: boxl, type: rect, settings: {size: ["WL + WR", "t_box"], center: ["(WR - WL)/2", "-t_box/2"]}}
+    - {id: sider, type: rect, settings: {size: ["WL + WR", "t_wg"], center: ["(WR - WL)/2", "t_wg/2"]}}
+    - {id: core, type: polygon, settings: {points: [["-(w_top/2 - t_wg/tan(ang))", "0 um"], ["w_top/2 - t_wg/tan(ang)", "0 um"], ["w_top/2", "t_wg"], ["-w_top/2", "t_wg"]]}}
+    - {id: side, type: difference, settings: {base: sider, tools: [core], keepTools: true}}
+    - {id: air, type: rect, settings: {size: ["wx", "wyt"], center: ["0 um", "t_wg + wyt/2"]}}
+    - {id: win, type: rect, settings: {size: ["wx", "wyb + t_wg"], center: ["0 um", "(t_wg - wyb)/2"]}}
+    - {id: opt, type: fragment, settings: {inputs: [win, boxl, core, side, air]}}
+materials:
+  - {id: Si, override: {n: "n_si"}, select: ["dom:sub"]}
+  - {id: SiO2, override: {n: "n_ox"}, select: ["dom:boxl", "dom:side"]}
+  - {id: SiN, override: {n: "n_sin"}, select: ["dom:core"]}
+  - {id: Air, override: {n: 1}, select: ["dom:air"]}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ["dom:win&boxl", "dom:win&side", "dom:win&core", "dom:air"]
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:win.left", "bnd:win.right", "bnd:win.bottom", "bnd:air.left", "bnd:air.right", "bnd:air.top"]}
+mesh:
+  size: {hmax: "20 um", grading: 0.25}
+  refine:
+    - {select: ["dom:win&boxl", "dom:win&side", "dom:air"], h: "0.25 um"}
+    - {select: ["dom:core"], h: "0.12 um"}
+    - {select: ["bnd:core.e0", "bnd:core.e1", "bnd:core.e2", "bnd:core.e3"], h: "0.08 um"}
+studies:
+  - {id: mode, type: mode, physics: [ewg], settings: {wavelength: "lambda0", nModes: 2}}

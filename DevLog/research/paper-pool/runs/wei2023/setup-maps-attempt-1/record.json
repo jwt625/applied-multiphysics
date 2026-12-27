@@ -1,0 +1,53 @@
+{
+ "schema": "amp-measured/0",
+ "case": "wei2023-heater-maps",
+ "sims": [
+  "chip-heater-maps-jet-cooled"
+ ],
+ "title": "Chip with two heater maps, cooled by an array of water jets",
+ "citation": "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023)",
+ "doi": "10.48550/arXiv.2310.11663",
+ "run": {
+  "date": "2026-12-26T14:36:02-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/wei2023/setup-maps.yaml run",
+  "harness": "@amp/eval@0.0.0+adfc765"
+ },
+ "targets": [
+  {
+   "id": "outer",
+   "label": "Map 1, mean of the outer heated cells 2 and 32",
+   "sim": "chip-heater-maps-jet-cooled",
+   "params": {},
+   "study": "steady1",
+   "unit": "K",
+   "measured": 3.6,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.804404481280585,
+   "error_rel": 0.05677902257794027,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "inner",
+   "label": "Map 1, mean of the inner heated cells 7 and 27",
+   "sim": "chip-heater-maps-jet-cooled",
+   "params": {},
+   "study": "steady1",
+   "unit": "K",
+   "measured": 2.68,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 3.1033586329619425,
+   "error_rel": 0.15796963916490384,
+   "limit": "15 %",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Heat spread evenly over the whole chip, P/A (1/h + t/k); no hot spots.",
+ "known_issue": null
+}

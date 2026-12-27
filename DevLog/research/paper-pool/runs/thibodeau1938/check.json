@@ -1,0 +1,85 @@
+{
+ "checked_at": "2026-12-26T16:04:14-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/thibodeau1938/setup.yaml": "4848d5703b1a4856a0f92354c48fcf0497d5a6514481e95ff639018f43ec98de",
+  "DevLog/research/paper-pool/runs/blind/thibodeau1938-rigid-disk-in-rubber.yaml": "99105c81a3d4db657018e84d991f4c69bb0e235d40d9475b8dec7d6d1f2e1666",
+  "sims/rigid-disk-in-stretched-sheet.yaml": "4f0cbb136e7de485504097decffe2ff1d7f382984e5bf19e33ccb5c1aedc2320",
+  "DevLog/research/paper-pool/runs/thibodeau1938/hook.ts": "2ba7a522a3d048da45b140421d2c38c4ec4cf664604dae56b2f2bd59558f9bcb"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "rigid disk in an endless sheet (Muskhelishvili), x axis, r/a = 1.06",
+   "unit": "1",
+   "exact": 0.3455612446996681,
+   "simulated": 0.3450382698188941,
+   "error_pct": -0.1513407214482343,
+   "limit": {
+    "abs": 0.003
+   },
+   "pass": true
+  },
+  {
+   "id": "rigid disk in an endless sheet (Muskhelishvili), x axis, r/a = 1.35",
+   "unit": "1",
+   "exact": 0.9336138437791847,
+   "simulated": 0.933422738354349,
+   "error_pct": -0.020469429208769263,
+   "limit": {
+    "abs": 0.003
+   },
+   "pass": true
+  },
+  {
+   "id": "rigid disk in an endless sheet (Muskhelishvili), x axis, r/a = 2.12",
+   "unit": "1",
+   "exact": 1.103721637364144,
+   "simulated": 1.103667265470824,
+   "error_pct": -0.0049262324375520805,
+   "limit": {
+    "abs": 0.003
+   },
+   "pass": true
+  },
+  {
+   "id": "rigid disk in an endless sheet (Muskhelishvili), y axis, r/a = 1.06",
+   "unit": "1",
+   "exact": 0.9388937869261094,
+   "simulated": 0.9384840993877787,
+   "error_pct": -0.04363513147445097,
+   "limit": {
+    "abs": 0.003
+   },
+   "pass": true
+  },
+  {
+   "id": "rigid disk in an endless sheet (Muskhelishvili), y axis, r/a = 1.35",
+   "unit": "1",
+   "exact": 1.299412715902987,
+   "simulated": 1.2991676007854105,
+   "error_pct": -0.018863530776369597,
+   "limit": {
+    "abs": 0.003
+   },
+   "pass": true
+  },
+  {
+   "id": "rigid disk in an endless sheet (Muskhelishvili), y axis, r/a = 2.12",
+   "unit": "1",
+   "exact": 1.2520547729207545,
+   "simulated": 1.2519937268206147,
+   "error_pct": -0.004875673290027915,
+   "limit": {
+    "abs": 0.003
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

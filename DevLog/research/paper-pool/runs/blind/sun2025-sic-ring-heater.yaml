@@ -1,0 +1,200 @@
+id: sun2025-sic-ring-heater
+paper:
+  citation: W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), read
+    as arXiv preprint
+  doi: N/A (preprint arXiv:2506.15035)
+  access: arXiv 2506.15035
+  licence: cc-by-nc-nd-4.0
+  pdf: local
+  pages_read: 1-5 (text), 3 page image
+engine:
+  readiness: now
+  missing:
+  - 'the mode solver takes no axisymmetric mesh: axisymmetric heat for the core temperature, d(neff)/dT from a separate planar mode run, product outside the engine'
+  - time constant from the core temperature
+  - one conductivity value per material
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- transient heat conduction
+- waveguide modes
+couplings:
+- thermo-optic
+dimension: 2D axisymmetric
+study: stationary and transient
+geometry:
+- name: silicon carbide layer
+  value: 700
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: slab left after etch
+  value: 100
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.2
+- name: oxide between ring and heater
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.2-3
+- name: ring radius
+  value: 36 and 18
+  unit: um
+  kind: designed
+  locator: p.1-2
+- name: waveguide width
+  value: 1.5
+  unit: um
+  kind: designed
+  locator: p.4, 36 um ring in the tuning test (2 um in the filter device, p.6)
+- name: waveguide width, 18 um ring
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.6
+- name: line spacing (free spectral range), 36 and 18 um rings
+  value: 475 and 963
+  unit: GHz
+  kind: measured
+  locator: p.6; both rings 2 um wide
+- name: heater width
+  value: 2.2
+  unit: um
+  kind: figure_read
+  locator: Fig. 2a p.3, +-0.3 um; the drawing Fig. 1a shows about 1.5 um
+- name: heater thickness
+  value: 100
+  unit: nm
+  kind: designed
+  locator: p.3
+- name: shape of the oxide between ring and heater
+  value: conformal film; its surface beside the ring lies about 1 um above the slab, the raised part over the ring is about 0.6 um wider than the core on each side
+  unit: '-'
+  kind: figure_read
+  locator: Fig. 1a (second reader)
+- name: heater around the ring
+  value: covers most of the circle, open at the bus waveguide; the axisymmetric model closes it
+  unit: '-'
+  kind: figure_read
+  locator: Fig. 1b and 1c (second reader)
+materials:
+- part: ring and slab
+  material: 4H silicon carbide
+  properties_given: n about 2.6, dn/dT about 4.5e-5 1/K
+  properties_needed:
+  - k
+  - rho
+  - cp
+  in_repo: index only
+- part: claddings
+  material: thermal and PECVD silicon dioxide
+  properties_given: N/A
+  properties_needed:
+  - k
+  - rho
+  - cp
+  - n
+  in_repo: 'thermal oxide only: n, dn/dT and k; rho and cp no (fused-silica is a stand-in)'
+- part: heater
+  material: nichrome
+  properties_given: N/A
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: heater
+  type: heat source
+  value: 'linear problem: any power'
+  unit: mW
+  source: paper
+  locator: Fig. 2d p.3
+- where: silicon substrate
+  type: temperature
+  value: 293
+  unit: K
+  source: assumed
+  locator: N/A
+- where: top
+  type: insulation
+  value: 0
+  unit: W/m2
+  source: assumed
+  locator: N/A
+fitted_by_authors:
+- none
+missing:
+- input: in-plane k of the bonded carbide film
+  assumption: 370 W/(m K) (assumed; no value for a bonded film was found)
+  range: '250 (assumed) to 471. Bulk 4H-SiC at room temperature, in-plane: 471 +-8.5 % semi-insulating, 444 +-8.7 % n-type; cross-plane 324 and 302 (Qian, Jiang,
+    Yang 2017, Table 1, doi 10.1016/j.mtphys.2017.12.005). Bulk is the upper bound for the film (second reader)'
+- input: dn/dT of the carbide
+  assumption: 4.5e-5 1/K, both polarisations
+  range: 4.0e-5 to 5.0e-5 (assumed)
+- input: share of the power in the wires to the heater
+  assumption: none
+  range: 0-15 percent (assumed)
+- input: density and heat capacity of the carbide
+  assumption: '2.13e6 J/(m3 K): 672 J/(kg K) from 26.93 J/(mol K) at 300 K for alpha-SiC (NIST-JANAF table C-100), times 3170 kg/m3 (handbook value in materials/sic-4h.yaml,
+    polytype not stated) (second reader)'
+  range: +-10 % (assumed)
+- input: heater width
+  assumption: 2.2 um
+  range: 1.5 to 2.5 um (second reader)
+- input: substrate
+  assumption: silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated (preparer; not stated in the paper)
+  range: sink at the top of the silicon
+- input: shape of the oxide surface
+  assumption: conformal, as drawn in Fig. 1a
+  range: flat top 1 um above the ring (second reader)
+targets:
+- quantity: tuning rate, 36 um ring
+  definition: resonance shift per heater power, slope of a line
+  unit: pm/mW
+  basis: measured
+  conditions: fundamental TM mode, 1550 nm band
+  locator: Fig. 2d p.3
+  compute_at: withheld
+  graded: true
+  limit: 20 percent
+- quantity: tuning rate, 18 um ring
+  definition: as above
+  unit: pm/mW
+  basis: measured
+  conditions: as above
+  locator: p.2, p.7
+  compute_at: withheld
+  graded: true
+  limit: 20 percent
+- quantity: thermal time constant, 36 um ring
+  definition: exponential fit to the response after a step of the heater power
+  unit: us
+  basis: measured
+  conditions: as above
+  locator: Fig. 2e p.3
+  compute_at: withheld
+  graded: true
+  limit: 35 percent
+main_run:
+- axisymmetric; slab 100 nm over the whole radius (preparer), ring core 700 nm high with vertical walls centred on radius 36 or 18 um; width 1.5 um for the 36 um
+  ring and 2 um for the 18 um ring; heater 2.2 um x 100 nm centred over the ring, 1 um above it; oxide surface as under geometry, conformal, not flat (second reader); air above, insulated
+- oxide 1.38 W/(m K) and silicon 148 W/(m K) at 300 K from the material files; silicon 300 um thick, half width 500 um, bottom at fixed temperature, sides insulated
+  (preparer; not stated in the paper)
+- shift = 1550 nm x d(neff)/dT / ng x mean core temperature; ng = c / (2 pi R x line spacing); d(neff)/dT of the TM00 mode from the mode solver with carbide 4.5e-5
+  1/K and library oxide
+- 'time constant: least-squares fit of 1 - exp(-t/tau) to the mean core temperature from the step until 99.9 % of the final value (preparer); density and heat capacity
+  of the oxide: fused silica as stand-in'
+identification: 'TM00: fundamental mode with the electric field mainly vertical.'
+report_only:
+- core temperature per mW
+- group index from the mode solver next to the one from the line spacing
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

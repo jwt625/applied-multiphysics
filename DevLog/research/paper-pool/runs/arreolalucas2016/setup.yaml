@@ -1,0 +1,75 @@
+# Blind run of Arreola-Lucas 2015. E and nu were fitted to the six lowest measured modes by CALIBRATION-RULE.md (calibration.json)
+# before this file was written; modes above the sixth had not been solved then. Mode n is f_(n+2): f_0 to f_2 are the free motions at 0 Hz.
+schema: amp-repro/0
+id: arreolalucas2016
+title: Free aluminium plate, 1474 x 355 mm, in-plane resonances
+citation: A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224
+doi: 10.1016/j.jsv.2014.12.043
+blind: DevLog/research/paper-pool/runs/blind/arreolalucas2016-plate-in-plane.yaml
+model: sims/free-plate-in-plane-modes.yaml
+study: modes
+params: {L: 1474, W: 355, E: 71.9, nu: 0.41, rho: 2708, cells: 8}
+mesh: {levels: [1, 0.5, 0.25], limit_pct: 0.1, converge: [m7, m8, m9, m10, m12, m15, m18, m25, m30, m95]}
+targets:
+  - {id: free3, label: 'Third free motion of the plate, must be 0', unit: Hz, extract: {kind: scalar, name: f_2}}
+  - {id: m1, label: 'In-plane mode 1 (used for the fit)', unit: Hz, extract: {kind: scalar, name: f_3}}
+  - {id: m2, label: 'In-plane mode 2 (used for the fit)', unit: Hz, extract: {kind: scalar, name: f_4}}
+  - {id: m3, label: 'In-plane mode 3 (used for the fit)', unit: Hz, extract: {kind: scalar, name: f_5}}
+  - {id: m4, label: 'In-plane mode 4 (used for the fit)', unit: Hz, extract: {kind: scalar, name: f_6}}
+  - {id: m5, label: 'In-plane mode 5 (used for the fit)', unit: Hz, extract: {kind: scalar, name: f_7}}
+  - {id: m6, label: 'In-plane mode 6 (used for the fit)', unit: Hz, extract: {kind: scalar, name: f_8}}
+  - {id: m7, label: 'In-plane mode 7', unit: Hz, extract: {kind: scalar, name: f_9}, key: {target: 0, at: 7}, limit: {rel: 0.02}, simple: 4377.85}
+  - {id: m8, label: 'In-plane mode 8', unit: Hz, extract: {kind: scalar, name: f_10}, key: {target: 0, at: 8}, limit: {rel: 0.02}, simple: 4592.28}
+  - {id: m9, label: 'In-plane mode 9', unit: Hz, extract: {kind: scalar, name: f_11}, key: {target: 0, at: 9}, limit: {rel: 0.02}, simple: 5243.65}
+  - {id: m10, label: 'In-plane mode 10', unit: Hz, extract: {kind: scalar, name: f_12}, key: {target: 0, at: 10}, limit: {rel: 0.02}, simple: 5422.76}
+  - {id: m11, label: 'In-plane mode 11', unit: Hz, extract: {kind: scalar, name: f_13}}
+  - {id: m12, label: 'In-plane mode 12', unit: Hz, extract: {kind: scalar, name: f_14}, key: {target: 0, at: 12}, limit: {rel: 0.02}, simple: 6438.47}
+  - {id: m13, label: 'In-plane mode 13', unit: Hz, extract: {kind: scalar, name: f_15}}
+  - {id: m14, label: 'In-plane mode 14', unit: Hz, extract: {kind: scalar, name: f_16}}
+  - {id: m15, label: 'In-plane mode 15', unit: Hz, extract: {kind: scalar, name: f_17}, key: {target: 0, at: 15}, limit: {rel: 0.02}, simple: 7521.96}
+  - {id: m16, label: 'In-plane mode 16', unit: Hz, extract: {kind: scalar, name: f_18}}
+  - {id: m17, label: 'In-plane mode 17', unit: Hz, extract: {kind: scalar, name: f_19}}
+  - {id: m18, label: 'In-plane mode 18', unit: Hz, extract: {kind: scalar, name: f_20}, key: {target: 0, at: 18}, limit: {rel: 0.02}, simple: 8739.42}
+  - {id: m19, label: 'In-plane mode 19', unit: Hz, extract: {kind: scalar, name: f_21}}
+  - {id: m20, label: 'In-plane mode 20', unit: Hz, extract: {kind: scalar, name: f_22}}
+  - {id: m21, label: 'In-plane mode 21', unit: Hz, extract: {kind: scalar, name: f_23}}
+  - {id: m22, label: 'In-plane mode 22', unit: Hz, extract: {kind: scalar, name: f_24}}
+  - {id: m23, label: 'In-plane mode 23', unit: Hz, extract: {kind: scalar, name: f_25}}
+  - {id: m24, label: 'In-plane mode 24', unit: Hz, extract: {kind: scalar, name: f_26}}
+  - {id: m25, label: 'In-plane mode 25', unit: Hz, extract: {kind: scalar, name: f_27}, key: {target: 0, at: 25}, limit: {rel: 0.02}, simple: 12182.81}
+  - {id: m26, label: 'In-plane mode 26', unit: Hz, extract: {kind: scalar, name: f_28}}
+  - {id: m27, label: 'In-plane mode 27', unit: Hz, extract: {kind: scalar, name: f_29}}
+  - {id: m28, label: 'In-plane mode 28', unit: Hz, extract: {kind: scalar, name: f_30}}
+  - {id: m29, label: 'In-plane mode 29', unit: Hz, extract: {kind: scalar, name: f_31}}
+  - {id: m30, label: 'In-plane mode 30', unit: Hz, extract: {kind: scalar, name: f_32}, key: {target: 0, at: 30}, limit: {rel: 0.02}, simple: 13983.07}
+  - {id: m31, label: 'In-plane mode 31', unit: Hz, extract: {kind: scalar, name: f_33}}
+  - {id: m94, label: 'In-plane mode 94', unit: Hz, extract: {kind: scalar, name: f_96}}
+  - {id: m95, label: 'In-plane mode 95', unit: Hz, extract: {kind: scalar, name: f_97}, key: {target: 1, at: 95}, limit: {rel: 0.02}, gated: false, simple: 45746.39}
+  - {id: m96, label: 'In-plane mode 96', unit: Hz, extract: {kind: scalar, name: f_98}}
+known:
+  - id: free square plate, shear mode with zero average rotation (Lame), first
+    unit: Hz
+    params: {L: 355}
+    mode: {rule: {kind: value, order: nearest, target: 'sqrt(E/(2*(1 + nu))/rho)/(sqrt(2)*W)'}}
+    extract: {kind: mode}
+    exact: sqrt(E/(2*(1 + nu))/rho)/(sqrt(2)*W)
+    limit: {rel: 0.0001}
+  - id: free square plate, the same mode with three half waves per side
+    unit: Hz
+    params: {L: 355}
+    mode: {rule: {kind: value, order: nearest, target: '3*sqrt(E/(2*(1 + nu))/rho)/(sqrt(2)*W)'}}
+    extract: {kind: mode}
+    exact: 3*sqrt(E/(2*(1 + nu))/rho)/(sqrt(2)*W)
+    limit: {rel: 0.0002}
+vary:
+  targets: [m7, m8, m9, m10, m12, m15, m18, m25, m30, m95]
+  level: 0.5
+  changes:
+    - {param: L, values: [1473.5, 1474.5]}
+    - {param: W, values: [354.5, 355.5]}
+    - {id: 'nu = 0.33 with its own fitted E', params: {nu: 0.33, E: 70.82}}
+simple_formula: Straight beam (simple.py), lengthwise modes n/(2L) sqrt(E/rho) and bending modes of a Timoshenko beam with shear factor 5/6, merged and numbered. Modes across the width are missing in it.
+assumptions:
+  - 'E 71.9 GPa and nu 0.41 from the fit to the six lowest measured modes; relative misfit 0.25 % (root mean square)'
+  - plane stress, uniform isotropic metal, exact rectangle, no air, damping or supports
+  - no published value of this paper was remembered by the runner

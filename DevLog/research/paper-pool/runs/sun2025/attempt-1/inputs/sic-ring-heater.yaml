@@ -1,0 +1,103 @@
+# Ring resonator of 4H silicon carbide on oxide with a metal heater 1 um above the ring: warming, steady and after switching on.
+# Geometry from W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, "Integrated microheater on the 4H-silicon-carbide-on-insulator platform and
+# its applications" (2025), arXiv:2506.15035 (p.1-6, Fig. 1a, Fig. 2a): 700 nm carbide, 100 nm slab, 2 um buried oxide, ring radius 36 or
+# 18 um, 1.5 or 2 um wide, heater 2.2 um wide. The oxide follows the ring: its surface lies 1 um above the slab, and 1 um above the ring over
+# a strip 0.6 um wider than the ring on each side. Cross-section turned about the axis r = 0; z = 0 is the top of the buried oxide.
+# Assumed: carbide film 370 W/(m K) and 2.13e6 J/(m^3 K); heater as an even heat flow without thickness, closed all round; silicon 300 um
+# thick, 500 um in radius, bottom at 293 K; all other faces insulated; heat capacity of fused silica for the oxide. Slab and upper oxide end
+# d_film outside the ring. The optical mode is in sims/sic-ring-heater-mode.yaml.
+schema: amp-spec/0
+id: sic-ring-heater
+title: Silicon carbide ring with a heater
+description: Temperature rise of a silicon carbide ring under a metal heater per milliwatt, and its rise after switching on.
+params:
+  R0: {value: 36, unit: um, description: radius of the ring centre}
+  w_core: {value: 1.5, unit: um, description: ring width}
+  t_core: {value: 0.7, unit: um, description: ring height including the slab}
+  t_slab: {value: 0.1, unit: um, description: slab thickness}
+  t_box: {value: 2, unit: um, description: buried oxide}
+  t_top: {value: 1, unit: um, description: upper oxide}
+  d_side: {value: 0.6, unit: um, description: raised oxide beyond the ring on each side}
+  w_h: {value: 2.2, unit: um, description: heater width}
+  d_film: {value: 100, unit: um, description: slab and upper oxide outside the ring}
+  R_sub: {value: 500, unit: um, description: radius of the silicon}
+  t_sub: {value: 300, unit: um, description: silicon thickness}
+  P_h: {value: 1, unit: mW, description: electrical power}
+  f_lost: {value: 0, unit: '1', description: share of the power lost in the wires}
+  T_sink: {value: 293, unit: K, description: temperature of the silicon bottom}
+  k_sic: {value: 370, unit: W/(m*K), description: 'heat conductivity, carbide film (assumed)'}
+  c_sic: {value: 2.13e+6, unit: J/(m^3*K), description: heat capacity of the carbide per volume}
+  k_sub: {value: 148, unit: W/(m*K), description: 'heat conductivity, silicon'}
+  k_ox: {value: 1.38, unit: W/(m*K), description: 'heat conductivity, oxide'}
+  dndT_sic: {value: 4.5e-5, unit: 1/K, description: 'index slope, carbide'}
+  h_core: {value: 0.2, unit: um, description: mesh size in the ring}
+  dt: {value: 20, unit: ns, description: first time step}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: sub, type: rect, settings: {size: [R_sub, t_sub], center: [R_sub/2, -t_box - t_sub/2]}}
+    - {id: box, type: rect, settings: {size: [R_sub, t_box], center: [R_sub/2, -t_box/2]}}
+    - {id: core, type: rect, settings: {size: [w_core, t_core], center: [R0, t_core/2]}}
+    - {id: slabr, type: rect, settings: {size: [R0 + d_film, t_slab], center: [(R0 + d_film)/2, t_slab/2]}}
+    - {id: slab, type: difference, settings: {base: slabr, tools: [core], keepTools: true}}
+    - {id: ox_h, type: rect, settings: {size: [w_h, t_top], center: [R0, t_core + t_top/2]}}
+    - {id: oxr, type: polygon, settings: {points: [[0 um, t_slab], [R0 + d_film, t_slab], [R0 + d_film, t_slab + t_top], [R0 + w_core/2 + d_side, t_slab + t_top], [R0 + w_core/2 + d_side, t_core + t_top], [R0 - w_core/2 - d_side, t_core + t_top], [R0 - w_core/2 - d_side, t_slab + t_top], [0 um, t_slab + t_top]]}}
+    - {id: ox, type: difference, settings: {base: oxr, tools: [core, ox_h], keepTools: true}}
+materials:
+  - {id: Si, override: {k: k_sub, rho: {value: 2329, unit: kg/m^3}, cp: {value: 713.9, unit: J/(kg*K)}}, select: ['dom:sub']}
+  - {id: SiC, override: {k: k_sic, rho: {value: 3170, unit: kg/m^3}, cp: 'c_sic/3170[kg/m^3]'}, select: ['dom:core', 'dom:slab']}
+  - {id: SiO2, override: {k: k_ox, rho: {value: 2200, unit: kg/m^3}, cp: {value: 770, unit: J/(kg*K)}}, select: ['dom:box', 'dom:ox', 'dom:ox_h']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:sub', 'dom:box', 'dom:core', 'dom:slab', 'dom:ox', 'dom:ox_h']
+    settings: {T0: T_sink}
+    bcs:
+      - {id: heater, type: heat-flux, select: ['bnd:ox_h.top'], settings: {q: P_h*(1 - f_lost)/(2*pi*R0*w_h)}}
+      - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
+mesh:
+  size: {hmax: 40 um, grading: 0.3}
+  refine:
+    - {select: ['dom:core'], h: h_core}
+    - {select: ['bnd:ox_h.top'], h: h_core}
+studies:
+  - {id: steady, type: stationary, physics: [ht]}
+  - {id: step, type: time, physics: [ht], settings: {start: 0 us, stop: 40 us, dt: 0.1 us, method: bdf2, output: [1 us, 2 us, 5 us, 10 us, 40 us]}}
+results:
+  datasets:
+    - {id: sol_steady, type: solution, data: steady}
+    - {id: sol_step, type: solution, data: step}
+    - {id: down, type: cutline, data: sol_steady, from: [R0, '-t_box - 3[um]'], to: [R0, t_core + t_top], n: 300}
+  evaluations:
+    - id: ev_steady
+      data: sol_steady
+      items:
+        - {id: dT_core, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:core'], label: mean temperature rise of the ring}
+        - {id: dT_heater, type: average, expr: ht.T - T_sink, unit: K, over: ['bnd:ox_h.top'], label: mean temperature rise of the heater}
+    - id: ev_step
+      data: sol_step
+      items:
+        - {id: dT_step, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:core'], label: temperature rise of the ring after switching on}
+  tables:
+    - {id: tbl_steady, from: ev_steady}
+    - {id: tbl_step, from: ev_step}
+  plots:
+    - id: T_map
+      type: plot2d
+      data: sol_steady
+      items:
+        - {id: T_surf, type: surface, expr: ht.T, unit: K}
+    - id: T_line
+      type: plot1d
+      items:
+        - {id: T_down, type: linegraph, data: down, x: arc, expr: ht.T, unit: K}
+provenance:
+  values:
+    params.k_sic: {basis: user, date: '2026-12-26', note: 'assumption, no value for a bonded film found; range 250 to 471 W/(m K), the upper end is bulk 4H-SiC in plane (Qian 2017)'}
+    params.c_sic: {basis: derived, source: 'NIST-JANAF C-100 (26.93 J/(mol K) at 300 K) and 3170 kg/m^3 from materials/sic-4h.yaml', date: '2026-12-26'}
+    params.k_ox: {basis: datasheet, source: 'materials/sio2-thermal-oxide.yaml k', date: '2026-12-26'}
+    params.k_sub: {basis: measured, source: 'materials/silicon.yaml k at 300 K', date: '2026-12-26'}
+    params.w_h: {basis: paper_model_input, source: 'Sun 2025, read in Fig. 2a, +-0.3 um', date: '2026-12-26'}
+    params.d_side: {basis: paper_model_input, source: 'Sun 2025, read in Fig. 1a', date: '2026-12-26'}
+    params.d_film: {basis: user, date: '2026-12-26', note: 'modelling choice, checked by a run with 150 um'}

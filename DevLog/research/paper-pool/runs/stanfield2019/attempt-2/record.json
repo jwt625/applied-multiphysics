@@ -1,0 +1,36 @@
+{
+ "schema": "amp-measured/0",
+ "case": "stanfield2019-aln-ring-modulator",
+ "sims": [
+  "undercut-ring-modulator-disk-vibration"
+ ],
+ "title": "Undercut modulator disk with a ring near its rim, first vibration",
+ "citation": "P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable photonics for visible wavelengths and cryogenic temperatures, Opt. Express 27, 28588 (2019); read as arXiv 1908.09746",
+ "doi": "10.1364/OE.27.028588",
+ "run": {
+  "date": "2026-12-26T15:20:31-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/stanfield2019/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+a2888de"
+ },
+ "targets": [
+  {
+   "id": "f_first",
+   "label": "First vibration of the undercut disk, order 0, mainly vertical",
+   "sim": "undercut-ring-modulator-disk-vibration",
+   "params": {},
+   "study": "modes",
+   "unit": "MHz",
+   "measured": 7.26,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.182681007062677,
+   "error_rel": -0.14839104585913535,
+   "limit": "15 %",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Layered thin plate, held at r = 8.0 um and free at the rim, bending stiffness about its neutral plane, the ring counted with its stiffness and mass; lowest frequency from a polynomial of six terms (Ritz).",
+ "known_issue": null
+}

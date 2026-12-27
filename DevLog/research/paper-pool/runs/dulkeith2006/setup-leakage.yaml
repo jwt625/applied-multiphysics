@@ -1,0 +1,45 @@
+# Leakage setup for the TM mode (context only, no limit): 1 um buried oxide on a silicon substrate, absorbing layers
+# below and beside the window. Written before any run. x = 0 is PMC (natural condition, TM0 parity).
+schema: amp-spec/0
+id: dulkeith2006-strip-leakage
+title: Silicon strip TM substrate leakage
+description: Silicon strip 525 x 226 nm on 1 um oxide over silicon, air above; TM mode loss into the substrate.
+params:
+  w_core: {value: 525, unit: nm, description: core width}
+  t_core: {value: 226, unit: nm, description: core height}
+  t_box: {value: 1, unit: um, description: buried oxide thickness}
+  lambda0: {value: 1.5, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: rect, settings: {size: ["w_core/2", "t_core"], center: ["w_core/4", "t_core/2"]}}
+    - {id: airr, type: rect, settings: {size: ["3 um", "2.5 um"], center: ["1.5 um", "1.25 um"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [core], keepTools: true}}
+    - {id: box, type: rect, settings: {size: ["3 um", "t_box"], center: ["1.5 um", "-t_box/2"]}}
+    - {id: sub, type: rect, settings: {size: ["3 um", "0.5 um"], center: ["1.5 um", "-t_box - 0.25[um]"]}}
+    - {id: pb, type: rect, settings: {size: ["3 um", "1 um"], center: ["1.5 um", "-t_box - 1[um]"]}}
+    - {id: pr_air, type: rect, settings: {size: ["1 um", "2.5 um"], center: ["3.5 um", "1.25 um"]}}
+    - {id: pr_box, type: rect, settings: {size: ["1 um", "t_box"], center: ["3.5 um", "-t_box/2"]}}
+    - {id: pr_sub, type: rect, settings: {size: ["1 um", "0.5 um"], center: ["3.5 um", "-t_box - 0.25[um]"]}}
+    - {id: pc, type: rect, settings: {size: ["1 um", "1 um"], center: ["3.5 um", "-t_box - 1[um]"]}}
+materials:
+  - {id: si, ref: materials/silicon, T: {value: 293, unit: K}, select: ["dom:core", "dom:sub", "dom:pb", "dom:pr_sub", "dom:pc"]}
+  - {id: sio2, ref: materials/sio2-thermal-oxide, select: ["dom:box", "dom:pr_box"]}
+  - {id: clad, ref: materials/air, select: ["dom:air", "dom:pr_air"]}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ["dom:core", "dom:air", "dom:box", "dom:sub", "dom:pb", "dom:pr_air", "dom:pr_box", "dom:pr_sub", "dom:pc"]
+    settings:
+      order: 2
+      dispersion: {library: {si: {alternative: li1980_eq22}}}
+      pml: [{select: ["dom:pb", "dom:pr_air", "dom:pr_box", "dom:pr_sub", "dom:pc"], strength: 2, power: 2}]
+    bcs:
+      - {id: top, type: pec, select: ["bnd:airr.top", "bnd:pr_air.top"]}
+mesh:
+  size: {hmax: "0.1 um", grading: 0.3}
+  refine:
+    - {select: ["dom:core"], h: "0.03 um"}
+    - {select: ["dom:box"], h: "0.06 um"}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: "lambda0", nModes: 6, neffShift: 2}}

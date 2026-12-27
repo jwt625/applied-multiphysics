@@ -1,0 +1,191 @@
+{
+ "finished_at": "2026-12-26T15:13:41-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 11,
+ "solve_seconds": 7,
+ "peak_mb": 282,
+ "hook_used": [
+  "extract f1",
+  "extract f1_raw",
+  "extract f17",
+  "extract quarters",
+  "extract C_a",
+  "extract C_45",
+  "extract C_c",
+  "extract L"
+ ],
+ "notes": [],
+ "level": 1,
+ "base": {
+  "f1": 0.7111106990617659,
+  "f17": 11.909202801482719
+ },
+ "rows": [
+  {
+   "change": "surface normal c",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.6911099359485633,
+   "change_pct": -2.8126089425446033,
+   "clear": true
+  },
+  {
+   "change": "surface normal c",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.748869362176434,
+   "change_pct": -1.3462986732103,
+   "clear": true
+  },
+  {
+   "change": "permittivity 120 and 240",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.7340684450982609,
+   "change_pct": 3.2284349070806018,
+   "clear": true
+  },
+  {
+   "change": "permittivity 120 and 240",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 12.284308497260964,
+   "change_pct": 3.1497128903669624,
+   "clear": true
+  },
+  {
+   "change": "end = -1",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.6926772020037189,
+   "change_pct": -2.592212025830587,
+   "clear": true
+  },
+  {
+   "change": "end = -1",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.974629485062271,
+   "change_pct": 0.549379204218492,
+   "clear": true
+  },
+  {
+   "change": "h = 300",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.7133177028955746,
+   "change_pct": 0.3103600939657669,
+   "clear": true
+  },
+  {
+   "change": "h = 300",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.943994271692452,
+   "change_pct": 0.29213937145651236,
+   "clear": true
+  },
+  {
+   "change": "h = 500",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.7101166929505257,
+   "change_pct": -0.1397821903891594,
+   "clear": true
+  },
+  {
+   "change": "h = 500",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.893631168644996,
+   "change_pct": -0.1307529403713259,
+   "clear": true
+  },
+  {
+   "change": "metal plate over the last 0.8 mm",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.7107974013030004,
+   "change_pct": -0.044057522855289744,
+   "clear": true
+  },
+  {
+   "change": "metal plate over the last 0.8 mm",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 12.066719777451091,
+   "change_pct": 1.3226492032595294,
+   "clear": true
+  },
+  {
+   "change": "metal plate over the last 1.4 mm",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.7108749730226612,
+   "change_pct": -0.03314899345709943,
+   "clear": true
+  },
+  {
+   "change": "metal plate over the last 1.4 mm",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 12.256968837620091,
+   "change_pct": 2.9201453861720683,
+   "clear": true
+  },
+  {
+   "change": "straights 1 to 3 longer by 0.05 mm",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.709863433430647,
+   "change_pct": -0.17539683100882275,
+   "clear": true
+  },
+  {
+   "change": "straights 1 to 3 longer by 0.05 mm",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.899076333731998,
+   "change_pct": -0.08503060968497733,
+   "clear": true
+  },
+  {
+   "change": "straights 1 to 3 shorter by 0.05 mm",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.7123969012384579,
+   "change_pct": 0.1808722859027334,
+   "clear": true
+  },
+  {
+   "change": "straights 1 to 3 shorter by 0.05 mm",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.91965609268737,
+   "change_pct": 0.08777490297964263,
+   "clear": true
+  },
+  {
+   "change": "R = 6",
+   "target": "f1",
+   "unit": "GHz",
+   "value": 0.711230035967979,
+   "change_pct": 0.016781762160311686,
+   "clear": true
+  },
+  {
+   "change": "R = 6",
+   "target": "f17",
+   "unit": "GHz",
+   "value": 11.911216407560067,
+   "change_pct": 0.016907983774516744,
+   "clear": true
+  }
+ ]
+}

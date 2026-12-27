@@ -1,0 +1,110 @@
+{
+ "finished_at": "2026-12-26T15:20:34-08:00",
+ "after_key": false,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "solves": 4,
+ "solve_seconds": 5.1,
+ "peak_mb": 576,
+ "hook_used": [
+  "extract f_first",
+  "extract f_next",
+  "extract f_third"
+ ],
+ "notes": [
+  "mesh: hFactor 2 is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested",
+  "mesh: level 1 = 1 nested uniform refinement(s) of the hFactor = 1 mesh",
+  "mesh: level 2 = 2 nested uniform refinement(s) of the hFactor = 1 mesh"
+ ],
+ "limit_pct": 0.2,
+ "targets": [
+  {
+   "id": "f_first",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2508,
+    5986,
+    23452,
+    92824
+   ],
+   "values": [
+    6.21956569430323,
+    6.202787671953913,
+    6.189409215536514,
+    6.182681007062677
+   ],
+   "last_change_pct": -0.10870518072949586,
+   "last_change": -0.0067282084738371495,
+   "limit_abs": null,
+   "order": 0.9916173566153135,
+   "extrapolated": 6.175873924131094,
+   "pass": true
+  },
+  {
+   "id": "f_next",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2508,
+    5986,
+    23452,
+    92824
+   ],
+   "values": [
+    37.69878798878754,
+    37.61193252633804,
+    37.53839680426808,
+    37.50099566876199
+   ],
+   "last_change_pct": -0.09963434427183726,
+   "last_change": -0.03740113550609436,
+   "limit_abs": null,
+   "order": 0.975363179112873,
+   "extrapolated": 37.462283590662715,
+   "pass": true
+  },
+  {
+   "id": "f_third",
+   "unit": "MHz",
+   "levels": [
+    2,
+    1,
+    0.5,
+    0.25
+   ],
+   "unknowns": [
+    2508,
+    5986,
+    23452,
+    92824
+   ],
+   "values": [
+    92.90810585002014,
+    92.709744758266,
+    92.53525350430301,
+    92.44884180533273
+   ],
+   "last_change_pct": -0.09338246311311194,
+   "last_change": -0.08641169897028078,
+   "limit_abs": null,
+   "order": 1.0138561739088354,
+   "extrapolated": 92.36406638021225,
+   "pass": true
+  }
+ ]
+}

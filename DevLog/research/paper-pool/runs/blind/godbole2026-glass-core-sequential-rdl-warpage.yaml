@@ -1,0 +1,182 @@
+id: godbole2026-glass-core-sequential-rdl-warpage
+engine:
+  readiness: now
+  missing:
+  - readiness now holds for the linear elastic bound only
+  - 'copper plasticity is a gap: reheating to 180 C takes elastic copper to about 260 MPa against the stated yield of 172 MPa'
+  - layer activation during build-up (linear superposition replaces it for the elastic part only)
+  - energy release rate for interface-near cracks (secondary target only)
+  closest_sim: sims/chip-warpage-2d.yaml
+paper:
+  citation: K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, "Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers", IEEE ECTC
+    2026, pp. 610-617
+  doi: 10.1109/ECTC51846.2026.00103
+  access: paywalled
+  licence: IEEE copyright, no open licence seen; cite numbers only
+  pdf: local
+  pages_read: 1-8
+physics:
+- linear elasticity
+- thermal strain
+couplings:
+- temperature -> thermal strain -> plate bending
+dimension: 3D
+study: parametric (number of build-up layers, 1 to 5)
+geometry:
+- name: glass panel
+  value:
+  - 100
+  - 100
+  unit: mm
+  kind: designed
+  locator: p.2-3
+- name: glass thickness, warpage vehicle
+  value: 1.1
+  unit: mm
+  kind: designed
+  locator: p.2-3
+- name: dielectric thickness per layer
+  value: 15
+  unit: um
+  kind: designed
+  locator: p.2-3
+- name: copper thickness per layer
+  value: 7
+  unit: um
+  kind: designed
+  locator: p.2-3 (plated range 5-7 um)
+- name: thickness range used by the authors
+  value: dielectric 9 to 15, copper 5 to 7
+  unit: um
+  kind: designed
+  locator: p.4 and Table III, given as the extremes for plating and lamination variation
+- name: layer order
+  value: dielectric first, then alternating; dielectric layer n lies on n-1 copper layers; six pairs in total, about 90 um dielectric and 42 um copper
+  unit: '-'
+  kind: designed
+  locator: p.3
+- name: seed layer
+  value: 50 nm Ti + 200 nm Cu
+  unit: nm
+  kind: designed
+  locator: p.2-3
+- name: build-up side
+  value: one side only
+  unit: '-'
+  kind: designed
+  locator: p.2-3
+materials:
+- part: core
+  material: AGC EN-A1 glass
+  properties_given:
+    E: 77 GPa (Table II, p.4)
+    nu: 0.22 (Table II, p.4)
+    CTE: 3.8 ppm/K (Table II, p.4)
+  properties_needed: []
+  in_repo: false
+- part: dielectric
+  material: ABF GL-102
+  properties_given:
+    E: 13 GPa (Table II, p.4)
+    nu: 0.29 (Table II, p.4)
+    CTE: 20 ppm/K below 150 C, 49 ppm/K above (Table II, p.4)
+  properties_needed:
+  - modulus against temperature
+  in_repo: true
+- part: redistribution metal
+  material: copper
+  properties_given:
+    E: 121.3 GPa (Table II, p.4)
+    nu: 0.3 (Table II, p.4)
+    CTE: 17.1 ppm/K (Table II, p.4)
+    yield_stress: 172.38 MPa (Table II, p.4)
+    tangent_modulus: 1034.2 MPa (Table II, p.4)
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- where: whole body
+  type: uniform temperature change to room temperature
+  value: stress-free 180 (dielectric), 66.5 (copper)
+  unit: C
+  source: paper
+  locator: p.3-4; the copper value is taken by the authors from an earlier paper
+- where: panel
+  type: free plate; remove rigid-body motion only
+  value: N/A
+  unit: '-'
+  source: paper
+  locator: p.3-4 (authors use half symmetry with one fixed corner node)
+- where: panel
+  type: measurement temperature
+  value: 25
+  unit: C
+  source: assumed
+  locator: stated only as room temperature
+fitted_by_authors:
+- none for warpage; copper stress-free temperature carried over from earlier work by the group
+targets:
+- quantity: warpage
+  definition: maximum minus minimum of the moire height map over the panel, after dielectric layers 1 to 5
+  unit: um
+  basis: measured
+  conditions: room temperature, after each dielectric cure; concave towards the build-up (Fig. 1, Fig. 3)
+  locator: Table I, p.3
+  compute_at:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+- quantity: warpage, authors model
+  definition: same quantity, 2D plane strain, 7 um copper and 15 um dielectric
+  unit: um
+  basis: paper_sim
+  conditions: elastic-plastic copper, layer birth
+  locator: Table III
+  compute_at:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+- quantity: warpage, authors model
+  definition: same quantity, 5 um copper and 9 um dielectric
+  unit: um
+  basis: paper_sim
+  conditions: as above
+  locator: Table III
+  compute_at:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+- quantity: energy release rate
+  definition: authors values for a 10 um deep crack with crack size 0.5, 50, 100 um
+  unit: J/m2
+  basis: paper_sim
+  conditions: dicing-edge crack in the glass near the build-up
+  locator: Table IV
+  compute_at:
+  - 0.5
+  - 50
+  - 100
+missing:
+- input: actual layer thickness
+  assumption: 15 um dielectric and 7 um copper
+  range: 9 to 15 um and 5 to 7 um (p.4)
+- input: copper stress after reheating
+  assumption: elastic, 96 MPa at 25 C
+  range: 96 to 172 MPa
+- input: bare-glass flatness
+  assumption: flat
+  range: N/A
+- input: copper coverage and pattern per layer
+  assumption: full sheet
+  range: 0.6 to 1.0 of the area
+- input: room temperature
+  assumption: 25 C
+  range: 20 to 27 C
+- input: dielectric viscoelasticity and cure shrinkage
+  assumption: elastic, stress-free at 180 C
+  range: stress-free 150 to 180 C

@@ -1,0 +1,176 @@
+{
+ "small signal, fundamental": {
+  "shelf_fitted_to_doped": {
+   "zero_kHz": 5.1415285732305165,
+   "pole_kHz": 8.178473001210685,
+   "gain_dB": 4.031599413096888
+  },
+  "npp": {
+   "rms_dB_without": 3.546347306776749,
+   "rms_dB_with": 0.28891809361673193,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.8,
+    4.3,
+    3.9,
+    3.6,
+    3.8
+   ]
+  },
+  "tin": {
+   "rms_dB_without": 2.9387101996337126,
+   "rms_dB_with": 0.9578163441877173,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    3.2,
+    4.6,
+    3.7,
+    2.3,
+    3.6
+   ]
+  }
+ },
+ "small signal, peak-to-peak": {
+  "shelf_fitted_to_doped": {
+   "zero_kHz": 5.141101018834655,
+   "pole_kHz": 8.177190781135124,
+   "gain_dB": 4.030959856609975
+  },
+  "npp": {
+   "rms_dB_without": 3.5457931891177195,
+   "rms_dB_with": 0.2889733590958694,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.8,
+    4.3,
+    3.9,
+    3.6,
+    3.8
+   ]
+  },
+  "tin": {
+   "rms_dB_without": 2.938113208107358,
+   "rms_dB_with": 0.9578935906296258,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    3.2,
+    4.6,
+    3.7,
+    2.3,
+    3.6
+   ]
+  }
+ },
+ "Vpi/2 peak to peak, fundamental": {
+  "shelf_fitted_to_doped": {
+   "zero_kHz": 4.915103113153128,
+   "pole_kHz": 7.531971245455619,
+   "gain_dB": 3.7075204019892323
+  },
+  "npp": {
+   "rms_dB_without": 3.2648767613949,
+   "rms_dB_with": 0.3139569589361525,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.8,
+    4.2,
+    3.6,
+    3.3,
+    3.4
+   ]
+  },
+  "tin": {
+   "rms_dB_without": 2.6754036784930757,
+   "rms_dB_with": 0.9779533295167018,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    3.1,
+    4.4,
+    3.4,
+    2.0,
+    3.2
+   ]
+  }
+ },
+ "Vpi/2 peak to peak, peak-to-peak": {
+  "shelf_fitted_to_doped": {
+   "zero_kHz": 4.883540813470688,
+   "pole_kHz": 7.488833352690505,
+   "gain_dB": 3.7135868963107734
+  },
+  "npp": {
+   "rms_dB_without": 3.2698411330243426,
+   "rms_dB_with": 0.31280114094632344,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.8,
+    4.2,
+    3.6,
+    3.3,
+    3.4
+   ]
+  },
+  "tin": {
+   "rms_dB_without": 2.714949578026542,
+   "rms_dB_with": 0.9508773667369624,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    3.1,
+    4.5,
+    3.4,
+    2.0,
+    3.3
+   ]
+  }
+ },
+ "0 to Vpi, fundamental": {
+  "shelf_fitted_to_doped": {
+   "zero_kHz": 3.456929664556852,
+   "pole_kHz": 4.288043507142482,
+   "gain_dB": 1.8713727948550476
+  },
+  "npp": {
+   "rms_dB_without": 1.6849746535687316,
+   "rms_dB_with": 0.5015394496581318,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.2,
+    3.1,
+    2.0,
+    1.4,
+    1.4
+   ]
+  },
+  "tin": {
+   "rms_dB_without": 1.2526389636978852,
+   "rms_dB_with": 1.1722462025352052,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.3,
+    2.9,
+    1.4,
+    -0.2,
+    1.1
+   ]
+  }
+ },
+ "0 to Vpi, peak-to-peak": {
+  "shelf_fitted_to_doped": {
+   "zero_kHz": 2.386091714774593,
+   "pole_kHz": 2.70650961575642,
+   "gain_dB": 1.0944488333384637
+  },
+  "npp": {
+   "rms_dB_without": 1.0718528208932088,
+   "rms_dB_with": 0.607683231756837,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    2.0,
+    2.6,
+    1.3,
+    0.6,
+    0.5
+   ]
+  },
+  "tin": {
+   "rms_dB_without": 1.0076407700489096,
+   "rms_dB_with": 1.1915042276492822,
+   "measured_minus_simulated_dB_at_10_20_50_100_200_kHz": [
+    1.9,
+    2.3,
+    0.6,
+    -1.0,
+    0.3
+   ]
+  }
+ }
+}

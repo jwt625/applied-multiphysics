@@ -1,0 +1,63 @@
+{
+ "checked_at": "2026-12-26T15:24:17-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/kitoh1995/setup.yaml": "3e29245fe55af7d18049422a34d2eed9b0426fdb2515bef8bd4cf2993d2162c0",
+  "DevLog/research/paper-pool/runs/blind/kitoh1995-silica-offset-bends.yaml": "27e21411f15d739a43cd0828d1a735c36e2b1d874178fd45a138b4c5a18437ed",
+  "sims/silica-offset-bend.yaml": "eee20a4d673998075ccd7b85061c2e8a45d08a868b0353c52589d34f59bef817",
+  "DevLog/research/paper-pool/runs/kitoh1995/hook.ts": "b48882751b016218ecb90d08e3182b6f4c5cf3a80876862b34e053d248094961"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "gauss_TM_40",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 1.0771332908638125,
+   "error_pct": 7.713329086381249,
+   "limit": {
+    "rel": 0.1
+   },
+   "pass": true
+  },
+  {
+   "id": "wall_overlap",
+   "unit": "dB",
+   "exact": 0.6284125015641482,
+   "simulated": 0.6281167339260417,
+   "error_pct": -0.04706584247931023,
+   "limit": {
+    "rel": 0.001
+   },
+   "pass": true
+  },
+  {
+   "id": "radiation loss of a bent slab, radius 10 mm",
+   "unit": "dB/m",
+   "exact": 5.1637227,
+   "simulated": 5.163119641320708,
+   "error_pct": -0.01167875802650098,
+   "limit": {
+    "rel": 0.02
+   },
+   "pass": true
+  },
+  {
+   "id": "index of the bent slab",
+   "unit": "1",
+   "exact": 1.447508952381729,
+   "simulated": 1.4475089738682145,
+   "error_pct": 0.000001484376688232203,
+   "limit": {
+    "abs": 1e-7
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

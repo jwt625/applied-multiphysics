@@ -1,0 +1,178 @@
+id: mueller2019-pdms-cavity-shrinkage
+engine:
+  readiness: now
+  missing:
+  - 'geometric nonlinearity (used by the authors, p.781): the linear model is approximate for the deepest and hottest cavities'
+  - mixed displacement-pressure element as a check close to Poisson ratio 0.5
+  closest_sim: sims/tsv-stress-axisym.yaml
+paper:
+  citation: A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS,
+    Soft Matter 15, 779-784 (2019)
+  doi: 10.1039/C8SM02105H
+  access: open
+  licence: CC-BY-NC 3.0
+  pdf: local
+  pages_read: 779-784 (text), 781-782 page images
+physics:
+- near-incompressible elasticity
+- thermal strain
+couplings:
+- thermal expansion
+dimension: axisymmetric
+study: stationary, parametric over depth and cure temperature
+geometry:
+- name: cavity diameter
+  value: 3
+  unit: mm
+  kind: designed
+  locator: p.781
+- name: cavity depth
+  value: 0.5, 0.75, 1.0, 1.5
+  unit: mm
+  kind: designed
+  locator: p.781
+- name: spacer thickness beside the cavities
+  value: 0.5
+  unit: mm
+  kind: designed
+  locator: p.781, Fig. 2
+- name: aluminium block
+  value: about 10 radius x 9 deep in the model sketch
+  unit: mm
+  kind: figure_read
+  locator: Fig. 6 inset p.782, +-1 mm
+materials:
+- part: fill
+  material: Sylgard 184
+  properties_given: 'data-sheet expansion 340e-6 1/K (not used: shrinkage at cure is included in the calibrated value); fitted values withheld'
+  properties_needed:
+  - 'Young''s modulus: any value far below aluminium, for example 1 to 3 MPa (no effect in a rigid well; check it)'
+  in_repo: false
+- part: fill
+  material: Sylgard 182
+  properties_given: data-sheet expansion 325e-6 1/K (not used, as above); fitted values withheld
+  properties_needed:
+  - 'Young''s modulus: any value far below aluminium, for example 1 to 3 MPa (no effect in a rigid well; check it)'
+  in_repo: false
+- part: mould
+  material: aluminium
+  properties_given: N/A
+  properties_needed:
+  - E
+  - nu
+  - alpha
+  in_repo: true
+boundary_conditions:
+- where: silicone to aluminium
+  type: perfect bond
+  value: 0
+  unit: m
+  source: paper
+  locator: p.782, no delamination seen
+- where: silicone top
+  type: free
+  value: 0
+  unit: Pa
+  source: paper
+  locator: p.780
+- where: block bottom
+  type: roller
+  value: 0
+  unit: m
+  source: paper
+  locator: p.780
+- where: whole body
+  type: temperature change
+  value: from 60, 75, 90, 105, 120 or 135 to room temperature
+  unit: degC
+  source: paper
+  locator: Table 1 p.781
+fitted_by_authors:
+- 'withheld: the authors fitted expansion and Poisson ratio to dips that include the graded depths'
+targets:
+- quantity: maximum surface dip
+  definition: lowest point of the free surface below the levelled rim
+  unit: um, by cure temperature in degC
+  basis: measured
+  conditions: room temperature after cooling
+  locator: Fig. 5 p.782
+  compute_at:
+    depths_mm:
+    - 0.75
+    - 1.0
+    cure_degC:
+    - 60
+    - 75
+    - 90
+    - 105
+    - 120
+    - 135
+    materials:
+    - S182
+    - S184
+    excluded: S184 at 1.0 mm and 135 degC (plotting error suspected)
+  graded: true
+  limit: 5 % on each of the 23 dips, and the calibrated Poisson ratio must lie between 0.49 and 0.50
+missing:
+- input: expansion at each cure temperature
+  assumption: calibrated on two depths
+  range: 'N/A: calibrated per cure temperature and silicone'
+- input: room temperature
+  assumption: 25 degC
+  range: 20-25
+- input: polymerisation shrinkage
+  assumption: 0
+  range: about 0.1 percent (paper)
+calibration_input:
+  what: measured dips at the two calibration depths, in um [0.5 mm, 1.5 mm]; not targets
+  locator: Fig. 5, p.782, figure_read +/-1.5
+  cure_degC:
+  - 60
+  - 75
+  - 90
+  - 105
+  - 120
+  - 135
+  S182:
+  - - 17
+    - 68
+  - - 24
+    - 94
+  - - 30
+    - 118.5
+  - - 35
+    - 144
+  - - 41.5
+    - 174.5
+  - - 45.5
+    - 182
+  S184:
+  - - 18
+    - 68
+  - - 25
+    - 95.5
+  - - 31.5
+    - 122
+  - - 38.5
+    - 149.5
+  - - 41.5
+    - 171
+  - - 46.5
+    - 187
+main_run:
+- for each silicone and cure temperature find the pair (expansion, Poisson ratio) that gives both calibration dips; then predict the two other depths with it
+- cooling from the cure temperature to 25 degC; aluminium from the library
+- small strain; second-order elements or better, and repeat one case with a finer mesh at the calibrated Poisson ratio to exclude locking
+- one well in an aluminium block of 10 mm radius and 9 mm depth, block bottom on rollers
+identification: 'N/A: linear, stationary. A pass needs both parts of the limit.'
+report_only:
+- depth 1.5 mm with finite strain (not available)
+- the calibrated pairs
+- room temperature 20 degC
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or LEAKS-NEXT.md before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use of the measured
+  values. Checked by a second reader on 2026-12-26 before any run

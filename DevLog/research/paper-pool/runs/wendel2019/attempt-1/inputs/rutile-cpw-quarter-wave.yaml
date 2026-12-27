@@ -1,0 +1,135 @@
+# Superconducting quarter-wave coplanar resonator on a rutile crystal: line cross-sections for the directions the line takes.
+# From L. Wendel et al., "Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip
+# geometry" (2019), doi 10.1063/1.5139986, arXiv:1911.10518 (length: captions of Figs. 3 and 4; width and gap: p. 3; path: read from Fig. 1c).
+# Four separate right halves of the section stand side by side (mirror plane at the left edge of each): line along the crystal axis a,
+# at 45 degrees, along c, and the same metal without crystal, which gives the inductance. Each holds half the capacitance of the full line.
+# The c axis lies in the surface, across the line where it runs along a. The permittivity across the line is
+# eps_c cos^2(t) + eps_a sin^2(t) at the angle t between line and a; the permittivity along the surface normal is eps_a.
+# The table gives the first resonance from the capacitance weighted with the square of the voltage of a quarter wave. It leaves out
+# the small change of that shape by the crystal directions; the exact line equations are solved outside the engine.
+# Assumed: permittivities 130 (a) and 250 (c), quoted in the paper, hold at 1.4 K; surface normal a; crystal 400 um thick; thin perfect
+# conductors (no penetration of the field); wide grounds; far end shorted, coupling end open; no feed line chip.
+schema: amp-spec/0
+id: rutile-cpw-quarter-wave
+title: Niobium coplanar resonator on a rutile crystal
+description: Quarter-wave coplanar resonator on strongly anisotropic rutile (TiO2). Capacitance per length for three line directions, inductance per length, and the first resonance.
+params:
+  w: {value: 120, unit: um, description: centre conductor width}
+  s: {value: 50, unit: um, description: gap}
+  h: {value: 400, unit: um, description: "crystal thickness, assumed (300 to 500 um in the paper)"}
+  eps_n: {value: 130, unit: '1', description: permittivity along the surface normal}
+  eps_t0: {value: 250, unit: '1', description: permittivity across the line where it runs along a}
+  eps_t90: {value: 130, unit: '1', description: permittivity across the line where it runs along c}
+  l: {value: 11.533, unit: mm, description: resonator length}
+  s1: {value: 3.29, unit: mm, description: 'straight 1, from the far end, along a'}
+  s2: {value: 3.28, unit: mm, description: 'straight 2, along a'}
+  s3: {value: 1.03, unit: mm, description: 'straight 3, along a'}
+  s4: {value: 0.62, unit: mm, description: 'straight across, along c'}
+  s5: {value: 0.5, unit: mm, description: 'coupling straight, along a'}
+  rb: {value: 0.3, unit: mm, description: centre-line radius of the bends}
+  end: {value: 1, unit: '1', description: '1: far end shorted, coupling end open; -1: exchanged'}
+  R: {value: 3, unit: mm, description: window half size (assumed)}
+  D: {value: '1.1*R', description: distance between the sections in the drawing}
+  c0: {value: 299792458, unit: m/s, description: speed of light}
+  lp: {value: 's1 + s2 + s3 + s4 + s5 + 3*3.141592653589793*rb', description: length of the path as read}
+  u1: {value: 's1/lp', description: end of straight 1 as a share of the length}
+  u2: {value: 'u1 + 3.141592653589793*rb/lp', description: end of the first half circle}
+  u3: {value: 'u2 + s2/lp', description: end of straight 2}
+  u4: {value: 'u3 + 3.141592653589793*rb/lp', description: end of the second half circle}
+  u5: {value: 'u4 + s3/lp', description: end of straight 3}
+  u6: {value: 'u5 + 3.141592653589793*rb/(2*lp)', description: end of the first quarter circle}
+  u7: {value: 'u6 + s4/lp', description: end of the straight across}
+  wc: {value: '(u7 - u6 - end*(sin(3.141592653589793*u7) - sin(3.141592653589793*u6))/3.141592653589793)', description: weight of the part along c}
+  wb: {value: '(u2 - u1 - end*(sin(3.141592653589793*u2) - sin(3.141592653589793*u1))/3.141592653589793) + (u4 - u3 - end*(sin(3.141592653589793*u4) - sin(3.141592653589793*u3))/3.141592653589793) + (u6 - u5 - end*(sin(3.141592653589793*u6) - sin(3.141592653589793*u5))/3.141592653589793) + ((1 - s5/lp) - u7 - end*(sin(3.141592653589793*(1 - s5/lp)) - sin(3.141592653589793*u7))/3.141592653589793)', description: weight of the bends}
+geometry:
+  dim: 2
+  features:
+    # line along a
+    - {id: sig_a, type: rect, settings: {size: ["w/2", "R"], center: ["0*D + w/4", "R/2"]}}
+    - {id: gap_a, type: rect, settings: {size: ["s", "R"], center: ["0*D + w/2 + s/2", "R/2"]}}
+    - {id: gnd_a, type: rect, settings: {size: ["R - w/2 - s", "R"], center: ["0*D + (R + w/2 + s)/2", "R/2"]}}
+    - {id: sub_a, type: rect, settings: {size: ["R", "h"], center: ["0*D + R/2", "-h/2"]}}
+    - {id: low_a, type: rect, settings: {size: ["R", "R - h"], center: ["0*D + R/2", "-(R + h)/2"]}}
+    # line at 45 degrees
+    - {id: sig_m, type: rect, settings: {size: ["w/2", "R"], center: ["1*D + w/4", "R/2"]}}
+    - {id: gap_m, type: rect, settings: {size: ["s", "R"], center: ["1*D + w/2 + s/2", "R/2"]}}
+    - {id: gnd_m, type: rect, settings: {size: ["R - w/2 - s", "R"], center: ["1*D + (R + w/2 + s)/2", "R/2"]}}
+    - {id: sub_m, type: rect, settings: {size: ["R", "h"], center: ["1*D + R/2", "-h/2"]}}
+    - {id: low_m, type: rect, settings: {size: ["R", "R - h"], center: ["1*D + R/2", "-(R + h)/2"]}}
+    # line along c
+    - {id: sig_c, type: rect, settings: {size: ["w/2", "R"], center: ["2*D + w/4", "R/2"]}}
+    - {id: gap_c, type: rect, settings: {size: ["s", "R"], center: ["2*D + w/2 + s/2", "R/2"]}}
+    - {id: gnd_c, type: rect, settings: {size: ["R - w/2 - s", "R"], center: ["2*D + (R + w/2 + s)/2", "R/2"]}}
+    - {id: sub_c, type: rect, settings: {size: ["R", "h"], center: ["2*D + R/2", "-h/2"]}}
+    - {id: low_c, type: rect, settings: {size: ["R", "R - h"], center: ["2*D + R/2", "-(R + h)/2"]}}
+    # no crystal
+    - {id: sig_v, type: rect, settings: {size: ["w/2", "R"], center: ["3*D + w/4", "R/2"]}}
+    - {id: gap_v, type: rect, settings: {size: ["s", "R"], center: ["3*D + w/2 + s/2", "R/2"]}}
+    - {id: gnd_v, type: rect, settings: {size: ["R - w/2 - s", "R"], center: ["3*D + (R + w/2 + s)/2", "R/2"]}}
+    - {id: sub_v, type: rect, settings: {size: ["R", "h"], center: ["3*D + R/2", "-h/2"]}}
+    - {id: low_v, type: rect, settings: {size: ["R", "R - h"], center: ["3*D + R/2", "-(R + h)/2"]}}
+materials:
+  - {id: air, override: {eps_r: 1}, select: ["dom:sig_a", "dom:gap_a", "dom:gnd_a", "dom:low_a", "dom:sig_m", "dom:gap_m", "dom:gnd_m", "dom:low_m", "dom:sig_c", "dom:gap_c", "dom:gnd_c", "dom:low_c", "dom:sig_v", "dom:gap_v", "dom:gnd_v", "dom:low_v", "dom:sub_v"]}
+  - {id: rutile_a, override: {eps_r: {symmetry: uniaxial, components: {perp: eps_n, par: eps_t0}}}, select: ["dom:sub_a"]}
+  - {id: rutile_45, override: {eps_r: {symmetry: uniaxial, components: {perp: eps_n, par: "(eps_t0 + eps_t90)/2"}}}, select: ["dom:sub_m"]}
+  - {id: rutile_c, override: {eps_r: {symmetry: uniaxial, components: {perp: eps_n, par: eps_t90}}}, select: ["dom:sub_c"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:sig_a", "dom:gap_a", "dom:gnd_a", "dom:sub_a", "dom:low_a", "dom:sig_m", "dom:gap_m", "dom:gnd_m", "dom:sub_m", "dom:low_m", "dom:sig_c", "dom:gap_c", "dom:gnd_c", "dom:sub_c", "dom:low_c", "dom:sig_v", "dom:gap_v", "dom:gnd_v", "dom:sub_v", "dom:low_v"]
+    settings:   # the first index of the pair (par) lies across the line, the second (perp) along the surface normal
+      crystals: [{material: rutile_a, cut: x, propagation: y}, {material: rutile_45, cut: x, propagation: y}, {material: rutile_c, cut: x, propagation: y}]
+    bcs:
+      - {id: a, type: terminal, select: ["bnd:sig_a.bottom"]}
+      - {id: m, type: terminal, select: ["bnd:sig_m.bottom"]}
+      - {id: c, type: terminal, select: ["bnd:sig_c.bottom"]}
+      - {id: v, type: terminal, select: ["bnd:sig_v.bottom"]}
+      - {id: grounds, type: ground, select: ["bnd:gnd_a.bottom", "bnd:gnd_m.bottom", "bnd:gnd_c.bottom", "bnd:gnd_v.bottom"]}
+mesh:
+  size: {hmax: "0.3 mm", grading: 0.3}
+  refine:
+    - {select: ["bnd:sig_a.bottom", "bnd:gap_a.bottom", "bnd:sig_m.bottom", "bnd:gap_m.bottom", "bnd:sig_c.bottom", "bnd:gap_c.bottom", "bnd:sig_v.bottom", "bnd:gap_v.bottom"], h: "2 um"}
+studies:
+  - {id: std1, type: stationary, physics: [es]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std1}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - id: f1
+          type: global
+          expr: 'c0/(4*l)*sqrt(es.C_v_v/(es.C_a_a*(1 - wc - wb) + es.C_c_c*wc + (0.25*es.C_a_a + 0.5*es.C_m_m + 0.25*es.C_c_c)*wb))'
+          unit: GHz
+          label: first resonance
+        - {id: C_a, type: global, expr: '2*es.C_a_a', unit: pF/m, label: 'capacitance per length, line along a'}
+        - {id: C_m, type: global, expr: '2*es.C_m_m', unit: pF/m, label: 'capacitance per length, line at 45 degrees'}
+        - {id: C_c, type: global, expr: '2*es.C_c_c', unit: pF/m, label: 'capacitance per length, line along c'}
+        - {id: eps_a, type: global, expr: 'es.C_a_a/es.C_v_v', unit: '1', label: 'effective permittivity, line along a'}
+        - {id: eps_c, type: global, expr: 'es.C_c_c/es.C_v_v', unit: '1', label: 'effective permittivity, line along c'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: V_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: V_surf, type: surface, expr: es.V, unit: V}
+provenance:
+  values:
+    params.w: {basis: paper_model_input, source: 'Wendel 2019, p. 3 (designed)', date: '2026-12-26'}
+    params.s: {basis: paper_model_input, source: 'Wendel 2019, p. 3 (designed)', date: '2026-12-26'}
+    params.h: {basis: user, date: '2026-12-26', note: 'assumption: middle of 300 to 500 um, Wendel 2019, p. 5'}
+    params.eps_n: {basis: paper_model_input, source: 'Wendel 2019, p. 4, literature value along a; surface normal a inferred', date: '2026-12-26'}
+    params.eps_t0: {basis: paper_model_input, source: 'Wendel 2019, p. 4, literature value along c', date: '2026-12-26'}
+    params.eps_t90: {basis: paper_model_input, source: 'Wendel 2019, p. 4, literature value along a', date: '2026-12-26'}
+    params.l: {basis: paper_model_input, source: 'Wendel 2019, captions of Figs. 3 and 4 (designed)', date: '2026-12-26'}
+    params.s1: {basis: measured, source: 'Wendel 2019, read from Fig. 1c, +/- 0.05 mm', date: '2026-12-26'}
+    params.s2: {basis: measured, source: 'Wendel 2019, read from Fig. 1c, +/- 0.05 mm', date: '2026-12-26'}
+    params.s3: {basis: measured, source: 'Wendel 2019, read from Fig. 1c, +/- 0.05 mm', date: '2026-12-26'}
+    params.s4: {basis: measured, source: 'Wendel 2019, read from Fig. 1c, +/- 0.05 mm', date: '2026-12-26'}
+    params.s5: {basis: measured, source: 'Wendel 2019, read from Fig. 1c, +/- 0.05 mm', date: '2026-12-26'}
+    params.rb: {basis: measured, source: 'Wendel 2019, read from Fig. 1c, +/- 0.01 mm', date: '2026-12-26'}
+    params.end: {basis: user, date: '2026-12-26', note: 'as in the photograph, Wendel 2019, Fig. 1c'}
+    params.R: {basis: user, date: '2026-12-26', note: 'modelling choice'}

@@ -1,0 +1,185 @@
+id: zhu2019-aln-block-heater
+paper:
+  citation: S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5 (title withheld)
+  doi: 10.1364/OFC.2019.M1C.5
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: all 3 pages; Figs. 1-3 viewed as images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+physics:
+- heat
+- em-modes
+couplings:
+- heat source -> temperature -> optical mode
+dimension: 2D
+study: stationary, parametric (block present, trench present)
+geometry:
+- name: core
+  value: 500 x 220
+  unit: nm
+  kind: designed
+  locator: p.1
+- name: heater
+  value: 1 um x 120 nm
+  unit: '-'
+  kind: designed
+  locator: p.2
+- name: oxide between core and heater
+  value: 1.0
+  unit: um
+  kind: designed
+  locator: p.2
+- name: buried oxide
+  value: 2.0
+  unit: um
+  kind: designed
+  locator: p.2
+- name: oxide above heater
+  value: 1.0
+  unit: um
+  kind: designed
+  locator: p.2
+- name: AlN block
+  value: 1 x 1
+  unit: um
+  kind: designed
+  locator: p.2
+- name: trench
+  value: two trenches, one on each side, each 5 wide, 3 from the waveguide, down to silicon
+  unit: um
+  kind: designed
+  locator: p.3
+- name: shape of the block in the section image
+  value: trapezoid, base about 1.3, top about 0.8; heater is dished
+  unit: um
+  kind: figure_read
+  locator: Fig. 3a, read with its 0.5 um scale bar (a device with another core)
+materials:
+- part: core, substrate
+  material: silicon
+  properties_given:
+    n: 3.47
+    dndT: 1.84e-4 1/K
+    k: 148 W/m/K
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    locator: Fig. 1c
+  properties_needed: []
+  in_repo: true
+- part: oxide
+  material: SiO2
+  properties_given:
+    n: 1.45
+    dndT: 1.0e-5 1/K
+    k: 1.38 W/m/K
+    rho: 2203 kg/m3
+    cp: 709 J/kg/K
+    locator: Fig. 1c
+  properties_needed: []
+  in_repo: true
+- part: block
+  material: AlN
+  properties_given:
+    n: 2.0
+    dndT: 3.56e-5 1/K
+    k: 285 W/m/K (single-crystal level)
+    rho: 3230 kg/m3
+    cp: 748 J/kg/K
+    locator: Fig. 1c
+  properties_needed:
+  - 'k of the sputtered film: see missing'
+  in_repo: n only; k N/A
+- part: heater
+  material: TiN
+  properties_given:
+    k: 28.84 W/m/K
+    rho: 5430 kg/m3
+    cp: 629 J/kg/K
+    locator: Fig. 1c
+  properties_needed: []
+  in_repo: n and kappa only; k N/A, one k value as an alternative
+boundary_conditions:
+- where: heater
+  type: volume heat source
+  value: P/L over 1 um x 120 nm
+  unit: W/m3
+  source: paper
+  locator: p.2
+- where: substrate
+  type: temperature
+  value: 300
+  unit: K
+  source: paper
+  locator: Fig. 2c (silicon at 300 K)
+- where: top surface
+  type: air layer, conduction only
+  value: 0.0263
+  unit: W/m/K
+  source: paper
+  locator: Fig. 1
+- where: sides
+  type: thermal insulation
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: not stated
+fitted_by_authors:
+- none
+missing:
+- input: k of the AlN film
+  assumption: 285 W/m/K as in the paper
+  range: 20 to 285 W/m/K
+- input: interface resistance at the block
+  assumption: '0'
+  range: N/A
+- input: oxide between block and core
+  assumption: 0.11 um (read in Fig. 3a)
+  range: 0 to 0.15 um
+- input: aluminium wiring
+  assumption: neglected
+  range: N/A
+- input: filling of the trenches
+  assumption: air
+  range: N/A
+- input: sides
+  assumption: insulated, half width 50 um (preparer)
+  range: 25 and 100 um
+- input: height of the block
+  assumption: 0.89 um, so that the heater stays 1.0 um above the core as printed
+  range: 'block 1.0 um high as printed, which puts the heater 1.11 um above the core; run all four devices with that height (second reader)'
+targets:
+- quantity: P_pi, silicon core
+  definition: heater power for a pi phase change
+  unit: mW
+  basis: measured
+  conditions: 1550 nm, TE; mean of about 6 devices
+  locator: Table 1
+  compute_at:
+    no block, no trench: withheld
+    block, no trench: withheld
+    no block, trench: withheld
+    block, trench: withheld
+  graded: true
+  limit: 20 %
+main_run:
+- silicon substrate at 300 K at its top face; properties of the paper
+- core 500 x 220 nm; heater 1 um x 120 nm with its lower face 1.0 um above the core; 1 um oxide over the heater; air layer 20 um thick above, 0.0263 W/m/K, its top
+  insulated (preparer)
+- block 1 um wide, from 0.11 um above the core up to the heater, vertical walls
+- trenches 5 um wide, inner wall 3 um from the side wall of the core, through all oxide down to the silicon, air filled
+- P_pi = 1550 nm x (heat per length) / (2 x change of neff)
+identification: Fundamental TE mode at 1550 nm.
+report_only:
+- relative change of P_pi from the block, with and without trench
+- result for every k of the film
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run
