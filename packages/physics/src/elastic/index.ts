@@ -26,6 +26,8 @@ export { constitutiveGroups } from './groups.ts';
 import { bcNodes, solidConstraints, solidKernel, solidKernelWork, type SolidModel } from '../coupled/assemble.ts';
 import { rollerDirection, supportForces, turnMatrix, turnVector, type NodeFrames, type Support } from '../coupled/frames.ts';
 import { crystalMaterials, crystalsOfPhysics, lawOf, ownTensor, type CrystalCells } from './crystal.ts';
+import { displacementComponents, tractionComponents } from './components.ts';
+import { lineSupports, loadedLineNotes } from './line-supports.ts';
 import { buildAMGSA, buildTwoLevel, rigidBodyModes } from '@amp/core/la/amg-sa';
 
 export type Model = 'plane-stress' | 'plane-strain' | '3d' | 'axisym';   // axisym: elastic/axisym.ts (lane MT)
@@ -299,12 +301,15 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   const uf = timer.time('solve', () => S.solve(b));
   const u = new Float64Array(N);
   for (let i = 0; i < N; i++) u[i] = free[i] ? uf[R.map[i]!]! : uc[i]!;
-  let reaction: Solution['scalars'] = {};
-  if (F0) {
+  let reaction: Solution['scalars'] = {}, lineNotes: string[] = [];
+  const lines = lineSupports(m, p.bcs);
+  if (F0 || lines.size) {
     const r = new Float64Array(N);
-    for (let i = 0; i < N; i++) { if (free[i] || !active[Math.floor(i / dim)]) continue; let s = -F[i]!; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) s += K[z]! * u[pat.colidx[z]!]!; r[i] = s; }
+    let sum = 0, size = 0;   // sum of the loads, and size of the terms of r (round-off)
+    for (let i = 0; i < N; i++) { sum += Math.abs(F[i]!); if (free[i] || !active[Math.floor(i / dim)]) continue; let s = -F[i]!, c = 0; for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const w = K[z]! * u[pat.colidx[z]!]!; s += w; c += Math.abs(w); } r[i] = s; size = Math.max(size, c); }
+    lineNotes = loadedLineNotes(lines, r, 1e-6 * sum + 1e-9 * size);
     turnVector(frames, dim, r);
-    reaction = reactionScalars(p, r, F0);
+    if (F0) reaction = reactionScalars(p, r, F0);
   }
   turnVector(frames, dim, u);
   // stresses: nodal averages of element stresses evaluated at the element nodes
@@ -341,7 +346,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
     timer,
   });
   attachMesh(sol, m);
-  withNotes(sol, p.notes);
+  withNotes(sol, [...(p.notes ?? []), ...lineNotes]);
   return Object.assign(sol, { detail: { dof: R.pat.n }, u });
 }
 
@@ -533,20 +538,14 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
       case 'fixed': bcs.push({ type: 'fixed', select: b.select, id: b.id }); break;
       case 'roller': bcs.push({ type: 'roller', select: b.select, id: b.id, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
       case 'displacement': {   // prescribed components (lane MT): ux / uy / uz, any subset; bnd: or pnt: selections
-        const comps = (['ux', 'uy', 'uz'] as const).slice(0, m.dim);
-        let n = 0;
-        comps.forEach((k, c) => { if (s[k] !== undefined) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); bcs.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0), id: b.id }); n++; } });
-        if (!n) throw new Error(`${b.id}: displacement needs at least one of ${comps.join(', ')}`);
+        for (const { name: k, component: c } of displacementComponents(s, b.id, m.dim, !!m.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); bcs.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0), id: b.id }); }
         break;
       }
       case 'free': break;
       case 'boundary-load': {
         // vector of field components ({value: [..], unit} or a list of field settings), static: t = 0
-        const tr = s.traction as unknown;
-        const comps = Array.isArray(tr) ? tr : tr && typeof tr === 'object' && Array.isArray((tr as { value: unknown[] }).value)
-          ? (tr as { value: number[]; unit: string }).value.map((v) => ({ value: v, unit: (tr as { unit: string }).unit })) : null;
-        if (!comps) throw new Error(`${b.id}.traction: expected a vector`);
-        const fs = comps.map((c, i) => compileField(spec, c, sp, `${b.id}.traction[${i}]`, 'space'));
+        const comps = tractionComponents(s.traction, b.id, m.dim, !!m.axisym);
+        const fs = comps.map((c, i) => compileField(spec, c as never, sp, `${b.id}.traction[${i}]`, 'space'));
         bcs.push({ type: 'traction', select: b.select, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
         break;
       }

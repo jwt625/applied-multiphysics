@@ -25,7 +25,7 @@
 //   sims      every sims file (SIM_IDS, sorted; hidden analogs through /workbench?sim=<id>): page loads, no console
 //             errors or uncaught exceptions, the mesh builds, Compute ends `solved` within the per-sim timeout, the
 //             graphics canvas is not blank (a line plot: a curve is drawn), headlines evaluated in the page (post/headline.ts), and the numeric
-//             references of the paired eval cases (scalar, eigen, result and 2D probe extracts) compared with the
+//             references of the paired eval cases (scalar, eigen, result and probe extracts) compared with the
 //             browser solution when the case's spec names this sims file.
 // Verdicts: fail = a hard check failed (load, errors, mesh, compute, canvas) or a gated reference is outside a tolerance
 // that is not `after: richardson` or `after: finest`, unless compared.json records this miss with the same value: a new
@@ -1173,7 +1173,7 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			info.canvas = { ...cv, mode: await page.evaluate(() => (window as unknown as W).__ampWorkbench.mode as string) };
 			if ('error' in cv) fails.push(cv.error);
 			else if (cv.fracNonBg < NOT_BLANK && !('curvePixels' in cv)) fails.push(`canvas blank (${(100 * cv.fracNonBg).toFixed(2)} % non-background pixels)`);
-			// browser values: scalars, eigen steps, headlines (post/headline.ts in the page), 2D probes (post/probe.ts)
+			// browser values: scalars, eigen steps, headlines (post/headline.ts in the page), probes (post/probe.ts)
 			const bs = await page.evaluate(async ({ pq, rn }) => {
 				const s = (window as unknown as W).__ampWorkbench.session;
 				const sol = s.solution;
@@ -1190,13 +1190,19 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 				const probes: Record<string, { value: number | null; unit: string } | { error: string }> = {};
 				if (pq.length) {
 					const P = (await import(/* @vite-ignore */ '/src/lib/post/probe.ts' as string)) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+					// centre and size of a 3D mesh, for points that lie on its surface
+					const box = { c: [0, 0, 0], size: 0 };
+					if (s.mesh.dim === 3) for (let d = 0; d < 3; d++) {
+						let lo = Infinity, hi = -Infinity;
+						for (let i = d; i < s.mesh.nodes.length; i += 3) { lo = Math.min(lo, s.mesh.nodes[i]); hi = Math.max(hi, s.mesh.nodes[i]); }
+						box.c[d] = (lo + hi) / 2; box.size = Math.max(box.size, hi - lo);
+					}
 					for (const q of pq) {
 						const f = (sol.fields ?? []).find((x: { name: string }) => x.name === q.field);
 						if (!f) { probes[q.key] = { error: `no field '${q.field}' (has ${(sol.fields ?? []).map((x: { name: string }) => x.name).join(', ')})` }; continue; }
-						if (s.mesh.dim !== 2) { probes[q.key] = { error: '3D probe extracts are not evaluated by the e2e smoke' }; continue; }
 						const comp = q.component ?? (f.components === 1 ? 0 : null);
 						if (comp === null) { probes[q.key] = { error: `field '${q.field}' has ${f.components} components and the extract names none` }; continue; }
-						try { probes[q.key] = { value: await P.probe2d(s.post, f, comp, q.point[0], q.point[1]), unit: String(f.unit ?? '') }; } catch (e) { probes[q.key] = { error: (e as Error).message }; }
+						try { probes[q.key] = { value: s.mesh.dim === 2 ? await P.probe2d(s.post, f, comp, q.point[0], q.point[1]) : await P.probe3d(sol, s.mesh, f, comp, q.point, [0, 0, 1], box.c, box.size), unit: String(f.unit ?? '') }; } catch (e) { probes[q.key] = { error: (e as Error).message }; }
 					}
 				}
 				// result extracts: the evaluation item's value from its group's table (results/api.ts, as the Table tab)

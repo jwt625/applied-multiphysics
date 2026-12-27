@@ -24,7 +24,7 @@ export function makeMesh(parts: Omit<Mesh, 'hash'>): Mesh {
  * Indices of entities of `kind` selected by `ids`, through @amp/geom resolveEntityIds (exact id, split pieces
  * `id#k`, parents and ancestors); an id that matches nothing is an error here (a physics selection must exist).
  */
-export function selectEntities(table: EntityTable, kind: 'domains' | 'boundaries' | 'points', ids: readonly string[]): number[] {
+export function selectEntities(table: EntityTable, kind: 'domains' | 'boundaries' | 'edges' | 'points', ids: readonly string[]): number[] {
   const r = resolveEntityIds(table, kind, ids);
   if (r.unknown.length) throw new Error(`selection ${r.unknown.map((u) => `'${u}'`).join(', ')} matches no ${kind === 'boundaries' ? 'boundary' : kind.slice(0, -1)} (have: ${(table[kind] ?? []).map((e) => e.id).join(', ')})`);
   return r.indices;
@@ -55,6 +55,35 @@ export function facetNodes(m: Mesh, facets: readonly number[]): Int32Array {
   const s = new Set<number>();
   for (const f of facets) for (let a = 0; a < k; a++) s.add(m.facets.conn[k * f + a]!);
   return Int32Array.from([...s].sort((a, b) => a - b));
+}
+
+/**
+ * Nodes on edges of a layer stack (names: @amp/geom stack.ts). The bottom or top edge of a wall holds the nodes of that
+ * wall at its lowest or highest z; the vertical line at a 2D point the nodes between its bottom and top point.
+ */
+export function edgeNodes(m: Mesh, ids: readonly string[]): Int32Array {
+  if (m.dim !== 3 || !m.entities.edges?.length) throw new Error(`selection ${ids.join(', ')}: the geometry has no named edges; they exist in layer stacks (extrude feature)`);
+  const out = new Set<number>(), nn = nNodes(m), Z = (v: number) => m.nodes[3 * v + 2]!;
+  let lo = Infinity, hi = -Infinity;
+  for (const x of m.nodes) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const tol = 1e-9 * (hi - lo);
+  for (const i of selectEntities(m.entities, 'edges', ids)) {
+    const id = m.entities.edges[i]!.id, w = /^edg:(.*)\.(bottom|top)((?:#\d+)*)$/.exec(id);
+    const wall = w ? m.entities.boundaries.findIndex((b) => b.id === `bnd:${w[1]}${w[3]}`) : -1;
+    if (wall >= 0) {
+      const ns = facetNodes(m, Array.from({ length: nFacets(m) }, (_, f) => f).filter((f) => m.facets.boundary[f] === wall));
+      let a = Infinity, b = -Infinity;
+      for (const v of ns) { a = Math.min(a, Z(v)); b = Math.max(b, Z(v)); }
+      const z = w![2] === 'top' ? b : a;
+      for (const v of ns) if (Math.abs(Z(v) - z) <= tol) out.add(v);
+      continue;
+    }
+    const p = /^edg:(.*?)((?:#\d+)*)$/.exec(id)!, at = (side: string) => (m as Mesh & { pointNode?: Int32Array }).pointNode?.[selectEntities(m.entities, 'points', [`pnt:${p[1]}.${side}${p[2]}`])[0]!] ?? -1;
+    const a = at('bottom'), b = at('top');
+    if (a < 0 || b < 0) throw new Error(`edge ${id} has no mesh nodes`);
+    for (let v = 0; v < nn; v++) if (Math.abs(m.nodes[3 * v]! - m.nodes[3 * a]!) <= tol && Math.abs(m.nodes[3 * v + 1]! - m.nodes[3 * a + 1]!) <= tol && Z(v) >= Z(a) - tol && Z(v) <= Z(b) + tol) out.add(v);
+  }
+  return Int32Array.from([...out].sort((a, b) => a - b));
 }
 
 // ---------------------------------------------------------------------------------------------- structured fixtures

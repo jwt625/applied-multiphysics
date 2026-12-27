@@ -77,6 +77,7 @@ const NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 	'SC-01': { 'E_max_PB_0V.epsr11.7': 'Peak field without a voltage' },
 	'SM-01': { syy_hole_side: 'Stress at the hole on the load axis', ux_at_L_0: 'Displacement along x at the side edge', uy_at_0_L: 'Displacement along y at the top edge' },
 	'SM-02': { sigma_yy_D: 'Stress at point D' },
+	'SM-22': { sigma_yy_D: 'Stress at point D' },
 	'SM-21': { DX_A: 'Radial displacement at A', DX_B: 'Radial displacement at B', DX_D: 'Displacement along x at D', DY_D: 'Displacement along y at D', DX_F: 'Displacement along x at F', SIXX_A: 'Radial stress at A', SIYY_A: 'Hoop stress at A' },
 	'WO-01': { neff_TE0: `TE0 ${MODE}`, neff_TM0: `TM0 ${MODE}` },
 	'WO-41': { n_eff_A: `First mode, ${MODE}`, n_eff_C: `First mode, ${MODE}` },

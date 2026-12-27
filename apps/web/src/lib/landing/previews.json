@@ -1250,6 +1250,21 @@
    "solveMs": 139,
    "resultView": "default plot"
   },
+  "nafems-le10": {
+   "hash": "262c960f440c4537c01038fefde6761ec92d0950e056cd7f2e9edcebbd2a5932",
+   "materials": "",
+   "engine": "2f0e78f5df06",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "nafems-le10-geom.webp",
+    "mesh": "nafems-le10-mesh.webp",
+    "result": "nafems-le10-result.webp"
+   },
+   "status": "solved",
+   "cells": 1269,
+   "solveMs": 323,
+   "resultView": "plot syy_map (first 3D plot group)"
+  },
   "nafems-le11": {
    "hash": "1d1f9094f22d6322ecb765cd03a7817ef812d19a5ef9a5b620401c6c6f8d61b4",
    "materials": "",
@@ -2029,6 +2044,21 @@
    "cells": 69281,
    "solveMs": 2125,
    "resultView": "default result view of the workbench"
+  },
+  "silicon-cantilever-vibration": {
+   "hash": "39f322e054e44be50d2c182b15d795a5feb7a9d56e6679b8084baa85c14e7c4b",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "2f0e78f5df06",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "silicon-cantilever-vibration-geom.webp",
+    "mesh": "silicon-cantilever-vibration-mesh.webp",
+    "result": "silicon-cantilever-vibration-result.webp"
+   },
+   "status": "solved",
+   "cells": 112,
+   "solveMs": 330,
+   "resultView": "plot shape (first 3D plot group)"
   },
   "silicon-diode": {
    "hash": "bfd0d3e895de89227c9cebe8b9d2dfaf8d9f934f5116382d9db1b28a90e22bef",

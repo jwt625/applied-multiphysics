@@ -15,6 +15,7 @@ import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
 import { refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
+import { displacementComponents, tractionComponents } from '../elastic/components.ts';
 import { stiffnessOf, unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
 import { compileField, evalField, spaceOf } from '../common/field.ts';
@@ -46,17 +47,14 @@ export function solidBcsOf(spec: Spec, physicsId: string, mesh: Mesh): SolidBc[]
   for (const b of bcsOf(spec, physicsId)) {
     const s = b.settings ?? {};
     switch (b.type) {
-      case 'fixed': out.push({ type: 'fixed', select: b.select }); break;
-      case 'roller': out.push({ type: 'roller', select: b.select, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
-      case 'displacement': (['ux', 'uy', 'uz'] as const).slice(0, mesh.dim).forEach((k, c) => { if (s[k] !== undefined) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); out.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0) }); } }); break;
+      case 'fixed': out.push({ type: 'fixed', select: b.select, id: b.id }); break;
+      case 'roller': out.push({ type: 'roller', select: b.select, id: b.id, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
+      case 'displacement': for (const { name: k, component: c } of displacementComponents(s, b.id, mesh.dim, !!mesh.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); out.push({ type: 'displacement', select: b.select, id: b.id, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0) }); } break;
       case 'free': break;
       case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); out.push({ type: 'pressure', select: b.select, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
       case 'boundary-load': {
-        const tr = s.traction as unknown;
-        const comps = Array.isArray(tr) ? tr : tr && typeof tr === 'object' && Array.isArray((tr as { value: unknown[] }).value)
-          ? (tr as { value: number[]; unit: string }).value.map((v) => ({ value: v, unit: (tr as { unit: string }).unit })) : null;
-        if (!comps) throw new Error(`${b.id}.traction: expected a vector`);
-        const fs = comps.map((c, i) => compileField(spec, c, sp, `${b.id}.traction[${i}]`, 'space'));
+        const comps = tractionComponents(s.traction, b.id, mesh.dim, !!mesh.axisym);
+        const fs = comps.map((c, i) => compileField(spec, c as never, sp, `${b.id}.traction[${i}]`, 'space'));
         out.push({ type: 'traction', select: b.select, t: fs.every((v) => typeof v === 'number') ? (fs as number[]) : (x) => fs.map((f) => evalField(f, x)) });
         break;
       }
@@ -241,8 +239,8 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
     description: 'Monolithic acoustic-structure eigenfrequencies, unsymmetric u-p form; wet interface = faces shared by elastic and acoustics domains' },
   // elastic prescribed displacement components (lane MT, DevLog-033 E1; kept here so it reaches L4_REGISTRATIONS through
   // COUPLING_REGISTRATIONS; MC may move it to registrations.ts). Point selections (pnt:) also work for 'fixed'.
-  { kind: 'bc', type: 'displacement', owner: '@amp/physics', for: ['elastic'], select: ['bnd', 'pnt'],
-    description: 'Prescribed displacement components ux, uy (, uz) on boundaries or points (any subset; the others stay free), constant or an expression of the position, e.g. to remove rigid-body motion',
+  { kind: 'bc', type: 'displacement', owner: '@amp/physics', for: ['elastic'], select: ['bnd', 'edg', 'pnt'],
+    description: 'Prescribed displacement components ux, uy (, uz; axisymmetric: ux radial, uz axial) on boundaries, edges of layer stacks or points (any subset; the others stay free), constant or an expression of the position, e.g. to remove rigid-body motion',
     settings: z.strictObject({ ux: field('m', { vars: 'space' }).optional(), uy: field('m', { vars: 'space' }).optional(), uz: field('m', { vars: 'space' }).optional() }),
     check: (n) => { const st = (n.settings ?? {}) as Record<string, unknown>; return ['ux', 'uy', 'uz'].some((k) => st[k] !== undefined) ? [] : [{ path: ['settings'], message: 'give at least one of ux, uy, uz' }]; } },
   // tensor material properties needed by the piezoelectric coupling (provisional until @amp/materials adopts them)

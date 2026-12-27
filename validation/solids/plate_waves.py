@@ -126,6 +126,22 @@ def strip(c: np.ndarray, rho: float, h: float, length: float, nk: int, keep: int
     return {"f_Hz": f_hz, "half_waves": waves, "routes_agree": worst, "order_18_vs_24": conv}
 
 
+def square_plate(e: float, nu: float, rho: float, a: float, h: float, keep: int) -> list[float]:
+    """Exact frequencies (Hz) of an isotropic plate a x a x h whose side faces are held along z and along their own
+    direction in the plane: standing plate waves of wave number pi sqrt(m^2 + n^2) / a, and the shear waves across."""
+    lam, mu = e * nu / ((1 + nu) * (1 - 2 * nu)), e / (2 * (1 + nu))
+    c = cubic(lam + 2 * mu, lam, mu)
+    out = []
+    for m in range(5):
+        for n in range(5):
+            k = np.pi * np.hypot(m, n) / a
+            if m and n:   # the wave with motion along z needs both
+                out += list(galerkin(c, rho, h, k, 18)[:4] / (2 * np.pi))
+            if m or n:
+                out.append(float(np.sqrt(mu / rho) * k / (2 * np.pi)))
+    return sorted(float(f) for f in out)[:keep]
+
+
 def main() -> None:
     out: dict = {"thickness_m": H, "length_m": L, **SI, "cases": {}}
     # isotropic check, E 160 GPa and nu 0.25 as test numbers
@@ -140,6 +156,9 @@ def main() -> None:
     c = cubic(SI["C11"], SI["C12"], SI["C44"])
     for name, ax in {"100": [[1, 0, 0], [0, 1, 0], [0, 0, 1]], "110": [[1, 1, 0], [-1, 1, 0], [0, 0, 1]]}.items():
         out["cases"][name] = strip(turned(c, np.array(ax, float)), SI["rho"], H, L, 10, 12)
+    out["square_plate"] = {"E": 200e9, "nu": 0.3, "rho": 8000.0, "a": 10.0, "h": 1.0}
+    out["square_plate"]["f_Hz"] = square_plate(200e9, 0.3, 8000.0, 10.0, 1.0, 8)
+    print(out["square_plate"])
     for r in (out["isotropic_check"], *out["cases"].values()):
         print(r)
         assert r["routes_agree"] < 1e-8 and r["order_18_vs_24"] < 1e-9

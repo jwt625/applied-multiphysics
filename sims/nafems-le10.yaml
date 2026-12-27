@@ -1,0 +1,84 @@
+# SM-22 (eval/cases/a/SM-22.yaml): NAFEMS LE10, thick elliptic plate under pressure, quarter model. Inputs from the case file.
+schema: amp-spec/0
+id: nafems-le10
+title: NAFEMS LE10 thick elliptic plate
+description: Quarter of a 0.6 m thick elliptic plate with an elliptic hole (inner ellipse 2 x 1 m, outer 3.25 x 2.75 m) under 1 MPa on the upper face; sigma_yy at D = (2, 0, 0.3) m.
+params:
+  ai: {value: 2.0, unit: m, description: inner ellipse semi-axis along x}
+  bi: {value: 1.0, unit: m, description: inner ellipse semi-axis along y}
+  ao: {value: 3.25, unit: m, description: outer ellipse semi-axis along x}
+  bo: {value: 2.75, unit: m, description: outer ellipse semi-axis along y}
+  h: {value: 0.6, unit: m, description: thickness}
+  p0: {value: 1, unit: MPa, description: pressure on the upper face}
+geometry:
+  dim: 3
+  features:
+    - {id: outer, type: ellipse, settings: {center: {value: [0, 0], unit: m}, semiAxes: ["ao", "bo"]}}
+    - {id: inner, type: ellipse, settings: {center: {value: [0, 0], unit: m}, semiAxes: ["ai", "bi"]}}
+    - {id: quad, type: rect, settings: {size: ["ao", "bo"], center: ["ao/2", "bo/2"]}}
+    - {id: ring, type: difference, settings: {base: outer, tools: [inner]}}
+    - {id: quarter, type: intersection, settings: {inputs: [ring, quad]}}
+    - id: plate
+      type: extrude
+      settings:
+        z0: "-h/2"
+        layers:
+          - {id: lower, thickness: "h/2", nz: 1, sketch: [quarter]}
+          - {id: middle, thickness: "0.3*h", nz: 1, sketch: [quarter]}
+          - {id: upper, thickness: "0.2*h", nz: 1, sketch: [quarter]}
+materials:
+  - id: steel
+    override: {E: {value: 210, unit: GPa}, nu: 0.3}
+    select: ["dom:quarter"]
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:quarter"]
+    settings: {model: 3d}
+    bcs:
+      - {id: sym_x, type: roller, select: ["bnd:quad.left"]}
+      - {id: sym_y, type: roller, select: ["bnd:quad.bottom"]}
+      - {id: rim, type: displacement, select: ["bnd:outer.edge"], settings: {ux: "0 m", uy: "0 m"}}
+      - {id: rim_middle, type: displacement, select: ["edg:outer.edge.lower.top"], settings: {uz: "0 m"}}
+      - {id: load, type: pressure, select: ["bnd:quarter.upper.top"], settings: {p: "p0"}}
+mesh:
+  size: {hmax: "1 m", grading: 0.6}
+  refine:
+    - {select: ["bnd:inner.edge"], h: "0.2 m"}
+    - {select: ["bnd:outer.edge"], h: "0.4 m"}
+studies:
+  - {id: std1, type: stationary, physics: [solid], settings: {solver: amg-pcg}}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: D_pt, type: cutpoint, data: sol_std1, points: [["ai", "0 m", "h/2"]]}
+  evaluations:
+    - id: ev_std1
+      data: sol_std1
+      items:
+        - {id: syy_D, type: point, data: D_pt, expr: solid.syy, unit: MPa, label: "stress along y at point D: on the upper face, at the inner edge"}
+  plots:
+    - id: syy_map
+      type: plot3d
+      data: sol_std1
+      items:
+        - {id: syy_map_surf, type: surface, expr: solid.syy, unit: MPa}
+        - {id: syy_map_def, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.ai: {basis: benchmark, source: "eval/cases/a/SM-22.yaml geometry.spec.planform", date: 2026-12-26}
+    params.bi: {basis: benchmark, source: "eval/cases/a/SM-22.yaml geometry.spec.planform", date: 2026-12-26}
+    params.ao: {basis: benchmark, source: "eval/cases/a/SM-22.yaml geometry.spec.planform", date: 2026-12-26}
+    params.bo: {basis: benchmark, source: "eval/cases/a/SM-22.yaml geometry.spec.planform", date: 2026-12-26}
+    params.h: {basis: benchmark, source: "eval/cases/a/SM-22.yaml geometry.spec.z_range_m", date: 2026-12-26}
+    params.p0: {basis: benchmark, source: "eval/cases/a/SM-22.yaml bcs[0]", date: 2026-12-26}
+    materials.steel.override.E: {basis: benchmark, source: "eval/cases/a/SM-22.yaml materials.steel (NAFEMS LE10 via FeenoX)", date: 2026-12-26}
+    materials.steel.override.nu: {basis: benchmark, source: "eval/cases/a/SM-22.yaml materials.steel", date: 2026-12-26}
+    mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.size.grading: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.refine.0.h: {basis: user, date: 2026-12-26, note: "modelling choice: D lies on the inner edge"}
+    mesh.refine.1.h: {basis: user, date: 2026-12-26, note: "modelling choice: the rim is held along a line"}
+    geometry.features.5.settings.layers: {basis: user, date: 2026-12-26, note: "thicknesses add up to h with a plane at z = 0 for the held line; the thin upper layer resolves the stress at D"}
+assumptions:
+  - {text: "A line carries the whole load, so the deflection has no limit under mesh refinement; the stress at D changes slowly with the mesh at the rim (first order)", paths: [physics.solid.bcs.rim_middle]}
+# eval: [SM-22]

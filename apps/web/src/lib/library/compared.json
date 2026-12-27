@@ -87,6 +87,9 @@
  "nafems-le1": {"date": "2026-12-26", "rows": [
   {"case":"SM-02","metric":"sigma_yy_D","form":"benchmark","reference":92700000,"unit":"Pa","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":92666016.77104305}
  ]},
+ "nafems-le10": {"date": "2026-12-27", "rows": [
+  {"case":"SM-22","metric":"sigma_yy_D","form":"benchmark","reference":-5380000,"unit":"Pa","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":-5635084.719262959}
+ ]},
  "nafems-le11": {"date": "2026-12-26", "rows": [
   {"case":"CP-02","metric":"sigma_zz_A","form":"benchmark","reference":-105000000,"unit":"Pa","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":-105934854.77122103}
  ]},

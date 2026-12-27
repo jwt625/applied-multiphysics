@@ -23,6 +23,7 @@ import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.t
 import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { freeMotions, hertz, lossNote, matrixError, rounding, strainless } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
+import { lineModeNotes, lineSupports, loadedLineNotes } from '../elastic/line-supports.ts';
 import { dofPattern, scatterPair, solidConstraints, solidLoads, strainB, csrMv, jacobiScale, scaleSym, type SolidBc } from './assemble.ts';
 import { freeStrainAt, type StressFreeStrain } from '../elastic/strain.ts';
 import type { Mat } from './tensors.ts';
@@ -243,7 +244,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   const detail: Record<string, unknown> = { n, nFree: R.pat.n };
   let stats: Solution['stats'];
   let steps: Solution['steps'] | undefined;
-  const eigNotes: string[] = [];
+  const runNotes: string[] = eigen ? lineModeNotes(m, p.solidBcs) : [];
   if (eigen) {
     const st = p.study as { nModes: number; shiftHz?: number | null };
     const Mr = scaleSym(R.pat, restrict(pat, M, free).val, dsc);
@@ -274,7 +275,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
     const rr = rigidModeResiduals(freqs, eig.residual);
     stats = { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
-    for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) eigNotes.push(x);
+    for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) runNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {
     const b = new Float64Array(R.pat.n);
@@ -298,6 +299,20 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     fields.push({ name: 'V', unit: 'V', space, components: 1, data: V, ...tagV });
     // electrode charges: Q = -sum of the V-row residuals over the electrode DOFs (per unit length in 2D)
     const Kx = csrMv(pat, K, full, new Float64Array(n));
+    const lines = lineSupports(m, p.solidBcs);
+    if (lines.size) {
+      // force of the supports K x - F at the held displacements, against the loads and the round-off of its terms
+      const r = new Float64Array(nn * dim);
+      let size = 0;
+      for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) {
+        const g = map[nComp * v + d]!;
+        if (g < 0 || !fixed[g]) continue;
+        let c = Math.abs(F[g]!);
+        for (let z = pat.rowptr[g]!; z < pat.rowptr[g + 1]!; z++) c += Math.abs(K[z]! * full[pat.colidx[z]!]!);
+        r[dim * v + d] = Kx[g]! - F[g]!; size = Math.max(size, c);
+      }
+      runNotes.push(...loadedLineNotes(lines, r, 1e-6 * size));
+    }
     if (p.strains) for (let i = 0; i < n; i++) Kx[i]! -= F[i]!;   // the stress-free strain carries no charge
     for (const el of elect) { let s = 0; for (const g of el.dofs) s += Kx[g]!; scalars[`Q_${el.id}`] = scalar(-s, dim === 2 ? 'C/m' : 'C'); }
     p.floating.forEach((fl, j) => { scalars[`V_${fl.id}`] = scalar(full[floatDof[j]!]!, 'V'); });
@@ -311,6 +326,6 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   });
   attachMesh(solOut, m);
   if (eigen) (solOut as Solution & { normalization?: string }).normalization = PIEZO_NORMALIZATION;
-  if (eigNotes.length) (solOut as Solution & { notes?: string[] }).notes = [...((solOut as Solution & { notes?: string[] }).notes ?? []), ...eigNotes];
+  if (runNotes.length) (solOut as Solution & { notes?: string[] }).notes = [...((solOut as Solution & { notes?: string[] }).notes ?? []), ...runNotes];
   return Object.assign(solOut, { detail });
 }

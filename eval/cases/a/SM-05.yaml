@@ -127,8 +127,10 @@ rights:
   allowed: [cite_values, re_derive_setup]
   forbidden: [copy_text, copy_figures, copy_input_files, copy_booklet_content]
 hero: {suitable: false, why: 'verification case, not a demo'}
-spec: {status: pending, proposed: sims/nafems-fv52.yaml, reason: 'no sims/ model yet (path in ''proposed''); engine gap:
-    none recorded as of 2026-11-18 for the solver (3D solid modal exists: packages/physics/src/elastic/modal.ts); the model
-    is not written (DevLog-021 s.4.1 listed hex8 box meshes vs tet-only elastic on 2026-11-06)'}
+spec: {status: pending, proposed: sims/nafems-fv52.yaml, reason: 'the stated support, uz = 0 on the four lower edges only, has
+    no mesh-converged frequency in a 3D solid: a line cannot hold a solid, and mode 4 falls from 44.8 to 43.6 to 43.1 Hz over three
+    mesh levels. The target values fit a plate with the side faces held; the exact 3D frequencies of that
+    plate (45.97, 109.86, 168.82, 205.86 Hz) lie within 0.6 % of targets 4 to 7, 9 and 10 and are met by the engine
+    (packages/physics/test/solids-edges.test.ts). DevLog-072'}
 missing: ['Constraints on ux, uy are not stated on the Ansys page beyond ''UZ = 0 along the 4 edges at Z = 0''.']
 assumptions: []

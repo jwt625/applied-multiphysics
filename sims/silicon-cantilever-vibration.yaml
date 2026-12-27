@@ -1,0 +1,54 @@
+# Silicon plate clamped at one end, vibrations with the direction-dependent stiffness of the crystal. Example dimensions, not
+# those of a published device. Stiffness and density: materials/silicon.yaml (Hall 1967, p.758 and p.757).
+schema: amp-spec/0
+id: silicon-cantilever-vibration
+title: Silicon cantilever plate, vibration of a crystal
+description: A thin silicon plate, 100 x 30 x 5 um (example dimensions), clamped at one end; its length runs along the [110] direction of a (001) wafer. The frequencies use the direction-dependent stiffness of the crystal.
+params:
+  L: {value: 100, unit: um, description: length (example value)}
+  W: {value: 30, unit: um, description: width (example value)}
+  h: {value: 5, unit: um, description: thickness (example value)}
+geometry:
+  dim: 3
+  features:
+    - {id: plate, type: box, settings: {size: ["L", "W", "h"], center: ["L/2", "0 um", "h/2"]}}
+materials:
+  - {id: silicon, ref: materials/silicon, select: ["dom:plate"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:plate"]
+    settings:
+      model: 3d
+      crystals: [{material: silicon, x: [1, 1, 0], z: [0, 0, 1]}]
+    bcs:
+      - {id: clamp, type: fixed, select: ["bnd:plate.xmin"]}
+mesh:
+  size: {hmax: "7.5 um", hmaxZ: "2.5 um"}
+studies:
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 6}}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+  evaluations:
+    - id: ev_modes
+      data: sol_modes
+      items:
+        - {id: f1, type: global, expr: solid.f_0, unit: kHz, label: "first natural frequency"}
+        - {id: f2, type: global, expr: solid.f_1, unit: kHz, label: "second natural frequency"}
+        - {id: f3, type: global, expr: solid.f_2, unit: kHz, label: "third natural frequency"}
+  plots:
+    - id: shape
+      type: plot3d
+      data: sol_modes
+      items:
+        - {id: shape_u, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: shape_def, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-27, note: "example value"}
+    params.W: {basis: user, date: 2026-12-27, note: "example value"}
+    params.h: {basis: user, date: 2026-12-27, note: "example value"}
+    physics.solid.settings.crystals: {basis: user, date: 2026-12-27, note: "example: (001) wafer, length along [110]"}
+    mesh.size.hmax: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    mesh.size.hmaxZ: {basis: user, date: 2026-12-27, note: "modelling choice"}

@@ -266,6 +266,25 @@ test('roller and a displacement along the same axis: stop where they contradict,
   await go([roll, base, move('top', '1e-3*x')]);   // zero where the roller holds
 });
 
+test('axisymmetric cylinder: uz is the axial displacement; a component that the model does not have stops', async () => {
+  const fixed = { id: 'b', type: 'displacement', select: ['bnd:p.bottom'], settings: { uz: '0 m' } };
+  const top = (settings: Any): Any => ({ id: 't', type: 'displacement', select: ['bnd:p.top'], settings });
+  const go = (bcs: Any[], axisym = true): Promise<Any> => run(sheet(ISO, { model: axisym ? 'axisym' : 'plane-stress', reactions: true }, bcs, { axisym }));
+  // pulled by 1 mm over 1 m, held radially at both ends or not
+  const s = await go([fixed, top({ uz: '1 mm' })]);
+  near(field(s, 'szz'), 160e9 * 1e-3, 1e-9);
+  assert.ok(rel(s.scalars.Rz_t.value, 160e6 * Math.PI * 4) < 1e-9 && rel(s.scalars.Rz_b.value, -160e6 * Math.PI * 4) < 1e-9);
+  const both = await go([fixed, top({ ux: '0 m', uz: '1 mm' })]), old = await go([fixed, top({ ux: '0 m', uy: '1 mm' })]);
+  assert.deepEqual(field(both, 'u'), field(old, 'u'));
+  assert.ok(both.scalars.u_max.value > 0.99e-3);
+  await assert.rejects(go([fixed, top({ uy: '1 mm', uz: '1 mm' })]), /both name the axial direction/);
+  await assert.rejects(go([{ ...fixed, settings: { uy: '0 m' } }, top({ ux: '0 m', uz: '1 mm' })], false), /a 2D model has no displacement uz/);
+  const load = (traction: Any): Any => ({ id: 'l', type: 'boundary-load', select: ['bnd:p.top'], settings: { traction } });
+  near(field(await go([fixed, load(['0 Pa', '1 MPa'])]), 'szz'), 1e6, 1e-9);
+  near(field(await go([fixed, load({ value: [0, 1, 0], unit: 'MPa' })]), 'szz'), 1e6, 1e-9);
+  await assert.rejects(go([fixed, load(['0 Pa', '0 Pa', '1 MPa'])]), /takes 2 components, \[radial, axial\]; 3 given/);
+});
+
 test('library silicon: isotropic with a note that names the way to its tensor, or its tensor when listed', async () => {
   const plate = (settings: Any): Any => sheet({ ref: 'materials/silicon' }, { model: 'plane-stress', ...settings }, [
     { id: 'l', type: 'roller', select: ['bnd:p.left'] }, { id: 'b', type: 'roller', select: ['bnd:p.bottom'] }, { id: 'r', type: 'boundary-load', select: ['bnd:p.right'], settings: { traction: ['1 MPa', '0 Pa'] } }]);

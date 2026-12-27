@@ -10,7 +10,12 @@
 //              caps on the first / last plane also list bnd:<stack>.bottom / bnd:<stack>.top.
 //   points     `pnt:<P>.<layer>.bottom|top` for every named 2D point P of the layer's sketch (lower layer owns a shared
 //              plane location; parent = the upper `.bottom` name and the plain `pnt:<P>`; DevLog-065 D2); none for
-//              mixed boxes / cylinders. No `edg:` entities.
+//              mixed boxes / cylinders.
+//   edges      `edg:<B>.<layer>.bottom|top` for the bottom and top edge of the wall `bnd:<B>.<layer>` (parent
+//              `edg:<B>.<layer>`, both; `edg:<B>` selects the wall's edges in every layer), and `edg:<P>.<layer>` for the
+//              vertical line through the layer at a named 2D point P (parent `edg:<P>`). Coincident edges of two layers keep
+//              both names. None for mixed boxes / cylinders. Which nodes lie on them follows from the walls and points, so
+//              a mesh stores nothing for them (DevLog-072).
 // A split suffix of a 2D id moves to the end of the 3D id (`si#2` in layer sub -> `dom:si.sub#2`), as the C2 grammar
 // requires. Layer ids are sub-entities (default `L<k>`, the DevLog-004 grammar); `top` and `bottom` are reserved.
 
@@ -75,7 +80,7 @@ const strip = (id: string) => id.replace(/^(dom|bnd|pnt|edg):/, '');
 /** a is x or a split piece of x (the resolver's piece rule) */
 const isPiece = (a: string, x: string) => a === x || a.startsWith(`${x}#`);
 /** 2D id + sub-entity suffix -> 3D id with the split suffix moved to the end. */
-export function id3(kind: 'dom' | 'bnd' | 'pnt', id2: string, suffix: string): string {
+export function id3(kind: 'dom' | 'bnd' | 'pnt' | 'edg', id2: string, suffix: string): string {
   const s = strip(id2);
   const m = /((?:#\d+)*)$/.exec(s)!;
   return `${kind}:${s.slice(0, s.length - m[1]!.length)}${suffix}${m[1]}`;
@@ -230,10 +235,31 @@ export function buildStack(inp: StackInput, opts: BuildStackOptions = {}): Stack
   const entities: EntityTable = { domains, boundaries };
   const pointAt: Array<{ plane: number; v: number }> = [];
   if (opts.points !== false) entities.points = stackPoints(layers, overlay, 1e-9 * xy, pointAt);
+  if (opts.points !== false) entities.edges = stackEdges(layers, sideIndex, sideOff);
   return {
     kind: 'stack', id: S, layers, overlay, dom3, bndSrc, sideIndex, sideOff, capIndex, pointAt,
     entities, domInfo, bndInfo, warnings: [...new Set(warnings)],
   };
+}
+
+/** Edge entities of a stack (see the header): walls first, layer by layer, then the vertical lines. */
+function stackEdges(layers: StackLayer[], sideIndex: Int32Array, sideOff: Int32Array): EntityRef[] {
+  const out: EntityRef[] = [];
+  const names = (list: Iterable<string>, kind: string, self: string): string[] => [...new Set(list)].filter((x) => x.startsWith(kind) && !isPiece(self, x));
+  layers.forEach((L, k) => L.sketch?.entities.boundaries.forEach((B, b2) => {
+    if (sideIndex[sideOff[k]! + b2]! < 0) return;
+    const alias = names([...(B.parent ?? []), ...(B.ancestors ?? [])], 'bnd:', B.id);
+    for (const side of ['bottom', 'top']) {
+      const parent = [id3('edg', B.id, `.${L.id}`)];
+      out.push({ id: id3('edg', B.id, `.${L.id}.${side}`), label: `${side} edge of ${strip(B.id)} in layer ${L.id}`, parent,
+        ancestors: [...parent, id3('edg', B.id, ''), ...alias.flatMap((x) => [id3('edg', x, `.${L.id}.${side}`), id3('edg', x, `.${L.id}`), id3('edg', x, '')])] });
+    }
+  }));
+  for (const L of layers) for (const P of L.sketch?.entities.points ?? []) {
+    const alias = names([...(P.parent ?? []), ...(P.ancestors ?? [])], 'pnt:', P.id), parent = [id3('edg', P.id, '')];
+    out.push({ id: id3('edg', P.id, `.${L.id}`), label: `vertical line at ${strip(P.id)} through layer ${L.id}`, parent, ancestors: [...parent, ...alias.flatMap((x) => [id3('edg', x, `.${L.id}`), id3('edg', x, '')])] });
+  }
+  return out;
 }
 
 /**

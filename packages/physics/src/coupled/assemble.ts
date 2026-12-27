@@ -6,7 +6,7 @@
 // faces shared by two cell sets (fluid-structure interface). Every mesh node of a tri6 / tet10 mesh is a DOF.
 
 import type { Mesh } from '@amp/spec/types';
-import { NPC, facetNodes, facetsOn, nCells, nNodes, selectEntities } from '../common/mesh.ts';
+import { NPC, edgeNodes, facetNodes, facetsOn, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { cellPattern, cellOrder, facetTable, type Csr } from '../common/scalar.ts';
 import { facetJac, gatherX } from '../common/lagrange.ts';
 import { buildFrames, rollerDirection, type NodeFrames } from './frames.ts';
@@ -187,12 +187,13 @@ export function csrMv(p: Csr, v: Float64Array, x: Float64Array, y: Float64Array)
 
 /**
  * Nodes of a constraint selection: `pnt:` ids through the mesh's point entities (Mesh.pointNode: point entity ->
- * node, set by the 2D mesher for geometry vertices), every other id through the boundary facets. Point selections on a
+ * node, set by the 2D mesher for geometry vertices), `edg:` ids through the edges of a layer stack, every other id through the boundary facets. Point selections on a
  * mesh without point entities are an error naming the selection.
  */
 export function bcNodes(m: Mesh, select: readonly string[]): Int32Array {
-  const pts = select.filter((x) => x.startsWith('pnt:')), rest = select.filter((x) => !x.startsWith('pnt:'));
+  const pts = select.filter((x) => x.startsWith('pnt:')), edg = select.filter((x) => x.startsWith('edg:')), rest = select.filter((x) => !/^(pnt|edg):/.test(x));
   const out = new Set<number>(rest.length ? facetNodes(m, facetsOn(m, rest)) : []);
+  if (edg.length) for (const v of edgeNodes(m, edg)) out.add(v);
   if (pts.length) {
     const pn = (m as Mesh & { pointNode?: Int32Array }).pointNode;
     if (!pn || !m.entities.points?.length) throw new Error(`selection ${pts.join(', ')}: the mesh has no point entities (point constraints need a mesh with Mesh.pointNode)`);
@@ -207,12 +208,13 @@ export function bcNodes(m: Mesh, select: readonly string[]): Int32Array {
 
 // ------------------------------------------------------------------------------------------------ solid constraints
 
-export type SolidBc =
+/** `id`: name of the condition in messages. */
+export type SolidBc = { id?: string } & (
   | { type: 'fixed'; select: string[] }
   | { type: 'roller'; select: string[]; normal?: number[] }
   | { type: 'displacement'; select: string[]; component: number; value: number | ((x: Float64Array) => number) }
   | { type: 'traction'; select: string[]; t: number[] | ((x: Float64Array, n: Float64Array) => number[]) }
-  | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number) };
+  | { type: 'pressure'; select: string[]; p: number | ((x: Float64Array) => number) });
 
 /**
  * Constrained displacement components (flags + values over node * dim + c) from fixed / roller / displacement

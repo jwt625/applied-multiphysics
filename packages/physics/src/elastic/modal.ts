@@ -19,6 +19,8 @@ import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
 import { FRESH } from '@amp/spec/fresh';
 import { solidMask, withNotes, type ElasticProblem } from './index.ts';
+import { modeNames, shapeNote } from './mode-names.ts';
+import { lineModeNotes } from './line-supports.ts';
 import { lawOf } from './crystal.ts';
 import { turnMatrix, turnVector, type NodeFrames } from '../coupled/frames.ts';
 
@@ -204,7 +206,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   assembleSolid({ mesh: m, model, mask, D, rho: p.rho, uDof: dm.map, pat, K, M });
   const frames: NodeFrames = new Map(), { fixed } = solidConstraints(m, model, p.bcs, frames);
   if (frames.size) { turnMatrix(frames, pat, K, dim); turnMatrix(frames, pat, M, dim); }
-  const free = new Uint8Array(nn * dim);
+  const free = new Uint8Array(nn * dim), held = fixed;
   for (let v = 0; v < nn; v++) if (active[v]) for (let d = 0; d < dim; d++) free[dim * v + d] = fixed[dim * v + d] ? 0 : 1;
   const R = restrict(pat, K, free);
   const Mr = restrict(pat, M, free).val;
@@ -246,6 +248,8 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
     loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
   ].filter((x): x is string => !!x);
   if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
-  withNotes(sol, p.notes);
+  const names = modeNames(m, mask, (e, g) => p.rho[e] === p.rho[g] && (p.crystal?.of[e] ?? -1) === (p.crystal?.of[g] ?? -1) && Object.is(p.E[e], p.E[g]) && Object.is(p.nu[e], p.nu[g]), held, freqs, fields.map((f) => f.data as Float64Array));
+  if (names) sol.modeNames = names;
+  withNotes(sol, [...(p.notes ?? []), ...lineModeNotes(m, p.bcs), ...(names ? [shapeNote(names)] : [])]);
   return Object.assign(sol, { detail: { ...FRESH, eigResidual: residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
 }

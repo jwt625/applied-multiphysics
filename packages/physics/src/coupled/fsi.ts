@@ -22,6 +22,7 @@ import { assembleCells, cellOrder, cellPattern, facetTable } from '../common/sca
 import { facetJac, gatherX } from '../common/lagrange.ts';
 import { freeMotions, hertz, lossNote, rounding, shiftedError } from '../common/rigid.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
+import { lineModeNotes } from '../elastic/line-supports.ts';
 import { dofPattern, isoD, slotOf, solidConstraints, sharedFaces, csrMv, voigtSize, type SolidModel, type SolidBc } from './assemble.ts';
 import { assembleSolid, solidLambdaScale } from '../elastic/modal.ts';
 import { shiftInvertEigenNs } from './eigen-ns.ts';
@@ -219,7 +220,9 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   });
   attachMesh(sol, m);
   (sol as Solution & { normalization?: string }).normalization = FSI_NORMALIZATION;
-  const notes = [...(closedRegions ? [`acoustic-structure: ${closedRegions} closed fluid region(s) without a p = 0 boundary: each adds an f = 0 mode of the u-p form (with a solid that has no rigid-body freedom) (uniform pressure in each region with the static deformation it causes; not vibration modes). The non-zero modes include the cavity compressibility exactly.`] : []), ...(lost ? [lost] : [])];
+  const notes = lineModeNotes(m, p.solidBcs);
+  if (closedRegions) notes.push(`acoustic-structure: ${closedRegions} closed fluid region(s) without a p = 0 boundary: each adds an f = 0 mode of the u-p form (with a solid that has no rigid-body freedom) (uniform pressure in each region with the static deformation it causes; not vibration modes). The non-zero modes include the cavity compressibility exactly.`);
+  if (lost) notes.push(lost);
   if (notes.length) (sol as Solution & { notes?: string[] }).notes = notes;
   return Object.assign(sol, { detail: { ...FRESH, eigResidual: eig.residual, solidEnergyShare: uShare, interfaceFaces: nFaces, closedRegions, wetMeasure: wetArea, eig: { ...eig.stats, sigma, lamScale } } });
 }

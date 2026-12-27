@@ -50,10 +50,11 @@ references:
   provenance: {citation: 'NAFEMS TNSB Rev. 3 LE10 via Altair OS-V 0060 (target 5.38 MPa, compressive)', locator: 2021.help.altair.com/2021/hwsolvers/os/topics/solvers/os/nafems_test_problem_le10_r.htm
       (versioned copy of the page fetched unversioned on 2026-11-06; the page normalizes its results by a 5.38 MPa target);
       sign from FeenoX -5.37968 MPa, accessed: '2026-11-06'}
+  extract: {kind: probe, field: syy, point: [2.0, 0.0, 0.3]}
 reference_results:
 - {solver: FeenoX, value_MPa: -5.37968}
 - {solver: advanced-packaging-atlas L5 scikit-fem P2 tets, value_MPa: -5.3847}
-convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25}
+convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25, h_factors: [1, 0.5, 0.25], expected_order: 1}
 speed:
   budget_s: {browser: 20.0, native: null}
   budget_basis: by analogy with R3 CP-02 5-20 s; est., not measured; native budget set after the first timing run (R3 O3)
@@ -66,8 +67,7 @@ rights:
   allowed: [cite_values, re_derive_setup]
   forbidden: [copy_text, copy_figures, copy_input_files, copy_booklet_content]
 hero: {suitable: false, why: 'verification case, not a demo'}
-spec: {status: pending, proposed: sims/nafems-le10.yaml, reason: 'no sims/ model yet (path in ''proposed''); engine gap:
-    3D thick elliptic plate needs an extruded 2D section; spec 3D geometry is a box list or one cylinder (DevLog-037 s.1)'}
+spec: sims/nafems-le10.yaml
 missing: []
 assumptions: [Sign per FeenoX (compressive at the loaded face); Altair states the magnitude only., 'Altair''s page cites
     ''NAFEMS R0015 - Selected benchmarks for natural frequency analysis'' as its reference, which is a citation slip (LE10

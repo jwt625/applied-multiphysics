@@ -42,7 +42,7 @@ test('a value outside its limit and the result in the catalog agree, and the car
 test('the card of a model says when its result needs refined meshes', () => {
 	const tips = new Map(CATALOG.filter((e) => e.measured === undefined).map((e) => [e.id, resultTag(e).tip]));
 	const outsideHere = CATALOG.filter((e) => e.measured === undefined && e.ref.status === 'pass' && (comparedOf(e.id)?.rows ?? []).some((r) => statusOf(r) === 'mesh')).map((e) => e.id).sort();
-	assert.deepEqual(outsideHere, ['cpw-si-interposer', 'cylinder-cavity-axisym', 'kirsch-exact', 'microstrip-rdl', 'pn-junction', 'si-slab-tm0', 'si-strip-te0', 'wr90-te-cutoffs']);
+	assert.deepEqual(outsideHere, ['cpw-si-interposer', 'cylinder-cavity-axisym', 'kirsch-exact', 'microstrip-rdl', 'nafems-le10', 'pn-junction', 'si-slab-tm0', 'si-strip-te0', 'wr90-te-cutoffs']);
 	for (const id of outsideHere) assert.match(tips.get(id)!, /with refined meshes/, id);
 	assert.match(tips.get('cylinder-cavity-axisym')!, /opens with: 2 of 6$/);
 	assert.equal(tips.get('coax-line'), 'Every graded value is within its limit');
