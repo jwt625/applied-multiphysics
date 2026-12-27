@@ -13,11 +13,12 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
 	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF,
-	buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
+	bodySurface, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
-	type CellPeriod, type PlaneDataset, type Space, type SpaceOp, type Triangles,
+	type BodySurface, type CellPeriod, type PlaneDataset, type Space, type SpaceOp, type Triangles,
 } from '@amp/post';
+import { NPC, nCells } from '@amp/physics/common/mesh';
 import { NOT_SELECTED, type AdhocRequest, type CellMeta, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
 import { FRESH } from '@amp/spec/fresh';
@@ -532,7 +533,26 @@ function stepFor(sol: Solution, pick: number | 'last' | 'first' | undefined, roo
 const flats = new WeakMap<Space, Triangles>();
 const flatOf = (sp: Space): Triangles => { let t = flats.get(sp); if (!t) { t = flatBody(sp); flats.set(sp, t); } return t; };
 
-export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo } = {}): DatasetValues {
+const surfaces = new WeakMap<Space, Map<string, BodySurface>>();
+/** Outer surface of a 3D body, of the cells where the expression has values. */
+function surfaceOf(sp: Space, open: boolean, on: Uint8Array | null): BodySurface {
+	let m = surfaces.get(sp);
+	if (!m) surfaces.set(sp, (m = new Map()));
+	const key = `${open}:${on?.join('') ?? ''}`;
+	let b = m.get(key);
+	if (!b) { m.clear(); m.set(key, (b = bodySurface(sp, { open, on }))); }
+	return b;
+}
+/** 1 per cell with values of the expression, null = all of them. */
+function cellsWith(f: { unsolvedAt(ps: PointSet): Uint8Array | null }, mesh: Mesh): Uint8Array | null {
+	const nc = nCells(mesh), q = NODE_REF[mesh.cells.type]!, k = NPC[mesh.cells.type], rd = q.length / k, ref = new Float64Array(3 * nc);
+	const mid = Array.from({ length: rd }, (_, s) => { let v = 0; for (let a = 0; a < k; a++) v += q[rd * a + s]! / k; return v; });
+	for (let c = 0; c < nc; c++) ref.set(mid, 3 * c);
+	const off = f.unsolvedAt({ mesh, n: nc, x: new Float64Array(mesh.dim * nc), cell: Int32Array.from({ length: nc }, (_, c) => c), ref });
+	return off ? off.map((x) => 1 - x) : null;
+}
+
+export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo; more?: readonly string[]; open?: boolean } = {}): DatasetValues {
 	const ix = indexSpec(spec), sol = run.solution, mesh = run.mesh;
 	const st = sol.steps;
 	const empty = (error: string, step = 0): DatasetValues => ({ id, type: 'solution', dim: mesh.dim, points: new Float64Array(0), values: null, unit: '', siUnit: '', continuous: true, outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null, error });
@@ -546,28 +566,37 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	let b: Built;
 	try { b = buildDataset(c.chain, spec, run, o.memo); } catch (e) { return empty(msg(e), step); }
 	if (b.kind === 'solution') return empty('solution dataset', step);
-	let tri: Triangles | null = null;
+	const pid = physicsIdOf(ix, c.study);
+	// line and point datasets: DG0 fields through the @amp/post corner recovery (smooth: no staircase along a cut line,
+	// jumps kept at domain interfaces; the 2D view's rule); max / min / integrals keep the exact cell values
+	const how = { mesh, params: run.params, step, smooth: true, solved: solvedOf(spec, mesh, c.study), ...(pid ? { physicsId: pid } : {}) };
+	let tri: Triangles | null = null, body: BodySurface | null = null;
 	if (b.kind === 'plane') tri = b.tri;
-	else if (b.kind === 'space') { if (b.space.dim === 3) return empty('the values of a 3D body are drawn on its surface: put a cut plane or a line through it for values inside', step); try { tri = flatOf(b.space); } catch (e) { return empty(msg(e), step); } }
-	const ps: PointSet = b.kind === 'space' ? tri!.points : b.points;
+	else if (b.kind === 'space') {
+		const sp = b.space;
+		try {
+			if (sp.dim === 2) tri = flatOf(sp);
+			else body = surfaceOf(sp, !!o.open, expr === null ? null : cellsWith(compileFieldExpr(sol, expr, { ...how, space: sp }), mesh));
+		} catch (e) { return empty(msg(e), step); }
+	}
+	const ps: PointSet = b.kind === 'space' ? (body ?? tri!).points : b.points;
 	const out: DatasetValues = {
 		id, type: d.type as DatasetValues['type'], dim: ps.map?.space.dim ?? mesh.dim, points: Float64Array.from(ps.map?.X ?? ps.x), values: null, unit: '', siUnit: '', continuous: true,
 		outside: [], step, stepValue: st ? (st.values[step] ?? null) : null, stepUnit: st?.unit ?? null,
 		...(b.kind === 'line' ? { s: Float64Array.from(b.s), length: b.length, covered: b.covered, ...(b.mode === 'crossing' ? { pieces: Float64Array.from(b.pieces) } : {}) } : {}),
 		...(b.kind === 'edge' ? { s: Float64Array.from(b.s), length: b.length, chains: b.chainPoints.map(([a, e]) => [a, e] as [number, number]) } : {}),
 		...(tri ? { picture: { uv: Float64Array.from(tri.uv), domain: Int32Array.from(tri.domain), lines: Float64Array.from(tri.lines), boundary: Int32Array.from(tri.boundary), ...(b.kind === 'plane' ? { axes: { u: b.u, v: b.v, normal: b.normal, origin: b.origin } } : {}) } } : {}),
+		...(body ? { body: { normal: body.normal.slice(), domain: body.domain.slice(), edges: body.edges.slice() } } : {}),
 	};
 	for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) out.outside.push(i);
 	if (expr === null) return out;
 	try {
-		const pid = physicsIdOf(ix, c.study);
-		// line and point datasets: DG0 fields through the @amp/post corner recovery (smooth: no staircase along a cut line,
-		// jumps kept at domain interfaces; the 2D view's rule); max / min / integrals keep the exact cell values
-		const r = evalPoint(sol, expr, ps, { mesh, params: run.params, step, smooth: true, solved: solvedOf(spec, mesh, c.study), ...(pid ? { physicsId: pid } : {}) });
+		const r = evalPoint(sol, expr, ps, how);
 		const disp = displayOf(r.dim, r.unit, o.unit);
 		out.values = r.values.map(disp.conv);
 		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous;
 	} catch (e) { out.error = msg(e); }
+	if (o.more) out.more = o.more.map((x) => { try { const r = evalPoint(sol, x, ps, how); return { values: Float64Array.from(r.values), unit: r.unit }; } catch (e) { return { error: msg(e) }; } });
 	return out;
 }
 

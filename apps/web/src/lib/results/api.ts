@@ -115,6 +115,16 @@ export interface DatasetPicture {
 	axes?: { u: number[]; v: number[]; normal: number[]; origin: number[] };
 }
 
+/** Outer surface of a 3D body: points 3 k, 3 k + 1, 3 k + 2 of the dataset make triangle k. */
+export interface DatasetBody {
+	/** unit normal per point */
+	normal: Float32Array;
+	/** domain index of each triangle in the mesh of the solution */
+	domain: Int32Array;
+	/** drawn edges, as pairs of points */
+	edges: Int32Array;
+}
+
 /** An expression on the points of a dataset, for line graphs, point graphs and plot markers. */
 export interface DatasetValues {
 	id: string;
@@ -134,6 +144,10 @@ export interface DatasetValues {
 	covered?: number;
 	/** cut planes and flat bodies (copies, mirrored halves): triangles with three points each, in the coordinates of the picture */
 	picture?: DatasetPicture;
+	/** 3D bodies (copies, mirrored halves, revolved sections) */
+	body?: DatasetBody;
+	/** further expressions at the same points, SI, or the reason there is none */
+	more?: Array<{ values: Float64Array; unit: string } | { error: string }>;
 	/** the expression at the points in `unit` (null without an expression) */
 	values: Float64Array | null;
 	unit: string;
@@ -192,7 +206,7 @@ export type ResultsToWorker =
 	| { type: 'results:run'; req: number; key: string; solution: Solution; mesh: Mesh; params: ParamMap }
 	| { type: 'results:drop'; req: number; key: string }
 	| { type: 'results:table'; req: number; spec: unknown; id: string; runs: RunRef[] }
-	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick }
+	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean }
 	| { type: 'results:nodal'; req: number; spec: unknown; expr: string; unit?: string; dataset?: string; run: RunRef; step?: StepPick }
 	| { type: 'results:adhoc'; req: number; spec: unknown; q: AdhocRequest; runs: RunRef[] };
 
@@ -256,9 +270,9 @@ export class ResultsClient {
 	}
 
 	/** Points (and arc length) of a dataset, with an expression at them (null: points only). */
-	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string } = {}): Promise<DatasetValues> {
+	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string; /** further expressions at the same points */ more?: string[]; /** a full turn is drawn without its last quarter */ open?: boolean } = {}): Promise<DatasetValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}) })) as Extract<ResultsFromWorker, { type: 'results:dataset' }>).values);
+		return this.withRuns([run], async ([ref]) => ((await this.call({ type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}) })) as Extract<ResultsFromWorker, { type: 'results:dataset' }>).values);
 	}
 
 	/** An expression at every mesh node (colour plots of expressions; `dataset` = the solution dataset whose root study must match). */

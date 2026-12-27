@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boxMesh, nNodes, rectTriMesh } from '@amp/physics/common/mesh';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
-import { attachMesh, buildSpace, evalAverage, evalIntegral, evalMax, evalMeasure, evalPoint, flatBody, lineIn, locateIn, planeIn, type Space, type SpaceOp } from '../src/index.ts';
+import { attachMesh, bodySurface, buildSpace, evalAverage, evalIntegral, evalMax, evalMeasure, evalPoint, flatBody, lineIn, locateIn, planeIn, type Space, type SpaceOp } from '../src/index.ts';
 
 type P = ArrayLike<number>;
 const sol = (m: Mesh, fields: FieldData[], scalars: Record<string, { value: number; unit: string }> = {}): Solution => attachMesh({ meshHash: m.hash, fields, scalars, run: { engine: 'test', specHash: '0'.repeat(64), meshHash: m.hash, startedAt: '2026-12-27T00:00:00.000-08:00', platform: { runtime: 'node' }, fidelity: 'rigorous' } } as unknown as Solution, m);
@@ -147,6 +147,31 @@ test('chains: a cut plane and a line through copies of a 3D cell; copies of a re
   near(evalMeasure(q, planeIn(row, [0, 0, 1], [0, 0, 1])).value, 3 * Math.PI, 1e-12); near(lineIn(row, [-4, 0, 1], [4, 0, 1], { mode: 'crossing' }).covered, 6, 1e-12); near(lineIn(stack, [0.5, 0, -1], [0.5, 0, 9], { mode: 'crossing' }).covered, 4, 1e-12);
   // a half turn mirrored is the full body
   near(evalIntegral(t, 'x^2', { ...all, space: buildSpace(q, [{ type: 'revolve', start: 0, sweep: Math.PI, layers: 24 }, { type: 'mirror', planes: [{ normal: [0, 1, 0] }] }]) }).value, Math.PI / 2, 1e-12);
+});
+
+test('surface of a body: closed, turned outward, encloses the volume; the faces between two halves are left out', () => {
+  // divergence theorem: a third of the sum of x . n dA is the volume; the sum of n dA is zero for a closed surface
+  const flux = (sp: Space, o: Parameters<typeof bodySurface>[1] = {}) => {
+    const b = bodySurface(sp, o), X = b.points.map.X, sum = [0, 0, 0]; let v = 0, area = 0;
+    for (let j = 0; j < X.length; j += 9) {
+      const [a, p, q] = [0, 3, 6].map((k) => [X[j + k]!, X[j + k + 1]!, X[j + k + 2]!]) as [number[], number[], number[]], e = p.map((x, i) => x - a[i]!), f = q.map((x, i) => x - a[i]!);
+      const n = [e[1]! * f[2]! - e[2]! * f[1]!, e[2]! * f[0]! - e[0]! * f[2]!, e[0]! * f[1]! - e[1]! * f[0]!].map((x) => x / 2);
+      n.forEach((x, i) => { v += (x * a[i]!) / 3; sum[i]! += x; }); area += Math.hypot(...n);
+      assert.ok(n[0]! * b.normal[j]! + n[1]! * b.normal[j + 1]! + n[2]! * b.normal[j + 2]! > 0);
+    }
+    assert.ok(Math.hypot(...sum) < 1e-12 * area);
+    return { v, area, b };
+  };
+  const box = boxMesh({ x: [0, 1], y: [0, 2], z: [0, 3], nx: 2, ny: 2, nz: 2, cell: 'tet10' }), half = flux(buildSpace(box, [{ type: 'mirror', planes: [{ normal: [1, 0, 0] }] }]));
+  near(half.v, 12, 1e-12); near(half.area, 2 * (4 + 6 + 6), 1e-12);
+  // the 12 edges of the box only: nothing is drawn where the halves meet
+  const X = half.b.points.map.X, len = (e: Int32Array) => { let l = 0; for (let i = 0; i < e.length; i += 2) l += Math.hypot(...[0, 1, 2].map((q) => X[3 * e[i]! + q]! - X[3 * e[i + 1]! + q]!)); return l; };
+  near(len(half.b.edges), 4 * (2 + 2 + 3), 1e-12);
+  // the revolved cylinder is a prism with 96 sides
+  const pris = (TWO: number) => 0.5 * 96 * Math.sin((2 * Math.PI) / 96) * TWO, cyl = buildSpace(rz(), [TURN]);
+  near(flux(cyl).v, pris(2), 1e-12); near(flux(cyl, { open: true }).v, 0.75 * pris(2), 1e-12);
+  near(flux(buildSpace(rz(), [TURN, { type: 'array', copies: [2], offsets: [[3, 0, 0]] }])).v, 2 * pris(2), 1e-12);
+  assert.throws(() => bodySurface(buildSpace(rz(), [TURN, { type: 'array', copies: [90], offsets: [[3, 0, 0]] }])), /triangles/);
 });
 
 test('refused, with a sentence', () => {
