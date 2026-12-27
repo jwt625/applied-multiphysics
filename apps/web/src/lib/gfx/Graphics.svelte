@@ -24,10 +24,10 @@
 	import type { FieldData } from '@amp/spec/types';
 	import type { Session } from '../workbench/session.svelte';
 	import { displayScale } from '../workbench/session.svelte';
-	import { perElement, type RefinedDisplay, type Space } from '../post/field2d';
+	import { perElement, withPerDomain, type RefinedDisplay, type Space } from '../post/field2d';
 	import type { LatticeOut, RangeRule } from '../post/post.worker';
 	import { autoDeformScale, bbox3 } from '../post/solid3d';
-	import { revolvedValues, type RevolvedSurface } from '../post/revolve';
+	import { revolvedByCell, revolvedValues, type RevolvedSurface } from '../post/revolve';
 	import { headlines } from '../post/headline';
 	import { headlineItems, resultUnits, surfaceItems } from '@amp/spec';
 	import { friendlyIssues } from '../state/issues';
@@ -323,7 +323,7 @@
 	// stable across remeshes during a drag (the canvas must not switch between 2D and 3D: a new WebGL context each time)
 	const revMode = $derived(revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && s.solution.fields.some((f) => f.name === 'E_rphiz' && f.space === 'H1P1' && f.components === 3));
 	/** why the shown (r, z) field is not turned about the axis ('' = it can be; null: not an (r, z) model) */
-	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym || !field ? null : field.name === 'E_rphiz' ? '' : field.space !== 'H1P1' && field.space !== 'H1P2' ? 'Values per cell are not drawn on the revolved body' : field.elementNodal ? 'The value jumps between materials, and the revolved body would blur the jump: not drawn' : valueOn ? 'The field is solved in a part of the model only: the revolved body is not drawn' : ''));
+	const revNo = $derived.by((): string | null => (revolve || !s.mesh?.axisym ? null : !field ? 'Nothing is drawn to turn about the axis' : drawable ? '' : 'The field is stored on element edges: choose one with values at nodes or cells'));
 	const rev = $derived.by(() => revMode || (revUser && !revolve && !!s.mesh?.axisym && mode === 'results' && !!s.solution && !revNo));
 	const is3d = $derived((!!mesh && mesh.dim === 3) || rev);
 	/** the solution is drawn only on the mesh it was computed on */
@@ -948,13 +948,15 @@
 
 	// ---------------------------------------------------------------- 3D
 	// surface of revolution, built in the post worker (audit S2); used only with the mesh it was built from
-	let revBuilt = $state.raw<{ mesh: unknown; cut: boolean; surf: RevolvedSurface } | null>(null);
+	/** the cells with values, as in the plane; a mode with an azimuthal order is drawn on the whole body */
+	const revOn = $derived(field?.name === 'E_rphiz' ? null : valueOn);
+	let revBuilt = $state.raw<{ mesh: unknown; cut: boolean; on: Uint8Array | null; surf: RevolvedSurface } | null>(null);
 	$effect(() => {
-		const m = mesh, cut = cutaway;
+		const m = mesh, cut = cutaway, on = revOn;
 		if (!rev || !m) return;
-		void s.post.call<'revolve'>({ type: 'revolve', nPhi: 64, cut: cut ? [0, 1.5 * Math.PI] : null }).then((r) => { if (s.mesh === m) revBuilt = { mesh: m, cut, surf: r }; });
+		void s.post.call<'revolve'>({ type: 'revolve', nPhi: 64, cut: cut ? [0, 1.5 * Math.PI] : null, on }).then((r) => { if (s.mesh === m && revOn === on) revBuilt = { mesh: m, cut, on, surf: r }; });
 	});
-	const revSurf = $derived(rev && revBuilt && revBuilt.mesh === mesh ? revBuilt.surf : null);
+	const revSurf = $derived(rev && revBuilt && revBuilt.mesh === mesh && revBuilt.on === revOn ? revBuilt.surf : null);
 	$effect(() => {
 		if (rev && !Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
 		if (!is3d || !mesh || mesh.dim !== 3) { ext = null; return; }
@@ -1101,6 +1103,10 @@
 	function atVerts(f: FieldData, c: number, a: number, b: number): Float32Array | null {
 		const X = revSurf ?? ext;
 		if (!X) return null;
+		if (revSurf && m2 && f.name !== 'E_rphiz') {
+			const v = f.space === 'DG0' ? f.data : f.elementNodal ? withPerDomain(m2, postField(f)).perCell : null;
+			if (v) return revolvedByCell(v, revSurf, { npe: m2.npe, components: f.components, comp: c, cellwise: f.space === 'DG0', p1: f.space === 'H1P1', a, b });
+		}
 		const nv = X.node.length, val = new Float32Array(nv), nn = f.data.length / f.components, cell = revSurf ? null : ext!.cell;
 		for (let i = 0; i < nv; i++) {
 			// mid-edge vertices: the nodal value when the field has one there (P2), else the edge mean (P1)
@@ -1854,7 +1860,7 @@
 				...(gOver?.lineRange ? [`line ${gOver.lineRange.expr} on the boundaries: ${fmt(gOver.lineRange.min)} to ${fmt(gOver.lineRange.max)} ${unitLabel(gOver.lineRange.unit)} (own colour range)`] : []),
 				...gInfo,
 				...(gOver?.arrowNote ? [gOver.arrowNote] : []),
-				...(dfmRef && dfmScale ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: 10 % of the bounding-box diagonal over max |u|, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
+				...(dfmRef && dfmScale && !rev ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: 10 % of the bounding-box diagonal over max |u|, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
 			]
 		};
 	});
@@ -1913,7 +1919,7 @@
 		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
+		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale && !rev ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
 	{/if}
 	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
 
