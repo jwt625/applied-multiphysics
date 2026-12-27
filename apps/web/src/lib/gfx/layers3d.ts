@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// What a view adds to the 3D picture (DevLog-086): faint bodies, highlighted, selected and hovered entities, outlines,
+// arrows and the length grid. Each layer keeps its mesh and gets new geometry (a new render object rebuilds its
+// program); a layer that was never used costs nothing.
+import * as THREE from 'three';
+import { colorUniform, flatMaterial, lineMaterial, type FieldUniforms } from './field-material';
+
+export interface Shape { /** vertices, m in the viewer frame */ pos: Float32Array; disp?: Float32Array | null }
+/** surfaces and lines of a view; an absent layer is not drawn */
+export interface Layers3D {
+	faint?: Shape | null;
+	/** highlighted entities of the view, solid */
+	mark?: Shape | null;
+	markColor?: string;
+	select?: Shape | null;
+	hover?: Shape | null;
+	/** line pairs: outline of left-out parts, of the undeformed body, selected and hovered edges */
+	outline?: Shape | null;
+	rest?: Shape | null;
+	markLines?: Shape | null;
+	selectLines?: Shape | null;
+	hoverLines?: Shape | null;
+	/** arrows as solid cones and shafts */
+	arrows?: Shape | null;
+	grid?: Shape | null;
+}
+type Key = Exclude<keyof Layers3D, 'markColor'>;
+export const SELECT = '#3987e5', HOVER = '#9ec5f4', MARK = '#e0a526';
+
+export class ViewLayers {
+	private objs = new Map<Key, THREE.Mesh | THREE.LineSegments>();
+	private group: THREE.Group;
+	private u: FieldUniforms;
+	/** the undeformed body and the grid stand still and are never cut */
+	private still: FieldUniforms;
+	private markColor = colorUniform(MARK);
+	constructor(group: THREE.Group, u: FieldUniforms, still: FieldUniforms) { this.group = group; this.u = u; this.still = still; }
+
+	private make(k: Key): THREE.Mesh | THREE.LineSegments {
+		const u = this.u, hex = (c: string) => new THREE.Color(c).getHex(), line = (c: string, o: number, w = u) => new THREE.LineSegments(new THREE.BufferGeometry(), lineMaterial(w, hex(c), o));
+		const face = (c: { value: THREE.Color }, opts: Parameters<typeof flatMaterial>[2]) => new THREE.Mesh(new THREE.BufferGeometry(), flatMaterial(u, c, opts));
+		switch (k) {
+			case 'faint': return face(colorUniform('#8a8f98'), { opacity: 0.14 });
+			case 'mark': return face(this.markColor, { opacity: 1, shade: true });
+			case 'select': return face(colorUniform(SELECT), { opacity: 0.45, through: true });
+			case 'hover': return face(colorUniform(HOVER), { opacity: 0.28 });
+			case 'arrows': return face(colorUniform('#f2f1ec'), { opacity: 1, shade: true });
+			case 'outline': return line('#c9ccd1', 0.55);
+			case 'rest': return line('#c9ccd1', 0.5, this.still);
+			case 'grid': return line('#8a8f98', 0.28, this.still);
+			case 'markLines': return line(MARK, 1);
+			case 'selectLines': return line(SELECT, 1);
+			case 'hoverLines': return line(HOVER, 1);
+		}
+	}
+	set(L: Layers3D) {
+		if (L.markColor) this.markColor.value.set(L.markColor);
+		for (const k of ['grid', 'faint', 'rest', 'outline', 'mark', 'arrows', 'select', 'hover', 'markLines', 'selectLines', 'hoverLines'] as const) {
+			const s = L[k] ?? null;
+			let o = this.objs.get(k);
+			if (!o) {
+				if (!s?.pos.length) continue;
+				o = this.make(k);
+				o.frustumCulled = false;
+				// see-through layers after the solid ones, lines last
+				o.renderOrder = k === 'faint' ? 2 : k === 'select' || k === 'hover' ? 4 : k.endsWith('Lines') ? 6 : k === 'mark' || k === 'arrows' ? 1 : 3;
+				if (k.endsWith('Lines')) (o.material as THREE.Material).depthTest = false;
+				this.objs.set(k, o);
+				this.group.add(o);
+			}
+			if (o.userData.shape === s) continue;
+			o.userData.shape = s;
+			o.visible = !!s?.pos.length;
+			if (!s) continue;
+			const g = new THREE.BufferGeometry();
+			g.setAttribute('position', new THREE.BufferAttribute(s.pos, 3));
+			g.setAttribute('disp', new THREE.BufferAttribute(s.disp ?? new Float32Array(s.pos.length), 3));
+			o.geometry.dispose();
+			o.geometry = g;
+		}
+	}
+	dispose() { for (const o of this.objs.values()) { this.group.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); } this.objs.clear(); }
+}

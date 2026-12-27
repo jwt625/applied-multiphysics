@@ -8,6 +8,8 @@
 import type { Mesh } from '@amp/spec/types';
 import { Locator, evalCoef, probeHit, evalElement, latticeValues, packCoef, refinedDisplay, refinePattern, smoothCoefficients, toMesh2D, withPerDomain, type ElementCoef, type Field2D, type Mesh2D } from './field2d';
 import { bbox3, exterior, marchingTets, slice } from './solid3d';
+import { Scene, keptCells, type Hit, type Param, type SceneRequest, type SceneSurface, type Soup } from './scene';
+import type { GeometryLines } from './entities';
 import { fluxLines } from './flux2d';
 import { revolveSurface, type RevolvedSurface } from './revolve';
 import type { ResultsFromWorker, ResultsToWorker } from '../results/api';
@@ -20,6 +22,13 @@ export type ToPost =
 	| { type: 'pair'; key: number; pair: { re: Field2D; im: Field2D } | null }
 	| { type: 'probe'; req: number; x: number; y: number }
 	| { type: 'exterior'; req: number; /** per cell: 0 = the field is not solved there */ on?: Uint8Array | null }
+	/** views of a 3D mesh (post/scene.ts): its entities; the surface of what is shown; whole entities; the ray under the cursor */
+	| { type: 'entities'; req: number }
+	| ({ type: 'scene'; req: number } & SceneRequest)
+	| { type: 'soup'; req: number; dom: Uint8Array | null; bnd: Uint8Array | null }
+	| { type: 'pick'; req: number; o: [number, number, number]; d: [number, number, number]; scale: number; /** new displacement (null: none), absent: as before */ disp?: Float64Array | null; clip: { n: [number, number, number]; d: number } | null }
+	/** cells kept by an element condition (2D views) */
+	| { type: 'keep'; req: number; src: string; params: Param[]; of: Uint8Array | null }
 	| { type: 'display'; req: number; r: number }
 	| { type: 'evalAt'; req: number; field: Field2D; comp: number; points: number[]; on?: Uint8Array | null }
 	/** smooth (default true, DevLog-019): element coefficients for per-fragment evaluation (DG0 recovered to corners per
@@ -47,7 +56,12 @@ export type FromPost =
 	| ({ type: 'revolve'; req: number } & RevolvedSurface)
 	| { type: 'flux'; req: number; segs: Float64Array; arrows: Float64Array; nLines: number; ms: number }
 	| { type: 'probe'; req: number; x: number; y: number; hit: { t: number; domain: number; value: number | null; cx?: { key: number; re: number[]; im: number[] } } | null; ms: number }
-	| { type: 'exterior'; req: number; pos: Float32Array; node: Int32Array; pair: Int32Array; cell: Int32Array; nrm: Float32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number]; ms: number }
+	| { type: 'exterior'; req: number; pos: Float32Array; node: Int32Array; pair: Int32Array; cell: Int32Array; face: Int32Array; nrm: Float32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number]; ms: number }
+	| ({ type: 'entities'; req: number; bodies: number[][] } & GeometryLines)
+	| ({ type: 'scene'; req: number; ms: number } & SceneSurface)
+	| ({ type: 'soup'; req: number } & Soup)
+	| { type: 'pick'; req: number; hits: Hit[]; ms: number }
+	| { type: 'keep'; req: number; keep: Uint8Array | null; error: string }
 	| { type: 'cut'; req: number; pos: Float32Array; val: Float32Array; disp: Float32Array | null; nTri: number; ms: number }
 	| { type: 'error'; req: number; message: string }
 	| ResultsFromWorker;
@@ -56,6 +70,8 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 let mesh: Mesh | null = null;
 let m2: Mesh2D | null = null;
 let loc: Locator | null = null;
+let scene: Scene | null = null;
+const sceneOf = (): Scene => { if (!mesh || mesh.dim !== 3) throw new Error('no 3D mesh'); return (scene ??= new Scene(mesh)); };
 let field: (Field2D & { comp: number }) | null = null;
 let pair: { key: number; re: Field2D; im: Field2D } | null = null;
 
@@ -80,6 +96,7 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 			mesh = m.mesh;
 			m2 = mesh.dim === 2 ? toMesh2D(mesh) : null;
 			loc = null;
+			scene = null;
 			field = null;
 			pair = null;
 		} else if (m.type === 'pair') pair = m.pair && m2 ? { key: m.key, re: withPerDomain(m2, m.pair.re), im: withPerDomain(m2, m.pair.im) } : null;
@@ -120,10 +137,28 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 			const tr: Transferable[] = [r.values.buffer];
 			if (r.coef) tr.push(r.coef.data.buffer);
 			ctx.postMessage({ type: 'lattice', req: m.req, ...r, ms: performance.now() - t0 } satisfies FromPost, tr);
+		} else if (m.type === 'entities') {
+			ctx.postMessage({ type: 'entities', req: m.req, ...sceneOf().lines() } satisfies FromPost);
+		} else if (m.type === 'scene') {
+			const r = sceneOf().surface(m);
+			ctx.postMessage({ type: 'scene', req: m.req, ...r, ms: performance.now() - t0 } satisfies FromPost, [r.pos.buffer, r.node.buffer, r.pair.buffer, r.cell.buffer, r.face.buffer, r.nrm.buffer, r.edges.buffer, r.features.buffer, ...(r.faint ? [r.faint.pos.buffer, r.faint.node.buffer] : [])]);
+		} else if (m.type === 'soup') {
+			const r = sceneOf().soup(m.dom, m.bnd);
+			ctx.postMessage({ type: 'soup', req: m.req, ...r } satisfies FromPost, [r.pos.buffer, r.node.buffer]);
+		} else if (m.type === 'pick') {
+			const sc = sceneOf();
+			if (m.disp !== undefined) sc.disp = m.disp;
+			ctx.postMessage({ type: 'pick', req: m.req, hits: sc.pick(m.o, m.d, m.scale, m.clip), ms: performance.now() - t0 } satisfies FromPost);
+		} else if (m.type === 'keep') {
+			if (!mesh) throw new Error('no mesh');
+			let keep: Uint8Array | null = null, error = '';
+			try { keep = keptCells(mesh, m.src, m.params, m.of); } catch (e) { error = (e as Error).message; }
+			ctx.postMessage({ type: 'keep', req: m.req, keep, error } satisfies FromPost);
 		} else if (m.type === 'exterior') {
 			if (!mesh) throw new Error('no mesh');
-			const s = exterior(mesh, m.on);
-			ctx.postMessage({ type: 'exterior', req: m.req, ...s, ms: performance.now() - t0 } satisfies FromPost, [s.pos.buffer, s.node.buffer, s.pair.buffer, s.cell.buffer, s.nrm.buffer, s.edges.buffer, s.features.buffer]);
+			// the same surface as `exterior`; the faces are kept for the next step or view
+			const s = mesh.dim === 3 ? sceneOf().surface({ dom: null, face: null, on: m.on ?? null }) : exterior(mesh, m.on);
+			ctx.postMessage({ type: 'exterior', req: m.req, ...s, ms: performance.now() - t0 } satisfies FromPost, [s.pos.buffer, s.node.buffer, s.pair.buffer, s.cell.buffer, s.face.buffer, s.nrm.buffer, s.edges.buffer, s.features.buffer]);
 		} else if (m.type === 'iso' || m.type === 'slice') {
 			if (!mesh) throw new Error('no mesh');
 			const c0 = bbox3(mesh.nodes).c;

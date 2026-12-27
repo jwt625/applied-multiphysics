@@ -19,7 +19,8 @@ const codes = (d: unknown) => validateSpec(d, reg).issues.filter((i) => i.severi
 test('a full view validates; every wrong part is named', () => {
   const ok = { camera: { from: [1, -1, 0.5], at: [0.5, 0.5, 0.5], zoom: 1.4, projection: 'parallel' }, base: 'none', show: ['bnd:room.xmin', 'edg bnd:room.xmin ^ bnd:room.zmin'], rest: 'outline', highlight: ['pnt bnd:room.xmax ^ bnd:room.ymax ^ bnd:room.zmax'], highlightColor: '#3987e5', elements: { where: 'fx < 0.5 || z > 1[mm]', of: ['dom:room'] }, color: 'plain', grid: true, axes: false };
   assert.deepEqual(codes(box({ geometry: ok, mesh: ok })), []);
-  assert.deepEqual(codes(box({ geometry: { hide: ['bnd:attic.xmin'] } })), ['unknown_feature views.geometry.hide.0']);
+  // an edit may remove what a picture names: said, but the model stays valid
+  assert.deepEqual(validateSpec(box({ geometry: { hide: ['bnd:attic.xmin'] } }), reg).issues.filter((i) => i.path[0] === 'views').map((i) => [i.code, i.severity]), [['unknown_feature', 'notice']]);
   assert.deepEqual(codes(box({ geometry: { hide: ['dom:room'], show: ['dom:room'] } })), ['view_conflict views.geometry.show.0']);
   assert.deepEqual(codes(box({ mesh: { elements: { where: 'x < 3' } } })), ['expression views.mesh.elements.where']);
   assert.deepEqual(codes(box({ mesh: { elements: { where: 'x' } } })), ['expression views.mesh.elements.where']);

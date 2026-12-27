@@ -329,7 +329,7 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
   }
 
   const views: Array<[View | undefined, PathKey[]]> = [[spec.views?.geometry, ['views', 'geometry']], [spec.views?.mesh, ['views', 'mesh']], ...((spec.results as ResultsBlock | undefined)?.plots ?? []).map((p, i): [View | undefined, PathKey[]] => [p.view, ['results', 'plots', i, 'view']])];
-  for (const [v, path] of views) if (v) for (const r of checkView(v, { dim: spec.geometry.dim, features: featureIds, scope })) issues.push(issue([...path, ...r.path], r.code, r.message));
+  for (const [v, path] of views) if (v) for (const r of checkView(v, { dim: spec.geometry.dim, features: featureIds, scope })) issues.push({ ...issue([...path, ...r.path], r.code, r.message), ...(r.code === 'unknown_feature' ? { severity: 'notice' as const } : {}) }); // a picture may name what an edit removed
 
   for (const key of Object.keys(spec.provenance?.values ?? {})) {
     if (!resolveDotted(data, key)) issues.push(issue(['provenance', 'values', key], 'unresolved_path', `provenance path '${key}' does not resolve`));

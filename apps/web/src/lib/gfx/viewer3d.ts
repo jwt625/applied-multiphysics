@@ -13,6 +13,7 @@ import { fieldMaterial, lineMaterial, lutTexture, makeUniforms, type FieldUnifor
 import { colormapLut, type ColormapName } from './colormaps';
 import { hexToRgb } from './renderer2d';
 import { grabCanvas } from './capture';
+import { ViewLayers, type Layers3D } from './layers3d';
 import { RepeatSet, type Instant3D, type Repeat3D } from './repeat3d';
 
 export interface Drawable { pos: Float32Array; val: Float32Array; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null }
@@ -66,6 +67,14 @@ export class Viewer3D {
 	readonly renderer: THREE.WebGLRenderer;
 	private scene = new THREE.Scene();
 	private camera: THREE.PerspectiveCamera;
+	/** parallel projection: the orbit stays on the perspective camera, this one follows it with the same size at the target */
+	private ortho: THREE.OrthographicCamera | null = null;
+	private parallel = false;
+	/** view to come back to on a resize until the user moves the camera (null: the fitted one) */
+	private home: { dir: [number, number, number]; target: [number, number, number]; zoom: number } | null = null;
+	private layers: ViewLayers;
+	/** uniforms of what neither moves nor is cut */
+	private still: FieldUniforms = makeUniforms();
 	private controls: OrbitControls;
 	readonly u: FieldUniforms = makeUniforms();
 	private lut: THREE.DataTexture;
@@ -92,8 +101,9 @@ export class Viewer3D {
 		this.controls.enableDamping = true;
 		this.controls.dampingFactor = 0.15;
 		this.controls.addEventListener('change', () => this.request());
-		this.controls.addEventListener('start', () => (this.userMoved = true));
+		this.controls.addEventListener('start', () => { this.userMoved = true; this.home = null; });
 		this.scene.add(this.group);
+		this.layers = new ViewLayers(this.group, this.u, this.still);
 		this.lut = lutTexture(new Uint8Array(colormapLut('viridis')));
 	}
 
@@ -263,6 +273,48 @@ export class Viewer3D {
 		this.request();
 	}
 
+	/** faint bodies, highlights, outlines, arrows, grid (layers3d.ts) */
+	setLayers(L: Layers3D) { this.layers.set(L); this.request(); }
+	/** dark element edges for a surface in one light colour */
+	setWireTone(dark: boolean) {
+		this.materials();
+		const t = this.matLine!.userData.tone as { color: { value: THREE.Color }; opacity: { value: number } };
+		t.color.value.set(dark ? 0x101114 : 0xe8e8e8); t.opacity.value = dark ? 0.75 : 0.32;
+		this.request();
+	}
+	setParallel(on: boolean) { this.parallel = on; this.request(); }
+	/** the camera that draws */
+	view(): THREE.Camera {
+		const c = this.camera;
+		if (!this.parallel) return c;
+		const o = (this.ortho ??= new THREE.OrthographicCamera()), d = c.position.distanceTo(this.controls.target), h = d * Math.tan((c.fov * Math.PI) / 360), R = 4 * Math.max(d, this.diag);
+		o.position.copy(c.position); o.quaternion.copy(c.quaternion);
+		o.top = h; o.bottom = -h; o.right = h * c.aspect; o.left = -o.right; o.near = -R; o.far = R;
+		o.updateProjectionMatrix(); o.updateMatrixWorld();
+		return o;
+	}
+	/** Ray through a point of the canvas (0..1 from the upper left), viewer frame. */
+	ray(x: number, y: number): { o: [number, number, number]; d: [number, number, number] } {
+		const c = this.view(), at = (z: number) => new THREE.Vector3(2 * x - 1, 1 - 2 * y, z).unproject(c);
+		c.updateMatrixWorld();
+		const a = this.parallel ? at(-1) : this.camera.position.clone(), d = at(0.5).sub(a).normalize();
+		return { o: [a.x, a.y, a.z], d: [d.x, d.y, d.z] };
+	}
+	/** Points (3 per point, viewer frame) on the canvas: px x, px y, and the distance along the view (over 0: in front). */
+	project(P: Float32Array): Float32Array {
+		const c = this.view(), m = new THREE.Matrix4(), out = new Float32Array(P.length), v = new THREE.Vector3(), f = new THREE.Vector3(), o = c.position;
+		c.updateMatrixWorld();
+		c.getWorldDirection(f);
+		m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+		for (let i = 0; i < P.length; i += 3) {
+			v.set(P[i]!, P[i + 1]!, P[i + 2]!);
+			out[i + 2] = (v.x - o.x) * f.x + (v.y - o.y) * f.y + (v.z - o.z) * f.z;
+			v.applyMatrix4(m);
+			out[i] = ((v.x + 1) / 2) * this.w; out[i + 1] = ((1 - v.y) / 2) * this.h;
+		}
+		return out;
+	}
+
 	setDeform(scale: number) { this.u.dscale.value = scale; this.ur.dscale.value = scale; this.request(); }
 
 	setPhase(phase: number, animValue: boolean, magnitude = false) {
@@ -283,8 +335,10 @@ export class Viewer3D {
 	}
 
 	/** Fit the camera to a bounding box (relative to the mesh centre), isometric-like view. */
-	fit(half: [number, number, number]) {
+	fit(half: [number, number, number], keep = false) {
 		this.lastHalf = half;
+		if (keep && this.home) { this.diag = 2 * (Math.hypot(...half) || 1); this.lookAt(this.home); return; }
+		this.home = null;
 		this.userMoved = false;
 		this.diag = 2 * (Math.hypot(...half) || 1);
 		const dist = this.fitDist(half);
@@ -305,8 +359,19 @@ export class Viewer3D {
 	look(dir: [number, number, number], target: [number, number, number]) {
 		const dist = this.fitDist(this.lastHalf ?? [1, 1, 1]);
 		this.userMoved = true;
+		this.home = null;
 		this.place([dir[0] * dist, dir[1] * dist, dir[2] * dist], target, dist);
 	}
+
+	/** Camera along `dir` at the fit distance over `zoom`, kept through a resize and a new model size until the user moves it. */
+	lookAt(h: { dir: [number, number, number]; target: [number, number, number]; zoom: number }) {
+		const n = Math.hypot(...h.dir) || 1, dist = this.fitDist(this.lastHalf ?? [1, 1, 1]) / h.zoom;
+		this.home = h;
+		this.userMoved = false;
+		this.place([(h.dir[0] / n) * dist, (h.dir[1] / n) * dist, (h.dir[2] / n) * dist], h.target, dist);
+	}
+	/** size of the shown view relative to the fitted one */
+	zoom(): number { return this.fitDist(this.lastHalf ?? [1, 1, 1]) / this.camera.position.distanceTo(this.controls.target); }
 
 	/** Camera position and orbit target (viewer frame). */
 	pose(): { pos: [number, number, number]; target: [number, number, number] } {
@@ -318,6 +383,7 @@ export class Viewer3D {
 		const d = Math.hypot(pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]);
 		if (!(d > 0)) return;
 		this.userMoved = true;
+		this.home = null;
 		this.place([pos[0] - target[0], pos[1] - target[1], pos[2] - target[2]], target, d);
 	}
 
@@ -343,7 +409,7 @@ export class Viewer3D {
 		else this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		// the first fit may run before the canvas has its size: refit until the user moves the camera
-		if (this.lastHalf && !this.userMoved) this.fit(this.lastHalf);
+		if (this.lastHalf && !this.userMoved) this.fit(this.lastHalf, true);
 		this.request();
 	}
 
@@ -356,7 +422,7 @@ export class Viewer3D {
 	grab(): { base64: string; width: number; height: number } | null {
 		return grabCanvas(this.renderer.domElement, () => this.redraw());
 	}
-	redraw() { this.renderer.render(this.scene, this.camera); }
+	redraw() { this.renderer.render(this.scene, this.view()); }
 
 	request() {
 		if (this.raf) return;
@@ -364,7 +430,7 @@ export class Viewer3D {
 			this.raf = 0;
 			const t0 = performance.now();
 			const moving = this.controls.update();
-			this.renderer.render(this.scene, this.camera);
+			this.renderer.render(this.scene, this.view());
 			this.onframe?.(performance.now() - t0);
 			if (moving) this.request();
 		});
@@ -380,6 +446,7 @@ export class Viewer3D {
 		cancelAnimationFrame(this.raf);
 		this.clearSurface();
 		this.rep?.dispose();
+		this.layers.dispose();
 		this.setCuts([]);
 		this.controls.dispose();
 		for (const m of [this.matField, this.matRegion, this.matCut, this.matLine]) m?.dispose();

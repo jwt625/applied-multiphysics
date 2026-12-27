@@ -132,12 +132,13 @@ export function waveMaterial(lut: THREE.Texture, u: FieldUniforms, w: WaveUnifor
 export function lineMaterial(u: FieldUniforms, color: number, opacity = 0.35, inst: { wave?: WaveUniforms } | null = null): LineBasicNodeMaterial {
 	const U = u as unknown as Record<keyof FieldUniforms, N>;
 	const lm = new LineBasicNodeMaterial({ transparent: true, depthWrite: false });
-	const col = uniform(new THREE.Color(color));
+	const col = uniform(new THREE.Color(color)), op = uniform(opacity);
+	lm.userData.tone = { color: col, opacity: op };
 	lm.colorNode = Fn(() => {
 		If(U.clipOn.greaterThan(0.5).and(dot(positionWorld, U.clipN as never).greaterThan(U.clipD)), () => { Discard(); });
 		return col;
 	})();
-	lm.opacityNode = float(opacity);
+	lm.opacityNode = op as never;
 	const at = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
 	lm.positionNode = inst?.wave ? (wavePosition(U, inst.wave) as never) : inst ? at.add(attribute('ioff', 'vec3')) : at;
 	return lm;
@@ -151,3 +152,18 @@ export function lutTexture(bytes: Uint8Array, nearest = false): THREE.DataTextur
 	t.needsUpdate = true;
 	return t;
 }
+
+/** One colour over a surface (faint bodies, highlighted entities): same clip and deformation as the field. `through`: also behind other surfaces. */
+export function flatMaterial(u: FieldUniforms, color: { value: THREE.Color }, opts: { opacity: number; shade?: boolean; through?: boolean }): MeshBasicNodeMaterial {
+	const U = u as unknown as Record<keyof FieldUniforms, N>, solid = opts.opacity >= 1;
+	const m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: !solid, depthWrite: solid, depthTest: !opts.through, polygonOffset: true, polygonOffsetFactor: solid ? -1 : -0.5, polygonOffsetUnits: -1 });
+	const c = color as unknown as N;
+	m.colorNode = Fn(() => {
+		If(U.clipOn.greaterThan(0.5).and(dot(positionWorld, U.clipN as never).greaterThan(U.clipD)), () => { Discard(); });
+		return opts.shade ? lit(c, false) : c;
+	})();
+	m.opacityNode = float(opts.opacity);
+	m.positionNode = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
+	return m;
+}
+export const colorUniform = (hex: string): { value: THREE.Color } => uniform(new THREE.Color(hex)) as unknown as { value: THREE.Color };

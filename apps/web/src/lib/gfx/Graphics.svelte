@@ -61,11 +61,21 @@
 	import ArrayControl from './ArrayControl.svelte';
 	import AnimBar, { type AnimKind } from './AnimBar.svelte';
 	import { solvedCells } from '@amp/post/solved';
-	import { applyCamera, cameraPose, currentPreset, type CameraPreset } from './camera';
+	import { applyCamera, cameraPose, currentPreset, presetDirection, type CameraPreset } from './camera';
 	import { pickStep, plotStep, stepsIn } from './step-pick';
 	import { displacement } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
+	import { ViewState as Entities3 } from './view-state.svelte';
+	import ViewBar from './ViewBar.svelte';
+	import EntityList from './EntityList.svelte';
+	import PaneSplitter from '../ui/PaneSplitter.svelte';
+	import { Panes } from '../ui/panes.svelte';
+	import { cameraLook } from './camera';
+	import { arrowShape, spreadNodes } from './arrows3d';
+	import type { View } from '@amp/spec';
+	import type { SceneRequest } from '../post/scene';
+	import type { Shape } from './layers3d';
 	import { registerViewHooks, type QuickViewInfo, type QuickViewPatch } from '../state/nav.svelte';
 
 	export type Mode = 'geometry' | 'mesh' | 'results';
@@ -98,7 +108,8 @@
 		editLine = null,
 		oncreated,
 		tools = false,
-		ondragms
+		ondragms,
+		onentity
 	}: {
 		/** id of a plot2d group to draw (null: the quick view, the toolbar state) */
 		plot?: string | null;
@@ -114,6 +125,8 @@
 		oncreated?: (r: { dataset: string; pointer: string; group: string | null }) => void;
 		/** workbench: draw tools and Save as plot group */
 		tools?: boolean;
+		/** an entity was selected in the picture (the model tree follows) */
+		onentity?: (id: string) => void;
 		/** time from a cut-line handle move to its op landing, ms */
 		ondragms?: (ms: number) => void;
 		/** probe table (workbench): clicks in Results add rows; null = no click probes (Play) */
@@ -192,7 +205,7 @@
 	let now = $state(0);
 	let probe = $state<{ x: number; y: number; v: number | null; dom: string; off?: boolean } | null>(null);
 	let Canvas3D = $state.raw<typeof import('./Canvas3D.svelte').default | null>(null);
-	let ext = $state.raw<{ mesh: unknown; on: Uint8Array | null; pos: Float32Array; node: Int32Array; pair: Int32Array; nrm: Float32Array; cell: Int32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number] } | null>(null);
+	let ext = $state.raw<{ mesh: unknown; on: Uint8Array | null; view: Omit<SceneRequest, 'on'> | null; pos: Float32Array; node: Int32Array; pair: Int32Array; nrm: Float32Array; cell: Int32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number] } | null>(null);
 	/** revolved view: cut away a quarter and show the meridional section planes (DevLog-015) */
 	let cutaway = $state(true);
 	/** revolved view of an (r, z) result, chosen on the plot */
@@ -202,6 +215,16 @@
 	/** `cx`: the Re and Im lattices of a complex field (phase animation) and the largest |u| over them */
 	let lat = $state.raw<{ key: string; d: RefinedDisplay; out: LatticeOut; cx?: { re: Float32Array; im: Float32Array; peak: number }; cxv?: { re: Float32Array[]; im: Float32Array[]; peak: number } } | null>(null);
 	let psi = $state.raw<{ key: string; d: RefinedDisplay; out: LatticeOut } | null>(null);
+
+	// ---------------------------------------------------------------- views of the picture (gfx/view-state.svelte.ts)
+	const narrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+	/** the view tools: open for geometry and mesh, closed over results and on phones, until someone chooses */
+	let barUser = $state<{ still: boolean | null; results: boolean | null }>({ still: null, results: null });
+	const barOpen = $derived(tools && (mode === 'results' ? (barUser.results ?? false) : (barUser.still ?? !narrow())));
+	const setBar = (on: boolean) => { if (mode === 'results') barUser.results = on; else barUser.still = on; };
+	const plain3 = $derived.by(() => !cells && !rev);
+	const vs = new Entities3({ s: untrack(() => s), mode: () => mode, plot: () => (mode === 'results' ? (g2?.id ?? null) : null), tools: () => barOpen, disp: () => dispField, deform: () => deform, clip: () => clip3, plain: () => plain3, tree: () => highlight });
+	vs.onselect = (ids) => { if (ids.length === 1) onentity?.(ids[0]!); };
 
 	// ---------------------------------------------------------------- plot group (DevLog-027)
 	const grp = $derived(plotGroup(s.model.data, plot));
@@ -219,7 +242,7 @@
 	const gItems = $derived(enabledItems(g2));
 	/** the item that sets the colour field: the first surface (in a 3D group also a volume: the 3D view colours its
 	 * exterior), else the first contour */
-	const gBase = $derived(gItems.find((i) => i.type === 'surface' || (g3 && i.type === 'volume')) ?? gItems.find((i) => i.type === 'contour') ?? null);
+	const gBase = $derived(gItems.find((i) => i.type === 'surface' || (g3 && i.type === 'volume')) ?? gItems.find((i) => i.type === 'contour' || (g3 && (i.type === 'slice' || i.type === 'isosurface'))) ?? null);
 	const physIds = $derived(((s.model.data as { physics?: Array<{ id?: unknown }> } | null)?.physics ?? []).map((p) => String(p.id ?? '')));
 	const gField = $derived(baseField(s.model.data, g2, gBase?.expr, s.solution, s.solvedStudy, physIds, !!s.mesh?.axisym));
 	const gRef = $derived(gField.ref);
@@ -274,7 +297,7 @@
 				...gItems.filter((i) => i.type === 'height').map((i) => `${i.id}: height is not drawn (the 2D renderer has no warp)`),
 				...gItems.filter((i) => i.type === 'streamline').map((i) => `${i.id}: streamlines are not drawn yet (no tracer for general vector fields; the heat-flux and field-line views are in the quick view)`),
 				...gItems.filter((i) => i.type === 'contour' && i !== cont).map((i) => `${i.id}: contour of ${i.expr} differs from the colour field ${b?.expr ?? ''}: not drawn (one colour field per group)`),
-				...(g3 ? gItems.filter((i) => !['surface', 'volume', 'mesh', 'deformation'].includes(i.type)).map((i) => `${i.id}: ${i.type} items of a 3D group are not drawn yet (the toolbar's Section, Slice and Iso work on the shown field)`) : []),
+				...(g3 ? gItems.filter((i) => ['line', 'maxmin'].includes(i.type)).map((i) => `${i.id}: ${i.type === 'line' ? 'lines' : 'markers'} are not drawn in 3D yet`) : []),
 				...gItems.filter((i) => (i.type === 'surface' || (g3 && i.type === 'volume')) && i !== b).map((i) => `${i.id}: a second ${i.type} is not drawn (the first one sets the colour field)`)
 			]
 		};
@@ -309,7 +332,8 @@
 	const coarse = $derived(!!sol && !stale && s.solutionCoarse);
 	const domains = $derived(mesh?.entities.domains ?? []);
 	const hiSet = $derived(new Set(highlight));
-	const regionColors = $derived(hiSet.size ? domains.map((d) => (hiSet.has(d.id) || [...hiSet].some((h) => d.parent?.includes(h)) ? '#e0a526' : '#3a3a37')) : domainColors(domains.length));
+	const plainColor = $derived.by(() => mode !== 'results' && vs.view?.color === 'plain');
+	const regionColors = $derived.by(() => plainColor && !hiSet.size ? domains.map(() => '#c3c6cc') : hiSet.size && domains.some((d) => hiSet.has(d.id) || [...hiSet].some((h) => d.parent?.includes(h))) ? domains.map((d) => (hiSet.has(d.id) || [...hiSet].some((h) => d.parent?.includes(h)) ? '#e0a526' : '#3a3a37')) : domainColors(domains.length));
 	const hiLines = $derived.by(() => {
 		if (!mesh || mesh.dim !== 2 || !hiSet.size) return null;
 		const bs = mesh.entities.boundaries.map((b) => hiSet.has(b.id) || !!b.parent?.some((x) => hiSet.has(x)));
@@ -669,6 +693,8 @@
 	});
 	/** the model in its deformed shape is on screen */
 	const moved = $derived.by(() => mode === 'results' && !!dfmRef && !!dfmScale && !!boundaryLines?.length);
+	/** part of the 2D model the saved camera shows */
+	const viewBox = $derived.by((): [number, number, number, number] | null => { const c = vs.view?.camera, b = fullBox; if (!c || !b || (!c.at && !c.zoom)) return null; const z = 2 * (c.zoom ?? 1), at = c.at ?? [0.5, 0.5], x = b[0] + at[0]! * (b[2] - b[0]), y = b[1] + at[1]! * (b[3] - b[1]), w = (b[2] - b[0]) / z, h = (b[3] - b[1]) / z; return [x - w, y - h, x + w, y + h]; });
 	/** what the view is fitted to: the model, and its deformed shape where that is drawn */
 	const shownBox = $derived.by((): [number, number, number, number] | null => (seqSpan?.box && seqOn && animFixed ? seqSpan.box : ownBox));
 	const ownBox = $derived.by((): [number, number, number, number] | null => {
@@ -680,12 +706,13 @@
 	});
 	// unmirrored views (mesh mode, or mirroring off) frame the region of interest within the computed model (audit S5)
 	const frameBox = $derived.by((): [number, number, number, number] | null => {
+		if (viewBox && !cells) return viewBox;
 		if (frameAll || !focus || !fullBox || cells) return shownBox;
 		if (mirrored || !mirror) return focus;
 		const b: [number, number, number, number] = [Math.max(focus[0], fullBox[0]), Math.max(focus[1], fullBox[1]), Math.min(focus[2], fullBox[2]), Math.min(focus[3], fullBox[3])];
 		return b[2] > b[0] && b[3] > b[1] ? b : fullBox;
 	});
-	const frameKey = $derived.by(() => (`${frameAll}:${focus?.map((v) => v.toPrecision(4)).join(',') ?? ''}:${mirrored}:${moved}:${cells?.copies.map((c) => c.n.join('.')).join('_') ?? ''}`));
+	const frameKey = $derived.by(() => (`${viewBox?.join(',') ?? ''}:${frameAll}:${focus?.map((v) => v.toPrecision(4)).join(',') ?? ''}:${mirrored}:${moved}:${cells?.copies.map((c) => c.n.join('.')).join('_') ?? ''}`));
 
 	/** contour levels of the group's contour item: {count} = about count nice levels, {values} = those values */
 	function contourLevels(r: { min: number; max: number }): number[] | null {
@@ -761,6 +788,25 @@
 			: vecInst ? `${PART_TIP[part]}; magnitude = norm over the components of Re(u_k e^(jφ)), from the exact Re and Im of each component at the refined lattice points (interpolated linearly between them); colour range 0 to max |${pair?.base ?? ''}| over the mesh (fixed while the phase moves)` : '';
 		return { layers, map: mp, nat, peak: live || cells ? null : L.out.peak, peakCell: !!L.out.peakCell, cb: { ...mp.range, label, unit: disp.unit, cm: mp.cm, scale: mp.scale, note: [disp.note, cxNote, L.out.peakCell && L.out.coef ? `drawn smoothed: ${L.out.coef.note}; colorbar ends and peak marker are the exact per-cell values (Raw draws the cells)` : ''].filter(Boolean).join('. '), levels } };
 	});
+	/** the 2D layers of a view: hidden areas and elements left out */
+	let keep2 = $state.raw<{ mesh: unknown; where: unknown; keep: Uint8Array | null; error: string } | null>(null);
+	$effect(() => {
+		const w = m2 ? vs.where : null, m = mesh;
+		if (!w || !m) { keep2 = null; return; }
+		void s.post.call<'keep'>({ type: 'keep', ...w }).then((r) => { if (s.mesh === m && vs.where === w) { keep2 = { mesh: m, where: w, keep: r.keep, error: r.error }; const n = m.cells.domain.length; vs.count = { cells: r.keep ? r.keep.reduce((a, x) => a + x, 0) : n, total: n, error: r.error }; } });
+	});
+	/** displays without the left-out elements, one per display: the renderer keeps their buffers */
+	let cut = new WeakMap<RefinedDisplay, RefinedDisplay>(), cutFor: Uint8Array | null = null;
+	const layers2 = $derived.by(() => {
+		const dom = vs.shown?.dom.includes(0) ? vs.shown.dom : null, keep = keep2 && keep2.mesh === mesh && vs.where ? keep2.keep : null, L = view2d.layers;
+		if (!dom && !keep) return L;
+		if (cutFor !== keep) { cutFor = keep; cut = new WeakMap(); }
+		const part = (d: RefinedDisplay) => { let o = cut.get(d); if (!o && keep) { const w = d.sub.length / d.nT, sub: number[] = []; for (let e = 0; e < d.nT; e++) if (keep[e]) for (let i = w * e; i < w * (e + 1); i++) sub.push(d.sub[i]!); o = { ...d, sub: Uint32Array.from(sub) }; cut.set(d, o); } return o ?? d; };
+		return L.map((l): Layer2D => ({ ...l, disp: part(l.disp), ...(dom ? { regionMask: l.regionMask ? l.regionMask.map((x, i) => x & dom[i]!) : dom } : {}) }));
+	});
+	const bnd2 = (ids: readonly string[]) => { if (!mesh || mesh.dim !== 2) return null; const on = vs.boundaries(ids); return on.size ? facetSegments(mesh, { keep: (b) => on.has(b), copies: copies(null) ?? [{ sx: 1, sy: 1, sign: 1 }] }) : null; };
+	const hi2 = $derived(vs.view?.highlight ? bnd2([...vs.view.highlight, ...highlight]) : null);
+	const sel2 = $derived(bnd2(vs.selected)), hov2 = $derived(vs.hover ? bnd2([vs.hover]) : null);
 	// the spec's probe results mark their own points (e.g. T_E at E, B_center at the centre); otherwise the peak
 	let probePts = $state.raw<Array<{ x: number; y: number; label: string; tip: string; id: string; v: number }>>([]);
 	let bandOn = $state(true);
@@ -883,12 +929,13 @@
 	}
 	const boundaryLines = $derived.by(() => {
 		if (!mesh || mesh.dim !== 2 || mode === 'mesh') return null;
+		const seen = vs.view?.rest !== 'outline' && vs.shown && !vs.shown.all ? vs.shown.bnd : null;
 		// deformed outline: x + s u at the nodes (the displacement field is nodal on this mesh)
 		const U = mode === 'results' && dfmRef && dfmScale && sol ? dfmRef.data : null;
 		const N = U ? mesh.nodes.map((v, i) => v + dfmScale * (i < U.length ? U[i]! : 0)) : mesh.nodes;
 		const tol = 1e-9 * (m2 ? Math.max(m2.bbox[2] - m2.bbox[0], m2.bbox[3] - m2.bbox[1]) : 1);
 		// facets on a symmetry plane are interior lines of the mirrored model
-		return facetSegments(mesh, { nodes: N, copies: copies(null) ?? [{ sx: 1, sy: 1, sign: 1 }], skipPlanes: mirror?.planes ?? null, tol });
+		return facetSegments(mesh, { ...(seen ? { keep: (b: number) => seen[b] === 1 } : {}), nodes: N, copies: copies(null) ?? [{ sx: 1, sy: 1, sign: 1 }], skipPlanes: mirror?.planes ?? null, tol });
 	});
 
 	/** inner edge of the PML of a driven solve (dashed; the PML lies between it and the outer boundary) */
@@ -912,10 +959,57 @@
 		if (rev && !Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
 		if (!is3d || !mesh || mesh.dim !== 3) { ext = null; return; }
 		// results: the surface of the solved cells, so that no fill value is drawn or sets the colour range
-		const m = mesh, on = valueOn;
-		void s.post.call<'exterior'>({ type: 'exterior', on }).then((r) => { if (s.mesh === m && valueOn === on) ext = { mesh: m, on, pos: r.pos, node: r.node, pair: r.pair, nrm: r.nrm, cell: r.cell, edges: r.edges, features: r.features, c0: r.c0 }; });
+		const m = mesh, on = valueOn, q = vs.request;
 		if (!Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
+		// a view of entities that are not read yet
+		if (q === undefined) return;
+		void (q ? s.post.call<'scene'>({ type: 'scene', ...q, on }) : s.post.call<'exterior'>({ type: 'exterior', on })).then((r) => {
+			if (s.mesh !== m || valueOn !== on || vs.request !== q) return;
+			vs.count = 'cells' in r ? { cells: r.cells, total: r.total, error: r.error } : null;
+			vs.faint = 'faint' in r ? r.faint : null;
+			ext = { mesh: m, on, view: q, pos: r.pos, node: r.node, pair: r.pair, nrm: r.nrm, cell: r.cell, edges: r.edges, features: r.features, c0: r.c0 };
+		});
 	});
+	// ---------------------------------------------------------------- views of the picture (gfx/view-state.svelte.ts)
+	const listOn = $derived(vs.list && barOpen && !rev);
+	const listPane = new Panes<'list'>('amp-web-entities', { list: 230 }, { list: 150 });
+	onMount(() => listPane.restore());
+	/** projection chosen by hand; null: as the picture has it */
+	let parallelUser = $state<boolean | null>(null);
+	const parallel = $derived(parallelUser ?? vs.view?.camera?.projection === 'parallel');
+	const box = $derived.by(() => { if (!mesh) return null; const d = mesh.dim, lo = Array<number>(d).fill(Infinity), hi = Array<number>(d).fill(-Infinity); for (let i = 0; i < mesh.nodes.length; i++) { const v = mesh.nodes[i]!, k = i % d; if (v < lo[k]!) lo[k] = v; if (v > hi[k]!) hi[k] = v; } return { lo, hi }; });
+	const pictureKey = $derived.by(() => { const p = vs.picture; return p ? (p.kind === 'plot' ? `plot ${p.id}` : p.kind) : ''; });
+	const camKey = $derived(JSON.stringify(vs.view?.camera ?? null));
+	function goCamera(c: NonNullable<View['camera']>) {
+		if (!box || mesh?.dim !== 3) return;
+		const f = c.from ?? 'iso', at = c.at ?? [0.5, 0.5, 0.5];
+		applyCamera({ dir: typeof f === 'string' ? presetDirection(f) : [f[0], f[1], f[2]], at: [0, 1, 2].map((k) => box.lo[k]! + (at[k] ?? 0.5) * (box.hi[k]! - box.lo[k]!)) as [number, number, number], zoom: c.zoom ?? 1 });
+	}
+	// a picture opens with its camera; going on to one without, the camera is again where it was before
+	let camWas = '', freeCam: ReturnType<typeof cameraLook> = null, linkCam = false;
+	$effect(() => {
+		const key = `${pictureKey}|${camKey}`, m = mesh, ready = is3d && !rev && !!box;
+		if (!m || !ready || key === camWas) return;
+		untrack(() => {
+			const c = vs.view?.camera, had = !!camWas && !camWas.endsWith('|null'), moved = camWas.split('|')[0] !== pictureKey;
+			camWas = key;
+			if (moved) parallelUser = null;
+			if (linkCam) { linkCam = false; return; }
+			if (c && (c.from || c.at || c.zoom)) { if (!had) freeCam = cameraLook(); goCamera(c); }
+			else if (had && moved && freeCam) { applyCamera(freeCam); freeCam = null; }
+		});
+	});
+	let c2 = $state.raw<ReturnType<typeof Canvas2D> | undefined>();
+	const r3 = (x: number) => Number(x.toFixed(4));
+	async function saveCamera() {
+		if (!box) return;
+		if (mesh?.dim === 2) { const q = fullBox && c2?.look(fullBox); if (q) await vs.set({ camera: { at: q.at.map(r3), zoom: r3(q.zoom) } }, 'save camera'); return; }
+		const l = cameraLook();
+		if (!l) return;
+		const name = currentPreset(), at = l.at.map((x, k) => { const w = box.hi[k]! - box.lo[k]!; return w > 0 ? r3((x - box.lo[k]!) / w) : 0.5; });
+		await vs.set({ camera: { from: name ?? (l.dir.map(r3) as [number, number, number]), ...(at.some((x) => Math.abs(x - 0.5) > 1e-3) ? { at } : {}), ...(Math.abs(l.zoom - 1) > 1e-3 ? { zoom: r3(l.zoom) } : {}), ...(parallel ? { projection: 'parallel' as const } : {}) } }, 'save camera');
+		parallelUser = null;
+	}
 	const half = $derived.by((): [number, number, number] => {
 		if (revSurf) return revSurf.half;
 		if (!mesh || mesh.dim !== 3) return [1, 1, 1];
@@ -966,11 +1060,11 @@
 			return { surface: { pos: revSurf.pos, val, disp: null, nrm: revSurf.nrm } as Drawable, region: false, map: mp, range: mp.range, edges: revSurf.rings, ed: null, edIm: null, nat: { lo, hi }, cb: { ...mp.range, label, unit: '', cm: mp.cm, scale: mp.scale, note } };
 		}
 		// the exterior must belong to the current mesh (a remesh may be in flight)
-		if (!ext || !mesh || ext.mesh !== mesh || ext.on !== valueOn) return null;
+		if (!ext || !mesh || ext.mesh !== mesh || ext.on !== valueOn || ext.view !== vs.request) return null;
 		const nv = ext.node.length;
 		const val = new Float32Array(nv);
 		let lo = Infinity, hi = -Infinity, region = false, label = '', unit = '', note = '';
-		if (mode === 'geometry' || (mode === 'results' && !(sol && drawable))) {
+		if (mode === 'geometry' || (mode === 'mesh' && vs.view?.color && vs.view.color !== 'quality') || (mode === 'results' && !(sol && drawable))) {
 			for (let i = 0; i < nv; i++) val[i] = mesh.cells.domain[ext.cell[i]!]!;
 			region = true;
 		} else if (mode === 'mesh') {
@@ -986,7 +1080,7 @@
 			unit = disp.unit;
 			note = [disp.note, wave3 ? waveNote : ''].filter(Boolean).join('. ');
 		}
-		const E = mode === 'mesh' || wire ? ext.edges : ext.features, N = mesh.nodes, c0 = ext.c0;
+		const E = mode === 'mesh' || wire ? ext.edges : vs.without(ext.features), N = mesh.nodes, c0 = ext.c0;
 		const edges = new Float32Array(3 * E.length);
 		for (let i = 0; i < E.length; i++) for (let k = 0; k < 3; k++) edges[3 * i + k] = N[3 * E[i]! + k]! - c0[k]!;
 		let dv: Float32Array | null = null, ed: Float32Array | null = null, edIm: Float32Array | null = null;
@@ -1021,7 +1115,7 @@
 	/** the drawing needs the complex field: copies with a phase, or motion of a complex solution */
 	const wave3On = $derived.by(() => is3d && mode === 'results' && !!wv && (isComplex(wv) || (!rev && !!motion?.im)) && ((animKind?.id === 'harmonic' && liveOn) || !!cells?.phased));
 	const wave3 = $derived.by(() => {
-		if (!wave3On || !wv || (rev ? !revSurf : !ext || ext.mesh !== mesh || ext.on !== valueOn)) return null;
+		if (!wave3On || !wv || (rev ? !revSurf : !ext || ext.mesh !== mesh || ext.on !== valueOn || ext.view !== vs.request)) return null;
 		const W = wv, a = disp.a, re = interleave(W.parts.map((p) => atVerts(p.re, p.k, a, 0)))!, im = interleave(W.parts.map((p) => (p.im ? atVerts(p.im, p.k, a, 0) : null)));
 		return { re, im, nc: W.parts.length, peak: wavePeak(re, im, W.parts.length, liveMode ?? drawnAs(W, null).mode) };
 	});
@@ -1046,6 +1140,8 @@
 		const M = wave3 && !rev ? motion : null, vec = (f: FieldData | null | undefined) => (f && ext ? interleave([0, 1, 2].map((k) => atVerts(f, k, 1, 0))) : null);
 		return { inst, surface: wave3 ? { ...v.surface, disp: M ? vec(M.re) : null, dispIm: M ? vec(M.im) : null, wave: wave3 } : v.surface, region: v.region, edges: v.edges, edgeDisp: v.ed, edgeDispIm: v.edIm, cuts: wave3 ? cuts.filter((c) => c.wave) : cuts, wave: !!wave3 };
 	});
+	/** overlays of the view, and the arrows of a 3D plot group */
+	const layers3 = $derived.by(() => (vs.layers || gArrows ? { ...vs.layers, arrows: gArrows } : null));
 	const instant3 = $derived.by((): Instant3D | null => {
 		if (!wv || !wave3On) return null;
 		const as = drawnAs(wv, hold), t = live ? phase + wv.phase0 : (motion?.phase ?? 0);
@@ -1097,6 +1193,59 @@
 		void Promise.all(jobs).then((d) => { if (s.mesh === m) cuts = d; });
 	});
 
+	// slices, isosurfaces and arrows of a 3D plot group, each with its own expression; one colour scale: that of the first
+	let gCuts = $state.raw<Drawable[]>([]), gArrows = $state.raw<Shape | null>(null), gInfo = $state.raw<string[]>([]);
+	/** cells of the bodies the view shows, with values */
+	const cutOn = $derived.by((): Uint8Array | null => { const d = vs.shown?.dom, on = valueOn, m = mesh; return !d || !m || !d.includes(0) ? on : Uint8Array.from(m.cells.domain, (k, e) => (d[k] && (!on || on[e]) ? 1 : 0)); });
+	let cTok = 0;
+	$effect(() => {
+		const g = gFlat, m = mesh, so = sol, on = cutOn, cb0 = shown3d?.cb ?? null, base = nodal3, D = dispField, data = s.model.data, st = typeof reqStep === 'number' ? (field?.step ?? reqStep) : reqStep;
+		const items = g3 && g && m && so && mode === 'results' && gDsType === 'solution' && !rev ? enabledItems(g).filter((i) => ['slice', 'isosurface', 'arrow'].includes(i.type)) : [];
+		const t = ++cTok;
+		if (!items.length || !m || !so) { if (untrack(() => gCuts.length)) gCuts = []; gArrows = null; gInfo = []; return; }
+		const a = disp.a, b = disp.b, c = base && base.components > 1 ? comp : 0, info: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
+		const si = (q: unknown): number => { try { const r = resolveQuantity(q as never, sc); return r.na ? NaN : r.si; } catch { return NaN; } };
+		void (async () => {
+			const run = await runOf(s), nn = m.nodes.length / 3, cutsOut: Drawable[] = [], dsp = D ? Float64Array.from(D.data) : null;
+			let arrows: Shape | null = null;
+			for (const it of items) {
+				const key = `${it.id}`;
+				if (it.type === 'arrow') {
+					const q = /^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/.exec(String(it.expr).trim()), f = q ? pickStep(so.fields.filter((x) => x.name === q[2] && (x.physics === undefined || x.physics === q[1])), field?.step ?? step).field : null;
+					if (!f || f.components !== 3 || f.space === 'DG0') { info.push(`${key}: arrows need a vector with values at the nodes`); continue; }
+					const at = spreadNodes(m, on).filter((i) => i < f.data.length / 3), bb = bbox3(m.nodes), S = arrowShape(m, at, f.data, bb.c, Math.max(...bb.hi.map((x, k) => x - bb.lo[k]!)) / 9);
+					arrows = { pos: S.pos, disp: D ? moveOf(S.node, D) : null };
+					info.push(`${it.label ?? it.expr}: longest arrow ${fmt(S.max)} ${unitLabel(f.unit)}`);
+					continue;
+				}
+				let nodal: Float64Array | null = null, own = '';
+				if (base && gBase && it.expr === gBase.expr && gRef) { nodal = new Float64Array(nn); for (let i = 0; i < nn; i++) nodal[i] = a * scalarAt(base, i, c) + b; own = disp.unit; }
+				else if (run) {
+					const nv = await resultsClient(s.post).nodalValues(data, String(it.expr), run, { ...(it.unit ? { unit: it.unit } : {}), ...(st !== undefined ? { step: st } : {}), ...(g!.data ? { dataset: String(g!.data) } : {}) });
+					if (nv.error || !nv.values) info.push(`${key}: ${nv.error ?? 'no values'}`); else { nodal = Float64Array.from(nv.values); own = nv.unit; }
+				}
+				if (!nodal || t !== cTok) continue;
+				let lo = Infinity, hi = -Infinity;
+				for (const x of nodal) if (Number.isFinite(x)) { if (x < lo) lo = x; if (x > hi) hi = x; }
+				// another quantity runs over the same colours with its own range
+				const same = !gBase || it.expr === gBase.expr, shift = (x: number) => (same || !cb0 || !(hi > lo) ? x : cb0.min + ((x - lo) / (hi - lo)) * (cb0.max - cb0.min));
+				if (!same) info.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(own)} over the same colours`);
+				const jobs: Promise<{ pos: Float32Array; val: Float32Array; disp: Float32Array | null }>[] = [];
+				if (it.type === 'slice') {
+					const n0 = it.normal === 'x' ? [1, 0, 0] : it.normal === 'y' ? [0, 1, 0] : it.normal === 'z' ? [0, 0, 1] : siVector(it.normal), l = n0 ? Math.hypot(...n0) : 0;
+					if (n0 && l > 0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) jobs.push(s.post.call<'cut'>({ type: 'slice', normal: n0.map((x) => x / l) as [number, number, number], d, nodal, disp: dsp, on })); }
+				} else {
+					const L = it.levels as { count?: number; values?: unknown[] } | undefined, k = same ? valueScale : displayScale(own || undefined), r = same && cb0 ? cb0 : { min: lo, max: hi }, N = L?.count ?? 5;
+					const levels = Array.isArray(L?.values) ? L.values.map((q) => k.a * si(q) + k.b).filter(Number.isFinite) : Array.from({ length: N }, (_, i) => r.min + ((i + 1) * (r.max - r.min)) / (N + 1));
+					jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }));
+				}
+				for (const r of await Promise.all(jobs)) cutsOut.push({ pos: r.pos, val: same ? r.val : r.val.map(shift), disp: r.disp });
+			}
+			if (t === cTok && s.mesh === m) { gCuts = cutsOut; gArrows = arrows; gInfo = info; }
+		})().catch((e: unknown) => { if (t === cTok) gErr = e instanceof Error ? e.message : String(e); });
+	});
+	const moveOf = (node: Int32Array, f: FieldData) => { const o = new Float32Array(3 * node.length); for (let i = 0; i < node.length; i++) for (let k = 0; k < 3; k++) o[3 * i + k] = f.data[3 * node[i]! + k]!; return o; };
+
 	// eigen solutions open on their first non-zero mode, or the spec's plot result step
 	let solSeen: unknown = null;
 	$effect(() => {
@@ -1143,12 +1292,13 @@
 		if (v.log !== undefined) scalePick = v.log ? 'log' : 'linear';
 		if (v.axes) axes = v.axes;
 		if (v.cells) arrUser = { on: v.cells.counts.length > 0, counts: v.cells.counts.length ? v.cells.counts : [1], phase: v.cells.phase };
-		if (v.cam) applyCamera(v.cam);
+		if (v.cam) { linkCam = true; applyCamera(v.cam); }
+		if (v.plot) onplot?.(v.plot);
 	}
 	function viewState(): ViewState {
 		const cam = is3d ? cameraPose() : null;
 		return {
-			mode, ...(fieldKey || entryKey ? { field: fieldKey || entryKey } : {}), ...(pair ? { part } : {}), ...(compUser !== -1 ? { comp: compUser } : {}),
+			mode, ...(g2 && mode === 'results' ? { plot: g2.id } : {}), ...(fieldKey || entryKey ? { field: fieldKey || entryKey } : {}), ...(pair ? { part } : {}), ...(compUser !== -1 ? { comp: compUser } : {}),
 			...(nSteps > 1 ? { step } : {}), ...(pair && part === 'inst' ? { phase: wrapPhase(phase) } : {}), ...(cmPick !== 'auto' ? { cm: cmPick } : {}),
 			...(cmRev ? { reverse: true } : {}), ...(ruleUser !== 'full' ? { rule: ruleUser } : {}), ...(scalePick === 'log' ? { log: true } : {}),
 			...(axes !== (compact ? 'scale' : 'axes') ? { axes } : {}), ...(arrUser ? { cells: { counts: arrUser.on ? arrUser.counts : [], phase: arrUser.phase } } : {}), ...(cam ? { cam } : {})
@@ -1223,6 +1373,12 @@
 			else if (k === 'r') mode = 'results';
 			else if (k === 'w') wireUser = !wireUser;
 			else if (k === 'f') fit++;
+			else if (barOpen && k >= '1' && k <= '4') { const l = (['dom', 'bnd', 'edg', 'pnt'] as const)[Number(k) - 1]!; if (vs.levels.includes(l)) { vs.level = l; vs.select([]); } }
+			else if (barOpen && k === 'h') vs.hide();
+			else if (barOpen && k === 'o') vs.only();
+			else if (barOpen && k === 'a') vs.all();
+			else if (barOpen && k === 'i') vs.invert();
+			else if (barOpen && k === 'escape') { vs.boxing = false; vs.select([]); }
 			else if (k === ' ' && canAnimate) { e.preventDefault(); togglePlay(); }
 		};
 		window.addEventListener('keydown', key);
@@ -1643,6 +1799,7 @@
 			notes: [...(gv?.notes ?? []), ...(gv?.deform && !dfmRef && !g3 ? [`${gv.deform.id}: deformation needs a 2-component nodal vector field reference (e.g. solid.u)`] : []), ...(gDsType !== 'solution' ? [`${g2.id}: dataset ${g2.data} is ${gDsType ?? 'not found'}; only solution datasets and arrays of them are drawn (cut plane, mirror, join and revolve datasets are not drawn yet)`] : []), ...(!m2 && !g3 ? [`${g2.id}: a 2D plot group is drawn on a 2D mesh only`] : []), ...(g3 && mesh?.dim !== 3 ? [`${g2.id}: a 3D plot group is drawn on a 3D mesh only`] : [])],
 			info: [
 				...(gOver?.lineRange ? [`line ${gOver.lineRange.expr} on the boundaries: ${fmt(gOver.lineRange.min)} to ${fmt(gOver.lineRange.max)} ${unitLabel(gOver.lineRange.unit)} (own colour range)`] : []),
+				...gInfo,
 				...(gOver?.arrowNote ? [gOver.arrowNote] : []),
 				...(dfmRef && dfmScale ? [`deformation: x + s ${gv?.deform?.expr}, s = ${fmt(dfmScale)}${gv?.deform?.scale === 'auto' ? ' (auto: 10 % of the bounding-box diagonal over max |u|, less where copies would fold over each other)' : ''}; the probe, markers and guides use the undeformed positions`] : [])
 			]
@@ -1650,16 +1807,20 @@
 	});
 </script>
 
-<div class="gfx" bind:this={gfxEl} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
+{#if listOn}
+	<div class="ents" style:width="{listPane.size.list}px"><EntityList v={vs} /></div>
+	<div class="entsp" style:right="{listPane.size.list}px"><PaneSplitter dir="col" label="Resize the entity list" sign={-1} size={listPane.size.list} min={150} max={480} onsize={(px) => listPane.set('list', px, 480)} onreset={() => listPane.reset('list')} onend={listPane.save} /></div>
+{/if}
+<div class="gfx" bind:this={gfxEl} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={is3d}>
 	{#if m2 && !rev}
-			<Canvas2D layers={view2d.layers} bbox={frameBox} {frameKey} {padTop} toolbar={topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} {hiLines} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
+			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} toolbar={topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={cells || live || (seqSpan && seqOn && animFixed) ? shownBox : fullBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
-		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true}
-			showSurface={!(sliceOn || (isoOn && !isoNo)) || clipOn || mode !== 'results'} {deform} clip={clip3} {cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
+		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
+			showSurface={mode !== 'results' || (g3 ? !!gv?.surface || !gBase : !(sliceOn || (isoOn && !isoNo)) || clipOn)} {deform} clip={clip3} cuts={g3 && mode === 'results' ? gCuts : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
 	{/if}
@@ -1679,6 +1840,9 @@
 			<AnimBar {kinds} kind={animKind} {playing} {phase} frame={animFrame} speed={animSpeed} fixed={animFixed} {reading} {saving} error={saveErr}
 				onkind={(id) => { animPick = id; startAnim(); }} onplay={togglePlay} onphase={(p) => { playing = false; phase = p; }} onframe={(i) => void goFrame(i)} onspeed={(v) => (animSpeed = v)} onfixed={(v) => { animFixed = v; if (seqOn) void runSequence(); }} onsave={() => void saveGif()} onclose={endAnim} />
 		{/if}
+		{#if tools && !rev}
+				<ViewBar v={vs} open={barOpen} onopen={setBar} {mode} {is3d} {parallel} onparallel={(on) => (parallelUser = on)} saved={!!vs.view?.camera} onsave={() => void saveCamera()} onreset={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }} />
+			{/if}
 		{#if is3d && (!compact || rev)}
 			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn bind:deformUser />
 		{/if}
@@ -1712,7 +1876,12 @@
 	.prog span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); transition: width 0.2s; }
 	.prog span.ind { width: 30% !important; animation: slide 1.2s linear infinite; }
 	@keyframes slide { from { left: -30%; } to { left: 100%; } }
+	.ents { position: absolute; top: 0; bottom: 0; right: 0; z-index: 3; border-left: 1px solid var(--line); background: var(--surface); }
+	.entsp { position: absolute; top: 0; bottom: 0; z-index: 4; display: flex; }
 	@media (max-width: 760px) {
+		.gfx { right: 0 !important; }
+		.ents { max-width: 75%; }
+		.entsp { display: none; }
 		.top { right: 6px; }
 		.stage { right: 0; bottom: 52px; }
 	}

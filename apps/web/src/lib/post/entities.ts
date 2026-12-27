@@ -240,3 +240,29 @@ export function bodiesOfFaces(m: Mesh, t: FaceTopology): number[][] {
 	}
 	return out;
 }
+
+/** Entities of a 2D mesh: bodies on either side of each boundary, and points: named ones, else where boundaries meet. */
+export function entities2d(m: Mesh): { bodies: number[][]; points: PointEntity[] } {
+	const F = m.facets, nn = m.nodes.length / 2, npf = F.type === 'line3' ? 3 : 2, npe = m.cells.type === 'tri6' ? 6 : 3, B = m.entities.boundaries as Named[];
+	const at = new Map<number, number>(), key = (a: number, b: number) => (a < b ? a * nn + b : b * nn + a), ends = new Map<number, number[]>();
+	F.boundary.forEach((b, i) => {
+		const p = F.conn[npf * i]!, q = F.conn[npf * i + 1]!;
+		at.set(key(p, q), b);
+		for (const x of [p, q]) { const l = ends.get(x) ?? []; if (!l.includes(b)) l.push(b); ends.set(x, l); }
+	});
+	const bodies: number[][] = B.map(() => []), C = m.cells.conn;
+	for (let e = 0; e < m.cells.domain.length; e++) for (let k = 0; k < 3; k++) {
+		const b = at.get(key(C[npe * e + k]!, C[npe * e + ((k + 1) % 3)]!)), d = m.cells.domain[e]!;
+		if (b !== undefined && !bodies[b]!.includes(d)) bodies[b]!.push(d);
+	}
+	const named = new Map<number, Named>(), pn = (m as Mesh & { pointNode?: Int32Array }).pointNode;
+	(m.entities.points as Named[] | undefined)?.forEach((p, i) => { const x = pn?.[i] ?? -1; if (x >= 0 && !named.has(x)) named.set(x, p); });
+	const pts = [...ends].filter(([x, l]) => l.length > 1 && !named.has(x)).map(([node, l]) => ({ node, faces: l.sort((a, b) => a - b), key: l.join(',') }));
+	const many = new Map<string, typeof pts>();
+	for (const p of pts) { const l = many.get(p.key); if (l) l.push(p); else many.set(p.key, [p]); }
+	for (const l of many.values()) l.sort((p, q) => m.nodes[2 * p.node]! - m.nodes[2 * q.node]! || m.nodes[2 * p.node + 1]! - m.nodes[2 * q.node + 1]!);
+	return { bodies, points: [
+		...[...named].map(([node, p]) => ({ id: p.id, label: entityName(p), node, faces: ends.get(node) ?? [] })),
+		...pts.map((p) => { const l = many.get(p.key)!, k = l.length > 1 ? l.indexOf(p) + 1 : 0; return { id: `pnt ${meetId(p.faces.map((f) => B[f]!.id), k)}`, label: `${p.faces.map((f) => entityName(B[f]!)).join(' / ')}${k ? ` #${k}` : ''}`, node: p.node, faces: p.faces }; })
+	] };
+}
