@@ -36,7 +36,7 @@ export const HEAT_SETTINGS = {
   balance: z.boolean().optional().meta({ description: 'report the power into the body by path (P_source, P_flux, P_convection, P_radiation, P_exchange, P_flow, P_fixed, P_stored; with several fixed temperatures also P_fixed_<condition>), over a time study also the energy (E_in, E_stored), and what does not close (P_error, E_error)' }),
   response: z.array(z.strictObject({
     id: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), select: sel, take: z.enum(['mean', 'max', 'min']).optional(),
-    fractions: z.array(z.number().gt(0).lt(1)).min(1).optional().meta({ description: 'time to reach these fractions of the change; 0.1 and 0.9 also give rise_<id>' }),
+    fractions: z.array(z.number().gt(0).lt(1)).min(1).optional().meta({ description: 'time to reach these fractions of the change; 0.1 and 0.9 also give rise_<id>. With growing steps set dtMax: without it the steps near the level can be so long that the time comes out late or early' }),
     final: z.enum(['last', 'steady']).optional().meta({ description: 'end value of the change: last value of the run, or the stationary solution' }),
     T: z.array(quantity('K', { ge: 0 })).min(1).optional().meta({ description: 'time to reach these temperatures' }),
   }).superRefine((v, ctx) => {

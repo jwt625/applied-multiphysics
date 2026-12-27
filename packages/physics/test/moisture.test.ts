@@ -59,6 +59,13 @@ test('growing time steps: plate uptake against the series; heat, moisture and a 
   assert.ok(studyReadiness(three, 'st').reasons.some((r) => /growing time steps \(growth\) are only read by heat and moisture/.test(r)));
 });
 
+test('growing time steps and a surface value that switches: stop without dtMax, a warning when dtMax is too large', async () => {
+  const spec = (o: Any): Any => { const s = model({ features: [rect('p', [0, L / 8], [0, L])], select: ['dom:p'], bcs: [{ id: 's', type: 'saturation', select: ['bnd:p.top'], settings: { w: `if(t > ${0.5 * UNIT}[s], 1, 0)` } }], h: L / 4, dt: 1e-3 }); s.studies[0].settings = { ...s.studies[0].settings, start: '0 s', stop: `${UNIT} s`, output: [`${UNIT} s`], growth: 1.5, ...o }; return s; };
+  await assert.rejects(solve(spec({})), /moisture: growing time steps can pass over a change of the given value/);
+  const warned = async (f: number) => ((await solve(spec({ dtMax: `${f * UNIT} s` }))).notes ?? []).some((n: string) => /^warning: growing time steps do not follow/.test(n));
+  assert.ok(await warned(0.3)); assert.ok(!(await warned(5e-3)));
+});
+
 test('square bar in 2D and 3D and a cube: products of the plate series', async () => {
   // quarter and eighth models, symmetry planes sealed
   const H = L / 2;

@@ -153,6 +153,8 @@ async function run(ctx: RunContext): Promise<Solution> {
     fields.push({ name: 'C', unit: 'kg/m^3', space: f.space, components: 1, data: Float64Array.from(w, (v, n) => v * Smean[n]!), elementNodal: el, cellGroup: group, ...step });
   });
   if (!every) notes.push(`moisture '${physicsId}': the concentration C is stored for the last time only, because all ${W.length} stored times would take ${Math.round((W.length * nc * k * 8) / 2 ** 20)} MB. Multiply w by C_sat for other times, or store fewer times (study setting output)`);
+  // growing steps that miss a change of a condition, or that have no longest step (heat/index.ts)
+  notes.push(...(sol.notes ?? []).filter((n) => /growing time steps/.test(n)).map((n) => n.replace('The temperature can', 'w can')));
   notes.push(...frontNotes(ctx, { exposed: hc.exposed, D, inside, w0: st.w0, times: time ? sol.steps!.values : null, w: stored }));
   if (!time && st.w0 !== undefined) notes.push(`moisture '${physicsId}': w0 is not used in a steady study`);
   const last = W[W.length - 1]!.data, unit = m.dim === 2 && !axi ? 'kg/m' : 'kg';

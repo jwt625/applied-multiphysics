@@ -19,7 +19,7 @@ import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, q as qty, physicsNode } from '../common/ctx.ts';
 import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type FieldValue } from '../common/field.ts';
 import { assembleInlet, assembleKernel, checkFlow, facetKey, KernelSolver, type ConductivityLaw, type FlowSides, type HeatFlow, type Kernel } from './general.ts';
-import { bdf2 as bdf2Coefficients, growingSteps, timeAtLevel } from './steps.ts';
+import { bdf2 as bdf2Coefficients, growingSteps, LOAD_LIMIT, loadError, timeAtLevel } from './steps.ts';
 import { heatExtras, heatReasons, type HeatExtrasContext } from './spec.ts';
 
 /** Stefan-Boltzmann constant, W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI: 2 pi^5 k^4 / (15 h^3 c^2)). */
@@ -330,6 +330,30 @@ function reading(m: Mesh, S: Sys, r: HeatResponse): (T: Float64Array) => number 
   return (T) => { let s = T[list[0]!]!; for (const v of list) s = r.take === 'max' ? Math.max(s, T[v]!) : Math.min(s, T[v]!); return s; };
 }
 
+/** Loads and boundary values that depend on time, each at up to 24 places. */
+function timeLoads(m: Mesh, p: HeatProblem): Array<{ name: string; g: Array<(t: number) => number> }> {
+  const out: Array<{ name: string; g: Array<(t: number) => number> }> = [];
+  const add = (v: FieldValue, name: string, conn: Int32Array, k: number, list: number[]): void => {
+    if (!dependsOnTime(v) || !list.length) return;
+    const step = Math.max(1, list.length / 24), g: Array<(t: number) => number> = [];
+    for (let s = 0; s < list.length; s += step) {
+      const e = list[Math.floor(s)]!, x = new Float64Array(m.dim);
+      for (let a = 0; a < k; a++) for (let d = 0; d < m.dim; d++) x[d]! += m.nodes[m.dim * conn[k * e + a]! + d]! / k;
+      g.push((t) => evalField(v, x, t));
+    }
+    out.push({ name, g });
+  };
+  const cells = (mask: Uint8Array): number[] => Array.from(mask.keys()).filter((c) => mask[c]), kc = NPC[m.cells.type], kf = NPC[m.facets.type];
+  for (const s of p.sources ?? []) add(s.Q, 'a volume source', m.cells.conn, kc, cells(s.mask));
+  for (const s of p.exchange ?? []) add(s.T_ext, 'the outer value of an exchange per volume', m.cells.conn, kc, cells(s.mask));
+  for (const b of p.bcs) {
+    if (b.type === 'insulation') continue;
+    const [v, what] = b.type === 'heat-flux' ? [b.q, 'the flux'] : b.type === 'convection' ? [b.T_ext, 'the outer value'] : b.type === 'radiation' ? [b.T_amb, 'the outer value'] : [b.T, 'the given value'];
+    if (dependsOnTime(v)) add(v, `${what} on ${b.select.join(', ')}`, m.facets.conn, kf, facetsOn(m, b.select));
+  }
+  return out;
+}
+
 /** Temperature to start the iteration of a stationary solve from: the first value a condition states. */
 function startTemperature(m: Mesh, p: HeatProblem): number {
   const x = Array.from({ length: m.dim }, (_, d) => m.nodes[d]!), at = (v: FieldValue, sel?: string[]): number => {
@@ -365,9 +389,15 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
   const radiate = S.rad.length ? (T: Float64Array, t: number, R: Float64Array, J: Float64Array | null): void => radiation(m, S, T, t, R, J) : null;
   const solver = S.kernel ? new KernelSolver(S.kernel, { pat: S.pat, K: S.K, ...(S.M ? { M: S.M } : {}), fixed: S.fixed, rad: radiate }, kind) : null;
   const ktol = p.newton?.tol ?? 1e-10;
-  let change = 0, residual = 0, stabilized = 0;
+  let change = 0, residual = 0;
+  // a conductivity of 0 along one axis can leave nothing that ties the temperatures together
+  const flat = (e: unknown): never => {
+    const c = p.conductivity?.cell.findIndex((l, i) => S.active[m.cells.conn[NPC[m.cells.type] * i]!] === 1 && l >= 0 && p.conductivity!.laws[l]!.k.some((k) => k.constant && k.value(0) === 0)) ?? -1;
+    if (c >= 0 && /not positive definite|singular/i.test((e as Error).message)) throw new Error(`heat: the conductivity is 0 along ${p.conductivity!.laws[p.conductivity!.cell[c]!]!.k.length > 1 ? 'an axis' : 'every axis'} in ${m.entities.domains[m.cells.domain[c]!]?.id ?? 'a domain'}, so part of its temperatures is not determined. State a small positive value for that direction`);
+    throw e;
+  };
   const solve = (T: Float64Array, a: number, hist: Float64Array | null, rhs: Float64Array, t: number, steady: boolean): void => {
-    if (!solver) { newton.push(solveStep(m, S, cache, kind, T, a, rhs, t, timer, tol, maxIt, steady)); return; }
+    if (!solver) { try { newton.push(solveStep(m, S, cache, kind, T, a, rhs, t, timer, tol, maxIt, steady)); } catch (e) { flat(e); } return; }
     const r = solver.step(T, t, a, hist, rhs, { tol: ktol, maxIt, timer, steady, ...(p.signal ? { signal: p.signal } : {}) });
     newton.push(r.iterations); change = Math.max(change, r.change); residual = Math.max(residual, r.residual);
   };
@@ -392,6 +422,13 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     return { source: by('source'), flux: by('flux'), convection: by('convection'), radiation: -sumOf(rr), exchange: by('exchange'), flow: by('inlet') - carried, ...fixed, stored: sumOf(st) };
   };
   const inSum = (w: Powers): number => POWER_PATHS.reduce((s, k) => s + w[k], 0);
+  // sum of the absolute terms behind the powers: below 1e-13 of it a power is round-off
+  const grossTerms = (T: Float64Array, t: number, a: number): number => {
+    const V = new Float64Array(S.pat.nnz); if (S.kernel) assembleKernel(S.kernel, S.pat, T, t, null, new Float64Array(n), V, null);
+    let s = 0; for (let i = 0; i < n; i++) for (let z = S.pat.rowptr[i]!; z < S.pat.rowptr[i + 1]!; z++) s += Math.abs((V[z]! + S.K[z]! + (a ? a * S.M![z]! : 0)) * T[S.pat.colidx[z]!]!);
+    return s;
+  };
+  let noise = 0, noiseE = 0;
   let power: Powers | null = null, energyIn = 0, energyBefore = 0, energyScale = 0, energyStored = 0;
   const readers = (p.transient ? p.response ?? [] : []).map((r) => ({ r, read: reading(m, S, r), y: [] as number[] })), clock: number[] = [];
   const record = (t: number): void => { if (readers.length) { clock.push(t); for (const q of readers) q.y.push(q.read(T)); } };
@@ -402,7 +439,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     if (solver) T.fill(startTemperature(m, p));
     applyDirichlet(m, S, T, 0);
     solve(T, 0, null, S.F(0), 0, true);
-    if (p.balance) power = powers(T, 0, 0, null, S.F(0));
+    if (p.balance) { power = powers(T, 0, 0, null, S.F(0)); noise = 1e-13 * grossTerms(T, 0, 0); }
     fields.push({ name: 'T', unit: 'K', space, components: 1, data: T });
   } else {
     const tr = p.transient;
@@ -413,6 +450,12 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const grid = tr.growth !== undefined ? growingSteps(tr.t0, tr.t1, tr.dt, tr.growth, tr.dtMax ?? Infinity, tr.save ?? []) : null;
     const nSteps = grid ? grid.length - 1 : Math.round((tr.t1 - tr.t0) / tr.dt);
     if (!grid && Math.abs(nSteps * tr.dt - (tr.t1 - tr.t0)) > 1e-9 * Math.abs(tr.t1 - tr.t0)) throw new Error('heat: (stop - start) / dt must be an integer');
+    if (grid) {
+      const loads = timeLoads(m, p), inner = (tr.save ?? []).some((t) => t > tr.t0 && t < tr.t1 && Math.abs(t - tr.t1) > 1e-9 * (tr.t1 - tr.t0));
+      if (loads.length && tr.dtMax === undefined && !inner) throw new Error(`heat: growing time steps can pass over a change of ${loads[0]!.name}, which depends on time. Either set dtMax, the longest step, well below the shortest change, or give output times where it changes: the steps land on every output time`);
+      for (const l of loads) { const e = loadError(grid, l.g, method); if (e.share > LOAD_LIMIT) notes.push(`warning: growing time steps do not follow ${l.name}: up to t = ${Number(e.at.toPrecision(4))} s its integral over time is off by ${Number((100 * e.share).toPrecision(2))} % of its change. The temperature can be wrong by about as much. Lower dtMax, or give output times where it changes`); }
+      if (tr.dtMax === undefined && p.response?.length) notes.push(`growing time steps without dtMax: the longest step is ${Number(Math.max(...grid.slice(1).map((v, i) => v - grid[i]!)).toPrecision(3))} s, so the times to reach a level can come out late or early. Set dtMax to a small part of these times`);
+    }
     const saveSteps = grid ? new Set(tr.save ? tr.save.map((t) => grid.reduce((b, v, i) => (Math.abs(v - t) < Math.abs(grid[b]! - t) ? i : b), 0)) : grid.map((_, i) => i))
       : new Set((tr.save ?? Array.from({ length: nSteps + 1 }, (_, i) => tr.t0 + i * tr.dt)).map((t) => {
       const s = Math.round((t - tr.t0) / tr.dt);
@@ -473,7 +516,11 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
       push(s, t);
     }
     times = Float64Array.from(out);
-    if (Tstart) { const d = new Float64Array(n); mulAdd(S.pat, S.M, T, 1, d); mulAdd(S.pat, S.M, Tstart, -1, d); energyStored = sumOf(d); }
+    if (Tstart) {
+      const d = new Float64Array(n); mulAdd(S.pat, S.M, T, 1, d); mulAdd(S.pat, S.M, Tstart, -1, d); energyStored = sumOf(d);
+      const h = grid ? grid.at(-1)! - grid.at(-2)! : tr.dt; noise = 1e-13 * grossTerms(T, tr.t1, 1 / h);
+      let s = 0; for (let z = 0; z < S.pat.nnz; z++) s += Math.abs(S.M[z]! * T[S.pat.colidx[z]!]!); noiseE = 1e-13 * (s + (tr.t1 - tr.t0) * grossTerms(T, tr.t1, 0));
+    }
   }
   const t0 = performance.now();
   let Tmax = -Infinity, Tmin = Infinity;
@@ -503,11 +550,12 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     const w = power, big = Math.max(...POWER_PATHS.map((k) => Math.abs(w[k])), Math.abs(w.stored), w.gross);
     for (const k of POWER_PATHS) if (w[k] !== 0) extra[`P_${k}`] = scalar(w[k] * around, `W${perM}`);
     if (Object.keys(perFixed).length > 1) for (const [id, v] of Object.entries(perFixed)) extra[`P_fixed_${id}`] = scalar(v * around, `W${perM}`);
+    if (big <= noise) notes.push('balance: no power flows; the listed powers are round-off, and P_error is given as 0');
     if (p.transient) extra.P_stored = scalar(w.stored * around, `W${perM}`);
-    extra.P_error = scalar(big > 0 ? Math.abs(inSum(w) - w.stored) / big : 0, '1');
+    extra.P_error = scalar(big > noise ? Math.abs(inSum(w) - w.stored) / big : 0, '1');
     if (p.transient) {
       extra.E_in = scalar(energyIn * around, `J${perM}`); extra.E_stored = scalar(energyStored * around, `J${perM}`);
-      extra.E_error = scalar(energyScale > 0 ? Math.abs(energyIn - energyStored) / Math.max(energyScale, Math.abs(energyStored)) : 0, '1');
+      extra.E_error = scalar(Math.max(energyScale, Math.abs(energyStored)) > noiseE ? Math.abs(energyIn - energyStored) / Math.max(energyScale, Math.abs(energyStored)) : 0, '1');
     }
   }
   if (readers.length) {
@@ -532,9 +580,13 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     }
   }
   if (solver) {
-    stabilized = solver.info.stabilized;
     if (solver.nonlinear) notes.push(`iteration: ${p.transient ? `at most ${Math.max(...newton)} per time step` : `${newton[0]}`}, last change ${change.toExponential(1)} K, residual ${residual.toExponential(1)} of the first one`);
-    if (solver.unsymmetric) notes.push(stabilized ? `flow: ${stabilized} of ${nCells(m)} cells are too coarse for the flow (cell Peclet number above 1) and use streamline-upwind stabilisation; a steep front across the flow can still over- or undershoot there` : 'flow: resolved by the mesh in every cell, no stabilisation used');
+    if (solver.unsymmetric) {
+      const { coarse, off } = solver.info, of = `of ${nCells(m)} cells are too coarse for the flow (cell Peclet number above 1)`;
+      if (off) notes.push(`warning: flow: ${off} ${of} and stabilisation is switched off there, so the temperature can oscillate and leave the range of the given temperatures. Refine the mesh or switch stabilisation on`);
+      if (coarse > off) notes.push(`flow: ${coarse - off} ${of} and use streamline-upwind stabilisation. In the last cells before a steep front the result can still rise above the highest or fall below the lowest given temperature`);
+      if (!coarse) notes.push('flow: resolved by the mesh in every cell (cell Peclet number at most 1)');
+    }
   }
   timer.add('post', performance.now() - t0);
   let nActive = 0; for (let i = 0; i < n; i++) nActive += S.active[i]!;

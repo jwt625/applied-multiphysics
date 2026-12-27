@@ -68,6 +68,8 @@ export function heatConductivity(materials: readonly MatNode[], nodes: ReadonlyA
     if (typeof lib.get !== 'function') throw new Error(`materials.${m.id}: the injected material library has no get(), which conductivityOfT needs`);
     const k = libraryConductivity(lib, id); if (!k) continue;
     out[m.id] = k;
+    const one = Object.entries(k).filter(([, v]) => v.constant).map(([c]) => (c ? `k (${c})` : 'k'));
+    if (one.length) notes.push(`materials.${m.id} (${m.ref}): the library gives one value of ${one.join(' and ')}, so it stays constant although conductivityOfT is set`);
     for (let i = notes.length - 1; i >= 0; i--) if (notes[i]!.startsWith(`materials.${m.id} (${m.ref}).k:`)) notes.splice(i, 1);
   }
   return out;

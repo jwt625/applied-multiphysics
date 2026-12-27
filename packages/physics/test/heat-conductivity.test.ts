@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { boxMesh, nCells, nNodes, rectTriMesh } from '../src/common/mesh.ts';
 import { solveHeat, type HeatProblem } from '../src/heat/index.ts';
 import type { ConductivityLaw, KOfT } from '../src/heat/general.ts';
-import { libraryConductivity } from '../src/heat/library.ts';
+import { heatConductivity, libraryConductivity } from '../src/heat/library.ts';
 import { prepareRun, runStudy } from '../src/index.ts';
 import { defaultLibrary } from '@amp/materials/node';
 import { parseYaml } from '@amp/spec';
@@ -148,4 +148,14 @@ test('hot strip example: both results agree through the integral of the library 
   let e = 0, top = 0; for (let i = 0; i < a.length; i++) if (Number.isFinite(a[i]!)) { e = Math.max(e, Math.abs(300 + theta(Math.max(300, a[i]!)) / k(300) - b[i]!)); top = Math.max(top, a[i]! - b[i]!); }
   console.log(`  largest departure ${e.toExponential(1)} K of ${(Math.max(...b) - 300).toFixed(0)} K; constant value too low by up to ${top.toFixed(0)} K`);
   assert.ok(e < 1e-3 * 187 && top > 100, `${e} ${top}`);
+});
+
+test('one library value with conductivityOfT is said to stay constant; k = 0 along an axis names the domain', async () => {
+  const lib = defaultLibrary(), notes: string[] = [], one = { get: () => ({ properties: { k: { value: 5, unit: 'W/(m*K)' } } }), getProperty: () => ({ value: 5 }) } as Any, node = [{ type: 'heat', settings: { conductivityOfT: true } }];
+  heatConductivity([{ id: 'm', ref: 'materials/x' }], node, () => one, notes); assert.match(notes.join(), /materials\.m .*gives one value of k, so it stays constant although conductivityOfT is set/);
+  notes.length = 0; heatConductivity([{ id: 'm', ref: 'materials/silicon' }], node, () => lib as Any, notes); assert.deepEqual(notes, []);
+  const m = rectTriMesh({ x: [0, 1], y: [0, 1], nx: 4, ny: 4, order: 2 }), p: Any = { mesh: m, ...all(m, [{ k: [c(1), c(0)] }]), Q: new Float64Array(nCells(m)).fill(1) };
+  await assert.rejects(solveHeat({ ...p, bcs: [{ type: 'temperature', select: ['bnd:rect.bottom'], T: 300 }] }), /conductivity is 0 along an axis in dom:rect/);
+  // determined all the same when every line along the other axis ends at a given temperature
+  const s = await solveHeat({ ...p, bcs: [{ type: 'temperature', select: ['bnd:rect.left', 'bnd:rect.right'], T: 300 }] }); assert.ok(Math.abs(s.scalars.T_max!.value - 300.125) < 1e-9);
 });

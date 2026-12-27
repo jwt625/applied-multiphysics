@@ -73,7 +73,7 @@ test('energy balance over a run: bdf1, bdf2, Crank-Nicolson, growing steps; conv
     const kT = { conductivity: { cell: new Int32Array(nCells(m)), laws: [{ k: [{ value: (T: number) => 15 * (300 / T), slope: (T: number) => -15 * 300 / T ** 2, label: 'k' }] }] } };
     const flow = { flow: [{ mask: ones(m), u: (_x: Any, o: Float64Array) => { o[0] = 0; o[1] = 2e-4; } }], bcs: [{ type: 'inlet' as const, select: ['bnd:rect.bottom'], T: 300 }, ...rad.bcs.slice(1)] };
     const runs: Array<[string, Partial<HeatProblem>]> = [['steady', {}], ['steady all', { ...rad, ...ex, ...kT }], ['bdf1', { transient: { ...tr, method: 'bdf1' }, ...ex }], ['bdf2', { transient: { ...tr, method: 'bdf2' }, ...rad }], ['Crank-Nicolson', { transient: { ...tr, method: 'crank-nicolson' }, ...ex }],
-      ['growing', { transient: { ...tr, dt: 0.5, growth: 1.4, method: 'bdf2' }, ...ex }], ['k(T)', { transient: { ...tr, method: 'bdf2' }, ...rad, ...kT }], ['flow', { transient: { ...tr, dt: 2, growth: 1.3, method: 'bdf2' }, ...flow, ...ex, ...kT }]];
+      ['growing', { transient: { ...tr, dt: 0.5, growth: 1.4, dtMax: 5, method: 'bdf2' }, ...ex }], ['k(T)', { transient: { ...tr, method: 'bdf2' }, ...rad, ...kT }], ['flow', { transient: { ...tr, dt: 2, growth: 1.3, dtMax: 5, method: 'bdf2' }, ...flow, ...ex, ...kT }]];
     const worst: string[] = [];
     for (const [name, o] of runs) { const q = (await solveHeat({ ...base, ...o })).scalars; worst.push(`${name} ${Math.max(q.P_error!.value, q.E_error?.value ?? 0).toExponential(0)}`); assert.ok(q.P_error!.value < 1e-9 && (q.E_error?.value ?? 0) < 1e-9, `${name}: ${JSON.stringify(q)}`); }
     console.log(`  ${axisym ? 'axisymmetric' : 'plane'}: ${worst.join(', ')}`);
@@ -105,4 +105,34 @@ test('model entries: growing steps, response and scaling of the steps with the m
   for (const [f, why] of [[{ growth: 3 }, /growth/], [{ growth: 1.2, dtMax: '1 ms' }, /dtMax/]] as Array<[Any, RegExp]>) await assert.rejects(run({ spec: { ...spec, studies: [{ ...spec.studies[0], settings: { ...spec.studies[0].settings, ...f } }] } }), why);
   const p = heatProblemFromContext(await prepareRun({ spec, studyId: 'tr', physicsId: 'ht', dtFactor: 0.5 }) as Any).transient!;
   close(p.dt, 0.0025, 1e-12, 'dt'); close(p.growth!, Math.sqrt(1.2), 1e-12, 'growth'); close(p.dtMax!, 0.2, 1e-12, 'dtMax');
+});
+
+// a load that switches: heat capacity 1, so the rise is the integral of the load
+const lump = (g: (t: number) => number, tr: Any, o: Any = {}): HeatProblem => { const m = rectTriMesh({ x: [0, 1], y: [0, 0.1], nx: 4, ny: 1, order: 2 }); return { mesh: m, k: fill(m, 1), rhoCp: fill(m, 1), sources: [{ mask: ones(m), Q: (_x: Any, t: number) => g(t) }], bcs: [], balance: true, transient: { t0: 0, t1: 1, dt: 1e-3, growth: 1.5, T0: 300, save: [1], method: 'bdf2', ...tr }, ...o }; };
+const pulse = (t: number) => (t > 0.4 && t < 0.45 ? 1000 : 0), on = (t: number) => (t > 0.5 ? 100 : 0), warned = (s: Any) => (s.notes ?? []).some((n: string) => /^warning: growing time steps do not follow/.test(n));
+
+test('growing steps and a load that switches: stop without dtMax or output times, warning when dtMax is too large', async () => {
+  for (const g of [pulse, on]) await assert.rejects(solveHeat(lump(g, {})), /depends on time\. Either set dtMax.*or give output times/);
+  for (const [what, o] of [['the given value', { sources: [], bcs: [{ type: 'temperature', select: ['bnd:rect.left'], T: (_x: Any, t: number) => 300 + on(t) }] }], ['the flux', { sources: [], bcs: [{ type: 'heat-flux', select: ['bnd:rect.left'], q: (_x: Any, t: number) => on(t) }] }], ['the outer value', { sources: [], bcs: [{ type: 'convection', select: ['bnd:rect.left'], h: 5, T_ext: (_x: Any, t: number) => 300 + on(t) }] }]] as Array<[string, Any]>) {
+    await assert.rejects(solveHeat(lump(on, {}, o)), new RegExp(`${what} on bnd:rect\\.left, which depends on time`));
+    assert.ok(warned(await solveHeat(lump(on, { dtMax: 0.3 }, o))), what); assert.ok(!warned(await solveHeat(lump(on, { dtMax: 0.005 }, o))), what);
+  }
+  const far = await solveHeat(lump(pulse, { dtMax: 0.3 })), near = await solveHeat(lump(on, { dtMax: 0.005 })), late = await solveHeat(lump(pulse, { save: [0.9, 1] }));
+  console.log(`  pulse, dtMax 0.3: ${(far.T[0]! - 300).toFixed(1)} K instead of 50; switch, dtMax 0.005: ${(near.T[0]! - 300).toFixed(2)} K`);
+  assert.ok(warned(far) && Math.abs(far.T[0]! - 350) > 5); assert.ok(!warned(near) && Math.abs(near.T[0]! - 350) < 0.5); assert.ok(warned(late), 'an output time elsewhere does not help');
+  // the same load at a constant step, and a constant load with growing steps, are left alone
+  assert.ok(!(await solveHeat(lump(on, { growth: undefined, dt: 0.01 }))).notes); assert.ok(!(await solveHeat({ ...lump(on, {}), sources: [], Q: new Float64Array(8).fill(1) })).notes);
+});
+
+test('growing steps without dtMax and a response: note on the times', async () => {
+  const r = { response: [{ id: 'm', domains: ['dom:rect'], take: 'mean', levels: [300.5] }], sources: [], Q: new Float64Array(8).fill(1) };
+  assert.match((await solveHeat(lump(on, {}, r))).notes!.join(), /without dtMax: the longest step is .* late or early/); assert.equal((await solveHeat(lump(on, { dtMax: 0.01 }, r))).notes, undefined);
+});
+
+test('balance of a body without any power: the error is 0 with a note, not 1', async () => {
+  const p = lump(on, { growth: undefined, dt: 0.1 }, { sources: [], bcs: [{ type: 'temperature', select: ['bnd:rect.left'], T: 300 }, { type: 'convection', select: ['bnd:rect.right'], h: 7, T_ext: 300 }] }), { transient: _t, ...steady } = p, k = (T: number) => T / 300;
+  const kT = { conductivity: { cell: new Int32Array(8), laws: [{ k: [{ value: k, slope: () => 1 / 300, label: 'k' }] }] } };
+  for (const q of [p, steady, { ...steady, ...kT }]) { const s = await solveHeat(q); assert.ok(s.scalars.P_error!.value === 0 && (s.scalars.E_error?.value ?? 0) === 0 && /round-off/.test(s.notes!.join()), JSON.stringify(s.scalars)); }
+  const small = await solveHeat({ ...steady, bcs: [steady.bcs[0]!, { type: 'convection', select: ['bnd:rect.right'], h: 7, T_ext: 300 + 1e-6 }] });
+  assert.ok(Math.abs(small.scalars.P_convection!.value / 8.75e-8 - 1) < 1e-4 && small.scalars.P_error!.value > 0 && small.scalars.P_error!.value < 1e-4 && !small.notes, JSON.stringify(small.scalars));
 });

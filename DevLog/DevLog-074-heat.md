@@ -126,3 +126,27 @@ Example (example dimensions and power): peak 601 K with k(T), 487 K with the con
 - 2026-12-26 23:47 PST: evaluation cases: reactor 7 of 7, three Gaussians 2 of 2 (2 informative).
 - 2026-12-26 23:54 PST: example, catalog entries, contract text; type checks of physics, spec, eval, agent, post and the web app pass; full tests running.
 - 2026-12-27 00:03 PST: full tests: physics 297, eval 138, agent 78, spec 66, web 233, all pass (the first round had two failures of this lane: size of the exported schema, example type of one model; corrected and repeated, together with all heat tests). Hash list after all edits equal to the baseline. The four new models solve in the browser without errors; three previews made.
+
+## 4. After the independent audit (2026-12-27 00:20 PST)
+
+The audit confirmed the equations and found two silent faults. Both are fixed, each with a test that fails without the fix.
+
+- Flow with `stabilization: off` on a mesh that is too coarse said "resolved by the mesh in every cell". The cells with a Peclet number above 1 are now counted in both cases; with stabilisation off the note is a warning.
+- Growing steps passed over a load that switches (174 K instead of 50 K), and the energy balance cannot see it, because it uses the same steps. With `growth` and a load or boundary value that depends on time the run now stops unless `dtMax` or an output time inside the run is given. The velocity of a flow cannot depend on time.
+- Even so the steps can be too long. The time integral of every such load, as the time formula sees it, is compared with a fine sampling (4000 points over the run, at least 8 per step, up to 24 places). The largest difference at any step over the integral of the change of the load is the share missed.
+
+Threshold 1 %, measured on seven loads (switch, two pulses, ramp, exponential, 2 and 10 periods) with five values of dtMax, on an insulated and on a cooled slab:
+
+| Load, dtMax of a run of 1 s | share missed | error at the end, insulated / cooled |
+|---|---|---|
+| switch, 0.2 | 15 % | 15 / 14 % |
+| switch, 0.02 | 1.7 % | 1.1 / 0.9 % |
+| switch, 0.005 | 0.37 % | 0.21 / 0.18 % |
+| pulse of 0.05 s, 0.2 | 100 % | 100 / 67 % |
+| pulse of 0.05 s, 0.005 | 2.7 % | 0.19 / 0.10 % |
+| exponential, 0.2 | 1.8 % | 1.8 / 1.6 % |
+| 10 periods, 0.02 | 1.1 % | 0.60 / 0.78 % |
+
+All runs below the threshold were within 0.5 %. The warning is on the cautious side for short pulses. Not seen: a change shorter than 1/4000 of the run and an eighth of a step, or one between the 24 places. Constant steps are not checked; they can miss a pulse as before.
+
+Smaller: note when growing steps have no `dtMax` and a rise time is asked for; `P_error` is 0 with a note when all powers are round-off (below 1e-13 of the terms they are made of); note when `conductivityOfT` finds one library value; a conductivity of 0 along an axis names the domain when the matrix cannot be solved; bound on the overshoot in the test of the cold wall (below 0.2 of the step on 10 cells).

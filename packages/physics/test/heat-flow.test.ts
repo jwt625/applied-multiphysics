@@ -40,14 +40,18 @@ test('plug flow without any conduction: exp(-1), stabilised; linear and quadrati
 
 test('stabilisation: a coarse mesh in front of a cold wall oscillates without it and not with it', async () => {
   // 1D, Pe = 200 on 10 cells, both ends held: exact 1 except a layer 0.005 thick at the end
-  const m = rectTriMesh({ x: [0, 1], y: [0, 0.1], nx: 10, ny: 1, order: 1 }), T: Record<string, number[]> = {};
+  const m = rectTriMesh({ x: [0, 1], y: [0, 0.1], nx: 10, ny: 1, order: 1 }), T: Record<string, number[]> = {}, top: Record<string, number> = {}, notes: Record<string, string> = {};
   for (const st of [true, false]) {
     const s = await solveHeat({ ...reactor(m, 5e-6), exchange: [], flow: [{ mask: ones(m), u: (_x, o) => { o[0] = 1e-3; }, stabilize: st }], bcs: [{ type: 'temperature', select: ['bnd:rect.left'], T: 1 }, { type: 'temperature', select: ['bnd:rect.right'], T: 0 }] });
+    top[String(st)] = s.scalars.T_max!.value; notes[String(st)] = s.notes!.join('\n');
     const w = Array.from({ length: 10 }, () => 0); for (let i = 0; i < nNodes(m); i++) { const j = Math.round(10 * m.nodes[2 * i]!); if (j < 10) w[j] = Math.max(w[j]!, Math.abs(s.T[i]! - 1)); } T[String(st)] = w;
   }
   console.log(`  by column: with ${T.true!.map((v) => v.toFixed(3))}, without ${T.false!.map((v) => v.toFixed(3))}`);
   // the stabilised result may still overshoot in the last cells in front of the layer, falling by about 2.6 per cell (triangles are not monotone there)
   assert.ok(Math.max(...T.true!.slice(0, 7)) < 0.02 && Math.max(...T.false!.slice(0, 7)) > 0.1, JSON.stringify(T));
+  assert.ok(top.true! < 1.2 && top.false! > 1.5, JSON.stringify(top));
+  assert.match(notes.true!, /^flow: 20 of 20 cells are too coarse .* rise above the highest or fall below the lowest given temperature$/);
+  assert.match(notes.false!, /^warning: flow: 20 of 20 cells are too coarse .* stabilisation is switched off/); assert.doesNotMatch(notes.false!, /resolved by the mesh/);
 });
 
 // -lap u + u = f on [-1, 1]^2, u = sum exp(-|x - c|^2 / w^2), w = 1/8; du/dn given at x = -1, y = -1, u given at x = 1, y = 1

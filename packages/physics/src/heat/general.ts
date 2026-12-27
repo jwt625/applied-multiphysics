@@ -32,7 +32,7 @@ export interface Kernel {
   /** volume source and exchange coefficient at a point, for the streamline-upwind residual: [Q + b T_ext, b] */
   source(x: Float64Array, cell: number, t: number, out: Float64Array): void;
 }
-export interface KernelInfo { /** heat lost to the flow, int rho cp u . grad T (weight r in axisymmetry) */ carried: number; /** first value of k that is not positive */ bad?: string; /** first temperature outside the range of its law */ outside?: string; stabilized: number }
+export interface KernelInfo { /** heat lost to the flow, int rho cp u . grad T (weight r in axisymmetry) */ carried: number; /** first value of k that is not positive */ bad?: string; /** first temperature outside the range of its law */ outside?: string; /** cells with a Peclet number above 1, and those of them without stabilisation */ coarse: number; off: number }
 
 /** Second derivatives of the shape functions on the reference cell: nn x rd x rd, or null when all vanish. */
 function refHessian(type: string, p: ArrayLike<number>): Float64Array | null {
@@ -71,7 +71,7 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
   const mid = CORNER[type] as typeof type, c1 = NPC[mid], ct = shapeTable(mid, defaultRule(mid, 1)), Xc = new Float64Array(c1 * dim), Gc = new Float64Array(c1 * dim);
   const hess = g.flow.length ? Array.from({ length: rule.n }, (_, q) => refHessian(type, rule.pts.subarray(dim * q, dim * q + dim))) : [];
   const Inv = new Float64Array(dim * dim), Hp = new Float64Array(nn * dim * dim), Hx = new Float64Array(dim * dim * dim);
-  const info: KernelInfo = { carried: 0, stabilized: 0 };
+  const info: KernelInfo = { carried: 0, coarse: 0, off: 0 };
   const where = (c: number): string => m.entities.domains[m.cells.domain[c]!]?.id ?? `domain ${m.cells.domain[c]}`;
   for (let c = 0; c < nc; c++) {
     if (!g.mask[c]) continue;
@@ -79,7 +79,7 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
     for (let a = 0; a < nn; a++) { Te[a] = T[conn[nn * c + a]!]!; He[a] = rate ? rate.hist[conn[nn * c + a]!]! : 0; }
     Re.fill(0); Je.fill(0); Pe.fill(0);
     const law = g.cell[c]! >= 0 ? g.laws[g.cell[c]!]! : null, fl = flowOf[c]! >= 0 ? g.flow[flowOf[c]!]! : null, rc = fl ? g.rhoCp![c]! : 0;
-    let stab = false;
+    let coarse = false;
     for (let q = 0; q < rule.n; q++) {
       let w = physGrad(tab, q, X, dim, G) * rule.wts[q]!, Tq = 0, hq = 0;
       x.fill(0); gT.fill(0);
@@ -115,18 +115,17 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
         let u2 = 0; for (let d = 0; d < dim; d++) { u2 += u[d]! ** 2; ugT += u[d]! * gT[d]!; }
         for (let b = 0; b < nn; b++) { let s = 0; for (let d = 0; d < dim; d++) s += u[d]! * G[dim * b + d]!; ug[b] = s; }
         info.carried += rc * ugT * w;
-        if (u2 > 0 && fl.stabilize !== false) {
+        if (u2 > 0) {
           for (let a = 0; a < c1 * dim; a++) Xc[a] = X[a]!;
           physGrad(ct, 0, Xc, dim, Gc);
           let sum = 0; for (let a = 0; a < c1; a++) { let s = 0; for (let d = 0; d < dim; d++) s += u[d]! * Gc[dim * a + d]!; sum += Math.abs(s); }
           const um = Math.sqrt(u2), h = 2 * um / sum;
           let ku = 0; for (let d = 0; d < dim; d++) for (let e = 0; e < dim; e++) ku += u[d]! * K[dim * d + e]! * u[e]!;
           const inv = 2 * p * (ku / u2) / (rc * um * h);   // 1 / Peclet number of the cell
-          g.source(x, c, t, src);
-          if (inv < 1) { tau = h / (2 * p * um) * (1 - inv); if (src[1]! > 0) tau = 1 / Math.hypot(1 / tau, src[1]! / rc); }
+          if (inv < 1) coarse = true;
+          if (inv < 1 && fl.stabilize !== false) { g.source(x, c, t, src); tau = h / (2 * p * um) * (1 - inv); if (src[1]! > 0) tau = 1 / Math.hypot(1 / tau, src[1]! / rc); }
         }
         if (tau > 0) {
-          stab = true;
           // physical second derivatives, curvature of the map included
           const Hr = hess[q];
           Lb.fill(0);
@@ -157,7 +156,7 @@ export function assembleKernel(g: Kernel, pat: Csr, T: Float64Array, t: number, 
         }
       }
     }
-    if (stab) info.stabilized++;
+    if (coarse) { info.coarse++; if (fl!.stabilize === false) info.off++; }
     for (let a = 0; a < nn; a++) R[conn[nn * c + a]!]! += Re[a]!;
     if (slots) for (let i = 0, z = nn * nn * c; i < nn * nn; i++, z++) { if (J) J[slots[z]!]! += Je[i]!; if (P) P[slots[z]!]! += Pe[i]!; }
   }
@@ -187,7 +186,7 @@ export class KernelSolver {
   private map: ReturnType<typeof restrict> | null = null;
   private spd: SpdSolver | null = null; private lu: SparseLU | null = null; private a = NaN;
   readonly nonlinear: boolean; readonly unsymmetric: boolean;
-  info: KernelInfo = { carried: 0, stabilized: 0 };
+  info: KernelInfo = { carried: 0, coarse: 0, off: 0 };
   constructor(g: Kernel, S: StepSystem, kind: 'cholesky' | 'amg-pcg') {
     this.g = g; this.S = S; this.kind = kind; this.unsymmetric = g.flow.length > 0;
     this.nonlinear = !!S.rad || g.laws.some((l) => l.k.some((k) => !k.constant));
