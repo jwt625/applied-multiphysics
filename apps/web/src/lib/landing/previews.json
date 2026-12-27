@@ -650,6 +650,21 @@
    "solveMs": 360,
    "resultView": "default result view of the workbench"
   },
+  "egg-in-changing-water": {
+   "hash": "8446da081768fb1a2799a5806e5d09a684a9f1b1f723970361dbb834b2e19d1f",
+   "materials": "241a52359ba6b240550f79d5bbd5177dd789cfb7a8d1f4b3d7824e7a31ce1a2d",
+   "engine": "e3c4a9bfff9c",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "egg-in-changing-water-geom.webp",
+    "mesh": "egg-in-changing-water-mesh.webp",
+    "result": "egg-in-changing-water-result.webp"
+   },
+   "status": "solved",
+   "cells": 5086,
+   "solveMs": 809,
+   "resultView": "default result view of the workbench"
+  },
   "flax-laminate-curvature": {
    "hash": "f3befe232a94b3debf16cdd847c3ea3755c71311aafe03478bdc6d05b1588fa4",
    "materials": "",
