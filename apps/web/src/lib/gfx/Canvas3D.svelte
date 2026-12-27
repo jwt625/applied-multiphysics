@@ -5,7 +5,7 @@
 	// the viewer frame (relative to the mesh centre); the owner intersects it with what it drew (post/probe.ts rayHit).
 	import { onMount, untrack } from 'svelte';
 	import { Vector3, type PerspectiveCamera } from 'three';
-	import { Viewer3D, type Drawable } from './viewer3d';
+	import { Viewer3D, type Drawable, type Instant3D, type Repeat3D } from './viewer3d';
 	import { registerCapture } from './capture';
 	import { registerCameraTarget } from './camera';
 	import type { ColormapName } from './colormaps';
@@ -23,6 +23,8 @@
 		deform = 0,
 		clip = null,
 		cuts = [],
+		repeat = null,
+		instant = null,
 		phase = null,
 		animValue = false,
 		animAbs = false,
@@ -60,6 +62,10 @@
 		deform?: number;
 		clip?: { n: [number, number, number]; d: number } | null;
 		cuts?: Drawable[];
+		/** copies of a periodic cell, or a complex field that moves: drawn instead of the surface and the cuts */
+		repeat?: Repeat3D | null;
+		/** the instant of a complex field */
+		instant?: Instant3D | null;
 		phase?: number | null;
 		animValue?: boolean;
 		/** the drawn value is a magnitude: animate |cos(phase)| */
@@ -133,6 +139,8 @@
 	$effect(() => { if (v) v.setDeform(deform); });
 	$effect(() => { if (v) { if (clip) v.setClip(true, clip.n, clip.d); else v.setClip(false); } });
 	$effect(() => { if (v) v.setCuts(cuts); });
+	$effect(() => { if (v) v.setRepeat(repeat); });
+	$effect(() => { if (v && instant) { void repeat; v.setInstant(instant); } });
 	$effect(() => { if (v) { if (phase === null) v.resetPhase(); else v.setPhase(phase, animValue, animAbs); } });
 	// refit on request, and when the model size changes by more than 5 % (a parameter drag), not on every new mesh
 	let fittedHalf: [number, number, number] | null = null;

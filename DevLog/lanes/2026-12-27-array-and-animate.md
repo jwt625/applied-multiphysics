@@ -31,3 +31,4 @@ Commit order: array and harmonic extension in 2D, 3D, steps and sweeps, saving.
 
 ## Progress
 - 2026-12-27 13:40 2D done: array dataset, copies on the plot, harmonic extension for colours, arrows, outline and deformed shapes. Seen in the browser: wedge cell at 60 deg with 5 copies, surface wave cell with 20 copies, two-direction bands 3 x 3, slab at oblique incidence, grating antenna, acoustic channel cell. Tests: spec results 13, post array 7, web wave 4, cells 2, link 1 new.
+- 2026-12-27 13:48 3D done: copies and complex motion by one instanced material (value and displacement at the instant, in the shader), sections and slices follow, isosurfaces only for a still field of one cell; (r, z) results turned about the axis with a cut-out quarter for any nodal field; von Mises at each instant where the complex stress components are stored. Seen: beam with blocks, 8 periods at phi 0.5; egg at 1 mHz; cantilever mode.

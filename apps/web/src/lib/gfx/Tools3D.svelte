@@ -6,12 +6,12 @@
 	import { fmt } from './ticks';
 
 	let {
-		rev, results, nodal, hasDisp, dispPhase = null, deform, autoScale,
+		rev, results, nodal, isoNo = '', hasDisp, dispPhase = null, deform, autoScale,
 		cutaway = $bindable(true), clipOn = $bindable(false), clipAxis = $bindable(0), clipFrac = $bindable(0.5),
 		sliceOn = $bindable(false), sliceAxis = $bindable(2), sliceFrac = $bindable(0.5), isoOn = $bindable(false), isoN = $bindable(5),
 		deformOn = $bindable(true), deformUser = $bindable(null)
 	}: {
-		rev: boolean; results: boolean; nodal: boolean; hasDisp: boolean; dispPhase?: number | null; deform: number; autoScale: number;
+		rev: boolean; results: boolean; nodal: boolean; /** why isosurfaces cannot be drawn */ isoNo?: string; hasDisp: boolean; dispPhase?: number | null; deform: number; autoScale: number;
 		cutaway?: boolean; clipOn?: boolean; clipAxis?: 0 | 1 | 2; clipFrac?: number; sliceOn?: boolean; sliceAxis?: 0 | 1 | 2; sliceFrac?: number;
 		isoOn?: boolean; isoN?: number; deformOn?: boolean; deformUser?: number | null;
 	} = $props();
@@ -29,8 +29,8 @@
 		<select bind:value={sliceAxis} aria-label="Slice axis">{#each ['x', 'y', 'z'] as a, i}<option value={i}>{a}</option>{/each}</select>
 		<span class="sl"><Slider min={0} max={1} step={0.005} value={sliceFrac} label="Slice position" tip="Slice position (fraction of the bounding box)" oninput={(v) => (sliceFrac = v)} /></span>
 	{/if}
-	<button class:on={isoOn} data-tip="Isosurfaces at evenly spaced levels inside the colour range" onclick={() => (isoOn = !isoOn)}>Iso</button>
-	{#if isoOn}<input class="n" type="number" min="1" max="12" bind:value={isoN} data-tip="Number of isosurfaces" />{/if}
+	<button class:on={isoOn && !isoNo} disabled={!!isoNo} data-tip={isoNo || 'Isosurfaces at evenly spaced levels inside the colour range'} onclick={() => (isoOn = !isoOn)}>Iso</button>
+	{#if isoOn && !isoNo}<input class="n" type="number" min="1" max="12" bind:value={isoN} data-tip="Number of isosurfaces" />{/if}
 {/if}
 {#if hasDisp}
 	<button class:on={deformOn} data-tip={dispPhase === null ? 'Deformation p + s u' : `Deformation p + s Re(u e^(jφ)) at the phase φ = ${fmt((dispPhase * 180) / Math.PI, 3)} deg${Math.abs(dispPhase) < 1e-9 ? '' : ', unless a part is chosen the one of the largest motion'}`} onclick={() => (deformOn = !deformOn)}>Deform</button>

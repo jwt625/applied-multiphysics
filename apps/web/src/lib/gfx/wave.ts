@@ -36,6 +36,19 @@ export function stressWave(fields: readonly FieldData[], step: number, physics?:
 	return null;
 }
 
+/** Von Mises stress at phase 0 as a field, for a driven solution that stores the complex stress components and no `mises`. */
+export function driven(fields: readonly FieldData[]): FieldData[] {
+	const out: FieldData[] = [];
+	for (const f of fields) {
+		if (!/^s(xx|rr)_re$/.test(f.name) || fields.some((x) => /^mises/.test(x.name) && same(x, f))) continue;
+		const w = stressWave(fields, f.step ?? 0, f.physics);
+		if (!w || w.parts.some((p) => p.re.data.length !== f.data.length || p.im!.data.length !== f.data.length)) continue;
+		const { elementNodal: _el, ...rest } = f;
+		out.push({ ...rest, name: 'mises', data: Float64Array.from(f.data, (_, i) => waveValue(w.parts.map((p) => p.re.data[i]!), null, 'mises', [1, 0])) });
+	}
+	return out;
+}
+
 /** The wave behind a stored field: a part `<u>_re`, `<u>_im`, `<u>_abs`, the length `norm<U>` of a stored vector, `mises`, or a real mode shape. null: a real quantity. */
 export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number, eigen: boolean): Wave | null {
 	const m = /^(.*)_(re|im|abs)$/.exec(f.name);
@@ -54,7 +67,8 @@ export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number,
 			if (isNorm(f, re, im)) return { kind: 'norm', parts: partsOf(re, im, -1), phase0: 0, base: b };
 		}
 	}
-	return eigen ? { kind: 'part', parts: partsOf(f, null, comp), phase0: 0, base: f.name } : null;
+	// von Mises or a length of a real mode has no sign: it goes with |cos|
+	return eigen ? { kind: f.components === 1 && /^(mises|norm)/.test(f.name) ? 'norm' : 'part', parts: partsOf(f, null, comp), phase0: 0, base: f.name } : null;
 }
 
 /** `n` is the length of the complex vector re + j im at the nodes (checked on up to 400 of them). */
@@ -80,7 +94,7 @@ const cis = (t: number): [number, number] => [Math.cos(t), Math.sin(t)];
 
 /** How a wave is drawn: standing still (as the plot names it), at a phase of its period, or scaled by a load factor. */
 export function drawnAs(w: Wave, at: { phase: number } | { load: number } | null): { mode: WaveMode; cs: [number, number] } {
-	const live: WaveMode = w.kind === 'mises' ? 'mises' : w.parts.length > 1 ? 'norm' : 'signed';
+	const live: WaveMode = w.kind === 'mises' ? 'mises' : w.parts.length > 1 || w.kind === 'norm' ? 'norm' : 'signed';
 	if (at && 'phase' in at) return { mode: live, cs: cis(at.phase + w.phase0) };
 	const cs: [number, number] = at ? [at.load, 0] : cis(w.phase0);
 	return { mode: at || w.kind === 'part' || w.kind === 'mises' ? live : w.kind === 'arg' ? 'arg' : 'abs', cs };

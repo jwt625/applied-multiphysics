@@ -22,7 +22,7 @@
 		band, probePts, fluxField, flux, aphi, wave, hasS, hasBands, hasFF, mesh,
 		mode = $bindable(), frameAll = $bindable(), mirrorOn = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(),
 		axes = $bindable(), tool = $bindable(), fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(),
-		step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(), contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), animOn, ontoggle,
+		step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(), contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), animOn, ontoggle, revUser = $bindable(false), revNo = null,
 		fieldLines = $bindable(), level = $bindable(), inset = $bindable()
 	}: {
 		s: Session; m2: unknown; rev: boolean; focus: [number, number, number, number] | null; fullBox: [number, number, number, number] | null;
@@ -44,6 +44,8 @@
 		inset: 'none' | 'sparams' | 'farfield' | 'bands';
 		/** the animation bar is open */
 		animOn: boolean; ontoggle: () => void;
+		/** (r, z) results turned about the axis; revNo: why not ('' = possible, null = no axis) */
+		revUser?: boolean; revNo?: string | null;
 	} = $props();
 	const modeTip: Record<Mode, string> = { geometry: 'Geometry: domains by colour (G)', mesh: 'Mesh: element quality and wireframe (M)', results: 'Results: solution fields (R)' };
 </script>
@@ -145,6 +147,7 @@
 			{/if}
 		{/if}
 	{/if}
+		{#if mode === 'results' && sol && revNo !== null}<button class:on={rev} disabled={!!revNo} data-tip={revNo || 'The (r, z) result turned about the axis, with a cut-out quarter'} onclick={() => (revUser = !revUser)}>Revolve</button>{/if}
 		{#if mode === 'results' && sol && canAnimate}<button class:on={animOn} data-tip={animOn ? 'End the animation' : 'Animate: one period of the oscillation, solved steps, a swept parameter (Space)'} onclick={ontoggle}>Animate</button>{/if}
 		{#if mode === 'results' && wave && sol}
 			<div class="seg">
