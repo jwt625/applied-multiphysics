@@ -31,7 +31,7 @@ const CORNERS: Record<string, number> = { tri3: 3, tri6: 3, quad4: 4 };
 const NPF: Record<string, number> = { tri3: 3, tri6: 6, quad4: 4 };
 type Facets = Mesh['facets'];
 /** both facet blocks of a mesh (prisms: triangles and quadrilaterals) */
-export const facetBlocks = (m: Mesh): Facets[] => { const f2 = (m as Mesh & { facets2?: Facets }).facets2; return f2 ? [m.facets, f2] : [m.facets]; };
+export const facetBlocks = (m: Mesh): Facets[] => { const f2 = (m as Mesh & { facets2?: Facets }).facets2; return [m.facets, f2].filter((f): f is Facets => !!f); };
 
 /** the three smallest of 3 or 4 different nodes, sorted: they name an element face (two faces never share three corners) */
 function low3(x: number, y: number, z: number, w: number, out: Int32Array) {

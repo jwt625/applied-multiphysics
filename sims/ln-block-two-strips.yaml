@@ -127,6 +127,7 @@ results:
       data: sol_short
       steps: {values: [2.155], unit: GHz}
       label: Coupled mode, strips shorted
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
       items:
         - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
         - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
@@ -135,6 +136,7 @@ results:
       data: sol_f
       steps: {values: [2.155], unit: GHz}
       label: Displacement amplitude at resonance, driven at 1 V
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
       items:
         - {id: u_driven_surf, type: surface, expr: solid.normu, unit: pm}
 provenance:

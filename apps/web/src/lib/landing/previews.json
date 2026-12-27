@@ -171,9 +171,9 @@
    "resultView": "1D plot of ewg.normE over a capture-only cut line along the long axis (mid-height)"
   },
   "beam-with-blocks-bands": {
-   "hash": "e43c216a6b33194f7069ea8d913535de8eed95f667b6c52914956ec32d10b6ba",
+   "hash": "23f8493819854f2bdaf84021363ec1bf55ad2feac3b16f87d12b4446d90fe3b7",
    "materials": "",
-   "engine": "87cfab62b373",
+   "engine": "b41b1ce0866d",
    "date": "2026-12-27",
    "files": {
     "geom": "beam-with-blocks-bands-geom.webp",
@@ -182,7 +182,7 @@
    },
    "status": "solved",
    "cells": 1521,
-   "solveMs": 3384,
+   "solveMs": 3654,
    "resultView": "plot shape_1 (first 3D plot group)"
   },
   "bimetal-strip": {
@@ -891,9 +891,9 @@
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "helmholtz-coil": {
-   "hash": "3eb58ce82e7db3d7c2de4e1171728a0932386bb076ba001bf54560ad9f860cf5",
+   "hash": "23f2ddd4586476844933208458610f85b3229a381af653afa940fd8e48185d0a",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "f5608ce72541",
+   "engine": "b41b1ce0866d",
    "date": "2026-12-27",
    "files": {
     "geom": "helmholtz-coil-geom.webp",
@@ -902,7 +902,7 @@
    },
    "status": "solved",
    "cells": 7426,
-   "solveMs": 215,
+   "solveMs": 327,
    "resultView": "default result view of the workbench"
   },
   "helmholtz-em04": {
@@ -981,10 +981,10 @@
    "resultView": "default result view of the workbench"
   },
   "interposer-thermal-3d": {
-   "hash": "2241516b1aef4d23a5665a936b8b0d67e102ddebe54476e40176e1481136bea1",
+   "hash": "86dd1227c0da211773b4c2d050aa6fcc83b67fadfdf2612d5baf17ae25e4671e",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "b41b1ce0866d",
+   "date": "2026-12-27",
    "files": {
     "geom": "interposer-thermal-3d-geom.webp",
     "mesh": "interposer-thermal-3d-mesh.webp",
@@ -992,7 +992,7 @@
    },
    "status": "solved",
    "cells": 29676,
-   "solveMs": 1366,
+   "solveMs": 1393,
    "resultView": "plot T_3d (first 3D plot group)"
   },
   "joule-wire": {
@@ -1101,9 +1101,9 @@
    "resultView": "default result view of the workbench"
   },
   "ln-block-two-strips": {
-   "hash": "09b67385f499d5b8c7a3142c9036d29742b45e0190abd3260046d68e59009991",
+   "hash": "57e6c7144562c0b8301514ccd4f908c71ec4a086d5a9f8f9fe52a137a48e2c38",
    "materials": "a9e5180a24f7c20abcb6dbe0fed0a0943e680fdce83ba7d9859eeb4c8d271264",
-   "engine": "44cf392eebe2",
+   "engine": "b41b1ce0866d",
    "date": "2026-12-27",
    "files": {
     "geom": "ln-block-two-strips-geom.webp",
@@ -1112,7 +1112,7 @@
    },
    "status": "solved",
    "cells": 3150,
-   "solveMs": 3800,
+   "solveMs": 3755,
    "resultView": "plot u_short (first 3D plot group)"
   },
   "ln-fbar-2d": {
@@ -1956,9 +1956,9 @@
    "resultView": "default result view of the workbench"
   },
   "si-rib-waveguide": {
-   "hash": "811acedc1882bb3e488c75ca536fdd71234ecfbb56b692e34d882e54b1ccf65d",
+   "hash": "834f9bc0211f184ce36b9d42c697bb2a559ed5fc186273159fa5194238468f64",
    "materials": "",
-   "engine": "f5608ce72541",
+   "engine": "b41b1ce0866d",
    "date": "2026-12-27",
    "files": {
     "geom": "si-rib-waveguide-geom.webp",
@@ -1967,7 +1967,7 @@
    },
    "status": "solved",
    "cells": 47037,
-   "solveMs": 3090,
+   "solveMs": 3123,
    "resultView": "default result view of the workbench"
   },
   "si-ring-tight-bend": {

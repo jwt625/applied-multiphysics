@@ -12,12 +12,25 @@ Started 2026-12-27. Goal: the pictures a simulation is shared with can be made i
 | # | Task | State |
 |---|---|---|
 | 1 | Gap list | done 2026-12-27 |
-| 2 | Topology, visibility, picking: kernels and tests | |
-| 3 | View in the spec: schema, checks, contract | |
-| 4 | 3D drawing: outline, faint, highlight, parallel projection, grid | |
-| 5 | Interaction: levels, hover, click, box, list of entities, phone | |
-| 6 | Mesh view: colour, element condition, counts | |
-| 7 | 2D | |
-| 8 | Slices, isosurfaces, arrows of 3D plot groups; undeformed outline | |
-| 9 | Radiation pattern | |
-| 10 | Saved views on library models, previews, screenshots, timing | |
+| 2 | Topology, visibility, picking: kernels and tests | done 2026-12-27 |
+| 3 | View in the spec: schema, checks, contract | done 2026-12-27 |
+| 4 | 3D drawing: outline, faint, highlight, parallel projection, grid | done 2026-12-27 |
+| 5 | Interaction: levels, hover, click, box, list of entities, phone | done 2026-12-27 |
+| 6 | Mesh view: colour, element condition, counts | done 2026-12-27 |
+| 7 | 2D | done 2026-12-27 |
+| 8 | Slices, isosurfaces, arrows of 3D plot groups; undeformed outline | done 2026-12-27 |
+| 9 | Radiation pattern | done 2026-12-27 |
+| 10 | Saved views on library models, previews, screenshots, timing | done 2026-12-27 |
+
+## Limits
+- A radiation pattern is drawn from a table over two swept angles; no solver gives a 3D far field yet.
+- Copies of a cell in 2D: hiding works, clicking and selecting do not. The turned body of an axisymmetric model has no selection.
+- While a field moves, arrows and isosurfaces are left out with a note, and the cursor does not pick.
+- Isosurfaces of copies that differ by a phase: up to 27 copies. Slices and isosurfaces of copies with a phase show the colour quantity only.
+- Streamlines, lines on edges and max / min markers of 3D plot groups are still not drawn; the picture says so.
+- Views are display options. Cut planes, arrays, revolved and mirrored bodies as datasets for further plots are separate work.
+
+## Where Graphics.svelte changed
+- New: `viewBox`, `layers2`, `bnd2`, `goCamera`, `saveCamera`, `copies3`, `waveSlice`, `isoCopies`, `cutOn`, `normalOf`, `levelsOf`, `moveOf`, the effect that fills `gCuts`, `gArrows`, `gInfo`.
+- Changed: `view2d` (mesh colours), `frameBox`, `regionColors`, `repeat3`, `layers3`, `isoNo`, `plain3`, the effect of the quick slice and isosurface.
+- The selection, the visible parts and the edits of a view are in `view-state.svelte.ts` and `view-ops.ts`.

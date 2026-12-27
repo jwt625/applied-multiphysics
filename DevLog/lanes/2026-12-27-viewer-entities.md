@@ -21,3 +21,8 @@ Lane `viewer-entities`, started 2026-12-27 13:50 PST. Plan: `DevLog/DevLog-086-v
 Not part of this lane: copies of cells, animation and GIF files (`plot-array-animate`), driven 3D waves (`em3d-driven`), settings panel.
 
 ## Progress
+- 2026-12-27 14:26 PST. All tasks built on the copies and animation branch. Hiding, outlines, highlights and picking also work on copies of a cell; outlines and highlights follow a moving complex field; isosurfaces and arrows of copies at a phase are made per copy.
+- Two faults found on the way: a notice made the whole model invalid (now only issues that are not notices do), and the element condition refused 2D meshes.
+- Largest library mesh (134,424 tetrahedra, `germanium-heater-length`), headless Chromium on the development machine: 16.7 ms per frame (median) while turning the view, moving the cursor and sliding the cut, no main-thread task over 50 ms; worker answers: hidden body 19 ms, element condition 16 to 19 ms, cursor ray 6 to 9 ms.
+- Saved views on five models (interposer, niobate block, Helmholtz coil, rib waveguide, beam with blocks); their previews remade. The pattern was checked on the analytic short dipole (directivity 1.5) and in the browser with a table of 19 x 24 directions.
+- Checks: spec 71, agent 79, web 320 tests pass; all packages type check; previews 0 out of date; daily regression 11 of 11 the same.
