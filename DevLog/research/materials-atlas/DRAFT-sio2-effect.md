@@ -26,7 +26,7 @@ Where this differs from the audit:
 | Fused silica eps_r | 3.75 at 100 MHz | 3.83 at 36 GHz; 3.75 kept as alternative | +-0.012 |
 | Fused silica tan delta | N/A | 3.9e-4 at 36 GHz; 1.4e-3 at 144 GHz as alternative | 2.6e-4 to 5.2e-4 |
 
-Expansion of thermal oxide stays 0.5 ppm/K (bulk value, range 0.5 to 0.59). The old index and conductivity stay as `malitson_bulk` and `bulk_corning`. Deposited oxide: no file and no default. The effective conductivity 1.27 is only an input of the derivation.
+Expansion of thermal oxide stays 0.5 ppm/K (bulk value, public rows 0.48 to 0.57). The old index and conductivity stay as `malitson_bulk` and `bulk_corning`. Deposited oxide: no file and no default. The effective conductivity 1.27 is only an input of the derivation.
 
 **Boundary resistance.** `FORMAT.md` has interface records, but writing them was outside this task. Proposed rows for `interfaces/` (all Kading 1994, checked with the table checker in a copy):
 
