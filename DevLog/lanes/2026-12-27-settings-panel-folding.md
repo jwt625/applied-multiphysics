@@ -1,4 +1,4 @@
-# Settings panel: empty fields folded, values in use first, 2026-12-27
+# Settings panel: a tree of named groups, values in use first, 2026-12-27
 
 Report: the Settings panel of a material (egg white of the egg model) shows some 40 empty override fields, and only below them the library values that the model uses.
 
@@ -21,3 +21,16 @@ Report: the Settings panel of a material (egg white of the egg model) shows some
 - Library values are now evaluated at the temperature and with the alternative set that the material states; before, always the default set at 293.15 K. A value that does not depend on temperature shows also outside the temperature it was measured at, as in a run (density of silicon read "unavailable" before).
 - Older fault found on the way: a value typed into a group that does not exist yet (every override of a material without overrides) was lost with an uncaught error. `setOp` now adds the group; clearing the last value of an optional group removes it.
 - 2026-12-27 13:25 PST: Final state: type check of all packages, 289 web tests, build, interface checks of `e2e-smoke.ts` (9 of 9, before a last small simplification), egg and lithium niobate models solved in the browser; a script edits, undoes and clears a value in a fold, follows an error message and an agent link to a folded field, at 1440 and 390 px.
+
+## Second version: a tree instead of "N more"
+
+The owner on the first version: "settings not good. Should be a clear tree instead of "xx more", and easy toggleable fold/unfold." This replaces the first two plan points and the header button "All fields".
+
+- Form as a tree: `apps/web/src/lib/schema/groups.ts` (pure). Required fields stand alone, nested objects of the schema are groups, loose optional fields form "Options", overrides are grouped by kind of property. The registry has no such grouping, and the one of the Materials page (`atlas/labels.ts`) has no kinds for magnetic, fluid and moisture, so there is one table, `PROPERTY_GROUPS`; a test fails when a property has no kind. A group of one field is that field.
+- A group starts open with a set value, a required field or an issue, and when it holds only groups ("Overrides": its kinds are seen without a click). An open group shows all its fields. A closed row says the values set, their number, or "empty".
+- `workbench/FoldGroup.svelte` is the row, also for adding conditions, the sweep editor and the run state. `workbench/setting-folds.svelte.ts` keeps what the visitor folds per type of node and between visits; undo, redo, a message, a link and the agent open the way to the field.
+- Switches had no way to say "off" where the schema leaves them optional (a tick or nothing). They are now "(not set)", on, off.
+
+## Progress, second version
+- 2026-12-27 13:36 PST: Rebased on main, built, looked at with 1440 and 390 px: egg white, silicon with overrides, port, 2D wave physics, plot item, study, geometry item, mesh size, coupling. A script clicks and types through it at both widths.
+- 2026-12-27 13:42 PST: Final state: type check, 296 web tests, build, interface checks of `e2e-smoke.ts` 9 of 9.

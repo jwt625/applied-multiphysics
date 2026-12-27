@@ -56,11 +56,14 @@
 				oncommit={(s) => { const a = s.split(/[\s,]+/).filter(Boolean); onset(f.pointer, a.length ? a : undefined); }} />
 		{:else if f.widget.kind === 'enum'}
 			<select value={str(f.value)} data-tip={tipOf(f.value)} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
-				{#if !f.required}<option value=""></option>{/if}
+				{#if !f.required}<option value="">(not set)</option>{/if}
 				{#each f.widget.options as o}<option value={o}>{o}</option>{/each}
 			</select>
 		{:else if f.widget.kind === 'boolean'}
-			<input type="checkbox" checked={f.value === true} onchange={(e) => onset(f.pointer, (e.currentTarget as HTMLInputElement).checked ? true : f.required ? false : undefined)} />
+			<select value={f.value === undefined ? '' : String(f.value)} data-tip={tipOf(f.value)} onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; onset(f.pointer, v === '' ? undefined : v === 'true'); }}>
+				{#if !f.required || f.value === undefined}<option value="">(not set)</option>{/if}
+				<option value="true">on</option><option value="false">off</option>
+			</select>
 		{:else if f.widget.kind === 'number'}
 			<TextCommit mono value={f.value === undefined ? '' : String(f.value)} tip={tipOf(f.value)} oncommit={(s) => onset(f.pointer, num(s))} />
 		{:else if f.widget.kind === 'string'}
@@ -72,7 +75,7 @@
 </div>
 
 <style>
-	.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
+	.row { display: grid; grid-template-columns: var(--lab, 112px) minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
 	.k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.bad .k { color: var(--crit); }
 	.v { display: flex; gap: 3px; min-width: 0; align-items: center; }

@@ -22,14 +22,13 @@
 	import { Session, studiesOf } from './session.svelte';
 	import { SchemaWalker } from '../schema/form';
 	import { buildTree, findNode } from '../state/tree';
-	import { decodeShare, getAt as nodeValue } from '../state/diff';
+	import { decodeShare } from '../state/diff';
 	import { appLog } from '../state/log.svelte';
 	import { fmtMs } from '../gfx/ticks';
 	import { withViewCode } from '../gfx/view-link';
 	import Tree from './Tree.svelte';
 	import Settings from './Settings.svelte';
-	import { FieldFolds } from './field-folds.svelte';
-	import { findField } from '../schema/fold';
+	import { SettingFolds } from './setting-folds.svelte';
 	import YamlTab from './YamlTab.svelte';
 	import Bottom, { type BottomTab } from './Bottom.svelte';
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
@@ -81,8 +80,8 @@
 	let failed = $state('');
 	let selected = $state('/params');
 	let settingsTab = $state<'form' | 'yaml'>('form');
-	/** folded fields of the Settings panel; a jump to a field opens its fold */
-	const folds = new FieldFolds();
+	/** open and closed groups of the Settings panel; a jump to a field opens the groups around it */
+	const folds = new SettingFolds();
 	let mode = $state<Mode>('mesh');
 	let bottomTab = $state<BottomTab>('messages');
 	let mobilePane = $state<'tree' | 'settings' | 'graphics' | 'bottom'>('graphics');
@@ -178,7 +177,7 @@
 			focusNode: (pointer) => { const r = sel(pointer); if (r.ok) mobilePane = 'tree'; return r; },
 			openSettings: (pointer, field) => {
 				const r = sel(pointer);
-				if (r.ok && field) void focusField(field);
+				if (r.ok && field) folds.target = { node: node?.pointer ?? '', key: field };
 				return r;
 			},
 			highlightSelection: (ids) => { highlight = [...ids]; mode = 'geometry'; return { ok: true }; },
@@ -455,18 +454,7 @@
 		selected = p || '';
 		settingsTab = 'form';
 		mobilePane = 'settings';
-		folds.enter(p);
-		if (pointer !== p) folds.keep([pointer]);
-	}
-	/** the field with this key on the selected node: its fold opens, and it takes the keyboard focus */
-	async function focusField(key: string) {
-		if (!s || !walker || !node) return;
-		const data = s.model.data, value = nodeValue(data, node.pointer);
-		const at = findField(walker, data, walker.fields(data, node.pointer, value, new Set(node.childKeys ?? [])), key);
-		if (!at) return;
-		folds.keep([at]);
-		await tick();
-		document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(at)}"] :is(input, select)`)?.focus();
+		folds.target = pointer === p ? null : { node: p, pointer };
 	}
 	const statusText = $derived(!s ? '' : s.status === 'solving' ? 'computing' : s.status === 'meshing' ? 'meshing' : s.status === 'unavailable' ? 'results unavailable' : s.status === 'error' ? 'error' : s.status === 'solved' ? `solved ${fmtMs(s.lastOutcomeMs)}` : s.meshInfo ? `meshed ${fmtMs(s.meshInfo.roundTripMs)}` : '');
 </script>
@@ -516,7 +504,10 @@
 				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
 					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip="Edit the YAML text; applied as one operation by splice">YAML</button>
-					{#if settingsTab === 'form'}<button class="allf" class:on={folds.all} aria-pressed={folds.all} onclick={() => folds.setAll(!folds.all)} data-tip="Show every field on every node, also the empty ones">All fields</button>{/if}
+					{#if settingsTab === 'form'}
+						<button class="fold first" aria-label="Expand all" data-tip="Expand all groups" onclick={() => folds.setAll(true)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 1.5 9 4.5M3 7.5 6 10.5 9 7.5" /></svg></button>
+						<button class="fold" aria-label="Collapse all" data-tip="Collapse all groups" onclick={() => folds.setAll(false)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 6 4.5 9 1.5M3 10.5 6 7.5 9 10.5" /></svg></button>
+					{/if}
 				</PaneHead>
 				<div class="pb">
 					{#if s && walker}
@@ -589,7 +580,9 @@
 	.edge { height: 1px; background: var(--line); }
 	.tmsg { font-size: 11px; padding: 2px 6px; border-top: 1px solid var(--line); color: var(--ink-2); max-height: 64px; overflow: auto; }
 	.tmsg.crit { color: var(--crit); }
-	.allf { margin-left: auto; border-left: 1px solid var(--line) !important; }
+	.fold { width: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+	.fold.first { margin-left: auto; border-left: 1px solid var(--line); }
+	.fold svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 	.scroll { position: absolute; inset: 0; overflow: auto; }
 	.graphics { flex: 1 1 0; min-width: 0; position: relative; }
 	.gview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
