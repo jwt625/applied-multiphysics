@@ -16,7 +16,7 @@ Browser-native, agent-native multiphysics simulation (GPL-3.0-or-later). Plan an
 - Write your plan into your DevLog before coding; log progress with timestamps; edit only the paths your lane owns.
 - New code: TypeScript, erasable syntax only. Ported atlas code: `.mjs` + `.d.mts` with a port header (contracts C1).
 - Python: `uv` only (never pip). Node: pnpm.
-- No COMSOL files, runs or COMSOL-generated values (DevLog-001 Q5).
+- The owner's own COMSOL models and results may be used locally as benchmarks. Never put their files, configs or values in tracked files, commits, PRs, the site or outside services. Publish only the rebuilt models. (Replaces DevLog-001 Q5 for local use, 2026-12-27.)
 - Rights check per file before porting or citing; keep Apache-2.0 NOTICE files intact.
 - Machine etiquette: `nice -n 10` for heavy runs, Node `--max-old-space-size=1536`, Python BLAS threads <= 2, one heavy process per lane. Check a port is free before binding; use uncommon ports. Logs go to `logs/` with a timestamp in the filename.
 - Do not run git (the coordinator commits). Never write absolute local paths or session scratch paths into tracked files; write `<scratch>/...` or a repo-relative path. Do not edit sibling repos (eo-modulator-atlas, advanced-packaging-atlas): read only.

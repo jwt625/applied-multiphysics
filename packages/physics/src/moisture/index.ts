@@ -207,7 +207,6 @@ export const moistureModule: PhysicsModule = {
         if (st.physics && !st.physics.includes(physicsId)) continue;
         if (st.type === 'time' && s.w0 === undefined) reasons.push(`physics.${physicsId}.settings.w0 is required by the time study '${st.id}' (w at the start; 0 = dry)`);
         if (st.type === 'time' && st.settings?.method === 'generalized-alpha') reasons.push(`study '${st.id}': generalized-alpha is not implemented for moisture (bdf1, bdf2, crank-nicolson)`);
-        if (!['time', 'stationary', 'parametric'].includes(st.type)) reasons.push(`study '${st.id}': moisture is solved in stationary and time studies, not in '${st.type}'`);
       }
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };

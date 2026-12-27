@@ -226,7 +226,7 @@ test('two uptake stages, mean concentration, humidity that changes, and swelling
   near('mean concentration: elongation', stretch(mean) / (beta * S), M, 5e-4);
   near('mean concentration: stress', mean.scalars.mises_max.value / (E * beta * S), 0, 1e-9);
   // w at the surface 1 until t, then 0: difference of two plate series (superposition)
-  const dry = await solve(strip({ physics: [mo('mo', {}, `if(t <= ${t * (1 + 1e-9)}[s], 1, 0)`)], studies: [timeStudy(t / 100, [t, 2 * t], ['mo', 'so'])] }), 2);
+  const dry = await solve(strip({ physics: [mo('mo', {}, `if(t <= ${t * (1 + 1e-9)}[s], 1, 0)`)], studies: [timeStudy(t / 100, [t, 2 * t], ['mo'])] }), 2);
   near('drying: mass left', uptake(dry)[1]!, REF.plate[3] - REF.plate[2], 1e-3);
   // cool-down of 60 K and swelling at the end: both strains, each with its own reference
   const both = strip({ mat: { k: '1 W/(m*K)', rho: '1000 kg/m^3', cp: '1000 J/(kg*K)', alpha: '2e-5 1/K' }, physics: [mo('mo'), { id: 'ht', type: 'heat', select: ['dom:p'], settings: { T0: '300 K' }, bcs: [{ id: 'T', type: 'temperature', select: ['bnd:p.top'], settings: { T: '300 K' } }] }],
@@ -258,7 +258,7 @@ test('inputs this solver cannot handle stop with a sentence', async () => {
     ['condition off the domain', bcs({ ...sat(['bnd:q.right']) }), /'bnd:q.right', which touches no domain of 'mo' and would have no effect/],
     ['two conditions on one surface', bcs(sat(['bnd:p.left']), air(['bnd:p.left'])), /conditions 'wet' and 'air' act on the same surface/],
     ['transfer inside', edit((s) => { s.physics[0].select = ['dom:p', 'dom:q']; s.physics[0].bcs = [air([`bnd:p.right`])]; }), /lies between two moisture domains/],
-    ['eigen study', edit((s) => { s.studies = [{ id: 'st', type: 'eigen', physics: ['mo'], settings: { nModes: 1 } }]; }), /stationary and time studies, not in 'eigen'/],
+    ['eigen study', edit((s) => { s.studies = [{ id: 'st', type: 'eigen', physics: ['mo'], settings: { nModes: 1 } }]; }), /'mo' cannot be solved in an eigen study .*moisture is solved in stationary and time studies/],
     ['stage values incomplete', edit((s) => { s.physics[0].select = ['dom:p', 'dom:q']; s.physics[0].settings.values = [{ material: 'a', D_moisture: '1e-13 m^2/s', C_sat: '1 kg/m^3' }]; }), /material 'b' has no value for 'D_moisture'.*must list every material/s],
     ['swelling without coefficient', edit((s) => { delete s.materials[0].override.beta_moisture; s.physics.push({ id: 'so', type: 'elastic', select: ['dom:p'], settings: { model: 'plane-stress' }, bcs: [{ id: 'f', type: 'fixed', select: ['bnd:p.right'] }] }); s.couplings = [swell()]; s.studies[0].physics = ['mo', 'so']; }), /beta_moisture/],
   ];

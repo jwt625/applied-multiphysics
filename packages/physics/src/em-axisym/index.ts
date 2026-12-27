@@ -363,8 +363,6 @@ export const emwAxisymModule: PhysicsModule = {
       for (const b of ph.bcs ?? []) if (b.type !== 'pec') reasons.push(`unsupported BC type '${b.type}' (pec only; other boundaries are PMC)`);
       const s = (ph.settings ?? {}) as { azimuthal?: number[] };
       if (!s.azimuthal?.length) reasons.push('settings.azimuthal (list of azimuthal orders m) is required');
-      const st = ((spec as Spec).studies ?? []).filter((x) => (x as { physics?: string[] }).physics?.includes(physicsId));
-      if (!st.some((x) => x.type === 'eigen')) reasons.push('no eigen study');
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },

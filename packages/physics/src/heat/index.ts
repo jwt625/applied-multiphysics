@@ -21,6 +21,8 @@ import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type Fie
 import { assembleInlet, assembleKernel, checkFlow, facetKey, KernelSolver, type ConductivityLaw, type FlowSides, type HeatFlow, type Kernel } from './general.ts';
 import { bdf2 as bdf2Coefficients, growingSteps, LOAD_LIMIT, loadError, timeAtLevel } from './steps.ts';
 import { heatExtras, heatReasons, type HeatExtrasContext } from './spec.ts';
+import { harmonicReasons, solveHarmonic, type Sine } from './harmonic.ts';
+import { solvedStudy } from '../studies.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 /** Stefan-Boltzmann constant, W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI: 2 pi^5 k^4 / (15 h^3 c^2)). */
@@ -28,9 +30,9 @@ export const SIGMA_SB = 5.670374419e-8;
 
 export type Fn = (x: ArrayLike<number>, t: number) => number;
 export type HeatBc =
-  | { type: 'temperature'; select: string[]; T: FieldValue; /** balance: name of this condition in P_fixed_<id> */ id?: string }
-  | { type: 'heat-flux'; select: string[]; q: FieldValue }
-  | { type: 'convection'; select: string[]; h: FieldValue; T_ext: FieldValue }
+  | { type: 'temperature'; select: string[]; T: FieldValue; /** sinusoidal part, frequency study only (harmonic.ts) */ sine?: Sine; /** balance: name of this condition in P_fixed_<id> */ id?: string }
+  | { type: 'heat-flux'; select: string[]; q: FieldValue; sine?: Sine }
+  | { type: 'convection'; select: string[]; h: FieldValue; T_ext: FieldValue; /** of T_ext */ sine?: Sine }
   | { type: 'radiation'; select: string[]; emissivity: number; T_amb: FieldValue }
   /** the flow enters here with temperature T; heat conducted back is carried in again (Danckwerts) */
   | { type: 'inlet'; select: string[]; T: FieldValue }
@@ -47,7 +49,7 @@ export interface HeatProblem {
   /** volume source per cell (W/m^3) */
   Q?: Float64Array;
   /** volume sources as fields of (x, t) on cell sets (they add where they overlap) */
-  sources?: Array<{ mask: Uint8Array; Q: FieldValue }>;
+  sources?: Array<{ mask: Uint8Array; Q: FieldValue; sine?: Sine }>;
   mask?: Uint8Array;
   bcs: HeatBc[];
   /** transient: t0 to t1 by dt; T0 initial temperature (K: constant, per node, or a field of x); save: output times */
@@ -82,7 +84,7 @@ export interface HeatResponse {
 /** Paths of the energy balance: loads by path, and the column sums of the matrix terms that take heat out. */
 type Path = 'source' | 'flux' | 'convection' | 'exchange' | 'inlet';
 
-interface Sys {
+export interface Sys {
   /** balance: load of one path at time t, column sums of its matrix */
   path?: { F(k: Path, t: number): number; out: Partial<Record<Path, Float64Array>> };
   /** solver of the general kernel; absent = the plain linear or radiation problem */
@@ -95,7 +97,7 @@ interface Sys {
   rad: Array<{ facets: number[]; eps: number; Tamb: FieldValue }>; active: Uint8Array;
 }
 
-function build(p: HeatProblem, timer: StageTimer): Sys {
+export function build(p: HeatProblem, timer: StageTimer): Sys {
   const m = p.mesh, n = nNodes(m), nc = nCells(m);
   const axi = !!m.axisym;
   const w = axi ? 'r' as const : 'none' as const;
@@ -249,7 +251,7 @@ function radiation(m: Mesh, S: Sys, T: Float64Array, t: number, R: Float64Array,
   }
 }
 
-function applyDirichlet(m: Mesh, S: Sys, T: Float64Array, t: number): void {
+export function applyDirichlet(m: Mesh, S: Sys, T: Float64Array, t: number): void {
   const x = new Float64Array(m.dim);
   for (const d of S.dir) for (const v of d.nodes) {
     if (typeof d.T === 'number') T[v] = d.T;
@@ -611,32 +613,34 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
 export function heatProblemFromContext(ctx: RunContext): HeatProblem {
   const spec = ctx.spec as Spec, m = ctx.mesh;
   const sp = spaceOf(m);
-  const transient = ctx.study.type === 'time';
+  const transient = ctx.study.type === 'time', driven = ctx.study.type === 'frequency';
   const more = heatExtras(ctx as HeatExtrasContext);
-  const { mask, values } = more ? more.props(transient) : cellProps(ctx, transient ? ['k', 'rho', 'cp'] : ['k']);
+  const { mask, values } = more ? more.props(transient || driven) : cellProps(ctx, transient || driven ? ['k', 'rho', 'cp'] : ['k']);
   const nc = nCells(m);
   const k = Float64Array.from(values.k!, (v, c) => (mask[c] ? v : NaN));
   const bcs: HeatBc[] = [];
   const f = (v: unknown, what: string, vars: 'space' | 'time' | 'spacetime' = 'spacetime') => compileField(spec, v, sp, what, vars);
-  const sources: Array<{ cm: Uint8Array; Q: FieldValue }> = [];
+  const sources: Array<{ cm: Uint8Array; Q: FieldValue; sine?: Sine }> = [];
+  const sine = (b: { id: string; settings?: Record<string, unknown> }): { sine?: Sine } => (driven && b.settings?.amplitude !== undefined
+    ? { sine: { amplitude: f(b.settings.amplitude, `${b.id}.amplitude`, 'space'), phase: b.settings.phase === undefined ? 0 : qty(spec, b.settings.phase, `${b.id}.phase`) } } : {});
   for (const b of bcsOf(spec, ctx.physicsId)) {
     const s = b.settings ?? {};
     switch (b.type) {
-      case 'temperature': bcs.push({ type: 'temperature', select: b.select, T: f(s.T, `${b.id}.T`), ...(more?.fields.balance ? { id: b.id } : {}) }); break;
-      case 'heat-flux': bcs.push({ type: 'heat-flux', select: b.select, q: f(s.q, `${b.id}.q`) }); break;
-      case 'convection': bcs.push({ type: 'convection', select: b.select, h: f(s.h, `${b.id}.h`, 'space'), T_ext: f(s.T_ext, `${b.id}.T_ext`) }); break;
+      case 'temperature': bcs.push({ type: 'temperature', select: b.select, T: f(s.T, `${b.id}.T`), ...sine(b), ...(more?.fields.balance ? { id: b.id } : {}) }); break;
+      case 'heat-flux': bcs.push({ type: 'heat-flux', select: b.select, q: f(s.q, `${b.id}.q`), ...sine(b) }); break;
+      case 'convection': bcs.push({ type: 'convection', select: b.select, h: f(s.h, `${b.id}.h`, 'space'), T_ext: f(s.T_ext, `${b.id}.T_ext`), ...sine(b) }); break;
       case 'surface-radiation': bcs.push({ type: 'radiation', select: b.select, emissivity: qty(spec, s.emissivity, `${b.id}.emissivity`), T_amb: f(s.T_amb, `${b.id}.T_amb`) }); break;
       case 'insulation': bcs.push({ type: 'insulation', select: b.select }); break;
       case 'inlet': bcs.push({ type: 'inlet', select: b.select, T: f(s.T, `${b.id}.T`) }); break;
       case 'heat-exchange': case 'flow': break;   // heatExtras
-      case 'heat-source': sources.push({ cm: cellMask(m, b.select), Q: f(s.Q, `${b.id}.Q`) }); break;
+      case 'heat-source': sources.push({ cm: cellMask(m, b.select), Q: f(s.Q, `${b.id}.Q`), ...sine(b) }); break;
       default: throw new Error(`heat: unsupported condition type '${b.type}'`);
     }
   }
   const p: HeatProblem = { mesh: m, k, mask, bcs, spec, signal: ctx.signal };
-  if (sources.length) p.sources = sources.map((sc) => ({ mask: sc.cm, Q: sc.Q }));
+  if (sources.length) p.sources = sources.map((sc) => ({ mask: sc.cm, Q: sc.Q, ...(sc.sine ? { sine: sc.sine } : {}) }));
   if (more) Object.assign(p, more.fields);
-  if (more?.fields.flow) p.rhoCp = Float64Array.from(values.rho!, (v, c) => v * values.cp![c]!);
+  if (more?.fields.flow || driven) p.rhoCp = Float64Array.from(values.rho!, (v, c) => v * values.cp![c]!);
   // coupled inputs (C11): Joule heat per cell from a currents physics, summed into the per-cell source Q
   const joule = (ctx.inputs ?? []).filter((i) => i.kind === 'joule-heating');
   if (joule.length) {
@@ -668,10 +672,11 @@ export function heatProblemFromContext(ctx: RunContext): HeatProblem {
 export const heatModule: PhysicsModule = {
   type: 'heat',
   dims: ['2d', '2d-axisym', '3d'],
-  readiness(spec, physicsId) {
+  readiness(spec, physicsId, study) {
     const reasons: string[] = [];
     try {
       const ph = physicsNode(spec as Spec, physicsId);
+      if (study) reasons.push(...harmonicReasons(spec as Spec, physicsId, solvedStudy(spec as Spec, study)));
       if (!ph.select?.length) reasons.push('physics has no domain selection');
       const types = new Set(['temperature', 'heat-flux', 'convection', 'surface-radiation', 'insulation', 'heat-source', 'inlet', 'heat-exchange', 'flow']);
       for (const b of (ph.bcs ?? [])) if (!types.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
@@ -685,7 +690,12 @@ export const heatModule: PhysicsModule = {
   },
   async run(ctx) {
     ctx.progress('assemble', 0);
-    const s = await solveHeat(heatProblemFromContext(ctx));
+    const spec = ctx.spec as Spec, no = harmonicReasons(spec, ctx.physicsId, ctx.study);
+    if (no.length) throw new Error(`heat: ${no.join('; ')}`);
+    const p = heatProblemFromContext(ctx), sine = bcsOf(spec, ctx.physicsId).filter((b) => b.settings?.amplitude !== undefined);
+    const s: Solution & { notes?: string[] } = ctx.study.type === 'frequency'
+      ? await solveHarmonic(p, (ctx.study.settings as { values: unknown[] }).values.map((v, i) => qty(spec, v, `study.values[${i}]`)), (x) => ctx.progress('solve', x)) : await solveHeat(p);
+    if (ctx.study.type !== 'frequency' && sine.length) s.notes = [...(s.notes ?? []), `mean state: the amplitude of ${sine.map((b) => `'${b.id}'`).join(', ')} is read by a frequency study only`];
     ctx.progress('done', 1);
     return s;
   },

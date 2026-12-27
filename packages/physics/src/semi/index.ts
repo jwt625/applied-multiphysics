@@ -276,7 +276,6 @@ export const semiconductorModule: PhysicsModule = {
       if (!s.doping?.length) reasons.push('settings.doping is missing: name every semiconductor domain (N = 0 where undoped)');
       if (!(ph.bcs ?? []).some((b) => b.type === 'contact')) reasons.push('no contact: the semiconductor needs at least one ohmic contact');
       for (const b of ph.bcs ?? []) if (b.type !== 'contact' && b.type !== 'gate') reasons.push(`unsupported condition '${b.type}'`);
-      for (const st of (spec as Spec).studies ?? []) if (st.type !== 'stationary' && st.type !== 'parametric' && (st as { physics?: string[] }).physics?.includes(physicsId)) reasons.push(`study '${st.id}' is of type ${st.type}; a semiconductor is solved in a stationary study (sweep the voltage with a parametric study around it)`);
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },

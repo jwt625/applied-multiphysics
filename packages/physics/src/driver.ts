@@ -10,6 +10,7 @@
 import type { CoupledInput, CouplingNode, FieldData, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { isoNow } from '@amp/spec';
 import { plannedUse } from './planned.ts';
+import { physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './couplings/index.ts';
 import { requireOneTemperature } from './moisture/index.ts';
 import { specReadiness } from './common/ctx.ts';
@@ -38,6 +39,7 @@ export interface RunStudyOptions extends StudyOptions {
 
 export interface StudyGroup { ids: string[]; coupling?: CouplingNode }
 export interface StudyPlan {
+  /** the study that is solved (for a parametric study: the one it sweeps) */
   study: StudyNode | null;
   /** physics ids the study solves */
   physics: string[];
@@ -54,13 +56,15 @@ const physType = (spec: Spec, id: string) => (spec.physics ?? []).find((p) => p.
 export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { physicsId?: string } = {}): StudyPlan {
   const reasons: string[] = [];
   const studies = (spec.studies ?? []) as StudyNode[];
-  const study = studyId !== undefined ? studies.find((s) => s.id === studyId) ?? null : studies[0] ?? null;
-  if (!study) return { study: null, physics: [], groups: [], edges: [], reasons: [studyId !== undefined ? `no study '${studyId}' in the spec` : 'no study in the spec'] };
+  const asked = studyId !== undefined ? studies.find((s) => s.id === studyId) ?? null : studies[0] ?? null;
+  if (!asked) return { study: null, physics: [], groups: [], edges: [], reasons: [studyId !== undefined ? `no study '${studyId}' in the spec` : 'no study in the spec'] };
+  const study = solvedStudy(spec, asked);
   const listed = (study as { physics?: string[] }).physics;
   const physics = listed?.length ? [...listed] : o.physicsId ? [o.physicsId] : [];
   if (!physics.length) reasons.push(`study '${study.id}' lists no physics`);
   reasons.push(...plannedUse(spec, physics, study));
   for (const pid of physics) if (!physType(spec, pid)) reasons.push(`physics '${pid}' not in the spec`);
+  reasons.push(...new Set(physics.map((pid) => studyUse(spec, asked, pid).reason).filter((r) => r !== undefined)));
   const impls = o.couplings ?? COUPLINGS;
   const inStudy = new Set(physics);
   const nodes = ((spec as { couplings?: CouplingNode[] }).couplings ?? []).filter((c) => inStudy.has(c.to));
@@ -125,8 +129,9 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
     if (!t || inMono.has(pid)) continue;
     const mod = mods[t];
     if (!mod) { reasons.push(`no @amp/physics module registered for type '${t}' (${pid})`); continue; }
-    const r = mod.readiness(spec, pid);
-    if (!r.ready) reasons.push(...r.reasons.map((x) => `${pid}: ${x}`));
+    const r = mod.readiness(spec, pid, plan.study ?? undefined);
+    const said = physicsStudyReasons(spec, pid);   // the plan answers for the chosen study
+    if (!r.ready) reasons.push(...r.reasons.filter((x) => !said.includes(x)).map((x) => `${pid}: ${x}`));
   }
   for (const c of [...plan.edges, ...plan.groups.flatMap((g) => (g.coupling ? [g.coupling] : []))]) {
     const need = COUPLING_NEEDS[c.type];
@@ -167,7 +172,7 @@ function stepKindOf(spec: Spec, pid: string, study: StudyNode | null): string | 
   if (!p || !study) return null;
   switch (p.type) {
     case 'electrostatics': { const n = (p.bcs ?? []).filter((b) => b.type === 'terminal').length; return n > 1 ? `param steps: ${n} terminal solves` : null; }
-    case 'heat': case 'moisture': return study.type === 'time' ? 'time steps' : null;
+    case 'heat': case 'moisture': return study.type === 'time' ? 'time steps' : study.type === 'frequency' ? 'freq steps' : null;
     case 'em-modes': case 'emw': case 'emw-axisym': return 'eigen steps';
     case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'acoustics': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
@@ -189,13 +194,13 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
   const progress = opts.progress ?? prep.progress, type = (plan.study ?? prep.study).type;
   const hint = iterativeChoice(plan.groups.filter((g) => !g.coupling).flatMap((g) => g.ids.map((i) => physType(prep.spec, i)!)), type, plan.groups.every((g) => g.coupling));
   let at = prep.physicsId;   // the physics (or monolithic group) being solved
-  return withMemoryEstimate({ hint, tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
+  return withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
 }
 async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan, enter: (ids: readonly string[]) => void): Promise<SolutionExt> {
   const spec = prep.spec;
   const sid = opts.studyId ?? prep.study.id;
   if (plan.reasons.length) throw new Error(`study '${sid}' not ready: ${plan.reasons.join('; ')}`);
-  const study = sid === prep.study.id ? prep.study : plan.study!;
+  const study = plan.study!.id === prep.study.id ? prep.study : plan.study!;
   const mods = opts.modules ?? defaultModules;
   const impls = opts.couplings ?? COUPLINGS;
   const progress = opts.progress ?? prep.progress;
@@ -217,6 +222,12 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
   const sols = new Map<string, { sol: SolutionExt; group: StudyGroup }>();
   const notes: string[] = [];
   const coupleMs: Record<string, number> = {};
+  // what a physics without time steps contributes to a time study
+  if (study.type === 'time') for (const pid of plan.physics) {
+    const as = studyUse(spec, study, pid).as;
+    if (as === 'steady' && !plan.edges.some((e) => e.to === pid)) notes.push(`'${pid}' is solved once, as a steady state that holds during the whole time study '${study.id}'`);
+    if (as === 'modes') notes.push(`'${pid}': wavelength and number of modes come from the mode study '${spec.studies!.find((s) => s.type === 'mode' && s.physics.includes(pid))!.id}'`);
+  }
   for (const g of plan.groups) {
     checkAbort(signal);
     enter(g.ids);

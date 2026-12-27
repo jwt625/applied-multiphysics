@@ -18,17 +18,17 @@ const text = (bytes: number): string => `${(bytes / 1e9).toFixed(bytes < 1e10 ? 
 
 /** Iterative solver a study can select in place of the direct one, or null. */
 export function iterativeChoice(physics: readonly string[], studyType: string, coupled: boolean): string | null {
-  if (coupled) return null;
+  if (coupled || studyType === 'frequency') return null; // driven studies have a direct complex solver only
   if (studyType !== 'eigen') return physics.some((p) => ['heat', 'electrostatics', 'currents', 'elastic'].includes(p)) ? 'amg-pcg' : null;
   return physics.includes('emw') ? 'ams' : null;
 }
 
-/** Run `solve`; `tell` hears of every larger estimate above MEMORY_NOTE_BYTES before that factor is computed. */
-export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hint: string | null; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
+/** Run `solve` (`complex`: factors of two doubles per entry, all frequency studies); `tell` hears of every larger estimate above MEMORY_NOTE_BYTES before that factor is computed. */
+export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hint: string | null; complex?: boolean; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
   let worst = 0, note = '';
   const before = onSymbolic((s) => {
     before?.(s);
-    const own = FACTOR_OVERHEAD * 8 * (s.nnzLStored + s.maxFront ** 2), base = resident(), total = own + (base ?? 0);
+    const own = FACTOR_OVERHEAD * (o.complex ? 16 : 8) * (s.nnzLStored + s.maxFront ** 2), base = resident(), total = own + (base ?? 0);
     if (total <= worst || own < total / 4 || total < (o.from ?? MEMORY_NOTE_BYTES)) return;
     worst = total;
     note = `memory: about ${text(total)} (estimate made before the solve) for the direct solver with ${s.n} unknowns${base === null ? ', besides the mesh and the results' : ''}`

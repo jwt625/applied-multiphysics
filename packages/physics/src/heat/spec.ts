@@ -47,13 +47,28 @@ export const HEAT_SETTINGS = {
 };
 
 const own = { owner: '@amp/physics', for: ['heat'] } as const;
+/** Sinusoidal part of a condition, read by the frequency study (harmonic.ts). `unit`: that of the value it belongs to. */
+const sine = (unit: string, of: string) => ({
+  amplitude: field(unit, { vars: 'space' }).optional().meta({ description: `frequency study: peak amplitude of a sinusoidal change of ${of} about its value, which is then the mean${unit === 'K' ? ' (a difference in K)' : ''}` }),
+  phase: quantity('1').optional().meta({ description: 'phase of the amplitude against cos(2 pi f t), angle with unit, e.g. "90 deg"; default 0' }),
+});
+const sineCheck = (n: { settings?: unknown }): Array<{ path: Array<string | number>; message: string }> => {
+  const s = (n.settings ?? {}) as { amplitude?: unknown; phase?: unknown };
+  if (s.phase !== undefined && s.amplitude === undefined) return [{ path: ['settings', 'phase'], message: 'phase belongs to amplitude: state the amplitude as well' }];
+  return s.amplitude !== undefined && /deg[CF]|\u00b0[CF]/.test(JSON.stringify(s.amplitude)) ? [{ path: ['settings', 'amplitude'], message: 'an amplitude is a temperature difference: give it in K, not in degC or degF' }] : [];
+};
 export const HEAT_CONDITIONS: Registration[] = [
+  { kind: 'bc', type: 'temperature', ...own, select: ['bnd', 'pnt'], description: 'Given temperature', settings: z.strictObject({ T: field('K', { bounds: { ge: 0 } }), ...sine('K', 'T') }), check: sineCheck },
+  { kind: 'bc', type: 'heat-flux', ...own, select: ['bnd'], description: 'Inward heat flux', settings: z.strictObject({ q: field('W/m^2'), ...sine('W/m^2', 'q') }), check: sineCheck },
+  { kind: 'bc', type: 'convection', ...own, select: ['bnd'], description: 'q = h (T_ext - T)', settings: z.strictObject({ h: field('W/(m^2*K)', { bounds: { ge: 0 } }), T_ext: field('K', { bounds: { ge: 0 } }), ...sine('K', 'T_ext') }), check: sineCheck },
+  { kind: 'bc', type: 'heat-source', ...own, select: ['dom'], settings: z.strictObject({ Q: field('W/m^3'), ...sine('W/m^3', 'Q') }), check: sineCheck },
   { kind: 'bc', type: 'heat-exchange', ...own, select: ['dom'], description: 'Heat exchange per volume h (T_ext - T); the same term as a first-order reaction', settings: z.strictObject({ h: quantity('W/(m^3*K)', { ge: 0 }), T_ext: field('K', { bounds: { ge: 0 } }) }) },
   { kind: 'bc', type: 'flow', ...own, select: ['dom'], description: 'The domain moves with velocity u and carries heat (rho cp u . grad T); u must conserve mass. An outlet needs no condition',
     settings: z.strictObject({ u: vector('m/s', undefined, undefined, 'space').meta({ description: 'velocity: x, y (2D), r, z (axisymmetric), x, y, z (3D)' }), stabilization: z.enum(['auto', 'off']).optional().meta({ description: 'auto (default): streamline-upwind term in cells that are too coarse for the flow' }) }) },
   { kind: 'bc', type: 'inlet', ...own, select: ['bnd'], description: 'The flow enters with temperature T; heat conducted back is carried in again', settings: z.strictObject({ T: field('K', { bounds: { ge: 0 } }) }) },
 ];
-export const HEAT_SCALARS = [...['source', 'flux', 'convection', 'radiation', 'exchange', 'flow', 'fixed', 'stored', 'error'].map((x) => `P_${x}`), 'P_fixed_<b>', 'E_in', 'E_stored', 'E_error', 'start_<r>', 'final_<r>', 'rise_<r>', 'time_<r>_<k>'];
+export const HEAT_SCALARS = [...['source', 'flux', 'convection', 'radiation', 'exchange', 'flow', 'fixed', 'stored', 'error'].map((x) => `P_${x}`), 'P_fixed_<b>', 'E_in', 'E_stored', 'E_error', 'start_<r>', 'final_<r>', 'rise_<r>', 'time_<r>_<k>',
+  'T_mean_max', 'T_mean_min', ...['freq', 'T_abs_max', 'cellsPerDepth'].flatMap((x) => [x, `${x}_<s>`])];
 
 interface Entry { select: string[]; k?: unknown; along?: unknown[]; rotation?: unknown; axes?: number[][]; axis?: number[] }
 interface Settings { order?: 1 | 2; conductivityOfT?: boolean; conductivity?: Entry[]; balance?: boolean; response?: Array<{ id: string; select: string[]; take?: 'mean' | 'max' | 'min'; fractions?: number[]; final?: 'last' | 'steady'; T?: unknown[] }> }

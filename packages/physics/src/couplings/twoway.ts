@@ -170,7 +170,6 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
       else if (b.type === 'terminal') floating.push({ id: b.id, select: b.select });
     }
     const study = eigen ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
-    if (!eigen && cE.study.type !== 'stationary') throw new Error(`piezoelectric: study type '${cE.study.type}' not supported (eigen, stationary)`);
     const st = strainInputs(cE, nCells(m), nNodes(m));
     const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
     const sol = await solvePiezo({
@@ -191,8 +190,6 @@ export function fsiReadiness(spec: Spec, node: CouplingNode): string[] {
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in an acoustic-structure run`);
     out.push(...unreadElasticSettings(el, 'an acoustic-structure run', 'this run solves isotropic solids from E and nu'));
     for (const b of ac.bcs ?? []) if (b.type !== 'sound-hard' && b.type !== 'pressure') out.push(`${node.to}: condition '${b.type}' not supported (sound-hard, pressure p = 0)`);
-    const st = (spec.studies ?? []).filter((s) => s.physics.includes(node.from) && s.physics.includes(node.to));
-    if (!st.length || st.some((s) => s.type !== 'eigen')) out.push('acoustic-structure: eigen studies only (driven response not implemented)');
   } catch (e) { out.push((e as Error).message); }
   return out;
 }

@@ -77,7 +77,6 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind): stri
   if (bcs.some((b) => b.type === 'plane-wave') && bcs.some((b) => b.type === 'port')) reasons.push('plane-wave and port in one physics are not supported');
   if (bcs.filter((b) => b.type === 'port' && (b.settings as { excite?: boolean } | undefined)?.excite === true).length > 1) reasons.push('at most one port with excite: true');
   if (bcs.some((b) => b.type === 'periodic') && bcs.some((b) => b.type === 'port')) reasons.push('ports in a periodic (Floquet) cell are not supported; use a plane wave with PML layers');
-  if (!st.some((s) => s.type === 'frequency' || s.type === 'parametric' || (kind === 'emw' && (s.type === 'eigen' || s.type === 'bands')))) reasons.push('no frequency study for this physics');
   if (kind === 'acoustics') reasons.push(...specReadiness(spec, physicsId, { props: ['c', 'rho'] }));
   else reasons.push(...specReadiness(spec, physicsId, { props: [] }));
   return reasons;

@@ -25,6 +25,7 @@ export interface CoupledInput { coupling: string; from: string; kind: string; da
 export interface PhysicsModule {
   type: string;
   dims: SpaceDim[];
-  readiness(spec: Spec, physicsId: string): { ready: boolean; reasons: string[] };
+  /** `study`: the study about to be solved, for reasons that depend on it; absent = any study of the model */
+  readiness(spec: Spec, physicsId: string, study?: StudyNode): { ready: boolean; reasons: string[] };
   run(ctx: RunContext): Promise<Solution>;
 }
