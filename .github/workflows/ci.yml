@@ -1,12 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# CI (DevLog-038, lane T1): type checks, unit tests of every package and the web app, and a fast class-a eval subset
-# through the harness CLI. The e2e smoke (apps/web/scripts/e2e-smoke.ts) runs in a separate, non-blocking job with the
-# Playwright headless shell installed on the runner only and software GL (SwiftShader flags are in the launch). It is
-# split (--part i/n, scripts/e2e-parts.ts) into 2 jobs with the interface checks and 4 with the Play views and models:
-# on a runner the interface checks take 9 min and the models 22 min together (2026-12-26).
-# Action majors run on Node 24 (runs.using: node24; runner >= 2.327.1), per the release notes: actions/checkout v5.0.0
-# (2025-08-11), actions/setup-node v5.0.0 (2025-09-04; its automatic package-manager cache is the same pnpm cache as the
-# explicit `cache: pnpm` below), actions/upload-artifact v6.0.0 (2025-12-12), pnpm/action-setup v5.0.0 (2026-03-17).
+# CI, two jobs. Limit set by the owner on 2026-12-27: 5 minutes in total for all jobs together. The time limits of the
+# jobs add up to that and tests-command.test.ts checks it: a job that outgrows its limit gets fewer checks, not more time.
+# Not here, run locally before a release (.claude/skills/release-site): the slow unit tests (pnpm test), the browser run
+# over all models, Play views and window widths (pnpm e2e), and the evaluation cases.
 name: ci
 
 on:
@@ -14,11 +10,6 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      e2e:
-        description: Run the e2e smoke job
-        type: boolean
-        default: true
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -33,51 +24,9 @@ env:
   AMP_RT_ALLOW_NO_GPU: '1'
 
 jobs:
-  check-eval:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      # pnpm version from package.json "packageManager"
-      - uses: pnpm/action-setup@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: check (tsc per package, svelte-check in apps/web)
-        run: pnpm check
-      - name: test of the redirect worker (outside the packages)
-        run: node --test deploy/worker.test.mjs
-      - name: eval, class-a subset (harness CLI, engine adapter)
-        # --fields ts: the TypeScript exact-field evaluators (the Python ones need uv, not installed on the runner)
-        # cases that run in seconds each on a laptop (logs/W3-eval-class-a-20261106T205440.log); exit 2 = a gated target missed
-        run: |
-          set -e
-          for c in EM-01 EM-04 HT-01 HT-02 HT-03 SM-01 SM-02 WO-01 RF-21 AC-02; do
-            node --max-old-space-size=1536 packages/eval/src/cli.ts --case "$c" --fields ts
-          done
-      - name: upload eval logs
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: eval-logs
-          path: logs/eval-*
-          if-no-files-found: ignore
-          retention-days: 14
-
-  # the complete suite in parallel jobs, one after the other it outgrew 15 minutes; tests-command.test.ts checks that nothing is left out
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: physics1, dir: packages/physics, run: 'node --max-old-space-size=1536 --test --test-concurrency=1 --test-shard=1/3 "test/*.test.ts"' }
-          - { name: physics2, dir: packages/physics, run: 'node --max-old-space-size=1536 --test --test-concurrency=1 --test-shard=2/3 "test/*.test.ts"' }
-          - { name: physics3, dir: packages/physics, run: 'node --max-old-space-size=1536 --test --test-concurrency=1 --test-shard=3/3 "test/*.test.ts"' }
-          - { name: others, dir: ., run: "pnpm -r --if-present --filter '!@amp/physics' test" }
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
@@ -86,25 +35,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: test (${{ matrix.name }})
-        working-directory: ${{ matrix.dir }}
-        run: ${{ matrix.run }}
+      - name: types
+        run: pnpm check
+      - name: unit tests without the slow ones
+        run: node --no-warnings packages/eval/scripts/tests.ts --quick
+      - run: node --test deploy/worker.test.mjs
 
-  e2e:
-    if: github.event_name != 'workflow_dispatch' || inputs.e2e
+  browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: ui1, args: --skip-play --skip-sims --part 1/2 }
-          - { name: ui2, args: --skip-play --skip-sims --part 2/2 }
-          - { name: models1, args: --skip-ui --part 1/4 }
-          - { name: models2, args: --skip-ui --part 2/4 }
-          - { name: models3, args: --skip-ui --part 3/4 }
-          - { name: models4, args: --skip-ui --part 4/4 }
+    timeout-minutes: 2
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
@@ -113,17 +52,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: install the Playwright headless shell (runner only) and its system libraries
+      - name: install the headless browser
         working-directory: apps/web
         run: pnpm exec playwright-core install --with-deps chromium-headless-shell
-      - name: e2e smoke (interface checks, Play views, every 2D and axisymmetric sims file; ${{ matrix.name }})
+      - name: landing page, header and Compute, menus on a phone
         working-directory: apps/web
-        run: pnpm e2e --skip-3d --timeout-scale 3 ${{ matrix.args }} --tag ci-${{ matrix.name }}
-      - name: upload e2e logs
-        if: always()
-        uses: actions/upload-artifact@v6
+        run: pnpm e2e --quick --timeout-scale 3 --tag ci
+      - uses: actions/upload-artifact@v6
+        if: failure()
         with:
-          name: e2e-logs-${{ matrix.name }}
-          path: logs/ci-${{ matrix.name }}-e2e-*
-          if-no-files-found: ignore
+          name: browser-logs
+          path: logs/ci-e2e-*
           retention-days: 14

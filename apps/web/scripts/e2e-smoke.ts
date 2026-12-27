@@ -41,8 +41,9 @@
 // --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn, and
 // so are the interface checks (landing, controls, panels, strip, menus per window width); the Play checks run in part 1.
 // The n parts together are the full run. --skip-ui leaves out the interface checks, --skip-play --skip-sims all others.
+// --quick runs only landing, controls and the menus at 390 px (CI job).
 // --cpu 4 slows the page down four times (Chromium's throttling), for faults that only slow machines show.
-// --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D (CI e2e job).
+// --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D.
 // Browser: AMP_CHROME, else the newest chromium_headless_shell-* under PLAYWRIGHT_BROWSERS_PATH or the ms-playwright
 // cache in HOME, else playwright-core's own default. Exit code: 0 no fail, 1 at least one fail, 2 setup error.
 import { spawn, execFile, type ChildProcess } from 'node:child_process';
@@ -61,7 +62,7 @@ const WEB = new URL('..', import.meta.url).pathname;
 const REPO = new URL('../../..', import.meta.url).pathname;
 const { values: A } = parseArgs({
 	options: {
-		port: { type: 'string', default: '41731' }, only: { type: 'string' }, 'skip-ui': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
+		port: { type: 'string', default: '41731' }, only: { type: 'string' }, quick: { type: 'boolean' }, 'skip-ui': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
 		'timeout-scale': { type: 'string', default: '1' }, 'rss-limit-mb': { type: 'string', default: '2048' }, reuse: { type: 'boolean' }, part: { type: 'string' }, cpu: { type: 'string', default: '1' }, tag: { type: 'string', default: 'T1' }
 	}
 });
@@ -1313,11 +1314,11 @@ try {
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
 	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
-	if (!A['skip-ui'] && !ONLY) for (const f of inPart(ui, PART)) await f(browser);
+	if (!A['skip-ui'] && !ONLY) for (const f of A.quick ? [ui[0]!, ui[1]!, ui.at(-1)!] : inPart(ui, PART)) await f(browser);
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
-	if (first && !A['skip-play']) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
-	if (!A['skip-sims']) {
+	if (first && !A['skip-play'] && !A.quick) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
+	if (!A['skip-sims'] && !A.quick) {
 		const ids = inPart([...mods.simIds].sort().filter(keep), PART);
 		emit({ kind: 'part', part: PART, sims: ids });
 		if (first) for (const x of ONLY ?? []) if (!mods.simIds.includes(x)) record('sim', x, [`--only names '${x}', which is not a sims file`], [], {});
