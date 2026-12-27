@@ -32,6 +32,16 @@ export interface Entry {
   folder: string;
   files: FileEntry[]; results: Record<string, string>;
 }
+/** Numbers that replace the frozen ones as the reference, because a later engine changes them for a known reason. The
+ *  frozen files stay. Written only by the step 'accept'. */
+export interface Accepted {
+  /** engine that gave these numbers */
+  engine: string; on: string; reason: string;
+  /** distance from the frozen numbers */
+  from_frozen: { max_rel: number | null; where: string | null; verdicts: Array<{ target: string; before: string; now: string }>; notes: string[] };
+  /** files below accepted/<run>/ and their hashes */
+  files: Record<string, string>;
+}
 export interface EngineState { source: string; note: string; base: string | null; files: Record<string, string>; remove: string[] }
 export interface Manifest {
   schema: 'amp-paper-regression/0'; about: string; updated: string;
@@ -39,6 +49,7 @@ export interface Manifest {
   engines: Record<string, EngineState>;
   /** every curated material file at the time of the first snapshot; files of an entry replace them */
   materials: Record<string, string>;
+  accepted?: Record<string, Accepted>;
   entries: Entry[]; missing: Array<{ entry: string; path: string; hash_frozen: string; consequence: string }>;
 }
 
@@ -91,7 +102,9 @@ export function readResult(f: string): unknown {
   if (f.endsWith('.json')) return JSON.parse(t);
   const cells = (l: string): string[] => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1]!.replace(/^"|"$/g, '').replaceAll('""', '"'));
   const [head, ...rows] = t.trim().split('\n').map(cells);
-  return rows.map((r) => Object.fromEntries(head!.map((k, i) => [k || `column ${i}`, r[i] ?? ''])));
+  // the pattern also matches the empty end of a line: that is no column
+  const width = head!.at(-1) === '' ? head!.length - 1 : head!.length;
+  return rows.map((r) => Object.fromEntries(head!.slice(0, width).map((k, i) => [k || `column ${i}`, r[i] ?? ''])));
 }
 /** Entries that are themselves a small difference of two values: compared on the scale of the value they refer to. */
 const SMALL = /(err|error|change|dev|deviation|_vs_|last_|identity|rel)(?!.*\bf_)/i;

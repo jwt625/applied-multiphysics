@@ -400,3 +400,28 @@ test('an error in an estimate of the hook shows in check, before the key is open
     assert.match(c.out, /simple estimate of target 'curve': no table entry/); assert.match(c.out, /simple estimate of target 'T2': not a finite number/);
   } finally { f.done(); }
 });
+
+test('one result from two solves: arms joined by an expression, also in a curve, with changes, and as part of a combination', async () => {
+  const arm = "{kind: join, of: {kind: scalar, name: T_max}, arms: {a: {params: {Q: 8}}, b: {params: {Q: 24}}}, expr: '2/(1/a + 1/b)'}";   // 1 K and 3 K: 1.5 K
+  const setup = SETUP.replace("  - {id: curve,", `  - {id: both, label: Joined, unit: K, extract: ${arm}}
+  - {id: equal, label: Two equal arms, unit: K, extract: {kind: join, of: {kind: scalar, name: T_max}, arms: {a: {}, b: {}}, expr: '2/(1/a + 1/b)'}}
+  - {id: milli, label: Own unit of the arms, unit: K, extract: {kind: join, unit: mK, of: {kind: scalar, name: T_max}, arms: {a: {set: {params.Q.value: 8}}, b: {params: {Q: 24}}}, expr: 'a + b'}}
+  - {id: both_curve, label: Joined against size, unit: K, extract: ${arm}, curve: {param: L, values: [1, 2]}}
+  - {id: part, label: Joined over single, unit: '1', extract: {kind: combine, expr: b/a, targets: {a: T1, b: both}}}
+  - {id: curve,`).replace('targets: [T1], changes', 'targets: [T1, both], changes').replace(', {id: stronger source, set: {params.Q.value: 10}}', '');
+  const f = folder(setup);
+  try {
+    for (const s of ['check', 'freeze', 'run', 'converge', 'vary']) { const r = await f.run(s); assert.equal(r.code, 0, `${s}: ${r.out}`); }
+    const v = f.read('attempt-1/run.json').values, near = (a: number, b: number): void => assert.ok(Math.abs(a / b - 1) < 1e-6, `${a} against ${b}`);
+    near(v.both.value, 1.5); near(v.milli.value, 4); near(v['both_curve@2'].value, 6); near(v.part.value, 1.5);
+    assert.ok(Math.abs(v.equal.value / v.T1.value - 1) < 1e-12, 'two equal arms give the single solve');
+    near(v.both.arms.a.value, 1); near(v.both.arms.b.value, 3);
+    assert.ok(!Object.keys(v).some((k) => k.includes('#')), 'no internal names in the result');
+    near(f.read('attempt-1/vary.json').rows.find((r: any) => r.target === 'both').value, 3);   // half the conductivity
+    near(f.read('attempt-1/converge.json').targets.find((t: any) => t.id === 'both').values[1], 1.5);
+  } finally { f.done(); }
+  const { parse } = await import('yaml'), bad = parse(setup) as any, of = (id: string): any => bad.targets.find((t: any) => t.id === id);
+  of('both').extract.expr = '2*a'; of('equal').extract.arms = { a: {} }; of('milli').extract.of = { kind: 'combine', expr: 'x', targets: {} }; of('both_curve').curve.param = 'Q'; bad.vary.changes.push({ param: 'Q', values: [9] });
+  const text = setupProblems(bad).join('\n');
+  for (const x of [/'both'.*the arm 'b' does not occur/, /'equal'.*at least two arms/, /'milli'.*a value read from one solve/, /'both_curve'.*both set 'Q'/, /change 'Q'.*no effect/]) assert.match(text, x);
+});

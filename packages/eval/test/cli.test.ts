@@ -26,6 +26,8 @@ test('exit 0: engine run passes via Richardson; JSONL + summary written with C8 
     assert.equal(out.results[0]!.status, 'pass');
     const t = out.results[0]!.targets[0]!;
     assert.ok(Math.abs((t.value as number) - 1) < 1e-12);
+    const mb = (out.results[0] as { peak_mb?: number }).peak_mb;
+    assert.ok(mb! > 20 && mb! <= Math.ceil(process.resourceUsage().maxRSS / 1024), `peak memory ${mb} MB`);
     const files = readdirSync(fx.out).sort();
     assert.equal(files.length, 2);
     assert.match(files[0]!, /^eval-\d{8}T\d{6}-summary\.md$/);
@@ -159,3 +161,13 @@ test('unit conversion through the @amp/spec units API (affine degC, prefixes, di
   setUnitsApi(null);
 });
 
+
+test('peak memory: a case that needs less than an earlier one does not get the earlier peak', async () => {
+  const { watchMemory } = await import('../src/runner.ts'), one = watchMemory();
+  let big: Uint8Array | null = new Uint8Array(300e6).fill(1);
+  await new Promise((r) => { setTimeout(r, 120); });
+  const first = one.stop()!; assert.ok(first > 300 && big[5] === 1); big = null;
+  assert.ok(first <= Math.ceil(process.resourceUsage().maxRSS / 1024));
+  const now = process.memoryUsage.rss() / 2 ** 20, two = watchMemory().stop()!;
+  assert.ok(Math.abs(two - now) < 100, `${two} MB, the process holds ${now.toFixed(0)} MB`);
+});

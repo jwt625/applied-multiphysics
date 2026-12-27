@@ -42,7 +42,9 @@ export function snapshot(o: SnapshotOptions = {}): Manifest {
 
   // engine states: the present one whole, others as differences to it
   const present = engineHash(REPO_ROOT);
-  if (!m.engines[present]) {
+  const solvedOn = (h: string): boolean => existsSync(runs) && readdirSync(runs).some((p) => { const d = join(runs, p); return statSync(d).isDirectory() && readdirSync(d).some((x) => { const f = join(d, x, 'run.json'); return existsSync(f) && (JSON.parse(readFileSync(f, 'utf8')) as { engine?: { source?: string } }).engine?.source === h; }); });
+  // the working tree is stored when it is the first engine or a frozen run was solved on it; any other one with --engine-tree
+  if (!m.engines[present] && (!Object.keys(m.engines).length || solvedOn(present))) {
     const whole = Object.values(m.engines).find((e) => e.base === null), files: Record<string, string> = {}, remove: string[] = [];
     for (const [root, id] of [[REPO_ROOT, present]] as Array<[string, string]>) Object.assign(m.engines, addEngine(root, id, whole?.source ?? null, files, remove));
   }
@@ -154,6 +156,7 @@ export function altered(dir: string, m: Manifest, e?: Entry): string[] {
     for (const [f, h] of Object.entries(x.results)) check(join(x.folder, 'frozen', f), h);
   }
   for (const [f, h] of Object.entries(m.materials)) check(f, h);
+  for (const [id, a] of Object.entries(m.accepted ?? {})) if (!e || e.id === id) for (const [f, h] of Object.entries(a.files)) check(join('accepted', id, f), h);
   if (!e) for (const [id, s] of Object.entries(m.engines)) for (const [f, h] of Object.entries(s.files)) check(join('engine', id, f), h);
   return out;
 }

@@ -143,7 +143,9 @@ The schema is the one in `DevLog/research/2026-11-06-R3-eval-set-sources.md` sec
 
 Result record (JSONL, `logs/eval-YYYYMMDDTHHMMSS.jsonl`): `{case, target, value, ref, tol, pass, time_ms, dof, run}`.
 - Reproduction setups (`packages/eval/src/repro`): schema `amp-repro/1` since 2026-12-26. Hooks get all model parameters as SI numbers, and a stated heater power that differs from the solved heat stops the run; `amp-repro/0` keeps the former behaviour. Measured values may be derived (`key: {target, expr, of}`), limits one-sided (`limit: {side: below}`). Every solve file holds its peak memory.
-- Regression against frozen results: `node packages/eval/src/regress/cli.ts snapshot | merge | stage | moved [paper ...]`, data in `validation/paper-regression/`.
+- Regression against frozen results: `node packages/eval/src/regress/cli.ts daily | merge | stage | moved | accept | snapshot | verify [paper ...]`, data in `validation/paper-regression/`. `accept` makes the numbers of a run the reference, with a reason; frozen files stay.
+- `extract: {kind: join, of, arms, expr, unit?}` in a reproduction setup: one target from several solves (DevLog-075).
+- Optional `peak_mb` in each target line, in the case result and in `run` of a measured record: largest memory of the process while the case ran. Per case only when each case has its own process.
 
 ## C9 Real-time kernel interface (`@amp/rt`)
 

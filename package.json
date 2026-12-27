@@ -12,6 +12,9 @@
   "scripts": {
     "check": "pnpm -r --if-present check",
     "test": "pnpm -r --if-present test",
+    "test:daily": "node --no-warnings packages/eval/scripts/tests.ts",
+    "test:all": "node --no-warnings packages/eval/scripts/tests.ts --all",
+    "regress": "nice -n 10 node --no-warnings packages/eval/src/regress/cli.ts",
     "eval": "pnpm --filter @amp/eval --if-present eval",
     "e2e": "pnpm --filter @amp/web e2e"
   },

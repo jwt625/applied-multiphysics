@@ -11,8 +11,8 @@ import { importWorkspace } from '../workspace.ts';
 import { combineTarget } from '../registry.ts';
 import type { Reference } from '../loader.ts';
 import { REPO_ROOT, repoCommit } from '../node-io.ts';
-import { loadEngine } from './model.ts';
-import { findFile, hookFiles, versionOf, type Loaded, type SolveSpec, type Target } from './setup.ts';
+import { evalNames, loadEngine } from './model.ts';
+import { findFile, hookFiles, versionOf, type Arm, type Loaded, type SolveSpec, type Target } from './setup.ts';
 import type { Item, Job, ModePick, Solved } from './solve.ts';
 
 export const sha256 = (x: string | Buffer): string => createHash('sha256').update(x).digest('hex');
@@ -77,10 +77,23 @@ export async function solve(r: Runner, q: Request): Promise<SolveFile> {
   return out;
 }
 
-export interface TargetValue { value: number; mode?: ModePick }
+/** `arms`: values of the single solves of a joined target; its `mode` is that of the first arm, or of an arm whose choice is not clear */
+export interface TargetValue { value: number; mode?: ModePick; arms?: Record<string, TargetValue> }
 export interface Batch { values: Record<string, TargetValue>; solves: SolveFile[] }
 /** Name of one point of a swept curve in the result files. */
 export const pointId = (id: string, x: number): string => `${id}@${x}`;
+/** The arms of a joined target; any other target has one, without a name. */
+export const armsOf = (t: Target): Array<[string | null, Arm]> => (t.extract.kind === 'join' ? Object.entries(t.extract.arms) : [[null, {}]]);
+/** Joined value from the values of the arms, in the unit of the target. */
+export function joinArms(t: Target, arms: Record<string, TargetValue>): TargetValue {
+  if (t.extract.kind !== 'join') throw new Error(`${t.id}: not a joined target`);
+  const unit = t.extract.unit ?? t.unit;
+  let value: number;
+  try { value = evalNames(t.extract.expr, Object.fromEntries(Object.entries(arms).map(([n, v]) => [n, [v.value, unit] as const])), t.unit); } catch (e) { throw new Error(`${t.id}: ${(e as Error).message}`); }
+  if (!Number.isFinite(value)) throw new Error(`${t.id}: '${t.extract.expr}' is not a number for ${Object.entries(arms).map(([n, v]) => `${n} = ${v.value}`).join(', ')}`);
+  const picks = Object.values(arms).flatMap((v) => v.mode ?? []), mode = picks.find((m) => !m.clear) ?? picks[0];
+  return { value, ...(mode ? { mode } : {}), arms };
+}
 
 /** Solve the listed targets at one level, optionally with a change applied on top. Combinations come last. */
 export async function solveTargets(r: Runner, ids: readonly string[], level: number, change?: SolveSpec & { id: string }): Promise<Batch> {
@@ -89,20 +102,25 @@ export async function solveTargets(r: Runner, ids: readonly string[], level: num
   for (const id of ids) { const t = by(id); if (t.extract.kind === 'combine') { combos.push(t); for (const d of Object.values(t.extract.targets)) direct.add(d); } else direct.add(id); }
   const groups = new Map<string, Request>();
   // every target that shares a solve is read from it, so that later steps find the same finished solve
-  for (const t of all.filter((x) => x.extract.kind !== 'combine' && (!change || direct.has(x.id)))) for (const x of t.curve?.values ?? [null]) {
-    const params = { ...t.params, ...(x === null ? {} : { [t.curve!.param]: x }), ...change?.params }, set = { ...t.set, ...change?.set }, model = change?.model ?? t.model;
+  for (const t of all.filter((x) => x.extract.kind !== 'combine' && (!change || direct.has(x.id)))) for (const x of t.curve?.values ?? [null]) for (const [arm, own] of armsOf(t)) {
+    const params = { ...t.params, ...(x === null ? {} : { [t.curve!.param]: x }), ...change?.params, ...own.params }, set = { ...t.set, ...change?.set, ...own.set }, model = change?.model ?? t.model;
     const key = JSON.stringify([model, t.study, params, set]);
     const g = groups.get(key) ?? { items: [], level, params, set, change: change?.id ?? null, ...(model ? { model } : {}), ...(t.study ? { study: t.study } : {}) };
-    const mode = t.mode ?? r.loaded.setup.mode;
-    g.items.push({ id: x === null ? t.id : pointId(t.id, x), unit: t.unit, extract: t.extract, ...(t.extract.kind === 'mode' && mode ? { mode } : {}) });
+    const mode = t.mode ?? r.loaded.setup.mode, read = t.extract.kind === 'join' ? t.extract.of : t.extract;
+    g.items.push({ id: `${x === null ? t.id : pointId(t.id, x)}${arm === null ? '' : `#${arm}`}`, unit: t.extract.kind === 'join' ? t.extract.unit ?? t.unit : t.unit, extract: read, ...(read.kind === 'mode' && mode ? { mode } : {}) });
     groups.set(key, g);
   }
   const out: Batch = { values: {}, solves: [] };
   for (const g of groups.values()) {
-    if (!g.items.some((i) => direct.has(i.id.split('@')[0]!))) continue;
+    if (!g.items.some((i) => direct.has(i.id.split(/[@#]/)[0]!))) continue;
     const s = await solve(r, g);
     out.solves.push(s);
     for (const i of g.items) out.values[i.id] = { value: s.values[i.id]!, ...(s.modes[i.id] ? { mode: s.modes[i.id]! } : {}) };
+  }
+  for (const t of all) if (t.extract.kind === 'join') for (const x of t.curve?.values ?? [null]) {
+    const id = x === null ? t.id : pointId(t.id, x), arms: Record<string, TargetValue> = {};
+    for (const [n] of armsOf(t)) { const v = out.values[`${id}#${n}`]; if (v) arms[n!] = v; delete out.values[`${id}#${n}`]; }
+    if (Object.keys(arms).length === armsOf(t).length) out.values[id] = joinArms(t, arms);   // fewer: only solved because another target shares the solve
   }
   for (const t of combos) out.values[t.id] = { value: await combine(t, all, out.values) };
   return out;

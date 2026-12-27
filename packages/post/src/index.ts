@@ -14,3 +14,5 @@ export {
 } from './datasets.ts';
 export { evalPoint, evalGlobal, evalIntegral, evalAverage, evalMax, evalMin, evalMeasure, type Region, type EvalOptions, type EvalResult, type ExtremeMethod } from './evaluations.ts';
 export { rankModes, sweptVolume, signChanges, type ModeRule, type ModeOptions, type ModeGroup, type ModeRanking } from './modes.ts';
+export { fieldOnSection, sectionPoints, type SectionPlane, type SectionOptions } from './section.ts';
+export { modeOverlap, type OverlapMode, type OverlapOptions, type Overlap } from './overlap.ts';

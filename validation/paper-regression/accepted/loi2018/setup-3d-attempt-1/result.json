@@ -1,0 +1,51 @@
+{
+ "engine": "2110abd9f0e2",
+ "level": 1,
+ "values": {
+  "bare_3d": {
+   "value": 35.85129865043649
+  },
+  "bare_3d_ends_closed": {
+   "value": 38.55271190515748
+  }
+ },
+ "converge": [
+  {
+   "level": 2,
+   "values": {
+    "bare_3d": {
+     "value": 35.81340831461932
+    },
+    "bare_3d_ends_closed": {
+     "value": 38.461598718998005
+    }
+   }
+  },
+  {
+   "level": 1.4,
+   "values": {
+    "bare_3d": {
+     "value": 35.817617192676664
+    },
+    "bare_3d_ends_closed": {
+     "value": 38.50942261602688
+    }
+   }
+  },
+  {
+   "level": 1,
+   "values": {
+    "bare_3d": {
+     "value": 35.85129865043649
+    },
+    "bare_3d_ends_closed": {
+     "value": 38.55271190515748
+    }
+   }
+  }
+ ],
+ "vary": [],
+ "solves": 6,
+ "solve_seconds": 7,
+ "peak_mb": 481
+}

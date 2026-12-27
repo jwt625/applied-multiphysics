@@ -27,9 +27,9 @@ export interface PaperRun { folder: string; sim: string }
 export interface PaperRow { id: string; reference: Num; simulated: Num; gated: boolean; status: string }
 export interface LaterFinding { date: string; text: string }
 interface RunTarget { target: string; status: string; value?: unknown; reason?: string }
-export interface CliRun { meta: { started_at: string; harness: string }; results: Array<{ case: string; status: string; reason?: string; targets: RunTarget[] }> }
+export interface CliRun { meta: { started_at: string; harness: string }; results: Array<{ case: string; status: string; reason?: string; peak_mb?: number; targets: RunTarget[] }> }
 export interface MeasuredTarget { id: string; label: string; sim: string | null; params: Record<string, number | string>; study: string | null; unit: string; measured: Num; measured_unc: Num; reference: 'measured' | 'simulated_by_authors' | 'computed'; simulated: Num; error_rel: Num; limit: string; gated: boolean; status: 'pass' | 'fail' | 'info' | 'pending'; note: string | null }
-export interface MeasuredRecord { schema: 'amp-measured/0'; case: string; sims: string[]; title: string; citation: string; doi: string | null; run: { date: string; command: string; harness: string }; targets: MeasuredTarget[]; simple_formula: string | null; known_issue: string | null; later_findings?: LaterFinding[] }
+export interface MeasuredRecord { schema: 'amp-measured/0'; case: string; sims: string[]; title: string; citation: string; doi: string | null; run: { date: string; command: string; harness: string; /** largest memory of the process, MB; absent in records made before 2026-12-27 */ peak_mb?: number }; targets: MeasuredTarget[]; simple_formula: string | null; known_issue: string | null; later_findings?: LaterFinding[] }
 
 const tid = (r: Ref): string => r.id ?? r.metric_id ?? r.quantity;
 const num = (v: unknown): Num => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -111,7 +111,7 @@ export function buildRecord(c: MeasuredCase, run: CliRun, paperRows: PaperRow[] 
   }
   return {
     schema: 'amp-measured/0', case: c.id, sims: [...sims].sort(), title: c.title, citation: c.source.citation, doi: c.source.doi ?? null,
-    run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}${x.paper_run ? `; ${taken.some(Boolean) ? 'graded values' : 'values not computed by the case'}: node packages/eval/src/repro/cli.ts ${x.paper_run.folder.replace(/\/attempt-\d+$/, '')}/setup.yaml run` : ''}`, harness: run.meta.harness },
+    run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}${x.paper_run ? `; ${taken.some(Boolean) ? 'graded values' : 'values not computed by the case'}: node packages/eval/src/repro/cli.ts ${x.paper_run.folder.replace(/\/attempt-\d+$/, '')}/setup.yaml run` : ''}`, harness: run.meta.harness, ...(res.peak_mb !== undefined ? { peak_mb: res.peak_mb } : {}) },
     targets, simple_formula: x.simple_formula ?? null, known_issue: x.known_issue ?? null,
     ...(x.later_findings?.length ? { later_findings: x.later_findings.map(({ date, text }) => ({ date, text })) } : {}),
   };

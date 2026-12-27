@@ -1,0 +1,363 @@
+{
+ "tolerance_percent": 4.0,
+ "disc": {
+  "1": {
+   "measured_kHz": 50.2,
+   "simulated_kHz": 49.557,
+   "error_percent": -1.28,
+   "pass": true
+  },
+  "2": {
+   "measured_kHz": 129.9,
+   "simulated_kHz": 128.066,
+   "error_percent": -1.41,
+   "pass": true
+  },
+  "3": {
+   "measured_kHz": 204.8,
+   "simulated_kHz": 201.619,
+   "error_percent": -1.55,
+   "pass": true
+  },
+  "4": {
+   "measured_kHz": 276.7,
+   "simulated_kHz": 272.05,
+   "error_percent": -1.68,
+   "pass": true
+  },
+  "5": {
+   "measured_kHz": 344.6,
+   "simulated_kHz": 338.507,
+   "error_percent": -1.77,
+   "pass": true
+  },
+  "6": {
+   "measured_kHz": 407.4,
+   "simulated_kHz": 399.861,
+   "error_percent": -1.85,
+   "pass": true
+  },
+  "7": {
+   "measured_kHz": 463.7,
+   "simulated_kHz": 455.145,
+   "error_percent": -1.84,
+   "pass": true
+  },
+  "8": {
+   "measured_kHz": 512.8,
+   "simulated_kHz": 504.014,
+   "error_percent": -1.71,
+   "pass": true
+  },
+  "9": {
+   "measured_kHz": 555.5,
+   "simulated_kHz": 547.039,
+   "error_percent": -1.52,
+   "pass": true
+  },
+  "10": {
+   "measured_kHz": 592.8,
+   "simulated_kHz": 585.243,
+   "error_percent": -1.27,
+   "pass": true
+  },
+  "11": {
+   "measured_kHz": 623.2,
+   "simulated_kHz": 616.874,
+   "error_percent": -1.02,
+   "pass": true
+  }
+ },
+ "disc_finest_mesh": {
+  "1": {
+   "measured_kHz": 50.2,
+   "simulated_kHz": 49.557,
+   "error_percent": -1.28,
+   "pass": true
+  },
+  "2": {
+   "measured_kHz": 129.9,
+   "simulated_kHz": 128.066,
+   "error_percent": -1.41,
+   "pass": true
+  },
+  "3": {
+   "measured_kHz": 204.8,
+   "simulated_kHz": 201.618,
+   "error_percent": -1.55,
+   "pass": true
+  },
+  "4": {
+   "measured_kHz": 276.7,
+   "simulated_kHz": 272.043,
+   "error_percent": -1.68,
+   "pass": true
+  },
+  "5": {
+   "measured_kHz": 344.6,
+   "simulated_kHz": 338.484,
+   "error_percent": -1.77,
+   "pass": true
+  },
+  "6": {
+   "measured_kHz": 407.4,
+   "simulated_kHz": 399.798,
+   "error_percent": -1.87,
+   "pass": true
+  },
+  "7": {
+   "measured_kHz": 463.7,
+   "simulated_kHz": 454.994,
+   "error_percent": -1.88,
+   "pass": true
+  },
+  "8": {
+   "measured_kHz": 512.8,
+   "simulated_kHz": 503.703,
+   "error_percent": -1.77,
+   "pass": true
+  },
+  "9": {
+   "measured_kHz": 555.5,
+   "simulated_kHz": 546.485,
+   "error_percent": -1.62,
+   "pass": true
+  },
+  "10": {
+   "measured_kHz": 592.8,
+   "simulated_kHz": 584.347,
+   "error_percent": -1.43,
+   "pass": true
+  },
+  "11": {
+   "measured_kHz": 623.2,
+   "simulated_kHz": 615.598,
+   "error_percent": -1.22,
+   "pass": true
+  }
+ },
+ "disc_thin_disc_formula": {
+  "1": {
+   "measured_kHz": 50.2,
+   "simulated_kHz": 49.615,
+   "error_percent": -1.17,
+   "pass": true
+  },
+  "2": {
+   "measured_kHz": 129.9,
+   "simulated_kHz": 128.844,
+   "error_percent": -0.81,
+   "pass": true
+  },
+  "3": {
+   "measured_kHz": 204.8,
+   "simulated_kHz": 204.71,
+   "error_percent": -0.04,
+   "pass": true
+  },
+  "4": {
+   "measured_kHz": 276.7,
+   "simulated_kHz": 280.085,
+   "error_percent": 1.22,
+   "pass": true
+  },
+  "5": {
+   "measured_kHz": 344.6,
+   "simulated_kHz": 355.289,
+   "error_percent": 3.1,
+   "pass": true
+  },
+  "6": {
+   "measured_kHz": 407.4,
+   "simulated_kHz": 430.413,
+   "error_percent": 5.65,
+   "pass": false
+  },
+  "7": {
+   "measured_kHz": 463.7,
+   "simulated_kHz": 505.492,
+   "error_percent": 9.01,
+   "pass": false
+  },
+  "8": {
+   "measured_kHz": 512.8,
+   "simulated_kHz": 580.545,
+   "error_percent": 13.21,
+   "pass": false
+  },
+  "9": {
+   "measured_kHz": 555.5,
+   "simulated_kHz": 655.58,
+   "error_percent": 18.02,
+   "pass": false
+  },
+  "10": {
+   "measured_kHz": 592.8,
+   "simulated_kHz": 730.602,
+   "error_percent": 23.25,
+   "pass": false
+  },
+  "11": {
+   "measured_kHz": 623.2,
+   "simulated_kHz": 805.616,
+   "error_percent": 29.27,
+   "pass": false
+  }
+ },
+ "disc_thickness_mode": {
+  "measured_kHz": 951.1,
+  "simulated_kHz": 957.96,
+  "error_percent": 0.72,
+  "pass": true
+ },
+ "disc_thickness_mode_finest_mesh": {
+  "measured_kHz": 951.1,
+  "simulated_kHz": 956.686,
+  "error_percent": 0.59,
+  "pass": true
+ },
+ "disc_thickness_plate_formula": {
+  "measured_kHz": 951.1,
+  "simulated_kHz": 953.2495584430368,
+  "error_percent": 0.23,
+  "pass": true
+ },
+ "rod_by_mode_number": {
+  "1": {
+   "measured_kHz": 134.0,
+   "simulated_kHz": 133.446,
+   "error_percent": -0.41,
+   "pass": true
+  },
+  "3": {
+   "measured_kHz": 405.0,
+   "simulated_kHz": 404.24,
+   "error_percent": -0.19,
+   "pass": true
+  },
+  "4": {
+   "measured_kHz": 478.6,
+   "simulated_kHz": 476.566,
+   "error_percent": -0.42,
+   "pass": true
+  },
+  "5": {
+   "measured_kHz": 547.1,
+   "simulated_kHz": 543.688,
+   "error_percent": -0.62,
+   "pass": true
+  },
+  "6": {
+   "measured_kHz": 590.4,
+   "simulated_kHz": 594.105,
+   "error_percent": 0.63,
+   "pass": true
+  }
+ },
+ "rod_finest_mesh": {
+  "1": {
+   "measured_kHz": 134.0,
+   "simulated_kHz": 133.446,
+   "error_percent": -0.41,
+   "pass": true
+  },
+  "3": {
+   "measured_kHz": 405.0,
+   "simulated_kHz": 404.18,
+   "error_percent": -0.2,
+   "pass": true
+  },
+  "4": {
+   "measured_kHz": 478.6,
+   "simulated_kHz": 476.211,
+   "error_percent": -0.5,
+   "pass": true
+  },
+  "5": {
+   "measured_kHz": 547.1,
+   "simulated_kHz": 543.386,
+   "error_percent": -0.68,
+   "pass": true
+  },
+  "6": {
+   "measured_kHz": 590.4,
+   "simulated_kHz": 593.426,
+   "error_percent": 0.51,
+   "pass": true
+  }
+ },
+ "rod_strict_order_no_gap": {
+  "1": {
+   "measured_kHz": 134.0,
+   "simulated_kHz": 133.446,
+   "error_percent": -0.41,
+   "pass": true
+  },
+  "2": {
+   "measured_kHz": 405.0,
+   "simulated_kHz": 387.627,
+   "error_percent": -4.29,
+   "pass": false
+  },
+  "3": {
+   "measured_kHz": 478.6,
+   "simulated_kHz": 404.24,
+   "error_percent": -15.54,
+   "pass": false
+  },
+  "4": {
+   "measured_kHz": 547.1,
+   "simulated_kHz": 476.566,
+   "error_percent": -12.89,
+   "pass": false
+  },
+  "5": {
+   "measured_kHz": 590.4,
+   "simulated_kHz": 543.688,
+   "error_percent": -7.91,
+   "pass": false
+  }
+ },
+ "rod_bar_formula_by_overtone_number": {
+  "1": {
+   "measured_kHz": 134.0,
+   "simulated_kHz": 136.695,
+   "error_percent": 2.01,
+   "pass": true
+  },
+  "3": {
+   "measured_kHz": 405.0,
+   "simulated_kHz": 536.867,
+   "error_percent": 32.56,
+   "pass": false
+  },
+  "4": {
+   "measured_kHz": 478.6,
+   "simulated_kHz": 732.403,
+   "error_percent": 53.03,
+   "pass": false
+  },
+  "5": {
+   "measured_kHz": 547.1,
+   "simulated_kHz": 908.134,
+   "error_percent": 65.99,
+   "pass": false
+  }
+ },
+ "rod_after_key_impedance_minima_kHz": [
+  133.4,
+  386.0,
+  403.4,
+  474.2,
+  542.2,
+  591.7
+ ],
+ "rod_after_key_dip_depth_dB": [
+  66.59,
+  3.65,
+  19.04,
+  2.94,
+  14.13,
+  7.18
+ ]
+}

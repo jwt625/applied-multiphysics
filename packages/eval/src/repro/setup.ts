@@ -31,6 +31,7 @@ export interface ModeChoice {
   /** relative distance within which a mode that shares the shape counts as the other half of a pair split by the mesh (default 1e-3) */
   near?: number;
 }
+export interface Arm { params?: Record<string, Value>; set?: Record<string, unknown> }
 export type Term = ConstTerm | { kind: 'scalar' | 'probe' | 'reduce' | 'expr'; name?: string; [k: string]: unknown };
 export type Extraction =
   | { kind: 'scalar'; name: string }
@@ -40,6 +41,10 @@ export type Extraction =
   | { kind: 'position'; field: string; from: Value[]; to: Value[]; op?: 'max' | 'min'; component?: number | 'norm' }   // distance from `from` to the highest or lowest value on a straight line
   | { kind: 'expr'; expr: string; terms: Record<string, Term> }
   | { kind: 'combine'; expr: string; targets: Record<string, string> }
+  /** one result from several solves of the same model: the value `of` for every arm, each with its own parameters or
+   *  model edits, joined by an expression in the arm names. Two arms of a push-pull modulator whose half-wave voltages
+   *  times length are a and b: expr '2/(1/a + 1/b)'. `unit`: that of the arms, when it is not the target's */
+  | { kind: 'join'; of: Extraction; arms: Record<string, Arm>; expr: string; unit?: string }
   | { kind: 'hook' };
 /** What one solve needs. A known answer and a change may bring their own model. */
 export interface SolveSpec { model?: ModelRef; study?: string; params?: Record<string, Value>; set?: Record<string, unknown>; mode?: ModeChoice }
@@ -116,7 +121,7 @@ const EXTRACT: Record<string, { need: string[]; may: string[] }> = {
   scalar: { need: ['name'], may: [] }, mode: { need: [], may: ['name'] }, hook: { need: [], may: [] },
   probe: { need: ['field', 'point'], may: ['component'] }, reduce: { need: ['field', 'op', 'points'], may: ['component'] },
   position: { need: ['field', 'from', 'to'], may: ['op', 'component'] },
-  expr: { need: ['expr', 'terms'], may: [] }, combine: { need: ['expr', 'targets'], may: [] },
+  expr: { need: ['expr', 'terms'], may: [] }, combine: { need: ['expr', 'targets'], may: [] }, join: { need: ['of', 'arms', 'expr'], may: ['unit'] },
 };
 
 /** Problems of one place in the key (`key` of a target, or an entry of a --key-map file). */
@@ -137,6 +142,9 @@ export function keyRefProblems(k: unknown, w: string): string[] {
   }
   return p;
 }
+
+/** Entries that an arm of a joined target sets itself (parameters and model paths). */
+export const armSets = (x: Extraction): string[] => (x.kind === 'join' ? [...new Set(Object.values(x.arms).flatMap((a) => [...Object.keys(a.params ?? {}), ...Object.keys(a.set ?? {})]))] : []);
 
 /** All problems of a setup that can be seen without the engine. Empty when valid. */
 export function setupProblems(s: unknown): string[] {
@@ -187,6 +195,22 @@ export function setupProblems(s: unknown): string[] {
       if (!pt(o.from) || !pt(o.to) || o.from.length !== o.to.length) p.push(`${where}.extract: 'from' and 'to' are ${form}`);
       if (o.op !== undefined && o.op !== 'max' && o.op !== 'min') p.push(`${where}.extract.op: max or min`);
       if (o.component !== undefined && o.component !== 'norm' && !(Number.isInteger(o.component) && (o.component as number) >= 0)) p.push(`${where}.extract.component: number of the component from 0, or norm`);
+    }
+    if (o.kind === 'join') {
+      if (!where.startsWith('target ')) p.push(`${where}.extract: kind 'join' works for targets only`);
+      if (obj(o.of) && (o.of.kind === 'join' || o.of.kind === 'combine')) p.push(`${where}.extract.of: a value read from one solve, not '${String(o.of.kind)}'`);
+      else extract(o.of, own, `${where} (each arm)`);
+      if (!obj(o.arms) || Object.keys(o.arms).length < 2) p.push(`${where}.extract.arms: at least two arms, e.g. {a: {params: {off: 0.3}}, b: {params: {off: -0.3}}}`);
+      else for (const [n, a] of Object.entries(o.arms)) {
+        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(n)) p.push(`${where}.extract.arms: '${n}' is not a name that can stand in an expression`);
+        if (!obj(a)) { p.push(`${where}.extract.arms.${n}: {params: {...}, set: {...}}`); continue; }
+        known(a, ['params', 'set'], `${where}.extract.arms.${n}`); vals(a.params, `${where}.extract.arms.${n}.params`);
+        if (a.set !== undefined && !obj(a.set)) p.push(`${where}.extract.arms.${n}.set: must be a list of model path: value`);
+        if (typeof o.expr === 'string' && !new RegExp(`\\b${n}\\b`).test(o.expr)) p.push(`${where}.extract.expr: the arm '${n}' does not occur in it`);
+      }
+      if (o.unit !== undefined && (typeof o.unit !== 'string' || !o.unit.trim())) p.push(`${where}.extract.unit: must be text`);
+      if (typeof o.expr !== 'string') p.push(`${where}.extract.expr: an expression in the names of the arms, e.g. 2/(1/a + 1/b)`);
+      if (obj(own.curve) && obj(o.arms) && armSets(o as unknown as Extraction).includes(String(own.curve.param))) p.push(`${where}: the arms and the curve both set '${String(own.curve.param)}'`);
     }
     if (o.kind === 'hook' && !s.hook) p.push(`${where}.extract: kind 'hook' needs the entry 'hook' of the setup`);
   };
@@ -270,7 +294,9 @@ export function setupProblems(s: unknown): string[] {
     else {
       known(v, ['targets', 'level', 'changes'], 'vary'); list(v.targets, 'vary.targets');
       if (v.level !== undefined && !levels.includes(v.level as number)) p.push('vary.level: must be one of mesh.levels');
+      const own = new Set((Array.isArray(v.targets) ? v.targets : []).flatMap((id) => { const t = targets.find((x) => obj(x) && x.id === id) as unknown as Target | undefined; return obj(t?.extract) && obj((t.extract as { arms?: unknown }).arms) ? armSets(t.extract) : []; }));
       v.changes.forEach((c: unknown, i) => {
+        if (obj(c)) for (const k of [c.param, ...Object.keys(obj(c.params) ? c.params : {}), ...Object.keys(obj(c.set) ? c.set : {})]) if (typeof k === 'string' && own.has(k)) p.push(`change '${String(c.id ?? c.param ?? i)}': the arms of a joined target set '${k}' themselves, so the change would have no effect there`);
         if (!obj(c)) { p.push(`vary.changes[${i}]: not an entry`); return; }
         const w = `change '${String(c.id ?? c.param ?? i)}'`;
         known(c, KEYS.change, w); vals(c.params, `${w}.params`);

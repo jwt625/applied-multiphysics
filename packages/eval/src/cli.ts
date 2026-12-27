@@ -116,7 +116,7 @@ export async function main(argv: string[], io: CliIO = STDIO): Promise<number> {
   } else {
     for (const r of results) {
       const tline = r.targets.map((t) => `${t.target}=${t.status}`).join(' ');
-      io.out(`${r.status.padEnd(7)} ${r.case.padEnd(10)} ${tline}${r.reason ? `  | ${r.reason}` : ''}\n`);
+      io.out(`${r.status.padEnd(7)} ${r.case.padEnd(10)} ${tline}${r.peak_mb !== undefined ? `  ${r.peak_mb} MB` : ''}${r.reason ? `  | ${r.reason}` : ''}\n`);
     }
     io.out(`cases: ${s.cases.pass} pass, ${s.cases.fail} fail, ${s.cases.pending} pending, ${s.cases.error} error, ${s.cases.timeout} timeout; targets: ${s.targets.pass} pass, ${s.targets.fail} fail, ${s.targets.pending} pending, ${s.targets.error} error, ${s.targets.info} info, ${s.targets.timeout} timeout; loader: ${s.loader_errors} errors, ${s.loader_warnings} warnings\n`);
     if (jsonlPath) io.out(`records: ${relative(process.cwd(), jsonlPath)}\n`);

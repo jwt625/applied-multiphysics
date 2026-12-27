@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// @amp/physics (C4): physics modules, the registry of modules for the eval harness (`modules`, `registry`), the
+// `prepareRun` hook (spec + eval case -> RunContext), and the spec registrations of the physics types.
+// Every exported module is wrapped: readiness adds the spec-level checks (N/A values, T0, nModes; audit S4); run
+// checks readiness on the prepared spec, merges the prepareRun stage times (validate, geometry + mesh, materials) into
+// Solution.timing (audit S5), and attaches `notes` (prepareRun notes incl. mesh warnings; audit S7) and the eigenvector
+// `normalization` statement (L5 request 7).
+
+import type { PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
+import { heatModule as heat0 } from './heat/index.ts';
+import { elasticModule as elastic0 } from './elastic/index.ts';
+import { electrostaticsModule as es0 } from './electrostatics/index.ts';
+import { magnetostaticsModule as ms0 } from './magnetostatics/index.ts';
+import { emModes as modes0 } from './modes/index.ts';
+import { emwModule as emw0 } from './em3d/index.ts';
+import { acousticsModule as ac0 } from './acoustics/index.ts';
+import { emwAxisymModule as emax0 } from './em-axisym/index.ts';
+import { currentsModule as cur0 } from './currents/index.ts';
+import { emw2dModule as emw2d0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
+import { useModules } from './driver.ts';
+import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
+
+export type SolutionExt = Solution & { notes?: string[]; normalization?: string };
+
+const NEEDS: Record<string, ReadinessNeeds> = {
+  heat: { props: ['k'], t0: true },
+  elastic: { props: ['E', 'nu'] },
+  electrostatics: { props: ['eps_r'] },
+  magnetostatics: { props: ['mu_r'] },
+  'em-modes': { props: [] },             // n or eps_r: checked by the module (either one)
+  emw: { props: ['eps_r', 'mu_r'], eigen: true },
+  'emw-axisym': { props: ['eps_r', 'mu_r'], eigen: true },
+  acoustics: { props: ['c'], propsIfMulti: ['rho'], eigen: true },
+  currents: { props: ['sigma'] },
+  'emw-2d': { props: [] },               // eps_r or n: checked by the module (DevLog-042)
+};
+
+export const NORMALIZATION: Record<string, string> = {
+  'emw-axisym': 'E_rphiz per mode is M-orthonormal over the meridional section: int eps_r (|E_t|^2 + E_phi^2) r dr dz = 1 V^2 m (the azimuthal factor pi or 2 pi omitted; arbitrary sign)',
+  emw: 'E (NED coefficients and E_nodal) per mode is M-orthonormal: int eps_r E . E dV = 1 V^2 m (arbitrary amplitude and sign)',
+  acoustics: 'p per mode is M-orthonormal: int p^2 / (rho c^2) dV = 1 (rho = 1 kg/m^3 when a single fluid has no density); arbitrary sign (frequency runs: the driven-solver statement)',
+  'emw-2d': WAVE2D_NORMALIZATION,
+  'em-modes': 'fields per mode scaled to max |E| = 1 V/m over the triangle centroids (EO convention: E_t, H_t real, E_z = j ez, H_z = j hz)',
+};
+
+type StudyLike = { id: string; type: string; physics?: string[]; settings?: Record<string, unknown> };
+
+/**
+ * Eigen studies take `solver` (direct | ams | auto) and `rtol`, which only the 3D electromagnetic eigen solve (physics
+ * type emw) reads (DevLog-050 s.9). Another physics in an eigen study with solver ams or auto is refused (it would
+ * silently run the direct solver); a study that also solves an emw physics keeps the setting for that one.
+ */
+function eigenSolverReasons(spec: Spec, physicsId: string, type: string): string[] {
+  if (type === 'emw') return [];
+  const phys = (spec.physics ?? []) as Array<{ id: string; type: string }>;
+  const out: string[] = [];
+  for (const st of (spec.studies ?? []) as StudyLike[]) {
+    if (st.type !== 'eigen') continue;
+    if (st.physics?.length && !st.physics.includes(physicsId)) continue;
+    const solver = st.settings?.solver;
+    if (solver !== 'ams' && solver !== 'auto') continue;
+    if (st.physics?.some((pid) => phys.find((p) => p.id === pid)?.type === 'emw')) continue;
+    out.push(`study '${st.id}': solver '${String(solver)}' applies only to the 3D electromagnetic eigen solve (physics type emw); the ${type} eigen solve uses its direct solver: remove the setting or set solver: direct`);
+  }
+  return out;
+}
+
+function wrap(m: PhysicsModule): PhysicsModule {
+  const needs = NEEDS[m.type];
+  return {
+    type: m.type,
+    dims: m.dims,
+    readiness(spec, physicsId) {
+      const r = m.readiness(spec, physicsId);
+      let extra: string[] = [];
+      try { extra = needs ? specReadiness(spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
+      try { extra.push(...eigenSolverReasons(spec as Spec, physicsId, m.type)); } catch { /* malformed studies: reported by validation */ }
+      const reasons = [...r.reasons, ...extra.filter((x) => !r.reasons.includes(x))];
+      return { ready: reasons.length === 0, reasons };
+    },
+    async run(ctx: RunContext) {
+      const rd = this.readiness(ctx.spec, ctx.physicsId);
+      if (!rd.ready) throw new Error(`${m.type} not ready: ${rd.reasons.join('; ')}`);
+      const c = ctx as RunContext & { timing?: Record<string, number>; notes?: string[] };
+      const sol = (await m.run(ctx)) as SolutionExt;
+      if (c.timing) sol.timing = { ...c.timing, ...sol.timing };
+      const notes = [...(c.notes ?? []), ...((ctx.mesh as { warnings?: string[] }).warnings ?? []).map((w) => `mesh warning: ${w}`)];
+      const st = ctx.study as StudyLike;
+      if (m.type !== 'emw' && st.type === 'eigen' && st.settings?.rtol !== undefined) notes.push(`study '${st.id}': rtol is not used (only the 3D electromagnetic eigen solve with solver ams reads it)`);
+      if (notes.length) sol.notes = [...new Set([...(sol.notes ?? []), ...notes])];
+      // a module's own statement wins (acoustics frequency runs go through the driven solver, DevLog-042)
+      if (NORMALIZATION[m.type] && !sol.normalization) sol.normalization = NORMALIZATION[m.type];
+      return sol;
+    },
+  };
+}
+
+export const heatModule = wrap(heat0);
+export const elasticModule = wrap(elastic0);
+export const electrostaticsModule = wrap(es0);
+export const magnetostaticsModule = wrap(ms0);
+export const emModes = wrap(modes0);
+export const emwModule = wrap(emw0);
+export const acousticsModule = wrap(ac0);
+export const emwAxisymModule = wrap(emax0);
+export const currentsModule = wrap(cur0);
+export const emw2dModule = wrap(emw2d0);
+
+export const modules: PhysicsModule[] = [heatModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule];
+export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
+useModules(registry);
+
+export { solveHeat, SIGMA_SB, type HeatProblem, type HeatBc } from './heat/index.ts';
+export { solveElastic, stressErrorL2, dMatrix, type ElasticProblem, type ElasticBc } from './elastic/index.ts';
+export { solveElectrostatics, EPS0, MU0, type ElectrostaticsProblem } from './electrostatics/index.ts';
+export { solveMagnetostatics, type MagnetostaticsProblem } from './magnetostatics/index.ts';
+export { solveModes } from './modes/index.ts';
+export { solveCavity } from './em3d/index.ts';
+export { solveAcousticModes } from './acoustics/index.ts';
+export { solveAxisymModes, reconstruct3D } from './em-axisym/index.ts';
+export { prepareRun, type PrepareArgs, type CaseCtx, type MaterialLibrary } from './prepare.ts';
+export { physicsRegistry, registerPhysics, L4_REGISTRATIONS, RESULT_NAMES } from './registrations.ts';
+export { ENGINE, PHYSICS_VERSION } from './common/solution.ts';
+export { compileField, type FieldValue } from './common/field.ts';
+export { solveElasticModes, ELASTIC_MODAL_NORMALIZATION } from './elastic/modal.ts';
+export { solveElasticAxisym } from './elastic/axisym.ts';
+export { freeStrainAt, strainInputs, type StressFreeStrain } from './elastic/strain.ts';
+export { solvePiezo, PIEZO_NORMALIZATION } from './coupled/piezo.ts';
+export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
+export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';
+export { solveWave2D, studyFrequencies, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D, C0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
+export { runStudy, studyReadiness, planStudy, type StudyPlan, type StudyGroup, type StudyOptions, type RunStudyOptions } from './driver.ts';
+export { COUPLINGS, COUPLING_REGISTRATIONS, couplingImpl, type CouplingImpl } from './couplings/index.ts';

@@ -35,13 +35,13 @@ export function toJsonl(meta: RunMeta, results: CaseResult[]): string {
   for (const r of results) {
     const common = { case: r.case, class: r.class, physics: r.physics, source: r.source, case_status: r.status };
     if (!r.targets.length) {
-      lines.push({ kind: 'case', ...common, target: null, value: null, ref: null, tol: null, pass: null, time_ms: null, dof: null, run: r.run, status: r.status, reason: r.reason ?? null, issues: r.issues.map(formatIssue) });
+      lines.push({ kind: 'case', ...common, target: null, value: null, ref: null, tol: null, pass: null, time_ms: null, dof: null, ...(r.peak_mb !== undefined ? { peak_mb: r.peak_mb } : {}), run: r.run, status: r.status, reason: r.reason ?? null, issues: r.issues.map(formatIssue) });
       continue;
     }
     if (r.issues.length) lines.push({ kind: 'issues', ...common, issues: r.issues.map(formatIssue) });
     for (const t of r.targets) {
       const { target, value, ref, tol, pass, time_ms, dof, ...rest } = t;
-      lines.push({ kind: 'target', ...common, target, value, ref, tol, pass, time_ms, ...(time_ms !== null ? { time_protocol: 'cold: sum over levels of the first prepare + run call' } : {}), dof, run: r.run, ...rest });
+      lines.push({ kind: 'target', ...common, target, value, ref, tol, pass, time_ms, ...(time_ms !== null ? { time_protocol: 'cold: sum over levels of the first prepare + run call' } : {}), dof, ...(r.peak_mb !== undefined ? { peak_mb: r.peak_mb } : {}), run: r.run, ...rest });
     }
     if (r.speed) lines.push({ kind: 'speed', ...common, ...r.speed });
   }

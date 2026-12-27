@@ -6,6 +6,8 @@
 export interface Call { args: string[]; /** new file -> stored file(s) it is compared with */ out: Record<string, string | string[]> }
 export interface ScriptRun {
   papers?: string[]; script: string; blind: boolean; note: string; mb: number; seconds: number | null; engine: { source: string; basis: string };
+  /** a line of the script that later engines refuse, and what stands there when it is repeated. The stored script stays as it is */
+  edit?: { from: string; to: string; why: string; /** engines that solve the script as stored */ not: string[] };
   base: Call[]; more: Call[]; grade?: { cmd: 'node' | 'python'; file: string; out: string };
 }
 const A = '5e3569d1aba7';
@@ -25,7 +27,9 @@ export const SCRIPTS: Record<string, ScriptRun> = {
   ingerly2019: { script: 'run.ts', blind: false, note: 'pilot: the record holds the answers', mb: 2000, seconds: 31, engine: early, base: [{ args: [], out: { 'results.json': 'results.json', 'results.csv': 'results.csv' } }], more: [] },
   jacques2019: { script: 'run.mjs', blind: false, note: 'pilot', mb: 3500, seconds: null, engine: early, base: [one('metal', 'metal.csv'), one('doped', 'doped.csv')], more: ['metal-die', 'doped-die', 'metal-step', 'doped-step'].map((x) => one(x, `${x}.csv`)) },
   laer2015: { script: 'run.ts', blind: true, note: 'not fully blind: one answer stood in the blind file', mb: 3500, seconds: 198, engine: early, base: [{ args: [], out: { 'results.json': 'results.json' } }], more: [], grade: node('compare.ts', 'comparison.csv') },
-  moldover1988: { script: 'run.ts', blind: true, note: 'approximate values were remembered', mb: 1050, seconds: 51, engine: seen, base: [{ args: [], out: { 'results.json': 'results.json' } }], more: [], grade: node('compare.ts', 'comparison.csv') },
+  moldover1988: { script: 'run.ts', blind: true, note: 'approximate values were remembered', mb: 1050, seconds: 51, engine: seen,
+    edit: { from: "const full = await shell({ full: true }, cs.sensitivity_level);", to: "const full = await shell({ full: true }, cs.sensitivity_level, ['eig']);", why: 'the side check of the whole section under pressure has no support along the axis, so its displacement is undetermined; the engine refuses it since 2026-12-26. Its vibrations are still solved', not: ['5e3569d1aba7', '817f1b882542', '1c852cb7eab9'] },
+    base: [{ args: [], out: { 'results.json': 'results.json' } }], more: [], grade: node('compare.ts', 'comparison.csv') },
   soltani2007: { script: 'run.ts', blind: true, note: '', mb: 2000, seconds: null, engine: { source: A, basis: 'hash of the solver file recorded at freeze; the rest from file times' }, base: [one('base', 'results-base.json', ['results-base.json', 'results-first.json'])], more: [one('convergence', 'results-convergence.json'), one('sensitivity', 'results-sensitivity.json')], grade: node('grade.ts', 'results.csv') },
   'steel-bars': { papers: ['spinner1960', 'tefft1961'], script: 'run.ts', blind: true, note: 'one mode pick corrected before the key was opened', mb: 1400, seconds: 210, engine: seen, base: [{ args: [], out: { 'results.json': 'results.json' } }], more: [], grade: node('compare.ts', 'comparison.csv') },
   tian2020: { script: 'run.ts', blind: true, note: '', mb: 1443, seconds: 42, engine: seen, base: [one('base', 'first-result.json')], more: [one('convergence', 'results-convergence.json'), one('sensitivity', 'results-sensitivity.json')], grade: { cmd: 'python', file: 'compare.py', out: 'comparison.json' } },

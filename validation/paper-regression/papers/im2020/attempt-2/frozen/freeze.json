@@ -1,0 +1,108 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 2,
+ "frozen_at": "2026-12-26T17:26:44-08:00",
+ "setup": "DevLog/research/paper-pool/runs/im2020/setup.yaml",
+ "reason": "mesh limits not met in attempt 1 for device A (key still closed)",
+ "files": {
+  "DevLog/research/paper-pool/runs/im2020/setup.yaml": "42fd7b0948e0cacae62e88fdb4d958ea4075fb5ee9cd2f736638e70d5e59d035",
+  "DevLog/research/paper-pool/runs/blind/im2020-sin-grating-antenna.yaml": "bdf452028fa979000703ba9d34923f1996c5b404b6cee75ae84c702a2f6574c8",
+  "sims/nitride-grating-antenna.yaml": "3f305b459dd98910b55e6aab206c086b0bb2514d07ce492039b438098c01a861",
+  "DevLog/research/paper-pool/runs/im2020/hook.ts": "980a2791fdc4be9ba5c21e1625ef1dc74cabdae275049d25d02ff44749033888",
+  "DevLog/research/paper-pool/runs/shared-gratings/scan.ts": "e027af0d67bc62d8aa8fba2ae11afe07c7562ebba8ea269c506869d4af0bb67f"
+ },
+ "limits": {
+  "angle_A": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  },
+  "steer_A": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  },
+  "steer_B": {
+   "limit": {
+    "abs": 1
+   },
+   "gated": true
+  },
+  "dip_A": {
+   "limit": {
+    "abs": 7
+   },
+   "gated": true
+  },
+  "dip_B": {
+   "limit": {
+    "abs": 7
+   },
+   "gated": true
+  },
+  "max_A": {
+   "limit": {
+    "abs": 20
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "b3a9494f8186730b71f14eb18f4ac8f2a3c3225865d395183b088289b3edebd7",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "0332fd1",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "beam of 10 degrees written into the field, angle read back",
+   "unit": "deg",
+   "exact": 10,
+   "simulated": 10.00119389765009,
+   "error_pct": 0.011938976500891485,
+   "limit": {
+    "abs": 0.01
+   },
+   "pass": true
+  },
+  {
+   "id": "shallow grooves, angle from the slab index (exact in the limit)",
+   "unit": "deg",
+   "exact": 14.223387270692797,
+   "simulated": 14.220940004533627,
+   "error_pct": -0.01720593071533605,
+   "limit": {
+    "abs": 0.05
+   },
+   "pass": true
+  },
+  {
+   "id": "power out of a closed box over power in, another grating",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 1.0002989723753657,
+   "error_pct": 0.029897237536569143,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "plain guide (grooves 0.01 nm), 1 W/m launched passes a line at the far end",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9996050531513196,
+   "error_pct": -0.039494684868035534,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

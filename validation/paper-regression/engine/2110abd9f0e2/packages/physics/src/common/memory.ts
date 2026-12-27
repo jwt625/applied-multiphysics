@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Memory of a run, estimated before the numeric factor is computed (DevLog-083, step 0). The symbolic analysis of a
+// direct solve gives the size of the factor exactly; the rest of the peak follows from a measured ratio.
+import { onSymbolic } from '@amp/core/la/sparse';
+
+/** A run is told its memory from this much on, bytes (numerical choice). */
+export const MEMORY_NOTE_BYTES = 2 ** 30;
+/**
+ * Memory added by the factor and the solve over the bytes of the factor and its largest dense block. Measured
+ * 2026-12-26 on six shipped models (0.03 to 1.5 GB of factor; thermal stress, warpage, heat, elastic and
+ * electromagnetic modes): 1.3 to 2.1; with 1.6 the estimated peak was 0.92 to 1.11 of the measured one.
+ */
+export const FACTOR_OVERHEAD = 1.6;
+
+/** Resident memory of the process, bytes; null in a browser. */
+const resident = (): number | null => (typeof process !== 'undefined' && typeof process.memoryUsage?.rss === 'function' ? process.memoryUsage.rss() : null);
+const text = (bytes: number): string => `${(bytes / 1e9).toFixed(bytes < 1e10 ? 1 : 0)} GB`;
+
+/** Iterative solver a study can select in place of the direct one, or null. */
+export function iterativeChoice(physics: readonly string[], studyType: string, coupled: boolean): string | null {
+  if (coupled) return null;
+  if (studyType !== 'eigen') return physics.some((p) => ['heat', 'electrostatics', 'currents', 'elastic'].includes(p)) ? 'amg-pcg' : null;
+  return physics.includes('emw') ? 'ams' : null;
+}
+
+/** Run `solve`; `tell` hears of every larger estimate above MEMORY_NOTE_BYTES before that factor is computed. */
+export async function withMemoryEstimate<T extends { notes?: string[] }>(o: { hint: string | null; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
+  let worst = 0, note = '';
+  const before = onSymbolic((s) => {
+    before?.(s);
+    const own = FACTOR_OVERHEAD * 8 * (s.nnzLStored + s.maxFront ** 2), base = resident(), total = own + (base ?? 0);
+    if (total <= worst || own < total / 4 || total < (o.from ?? MEMORY_NOTE_BYTES)) return;
+    worst = total;
+    note = `memory: about ${text(total)} (estimate made before the solve) for the direct solver with ${s.n} unknowns${base === null ? ', besides the mesh and the results' : ''}`
+      + (o.hint ? `. solver: ${o.hint} in the study settings usually needs less` : '');
+    o.tell?.(note);
+  });
+  try {
+    const sol = await solve();
+    if (note && !(sol.notes ?? []).some((x) => x.startsWith('memory: about'))) sol.notes = [...(sol.notes ?? []), note];
+    return sol;
+  } finally { onSymbolic(before); }
+}

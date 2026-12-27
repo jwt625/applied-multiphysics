@@ -1,0 +1,149 @@
+# Side view of a shallow silicon nitride grating antenna (x along the guide, y up; field along the grooves), light launched from the left.
+# Structure: C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, "Silicon nitride optical phased array based on a grating antenna
+# enabling wavelength-tuned beam steering", Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304. Values here are those of device A; device B has
+# 610 nm nitride on 15.0 um oxide. The oxide above fills the grooves and has a flat top; air above, silicon below.
+# Assumed: half of each period etched (read from a drawing), 60 periods instead of 500, core index 1.94 (the slab value the authors use for the 2 um wide
+# guide), index change with wavelength from the material library. The section shows the angle along the guide only, not the spread across the 32 guides.
+schema: amp-spec/0
+id: nitride-grating-antenna
+title: Silicon nitride grating antenna, light sent upward against wavelength
+description: "Nitride guide (630 nm) with 87 nm grooves, period 1 um, in oxide above silicon: light sent upward for 1 W/m launched. The oxide between guide and silicon makes maxima and minima against wavelength."
+params:
+  t_sin: {value: 630, unit: nm, description: "nitride thickness"}
+  etch: {value: 87, unit: nm, description: "groove depth"}
+  Lam: {value: 1, unit: um, description: "grating period"}
+  ff: {value: 0.5, description: "unetched part of the period"}
+  t_box: {value: 5.3, unit: um, description: "oxide below the guide"}
+  t_top: {value: 2.5, unit: um, description: "oxide above the guide"}
+  h_air: {value: 1.5, unit: um, description: "distance from the guide to the absorbing layer above"}
+  t_pml: {value: 1, unit: um, description: "absorbing layer"}
+  t_sub: {value: 0.6, unit: um, description: "silicon above the lower absorbing layer"}
+  xs0: {value: 1, unit: um, description: "silicon set back from each port"}
+  xg0: {value: 4, unit: um, description: "guide in front of the grating"}
+  L_out: {value: 9, unit: um, description: "length behind the grating"}
+  X: {value: "xg0 + 60*Lam + L_out", description: "length of the section"}
+  y_line: {value: "t_sin + t_top + 1[um]", description: "height of the line where the upward light is read"}
+  y_down: {value: "-t_box - t_sub/2", description: "height of the line in the silicon"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+  disp: {value: 1, description: "1: index changes with wavelength, 0: constant"}
+  n_core0: {value: 1.94, description: "core index at 1550 nm"}
+  n_ox0: {value: 1.44, description: "oxide index at 1550 nm"}
+  n_core: {value: "n_core0 + disp*(sqrt(1 + 3.0249*lambda0^2/(lambda0^2 - (0.1353406[um])^2) + 40314*lambda0^2/(lambda0^2 - (1239.842[um])^2)) - sqrt(1 + 3.0249*1.55^2/(1.55^2 - (0.1353406)^2) + 40314*1.55^2/(1.55^2 - (1239.842)^2)))", description: "index of the core"}
+  n_ox: {value: "n_ox0 + disp*(sqrt(1 + 0.6961663*lambda0^2/(lambda0^2 - (0.0684043[um])^2) + 0.4079426*lambda0^2/(lambda0^2 - (0.1162414[um])^2) + 0.8974794*lambda0^2/(lambda0^2 - (9.896161[um])^2)) - sqrt(1 + 0.6961663*1.55^2/(1.55^2 - (0.0684043)^2) + 0.4079426*1.55^2/(1.55^2 - (0.1162414)^2) + 0.8974794*1.55^2/(1.55^2 - (9.896161)^2)))", description: "index of the oxide"}
+  n_si: {value: "sqrt(11.651686 + 1.029992/1.55^2) + disp*(sqrt(11.651686 + 1.029992[um^2]/lambda0^2) - sqrt(11.651686 + 1.029992/1.55^2))", description: "index of silicon"}
+  n_top: {value: 1, description: "index above the chip"}
+  c0: {value: 299792458, unit: m/s, description: "speed of light in vacuum"}
+  mu0: {value: 0.00000125663706212, unit: H/m, description: "vacuum permeability"}
+  omega: {value: "2*pi*c0/lambda0", description: "angular frequency"}
+  hc: {value: 110, unit: nm, description: "mesh size in the guide"}
+  ho: {value: 0.26, unit: um, description: "mesh size in the oxide"}
+  hs: {value: 0.1, unit: um, description: "mesh size in the silicon substrate"}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: polygon, settings: {points: [["0 um", "t_sin"], ["0 um", "0 um"], ["X", "0 um"], ["X", "t_sin"], ["xg0 + 59*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 59*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 59*Lam", "t_sin - etch"], ["xg0 + 59*Lam", "t_sin"], ["xg0 + 58*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 58*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 58*Lam", "t_sin - etch"], ["xg0 + 58*Lam", "t_sin"], ["xg0 + 57*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 57*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 57*Lam", "t_sin - etch"], ["xg0 + 57*Lam", "t_sin"], ["xg0 + 56*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 56*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 56*Lam", "t_sin - etch"], ["xg0 + 56*Lam", "t_sin"], ["xg0 + 55*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 55*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 55*Lam", "t_sin - etch"], ["xg0 + 55*Lam", "t_sin"], ["xg0 + 54*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 54*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 54*Lam", "t_sin - etch"], ["xg0 + 54*Lam", "t_sin"], ["xg0 + 53*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 53*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 53*Lam", "t_sin - etch"], ["xg0 + 53*Lam", "t_sin"], ["xg0 + 52*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 52*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 52*Lam", "t_sin - etch"], ["xg0 + 52*Lam", "t_sin"], ["xg0 + 51*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 51*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 51*Lam", "t_sin - etch"], ["xg0 + 51*Lam", "t_sin"], ["xg0 + 50*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 50*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 50*Lam", "t_sin - etch"], ["xg0 + 50*Lam", "t_sin"], ["xg0 + 49*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 49*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 49*Lam", "t_sin - etch"], ["xg0 + 49*Lam", "t_sin"], ["xg0 + 48*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 48*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 48*Lam", "t_sin - etch"], ["xg0 + 48*Lam", "t_sin"], ["xg0 + 47*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 47*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 47*Lam", "t_sin - etch"], ["xg0 + 47*Lam", "t_sin"], ["xg0 + 46*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 46*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 46*Lam", "t_sin - etch"], ["xg0 + 46*Lam", "t_sin"], ["xg0 + 45*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 45*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 45*Lam", "t_sin - etch"], ["xg0 + 45*Lam", "t_sin"], ["xg0 + 44*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 44*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 44*Lam", "t_sin - etch"], ["xg0 + 44*Lam", "t_sin"], ["xg0 + 43*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 43*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 43*Lam", "t_sin - etch"], ["xg0 + 43*Lam", "t_sin"], ["xg0 + 42*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 42*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 42*Lam", "t_sin - etch"], ["xg0 + 42*Lam", "t_sin"], ["xg0 + 41*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 41*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 41*Lam", "t_sin - etch"], ["xg0 + 41*Lam", "t_sin"], ["xg0 + 40*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 40*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 40*Lam", "t_sin - etch"], ["xg0 + 40*Lam", "t_sin"], ["xg0 + 39*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 39*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 39*Lam", "t_sin - etch"], ["xg0 + 39*Lam", "t_sin"], ["xg0 + 38*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 38*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 38*Lam", "t_sin - etch"], ["xg0 + 38*Lam", "t_sin"], ["xg0 + 37*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 37*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 37*Lam", "t_sin - etch"], ["xg0 + 37*Lam", "t_sin"], ["xg0 + 36*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 36*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 36*Lam", "t_sin - etch"], ["xg0 + 36*Lam", "t_sin"], ["xg0 + 35*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 35*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 35*Lam", "t_sin - etch"], ["xg0 + 35*Lam", "t_sin"], ["xg0 + 34*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 34*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 34*Lam", "t_sin - etch"], ["xg0 + 34*Lam", "t_sin"], ["xg0 + 33*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 33*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 33*Lam", "t_sin - etch"], ["xg0 + 33*Lam", "t_sin"], ["xg0 + 32*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 32*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 32*Lam", "t_sin - etch"], ["xg0 + 32*Lam", "t_sin"], ["xg0 + 31*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 31*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 31*Lam", "t_sin - etch"], ["xg0 + 31*Lam", "t_sin"], ["xg0 + 30*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 30*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 30*Lam", "t_sin - etch"], ["xg0 + 30*Lam", "t_sin"], ["xg0 + 29*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 29*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 29*Lam", "t_sin - etch"], ["xg0 + 29*Lam", "t_sin"], ["xg0 + 28*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 28*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 28*Lam", "t_sin - etch"], ["xg0 + 28*Lam", "t_sin"], ["xg0 + 27*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 27*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 27*Lam", "t_sin - etch"], ["xg0 + 27*Lam", "t_sin"], ["xg0 + 26*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 26*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 26*Lam", "t_sin - etch"], ["xg0 + 26*Lam", "t_sin"], ["xg0 + 25*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 25*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 25*Lam", "t_sin - etch"], ["xg0 + 25*Lam", "t_sin"], ["xg0 + 24*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 24*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 24*Lam", "t_sin - etch"], ["xg0 + 24*Lam", "t_sin"], ["xg0 + 23*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 23*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 23*Lam", "t_sin - etch"], ["xg0 + 23*Lam", "t_sin"], ["xg0 + 22*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 22*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 22*Lam", "t_sin - etch"], ["xg0 + 22*Lam", "t_sin"], ["xg0 + 21*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 21*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 21*Lam", "t_sin - etch"], ["xg0 + 21*Lam", "t_sin"], ["xg0 + 20*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 20*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 20*Lam", "t_sin - etch"], ["xg0 + 20*Lam", "t_sin"], ["xg0 + 19*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 19*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 19*Lam", "t_sin - etch"], ["xg0 + 19*Lam", "t_sin"], ["xg0 + 18*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 18*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 18*Lam", "t_sin - etch"], ["xg0 + 18*Lam", "t_sin"], ["xg0 + 17*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 17*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 17*Lam", "t_sin - etch"], ["xg0 + 17*Lam", "t_sin"], ["xg0 + 16*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 16*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 16*Lam", "t_sin - etch"], ["xg0 + 16*Lam", "t_sin"], ["xg0 + 15*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 15*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 15*Lam", "t_sin - etch"], ["xg0 + 15*Lam", "t_sin"], ["xg0 + 14*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 14*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 14*Lam", "t_sin - etch"], ["xg0 + 14*Lam", "t_sin"], ["xg0 + 13*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 13*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 13*Lam", "t_sin - etch"], ["xg0 + 13*Lam", "t_sin"], ["xg0 + 12*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 12*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 12*Lam", "t_sin - etch"], ["xg0 + 12*Lam", "t_sin"], ["xg0 + 11*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 11*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 11*Lam", "t_sin - etch"], ["xg0 + 11*Lam", "t_sin"], ["xg0 + 10*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 10*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 10*Lam", "t_sin - etch"], ["xg0 + 10*Lam", "t_sin"], ["xg0 + 9*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 9*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 9*Lam", "t_sin - etch"], ["xg0 + 9*Lam", "t_sin"], ["xg0 + 8*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 8*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 8*Lam", "t_sin - etch"], ["xg0 + 8*Lam", "t_sin"], ["xg0 + 7*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 7*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 7*Lam", "t_sin - etch"], ["xg0 + 7*Lam", "t_sin"], ["xg0 + 6*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 6*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 6*Lam", "t_sin - etch"], ["xg0 + 6*Lam", "t_sin"], ["xg0 + 5*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 5*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 5*Lam", "t_sin - etch"], ["xg0 + 5*Lam", "t_sin"], ["xg0 + 4*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 4*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 4*Lam", "t_sin - etch"], ["xg0 + 4*Lam", "t_sin"], ["xg0 + 3*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 3*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 3*Lam", "t_sin - etch"], ["xg0 + 3*Lam", "t_sin"], ["xg0 + 2*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 2*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 2*Lam", "t_sin - etch"], ["xg0 + 2*Lam", "t_sin"], ["xg0 + 1*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 1*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 1*Lam", "t_sin - etch"], ["xg0 + 1*Lam", "t_sin"], ["xg0 + 0*Lam + (1 - ff)*Lam", "t_sin"], ["xg0 + 0*Lam + (1 - ff)*Lam", "t_sin - etch"], ["xg0 + 0*Lam", "t_sin - etch"], ["xg0 + 0*Lam", "t_sin"]]}}
+    - {id: cladr, type: rect, settings: {size: ["X", "t_sin + t_top"], center: ["X/2", "(t_sin + t_top)/2"]}}
+    - {id: clad, type: difference, settings: {base: cladr, tools: [core], keepTools: true}}
+    - {id: air, type: rect, settings: {size: ["X", "h_air"], center: ["X/2", "t_sin + t_top + h_air/2"]}}
+    - {id: pmlt, type: rect, settings: {size: ["X", "t_pml"], center: ["X/2", "t_sin + t_top + h_air + t_pml/2"]}}
+    - {id: box, type: rect, settings: {size: ["X", "t_box"], center: ["X/2", "-t_box/2"]}}
+    - {id: lowl, type: rect, settings: {size: ["xs0", "t_sub"], center: ["xs0/2", "-t_box - t_sub/2"]}}
+    - {id: sub, type: rect, settings: {size: ["X - 2*xs0", "t_sub"], center: ["X/2", "-t_box - t_sub/2"]}}
+    - {id: lowr, type: rect, settings: {size: ["xs0", "t_sub"], center: ["X - xs0/2", "-t_box - t_sub/2"]}}
+    - {id: pmlbl, type: rect, settings: {size: ["xs0", "t_pml"], center: ["xs0/2", "-t_box - t_sub - t_pml/2"]}}
+    - {id: pmlbs, type: rect, settings: {size: ["X - 2*xs0", "t_pml"], center: ["X/2", "-t_box - t_sub - t_pml/2"]}}
+    - {id: pmlbr, type: rect, settings: {size: ["xs0", "t_pml"], center: ["X - xs0/2", "-t_box - t_sub - t_pml/2"]}}
+materials:
+  - {id: SiN, override: {n: "n_core"}, select: ["dom:core"]}
+  - {id: SiO2, override: {n: "n_ox"}, select: ["dom:clad", "dom:box", "dom:lowl", "dom:lowr", "dom:pmlbl", "dom:pmlbr"]}
+  - {id: Si, override: {n: "n_si"}, select: ["dom:sub", "dom:pmlbs"]}
+  - {id: Air, override: {n: "n_top"}, select: ["dom:air", "dom:pmlt"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:core", "dom:clad", "dom:air", "dom:pmlt", "dom:box", "dom:lowl", "dom:sub", "dom:lowr", "dom:pmlbl", "dom:pmlbs", "dom:pmlbr"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: pin, type: port, select: ["bnd:lowl.left", "bnd:box.left", "bnd:core.e0", "bnd:cladr.left", "bnd:air.left"], settings: {nModes: 1, excite: true, power: "1 W/m"}}
+      - {id: pout, type: port, select: ["bnd:lowr.right", "bnd:box.right", "bnd:core.e2", "bnd:cladr.right", "bnd:air.right"], settings: {nModes: 1}}
+      - {id: absorb, type: pml, select: ["dom:pmlt", "dom:pmlbl", "dom:pmlbs", "dom:pmlbr"]}
+mesh:
+  size: {hmax: "0.3 um", grading: 0.3}
+  refine:
+    - {select: ["dom:core"], h: "hc"}
+    - {select: ["dom:clad"], h: "ho"}
+    - {select: ["dom:sub", "dom:pmlbs"], h: "hs"}
+    - {select: ["dom:box", "dom:lowl", "dom:lowr", "dom:pmlbl", "dom:pmlbr"], h: "ho"}
+studies:
+  - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lambda0"]}}
+  - id: sweep
+    type: parametric
+    physics: [w]
+    settings: {study: s, sweep: [{param: lambda0, values: ["1.48 um", "1.49 um", "1.5 um", "1.51 um", "1.52 um", "1.53 um", "1.54 um", "1.55 um", "1.56 um", "1.57 um", "1.58 um", "1.59 um", "1.6 um", "1.61 um", "1.62 um", "1.63 um", "1.64 um", "1.65 um", "1.66 um", "1.67 um", "1.68 um"]}]}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+    - {id: up_line, type: cutline, data: sol_s, from: ["0 um", "y_line"], to: ["X", "y_line"]}
+    - {id: down_line, type: cutline, data: sol_s, from: ["xs0", "y_down"], to: ["X - xs0", "y_down"]}
+    - {id: up_sweep, type: cutline, data: sol_sweep, from: ["0 um", "y_line"], to: ["X", "y_line"]}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: P_up, type: integral, data: up_line, expr: "(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light sent upward (1 W/m launched)"}
+        - {id: P_down, type: integral, data: down_line, expr: "-(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light lost into the silicon"}
+        - {id: R, type: global, expr: "w.S11_abs^2", unit: "1", label: "light sent back"}
+        - {id: T, type: global, expr: "w.S21_abs^2", unit: "1", label: "light passed on"}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: P_up_l, type: integral, data: up_sweep, expr: "(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light sent upward (1 W/m launched)"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: spectrum
+      type: plot1d
+      items:
+        - {id: spectrum_curve, type: tablegraph, table: tbl_sweep, columns: [P_up_l]}
+    - id: Ez_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+provenance:
+  values:
+    params.t_sin: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "Section 3, p.3273", date: 2026-12-26}
+    params.etch: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "Fig. 3(b) inset, p.3274", date: 2026-12-26}
+    params.Lam: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "Fig. 3(b), p.3274", date: 2026-12-26}
+    params.ff: {basis: figure_digitized, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "Fig. 2(a), p.3273", date: 2026-12-26}
+    params.t_box: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "Section 3, p.3273", date: 2026-12-26}
+    params.t_top: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "Fig. 3(b), p.3274", date: 2026-12-26}
+    params.h_air: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_sub: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.xs0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.xg0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.L_out: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.X: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.y_line: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.y_down: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.lambda0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.disp: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.n_core0: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "p.3272", date: 2026-12-26}
+    params.n_ox0: {basis: paper_exact, source: "C.-S. Im et al., Opt. Express 28(3), 3270 (2020)", locator: "p.3272", date: 2026-12-26}
+    params.n_core: {basis: derived, source: "K. Luke et al., Opt. Lett. 40, 4823 (2015)", locator: "materials/si3n4-lpcvd.yaml", date: 2026-12-26, note: "library curve shifted to n_core0 at 1550 nm"}
+    params.n_ox: {basis: derived, source: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965), fused silica", locator: "materials/sio2-thermal-oxide.yaml", date: 2026-12-26, note: "library curve shifted to n_ox0 at 1550 nm"}
+    params.n_si: {basis: derived, source: "H. H. Li, J. Phys. Chem. Ref. Data 9, 561 (1980), eq. (22) at 293 K", locator: "materials/silicon.yaml", date: 2026-12-26}
+    params.n_top: {basis: standard, source: "air", date: 2026-12-26}
+    params.c0: {basis: standard, source: "SI definition", date: 2026-12-26}
+    params.mu0: {basis: standard, source: "CODATA 2018", date: 2026-12-26}
+    params.omega: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.ho: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hs: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - "60 periods of the 500 um long grating; the share sent upward is that of these 60 periods"
+  - "Flat oxide surface; the section image of the paper shows a ridge above each guide"
+  - "No material loss"

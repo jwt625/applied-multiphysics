@@ -1,0 +1,463 @@
+{
+ "about": "Tests that take longer than limit_s, measured. The everyday command runs a part of them each day, all within `days` days. Written by packages/eval/scripts/tests.ts --write-slow; no test is removed by this list.",
+ "measured": "2026-12-27",
+ "days": 7,
+ "limit_s": 1,
+ "tests": [
+  {
+   "file": "packages/mesh/test/mesh.test.ts",
+   "name": "refineUniform 3D: tet4 and curved tet10 cylinder, conforming, volume / area orders 2 and 4",
+   "seconds": 30.1
+  },
+  {
+   "file": "packages/physics/test/bloch-bands.test.ts",
+   "name": "G-B3 MPB tutorial rods (r 0.2 a, eps 12) TM: band-1 maximum and band-2 minimum vs MPB; whole band table vs PWE",
+   "seconds": 29.3
+  },
+  {
+   "file": "packages/physics/test/geom3d.test.ts",
+   "name": "geom3d (c2): blind via under a cap layer: G between the variational bounds, equal to the axisymmetric run",
+   "seconds": 17.5
+  },
+  {
+   "file": "packages/physics/test/prepare-materials.test.ts",
+   "name": "tfln-mzm-eo: library dispersion gives the n_g of the explicit dndlambda path; n_eff and VpiL equal the non-dispersive run",
+   "seconds": 13.7
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "one result from two solves: arms joined by an expression, also in a curve, with changes, and as part of a combination",
+   "seconds": 11.4
+  },
+  {
+   "file": "packages/physics/test/modes-dispersion.test.ts",
+   "name": "G-TFLN: tfln-mzm-eo n_g with LN / SiO2 / air dispersion vs CP-43 paper-simulated 2.276; VpiL unchanged",
+   "seconds": 9.8
+  },
+  {
+   "file": "packages/physics/test/photonic-tfln.test.ts",
+   "name": "G-EO2 CP-43 Pan 2021 TFLN MZM: push-pull VpiL vs the atlas solver; direct vs first order; arm balance",
+   "seconds": 8.9
+  },
+  {
+   "file": "packages/eval/test/measured-repeat.test.ts",
+   "name": "MEAS-009: the stored record still holds",
+   "seconds": 7.5
+  },
+  {
+   "file": "packages/eval/test/measured-repeat.test.ts",
+   "name": "MEAS-002: the stored record still holds",
+   "seconds": 6.3
+  },
+  {
+   "file": "packages/physics/test/bloch-bands.test.ts",
+   "name": "G-B1 empty lattice TM: 8 bands at Gamma, X, M and generic points vs |k + G| c0 / (2 pi n)",
+   "seconds": 6.2
+  },
+  {
+   "file": "packages/physics/test/bloch-bands.test.ts",
+   "name": "G-B1 empty lattice TE: 8 bands at Gamma, X, M and generic points vs |k + G| c0 / (2 pi n)",
+   "seconds": 6
+  },
+  {
+   "file": "packages/eval/test/measured-repeat.test.ts",
+   "name": "MEAS-045: the stored record still holds",
+   "seconds": 5.4
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "a derived value: difference and ratio of key rows, one-sided limits, estimate of a combination",
+   "seconds": 5.1
+  },
+  {
+   "file": "packages/post/test/r1-gates.test.ts",
+   "name": "R1 gates 1-6: errors decrease at the expected order on nested levels",
+   "seconds": 5
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "whole run: guards, results, resume, second attempt",
+   "seconds": 4.8
+  },
+  {
+   "file": "apps/web/test/results-eval.test.ts",
+   "name": "R1 gate 3: kirsch cut-line integral through a spec integral item = R1 values, every level, same meshes",
+   "seconds": 4.5
+  },
+  {
+   "file": "packages/physics/test/photonic-tfln.test.ts",
+   "name": "G-EO3 CP-44 Arab Juneghani 2022 device 2: VpiL and n_eff vs the atlas vector solver; measured VpiL informative",
+   "seconds": 4.4
+  },
+  {
+   "file": "packages/mesh/test/xplat.test.ts",
+   "name": "cross-platform: Node and headless Chromium build bit-identical meshes",
+   "seconds": 4.2
+  },
+  {
+   "file": "packages/physics/test/bloch-bands.test.ts",
+   "name": "G-B2 Bragg stack TM (eps 4 / 1, d1 0.4, ax 1, ay 0.5 m), generic (K, k_y) vs the transfer-matrix dispersion",
+   "seconds": 4.1
+  },
+  {
+   "file": "packages/physics/test/step0.test.ts",
+   "name": "memory of a direct solve is estimated before the factor, within a factor of 2, with the iterative solver as a hint",
+   "seconds": 4.1
+  },
+  {
+   "file": "apps/web/test/g7-sweep-evals.test.ts",
+   "name": "sweep evaluation items: per-point values equal the evaluation table cells; curve over the swept param",
+   "seconds": 4
+  },
+  {
+   "file": "packages/physics/test/mom-coupling.test.ts",
+   "name": "GaAs microdisk (Baker 2014): frequencies, x_zpf, g_MB, g_PE vs Table 3; finite-difference gates",
+   "seconds": 3.9
+  },
+  {
+   "file": "packages/physics/test/bloch-bands.test.ts",
+   "name": "G-B2 Bragg stack TE (eps 4 / 1, d1 0.4, ax 1, ay 0.5 m), generic (K, k_y) vs the transfer-matrix dispersion",
+   "seconds": 3.6
+  },
+  {
+   "file": "packages/physics/test/wave2d-ports.test.ts",
+   "name": "G-d straight slab waveguide: |S21| = 1, arg S21 = -beta L, beta vs the slab dispersion root",
+   "seconds": 3.3
+  },
+  {
+   "file": "packages/physics/test/wave2d-scatter.test.ts",
+   "name": "G-a2 dielectric cylinder eps_r 4, TM and TE, vs series (incl. interior probes)",
+   "seconds": 3.3
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "a place in the key that is not clear is reported by check, without values, and never opens the key",
+   "seconds": 3.2
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "absolute mesh limit, place of a maximum, percent limit and mesh level in a hook, through all steps",
+   "seconds": 3.2
+  },
+  {
+   "file": "packages/physics/test/geom3d.test.ts",
+   "name": "geom3d (e2): emw on an extruded disk (PEC cylinder cavity): TM010 = x01 c0 / (2 pi a sqrt(eps_r))",
+   "seconds": 3.1
+  },
+  {
+   "file": "packages/eval/test/engine.test.ts",
+   "name": "B1: a busy loop and a timer hang end as timeout, exit 1, with a log line",
+   "seconds": 3
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "hook: used, hashed, reported as a gap, and kept away from the key",
+   "seconds": 2.8
+  },
+  {
+   "file": "packages/post/test/section-overlap.test.ts",
+   "name": "overlap of two Gaussian modes: equal, shifted and of different width, against the closed form",
+   "seconds": 2.8
+  },
+  {
+   "file": "packages/spec/test/oplog.test.ts",
+   "name": "random operation sequences then undo-all return the original bytes (100 sequences; full gate in scripts/gates.ts)",
+   "seconds": 2.8
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "a wrong place in the key is corrected beside the frozen setup",
+   "seconds": 2.6
+  },
+  {
+   "file": "packages/physics/test/geom3d.test.ts",
+   "name": "geom3d (a2): box as extrude, uniform source vs the sine series; both paths converge to it",
+   "seconds": 2.2
+  },
+  {
+   "file": "packages/core/test/la-halfmg.test.mjs",
+   "name": "half-stencil MG: in-plane anisotropy (5 um x cells): half apply = full apply, PCG answers equal la/block.mjs to 1e-8",
+   "seconds": 1.9
+  },
+  {
+   "file": "packages/agent/test/eval.test.ts",
+   "name": "agent task suite: at least 15 tasks, all pass",
+   "seconds": 1.8
+  },
+  {
+   "file": "packages/physics/test/photonic.test.ts",
+   "name": "G-TO1 Si strip in SiO2, uniform dT: direct vs first order; sum n_d dneff/dn_d = n_g; dneff/dT from the domain sensitivities",
+   "seconds": 1.8
+  },
+  {
+   "file": "packages/physics/test/modes-dispersion.test.ts",
+   "name": "G-NG: Si strip 450 x 220 nm TE0, n_g with Si / SiO2 dispersion equals n_eff - lambda dn_eff/dlambda (FD)",
+   "seconds": 1.7
+  },
+  {
+   "file": "packages/physics/test/mt-elastic-modal.test.ts",
+   "name": "modal axisym vs 3D: free solid cylinder, the first non-rigid axisym frequency appears in the 3D spectrum (both modes: gates/mt-gates.ts)",
+   "seconds": 1.7
+  },
+  {
+   "file": "apps/web/test/plot-ops.test.ts",
+   "name": "helmholtz-coil (axisym): revolve and plot3d entries; box-acoustics (3D): cutplane, plot3d items",
+   "seconds": 1.6
+  },
+  {
+   "file": "packages/physics/test/wave2d-scatter.test.ts",
+   "name": "G-a1 PEC cylinder TM (E_z) vs Bessel series: near field and scattering width",
+   "seconds": 1.5
+  },
+  {
+   "file": "packages/physics/test/wave2d-scatter.test.ts",
+   "name": "G-e acoustics: rigid (sound-hard) and soft cylinder vs the Neumann / Dirichlet series",
+   "seconds": 1.5
+  },
+  {
+   "file": "packages/physics/test/geom3d.test.ts",
+   "name": "geom3d (d): mesh determinism (same hash and tagHash twice, and in a second Node process)",
+   "seconds": 1.4
+  },
+  {
+   "file": "packages/spec/test/results.test.ts",
+   "name": "op round trip per node type: add, edit, remove, revert, replay; schema_at resolves the type",
+   "seconds": 1.4
+  },
+  {
+   "file": "packages/eval/test/result-extract.test.ts",
+   "name": "extract kind 'result': kirsch kt through the results adapter equals the R0 value",
+   "seconds": 1.3
+  },
+  {
+   "file": "packages/physics/test/geom3d.test.ts",
+   "name": "geom3d (c1): via through the cell, isothermal ends: G = (k_v A_v + k_m A_m) / t (T linear in z)",
+   "seconds": 1.3
+  },
+  {
+   "file": "packages/rt/test/gpu.test.ts",
+   "name": "LBM Strouhal DFG 2D-2 at D = 20 cells in 0.295-0.305",
+   "seconds": 1.3
+  },
+  {
+   "file": "packages/physics/test/bloch-floquet.test.ts",
+   "name": "G-B4 Floquet slab TM at 30 deg: complex r, tau vs Airy (two levels)",
+   "seconds": 1.2
+  },
+  {
+   "file": "packages/physics/test/wave2d-scatter.test.ts",
+   "name": "G-a1 PEC cylinder TE (H_z) vs Bessel series",
+   "seconds": 1.2
+  },
+  {
+   "file": "apps/web/test/fx-edit-ops.test.ts",
+   "name": "duplicate every node of nafems-le11, si-microheater-to, tfln-mzm-eo: all dotted paths resolve to the same nodes",
+   "seconds": 1.2
+  },
+  {
+   "file": "packages/eval/test/repro.test.ts",
+   "name": "hook parameters: SI numbers of all model parameters in version 1, as written in version 0",
+   "seconds": 1.1
+  },
+  {
+   "file": "packages/physics/test/followup2.test.ts",
+   "name": "emw: nodal E of TM010 follows E_z ~ J0(x01 r / a), E_r ~ 0",
+   "seconds": 1.1
+  },
+  {
+   "file": "packages/physics/test/mom-coupling.test.ts",
+   "name": "G-MB1: z-invariant WGM of a dielectric cylinder, rigid sidewall shift: g_OM = -omega / R (2D scale invariance)",
+   "seconds": 1.1
+  },
+  {
+   "file": "packages/physics/test/step0.test.ts",
+   "name": "absorbing layer: loss of a guided mode without absorbing materials is named as an error of the layer",
+   "seconds": 1.1
+  },
+  {
+   "file": "packages/physics/test/e8-em3d-ams.test.ts",
+   "name": "em3d ND1: AMS path eigenfrequencies equal the direct path's (rtol 1e-10)",
+   "seconds": 1
+  }
+ ],
+ "files": {
+  "packages/agent/test/audit.test.ts": 0.5,
+  "packages/agent/test/chat.test.ts": 0.5,
+  "packages/agent/test/edits.test.ts": 0.5,
+  "packages/agent/test/eval.test.ts": 0.5,
+  "packages/agent/test/fx-web.test.ts": 0.5,
+  "packages/agent/test/keys.test.ts": 0.8,
+  "packages/agent/test/loop.test.ts": 0.9,
+  "packages/agent/test/memory.test.ts": 0.3,
+  "packages/agent/test/openai-compatible.test.ts": 0.5,
+  "packages/agent/test/parity.test.ts": 1.1,
+  "packages/agent/test/results.test.ts": 0.8,
+  "packages/agent/test/tools.test.ts": 1,
+  "packages/agent/test/untrusted.test.ts": 0.5,
+  "packages/core/test/core-coverage.test.mjs": 0.3,
+  "packages/core/test/core-solvers.test.mjs": 0.3,
+  "packages/core/test/detmath.test.mjs": 0.1,
+  "packages/core/test/expr.test.mjs": 0.1,
+  "packages/core/test/fem-hcurl.test.mjs": 0.1,
+  "packages/core/test/fem-quadrature.test.mjs": 0.1,
+  "packages/core/test/fem-tri.test.mjs": 1,
+  "packages/core/test/la-block-slots.test.mjs": 0.1,
+  "packages/core/test/la-block.test.mjs": 2.1,
+  "packages/core/test/la-complex-solve.test.mjs": 0.5,
+  "packages/core/test/la-csr-kernels.test.mjs": 0.1,
+  "packages/core/test/la-halfmg.test.mjs": 0.6,
+  "packages/core/test/la-ldlt-wasm.test.mjs": 0.2,
+  "packages/core/test/la-ldlt.test.mjs": 0.1,
+  "packages/core/test/la-mg.test.mjs": 0.5,
+  "packages/core/test/la-real-front.test.mjs": 0.4,
+  "packages/core/test/la-real-solve.test.mjs": 0.4,
+  "packages/core/test/la-sparse.test.mjs": 0.1,
+  "packages/core/test/la-wasm.test.mjs": 0.3,
+  "packages/core/test/params-units.test.mjs": 0.1,
+  "packages/core/test/sparse-fem.test.mjs": 0.1,
+  "packages/core/test/sweep.test.mjs": 0.1,
+  "packages/eval/test/cli.test.ts": 1.6,
+  "packages/eval/test/derived.test.ts": 0.5,
+  "packages/eval/test/engine.test.ts": 2,
+  "packages/eval/test/fields.test.ts": 0.1,
+  "packages/eval/test/hygiene.test.ts": 0.3,
+  "packages/eval/test/loader.test.ts": 0.2,
+  "packages/eval/test/measured-record.test.ts": 0.6,
+  "packages/eval/test/measured-repeat.test.ts": 0.2,
+  "packages/eval/test/metrics.test.ts": 0.2,
+  "packages/eval/test/private.test.ts": 0.4,
+  "packages/eval/test/regress.test.ts": 0.4,
+  "packages/eval/test/repro.test.ts": 3.4,
+  "packages/eval/test/resonance.test.ts": 0.3,
+  "packages/eval/test/result-extract.test.ts": 1.8,
+  "packages/eval/test/speed.test.ts": 0.1,
+  "packages/eval/test/stagnation.test.ts": 0.2,
+  "packages/geom/test/geom.test.ts": 0.3,
+  "packages/geom/test/merge-pieces.test.ts": 0.3,
+  "packages/geom/test/names.test.ts": 0.2,
+  "packages/geom/test/reuse.test.ts": 0.2,
+  "packages/geom/test/spec.test.ts": 0.3,
+  "packages/geom/test/stack.test.ts": 0.4,
+  "packages/materials/test/library.test.ts": 1.8,
+  "packages/materials/test/material-sourcing-2.test.ts": 0.3,
+  "packages/materials/test/models.test.ts": 0.7,
+  "packages/materials/test/observation-labels.test.ts": 0.5,
+  "packages/materials/test/observations.test.ts": 0.5,
+  "packages/materials/test/packaging-e3.test.ts": 0.4,
+  "packages/materials/test/photonics-packaging.test.ts": 0.4,
+  "packages/materials/test/rii.test.ts": 0.2,
+  "packages/mesh/test/boxgrid-names.test.ts": 0.2,
+  "packages/mesh/test/mesh.test.ts": 1,
+  "packages/mesh/test/periodic.test.ts": 0.5,
+  "packages/mesh/test/stack-points.test.ts": 0.6,
+  "packages/mesh/test/stack.test.ts": 1.1,
+  "packages/mesh/test/xplat.test.ts": 0.4,
+  "packages/physics/test/acoustics.test.ts": 1.6,
+  "packages/physics/test/audit-fe.test.ts": 0.7,
+  "packages/physics/test/bloch-bands.test.ts": 1.1,
+  "packages/physics/test/bloch-floquet.test.ts": 3,
+  "packages/physics/test/common.test.ts": 0.2,
+  "packages/physics/test/coupling.test.ts": 2.2,
+  "packages/physics/test/e8-em3d-ams.test.ts": 1.3,
+  "packages/physics/test/eigen.test.ts": 0.2,
+  "packages/physics/test/em3d.test.ts": 0.7,
+  "packages/physics/test/engine-feedback.test.ts": 1.5,
+  "packages/physics/test/es-aniso.test.ts": 0.7,
+  "packages/physics/test/followup2.test.ts": 0.8,
+  "packages/physics/test/followup3.test.ts": 1.2,
+  "packages/physics/test/fx-pool-pml-box.test.ts": 0.6,
+  "packages/physics/test/fx3-engine.test.ts": 1,
+  "packages/physics/test/g3-solver-3.test.ts": 2,
+  "packages/physics/test/geom3d.test.ts": 1.9,
+  "packages/physics/test/heat-elastic-static.test.ts": 1,
+  "packages/physics/test/material-temperature.test.ts": 0.9,
+  "packages/physics/test/modes-bend.test.ts": 2.2,
+  "packages/physics/test/modes-dispersion.test.ts": 0.9,
+  "packages/physics/test/modes-e2.test.ts": 1.1,
+  "packages/physics/test/modes-loss.test.ts": 0.5,
+  "packages/physics/test/modes-pml.test.ts": 1.4,
+  "packages/physics/test/modes.test.ts": 1.2,
+  "packages/physics/test/mom-coupling.test.ts": 1.2,
+  "packages/physics/test/mt-elastic-modal.test.ts": 0.9,
+  "packages/physics/test/mt-fsi.test.ts": 0.5,
+  "packages/physics/test/mt-hex2tet.test.ts": 0.8,
+  "packages/physics/test/mt-piezo.test.ts": 0.6,
+  "packages/physics/test/mt-spec.test.ts": 1,
+  "packages/physics/test/perf-core-1.test.ts": 0.8,
+  "packages/physics/test/photonic-tfln.test.ts": 0.4,
+  "packages/physics/test/photonic.test.ts": 1.7,
+  "packages/physics/test/prepare-materials.test.ts": 1.4,
+  "packages/physics/test/silicon-index.test.ts": 2.1,
+  "packages/physics/test/step0.test.ts": 1.7,
+  "packages/physics/test/wave2d-audit-fixes.test.ts": 1,
+  "packages/physics/test/wave2d-dispersion.test.ts": 0.7,
+  "packages/physics/test/wave2d-ports.test.ts": 2.5,
+  "packages/physics/test/wave2d-scatter.test.ts": 0.7,
+  "packages/physics/test/wave2d-walls.test.ts": 1.3,
+  "packages/post/test/dg0-smooth.test.ts": 0.2,
+  "packages/post/test/interface-recovery.test.ts": 0.4,
+  "packages/post/test/modes.test.ts": 0.8,
+  "packages/post/test/post.test.ts": 0.2,
+  "packages/post/test/r1-gates.test.ts": 0.5,
+  "packages/post/test/r1.test.ts": 0.3,
+  "packages/post/test/section-overlap.test.ts": 1.7,
+  "packages/rt/test/cpu.test.ts": 0.9,
+  "packages/rt/test/emit.test.ts": 0.2,
+  "packages/rt/test/gpu.test.ts": 1.3,
+  "packages/spec/test/contracts-v1.test.ts": 0.4,
+  "packages/spec/test/oplog.test.ts": 1.5,
+  "packages/spec/test/patch.test.ts": 0.2,
+  "packages/spec/test/results.test.ts": 0.4,
+  "packages/spec/test/schema.test.ts": 0.5,
+  "packages/spec/test/sims-live.test.ts": 0.8,
+  "packages/spec/test/yaml-edit.test.ts": 0.2,
+  "apps/web/test/atlas.test.ts": 3,
+  "apps/web/test/brand.test.ts": 0.1,
+  "apps/web/test/compared.test.ts": 0.3,
+  "apps/web/test/controls.test.ts": 0.1,
+  "apps/web/test/dg0.test.ts": 0.1,
+  "apps/web/test/diff.test.ts": 0.3,
+  "apps/web/test/e2e-parts.test.ts": 0.6,
+  "apps/web/test/e5-edit-ops.test.ts": 0.5,
+  "apps/web/test/e5-sweep-modes.test.ts": 0.5,
+  "apps/web/test/e6-camera.test.ts": 0.1,
+  "apps/web/test/e6-colormap.test.ts": 0.1,
+  "apps/web/test/e6-complex.test.ts": 0.1,
+  "apps/web/test/e6-driven.test.ts": 0.1,
+  "apps/web/test/e6-exterior.test.ts": 0.3,
+  "apps/web/test/e6-link.test.ts": 0.1,
+  "apps/web/test/e7-edits.test.ts": 0.6,
+  "apps/web/test/e7-nav.test.ts": 0.4,
+  "apps/web/test/e7-providers.test.ts": 0.1,
+  "apps/web/test/e8-pool.test.ts": 0.9,
+  "apps/web/test/filters.test.ts": 0.4,
+  "apps/web/test/form.test.ts": 0.3,
+  "apps/web/test/fx-edit-ops.test.ts": 0.5,
+  "apps/web/test/fx-pool-idle.test.ts": 0.1,
+  "apps/web/test/fx-sweep.test.ts": 0.2,
+  "apps/web/test/fx-view-link.test.ts": 0.1,
+  "apps/web/test/fx3-gfx.test.ts": 0.2,
+  "apps/web/test/fx3-global-steps.test.ts": 0.2,
+  "apps/web/test/fx3-sweep-queue.test.ts": 0.6,
+  "apps/web/test/g2-interface-display.test.ts": 0.2,
+  "apps/web/test/g7-gfx.test.ts": 0.1,
+  "apps/web/test/g7-sweep-evals.test.ts": 0.4,
+  "apps/web/test/icons.test.ts": 0.7,
+  "apps/web/test/measured.test.ts": 0.8,
+  "apps/web/test/menus.test.ts": 0.3,
+  "apps/web/test/nav-studies.test.ts": 0.4,
+  "apps/web/test/panes.test.ts": 0.1,
+  "apps/web/test/params.test.ts": 0.2,
+  "apps/web/test/plot-data.test.ts": 0.2,
+  "apps/web/test/plot-ops.test.ts": 1.7,
+  "apps/web/test/plot-zoom.test.ts": 0.1,
+  "apps/web/test/post.test.ts": 0.5,
+  "apps/web/test/preview-inputs.test.ts": 0.7,
+  "apps/web/test/probe.test.ts": 0.1,
+  "apps/web/test/readme.test.ts": 0.8,
+  "apps/web/test/results-eval.test.ts": 1.2,
+  "apps/web/test/steps.test.ts": 0.1,
+  "apps/web/test/style.test.ts": 0.1,
+  "apps/web/test/tree.test.ts": 0.1
+ }
+}

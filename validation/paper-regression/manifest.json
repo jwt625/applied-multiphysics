@@ -1,23 +1,23 @@
 {
  "schema": "amp-paper-regression/0",
  "about": "Inputs, results and engine versions of all frozen paper reproductions, for repeating them on a later engine. Do not edit: each file is checked by its hash. Measured values appear only as the reference numbers of finished comparisons; key files, papers and result texts are not included. Command: node packages/eval/src/regress/cli.ts",
- "updated": "2026-12-26T16:43:41-08:00",
+ "updated": "2026-12-27T01:25:20-08:00",
  "totals": {
   "papers": 63,
-  "papers_compared": 56,
-  "papers_open": 7,
-  "papers_compared_setup": 40,
+  "papers_compared": 63,
+  "papers_open": 0,
+  "papers_compared_setup": 47,
   "papers_compared_script": 16,
-  "entries": 81,
-  "entries_compared": 61,
-  "entries_blind": 74,
-  "input_files": 425,
-  "inputs_from_repository": 347,
-  "inputs_from_attempt_copies": 66,
+  "entries": 82,
+  "entries_compared": 68,
+  "entries_blind": 75,
+  "input_files": 430,
+  "inputs_from_repository": 343,
+  "inputs_from_attempt_copies": 75,
   "inputs_from_earlier_working_copies": 12,
-  "inputs_changed_since_freeze": 78,
+  "inputs_changed_since_freeze": 95,
   "inputs_not_recovered": 6,
-  "engine_versions": 3
+  "engine_versions": 4
  },
  "engines": {
   "1c852cb7eab9": {
@@ -299,6 +299,60 @@
     "packages/post/src/modes.ts"
    ],
    "note": "source copy kept by an earlier session"
+  },
+  "2110abd9f0e2": {
+   "source": "2110abd9f0e2",
+   "base": "1c852cb7eab9",
+   "files": {
+    "packages/core/src/la/sparse.d.mts": "d61b202256fdd7f2ef387ff6a21411c7c6f6ec862092021a142dc25a69f2bef8",
+    "packages/core/src/la/sparse.mjs": "d73b40c43fd76df33f754f17d78a4fc0cebbf35fc88b044e80ac9c9b5f5682fe",
+    "packages/core/src/units.mjs": "9eab01d22f46aa5bd70367118815388ee07ffe99f858e5837563ab5a48cbe938",
+    "packages/materials/src/formulas.ts": "ca5db976521e6526b19e4b93ea42c6197ad5552e81f55855e29b5a849afc40d1",
+    "packages/materials/src/library.ts": "80a8bfb0fff0e27789d6a90b4eb2f09b47a038899bbe820eca5044b01c3e3190",
+    "packages/materials/src/rii.ts": "c978add4140e49baf08ff09842a32f13aae115cde24fdc56119011d327edf09c",
+    "packages/materials/src/schema.ts": "c4ab79efb51a60cdbf50021c51a1789dbefcbf5f731857d87b0cf9d92ede317d",
+    "packages/materials/src/units.ts": "b1f7dee9ae6dc53a78b6711c03dccae8b3411575edba22dc0d2174f34fea07ea",
+    "packages/materials/src/validate.ts": "c23c3a96a4001faa767b28f3355fd7cbd8cc73a89a814a30959232aa9f670d4b",
+    "packages/mesh/src/spec.ts": "42380bb37f7fac31bf48a445b911b9f3277a1bbf5bd80d3e32bd737d666bceba",
+    "packages/physics/src/common/determined.ts": "4051754d94d24bfae63e86a8e38a54db0d090cb08e10d1c3d7e71d248744c85a",
+    "packages/physics/src/common/eigen.ts": "51764a648d4c5ad6dc8d12aeeda2253290b7674d3d43572272990903747fe34a",
+    "packages/physics/src/common/field.ts": "a51eb16c062ac86c4f885f409d5aa6c135bce260d0f2d0c93ed4e8464c7a55b2",
+    "packages/physics/src/common/lagrange.ts": "151ea23ff704b6cb4659a90249841f9743c8927518bb17b3301200be6bb6f3cd",
+    "packages/physics/src/common/memory.ts": "3e1f280d8ad7a7df872321f16f898b106255f401b57d56308bc2ab37813f46ed",
+    "packages/physics/src/coupled/piezo.ts": "4bddbf1c96b6e95dd5682fb1a27b8620cbb3ba00a106f7cf36f7ebc039c8e0be",
+    "packages/physics/src/couplings/core.ts": "b225cc53a6a310799c71ea61ac065921eff37237fb983599ef6a2813d1449868",
+    "packages/physics/src/couplings/photonic.ts": "5c68035a2ba257edbb720c0f790e804dd63d796643584fbd644095b15d1e3010",
+    "packages/physics/src/couplings/twoway.ts": "bcbaad303be95d3b0dbdaa5dbca2fab649aace95a9bf22a85b3931eff8a41552",
+    "packages/physics/src/currents/index.ts": "ee790de0f118598b3306e3557089f65af1e0a34415192f93bdb76bd29887283f",
+    "packages/physics/src/driver.ts": "adcfb782a03eebf66abc46ab52d6a1f42e42bbcf4a655eaa0d7faa1baa9f95ef",
+    "packages/physics/src/elastic/axisym.ts": "7e4fb812e65511facc675f430485f8d7a9de7da0c4c5aedf0f1c3e57c986fc0c",
+    "packages/physics/src/elastic/groups.ts": "7bd5988ca7a9a24b1c4af628b7b7985f3e75354a225537a9015f6c11baddcfc4",
+    "packages/physics/src/elastic/index.ts": "199ff1379fd4d20df308c7d288382e8c2c034de407a5881ccdf57b743e98408b",
+    "packages/physics/src/elastic/modal.ts": "8745b5a36ea4643cc07ba76971f1ab7a1462e638bc3e846e1fcbeb5324bfaa3f",
+    "packages/physics/src/elastic/strain.ts": "b9d7a15ba567b4d9f015fc2d00bb0eed43653f3e06b393b9050ff0c1404f561a",
+    "packages/physics/src/electrostatics/index.ts": "778f0156bbf2cabda5a076681b433822ec937820cedff95e6c5af831d3e5b334",
+    "packages/physics/src/heat/index.ts": "2270100ae8d804f6c791b21564fe7c7a1ec3f9804d6248a8ff8daa9c3ae799cb",
+    "packages/physics/src/index.ts": "80630b0deedae4f19bb3b3c1c21f7d6763e03fcd70d02f92bde92476bbf68061",
+    "packages/physics/src/magnetostatics/index.ts": "acc2e32f269c6f54b894332b5bc4654a69ab9f973b6f87b60655bed22ba026be",
+    "packages/physics/src/modes/coupled.ts": "56c0766bcf49d5eff0c0d4700ed1eae39214de20d9c88c6f69be1128ab925be5",
+    "packages/physics/src/modes/index.ts": "67f50d45d3b72819198d99c35283d9140b814730b22424623f666f5951f5f79e",
+    "packages/physics/src/optomech/axisym.ts": "cd789c951e3dd253044376701f69680c19e11f2f35c59be9e1eb8e010350fe2b",
+    "packages/physics/src/planned.ts": "969bae7fa5c3132187653b815eaa767c4823f422d319ea038329fdbd6bb7464e",
+    "packages/physics/src/prepare.ts": "dfb875ea696700720dadda1dafe2e4529646a25ebf0e8703908ebda413cbd19d",
+    "packages/physics/src/registrations.ts": "239af5f196f9872ae5830f3d999aceb98a27588c9fd44fc3975b51f6064e5fa6",
+    "packages/physics/src/wave2d/bands.ts": "d7bddb5180cbc59b08325ab371b04c51660eca3ec4267317835ac18948887b6a",
+    "packages/physics/src/wave2d/index.ts": "2c431508c52ac4bf5ee769ff6b7fe71c7521bc46c2de66bff232b6f47ba43c15",
+    "packages/physics/src/wave2d/media.ts": "25e9305b8ba8c48858e88d56a75497c931059110f33161c0b8c82cd9f3b48788",
+    "packages/post/src/modes.ts": "156519b5ccd359576ddc019eecb5295411387a23a4a067b8279e51a57bb58989",
+    "packages/spec/src/provisional/wave1.ts": "f2ed4fec86ff08b7fb54d498736f3b6c5823c2400eae3bf89e0571822396e258",
+    "packages/spec/src/quantity.ts": "2ccd33ab49af193517ddeccd3708ca0bd1f8ba7161531494d62966db928c55c2",
+    "packages/spec/src/registry.ts": "a0e19e7a5895c0054de492cf2fe6de8ad2c83232be0f8ea76b2f274600d66061",
+    "packages/spec/src/schema.ts": "9018a0e158f5460086ba3afddfcd4ce36c6e05d9b3b4e437c9a2fc75b76c33c9",
+    "packages/spec/src/types/solution.ts": "14261e2dc00871a878dc8f9e4273ce478cc404c303c57cd6c6cf3189be71997e",
+    "packages/spec/src/units.ts": "51214c10070a325b74afa4a5b368d1932dade0036e130b2606453e9fc8190717"
+   },
+   "remove": [],
+   "note": "source copy kept by an earlier session"
   }
  },
  "materials": {
@@ -452,14 +506,14 @@
     {
      "path": "materials/linbo3-congruent.yaml",
      "hash_frozen": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
-     "hash_now": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+     "hash_now": "6ef421d1d5a7bc2b36c64e73ad242ce78c09716352833b5973927dda1080aa81",
      "hash_copy": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
      "source": "repository"
     },
     {
      "path": "materials/sio2-thermal-oxide.yaml",
      "hash_frozen": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
-     "hash_now": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+     "hash_now": "91da736c27b7ab892fe2208a3836d0237f28dbfea818b405040ed83734e0ebef",
      "hash_copy": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
      "source": "repository"
     }
@@ -534,14 +588,14 @@
     {
      "path": "materials/linbo3-congruent.yaml",
      "hash_frozen": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
-     "hash_now": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+     "hash_now": "6ef421d1d5a7bc2b36c64e73ad242ce78c09716352833b5973927dda1080aa81",
      "hash_copy": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
      "source": "repository"
     },
     {
      "path": "materials/sio2-thermal-oxide.yaml",
      "hash_frozen": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
-     "hash_now": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+     "hash_now": "91da736c27b7ab892fe2208a3836d0237f28dbfea818b405040ed83734e0ebef",
      "hash_copy": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
      "source": "repository"
     }
@@ -671,7 +725,7 @@
     {
      "path": "sims/inp-multimode-coupler-lateral.yaml",
      "hash_frozen": "dc5876de2f998f284cfa68f3c193589a93acd3f52a1edccb16f4639b13bd9451",
-     "hash_now": "3b50d17760f0ee652595795a47abdc17c78b3d7fc9ef2dc4daf5b12644e247c6",
+     "hash_now": null,
      "hash_copy": "dc5876de2f998f284cfa68f3c193589a93acd3f52a1edccb16f4639b13bd9451",
      "source": "copy in DevLog/research/paper-pool/runs/besse1994/attempt-1/inputs/inp-multimode-coupler-lateral.yaml"
     },
@@ -752,7 +806,7 @@
    "paper": "boes2019",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "solved",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:34:37-08:00",
@@ -779,9 +833,9 @@
     {
      "path": "sims/nitride-loaded-ln-leakage.yaml",
      "hash_frozen": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
-     "hash_now": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
+     "hash_now": "a3761f598aafb97470ead3e7b48bddc60b458c7c0965603d8b814c2caeaf7076",
      "hash_copy": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/boes2019/attempt-1/inputs/nitride-loaded-ln-leakage.yaml"
     },
     {
      "path": "DevLog/research/paper-pool/runs/boes2019/hook.ts",
@@ -800,14 +854,14 @@
     {
      "path": "materials/linbo3-congruent.yaml",
      "hash_frozen": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
-     "hash_now": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
+     "hash_now": "6ef421d1d5a7bc2b36c64e73ad242ce78c09716352833b5973927dda1080aa81",
      "hash_copy": "2d3d170a7db3f65279c76e1ee3937f073f6fce077dfc378df1b304a40244ddca",
      "source": "repository"
     },
     {
      "path": "materials/sio2-thermal-oxide.yaml",
      "hash_frozen": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
-     "hash_now": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+     "hash_now": "91da736c27b7ab892fe2208a3836d0237f28dbfea818b405040ed83734e0ebef",
      "hash_copy": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
      "source": "repository"
     }
@@ -826,7 +880,7 @@
    "paper": "boes2019",
    "attempt": "attempt-2",
    "kind": "setup",
-   "state": "open",
+   "state": "compared",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T16:26:06-08:00",
@@ -853,9 +907,9 @@
     {
      "path": "sims/nitride-loaded-ln-leakage.yaml",
      "hash_frozen": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
-     "hash_now": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
+     "hash_now": "3c77ca3c6bcbed8d66d86b816510df288fda4ee185724b27aec38740adfd7b8e",
      "hash_copy": "72b1f0fcb605b635222cdb3d210e869516f11b1f60d550b6a074d0d13c29b442",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/boes2019/attempt-2/inputs/nitride-loaded-ln-leakage.yaml"
     },
     {
      "path": "DevLog/research/paper-pool/runs/boes2019/hook.ts",
@@ -887,7 +941,11 @@
     }
    ],
    "results": {
-    "freeze.json": "4b51ca4c73e3f76dfcff93dd9d051dd1dac0f339ab80c8074223db4fec82c39a"
+    "freeze.json": "4b51ca4c73e3f76dfcff93dd9d051dd1dac0f339ab80c8074223db4fec82c39a",
+    "run.json": "7406a23f1c2874f24c6b881bde36cf84d9737acd53c4c4fbdc9b088143438ccc",
+    "converge.json": "656fa6eb1b75282f6f4d3df886169b3cf85fe86eecb31fdab7b831225667bafb",
+    "vary.json": "a2157cb90de81d59af0672c68a800b0a43f4f5762cf608e2e43cd3786cacce0c",
+    "comparison.json": "8ef483612a4a06e5f73cc35600407fa1e3b67f304b159461257e78925d2916e5"
    }
   },
   {
@@ -1459,7 +1517,7 @@
    "paper": "guha2013",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "solved",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:20:10-08:00",
@@ -1486,9 +1544,9 @@
     {
      "path": "sims/silicon-strip-titania-coating.yaml",
      "hash_frozen": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
-     "hash_now": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
+     "hash_now": "d70f88b719deb9819ee21d39f81dc40bd47cff42995acfdf2fe73b91467e5677",
      "hash_copy": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/guha2013/attempt-1/inputs/silicon-strip-titania-coating.yaml"
     }
    ],
    "results": {
@@ -1505,7 +1563,7 @@
    "paper": "guha2013",
    "attempt": "attempt-2",
    "kind": "setup",
-   "state": "open",
+   "state": "frozen only",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:40:26-08:00",
@@ -1532,7 +1590,7 @@
     {
      "path": "sims/silicon-strip-titania-coating.yaml",
      "hash_frozen": "8a928caaf847824a7dd1247006f5f363d4341acab70ff09fe2ca32f258792a6a",
-     "hash_now": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
+     "hash_now": "d70f88b719deb9819ee21d39f81dc40bd47cff42995acfdf2fe73b91467e5677",
      "hash_copy": "8a928caaf847824a7dd1247006f5f363d4341acab70ff09fe2ca32f258792a6a",
      "source": "copy in DevLog/research/paper-pool/runs/guha2013/attempt-2/inputs/silicon-strip-titania-coating.yaml"
     }
@@ -1549,7 +1607,7 @@
    "paper": "guha2013",
    "attempt": "attempt-3",
    "kind": "setup",
-   "state": "open",
+   "state": "solved",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:53:55-08:00",
@@ -1576,9 +1634,9 @@
     {
      "path": "sims/silicon-strip-titania-coating.yaml",
      "hash_frozen": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
-     "hash_now": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
+     "hash_now": "d70f88b719deb9819ee21d39f81dc40bd47cff42995acfdf2fe73b91467e5677",
      "hash_copy": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/guha2013/attempt-3/inputs/silicon-strip-titania-coating.yaml"
     }
    ],
    "results": {
@@ -1595,7 +1653,7 @@
    "paper": "guha2013",
    "attempt": "attempt-4",
    "kind": "setup",
-   "state": "open",
+   "state": "compared",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T16:14:55-08:00",
@@ -1622,16 +1680,17 @@
     {
      "path": "sims/silicon-strip-titania-coating.yaml",
      "hash_frozen": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
-     "hash_now": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
+     "hash_now": "d70f88b719deb9819ee21d39f81dc40bd47cff42995acfdf2fe73b91467e5677",
      "hash_copy": "d2d6137958157465ad0549f2170c0bc7ee693e63d696e0dea735eaf661af3140",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/guha2013/attempt-4/inputs/silicon-strip-titania-coating.yaml"
     }
    ],
    "results": {
     "freeze.json": "d23f3dc1332e2a76d22bd900b41e558f254c78dc2f314d7065fe57257532c723",
     "run.json": "38f69435ac53738448286235e9f6e976e17815ee12099500dd463d9239f94735",
     "converge.json": "20390c5332e882fbc2316cc6a49bc956bc33b571cc56296149fc412902e1c24f",
-    "vary.json": "9e5a189b57edfcfb38ce55ac88ac9346ee8c7eda913c02caf6b47672324796b4"
+    "vary.json": "9e5a189b57edfcfb38ce55ac88ac9346ee8c7eda913c02caf6b47672324796b4",
+    "comparison.json": "331b8e145ea7404e2661e93dc267dad64532bac68c98395b7fffb07afc7a4e80"
    }
   },
   {
@@ -1858,7 +1917,7 @@
    "paper": "im2020",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "solved",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:22:48-08:00",
@@ -1871,8 +1930,69 @@
     {
      "path": "DevLog/research/paper-pool/runs/im2020/setup.yaml",
      "hash_frozen": "5586e5cc162ab62b674eff7b3d3c0784e43591b34d0cc029bc211c939e864db9",
-     "hash_now": "5586e5cc162ab62b674eff7b3d3c0784e43591b34d0cc029bc211c939e864db9",
+     "hash_now": "42fd7b0948e0cacae62e88fdb4d958ea4075fb5ee9cd2f736638e70d5e59d035",
      "hash_copy": "5586e5cc162ab62b674eff7b3d3c0784e43591b34d0cc029bc211c939e864db9",
+     "source": "copy in DevLog/research/paper-pool/runs/im2020/attempt-1/inputs/setup.yaml"
+    },
+    {
+     "path": "DevLog/research/paper-pool/runs/blind/im2020-sin-grating-antenna.yaml",
+     "hash_frozen": "bdf452028fa979000703ba9d34923f1996c5b404b6cee75ae84c702a2f6574c8",
+     "hash_now": "bdf452028fa979000703ba9d34923f1996c5b404b6cee75ae84c702a2f6574c8",
+     "hash_copy": "bdf452028fa979000703ba9d34923f1996c5b404b6cee75ae84c702a2f6574c8",
+     "source": "repository"
+    },
+    {
+     "path": "sims/nitride-grating-antenna.yaml",
+     "hash_frozen": "3f305b459dd98910b55e6aab206c086b0bb2514d07ce492039b438098c01a861",
+     "hash_now": "4a3486da5e84be0b8b63dcdcab9bc4ce05f4754108fbc5f893a7590caf8eaa68",
+     "hash_copy": "3f305b459dd98910b55e6aab206c086b0bb2514d07ce492039b438098c01a861",
+     "source": "copy in DevLog/research/paper-pool/runs/im2020/attempt-1/inputs/nitride-grating-antenna.yaml"
+    },
+    {
+     "path": "DevLog/research/paper-pool/runs/im2020/hook.ts",
+     "hash_frozen": "980a2791fdc4be9ba5c21e1625ef1dc74cabdae275049d25d02ff44749033888",
+     "hash_now": "980a2791fdc4be9ba5c21e1625ef1dc74cabdae275049d25d02ff44749033888",
+     "hash_copy": "980a2791fdc4be9ba5c21e1625ef1dc74cabdae275049d25d02ff44749033888",
+     "source": "repository"
+    },
+    {
+     "path": "DevLog/research/paper-pool/runs/shared-gratings/scan.ts",
+     "hash_frozen": "e027af0d67bc62d8aa8fba2ae11afe07c7562ebba8ea269c506869d4af0bb67f",
+     "hash_now": "e027af0d67bc62d8aa8fba2ae11afe07c7562ebba8ea269c506869d4af0bb67f",
+     "hash_copy": "e027af0d67bc62d8aa8fba2ae11afe07c7562ebba8ea269c506869d4af0bb67f",
+     "source": "repository"
+    }
+   ],
+   "results": {
+    "freeze.json": "ecddbe72a586a35d84c7d25a21c53516debd7780bea97a13fe265a9be9f8a1c1",
+    "run.json": "b176020ec415ecd387580504c74e852328ef513aebc10b1cdeb92c2a1d68792c",
+    "converge.json": "b7c70b5d3a3dcbdb96a636bafa672a34d19c5b674a9e14d0a153d748b17ba767",
+    "vary.json": "ec9dbe8f3760b76ee4b90bb3fdefd30acfe555837ae733b9c0ef086c755d6f97"
+   }
+  },
+  {
+   "id": "im2020/attempt-2",
+   "papers": [
+    "im2020"
+   ],
+   "paper": "im2020",
+   "attempt": "attempt-2",
+   "kind": "setup",
+   "state": "compared",
+   "blind": true,
+   "blind_note": "key opened after the run or not yet",
+   "frozen_at": "2026-12-26T17:26:44-08:00",
+   "engine": {
+    "source": "1c852cb7eab9",
+    "basis": "recorded by the run"
+   },
+   "folder": "papers/im2020/attempt-2",
+   "files": [
+    {
+     "path": "DevLog/research/paper-pool/runs/im2020/setup.yaml",
+     "hash_frozen": "42fd7b0948e0cacae62e88fdb4d958ea4075fb5ee9cd2f736638e70d5e59d035",
+     "hash_now": "42fd7b0948e0cacae62e88fdb4d958ea4075fb5ee9cd2f736638e70d5e59d035",
+     "hash_copy": "42fd7b0948e0cacae62e88fdb4d958ea4075fb5ee9cd2f736638e70d5e59d035",
      "source": "repository"
     },
     {
@@ -1905,7 +2025,11 @@
     }
    ],
    "results": {
-    "freeze.json": "ecddbe72a586a35d84c7d25a21c53516debd7780bea97a13fe265a9be9f8a1c1"
+    "freeze.json": "8ed51b5d14b383b12a49472082b081a85f229ee12f94c450a68f6c23438d93b0",
+    "run.json": "8ca9cb861f825b1b4c96c3a787a09b849b55f51f2597435aa499eaa8d8eaf77e",
+    "converge.json": "b8f84033515905446d741ab103c413806a411231129831b52689d44dc50f89db",
+    "vary.json": "842889477936bd3aa468bfc6df3a676f36803af1d48e84efd30a2648034fc564",
+    "comparison.json": "32c0af418efc567ce1ae48cc5818014b04b3c4ed8b8713d4c63a9835c8bbfe47"
    }
   },
   {
@@ -2048,7 +2172,7 @@
     {
      "path": "sims/polymer-heater-frequency.yaml",
      "hash_frozen": "d67cdc87dce07d942b83a02fd9fb050423a2fb2a3fc76316b70c3bee8b1aaf27",
-     "hash_now": "f07b7b69e57ad67ac6c554ecd462dfab03cca7827ef8f612f730b86ce3ad41b6",
+     "hash_now": null,
      "hash_copy": "d67cdc87dce07d942b83a02fd9fb050423a2fb2a3fc76316b70c3bee8b1aaf27",
      "source": "copy in DevLog/research/paper-pool/runs/kim2020/attempt-1/inputs/polymer-heater-frequency.yaml"
     },
@@ -3378,7 +3502,7 @@
    "paper": "romerogarcia2011",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "compared",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T16:15:05-08:00",
@@ -3405,9 +3529,9 @@
     {
      "path": "sims/cylinder-array-channel-pocket.yaml",
      "hash_frozen": "6120c125a1c33ad184087087d0132b36dc9af5e5526e32445732e4d4a7175817",
-     "hash_now": "6120c125a1c33ad184087087d0132b36dc9af5e5526e32445732e4d4a7175817",
+     "hash_now": "a3f557152c9f167318eccc17d37db112daa8ef1a109c61ad76c6ad3ee72d15f0",
      "hash_copy": "6120c125a1c33ad184087087d0132b36dc9af5e5526e32445732e4d4a7175817",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/romerogarcia2011/attempt-1/inputs/cylinder-array-channel-pocket.yaml"
     },
     {
      "path": "DevLog/research/paper-pool/runs/romerogarcia2011/hook.ts",
@@ -3425,7 +3549,11 @@
     }
    ],
    "results": {
-    "freeze.json": "9ab76c3d9ec1a76e534b0e0cdf3fe1177374ff31044632bb9237caba88df018d"
+    "freeze.json": "9ab76c3d9ec1a76e534b0e0cdf3fe1177374ff31044632bb9237caba88df018d",
+    "run.json": "a91a36cf15912f2a36119febeaa0fb5a2c3fb48a5d54f2d489818590119051ce",
+    "converge.json": "e1aa846ace06dde0a98c8a33393a5568dda215a37a687293a07d8a803fa30508",
+    "vary.json": "d2fba7d559058b42fbb8c03da0cb5fbe5d88444c6fc0b85d65afea584c250a95",
+    "comparison.json": "7529e00bccd7a8a286cde9b602b5ba479488e195661238aec41dd30d5d2fa1c5"
    }
   },
   {
@@ -3579,7 +3707,7 @@
    "paper": "sacher2014",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "compared",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:22:48-08:00",
@@ -3629,7 +3757,8 @@
     "freeze.json": "281dded588e261dfca7409d941d88c7b8ddd4540b906895c3d54972fe701ffad",
     "run.json": "741ceb355b26d8d4be463704df2d1acbbc7b8b62e28a5de4ea4a8311fabc6998",
     "converge.json": "02f4522ac64865ba031f10578872bf254ed978988cf69b0871cc20f61f4815ca",
-    "vary.json": "7acefb5f95945ca7f90157c56fd78c97eabace693424631eee9c965ef586a386"
+    "vary.json": "7acefb5f95945ca7f90157c56fd78c97eabace693424631eee9c965ef586a386",
+    "comparison.json": "539dd640c349b03ae001e7904f71c5025b9de297337cf8619d48339c34462c1e"
    }
   },
   {
@@ -3640,7 +3769,7 @@
    "paper": "sanchezdehesa2010",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "compared",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T16:09:02-08:00",
@@ -3667,9 +3796,9 @@
     {
      "path": "sims/sound-barrier-cylinder-rows.yaml",
      "hash_frozen": "5fb0d58a0ca49925f11b1b7d2c850436af8c3b79c1415dddb9108c318fc1bce3",
-     "hash_now": "5fb0d58a0ca49925f11b1b7d2c850436af8c3b79c1415dddb9108c318fc1bce3",
+     "hash_now": "33a5580e206547f1498e5b573061e6c46ad402c05ebee96786d23280b20b112d",
      "hash_copy": "5fb0d58a0ca49925f11b1b7d2c850436af8c3b79c1415dddb9108c318fc1bce3",
-     "source": "repository"
+     "source": "copy in DevLog/research/paper-pool/runs/sanchezdehesa2010/attempt-1/inputs/sound-barrier-cylinder-rows.yaml"
     },
     {
      "path": "DevLog/research/paper-pool/runs/sanchezdehesa2010/hook.ts",
@@ -3689,7 +3818,9 @@
    "results": {
     "freeze.json": "b99368c50db04c1b658c53f3c563c93bf662a6226f7101e91b57b8233895f768",
     "run.json": "c110518409acdd18c884c692fea2032c91f770d5e0ccd044461b4fca2ee1c17d",
-    "converge.json": "8cd80882832cdfd51145465f7b82d4c6c18502113c7ca99d8d8119eab9a8971c"
+    "converge.json": "8cd80882832cdfd51145465f7b82d4c6c18502113c7ca99d8d8119eab9a8971c",
+    "vary.json": "2e1469bbb5aad181ea855f241460abf1a8cc88696e3879b3b038264f4be9d159",
+    "comparison.json": "145baa604cb2ebcdd89b2a1a51e4d2f9b8e7c02ff51887b55cc079c6b79638f1"
    }
   },
   {
@@ -3734,9 +3865,9 @@
     {
      "path": "sims/graphene-heater-ring-mode.yaml",
      "hash_frozen": "a247cea01ba76f9b33bcd4e46c174aeaa49a3b7d164aae835c81beab2716d011",
-     "hash_now": "fa0c75da283b405d141d0cc71263085e35651acd15d5765f0ec109f8f02a0544",
+     "hash_now": "637fbe8f769681f9e11cfb10ac9e15ef85c377b131d4832ff2ba74bac9e7dd8f",
      "hash_copy": "a247cea01ba76f9b33bcd4e46c174aeaa49a3b7d164aae835c81beab2716d011",
-     "source": "earlier working copy, <scratch>/materials-tab/tree/sims/graphene-heater-ring-mode.yaml"
+     "source": "earlier working copy, <scratch>/tree/sims/graphene-heater-ring-mode.yaml"
     },
     {
      "path": "DevLog/research/paper-pool/runs/schall2016/heater-follows-rib.yaml",
@@ -3762,14 +3893,14 @@
     {
      "path": "materials/silicon.yaml",
      "hash_frozen": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
-     "hash_now": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
+     "hash_now": "e3e413d5210a71296fd29d8b65e5885dbef8600c9cc0a1dd7830e8eadd5ed36d",
      "hash_copy": "9e7ff1bb72e72d28223b456439eccd7d89bdadbcbcf9257ad59ca11fefadba53",
      "source": "repository"
     },
     {
      "path": "materials/sio2-thermal-oxide.yaml",
      "hash_frozen": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
-     "hash_now": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
+     "hash_now": "91da736c27b7ab892fe2208a3836d0237f28dbfea818b405040ed83734e0ebef",
      "hash_copy": "dbfaf316ff551fa668f09a6339413f69444539185cbbe81b519dbc8e2e2ba976",
      "source": "repository"
     }
@@ -5220,7 +5351,7 @@
    "paper": "xu2021",
    "attempt": "attempt-1",
    "kind": "setup",
-   "state": "open",
+   "state": "compared",
    "blind": true,
    "blind_note": "key opened after the run or not yet",
    "frozen_at": "2026-12-26T15:22:48-08:00",
@@ -5270,7 +5401,8 @@
     "freeze.json": "fcae966aa5a9274a504b1b12cc7ed6cd82ff6d6dd08070c6fab38afadd5d9ae7",
     "run.json": "fefa60cea072c5a30c24ffafa849fa1aa91ad581139077ec0dfb298f9c2a136f",
     "converge.json": "28574130b893d3f3cf5cef1fd88bbb597b9b81806663ba4ab63ec0efa62af71c",
-    "vary.json": "b899640de936843b97a5ccb830e4ea1b95b2d3e2b686c994c370b3cbba51e2bb"
+    "vary.json": "b899640de936843b97a5ccb830e4ea1b95b2d3e2b686c994c370b3cbba51e2bb",
+    "comparison.json": "a49a164ef0b1f2aed429f987028c712601c49ab1bedb9dd7ca3741545d8ff987"
    }
   },
   {
@@ -5536,5 +5668,196 @@
    "hash_frozen": "2b7a8822d89f91122e9d74a3585e6b3dba99e1c8da9b70ce2d45b298195d5f1b",
    "consequence": "an earlier version of a file whose final version is kept; its results were replaced and are not published"
   }
- ]
+ ],
+ "accepted": {
+  "godbole2026/script": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 7.970585133970517e-7,
+    "where": "first-result.json: engine.rows[3].edge_mid_um",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "first-result.json": "53e9d978632208ed21bfe949bcf3c64ea813ecc45711bf173c869fbbc56d082d"
+   }
+  },
+  "guo1990/script": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit. The large changes are in ungraded values of the high disc modes 26 to 30: one mode drops below the excitation threshold, so the list is one entry (six values) shorter and later entries move up by one. Graded frequencies move by at most 2.1e-6.",
+   "from_frozen": {
+    "max_rel": null,
+    "where": "first-result.json: disc.excited[27].Qm2",
+    "verdicts": [],
+    "notes": [
+     "first-result.json: 6 stored entries are missing, first disc.excited[30].n"
+    ]
+   },
+   "files": {
+    "first-result.json": "0b6a597bdf566025b93994aba0675dbfdc4ced46fbaf2a2af4f91421daada013",
+    "grade-comparison.json": "7d7bcbdc469e3040b6fb5bb0242032e74817cc88bcee0956354eeb5bc935d335"
+   }
+  },
+  "liu2020/attempt-2": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 3.6983753015683595e-7,
+    "where": "f1",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "68f1cc103e5be4d1f8d18ddcc5b64a143534980a9d545100a945de3cd4e7df5c"
+   }
+  },
+  "loi2018/setup-3d-attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:55-08:00",
+   "reason": "Extruded layers with a fixed number of slices are refined with the mesh level like every other length since 2026-12-26, so values at other mesh levels move. The new tetrahedra rule adds at most 3.4e-9. Shown: with both edits taken back the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 0.000175319944582522,
+    "where": "bare_3d at mesh level 2",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "7092f70f5db934a5b1bc2832f0cce97534de1f84c1c526947651f1e2270f3143"
+   }
+  },
+  "malik2014/attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 4.820565915008937e-12,
+    "where": "mid_700",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "f37173396c980f57011c11d8c1d576e031e342ca6bf3d2fc93fe56bd5fe96d3b"
+   }
+  },
+  "moldover1988/script": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:55-08:00",
+   "reason": "The engine refuses a side check that leaves the displacement along the axis undetermined, since 2026-12-26. Its five values are missing; the other numbers of the script are the same bits.",
+   "from_frozen": {
+    "max_rel": null,
+    "where": null,
+    "verdicts": [],
+    "notes": [
+     "results.json: 5 stored entries are missing, first full_section.in"
+    ]
+   },
+   "files": {
+    "results.json": "9878c9f9aa61c2458792cd471249b75b410d61a9ad699649fe92866ea75577e6",
+    "grade-comparison.csv": "cd991908720abefefba4b1fc23063409611869aa18b17ac69a2456b2bfd20dcd"
+   }
+  },
+  "phinney2009/attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:55-08:00",
+   "reason": "Extruded layers with a fixed number of slices are refined with the mesh level like every other length since 2026-12-26, so values at other mesh levels move. The new tetrahedra rule adds at most 3.4e-9. Shown: with both edits taken back the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 0.03362760729836652,
+    "where": "position at mesh level 2",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "f8a0f50b7672eeb7bbb5574eefafee4977e77c84b072ca072d5d39e4ed938e06"
+   }
+  },
+  "ryu2012/attempt-2": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:55-08:00",
+   "reason": "Extruded layers with a fixed number of slices are refined with the mesh level like every other length since 2026-12-26, so values at other mesh levels move. The new tetrahedra rule adds at most 3.4e-9. Shown: with both edits taken back the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 0.0018659374860566088,
+    "where": "span_1 at mesh level 2",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "78cb14f221ab5b71bb8e8cc8f771b0a5a8101c07b9605edae4a78fbf1bf0c273"
+   }
+  },
+  "spinner1958/attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 2.33617413862235e-10,
+    "where": "t1_9p908",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "d975669b2591f5bc346503266e3be701e7b1da518c89b29693b49502994b3997"
+   }
+  },
+  "steel-bars/script": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit. The large changes are the twist shares of two nearly equal modes of one bar, which mix differently; every frequency stays within 1e-7.",
+   "from_frozen": {
+    "max_rel": 4.502968524006967,
+    "where": "results.json: cases.twist A11.convergence[1].info[0].twist",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "results.json": "f8ed0bf90542ec50f143e2b2118f91ffec8eec33fb50ccfbf3c1014ba9d523ca",
+    "grade-comparison.csv": "995a665e4cdffcee6f6bb565669cf0f648ffe09b48beeb3910c807a9eed08e62"
+   }
+  },
+  "wei2023/attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 3.065134323301258e-12,
+    "where": "gap2 with k_si = 150[W/(m*K)]",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "eb2726f458e88e7e8ad6b5eff06fc1c11740374c9aabbcb1e520dda90ff4397a"
+   }
+  },
+  "wei2023/setup-maps-attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 1.842425241537046e-11,
+    "where": "m1_c21",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "93e9b4ce3c1c492a77aaac86d5fdbe16bdea2fe53aed97d56efdb862f594ca00"
+   }
+  },
+  "wood1989/attempt-1": {
+   "engine": "2110abd9f0e2",
+   "on": "2026-12-27T01:09:54-08:00",
+   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit.",
+   "from_frozen": {
+    "max_rel": 3.2394795689857466e-10,
+    "where": "ex_brass_0p277",
+    "verdicts": [],
+    "notes": []
+   },
+   "files": {
+    "result.json": "b88e6eb845bbe324cd97ed30b9c5d062ea5124fcb7b57469cc6866fb072b7a8a"
+   }
+  }
+ }
 }

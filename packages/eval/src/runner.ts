@@ -26,6 +26,8 @@ export interface CaseResult {
   levelRuns?: Array<{ level: number; timing?: 'cold'; dof: number; meshHash: string; wall_ms: number; prepare_ms?: number; run_ms?: number; spec?: string; informative?: boolean }>;
   gate_wall_cold_ms?: number;
   informative_wall_cold_ms?: number;
+  /** largest resident memory of the process while this case ran, MB (all threads, the runtime itself included) */
+  peak_mb?: number;
 }
 
 export interface RunOptions extends ObserveOptions {
@@ -155,9 +157,23 @@ export async function runCase(lc: LoadedCase, source: Source, opts: RunOptions =
   return res;
 }
 
+/** Peak memory of this process from now on. The operating system keeps one peak for the whole process, so it is exact when
+ *  it rises meanwhile; else (a later, smaller case) the largest of samples 50 ms apart. Null in a browser. */
+export function watchMemory(): { stop: () => number | null } {
+  if (typeof process === 'undefined' || !process.resourceUsage) return { stop: () => null };
+  const total = (): number => process.resourceUsage().maxRSS / 1024, before = total();
+  let seen = process.memoryUsage.rss() / 2 ** 20;
+  const t = setInterval(() => { seen = Math.max(seen, process.memoryUsage.rss() / 2 ** 20); }, 50);
+  t.unref();
+  return { stop: () => { clearInterval(t); const after = total(); return Math.round(after > before ? after : Math.max(seen, process.memoryUsage.rss() / 2 ** 20)); } };
+}
+
 export async function runCases(cases: LoadedCase[], source: Source, opts: RunOptions = {}): Promise<CaseResult[]> {
   const out: CaseResult[] = [];
-  for (const lc of cases) out.push(await runCase(lc, source, opts));
+  for (const lc of cases) {
+    const m = watchMemory(), r = await runCase(lc, source, opts), peak = m.stop();
+    out.push(r.run && peak !== null ? { ...r, peak_mb: peak } : r);
+  }
   return out;
 }
 

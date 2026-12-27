@@ -12,7 +12,7 @@ import { richardson } from '../metrics.ts';
 import { isoWithOffset, logsDir, repoCommit, timestampStamp } from '../node-io.ts';
 import { beside, frozenAttempt, freeze, inputFiles, changedFiles, keyLeaks, keyOpenings, keyFormProblems, latestAttempt, openKey, readJson, writeJson, type Attempt, type CheckFile, type KnownResult } from './attempt.ts';
 import { compareTargets, keyProblems, simpleProblems, within } from './compare.ts';
-import { combine, engineVersion, solve, solveTargets, type Batch, type Runner, type SolveFile } from './jobs.ts';
+import { armsOf, combine, engineVersion, joinArms, solve, solveTargets, type Batch, type Runner, type SolveFile } from './jobs.ts';
 import { buildModel, evalNumber, loadEngine, loadHook, numericPoints, scopeOf } from './model.ts';
 import { resultPath, stageFacts, toMarkdown, toRecord, type ComparisonFile, type ConvergeFile, type RunFile, type VaryFile } from './report.ts';
 import { changes, versionOf, keyRefProblems, levelInUse, loadSetup, SetupError, type KeyRef, type Loaded, type SolveSpec, type Target } from './setup.ts';
@@ -58,13 +58,14 @@ export async function step(setupPath: string, name: string | undefined, o: RunOp
         try {
           const b = buildModel(engine, { dir: l.dir, model: x.model ?? s.model, params, set: { ...s.set, ...x.set }, ...(study ? { study } : {}), ...versionOf(s) }, hook, { ids: [what], params, change: null, level });
           if (t?.simple !== undefined) evalNumber(t.simple, scopeOf(b.spec), t.unit);
-          if (t) numericPoints(t.extract, scopeOf(b.spec));   // a wrong name or unit in a point shows here, not after the solve
+          if (t) numericPoints(t.extract.kind === 'join' ? t.extract.of : t.extract, scopeOf(b.spec));   // a wrong name or unit in a point shows here, not after the solve
           return b;
         } catch (e) { problems.push(`${what}: ${(e as Error).message}`); return null; }
       };
-      for (const t of s.targets) { if (t.extract.kind !== 'combine' || t.simple !== undefined) build(`target '${t.id}'`, t.curve ? { ...t, params: { ...t.params, [t.curve.param]: t.curve.values[0]! } } : t, t); }
-      for (const c of s.vary ? changes(s.vary) : []) for (const id of s.vary!.targets) { const t = s.targets.find((x) => x.id === id)!; if (t.extract.kind !== 'combine') build(`change '${c.id}'`, { ...t, ...(c.model ? { model: c.model } : {}), params: { ...t.params, ...c.params }, set: { ...t.set, ...c.set } }); }
+      for (const t of s.targets) { if (t.extract.kind !== 'combine' || t.simple !== undefined) for (const [arm, own] of armsOf(t)) build(`target '${t.id}'${arm === null ? '' : `, arm '${arm}'`}`, { ...t, params: { ...t.params, ...(t.curve ? { [t.curve.param]: t.curve.values[0]! } : {}), ...own.params }, set: { ...t.set, ...own.set } }, t); }
+      for (const c of s.vary ? changes(s.vary) : []) for (const id of s.vary!.targets) { const t = s.targets.find((x) => x.id === id)!; if (t.extract.kind !== 'combine') for (const [, own] of armsOf(t)) build(`change '${c.id}'`, { ...t, ...(c.model ? { model: c.model } : {}), params: { ...t.params, ...c.params, ...own.params }, set: { ...t.set, ...c.set, ...own.set } }); }
       const trial = Object.fromEntries(s.targets.map((t, i) => [t.id, { value: 1 + 0.1 * i }]));   // units of combinations
+      for (const t of s.targets) if (t.extract.kind === 'join') try { joinArms(t, Object.fromEntries(armsOf(t).map(([n], i) => [n!, { value: 1 + 0.1 * i }]))); } catch (e) { problems.push(`target ${(e as Error).message}`); }
       for (const t of s.targets) if (t.extract.kind === 'combine') try { await combine(t, s.targets, trial); } catch (e) { problems.push(`target ${(e as Error).message}`); }
       const form = s.targets.some((t) => t.key) ? keyFormProblems(l, (k) => keyProblems(l, k)) : [];
       problems.push(...(form ?? []));

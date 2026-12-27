@@ -2,12 +2,13 @@
 // Regression set of finished paper reproductions: comparison rules, scheduling, altered inputs. Nothing is solved here.
 
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { diffFlat, flatten, relDiff, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
-import { loadManifest, regress, schedule, type Report } from '../src/regress/run.ts';
+import { accept } from '../src/regress/accept.ts';
+import { diffFlat, flatten, readResult, relDiff, shaFile, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
+import { dailyChoice, loadManifest, regress, schedule, type Report } from '../src/regress/run.ts';
 import { altered } from '../src/regress/snapshot.ts';
 
 test('relative difference: scale of small values, missing and infinite values', () => {
@@ -44,7 +45,7 @@ test('snapshot: complete; an altered input is refused; a run never writes into a
   assert.deepEqual(altered(SNAPSHOT, m), []);
   const e = m.entries.filter((x) => x.kind === 'setup' && x.state === 'compared').sort((a, b) => a.files.length - b.files.length)[0]!;
   // a small snapshot of one paper without engines and materials, one input changed by one line
-  const dir = mkdtempSync(join(tmpdir(), 'amp-regress-')), small: Manifest = { ...m, engines: {}, materials: {}, entries: [e] };
+  const dir = mkdtempSync(join(tmpdir(), 'amp-regress-')), small: Manifest = { ...m, engines: {}, materials: {}, accepted: {}, entries: [e] };
   cpSync(join(SNAPSHOT, e.folder), join(dir, e.folder), { recursive: true }); writeFileSync(join(dir, 'manifest.json'), JSON.stringify(small));
   assert.deepEqual(altered(dir, small), []);
   const f = join(dir, e.folder, 'files', e.files[0]!.path); writeFileSync(f, readFileSync(f, 'utf8') + '\n');
@@ -52,4 +53,45 @@ test('snapshot: complete; an altered input is refused; a run never writes into a
   const { reports } = await regress({ level: 'stage', snapshot: dir, out: join(dir, 'out') });
   assert.equal(reports[0]!.status, 'input altered'); assert.equal(reports[0]!.compared, 0);
   await assert.rejects(regress({ level: 'stage', snapshot: dir, out: join(dir, 'out') }), /exists/);
+});
+
+test('csv results: a new column changes nothing, an empty last column stays', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'amp-regress-')); t.after(() => { rmSync(dir, { recursive: true, force: true }); });
+  const f = (n: string, t: string): string => { writeFileSync(join(dir, n), t); return join(dir, n); };
+  const old = flatten(readResult(f('a.csv', 'case,neff,ms\nx,2.4,10\n'))), now = flatten(readResult(f('b.csv', 'case,neff,te,ms\nx,2.4,0.98,12\n')));
+  assert.deepEqual([diffFlat(now, old).absent, diffFlat(now, old).max], [[], 0]);
+  assert.deepEqual(readResult(f('c.csv', 'a,note\n1,\n')), [{ a: '1', note: '' }]);
+});
+
+test('daily choice: quick, every physics type it names, never over the time', (t) => {
+  if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
+  const list = loadManifest().entries.filter((e) => e.state === 'compared'), c = dailyChoice(SNAPSHOT, list, 120);
+  assert.ok(c.list.length >= 5 && c.list.length < 20, String(c.list.length));
+  for (const x of ['heat', 'elastic', 'em-modes', 'electrostatics', 'magnetostatics']) assert.ok(c.covered.includes(x), `${x} in ${c.covered.join(', ')}`);
+  assert.ok(dailyChoice(SNAPSHOT, list, 10).list.length < c.list.length);
+});
+
+test('a moved number is reported; accepted with a reason it becomes the reference, and the distance from the frozen one stays visible', async (t) => {
+  if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
+  const m = loadManifest(), e = structuredClone(m.entries.find((x) => x.id === 'thibodeau1938/attempt-1')!), dir = mkdtempSync(join(tmpdir(), 'amp-regress-'));
+  cpSync(join(SNAPSHOT, e.folder), join(dir, e.folder), { recursive: true }); cpSync(join(SNAPSHOT, 'materials'), join(dir, 'materials'), { recursive: true });
+  // the stored run with one value 1e-4 away from what the engine gives
+  const f = join(dir, e.folder, 'frozen/run.json'), run = JSON.parse(readFileSync(f, 'utf8')) as { values: Record<string, { value: number }> }, id = Object.keys(run.values)[0]!;
+  run.values[id]!.value *= 1 + 1e-4; writeFileSync(f, JSON.stringify(run)); e.results['run.json'] = shaFile(f)!;
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ ...m, engines: {}, entries: [e], accepted: {} }));
+  const go = async (out: string, o: object = {}): Promise<Report> => (await regress({ level: 'stage', snapshot: dir, out: join(dir, out), ...o })).reports[0]!;
+  const one = await go('one');
+  assert.equal(one.status, 'moved'); assert.equal(one.where, id); assert.ok(Math.abs(one.max_rel! - 1e-4) < 2e-6, String(one.max_rel)); assert.equal(one.reference!.kind, 'frozen');
+  const from = join(dir, 'one/report.json');
+  assert.throws(() => accept({ from, ids: [e.id], reason: 'ok', snapshot: dir }), /reason in words/);
+  assert.throws(() => accept({ from, ids: ['nope'], reason: 'a long enough reason', snapshot: dir }), /not in that report/);
+  accept({ from, ids: [e.id], reason: 'test: the stored number was changed on purpose', snapshot: dir });
+  const now = loadManifest(dir);
+  assert.deepEqual(altered(dir, now).filter((x) => /accepted|papers/.test(x)), []); assert.equal(shaFile(f), e.results['run.json'], 'the frozen file stays');
+  const two = await go('two');
+  assert.equal(two.status, 'same'); assert.equal(two.max_rel, 0); assert.equal(two.reference!.kind, 'accepted'); assert.equal(two.from_frozen!.where, id); assert.ok(two.from_frozen!.max_rel! > 9e-5);
+  // a finished run is not solved again when it is continued
+  const again = await regress({ level: 'stage', snapshot: dir, out: join(dir, 'two'), resume: true });
+  assert.ok(again.seconds < 1 && again.reports.length === 1 && again.reports[0]!.status === 'same');
+  await assert.rejects(regress({ level: 'moved', snapshot: dir, out: join(dir, 'two'), resume: true }), /cannot continue/);
 });

@@ -1,0 +1,127 @@
+{
+ "saved": "2026-12-27T08:34:20.617Z",
+ "setup_sha256": "257cffd244f92a8088f16c119bf17ccdb928cc6b74888ce0c5877ce4e5304ec9",
+ "assumptions_sha256": "759e4d667178aac34304d76286bd740452b61850f176ac30ae0ca0e585fd4a4f",
+ "runtime_s": 119.44835766700001,
+ "engine": {
+  "h_mm": 5,
+  "z_factor": 1,
+  "dof": 73554,
+  "rows": [
+   {
+    "n": 1,
+    "range_um": 116.99820296016213,
+    "corner_um": 116.99820296016213,
+    "edge_mid_um": 58.4973611314232,
+    "finished_stack_range_um": 116.99820296016213,
+    "part_abf_um": 116.99820296016212,
+    "part_cu_um": 0
+   },
+   {
+    "n": 2,
+    "range_um": 308.8879713937843,
+    "corner_um": 308.8879713937843,
+    "edge_mid_um": 154.44163626849462,
+    "finished_stack_range_um": 307.0186340128242,
+    "part_abf_um": 225.66586251825154,
+    "part_cu_um": 81.35277149457264
+   },
+   {
+    "n": 3,
+    "range_um": 488.614874806733,
+    "corner_um": 488.614874806733,
+    "edge_mid_um": 244.3073158140686,
+    "finished_stack_range_um": 483.1088128365016,
+    "part_abf_um": 326.277802381664,
+    "part_cu_um": 156.83101045483764
+   },
+   {
+    "n": 4,
+    "range_um": 656.6025439036366,
+    "corner_um": 656.6025439036366,
+    "edge_mid_um": 328.30640600937363,
+    "finished_stack_range_um": 645.8029643470398,
+    "part_abf_um": 419.1485518054526,
+    "part_cu_um": 226.6544125415872
+   },
+   {
+    "n": 5,
+    "range_um": 813.3247014132636,
+    "corner_um": 813.3247014132636,
+    "edge_mid_um": 406.6749509157731,
+    "finished_stack_range_um": 795.6879548759025,
+    "part_abf_um": 504.6224001556449,
+    "part_cu_um": 291.06555472025747
+   }
+  ]
+ },
+ "closed_form": [
+  {
+   "n": 1,
+   "plate_um": 116.99087075260898,
+   "stoney_um": 116.60876604480374,
+   "plane_strain_section_um": 71.40403068519501,
+   "plate_large_deflection_um": 116.9143232964938
+  },
+  {
+   "n": 2,
+   "plate_um": 308.8791845656771,
+   "stoney_um": 317.29319587623405,
+   "plane_strain_section_um": 189.04753164328824,
+   "plate_large_deflection_um": 307.52721021231525
+  },
+  {
+   "n": 3,
+   "plate_um": 488.6205463172689,
+   "stoney_um": 517.9776257076645,
+   "plane_strain_section_um": 299.86760597220126,
+   "plate_large_deflection_um": 483.52305619415927
+  },
+  {
+   "n": 4,
+   "plate_um": 656.6401256851884,
+   "stoney_um": 718.6620555390948,
+   "plane_strain_section_um": 404.0169088417223,
+   "plate_large_deflection_um": 644.9121238039321
+  },
+  {
+   "n": 5,
+   "plate_um": 813.4080932273375,
+   "stoney_um": 919.346485370525,
+   "plane_strain_section_um": 501.6864717079817,
+   "plate_large_deflection_um": 792.3260101507803
+  }
+ ],
+ "notes": [
+  "mesh: layer stack 'plate' (2 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd1': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (3 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c1': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "mesh: layer stack 'plate' (4 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd2': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 1.1 GB (estimate made before the solve) for the direct solver with 34429 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "memory: about 1.3 GB (estimate made before the solve) for the direct solver with 34429 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "mesh: layer stack 'plate' (5 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c2': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 1.6 GB (estimate made before the solve) for the direct solver with 40689 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "memory: about 1.7 GB (estimate made before the solve) for the direct solver with 40689 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "mesh: layer stack 'plate' (6 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd3': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 2.0 GB (estimate made before the solve) for the direct solver with 46949 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "mesh: layer stack 'plate' (7 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c3': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 2.4 GB (estimate made before the solve) for the direct solver with 53209 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "memory: about 2.6 GB (estimate made before the solve) for the direct solver with 53209 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "mesh: layer stack 'plate' (8 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd4': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 2.9 GB (estimate made before the solve) for the direct solver with 59469 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "memory: about 3.0 GB (estimate made before the solve) for the direct solver with 59469 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "mesh: layer stack 'plate' (9 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'c4': min dihedral angle 0.09 deg (below 5 deg) in a cell 4.99 mm wide and 7 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 3.6 GB (estimate made before the solve) for the direct solver with 65729 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "mesh: layer stack 'plate' (10 layers), tet10 from prisms split by the minimum-index rule (P2 lift of the 2D tri6 mesh)",
+  "mesh warning: flat tetrahedra in layer 'd5': min dihedral angle 0.19 deg (below 5 deg) in a cell 4.99 mm wide and 15 um high; the cell is much wider than tall (a thin layer under coarse in-plane cells). Remedy: mesh.refine on this layer's sketch domains (dom:quarter) with h comparable to the z cell height, or a smaller mesh.size.hmax; the 2D mesh is shared by all layers, so thick layers over the refined area need more z cells (nz or dz) to stay well shaped",
+  "memory: about 3.8 GB (estimate made before the solve) for the direct solver with 71989 unknowns. solver: amg-pcg in the study settings usually needs less",
+  "memory: about 3.9 GB (estimate made before the solve) for the direct solver with 71989 unknowns. solver: amg-pcg in the study settings usually needs less"
+ ]
+}

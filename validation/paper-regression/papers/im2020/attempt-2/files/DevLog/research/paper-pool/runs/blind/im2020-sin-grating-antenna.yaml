@@ -1,0 +1,216 @@
+id: im2020-sin-grating-antenna
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/si-grating-coupler-2d.yaml
+paper:
+  citation: C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned
+    beam steering, Opt. Express 28(3), 3270 (2020)
+  doi: 10.1364/OE.383304
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 1-10 (text); page images p.3273-3277
+physics:
+- electromagnetic waves (frequency domain)
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1530-1630 nm, two layer stacks)
+geometry:
+- name: grating period
+  value: 1.0
+  unit: um
+  kind: measured
+  locator: Fig. 3(b) FIB section, p.3274; design in Fig. 2(a)
+- name: etch depth
+  value: 87
+  unit: nm
+  kind: measured
+  locator: Fig. 3(b) inset, p.3274 (design 90 nm, Fig. 2(a))
+- name: SiN thickness, device A / B
+  value:
+  - 630
+  - 610
+  unit: nm
+  kind: measured
+  locator: Section 3, p.3273 (design 600 nm)
+- name: buried oxide thickness, device A / B
+  value:
+  - 5.3
+  - 15.0
+  unit: um
+  kind: measured
+  locator: Section 3, p.3273 (design 5.0 / 14.5 um)
+- name: upper oxide thickness
+  value: 2.5
+  unit: um
+  kind: measured
+  locator: Fig. 3(b), p.3274
+- name: grating length
+  value: 500
+  unit: um
+  kind: designed
+  locator: Fig. 2(a), p.3273
+- name: antenna pitch across channels
+  value: 4.0
+  unit: um
+  kind: measured
+  locator: Fig. 3(c), p.3274
+- name: antenna waveguide width
+  value: 2.0
+  unit: um
+  kind: figure_read
+  locator: Fig. 3(c), p.3274, scaled by the marked 4.0 um pitch; reading error about 0.15 um; the text gives no width
+- name: number of antenna channels
+  value: 32
+  unit: '1'
+  kind: designed
+  locator: p.3271
+- name: unetched fraction of the period
+  value: 0.5
+  unit: '1'
+  kind: figure_read
+  locator: drawing Fig. 2(a), p.3273; reading error about 0.05; not stated for the device
+- name: etch side
+  value: grooves in the top face of the SiN core, filled by the upper oxide; core has full thickness before and after the grating
+  unit: N/A
+  kind: designed
+  locator: Fig. 2(a), p.3273
+- name: upper oxide surface
+  value: flat in the paper model; the section image shows a raised ridge above each guide
+  unit: N/A
+  kind: figure_read
+  locator: Fig. 2(a), p.3273; Fig. 3(c), p.3274
+materials:
+- part: guiding layer
+  material: LPCVD SiN
+  properties_given:
+    n: 1.97 for SiN (p.3272). For the 2D model the authors replace it by 1.94, which they call the effective index of the slab waveguide (p.3272; Fig. 7, p.3276).
+      No dispersion given
+    propagation_loss: about 1.5 dB/cm for straight guides at 1550 nm (Appendix, p.3278)
+  properties_needed:
+  - n(wavelength)
+  in_repo: true
+- part: buried and upper oxide
+  material: SiO2
+  properties_given:
+    n: 1.44 for both layers (p.3272; Fig. 7, p.3276); no dispersion given
+    process: upper oxide by plasma-enhanced deposition, p.3273
+  properties_needed: []
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+boundary_conditions:
+- where: left end of the guiding layer
+  type: port, fundamental TE slab mode
+  value: 1
+  unit: W/m
+  source: paper
+  locator: Fig. 2(a) and Section 4 (TE), p.3273, p.3276
+- where: air above and silicon below
+  type: PML
+  value: null
+  unit: null
+  source: assumed
+  locator: open half-spaces in Fig. 7
+- where: far end of the grating
+  type: port or PML
+  value: null
+  unit: null
+  source: assumed
+  locator: not described
+fitted_by_authors:
+- smooth curve through the measured efficiency points (Fig. 6)
+targets:
+- quantity: emission angle at 1550 nm
+  definition: main-lobe angle from the chip normal in air, obtained from the sideways displacement of the beam spot on a camera at 8, 10 and 12 cm distance
+  unit: deg
+  basis: measured
+  conditions: device A (assumed; the text and Fig. 4(c) do not name the device)
+  locator: p.3275; Fig. 4(c), p.3274
+  compute_at: 1550 nm
+  graded: true
+  limit: 1.0 deg
+- quantity: steering range
+  definition: main-lobe angle at 1530 nm minus angle at 1630 nm, beam position recorded at 13 cm distance
+  unit: deg
+  basis: measured
+  conditions: both devices
+  locator: p.3275; Fig. 5
+  compute_at:
+  - 1530
+  - 1630
+  graded: true
+  limit: 1.0 deg
+- quantity: efficiency peak-to-dip wavelength distance
+  definition: wavelength distance between adjacent maximum and minimum of a smooth curve through the main-lobe power; power is measured from input fibre to main lobe,
+    so it includes fibre coupling, mode converter and splitters
+  unit: nm
+  basis: measured
+  conditions: one point every 10 nm, 11 points per device
+  locator: Fig. 6, p.3276
+  compute_at:
+    device_A: scan 1530 to 1630 nm
+    device_B: scan 1530 to 1630 nm
+  graded: true
+  limit: 7 nm for each device
+- quantity: wavelength of the efficiency maximum (device A)
+  definition: maximum inside the scanned band after the authors removed converter, splitter and propagation losses from the smooth curve; report every maximum the
+    model gives in the band
+  unit: nm
+  basis: derived
+  conditions: device A
+  locator: p.3277; Fig. 8(a)
+  compute_at: scan 1530 to 1630 nm
+  graded: true
+  limit: 20 nm
+missing:
+- input: duty cycle
+  assumption: 0.5 as drawn in Fig. 2(a)
+  range: 0.4 to 0.6
+- input: antenna waveguide width
+  assumption: 2.0 um read from Fig. 3(c); the authors' 2D model uses a slab with index 1.94 instead
+  range: 1.85 to 2.15 um (reading error)
+- input: absolute input coupling loss
+  assumption: compare shape only
+  range: N/A
+- input: chip tilt in the angle measurement
+  assumption: none
+  range: not stated
+- input: dispersion of SiN and oxide
+  assumption: library dispersion shifted to 1.97 and 1.44 at 1550 nm
+  range: with and without dispersion; the main run uses 1.94 for the 2D core
+convention: 'Angle theta from the chip normal in air; the paper uses n_o sin(theta) = n_eff - wavelength/period, n_o = 1 for air (p.3272). Authors'' own model: 2D
+  finite-difference time-domain, upward emitted power, layers of Fig. 2(a). Wavelength 1530 to 1630 nm in 10 nm steps in the measurement (p.3275).'
+main_run:
+- 2D section along the grating, electric field along the grooves; silicon half-space, buried oxide of the device, core of the device thickness, grooves 87 nm deep in
+  its top face, 2.5 um upper oxide that also fills the grooves, flat top, air above
+- core index 1.94 and oxide 1.44 at 1550 nm, library dispersion shifted to these values, silicon from the library, no loss; duty cycle 0.5; period 1.0 um; at least 60
+  periods (preparer)
+- launch the fundamental TE mode of the core; angle = peak of the far field of the upward light in air; steering range from the angles at 1530 and 1630 nm
+- scan 1480 to 1680 nm in 10 nm steps, then 2 nm steps around each extreme of the upward power; divide by the launched power (second reader)
+- 'extremes: use those inside 1530 to 1630 nm; if a maximum or a minimum is missing there, add the nearest one outside. Peak-to-dip distance = mean over all adjacent
+  pairs of this set. Wavelength of the maximum = the highest maximum of this set (second reader)'
+identification: Fundamental TE mode of the core at the port; the main lobe is the strongest order into the air.
+report_only:
+- every maximum and minimum of the upward power in the scan, both devices
+- result with core index 1.97 and with each duty cycle of the range
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, first round; limits and main run of the record added in the third round; second reading 2026-12-26 against the page images; items marked (second
+  reader) were fixed there, before any run
+second_reader:
+- '2026-12-26: antenna waveguide width read from Fig. 3(c); the file had it as unknown'
+- '2026-12-26: index 1.97 is the SiN value and 1.94 the authors'' 2D substitute; both now located on p.3272'
+- '2026-12-26: etch side, groove filling, channel count, upper oxide surface added'
+- '2026-12-26: propagation loss from the Appendix added'
+- '2026-12-26: angle equation, authors'' 2D time-domain model and scan step added'
+- '2026-12-26: angle, steering and efficiency measurement definitions added'
+- '2026-12-26: target locators reduced to page or figure'

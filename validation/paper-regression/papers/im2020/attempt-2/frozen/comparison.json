@@ -1,0 +1,219 @@
+{
+ "compared_at": "2026-12-26T18:24:45-08:00",
+ "key": {
+  "attempt": 2,
+  "opened_at": "2026-12-26T18:24:44-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/im2020-sin-grating-antenna.key.yaml",
+  "sha256": "82b88106a6ccf87ce20d5f50a55ee2fdb467cb402071145bf62c71cb66cb0941"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "angle_A",
+   "label": "Beam angle at 1550 nm, device A",
+   "unit": "deg",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": 12.5,
+   "reference_kind": "measured",
+   "reference_uncertainty": "not stated; beam FWHM 0.2 deg along this axis",
+   "uncertainty": null,
+   "simulated": 12.909855502799319,
+   "interpolated": false,
+   "error_pct": 3.2788440223945514,
+   "limit": {
+    "abs": 1
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 13.077689563551285,
+   "simple_error_pct": 4.621516508410281,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "steer_A",
+   "label": "Steering from 1630 to 1530 nm, device A",
+   "unit": "deg",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": 7.4,
+   "reference_kind": "measured",
+   "reference_uncertainty": "about +/-0.2 deg (figure_read scale of Fig. 5)",
+   "uncertainty": null,
+   "simulated": 6.674313253254782,
+   "interpolated": false,
+   "error_pct": -9.806577658719164,
+   "limit": {
+    "abs": 1
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6.550991832801469,
+   "simple_error_pct": -11.473083340520688,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "steer_B",
+   "label": "Steering from 1630 to 1530 nm, device B",
+   "unit": "deg",
+   "params": {
+    "t_sin": 610,
+    "t_box": 15
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": 7.4,
+   "reference_kind": "measured",
+   "reference_uncertainty": "about +/-0.2 deg (figure_read scale of Fig. 5)",
+   "uncertainty": null,
+   "simulated": 6.578746862810518,
+   "interpolated": false,
+   "error_pct": -11.098015367425438,
+   "limit": {
+    "abs": 1
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 6.556812255165278,
+   "simple_error_pct": -11.394428984253002,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "dip_A",
+   "label": "Distance from maximum to minimum, device A",
+   "unit": "nm",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": 65,
+   "reference_kind": "measured",
+   "reference_uncertainty": "samples every 10 nm, so about +/-5 nm",
+   "uncertainty": null,
+   "simulated": 84.01324820169498,
+   "interpolated": false,
+   "error_pct": 29.251151079530736,
+   "limit": {
+    "abs": 7
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 84,
+   "simple_error_pct": 29.23076923076923,
+   "simple_pass": false,
+   "note": null
+  },
+  {
+   "id": "dip_B",
+   "label": "Distance from maximum to minimum, device B",
+   "unit": "nm",
+   "params": {
+    "t_sin": 610,
+    "t_box": 15
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": 28,
+   "reference_kind": "measured",
+   "reference_uncertainty": "samples every 10 nm, so about +/-5 nm",
+   "uncertainty": null,
+   "simulated": 32.48698956194505,
+   "interpolated": false,
+   "error_pct": 16.024962721232328,
+   "limit": {
+    "abs": 7
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 33,
+   "simple_error_pct": 17.857142857142858,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "max_A",
+   "label": "Wavelength of the highest maximum, device A",
+   "unit": "nm",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": 1535,
+   "reference_kind": "computed",
+   "reference_uncertainty": "about +/-5 nm",
+   "uncertainty": null,
+   "simulated": 1491.2435229665862,
+   "interpolated": false,
+   "error_pct": -2.850584823023702,
+   "limit": {
+    "abs": 20
+   },
+   "gated": true,
+   "status": "fail",
+   "simple": 1515,
+   "simple_error_pct": -1.3029315960912051,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "balance_A",
+   "label": "Light out of a closed box over light in at 1550 nm, device A",
+   "unit": "1",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.002244165336032,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  },
+  {
+   "id": "balance_B",
+   "label": "Light out of a closed box over light in at 1550 nm, device B",
+   "unit": "1",
+   "params": {
+    "t_sin": 610,
+    "t_box": 15
+   },
+   "study": "s",
+   "model": "sims/nitride-grating-antenna.yaml",
+   "reference": null,
+   "reference_kind": "measured",
+   "reference_uncertainty": null,
+   "uncertainty": null,
+   "simulated": 1.0052831700733726,
+   "interpolated": false,
+   "error_pct": null,
+   "limit": null,
+   "gated": false,
+   "status": "info",
+   "simple": null,
+   "simple_error_pct": null,
+   "simple_pass": null,
+   "note": null
+  }
+ ]
+}
