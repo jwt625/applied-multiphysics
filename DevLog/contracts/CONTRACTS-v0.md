@@ -170,7 +170,7 @@ Authority: `packages/spec/src/results.ts` (zod schema built into the spec schema
 
 ```yaml
 results:
-  datasets:    [ {id, type: solution | cutpoint | cutline | edge | cutplane | revolve | mirror | join, data (join: a, b), ...} ]
+  datasets:    [ {id, type: solution | cutpoint | cutline | edge | cutplane | revolve | mirror | array | join, data (join: a, b), ...} ]
   evaluations: [ {id, data?, steps?, items: [ {id, type: point | global | integral | average | max | min | measure, ...} ]} ]
   tables:      [ {id, from: <evaluation group>, orient?: rows | columns} ]
   plots:       [ {id, type: plot1d | plot2d | plot3d, data?, steps?, items: [...]} ]
@@ -192,10 +192,11 @@ Datasets (shape = dimension of the data / number of coordinates):
 | edge | solution or join of solutions (entities) | line | `select`: `bnd` curves in 2D, `edg` in 3D |
 | cutplane | 3D domain-like | surface in 3D | `point` (3), `normal` (3, dimensionless), `offsets?` (m) |
 | revolve | axisymmetric domain-like | volume in 3D | `start?` (rad, absent = 0), `sweep` (0 < sweep <= 2 pi), `layers` |
-| mirror | dim >= 2 | as the source, no entities | `planes: [{point?, normal}]` (1-3), `parity?: {<physics>.<field>[.<comp>]: [+-1 per plane]}` |
+| mirror | dim >= 2 | as the source, no entities | `planes: [{point?, normal}]` (1-3), `parity?: {<physics>[.<field>[.<comp>]]: [+-1 per plane]}` (a whole physics: its magnitudes stay even) |
+| array | domain-like, not itself an array | as the source, no entities | `copies` (one count per direction), `offsets?` (absent = the periodic pairs), `phase?` |
 | join | two datasets of one shape | as `a` | `a`, `b`, `op: difference` |
 
-"Domain-like" = dimension equal to the number of coordinates (solution, revolve, mirror / join of those). Dataset chains are acyclic.
+"Domain-like" = dimension equal to the number of coordinates (solution, and array, revolve, mirror / join of those). A chain is evaluated by mapping its points to the solved mesh (DevLog-087); a dataset on a `join` has no values yet. Dataset chains are acyclic.
 
 Items and the datasets they accept:
 
@@ -482,3 +483,4 @@ results: {plots: [ {type: plot2d | plot3d, ..., view: <view>} ]}
 - 2026-12-27 14:05 PST, copies and animation (DevLog/lanes/2026-12-27-array-and-animate.md): C10: dataset type `array` (`data` = a solution dataset, `copies` = one count per periodic direction, optional `offsets` = one translation per direction, default those of the periodic pairs; optional `phase`: `floquet` (default: the wave vector the solution was computed with), `off`, or a stated wave vector in 1/m). The copy n carries u(x + n d) = u(x) exp(-j k.d n) before any magnitude is taken; a real field with a phase other than zero is refused. Display only: the graphics view draws it, evaluations use the solved cell. C8, animation: with e^(+j omega t) an instant is Re(u e^(j phi)) of each component, and |u| or von Mises is formed from the components of that instant. Names a driven solid stores for this, after those of static elasticity: `sxx syy szz sxy` (2D), `sxx syy szz syz sxz sxy` (3D), `srr sphi szz srz` (r, z), each as `<name>_re` and `<name>_im`, one component, same space and step; when all of them are present and `mises` is not, the view offers `mises`. No driven physics stores them yet. Results, meshes and saved values are unchanged.
 - 2026-12-27 14:01 PST, ports driven together and plane-wave directions (DevLog/lanes/2026-12-27-splitter-and-microsphere.md): C3, C5: emw-2d / acoustics frequency studies: several ports may have `excite: true`, each with `power` and the new setting `phase` (factor exp(j phase); refused before); scalars `P_out_<i>` (reported modes, all driven ports together) and `P_rest` = P_in - sum of P_out (radiated, absorbed, other modes), only without other sources. `plane-wave` takes `direction` or `directions` (list; `steps.kind` 'param', unit deg; scalars `<name>_<s>`, `direction_<s>`; `perFrequency[s].direction`), one factorisation for all. `scattering` takes `center` (outgoing cylindrical waves). Existing results unchanged.
 - 2026-12-27 14:38 PST, corrections to the entry of 2026-12-27 14:01 (DevLog/lanes/2026-12-27-splitter-and-microsphere.md): C5: `P_out_<i>` counts the reported guided modes only; on a port line with absorbing layers other waves stay in the S-parameters, get a note and count in `P_rest`. A driven port whose line has absorbing layers and no guided wave throws. C2 (readiness and run): refused are `power` on a port that is not driven, a `center` of `scattering` on or outside its boundary, two media behind a plane wave, and another medium at an absorbing or open boundary under a plane wave.
+- 2026-12-27 15:15 PST, datasets that chain (DevLog-087): C10: `array` reads any domain-like dataset without copies; `cutline`, `cutplane`, `cutpoint`, `mirror` and `revolve` read arrays, mirrored and revolved bodies; plots, evaluations and tables on them have values. Integrals run over all copies (complex quantities with their phases) and over the volume of a revolved body. `mirror.parity` may name a whole physics. Drawn on such datasets: `surface`, `volume`, `contour`, `deformation`; other plot items are refused with a sentence. No solver, mesh or stored value changes.

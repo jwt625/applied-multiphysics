@@ -40,12 +40,44 @@ together (periodic faces with an array, axial symmetry with a revolution).
 - Shortcut "Mirror to the full body" only for conditions that mean a symmetry plane (`roller`, `pmc`) and cover the whole flat
   side of the body, not for every wall with a zero flux: many outer borders are such walls without being planes of symmetry.
 
+- Geometry and mesh views, view links and the Play pages keep the copies as a view option: a shared link must not edit the model.
+  In the results view of the workbench the same control makes or edits the array dataset.
+- "Mirror to the full body" also takes antisymmetric planes of a solid: held along the plane, free across it, the only physics.
+  They get parity -1, so an eighth of a bar gives the whole bent bar.
+- The older `mirror` display setting of some library models stays; for those the shortcut is not offered.
+- The menu of a dataset also offers a plot group, so that a chain ends in a picture without a detour.
+
 ## Tasks
 
-- [ ] spec: shapes, chains, refusals, parity of a whole physics
-- [ ] post: spaces, mapped fields and gradients, lines, planes, integrals, max/min
-- [ ] tests against closed forms: plane wave through 5 cells, revolved field on a plane, integral of a revolved body, mirrored half
-- [ ] web adapter: values, tables, line plots, picture of a cut plane or mirrored body
-- [ ] tree: add dataset on a dataset, pickers, hover details, shortcuts
-- [ ] graphics view (after the branch of the viewer is merged)
-- [ ] three library models; contract C10; checks; local server
+- [x] spec: shapes, chains, refusals, parity of a whole physics
+- [x] post: spaces, mapped fields and gradients, lines, planes, integrals, max/min
+- [x] tests against closed forms: plane wave through 5 cells, revolved field on a plane, integral of a revolved body, mirrored half
+- [x] web adapter: values, tables, line plots, picture of a cut plane or mirrored body
+- [x] tree: add dataset on a dataset, pickers, hover details, shortcuts
+- [x] graphics view (after the branch of the viewer is merged)
+- [x] three library models; contract C10; checks; local server
+- [ ] Wentao looks at it; merge
+
+## Library models that show it
+
+- `anti-reflection-glass-wedges`: cut line through five wedge cells (Ez, real part and magnitude).
+- `egg-in-changing-water`: the whole egg, and a cut plane 6 mm beside its axis.
+- `beam-with-blocks-bands`: sideways movement along five periods, now and a quarter period later.
+
+## Open
+
+- Several curves, also from different datasets, in one polar plot: needs a polar plot group (today the only polar picture is the
+  far field inset). Left out, more than a small change.
+- Animation over a swept parameter for a complex field: works since 0.2.4 ("Sweep of theta" in the glass wedge model, looked at
+  again at 0, 30 and 60 degrees with five cells); nothing added.
+- Complex far field as a quantity (only the scattering width is one today).
+- A rainbow colour map.
+- On derived datasets: arrows, streamlines, lines, markers, points, slices and isosurfaces are refused; no probe by a click on a
+  3D body, no selection or hiding of parts, no saved camera.
+- Faces of curved 3D elements are drawn as 4 flat triangles each; values at the corners are exact, between them linear.
+- Values on a `join` and on anything built on one.
+
+## Cost, measured
+
+- Pictures (time shown in the graphics corner, per frame): 0.2 to 7.6 ms.
+- Work on the branch: 14:30 to about 15:20 PST by one agent. Tokens: N/A (not visible to the agent).
