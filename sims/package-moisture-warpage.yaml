@@ -73,17 +73,6 @@ results:
     - {id: tbl_uptake, from: ev_uptake}
     - {id: tbl_bending, from: ev_bending}
   plots:
-    - id: water_map
-      type: plot2d
-      data: sol_soak
-      steps: [4]
-      items: [{id: C_surf, type: surface, expr: mo.C, unit: kg/m^3}]
-    - id: uptake
-      type: plot1d
-      items: [{id: uptake_curve, type: tablegraph, table: tbl_uptake}]
-    - id: bending_curve
-      type: plot1d
-      items: [{id: warpage_curve, type: tablegraph, table: tbl_bending}]
     - id: stress_map
       type: plot2d
       data: sol_soak
@@ -91,6 +80,17 @@ results:
       items:
         - {id: mises_surf, type: surface, expr: solid.mises, unit: MPa}
         - {id: bend_def, type: deformation, expr: solid.u, scale: auto}
+    - id: water_map
+      type: plot2d
+      data: sol_soak
+      steps: last
+      items: [{id: C_surf, type: surface, expr: mo.C, unit: kg/m^3}]
+    - id: uptake
+      type: plot1d
+      items: [{id: uptake_curve, type: tablegraph, table: tbl_uptake}]
+    - id: bending_curve
+      type: plot1d
+      items: [{id: warpage_curve, type: tablegraph, table: tbl_bending}]
 provenance:
   values:
     params.W: {basis: user, date: 2026-12-26, note: "example value"}

@@ -3,7 +3,7 @@
 	// Slider plus exact field with unit for one spec param (s.6: every parameter has both). Slider steps go through the op
 	// log as one coalesced gesture (onpreview per step, ondragend on release); the exact field commits one op.
 	import type { ParamView } from '../state/params';
-	import { fmt } from '../gfx/ticks';
+	import { fmt, fmtBox, fmtExact } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
 	import Slider from './Slider.svelte';
 	import TextCommit from './TextCommit.svelte';
@@ -13,6 +13,9 @@
 	const shown = $derived(live ?? p.value);
 	const step = $derived(p.span ? (p.span[1] - p.span[0]) / 200 : 1);
 	const tip = $derived(`${p.name}${p.description ? `: ${p.description}` : ''}\n${resolved}${p.span ? `\nslider ${fmt(p.span[0])} to ${fmt(p.span[1])} ${unitLabel(p.unit)}${p.spanFromSpec ? ' (range of the model)' : ' (half to twice the model value; the model gives no range)'}` : ''}`);
+	/** the box shows a short form of a long number; editing starts from the value itself */
+	const box = $derived(p.value === null ? '' : fmtBox(p.value));
+	const boxTip = $derived(p.value !== null && box !== String(p.value) ? `${tip}\nvalue ${p.value} ${unitLabel(p.unit)}`.trimEnd() : tip);
 </script>
 
 <div class="ps">
@@ -25,7 +28,7 @@
 		<span class="dim expr mono" data-tip={tip}>{p.expr ?? ''}</span>
 	{/if}
 	{#if p.value !== null}
-		<TextCommit mono width="68px" value={live !== null ? fmt(live, 4) : String(p.value)} {tip} oncommit={(s) => { const v = Number(s); if (Number.isFinite(v)) oncommit(v); }} />
+		<TextCommit mono width="68px" value={live !== null ? fmt(live, 4) : fmtExact(p.value)} show={live !== null ? fmt(live, 4) : box} tip={boxTip} oncommit={(s) => { const v = Number(s); if (Number.isFinite(v)) oncommit(v); }} />
 	{:else}
 		<span></span>
 	{/if}

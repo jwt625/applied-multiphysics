@@ -3,8 +3,10 @@
 // slider or handle writes. Expected spans and SI conversions worked out by hand (lane T1, DevLog-038).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyString } from '@amp/spec';
+import { readdirSync, readFileSync } from 'node:fs';
+import { classifyString, parseYaml } from '@amp/spec';
 import { paramViews, paramValue, paramPatchSI } from '../src/lib/state/params.ts';
+import { fmtBox, fmtExact } from '../src/lib/gfx/ticks.ts';
 
 const PARAMS = {
 	n: 4,
@@ -78,4 +80,28 @@ test('paramPatchSI: affine units (degC) subtract the offset', () => {
 	const c = classifyString(p[0]!.value as string);
 	assert.equal(c.kind, 'literal');
 	if (c.kind === 'literal') { assert.equal(c.unit, 'degC'); assert.ok(Math.abs(c.value - 26.85) < 1e-9); }
+});
+
+test('numbers in the parameter boxes: exact where they fit, never cut', () => {
+	const cases: Array<[number, string]> = [[1e17, '1e17'], [1e16, '1e16'], [2.5e19, '2.5e19'], [0.15, '0.15'], [193.5, '193.5'], [100000, '1e5'], [123456, '123456'], [0, '0'], [-2, '-2'],
+		[0.0000356, '3.56e-5'], [0.00000155, '1.55e-6'], [299792458, '2.9979e8'], [3.477723756, '3.477724'], [-0.46630766, '-0.46631'], [2943.1524, '2943.152'], [1152043.498788998, '1152043'], [0.000008161870601597343, '8.162e-6']];
+	for (const [v, t] of cases) assert.equal(fmtBox(v), t, String(v));
+	for (const [v] of cases) assert.equal(Number(fmtExact(v)), v);
+});
+
+test('no parameter of a shipped model is cut in its box (8 characters)', () => {
+	const dir = new URL('../../../sims/', import.meta.url);
+	let n = 0;
+	for (const f of readdirSync(dir).filter((x) => x.endsWith('.yaml'))) {
+		const sim = parseYaml(readFileSync(new URL(f, dir), 'utf8')).data as { params?: never };
+		for (const p of paramViews(sim.params, undefined)) {
+			if (p.value === null) continue;
+			n++;
+			const t = fmtBox(p.value);
+			assert.ok(t.length <= 8, `${f} ${p.name}: ${t}`);
+			assert.ok(Math.abs(Number(t) - p.value) <= 5e-3 * Math.abs(p.value), `${f} ${p.name}: ${t} for ${p.value}`);
+			assert.equal(Number(fmtExact(p.value)), p.value, `${f} ${p.name}`);
+		}
+	}
+	assert.ok(n > 1000);
 });

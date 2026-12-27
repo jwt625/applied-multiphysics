@@ -30,6 +30,22 @@ export function fmt(v: number, sig = 3): string {
 	return Number(v.toPrecision(sig)).toString();
 }
 
+const noPlus = (s: string) => s.replace('e+', 'e');
+
+/** The exact value of a number in the shorter of its two forms: 1e17 instead of 100000000000000000, 0.15 as it is. */
+export function fmtExact(v: number): string {
+	if (!Number.isFinite(v)) return String(v);
+	const a = Math.abs(v), plain = noPlus(String(v)), exp = noPlus(v.toExponential());
+	return (a >= 1e5 || (a > 0 && a < 1e-3)) && exp.length < plain.length ? exp : plain;
+}
+
+/** A number for a narrow box: the exact value where it fits in `max` characters, else rounded until it does (the box
+ *  then shows the exact value on hover). */
+export function fmtBox(v: number, max = 8): string {
+	const exact = fmtExact(v);
+	for (let t = exact, sig = max; ; t = fmtExact(Number(v.toPrecision(sig--)))) if (t.length <= max || sig < 1) return t;
+}
+
 export function fmtMs(ms: number): string {
 	return ms < 10 ? `${ms.toFixed(1)} ms` : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
 }
