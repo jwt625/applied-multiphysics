@@ -11,12 +11,13 @@ import { CATALOG_DRIVEN } from './catalog-driven';
 import { CATALOG_MODES } from './catalog-modes';
 import { CATALOG_PKG } from './catalog-pkg';
 import { CATALOG_MEASURED } from './catalog-measured';
+import { CATALOG_SEMI } from './catalog-semi';
 import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type ExampleType } from './example-types';
 import { HELPER_OF } from './helpers';
 import { meshTip } from './compared';
 import { countLabel, countTip, outcome, type MeasuredSummary } from '../measured/record';
 
-export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
+export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'semiconductor' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
 export type Dim = '2D' | 'axisym' | '3D';
 export type EvalClass = 'a' | 'b' | 'c';
 /** pass / fail / error / pending: gated targets of the case on this sims file; info: only non-gated targets ran; not-run: no harness run of this file (e.g. a showcase variant) */
@@ -73,6 +74,7 @@ export const CATEGORIES: ReadonlyArray<{ id: Category; label: string; tip: strin
 	{ id: 'heat', label: 'Heat transfer', tip: 'Conduction, convection, radiation; steady and transient' },
 	{ id: 'structural', label: 'Structural mechanics', tip: 'Linear elasticity, plane stress / strain, 3D' },
 	{ id: 'em-static', label: 'Electrostatics / magnetostatics', tip: 'Capacitance, inductance, static fields' },
+	{ id: 'semiconductor', label: 'Semiconductor devices', tip: 'Junctions and diodes: carrier densities, current, capacitance' },
 	{ id: 'rf', label: 'RF / microwave', tip: 'Cavities, waveguides, transmission lines' },
 	{ id: 'optics', label: 'Wave optics / photonics', tip: 'Waveguide modes, photonic band edges' },
 	{ id: 'acoustics', label: 'Acoustics', tip: 'Pressure acoustics eigenmodes' },
@@ -146,7 +148,7 @@ export const CATALOG_A: CatalogEntry[] = [
 /** Every catalog entry (class a + existing sims here, W4 class b / c in catalog-bc.ts, MX multiphysics in catalog-mp.ts); first entry per id wins. */
 export const CATALOG: CatalogEntry[] = (() => {
 	const seen = new Set<string>();
-	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_MEASURED].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).map((e) => ({ ...e, types: e.types ?? EXAMPLE_TYPES[e.id] ?? [] }));
+	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_MEASURED, ...CATALOG_SEMI].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).map((e) => ({ ...e, types: e.types ?? EXAMPLE_TYPES[e.id] ?? [] }));
 })();
 
 /**

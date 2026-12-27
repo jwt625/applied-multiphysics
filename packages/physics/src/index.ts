@@ -17,6 +17,7 @@ import { acousticsModule as ac0 } from './acoustics/index.ts';
 import { emwAxisymModule as emax0 } from './em-axisym/index.ts';
 import { currentsModule as cur0 } from './currents/index.ts';
 import { emw2dModule as emw2d0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
+import { semiconductorModule as semi0 } from './semi/index.ts';
 import { useModules } from './driver.ts';
 import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
 
@@ -32,6 +33,7 @@ const NEEDS: Record<string, ReadinessNeeds> = {
   'emw-axisym': { props: ['eps_r', 'mu_r'], eigen: true },
   acoustics: { props: ['c'], propsIfMulti: ['rho'], eigen: true },
   currents: { props: ['sigma'] },
+  semiconductor: { props: ['eps_r'] },
   'emw-2d': { props: [] },               // eps_r or n: checked by the module (DevLog-042)
 };
 
@@ -105,8 +107,9 @@ export const acousticsModule = wrap(ac0);
 export const emwAxisymModule = wrap(emax0);
 export const currentsModule = wrap(cur0);
 export const emw2dModule = wrap(emw2d0);
+export const semiconductorModule = wrap(semi0);
 
-export const modules: PhysicsModule[] = [heatModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule];
+export const modules: PhysicsModule[] = [heatModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule];
 export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
 useModules(registry);
 
@@ -129,5 +132,7 @@ export { solvePiezo, PIEZO_NORMALIZATION } from './coupled/piezo.ts';
 export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
 export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';
 export { solveWave2D, studyFrequencies, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D, C0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
+export { solveSemiconductor, type SemiSolution } from './semi/index.ts';
+export type { SemiProblem, SemiMobility } from './semi/device.ts';
 export { runStudy, studyReadiness, planStudy, type StudyPlan, type StudyGroup, type StudyOptions, type RunStudyOptions } from './driver.ts';
 export { COUPLINGS, COUPLING_REGISTRATIONS, couplingImpl, type CouplingImpl } from './couplings/index.ts';

@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""References of the semiconductor solver (DevLog-069), independent of its code.
+
+mos   closed form: capacitance of a metal-oxide-semiconductor capacitor in thermal equilibrium, from the first integral
+      of the Poisson-Boltzmann equation in the silicon with the oxide in series.
+devsim  copied from the sibling repository eo-modulator-atlas (GPL-3.0-or-later, same owner), file
+      validation/reference/summary-s8.json at 5ce99b3: DEVSIM runs, extrapolated over meshes. Only copied, not run here.
+
+Run from validation/:  uv run python semi/gen_references.py [path to the sibling's summary-s8.json]
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+Q, KB, EPS0 = 1.602176634e-19, 1.380649e-23, 8.8541878128e-12
+HERE = Path(__file__).parent
+
+
+def mos(na: float, ni: float, tox: float, er_s: float, er_ox: float, temp: float) -> dict:
+    vt = KB * temp / Q
+    p0 = na / 2 + math.hypot(na / 2, ni)
+    n0 = ni * ni / p0
+    es, cox = er_s * EPS0, er_ox * EPS0 / tox
+
+    def g(u: float) -> float:
+        return p0 * (math.expm1(-u) + u) + n0 * (math.expm1(u) - u)
+
+    rows = []
+    for u in (-9.0, -5.0, -1.0, 2.0, 10.0, 20.0, 30.0, 33.0, 36.0, 39.0):
+        field = math.copysign(math.sqrt(2 * Q * vt * g(u) / es), u)
+        cs = Q * (p0 * -math.expm1(-u) + n0 * math.expm1(u)) / field
+        rows.append({
+            "surface_potential_V": u * vt,
+            # gate potential minus the potential of the bulk
+            "V": u * vt + es * field / cox,
+            "C_F_m2": 1 / (1 / cox + 1 / cs),
+            "Qgate_C_m2": es * field,
+        })
+    return {"NA_m3": na, "ni_m3": ni, "tox_m": tox, "eps_si": er_s, "eps_ox": er_ox, "T_K": temp,
+            "bulk_potential_V": -vt * math.asinh(na / (2 * ni)), "status": "example values", "rows": rows}
+
+
+def main() -> None:
+    out = HERE / "references.json"
+    data = json.loads(out.read_text()) if out.exists() else {}
+    data["generator"] = "validation/semi/gen_references.py"
+    data["mos"] = mos(1e23, 1e16, 5e-9, 11.7, 3.9, 300.0)
+    if len(sys.argv) > 1:
+        s = json.loads(Path(sys.argv[1]).read_text())
+        data["devsim"] = {
+            "source": "eo-modulator-atlas validation/reference/summary-s8.json at 5ce99b3 (DEVSIM, mesh-extrapolated), date " + s["date"],
+            "junction": {"Vbi_V": s["K10"]["Vbi_V"], "rows": [[r["V_pn"], r["C_F_cm2"]["value"]] for r in s["K10"]["rows"]], "columns": ["V", "C F/cm^2"]},
+            "pin": {"rows": [[r["V_pn"], r["J_A_cm2"]["value"]] for r in s["K12"]["rows"]], "columns": ["V", "J A/cm^2"]},
+            "rib": {"rows": [[r["V_pn"], r["C_si_only_F_cm"]["value"], r["C_F_cm"]["value"]] for r in s["K11"]["rows"]], "columns": ["V", "C silicon only F/cm", "C with oxide F/cm"]},
+        }
+    out.write_text(json.dumps(data, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

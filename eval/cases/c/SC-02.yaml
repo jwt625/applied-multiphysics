@@ -44,6 +44,16 @@ references:
   provenance: {citation: 'DEVSIM 2.11.2 re-run of the diode_1d set-up in extended precision, three meshes, Richardson (this
       lane, validation/c/devsim_diode_tight.py)', locator: devsim_tests_macos_arm64@85e6e1f goldenresults/examples/diode/diode_1d.out
       (bias 0.1), accessed: null, generator: validation/c/gen_devsim.py, source_accessed: '2026-11-06'}
+  spec:
+    sim: sims/devsim-diode-1d.yaml
+    params: {Va: 0.1}
+    study: s
+  extract:
+    kind: expr
+    expr: I / H
+    terms:
+      I: {kind: scalar, name: I_anode}
+      H: {value: 2, unit: nm, source: sims/devsim-diode-1d.yaml params.H (strip height)}
 - quantity: J (contact current density) 0.2 V
   metric_id: J_0.2V
   value: 1.1409262260730073e-06
@@ -58,6 +68,16 @@ references:
   provenance: {citation: 'DEVSIM 2.11.2 re-run of the diode_1d set-up in extended precision, three meshes, Richardson (this
       lane, validation/c/devsim_diode_tight.py)', locator: devsim_tests_macos_arm64@85e6e1f goldenresults/examples/diode/diode_1d.out
       (bias 0.2), accessed: null, generator: validation/c/gen_devsim.py, source_accessed: '2026-11-06'}
+  spec:
+    sim: sims/devsim-diode-1d.yaml
+    params: {Va: 0.2}
+    study: s
+  extract:
+    kind: expr
+    expr: I / H
+    terms:
+      I: {kind: scalar, name: I_anode}
+      H: {value: 2, unit: nm, source: sims/devsim-diode-1d.yaml params.H (strip height)}
 - quantity: J (contact current density) 0.3 V
   metric_id: J_0.3V
   value: 1.5926642725545277e-05
@@ -72,6 +92,16 @@ references:
   provenance: {citation: 'DEVSIM 2.11.2 re-run of the diode_1d set-up in extended precision, three meshes, Richardson (this
       lane, validation/c/devsim_diode_tight.py)', locator: devsim_tests_macos_arm64@85e6e1f goldenresults/examples/diode/diode_1d.out
       (bias 0.3), accessed: null, generator: validation/c/gen_devsim.py, source_accessed: '2026-11-06'}
+  spec:
+    sim: sims/devsim-diode-1d.yaml
+    params: {Va: 0.3}
+    study: s
+  extract:
+    kind: expr
+    expr: I / H
+    terms:
+      I: {kind: scalar, name: I_anode}
+      H: {value: 2, unit: nm, source: sims/devsim-diode-1d.yaml params.H (strip height)}
 - quantity: J (contact current density) 0.4 V
   metric_id: J_0.4V
   value: 0.00044873765743527424
@@ -86,6 +116,16 @@ references:
   provenance: {citation: 'DEVSIM 2.11.2 re-run of the diode_1d set-up in extended precision, three meshes, Richardson (this
       lane, validation/c/devsim_diode_tight.py)', locator: devsim_tests_macos_arm64@85e6e1f goldenresults/examples/diode/diode_1d.out
       (bias 0.4), accessed: null, generator: validation/c/gen_devsim.py, source_accessed: '2026-11-06'}
+  spec:
+    sim: sims/devsim-diode-1d.yaml
+    params: {Va: 0.4}
+    study: s
+  extract:
+    kind: expr
+    expr: I / H
+    terms:
+      I: {kind: scalar, name: I_anode}
+      H: {value: 2, unit: nm, source: sims/devsim-diode-1d.yaml params.H (strip height)}
 - quantity: J (contact current density) 0.5 V
   metric_id: J_0.5V
   value: 0.01815474923638956
@@ -100,6 +140,16 @@ references:
   provenance: {citation: 'DEVSIM 2.11.2 re-run of the diode_1d set-up in extended precision, three meshes, Richardson (this
       lane, validation/c/devsim_diode_tight.py)', locator: devsim_tests_macos_arm64@85e6e1f goldenresults/examples/diode/diode_1d.out
       (bias 0.5), accessed: null, generator: validation/c/gen_devsim.py, source_accessed: '2026-11-06'}
+  spec:
+    sim: sims/devsim-diode-1d.yaml
+    params: {Va: 0.5}
+    study: s
+  extract:
+    kind: expr
+    expr: I / H
+    terms:
+      I: {kind: scalar, name: I_anode}
+      H: {value: 2, unit: nm, source: sims/devsim-diode-1d.yaml params.H (strip height)}
 reference_results: []
 convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25}
 speed:
@@ -113,7 +163,7 @@ rights:
   allowed: [cite_values, re_derive_setup, copy_with_attribution]
   forbidden: []
 hero: {suitable: false, why: 'verification case, not a demo'}
-spec: {status: pending, reason: 'no sims/ model yet; capability gaps per case: DevLog-022 s.3.5 (2026-11-06)', proposed: sims/devsim-diode-1d.yaml}
+spec: {sim: sims/devsim-diode-1d.yaml, study: s}
 missing: []
 assumptions: ['Units follow DEVSIM (cm based): J in A/cm^2 for the 1D device.', 'The DEVSIM golden (double precision, absolute_error
     1e10) has |J_top + J_bot|/|J_top| = 2.45e-2, 3.26e-2, 3.5e-3, 1.5e-4, 4e-6 at 0.1-0.5 V and is 4.0e-2, 4.0e-3, 3.0e-4,

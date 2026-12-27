@@ -29,6 +29,7 @@ export const PHYSICS: Readonly<Record<string, PhysicsInfo>> = {
 	elastic: { icon: 'elastic', short: 'Solid', full: 'Solid mechanics' },
 	currents: { icon: 'currents', short: 'Currents', full: 'Electric currents' },
 	electrostatics: { icon: 'electrostatics', short: 'Electrostatics', full: 'Electrostatics' },
+	semiconductor: { icon: 'semiconductor', short: 'Semiconductor', full: 'Semiconductor, drift and diffusion' },
 	magnetostatics: { icon: 'magnetostatics', short: 'Magnetics', full: 'Magnetostatics' },
 	acoustics: { icon: 'acoustics', short: 'Acoustics', full: 'Pressure acoustics' },
 	'em-modes': { icon: 'em-modes', short: 'EM modes', full: 'Waveguide modes' },
@@ -58,7 +59,7 @@ export const DIMENSIONS: Readonly<Record<'2D' | 'axisym' | '3D', { icon: IconNam
 
 /** Icon of each option of the example filters (library/filters.ts): category, dimension, example type, result */
 export const FILTER_ICONS: Readonly<Record<'physics' | 'dim' | 'type' | 'result', Readonly<Record<string, IconName>>>> = {
-	physics: { multiphysics: 'multiphysics', packaging: 'packaging', heat: 'heat', structural: 'elastic', 'em-static': 'electrostatics', rf: 'rf', optics: 'em-modes', acoustics: 'acoustics', 'fluids-rt': 'physics' },
+	physics: { multiphysics: 'multiphysics', packaging: 'packaging', heat: 'heat', structural: 'elastic', 'em-static': 'electrostatics', semiconductor: 'semiconductor', rf: 'rf', optics: 'em-modes', acoustics: 'acoustics', 'fluids-rt': 'physics' },
 	dim: { '2d': 'dim-2d', axisym: 'dim-axisym', '3d': 'dim-3d' },
 	type: { measured: 'measured', benchmark: 'benchmark', textbook: 'textbook', analytic: 'analytic', 'paper-sim': 'paper-sim', solver: 'solver', none: 'no-reference' },
 	result: { pass: 'passed', fail: 'missed', info: 'not-graded', pending: 'pending', error: 'run-error', 'not-run': 'not-compared' },
@@ -92,7 +93,7 @@ export const TREE_HEADS: Readonly<Record<string, IconName>> = { params: 'params'
 /** Type in the model file -> icons of its row in the model tree; a type not listed here gets the one of TREE_OTHER */
 export const TREE_TYPES = {
 	feature: { rect: ['rect'], circle: ['circle'], ellipse: ['ellipse'], arc: ['polyline'], polygon: ['polygon'], polyline: ['polyline'], box: ['box'], cylinder: ['cylinder'], extrude: ['extrude'], union: ['union'], difference: ['difference'], intersection: ['intersection'], fragment: ['fragment'] },
-	bc: { fixed: ['fixed'], roller: ['roller'], displacement: ['displacement'], free: ['free'], 'boundary-load': ['boundary-load'], pressure: ['pressure'], temperature: ['temperature'], 'heat-flux': ['heat-flux'], 'heat-source': ['heat-source'], convection: ['convection'], 'surface-radiation': ['surface-radiation'], insulation: ['no-flux'], 'zero-charge': ['no-flux'], 'magnetic-insulation': ['no-flux'], ground: ['ground'], potential: ['potential'], terminal: ['terminal'], 'coil-current': ['coil-current'], pec: ['pec'], pml: ['pml'], port: ['port'], 'plane-wave': ['plane-wave'], periodic: ['periodic'], impedance: ['impedance'], 'sound-hard': ['sound-hard'] },
+	bc: { fixed: ['fixed'], roller: ['roller'], displacement: ['displacement'], free: ['free'], 'boundary-load': ['boundary-load'], pressure: ['pressure'], temperature: ['temperature'], 'heat-flux': ['heat-flux'], 'heat-source': ['heat-source'], convection: ['convection'], 'surface-radiation': ['surface-radiation'], insulation: ['no-flux'], 'zero-charge': ['no-flux'], 'magnetic-insulation': ['no-flux'], ground: ['ground'], potential: ['potential'], terminal: ['terminal'], contact: ['terminal'], gate: ['potential'], 'coil-current': ['coil-current'], pec: ['pec'], pml: ['pml'], port: ['port'], 'plane-wave': ['plane-wave'], periodic: ['periodic'], impedance: ['impedance'], 'sound-hard': ['sound-hard'] },
 	coupling: { 'thermal-expansion': ['heat', 'couple-to', 'elastic'], 'thermo-optic': ['heat', 'couple-to', 'em-modes'], 'joule-heating': ['currents', 'couple-to', 'heat'], 'electro-optic': ['electrostatics', 'couple-to', 'em-modes'], optomechanical: ['elastic', 'couple-to', 'emw-axisym'], piezoelectric: ['elastic', 'couple-both', 'electrostatics'], 'acoustic-structure': ['elastic', 'couple-both', 'acoustics'] },
 	study: { stationary: ['stationary'], time: ['time'], eigen: ['eigen'], mode: ['em-modes'], frequency: ['frequency'], parametric: ['parametric'], bands: ['bands'] },
 	dataset: { solution: ['solution'], cutline: ['cutline'], edge: ['cutline'], cutpoint: ['cutpoint'], cutplane: ['slice'], revolve: ['dim-axisym'] },

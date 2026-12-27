@@ -26,12 +26,13 @@ import { boxMesh } from './common/mesh.ts';
 import { hexToTet10 } from './elastic/hex2tet.ts';
 import { COUPLING_NEEDS } from './couplings/index.ts';
 import { selectEntities } from './common/mesh.ts';
+import { semiMaterials, type SemiMaterials } from './semi/materials.ts';
 import { dispersion, type Library } from '@amp/materials';
 
 const NEEDS: Record<string, string[]> = {
   heat: ['k', 'rho', 'cp'], elastic: ['E', 'nu', 'alpha'], electrostatics: ['eps_r'], magnetostatics: ['mu_r'],
   'em-modes': ['n', 'eps_r'], emw: ['eps_r', 'tan_delta', 'mu_r'], 'emw-axisym': ['eps_r', 'mu_r'], acoustics: ['c', 'rho'],
-  currents: ['sigma'],
+  currents: ['sigma'], semiconductor: ['eps_r'],
   // emw-2d (DevLog-042 R2): every property optional; the module needs eps_r or n per domain (eps_r wins when both)
   'emw-2d': ['eps_r', 'tan_delta', 'mu_r', 'n', 'kappa'],
 };
@@ -81,6 +82,8 @@ export interface Prepared extends RunContext {
    * Throws only for an invalid lambda; a property outside the library range is left out with a note, like prepareRun.
    */
   materialsAt(lambda: number, notes?: string[]): MaterialTable;
+  /** Temperature and laws per material, only when a semiconductor physics is solved. */
+  semiMaterials?: SemiMaterials;
   /** Library index at temperature T (K) by material id, at the mode wavelength; only for a thermo-optic coupling. */
   indexAtT?: Record<string, (T: number) => number>;
 }
@@ -143,6 +146,9 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   isotropicNotes(spec, solvedNodes, types, lib, args.T, mctx, notes);
   const unused = unusedMeshSettings(raw);
   if (unused.length) notes.push(`mesh: ${unused.join(', ')} have no effect on this 3D geometry (boxes and single cylinders use one cell size, mesh.size.hmax, in every direction)`);
+  const semi = types.includes('semiconductor')
+    ? semiMaterials(spec.materials ?? [], lib, (id) => materialT((spec.materials ?? []).find((m) => m.id === id)!, scopeOf(spec), args.T, undefined, false, [])) : undefined;
+  if (semi) for (let i = notes.length - 1; i >= 0; i--) if (/^materials\.[^ ]+\.T: .* has no effect \(no library reference/.test(notes[i]!)) notes.splice(i, 1);
   timing.materials = performance.now() - t0;
   // per-wavelength tables (B7): same spec, types and context with lambda replaced; the spec's overrides already hold
   // any value filled from the eval case, so a re-evaluation reads them as overrides
@@ -167,7 +173,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   };
   if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
   return {
-    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}),
+    spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}),
     progress: () => {}, signal: args.signal ?? new AbortController().signal,
   };
 }
@@ -211,7 +217,8 @@ const MAX_CHAINS = 8;
 function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes: string[], elastic: boolean): { m: Mesh; refine: (m: Mesh) => Mesh } {
   const ph = (spec.physics ?? []).find((p) => p.type === type) as { settings?: { order?: 1 | 2 } } | undefined;
   // element order: settings.order of acoustics / emw / em-modes (default 2); heat, elastic, statics: P2
-  const order: 1 | 2 = ph?.settings?.order ?? 2;
+  // semiconductor: P1 (the box method works on vertices)
+  const order: 1 | 2 = ph?.settings?.order ?? (type === 'semiconductor' ? 1 : 2);
   const scope = resolveParams(spec.params ?? {}).scope;
   const R = makeResolver(scope);
   const G = geometryFromSpec(spec.geometry as Parameters<typeof geometryFromSpec>[0], R);

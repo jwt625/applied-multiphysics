@@ -2554,6 +2554,14 @@ def t2_apply(cid: str, d: dict) -> None:
         R["u_max"]["extract"] = {"kind": "expr", "expr": "u / K1", "terms": {
             "u": {"kind": "scalar", "name": "T_max"},
             "K1": _const(1, "K", "analog unit: sims/poisson-square.yaml solves -lap u = 1 as heat with k = 1 W/(m K), Q = 1 W/m^3, so T in K = u")}}
+    if cid == "SC-02":  # DevLog-069: thin 2D strip; the engine current is per metre of depth
+        for r in d["references"]:
+            v = r["metric_id"][2:-1]
+            r["spec"] = {"sim": "sims/devsim-diode-1d.yaml", "params": {"Va": float(v)}, "study": "s"}
+            r["extract"] = {"kind": "expr", "expr": "I / H", "terms": {
+                "I": {"kind": "scalar", "name": "I_anode"},
+                "H": _const(2, "nm", "sims/devsim-diode-1d.yaml params.H (strip height)")}}
+        d["spec"] = {"sim": "sims/devsim-diode-1d.yaml", "study": "s"}
     if cid == "CP-03":
         d["spec"] = "sims/heated-wire.yaml"
         R["T_center"]["extract"] = {"kind": "scalar", "name": "T_max"}

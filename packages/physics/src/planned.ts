@@ -10,20 +10,9 @@ import type { Spec } from '@amp/spec/types';
 
 const own = { owner: '@amp/physics', planned: true } as const;
 const alternative = z.string().min(1).optional().meta({ description: 'id of an alternative coefficient set of the material; absent = its default set' });
-const law = <K extends [string, ...string[]]>(...kinds: K) => z.strictObject({ kind: z.enum(kinds), alternative });
 
 export const PLANNED_REGISTRATIONS: Registration[] = [
-  // lane 1: silicon devices
-  { kind: 'physics', type: 'semiconductor', ...own, dims: ['2d', '2d-axisym'], description: 'Potential, electrons and holes in a semiconductor (drift and diffusion)',
-    settings: z.strictObject({
-      doping: z.array(z.strictObject({ select: z.array(z.string()).min(1), type: z.enum(['donor', 'acceptor']), N: field('1/m^3', { bounds: { ge: 0 }, vars: 'space' }) })).optional().meta({ description: 'added up where entries overlap' }),
-      ni: quantity('1/m^3', { gt: 0 }).optional().meta({ description: 'intrinsic density; absent = the law of the material at its temperature' }),
-      mobility: law('constant', 'low-field', 'field').optional(),
-      recombination: z.array(z.strictObject({ kind: z.enum(['srh', 'auger', 'radiative']), alternative, tau_n: quantity('s', { gt: 0 }).optional(), tau_p: quantity('s', { gt: 0 }).optional() })).optional().meta({ description: 'no default lifetime: tau_n and tau_p are stated or come from a named set' }),
-      constants: z.strictObject({ q: quantity('C', { gt: 0 }).optional(), kB: quantity('J/K', { gt: 0 }).optional(), eps0: quantity('F/m', { gt: 0 }).optional() }).optional().meta({ description: 'only to repeat a published benchmark that states its own constants' }),
-    }) },
-  { kind: 'bc', type: 'contact', ...own, for: ['semiconductor'], select: ['bnd'], description: 'Ohmic contact at voltage V', settings: z.strictObject({ V: quantity('V') }) },
-  { kind: 'bc', type: 'gate', ...own, for: ['semiconductor'], select: ['bnd'], description: 'Conductor on an insulator at voltage V', settings: z.strictObject({ V: quantity('V'), workFunctionShift: quantity('V').optional() }) },
+  // lane 1: silicon devices (the physics type itself: semi/spec.ts)
   { kind: 'coupling', type: 'carriers-to-index', ...own, for: ['semiconductor', 'em-modes'], description: 'Change of index and absorption by carriers in the mode solver', settings: z.strictObject({ alternative }) },
   // lane 5: moisture
   { kind: 'physics', type: 'moisture', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Moisture diffusion; unknown w = C / C_sat, continuous across material interfaces',

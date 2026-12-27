@@ -12,6 +12,7 @@ import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { crystalsSchema } from './couplings/photonic.ts';
 import { PLANNED_REGISTRATIONS, PLANNED_SETTINGS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
+import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 
 const own = { owner: '@amp/physics' } as const;
@@ -63,6 +64,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'insulation', ...own, for: ['currents'], select: ['bnd'], description: 'Electric insulation, n . J = 0 (explicit)' },
   ...COUPLING_REGISTRATIONS,
   ...WAVE2D_REGISTRATIONS,
+  ...SEMI_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
 ];
 
@@ -77,6 +79,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>', 'Q_<k>'] },
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
+  ...RESULT_NAMES_SEMI,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
   piezoelectric: { fields: ['u', 'V'], scalars: ['f_<k>'] },
   'acoustic-structure': { fields: ['u', 'p'], scalars: ['f_<k>'] },

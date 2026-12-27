@@ -38,6 +38,12 @@ references:
   provenance: {citation: Hu eq. 4.1.2, locator: 'validation/a/gen_misc.py::sc01; eval/expected/SC-01.json targets[metric_id=V_bi]',
     accessed: null}
   expected: {file: eval/expected/SC-01.json, metric_id: V_bi}
+  extract:
+    kind: expr
+    expr: Vn - Vp
+    terms:
+      Vn: {kind: scalar, name: psi_cathode}
+      Vp: {kind: scalar, name: psi_anode}
 - quantity: E_max
   metric_id: E_max_PB_0V.epsr11.7
   definition: peak field, exact Poisson-Boltzmann first integral
@@ -51,6 +57,7 @@ references:
   provenance: {citation: first integral (this lane), locator: 'validation/a/gen_misc.py::sc01; eval/expected/SC-01.json
       targets[metric_id=E_max_PB_0V.epsr11.7]', accessed: null}
   expected: {file: eval/expected/SC-01.json, metric_id: E_max_PB_0V.epsr11.7}
+  extract: {kind: scalar, name: E_max}
 - quantity: W
   metric_id: W_0V.epsr11.7
   definition: depletion width, depletion approximation
@@ -78,8 +85,7 @@ rights:
   allowed: [cite_values, re_derive_setup]
   forbidden: [copy_text, copy_figures]
 hero: {suitable: false, why: 'verification case, not a demo'}
-spec: {status: pending, proposed: sims/pn-junction.yaml, reason: 'no sims/ model yet (path in ''proposed''); engine gap:
-    semiconductor drift-diffusion / nonlinear Poisson (DevLog-021 s.4.1)'}
+spec: sims/pn-junction.yaml
 missing: [Primary source for eps_r of Si (R3 lists 11.7 and 11.1; 11.1 has no source; the Ioffe NSM page failed TLS on 2026-11-06).]
 assumptions: ['eps_r = 11.7 is an input of the test, not a measured target. Sensitivity: E_max scales as eps_r^-1/2, so
     11.9 gives -0.84 % (eval/expected/SC-01.json E_max_PB_0V.epsr11.9); V_bi does not depend on eps_r.']

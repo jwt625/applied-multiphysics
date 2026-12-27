@@ -23,6 +23,9 @@ export const TYPE_OF_FORM: Readonly<Record<string, ExampleType>> = { paper_measu
 
 export const EXAMPLE_TYPES: Readonly<Record<string, readonly ExampleType[]>> = {
 	'nafems-t4': ['benchmark', 'analytic'],
+	'pn-junction': ['textbook', 'analytic'],
+	'devsim-diode-1d': ['solver'],
+	'silicon-diode': ['none'],
 	'heat-plate-fin': ['none'],
 	'nafems-t3': ['benchmark', 'analytic'],
 	'nafems-t2': ['benchmark', 'analytic'],
@@ -117,6 +120,8 @@ export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: strin
  *  the citation of the record). Needed for every model whose type is not 'none' (test/filters.test.ts). */
 export const REFERENCES: Readonly<Record<string, string>> = {
 	'nafems-t4': 'NAFEMS benchmark T4; series solution',
+	'pn-junction': 'Hu, built-in voltage; first integral of the Poisson-Boltzmann equation',
+	'devsim-diode-1d': 'DEVSIM, example diode_1d in extended precision',
 	'nafems-t3': 'NAFEMS benchmark T3; series solution',
 	'nafems-t2': 'NAFEMS benchmark T2; one-dimensional heat balance',
 	'semi-infinite-convection': 'Carslaw and Jaeger, closed form',
