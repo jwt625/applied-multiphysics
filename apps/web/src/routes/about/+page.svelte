@@ -5,6 +5,7 @@
 	import { REPO_URL, type Inline } from '../../lib/about/readme';
 	import GitHubMark from '../../lib/ui/GitHubMark.svelte';
 	import TopBar from '../../lib/ui/TopBar.svelte';
+	import mark from '../../lib/ui/mark.svg?raw';
 	let { data } = $props();
 </script>
 
@@ -27,12 +28,17 @@
 <div class="page">
 	<TopBar page="about" />
 	<main>
-		<h1 class="title">applied-multiphysics</h1>
-		<div class="meta">
-			<span>Version {data.version}</span>
-			{#if data.commit}<span>commit <a class="sha" href="{REPO_URL}/commit/{data.commit.sha}">{data.commit.sha.slice(0, 7)}</a>, {data.commit.date}</span>{/if}
-			<span>Created by <a href="https://outside5sigma.com/" rel="noopener">Wentao Jiang</a></span>
-			<a class="btn gh" href="https://github.com/jwt625/applied-multiphysics" rel="noopener"><GitHubMark />GitHub</a>
+		<div class="hero">
+			<span class="logo" aria-hidden="true">{@html mark}</span>
+			<div>
+				<h1 class="title">applied-multiphysics</h1>
+				<div class="meta">
+					<span>Version {data.version}</span>
+					{#if data.commit}<span>commit <a class="sha" href="{REPO_URL}/commit/{data.commit.sha}">{data.commit.sha.slice(0, 7)}</a>, {data.commit.date}</span>{/if}
+					<span>Created by <a href="https://outside5sigma.com/" rel="noopener">Wentao Jiang</a></span>
+					<a class="btn gh" href="https://github.com/jwt625/applied-multiphysics" rel="noopener"><GitHubMark />GitHub</a>
+				</div>
+			</div>
 		</div>
 		{@render body(data.about.intro)}
 		<p class="dim">State of {data.about.date}</p>
@@ -46,9 +52,11 @@
 <style>
 	.page { height: 100%; overflow-y: auto; }
 	main { padding: 8px 12px 32px; max-width: 924px; }
-	main > .title { margin: 6px 0; }
+	.hero { display: flex; align-items: center; gap: 16px; margin: 8px 0 12px; }
+	.logo { flex: none; line-height: 0; }
+	.logo :global(svg) { display: block; width: 64px; height: 64px; }
 	main > .sect { margin: 24px 0 4px; }
-	.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 8px 0; color: var(--ink-2); }
+	.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 8px 0 0; color: var(--ink-2); }
 	.sha, code, pre { font-family: var(--mono); }
 	.gh { gap: 6px; }
 	p { margin: 4px 0; color: var(--ink-2); }
