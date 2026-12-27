@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { specHash } from '@amp/spec';
+import { specHash, schemaAt } from '@amp/spec';
+import { physicsRegistry } from '@amp/physics';
+import { MAX_SCHEMA_BYTES } from '../src/session.ts';
 import { toolDefinitions, toolDefinitionSize } from '../src/tools/defs.ts';
 import { TOOL_INPUTS } from '../src/tools/schemas.ts';
 import { fixture, headJson, blockJson } from '../eval/fixtures.ts';
@@ -75,6 +77,24 @@ test('schema_at resolves registered types, including a new element by type', asy
   const q = await fx.session.execute('schema_at', { pointer: '/params/D' });
   assert.equal(q.isError, false);
   assert.equal(headJson(txt(await fx.session.execute('schema_at', { pointer: '/nope/x' })))?.ok, false);
+});
+
+test('every part of the model schema that an agent edits fits one schema_at answer in full', () => {
+  // the whole schema is never sent (its root and larger lists are summarised); what must stay small is one condition, one
+  // coupling, one study, one geometry feature, the settings of one physics, the mesh
+  const reg = physicsRegistry(), over: string[] = [];
+  let n = 0;
+  const at = (name: string, pointer: string, data: unknown) => { const r = schemaAt(reg, pointer, data); n++; assert.ok(r, name); const b = Buffer.byteLength(JSON.stringify(r.json)); if (b > MAX_SCHEMA_BYTES) over.push(`${name} ${b} B`); };
+  for (const p of reg.list('physics')) {
+    at(`settings of ${p.type}`, '/physics/0/settings', { physics: [{ type: p.type, settings: {} }] });
+    for (const c of reg.list('bc')) if (c.for?.includes(p.type)) at(`${p.type} condition ${c.type}`, '/physics/0/bcs/0', { physics: [{ type: p.type, bcs: [{ type: c.type }] }] });
+  }
+  for (const c of reg.list('coupling')) at(`coupling ${c.type}`, '/couplings/0', { couplings: [{ type: c.type }] });
+  for (const s of reg.list('study')) at(`study ${s.type}`, '/studies/0', { studies: [{ type: s.type }] });
+  for (const f of reg.list('feature')) at(`feature ${f.type}`, '/geometry/features/0', { geometry: { features: [{ type: f.type }] } });
+  at('mesh', '/mesh', {});
+  assert.deepEqual(over, [], 'shorten the descriptions or split the settings');
+  assert.ok(n > 90, String(n));
 });
 
 test('navigation tools change UI state only and go to the trail', async () => {

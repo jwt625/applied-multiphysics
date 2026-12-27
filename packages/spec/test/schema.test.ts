@@ -161,8 +161,8 @@ test('JSON Schema export: one generated schema, dimensional quantities exclude b
   assert.equal(defs['Quantity_m']?.['x-amp-quantity'], 'm');
   assert.ok(forms('Quantity_m').length === 3 && !forms('Quantity_m').some((b) => b.type === 'number'), 'length quantity admits no bare number');
   assert.ok(forms('Quantity_1').some((b) => b.type === 'number'), 'dimensionless quantity admits a number');
-  // bound raised from 41053 B (L2 audit) to 65536 B for the results model (R0, DevLog-025 s.3, 2026-11-06: 62947 B)
-  assert.ok(text.length < 65536, `JSON Schema below the size bound (${text.length} B)`);
+  // no bound on the whole: only the browser reads it, and this registry holds a few physics only. What an agent gets, one part
+  // at a time, is bounded for the complete registry in packages/agent/test/tools.test.ts
   assert.ok(text.includes('"x-amp-selection"'));
   assert.ok(text.includes('"additionalProperties":false'));
   for (const t of ['elastic', 'heat', 'magnetostatics', 'em-modes', 'emw', 'acoustics']) assert.ok(text.includes(`"const":"${t}"`), t);
