@@ -10,7 +10,7 @@ import { solvePiezo, type PiezoProblem } from '../src/coupled/piezo.ts';
 import { solvePiezoDriven, type PiezoDrivenProblem, type DrivenTerminal } from '../src/coupled/piezo-driven.ts';
 import { branchesOf, type Cx, type Rlc } from '../src/coupled/terminals.ts';
 import { stiffnessMatrix, piezoMatrix, eulerZXZ, rotateStiffness, rotatePiezo, rotate2, type Mat } from '../src/coupled/tensors.ts';
-import { prepareRun, runStudy } from '../src/index.ts';
+import { prepareRun, runStudy, studyReadiness } from '../src/index.ts';
 import type { Mesh, Spec } from '@amp/spec/types';
 
 const C6 = stiffnessMatrix('hexagonal-6mm', { C11: 1.3e11, C12: 7e10, C13: 6e10, C33: 1.0e11, C44: 3e10 });
@@ -219,4 +219,67 @@ test('through the study driver: a 2D model with a length, losses and elements st
   await assert.rejects(run(raw({ V: '1 V', series: { C: '1 pF' } }, {}, freq)), /give the out-of-plane length/);
   await assert.rejects(run(raw({ parallel: { R: '50 ohm' } }, { length: { value: len, unit: 'm' } }, { type: 'eigen', settings: { nModes: 2 } })), /quadratic/);
   await assert.rejects(run(raw({ V: '1 V', parallel: { C: '1 pF' } }, { length: { value: len, unit: 'm' } }, { type: 'stationary' })), /not to the stationary study/);
+});
+
+// ---- a model with several studies: readiness and run judge the study that is asked for
+const F = (x: number) => ({ value: x * fr, unit: 'Hz' });
+const FREQ = { id: 'freq', type: 'frequency', physics: ['solid', 'es'], settings: { values: [F(0.98)] } }, EIG = { id: 'eig', type: 'eigen', physics: ['solid', 'es'], settings: { nModes: 2, shift: F(1) } }, STAT = { id: 'stat', type: 'stationary', physics: ['solid', 'es'] };
+function several(terminal: object, o: { studies?: object[]; override?: object; bottom?: object; more?: object } = {}): Spec {
+  return {
+    schema: 'amp-spec/0', id: 'col', title: 'column',
+    geometry: { dim: 2, features: [{ id: 'col', type: 'rect', settings: { size: { value: [wid, t], unit: 'm' }, center: { value: [wid / 2, t / 2], unit: 'm' } } }] },
+    materials: [{ id: 'pz', select: ['dom:col'], override: {
+      rho: { value: rho, unit: 'kg/m^3' }, C: { symmetry: 'hexagonal-6mm', unit: 'GPa', components: { C11: 130, C12: 70, C13: 60, C33: 100, C44: 30 } },
+      e_piezo: { symmetry: 'hexagonal-6mm', unit: 'C/m^2', components: { e15: 8, e31: -3, e33 } }, eps_r: { symmetry: 'uniaxial', components: { perp: 6e-9 / 8.8541878128e-12, par: epsS / 8.8541878128e-12 } }, ...o.override } }],
+    physics: [
+      { id: 'solid', type: 'elastic', select: ['dom:col'], settings: { model: 'plane-strain' }, bcs: [...['left', 'right'].map((x) => ({ id: x, type: 'roller', select: [`bnd:col.${x}`] })), { id: 'hold', type: 'displacement', select: ['pnt:col.p0'], settings: { uy: '0 m' } }] },
+      { id: 'es', type: 'electrostatics', select: ['dom:col'], bcs: [o.bottom ?? { id: 'gnd', type: 'ground', select: ['bnd:col.bottom'] }, { id: 'top', type: 'terminal', select: ['bnd:col.top'], settings: terminal }] }],
+    couplings: [{ id: 'pz1', type: 'piezoelectric', from: 'solid', to: 'es', settings: { euler: { value: [0, -90, 0], unit: 'deg' }, length: { value: 1, unit: 'm' } } }],
+    mesh: { size: { hmax: { value: t / 4, unit: 'm' } } }, studies: o.studies ?? [FREQ, EIG, STAT], ...o.more,
+  } as unknown as Spec;
+}
+const solve = async (spec: Spec, studyId: string) => runStudy(await prepareRun({ spec, studyId })) as Promise<Awaited<ReturnType<typeof runStudy>> & { notes?: string[] }>;
+const ready = (spec: Spec, id: string): string => studyReadiness(spec, id).reasons.join('; ');
+
+test('a study is not refused for what another study of the same physics cannot do', async () => {
+  const R = several({ V: '1 V', series: { R: '50 ohm' } }), C = several({ parallel: { C: '1 pF' } });
+  assert.equal(ready(R, 'freq'), ''); assert.match(ready(R, 'eig'), /quadratic/);
+  assert.ok((await solve(R, 'freq')).scalars['solid.Yin_top_abs']!.value > 0); await assert.rejects(solve(R, 'eig'), /quadratic/);
+  assert.equal(ready(C, 'eig'), ''); assert.match(ready(C, 'stat'), /not to the stationary study 'stat'/);
+  assert.equal((await solve(C, 'eig')).steps!.values.length, 2); await assert.rejects(solve(C, 'stat'), /not to the stationary study 'stat'/);
+});
+
+test('readiness names what the run refuses: loss tangent by direction, constant strains, frequency 0', async () => {
+  const td = several({ V: '1 V' }, { override: { tan_delta: { symmetry: 'uniaxial', components: { perp: 0.01, par: 0.02 } } } });
+  assert.match(ready(td, 'freq'), /loss tangent depends on the direction/); assert.equal(ready(td, 'eig'), '');
+  await assert.rejects(solve(td, 'freq'), /loss tangent depends on the direction/);
+  const base = several({ V: '1 V' }), warm = { ...base, physics: [...base.physics!, { id: 'ht', type: 'heat', select: ['dom:col'], bcs: [] }], studies: [{ ...FREQ, physics: ['ht', 'solid', 'es'] }, { ...FREQ, id: 'cold' }], couplings: [...(base as unknown as { couplings: object[] }).couplings, { id: 'te', type: 'thermal-expansion', from: 'ht', to: 'solid' }] } as unknown as Spec;
+  assert.match(ready(warm, 'freq'), /coupling 'te' \(thermal-expansion\): thermal and moisture strains are constant in time/);
+  assert.doesNotMatch(ready(warm, 'cold'), /constant in time/);
+  assert.match(ready(several({ V: '1 V' }, { studies: [{ ...FREQ, settings: { values: ['0 Hz'] } }] }), 'freq'), /above zero/);
+});
+
+test('loss_factor: one note where no study uses it (piezoelectric eigen and stationary, elastic alone), none in the frequency study', async () => {
+  const s = several({ V: '1 V' }, { override: { loss_factor: 0.01, E: '100 GPa', nu: 0.3 } }), alone = { ...s, couplings: [], studies: [{ id: 'eig', type: 'eigen', physics: ['solid'], settings: { nModes: 1 } }], materials: [{ id: 'pz', select: ['dom:col'], override: { rho: '7000 kg/m^3', E: '100 GPa', nu: 0.3, loss_factor: 0.01 } }] } as unknown as Spec;
+  const count = (x: { notes?: string[] }) => (x.notes ?? []).filter((n) => /loss_factor of 'pz' is not used/.test(n)).length;
+  assert.deepEqual([count(await solve(s, 'eig')), count(await solve(s, 'stat')), count(await solve(alone, 'eig')), count(await solve(s, 'freq'))], [1, 1, 1, 0]);
+  assert.equal(count(await solve(several({ V: '1 V' }), 'eig')), 0);
+});
+
+test('two terminals without a ground: a voltage or an element to ground fixes the potential, and the pair answers as the grounded plate', async () => {
+  const bottom = (settings?: object) => ({ id: 'low', type: 'terminal', select: ['bnd:col.bottom'], ...(settings ? { settings } : {}) });
+  const two = several({ V: '1 V' }, { bottom: bottom({ V: '0.25 V' }) }), one = several({ V: '1 V' });
+  for (const st of ['freq', 'eig', 'stat']) assert.equal(ready(two, st), '', st);
+  const a = await solve(two, 'freq'), b = await solve(one, 'freq'), Y = at(b, 'solid.Y_top');
+  assert.ok(off(at(a, 'solid.Y_top'), Y) < 1e-9);
+  assert.ok(off(at(a, 'solid.Y_top_low'), [-Y[0], -Y[1]]) < 1e-9, 'the body is neutral');
+  assert.ok(off(at(a, 'solid.I_top'), [0.75 * Y[0], 0.75 * Y[1]]) < 1e-9, 'only the difference of the voltages counts');
+  const ea = (await solve(two, 'eig')).steps!.values, eb = (await solve(one, 'eig')).steps!.values;
+  assert.ok(ea.every((f, i) => Math.abs(f / eb[i]! - 1) < 1e-9), 'both held: the shorted plate');
+  // charge source on one side, capacitor from the other side to ground: V_top = Q / C_T + Q / C
+  const cap = several({ Q: '1 pC' }, { bottom: bottom({ parallel: { C: '1 pF' } }) }), c = await solve(cap, 'freq'), w = 2 * Math.PI * 0.98 * fr;
+  assert.ok(Math.abs(at(c, 'solid.V_top')[0] / (1e-12 * (w / Y[1] + 1e12)) - 1) < 1e-9);
+  assert.equal((await solve(cap, 'eig')).steps!.values.length, 2);
+  const none = several({ Q: '1 pC' }, { bottom: bottom() });
+  for (const st of ['freq', 'eig', 'stat']) { assert.match(ready(none, st), /nothing fixes the potential.*give a ground, a potential, or a terminal with a voltage/); await assert.rejects(solve(none, st), /nothing fixes the potential/); }
 });

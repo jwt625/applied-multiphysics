@@ -241,7 +241,8 @@ export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   };
   if (p.ground.length) fixV(p.ground, 0, 'ground');
   for (const x of p.potentials) fixV(x.select, x.V, x.id);
-  if (!elect.length) throw new Error('piezo: no ground or potential electrode (the potential is undetermined)');
+  // frequency: solvePiezoDriven checks it, as terminals with a voltage count there; eigen: an element leads to ground
+  if (!elect.length && p.study.kind !== 'frequency' && !(eigen && p.floating.some((f) => f.branches?.length))) throw new Error('piezo: nothing fixes the potential: give a ground, a potential, or a terminal with a voltage');
   p.floating.forEach((f, j) => { if (!eigen && f.Q) F[floatDof[j]!]! -= f.Q; });
   if (p.study.kind === 'stationary') {
     requireSupports(m, p.solid, sc.fixed, 'piezo');

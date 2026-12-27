@@ -9,7 +9,7 @@
 // shown as a value). Supported datasets: solution, cutpoint, cutline (uniform n or element crossings), edge (2D);
 // cutplane, revolve, mirror and join report "not evaluated" (stages R4 / R5).
 import type { Mesh, Solution } from '@amp/spec/types';
-import { parseEntityId, resolveQuantity, resultsOf, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
+import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
 	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, compileFieldExpr, solutionSteps, NODE_REF,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
@@ -143,6 +143,16 @@ export function stepIndices(sol: Solution, sel: unknown): number[] {
 		});
 	}
 	throw new Error('steps: not a step selection');
+}
+
+/**
+ * Steps a plot item asks for (its own `steps`, else its group's, else its dataset's), for 1D, 2D and 3D plots alike: null
+ * when none is stated. One named step stays as it is written, so its reader reports a step that does not exist.
+ */
+export function plotSteps(sel: unknown, sol: Solution): Array<number | 'last'> | null {
+	if (sel === undefined || sel === null) return null;
+	const one = singleStep(sel);
+	return one !== undefined ? [one] : [...new Set(stepIndices(sol, sel))];
 }
 
 // ---- datasets -----------------------------------------------------------------------------------------------------
@@ -472,7 +482,7 @@ export function adhocSpec(spec: unknown, q: AdhocRequest): { spec: unknown; grou
 
 /** The step a single-step request resolves to: the pick, else the dataset's own single step, else the last step. */
 function stepFor(sol: Solution, pick: number | 'last' | 'first' | undefined, rootSteps: unknown): number {
-	const sel = pick ?? (typeof rootSteps === 'number' || rootSteps === 'first' || rootSteps === 'last' ? rootSteps : 'last');
+	const sel = pick ?? rootSteps ?? 'last';
 	return stepIndices(sol, sel).at(sel === 'first' ? 0 : -1) ?? 0;
 }
 

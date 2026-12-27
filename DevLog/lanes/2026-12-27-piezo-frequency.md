@@ -54,6 +54,29 @@ Model `sims/ln-block-two-strips.yaml`, 3D:
 - Physics tests 428 of 428, web 276, eval 151, agent 79, spec 66, post 37: all pass.
 - Workbench: the driven study solves in 54 s in the browser; both admittance plots and the displacement at resonance (largest 2830 pm at 1 V with loss factor 0.01) are drawn; preview images made.
 
+### 13:04 PST: corrections after the audit
+- Displacement in the 3D view: a driven solid has a complex displacement; the view took its real part, which is almost zero at resonance. It now takes Re(u e^(j phase)) at the phase of the largest motion, unless the plot shows the real or imaginary part. Eigenmodes and static models have no imaginary part and are unchanged. Test `driven-motion.test.ts`.
+- `steps` of a plot: one function (`plotSteps`) for lines, cuts and 3D, with every form of contract C8. Lines draw one curve per step, maps draw the first and say so ("2.1 GHz, 1 of 5 steps"); a value outside the solution is an error. `plot-check` finds lines with missing steps. Of the shipped plots only the depth curve of `aln-stack-overtones` changes: it drew the last mode instead of the named one.
+- Loss factor: one note in every solid study that is solved without losses (elastic alone, piezoelectric eigen and stationary). Before: nothing.
+- Readiness of the piezoelectric coupling judges the study that is asked for, and names tan_delta by direction, thermal and moisture strain, elements that a study type cannot use, and a missing potential reference. A tan_delta by direction that comes from the material library, not from the model, is refused in the run only.
+- Ground: two voltage terminals without a ground solve; without any voltage, ground or element to ground the reason is given.
+- Mesh: two cells through the strips. First 14 modes, shorted, against the finest mesh (98352 unknowns, cells in the plane down to 80 nm):
+
+| mesh | unknowns | first 14 modes | coupled mode (GHz) |
+|---|---|---|---|
+| 250 nm, one cell through the strips | 24588 | 0.3 to 2.0 % high | 2.1555 |
+| 250 nm, two cells (used) | 32268 | 0.2 to 1.7 % high | 2.1545 |
+| 170 nm, two cells | 69008 | up to 0.3 % high | 2.1507 |
+| finest, two cells | 98352 | reference | 2.1498 |
+
+  Most of the error comes from the cells in the plane, not from the thickness of the strips. The 170 nm mesh takes 28 s and 3.3 GB per lossy frequency: too heavy for the browser.
+- Results with this mesh, replacing those of 12:01: shorted 2.1545, open 2.4138, with the capacitor 2.3150, with the inductor 1.9308 and 2.8652 GHz; largest |Y| 105.7 uS at 2.155 GHz, smallest 0.195 uS at 2.415 GHz; largest displacement 2798 pm at 1 V.
+- Browser: driven study 80 s for 16 frequencies, 1.98 GB resident at most in the page process; shorted study 4 s.
+
+### 13:15 PST: checks after the corrections
+- `pnpm check` exit 0. Tests: physics 447, web 282, eval 152, agent 79, spec 66, post 37, all pass. Daily regression: 11 of 11 the same.
+- Preview images made again from the saved model; the result image shows the coupled mode.
+
 ## Refused, with a sentence
 - Resistor in an eigenfrequency study; lumped elements or a current source in a stationary study; frequency 0.
 - Series element without a voltage source; more than one of V, Q, I on a terminal; Q, I or an element in 2D without the out-of-plane length.
@@ -66,5 +89,6 @@ Model `sims/ln-block-two-strips.yaml`, 3D:
 - Shorted and open connection need one electrostatics physics and one coupling each; two studies cannot be drawn in one plot. No sweep of an element value that follows a mode.
 - No fF unit. Air around the block is written as 7 boxes; no sphere.
 - All fields of all frequencies are kept. The completeness check of eigenfrequencies does not run at this size.
-- A 3D plot takes its frequency from an index only: a frequency given by value (`steps: {values, unit}`) passes the check of the model, but the view silently draws the first frequency. To be repaired in the interface; the model uses the index.
+- The Animate button does not move the shape of a driven 3D solution.
+- The preview image of the geometry shows the air box only: neither the model nor the preview script can hide a domain.
 - The automatic scale of the deformation follows the whole model with its air, so the small block looks strongly bent.

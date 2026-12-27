@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Displacement that deforms a 3D view. An eigenmode or a static solution has one real vector field. A driven solid has a
+// complex one, stored as `<u>_re` and `<u>_im`: it moves as Re(u e^(j phi)) with the phase phi = omega t, and its real part
+// alone can be nearly zero at a resonance. The view then takes the phase at which the motion is largest.
+import type { FieldData } from '@amp/spec/types';
+import { complexPart } from './complex.ts';
+import { pickStep } from './step-pick.ts';
+
+/** Phase in (-pi/2, pi/2] at which the sum over the nodes of |Re(u e^(j phi))|^2 is largest: minus half the argument of the sum of u . u. */
+export function largestPhase(re: ArrayLike<number>, im: ArrayLike<number>): number {
+	let a = 0, b = 0;
+	for (let i = 0; i < re.length; i++) { const x = re[i]!, y = im[i]!; if (Number.isFinite(x) && Number.isFinite(y)) { a += x * x - y * y; b += 2 * x * y; } }
+	const phi = -Math.atan2(b, a) / 2;
+	return phi <= -Math.PI / 2 ? phi + Math.PI : phi;
+}
+
+/**
+ * The displacement at a step, and the phase it is drawn at (null: a real field). `shown`: name of the drawn field; a plot
+ * of the real or the imaginary part of the displacement deforms by that part. `inst`: phase of the shown Re(u e^(j phi)).
+ */
+export function displacement(fields: readonly FieldData[], step: number, shown?: string, inst?: number): { field: FieldData; phase: number | null } | null {
+	const f = pickStep(fields.filter((x) => x.components === 3 && x.unit === 'm' && (x.space === 'H1P1' || x.space === 'H1P2')), step).field;
+	if (!f) return null;
+	const base = f.name.replace(/_(re|im)$/, ''), of = (part: string) => fields.find((x) => x.name === `${base}_${part}` && x.physics === f.physics && x.step === f.step && x.components === 3);
+	const re = of('re'), im = of('im');
+	if (base === f.name || !re || !im) return { field: f, phase: null };
+	if (shown === re.name) return { field: re, phase: 0 };
+	if (shown === im.name) return { field: im, phase: -Math.PI / 2 };
+	const phase = shown === base && inst !== undefined ? inst : largestPhase(re.data, im.data);
+	const { elementNodal: _el, ...rest } = re;
+	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase };
+}

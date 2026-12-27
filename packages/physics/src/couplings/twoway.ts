@@ -10,7 +10,7 @@
 
 import * as z from 'zod';
 import { resolveQuantity, vector, field, quantity, type Registration } from '@amp/spec';
-import type { CouplingNode, Mesh, RunContext, Solution, Spec } from '@amp/spec/types';
+import type { CouplingNode, Mesh, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
@@ -117,34 +117,53 @@ function piezoTerminals(spec: Spec, node: CouplingNode, dim: number): { terminal
   return { terminals, ...(length !== undefined ? { length } : {}) };
 }
 
-export function piezoReadiness(spec: Spec, node: CouplingNode): string[] {
+/** What one study asks of the coupling beyond the conditions themselves: each entry is a reason why it cannot run. */
+function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, terminals: readonly DrivenTerminal[]): string[] {
+  const out: string[] = [], bcs = physicsNode(spec, node.to).bcs ?? [], what = `the ${st.type} study '${st.id}'`;
+  for (const t of terminals) if (t.series && t.V === undefined) out.push(`terminal '${t.id}': elements in series lie between a voltage source and the terminal; give V (0 V for a connection to ground)`);
+  if (st.type === 'eigen') for (const t of terminals) if (t.V === undefined || t.series) try { branchesOf(t.id, t.series, t.parallel); } catch (e) { out.push((e as Error).message); }
+  if (st.type === 'stationary') for (const t of terminals) if (t.series || t.parallel || t.I !== undefined) out.push(`terminal '${t.id}': a current source and lumped elements belong to frequency and eigen studies, not to ${what}`);
+  // a voltage, or an element to ground, ties a terminal to ground; without any tie the potential has no reference
+  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel));
+  if (!tied) out.push(`${node.to}: nothing fixes the potential in ${what}: give a ground, a potential, or a terminal with a voltage${st.type === 'stationary' ? '' : ' or a parallel element (it leads to ground)'}`);
+  if (st.type === 'frequency') {
+    const values = (st.settings as { values?: unknown[] } | undefined)?.values;
+    if (!values?.length) out.push(`study '${st.id}': the piezoelectric response needs frequencies (settings.values)`);
+    else if (values.some((v, i) => !(q(spec, v, `${st.id}.values[${i}]`) > 0))) out.push(`study '${st.id}': the piezoelectric response needs frequencies above zero; use a stationary study for the static response`);
+    for (const c of (spec as { couplings?: CouplingNode[] }).couplings ?? []) if (c.to === node.from && (c.type === 'thermal-expansion' || c.type === 'moisture-swelling') && st.physics?.includes(c.from)) out.push(`coupling '${c.id}' (${c.type}): thermal and moisture strains are constant in time and have no part in ${what}; take '${c.from}' out of the study`);
+    const es = physicsNode(spec, node.to).select ?? [];
+    for (const m of spec.materials ?? []) if (isDirectional((m as { override?: Record<string, unknown> }).override?.tan_delta) && m.select.some((a) => es.some((b) => a === b || a.startsWith(`${b}#`) || b.startsWith(`${a}#`)))) out.push(directionalLoss(m.id));
+  }
+  return out;
+}
+const isDirectional = (v: unknown): boolean => !!v && typeof v === 'object' && 'components' in v;
+const directionalLoss = (id: string): string => `material '${id}': its loss tangent depends on the direction, which is not solved; override tan_delta with one number`;
+
+/** Reasons why the coupling cannot run: of the study asked for; without one, of a model none of whose studies can run. */
+export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] {
   const out: string[] = [];
   try {
     const el = physicsNode(spec, node.from), es = physicsNode(spec, node.to);
     const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement']), okV = new Set(['ground', 'potential', 'terminal', 'zero-charge']);
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in a piezoelectric run`);
     for (const b of es.bcs ?? []) if (!okV.has(b.type)) out.push(`${node.to}: condition '${b.type}' not supported in a piezoelectric run`);
-    if (!(es.bcs ?? []).some((b) => b.type === 'ground' || b.type === 'potential')) out.push(`${node.to}: a ground or potential electrode is required (the potential is otherwise undetermined)`);
     out.push(...unreadElasticSettings(el, 'a piezoelectric run', 'give the orientation under crystals in the settings of the coupling'));
     if ((el as { settings?: { model?: string } }).settings?.model === 'plane-stress') out.push(`${node.from}: piezoelectric runs support plane-strain and 3d (not plane-stress)`);
     if ((spec.geometry as { axisym?: boolean }).axisym) out.push('piezoelectric: axisymmetric geometry is not supported');
     const { terminals } = piezoTerminals(spec, node, (spec.geometry as { dim: number }).dim);
-    for (const st of spec.studies ?? []) if (st.physics?.includes(node.from) && st.physics.includes(node.to)) {
-      if (st.type === 'eigen') for (const t of terminals) try { branchesOf(t.id, t.series, t.parallel); } catch (e) { out.push((e as Error).message); }
-      if (st.type === 'stationary') for (const t of terminals) if (t.series || t.parallel || t.I !== undefined) out.push(`terminal '${t.id}': a current source and lumped elements belong to frequency and eigen studies, not to the stationary study '${st.id}'`);
-      if (st.type === 'frequency' && !(st.settings as { values?: unknown[] } | undefined)?.values?.length) out.push(`study '${st.id}': the piezoelectric response needs frequencies (settings.values)`);
-    }
+    const each = (study ? [study] : (spec.studies ?? []).filter((st) => st.type !== 'parametric' && st.physics?.includes(node.from) && st.physics.includes(node.to))).map((st) => piezoStudyReasons(spec, node, st, terminals));
+    if (each.every((r) => r.length)) out.push(...new Set(each.flat()));
   } catch (e) { out.push((e as Error).message); }
   return out;
 }
 
-const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode): string[] } = {
+const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, study?: StudyNode): string[] } = {
   type: 'piezoelectric', from: 'elastic', to: 'electrostatics', kind: 'monolithic',
   readiness: piezoReadiness,
   async run(a) {
     const { E: cE, V: cV } = piezoContexts(a);
     const spec = cE.spec, m = cE.mesh, nc = nCells(m);
-    const bad = piezoReadiness(spec, a.node);
+    const bad = piezoReadiness(spec, a.node, cE.study);
     if (bad.length) throw new Error(`piezoelectric '${a.node.id}' not ready: ${bad.join('; ')}`);
     const model = solidModel(spec, a.node.from, m);
     if (model !== '3d' && model !== 'plane-strain') throw new Error(`piezoelectric: model ${model} not supported`);
@@ -190,7 +209,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
           if (typeof td === 'number') {
             out.tanD = td;
             if (!('tan_delta' in ((mt as { override?: object }).override ?? {}))) said.push(`material '${mt.id}': the library loss tangent ${td} is used at every frequency of the study`);
-          } else if (Object.keys(recV).some((x) => x.startsWith('tan_delta.'))) throw new Error(`piezoelectric: the loss tangent of material '${mt.id}' depends on the direction, which is not solved; override tan_delta with one number`);
+          } else if (Object.keys(recV).some((x) => x.startsWith('tan_delta.'))) throw new Error(`piezoelectric: ${directionalLoss(mt.id)}`);
         }
       }
       return out;
@@ -203,7 +222,6 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
       else if (b.type === 'terminal' && !driven) {
         // a voltage source without a series element holds the voltage (0 V in an eigen study); anything else floats
         const t = terminals.find((x) => x.id === b.id)!;
-        if (t.series && t.V === undefined) throw new Error(`terminal '${t.id}': elements in series lie between a voltage source and the terminal; give V (0 V for a connection to ground)`);
         if (t.V !== undefined && !t.series) { potentials.push({ id: b.id, select: b.select, V: t.V }); if (eigen && t.parallel) said.push(`terminal '${t.id}': its voltage is given, so the parallel elements have no effect on the modes`); continue; }
         const branches = eigen ? branchesOf(t.id, t.series, t.parallel) : [];
         floating.push({ id: b.id, select: b.select, ...(t.Q !== undefined ? { Q: t.Q } : {}), ...(branches.length ? { branches } : {}) });

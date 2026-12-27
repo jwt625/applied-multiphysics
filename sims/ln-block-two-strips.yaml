@@ -3,8 +3,12 @@
 # width a_air = 1.5 um. Size of the box (own runs 2026-12-27, h_s = 200 nm, a_air 0.8 /
 # 1 / 1.5 / 2 / 3 um): low-frequency capacitance 0.3497 / 0.3522 / 0.3545 / 0.3552 / 0.3555 fF; coupled mode shorted
 # 2.1530 / 2.1539 / 2.1538 / 2.1538 / 2.1537 GHz, open 2.4163 / 2.4149 / 2.4123 / 2.4116 / 2.4112 GHz: at 1.5 um the
-# capacitance is 0.3 % and the open mode 0.05 % from the largest box. Mesh (a_air = 1.5 um, h_s 250 / 200 / 170 / 100 nm):
-# shorted 2.1555 / 2.1538 / 2.1517 / 2.1509 GHz, open 2.4145 / 2.4123 / 2.4100 / 2.4088 GHz.
+# capacitance is 0.3 % and the open mode 0.05 % from the largest box.
+# Mesh (a_air = 1.5 um): cells of h_s = 250 nm in the block, two through the thickness of the strips, 32268 unknowns shorted.
+# Against the finest mesh solved (98352 unknowns: in x 80 nm at the inner strip edges, in y 120 nm at the ends) the first 14
+# modes, 0.862 to 3.403 GHz shorted, are 0.2 to 1.7 % high; the coupled mode is 2.1545 instead of 2.1498 GHz (0.2 %). One cell
+# through the strips gives up to 2 %. Most of the rest comes from the cells in the plane (69008 unknowns, h_s = 170 nm: up to
+# 0.3 %, but the driven study then takes about half a minute per frequency and 3.3 GB).
 # Study open: no net charge on the signal strip. With no other conductor the ground strip then has no net charge either, so
 # this is also the block with both strips unconnected (each strip at one potential).
 schema: amp-spec/0
@@ -19,7 +23,7 @@ params:
   g_metal: {value: 400, unit: nm, description: gap between the strips}
   t_metal: {value: 100, unit: nm, description: strip thickness}
   a_air: {value: 1.5, unit: um, description: half width of the air box}
-  h_s: {value: 250, unit: nm, description: cell size in the block and the strips}
+  h_s: {value: 250, unit: nm, description: cell size in the plane of block and strips}
   eta: {value: 0.01, unit: "1", description: mechanical loss factor (driven study only)}
   C_ext: {value: 0.0002, unit: pF, description: capacitor between the strips}
   L_ext: {value: 10, unit: uH, description: inductor between the strips}
@@ -79,6 +83,7 @@ mesh:
   size: {hmax: "1 um"}
   refine:
     - {select: ["dom:ln", "dom:strip_l", "dom:strip_r"], h: "h_s"}
+    - {select: ["bnd:strip_l.zmin", "bnd:strip_l.zmax"], h: "0.6*t_metal"}
 studies:
   - {id: shorted, type: eigen, physics: [solid, es], settings: {nModes: 12, shift: "2.3 GHz"}}
   - {id: open, type: eigen, physics: [solid, es_open], settings: {nModes: 12, shift: "2.3 GHz"}}
@@ -117,14 +122,15 @@ results:
     - id: u_short
       type: plot3d
       data: sol_short
-      label: Mode shape, strips shorted
+      steps: {values: [2.155], unit: GHz}
+      label: Coupled mode, strips shorted
       items:
         - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
         - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
     - id: u_driven
       type: plot3d
       data: sol_f
-      steps: [6]
+      steps: {values: [2.155], unit: GHz}
       label: Displacement amplitude at resonance, driven at 1 V
       items:
         - {id: u_driven_surf, type: surface, expr: solid.normu, unit: pm}

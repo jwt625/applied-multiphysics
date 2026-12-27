@@ -13,6 +13,8 @@ import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
 import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
+import { fmtEng } from '../gfx/ticks.ts';
+import { plotSteps } from './adapter.ts';
 import type { ResultsClient, ResultsRun } from './api';
 import type { Series } from './LinePlot.svelte';
 
@@ -96,9 +98,19 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	// lines over the arc length without a unit of their own (x in m until the end): one unit for all of them, from the longest
 	const arcs: Array<{ series: Series; x: Float64Array }> = [];
 	const ARC = 'arc length';
-	const stepOf = (it: PlotItem): number | 'last' | 'first' | undefined => {
-		const s = it.steps ?? g.steps;
-		return typeof s === 'number' || s === 'last' || s === 'first' ? s : undefined;
+	const stepped = new Set<Series>();
+	/** `steps` of the item, its group or its dataset; null: none stated (a line graph then reads the last step) */
+	const stepsOf = (it: PlotItem) => {
+		const r = resultsOf(spec).datasets;
+		let d = r.find((x) => x.id === (it.data ?? g.data));
+		for (let k = 0; d && d.type !== 'solution' && k < 64; k++) d = r.find((x) => x.id === (d as { data?: string }).data);
+		return plotSteps(it.steps ?? g.steps ?? d?.steps, run.solution);
+	};
+	const stepName = (k: number | 'last'): string => {
+		const st = run.solution.steps, v = st?.values[k === 'last' ? st.values.length - 1 : k];
+		if (!st || v === undefined) return `step ${k}`;
+		if (st.unit === 'Hz') { const e = fmtEng(v, 'Hz', 4); return `${e.num} ${e.unit}`; }
+		return `${Number(v.toPrecision(4))}${st.unit && st.unit !== '1' ? ` ${unitLabel(st.unit)}` : ''}`;
 	};
 	for (const it of enabledItems(g)) {
 		const name = it.label ?? `${it.expr ?? it.table ?? it.id}`;
@@ -106,7 +118,9 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 		try {
 			if (it.type === 'linegraph') {
 				const ds = str(it.data ?? g.data);
-				const step = stepOf(it);
+				const picks = stepsOf(it) ?? [undefined], base = name;
+				for (const step of picks) {
+				const name = picks.length > 1 ? `${base}, ${stepName(step!)}` : base;
 				let y = await rc.datasetValues(spec, ds, str(it.expr), run, { ...(step !== undefined ? { step } : {}), ...(it.unit ? { unit: it.unit } : {}) });
 				if (y.error || !y.values) { fail(y.error ?? 'no values'); continue; }
 				let x: Float64Array, xl: string, autoUnit = false;
@@ -134,19 +148,21 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (autoUnit) arcs.push({ series: out.series.at(-1)!, x: br.x });
 				yUnits.add(unitText(y.unit)); xLabels.add(xl);
 				if (y.length !== undefined && y.covered !== undefined && y.covered < y.length * (1 - 1e-9)) out.notes.push(`${ds}: ${((100 * y.covered) / y.length).toFixed(1)} % of the line inside the mesh`);
+				if (picks.length > 1) stepped.add(out.series.at(-1)!);
 				if (!out.datasets.includes(ds)) out.datasets.push(ds);
+				}
 			} else if (it.type === 'pointgraph') {
 				const ds = str(it.data ?? g.data);
 				const st = run.solution.steps;
-				const n = st ? st.values.length : 1;
+				const all = st ? st.values.length : 1, sel = stepsOf(it)?.map((k) => (k === 'last' ? all - 1 : k)) ?? Array.from({ length: all }, (_, k) => k), n = sel.length;
 				let pts: Float64Array[] | null = null, unit = '';
 				const xs = new Float64Array(n);
 				for (let k = 0; k < n; k++) {
-					const v = await rc.datasetValues(spec, ds, str(it.expr), run, { step: k, ...(it.unit ? { unit: it.unit } : {}) });
+					const v = await rc.datasetValues(spec, ds, str(it.expr), run, { step: sel[k]!, ...(it.unit ? { unit: it.unit } : {}) });
 					if (v.error || !v.values) { fail(v.error ?? 'no values'); pts = null; break; }
 					pts ??= Array.from({ length: v.values.length }, () => new Float64Array(n));
 					v.values.forEach((val, j) => { pts![j]![k] = val; });
-					xs[k] = v.stepValue ?? k;
+					xs[k] = v.stepValue ?? sel[k]!;
 					unit = v.unit;
 				}
 				if (!pts) continue;
@@ -171,11 +187,15 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					yUnits.add(unitText(q.unit)); xLabels.add(c.xLabel);
 				}
 			} else if (it.type === 'global' || it.type === 'tablegraph') {
-				const t = it.type === 'global'
+				const whole = it.type === 'global'
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])
 					: await rc.table(spec, str(it.table), [run]);
-				if (t.errors.length) { fail(t.errors.join('; ')); continue; }
+				if (whole.errors.length) { fail(whole.errors.join('; ')); continue; }
 				if (it.as === 'map') { fail('a map needs the solved sweep: compute the parametric study of its table'); continue; }
+				// the steps the plot names; a table keeps its own selection when the plot names none
+				const only = it.steps ?? g.steps, keep = only === undefined ? null : new Set(plotSteps(only, run.solution)!.map((k) => (k === 'last' ? (run.solution.steps?.values.length ?? 1) - 1 : k)));
+				const t = keep ? { ...whole, rows: whole.rows.filter((r) => keep.has(r.step)) } : whole;
+				if (!t.rows.length) { fail('no value at the steps of this plot'); continue; }
 				const xi = t.columns.findIndex((c) => c.kind === 'step');
 				const ii = t.columns.findIndex((c) => c.kind === 'index');
 				const cols = t.columns.map((c, k) => ({ c, k })).filter(({ c }) => c.kind === 'item' && (it.type === 'global' || !Array.isArray(it.columns) || it.columns.includes(c.item ?? '')));
@@ -194,7 +214,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 	}
 	if (out.map && out.series.length) { out.series = []; out.errors.push({ id: g.id, message: 'the lines of this group are not drawn: a map stands alone in its plot group' }); }
 	// a curve drawn over another (e.g. a closed form over the FE values) is dashed, so both stay visible where they agree
-	out.series.forEach((s, k) => { if (k % 2 === 1 && !s.markers) s.dash = true; });
+	out.series.forEach((s, k) => { if (k % 2 === 1 && !s.markers && !stepped.has(s)) s.dash = true; });
 	if (arcs.length) {
 		const L = lengthUnit(arcs.reduce((m, a) => a.x.reduce((q, v) => (v > q ? v : q), m), 0));
 		for (const a of arcs) a.series.x = a.x.map((v) => v * L.f);
@@ -330,7 +350,7 @@ export function baseField(data: unknown, g: PlotGroup | null, expr: string | und
 
 /** The plot item that names the field and step the quick view opens on, of `items` whose field the solution has: the first
  *  of a plot of the solved study; else the first of all, which names the quantity only, since its step counts in another study. */
-export function openingItem<T extends { group: string; expr: string; step?: number | 'last' }>(data: unknown, items: T[], solved: string | null | undefined): T | null {
+export function openingItem<T extends { group: string; expr: string; step?: number | 'last'; steps?: unknown }>(data: unknown, items: T[], solved: string | null | undefined): T | null {
 	const own = items.find((r) => !unsolvedStudy(data, plotGroup(data, r.group)?.data, solved));
-	return own ?? (items[0] ? { ...items[0], step: undefined } : null);
+	return own ?? (items[0] ? { ...items[0], step: undefined, steps: undefined } : null);
 }

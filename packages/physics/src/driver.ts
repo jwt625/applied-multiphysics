@@ -13,7 +13,8 @@ import { plannedUse } from './planned.ts';
 import { physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './couplings/index.ts';
 import { requireOneTemperature } from './moisture/index.ts';
-import { specReadiness } from './common/ctx.ts';
+import { physicsNode, q, specReadiness } from './common/ctx.ts';
+import { selectEntities } from './common/mesh.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
@@ -159,7 +160,7 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
   // monolithic groups: the coupling's own readiness (MT, DevLog-033 R3)
   const impls = o.couplings ?? COUPLINGS;
   for (const g of plan.groups) if (g.coupling) {
-    try { reasons.push(...(couplingImpl(g.coupling.type, impls)?.readiness?.(spec, g.coupling) ?? []).map((x) => `coupling '${g.coupling!.id}': ${x}`)); }
+    try { reasons.push(...(couplingImpl(g.coupling.type, impls)?.readiness?.(spec, g.coupling, plan.study ?? undefined) ?? []).map((x) => `coupling '${g.coupling!.id}': ${x}`)); }
     catch (e) { reasons.push(`coupling '${g.coupling.id}': ${(e as Error).message}`); }
   }
   const uniq = [...new Set(reasons)];
@@ -194,7 +195,22 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
   const progress = opts.progress ?? prep.progress, type = (plan.study ?? prep.study).type;
   const hint = iterativeChoice(plan.groups.filter((g) => !g.coupling).flatMap((g) => g.ids.map((i) => physType(prep.spec, i)!)), type, plan.groups.every((g) => g.coupling));
   let at = prep.physicsId;   // the physics (or monolithic group) being solved
-  return withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
+  const sol = await withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
+  const loss = unusedLoss(prep, plan);
+  if (loss) sol.notes = [...(sol.notes ?? []), loss];
+  return sol;
+}
+
+/** One note when a solid states a mechanical loss that this study does not use: only piezoelectric frequency studies do. */
+function unusedLoss(prep: RunContext, plan: StudyPlan): string | null {
+  const { spec, mesh } = prep, type = plan.study!.type;
+  const doms = new Set<number>();
+  for (const g of plan.groups) if (!(g.coupling?.type === 'piezoelectric' && type === 'frequency')) for (const id of g.ids) if (physType(spec, id) === 'elastic') for (const d of selectEntities(mesh.entities, 'domains', physicsNode(spec, id).select)) doms.add(d);
+  const lossy = (spec.materials ?? []).filter((m) => {
+    const v = (m.override as Record<string, unknown> | undefined)?.loss_factor;
+    return v !== undefined && q(spec, v, `${m.id}.loss_factor`) !== 0 && selectEntities(mesh.entities, 'domains', m.select).some((d) => doms.has(d));
+  }).map((m) => `'${m.id}'`);
+  return lossy.length ? `loss_factor of ${lossy.join(', ')} is not used: this ${type} study is solved without mechanical losses, which only frequency studies of piezoelectric solids take into account` : null;
 }
 async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan, enter: (ids: readonly string[]) => void): Promise<SolutionExt> {
   const spec = prep.spec;

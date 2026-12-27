@@ -739,7 +739,7 @@ export function headlineItems(results: unknown): HeadlineItem[] {
   return out;
 }
 
-export interface SurfaceItem { group: string; id: string; type: 'plot2d' | 'plot3d'; expr: string; unit?: string; step?: number | 'last' }
+export interface SurfaceItem { group: string; id: string; type: 'plot2d' | 'plot3d'; expr: string; unit?: string; step?: number | 'last'; /** a step given by its value: {values: [v], unit}, for the reader that has the solution */ steps?: unknown }
 
 /** Enabled surface items of 2D / 3D plot groups, in order. */
 export function surfaceItems(results: unknown): SurfaceItem[] {
@@ -750,8 +750,8 @@ export function surfaceItems(results: unknown): SurfaceItem[] {
     if (p.enabled === false || (p.type !== 'plot2d' && p.type !== 'plot3d')) continue;
     for (const it of list<PlotItem>(p.items)) {
       if (it.enabled === false || it.type !== 'surface' || typeof it.expr !== 'string' || !chainEnabled(ds, it.data ?? p.data)) continue;
-      const step = singleStep(it.steps ?? p.steps);
-      out.push({ group: p.id, id: it.id, type: p.type, expr: it.expr, ...(it.unit ? { unit: it.unit } : {}), ...(step !== undefined ? { step } : {}) });
+      const sel = it.steps ?? p.steps, step = singleStep(sel);
+      out.push({ group: p.id, id: it.id, type: p.type, expr: it.expr, ...(it.unit ? { unit: it.unit } : {}), ...(step !== undefined ? { step } : isObj(sel) ? { steps: sel } : {}) });
     }
   }
   return out;

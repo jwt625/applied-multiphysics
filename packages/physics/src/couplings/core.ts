@@ -8,7 +8,7 @@
 import { FRESH } from '@amp/spec/fresh';
 import * as z from 'zod';
 import { quantity, type Registration } from '@amp/spec';
-import type { CoupledInput, CouplingNode, RunContext, Solution, Spec } from '@amp/spec/types';
+import type { CoupledInput, CouplingNode, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { nCells, nNodes, NPC, cellMask } from '../common/mesh.ts';
 import { cellProps, physicsNode, q as qty } from '../common/ctx.ts';
 
@@ -22,8 +22,8 @@ export interface CouplingImpl {
   map?(a: { up: Solution; upId: string; down: RunContext; node: CouplingNode }): CoupledInput;
   /** monolithic: solve both physics as one system; fields should carry `physics` tags (untagged ones get node.from) */
   run?(a: { ctx: Record<string, RunContext>; node: CouplingNode }): Promise<Solution>;
-  /** readiness reasons of the coupling itself (monolithic groups: replaces the single-module readiness of its physics) */
-  readiness?(spec: Spec, node: CouplingNode): string[];
+  /** readiness reasons of the coupling itself, for the study when one is given (monolithic groups: replaces the single-module readiness of its physics) */
+  readiness?(spec: Spec, node: CouplingNode, study?: StudyNode): string[];
 }
 
 /** The last step of a field (or the stationary one). */

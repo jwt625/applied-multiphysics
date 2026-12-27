@@ -63,10 +63,10 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
   const s = assemblePiezo({ ...p, floating: ts.map((t) => ({ id: t.id, select: t.select })), study: { kind: 'frequency' } });
   const { map, n, pat, K, KI, M, F, val, elect } = s, fixed = Uint8Array.from(s.fixed);
   for (const g of s.floatDof) fixed[g] = 1;
-  // every separate dielectric body needs an electrode with a voltage; a terminal without a voltage source gives none
+  // every separate dielectric body needs a tie to ground: an electrode with a voltage, or a terminal with an element to ground
   const held = new Uint8Array(nn);
-  for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!, t = s.floatOf[v]!; if (g >= 0 && (t >= 0 ? ts[t]!.V !== undefined : fixed[g])) held[v] = 1; }
-  requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground, potential or terminal with a voltage touches it`, ts.map((t) => facetNodes(m, facetsOn(m, t.select))));
+  for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!, t = s.floatOf[v]!; if (g >= 0 && (t >= 0 ? ts[t]!.V !== undefined || !!ts[t]!.parallel : fixed[g])) held[v] = 1; }
+  requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground, potential, terminal with a voltage or terminal with a parallel element touches it`, ts.map((t) => facetNodes(m, facetsOn(m, t.select))));
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1)), R = restrict(pat, K, free), nf = R.pat.n;
   const dsc = jacobiScale(R.pat, R.val), Ks = scaleSym(R.pat, R.val, dsc), Ms = scaleSym(R.pat, restrict(pat, M, free).val, dsc);
   const Is = KI ? scaleSym(R.pat, restrict(pat, KI, free).val, dsc) : null;

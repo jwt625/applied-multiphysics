@@ -40,7 +40,7 @@
 	import { probe2d, probe3d, rayHit, type ProbeRow } from '../post/probe';
 	import type { ProbeTable } from '../state/probes.svelte';
 	import Colorbar from './Colorbar.svelte';
-	import { resolveQuantity, resultsOf, singleStep } from '@amp/spec';
+	import { resolveQuantity, resultsOf } from '@amp/spec';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { resultsClient, runOf } from '../results/api';
 	import { baseField, enabledItems, fieldRef, openingItem, overlay2d, plotGroup, type Overlay2D } from '../results/plot-data';
@@ -57,7 +57,8 @@
 	import { facetSegments } from './outline2d';
 	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, type CameraPreset } from './camera';
-	import { pickStep, stepsIn } from './step-pick';
+	import { pickStep, plotStep, stepsIn } from './step-pick';
+	import { displacement } from './motion';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
 	import { registerViewHooks, type QuickViewInfo, type QuickViewPatch } from '../state/nav.svelte';
@@ -200,7 +201,8 @@
 	let gNodal = $state.raw<{ key: string; meshHash: string; f: FieldData; unit: string; continuous: boolean } | null>(null);
 	let gErr = $state('');
 	let gOver = $state.raw<Overlay2D | null>(null);
-	const gStep = $derived(g2 && gBase ? stepPick ?? singleStep(gBase.steps ?? g2.steps) : undefined);
+	const gAsk = $derived(g2 && gBase && !gOther ? plotStep(gBase.steps ?? g2.steps, s.solution, step) : {});
+	const gStep = $derived(g2 && gBase ? stepPick ?? gAsk.step : undefined);
 	/** the step every group request uses: the group's single step, else the toolbar step (none for a stationary solution) */
 	const reqStep = $derived(!s.solution?.steps ? undefined : gStep !== undefined ? gStep : step);
 	/** resolved params (results-only param edits keep the solution fresh, so they must key the cached values) */
@@ -304,7 +306,7 @@
 	};
 	/** volume items of 3D plot groups (the 3D view colours their exterior; the spec's surfaceItems lists surfaces only) */
 	const volumeItems = $derived(resultsOf(s.model.data).plots.filter((p) => p.type === 'plot3d' && p.enabled !== false)
-		.flatMap((p) => enabledItems(p).filter((i) => i.type === 'volume' && typeof i.expr === 'string').map((i) => ({ group: p.id, expr: String(i.expr), step: singleStep(i.steps ?? p.steps) }))));
+		.flatMap((p) => enabledItems(p).filter((i) => i.type === 'volume' && typeof i.expr === 'string').map((i) => ({ group: p.id, expr: String(i.expr), ...plotStep(i.steps ?? p.steps, null), steps: i.steps ?? p.steps }))));
 	/** the spec's own 2D / 3D surface or 3D volume plot names the field to open on (audit M6): a plot of the solved study,
 	 *  else the quantity of another study's plot, without its step */
 	const plotResult = $derived(openingItem(s.model.data, [...surfaceItems(resultsSpec), ...volumeItems].filter((r) => plotKeyOf(r.expr) !== undefined), s.solvedStudy));
@@ -374,7 +376,7 @@
 	const shownList = $derived(gRef ? fieldList.filter((x) => x.f.name === gRef.name && (gRef.physics === undefined || x.f.physics === gRef.physics)).map((x) => x.f) : g2 ? [] : stepsOf(cxGroup?.re ?? entryKey));
 	const picked = $derived(pickStep(shownList, g2 && gStep === 'last' ? 'last' : g2 && typeof gStep === 'number' ? gStep : step, shownList[0] ? keyOf(shownList[0]) : ''));
 	/** the shown field has steps, but not the asked one: said in words, and nothing is drawn */
-	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? picked.missing : '');
+	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? gAsk.error ?? picked.missing : '');
 	const ownSteps = $derived(stepsIn(shownList));
 	/** physics of the shown values: of the field, of the names in a group's expression, or of a study of one physics */
 	const shownPhysics = $derived.by((): string[] => {
@@ -868,7 +870,9 @@
 		return [(b.hi[0] - b.lo[0]) / 2, (b.hi[1] - b.lo[1]) / 2, (b.hi[2] - b.lo[2]) / 2];
 	});
 	const nodal3 = $derived(is3d && !rev && mesh?.dim === 3 && sol && field && (field.space === 'H1P1' || field.space === 'H1P2') ? field : null);
-	const dispField = $derived(is3d && sol && !gOther ? pickStep(sol.fields.filter((f) => f.components === 3 && f.unit === 'm' && (f.space === 'H1P1' || f.space === 'H1P2')), field?.step ?? step).field : null);
+	/** displacement that deforms the 3D view (gfx/motion.ts: of a driven solid, at the phase of its largest motion) */
+	const motion = $derived(is3d && sol && !gOther ? displacement(sol.fields, field?.step ?? step, field?.name, pair && part === 'inst' ? phaseStatic : undefined) : null);
+	const dispField = $derived(motion?.field ?? null);
 	/** revolved magnitude of a real eigenmode: |E(t)| = |E| |cos(w t)| (exact for a lossless real mode) */
 	const animAbs = $derived(rev && eigen && comp < 0);
 	const canAnimate = $derived(drawable && ((eigen && (signedField || !!dispField || animAbs)) || !!pair || (!eigenSol && nSteps > 1)));
@@ -985,7 +989,7 @@
 			if (first && linkStep !== null && linkStep < (sol.steps?.values.length ?? 1)) { step = linkStep; linkStep = null; }
 			else {
 				const v = sol.steps?.kind === 'eigen' ? sol.steps.values : null;
-				const ps = plotResult?.step;
+				const ps = plotResult?.step ?? plotStep(plotResult?.steps, sol).step;
 				// leaky modes: the guided one (lowest loss) instead of the first of the search, unless the plot names a step
 				const loss = v ? Array.from(v, (_, i) => sol.scalars[`lossDbPerM_${i}`]?.value ?? NaN) : [];
 				const low = loss.some((x) => x > 0) ? loss.reduce((m, x, i) => (x < loss[m]! || Number.isNaN(loss[m]!) ? i : m), 0) : null;
@@ -1239,7 +1243,7 @@
 			bind:mode bind:frameAll bind:mirrorOn bind:wireUser bind:fit bind:cmPick bind:cmRev bind:axes bind:tool bind:fieldKey bind:part bind:phase bind:playing
 			bind:compUser bind:step bind:ruleUser bind:scalePick bind:contoursUser bind:rawField bind:bandOn bind:fieldLines bind:level bind:inset />
 		{#if is3d && (!compact || rev)}
-			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} hasDisp={!!dispField} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn bind:deformUser />
+			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn bind:deformUser />
 		{/if}
 	</div>
 
@@ -1247,7 +1251,7 @@
 		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
+		<GfxNotes one={gAsk.of && typeof gStep === 'number' && mode === 'results' ? `${stepLabel(gStep)}, 1 of ${gAsk.of} steps` : ''} missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={gOther ? [] : groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
 	{/if}
 	<GfxStatus {s} needs={gOther} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
 
