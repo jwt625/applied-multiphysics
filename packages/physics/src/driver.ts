@@ -144,7 +144,7 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
     }
   }
   // thermal strain enters the static elastic solve only: modal analysis has no thermal prestress (audit FE item 1)
-  for (const c of plan.edges) if ((c.type === 'thermal-expansion' || c.type === 'moisture-swelling') && plan.study?.type === 'eigen') reasons.push(`coupling '${c.id}': ${c.type} into an eigen study is not supported (no ${c.type === 'thermal-expansion' ? 'thermal ' : ''}prestress in modal analysis)`);
+  for (const c of plan.edges) if ((c.type === 'thermal-expansion' || c.type === 'moisture-swelling') && (plan.study?.type === 'eigen' || plan.study?.type === 'bands')) reasons.push(`coupling '${c.id}': ${c.type} into an eigen study is not supported (no ${c.type === 'thermal-expansion' ? 'thermal ' : ''}prestress in modal analysis)`);
   // electro-optic uses one electrostatics solve: exactly one terminal condition (audit FE item 3)
   for (const c of plan.edges) if (c.type === 'electro-optic') {
     const terms = ((spec.physics ?? []).find((p) => p.id === c.from)?.bcs ?? []).filter((b) => b.type === 'terminal').map((b) => b.id);
@@ -177,7 +177,7 @@ function stepKindOf(spec: Spec, pid: string, study: StudyNode | null): string | 
     case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'acoustics': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'magnetostatics': return study.type === 'frequency' ? 'freq steps' : null;
-    case 'elastic': return study.type === 'eigen' ? 'eigen steps' : null;
+    case 'elastic': return study.type === 'eigen' || study.type === 'bands' ? 'eigen steps' : null;
     default: return null;
   }
 }

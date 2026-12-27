@@ -170,6 +170,21 @@
    "solveMs": 187,
    "resultView": "1D plot of ewg.normE over a capture-only cut line along the long axis (mid-height)"
   },
+  "beam-with-blocks-bands": {
+   "hash": "e43c216a6b33194f7069ea8d913535de8eed95f667b6c52914956ec32d10b6ba",
+   "materials": "",
+   "engine": "87cfab62b373",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "beam-with-blocks-bands-geom.webp",
+    "mesh": "beam-with-blocks-bands-mesh.webp",
+    "result": "beam-with-blocks-bands-result.webp"
+   },
+   "status": "solved",
+   "cells": 1521,
+   "solveMs": 3384,
+   "resultView": "plot shape_1 (first 3D plot group)"
+  },
   "bimetal-strip": {
    "hash": "f239f568c56533755e937d3e3d70b68a2745978865bb02b3b2b3869cad6eedba",
    "materials": "",
@@ -2360,6 +2375,21 @@
    "solveMs": 767,
    "resultView": "1D plot B_axis (spec)"
   },
+  "slow-strip-guided-waves": {
+   "hash": "763dbf156036fcb187c6877f35c55bc77037e16491e6df4ffbb30d0acb1df1d7",
+   "materials": "",
+   "engine": "33b45b1b4995",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "slow-strip-guided-waves-geom.webp",
+    "mesh": "slow-strip-guided-waves-mesh.webp",
+    "result": "slow-strip-guided-waves-result.webp"
+   },
+   "status": "solved",
+   "cells": 617,
+   "solveMs": 4235,
+   "resultView": "1D plot profile (spec)"
+  },
   "sound-barrier-cylinder-rows": {
    "hash": "3ea775749e37aa73718e8245df19ef8e493b3806b8013a7a132d354dc8be0fcb",
    "materials": "",
@@ -2434,6 +2464,21 @@
    "cells": 609,
    "solveMs": 134,
    "resultView": "default result view of the workbench"
+  },
+  "surface-wave-cell": {
+   "hash": "ef15e7da9d106d71e9d64f5470dc28e7518e6f3deb6d22f8c234ef05a182045b",
+   "materials": "",
+   "engine": "ac2ad818cf5f",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "surface-wave-cell-geom.webp",
+    "mesh": "surface-wave-cell-mesh.webp",
+    "result": "surface-wave-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 244,
+   "solveMs": 1462,
+   "resultView": "1D plot speed_depth (spec)"
   },
   "tfln-etched-grating-guide": {
    "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",

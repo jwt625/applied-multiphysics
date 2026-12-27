@@ -9,9 +9,10 @@
 // (outward on exterior walls; interfaces out of the lower-index domain). Nodes are numbered plane-major (2D vertex
 // v on plane p before compaction: v + N p), mid nodes after the vertices in order of first use by the cells.
 
-import { type Curve, type Mesh, type Stack, capKey, point, project, detmath } from '@amp/geom';
+import { type Curve, type Mesh, type Stack, capKey, point, project, detmath, selectIndices } from '@amp/geom';
 import { mesh2d, type MeshOptions2D } from './mesh2d.ts';
 import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
+import { pairPeriodicNodes } from './periodic.ts';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, tetMinDihedralDeg } from './quality.ts';
 import type { Projector } from './refine.ts';
@@ -24,6 +25,8 @@ export interface StackMeshOptions {
   /** opt-in in-plane refinement of thin layers (dimensionless; off when absent; DevLog-065 D6): a layer whose z cell
    * height dz gives maxLayerAspect * dz < hmax refines the 2D mesh of its sketch area to h = maxLayerAspect * dz */
   maxLayerAspect?: number;
+  /** periodic conditions (selections of 3D boundaries): the side walls of each pair get the same mesh */
+  periodic?: Array<{ id: string; select: string[] }>;
 }
 
 const projectors = new WeakMap<Mesh, Projector>();
@@ -134,6 +137,41 @@ function flatLayerWarnings(st: Stack, m: Mesh): string[] {
   return out;
 }
 
+/** The overlay boundaries under the side walls of each periodic condition. Caps need nothing: every plane has the same triangles. */
+function periodicWalls(st: Stack, conds: ReadonlyArray<{ id: string; select: string[] }>): Array<{ id: string; select: string[] }> {
+  const nL = st.layers.length;
+  return conds.map((c) => {
+    const want = new Set(selectIndices(st.entities, 'boundaries', c.select));
+    return { id: c.id, select: st.overlay.entities.boundaries.filter((_, b) => st.layers.some((_L, k) => { const b2 = st.bndSrc[b * nL + k]!; return b2 >= 0 && want.has(st.sideIndex[st.sideOff[k]! + b2]!); })).map((b) => b.id) };
+  }).filter((c) => c.select.length);
+}
+
+/**
+ * The 2D mesh with its vertices renumbered so that partners on periodic sides come in the same order: the walls are cut
+ * into triangles by vertex number, and so opposite walls get the same diagonals.
+ */
+function alikeNumbered(m: Mesh, sides: ReadonlyArray<{ id: string; select: string[] }>): Mesh {
+  const k = m.cells.type === 'tri6' ? 6 : 3, C = m.cells.conn, F = m.facets.conn, X = m.nodes;
+  let N = 0;
+  for (let t = 0; t < C.length; t += k) for (let i = 0; i < 3; i++) N = Math.max(N, C[t + i]! + 1);
+  const up = Int32Array.from({ length: N }, (_, i) => i), root = (v: number): number => { while (up[v] !== v) v = up[v]!; return v; };
+  let tol = 0;
+  for (const s of sides) {
+    const want = new Set(selectIndices(m.entities, 'boundaries', s.select)), facets: number[] = [];
+    m.facets.boundary.forEach((b, f) => { if (want.has(b)) facets.push(f); });
+    const p = pairPeriodicNodes(m, facets, `periodic condition '${s.id}'`);
+    tol = Math.max(tol, p.sides.tol);
+    p.a.forEach((a, i) => { const b = p.b[i]!; if (a >= N || b >= N) return; const x = root(a), y = root(b); if (x !== y) up[Math.max(x, y)] = Math.min(x, y); });
+  }
+  // by class, and within a class by position, an order that a translation keeps
+  const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => root(a) - root(b) || (Math.abs(X[2 * a]! - X[2 * b]!) > tol ? X[2 * a]! - X[2 * b]! : X[2 * a + 1]! - X[2 * b + 1]!));
+  const to = new Int32Array(N), nodes = X.slice();
+  order.forEach((v, i) => { to[v] = i; nodes[2 * i] = X[2 * v]!; nodes[2 * i + 1] = X[2 * v + 1]!; });
+  // vertices are the numbers below N, mid nodes come after them
+  const map = (c: Int32Array) => c.map((v) => (v < N ? to[v]! : v));
+  return { ...m, nodes, cells: { ...m.cells, conn: map(C) }, facets: { ...m.facets, conn: map(F) } };
+}
+
 export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
   const t0 = performance.now();
   const order = o.order ?? 1;
@@ -151,7 +189,8 @@ export function meshStack(st: Stack, o: StackMeshOptions = {}): Mesh {
     });
     if (extra.length) opt2.refine = [...(o.mesh2d?.refine ?? []), ...extra];
   }
-  const m2 = mesh2d(ov, opt2);
+  const sides = periodicWalls(st, o.periodic ?? []);
+  const m2 = sides.length ? alikeNumbered(mesh2d(ov, { ...opt2, periodic: sides }), sides) : mesh2d(ov, opt2);
   const t2d = performance.now();
   const nL = st.layers.length;
   const npe2 = order === 2 ? 6 : 3;

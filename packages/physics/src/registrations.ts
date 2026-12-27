@@ -32,9 +32,11 @@ const ORIENTATIONS = z.array(z.strictObject({ material: z.string().min(1), x: DI
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'roller', ...own, for: ['elastic'], select: ['bnd'], description: 'Zero displacement along the normal of a flat boundary (symmetry plane), or along a given direction',
     settings: z.strictObject({ normal: vector('1').optional().meta({ description: 'direction to hold, e.g. [1, 1, 0]; needed on a curved boundary, else the normal of the boundary' }) }) },
+  { kind: 'bc', type: 'periodic', ...own, for: ['elastic'], select: ['bnd'], description: 'Bloch periodicity between two opposite, flat, parallel sides of the cell (select both): u(x + a) = u(x) exp(-j k.a), a = the translation between the sides. For eigen and bands studies; the mesh puts the same nodes on both sides',
+    settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Wavevector component along this pair, k.a / (2 pi) (0 = every cell moves alike, 0.5 = neighbours move oppositely); for a wavelength w: a / w. Used by eigen studies; a bands study takes its own path' }) }) },
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0, or sinusoidal (frequency study: amplitude and phase about the mean state)',
     settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
-  { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study); axisym = axisymmetric (r, z), azimuthal order 0',
+  { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study), also of periodic cells at a wavevector or along a path (bands study); axisym = axisymmetric (r, z), azimuthal order 0',
     settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional(), crystals: ORIENTATIONS.optional(),
       reactions: z.boolean().optional().meta({ description: 'also return the force of every support on the solid (R<x|y|z>_<condition>), their sum (R<x|y|z>_total) and the applied load (load_<x|y|z>); 2D: per metre, or in N when thickness is given; axisymmetric: axial force on the full circle. Where two supports hold the same node in the same direction, the force counts for the one listed first' }) }),
     check: (n, ctx) => {
@@ -86,7 +88,7 @@ export const L4_REGISTRATIONS: Registration[] = [
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
   heat: { fields: ['T', 'T_mean', 'T_re', 'T_im', 'T_abs'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
   moisture: { fields: ['w', 'C'], scalars: ['mass', 'mass_full', 'w_max', 'w_min'] },
-  elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
+  elastic: { fields: ['u', 'u_re', 'u_im', 'normU', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'follow_<b>_<k>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },

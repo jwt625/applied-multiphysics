@@ -19,6 +19,8 @@ import { selectEntities } from '../common/mesh.ts';
 import { compileField, spaceOf, evalField } from '../common/field.ts';
 import { eigenStudy, q } from '../common/ctx.ts';
 import { solveElasticModes } from './modal.ts';
+import { solvedStudy } from '../studies.ts';
+import { periodicReasons, solidPath, solveElasticBloch, type SolidPeriodic } from './bloch.ts';
 import { solveElasticAxisym } from './axisym.ts';
 import { constitutiveGroups } from './groups.ts';
 import { freeStrainAt, strainInputs, type StressFreeStrain } from './strain.ts';
@@ -541,7 +543,7 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
         for (const { name: k, component: c } of displacementComponents(s, b.id, m.dim, !!m.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); bcs.push({ type: 'displacement', select: b.select, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0), id: b.id }); }
         break;
       }
-      case 'free': break;
+      case 'free': case 'periodic': break;   // periodic: elastic/bloch.ts (refused in other studies by the module)
       case 'boundary-load': {
         // vector of field components ({value: [..], unit} or a list of field settings), static: t = 0
         const comps = tractionComponents(s.traction, b.id, m.dim, !!m.axisym);
@@ -575,21 +577,37 @@ export function refuseUnusedStiffness(ctx: RunContext): void {
   }
 }
 
+/** Periodic conditions of the solid, with the wavevector component of each. */
+const periodicOf = (ctx: RunContext): SolidPeriodic[] => bcsOf(ctx.spec, ctx.physicsId).filter((b) => b.type === 'periodic').map((b) => {
+  const k = (b.settings as { k?: unknown } | undefined)?.k;
+  return { id: b.id, select: b.select, ...(k !== undefined ? { k: q(ctx.spec, k, `${b.id}.k`) } : {}) };
+});
+
 export const elasticModule: PhysicsModule = {
   type: 'elastic',
   dims: ['2d', '2d-axisym', '3d'],
-  readiness(spec, physicsId) {
+  readiness(spec, physicsId, study) {
     const reasons: string[] = [];
     try {
       const ph = physicsNode(spec as Spec, physicsId);
-      const ok = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement']);
+      const ok = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic']);
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
+      // the study about to be solved; without one: a reason that holds for every study of the model
+      const all = study ? [study] : ((spec as Spec).studies ?? []).filter((s) => !s.physics || s.physics.includes(physicsId)), periodic = (ph.bcs ?? []).filter((b) => b.type === 'periodic').length;
+      const no = all.map((s) => { const t = solvedStudy(spec as Spec, s); return periodicReasons({ study: t.type, axisym: (ph.settings as { model?: string } | undefined)?.model === 'axisym' || (spec as Spec).geometry?.axisym === true, periodic, path: (t.settings as { kPath?: unknown } | undefined)?.kPath }); });
+      if (no.every((r) => r.length)) reasons.push(...new Set(no.flat()));
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },
   async run(ctx) {
+    const cells = periodicOf(ctx), reasons = periodicReasons({ study: ctx.study.type, axisym: !!ctx.mesh.axisym, periodic: cells.length, path: (ctx.study.settings as { kPath?: unknown } | undefined)?.kPath });
+    if (reasons.length) throw new Error(`elastic: ${reasons.join('; ')}`);
     // eigen study -> solid modal analysis; axisymmetric mesh -> axisym solve (lane MT, DevLog-033); else unchanged
     const p = elasticProblemFromContext(ctx);
+    if (cells.length) {
+      const rho = cellProps(ctx, ['rho']).values.rho!, bands = ctx.study.type === 'bands';
+      return solveElasticBloch({ ...p, rho, periodic: cells, ...(bands ? solidPath(ctx.study) : eigenStudy(ctx)), signal: ctx.signal, progress: ctx.progress });
+    }
     if (ctx.study.type === 'eigen') {
       const { nModes, shiftHz } = eigenStudy(ctx);
       const rho = cellProps(ctx, ['rho']).values.rho!;

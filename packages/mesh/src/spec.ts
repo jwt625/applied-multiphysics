@@ -8,7 +8,7 @@
 // and refine selections, on 2D sketch ids, act on the shared overlay mesh; z cells from each layer's nz / dz, else hmax;
 // optional size.maxLayerAspect refines thin layers in plane, DevLog-065).
 // 2D: `periodic` conditions of the physics (physics[*].bcs) make the mesher put the same nodes on both sides of each
-// pair (DevLog-050); specs without them take the unchanged path.
+// pair (DevLog-050); layer stacks mesh opposite side walls alike in the same way; box grids match by construction.
 
 import { resolveParams } from '@amp/spec';
 import { makeResolver, geometryFromSpec, type FeatureNodeLike } from '@amp/geom/spec';
@@ -50,9 +50,9 @@ export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions =
     if (mb.size?.grading !== undefined) m2.grade = R.q(mb.size.grading);
     if (mb.refine) m2.refine = mb.refine.map((r) => ({ select: r.select, h: R.q(r.h) }));
     if (mb.budget?.maxNodes) m2.maxVertices = mb.budget.maxNodes;
+    const per = periodicSelections(spec);
     // opt-in in-plane refinement of thin layers (DevLog-065 D6); absent = unchanged path
-    if (mb.size?.maxLayerAspect !== undefined) return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1, maxLayerAspect: R.q(mb.size.maxLayerAspect) });
-    return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1 });
+    return meshStack(G.stack, { mesh2d: m2, dz: hmax, order: o.order ?? 1, ...(mb.size?.maxLayerAspect !== undefined ? { maxLayerAspect: R.q(mb.size.maxLayerAspect) } : {}), ...(per.length ? { periodic: per } : {}) });
   }
   if (boxes) {
     const graded = !!mb.refine?.length;
