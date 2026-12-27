@@ -1,0 +1,74 @@
+{
+ "schema": "amp-measured/0",
+ "case": "xu2021",
+ "sims": [
+  "silicon-blazed-vertical-grating"
+ ],
+ "title": "Blazed silicon grating coupler for a vertical fibre, centre wavelength against period",
+ "citation": "J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021)",
+ "doi": "10.1364/OE.448328",
+ "run": {
+  "date": "2026-12-26T15:59:13-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/xu2021/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+0332fd1"
+ },
+ "targets": [
+  {
+   "id": "centre_568",
+   "label": "Middle of the 3 dB band, period 568 nm",
+   "sim": "silicon-blazed-vertical-grating",
+   "params": {
+    "T": 568
+   },
+   "study": "s",
+   "unit": "nm",
+   "measured": 1511,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1515.8128536218237,
+   "error_rel": 0.003185210868182466,
+   "limit": "15 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "centre_608",
+   "label": "Middle of the 3 dB band, period 608 nm",
+   "sim": "silicon-blazed-vertical-grating",
+   "params": {
+    "T": 608
+   },
+   "study": "s",
+   "unit": "nm",
+   "measured": 1591,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1586.4094208858533,
+   "error_rel": -0.0028853419950639527,
+   "limit": "15 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "slope",
+   "label": "Change of the middle of the band per change of the period",
+   "sim": "silicon-blazed-vertical-grating",
+   "params": {},
+   "study": "s",
+   "unit": "1",
+   "measured": 2,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1.764914181600741,
+   "error_rel": -0.11754290919962951,
+   "limit": "0.15",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "One wavelength of the guided light per period, with the slab index averaged over ridges and trenches by length.",
+ "known_issue": null
+}

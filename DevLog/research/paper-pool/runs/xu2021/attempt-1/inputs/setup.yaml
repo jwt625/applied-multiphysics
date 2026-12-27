@@ -1,0 +1,42 @@
+# Blind run of Xu 2021. Written before the first solve of the real case.
+schema: amp-repro/0
+id: xu2021
+title: Blazed silicon grating coupler for a vertical fibre, centre wavelength against period
+citation: J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021)
+doi: 10.1364/OE.448328
+blind: DevLog/research/paper-pool/runs/blind/xu2021-blazed-vertical-coupler.yaml
+model: sims/silicon-blazed-vertical-grating.yaml
+study: s
+hook: {file: hook.ts, gap: 'coupling to a fibre beam is no built-in result, and a study cannot search for a peak or a band edge against wavelength'}
+mesh: {levels: [1.5, 1, 0.7], limit_pct: 1, limit_abs: {centre_568: 1, centre_588: 1, centre_608: 1, width_588: 1}}
+targets:
+  - {id: centre_568, label: 'Middle of the 3 dB band, period 568 nm', unit: nm, params: {T: 568}, extract: {kind: hook}, key: {target: 0, at: 568}, limit: {abs: 15}}
+  - {id: centre_608, label: 'Middle of the 3 dB band, period 608 nm', unit: nm, params: {T: 608}, extract: {kind: hook}, key: {target: 0, at: 608}, limit: {abs: 15}}
+  - {id: slope, label: Change of the middle of the band per change of the period, unit: '1', extract: {kind: combine, expr: '(b - a)/40[nm]', targets: {a: centre_568, b: centre_608}}, key: {target: 1}, limit: {abs: 0.15}}
+  - {id: width_588, label: 'Width of the 3 dB band, period 588 nm (reported only)', unit: nm, extract: {kind: hook}}
+  - {id: centre_588, label: 'Middle of the 3 dB band, period 588 nm', unit: nm, extract: {kind: hook}}
+  - {id: peak_588, label: 'Highest coupling, period 588 nm', unit: '1', extract: {kind: hook}}
+  - {id: balance_588, label: 'Light out of a closed box over light in at the peak, period 588 nm', unit: '1', extract: {kind: hook}}
+known:
+  - {id: 'beam of 7 um written into the field, coupling to 10.4 um', unit: '1', extract: {kind: hook}, exact: 2*7*10.4/(7^2 + 10.4^2), limit: {rel: 0.005}}
+  - {id: 'beam place read back', unit: um, extract: {kind: hook}, exact: 13, limit: {abs: 0.05}}
+  - {id: 'power out of a closed box over power in, another grating', unit: '1', params: {t_si: 260, etch: 100, T: 640, W1: 90, W2: 200, t_box: 1.5}, extract: {kind: hook}, exact: 1, limit: {rel: 0.005}}
+  - {id: 'plain guide (grooves 0.01 nm), 1 W/m launched passes a line at the far end', unit: '1', params: {etch: 0.01}, extract: {kind: hook}, exact: 1, limit: {rel: 0.005}}
+vary:
+  targets: [centre_568, centre_608, slope, width_588]
+  level: 1.5
+  changes:
+    - {id: 17 periods, params: {}}
+    - {id: 25 periods, params: {}}
+    - {param: mfd, values: [9]}
+    - {id: oxide index 1.48, params: {dn_ox: 0.035976}}
+    - {id: silicon index of the library, params: {n_si0: 3.475687}}
+    - {id: absorbing layers thicker and farther away, params: {t_pml: 1.6, h_air: 2.3, t_sub: 1.1}}
+    - {id: longer guides on both sides, params: {xg0: 8, L_out: 12}}
+simple_formula: One wavelength of the guided light per period, with the slab index averaged over ridges and trenches by length.
+assumptions:
+  - Main run of the blind file; 20 periods, every trench 77 nm deep, oxide from the library.
+  - 'Silicon index 3.48 at 1550 nm, the value printed in the paper, with the library change against wavelength. The library value 3.4757 is run as a change.'
+  - 'Fibre place: best place at the best wavelength, then kept for the whole spectrum.'
+  - The section holds the direction along the guide; the match across the guide is taken as perfect.
+  - No published value of this paper was remembered by the runner.

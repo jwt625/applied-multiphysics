@@ -1,0 +1,137 @@
+# Sound through a barrier of three rows of nine hard cylinders in open air (top view; the wave travels along x, the rows stand along y).
+# Structure: J. Sanchez-Dehesa et al., "Noise control by sonic crystal barriers made of recycled materials", arXiv:1004.2570 (2010),
+# J. Acoust. Soc. Am. 129(3), 1173 (2011), doi 10.1121/1.3531815, section IV and Table I. Sample 1 has 4 cm cylinders, sample 2 has 2 cm, both on an 11 cm square grid.
+# Assumed: plane wave instead of a loudspeaker at 4 m, hard walls, no loss in the air, speed of sound 343 m/s (temperature not stated), endless height.
+# Reflected power in the paper comes from two microphones in front (10 and 8.5 cm from the first row); transmitted power is the squared pressure 10 cm behind the last row.
+schema: amp-spec/0
+id: sound-barrier-cylinder-rows
+title: Sound barrier of three rows of hard cylinders
+description: "Plane wave on 3 x 9 hard cylinders (4 cm diameter, 11 cm grid) in open air: pressure field, and squared pressure behind the barrier against frequency."
+params:
+  D: {value: 4, unit: cm, description: "cylinder diameter"}
+  a: {value: 11, unit: cm, description: "distance between cylinder centres"}
+  x_far: {value: "-(a + D/2 + 10[cm])", description: "front microphone, farther from the barrier"}
+  x_near: {value: "x_far + 1.5[cm]", description: "front microphone, closer to the barrier"}
+  x_rear: {value: "a + D/2 + 10[cm]", description: "microphone behind the barrier"}
+  f: {value: 1.55, unit: kHz, description: "frequency of the field plot"}
+  c0: {value: 343, unit: m/s, description: "speed of sound"}
+  rho0: {value: 1.2, unit: kg/m^3, description: "air density"}
+  margin: {value: 0.3, unit: m, description: "air between the array and the absorbing layer"}
+  t_pml: {value: 0.3, unit: m, description: "absorbing layer"}
+  Lx: {value: "1.5*a + margin", description: "half length of the air region"}
+  Ly: {value: "4.5*a + margin", description: "half width of the air region"}
+  h0: {value: 15, unit: mm, description: "mesh size"}
+  hc: {value: 4, unit: mm, description: "mesh size at the cylinders"}
+geometry:
+  dim: 2
+  features:
+    - {id: outer, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*(Lx + t_pml)", "2*(Ly + t_pml)"]}}
+    - {id: inner, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+    - {id: inner2, type: rect, settings: {center: ["0 m", "0 m"], size: ["2*Lx", "2*Ly"]}}
+    - {id: r1c1, type: circle, settings: {center: ["-1*a", "-4*a"], radius: "D/2"}}
+    - {id: r1c2, type: circle, settings: {center: ["-1*a", "-3*a"], radius: "D/2"}}
+    - {id: r1c3, type: circle, settings: {center: ["-1*a", "-2*a"], radius: "D/2"}}
+    - {id: r1c4, type: circle, settings: {center: ["-1*a", "-1*a"], radius: "D/2"}}
+    - {id: r1c5, type: circle, settings: {center: ["-1*a", "0*a"], radius: "D/2"}}
+    - {id: r1c6, type: circle, settings: {center: ["-1*a", "1*a"], radius: "D/2"}}
+    - {id: r1c7, type: circle, settings: {center: ["-1*a", "2*a"], radius: "D/2"}}
+    - {id: r1c8, type: circle, settings: {center: ["-1*a", "3*a"], radius: "D/2"}}
+    - {id: r1c9, type: circle, settings: {center: ["-1*a", "4*a"], radius: "D/2"}}
+    - {id: r2c1, type: circle, settings: {center: ["0*a", "-4*a"], radius: "D/2"}}
+    - {id: r2c2, type: circle, settings: {center: ["0*a", "-3*a"], radius: "D/2"}}
+    - {id: r2c3, type: circle, settings: {center: ["0*a", "-2*a"], radius: "D/2"}}
+    - {id: r2c4, type: circle, settings: {center: ["0*a", "-1*a"], radius: "D/2"}}
+    - {id: r2c5, type: circle, settings: {center: ["0*a", "0*a"], radius: "D/2"}}
+    - {id: r2c6, type: circle, settings: {center: ["0*a", "1*a"], radius: "D/2"}}
+    - {id: r2c7, type: circle, settings: {center: ["0*a", "2*a"], radius: "D/2"}}
+    - {id: r2c8, type: circle, settings: {center: ["0*a", "3*a"], radius: "D/2"}}
+    - {id: r2c9, type: circle, settings: {center: ["0*a", "4*a"], radius: "D/2"}}
+    - {id: r3c1, type: circle, settings: {center: ["1*a", "-4*a"], radius: "D/2"}}
+    - {id: r3c2, type: circle, settings: {center: ["1*a", "-3*a"], radius: "D/2"}}
+    - {id: r3c3, type: circle, settings: {center: ["1*a", "-2*a"], radius: "D/2"}}
+    - {id: r3c4, type: circle, settings: {center: ["1*a", "-1*a"], radius: "D/2"}}
+    - {id: r3c5, type: circle, settings: {center: ["1*a", "0*a"], radius: "D/2"}}
+    - {id: r3c6, type: circle, settings: {center: ["1*a", "1*a"], radius: "D/2"}}
+    - {id: r3c7, type: circle, settings: {center: ["1*a", "2*a"], radius: "D/2"}}
+    - {id: r3c8, type: circle, settings: {center: ["1*a", "3*a"], radius: "D/2"}}
+    - {id: r3c9, type: circle, settings: {center: ["1*a", "4*a"], radius: "D/2"}}
+    - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+    - id: air
+      type: difference
+      settings:
+        base: inner
+        tools: [r1c1, r1c2, r1c3, r1c4, r1c5, r1c6, r1c7, r1c8, r1c9,
+          r2c1, r2c2, r2c3, r2c4, r2c5, r2c6, r2c7, r2c8, r2c9,
+          r3c1, r3c2, r3c3, r3c4, r3c5, r3c6, r3c7, r3c8, r3c9]
+materials:
+  - {id: gas, override: {c: "c0", rho: "rho0"}, select: ["dom:air", "dom:pml"]}
+physics:
+  - id: ac
+    type: acoustics
+    select: ["dom:air", "dom:pml"]
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:pml"]}
+      - {id: inc, type: plane-wave, select: ["dom:air", "dom:pml"], settings: {direction: {value: 0, unit: deg}, amplitude: {value: 1, unit: Pa}}}
+      - id: walls
+        type: sound-hard
+        select: ["bnd:r1c1.edge", "bnd:r1c2.edge", "bnd:r1c3.edge", "bnd:r1c4.edge", "bnd:r1c5.edge", "bnd:r1c6.edge", "bnd:r1c7.edge", "bnd:r1c8.edge", "bnd:r1c9.edge",
+          "bnd:r2c1.edge", "bnd:r2c2.edge", "bnd:r2c3.edge", "bnd:r2c4.edge", "bnd:r2c5.edge", "bnd:r2c6.edge", "bnd:r2c7.edge", "bnd:r2c8.edge", "bnd:r2c9.edge",
+          "bnd:r3c1.edge", "bnd:r3c2.edge", "bnd:r3c3.edge", "bnd:r3c4.edge", "bnd:r3c5.edge", "bnd:r3c6.edge", "bnd:r3c7.edge", "bnd:r3c8.edge", "bnd:r3c9.edge"]
+mesh:
+  size: {hmax: "h0", grading: 0.3}
+  refine:
+    - select: ["bnd:r1c1.edge", "bnd:r1c2.edge", "bnd:r1c3.edge", "bnd:r1c4.edge", "bnd:r1c5.edge", "bnd:r1c6.edge", "bnd:r1c7.edge", "bnd:r1c8.edge", "bnd:r1c9.edge",
+          "bnd:r2c1.edge", "bnd:r2c2.edge", "bnd:r2c3.edge", "bnd:r2c4.edge", "bnd:r2c5.edge", "bnd:r2c6.edge", "bnd:r2c7.edge", "bnd:r2c8.edge", "bnd:r2c9.edge",
+          "bnd:r3c1.edge", "bnd:r3c2.edge", "bnd:r3c3.edge", "bnd:r3c4.edge", "bnd:r3c5.edge", "bnd:r3c6.edge", "bnd:r3c7.edge", "bnd:r3c8.edge", "bnd:r3c9.edge"]
+      h: "hc"
+studies:
+  - {id: s, type: frequency, physics: [ac], settings: {values: ["f"]}}
+  - id: band
+    type: frequency
+    physics: [ac]
+    settings: {values: ["1250 Hz", "1300 Hz", "1350 Hz", "1400 Hz", "1450 Hz", "1500 Hz", "1550 Hz", "1600 Hz", "1650 Hz", "1700 Hz", "1750 Hz", "1800 Hz", "1850 Hz"]}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_band, type: solution, data: band}
+    - {id: axis, type: cutline, data: sol_s, from: ["a + D/2 + 1[mm]", "0 m"], to: ["Lx", "0 m"], n: 200}
+    - {id: rear, type: cutpoint, data: sol_band, points: [["x_rear", "0 m"]]}
+  evaluations:
+    - id: ev_band
+      data: sol_band
+      items:
+        - {id: T_rear, type: point, data: rear, expr: "(ac.p_abs/1[Pa])^2", unit: "1", label: "squared pressure behind the barrier over that without it"}
+  tables:
+    - {id: tbl_band, from: ev_band}
+  plots:
+    - id: transmitted
+      type: plot1d
+      items:
+        - {id: T_curve, type: tablegraph, table: tbl_band}
+    - id: p_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: p_abs_surf, type: surface, expr: ac.p_abs, unit: Pa}
+    - id: p_behind
+      type: plot1d
+      items:
+        - {id: p_line, type: linegraph, data: axis, x: arc, expr: ac.p_abs, unit: Pa}
+provenance:
+  values:
+    params.D: {basis: paper, source: "Table I (sample 1: 4 cm, sample 2: 2 cm)", date: 2026-12-26}
+    params.a: {basis: paper, source: "section IV, Fig. 4", date: 2026-12-26}
+    params.x_far: {basis: paper, source: "section IV, Fig. 4: 10 cm from the surface of the first row", date: 2026-12-26}
+    params.x_near: {basis: paper, source: "section IV: microphones 1.5 cm apart", date: 2026-12-26}
+    params.x_rear: {basis: paper, source: "section IV: 10 cm; counted from the surface of the last row (assumption, the paper does not say surface or axis)", date: 2026-12-26}
+    params.c0: {basis: user, date: 2026-12-26, note: "assumption: temperature not stated"}
+    params.rho0: {basis: user, date: 2026-12-26, note: "assumption; cancels"}
+    params.f: {basis: user, date: 2026-12-26, note: "modelling input: middle of 1.25 to 1.85 kHz"}
+    params.margin: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.h0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - {text: "Plane wave along x; the loudspeaker stood 4 m in front", paths: [physics.ac]}
+  - {text: "Cylinders of endless height with hard walls (1 m high in the experiment)", paths: [geometry]}
+missing: []

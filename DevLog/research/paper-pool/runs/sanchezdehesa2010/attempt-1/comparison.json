@@ -1,0 +1,272 @@
+{
+ "compared_at": "2026-12-26T16:51:49-08:00",
+ "key": {
+  "attempt": 1,
+  "opened_at": "2026-12-26T16:51:49-08:00",
+  "key": "DevLog/research/paper-pool/runs/blind/sanchezdehesa2010-cylinder-barrier.key.yaml",
+  "sha256": "26b71de18a130b381a80e4ed8eb827001622025e2d0eb2f1ac112d952510ff1e"
+ },
+ "key_map": {},
+ "rows": [
+  {
+   "id": "R_upper_1",
+   "label": "Mean reflected power, 1.25 to 1.85 kHz, sample 1 (4 cm)",
+   "unit": "1",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.49,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.5909516133000866,
+   "interpolated": false,
+   "error_pct": 20.602370061242166,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.6328550479056992,
+   "simple_error_pct": 29.15409140932638,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "R_upper_2",
+   "label": "Mean reflected power, 1.25 to 1.85 kHz, sample 2 (2 cm)",
+   "unit": "1",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.1,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.0857753575694142,
+   "interpolated": false,
+   "error_pct": -14.224642430585797,
+   "limit": {
+    "abs": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.08745460608507506,
+   "simple_error_pct": -12.545393914924942,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "T_upper_1",
+   "label": "Mean transmitted power, 1.25 to 1.85 kHz, sample 1 (4 cm)",
+   "unit": "1",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.39,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.4006213249797186,
+   "interpolated": false,
+   "error_pct": 2.7234166614663002,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.3671449520943007,
+   "simple_error_pct": -5.860268693769053,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "T_upper_2",
+   "label": "Mean transmitted power, 1.25 to 1.85 kHz, sample 2 (2 cm)",
+   "unit": "1",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.88,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.9172432749826207,
+   "interpolated": false,
+   "error_pct": 4.232190338934171,
+   "limit": {
+    "abs": 0.06
+   },
+   "gated": true,
+   "status": "pass",
+   "simple": 0.9125453939149247,
+   "simple_error_pct": 3.6983402176050824,
+   "simple_pass": true,
+   "note": null
+  },
+  {
+   "id": "R_lower_1",
+   "label": "Mean reflected power, 0.3 to 1.0 kHz, sample 1 (4 cm)",
+   "unit": "1",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.04,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.02559585591962274,
+   "interpolated": false,
+   "error_pct": -36.010360200943154,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.02099596548826666,
+   "simple_error_pct": -47.51008627933334,
+   "simple_pass": true,
+   "note": "Reported only."
+  },
+  {
+   "id": "R_lower_2",
+   "label": "Mean reflected power, 0.3 to 1.0 kHz, sample 2 (2 cm)",
+   "unit": "1",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.02,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.0017963085301273003,
+   "interpolated": false,
+   "error_pct": -91.0184573493635,
+   "limit": {
+    "abs": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.0016046315987064057,
+   "simple_error_pct": -91.97684200646798,
+   "simple_pass": true,
+   "note": "Reported only."
+  },
+  {
+   "id": "T_lower_1",
+   "label": "Mean transmitted power, 0.3 to 1.0 kHz, sample 1 (4 cm)",
+   "unit": "1",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.94,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.9776097940976529,
+   "interpolated": false,
+   "error_pct": 4.001041925282231,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.9790040345117336,
+   "simple_error_pct": 4.149365373588683,
+   "simple_pass": true,
+   "note": "Reported only."
+  },
+  {
+   "id": "T_lower_2",
+   "label": "Mean transmitted power, 0.3 to 1.0 kHz, sample 2 (2 cm)",
+   "unit": "1",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.98,
+   "reference_kind": "measured",
+   "reference_uncertainty": "0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05 (sample 2) for barriers that cannot absorb, Table II",
+   "uncertainty": null,
+   "simulated": 0.9994194747565249,
+   "interpolated": false,
+   "error_pct": 1.9815790567882599,
+   "limit": {
+    "abs": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0.9983953684012936,
+   "simple_error_pct": 1.8770784082952687,
+   "simple_pass": true,
+   "note": "Reported only."
+  },
+  {
+   "id": "A_peak_1",
+   "label": "Mean absorbed power around the largest reflection, sample 1 (4 cm)",
+   "unit": "1",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.14,
+   "reference_kind": "measured",
+   "reference_uncertainty": "false absorption of the method",
+   "uncertainty": null,
+   "simulated": -0.0034798311509744127,
+   "interpolated": false,
+   "error_pct": -102.48559367926744,
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0,
+   "simple_error_pct": -100,
+   "simple_pass": true,
+   "note": "Reported only."
+  },
+  {
+   "id": "A_peak_2",
+   "label": "Mean absorbed power around the largest reflection, sample 2 (2 cm)",
+   "unit": "1",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "model": "sims/sound-barrier-cylinder-rows.yaml",
+   "reference": 0.05,
+   "reference_kind": "measured",
+   "reference_uncertainty": "false absorption of the method",
+   "uncertainty": null,
+   "simulated": -0.0054412166665151656,
+   "interpolated": false,
+   "error_pct": -110.88243333303033,
+   "limit": {
+    "abs": 0.06
+   },
+   "gated": false,
+   "status": "info",
+   "simple": 0,
+   "simple_error_pct": -100,
+   "simple_pass": true,
+   "note": "Reported only."
+  }
+ ]
+}

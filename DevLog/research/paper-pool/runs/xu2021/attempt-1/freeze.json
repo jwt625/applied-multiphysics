@@ -1,0 +1,90 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:22:48-08:00",
+ "setup": "DevLog/research/paper-pool/runs/xu2021/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/xu2021/setup.yaml": "61f71934b9d129c8ebb1417d3a0d94086b8c5ec8f48905a46c2158afeb1e9824",
+  "DevLog/research/paper-pool/runs/blind/xu2021-blazed-vertical-coupler.yaml": "7a9eb382e758aa126552325cff530c035b9a6b9eddfcd8142d090e65125ff1f7",
+  "sims/silicon-blazed-vertical-grating.yaml": "f6cf354bcef15d5fa216ae7a15cfcf669f6aa2a37b3bdf9c32903af6764cf71e",
+  "DevLog/research/paper-pool/runs/xu2021/hook.ts": "2b1f90f1c67749cabd350ac6130a5e5fe0e951325101b04e0a071766e62aabce",
+  "DevLog/research/paper-pool/runs/shared-gratings/scan.ts": "e027af0d67bc62d8aa8fba2ae11afe07c7562ebba8ea269c506869d4af0bb67f"
+ },
+ "limits": {
+  "centre_568": {
+   "limit": {
+    "abs": 15
+   },
+   "gated": true
+  },
+  "centre_608": {
+   "limit": {
+    "abs": 15
+   },
+   "gated": true
+  },
+  "slope": {
+   "limit": {
+    "abs": 0.15
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "66b5b8a764817211a58b860fb720551bac8dbef5199e2701f1e02d43eaa98547",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "beam of 7 um written into the field, coupling to 10.4 um",
+   "unit": "1",
+   "exact": 0.9264443878849579,
+   "simulated": 0.9268901529457311,
+   "error_pct": 0.048115684719163276,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "beam place read back",
+   "unit": "um",
+   "exact": 13,
+   "simulated": 13.000001384167556,
+   "error_pct": 0.00001064744272749607,
+   "limit": {
+    "abs": 0.05
+   },
+   "pass": true
+  },
+  {
+   "id": "power out of a closed box over power in, another grating",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 1.000874026511801,
+   "error_pct": 0.08740265118010182,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "plain guide (grooves 0.01 nm), 1 W/m launched passes a line at the far end",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9989416382991104,
+   "error_pct": -0.10583617008895763,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

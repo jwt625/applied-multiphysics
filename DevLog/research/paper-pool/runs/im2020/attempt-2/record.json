@@ -1,0 +1,135 @@
+{
+ "schema": "amp-measured/0",
+ "case": "im2020",
+ "sims": [
+  "nitride-grating-antenna"
+ ],
+ "title": "Silicon nitride grating antenna, beam angle and light sent upward against wavelength",
+ "citation": "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020)",
+ "doi": "10.1364/OE.383304",
+ "run": {
+  "date": "2026-12-26T17:40:26-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/im2020/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+c1cf2e6"
+ },
+ "targets": [
+  {
+   "id": "angle_A",
+   "label": "Beam angle at 1550 nm, device A",
+   "sim": "nitride-grating-antenna",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "unit": "deg",
+   "measured": 12.5,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 12.909855502799319,
+   "error_rel": 0.03278844022394552,
+   "limit": "1 deg",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "steer_A",
+   "label": "Steering from 1630 to 1530 nm, device A",
+   "sim": "nitride-grating-antenna",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "unit": "deg",
+   "measured": 7.4,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.674313253254782,
+   "error_rel": -0.09806577658719164,
+   "limit": "1 deg",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "steer_B",
+   "label": "Steering from 1630 to 1530 nm, device B",
+   "sim": "nitride-grating-antenna",
+   "params": {
+    "t_sin": 610,
+    "t_box": 15
+   },
+   "study": "s",
+   "unit": "deg",
+   "measured": 7.4,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 6.578746862810518,
+   "error_rel": -0.11098015367425439,
+   "limit": "1 deg",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "dip_A",
+   "label": "Distance from maximum to minimum, device A",
+   "sim": "nitride-grating-antenna",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "unit": "nm",
+   "measured": 65,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 84.01324820169498,
+   "error_rel": 0.29251151079530735,
+   "limit": "7 nm",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  },
+  {
+   "id": "dip_B",
+   "label": "Distance from maximum to minimum, device B",
+   "sim": "nitride-grating-antenna",
+   "params": {
+    "t_sin": 610,
+    "t_box": 15
+   },
+   "study": "s",
+   "unit": "nm",
+   "measured": 28,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 32.48698956194505,
+   "error_rel": 0.16024962721232328,
+   "limit": "7 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "max_A",
+   "label": "Wavelength of the highest maximum, device A",
+   "sim": "nitride-grating-antenna",
+   "params": {
+    "ho": 0.18
+   },
+   "study": "s",
+   "unit": "nm",
+   "measured": 1535,
+   "measured_unc": null,
+   "reference": "computed",
+   "simulated": 1491.2435229665862,
+   "error_rel": -0.028505848230237024,
+   "limit": "20 nm",
+   "gated": true,
+   "status": "fail",
+   "note": null
+  }
+ ],
+ "simple_formula": "Slab index for the mean core thickness, grating equation for the angle, and two-beam interference between the light sent up and the light sent down and reflected by the silicon.",
+ "known_issue": null
+}

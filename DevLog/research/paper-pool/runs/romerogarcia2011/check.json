@@ -1,0 +1,64 @@
+{
+ "checked_at": "2026-12-26T16:15:04-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/romerogarcia2011/setup.yaml": "9588831ae63bc9fa80a61ad00e21a0843fe74e9b5cd2973b9204e78b24f6449e",
+  "DevLog/research/paper-pool/runs/blind/romerogarcia2011-stubbed-guide.yaml": "12028b447f21c13c37517df8d90d1f64cc5a95e1325ce07c206af5483b4579bb",
+  "sims/cylinder-array-channel-pocket.yaml": "6120c125a1c33ad184087087d0132b36dc9af5e5526e32445732e4d4a7175817",
+  "DevLog/research/paper-pool/runs/romerogarcia2011/hook.ts": "24a7892282e7409fe055761f8f11a830a621d618594bc2ed5d7b6834c6e67f3c",
+  "DevLog/research/paper-pool/runs/shared-sound/scan.ts": "913dcede43ab9c3844b1b76e418c93b7c47f702c80426e17dc0107482a881565"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "line source in open air at reduced frequency 0.5",
+   "unit": "1",
+   "exact": 14.17392347,
+   "simulated": 14.174196927869282,
+   "error_pct": 0.0019293025665056973,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "line source in open air at reduced frequency 0.79",
+   "unit": "1",
+   "exact": 17.24478793,
+   "simulated": 17.243527015899843,
+   "error_pct": -0.007311856227376623,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "three hard cylinders 1 cm apart, line source at reduced frequency 0.45",
+   "unit": "1",
+   "exact": 8.205229688,
+   "simulated": 8.20462589532119,
+   "error_pct": -0.007358632259768516,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  },
+  {
+   "id": "three hard cylinders 1 cm apart, line source at reduced frequency 0.7",
+   "unit": "1",
+   "exact": 7.994771892,
+   "simulated": 7.994661273032125,
+   "error_pct": -0.0013836413267243053,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

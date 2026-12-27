@@ -1,0 +1,150 @@
+# Side view of a silicon grating with a narrow and a wide ridge in each period, which sends light straight up (x along the guide, y up; field along the ridges).
+# Structure: J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., "Design and fabrication of a high-performance binary blazed grating coupler
+# for perfectly perpendicular coupling", Opt. Express 29(26), 42999 (2021), doi 10.1364/OE.448328, Fig. 1(d), Fig. 8. Going away from the guide each period holds
+# a narrow ridge W1, a trench T/2 - W1, a wide ridge W2 and a trench T/2 - W2; one more trench T/2 - W2 lies in front of the first narrow ridge.
+# Assumed: 20 periods, all trenches 77 nm deep, silicon index 3.48 at 1550 nm with the change against wavelength of the material library, oxide from the library,
+# fibre mode diameter 10.4 um, 0.5 um above the silicon. F_re and F_im are the field in the fibre mode at the fixed place x_fib: coupling = F_re^2 + F_im^2.
+schema: amp-spec/0
+id: silicon-blazed-vertical-grating
+title: Silicon grating coupler for a vertical fibre
+description: "Silicon film (220 nm) with 77 nm deep trenches, narrow and wide ridges in turn, on 2 um oxide: light sent upward and field in a fibre mode that stands vertically, for 1 W/m launched."
+params:
+  t_si: {value: 220, unit: nm, description: "silicon thickness"}
+  etch: {value: 77, unit: nm, description: "trench depth"}
+  T: {value: 588, unit: nm, description: "period"}
+  W1: {value: 57, unit: nm, description: "narrow ridge"}
+  W2: {value: 225, unit: nm, description: "wide ridge"}
+  t_box: {value: 2, unit: um, description: "buried oxide"}
+  tilt: {value: 0, description: "fibre tilt in radians"}
+  mfd: {value: 10.4, unit: um, description: "fibre mode diameter"}
+  x_fib: {value: "xg0 + 5[um]", description: "place of the fibre on the reading line"}
+  h_air: {value: 1.5, unit: um, description: "distance from the guide to the absorbing layer above"}
+  t_pml: {value: 1, unit: um, description: "absorbing layer"}
+  t_sub: {value: 0.6, unit: um, description: "silicon above the lower absorbing layer"}
+  xs0: {value: 1, unit: um, description: "silicon set back from each port"}
+  xg0: {value: 6, unit: um, description: "guide in front of the grating"}
+  L_out: {value: 8, unit: um, description: "length behind the grating"}
+  X: {value: "xg0 + T/2 - W2 + 20*T + L_out", description: "length of the section"}
+  y_line: {value: "t_si + 0.5[um]", description: "height of the line where the upward light is read"}
+  y_down: {value: "-t_box - t_sub/2", description: "height of the line in the silicon"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+  n_si0: {value: 3.48, description: "silicon index at 1550 nm"}
+  n_si: {value: "n_si0 + sqrt(11.651686 + 1.029992[um^2]/lambda0^2) - sqrt(11.651686 + 1.029992/1.55^2)", description: "index of silicon"}
+  dn_ox: {value: 0, description: "added to the oxide index"}
+  n_ox: {value: "dn_ox + sqrt(1 + 0.6961663*lambda0^2/(lambda0^2 - (0.0684043[um])^2) + 0.4079426*lambda0^2/(lambda0^2 - (0.1162414[um])^2) + 0.8974794*lambda0^2/(lambda0^2 - (9.896161[um])^2))", description: "index of the oxide"}
+  n_top: {value: 1, description: "index above the chip"}
+  c0: {value: 299792458, unit: m/s, description: "speed of light in vacuum"}
+  mu0: {value: 0.00000125663706212, unit: H/m, description: "vacuum permeability"}
+  omega: {value: "2*pi*c0/lambda0", description: "angular frequency"}
+  hc: {value: 45, unit: nm, description: "mesh size in the guide"}
+  ho: {value: 0.15, unit: um, description: "mesh size in the oxide"}
+  hs: {value: 0.09, unit: um, description: "mesh size in the silicon substrate"}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: polygon, settings: {points: [["0 um", "t_si"], ["0 um", "0 um"], ["X", "0 um"], ["X", "t_si"], ["xg0 + T/2 - W2 + 19*T + T", "t_si"], ["xg0 + T/2 - W2 + 19*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 19*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 19*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 19*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 19*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 19*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 19*T + W1", "t_si"], ["xg0 + T/2 - W2 + 18*T + T", "t_si"], ["xg0 + T/2 - W2 + 18*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 18*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 18*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 18*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 18*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 18*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 18*T + W1", "t_si"], ["xg0 + T/2 - W2 + 17*T + T", "t_si"], ["xg0 + T/2 - W2 + 17*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 17*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 17*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 17*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 17*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 17*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 17*T + W1", "t_si"], ["xg0 + T/2 - W2 + 16*T + T", "t_si"], ["xg0 + T/2 - W2 + 16*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 16*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 16*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 16*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 16*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 16*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 16*T + W1", "t_si"], ["xg0 + T/2 - W2 + 15*T + T", "t_si"], ["xg0 + T/2 - W2 + 15*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 15*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 15*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 15*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 15*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 15*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 15*T + W1", "t_si"], ["xg0 + T/2 - W2 + 14*T + T", "t_si"], ["xg0 + T/2 - W2 + 14*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 14*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 14*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 14*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 14*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 14*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 14*T + W1", "t_si"], ["xg0 + T/2 - W2 + 13*T + T", "t_si"], ["xg0 + T/2 - W2 + 13*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 13*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 13*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 13*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 13*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 13*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 13*T + W1", "t_si"], ["xg0 + T/2 - W2 + 12*T + T", "t_si"], ["xg0 + T/2 - W2 + 12*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 12*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 12*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 12*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 12*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 12*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 12*T + W1", "t_si"], ["xg0 + T/2 - W2 + 11*T + T", "t_si"], ["xg0 + T/2 - W2 + 11*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 11*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 11*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 11*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 11*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 11*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 11*T + W1", "t_si"], ["xg0 + T/2 - W2 + 10*T + T", "t_si"], ["xg0 + T/2 - W2 + 10*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 10*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 10*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 10*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 10*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 10*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 10*T + W1", "t_si"], ["xg0 + T/2 - W2 + 9*T + T", "t_si"], ["xg0 + T/2 - W2 + 9*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 9*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 9*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 9*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 9*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 9*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 9*T + W1", "t_si"], ["xg0 + T/2 - W2 + 8*T + T", "t_si"], ["xg0 + T/2 - W2 + 8*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 8*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 8*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 8*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 8*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 8*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 8*T + W1", "t_si"], ["xg0 + T/2 - W2 + 7*T + T", "t_si"], ["xg0 + T/2 - W2 + 7*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 7*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 7*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 7*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 7*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 7*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 7*T + W1", "t_si"], ["xg0 + T/2 - W2 + 6*T + T", "t_si"], ["xg0 + T/2 - W2 + 6*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 6*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 6*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 6*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 6*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 6*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 6*T + W1", "t_si"], ["xg0 + T/2 - W2 + 5*T + T", "t_si"], ["xg0 + T/2 - W2 + 5*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 5*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 5*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 5*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 5*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 5*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 5*T + W1", "t_si"], ["xg0 + T/2 - W2 + 4*T + T", "t_si"], ["xg0 + T/2 - W2 + 4*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 4*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 4*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 4*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 4*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 4*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 4*T + W1", "t_si"], ["xg0 + T/2 - W2 + 3*T + T", "t_si"], ["xg0 + T/2 - W2 + 3*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 3*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 3*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 3*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 3*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 3*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 3*T + W1", "t_si"], ["xg0 + T/2 - W2 + 2*T + T", "t_si"], ["xg0 + T/2 - W2 + 2*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 2*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 2*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 2*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 2*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 2*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 2*T + W1", "t_si"], ["xg0 + T/2 - W2 + 1*T + T", "t_si"], ["xg0 + T/2 - W2 + 1*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 1*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 1*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 1*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 1*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 1*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 1*T + W1", "t_si"], ["xg0 + T/2 - W2 + 0*T + T", "t_si"], ["xg0 + T/2 - W2 + 0*T + T", "t_si - etch"], ["xg0 + T/2 - W2 + 0*T + T/2 + W2", "t_si - etch"], ["xg0 + T/2 - W2 + 0*T + T/2 + W2", "t_si"], ["xg0 + T/2 - W2 + 0*T + T/2", "t_si"], ["xg0 + T/2 - W2 + 0*T + T/2", "t_si - etch"], ["xg0 + T/2 - W2 + 0*T + W1", "t_si - etch"], ["xg0 + T/2 - W2 + 0*T + W1", "t_si"], ["xg0 + T/2 - W2", "t_si"], ["xg0 + T/2 - W2", "t_si - etch"], ["xg0", "t_si - etch"], ["xg0", "t_si"]]}}
+    - {id: airr, type: rect, settings: {size: ["X", "t_si + h_air"], center: ["X/2", "(t_si + h_air)/2"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [core], keepTools: true}}
+    - {id: pmlt, type: rect, settings: {size: ["X", "t_pml"], center: ["X/2", "t_si + h_air + t_pml/2"]}}
+    - {id: box, type: rect, settings: {size: ["X", "t_box"], center: ["X/2", "-t_box/2"]}}
+    - {id: lowl, type: rect, settings: {size: ["xs0", "t_sub"], center: ["xs0/2", "-t_box - t_sub/2"]}}
+    - {id: sub, type: rect, settings: {size: ["X - 2*xs0", "t_sub"], center: ["X/2", "-t_box - t_sub/2"]}}
+    - {id: lowr, type: rect, settings: {size: ["xs0", "t_sub"], center: ["X - xs0/2", "-t_box - t_sub/2"]}}
+    - {id: pmlbl, type: rect, settings: {size: ["xs0", "t_pml"], center: ["xs0/2", "-t_box - t_sub - t_pml/2"]}}
+    - {id: pmlbs, type: rect, settings: {size: ["X - 2*xs0", "t_pml"], center: ["X/2", "-t_box - t_sub - t_pml/2"]}}
+    - {id: pmlbr, type: rect, settings: {size: ["xs0", "t_pml"], center: ["X - xs0/2", "-t_box - t_sub - t_pml/2"]}}
+materials:
+  - {id: Si, override: {n: "n_si"}, select: ["dom:core", "dom:sub", "dom:pmlbs"]}
+  - {id: SiO2, override: {n: "n_ox"}, select: ["dom:box", "dom:lowl", "dom:lowr", "dom:pmlbl", "dom:pmlbr"]}
+  - {id: Air, override: {n: "n_top"}, select: ["dom:air", "dom:pmlt"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:core", "dom:air", "dom:pmlt", "dom:box", "dom:lowl", "dom:sub", "dom:lowr", "dom:pmlbl", "dom:pmlbs", "dom:pmlbr"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: pin, type: port, select: ["bnd:lowl.left", "bnd:box.left", "bnd:core.e0", "bnd:airr.left"], settings: {nModes: 1, excite: true, power: "1 W/m"}}
+      - {id: pout, type: port, select: ["bnd:lowr.right", "bnd:box.right", "bnd:core.e2", "bnd:airr.right"], settings: {nModes: 1}}
+      - {id: absorb, type: pml, select: ["dom:pmlt", "dom:pmlbl", "dom:pmlbs", "dom:pmlbr"]}
+mesh:
+  size: {hmax: "0.2 um", grading: 0.3}
+  refine:
+    - {select: ["dom:core"], h: "hc"}
+    - {select: ["dom:sub", "dom:pmlbs"], h: "hs"}
+    - {select: ["dom:box", "dom:lowl", "dom:lowr", "dom:pmlbl", "dom:pmlbr"], h: "ho"}
+studies:
+  - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lambda0"]}}
+  - id: sweep
+    type: parametric
+    physics: [w]
+    settings: {study: s, sweep: [{param: lambda0, values: ["1.4 um", "1.41 um", "1.42 um", "1.43 um", "1.44 um", "1.45 um", "1.46 um", "1.47 um", "1.48 um", "1.49 um", "1.5 um", "1.51 um", "1.52 um", "1.53 um", "1.54 um", "1.55 um", "1.56 um", "1.57 um", "1.58 um", "1.59 um", "1.6 um", "1.61 um", "1.62 um", "1.63 um", "1.64 um", "1.65 um", "1.66 um", "1.67 um", "1.68 um", "1.69 um", "1.7 um"]}]}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+    - {id: up_line, type: cutline, data: sol_s, from: ["0 um", "y_line"], to: ["X", "y_line"]}
+    - {id: down_line, type: cutline, data: sol_s, from: ["xs0", "y_down"], to: ["X - xs0", "y_down"]}
+    - {id: up_sweep, type: cutline, data: sol_sweep, from: ["0 um", "y_line"], to: ["X", "y_line"]}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: P_up, type: integral, data: up_line, expr: "(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light sent upward (1 W/m launched)"}
+        - {id: P_down, type: integral, data: down_line, expr: "-(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light lost into the silicon"}
+        - {id: R, type: global, expr: "w.S11_abs^2", unit: "1", label: "light sent back"}
+        - {id: T, type: global, expr: "w.S21_abs^2", unit: "1", label: "light passed on"}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: P_up_l, type: integral, data: up_sweep, expr: "(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light sent upward (1 W/m launched)"}
+        - {id: F_re, type: integral, data: up_sweep, expr: "sqrt(n_top*cos(tilt)^2/(2*mu0*c0*mfd/2*sqrt(pi/2)))*exp(-((x - x_fib)*cos(tilt)/(mfd/2))^2)*(w.Ez_re*cos(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0) - w.Ez_im*sin(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0))", unit: "W^0.5/m^0.5", label: "field in the fibre mode, real part"}
+        - {id: F_im, type: integral, data: up_sweep, expr: "sqrt(n_top*cos(tilt)^2/(2*mu0*c0*mfd/2*sqrt(pi/2)))*exp(-((x - x_fib)*cos(tilt)/(mfd/2))^2)*(w.Ez_re*sin(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0) + w.Ez_im*cos(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0))", unit: "W^0.5/m^0.5", label: "field in the fibre mode, imaginary part (coupling = sum of squares)"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: spectrum
+      type: plot1d
+      items:
+        - {id: spectrum_curve, type: tablegraph, table: tbl_sweep, columns: [P_up_l, F_re, F_im]}
+    - id: Ez_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+provenance:
+  values:
+    params.t_si: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 5 text", date: 2026-12-26}
+    params.etch: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 6, Fig. 8 caption", date: 2026-12-26}
+    params.T: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 8 caption, p.43008", date: 2026-12-26}
+    params.W1: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 8 caption, p.43008", date: 2026-12-26}
+    params.W2: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 8 caption, p.43008", date: 2026-12-26}
+    params.t_box: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 3 caption", date: 2026-12-26}
+    params.tilt: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", locator: "Fig. 1(d)", date: 2026-12-26}
+    params.mfd: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.x_fib: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.h_air: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_sub: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.xs0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.xg0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.L_out: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.X: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.y_line: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.y_down: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.lambda0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.n_si0: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", date: 2026-12-26}
+    params.n_si: {basis: derived, source: "H. H. Li, J. Phys. Chem. Ref. Data 9, 561 (1980), eq. (22) at 293 K", locator: "materials/silicon.yaml", date: 2026-12-26, note: "library curve shifted to n_si0 at 1550 nm"}
+    params.dn_ox: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.n_ox: {basis: derived, source: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965), fused silica", locator: "materials/sio2-thermal-oxide.yaml", date: 2026-12-26}
+    params.n_top: {basis: paper_exact, source: "J. Xu et al., Opt. Express 29(26), 42999 (2021)", date: 2026-12-26}
+    params.c0: {basis: standard, source: "SI definition", date: 2026-12-26}
+    params.mu0: {basis: standard, source: "CODATA 2018", date: 2026-12-26}
+    params.omega: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.ho: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hs: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - "20 periods; behind them the full silicon film goes on"
+  - "Every trench has the full depth, though the paper says that the narrow ones are not completely etched"
+  - "Sharp vertical walls"

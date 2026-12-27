@@ -1,0 +1,167 @@
+id: romerogarcia2011-stubbed-guide
+paper:
+  cache_id: romerogarcia2011-theoretical-evidence
+  citation: V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent
+    modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012); arXiv:1107.4525
+  doi: 10.1088/1367-2630/14/2/023049
+  access: open
+  licence: N/A; no open licence stated on the copy read (arXiv); journal licence not checked
+  pdf: local copy only, not redistributed
+  pages_read: 1 to 19; 11 and 13 as page images
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/pec-post-scattering.yaml (absorbing layers and holes, electromagnetic)
+physics:
+- acoustics
+couplings: []
+dimension: 2D
+study: frequency response with open boundary
+geometry_paragraph: Hard cylinders hang in air on a square grid, seven by seven, and touch nothing. The middle row is removed, which leaves a straight channel between
+  three rows on each side. In the second set-up one more cylinder is removed from the row next to the channel, at the middle of its length, which makes a pocket open
+  to the channel. The loudspeaker stands 1 m in front of the channel mouth. The microphone moves along the centre line of the channel; its distance x is counted from
+  the centre of the first cylinders, half a grid spacing inside the edge of the array, and divided by the grid spacing. Attenuation is the level at the end of the
+  channel without the array minus the level with it.
+geometry:
+- name: cylinder radius
+  value: 9
+  unit: cm
+  kind: designed
+  locator: p.5; the stated filling 0.717 would need 9.08 cm
+- name: grid spacing
+  value: 19
+  unit: cm
+  kind: designed
+  locator: p.5
+- name: array
+  value: 7 x 7 with the middle row removed
+  unit: N/A
+  kind: designed
+  locator: p.4-5
+- name: pocket
+  value: one cylinder removed, row next to the channel, fourth position
+  unit: N/A
+  kind: figure_read
+  locator: Fig. 6 insets
+  uncertainty: position not stated in the text
+- name: source distance, from the front of the array
+  value: 1
+  unit: m
+  kind: designed
+  locator: p.5
+- name: measuring point of the attenuation
+  value: on the channel axis at the end of the channel; exact place not stated
+  unit: N/A
+  kind: stated
+  locator: Fig. 6 caption, p.13
+materials:
+- part: gas
+  material: air
+  properties_given:
+    c: 340 m/s
+    density: 1.29 kg/m3
+  properties_needed:
+  - temperature of the run
+  in_repo: true
+boundary_conditions:
+- where: cylinders
+  type: hard wall
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.5
+- where: source
+  type: loudspeaker at 1 m; model as a line source or plane wave
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: p.5
+- where: outer region
+  type: open
+  value: N/A
+  unit: N/A
+  source: paper
+  locator: echo-free room, p.4
+main_run:
+- 2D, cylinders as holes with sound-hard walls, radius 9.00 cm; absorbing layers on all sides; c = 340 m/s, density 1.29 kg/m3
+- line source on the channel axis 1 m before the front edge of the array (x = -109.5 cm from the centre of the first cylinders; edge = half a spacing before them),
+  for example a small circle with a given normal velocity
+- 'three runs over frequency: no array, straight channel, channel with pocket; attenuation = 20 log10(|p without|/|p with|) at x = 6.5 a on the axis'
+- reduced frequency 0.35 to 0.79, step 0.002 or finer, 0.0005 around each sharp peak; at least four elements across the 1 cm gaps
+- pressure along the axis at reduced frequency 0.484, straight channel
+identification: 'extra peaks: sharp local maxima of the attenuation with pocket that lie at least 2 dB above the straight channel at the same frequency and are at
+  most 0.015 wide in reduced frequency at half of that excess, from 0.35 up to the start of the upper stop band of your own straight-channel run (where its attenuation
+  first exceeds half, in dB, of its largest value above 0.57), numbered in rising order. Wider humps are changes of the stop band: list them apart, without a number.
+  Report every extra peak found; numbers 1, 3 and 4 are graded, and the number of measured peaks is not stated. If a graded number does not exist in your run, say
+  so; do not pair by nearest value'
+report_only:
+- places of the pressure peaks
+- extra peak 2
+- plane wave instead of the line source
+- measuring point at 6.0 a and 7.0 a
+- c = 346 m/s
+missing:
+- input: source shape
+  assumption: line source at 1 m
+  range: to plane wave
+- input: speed of sound
+  assumption: 340 m/s
+  range: 340 to 346
+- input: cylinder radius
+  assumption: 9.00 cm
+  range: 9.00 to 9.08 cm
+- input: measuring point of the attenuation
+  assumption: x = 6.5 a, half a spacing behind the centres of the last cylinders
+  range: 6.0 a to 7.0 a
+targets:
+- quantity: extra attenuation peaks of the channel with pocket
+  definition: reduced frequency f a/c of the sharp attenuation peaks that the pocket adds; numbered as under identification
+  unit: '[peak, 1]'
+  basis: measured
+  conditions: c = 340 m/s
+  locator: Fig. 6a left panel, read by eye
+  compute_at:
+  - extra peak 1
+  - extra peak 3
+  - extra peak 4
+  limit: 5.3 %
+- quantity: extra attenuation peaks that are not graded; report all that you find
+  definition: reduced frequency f a/c of the sharp attenuation peaks that the pocket adds; numbered as under identification
+  unit: '[peak, 1]'
+  basis: measured
+  conditions: c = 340 m/s
+  locator: Fig. 6a left panel, read by eye
+  compute_at:
+  - extra peak 2
+  limit: report only
+- quantity: centre of the two stop bands of the straight channel
+  definition: reduced frequency of largest attenuation of the straight channel, in the lower half (0.35 to 0.57) and in the upper half (0.57 to 0.79) of the frequency
+    range
+  unit: '[band, 1]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 6a left panel, read by eye
+  compute_at:
+  - first stop band
+  - second stop band
+  limit: 6.6 % for the first, 5.9 % for the second
+- quantity: pressure peaks along the straight channel at reduced frequency 0.484
+  definition: 'maxima of the pressure amplitude on the channel axis for x/a above 0, numbered from the source side; x = 0 at the centre of the first cylinders. Value:
+    place x/a, and amplitude over the amplitude of peak 2. Peak 2 is 1 by definition and does not count as a passed point'
+  unit: '[peak, x/a, 1]'
+  basis: measured
+  conditions: as above
+  locator: Fig. 5a, circles, read by eye
+  compute_at:
+  - peak 2
+  - peak 3
+  - peak 4
+  - peak 5
+  limit: 15 % on the amplitude ratios; places are reported only
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, fourth round; choices under main_run, identification and report_only were fixed before any run. Leak check by another reader done 2026-12-26
+  15:59 PST; wording changed there, no limit and no graded value changed

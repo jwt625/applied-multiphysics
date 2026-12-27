@@ -1,0 +1,209 @@
+{
+ "schema": "amp-measured/0",
+ "case": "sanchezdehesa2010",
+ "sims": [
+  "sound-barrier-cylinder-rows"
+ ],
+ "title": "Sound barrier of three rows of hard cylinders, reflected and transmitted power",
+ "citation": "J. Sanchez-Dehesa, V. M. Garcia-Chocano, D. Torrent, F. Cervera, S. Cabrera, F. Simon, Noise control by sonic crystal barriers made of recycled materials, arXiv:1004.2570 (2010)",
+ "doi": "10.1121/1.3531815",
+ "run": {
+  "date": "2026-12-26T16:17:04-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/sanchezdehesa2010/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+415ce3b"
+ },
+ "targets": [
+  {
+   "id": "R_upper_1",
+   "label": "Mean reflected power, 1.25 to 1.85 kHz, sample 1 (4 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.49,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.5909516133000866,
+   "error_rel": 0.20602370061242167,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "R_upper_2",
+   "label": "Mean reflected power, 1.25 to 1.85 kHz, sample 2 (2 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.1,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.0857753575694142,
+   "error_rel": -0.142246424305858,
+   "limit": "0.06",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "T_upper_1",
+   "label": "Mean transmitted power, 1.25 to 1.85 kHz, sample 1 (4 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.39,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.4006213249797186,
+   "error_rel": 0.027234166614663,
+   "limit": "0.15",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "T_upper_2",
+   "label": "Mean transmitted power, 1.25 to 1.85 kHz, sample 2 (2 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.88,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9172432749826207,
+   "error_rel": 0.042321903389341706,
+   "limit": "0.06",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "R_lower_1",
+   "label": "Mean reflected power, 0.3 to 1.0 kHz, sample 1 (4 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.04,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.02559585591962274,
+   "error_rel": -0.36010360200943153,
+   "limit": "0.15",
+   "gated": false,
+   "status": "info",
+   "note": "Reported only."
+  },
+  {
+   "id": "R_lower_2",
+   "label": "Mean reflected power, 0.3 to 1.0 kHz, sample 2 (2 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.02,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.0017963085301273003,
+   "error_rel": -0.910184573493635,
+   "limit": "0.06",
+   "gated": false,
+   "status": "info",
+   "note": "Reported only."
+  },
+  {
+   "id": "T_lower_1",
+   "label": "Mean transmitted power, 0.3 to 1.0 kHz, sample 1 (4 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.94,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9776097940976529,
+   "error_rel": 0.04001041925282231,
+   "limit": "0.15",
+   "gated": false,
+   "status": "info",
+   "note": "Reported only."
+  },
+  {
+   "id": "T_lower_2",
+   "label": "Mean transmitted power, 0.3 to 1.0 kHz, sample 2 (2 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.98,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 0.9994194747565249,
+   "error_rel": 0.0198157905678826,
+   "limit": "0.06",
+   "gated": false,
+   "status": "info",
+   "note": "Reported only."
+  },
+  {
+   "id": "A_peak_1",
+   "label": "Mean absorbed power around the largest reflection, sample 1 (4 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 4
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.14,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -0.0034798311509744127,
+   "error_rel": -1.0248559367926744,
+   "limit": "0.15",
+   "gated": false,
+   "status": "info",
+   "note": "Reported only."
+  },
+  {
+   "id": "A_peak_2",
+   "label": "Mean absorbed power around the largest reflection, sample 2 (2 cm)",
+   "sim": "sound-barrier-cylinder-rows",
+   "params": {
+    "D": 2
+   },
+   "study": "s",
+   "unit": "1",
+   "measured": 0.05,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -0.0054412166665151656,
+   "error_rel": -1.1088243333303034,
+   "limit": "0.06",
+   "gated": false,
+   "status": "info",
+   "note": "Reported only."
+  }
+ ],
+ "simple_formula": "Three endless rows. Each cylinder sends out its even and its forward-backward wave only (first two terms of the exact series for one cylinder), damped by the two plane waves of the row; the rows are added with all echoes between them. No absorption.",
+ "known_issue": null
+}

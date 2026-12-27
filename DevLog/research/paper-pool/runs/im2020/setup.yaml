@@ -1,0 +1,40 @@
+# Blind run of Im 2020. Written before the first solve of the real case.
+schema: amp-repro/0
+id: im2020
+title: Silicon nitride grating antenna, beam angle and light sent upward against wavelength
+citation: C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020)
+doi: 10.1364/OE.383304
+blind: DevLog/research/paper-pool/runs/blind/im2020-sin-grating-antenna.yaml
+model: sims/nitride-grating-antenna.yaml
+study: s
+hook: {file: hook.ts, gap: 'a study cannot search for maxima and minima against wavelength, and the far-field angle of a driven 2D wave is no built-in result'}
+mesh: {levels: [1.3, 1], limit_pct: 1, limit_abs: {angle_A: 0.02, steer_A: 0.05, steer_B: 0.05, dip_A: 1, dip_B: 1, max_A: 1, balance_A: 0.002, balance_B: 0.002}}
+targets:
+  - {id: angle_A, label: 'Beam angle at 1550 nm, device A', unit: deg, params: &A {ho: 0.18}, extract: {kind: hook}, key: {target: 0}, limit: {abs: 1}}
+  - {id: steer_A, label: 'Steering from 1630 to 1530 nm, device A', unit: deg, params: *A, extract: {kind: hook}, key: {target: 1}, limit: {abs: 1}}
+  - {id: steer_B, label: 'Steering from 1630 to 1530 nm, device B', unit: deg, params: &B {t_sin: 610, t_box: 15}, extract: {kind: hook}, key: {target: 1}, limit: {abs: 1}}
+  - {id: dip_A, label: 'Distance from maximum to minimum, device A', unit: nm, params: *A, extract: {kind: hook}, key: {target: 2, at: device_A}, limit: {abs: 7}}
+  - {id: dip_B, label: 'Distance from maximum to minimum, device B', unit: nm, params: *B, extract: {kind: hook}, key: {target: 2, at: device_B}, limit: {abs: 7}}
+  - {id: max_A, label: 'Wavelength of the highest maximum, device A', unit: nm, params: *A, extract: {kind: hook}, key: {target: 3}, limit: {abs: 20}}
+  - {id: balance_A, label: 'Light out of a closed box over light in at 1550 nm, device A', unit: '1', params: *A, extract: {kind: hook}}
+  - {id: balance_B, label: 'Light out of a closed box over light in at 1550 nm, device B', unit: '1', params: *B, extract: {kind: hook}}
+known:
+  - {id: 'beam of 10 degrees written into the field, angle read back', unit: deg, extract: {kind: hook}, exact: 10, limit: {abs: 0.01}}
+  - {id: 'shallow grooves, angle from the slab index (exact in the limit)', unit: deg, params: {t_sin: 500, etch: 10, t_box: 3, n_core0: 2}, extract: {kind: hook}, exact: 14.223387270692797, limit: {abs: 0.05}}
+  - {id: 'power out of a closed box over power in, another grating', unit: '1', params: {t_sin: 500, etch: 150, t_box: 3, n_core0: 2}, extract: {kind: hook}, exact: 1, limit: {rel: 0.005}}
+  - {id: 'plain guide (grooves 0.01 nm), 1 W/m launched passes a line at the far end', unit: '1', params: {etch: 0.01, t_box: 3}, extract: {kind: hook}, exact: 1, limit: {rel: 0.005}}
+vary:
+  targets: [angle_A, steer_A, steer_B, dip_A, dip_B, max_A]
+  level: 1.3
+  changes:
+    - {param: ff, values: [0.4, 0.6]}
+    - {id: core index 1.97, params: {n_core0: 1.97}}
+    - {id: indices without change against wavelength, params: {disp: 0}}
+    - {id: 100 periods, params: {}}
+simple_formula: Slab index for the mean core thickness, grating equation for the angle, and two-beam interference between the light sent up and the light sent down and reflected by the silicon.
+assumptions:
+  - Main run of the blind file, 60 periods, core index 1.94 and oxide 1.44 at 1550 nm with the library change against wavelength, silicon Li 1980.
+  - 'The section shows the angle along the guide. The array of 32 guides at 4 um pitch also spreads light sideways; light at a sideways angle has a longer path in the oxide, which the section cannot show.'
+  - Angle is that of the most power per angle, positive away from the light source.
+  - 'Second attempt, frozen before the key was opened: finer oxide mesh for device A, because the first one failed its mesh limits. Physics, limits and rules are the same. Thicker absorbing layers and longer guides changed every result by less than 0.15 % in the first attempt and are not repeated.'
+  - No published value of this paper was remembered by the runner.

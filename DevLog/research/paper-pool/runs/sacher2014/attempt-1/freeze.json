@@ -1,0 +1,79 @@
+{
+ "schema": "amp-repro-freeze/0",
+ "attempt": 1,
+ "frozen_at": "2026-12-26T15:22:48-08:00",
+ "setup": "DevLog/research/paper-pool/runs/sacher2014/setup.yaml",
+ "reason": null,
+ "files": {
+  "DevLog/research/paper-pool/runs/sacher2014/setup.yaml": "082abe3bd981c905146fdb51338701f8f6b20ae351bfc6031c37c843d25d3dd8",
+  "DevLog/research/paper-pool/runs/blind/sacher2014-dual-level-coupler.yaml": "c350e73156373f6763cbb161c430faed89b1c578434f759cdc956b58984484bb",
+  "sims/nitride-on-silicon-dual-grating.yaml": "5797c94c70315d330c896936ceff356fdce95da5f7a37867b5f69c0f3edb9aa6",
+  "DevLog/research/paper-pool/runs/sacher2014/hook.ts": "668cc94da4234aef814b3ed74831bbf334272515c84faaa45bbba0da1d269d20",
+  "DevLog/research/paper-pool/runs/shared-gratings/scan.ts": "e027af0d67bc62d8aa8fba2ae11afe07c7562ebba8ea269c506869d4af0bb67f"
+ },
+ "limits": {
+  "peak": {
+   "limit": {
+    "abs": 0.6
+   },
+   "gated": true
+  },
+  "wavelength": {
+   "limit": {
+    "abs": 12
+   },
+   "gated": true
+  },
+  "width": {
+   "limit": {
+    "abs": 10
+   },
+   "gated": true
+  }
+ },
+ "limits_sha256": "8de92cd6ecd25867ed57193ba1776ea25683a6c0f5e3c6074a2431ce734f4101",
+ "mesh_limit_pct": 1,
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "a2888de",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "beam of 7 um written into the field, coupling to 10.4 um",
+   "unit": "1",
+   "exact": 0.9264443878849579,
+   "simulated": 0.9266163521497583,
+   "error_pct": 0.018561747153866825,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "beam place read back",
+   "unit": "um",
+   "exact": 16.5,
+   "simulated": 16.500010163513444,
+   "error_pct": 0.00006159705117081415,
+   "limit": {
+    "abs": 0.05
+   },
+   "pass": true
+  },
+  {
+   "id": "power out of a closed box over power in, another grating",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 0.9983042380966581,
+   "error_pct": -0.16957619033418636,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "key_opened_before": null
+}

@@ -1,0 +1,70 @@
+{
+ "schema": "amp-measured/0",
+ "case": "sacher2014",
+ "sims": [
+  "nitride-on-silicon-dual-grating"
+ ],
+ "title": "Two-layer grating coupler, nitride above silicon, coupling to a tilted fibre",
+ "citation": "W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014)",
+ "doi": "10.1364/OE.22.010938",
+ "run": {
+  "date": "2026-12-26T15:29:57-08:00",
+  "command": "node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/sacher2014/setup.yaml run",
+  "harness": "@amp/eval@0.0.0+0332fd1"
+ },
+ "targets": [
+  {
+   "id": "peak",
+   "label": "Highest coupling per coupler",
+   "sim": "nitride-on-silicon-dual-grating",
+   "params": {},
+   "study": "s",
+   "unit": "dB",
+   "measured": -1.3,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": -1.0226952049319928,
+   "error_rel": 0.213311380821544,
+   "limit": "0.6 dB",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "wavelength",
+   "label": "Wavelength of the peak",
+   "sim": "nitride-on-silicon-dual-grating",
+   "params": {},
+   "study": "s",
+   "unit": "nm",
+   "measured": 1536,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 1530.3866674595274,
+   "error_rel": -0.003654513372703505,
+   "limit": "12 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  },
+  {
+   "id": "width",
+   "label": "Width of the band 1 dB below the peak",
+   "sim": "nitride-on-silicon-dual-grating",
+   "params": {},
+   "study": "s",
+   "unit": "nm",
+   "measured": 80,
+   "measured_unc": null,
+   "reference": "measured",
+   "simulated": 79.96795521084937,
+   "error_rel": -0.0004005598643828989,
+   "limit": "10 nm",
+   "gated": true,
+   "status": "pass",
+   "note": null
+  }
+ ],
+ "simple_formula": "Wavelength only. The outermost period sends light to 21 degrees in the fluid, with the slab index of layers of mean permittivity.",
+ "known_issue": null
+}

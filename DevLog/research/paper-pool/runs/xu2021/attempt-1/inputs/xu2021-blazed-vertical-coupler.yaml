@@ -1,0 +1,161 @@
+id: xu2021-blazed-vertical-coupler
+paper:
+  citation: J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly
+    perpendicular coupling, Opt. Express 29(26), 42999 (2021)
+  doi: 10.1364/OE.448328
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 1-12 (text); page images p.43000, p.43003, p.43007-43009
+engine:
+  readiness: now
+  missing:
+  - fibre-mode overlap must be written as a custom line integral; the custom form has not been run
+  closest_sim: sims/si-grating-coupler-2d.yaml
+physics:
+- electromagnetic waves (frequency domain)
+couplings: []
+dimension: 2D
+study: parametric (wavelength, period)
+geometry:
+- name: silicon thickness
+  value: 220
+  unit: nm
+  kind: designed
+  locator: fabrication section, Fig. 5 text
+- name: buried oxide thickness
+  value: 2
+  unit: um
+  kind: designed
+  locator: Fig. 3 caption
+- name: etch depth
+  value: 77
+  unit: nm
+  kind: measured
+  locator: AFM result, Fig. 6; Fig. 8 caption p.43008
+- name: period T
+  value:
+  - 568
+  - 588
+  - 608
+  unit: nm
+  kind: designed
+  locator: Fig. 8 caption, Fig. 9(b), p.43008-43009
+- name: sub-period, half of the period
+  value: T/2
+  unit: nm
+  kind: designed
+  locator: Fig. 1(d), p.43000 (half of T)
+- name: narrow ridge width W1
+  value: 57
+  unit: nm
+  kind: designed
+  locator: Fig. 8 caption, Fig. 9(a); ridge by the text (p.43001), Fig. 1(d) and the section image Fig. 7(b)
+- name: wide ridge width W2
+  value: 225
+  unit: nm
+  kind: designed
+  locator: Fig. 8 caption, p.43008
+- name: order inside a period, going away from the waveguide
+  value: narrow ridge W1, trench T/2 - W1, wide ridge W2, trench T/2 - W2; between the waveguide (full 220 nm film) and the first narrow ridge lies one more trench
+    T/2 - W2
+  unit: '-'
+  kind: designed
+  locator: Fig. 1(d), read on the page image; the first trench is a choice (preparer)
+materials:
+- part: waveguide and substrate
+  material: silicon
+  properties_given:
+    n: 3.48
+  properties_needed:
+  - n(wavelength)
+  in_repo: true
+- part: buried layer
+  material: SiO2
+  properties_given:
+    n: 1.48 printed; see missing
+  properties_needed:
+  - n(wavelength)
+  in_repo: true
+boundary_conditions:
+- where: waveguide end
+  type: port, fundamental TE slab mode (reciprocal launch)
+  value: 1
+  unit: W/m
+  source: assumed
+  locator: paper launches from the fibre; reciprocity makes the efficiencies equal
+- where: plane above the grating
+  type: overlap with a normally incident Gaussian fibre mode, evaluated as a line integral
+  value: 0
+  unit: deg
+  source: paper
+  locator: Fig. 1(d), Fig. 8(a)
+- where: top and bottom
+  type: PML
+  value: null
+  unit: null
+  source: assumed
+  locator: open half-spaces
+fitted_by_authors:
+- none
+missing:
+- input: trench that absorbs the change of the period
+  assumption: 'both trenches: the sub-period is T/2, W1 and W2 stay fixed'
+  range: N/A
+- input: number of periods
+  assumption: 20 (preparer)
+  range: 17 to 25 periods
+- input: fibre mode diameter and height
+  assumption: 10.4 um at contact; position along the grating swept for the maximum
+  range: 9 to 10.4 um
+- input: depth of the narrow trenches
+  assumption: 77 nm in every trench
+  range: 'N/A: the text says that the narrow trenches are not completely etched, without a depth (second reader)'
+- input: oxide index
+  assumption: library value; the printed 1.48 is above it
+  range: '1.48'
+targets:
+- quantity: centre wavelength against period
+  definition: middle of the 3 dB band of the coupling to the fibre, rows [period, wavelength]
+  unit: nm, nm
+  basis: measured
+  conditions: W1 57, W2 225 nm
+  locator: Fig. 9(d), p.43009
+  compute_at:
+  - 568
+  - 608
+  graded: true
+  limit: 15 nm
+- quantity: slope of the centre wavelength
+  definition: difference of the two wavelengths over the difference of the periods, 40 nm
+  unit: nm/nm
+  basis: measured
+  conditions: as above
+  locator: Fig. 9(d), p.43009; p.43008 text
+  compute_at: withheld
+  graded: true
+  limit: 0.15 nm/nm
+- quantity: 3 dB bandwidth
+  definition: width of the coupling band at period 588 nm
+  unit: nm
+  basis: measured
+  conditions: best device
+  locator: Fig. 8(b), p.43008
+  compute_at: withheld
+  graded: false
+  limit: 'report only: normalisation not stated'
+main_run:
+- 2D, TE slab polarisation; 220 nm silicon on 2 um oxide on a silicon half-space; trenches 77 nm deep; air above (stated in the paper)
+- launch the TE0 slab mode; coupling = |overlap of the upward field on a line 0.5 um above the silicon with a normally incident Gaussian of 10.4 um mode diameter|2
+- wavelength scan 1400 to 1700 nm in 10 nm steps, then 2 nm steps over the band (preparer); periods 568, 588, 608 nm
+identification: Band around the highest coupling of the scan; if it touches an end of the scan, extend the scan.
+report_only:
+- peak coupling per coupler at 588 nm
+- bandwidth at 588 nm
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run

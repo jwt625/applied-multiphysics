@@ -1,0 +1,86 @@
+{
+ "checked_at": "2026-12-26T16:09:01-08:00",
+ "files": {
+  "DevLog/research/paper-pool/runs/sanchezdehesa2010/setup.yaml": "c753c7d31a6cd05f7a9e0cde635afdb82eac3aec6150aa20110acbf4c207aae8",
+  "DevLog/research/paper-pool/runs/blind/sanchezdehesa2010-cylinder-barrier.yaml": "447c269f261992ecf6170d5baf6ba44b2803a2061f94eff39062c8b693616e8c",
+  "sims/sound-barrier-cylinder-rows.yaml": "5fb0d58a0ca49925f11b1b7d2c850436af8c3b79c1415dddb9108c318fc1bce3",
+  "DevLog/research/paper-pool/runs/sanchezdehesa2010/hook.ts": "b5d14db254703a569f05348fc702d1341cd1d3e0e117672f3538406ddbbfa394",
+  "DevLog/research/paper-pool/runs/shared-sound/scan.ts": "913dcede43ab9c3844b1b76e418c93b7c47f702c80426e17dc0107482a881565"
+ },
+ "engine": {
+  "physics": "0.0.1",
+  "commit": "415ce3b",
+  "source": "1c852cb7eab9",
+  "node": "v23.7.0"
+ },
+ "known": [
+  {
+   "id": "hard wall across a duct, reflected power at 1550 Hz",
+   "unit": "1",
+   "exact": 1,
+   "simulated": 1.0001420369293326,
+   "error_pct": 0.01420369293325674,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "one cylinder at x = -a, reflected power at 300 Hz",
+   "unit": "1",
+   "exact": 0.001053718204,
+   "simulated": 0.001053699150176505,
+   "error_pct": -0.0018082465902735656,
+   "limit": {
+    "rel": 0.01
+   },
+   "pass": true
+  },
+  {
+   "id": "one cylinder at x = -a, reflected power at 1850 Hz",
+   "unit": "1",
+   "exact": 0.0956754057,
+   "simulated": 0.09549508933468293,
+   "error_pct": -0.18846678934654193,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  },
+  {
+   "id": "one cylinder at x = -a, squared pressure behind at 300 Hz",
+   "unit": "1",
+   "exact": 1.004952838,
+   "simulated": 1.0049522153813644,
+   "error_pct": -0.00006195501042194351,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "one cylinder at x = -a, squared pressure behind at 1850 Hz",
+   "unit": "1",
+   "exact": 1.025417019,
+   "simulated": 1.0254250556388096,
+   "error_pct": 0.00078374345857668,
+   "limit": {
+    "rel": 0.002
+   },
+   "pass": true
+  },
+  {
+   "id": "line source in open air, pressure in Pa at 1550 Hz",
+   "unit": "1",
+   "exact": 17.07952421,
+   "simulated": 17.078733171365347,
+   "error_pct": -0.004631502756902162,
+   "limit": {
+    "rel": 0.005
+   },
+   "pass": true
+  }
+ ],
+ "no_known_reason": null,
+ "pass": true
+}

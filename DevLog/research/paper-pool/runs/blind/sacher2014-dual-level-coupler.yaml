@@ -1,0 +1,202 @@
+id: sacher2014-dual-level-coupler
+paper:
+  citation: W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014) (title withheld)
+  doi: 10.1364/OE.22.010938
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: 3-10 (text); page images p.10941, p.10945
+engine:
+  readiness: now
+  missing:
+  - fibre-mode overlap must be written as a custom line integral; the custom form has not been run
+  closest_sim: sims/si-grating-coupler-2d.yaml
+physics:
+- electromagnetic waves (frequency domain)
+couplings: []
+dimension: 2D
+study: parametric (wavelength)
+geometry:
+- name: nitride thickness
+  value: 400
+  unit: nm
+  kind: designed
+  locator: Fig. 2(b) and p.10942
+- name: silicon tooth thickness
+  value: 65
+  unit: nm
+  kind: designed
+  locator: Fig. 2(b) and p.10942
+- name: oxide between silicon and nitride teeth
+  value: 135
+  unit: nm
+  kind: designed
+  locator: p.10942 text
+- name: buried oxide thickness
+  value: 2
+  unit: um
+  kind: designed
+  locator: Fig. 2(b); p.10942 text
+- name: nitride tooth widths, from the waveguide outward
+  value:
+  - 950
+  - 825
+  - 700
+  - 700
+  - 725
+  - 700
+  - 700
+  - 700
+  - 675
+  unit: nm
+  kind: designed
+  locator: Fig. 2(c), p.10941
+- name: gaps next to those teeth, same order; each gap lies on the waveguide side of its tooth
+  value:
+  - 275
+  - 550
+  - 725
+  - 725
+  - 700
+  - 700
+  - 700
+  - 700
+  - 725
+  unit: nm
+  kind: designed
+  locator: Fig. 2(c), p.10941
+- name: offsets of the silicon teeth, same order
+  value:
+  - 50
+  - 125
+  - 225
+  - 275
+  - 325
+  - 350
+  - 350
+  - 325
+  - 350
+  unit: nm
+  kind: designed
+  locator: Fig. 2(c), p.10941; offset = distance by which the waveguide-side edge of a silicon tooth lies beyond the waveguide-side edge of its nitride tooth, toward
+    the waveguide (read from Fig. 2(c), drawn to scale; the text confirms that the silicon teeth lead, p.10943)
+- name: silicon tooth width under the nitride teeth
+  value: 400
+  unit: nm
+  kind: designed
+  locator: Fig. 2(c), p.10941
+- name: 'two extra silicon teeth under the waveguide: widths; spacings'
+  value:
+  - 425
+  - 200
+  - 775
+  - 875
+  unit: nm
+  kind: designed
+  locator: Fig. 2(c), p.10941; edge to edge, 775 nm from the start of the unbroken nitride to the 425 nm tooth, then 875 nm on to the 200 nm tooth (read to scale)
+- name: further periods equal to the outermost one
+  value: 5 more periods, each with tooth 675, gap 725, offset 350 nm
+  unit: '-'
+  kind: designed
+  locator: p.10942 text
+materials:
+- part: upper teeth
+  material: Si3N4
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+- part: lower teeth and substrate
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+- part: surrounding
+  material: SiO2 and index-matching fluid
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+boundary_conditions:
+- where: nitride waveguide
+  type: port, fundamental TE mode (reciprocal launch)
+  value: 1
+  unit: W/m
+  source: assumed
+  locator: paper launches from the fibre; reciprocal
+- where: line above the grating
+  type: overlap with a Gaussian fibre mode tilted 21 deg
+  value: 21
+  unit: deg
+  source: paper
+  locator: 'Fig. 2(c); p.10942 text. The fibre top leans away from the waveguide: light launched from the waveguide leaves tilted forward, away from the waveguide'
+- where: top (matched fluid) and bottom (silicon)
+  type: PML
+  value: null
+  unit: null
+  source: assumed
+  locator: open half-spaces
+fitted_by_authors:
+- none
+missing:
+- input: two of the eleven listed periods
+  assumption: the two extra silicon teeth count as the first two; nine nitride periods are printed
+  range: N/A
+- input: refractive indices
+  assumption: library Si, Si3N4 and SiO2
+  range: nitride 1.96 to 2.00
+- input: whether the 21 deg angle is in air or in the matched fluid
+  assumption: in the fluid
+  range: 14 to 21 deg in oxide
+- input: fibre mode diameter and position
+  assumption: 10.4 um; position swept for the maximum
+  range: 10.0 to 10.8 um
+targets:
+- quantity: peak coupling efficiency
+  definition: fibre to waveguide, per coupler, at the best wavelength and fibre position
+  unit: dB
+  basis: measured
+  conditions: TE, index-matching fluid between fibre and chip
+  locator: p.10945 text, Fig. 6
+  compute_at: withheld
+  graded: true
+  limit: 0.6 dB
+- quantity: peak wavelength
+  definition: middle of the wavelength range within 0.1 dB of the maximum of the spectrum (preparer)
+  unit: nm
+  basis: measured
+  conditions: 21 deg
+  locator: p.10945 text
+  compute_at: withheld
+  graded: true
+  limit: 12 nm
+- quantity: 1 dB bandwidth
+  definition: width at 1 dB below the peak, fibre position fixed at its optimum for the peak wavelength
+  unit: nm
+  basis: measured
+  conditions: as above
+  locator: p.10945 text, Fig. 6
+  compute_at: withheld
+  graded: true
+  limit: 10 nm
+main_run:
+- 2D, electric field along the teeth; oxide 2 um under the silicon teeth on a silicon half-space; oxide or fluid (index of oxide) everywhere above, without a top
+  surface (preparer)
+- 'layers from below: oxide 2 um, silicon teeth 65 nm, oxide 135 nm, nitride 400 nm'
+- 'teeth: place the nitride edges from the waveguide outward with the gaps and widths of the list; silicon tooth edge = nitride tooth edge (waveguide side) minus
+  the offset, so each silicon tooth starts nearer to the waveguide than its nitride tooth; the silicon teeth stand directly on the 2 um oxide (second reader); then the five more periods; then the two silicon teeth under the unbroken nitride'
+- launch the TE0 mode of the nitride guide; efficiency = |overlap of the upward field on a line 1 um above the nitride with a Gaussian of 10.4 um mode diameter (1/e2
+  intensity) tilted 21 deg|2, both normalised to power
+- wavelength scan 1400 to 1700 nm in 10 nm steps, then 2 nm steps around the maximum (preparer)
+identification: Take the first-order beam that leaves tilted forward. If the maximum lies at an end of the scan, extend the scan.
+report_only:
+- power upward, downward, reflected and passed on
+- result with 14 deg
+runner_rules:
+- Do not open the key file, the original record, the paper, SECOND-READER.md or any LEAKS file before the results are frozen.
+- Write the setup, this list of choices and the limits into the run folder and hash them before the first solve.
+- Main run = the values under main_run. Every range in missing is a separate sensitivity run and never replaces the main run.
+- 'Checks before the key: a known exact answer, two mesh levels, window or box size.'
+prepared: 2026-12-26, third round, blind copy read line by line; limits are those of the record; items marked (preparer) were fixed here before any run, without use
+  of the measured values. Second reading 2026-12-26 against the page images; items marked (second reader) were fixed there, also before any run
