@@ -79,7 +79,7 @@ The script writes the audited content straight into the index and leaves the wor
 
 ### By pull request (the usual way since 2026-12-27)
 Every merge to `main` is a release and has its own version:
-- After the last rebase, raise `version` in `package.json` and `apps/web/package.json` (both the same) and add the entry on top of `CHANGELOG.md`: what a visitor gets, in plain words, with the date. Second number for new physics, models or features; third for corrections only. 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers.
+- After the last rebase, raise `version` in `package.json` and `apps/web/package.json` (both the same) and add the entry on top of `CHANGELOG.md`: what a visitor gets, in plain words, with the date. Third number for small features, new example models and corrections (the usual case); second number only for large additions, such as a new kind of physics or study (owner, 2026-12-27). 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers.
 - `sh .claude/skills/release-site/scripts/merge-pr.sh <pr>` from the worktree of the pull request, in the background: it stops if a check failed, the head differs or the version was not raised; after the merge it makes the tag and the GitHub release from the changelog entry.
 - `version.test.ts` checks that package files and changelog agree.
 
