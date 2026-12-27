@@ -157,6 +157,13 @@ const notesOf = (sol: { notes?: string[] }) => (sol.notes ?? []).join(' | ');
 test('no guided wave: a film below cutoff between absorbing layers is refused', async () => {
   const film: Layer[] = [{ id: 'p', y: [-1.4, -1], mat: { n: 1.45 }, pml: true }, { id: 'sub', y: [-1, 0], mat: { n: 1.45 } }, { id: 'f', y: [0, 0.3], mat: { n: 1.5 } }, { id: 'a', y: [0.3, 1], mat: air }, { id: 'q', y: [1, 1.4], mat: air, pml: true }];
   await assert.rejects(run(layers(film, 'TE', 1)), /port 'p1': the structure along the port line guides no wave at 299\.792 MHz, so there is nothing to drive/);
+  // a sweep across the cutoff keeps the step that guides a wave
+  const spec = layers(film.map((l) => (l.id === 'f' ? { ...l, mat: { n: 1.6 } } : l)), 'TE', 1);
+  spec.studies[0]!.settings.wavelengths = [{ value: 0.8, unit: 'm' }, { value: 1.6, unit: 'm' }];
+  const { sol } = await run(spec), top = (step: number) => Math.max(...sol.fields.find((f) => /_abs$/.test(f.name) && f.step === step)!.data);
+  assert.ok(sc(sol, 'S21_abs_0') > 0.99 && top(0) > 0);
+  assert.equal(top(1), 0);
+  assert.match(notesOf(sol), /excited port 'p1': no guided wave at 187\.37 MHz; fields are zero/);
 });
 
 test('wave along a metal surface and the plane wave along a uniform line, both beside absorbing layers, are driven', async () => {

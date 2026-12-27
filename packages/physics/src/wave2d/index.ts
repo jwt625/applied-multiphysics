@@ -233,6 +233,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const multi = freqs.length > 1, turns = pwDirs.length > 1, nSteps = Math.max(freqs.length, pwDirs.length);
   if (kind === 'emw' && multi) notes.push(atLambda ? `materials: library values evaluated at lambda = c0 / f for each of the ${freqs.length} frequencies` : 'materials: one material evaluation for all frequencies (no per-wavelength evaluation available in this context)');
   const sfx = (i: number) => (nSteps > 1 ? `_${i}` : '');
+  const noWave: string[] = []; let noWaveSteps = 0;
   let dofMax = 0, resMax = 0;
   const statsSolver = `complex supernodal LDL^T (${opts.factor ?? 'default'} front kernel, nested dissection, iterative refinement)`;
   for (let fi = 0; fi < nSteps; fi++) {
@@ -311,6 +312,8 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: cell ? [] : portDefs, ...(cell ? { portBlocks: cell.blocks } : {}), ...(planeWave ? { planeWave } : {}), powerC, ...(bloch ? { bloch } : {}), ...(turns && fi < nSteps - 1 ? { keepFactor: true } : {}) });
     timer.add('assemble', r.timing.assemble); if (r.timing.ports > 0 && portDefs.length) timer.add('ports', r.timing.ports); timer.add('factor', r.timing.factor); timer.add('solve', r.timing.solve);
     for (const n of r.notes) if (!notes.includes(n)) notes.push(n);
+    // a sweep across a cutoff keeps the steps that guide a wave; a study without any is refused
+    if (r.noWave) { noWave.push(...r.noWave); if (++noWaveSteps === nSteps) throw new Error(noWave[0]!); }
     dofMax = Math.max(dofMax, nn); resMax = Math.max(resMax, r.relResidual);
     if (r.nPerturbed > 0) notes.push(`f = ${f} Hz: ${r.nPerturbed} pivots perturbed in the ${periodic ? 'envelope LU' : 'LDL^T'} factor (refined residual ${r.relResidual.toExponential(2)})`);
     timer.start('post');

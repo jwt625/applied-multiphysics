@@ -84,6 +84,8 @@ export interface FreqResult {
   /** ports with sources (Neumann sources, non-zero Dirichlet values): power per unit depth (W/m) that the sources
    *  alone send out through each port, summed over its propagating modes (S-parameters are computed with sources off) */
   srcPower?: number[];
+  /** driven ports whose line guides no wave at this frequency (refused when that holds at every step of the study) */
+  noWave?: string[];
   /** with portBlocks: Im(u^H A u) of the system without the port blocks, i.e. what the media and walls absorb */
   lossForm?: number;
   relResidual: number;
@@ -482,12 +484,12 @@ export class Wave2DSolver {
       // non-zero Dirichlet values) get one RHS of their own. Field output = sum of the driven-port fields, each with its
       // power and phase, + source field.
       const keys: Array<{ port: number; mode: number }> = [];
-      ports.forEach((pr, pi) => { for (let q = 0; q < Math.min(fi.ports[pi]!.nModes, pr.modes.length); q++) if (pr.modes[q]!.propagating) keys.push({ port: pi, mode: q }); });
+      ports.forEach((pr, pi) => { for (let q = 0; q < Math.min(fi.ports[pi]!.nModes, pr.modes.length); q++) if (pr.modes[q]!.propagating && !(q === 0 && fi.ports[pi]!.excite && pr.modes[0]!.open)) keys.push({ port: pi, mode: q }); });
       const hz = fi.omega / (2 * Math.PI), [un, by] = ([['THz', 1e12], ['GHz', 1e9], ['MHz', 1e6], ['kHz', 1e3]] as const).find(([, v]) => hz >= v) ?? (['Hz', 1] as const);
       const freqText = `${Number((hz / by).toPrecision(6))} ${un}`;
       ports.forEach((pr, pi) => {
         const p = fi.ports[pi]!, shown = pr.modes.slice(0, p.nModes).filter((m) => m.propagating);
-        if (p.excite && pr.modes[0]!.open) throw new Error(`port '${p.id}': the structure along the port line guides no wave at ${freqText}, so there is nothing to drive; only waves that spread into the absorbing layers exist there. Check the wavelength, the indices and the thickness of the guide`);
+        if (p.excite && pr.modes[0]!.open) { (res.noWave ??= []).push(`port '${p.id}': the structure along the port line guides no wave at ${freqText}, so there is nothing to drive; only waves that spread into the absorbing layers exist there. Check the wavelength, the indices and the thickness of the guide`); return; }
         const nOpen = shown.filter((m) => m.open).length;
         if (nOpen) notes.push(`port '${p.id}': ${nOpen} of the ${shown.length} reported waves ${nOpen > 1 ? 'are' : 'is'} not guided but ${nOpen > 1 ? 'spread' : 'spreads'} into the absorbing layers; the power in ${nOpen > 1 ? 'them' : 'it'} counts in P_rest, not in P_out`);
         const twin = pr.modes.findIndex((m, i) => i < p.nModes && m.propagating && pr.modes.some((o, j) => j > i && o.propagating && Math.hypot(o.beta[0] - m.beta[0], o.beta[1] - m.beta[1]) < 1e-5 * m.beta[0]));
@@ -554,7 +556,7 @@ export class Wave2DSolver {
         notes.push('ports with sources: S-parameters with the sources off; P_src_<i> = power per unit depth the sources alone send out through port i (all propagating modes); fields = field of the driven ports + source field');
       }
       const driven = fi.ports.map((p, i) => (p.excite ? i : -1)).filter((i) => i >= 0), stuck = driven.filter((i) => !keys.some((kk) => kk.port === i && kk.mode === 0));
-      for (const i of stuck) notes.push(`excited port '${fi.ports[i]!.id}': fundamental mode not propagating; ${stuck.length < driven.length ? 'it adds nothing to the fields' : hasSrc ? 'fields hold the source response only' : 'fields are zero'}`);
+      for (const i of stuck) notes.push(`excited port '${fi.ports[i]!.id}': ${ports[i]!.modes[0]!.open ? `no guided wave at ${freqText}` : 'fundamental mode not propagating'}; ${stuck.length < driven.length ? 'it adds nothing to the fields' : hasSrc ? 'fields hold the source response only' : 'fields are zero'}`);
       if (excProp && !hasSrc) {
         // waves leaving through each port: b_i = sum_j S_ij sqrt(P_j) exp(j phase_j)
         res.Pout = ports.map(() => 0);
