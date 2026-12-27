@@ -12,6 +12,7 @@
 	import { grabCanvas, registerCapture } from './capture';
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { unitLabel } from './units';
+	import { placeLabels } from './labels';
 
 	export interface Handle {
 		id: string;
@@ -264,10 +265,15 @@
 		const right = px + 6 + tw <= w - 4;
 		return { x: right ? px + 6 : px - 6, y: Math.max(12, Math.min(h - 6, py - 4)), anchor: right ? 'start' : 'end' };
 	}
+	/** label box of each marker, null outside the picture */
+	const markerBoxes = $derived(placeLabels(markers.map((mk) => {
+		const p = toPx(mk.x, mk.y);
+		return { px: Math.round(p.px) + 0.5, py: Math.round(p.py) + 0.5, label: mk.label };
+	}), w, h));
 	/** label of each cut line and cut point; one that would cover a marker label or an earlier one moves above it */
 	const guideLabels = $derived.by(() => {
 		const out: Array<{ x: number; y: number; anchor: 'start' | 'end' }> = [], used: Array<[number, number, number, number]> = [];
-		for (const mk of markers) { const p = toPx(mk.x, mk.y), b = labelBox(Math.round(p.px) + 0.5, Math.round(p.py) + 0.5, mk.label); used.push([b.lx, b.lx + b.tw, b.ly, b.ly + b.th]); }
+		for (const b of markerBoxes) if (b) used.push([b.lx, b.lx + b.tw, b.ly, b.ly + b.th]);
 		for (const g of guides) {
 			const q = g.seg ? toPx(g.seg[2], g.seg[3]) : g.pt ? toPx(g.pt[0], g.pt[1]) : null;
 			const t = q ? sideLabel(q.px, q.py, g.label) : { x: 0, y: 0, anchor: 'start' as const };
@@ -304,13 +310,6 @@
 		const px = L * view.scale, eng = fmtEng(L, 'm', 3);
 		return { x0: w - 16 - px, x1: w - 16, y: h - 50, label: `${eng.num} ${unitLabel(eng.unit)}` };
 	});
-	/** peak label placement inside the canvas: px, py of the point, text width estimate (11 px mono) */
-	function labelBox(px: number, py: number, text: string) {
-		const tw = 6.7 * text.length + 8, th = 17;
-		const right = px + 12 + tw < w - 4, up = py - 12 - th > 40;
-		const lx = right ? px + 12 : px - 12 - tw, ly = up ? py - 12 - th : py + 12;
-		return { lx: Math.round(lx) + 0.5, ly: Math.round(ly) + 0.5, tw, th, ax: Math.round(right ? lx : lx + tw) + 0.5, ay: Math.round(up ? ly + th : ly) + 0.5 };
-	}
 
 	function down(e: PointerEvent) {
 		if (e.button !== 0) return;
@@ -415,12 +414,12 @@
 			{@const b = toPx(drag.p1.x, drag.p1.y)}
 			{#if draw === 'line'}<line class="rub" x1={a.px} y1={a.py} x2={b.px} y2={b.py} />{:else}<circle class="rub" cx={a.px} cy={a.py} r="4" />{/if}
 		{/if}
-		{#each markers as mk}
+		{#each markers as mk, i}
 			{@const p = toPx(mk.x, mk.y)}
 			{@const px = Math.round(p.px) + 0.5}
 			{@const py = Math.round(p.py) + 0.5}
-			{#if px > -20 && px < w + 20 && py > -20 && py < h + 20}
-				{@const b = labelBox(px, py, mk.label)}
+			{@const b = markerBoxes[i]}
+			{#if b}
 				<g class="mk" class:pr={mk.kind === 'probe'} data-tip={mk.tip}>
 					<path class="mkx" d="M{px - 7} {py}H{px - 3}M{px + 3} {py}H{px + 7}M{px} {py - 7}V{py - 3}M{px} {py + 3}V{py + 7}" />
 					<rect class="mkr" x={px - 3} y={py - 3} width="6" height="6" />
