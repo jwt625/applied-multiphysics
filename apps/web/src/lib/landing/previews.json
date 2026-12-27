@@ -126,7 +126,7 @@
    "resultView": "1D plot reflectance_map (spec)"
   },
   "anti-reflection-quarter-wave-layer": {
-   "hash": "ff8cdbd6c74d80b34275a35372afbd8b862c3e9127732b76034b14a29bfbe76c",
+   "hash": "2958daf0e13e388457e152a0fff2a84c74172091e2844b4e09598219c07c3622",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
    "engine": "f74511c4f327",
    "date": "2026-12-27",
@@ -137,7 +137,7 @@
    },
    "status": "solved",
    "cells": 2424,
-   "solveMs": 5789,
+   "solveMs": 4086,
    "resultView": "1D plot reflectance_map (spec)"
   },
   "argon-sphere-resonances": {

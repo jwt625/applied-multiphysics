@@ -122,6 +122,11 @@ export function evalGaps(sw: EvalSweepLike | null, key: string, group?: string):
  *  (evaluated when the point is shown), or none (evaluated, or never queued). */
 export type EvalState = 'queued' | 'running' | 'skipped' | null;
 
+/** When a further sweep point may start (`ahead` points are solved or in work and not queued yet): while the queue has
+ *  room, so that none is dropped. Without a watch on the evaluation worker (`post.watched`) nothing waits for it: a
+ *  dead one would stop the sweep, and points dropped by the cap are shown as gaps. */
+export const evalRoom = (queue: { readonly size: number }, cap: number, post: { readonly watched: boolean }) => (ahead: number): boolean => !post.watched || ahead + queue.size < cap;
+
 /** A queued evaluation: sweep token, point index and what the evaluator needs (the point's solution and mesh). */
 export interface EvalJob { tok: number; i: number }
 

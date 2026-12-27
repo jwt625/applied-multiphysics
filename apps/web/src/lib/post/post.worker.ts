@@ -39,6 +39,8 @@ export type RangeRule = 'full' | 'robust';
 export interface LatticeOut { values: Float32Array; lo: number; hi: number; dataLo: number; dataHi: number; peak: { x: number; y: number; v: number } | null; ms: number; coef?: ElementCoef | null; peakCell?: boolean }
 
 export type FromPost =
+	/** the worker holds the lock of its name from now on (post/client.ts notices its end by it) */
+	| { type: 'alive'; req: 0 }
 	| { type: 'display'; req: number; r: number; np: number; nT: number; pos: Float32Array; bary: Float32Array; reg: Float32Array; sub: Uint32Array; c0: [number, number]; ms: number }
 	| ({ type: 'lattice'; req: number } & LatticeOut)
 	| { type: 'evalAt'; req: number; values: Array<number | null> }
@@ -56,6 +58,9 @@ let m2: Mesh2D | null = null;
 let loc: Locator | null = null;
 let field: (Field2D & { comp: number }) | null = null;
 let pair: { key: number; re: Field2D; im: Field2D } | null = null;
+
+// held until this worker ends, however it ends; browsers without locks (pages not served over https) are not watched
+void ctx.navigator.locks?.request(ctx.name, () => { ctx.postMessage({ type: 'alive', req: 0 } satisfies FromPost); return new Promise<void>(() => {}); });
 
 let results: Promise<typeof import('../results/eval-worker')> | null = null;
 

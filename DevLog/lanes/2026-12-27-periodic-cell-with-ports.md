@@ -49,3 +49,11 @@ mesh, so it says nothing about the discretisation error; the comparisons with th
 - Sources other than order 0 of one port; both ports excited at once; three dimensions (cones); anisotropic media.
 - Tried by hand, not kept as tests (50 deg, both polarisations): a magnetic medium below (eps_r 2.5, mu_r 1.8) agrees with theory to 2.4e-6, a medium with negative permittivity reflects 1 to 1e-14.
 - Sweep limit of the editor: 200 points. Only a few points keep their field. No switch of the polarisation inside a sweep. No click from a map cell to its field.
+
+## After the audit, 2026-12-27 12:41 PST
+- A sweep could hang: solving waited for the evaluation queue, and an evaluation worker that ended never answered. Now `post/client.ts` notices the end: by the error event, or, when there is none, by a lock the worker holds for its whole life (the browser frees it when the worker ends). No time limit, so a slow evaluation is not taken for a dead worker. Pending calls fail with the reason, the next call starts a new worker with the mesh and fields of the old one. Where the end could not be noticed (no locks: a page not served over https; or the worker is just starting) solving does not wait, and dropped points are gaps.
+- Tests: `apps/web/test/post-worker-death.test.ts`; four of its five tests fail without the notice, the next sweep after a cancel included.
+- Tried in Chromium with the layer model (105 points), worker ended after about ten: silent end: all points solved, 103 with values, one failed with the reason, one skipped; error event: 105 with values; silent end, cancel, next sweep: 105 with values.
+- Layer model: transmittance into order -1 removed (zero for a uniform film).
+- First plot after a solve: only models checked against measured data open their first plot; the model format has no field that names one. Left as it is.
+- Grating test: 0.87 s to about 0.2 s: the lossless grating is left out (the lossy one has the same ten orders), meshes 0.08 and 0.05 instead of 0.06 and 0.04, same tolerance 4e-4. The table above is for the finer meshes.

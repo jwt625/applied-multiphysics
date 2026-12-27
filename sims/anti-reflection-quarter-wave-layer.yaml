@@ -54,12 +54,10 @@ results:
       items:
         - {id: R, type: global, expr: w.R, unit: "1", label: reflectance}
         - {id: T, type: global, expr: w.T, unit: "1", label: "transmittance, all diffraction orders"}
-        - {id: T_m1, type: global, expr: w.T_m1, unit: "1", label: "transmittance into diffraction order -1"}
     - id: ev_sweep
       data: sol_sweep
       items:
         - {id: reflectance, type: global, expr: w.R, unit: "1", label: reflectance}
-        - {id: into_order_m1, type: global, expr: w.T_m1, unit: "1", label: "transmittance into diffraction order -1"}
   tables:
     - {id: tbl_s, from: ev_s}
     - {id: tbl_sweep, from: ev_sweep}

@@ -22,7 +22,7 @@ import { scopeOf } from '../engine/spec-adapter';
 import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
-import { evalGroups, evalsOfTable, SweepEvalQueue, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
+import { evalGroups, evalsOfTable, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
 
 /** largest nested level the full-accuracy sequence solves in the browser (DOF) */
 export const ACC_DOF_CAP = 1_000_000;
@@ -590,7 +590,7 @@ export class Session {
 			last = o;
 		};
 		const workers = this.sweepWorkers ?? undefined;
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, (ahead) => ahead + this.evalQueue.size < SWEEP_EVAL_PENDING) : [];
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post)) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };
