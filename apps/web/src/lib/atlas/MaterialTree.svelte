@@ -6,7 +6,8 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { GROUPS, labelOf } from './labels';
+	import { GROUP_ICONS, GROUPS, labelOf } from './labels';
+	import Icon from '../icons/Icon.svelte';
 	import { slug } from './licences';
 	import { side } from './side.svelte';
 	import type { MaterialSummary, TreeNode } from './types';
@@ -63,7 +64,8 @@
 				<a draggable="false" class="node sub" class:on={mat?.id === m.id} aria-current={mat?.id === m.id ? 'page' : undefined} href={resolve('/materials/[id]', { id: m.id })} onclick={close} data-tip="{m.name}: {m.values} values"><span class="cl">{m.name}</span><span class="num">{m.values}</span></a>
 				{#if mat?.id === m.id}
 					{#each sections as x (x.g)}
-						<div class="lab">{x.g}</div>
+						{@const icon = GROUP_ICONS[x.g]}
+						<div class="lab">{#if icon}<Icon name={icon} />{/if}{x.g}</div>
 						{#each x.items as p (p.id)}<a draggable="false" class="node leaf" href="#p-{p.id}" onclick={close} data-tip={p.name}><span class="cl">{p.name}</span><span class="num">{p.n}</span></a>{/each}
 					{/each}
 					{#if mat.families.length}
@@ -90,7 +92,9 @@
 	.sub { padding-left: 26px; }
 	.sub.on { color: var(--ink); }
 	.leaf { padding-left: 38px; }
-	.lab { flex: none; padding: 3px 8px 0 38px; font-size: 10px; color: var(--ink-3); }
+	.lab { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 8px 1px 38px; font-size: 10px; color: var(--ink-3); }
+	.lab :global(.ico) { width: 14px; justify-content: center; color: var(--ink-2); }
+	.lab :global(.ico svg) { height: 14px; width: auto; }
 	.cl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.num { flex: none; font-variant-numeric: tabular-nums; }
 	@media (max-width: 760px) { .node, .tw { height: 32px; } .tw { width: 28px; } .top { padding-left: 36px; } .sub { padding-left: 40px; } .leaf, .lab { padding-left: 52px; } }

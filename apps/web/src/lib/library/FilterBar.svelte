@@ -3,6 +3,7 @@
 	// Filter row: one dropdown with checkboxes per filter, each option with its count, "n / total" and Clear. Arrow keys
 	// move in an open list, Escape and a click outside close it. Without `defs` and `counts` it is the filter row of the
 	// example library (filters.ts; landing page and workbench picker); the Materials pages pass their own.
+	import Icon from '../icons/Icon.svelte';
 	import type { CatalogEntry } from './catalog';
 	import { FILTERS, filterCounts, type FilterKey, type FilterOption, type FilterState } from './filters';
 
@@ -72,7 +73,7 @@
 			{#if open === d.key}
 				<div class="menu" role="group" aria-label={d.label} style:left={`${-shift}px`}>
 					{#each counts[d.key] as o (o.id)}
-						<label class:none={!o.n && !filters[d.key].includes(o.id)} data-tip={o.tip}><input type="checkbox" checked={filters[d.key].includes(o.id)} onchange={() => toggle(d.key, o.id)} /><span class="l">{o.label}</span><span class="n">{o.n}</span></label>
+						<label class:none={!o.n && !filters[d.key].includes(o.id)} data-tip={o.tip}><input type="checkbox" checked={filters[d.key].includes(o.id)} onchange={() => toggle(d.key, o.id)} />{#if o.icon}<Icon name={o.icon} />{/if}<span class="l">{o.label}</span><span class="n">{o.n}</span></label>
 					{/each}
 				</div>
 			{/if}
@@ -97,6 +98,8 @@
 	label { display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 9px 0 7px; font-size: 12px; white-space: nowrap; cursor: pointer; }
 	label:hover, label:focus-within { background: var(--hover); }
 	label.none { color: var(--ink-3); }
+	label :global(.ico) { color: var(--ink-2); }
+	label :global(.ico svg) { width: 14px; height: 14px; }
 	label .l { flex: 1 1 auto; }
 	input { margin: 0; accent-color: var(--accent); }
 	.cnt { font: 11px var(--mono); color: var(--ink-3); white-space: nowrap; margin-left: 4px; }

@@ -1,0 +1,250 @@
+# Resonance spacing of a very small silicon ring, one paper, one shared model of the bent guide.
+# Each resonance follows from the mode index at two wavelengths 1 nm apart: 2 pi R n / wavelength = 15 and 14.
+schema: amp-eval/0
+id: MEAS-025
+class: b
+title: "Silicon ring of 1.5 um radius: measured spacing of the resonances"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309
+  doi: 10.1364/oe.16.004309
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/oe.16.004309, licence: see the paper}
+  note: The spacing is measured; the quality factors are simulated by the authors.
+geometry:
+  kind: analytic
+  spec: {radius_um: 1.5, width_nm: 440, height_nm: 250, wall_deg: 84, note: p.2 and p.6}
+  symmetry: cross-section of the bent guide
+materials:
+  silicon:
+    n: library table at 293 K
+    source: material library
+  oxide_and_cladding:
+    n: thermal oxide, library fit
+    source: material library
+bcs: [{selection: outer edges, type: pec, note: behind absorbing layers}]
+initial: null
+study: {type: eigen, n: 6}
+spec: {sim: sims/si-ring-tight-bend.yaml, study: modes}
+references:
+  - id: n_1542
+    metric_id: n_1542
+    quantity: Mode index at 1542 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_3}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {lambda0: 1.542}, study: modes}
+  - id: n_1543
+    metric_id: n_1543
+    quantity: Mode index at 1543 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_3}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {lambda0: 1.543}, study: modes}
+  - id: n_1603
+    metric_id: n_1603
+    quantity: Mode index at 1603 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_4}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {lambda0: 1.603}, study: modes}
+  - id: n_1604
+    metric_id: n_1604
+    quantity: Mode index at 1604 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_4}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {lambda0: 1.604}, study: modes}
+  - id: spacing
+    metric_id: spacing
+    quantity: Spacing from the resonance nearest 1540 nm to the next longer one
+    definition: distance between two neighbouring resonances of one ring
+    value: 62.5
+    unit: nm
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: p.6-7, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1603 + (14 - 2*pi*1500*c/1603)/(2*pi*1500*d/1604 - 2*pi*1500*c/1603)) - (1542 + (15 - 2*pi*1500*a/1542)/(2*pi*1500*b/1543 - 2*pi*1500*a/1542)))*1[nm]", targets: {a: n_1542, b: n_1543, c: n_1603, d: n_1604}}
+    note: "Not blind: this measured value was known from the literature before the run. Narrow pass: the error is 2.9 % and the limit 3 %. The simple formula passes too (-2.52 %)."
+  - id: Q_1000
+    metric_id: Q_1000
+    quantity: Radiation-limited Q, radius 1 um
+    definition: resonance quality factor without roughness
+    value: 1700
+    unit: "1"
+    tolerance: {rule: {type: range, range: [1133.3333, 2550]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, about 5 %
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_0}, k: {kind: scalar, name: kappaEff_0}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_1100
+    metric_id: Q_1100
+    quantity: Radiation-limited Q, radius 1.1 um
+    definition: resonance quality factor without roughness
+    value: 3300
+    unit: "1"
+    tolerance: {rule: {type: range, range: [2200, 4950]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, about 5 %
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_0}, k: {kind: scalar, name: kappaEff_0}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1.1, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_1200
+    metric_id: Q_1200
+    quantity: Radiation-limited Q, radius 1.2 um
+    definition: resonance quality factor without roughness
+    value: 6400
+    unit: "1"
+    tolerance: {rule: {type: range, range: [4266.6667, 9600]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, about 5 %
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_3}, k: {kind: scalar, name: kappaEff_3}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1.2, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_1300
+    metric_id: Q_1300
+    quantity: Radiation-limited Q, radius 1.3 um
+    definition: resonance quality factor without roughness
+    value: 12500
+    unit: "1"
+    tolerance: {rule: {type: range, range: [8333.3333, 18750]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, about 5 %
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_3}, k: {kind: scalar, name: kappaEff_3}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1.3, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_1400
+    metric_id: Q_1400
+    quantity: Radiation-limited Q, radius 1.4 um
+    definition: resonance quality factor without roughness
+    value: 24000
+    unit: "1"
+    tolerance: {rule: {type: range, range: [16000, 36000]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, about 5 %
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_2}, k: {kind: scalar, name: kappaEff_2}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1.4, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_1500
+    metric_id: Q_1500
+    quantity: Radiation-limited Q, radius 1.5 um
+    definition: resonance quality factor without roughness
+    value: 46600
+    unit: "1"
+    tolerance: {rule: {type: range, range: [31066.667, 69900]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: text and Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_1}, k: {kind: scalar, name: kappaEff_1}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1.5, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_1600
+    metric_id: Q_1600
+    quantity: Radiation-limited Q, radius 1.6 um
+    definition: resonance quality factor without roughness
+    value: 90000
+    unit: "1"
+    tolerance: {rule: {type: range, range: [60000, 135000]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, about 5 %
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: expr, expr: g/(4*k), terms: {g: {kind: scalar, name: ng_3}, k: {kind: scalar, name: kappaEff_3}}}
+    note: Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation.
+    spec: {sim: sims/si-ring-tight-bend.yaml, params: {R: 1.6, w_core: 450, cot_wall: 0, lambda0: 1.546}, study: modes}
+  - id: Q_slope
+    metric_id: Q_slope
+    quantity: Slope of the logarithm of Q against radius, 1.0 to 1.6 um
+    definition: straight line through seven radii
+    value: 6.6159
+    unit: 1/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: from values read from the figure
+    provenance: {citation: "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309", locator: Fig. 1, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(-0.3*log(a) + -0.2*log(b) + -0.1*log(c) + 0.0*log(d) + 0.1*log(e) + 0.2*log(f) + 0.3*log(g))/0.28*1[1/um]", targets: {a: Q_1000, b: Q_1100, c: Q_1200, d: Q_1300, e: Q_1400, f: Q_1500, g: Q_1600}}
+    note: Not graded. The reference is the authors' own simulation.
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle one of the three meshes of the frozen run, to keep the run short. Against the finest mesh the spacing differs by 0.01 % and the quality factors by 0.6 to 1.3 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: see the paper; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: radius as made
+    assumption: 1.5 um; 0.04 um more adds 0.3 % to the spacing
+  - input: index of the polymer cladding
+    assumption: equal to the oxide; 1.49 instead adds 1.4 %
+assumptions:
+  - No silicon substrate and no air above the cladding; absorbing layers instead.
+  - Quality factors for a guide of 450 x 250 nm with vertical walls at 1546 nm, as in the simulation of the authors.
+notes:
+  - "The mode is picked by position. The pick was checked: it is the only mode polarised in the chip plane with less than 2 % of its field in the absorbing layers."
+  - The spacing is 1.8 nm low. Cause open.
+  - The quality factors are 29 to 34 % below the simulation of the authors. Cause open; mesh and absorbing layer explain about 2 % of it.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight-guide estimate, wavelength squared over circumference times group index, passes too (-2.5 %), so the spacing checks the inputs more than the simulation.
+  known_issue: "Not a blind test: the measured spacing was known from the literature before the run. The pass is narrow, 2.9 % low with a limit of 3 %; cause open. The quality factors are about 30 % below the simulation of the authors (not graded)."
+  unc: {spacing: 0.1}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

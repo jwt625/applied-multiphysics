@@ -206,6 +206,8 @@ notes:
   - The earlier run interpolated the four widths from a 15 nm sweep; here each width is solved.
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. The 9.2 GHz value was known when the setup was written; nothing was adjusted to it.
 x-measured:
+  later_findings:
+    - {date: 2026-12-26, text: 'The micrograph (Fig. 1c, p.2) shows a pillar that is 15 nm wide only at the top and widens downwards, and wire walls that lean by about 5 degrees. The model has a straight pillar and vertical walls. A check with the drawn shape changed no verdict.'}
   simple_formula: 'Thin-plate formula, sound speed across the wire divided by twice the width: passes all four measured frequencies (errors 0.5 to 2.1 %) and the width slope (+9.7 %). It has no height in it, so it fails the height slope.'
   known_issue: 'Not strictly blind: one measured value (9.2 GHz, the 454 nm wire) was known when the model was set up. Nothing was adjusted to it.'
   unc: {f_w364: 0.1, f_w412: 0.1, f_w454: 0.1, f_w501: 0.1}

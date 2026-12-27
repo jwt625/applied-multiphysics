@@ -1,0 +1,218 @@
+# Effective permittivity of a slot line on silicon, one report, one shared model solved at ten frequencies.
+schema: amp-eval/0
+id: MEAS-023
+class: b
+title: "Slot line on high-resistivity silicon: measured effective permittivity from 4.6 to 38.5 GHz"
+status: unvalidated
+untestable_reason: null
+physics: [rf-waveguide]
+dimension: 2D
+units: SI
+source:
+  citation: R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)
+  doi: null
+  open_access: true
+  open_copy: {url: https://ntrs.nasa.gov/citations/19930018076, licence: public use permitted}
+  note: Measured on a ring resonator, read from a figure; the calculated curve of the authors is compared but not graded.
+geometry:
+  kind: analytic
+  spec: {slot_um: 101.6, silicon_um: 381, note: figure captions and text}
+  symmetry: mirror plane in the middle of the slot
+materials:
+  silicon:
+    eps_r: 11.7
+    source: from the paper
+bcs: [{selection: metal sheet, type: pec}, {selection: middle of the slot, type: pec}, {selection: "box, one free-space wavelength away", type: pec}]
+initial: null
+study: {type: eigen, n: 4}
+spec: {sim: sims/silicon-slotline.yaml, study: mode}
+references:
+  - id: eps_m_4p6
+    metric_id: eps_m_4p6
+    quantity: Effective permittivity, 4.6 GHz
+    definition: "from the ring resonance: (order x wavelength / mean circumference)^2"
+    value: 4.07
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: The simple formula misses (-8.83 %).
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 4.6}, study: mode}
+  - id: eps_m_9p0
+    metric_id: eps_m_9p0
+    quantity: Effective permittivity, 9.0 GHz
+    definition: "from the ring resonance: (order x wavelength / mean circumference)^2"
+    value: 4.55
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: The simple formula passes too (-7.51 %).
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 9}, study: mode}
+  - id: eps_m_19p6
+    metric_id: eps_m_19p6
+    quantity: Effective permittivity, 19.6 GHz
+    definition: "from the ring resonance: (order x wavelength / mean circumference)^2"
+    value: 4.86
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: The simple formula passes too (+1.27 %).
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 19.6}, study: mode}
+  - id: eps_m_30p8
+    metric_id: eps_m_30p8
+    quantity: Effective permittivity, 30.8 GHz
+    definition: "from the ring resonance: (order x wavelength / mean circumference)^2"
+    value: 5.34
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: The simple formula passes too (+1.55 %).
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 30.8}, study: mode}
+  - id: eps_m_38p5
+    metric_id: eps_m_38p5
+    quantity: Effective permittivity, 38.5 GHz
+    definition: "from the ring resonance: (order x wavelength / mean circumference)^2"
+    value: 6.09
+    unit: "1"
+    tolerance: {rel: 0.08, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: With the real metal thickness of 2.5 um instead of a thin sheet it is 8.2 % low and misses. The simple formula passes too (-6.42 %).
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 38.5}, study: mode}
+  - id: eps_a_5
+    metric_id: eps_a_5
+    quantity: Effective permittivity, 5 GHz
+    definition: calculated curve of the authors
+    value: 3.75
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.47 %)."
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 5}, study: mode}
+  - id: eps_a_10
+    metric_id: eps_a_10
+    quantity: Effective permittivity, 10 GHz
+    definition: calculated curve of the authors
+    value: 4.39
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (-2.15 %)."
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 10}, study: mode}
+  - id: eps_a_20
+    metric_id: eps_a_20
+    quantity: Effective permittivity, 20 GHz
+    definition: calculated curve of the authors
+    value: 4.9
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.87 %)."
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 20}, study: mode}
+  - id: eps_a_30
+    metric_id: eps_a_30
+    quantity: Effective permittivity, 30 GHz
+    definition: calculated curve of the authors
+    value: 5.38
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.22 %)."
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 30}, study: mode}
+  - id: eps_a_40
+    metric_id: eps_a_40
+    quantity: Effective permittivity, 40 GHz
+    definition: calculated curve of the authors
+    value: 5.68
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: expr, expr: n^2, terms: {n: {kind: scalar, name: neff_0}}}
+    note: "Not graded: comparison with a calculation by the authors. The simple formula passes too (+1.20 %)."
+    spec: {sim: sims/silicon-slotline.yaml, params: {f: 40}, study: mode}
+  - id: eps_mean
+    metric_id: eps_mean
+    quantity: Mean effective permittivity of the five measured frequencies
+    value: 4.982
+    unit: "1"
+    tolerance: {rel: 0.04, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: mean of five values read from the figure
+    provenance: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)", locator: Fig. 2, accessed: 2026-12-26}
+    extract: {kind: combine, expr: (a + b + c + d + e)/5, targets: {a: eps_m_4p6, b: eps_m_9p0, c: eps_m_19p6, d: eps_m_30p8, e: eps_m_38p5}}
+    note: With the real metal thickness of 2.5 um instead of a thin sheet it is 4.4 % low and misses. The simple formula passes too (-3.8 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run; last change at most 0.02 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public use permitted; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: metal thickness in the model
+    assumption: zero; 2.5 um lowers the values by 0.8 to 1.3 %
+assumptions:
+  - Straight, endless slot instead of the measured ring.
+  - Perfectly conducting sheets, lossless silicon, no oxide.
+notes:
+  - The slot mode is the only mode with an index above 1 at every frequency.
+  - The mean was graded by hand in the frozen run, with the limit of 4 % fixed beforehand.
+  - The formula coefficients were written from memory and not checked against the source.
+  - The measured points scatter by 5 to 8 % about a smooth curve.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A closed-form fit passes four of the five frequencies (it misses 4.6 GHz, -8.8 %) and the mean (-3.8 %), so the paper checks the inputs more than the simulation.
+  known_issue: "The passes are narrow and hold for a metal sheet of zero thickness. With the real 2.5 um metal the highest frequency is 8.2 % low (limit 8 %) and the mean 4.4 % low (limit 4 %): both miss. The measured points scatter by 5 to 8 %."
+  unc: {eps_m_4p6: 0.05, eps_m_9p0: 0.05, eps_m_19p6: 0.05, eps_m_30p8: 0.05, eps_m_38p5: 0.05}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

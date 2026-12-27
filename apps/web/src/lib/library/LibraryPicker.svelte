@@ -1,11 +1,13 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Example library picker (lane W3, DevLog-021 s.3): the sims grouped by category, with search, the filters of the
-	// landing page (FilterBar.svelte) and a hover tooltip per row (example type, result). Popover mode: a
+	// landing page (FilterBar.svelte) and the hover card per row (HoverCard.svelte). Popover mode: a
 	// trigger button that opens the panel under it; inline mode: the panel only. Picking calls `onpick(id)`; the host
 	// loads the model (e.g. Workbench goModel). Not mounted by this lane.
 	import { SIM_IDS } from '../sims';
-	import { CATALOG, CATEGORIES, entryTip, libraryFor, measuredTag, typesText, type CatalogEntry, type Category, type RefStatus } from './catalog';
+	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
+	import HoverCard from './HoverCard.svelte';
+	import { CATALOG, CATEGORIES, libraryFor, resultTag, type CatalogEntry } from './catalog';
 	import FilterBar from './FilterBar.svelte';
 	import { anyFilter, filterEntries, noFilters, type FilterState } from './filters';
 
@@ -30,12 +32,8 @@
 		open?: boolean;
 	} = $props();
 
-	const SHORT: Record<Category, string> = { multiphysics: 'Multiphysics', packaging: 'Packaging', heat: 'Heat', structural: 'Structural', 'em-static': 'EM static', rf: 'RF', optics: 'Optics', acoustics: 'Acoustics', 'fluids-rt': 'Fluids / RT' };
-	const STATUS_TIP: Record<RefStatus, string> = {
-		pass: 'gated targets pass', fail: 'a gated target fails', error: 'run error', pending: 'not runnable yet (see tooltip)',
-		info: 'only non-gated targets ran', 'not-run': 'no harness run of this file',
-	};
-
+	/** row reached with the arrow keys: its description is shown */
+	let keyRow = $state.raw<HTMLElement | null>(null);
 	let query = $state('');
 	let filters = $state.raw<FilterState>(noFilters());
 	let active = $state(0);
@@ -78,7 +76,10 @@
 			e.preventDefault();
 			if (!order.length) return;
 			active = (active + (e.key === 'ArrowDown' ? 1 : order.length - 1)) % order.length;
-			listEl?.querySelector(`[data-id="${CSS.escape(order[active]!)}"]`)?.scrollIntoView({ block: 'nearest' });
+			const row = listEl?.querySelector<HTMLElement>(`[data-id="${CSS.escape(order[active]!)}"]`) ?? null;
+			row?.scrollIntoView({ block: 'nearest' });
+			// after the scroll event, which closes the card
+			requestAnimationFrame(() => requestAnimationFrame(() => (keyRow = row)));
 		} else if (e.key === 'Enter' && order[active]) { e.preventDefault(); pick(order[active]!); }
 	}
 	const idx = (id: string) => order.indexOf(id);
@@ -86,8 +87,8 @@
 
 <div class="lib" class:inline bind:this={root}>
 	{#if !inline}
-		<button class="trig" class:on={open} onclick={() => (open = !open)} data-tip={cur ? `${entryTip(cur)}\n\nClick: example library` : `${current || 'no model'}\nClick: example library`} aria-haspopup="listbox" aria-expanded={open}>
-			{#if cur}<span class="tc">{SHORT[cur.category]}</span><span class="tt">{cur.title}</span>{:else}<span class="tt mono">{current || 'Library'}</span>{/if}
+		<button class="trig" class:on={open} onclick={() => (open = !open)} data-model={cur && !open ? cur.id : undefined} data-tip={cur ? undefined : `${current || 'no model'}\nClick: example library`} aria-haspopup="listbox" aria-expanded={open}>
+			{#if cur}<PhysicsIcons physics={cur.physics} couplings={cur.couplings} /><span class="tt">{cur.title}</span>{:else}<span class="tt mono">{current || 'Library'}</span>{/if}
 			<span class="caret"></span>
 		</button>
 	{/if}
@@ -105,14 +106,13 @@
 						<div class="grp">
 						<div class="gh" class:empty={!g.items.length} data-tip={g.tip}>{g.label}<span class="gn">{g.items.length}</span></div>
 						{#each g.items as e (e.id)}
-							{@const mt = measuredTag(e)}
-							<button class="it" class:act={idx(e.id) === active} class:cur={e.id === current} data-id={e.id} role="option" aria-selected={e.id === current} onclick={() => pick(e.id)} onpointermove={() => (active = idx(e.id))} data-tip={entryTip(e)}>
-								<span class="st {e.ref.status}" title={STATUS_TIP[e.ref.status]}></span>
+							{@const res = resultTag(e)}
+							<button class="it" class:act={idx(e.id) === active} class:cur={e.id === current} data-id={e.id} role="option" aria-selected={e.id === current} onclick={() => pick(e.id)} onpointermove={() => { active = idx(e.id); keyRow = null; }} data-model={e.id} data-card="side">
 								<span class="id">{e.id}</span>
 								<span class="ti">{e.title}</span>
-								<span class="ph">{e.physics.join(', ')}</span>
+								<span class="ph"><PhysicsIcons physics={e.physics} couplings={e.couplings} /></span>
 								<span class="dm">{e.dimension}</span>
-								<span class="cs" class:has={!!mt}>{#if mt}<span class="mt {mt.kind}">{mt.text}</span>{:else}{typesText(e).split(', ')[0]}{/if}</span>
+								<span class="cs"><span class="tag {res.kind}">{res.text}</span></span>
 								<span class="fl">{#if e.hero}<i data-tip="Has a Play view">P</i>{/if}{#if e.analog}<i data-tip={`Analog: ${e.analog}`}>A</i>{/if}</span>
 							</button>
 						{/each}
@@ -124,7 +124,7 @@
 					<div class="gh" data-tip="sims files without a catalog entry yet">Other<span class="gn">{others.length}</span></div>
 					{#each others as id (id)}
 						<button class="it" class:act={idx(id) === active} class:cur={id === current} data-id={id} role="option" aria-selected={id === current} onclick={() => pick(id)} onpointermove={() => (active = idx(id))} data-tip={`sims/${id}.yaml (no catalog entry)`}>
-							<span class="st not-run"></span><span class="id">{id}</span><span class="ti na">no catalog entry</span><span class="ph"></span><span class="dm"></span><span class="cs"></span><span class="fl"></span>
+							<span class="id">{id}</span><span class="ti na">no catalog entry</span><span class="ph"></span><span class="dm"></span><span class="cs"></span><span class="fl"></span>
 						</button>
 					{/each}
 					</div>
@@ -134,6 +134,7 @@
 		</div>
 	{/if}
 </div>
+<HoverCard entries={lib.entries} anchor={isOpen ? keyRow : null} />
 
 <style>
 	.lib { position: relative; display: inline-block; font-size: 12px; }
@@ -141,8 +142,9 @@
 	button { font: inherit; color: inherit; border-radius: 0; }
 	.trig { display: inline-flex; align-items: center; gap: 6px; height: 22px; max-width: 340px; padding: 0 6px; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
 	.trig:hover, .trig.on { background: var(--surface-3); }
-	.tc { color: var(--ink-3); font-size: 11px; white-space: nowrap; flex: 0 0 auto; }
 	.tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	/* only the title gives way when the button is narrow */
+	.trig > :global(.pi), .caret { flex: 0 0 auto; }
 	.mono, .id { font-family: var(--mono); }
 	.caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid var(--ink-3); }
 	.panel { position: fixed; z-index: 60; width: min(720px, calc(100vw - 16px)); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); outline: none; }
@@ -154,7 +156,7 @@
 	.gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
-	.it { display: grid; grid-template-columns: 8px 168px minmax(0, 1fr) 92px 44px 116px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 96px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
 	.it.act { background: var(--hover); }
 	.it.cur { background: var(--sel); }
 	.it > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -165,20 +167,12 @@
 	.cs { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.fl { display: flex; gap: 2px; }
 	.fl i { font-style: normal; font-size: 9px; line-height: 12px; padding: 0 2px; border: 1px solid var(--line); color: var(--ink-3); }
-	.st { width: 7px; height: 7px; background: var(--na); }
-	.st.pass { background: var(--good); }
-	.st.fail, .st.error { background: var(--crit); }
-	.st.pending { background: var(--warn); }
-	.st.info { background: var(--accent); }
-	.st.not-run { background: transparent; border: 1px solid var(--na); }
 	.none { padding: 8px; }
-	.mt { font-size: 10px; line-height: 14px; padding: 0 4px; display: inline-block; }
-	.mt.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
-	.mt.fail { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
-	.mt.pending, .mt.info { background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
+	.tag { font: 10px/14px var(--mono); padding: 0 4px; display: inline-block; background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
+	.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
+	.tag.fail, .tag.error { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
 	@media (max-width: 640px) {
-		.it { grid-template-columns: 8px minmax(0, 1fr) 44px auto 22px; }
-		.it .ti, .it .ph { display: none; }
-		.it .cs:not(.has) { display: none; }
+		.it { grid-template-columns: minmax(0, 1fr) 84px 40px 96px; }
+		.it .ti, .it .fl { display: none; }
 	}
 </style>

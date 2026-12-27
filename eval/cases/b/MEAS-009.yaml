@@ -107,6 +107,8 @@ notes:
   - 'The TE mode is picked by position: it is the mode with the highest index in every model here. The earlier run also checked that more than half of its field energy is TE; the runner cannot make that choice, so a change of mode order would show as a wrong voltage.'
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
+  later_findings:
+    - {date: 2026-12-26, text: 'The micrograph (Fig. 1e, p.3) shows an electrode opening of 5.5 to 6.2 um, while the text gives a design gap of 7 um, which the model uses. With the smaller gap this model gives 2.76 to 3.28 V (measured 3.1 V) and 1.59 to 1.89 V (measured 1.9 V). Which device the picture shows is not stated. Not blind; results and verdicts are unchanged.'}
   simple_formula: 'Parallel-plate estimate with full overlap, wavelength times gap over (2 n^3 r33): 2.61 V (-16 %) and 1.50 V (-21 %). It misses both.'
   known_issue: 'Both voltages come out too high and miss the 10 % limit. No single unknown input closes the gap. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them.'
 tags: [measured-paper, solver-test]

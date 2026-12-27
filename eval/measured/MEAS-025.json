@@ -1,0 +1,207 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-025",
+  "sims": [
+    "si-ring-tight-bend"
+  ],
+  "title": "Silicon ring of 1.5 um radius: measured spacing of the resonances",
+  "citation": "Q. Xu, D. Fattal, R. G. Beausoleil, Silicon microring resonators with 1.5-um radius, Optics Express 16(6), 4309 (2008), doi 10.1364/oe.16.004309",
+  "doi": "10.1364/oe.16.004309",
+  "run": {
+    "date": "2026-12-26T15:31:09-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-025",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "spacing",
+      "label": "Spacing from the resonance nearest 1540 nm to the next longer one",
+      "sim": "si-ring-tight-bend",
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 62.5,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 60.70797819862605,
+      "error_rel": -0.028672348821983176,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Not blind: this measured value was known from the literature before the run. Narrow pass: the error is 2.9 % and the limit 3 %. The simple formula passes too (-2.52 %)."
+    },
+    {
+      "id": "Q_1000",
+      "label": "Radiation-limited Q, radius 1 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 1700,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 1126.7814294604352,
+      "error_rel": -0.3371873944350381,
+      "limit": "1133 to 2550",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_1100",
+      "label": "Radiation-limited Q, radius 1.1 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1.1,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 3300,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 2243.5919058737663,
+      "error_rel": -0.3201236648867375,
+      "limit": "2200 to 4950",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_1200",
+      "label": "Radiation-limited Q, radius 1.2 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1.2,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 6400,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 4425.151186032701,
+      "error_rel": -0.30857012718239046,
+      "limit": "4267 to 9600",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_1300",
+      "label": "Radiation-limited Q, radius 1.3 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1.3,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 12500,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 8650.58750905887,
+      "error_rel": -0.30795299927529035,
+      "limit": "8333 to 18750",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_1400",
+      "label": "Radiation-limited Q, radius 1.4 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1.4,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 24000,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 16827.652584280164,
+      "error_rel": -0.2988478089883265,
+      "limit": "16000 to 36000",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_1500",
+      "label": "Radiation-limited Q, radius 1.5 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1.5,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 46600,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 32714.70420485153,
+      "error_rel": -0.2979677209259329,
+      "limit": "31070 to 69900",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_1600",
+      "label": "Radiation-limited Q, radius 1.6 um",
+      "sim": "si-ring-tight-bend",
+      "params": {
+        "R": 1.6,
+        "w_core": 450,
+        "cot_wall": 0,
+        "lambda0": 1.546
+      },
+      "study": "modes",
+      "unit": "1",
+      "measured": 90000,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 63691.33368526979,
+      "error_rel": -0.2923185146081134,
+      "limit": "60000 to 135000",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded; the limit is a factor of 1.5. The reference is the authors' own simulation."
+    },
+    {
+      "id": "Q_slope",
+      "label": "Slope of the logarithm of Q against radius, 1.0 to 1.6 um",
+      "sim": "si-ring-tight-bend",
+      "params": {},
+      "study": null,
+      "unit": "1/um",
+      "measured": 6.6159,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 6.7140220830651485,
+      "error_rel": 0.01483125244715739,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded. The reference is the authors' own simulation."
+    }
+  ],
+  "simple_formula": "A straight-guide estimate, wavelength squared over circumference times group index, passes too (-2.5 %), so the spacing checks the inputs more than the simulation.",
+  "known_issue": "Not a blind test: the measured spacing was known from the literature before the run. The pass is narrow, 2.9 % low with a limit of 3 %; cause open. The quality factors are about 30 % below the simulation of the authors (not graded)."
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-032",
+  "sims": [
+    "dielectric-disk-cavity"
+  ],
+  "title": "Silicon disk in a metal cavity: measured microwave resonances",
+  "citation": "J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006), doi 10.1109/TMTT.2006.883655",
+  "doi": "10.1109/TMTT.2006.883655",
+  "run": {
+    "date": "2026-12-26T15:41:11-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-032",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "HE111",
+      "label": "Lowest mode of azimuthal order 1 (HE111)",
+      "sim": "dielectric-disk-cavity",
+      "params": {},
+      "study": "order1",
+      "unit": "GHz",
+      "measured": 6.797,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 6.782920261052855,
+      "error_rel": -0.002071463726224067,
+      "limit": "0.8746 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The limit is the spread over support diameters of 3 to 8 mm, found in a first run before the measured value was opened. The simple formula misses (-20.68 %)."
+    },
+    {
+      "id": "TE011",
+      "label": "Lowest mode of azimuthal order 0 without axial electric field (TE011)",
+      "sim": "dielectric-disk-cavity",
+      "params": {},
+      "study": "order0",
+      "unit": "GHz",
+      "measured": 6.685,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 6.690085138859042,
+      "error_rel": 0.0007606789617117001,
+      "limit": "0.3 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the authors obtained the permittivity of the silicon from this mode, so it only shows that two solvers agree."
+    },
+    {
+      "id": "share_TE011",
+      "label": "Electric energy share of the silicon, TE011",
+      "sim": "dielectric-disk-cavity",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.9605,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 0.9611919825779297,
+      "error_rel": 0.0007204399561995668,
+      "limit": "1 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: compared with the calculation of the authors."
+    },
+    {
+      "id": "share_HE111",
+      "label": "Electric energy share of the silicon, HE111",
+      "sim": "dielectric-disk-cavity",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.4346,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 0.4207694856721312,
+      "error_rel": -0.031823548844612984,
+      "limit": "1 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: 3.2 % below the calculation of the authors. Cause open."
+    }
+  ],
+  "simple_formula": "Formulas for an isolated disk are 21 % (graded mode) and 24 % too low, so the closed cavity has to be solved. Their coefficients were written from memory and not checked against the source.",
+  "known_issue": "The support diameter is not stated in the paper. A second resonator of the paper, a silicon core in a ceramic ring, is left out: the paper gives 4.824 GHz in the table and about 4.98 GHz in the text for the same mode. The separate run found 4.353 GHz, lower than both. Cause open."
+}

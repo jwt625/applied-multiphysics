@@ -8,9 +8,9 @@
   "citation": "R. R. Heldenfels, W. M. Roberts, Experimental and Theoretical Determination of Thermal Stresses in a Flat Plate, NACA Technical Note 2769 (1952)",
   "doi": null,
   "run": {
-    "date": "2026-12-26T15:00:38-08:00",
+    "date": "2026-12-26T15:48:57-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-020",
-    "harness": "@amp/eval@0.0.0+adfc765"
+    "harness": "@amp/eval@0.0.0+0c67f41"
   },
   "targets": [
     {
@@ -589,7 +589,7 @@
       "limit": "0.7",
       "gated": true,
       "status": "fail",
-      "note": "Known miss, not re-tuned: 4.28 against 3.5 ksi, 0.08 ksi beyond the limit. Cause open."
+      "note": "Known miss, not re-tuned: 4.28 against 3.5 ksi, 0.08 ksi beyond the limit. The approximate analysis of the authors, computed again, is also too high at this point (4.39 ksi)."
     },
     {
       "id": "sy_x16p2_y5p75",
@@ -627,5 +627,5 @@
     }
   ],
   "simple_formula": "The formula for a long strip passes 11 of 36. It ignores the free ends and gives no shear and no stress across the width.",
-  "known_issue": "One of 36 misses: the stress across the width near the end of the plate, 1.5 in from the centre line, 4.28 against 3.5 ksi (0.08 ksi beyond the limit). Cause open. Several stresses are smaller than the limit of 0.7 ksi, so a pass there says little. The comparison followed the frozen results: the comparison program had to be corrected after the measured values were opened; model, limits and results did not change."
+  "known_issue": "One of 36 misses: the stress across the width near the end of the plate, 1.5 in from the centre line, 4.28 against 3.5 ksi (0.08 ksi beyond the limit). The approximate energy solution of the authors, computed again, is too high there as well (4.39 ksi) and is within the limit at the other 35 points, so the miss alone does not point to a fault of the simulation. Several stresses are smaller than the limit of 0.7 ksi, so a pass there says little. The comparison followed the frozen results: the comparison program had to be corrected after the measured values were opened; model, limits and results did not change."
 }

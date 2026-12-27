@@ -297,6 +297,8 @@ notes:
   - The loads and end rotations at one moment of the test were calculated in the frozen run but not compared, so they are not listed.
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
+  later_findings:
+    - {date: 2026-12-26, text: 'The model was compared again with the drawing (Fig. 2, p.4) and Table 2: lengths, thicknesses, crack length and the place of the crack at the upper silicon beam all agree. Two differences: the paper grips the beams through a layer of soft tape (p.3), while the model clamps them rigidly at 38 mm; a softer grip would lower both stiffnesses, which are 8 and 11 % too high, but its size is not known. The drawing also shows no epoxy along most of the crack, where the model keeps the layer on the lower beam; by estimate this changes the stiffness of that beam by less than 1 %. Results and verdicts are unchanged.'}
   simple_formula: Beam theory with a rigid bonded part passes the shear stiffness (+13 %) and misses the opening stiffness (+34 %).
   known_issue: The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The comparison followed the frozen results.
   unc: {shear_stiffness: 355, opening_stiffness: 3.5}

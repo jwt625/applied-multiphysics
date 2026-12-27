@@ -1,0 +1,276 @@
+# Thermal impedance of a laser on nine attach layers and substrates, one paper, one shared cross-section model.
+# Bare silicon has no attach layer: the two layers are silicon there and the wafer is thinner by their thickness.
+schema: amp-eval/0
+id: MEAS-035
+class: b
+title: "Indium phosphide laser printed on nine substrates: measured thermal impedance"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 2D
+units: SI
+source:
+  citation: R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179
+  doi: 10.1109/JLT.2018.2881179
+  open_access: false
+  note: Measured from the shift of the laser modes with power and with stage temperature.
+geometry:
+  kind: analytic
+  spec: {stripe_um: [2.5, 0.106], laser_length_um: 500, coupon_width_um: 60, inp_below_stripe_um: 1.615, note: "p.5936, p.5938, Fig. 4; layers and substrates from Tables I and III"}
+  symmetry: none
+materials:
+  conductivities_W_mK:
+    InP: 68
+    silicon: 131
+    oxide: 1.4
+    BCB: 0.29
+    aluminium_nitride: 170
+    gold: 318
+    InAlAs: 15
+    source: Table II of the paper
+bcs: [{selection: active stripe, type: heat source}, {selection: substrate underside, type: temperature, value_C: 20}, {selection: top and sides, type: insulated}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/laser-coupon-on-substrate.yaml, study: steady}
+references:
+  - id: inp
+    metric_id: inp
+    quantity: InP wafer, InAlAs release layer 0.5 um
+    definition: temperature rise of the laser per watt of electrical power
+    value: 57
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+53.55 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.25, k_a: 15, t_b: 0.25, k_b: 15, t_sub: 350, k_sub: 68}, study: steady}
+  - id: bare
+    metric_id: bare
+    quantity: Silicon, no attach layer
+    definition: temperature rise of the laser per watt of electrical power
+    value: 38
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: "Good agreement that rests partly on errors that cancel: heat flow along the laser would lower the value by 7 %. The simple formula misses (+25.72 %)."
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.05, k_a: 131, t_b: 0.05, k_b: 131, t_sub: 499.9, k_sub: 131}, study: steady}
+  - id: au
+    metric_id: au
+    quantity: Ti and gold 0.16 um on silicon
+    definition: temperature rise of the laser per watt of electrical power
+    value: 37
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+29.55 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.08, k_a: 318, t_b: 0.08, k_b: 318, t_sub: 500, k_sub: 131}, study: steady}
+  - id: ox50
+    metric_id: ox50
+    quantity: Oxide 50 nm on silicon
+    definition: temperature rise of the laser per watt of electrical power
+    value: 43
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+37.91 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.025, k_a: 1.4, t_b: 0.025, k_b: 1.4, t_sub: 500, k_sub: 131}, study: steady}
+  - id: ox1000
+    metric_id: ox1000
+    quantity: Oxide 1 um on silicon
+    definition: temperature rise of the laser per watt of electrical power
+    value: 79
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+252.39 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.5, k_a: 1.4, t_b: 0.5, k_b: 1.4, t_sub: 500, k_sub: 131}, study: steady}
+  - id: soi
+    metric_id: soi
+    quantity: Silicon 0.22 um on oxide 2 um on silicon
+    definition: temperature rise of the laser per watt of electrical power
+    value: 94
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+445.30 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.22, k_a: 131, t_b: 2, k_b: 1.4, t_sub: 770, k_sub: 131}, study: steady}
+  - id: bcb50
+    metric_id: bcb50
+    quantity: BCB 50 nm on silicon
+    definition: temperature rise of the laser per watt of electrical power
+    value: 56
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+84.71 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.025, k_a: 0.29, t_b: 0.025, k_b: 0.29, t_sub: 500, k_sub: 131}, study: steady}
+  - id: bcb1200
+    metric_id: bcb1200
+    quantity: BCB 1.2 um on silicon
+    definition: temperature rise of the laser per watt of electrical power
+    value: 206
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+571.73 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.6, k_a: 0.29, t_b: 0.6, k_b: 0.29, t_sub: 500, k_sub: 131}, study: steady}
+  - id: aln
+    metric_id: aln
+    quantity: BCB 60 nm on aluminium nitride
+    definition: temperature rise of the laser per watt of electrical power
+    value: 52
+    unit: K/W
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (T - T0)/P, terms: {T: {kind: scalar, name: T_max}, T0: {value: 293.15, unit: K}, P: {value: 1, unit: W}}}
+    note: The simple formula misses (+106.96 %).
+    spec: {sim: sims/laser-coupon-on-substrate.yaml, params: {t_a: 0.03, k_a: 0.29, t_b: 0.03, k_b: 0.29, t_sub: 650, k_sub: 170}, study: steady}
+  - id: d_inp
+    metric_id: d_inp
+    quantity: InP wafer, InAlAs release layer 0.5 um, minus bare silicon
+    definition: difference of two measured values
+    value: 19
+    unit: K/W
+    tolerance: {abs: 10, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two values of the table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: inp, b: bare}}
+    note: The simple formula misses (+109.21 %).
+  - id: d_ox1000
+    metric_id: d_ox1000
+    quantity: Oxide 1 um on silicon, minus bare silicon
+    definition: difference of two measured values
+    value: 41
+    unit: K/W
+    tolerance: {abs: 10, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two values of the table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: ox1000, b: bare}}
+    note: The simple formula misses (+462.48 %).
+  - id: d_soi
+    metric_id: d_soi
+    quantity: Silicon 0.22 um on oxide 2 um on silicon, minus bare silicon
+    definition: difference of two measured values
+    value: 56
+    unit: K/W
+    tolerance: {abs: 10, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two values of the table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: soi, b: bare}}
+    note: The simple formula misses (+730.02 %).
+  - id: d_bcb50
+    metric_id: d_bcb50
+    quantity: BCB 50 nm on silicon, minus bare silicon
+    definition: difference of two measured values
+    value: 18
+    unit: K/W
+    tolerance: {abs: 10, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two values of the table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: bcb50, b: bare}}
+    note: The simple formula misses (+209.25 %).
+  - id: d_bcb1200
+    metric_id: d_bcb1200
+    quantity: BCB 1.2 um on silicon, minus bare silicon
+    definition: difference of two measured values
+    value: 168
+    unit: K/W
+    tolerance: {abs: 19, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two values of the table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: bcb1200, b: bare}}
+    note: The simple formula misses (+695.23 %).
+  - id: d_aln
+    metric_id: d_aln
+    quantity: BCB 60 nm on aluminium nitride, minus bare silicon
+    definition: difference of two measured values
+    value: 14
+    unit: K/W
+    tolerance: {abs: 8.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two values of the table
+    provenance: {citation: "R. Loi et al., Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates, J. Lightwave Technol. 36(24), 5935-5941 (2018), doi 10.1109/JLT.2018.2881179", locator: "Table I, p.5937", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: aln, b: bare}}
+    note: The simple formula misses (+327.49 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: subscription; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: thickness of the oxide and metal on the coupon
+    assumption: left out; the paper does not give it
+  - input: optical share of the power
+    assumption: 7.5 %; 0 to 30 % move every value by +8 to -24 %
+  - input: substrate width
+    assumption: 2 mm
+assumptions:
+  - No heat flow along the laser, no resistance of paste, heat sink or interfaces.
+notes:
+  - "The mean over the active stripe, also listed in the frozen run, is left out: the paper has no value for it."
+  - The values of the authors come from a commercial solver and are not used here.
+  - Corrected values with oxide and gold on the coupon exist only as notes of a later check with assumed thicknesses. No stored run file repeats them, so they are not listed.
+  - A separate three-dimensional run for bare silicon gave 35.9 K/W with and 38.6 K/W without heat flow along the laser.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Heat spreading at 45 degrees below the stripe misses all 15 values, by 26 to 730 %. The limits do test the simulation.
+  known_issue: The model is not complete. In the paper an insulating film and contact metal cover the laser piece and its ridge (Fig. 4); our model has bare indium phosphide. Metal spreads heat and would lower every value, so the high values on thick insulating layers would come closer, but others would become too low. The paper does not give the thicknesses, so no corrected number is shown and the model that opens is the blind one. This was found after the comparison; the numbers are the blind result, 10 of 15 within the limit.
+  later_findings:
+    - {date: 2026-12-26, text: 'Checking the drawing again (Fig. 4) after the comparison showed an insulating film and contact metal over the laser piece and its ridge, which the model leaves out. The paper does not give their thicknesses, so no corrected value is listed. Not blind; the graded values and verdicts are unchanged.'}
+  unc: {inp: 4, bare: 3, au: 2, ox50: 3, ox1000: 4, soi: 4, bcb50: 4, bcb1200: 9, aln: 3}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

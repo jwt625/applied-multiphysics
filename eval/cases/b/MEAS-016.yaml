@@ -200,6 +200,8 @@ notes:
   - 'The quality factors were computed in the earlier run outside the runner. All four come out too high, by 20 to 33 %; two of them (8 and 4 pairs) miss the 25 % limit. The cause is open: no single input explains it.'
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
+  later_findings:
+    - {date: 2026-12-26, text: 'The drawing of one device (Fig. 2, p.2) shows the metal beside the fingers tapering to the line over about 100 um on the resonator side. The separate run for the quality factors had a short bar and a step instead. A taper raises the coupling and lowers all four quality factors, towards the measured ones. It is seen for four finger pairs only. Not blind; results and verdicts are unchanged.'}
   simple_formula: 'The usual closed formulas miss everything: the line formula is 7 % low in frequency, the finger formula 45 to 63 % low in quality factor.'
   known_issue: 'The app cannot solve the four quality factors yet: the finger capacitor needs a 3D mesh refined at the metal edges. A separate run with its own mesh computed them with setup and limits fixed beforehand. All four came out too high, and two missed the 25 % limit: 8 finger pairs (+33 %) and 4 finger pairs (+29 %). The cause is open. Not strictly blind: some published values of this paper were remembered and listed before the run; none was used.'
 tags: [measured-paper, solver-test]

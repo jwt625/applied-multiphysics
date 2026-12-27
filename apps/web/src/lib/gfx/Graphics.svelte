@@ -467,7 +467,10 @@
 	const solvedOn = $derived.by(() => {
 		if (!m2 || !mesh || !field) return null;
 		const ph = (s.model.data as { physics?: Array<{ id?: unknown; select?: unknown }> } | null)?.physics ?? [];
-		const ids = field.physics ? [field.physics] : physIds.filter((id) => typeof gBase?.expr === 'string' && gBase.expr.includes(`${id}.`));
+		const named = physIds.filter((id) => typeof gBase?.expr === 'string' && gBase.expr.includes(`${id}.`));
+		// quick view of a study of one physics: every field is of that physics
+		const st = ((s.model.data as { studies?: Array<{ id?: unknown; physics?: unknown }> } | null)?.studies ?? []).find((x) => x.id === s.solvedStudy)?.physics;
+		const ids = field.physics ? [field.physics] : gBase ? named : Array.isArray(st) ? st.map(String) : [];
 		if (ids.length !== 1) return null;
 		const sel = ph.find((p) => p.id === ids[0])?.select;
 		if (!Array.isArray(sel) || !sel.length || !sel.every((x) => typeof x === 'string')) return null;
@@ -950,6 +953,8 @@
 			}
 		}
 	});
+	// quick view (no plot group for this study): the step asked for from a table moves the toolbar step
+	$effect(() => { if (stepPick !== null && sol && !(g2 && gBase)) step = stepPick; });
 
 	// ---------------------------------------------------------------- view state in the link (gfx/view-link.ts)
 	let linkStep: number | null = null;

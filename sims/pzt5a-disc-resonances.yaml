@@ -12,7 +12,7 @@ description: One eighth of a free PZT-5A disc with short-circuited electrodes. R
 params:
   R: {value: 20.05, unit: mm, description: disc radius}
   H: {value: 2.03, unit: mm, description: disc thickness}
-  f_near: {value: 400, unit: kHz, description: frequency around which resonances are searched}
+  f_near: {value: 50, unit: kHz, description: frequency around which resonances are searched}
   h_r: {value: 1, unit: mm, description: mesh size in the plane}
   h_z: {value: H/4, description: mesh size through the thickness}
   e31: {value: -5.4, unit: C/m^2, description: piezoelectric constant e31 (for the charge table; the material entry holds the same number)}
@@ -68,7 +68,7 @@ results:
     - id: shape
       type: plot3d
       data: sol
-      steps: [5]
+      steps: [1]
       items:
         - {id: u_vol, type: volume, expr: 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', unit: nm}
 provenance:

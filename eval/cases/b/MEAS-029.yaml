@@ -1,0 +1,234 @@
+# Breathing vibration and optical resonance spacing of silicon carbide microdisks, one paper, two shared models with the same section.
+# The breathing mode is the fourth in the list at all three radii. Each optical order is solved with the disk index at its own wavelength.
+schema: amp-eval/0
+id: MEAS-029
+class: b
+title: "Silicon carbide microdisk: measured breathing vibration and spacing of the optical resonances"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal, optics-modes]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2
+  doi: 10.1364/cleo_si.2026.sm4b.2
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/2505.07206v1, licence: CC-BY-4.0}
+  note: Three vibration frequencies and one optical spacing are measured; the rest is simulated by the authors.
+geometry:
+  kind: analytic
+  spec: {radius_um: [4.3, 4.5, 4.7], thickness_nm: 600, pedestal_um: 2, undercut_um: 3.4, note: p.3 and Fig. 1 caption}
+  symmetry: axisymmetric
+materials:
+  silicon_carbide:
+    E_GPa: 535
+    nu: 0.183
+    rho_kg_m3: 3210
+    source: Fig. 1 caption
+  silicon_carbide_optical:
+    n: library fit across the crystal axis
+    source: material library
+  oxide:
+    E_GPa: 73
+    nu: 0.16
+    source: material library
+bcs: [{selection: pedestal base, type: fixed}, {selection: box around the disk (light), type: pec}]
+initial: null
+study: {type: eigen, n: 12}
+spec: {sim: sims/sic-microdisk-breathing.yaml, study: modes}
+references:
+  - id: f_43
+    metric_id: f_43
+    quantity: Breathing frequency, disk radius 4.3 um
+    definition: peak of the thermal vibration spectrum
+    value: 950.1
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.5, accessed: 2026-12-26}
+    extract: &a1 {kind: scalar, name: f_3}
+    note: "Not strictly blind: a value of about 0.95 GHz was remembered from the abstract. The simple formula passes too (+0.93 %)."
+    spec: {sim: sims/sic-microdisk-breathing.yaml, params: {R: 4.3}, study: modes}
+  - id: f_45
+    metric_id: f_45
+    quantity: Breathing frequency, disk radius 4.5 um
+    definition: peak of the thermal vibration spectrum
+    value: 906
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-2 MHz
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: "Fig. 5, p.7", accessed: 2026-12-26}
+    extract: *a1
+    note: The simple formula passes too (+1.14 %).
+    spec: {sim: sims/sic-microdisk-breathing.yaml, params: {R: 4.5}, study: modes}
+  - id: f_47
+    metric_id: f_47
+    quantity: Breathing frequency, disk radius 4.7 um
+    definition: peak of the thermal vibration spectrum
+    value: 867
+    unit: MHz
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-2 MHz
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: "Fig. 5, p.7", accessed: 2026-12-26}
+    extract: *a1
+    note: The simple formula passes too (+1.19 %).
+    spec: {sim: sims/sic-microdisk-breathing.yaml, params: {R: 4.7}, study: modes}
+  - id: ratio_45
+    metric_id: ratio_45
+    quantity: Breathing frequency at 4.5 um over that at 4.3 um
+    value: 0.953584
+    unit: "1"
+    tolerance: {rel: 0.007, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two published values
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: "p.5 and Fig. 5, p.7", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_45, b: f_43}}
+    note: The simple formula passes too (+0.21 %).
+  - id: ratio_47
+    metric_id: ratio_47
+    quantity: Breathing frequency at 4.7 um over that at 4.3 um
+    value: 0.912536
+    unit: "1"
+    tolerance: {rel: 0.007, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: ratio of two published values
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: "p.5 and Fig. 5, p.7", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f_47, b: f_43}}
+    note: The simple formula passes too (+0.26 %).
+  - id: f_authors
+    metric_id: f_authors
+    quantity: Breathing frequency at 4.3 um, model of the authors
+    value: 945.93
+    unit: MHz
+    tolerance: {rel: 0.005, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.5, accessed: 2026-12-26}
+    extract: *a1
+    note: "Not graded: the authors' own model with the same listed inputs is 1.5 % lower. Cause open."
+    spec: {sim: sims/sic-microdisk-breathing.yaml, params: {R: 4.3}, study: modes}
+  - id: light_36
+    metric_id: light_36
+    quantity: Optical resonance, azimuthal order 36, disk index 2.56341
+    unit: THz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/sic-microdisk-optical-modes.yaml, params: {n_disk: 2.563407451493281}, study: light}
+  - id: light_38
+    metric_id: light_38
+    quantity: Optical resonance, azimuthal order 38, disk index 2.56512
+    unit: THz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_3}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/sic-microdisk-optical-modes.yaml, params: {n_disk: 2.565118968107009}, study: light}
+  - id: fsr
+    metric_id: fsr
+    quantity: Spacing of the TE00 optical resonances, 1520 to 1600 nm, disk radius 4.5 um
+    definition: mean spacing of the fundamental family with radial polarisation
+    value: 4.2
+    unit: THz
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.4, accessed: 2026-12-26}
+    extract: {kind: combine, expr: (b - a)/2, targets: {a: light_36, b: light_38}}
+    note: The simple formula misses (-6.42 %).
+  - id: pull
+    metric_id: pull
+    quantity: Optical frequency pull per displacement, disk radius 4 um, model of the authors
+    value: 44
+    unit: GHz/nm
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: pull}
+    note: Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 41.9 GHz/nm.
+    spec: {status: pending, reason: The case format has no output for the coupling of vibration and light at a chosen pair of modes.}
+  - id: mass
+    metric_id: mass
+    quantity: Effective mass, disk radius 4 um, model of the authors
+    value: 7.1e-14
+    unit: kg
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: mass}
+    note: Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 70.6 pg.
+    spec: {status: pending, reason: The case format has no output for the coupling of vibration and light at a chosen pair of modes.}
+  - id: g0
+    metric_id: g0
+    quantity: Vacuum coupling rate, disk radius 4 um, model of the authors
+    value: 15
+    unit: kHz
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.3, accessed: 2026-12-26}
+    extract: {kind: scalar, name: g0}
+    note: Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 14.2 kHz.
+    spec: {status: pending, reason: The case format has no output for the coupling of vibration and light at a chosen pair of modes.}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Middle one of the three meshes of the frozen run, to keep the run short; it differs from the finest by 0.002 % at most.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC-BY-4.0; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: side wall
+    assumption: vertical
+  - input: elastic constants of the crystal
+    assumption: one Young modulus and Poisson ratio, as in the paper
+assumptions:
+  - No loss, pedestal clamped at its base.
+  - One refractive index for all field directions.
+notes:
+  - "Breathing mode: the radial displacement keeps one sign from axis to rim and carries more than half of the kinetic energy (over 99 % here). Checked in the frozen run for all twelve modes; picked by position here."
+  - The optical spacing is the mean over the three resonances between 1520 and 1600 nm (orders 36 to 38). The frozen run found the index of each order by repetition; the two indices are taken from it.
+  - The two frequency ratios were graded by hand in the frozen run, with a limit fixed beforehand.
+  - Part of the study of input changes was solved after the measured values had been opened; it changed no graded value.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The formula for a thin free disk passes all five mechanical values, slightly closer than the simulation. The film formula misses the optical spacing (-6.4 %).
+  known_issue: "The frequency at 4.3 um was not strictly blind: a value of about 0.95 GHz was remembered from the abstract. Part of the study of input changes was solved after the comparison. Coupling, effective mass and coupling rate are pending: the original run computed them, but this format cannot repeat them."
+  unc: {f_45: 2, f_47: 2, fsr: 0.05}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

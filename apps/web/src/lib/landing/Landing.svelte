@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import Tip from '../ui/Tip.svelte';
 	import Card from './Card.svelte';
+	import HoverCard from '../library/HoverCard.svelte';
 	import { replaceState } from '$app/navigation';
 	import { CATEGORIES, LISTED_ENTRIES, libraryFor, listedIds, withMeasured } from '../library/catalog';
 	import FilterBar from '../library/FilterBar.svelte';
@@ -15,11 +16,11 @@
 	import { previewOf } from './previews';
 	import type { MeasuredSummary } from '../measured/record';
 
-	let { measured }: { /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary> } = $props();
+	let { measured, studies }: { /** outcome per model from the result records (prerendered) */ measured: Record<string, MeasuredSummary>; /** study types per model (prerendered) */ studies: Record<string, string[]> } = $props();
 
 	// Same listing rule as the workbench picker (library/catalog.ts HIDDEN_ANALOGS)
 	// svelte-ignore state_referenced_locally (prerendered data, never changes on the page)
-	const lib = libraryFor(listedIds(SIM_IDS), withMeasured(LISTED_ENTRIES, measured));
+	const lib = libraryFor(listedIds(SIM_IDS), withMeasured(LISTED_ENTRIES, measured).map((e) => ({ ...e, studies: studies[e.id] })));
 	const total = lib.entries.length + lib.uncatalogued.length;
 
 	let query = $state('');
@@ -60,6 +61,7 @@
 </script>
 
 <Tip />
+<HoverCard entries={lib.entries} cells={(id) => previewOf(id)?.cells} />
 <div class="land">
 	<header>
 		<span class="brand">applied-multiphysics</span>
@@ -120,7 +122,10 @@
 	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 8px; }
 	.none { padding: 16px 0; display: flex; gap: 8px; align-items: center; }
 	@media (max-width: 640px) {
-		header { padding: 0 8px; gap: 8px; }
+		header { padding: 0 8px; gap: 4px; }
+		.brand { font-size: 11px; }
+		nav { gap: 1px; }
+		nav a { padding: 0 4px; font-size: 11px; }
 		.line { display: none; }
 		.bar { padding: 6px 8px; gap: 6px; }
 		.q { flex: 1 1 100%; }

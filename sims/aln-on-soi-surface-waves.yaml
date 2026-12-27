@@ -1,0 +1,115 @@
+# Surface acoustic waves of a transducer on aluminium nitride over oxide, silicon, oxide and a silicon wafer: half a wavelength
+# between the centres of two neighbouring fingers. Inputs from E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom,
+# R. E. Muller, M. Rais-Zadeh, "Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics", Nature
+# Photonics (2020), doi 10.1038/s41566-020-00711-9, read as arXiv 2004.01270 with its supplement: layer thicknesses (p.2), finger
+# width half the pitch (supplement p.3-4), pitch 500 to 1500 nm (Fig. 2c). Aluminium nitride constants: K. Tsubouchi, N. Mikoshiba
+# (1985), a film grown on sapphire (materials/observations/aln.csv). Assumed: standing wave with no sideways motion at the finger
+# centres, wafer five acoustic wavelengths deep and clamped below, silicon <110> along the wave, no electric field in the air,
+# no loss. Study `short`: both fingers grounded; `open`: one finger floats without net charge.
+schema: amp-spec/0
+id: aln-on-soi-surface-waves
+title: Aluminium nitride on silicon-on-insulator, surface waves
+description: Cross-section between two neighbouring transducer fingers; frequencies and shapes of the acoustic waves guided by the film stack, with fingers grounded or floating.
+params:
+  p: {value: 750, unit: nm, description: finger pitch; the acoustic wavelength is twice this}
+  t_al: {value: 50, unit: nm, description: aluminium finger thickness}
+  t_aln: {value: 600, unit: nm, description: aluminium nitride thickness}
+  t_ox: {value: 700, unit: nm, description: upper oxide thickness}
+  t_si: {value: 220, unit: nm, description: silicon layer thickness}
+  t_box: {value: 2, unit: um, description: buried oxide thickness}
+  n_deep: {value: 5, description: modelled wafer depth in acoustic wavelengths}
+  t_sub: {value: n_deep*2*p, description: modelled wafer depth}
+  y_si: {value: -t_aln - t_ox, description: top of the silicon layer}
+  y_box: {value: y_si - t_si, description: top of the buried oxide}
+  y_sub: {value: y_box - t_box, description: top of the wafer}
+  E_ox: {value: 73, unit: GPa, description: Young modulus of both oxides}
+  v_view: {value: 4000, unit: m/s, description: wave speed around which the default view searches}
+geometry:
+  dim: 2
+  features:
+    - {id: fl, type: rect, settings: {size: [p/4, t_al], center: [p/8, t_al/2]}}
+    - {id: fr, type: rect, settings: {size: [p/4, t_al], center: [7*p/8, t_al/2]}}
+    - {id: aln, type: rect, settings: {size: [p, t_aln], center: [p/2, -t_aln/2]}}
+    - {id: ox, type: rect, settings: {size: [p, t_ox], center: [p/2, -t_aln - t_ox/2]}}
+    - {id: si, type: rect, settings: {size: [p, t_si], center: [p/2, y_si - t_si/2]}}
+    - {id: box, type: rect, settings: {size: [p, t_box], center: [p/2, y_box - t_box/2]}}
+    - {id: sub, type: rect, settings: {size: [p, t_sub], center: [p/2, y_sub - t_sub/2]}}
+materials:
+  - {id: Al, ref: materials/aluminum, select: ['dom:fl', 'dom:fr']}
+  - id: AlN
+    override:
+      rho: {value: 3260, unit: kg/m^3}
+      C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 345, C12: 125, C13: 120, C33: 395, C44: 118}}
+      e_piezo: {symmetry: hexagonal-6mm, unit: C/m^2, components: {e15: -0.48, e31: -0.58, e33: 1.55}}
+      eps_r: {symmetry: uniaxial, unit: '1', components: {perp: 9.04, par: 10.73}}
+    select: ['dom:aln']
+  - {id: Ox, ref: materials/sio2-thermal-oxide, override: {E: E_ox, rho: {value: 2200, unit: kg/m^3}, eps_r: 3.9}, select: ['dom:ox', 'dom:box']}
+  - id: Si
+    override:
+      rho: {value: 2329, unit: kg/m^3}
+      C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 194.30, C12: 35.28, C13: 63.94, C33: 165.64, C44: 79.51}}
+      eps_r: 11.665
+    select: ['dom:si', 'dom:sub']
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:fl', 'dom:fr', 'dom:aln', 'dom:ox', 'dom:si', 'dom:box', 'dom:sub']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: side_l, type: roller, select: ['bnd:fl.left', 'bnd:aln.left', 'bnd:ox.left', 'bnd:si.left', 'bnd:box.left', 'bnd:sub.left']}
+      - {id: side_r, type: roller, select: ['bnd:fr.right', 'bnd:aln.right', 'bnd:ox.right', 'bnd:si.right', 'bnd:box.right', 'bnd:sub.right']}
+      - {id: deep, type: fixed, select: ['bnd:sub.bottom']}
+  - id: es
+    type: electrostatics
+    select: ['dom:aln', 'dom:ox', 'dom:si', 'dom:box', 'dom:sub']
+    bcs:
+      - {id: gnd, type: ground, select: ['bnd:fl.bottom', 'bnd:fr.bottom']}
+  - id: eo
+    type: electrostatics
+    select: ['dom:aln', 'dom:ox', 'dom:si', 'dom:box', 'dom:sub']
+    bcs:
+      - {id: zero, type: ground, select: ['bnd:fl.bottom']}
+      - {id: float, type: terminal, select: ['bnd:fr.bottom']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: AlN, cut: z, propagation: x}, {material: Si, cut: z, propagation: x}]}}
+  - {id: pzo, type: piezoelectric, from: solid, to: eo, settings: {crystals: [{material: AlN, cut: z, propagation: x}, {material: Si, cut: z, propagation: x}]}}
+mesh: {size: {hmax: 1 um, grading: 0.4}, refine: [{select: ['dom:aln', 'dom:ox', 'dom:si', 'dom:box'], h: 0.2 um}, {select: ['dom:fl', 'dom:fr'], h: 0.05 um}]}
+studies:
+  - {id: view, type: eigen, physics: [solid, es], settings: {nModes: 6, shift: v_view/(2*p)}}
+  - {id: short, type: eigen, physics: [solid, es], settings: {nModes: 40}}
+  - {id: open, type: eigen, physics: [solid, eo], settings: {nModes: 40}}
+results:
+  datasets:
+    - {id: sol_v, type: solution, data: view}
+  evaluations:
+    - id: ev_f
+      data: sol_v
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: GHz, label: first of six neighbouring modes}
+        - {id: f_1, type: global, expr: solid.f_1, unit: GHz, label: second}
+        - {id: f_2, type: global, expr: solid.f_2, unit: GHz, label: third}
+        - {id: f_3, type: global, expr: solid.f_3, unit: GHz, label: fourth}
+        - {id: f_4, type: global, expr: solid.f_4, unit: GHz, label: fifth}
+        - {id: f_5, type: global, expr: solid.f_5, unit: GHz, label: sixth}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: u_mode
+      type: plot2d
+      data: sol_v
+      steps: 5
+      items: [{id: uy_surf, type: surface, expr: solid.u.y, unit: nm}]
+provenance:
+  values:
+    params.p: {basis: paper_model_input, source: 'Kittlaus 2020, Fig. 2c, p.4 (500, 750, 900, 1000, 1250, 1500 nm)', date: '2026-12-26'}
+    params.t_al: {basis: paper_model_input, source: 'Kittlaus 2020, p.2', date: '2026-12-26'}
+    params.t_aln: {basis: paper_model_input, source: 'Kittlaus 2020, p.2 and supplement p.7', date: '2026-12-26'}
+    params.t_ox: {basis: paper_model_input, source: 'Kittlaus 2020, p.2', date: '2026-12-26'}
+    params.t_si: {basis: paper_model_input, source: 'Kittlaus 2020, p.2', date: '2026-12-26'}
+    params.t_box: {basis: paper_model_input, source: 'Kittlaus 2020, p.2', date: '2026-12-26'}
+    params.E_ox: {basis: paper_model_input, source: materials/sio2-thermal-oxide.yaml, date: '2026-12-26'}
+    materials.AlN.override: {basis: reference_correlation, source: 'Tsubouchi 1985 (p.636-637, p.639 Table III), rows of materials/observations/aln.csv; fitted to layered surface waves on sapphire', date: '2026-12-26', note: a film of another laboratory}
+    materials.Si.override: {basis: derived, source: 'materials/silicon.yaml (Hall 1967: C11 165.64, C12 63.94, C44 79.51 GPa)', date: '2026-12-26', note: 'turned by 45 degrees about the film normal: C11'' = (C11 + C12 + 2 C44)/2, C12'' = (C11 + C12 - 2 C44)/2; the sixth constant does not enter plane strain. Relative permittivity 11.665 at 300 K and density 2329 kg/m3 from the same file'}
+    materials.Ox.override.rho: {basis: datasheet, source: materials/fused-silica.yaml, date: '2026-12-26', note: no density in the entry for thermal oxide}
+# eval: [MEAS-030]

@@ -8,9 +8,9 @@
   "citation": "T. Yang, V. Gandhi, R. Huang, K. M. Liechti, Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions, Int. J. Solids Struct. 257, 111129 (2022), doi 10.1016/j.ijsolstr.2021.111129",
   "doi": "10.1016/j.ijsolstr.2021.111129",
   "run": {
-    "date": "2026-12-26T15:00:41-08:00",
+    "date": "2026-12-26T15:48:59-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-021",
-    "harness": "@amp/eval@0.0.0+adfc765"
+    "harness": "@amp/eval@0.0.0+0c67f41"
   },
   "targets": [
     {
@@ -49,5 +49,11 @@
     }
   ],
   "simple_formula": "Beam theory with a rigid bonded part passes the shear stiffness (+13 %) and misses the opening stiffness (+34 %).",
-  "known_issue": "The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The comparison followed the frozen results."
+  "known_issue": "The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The comparison followed the frozen results.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The model was compared again with the drawing (Fig. 2, p.4) and Table 2: lengths, thicknesses, crack length and the place of the crack at the upper silicon beam all agree. Two differences: the paper grips the beams through a layer of soft tape (p.3), while the model clamps them rigidly at 38 mm; a softer grip would lower both stiffnesses, which are 8 and 11 % too high, but its size is not known. The drawing also shows no epoxy along most of the crack, where the model keeps the layer on the lower beam; by estimate this changes the stiffness of that beam by less than 1 %. Results and verdicts are unchanged."
+    }
+  ]
 }

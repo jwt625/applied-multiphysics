@@ -8,9 +8,9 @@
   "citation": "M. Goppl, A. Fragner, M. Baur, R. Bianchetti, S. Filipp, J. M. Fink, P. J. Leek, G. Puebla, L. Steffen, A. Wallraff, Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008), doi 10.1063/1.3010859",
   "doi": "10.1063/1.3010859",
   "run": {
-    "date": "2026-12-26T14:53:02-08:00",
+    "date": "2026-12-26T15:48:35-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-016",
-    "harness": "@amp/eval@0.0.0+adfc765"
+    "harness": "@amp/eval@0.0.0+0c67f41"
   },
   "targets": [
     {
@@ -174,5 +174,11 @@
     }
   ],
   "simple_formula": "The usual closed formulas miss everything: the line formula is 7 % low in frequency, the finger formula 45 to 63 % low in quality factor.",
-  "known_issue": "The app cannot solve the four quality factors yet: the finger capacitor needs a 3D mesh refined at the metal edges. A separate run with its own mesh computed them with setup and limits fixed beforehand. All four came out too high, and two missed the 25 % limit: 8 finger pairs (+33 %) and 4 finger pairs (+29 %). The cause is open. Not strictly blind: some published values of this paper were remembered and listed before the run; none was used."
+  "known_issue": "The app cannot solve the four quality factors yet: the finger capacitor needs a 3D mesh refined at the metal edges. A separate run with its own mesh computed them with setup and limits fixed beforehand. All four came out too high, and two missed the 25 % limit: 8 finger pairs (+33 %) and 4 finger pairs (+29 %). The cause is open. Not strictly blind: some published values of this paper were remembered and listed before the run; none was used.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The drawing of one device (Fig. 2, p.2) shows the metal beside the fingers tapering to the line over about 100 um on the resonator side. The separate run for the quality factors had a short bar and a step instead. A taper raises the coupling and lowers all four quality factors, towards the measured ones. It is seen for four finger pairs only. Not blind; results and verdicts are unchanged."
+    }
+  ]
 }

@@ -1,0 +1,144 @@
+# Two resonances of a silicon disk in a closed metal cavity, one paper, one shared model.
+# The modes are picked by position: the first of order 1, and the second of order 0 (the first one has an axial electric field).
+schema: amp-eval/0
+id: MEAS-032
+class: b
+title: "Silicon disk in a metal cavity: measured microwave resonances"
+status: unvalidated
+untestable_reason: null
+physics: [rf-resonator]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006), doi 10.1109/TMTT.2006.883655
+  doi: 10.1109/TMTT.2006.883655
+  open_access: false
+  note: Measured at room temperature in a silver-plated copper cavity.
+geometry:
+  kind: analytic
+  spec: {cavity_diameter_mm: 24, cavity_length_mm: 16.12, disk_diameter_mm: 15.455, disk_height_mm: 6, support_height_mm: 4.26, support_diameter_mm: 4.8, note: "Table I caption, p.3997; support diameter scaled from the sketch in Fig. 1a"}
+  symmetry: axisymmetric
+materials:
+  silicon:
+    eps_r: 11.65
+    source: Fig. 2 of the paper
+  quartz:
+    eps_r: 4.435
+    source: Naftaly and Gregory 2021, across the axis
+bcs: [{selection: cavity walls, type: pec}]
+initial: null
+study: {type: eigen, n: 6}
+spec: &a1 {sim: sims/dielectric-disk-cavity.yaml, study: order1}
+references:
+  - id: HE111
+    metric_id: HE111
+    quantity: Lowest mode of azimuthal order 1 (HE111)
+    definition: lowest resonance of azimuthal order 1
+    value: 6.797
+    unit: GHz
+    tolerance: {rel: 0.008746, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006), doi 10.1109/TMTT.2006.883655", locator: "Table I, p.3997", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The limit is the spread over support diameters of 3 to 8 mm, found in a first run before the measured value was opened. The simple formula misses (-20.68 %).
+    spec: *a1
+  - id: TE011
+    metric_id: TE011
+    quantity: Lowest mode of azimuthal order 0 without axial electric field (TE011)
+    definition: lowest resonance of azimuthal order 0 without axial electric field
+    value: 6.685
+    unit: GHz
+    tolerance: {rel: 0.003, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006), doi 10.1109/TMTT.2006.883655", locator: "Table I, p.3997", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: "Not graded: the authors obtained the permittivity of the silicon from this mode, so it only shows that two solvers agree."
+    spec: {sim: sims/dielectric-disk-cavity.yaml, study: order0}
+  - id: q_HE111
+    metric_id: q_HE111
+    quantity: Total over silicon electric energy, HE111
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: Q_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/dielectric-disk-cavity.yaml, study: order1, params: {td_Si: 1}}
+  - id: q_TE011
+    metric_id: q_TE011
+    quantity: Total over silicon electric energy, TE011
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: Q_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/dielectric-disk-cavity.yaml, study: order0, params: {td_Si: 1}}
+  - id: share_TE011
+    metric_id: share_TE011
+    quantity: Electric energy share of the silicon, TE011
+    value: 0.9605
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: table
+    provenance: {citation: "J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006), doi 10.1109/TMTT.2006.883655", locator: "Table I, p.3997", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 1/q, targets: {q: q_TE011}}
+    note: "Not graded: compared with the calculation of the authors."
+  - id: share_HE111
+    metric_id: share_HE111
+    quantity: Electric energy share of the silicon, HE111
+    value: 0.4346
+    unit: "1"
+    tolerance: {rel: 0.01, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: table
+    provenance: {citation: "J. Krupka et al., IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006), doi 10.1109/TMTT.2006.883655", locator: "Table I, p.3997", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 1/q, targets: {q: q_HE111}}
+    note: "Not graded: 3.2 % below the calculation of the authors. Cause open."
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: subscription; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: support diameter
+    assumption: 4.8 mm from a sketch; 3 to 8 mm move the graded mode by +0.1 to -0.8 %
+assumptions:
+  - Perfectly conducting walls, no coupling holes, no upper rod.
+  - Quartz permittivity equal in all directions.
+notes:
+  - The energy share is one over the quality factor with a loss tangent of 1 in the silicon and 0 elsewhere.
+  - "Quality factors are not compared: they depend on loss values that the paper derives from the same measurement."
+  - The published result is the second frozen run. The first one had a provisional limit of 2 % and served to find the final one, as laid down beforehand.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Formulas for an isolated disk are 21 % (graded mode) and 24 % too low, so the closed cavity has to be solved. Their coefficients were written from memory and not checked against the source.
+  known_issue: "The support diameter is not stated in the paper. A second resonator of the paper, a silicon core in a ceramic ring, is left out: the paper gives 4.824 GHz in the table and about 4.98 GHz in the text for the same mode. The separate run found 4.353 GHz, lower than both. Cause open."
+  unc: {}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

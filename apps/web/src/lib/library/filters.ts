@@ -2,14 +2,15 @@
 // Filters of the example library, one definition for the landing page and the workbench picker (FilterBar.svelte):
 // OR inside a filter, AND between filters and the search words. Pure; the landing keeps the state in the URL query.
 import { CATEGORIES, matches, type CatalogEntry } from './catalog';
+import { FILTER_ICONS, type IconName } from '../icons/map';
 import { EXAMPLE_TYPE_INFO } from './example-types';
 
-export interface FilterOption { id: string; label: string; tip: string }
+export interface FilterOption { id: string; label: string; tip: string; /** drawn before the label */ icon?: IconName }
 export interface FilterDef { key: FilterKey; label: string; tip: string; options: readonly FilterOption[]; of(e: CatalogEntry): readonly string[] }
 export type FilterKey = 'physics' | 'dim' | 'type' | 'result';
 export type FilterState = Record<FilterKey, string[]>;
 
-export const FILTERS: readonly FilterDef[] = [
+const DEFS: readonly FilterDef[] = [
 	{ key: 'physics', label: 'Physics', tip: 'Field of physics', options: CATEGORIES, of: (e) => [e.category] },
 	{ key: 'dim', label: 'Dimension', tip: 'Dimension of the model as solved', of: (e) => [e.dimension.toLowerCase()], options: [
 		{ id: '2d', label: '2D', tip: 'Cross-section or plane model (a 1D problem solved on a strip counts as 2D)' },
@@ -26,6 +27,7 @@ export const FILTERS: readonly FilterDef[] = [
 		{ id: 'not-run', label: 'Not compared', tip: 'No recorded comparison for this model' },
 	] },
 ];
+export const FILTERS: readonly FilterDef[] = DEFS.map((d) => ({ ...d, options: d.options.map((o) => ({ ...o, icon: FILTER_ICONS[d.key][o.id] })) }));
 
 export const noFilters = (): FilterState => ({ physics: [], dim: [], type: [], result: [] });
 export const anyFilter = (f: FilterState): boolean => FILTERS.some((d) => f[d.key].length > 0);

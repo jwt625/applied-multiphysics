@@ -1,0 +1,86 @@
+# Low-frequency inductance of two spiral coils, one thesis, one shared model. The targets change track width, spacing and inner diameter.
+schema: amp-eval/0
+id: MEAS-027
+class: b
+title: "Four-turn octagonal spiral inductors on silicon: measured low-frequency inductance"
+status: unvalidated
+untestable_reason: null
+physics: [magnetostatics]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024), doi 10.70675/dd496556za397z40f3z9866zcb5b7da001dd
+  doi: 10.70675/dd496556za397z40f3z9866zcb5b7da001dd
+  open_access: true
+  note: Both values are measured at 300 K and read from a figure.
+geometry:
+  kind: analytic
+  spec: {turns: 4, width_um: [8.5, 12], spacing_um: [8.5, 12], inner_diameter_um: [163, 63], note: "Table 4.2, p.104"}
+  symmetry: axisymmetric; each turn is a ring
+materials:
+  all:
+    mu_r: 1
+    source: non-magnetic
+bcs: [{selection: four rings, type: coil-current}, {selection: "far boundary, 5 mm", type: magnetic-insulation}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/octagon-spiral-rings.yaml, study: std1}
+references:
+  - id: L_LA
+    metric_id: L_LA
+    quantity: Inductance, coil with 163 um inner diameter
+    definition: from the measured impedance at low frequency
+    value: 4.85
+    unit: nH
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05
+    provenance: {citation: "Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024), doi 10.70675/dd496556za397z40f3z9866zcb5b7da001dd", locator: "Fig. 4.9 left, p.105", accessed: 2026-12-26}
+    extract: &a1 {kind: expr, expr: a + b + c + d + 2*(ab + ac + ad + bc + bd + cd), terms: {a: {kind: scalar, name: L_r1_r1}, b: {kind: scalar, name: L_r2_r2}, c: {kind: scalar, name: L_r3_r3}, d: {kind: scalar, name: L_r4_r4}, ab: {kind: scalar, name: L_r1_r2}, ac: {kind: scalar, name: L_r1_r3}, ad: {kind: scalar, name: L_r1_r4}, bc: {kind: scalar, name: L_r2_r3}, bd: {kind: scalar, name: L_r2_r4}, cd: {kind: scalar, name: L_r3_r4}}}
+    note: The simple formula passes too (+6.47 %).
+    spec: {sim: sims/octagon-spiral-rings.yaml, params: {w: 8.5, s: 8.5, di: 163}, study: std1}
+  - id: L_LB
+    metric_id: L_LB
+    quantity: Inductance, coil with 63 um inner diameter
+    definition: from the measured impedance at low frequency
+    value: 1.94
+    unit: nH
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.02
+    provenance: {citation: "Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024), doi 10.70675/dd496556za397z40f3z9866zcb5b7da001dd", locator: "Fig. 4.9 right, p.105", accessed: 2026-12-26}
+    extract: *a1
+    note: "Known miss, not re-tuned: 16.5 % too high. An independent calculation with a textbook formula for thin rings gives the same inductance as the simulation. The simple formula passes too (+13.19 %)."
+    spec: {sim: sims/octagon-spiral-rings.yaml, params: {w: 12, s: 12, di: 63}, study: std1}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of three nested meshes, as in the frozen run; last change below 0.0001 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: see the thesis; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: metal thickness
+    assumption: 3 um; the thesis gives none. 2.7 to 5 um changes the result by +0.3 to -2.2 %
+assumptions:
+  - Each octagonal turn is a ring of equal area. Rings of equal width or equal perimeter change the result by -3 and +3 %.
+  - No feed line, underpass, metal fill or plate; uniform current.
+notes:
+  - Every input tried moves both coils by nearly the same percentage, so thickness and ring rule cannot explain why one agrees and the other does not.
+  - Rings of equal width alone (+13.0 %) or 5 um of metal alone (+14.0 %) would bring the missed coil within its limit; neither replaces the main run.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The modified Wheeler formula passes both coils (+6.5 and +13.2 %).
+  known_issue: "One of two misses: the coil with the small opening is 16.5 % too high (limit 15 %). An independent calculation agrees with the simulation, so the difference lies in the inputs or in replacing the spiral by rings. Cause open."
+  unc: {L_LA: 0.05, L_LB: 0.02}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

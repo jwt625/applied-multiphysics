@@ -8,9 +8,9 @@
   "citation": "R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015), doi 10.1038/nphoton.2015.11; read as arXiv 1407.4977v1",
   "doi": "10.1038/nphoton.2015.11",
   "run": {
-    "date": "2026-12-26T14:49:16-08:00",
+    "date": "2026-12-26T15:48:19-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-004",
-    "harness": "@amp/eval@0.0.0+adfc765"
+    "harness": "@amp/eval@0.0.0+0c67f41"
   },
   "targets": [
     {
@@ -129,5 +129,11 @@
     }
   ],
   "simple_formula": "Thin-plate formula, sound speed across the wire divided by twice the width: passes all four measured frequencies (errors 0.5 to 2.1 %) and the width slope (+9.7 %). It has no height in it, so it fails the height slope.",
-  "known_issue": "Not strictly blind: one measured value (9.2 GHz, the 454 nm wire) was known when the model was set up. Nothing was adjusted to it."
+  "known_issue": "Not strictly blind: one measured value (9.2 GHz, the 454 nm wire) was known when the model was set up. Nothing was adjusted to it.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The micrograph (Fig. 1c, p.2) shows a pillar that is 15 nm wide only at the top and widens downwards, and wire walls that lean by about 5 degrees. The model has a straight pillar and vertical walls. A check with the drawn shape changed no verdict."
+    }
+  ]
 }

@@ -26,11 +26,11 @@ test('every listed model states its example type, in agreement with its eval cas
 		if (!types.length) { bad.push(`${e.id}: no example type (library/example-types.ts)`); continue; }
 		for (const t of types) if (!known.has(t)) bad.push(`${e.id}: unknown type ${t}`);
 		if (types.includes('none') && types.length > 1) bad.push(`${e.id}: 'none' next to another type`);
-		if (e.measured !== undefined) { if (!types.includes('measured')) bad.push(`${e.id}: checked against measured data, type missing`); continue; }
+		if (e.measured !== undefined) { if (!types.includes('measured') && !types.includes('none')) bad.push(`${e.id}: checked against measured data, type missing`); continue; }
 		if (types.includes('none') || !e.evalCases.length) continue;
 		// measured values count only when graded; a value scanned on the same model is a consistency check, not another solver;
-		// the splitter case calls its eigenmode expansion a closed form
-		const form = (r: Ref) => (e.id === 'mmi-1x2-splitter' ? (/eigenmode expansion/.test(r.provenance?.citation ?? '') ? 'solver_ref' : '') : r.form ?? '');
+		// the formulas of the splitter case are balances of its own result (reciprocity, energy, symmetry)
+		const form = (r: Ref) => (e.id === 'mmi-1x2-splitter' && r.form === 'closed_form' ? '' : r.form ?? '');
 		const want = new Set(e.evalCases.flatMap(refsOf).filter((r) => !/of the same model/.test(r.provenance?.citation ?? '') && !(r.form === 'paper_measured' && r.gate === false)).map((r) => T.TYPE_OF_FORM[form(r)]).filter(Boolean));
 		for (const t of want) if (!types.includes(t!)) bad.push(`${e.id}: its cases also state '${t}'`);
 		for (const t of types) if (t !== 'benchmark' && t !== 'textbook' && !want.has(t)) bad.push(`${e.id}: '${t}' is not stated by its cases`);

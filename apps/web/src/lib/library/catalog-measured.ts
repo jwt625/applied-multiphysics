@@ -32,6 +32,23 @@ const M: Record<string, { category: Category; tags: string[]; title?: string }> 
 	'lvdt-voice-coil': { category: 'em-static', tags: ['LVDT', 'position sensor', 'mutual inductance', 'linearity'] },
 	'heated-plate-thermal-stress': { category: 'multiphysics', tags: ['thermal stress', 'aluminium', 'strain gauge', 'free edges'] },
 	'bonded-beams-opening-shear': { category: 'structural', tags: ['adhesive joint', 'crack', 'stiffness', 'epoxy'] },
+	'microactuator-legs-in-gas': { category: 'heat', title: 'Microactuator legs in gas, heat loss', tags: ['MEMS', 'gas conduction', 'polysilicon', 'Raman thermometry'] },
+	'silicon-slotline': { category: 'rf', title: 'Slot line on silicon, effective permittivity', tags: ['slot line', 'effective permittivity', 'silicon', 'microwave'] },
+	'ln-strip-backward-phase-matching': { category: 'optics', title: 'LiNbO3 strip, backward phase matching', tags: ['lithium niobate', 'TFLN', 'phase matching', 'nonlinear optics', 'mode solver'] },
+	'si-ring-tight-bend': { category: 'optics', title: 'Si ring with a very tight bend', tags: ['microring', 'free spectral range', 'bend mode', 'silicon photonics', 'PML'] },
+	'al-si-plasmonic-slot': { category: 'optics', title: 'Si fin between metal walls, plasmonic guide', tags: ['plasmonics', 'propagation loss', 'aluminium', 'copper', 'mode solver'] },
+	'octagon-spiral-rings': { category: 'em-static', title: 'Spiral coil, low-frequency inductance', tags: ['inductance', 'spiral inductor', 'coil'] },
+	'rutile-cpw-quarter-wave': { category: 'rf', title: 'Superconducting quarter-wave line on rutile', tags: ['coplanar waveguide', 'resonator', 'superconducting', 'anisotropic', 'microwave'] },
+	'sic-microdisk-breathing': { category: 'structural', title: 'SiC microdisk, breathing vibration', tags: ['silicon carbide', 'optomechanics', 'microdisk', 'eigenfrequency'] },
+	'sic-microdisk-optical-modes': { category: 'optics', title: 'SiC microdisk, optical resonances', tags: ['silicon carbide', 'optomechanics', 'microdisk', 'free spectral range', '1550 nm'] },
+	'aln-on-soi-surface-waves': { category: 'multiphysics', title: 'AlN on SOI, surface acoustic waves', tags: ['piezoelectric', 'aluminium nitride', 'surface acoustic wave', 'eigenfrequency', 'SOI'] },
+	'folded-channel-acoustic-cell': { category: 'acoustics', title: 'Folded-channel acoustic cell, refractive index', tags: ['metamaterial', 'negative index', 'S-parameters', 'duct'] },
+	'dielectric-disk-cavity': { category: 'rf', title: 'Si disk in a metal cavity', tags: ['dielectric resonator', 'cavity', 'permittivity', 'microwave'] },
+	'silicone-layer-well-shrinkage': { category: 'multiphysics', title: 'Silicone layer over a metal well, cooling dip', tags: ['PDMS', 'thermal expansion', 'Poisson ratio', 'nearly incompressible'] },
+	'silicone-well-shrinkage': { category: 'multiphysics', title: 'Silicone in a metal well, first reading without the layer', tags: ['PDMS', 'thermal expansion', 'Poisson ratio', 'nearly incompressible'] },
+	'chip-hot-spots-jet-cooled': { category: 'heat', title: 'Chip with 16 hot spots, jet cooled', tags: ['hot spot', 'jet cooling', 'silicon', 'electronics cooling'] },
+	'chip-heater-maps-full-face-cooling': { category: 'heat', title: 'Chip with heater maps, jet cooled', tags: ['hot spot', 'jet cooling', 'silicon', 'electronics cooling'] },
+	'laser-coupon-on-substrate': { category: 'heat', title: 'InP laser printed on a substrate, thermal impedance', tags: ['laser', 'thermal impedance', 'transfer printing', 'BCB', 'silicon photonics'] },
 };
 
 /** In the order above; a model without a line here is not in the catalog (test/measured.test.ts names it). */

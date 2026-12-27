@@ -4,7 +4,7 @@ The tables in this folder hold 1943 published rows: numbers with their condition
 
 The practice follows refractiveindex.info: numbers are taken from published articles, theses, reports and manufacturers' data sheets, entered in our own table format with unit, conditions and place, and every row cites its original publication. Values quoted by a compilation also name the original paper where the compilation does. This includes Weis and Gaylord 1985, the Corning sheet, NSRDS-NBS 16, the NIST reference data, the Rogers sheet and the points read from the curves of the Delft thesis. The Heraeus sheet and Bertholds and Dandliker 1988 are listed without values.
 
-The repository licence covers our own text and arrangement, not the sources. Please cite the original source of a value, not only this site.
+Our own compilation and table format, meaning the collected tables and the values used in simulations, are released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). This does not cover the code, which stays GPL-3.0-or-later, and it does not change the rights of others: the terms of each source are listed below and still apply, attribution stays required where a source asks for it (CC BY and others), and sources without stated terms are marked as such. Please cite the original source of a value, not only this site.
 
 | Group | Sources | Rows | What a reuser must do |
 |---|---|---|---|

@@ -1,0 +1,187 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-034",
+  "sims": [
+    "chip-heater-maps-full-face-cooling",
+    "chip-hot-spots-jet-cooled"
+  ],
+  "title": "Chip cooled by water jets: measured temperature of hot spots and of a heater map",
+  "citation": "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663",
+  "doi": "10.48550/arXiv.2310.11663",
+  "run": {
+    "date": "2026-12-26T15:41:45-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-034",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "spot1",
+      "label": "Hot spot at x = 1.2 mm, highest sensor",
+      "sim": "chip-hot-spots-jet-cooled",
+      "params": {},
+      "study": "steady",
+      "unit": "K",
+      "measured": 2.12,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 2.246636374834111,
+      "error_rel": 0.05973413907269379,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded alone; the limit was set for the mean of the four spots."
+    },
+    {
+      "id": "spot2",
+      "label": "Hot spot at x = 2.9 mm, highest sensor",
+      "sim": "chip-hot-spots-jet-cooled",
+      "params": {},
+      "study": "steady",
+      "unit": "K",
+      "measured": 2.2,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 2.281562664022772,
+      "error_rel": 0.03707393819216899,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded alone; the limit was set for the mean of the four spots."
+    },
+    {
+      "id": "spot3",
+      "label": "Hot spot at x = 4.85 mm, highest sensor",
+      "sim": "chip-hot-spots-jet-cooled",
+      "params": {},
+      "study": "steady",
+      "unit": "K",
+      "measured": 1.9,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 2.2410879822040215,
+      "error_rel": 0.1795199906336956,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded alone; the limit was set for the mean of the four spots."
+    },
+    {
+      "id": "spot4",
+      "label": "Hot spot at x = 6.8 mm, highest sensor",
+      "sim": "chip-hot-spots-jet-cooled",
+      "params": {},
+      "study": "steady",
+      "unit": "K",
+      "measured": 1.95,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": 2.2016926460195236,
+      "error_rel": 0.12907315180488393,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded alone; the limit was set for the mean of the four spots."
+    },
+    {
+      "id": "spot_mean",
+      "label": "Mean of the four hot spots",
+      "sim": "chip-hot-spots-jet-cooled",
+      "params": {},
+      "study": null,
+      "unit": "K",
+      "measured": 2.0425,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 2.242744916770107,
+      "error_rel": 0.0980391269376289,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Graded by hand in the original run, with the limit fixed beforehand. The simple formula misses (-18.58 %)."
+    },
+    {
+      "id": "outer",
+      "label": "Map 1, mean of the outer heated cells 2 and 32",
+      "sim": "chip-heater-maps-full-face-cooling",
+      "params": {
+        "h_cool": 57000
+      },
+      "study": "steady1",
+      "unit": "K",
+      "measured": 3.6,
+      "measured_unc": 0.03,
+      "reference": "measured",
+      "simulated": 3.804404481280585,
+      "error_rel": 0.05677902257794027,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Blind result, with the coefficient of 5.7e4 W/(m2 K) over the whole back face, one third too much cooling. The simple formula misses (-66.39 %)."
+    },
+    {
+      "id": "inner",
+      "label": "Map 1, mean of the inner heated cells 7 and 27",
+      "sim": "chip-heater-maps-full-face-cooling",
+      "params": {
+        "h_cool": 57000
+      },
+      "study": "steady1",
+      "unit": "K",
+      "measured": 2.68,
+      "measured_unc": 0.03,
+      "reference": "measured",
+      "simulated": 3.1033586329619425,
+      "error_rel": 0.15796963916490384,
+      "limit": "15 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Blind result, with the coefficient of 5.7e4 W/(m2 K) over the whole back face, one third too much cooling. The simple formula misses (-54.85 %)."
+    },
+    {
+      "id": "outer_later",
+      "label": "Map 1, mean of the outer heated cells 2 and 32, corrected cooling",
+      "sim": "chip-heater-maps-full-face-cooling",
+      "params": {
+        "h_cool": 42800
+      },
+      "study": "steady1",
+      "unit": "K",
+      "measured": 3.6,
+      "measured_unc": 0.03,
+      "reference": "measured",
+      "simulated": 4.5809960438817825,
+      "error_rel": 0.2724989010782729,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not blind and not graded: found after the measured values were known. The agreement gets worse."
+    },
+    {
+      "id": "inner_later",
+      "label": "Map 1, mean of the inner heated cells 7 and 27, corrected cooling",
+      "sim": "chip-heater-maps-full-face-cooling",
+      "params": {
+        "h_cool": 42800
+      },
+      "study": "steady1",
+      "unit": "K",
+      "measured": 2.68,
+      "measured_unc": 0.03,
+      "reference": "measured",
+      "simulated": 3.643207353130549,
+      "error_rel": 0.35940572878005556,
+      "limit": "15 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not blind and not graded: found after the measured values were known. The agreement gets worse."
+    }
+  ],
+  "simple_formula": "Heat spread evenly over the chip gives 1.2 K for the heater map, 55 to 66 % too low. A single spot on a thin plate is 19 % low for the hot spots. Both miss.",
+  "known_issue": "Two sets of numbers for the heater map. The published result is the blind one: outer cells +5.7 % (within the limit), inner cells +15.8 % (just over it). It applied the published coefficient of 5.7e4 W/(m2 K) to the whole back face of 64 mm2, but the thesis refers it to the heater area of 48 mm2. With the corrected 4.28e4 the agreement gets worse, +27 % and +36 %; these values were solved after the measured values were known and are not graded. The model of the heater map opens with the corrected coefficient. Why the real chip runs cooler than the corrected model is open. Between the hot spots the model is at or below the measured range of 0.8 to 1.0 K.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "Checking the thesis again (p.51) after the comparison showed that the coefficient of 5.7e4 W/(m2 K) refers to the heater area of 48 mm2, not to the whole back face of 64 mm2. The corrected 4.28e4 makes the agreement worse. Not blind; the graded values and verdicts are unchanged."
+    }
+  ]
+}

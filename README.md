@@ -2,23 +2,55 @@
 
 Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simulation. Heat, solid mechanics, electromagnetics, wave optics, acoustics and real-time GPU fluids/waves run client-side, in Web Workers and on WebGPU. Results are visualized interactively. Every edit, by a human or an AI agent, is an inspectable, reversible operation on a typed model spec.
 
-## Current state (2026-11-06)
+## Current state (2026-12-26)
 
-- **Plan, decisions, status:** `DevLog/DevLog-001-plan-poc-and-eval.md`. Interfaces: `DevLog/contracts/CONTRACTS-v0.md` and its changelog.
-- **Engine** (`packages/`):
-  - `core`: sparse direct with a WASM SIMD front kernel, multigrid, Krylov, AMG/AMS, Arnoldi, FEM spaces, deterministic math.
-  - `geom`, `mesh`: 2D CSG with persistent entity IDs, CDT, structured / prism / curved tet10 meshers, nested refinement; meshes are bit-identical in Node and Chrome.
-  - `spec`: the `amp-spec/0` schema and the hash-chained operation log `amp-oplog/1`, with undo / redo / revert.
-  - `physics`: heat, elasticity, electro- and magnetostatics, vector modes, 3D and axisymmetric Maxwell eigen, acoustics.
-  - `post`; `materials` (13 sourced materials).
-  - `rt`: WebGPU LBM, FDTD and Gray-Scott, with CPU references.
-  - `eval`: the harness.
-  - `agent`: tool API, memory, bring-your-own-key Anthropic adapter.
-- **Evaluation set** (`eval/`): 85 cases in three classes: (a) analytic, (b) papers, (c) other solvers and datasets. Generated references live in `validation/` (a uv project).
-- **Heroes H1-H6** pass their eval gates on the real engine through the harness, and run in under 5 s cold end to end in Node. Class a: 11 pass, 0 fail, 18 pending (non-hero).
-- **Web app** (`apps/web`): workbench, Play view per hero, real-time GPU panels, operation timeline, agent chat panel. Mock provider only so far; no live model run yet.
-- **Live:** https://outside5sigma.com/applied-multiphysics/ (Cloudflare Pages behind a route Worker; `deploy/`, DevLog-017).
-- **Not yet:** heroes H7-H13 (fluids NS, photonic crystal bands, coupled microheater).
+**Live:** https://outside5sigma.com/applied-multiphysics/ (static site; models are solved in your browser)
+
+| Part | What it offers |
+|---|---|
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | 113 models with previews; filters for physics, dimension, example type and result |
+| [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
+| [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
+| [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 40 materials, 1943 collected values with conditions, sources and licences; plots, CSV and YAML downloads |
+| Measured examples (in the library) | 40 models compared with measurements from 33 published papers |
+
+**Engine** (`packages/`)
+
+| Physics | Works now |
+|---|---|
+| Heat | steady and transient; convection and radiation; 2D, axisymmetric, 3D |
+| Solid mechanics | linear elasticity and vibration modes; 2D, axisymmetric, 3D |
+| Electrostatics, currents | capacitance matrix, conduction, Joule heating |
+| Magnetostatics | axisymmetric coils and inductance |
+| Optical waveguides | full-vector modes with loss, bends, leakage and dispersion |
+| Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, closed-cavity resonances (3D and axisymmetric) |
+| Couplings | thermal expansion, thermo-optic, electro-optic, piezoelectric, acoustic-structure, optomechanical |
+
+**Evaluation** ([`eval/`](eval/README.md)): 150 cases.
+
+| Class | Cases | Reference |
+|---|---|---|
+| a | 29 | analytic and textbook; 16 pass, 0 fail, 13 have no model yet |
+| b | 55 | published papers, 35 of them the measured examples |
+| c | 66 | other solvers and datasets |
+
+Measured examples: 237 graded values are within their limits, 42 miss, 4 are pending. Of the 237, 7 compare with calculations instead of measurements. The model and its limits are fixed before the run, without looking at the measured values; misses stay in the results, and a case says so when a value was already known.
+
+**Does not work yet**
+
+- 3D driven electromagnetic waves (ports, open boundaries); 3D is limited to closed-cavity resonances.
+- Semiconductor carrier transport, moisture diffusion and swelling, eddy currents, resonances of open structures.
+- Flow in the finite-element engine (only the real-time panel), contact, plasticity, buckling.
+
+**Next:** fixes for known engine gaps; then moisture, semiconductors, eddy currents, open resonances, and extensions to solids and heat. After that, 3D driven electromagnetics.
+
+**Where things are**
+
+- Plans, decisions and progress: [`DevLog/`](DevLog/); start with the [plan](DevLog/DevLog-001-plan-poc-and-eval.md) and the [roadmap](DevLog/DevLog-037-roadmap-chunks.md).
+- Interfaces between packages, with changelog: [contracts](DevLog/contracts/CONTRACTS-v0.md).
+- Add a measured example: [write the case](eval/README.md#writing-a-case), then [add the model to the library](DevLog/lanes/2026-12-26-measured-dashboard.md#adding-a-model).
+- Material tables: [format](materials/observations/FORMAT.md) and [source licences](materials/observations/LICENSES.md).
+- Rules for contributors and AI agents: [`CLAUDE.md`](CLAUDE.md).
 
 ## Run
 
@@ -32,3 +64,5 @@ cd apps/web && pnpm dev --port <free port>
 ## License
 
 GPL-3.0-or-later (`LICENSE`). Some algorithms are adapted from Apache-2.0 sources, and the WASM meshers carry their own licences; see the `NOTICE` and `THIRD_PARTY_NOTICES.md` files in each package.
+
+Our own compilation and table format in `materials/` (collected tables and simulation values) is released under CC0 1.0 (`materials/LICENSE`). This does not cover the code or the rights of others: the terms of each original source are listed in `materials/observations/LICENSES.md` and still apply, including attribution where the source asks for it.

@@ -4,7 +4,8 @@
 //   node packages/eval/scripts/measured-record.ts --all                       every eval/cases/b/MEAS-*.yaml, one after the other
 //   node packages/eval/scripts/measured-record.ts --from run.json             use a saved `cli.ts --case <ID> --json` output
 // Text comes from the case file: label = quantity, note = note, and the top-level block
-//   x-measured: {simple_formula: ..., known_issue: ..., unc: {<target id>: <half width in the target unit>}}
+//   x-measured: {simple_formula: ..., known_issue: ..., unc: {<target id>: <half width in the target unit>}, later_findings: [{date, text}]}
+// later_findings (optional): what was learned after the measured values were known. It never changes a value or a verdict, and it is only written when present.
 // Intermediate targets (no reference value and not graded) are left out. A run with an error or a timeout writes nothing.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -18,11 +19,12 @@ type Num = number | null;
 interface SimRef { sim: string; params?: Record<string, number | string>; study?: string }
 interface Tol { rel?: number; abs?: number; rule?: { type: string; range?: [number, number]; sign?: number } }
 interface Ref { id?: string; metric_id?: string; quantity: string; value?: unknown; unit: string; tolerance: Tol; gate?: boolean; form: string; note?: string; spec?: unknown; extract?: { kind: string; targets?: Record<string, string> } }
-export interface MeasuredCase { id: string; title: string; source?: { citation: string; doi?: string | null }; spec: unknown; references: Ref[]; 'x-measured'?: { simple_formula?: string | null; known_issue?: string | null; unc?: Record<string, number> } }
+export interface MeasuredCase { id: string; title: string; source?: { citation: string; doi?: string | null }; spec: unknown; references: Ref[]; 'x-measured'?: { simple_formula?: string | null; known_issue?: string | null; unc?: Record<string, number>; later_findings?: LaterFinding[] } }
+export interface LaterFinding { date: string; text: string }
 interface RunTarget { target: string; status: string; value?: unknown; reason?: string }
 export interface CliRun { meta: { started_at: string; harness: string }; results: Array<{ case: string; status: string; reason?: string; targets: RunTarget[] }> }
 export interface MeasuredTarget { id: string; label: string; sim: string | null; params: Record<string, number | string>; study: string | null; unit: string; measured: Num; measured_unc: Num; reference: 'measured' | 'simulated_by_authors' | 'computed'; simulated: Num; error_rel: Num; limit: string; gated: boolean; status: 'pass' | 'fail' | 'info' | 'pending'; note: string | null }
-export interface MeasuredRecord { schema: 'amp-measured/0'; case: string; sims: string[]; title: string; citation: string; doi: string | null; run: { date: string; command: string; harness: string }; targets: MeasuredTarget[]; simple_formula: string | null; known_issue: string | null }
+export interface MeasuredRecord { schema: 'amp-measured/0'; case: string; sims: string[]; title: string; citation: string; doi: string | null; run: { date: string; command: string; harness: string }; targets: MeasuredTarget[]; simple_formula: string | null; known_issue: string | null; later_findings?: LaterFinding[] }
 
 const tid = (r: Ref): string => r.id ?? r.metric_id ?? r.quantity;
 const num = (v: unknown): Num => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -74,6 +76,7 @@ export function buildRecord(c: MeasuredCase, run: CliRun): MeasuredRecord {
   if (['error', 'timeout'].includes(res.status) || bad.length) throw new Error(`${c.id}: run ended with ${bad.map((t) => `${t.target}=${t.status}`).join(' ') || res.status}${res.reason ? ` (${res.reason})` : ''}`);
   if (!c.source?.citation) throw new Error(`${c.id}: source.citation missing`);
   const x = c['x-measured'] ?? {};
+  for (const l of x.later_findings ?? []) if (!/^\d{4}-\d{2}-\d{2}$/.test(l?.date) || typeof l.text !== 'string' || !l.text.trim()) throw new Error(`${c.id}: x-measured.later_findings needs an ISO date and a text`);
   const sims = new Set<string>();
   const targets: MeasuredTarget[] = [];
   const ids = new Set(c.references.map(tid));
@@ -98,6 +101,7 @@ export function buildRecord(c: MeasuredCase, run: CliRun): MeasuredRecord {
     schema: 'amp-measured/0', case: c.id, sims: [...sims].sort(), title: c.title, citation: c.source.citation, doi: c.source.doi ?? null,
     run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}`, harness: run.meta.harness },
     targets, simple_formula: x.simple_formula ?? null, known_issue: x.known_issue ?? null,
+    ...(x.later_findings?.length ? { later_findings: x.later_findings.map(({ date, text }) => ({ date, text })) } : {}),
   };
 }
 

@@ -1,0 +1,70 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-022",
+  "sims": [
+    "microactuator-legs-in-gas"
+  ],
+  "title": "Heated legs of a thermal microactuator in gas: measured heat, peak temperature and its position",
+  "citation": "L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009), doi 10.2172/976937",
+  "doi": "10.2172/976937",
+  "run": {
+    "date": "2026-12-26T15:28:08-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-022",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "heat_ratio",
+      "label": "Heat at 630 Torr over heat at 0.05 Torr, same mean leg temperature",
+      "sim": "microactuator-legs-in-gas",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 5.97,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 6.641098146983951,
+      "error_rel": 0.11241174991355964,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Ratio of two measured heats. Air stands in for nitrogen. Changes by 1.0 % in the last mesh refinement. The simple formula misses (-55.53 %)."
+    },
+    {
+      "id": "peak",
+      "label": "Peak temperature of the leg at 630 Torr",
+      "sim": "microactuator-legs-in-gas",
+      "params": {},
+      "study": null,
+      "unit": "degC",
+      "measured": 231,
+      "measured_unc": 11,
+      "reference": "measured",
+      "simulated": 227.49175028488634,
+      "error_rel": -0.015187228203955254,
+      "limit": "20 degC",
+      "gated": true,
+      "status": "pass",
+      "note": "Air stands in for nitrogen. The simple formula misses (+9.03 %)."
+    },
+    {
+      "id": "position",
+      "label": "Distance from the anchor to the peak at 630 Torr",
+      "sim": "microactuator-legs-in-gas",
+      "params": {},
+      "study": "with_gas",
+      "unit": "um",
+      "measured": 210,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 197.834098519607,
+      "error_rel": -0.05793286419234757,
+      "limit": "25 um",
+      "gated": true,
+      "status": "pass",
+      "note": "Air stands in for nitrogen. Not fully converged: moves by 2 % (4 um) in the last mesh refinement. The simple formula puts the peak at the shuttle (300 um) and misses."
+    }
+  ],
+  "simple_formula": "A fin that loses heat only straight down through the gas misses all three values: 2.65 against 5.97, 252 against 231 C, 300 against 210 um.",
+  "known_issue": "The library has no conductivity for nitrogen, so air stands in for it; the gas conductivity is the input that matters most. The heat ratio and the peak position are not fully converged: they still change by 1.0 and 2 % in the last mesh refinement, small against their limits."
+}

@@ -14,7 +14,7 @@ const { buildAtlas, shortCitation, statusOf, unitFactor } = await import('../src
 const { leaks, modelsByMaterial, privateIndex, readPublic, loadFrom } = await import('../src/lib/atlas/disk.server.ts');
 const { LISTED_ENTRIES } = await import('../src/lib/library/catalog.ts');
 const { facetCounts, facetsOf, fromQuery, matches, noFacets, sorted, toQuery } = await import('../src/lib/atlas/filter.ts');
-const { CSV_COLUMNS, toCsv, toYaml } = await import('../src/lib/atlas/export.ts');
+const { CSV_COLUMNS, LICENCE, toCsv, toYaml } = await import('../src/lib/atlas/export.ts');
 const { licenceUrl, parseLicences } = await import('../src/lib/atlas/licences.ts');
 const { axesFor, details, drawn, valueText, wantsLog } = await import('../src/lib/atlas/view.ts');
 const { labelOfValue, NO_RECORDS, parseRecords } = await import('../src/lib/atlas/records.ts');
@@ -130,6 +130,21 @@ test('downloads: one CSV line per number, stored units, YAML that parses, source
 	const y = parseYaml(toYaml(d)).data as { values: Array<{ curve?: { xs: number[] }; value?: number }>; sources: object; not_published_here: object[] };
 	assert.deepEqual(y.values.map((v) => v.value ?? v.curve!.xs), [1.5, 0.02, [300, 400]]);
 	assert.deepEqual([Object.keys(y.sources).length, y.not_published_here.length], [1, 1]);
+});
+
+test('CC0 covers our compilation only: said in both downloads, the sources page text and the legal text; no source under other terms is marked CC0', () => {
+	assert.match(LICENCE, /CC0 1\.0 .*does not cover the rights of the original sources/);
+	const head = toCsv(d).split('\n').slice(0, 4);
+	assert.ok(head.includes(`# ${LICENCE}`));
+	assert.equal((parseYaml(toYaml(d)).data as { licence: string }).licence, LICENCE);
+	assert.match(readFileSync(join(repo, 'materials/LICENSE'), 'utf8'), /^Creative Commons Legal Code\s+CC0 1\.0 Universal/);
+	const md = readFileSync(join(repo, 'materials/observations/LICENSES.md'), 'utf8'), l = parseLicences(md, () => undefined);
+	assert.ok(l.intro.some((p) => /released under CC0 1\.0/.test(p) && /terms of each source .* still apply/.test(p)));
+	// a source is CC0 only for numbers taken from the refractiveindex.info database
+	const own = (t: string) => /CC0/.test(t) && (/\bCC BY\b|all rights reserved/i.test(t) || !/refractiveindex\.info|database/.test(t));
+	const stated = [...readPublic(repo).tables].filter(([f]) => f.endsWith('.sources.csv')).flatMap(([f, t]) => { const p = parseCsv(t), i = p.header.indexOf('licence'); assert.ok(i >= 0, f); return p.rows.map((r) => r.cells[i]!); });
+	assert.deepEqual([...stated, ...l.sections.flatMap((s) => s.rows.map((r) => r.licence)), ...loadFrom(repo).materials.flatMap((m) => Object.values(m.data.sources).map((s) => s.licence))].filter((t) => own(t ?? '')), []);
+	assert.deepEqual(l.sections.filter((s) => /CC BY|government|Other/.test(s.title)).flatMap((s) => s.rows.filter((r) => /CC0/.test(r.licence)).map((r) => r.source)), []);
 });
 
 test('attribution file is read; remarks lose file and row names', () => {

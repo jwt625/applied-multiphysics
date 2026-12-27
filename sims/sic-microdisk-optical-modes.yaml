@@ -1,0 +1,71 @@
+# Undercut 4H silicon carbide disk on an oxide pedestal: optical resonances that run around the rim, axisymmetric (r, z). Inputs from
+# Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, "Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding
+# 10^13 Hz", CLEO 2026, doi 10.1364/cleo_si.2026.sm4b.2, read as arXiv 2505.07206v1: disk radius 4.5 um and thickness 600 nm (p.3),
+# pedestal 2 um high, undercut 3.4 um (Fig. 1 caption). Same section and mesh as the model sic-microdisk-breathing.
+# Three neighbouring azimuthal orders, 36 to 38: the radially polarised fundamental family between 1520 and 1600 nm.
+# The solver takes one refractive index for all orders. The index of the disk falls with wavelength, so a spacing read from one run is too
+# large; for the measured spacing each order is solved with the index at its own wavelength (2.56341 for order 36, 2.56512 for order 38).
+# Assumed: vertical side wall, silicon below the pedestal replaced by a wall for the light, one refractive index for all field
+# directions (across the crystal axis), no loss.
+schema: amp-spec/0
+id: sic-microdisk-optical-modes
+title: Silicon carbide microdisk, optical resonances
+description: Undercut silicon carbide disk on an oxide pedestal; optical resonances of three neighbouring azimuthal orders near 1550 nm.
+params:
+  R: {value: 4.5, unit: um, description: disk radius}
+  h: {value: 600, unit: nm, description: disk thickness}
+  hp: {value: 2, unit: um, description: oxide pedestal height}
+  u_cut: {value: 3.4, unit: um, description: undercut width}
+  n_disk: {value: 2.56427, description: 'refractive index of the disk (value at 1553 nm, order 37)'}
+  n_ox: {value: 1.444, description: refractive index of the oxide near 1550 nm}
+  gap_r: {value: 2.5, unit: um, description: air beside the disk up to the wall}
+  gap_z: {value: 2, unit: um, description: air above the disk up to the wall}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: disk, type: polygon, settings: {points: [[0 um, 0 um], [R, 0 um], [R, h], [0 um, h]]}}
+    - {id: ped, type: rect, settings: {size: [R - u_cut, hp], center: [(R - u_cut)/2, -hp/2]}}
+    - {id: box, type: rect, settings: {size: [R + gap_r, hp + h + gap_z], center: [(R + gap_r)/2, (h + gap_z - hp)/2]}}
+    - {id: air, type: difference, settings: {base: box, tools: [disk, ped], keepTools: true}}
+materials:
+  - {id: SiC, override: {eps_r: n_disk^2, mu_r: 1}, select: ['dom:disk']}
+  - {id: Ox, override: {eps_r: n_ox^2, mu_r: 1}, select: ['dom:ped']}
+  - {id: Air, override: {eps_r: 1, mu_r: 1}, select: ['dom:air']}
+physics:
+  - id: opt
+    type: emw-axisym
+    select: ['dom:disk', 'dom:ped', 'dom:air']
+    settings: {azimuthal: [36, 37, 38], order: 2}
+    bcs: [{id: wall, type: pec, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}]
+mesh: {size: {hmax: 0.4 um, grading: 0.3}, refine: [{select: ['dom:disk', 'dom:ped'], h: h/3}]}
+studies:
+  - {id: light, type: eigen, physics: [opt], settings: {nModes: 4, shift: 193 THz}}
+results:
+  datasets:
+    - {id: sol_l, type: solution, data: light}
+  evaluations:
+    - id: ev_l
+      data: sol_l
+      steps: first
+      items:
+        - {id: f_36, type: global, expr: opt.f_0, unit: THz, label: 'azimuthal order 36'}
+        - {id: f_37, type: global, expr: opt.f_1, unit: THz, label: 'azimuthal order 37'}
+        - {id: f_38, type: global, expr: opt.f_3, unit: THz, label: 'azimuthal order 38'}
+  tables:
+    - {id: tbl_l, from: ev_l}
+  plots:
+    - id: e_mode
+      type: plot2d
+      data: sol_l
+      steps: 1
+      items: [{id: er_surf, type: surface, expr: opt.E_rphiz.r, unit: V/m}]
+provenance:
+  values:
+    params.R: {basis: paper_model_input, source: 'Liu 2026, p.4 (4.5 um)', date: '2026-12-26'}
+    params.h: {basis: paper_model_input, source: 'Liu 2026, p.3: 700 nm film less about 100 nm lost in etching', date: '2026-12-26'}
+    params.hp: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption', date: '2026-12-26'}
+    params.u_cut: {basis: paper_model_input, source: 'Liu 2026, Fig. 1 caption (approximate)', date: '2026-12-26'}
+    params.n_disk: {basis: reference_correlation, source: 'materials/sic-4h.yaml, index across the crystal axis at 1553 nm', date: '2026-12-26'}
+    params.n_ox: {basis: reference_correlation, source: 'materials/sio2-thermal-oxide.yaml index near 1.55 um', date: '2026-12-26', note: the light does not reach the pedestal}
+# eval: [MEAS-029]

@@ -18,6 +18,32 @@
    "solveMs": 431,
    "resultView": "1D plot p_axis (spec)"
   },
+  "al-si-plasmonic-slot": {
+   "hash": "761894c785ad317d429cf18516e9e6796d28323d5011dee85d2f1107bc82a510",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "al-si-plasmonic-slot-geom.webp",
+    "mesh": "al-si-plasmonic-slot-mesh.webp",
+    "result": "al-si-plasmonic-slot-result.webp"
+   },
+   "status": "solved",
+   "cells": 5410,
+   "solveMs": 2729,
+   "resultView": "default result view of the workbench"
+  },
+  "aln-on-soi-surface-waves": {
+   "hash": "b90082e2f5a128ba3743a53febeef9756168abb9b386c134481c8ec4c61174ce",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "aln-on-soi-surface-waves-geom.webp",
+    "mesh": "aln-on-soi-surface-waves-mesh.webp",
+    "result": "aln-on-soi-surface-waves-result.webp"
+   },
+   "status": "solved",
+   "cells": 526,
+   "solveMs": 228,
+   "resultView": "default result view of the workbench"
+  },
   "aln-stack-overtones": {
    "hash": "0a27a4656a02a2b4005cc32606f038d567d7ac9c4d7aab9ca0441dfe098c4888",
    "date": "2026-12-26",
@@ -147,6 +173,32 @@
    "cells": 2179,
    "solveMs": 136,
    "resultView": "default result view of the workbench"
+  },
+  "chip-heater-maps-full-face-cooling": {
+   "hash": "5ca957ff305cc6a75a87836bf3efe3846813d50e2404a9ff65100c6b1aa2a06c",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "chip-heater-maps-full-face-cooling-geom.webp",
+    "mesh": "chip-heater-maps-full-face-cooling-mesh.webp",
+    "result": "chip-heater-maps-full-face-cooling-result.webp"
+   },
+   "status": "solved",
+   "cells": 11625,
+   "solveMs": 731,
+   "resultView": "plot rise_map1 (first 3D plot group)"
+  },
+  "chip-hot-spots-jet-cooled": {
+   "hash": "478ee534c948c35be50cd944cb84e85c5054654954b9eaf21d9972610eb8d33e",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "chip-hot-spots-jet-cooled-geom.webp",
+    "mesh": "chip-hot-spots-jet-cooled-mesh.webp",
+    "result": "chip-hot-spots-jet-cooled-result.webp"
+   },
+   "status": "solved",
+   "cells": 8469,
+   "solveMs": 555,
+   "resultView": "plot rise_map (first 3D plot group)"
   },
   "chip-warpage-2d": {
    "hash": "69afcd5aa5312dd7d8542c0073cbf8989a1cc5feb44116ab4f9c9ea2c7c47cda",
@@ -291,6 +343,19 @@
    "solveMs": 458,
    "resultView": "plot warp_3d (last physics of the coupling chain: solid)"
   },
+  "dielectric-disk-cavity": {
+   "hash": "11df93e789eead2373d724a068995da1fa2200807b4871348e25ac2034a294da",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "dielectric-disk-cavity-geom.webp",
+    "mesh": "dielectric-disk-cavity-mesh.webp",
+    "result": "dielectric-disk-cavity-result.webp"
+   },
+   "status": "solved",
+   "cells": 978,
+   "solveMs": 356,
+   "resultView": "default result view of the workbench"
+  },
   "doped-si-heater-rib": {
    "hash": "0739ec0ec8045d923e3947b25bfb3d717871374a327f37c456907e43266a259e",
    "date": "2026-12-26",
@@ -316,6 +381,19 @@
    "cells": 5530,
    "solveMs": 198,
    "resultView": "1D plot of w.Ez_re over a capture-only cut line along the long axis (mid-height)"
+  },
+  "folded-channel-acoustic-cell": {
+   "hash": "3e6e732e2344e63fe27117fff7b914afd5dbf3100f7f5c69e8649c64534852e9",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "folded-channel-acoustic-cell-geom.webp",
+    "mesh": "folded-channel-acoustic-cell-mesh.webp",
+    "result": "folded-channel-acoustic-cell-result.webp"
+   },
+   "status": "solved",
+   "cells": 5834,
+   "solveMs": 234,
+   "resultView": "default result view of the workbench"
   },
   "gaas-microdisk-om": {
    "hash": "a79c72da9cb1c248d8b312d33c6e42e6bf0602c91e838cac767b079e685ee8bd",
@@ -538,6 +616,19 @@
    "solveMs": 273,
    "resultView": "default plot"
   },
+  "laser-coupon-on-substrate": {
+   "hash": "06b9cec05640a1956cb1c6392da8090e478b6466f1a914c0bd6e3742c75813d7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "laser-coupon-on-substrate-geom.webp",
+    "mesh": "laser-coupon-on-substrate-mesh.webp",
+    "result": "laser-coupon-on-substrate-result.webp"
+   },
+   "status": "solved",
+   "cells": 5121,
+   "solveMs": 214,
+   "resultView": "default result view of the workbench"
+  },
   "leaky-si-wire": {
    "hash": "1e64bb4f7f0550831a98393e8cc065247a11eec3a7a899237cdd2cf941cc4ae9",
    "date": "2026-11-18",
@@ -590,6 +681,19 @@
    "solveMs": 3614,
    "resultView": "default result view of the workbench"
   },
+  "ln-strip-backward-phase-matching": {
+   "hash": "521e71d4a4ee1fb2f782e5a875d43525f44bea3d461b9d17e29c09f1515f5600",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "ln-strip-backward-phase-matching-geom.webp",
+    "mesh": "ln-strip-backward-phase-matching-mesh.webp",
+    "result": "ln-strip-backward-phase-matching-result.webp"
+   },
+   "status": "solved",
+   "cells": 1714,
+   "solveMs": 302,
+   "resultView": "default result view of the workbench"
+  },
   "lvdt-voice-coil": {
    "hash": "b5e31897970c3d1e89024eb32dd26d9d16ef708fe12bf3d8b9302cc645a58853",
    "date": "2026-12-26",
@@ -628,6 +732,19 @@
    "cells": 317,
    "solveMs": 102,
    "resultView": "default result view of the workbench"
+  },
+  "microactuator-legs-in-gas": {
+   "hash": "dc562321b72dd8487b7a2f6a7a6f1e467430997fb89588e2ee13fbbb84b33850",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "microactuator-legs-in-gas-geom.webp",
+    "mesh": "microactuator-legs-in-gas-mesh.webp",
+    "result": "microactuator-legs-in-gas-result.webp"
+   },
+   "status": "solved",
+   "cells": 16926,
+   "solveMs": 1448,
+   "resultView": "1D plot T_leg (spec)"
   },
   "microstrip-rdl": {
    "hash": "2f72ea114b77ed498c192b4acf4cb4648cc2c59c249d60a8d1176fde3b4b6501",
@@ -746,6 +863,19 @@
    "solveMs": 116,
    "resultView": "default plot"
   },
+  "octagon-spiral-rings": {
+   "hash": "550b0458c69a861f34fc6f9f4d47bf104032521108198d32a51452caabd7629c",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "octagon-spiral-rings-geom.webp",
+    "mesh": "octagon-spiral-rings-mesh.webp",
+    "result": "octagon-spiral-rings-result.webp"
+   },
+   "status": "solved",
+   "cells": 6958,
+   "solveMs": 266,
+   "resultView": "default result view of the workbench"
+  },
   "pec-post-scattering": {
    "hash": "f77dcc933d27ded0fd7b4892a94532c12dd8c3fa250d3d6251ace68adedabd08",
    "date": "2026-11-18",
@@ -851,7 +981,7 @@
    "resultView": "plot u_short (first 3D plot group)"
   },
   "pzt5a-disc-resonances": {
-   "hash": "9b1d2f69ca8e9d123e475b1ce66ed84cd105a552f08143287efb6fcbb457982f",
+   "hash": "e2d86571b0609d08639567a5d493529f13f68564e24e3d84de3487cbea05612b",
    "date": "2026-12-26",
    "files": {
     "geom": "pzt5a-disc-resonances-geom.webp",
@@ -860,7 +990,7 @@
    },
    "status": "solved",
    "cells": 9546,
-   "solveMs": 6597,
+   "solveMs": 6809,
    "resultView": "plot shape (first 3D plot group)"
   },
   "pzt5a-rod-resonances": {
@@ -888,6 +1018,19 @@
    "cells": 24108,
    "solveMs": 7913,
    "resultView": "default plot"
+  },
+  "rutile-cpw-quarter-wave": {
+   "hash": "a3ce52a26fd596179f688b667170140b0040330d350d6a2a0a05b19b6927f8c7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "rutile-cpw-quarter-wave-geom.webp",
+    "mesh": "rutile-cpw-quarter-wave-mesh.webp",
+    "result": "rutile-cpw-quarter-wave-result.webp"
+   },
+   "status": "solved",
+   "cells": 15042,
+   "solveMs": 308,
+   "resultView": "default result view of the workbench"
   },
   "sc-cpw-resonator-line": {
    "hash": "db3fa74517301fc427e95215bd81a4ee365c690949c66c8872c50943997ec7a8",
@@ -978,6 +1121,19 @@
    "status": "solved",
    "cells": 47037,
    "solveMs": 2953,
+   "resultView": "default result view of the workbench"
+  },
+  "si-ring-tight-bend": {
+   "hash": "000a07ac8692300c2ae54c7d7dd3396e0f735f098974306259350f4186583e61",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "si-ring-tight-bend-geom.webp",
+    "mesh": "si-ring-tight-bend-mesh.webp",
+    "result": "si-ring-tight-bend-result.webp"
+   },
+   "status": "solved",
+   "cells": 3194,
+   "solveMs": 2556,
    "resultView": "default result view of the workbench"
   },
   "si-slab-te0": {
@@ -1083,6 +1239,71 @@
    "cells": 802,
    "solveMs": 279,
    "resultView": "default result view of the workbench"
+  },
+  "sic-microdisk-breathing": {
+   "hash": "8d19eb57b2be9ae55712004bbc05b9dbccc0db33f490c6e4e80e94ab4d8b8247",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "sic-microdisk-breathing-geom.webp",
+    "mesh": "sic-microdisk-breathing-mesh.webp",
+    "result": "sic-microdisk-breathing-result.webp"
+   },
+   "status": "solved",
+   "cells": 1640,
+   "solveMs": 171,
+   "resultView": "default result view of the workbench"
+  },
+  "sic-microdisk-optical-modes": {
+   "hash": "ff86265a89653f24c2a3e594d9986f38b443738e55a996e8083adf439df92933",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "sic-microdisk-optical-modes-geom.webp",
+    "mesh": "sic-microdisk-optical-modes-mesh.webp",
+    "result": "sic-microdisk-optical-modes-result.webp"
+   },
+   "status": "solved",
+   "cells": 1726,
+   "solveMs": 1151,
+   "resultView": "default result view of the workbench"
+  },
+  "silicon-slotline": {
+   "hash": "4acacc648d3025e519994d7cdad610e7440ceadff01390c0f903cc53e51dc5f8",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "silicon-slotline-geom.webp",
+    "mesh": "silicon-slotline-mesh.webp",
+    "result": "silicon-slotline-result.webp"
+   },
+   "status": "solved",
+   "cells": 9878,
+   "solveMs": 2351,
+   "resultView": "1D plot eps_curve (spec)"
+  },
+  "silicone-layer-well-shrinkage": {
+   "hash": "a2b8e5ef8147df00e4c963f42df731dfe6d2f7cc5f4a8970df217cae23b80db1",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "silicone-layer-well-shrinkage-geom.webp",
+    "mesh": "silicone-layer-well-shrinkage-mesh.webp",
+    "result": "silicone-layer-well-shrinkage-result.webp"
+   },
+   "status": "solved",
+   "cells": 4261,
+   "solveMs": 404,
+   "resultView": "1D plot surface_line (spec)"
+  },
+  "silicone-well-shrinkage": {
+   "hash": "c8885b4dda374805a149113d0f491fcda8abaabeff2ec2ffdc89c7fbd7783612",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "silicone-well-shrinkage-geom.webp",
+    "mesh": "silicone-well-shrinkage-mesh.webp",
+    "result": "silicone-well-shrinkage-result.webp"
+   },
+   "status": "solved",
+   "cells": 1707,
+   "solveMs": 265,
+   "resultView": "1D plot surface_line (spec)"
   },
   "sin-ring-thermal-noise": {
    "hash": "13b53ba13cfa09dc466deb949b467fdf9a86f233fd448ae489c2e06740c315e6",

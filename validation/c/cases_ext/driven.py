@@ -266,10 +266,10 @@ def wo72() -> dict[str, Any]:
         sp = {"sim": sim, "params": {"lam": float(lam)}, "study": "s"}
         refs += two_level("WO-72", f"S11_abs.{tag}", f"|S11| fundamental mode, lambda0 {lam} um", "1", 2e-3, 5e-4, EME,
                           "method and derivation in the script header; reference |S11| changes by at most 3.1e-5 between dy 0.01 and 0.005 um (three wavelengths)",
-                          spec=sp, kind="abs", scalar="S11_abs", note=WO72_NOTE)
+                          spec=sp, kind="abs", scalar="S11_abs", note=WO72_NOTE, form="solver_ref")
         refs += two_level("WO-72", f"S21_abs.{tag}", f"|S21| fundamental mode (upper output), lambda0 {lam} um", "1", 2e-3, 5e-4, EME,
                           "method and derivation in the script header; reference |S21| changes by at most 1.0e-5 between dy 0.01 and 0.005 um (three wavelengths)",
-                          spec=sp, kind="abs", scalar="S21_abs", note=WO72_NOTE)
+                          spec=sp, kind="abs", scalar="S21_abs", note=WO72_NOTE, form="solver_ref")
     sp = {"sim": sim, "params": {"lam": 1.55}, "study": "s"}
     recip = {"kind": "expr", "expr": "sqrt((a - b)^2 + (c - d)^2)", "terms": {"a": _scal("S21_re"), "b": _scal("S12_re"), "c": _scal("S21_im"), "d": _scal("S12_im")}}
     energy = {"kind": "expr", "expr": " + ".join(f"t{k}^2" for k in range(len(MMI_PROP))) + " - 1",

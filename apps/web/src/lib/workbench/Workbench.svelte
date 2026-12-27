@@ -57,8 +57,8 @@
 	// Library: the shared listing rule of library/catalog.ts (hidden acoustics analogs of EM problems; still openable by ?sim=)
 	const LIB_IDS = listedIds(SIM_IDS);
 
-	let { simId, share = '', measured = {} }: { simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
-	const LIB_ENTRIES = $derived(withMeasured(LISTED_ENTRIES, measured));
+	let { simId, share = '', measured = {}, studies: studyTypes = {} }: { /** study types per model (prerendered) */ studies?: Record<string, string[]>; simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
+	const LIB_ENTRIES = $derived(withMeasured(LISTED_ENTRIES, measured).map((e) => ({ ...e, studies: studyTypes[e.id] })));
 	/** result records of the open model when it is checked against measured data; undefined = it is not */
 	let records = $state.raw<Loaded[] | null | undefined>(undefined);
 

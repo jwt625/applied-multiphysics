@@ -46,10 +46,11 @@ export function firstPlotForStudy(data: unknown, solved: string | null | undefin
 	return plots.find((p) => p.studies.includes(String(me?.id))) ?? plots.find((p) => p.studies.includes(String(inner))) ?? null;
 }
 
-/** Study to solve first in a model checked against measured data: the one its first plot reads; null = the first study. */
+/** Study to solve first in a model checked against measured data: the one its first plot reads; null when there
+ *  is only one (Compute would otherwise take a parametric study, which can mean many solves). */
 export function openingStudy(data: unknown): string | null {
-	const st = plotStudies(data)[0]?.studies[0], first = arr(isObj(data) ? data.studies : undefined)[0]?.id;
-	return st && st !== first ? st : null;
+	const st = plotStudies(data)[0]?.studies[0], all = arr(isObj(data) ? data.studies : undefined);
+	return st && all.length > 1 ? st : null;
 }
 
 /** Enabled plot groups with the studies they read (a table plot reads the study of its evaluation). */

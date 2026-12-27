@@ -1,0 +1,61 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-027",
+  "sims": [
+    "octagon-spiral-rings"
+  ],
+  "title": "Four-turn octagonal spiral inductors on silicon: measured low-frequency inductance",
+  "citation": "Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024), doi 10.70675/dd496556za397z40f3z9866zcb5b7da001dd",
+  "doi": "10.70675/dd496556za397z40f3z9866zcb5b7da001dd",
+  "run": {
+    "date": "2026-12-26T15:29:26-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-027",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "L_LA",
+      "label": "Inductance, coil with 163 um inner diameter",
+      "sim": "octagon-spiral-rings",
+      "params": {
+        "w": 8.5,
+        "s": 8.5,
+        "di": 163
+      },
+      "study": "std1",
+      "unit": "nH",
+      "measured": 4.85,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 4.955884845924611,
+      "error_rel": 0.021831926994765317,
+      "limit": "10 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+6.47 %)."
+    },
+    {
+      "id": "L_LB",
+      "label": "Inductance, coil with 63 um inner diameter",
+      "sim": "octagon-spiral-rings",
+      "params": {
+        "w": 12,
+        "s": 12,
+        "di": 63
+      },
+      "study": "std1",
+      "unit": "nH",
+      "measured": 1.94,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": 2.2605680859990356,
+      "error_rel": 0.16524128144280187,
+      "limit": "15 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Known miss, not re-tuned: 16.5 % too high. An independent calculation with a textbook formula for thin rings gives the same inductance as the simulation. The simple formula passes too (+13.19 %)."
+    }
+  ],
+  "simple_formula": "The modified Wheeler formula passes both coils (+6.5 and +13.2 %).",
+  "known_issue": "One of two misses: the coil with the small opening is 16.5 % too high (limit 15 %). An independent calculation agrees with the simulation, so the difference lies in the inputs or in replacing the spiral by rings. Cause open."
+}

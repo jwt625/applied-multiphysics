@@ -5,6 +5,8 @@ import { licenceUrl } from './licences.ts';
 import type { Cond, MaterialData, Row, Source } from './types.ts';
 
 const ABOUT = 'Collected for applied-multiphysics (https://github.com/jwt625/applied-multiphysics). Numbers and citations only; cite the original source of each value.';
+/** our own part only; the terms of the sources follow with each source */
+export const LICENCE = 'Licence of this compilation and its table format: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). It does not cover the rights of the original sources: their terms are listed with each source below and still apply, including attribution where a source asks for it.';
 const CHANGES = 'Changes to the sources: numbers were extracted from text, tables, figures or data files, and converted to common units where the source uses others.';
 /** `nr` counts the values of the material; the points of a curve share it, and only the first one carries the long texts. */
 export const CSV_COLUMNS = ['nr', 'property', 'component', 'role', 'form', 'process', 'thickness_um', 'value', 'value_high', 'unit', 'T_K', 'T_K_high', 'wavelength_um', 'wavelength_um_high', 'frequency_Hz', 'frequency_Hz_high', 'other_axis', 'other_x', 'status', 'basis', 'uncertainty', 'uncertainty_unit', 'conditions', 'method', 'source', 'locator', 'note'] as const;
@@ -24,7 +26,7 @@ const sourceText = (s: Source) => line1([s.citation, s.url ?? '', `licence: ${[s
 
 export function toCsv(d: MaterialData, prop?: string): string {
 	const { rows, sources } = pick(d, prop);
-	const out = [`# ${d.name}`, `# ${ABOUT}`, `# ${CHANGES}`, '# nr: number of the value. A curve has one line per point with the same nr; process, conditions, method, locator and note stand on its first line.', ...sources.map(([k, s]) => `# source ${k}: ${sourceText(s)}`), ...(prop ? [] : d.pointers.map((p) => `# values not published here (${p.note}): ${sourceText(d.sources[p.source]!)}`)), CSV_COLUMNS.join(',')];
+	const out = [`# ${d.name}`, `# ${ABOUT}`, `# ${LICENCE}`, `# ${CHANGES}`, '# nr: number of the value. A curve has one line per point with the same nr; process, conditions, method, locator and note stand on its first line.', ...sources.map(([k, s]) => `# source ${k}: ${sourceText(s)}`), ...(prop ? [] : d.pointers.map((p) => `# values not published here (${p.note}): ${sourceText(d.sources[p.source]!)}`)), CSV_COLUMNS.join(',')];
 	const nr = nrOf(d);
 	for (const r of rows) {
 		const u = r.unc, unc: [string | number, string] = u?.abs !== undefined ? [u.abs, r.unit] : u?.rel !== undefined ? [Number((u.rel * 100).toPrecision(12)), '%'] : u?.range ? [`${u.range[0]}..${u.range[1]}`, r.unit] : ['', ''];
@@ -51,7 +53,7 @@ export function toYaml(d: MaterialData, prop?: string): string {
 	const axis = { T: 'T_K', wavelength: 'wavelength_um', frequency: 'frequency_Hz', thickness: 'thickness_um' } as const;
 	const nr = nrOf(d);
 	const doc: Y = {
-		material: d.name, about: ABOUT, changes: CHANGES,
+		material: d.name, about: ABOUT, licence: LICENCE, changes: CHANGES,
 		sources: Object.fromEntries(sources.map(([k, s]): [string, Y] => [k, { citation: line1(s.citation), url: s.url, licence: s.licence || 'not stated', licence_url: licenceUrl(s.licence), access: s.access }])),
 		not_published_here: prop || !d.pointers.length ? undefined : d.pointers.map((p): Y => ({ values: p.note, citation: line1(d.sources[p.source]!.citation), url: d.sources[p.source]!.url })),
 		values: rows.map((r): Y => ({

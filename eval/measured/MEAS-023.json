@@ -1,0 +1,226 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-023",
+  "sims": [
+    "silicon-slotline"
+  ],
+  "title": "Slot line on high-resistivity silicon: measured effective permittivity from 4.6 to 38.5 GHz",
+  "citation": "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058 (1993)",
+  "doi": null,
+  "run": {
+    "date": "2026-12-26T15:28:30-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-023",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "eps_m_4p6",
+      "label": "Effective permittivity, 4.6 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 4.6
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 4.07,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 3.855624487697766,
+      "error_rel": -0.05267211604477503,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-8.83 %)."
+    },
+    {
+      "id": "eps_m_9p0",
+      "label": "Effective permittivity, 9.0 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 9
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 4.55,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 4.267971646836386,
+      "error_rel": -0.0619842534425524,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-7.51 %)."
+    },
+    {
+      "id": "eps_m_19p6",
+      "label": "Effective permittivity, 19.6 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 19.6
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 4.86,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 4.902820964673072,
+      "error_rel": 0.008810898080879,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+1.27 %)."
+    },
+    {
+      "id": "eps_m_30p8",
+      "label": "Effective permittivity, 30.8 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 30.8
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 5.34,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 5.382721275198604,
+      "error_rel": 0.008000238801236813,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+1.55 %)."
+    },
+    {
+      "id": "eps_m_38p5",
+      "label": "Effective permittivity, 38.5 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 38.5
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 6.09,
+      "measured_unc": 0.05,
+      "reference": "measured",
+      "simulated": 5.665152104936565,
+      "error_rel": -0.0697615591237167,
+      "limit": "8 %",
+      "gated": true,
+      "status": "pass",
+      "note": "With the real metal thickness of 2.5 um instead of a thin sheet it is 8.2 % low and misses. The simple formula passes too (-6.42 %)."
+    },
+    {
+      "id": "eps_a_5",
+      "label": "Effective permittivity, 5 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 5
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 3.75,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 3.9014169184655803,
+      "error_rel": 0.040377844924154735,
+      "limit": "3 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.47 %)."
+    },
+    {
+      "id": "eps_a_10",
+      "label": "Effective permittivity, 10 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 10
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 4.39,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 4.34280898744309,
+      "error_rel": -0.010749661174694747,
+      "limit": "3 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (-2.15 %)."
+    },
+    {
+      "id": "eps_a_20",
+      "label": "Effective permittivity, 20 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 20
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 4.9,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 4.922182694776036,
+      "error_rel": 0.004527080566537905,
+      "limit": "3 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.87 %)."
+    },
+    {
+      "id": "eps_a_30",
+      "label": "Effective permittivity, 30 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 30
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 5.38,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 5.351723482373487,
+      "error_rel": -0.005255858294890925,
+      "limit": "3 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+0.22 %)."
+    },
+    {
+      "id": "eps_a_40",
+      "label": "Effective permittivity, 40 GHz",
+      "sim": "silicon-slotline",
+      "params": {
+        "f": 40
+      },
+      "study": "mode",
+      "unit": "1",
+      "measured": 5.68,
+      "measured_unc": null,
+      "reference": "simulated_by_authors",
+      "simulated": 5.717544841235179,
+      "error_rel": 0.00661000725971459,
+      "limit": "3 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: comparison with a calculation by the authors. The simple formula passes too (+1.20 %)."
+    },
+    {
+      "id": "eps_mean",
+      "label": "Mean effective permittivity of the five measured frequencies",
+      "sim": "silicon-slotline",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 4.982,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 4.814858095868479,
+      "error_rel": -0.033549157794364036,
+      "limit": "4 %",
+      "gated": true,
+      "status": "pass",
+      "note": "With the real metal thickness of 2.5 um instead of a thin sheet it is 4.4 % low and misses. The simple formula passes too (-3.8 %)."
+    }
+  ],
+  "simple_formula": "A closed-form fit passes four of the five frequencies (it misses 4.6 GHz, -8.8 %) and the mean (-3.8 %), so the paper checks the inputs more than the simulation.",
+  "known_issue": "The passes are narrow and hold for a metal sheet of zero thickness. With the real 2.5 um metal the highest frequency is 8.2 % low (limit 8 %) and the mean 4.4 % low (limit 4 %): both miss. The measured points scatter by 5 to 8 %."
+}

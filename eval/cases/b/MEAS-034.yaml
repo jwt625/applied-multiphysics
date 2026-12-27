@@ -1,0 +1,195 @@
+# Silicon chip with heater patterns, cooled by water jets, one thesis, two shared models.
+# The graded values of the heater map are the blind result with a coefficient of 5.7e4 over the whole back face; the values ending in _later use the corrected coefficient, were solved after the comparison and are not graded.
+schema: amp-eval/0
+id: MEAS-034
+class: b
+title: "Chip cooled by water jets: measured temperature of hot spots and of a heater map"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 3D
+units: SI
+source:
+  citation: T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663
+  doi: 10.48550/arXiv.2310.11663
+  open_access: true
+  note: Temperatures from diodes in the chip, above the coolant inlet.
+geometry:
+  kind: analytic
+  spec: {chip_mm: [8, 8, 0.2], heater_cell_mm: 0.24, hot_spots: 16, note: "Table 2.5, p.46, p.138, Figs. 5.18a and 7.4b"}
+  symmetry: none used
+materials:
+  silicon:
+    k_W_mK: 149
+    source: p.51
+bcs: [{selection: heated cells, type: heat flux}, {selection: back face, type: convection, h_W_m2K: {hot_spots: 68000, map_blind: 57000, map_corrected: 42800}}, {selection: other faces, type: insulated}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/chip-heater-maps-full-face-cooling.yaml, study: steady1}
+references:
+  - id: spot1
+    metric_id: spot1
+    quantity: Hot spot at x = 1.2 mm, highest sensor
+    definition: highest sensor of the spot above the coolant inlet
+    value: 2.12
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 5.18c, accessed: 2026-12-26}
+    extract: {kind: expr, expr: T - Tin, terms: {T: {kind: reduce, field: T, op: max, points: [[0.00112, 0.0028, 0.0002], [0.00136, 0.0028, 0.0002], [0.00112, 0.00304, 0.0002], [0.00136, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    note: Not graded alone; the limit was set for the mean of the four spots.
+    spec: &a1 {sim: sims/chip-hot-spots-jet-cooled.yaml, study: steady}
+  - id: spot2
+    metric_id: spot2
+    quantity: Hot spot at x = 2.9 mm, highest sensor
+    definition: highest sensor of the spot above the coolant inlet
+    value: 2.2
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 5.18c, accessed: 2026-12-26}
+    extract: {kind: expr, expr: T - Tin, terms: {T: {kind: reduce, field: T, op: max, points: [[0.0028, 0.0028, 0.0002], [0.00304, 0.0028, 0.0002], [0.0028, 0.00304, 0.0002], [0.00304, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    note: Not graded alone; the limit was set for the mean of the four spots.
+    spec: *a1
+  - id: spot3
+    metric_id: spot3
+    quantity: Hot spot at x = 4.85 mm, highest sensor
+    definition: highest sensor of the spot above the coolant inlet
+    value: 1.9
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 5.18c, accessed: 2026-12-26}
+    extract: {kind: expr, expr: T - Tin, terms: {T: {kind: reduce, field: T, op: max, points: [[0.00472, 0.0028, 0.0002], [0.00496, 0.0028, 0.0002], [0.00472, 0.00304, 0.0002], [0.00496, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    note: Not graded alone; the limit was set for the mean of the four spots.
+    spec: *a1
+  - id: spot4
+    metric_id: spot4
+    quantity: Hot spot at x = 6.8 mm, highest sensor
+    definition: highest sensor of the spot above the coolant inlet
+    value: 1.95
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 5.18c, accessed: 2026-12-26}
+    extract: {kind: expr, expr: T - Tin, terms: {T: {kind: reduce, field: T, op: max, points: [[0.00664, 0.0028, 0.0002], [0.00688, 0.0028, 0.0002], [0.00664, 0.00304, 0.0002], [0.00688, 0.00304, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    note: Not graded alone; the limit was set for the mean of the four spots.
+    spec: *a1
+  - id: spot_mean
+    metric_id: spot_mean
+    quantity: Mean of the four hot spots
+    value: 2.0425
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: mean of four values read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 5.18c, accessed: 2026-12-26}
+    extract: {kind: combine, expr: (a + b + c + d)/4, targets: {a: spot1, b: spot2, c: spot3, d: spot4}}
+    note: Graded by hand in the original run, with the limit fixed beforehand. The simple formula misses (-18.58 %).
+  - id: outer
+    metric_id: outer
+    quantity: Map 1, mean of the outer heated cells 2 and 32
+    definition: mean of two sensors above the coolant inlet
+    value: 3.6
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 7.9a, accessed: 2026-12-26}
+    extract: &a2 {kind: expr, expr: T - Tin, terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0004, 0.0076, 0.0002], [0.0076, 0.0004, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    note: Blind result, with the coefficient of 5.7e4 W/(m2 K) over the whole back face, one third too much cooling. The simple formula misses (-66.39 %).
+    spec: {sim: sims/chip-heater-maps-full-face-cooling.yaml, params: {h_cool: 57000}, study: steady1}
+  - id: inner
+    metric_id: inner
+    quantity: Map 1, mean of the inner heated cells 7 and 27
+    definition: mean of two sensors above the coolant inlet
+    value: 2.68
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 7.9a, accessed: 2026-12-26}
+    extract: &a3 {kind: expr, expr: T - Tin, terms: {T: {kind: reduce, field: T, op: mean, points: [[0.0016, 0.0064, 0.0002], [0.0064, 0.0016, 0.0002]]}, Tin: {value: 283.15, unit: K}}}
+    note: Blind result, with the coefficient of 5.7e4 W/(m2 K) over the whole back face, one third too much cooling. The simple formula misses (-54.85 %).
+    spec: {sim: sims/chip-heater-maps-full-face-cooling.yaml, params: {h_cool: 57000}, study: steady1}
+  - id: outer_later
+    metric_id: outer_later
+    quantity: Map 1, mean of the outer heated cells 2 and 32, corrected cooling
+    definition: mean of two sensors above the coolant inlet
+    value: 3.6
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 7.9a, accessed: 2026-12-26}
+    extract: *a2
+    note: "Not blind and not graded: found after the measured values were known. The agreement gets worse."
+    spec: {sim: sims/chip-heater-maps-full-face-cooling.yaml, params: {h_cool: 42800}, study: steady1}
+  - id: inner_later
+    metric_id: inner_later
+    quantity: Map 1, mean of the inner heated cells 7 and 27, corrected cooling
+    definition: mean of two sensors above the coolant inlet
+    value: 2.68
+    unit: K
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "T. Wei, High efficiency polymer based direct multi-jet impingement cooling solution for high power devices, PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023), doi 10.48550/arXiv.2310.11663", locator: Fig. 7.9a, accessed: 2026-12-26}
+    extract: *a3
+    note: "Not blind and not graded: found after the measured values were known. The agreement gets worse."
+    spec: {sim: sims/chip-heater-maps-full-face-cooling.yaml, params: {h_cool: 42800}, study: steady1}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen runs.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: arXiv version, licence not checked; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: local cooling under and between the jets
+    assumption: one coefficient for the whole back face
+  - input: heat through the package
+    assumption: left out; the thesis gives 2 to 5 % (p.187)
+assumptions:
+  - Heat spread evenly over each heated cell.
+  - A sensor reads the front face at the centre of its cell.
+notes:
+  - "Hot spots: the coefficient 6.8e4 comes from a measured resistance of 0.25 K/W and the full chip area, so the correction does not touch it."
+  - "Heater map: the thesis defines its coefficient as heat over the heater area, 48 mm2 (eqs. 2.8 to 2.10, p.51). That chapter 7 uses the same definition is an assumption."
+  - The frozen model of the heater map differs from the shared one only in the default of the coefficient; the blind values set the old one.
+  - "A second heater map was solved in the frozen run but not graded: the figure shows 104 heated cells and the text states 127."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Heat spread evenly over the chip gives 1.2 K for the heater map, 55 to 66 % too low. A single spot on a thin plate is 19 % low for the hot spots. Both miss.
+  known_issue: "Two sets of numbers for the heater map. The published result is the blind one: outer cells +5.7 % (within the limit), inner cells +15.8 % (just over it). It applied the published coefficient of 5.7e4 W/(m2 K) to the whole back face of 64 mm2, but the thesis refers it to the heater area of 48 mm2. With the corrected 4.28e4 the agreement gets worse, +27 % and +36 %; these values were solved after the measured values were known and are not graded. The model of the heater map opens with the corrected coefficient. Why the real chip runs cooler than the corrected model is open. Between the hot spots the model is at or below the measured range of 0.8 to 1.0 K."
+  later_findings:
+    - {date: 2026-12-26, text: 'Checking the thesis again (p.51) after the comparison showed that the coefficient of 5.7e4 W/(m2 K) refers to the heater area of 48 mm2, not to the whole back face of 64 mm2. The corrected 4.28e4 makes the agreement worse. Not blind; the graded values and verdicts are unchanged.'}
+  unc: {spot1: 0.04, spot2: 0.04, spot3: 0.04, spot4: 0.04, outer_later: 0.03, outer: 0.03, inner_later: 0.03, inner: 0.03}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

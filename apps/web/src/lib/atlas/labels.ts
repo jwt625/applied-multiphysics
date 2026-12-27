@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Plain names, symbols and display units of the collected properties, and the short class of a form and process.
+import type { IconName } from '../icons/map.ts';
 
 type Def = [name: string, symbol: string, group: string, unit?: string];
 export const GROUPS = ['Optical', 'Thermal', 'Mechanical', 'Electrical', 'Coupling', 'Semiconductor', 'Process', 'Other'] as const;
+/** icons of the group headings (lib/icons); Other has none */
+export const GROUP_ICONS: Readonly<Partial<Record<(typeof GROUPS)[number], IconName>>> = {
+	Optical: 'optical', Thermal: 'heat', Mechanical: 'elastic', Electrical: 'currents', Coupling: 'couple-both', Semiconductor: 'semiconductor', Process: 'process',
+};
 
 /** display unit '' = as stored */
 const DEFS: Record<string, Def> = {

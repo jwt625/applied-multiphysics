@@ -47,6 +47,15 @@ test('buildRecord refuses a run with an error', () => {
   assert.throws(() => buildRecord(CASE, run({ a: 'error' })), /run ended with a=error/);
 });
 
+test('later findings: copied with their date, absent when there are none, values and verdicts unchanged', () => {
+  const plain = buildRecord(CASE, run()), later = (l: unknown): MeasuredCase => ({ ...CASE, 'x-measured': { ...CASE['x-measured'], later_findings: l } }) as MeasuredCase;
+  assert.ok(!('later_findings' in plain));
+  const l = [{ date: '2026-12-26', text: 'found later' }];
+  assert.deepEqual(buildRecord(later(l), run()), { ...plain, later_findings: l });
+  assert.throws(() => buildRecord(later([{ date: '26 Dec', text: 'x' }]), run()), /ISO date/);
+  assert.throws(() => buildRecord(later([{ date: '2026-12-26', text: ' ' }]), run()), /ISO date/);
+});
+
 test('every measured case has a record that matches its case file', () => {
   const dir = join(ROOT, 'eval/cases/b');
   const ids = readdirSync(dir).filter((f) => /^MEAS-.*\.yaml$/.test(f)).map((f) => basename(f, '.yaml'));

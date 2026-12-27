@@ -1,0 +1,87 @@
+# Silicon ring resonator of 1.5 um radius in oxide: cross-section of the bent guide, with absorbing layers. Geometry from
+# Q. Xu, D. Fattal, R. G. Beausoleil, "Silicon microring resonators with 1.5-um radius", Opt. Express 16(6), 4309 (2008),
+# doi 10.1364/OE.16.004309: radius to the guide centre p.2, average width 440 nm, height 250 nm, 84 degree walls p.6,
+# 3 um buried oxide and about 2 um PMMA matched to the oxide p.5. The bend lies in the chip plane, outer side at +x.
+# Assumed: width at mid-height; PMMA index equal to oxide; oxide and PMMA go on into the absorbing layers (no substrate, no air).
+# The guided mode is the one with the largest share of its field in the core.
+schema: amp-spec/0
+id: si-ring-tight-bend
+title: Silicon ring of 1.5 um radius, bent guide mode
+description: 'Bent silicon guide 440 x 250 nm in oxide, 1.5 um radius, absorbing layers outside. Index, group index and radiation loss of the mode; the spacing of the ring resonances is lambda^2/(2 pi R ng).'
+params:
+  R: {value: 1.5, unit: um, description: ring radius to the guide centre}
+  w_core: {value: 440, unit: nm, description: guide width at mid-height}
+  t_core: {value: 250, unit: nm, description: guide height}
+  cot_wall: {value: 0.10510423526567646, unit: '1', description: cotangent of the side-wall angle (84 degrees)}
+  Wi: {value: 0.8, unit: um, description: window towards the ring centre}
+  Wo: {value: 2, unit: um, description: window on the outer side up to the absorbing layer}
+  Wt: {value: 2, unit: um, description: cladding above the guide bottom}
+  Wb: {value: 3, unit: um, description: oxide below}
+  Lp: {value: 1, unit: um, description: thickness of the absorbing layers}
+  lambda0: {value: 1.54, unit: um, description: vacuum wavelength}
+  n_shift: {value: 2.65, unit: '1', description: index around which modes are searched}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: polygon, settings: {points: [[-(w_core/2 + t_core/2*cot_wall), 0 um], [w_core/2 + t_core/2*cot_wall, 0 um], [w_core/2 - t_core/2*cot_wall, t_core], [-(w_core/2 - t_core/2*cot_wall), t_core]]}}
+    - {id: topr, type: rect, settings: {size: [Wi + Wo, Wt], center: [(Wo - Wi)/2, Wt/2]}}
+    - {id: top, type: difference, settings: {base: topr, tools: [core], keepTools: true}}
+    - {id: box, type: rect, settings: {size: [Wi + Wo, Wb], center: [(Wo - Wi)/2, -Wb/2]}}
+    - {id: p_top, type: rect, settings: {size: [Wi + Wo, Lp], center: [(Wo - Wi)/2, Wt + Lp/2]}}
+    - {id: p_bot, type: rect, settings: {size: [Wi + Wo, Lp], center: [(Wo - Wi)/2, -Wb - Lp/2]}}
+    - {id: p_ot, type: rect, settings: {size: [Lp, Wt], center: [Wo + Lp/2, Wt/2]}}
+    - {id: p_ob, type: rect, settings: {size: [Lp, Wb], center: [Wo + Lp/2, -Wb/2]}}
+    - {id: p_ct, type: rect, settings: {size: [Lp, Lp], center: [Wo + Lp/2, Wt + Lp/2]}}
+    - {id: p_cb, type: rect, settings: {size: [Lp, Lp], center: [Wo + Lp/2, -Wb - Lp/2]}}
+materials:
+  - {id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:core']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:box', 'dom:p_bot', 'dom:p_ob', 'dom:p_cb']}
+  - {id: PMMA, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:top', 'dom:p_top', 'dom:p_ot', 'dom:p_ct']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:core', 'dom:top', 'dom:box', 'dom:p_top', 'dom:p_bot', 'dom:p_ot', 'dom:p_ob', 'dom:p_ct', 'dom:p_cb']
+    settings:
+      order: 2
+      dispersion: true
+      pml: [{select: ['dom:p_top', 'dom:p_bot', 'dom:p_ot', 'dom:p_ob', 'dom:p_ct', 'dom:p_cb'], strength: 2, power: 2}]
+      bend: {radius: R, x0: 0 um, model: metric}
+    bcs:
+      - {id: walls, type: pec, select: ['bnd:topr.left', 'bnd:box.left', 'bnd:p_top.left', 'bnd:p_bot.left', 'bnd:p_top.top', 'bnd:p_ct.top', 'bnd:p_bot.bottom', 'bnd:p_cb.bottom', 'bnd:p_ct.right', 'bnd:p_ot.right', 'bnd:p_ob.right', 'bnd:p_cb.right']}
+mesh: {size: {hmax: 0.25 um, grading: 0.3}, refine: [{select: ['dom:core'], h: 0.07 um}, {select: ['bnd:core.e0', 'bnd:core.e1', 'bnd:core.e2', 'bnd:core.e3'], h: 0.035 um}]}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 6, neffShift: n_shift}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: n_3, type: global, expr: ewg.neff_3, unit: '1', label: 'Index, guided mode (fourth in the list)'}
+        - {id: ng_3, type: global, expr: ewg.ng_3, unit: '1', label: 'Group index, guided mode'}
+        - {id: fsr_3, type: global, expr: lambda0^2/(2*pi*R*ewg.ng_3), unit: nm, label: 'Resonance spacing estimated from the group index'}
+        - {id: te_3, type: global, expr: ewg.teFraction_3, unit: '1', label: 'TE share, guided mode'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol
+      steps: 3
+      items:
+        - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.R: {basis: paper_model_input, source: 'Xu 2008, p.2 and p.6', date: '2026-12-26'}
+    params.w_core: {basis: paper_model_input, source: 'Xu 2008, p.6 (average)', date: '2026-12-26'}
+    params.t_core: {basis: paper_model_input, source: 'Xu 2008, p.6', date: '2026-12-26'}
+    params.cot_wall: {basis: paper_model_input, source: 'Xu 2008, p.6: about 84 degrees', date: '2026-12-26'}
+    params.Wb: {basis: paper_model_input, source: 'Xu 2008, p.5', date: '2026-12-26'}
+    params.Wt: {basis: paper_model_input, source: 'Xu 2008, p.5: about 2 um', date: '2026-12-26'}
+    params.Wi: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.Wo: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.Lp: {basis: user, date: '2026-12-26', note: 'modelling choice: absorbing layer'}
+    params.lambda0: {basis: user, date: '2026-12-26', note: 'near the measured resonances (1.54 um); resonances are found by a search'}
+    params.n_shift: {basis: user, date: '2026-12-26', note: 'mode search only'}
+# eval: [MEAS-025]

@@ -1,0 +1,714 @@
+# Wavelengths of backward phase matching in one strip geometry, one paper, one shared model.
+# Each wavelength follows from the mode index at two wavelengths 1 nm apart, joined by a straight line; the pairs lie around the values of the frozen search.
+schema: amp-eval/0
+id: MEAS-024
+class: b
+title: "Lithium niobate strip: measured wavelengths of backward phase matching against width"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)
+  doi: null
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/2606.15675v1, licence: CC-BY-4.0}
+  note: All wavelengths are measured; most are read from figures.
+geometry:
+  kind: analytic
+  spec: {film_nm: 800, wall_deg: 75, top_width_um: [1.06, 1.82], poling_period_nm: 1425, note: "p.2, p.4, p.5"}
+  symmetry: mirror plane through the strip
+materials:
+  lithium_niobate:
+    n: undoped, library fit at 21 C
+    source: material library
+  oxide:
+    n: bulk silica, library fit
+    source: material library
+bcs: [{selection: mirror plane and outer walls, type: pec}]
+initial: null
+study: {type: eigen, n: 6}
+spec: {sim: sims/ln-strip-backward-phase-matching.yaml, study: modes}
+references:
+  - id: n_1060_984
+    metric_id: n_1060_984
+    quantity: Mode index at 984 nm, top width 1.06 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.06, lambda0: 0.984}, study: modes}
+  - id: n_1060_985
+    metric_id: n_1060_985
+    quantity: Mode index at 985 nm, top width 1.06 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.06, lambda0: 0.985}, study: modes}
+  - id: pump_1060
+    metric_id: pump_1060
+    quantity: Pump wavelength, top width 1.06 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1975.3
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(984 + (475 - 984/a)/(985/b - 984/a))*1[nm]", targets: {a: n_1060_984, b: n_1060_985}}
+    note: The simple formula passes too (-0.33 %).
+  - id: n_1140_986
+    metric_id: n_1140_986
+    quantity: Mode index at 986 nm, top width 1.14 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.14, lambda0: 0.986}, study: modes}
+  - id: n_1140_987
+    metric_id: n_1140_987
+    quantity: Mode index at 987 nm, top width 1.14 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.14, lambda0: 0.987}, study: modes}
+  - id: pump_1140
+    metric_id: pump_1140
+    quantity: Pump wavelength, top width 1.14 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1977.7
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(986 + (475 - 986/a)/(987/b - 986/a))*1[nm]", targets: {a: n_1140_986, b: n_1140_987}}
+    note: The simple formula passes too (-0.30 %).
+  - id: n_1180_987
+    metric_id: n_1180_987
+    quantity: Mode index at 987 nm, top width 1.18 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.18, lambda0: 0.987}, study: modes}
+  - id: n_1180_988
+    metric_id: n_1180_988
+    quantity: Mode index at 988 nm, top width 1.18 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.18, lambda0: 0.988}, study: modes}
+  - id: pump_1180
+    metric_id: pump_1180
+    quantity: Pump wavelength, top width 1.18 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1978.8
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(987 + (475 - 987/a)/(988/b - 987/a))*1[nm]", targets: {a: n_1180_987, b: n_1180_988}}
+    note: The simple formula passes too (-0.30 %).
+  - id: n_1220_987
+    metric_id: n_1220_987
+    quantity: Mode index at 987 nm, top width 1.22 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.22, lambda0: 0.987}, study: modes}
+  - id: n_1220_988
+    metric_id: n_1220_988
+    quantity: Mode index at 988 nm, top width 1.22 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.22, lambda0: 0.988}, study: modes}
+  - id: pump_1220
+    metric_id: pump_1220
+    quantity: Pump wavelength, top width 1.22 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1979.7
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(987 + (475 - 987/a)/(988/b - 987/a))*1[nm]", targets: {a: n_1220_987, b: n_1220_988}}
+    note: The mode is mixed with one polarised across the film here. The simple formula passes too (-0.28 %).
+  - id: n_1260_987
+    metric_id: n_1260_987
+    quantity: Mode index at 987 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 0.987}, study: modes}
+  - id: n_1260_988
+    metric_id: n_1260_988
+    quantity: Mode index at 988 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 0.988}, study: modes}
+  - id: pump_1260
+    metric_id: pump_1260
+    quantity: Pump wavelength, top width 1.26 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1980.4
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(987 + (475 - 987/a)/(988/b - 987/a))*1[nm]", targets: {a: n_1260_987, b: n_1260_988}}
+    note: The mode is mixed with one polarised across the film here. The simple formula passes too (-0.26 %).
+  - id: n_1300_988
+    metric_id: n_1300_988
+    quantity: Mode index at 988 nm, top width 1.3 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.3, lambda0: 0.988}, study: modes}
+  - id: n_1300_989
+    metric_id: n_1300_989
+    quantity: Mode index at 989 nm, top width 1.3 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.3, lambda0: 0.989}, study: modes}
+  - id: pump_1300
+    metric_id: pump_1300
+    quantity: Pump wavelength, top width 1.3 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1981.6
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(988 + (475 - 988/a)/(989/b - 988/a))*1[nm]", targets: {a: n_1300_988, b: n_1300_989}}
+    note: The simple formula passes too (-0.27 %).
+  - id: n_1340_988
+    metric_id: n_1340_988
+    quantity: Mode index at 988 nm, top width 1.34 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.34, lambda0: 0.988}, study: modes}
+  - id: n_1340_989
+    metric_id: n_1340_989
+    quantity: Mode index at 989 nm, top width 1.34 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.34, lambda0: 0.989}, study: modes}
+  - id: pump_1340
+    metric_id: pump_1340
+    quantity: Pump wavelength, top width 1.34 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1982.1
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(988 + (475 - 988/a)/(989/b - 988/a))*1[nm]", targets: {a: n_1340_988, b: n_1340_989}}
+    note: The simple formula passes too (-0.25 %).
+  - id: n_1460_990
+    metric_id: n_1460_990
+    quantity: Mode index at 990 nm, top width 1.46 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.46, lambda0: 0.99}, study: modes}
+  - id: n_1460_991
+    metric_id: n_1460_991
+    quantity: Mode index at 991 nm, top width 1.46 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.46, lambda0: 0.991}, study: modes}
+  - id: pump_1460
+    metric_id: pump_1460
+    quantity: Pump wavelength, top width 1.46 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1984.2
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(990 + (475 - 990/a)/(991/b - 990/a))*1[nm]", targets: {a: n_1460_990, b: n_1460_991}}
+    note: The simple formula passes too (-0.23 %).
+  - id: n_1620_991
+    metric_id: n_1620_991
+    quantity: Mode index at 991 nm, top width 1.62 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.62, lambda0: 0.991}, study: modes}
+  - id: n_1620_992
+    metric_id: n_1620_992
+    quantity: Mode index at 992 nm, top width 1.62 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.62, lambda0: 0.992}, study: modes}
+  - id: pump_1620
+    metric_id: pump_1620
+    quantity: Pump wavelength, top width 1.62 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1986.2
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(991 + (475 - 991/a)/(992/b - 991/a))*1[nm]", targets: {a: n_1620_991, b: n_1620_992}}
+    note: The simple formula passes too (-0.20 %).
+  - id: n_1660_991
+    metric_id: n_1660_991
+    quantity: Mode index at 991 nm, top width 1.66 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.66, lambda0: 0.991}, study: modes}
+  - id: n_1660_992
+    metric_id: n_1660_992
+    quantity: Mode index at 992 nm, top width 1.66 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.66, lambda0: 0.992}, study: modes}
+  - id: pump_1660
+    metric_id: pump_1660
+    quantity: Pump wavelength, top width 1.66 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1986.7
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(991 + (475 - 991/a)/(992/b - 991/a))*1[nm]", targets: {a: n_1660_991, b: n_1660_992}}
+    note: The simple formula passes too (-0.20 %).
+  - id: n_1700_991
+    metric_id: n_1700_991
+    quantity: Mode index at 991 nm, top width 1.7 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.7, lambda0: 0.991}, study: modes}
+  - id: n_1700_992
+    metric_id: n_1700_992
+    quantity: Mode index at 992 nm, top width 1.7 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.7, lambda0: 0.992}, study: modes}
+  - id: pump_1700
+    metric_id: pump_1700
+    quantity: Pump wavelength, top width 1.7 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1987.1
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(991 + (475 - 991/a)/(992/b - 991/a))*1[nm]", targets: {a: n_1700_991, b: n_1700_992}}
+    note: The simple formula passes too (-0.20 %).
+  - id: n_1740_992
+    metric_id: n_1740_992
+    quantity: Mode index at 992 nm, top width 1.74 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.74, lambda0: 0.992}, study: modes}
+  - id: n_1740_993
+    metric_id: n_1740_993
+    quantity: Mode index at 993 nm, top width 1.74 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.74, lambda0: 0.993}, study: modes}
+  - id: pump_1740
+    metric_id: pump_1740
+    quantity: Pump wavelength, top width 1.74 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1987.3
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(992 + (475 - 992/a)/(993/b - 992/a))*1[nm]", targets: {a: n_1740_992, b: n_1740_993}}
+    note: The simple formula passes too (-0.18 %).
+  - id: n_1780_992
+    metric_id: n_1780_992
+    quantity: Mode index at 992 nm, top width 1.78 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.78, lambda0: 0.992}, study: modes}
+  - id: n_1780_993
+    metric_id: n_1780_993
+    quantity: Mode index at 993 nm, top width 1.78 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.78, lambda0: 0.993}, study: modes}
+  - id: pump_1780
+    metric_id: pump_1780
+    quantity: Pump wavelength, top width 1.78 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1987.8
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(992 + (475 - 992/a)/(993/b - 992/a))*1[nm]", targets: {a: n_1780_992, b: n_1780_993}}
+    note: The simple formula passes too (-0.18 %).
+  - id: n_1820_992
+    metric_id: n_1820_992
+    quantity: Mode index at 992 nm, top width 1.82 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.82, lambda0: 0.992}, study: modes}
+  - id: n_1820_993
+    metric_id: n_1820_993
+    quantity: Mode index at 993 nm, top width 1.82 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.82, lambda0: 0.993}, study: modes}
+  - id: pump_1820
+    metric_id: pump_1820
+    quantity: Pump wavelength, top width 1.82 um
+    definition: pump wavelength at which half the wavelength over twice the index equals 475 nm
+    value: 1988.1
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "2*(992 + (475 - 992/a)/(993/b - 992/a))*1[nm]", targets: {a: n_1820_992, b: n_1820_993}}
+    note: The simple formula passes too (-0.18 %).
+  - id: n_p
+    metric_id: n_p
+    quantity: Mode index of the pump wave, 775 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 0.775}, study: modes}
+  - id: n_s1
+    metric_id: n_s1
+    quantity: Mode index of the signal, 1978 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 1.978}, study: modes}
+  - id: n_s2
+    metric_id: n_s2
+    quantity: Mode index of the signal, 1979 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 1.979}, study: modes}
+  - id: n_i1
+    metric_id: n_i1
+    quantity: Mode index of the third wave for a signal of 1978 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 1.27427265}, study: modes}
+  - id: n_i2
+    metric_id: n_i2
+    quantity: Mode index of the third wave for a signal of 1979 nm, top width 1.26 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/ln-strip-backward-phase-matching.yaml, params: {w_top: 1.26, lambda0: 1.27385797}, study: modes}
+  - id: signal
+    metric_id: signal
+    quantity: Signal wavelength of the difference process, top width 1.26 um
+    definition: signal wavelength for a 775 nm pump
+    value: 1983.4
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: p.6 and Fig. 6b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(1978 - (s1/1978 - i1*(1/775 - 1/1978) + p/775 - 1/475)/((s2/1979 - i2*(1/775 - 1/1979) + p/775 - 1/475) - (s1/1978 - i1*(1/775 - 1/1978) + p/775 - 1/475)))*1[nm]", targets: {p: n_p, s1: n_s1, s2: n_s2, i1: n_i1, i2: n_i2}}
+    note: No simple formula was made for this process.
+  - id: pump_change
+    metric_id: pump_change
+    quantity: Change of the pump wavelength from 1.06 to 1.82 um
+    value: 12.8
+    unit: nm
+    tolerance: {abs: 4, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 nm
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b-c, p.5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(2*(992 + (475 - 992/c)/(993/d - 992/c)) - 2*(984 + (475 - 984/a)/(985/b - 984/a)))*1[nm]", targets: {a: n_1060_984, b: n_1060_985, c: n_1820_992, d: n_1820_993}}
+    note: The simple formula passes too (15.8 nm).
+  - id: signal_minus_pump
+    metric_id: signal_minus_pump
+    quantity: Signal minus pump wavelength, top width 1.26 um
+    value: 3
+    unit: nm
+    tolerance: {abs: 1.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of two published values
+    provenance: {citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)", locator: "Fig. 5b, p.5 and p.6", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(1978 - (s1/1978 - i1*(1/775 - 1/1978) + p/775 - 1/475)/((s2/1979 - i2*(1/775 - 1/1979) + p/775 - 1/475) - (s1/1978 - i1*(1/775 - 1/1978) + p/775 - 1/475)) - 2*(987 + (475 - 987/a)/(988/b - 987/a)))*1[nm]", targets: {p: n_p, s1: n_s1, s2: n_s2, i1: n_i1, i2: n_i2, a: n_1260_987, b: n_1260_988}}
+    note: No simple formula was made for this value.
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run; last change below 0.001 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC-BY-4.0; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: temperature
+    assumption: 21 C; the measurement was probably at 25 C, which adds 0.1 nm
+  - input: dimensions as made
+    assumption: as designed; 5 nm more film adds 0.5 nm
+assumptions:
+  - Undoped film. The index of film doped with 5 % MgO moves the result 7 nm further away.
+  - Mode with the highest index and at least half of its field in the film plane, chosen by position after a check of all modes at each width.
+notes:
+  - The frozen run searched each wavelength; the straight line between two wavelengths 1 nm apart gives the same values.
+  - The change with width and the difference of the two processes were graded by hand in the frozen run, with limits fixed beforehand.
+  - All values are 3 to 5.5 nm low. Cause open.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: An effective-index estimate passes at all 14 widths and for the change with width, so these limits check the index data more than the simulation. No estimate was made for the difference process.
+  known_issue: All 15 wavelengths are low by 3 to 5.5 nm. Cause open. At widths of 1.22 and 1.26 um the wanted mode is mixed with another one, which bends the simulated curve by 0.4 nm.
+  unc: {pump_1060: 0.3, pump_1140: 0.3, pump_1180: 0.3, pump_1220: 0.3, pump_1260: 0.3, pump_1300: 0.3, pump_1340: 0.3, pump_1460: 0.3, pump_1620: 0.3, pump_1660: 0.3, pump_1700: 0.3, pump_1740: 0.3, pump_1780: 0.3, pump_1820: 0.3, signal: 0.1}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

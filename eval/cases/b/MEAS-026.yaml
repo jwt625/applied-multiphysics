@@ -1,0 +1,361 @@
+# Loss of light in silicon fins between metal walls, one paper, one shared model. The targets change core width, insulator and metal.
+schema: amp-eval/0
+id: MEAS-026
+class: b
+title: "Silicon fin between metal walls: measured loss of the slot mode"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888
+  doi: 10.1364/oe.19.008888
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/oe.19.008888, licence: see the paper}
+  note: Sixteen measured losses, nine of them graded; four values of the simulation of the authors for comparison.
+geometry:
+  kind: analytic
+  spec: {height_nm: 340, core_nm: [21, 139], insulator_nm: [7, 12], note: Fig. 4 and Table 1}
+  symmetry: mirror plane through the fin
+materials:
+  aluminium:
+    eps: -232 - 47j
+    source: from the paper
+  copper:
+    eps: -109 - 9.8j
+    source: from the paper
+  oxide:
+    n: 1.44
+    source: from the paper
+  hafnia:
+    n: 1.9
+    source: from the paper
+  silicon:
+    n: library table at 293 K
+    source: material library
+bcs: [{selection: mirror plane and outer walls, type: pec}]
+initial: null
+study: {type: eigen, n: 5}
+spec: {sim: sims/al-si-plasmonic-slot.yaml, study: modes}
+references:
+  - id: al12_134
+    metric_id: al12_134
+    quantity: Loss, aluminium, 12 nm oxide, 134 nm core
+    definition: slope of transmission against length
+    value: 0.95
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: The simple formula passes too (-14.27 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 134, t_side: 12, t_top: 10}, study: modes}
+  - id: al12_80
+    metric_id: al12_80
+    quantity: Loss, aluminium, 12 nm oxide, 80 nm core
+    definition: slope of transmission against length
+    value: 1.29
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: The simple formula passes too (-11.00 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 80, t_side: 12, t_top: 10}, study: modes}
+  - id: al12_50
+    metric_id: al12_50
+    quantity: Loss, aluminium, 12 nm oxide, 50 nm core
+    definition: slope of transmission against length
+    value: 1.42
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: Narrow pass. The simple formula passes too (+0.58 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: &a1 {w_core: 50, t_side: 12, t_top: 10}, study: modes}
+  - id: al12_21
+    metric_id: al12_21
+    quantity: Loss, aluminium, 12 nm oxide, 21 nm core
+    definition: slope of transmission against length
+    value: 1.72
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the narrowest core is not rectangular. The simple formula passes too (+6.50 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 21, t_side: 12, t_top: 10}, study: modes}
+  - id: al7_136
+    metric_id: al7_136
+    quantity: Loss, aluminium, 7 nm oxide, 136 nm core
+    definition: slope of transmission against length
+    value: 1.04
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: Narrow pass. The simple formula passes too (-5.59 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 136, t_side: 7, t_top: 7}, study: modes}
+  - id: al7_82
+    metric_id: al7_82
+    quantity: Loss, aluminium, 7 nm oxide, 82 nm core
+    definition: slope of transmission against length
+    value: 1.53
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: The simple formula passes too (-8.38 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 82, t_side: 7, t_top: 7}, study: modes}
+  - id: al7_52
+    metric_id: al7_52
+    quantity: Loss, aluminium, 7 nm oxide, 52 nm core
+    definition: slope of transmission against length
+    value: 1.68
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Known miss, not re-tuned: 19.1 % too high. Cause open. The simple formula passes too (+6.94 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 52, t_side: 7, t_top: 7}, study: modes}
+  - id: al7_23
+    metric_id: al7_23
+    quantity: Loss, aluminium, 7 nm oxide, 23 nm core
+    definition: slope of transmission against length
+    value: 1.9
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the narrowest core is not rectangular. The simple formula misses (+27.94 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 23, t_side: 7, t_top: 7}, study: modes}
+  - id: hf7_139
+    metric_id: hf7_139
+    quantity: Loss, aluminium, 7 nm hafnia, 139 nm core
+    definition: slope of transmission against length
+    value: 1.37
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: The simple formula misses (-16.55 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 139, t_side: 7, t_top: 7, n_ins: 1.9}, study: modes}
+  - id: hf7_85
+    metric_id: hf7_85
+    quantity: Loss, aluminium, 7 nm hafnia, 85 nm core
+    definition: slope of transmission against length
+    value: 1.9
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: The simple formula misses (-15.04 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 85, t_side: 7, t_top: 7, n_ins: 1.9}, study: modes}
+  - id: hf7_55
+    metric_id: hf7_55
+    quantity: Loss, aluminium, 7 nm hafnia, 55 nm core
+    definition: slope of transmission against length
+    value: 2.23
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: The simple formula passes too (-6.14 %).
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 55, t_side: 7, t_top: 7, n_ins: 1.9}, study: modes}
+  - id: hf7_26
+    metric_id: hf7_26
+    quantity: Loss, aluminium, 7 nm hafnia, 26 nm core
+    definition: slope of transmission against length
+    value: 3.11
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the narrowest core is not rectangular. The simple formula passes too (-5.66 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 26, t_side: 7, t_top: 7, n_ins: 1.9}, study: modes}
+  - id: cu12_134
+    metric_id: cu12_134
+    quantity: Loss, copper, 12 nm oxide, 134 nm core
+    definition: slope of transmission against length
+    value: 0.37
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the constants of the deposited copper are not known. The simulated loss is about twice the measured one. The simple formula misses (+53.80 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 134, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, study: modes}
+  - id: cu12_80
+    metric_id: cu12_80
+    quantity: Loss, copper, 12 nm oxide, 80 nm core
+    definition: slope of transmission against length
+    value: 0.48
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the constants of the deposited copper are not known. The simulated loss is about twice the measured one. The simple formula misses (+61.66 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 80, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, study: modes}
+  - id: cu12_50
+    metric_id: cu12_50
+    quantity: Loss, copper, 12 nm oxide, 50 nm core
+    definition: slope of transmission against length
+    value: 0.57
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the constants of the deposited copper are not known. The simulated loss is about twice the measured one. The simple formula misses (+65.69 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: &a2 {w_core: 50, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, study: modes}
+  - id: cu12_21
+    metric_id: cu12_21
+    quantity: Loss, copper, 12 nm oxide, 21 nm core
+    definition: slope of transmission against length
+    value: 0.63
+    unit: dB/um
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: Table 1, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: the constants of the deposited copper are not known. The simulated loss is about twice the measured one. The simple formula misses (+86.80 %)."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: {w_core: 21, t_side: 12, t_top: 10, eps_re: -109, eps_im: 9.8}, study: modes}
+  - id: authors_al_index
+    metric_id: authors_al_index
+    quantity: Mode index, aluminium, 12 nm oxide, 50 nm core, simulation of the authors
+    value: 2.24
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: simulation section, accessed: 2026-12-26}
+    extract: {kind: scalar, name: neff_0}
+    note: "Not graded: comparison with the authors' own simulation."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: *a1, study: modes}
+  - id: authors_al_loss
+    metric_id: authors_al_loss
+    quantity: Loss, aluminium, 12 nm oxide, 50 nm core, simulation of the authors
+    value: 1.53
+    unit: dB/um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: simulation section, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: comparison with the authors' own simulation."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: *a1, study: modes}
+  - id: authors_cu_index
+    metric_id: authors_cu_index
+    quantity: Mode index, copper, 12 nm oxide, 50 nm core, simulation of the authors
+    value: 2.46
+    unit: "1"
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: simulation section, accessed: 2026-12-26}
+    extract: {kind: scalar, name: neff_0}
+    note: "Not graded: comparison with the authors' own simulation."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: *a2, study: modes}
+  - id: authors_cu_loss
+    metric_id: authors_cu_loss
+    quantity: Loss, copper, 12 nm oxide, 50 nm core, simulation of the authors
+    value: 0.99
+    unit: dB/um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_sim
+    extraction: text
+    provenance: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/oe.19.008888", locator: simulation section, accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: comparison with the authors' own simulation."
+    spec: {sim: sims/al-si-plasmonic-slot.yaml, params: *a2, study: modes}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle one of the three meshes of the study, to keep the run short; it differs from the finest by less than 0.03 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: see the paper; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: profile of the core
+    assumption: rectangle with the width at mid-height
+  - input: top insulator
+    assumption: 10 nm for the 12 nm oxide samples, 7 nm for the others
+assumptions:
+  - Permittivities as listed in the paper.
+  - Mode with the highest index and its field across the fin; it is the first in the list for all sixteen samples.
+notes:
+  - The values that count are those of the first, partly blind run. A repeat gave the same values and added the mesh check; it was made with the measured values known.
+  - With oxide every loss is too high, most in the narrow cores; with hafnia all four are within 4 %.
+  - An insulator 1 nm thicker lowers the missed loss by 5 %, the library constants of aluminium by 1.7 %. Neither explains the difference.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: An endlessly high slot, solved exactly, passes 7 of the 9 graded losses. It misses two hafnia samples (-16.6 and -15.0 %).
+  known_issue: "One of nine graded losses misses: 52 nm core with 7 nm oxide, 19.1 % too high (limit 15 %). Cause open. Two passes are narrow (+14.2 and +14.7 %). Only partly blind: the range of the copper losses and their ratio to aluminium were known from the abstract. The copper losses are about 2 times the measured ones (not graded)."
+  unc: {al12_134: 0.01, al12_80: 0.02, al12_50: 0.05, al12_21: 0.07, al7_136: 0.03, al7_82: 0.03, al7_52: 0.04, al7_23: 0.08, hf7_139: 0.04, hf7_85: 0.05, hf7_55: 0.02, hf7_26: 0.06, cu12_134: 0.02, cu12_80: 0.02, cu12_50: 0.03, cu12_21: 0.01}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

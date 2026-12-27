@@ -1,0 +1,70 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-028",
+  "sims": [
+    "rutile-cpw-quarter-wave"
+  ],
+  "title": "Niobium coplanar resonator on a rutile crystal: measured first resonance",
+  "citation": "L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518, doi 10.1063/1.5139986",
+  "doi": "10.1063/1.5139986",
+  "run": {
+    "date": "2026-12-26T15:29:34-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-028",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "f1",
+      "label": "First resonance, perfect conductor",
+      "sim": "rutile-cpw-quarter-wave",
+      "params": {},
+      "study": "std1",
+      "unit": "GHz",
+      "measured": 0.754,
+      "measured_unc": 0.0005,
+      "reference": "measured",
+      "simulated": 0.7112372247767139,
+      "error_rel": -0.056714555999053166,
+      "limit": "10 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Weak limit: with 130 in all directions, so without the anisotropy of the crystal, the result is 7.2 % high and passes too. The simple formula passes too (-9.47 %)."
+    },
+    {
+      "id": "f1_raw",
+      "label": "First resonance against the uncorrected measurement",
+      "sim": "rutile-cpw-quarter-wave",
+      "params": {},
+      "study": "std1",
+      "unit": "GHz",
+      "measured": 0.747,
+      "measured_unc": 0.0005,
+      "reference": "measured",
+      "simulated": 0.7112372247767139,
+      "error_rel": -0.04787520110212327,
+      "limit": "10 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the model has no field in the superconductor."
+    },
+    {
+      "id": "f17",
+      "label": "Mode 17 (ninth resonance), perfect conductor",
+      "sim": "rutile-cpw-quarter-wave",
+      "params": {},
+      "study": "std1",
+      "unit": "GHz",
+      "measured": 12.68,
+      "measured_unc": 0.01,
+      "reference": "measured",
+      "simulated": 11.91574940225297,
+      "error_rel": -0.060272129159860355,
+      "limit": "10 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: nearly 17 times the first resonance, so not an independent check. The simple formula passes too (-8.49 %)."
+    }
+  ],
+  "simple_formula": "A quarter wave on a uniform line with half of its field in the crystal passes narrowly (-9.5 %).",
+  "known_issue": "Weak limit: a model that ignores the anisotropy of the crystal and uses 130 in all directions passes too (+7.2 %); only 250 in all directions is excluded (-22.6 %). The simulated frequency is 5.7 % low. Cause open."
+}

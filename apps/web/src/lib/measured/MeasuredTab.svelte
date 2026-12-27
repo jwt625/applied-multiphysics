@@ -8,16 +8,23 @@
 	import { fmt } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
 	import type { Loaded } from './files';
-	import { conditionEdit, countLabel, doiUrl, modelAssumptions, outcome, paramsText, rowsOf, summarize, type MeasuredTarget } from './record';
+	import { resolve } from '$app/paths';
+	import { CATALOG } from '../library/catalog';
+	import { conditionEdit, counterpart, countLabel, doiUrl, modelAssumptions, notBlind, outcome, paramsText, rowsOf, shown, summarize, type MeasuredRecord, type MeasuredTarget } from './record';
 
 	let { s, loaded, onrow }: { s: Session; loaded: Loaded[] | null; onrow?: (t: MeasuredTarget) => void } = $props();
 
-	/** measured values first, then what is not a measurement, under its own heading */
-	const PARTS: ReadonlyArray<{ ref: MeasuredTarget['reference']; head: string }> = [
-		{ ref: 'measured', head: '' },
-		{ ref: 'simulated_by_authors', head: "Not measured: compared with the authors' own simulation" },
-		{ ref: 'computed', head: 'Not measured: compared with a calculated value' },
-	];
+	/** measured values first (blind ones before those solved with the measured values known), then what is not a measurement */
+	function partsOf(rec: MeasuredRecord, rows: MeasuredTarget[]): Array<{ head: string; tip?: string; rows: MeasuredTarget[] }> {
+		const two = rec.targets.some(notBlind), of = (ref: MeasuredTarget['reference'], late = false) => rows.filter((t) => t.reference === ref && notBlind(t) === late);
+		return [
+			{ head: two ? 'Blind: solved before the measured values were known' : '', rows: of('measured') },
+			{ head: 'Not blind: corrected model, solved with the measured values known. Not graded', rows: of('measured', true) },
+			{ head: "Not measured: compared with the authors' own simulation", rows: of('simulated_by_authors') },
+			{ head: 'Not measured: compared with a calculated value', rows: of('computed') },
+		].filter((p) => p.rows.length);
+	}
+	const titleOf = (id: string) => CATALOG.find((e) => e.id === id)?.title ?? id;
 	const RESULT: Record<MeasuredTarget['status'], string> = { pass: 'pass', fail: 'miss', info: 'not graded', pending: 'pending' };
 	const simId = $derived(s.model.id);
 	const good = $derived((loaded ?? []).flatMap((l) => (l.record ? [{ rec: l.record, rows: rowsOf(l.record, simId) }] : [])).filter((x) => x.rows.length));
@@ -52,6 +59,7 @@
 		{#each good as g (g.rec.case)}
 			{@const sum = summarize([g.rec])[simId]!}
 			{@const url = doiUrl(g.rec.doi)}
+			{@const other = counterpart(g.rec, simId)}
 			<div class="hd">
 				<span class="tag {outcome(sum)}">{sum.graded ? countLabel(sum).replace(/^[^,]+/, '$& within limit') : countLabel(sum)}</span>
 				<span class="t">{g.rec.title}</span>
@@ -60,26 +68,30 @@
 					<p>{g.rec.citation}{#if url}{' '}<a href={url} target="_blank" rel="noopener noreferrer">{url.slice(8)}</a>{/if}</p>
 					{#if assumptions.length}<h4>Assumptions of the model</h4><ul>{#each assumptions as a, i (i)}<li>{a}</li>{/each}</ul>{/if}
 					{#if g.rec.known_issue}<h4>Known issue</h4><p>{g.rec.known_issue}</p>{/if}
+					{#if g.rec.later_findings?.length}<h4>Found later</h4>{#each g.rec.later_findings as l (l.text)}<p><span class="dim">{l.date}</span> {l.text}</p>{/each}{/if}
 					{#if g.rec.simple_formula}<h4>Simple formula</h4><p>{g.rec.simple_formula}</p>{/if}
 					<h4>Simulated values</h4>
 					<p>Run on {g.rec.run.date.slice(0, 10)}. The limits were fixed before the run. A solve here uses one mesh, so its last digits can differ.</p>
 				</InfoPop>
+				{#if g.rec.known_issue}<span class="tag info" data-tip={g.rec.known_issue}>known issue</span>{/if}
+				{#if g.rec.later_findings?.length}<span class="tag info" data-tip={g.rec.later_findings.map((l) => `${l.date}: ${l.text}`).join('\n\n')}>found later</span>{/if}
 			</div>
+			{#if other}<div class="m">{other.kind === 'blind' ? `Blind result: ${other.pass} of ${other.graded} within the limit, on the model` : 'Corrected model, not blind:'}{' '}<a href={resolve(`/workbench?sim=${encodeURIComponent(other.sim)}`)} data-sveltekit-reload>{titleOf(other.sim)}</a></div>{/if}
 			<table class="mono" aria-label="Measured and simulated values">
 				<thead><tr><th>Condition</th><th class="num">{g.rows.some((t) => t.reference === 'measured') ? 'Measured' : 'Reference'}</th><th class="num">Simulated</th><th class="un">Unit</th><th class="num" data-tip="(simulated - measured) / measured">Error (%)</th><th class="num" data-tip="Largest accepted error, fixed before the run">Limit</th><th>Result</th></tr></thead>
 				<tbody>
-					{#each PARTS as part (part.ref)}
-				{@const rows = g.rows.filter((t) => t.reference === part.ref)}
-				{#if rows.length && part.head}<tr class="sec"><td colspan="7">{part.head}</td></tr>{/if}
-				{#each rows as t (t.id)}
+					{#each partsOf(g.rec, g.rows) as part (part.head)}
+				{#if part.head}<tr class="sec"><td colspan="7">{part.head}</td></tr>{/if}
+				{#each part.rows as t (t.id)}
 						{@const no = edits.get(t)?.reason}
+						{@const v = shown(t)}
 						<tr class:on={isAt(t)} class:no={!!no} tabindex="0" data-tip={rowTip(t)} aria-current={isAt(t) ? 'true' : undefined} onclick={() => setRow(t)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void setRow(t); } }}>
-							<td class="c">{t.label}{#if unitLabel(t.unit)}{" "}<span class="pu dim">({unitLabel(t.unit)})</span>{/if}{#if no}{' '}<span class="tag info">{no.includes('several') ? `${no.slice(no.indexOf('several'))}, no setting` : no.startsWith('no model') ? 'no model' : 'no setting'}</span>{/if}</td>
+							<td class="c">{v.label}{#if unitLabel(v.unit)}{" "}<span class="pu dim">({unitLabel(v.unit)})</span>{/if}{#if no}{' '}<span class="tag info">{no.includes('several') ? `${no.slice(no.indexOf('several'))}, no setting` : no.startsWith('no model') ? 'no model' : 'no setting'}</span>{/if}</td>
 							<td class="num">{t.measured === null ? 'N/A' : fmt(t.measured, 5)}{#if t.measured_unc !== null}{' '}<span class="dim unc">± {fmt(t.measured_unc, 2)}</span>{/if}</td>
 							<td class="num" class:na={t.simulated === null}>{t.simulated === null ? 'N/A' : fmt(t.simulated, 5)}</td>
-							<td class="un">{unitLabel(t.unit)}</td>
+							<td class="un">{unitLabel(v.unit)}</td>
 							<td class="num" class:na={t.error_rel === null}>{pct(t.error_rel)}</td>
-							<td class="num">{t.limit}</td>
+							<td class="num" data-tip={v.limit.endsWith(" abs.") ? "Limit on the absolute difference, in the unit of the value" : undefined}>{v.limit}</td>
 							<td><span class="tag {t.status}">{RESULT[t.status]}</span></td>
 						</tr>
 				{/each}

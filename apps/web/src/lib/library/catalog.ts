@@ -11,7 +11,7 @@ import { CATALOG_DRIVEN } from './catalog-driven';
 import { CATALOG_MODES } from './catalog-modes';
 import { CATALOG_PKG } from './catalog-pkg';
 import { CATALOG_MEASURED } from './catalog-measured';
-import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, type ExampleType } from './example-types';
+import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type ExampleType } from './example-types';
 import { countLabel, countTip, outcome, type MeasuredSummary } from '../measured/record';
 
 export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
@@ -59,6 +59,8 @@ export interface CatalogEntry {
 	measured?: MeasuredSummary | null;
 	/** what the result is compared with (example-types.ts; measured models: from the record) */
 	types?: readonly ExampleType[];
+	/** study types of the sims file (studies.server.ts, prerendered) */
+	studies?: readonly string[];
 }
 
 export const CATEGORIES: ReadonlyArray<{ id: Category; label: string; tip: string }> = [
@@ -164,10 +166,20 @@ export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Re
 	});
 }
 
-/** Tag of a measured entry: "3/4", tinted by the outcome; null for the other entries. */
-export function measuredTag(e: CatalogEntry): { text: string; kind: 'pass' | 'fail' | 'pending' | 'info' } | null {
-	if (e.measured === undefined) return null;
-	return e.measured ? { text: countLabel(e.measured), kind: outcome(e.measured) } : { text: 'no result', kind: 'pending' };
+/** Outcome of the recorded comparison in one word (tag on cards and picker rows) and what it means (on hover). */
+const RESULTS: Readonly<Record<RefStatus, { word: string; tip: string }>> = {
+	pass: { word: 'passed', tip: 'Every graded value is within its limit' },
+	fail: { word: 'missed', tip: 'At least one graded value is outside its limit' },
+	info: { word: 'not graded', tip: 'Compared, but without a pass limit' },
+	pending: { word: 'pending', tip: 'The comparison has not been completed' },
+	error: { word: 'run error', tip: 'The recorded run stopped with an error' },
+	'not-run': { word: 'not compared', tip: 'No recorded comparison for this model' },
+};
+export interface ResultTag { text: string; kind: RefStatus; tip: string }
+export function resultTag(e: CatalogEntry): ResultTag {
+	const m = e.measured, r = RESULTS[e.ref.status];
+	if (m?.graded) return { text: `measured ${m.pass}/${m.graded - m.pending}`, kind: outcome(m), tip: countTip(m) };
+	return { text: r.word, kind: e.ref.status, tip: m ? countTip(m) : r.tip };
 }
 
 /** Case-insensitive match of every whitespace-separated word against id, title, physics, case ids, tags, category, example type. */
@@ -189,40 +201,11 @@ export function libraryFor(available: readonly string[], entries: readonly Catal
 /** Example types in plain words. */
 export const typesText = (e: CatalogEntry): string => EXAMPLE_TYPE_INFO.filter((t) => e.types?.includes(t.id)).map((t) => t.label).join(', ');
 
-/** Tooltip text of an entry: example type, result, physics. */
-export function entryTip(e: CatalogEntry): string {
-	const r = e.ref;
-	const lines = e.measured !== undefined ? [
-		e.title,
-		`Example type: ${typesText(e) || 'N/A'}`,
-		...(e.measured ? [countTip(e.measured), ...e.measured.citations] : ['No result record for this model yet']),
-	] : [
-		`${e.title} (sims/${e.id}.yaml)`,
-		`Example type: ${typesText(e) || 'N/A'}`,
-		`Result: ${r.status}${r.targets ? `, ${r.targets}` : ''}${r.date ? `, ${r.date}` : ''}`,
-	];
-	const more = EXAMPLE_NOTES[e.id];
-	if (more?.see) lines.push(`The comparison runs on: ${CATALOG.find((x) => x.id === more.see)?.title ?? more.see}`);
-	if (more?.text) lines.push(more.text);
-	// run notes that name internal cases stay in the catalog
-	if (r.note && !/\b[A-Z]{2,4}-\d/.test(r.note)) lines.push(r.note);
-	lines.push(`Physics: ${e.physics.join(', ')}; ${e.dimension}`);
-	if (e.couplings?.length) lines.push(`Couplings: ${e.couplings.map((c) => `${c.type} (${c.from} -> ${c.to})`).join(', ')}`);
-	if (e.analog) lines.push(`Analog: ${e.analog}`);
-	if (e.tags.length) lines.push(`Tags: ${e.tags.join(', ')}`);
-	return lines.join('\n');
-}
-
-/** Physics chain of a coupled entry in coupling order (e.g. currents -> heat -> elastic); null without couplings. */
-export function physicsChain(e: CatalogEntry): string[] | null {
-	const cs = e.couplings ?? [];
-	if (!cs.length) return null;
-	const out: string[] = [];
-	const add = (p: string) => { if (!out.includes(p)) out.push(p); };
-	// sources first (a physics no coupling feeds), then follow the couplings breadth first
-	const fed = new Set(cs.map((c) => c.to));
-	for (const c of cs) if (!fed.has(c.from)) add(c.from);
-	for (let i = 0; i < out.length; i++) for (const c of cs) if (c.from === out[i]) add(c.to);
-	for (const c of cs) { add(c.from); add(c.to); }
-	return out;
+/** Reference of the comparison and what else is known about it, one text per line (hover card). */
+export function referenceLines(e: CatalogEntry): { reference: string[]; notes: string[] } {
+	const note = EXAMPLE_NOTES[e.id];
+	return {
+		reference: e.measured !== undefined ? (e.measured?.citations ?? []) : REFERENCES[e.id] ? [REFERENCES[e.id]!] : [],
+		notes: [...(note?.see ? [`The comparison runs on: ${CATALOG.find((x) => x.id === note.see)?.title ?? note.see}`] : []), ...(note?.text ? [note.text] : []), ...(e.analog ? [`Solved as an equivalent problem: ${e.analog}`] : [])],
+	};
 }

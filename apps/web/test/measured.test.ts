@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { applyPatch, parseYaml } from '@amp/spec';
-import { checkRecord, conditionEdit, countLabel, doiUrl, modelAssumptions, outcome, parseRecord, rowsOf, stepOfTarget, summarize, type MeasuredRecord } from '../src/lib/measured/record.ts';
+import { checkRecord, conditionEdit, counterpart, countLabel, doiUrl, modelAssumptions, outcome, parseRecord, rowsOf, shown, stepOfTarget, summarize, type MeasuredRecord, type MeasuredTarget } from '../src/lib/measured/record.ts';
 import { isCurrent } from '../scripts/measured-models.ts';
 import { firstPlotForStudy, openingStudy } from '../src/lib/state/study-results.ts';
 
@@ -80,8 +80,9 @@ test('measured entries: outcome from the records, no duplicated entry, no result
 	const e = (id: string, category: 'rf' | 'heat', measured?: null) => ({ id, title: id, category, physics: ['heat'], dimension: '2D' as const, evalCases: [], evalClass: [], ref: { status: 'not-run' as const }, tags: [], ...(measured === null ? { measured } : {}) });
 	const list = cat.withMeasured([e('model-a', 'rf', null), e('model-b', 'heat', null), e('model-c', 'heat', null), e('plain', 'heat')], summarize([rec()]));
 	assert.equal(list[0]!.ref.status, 'fail');
-	assert.deepEqual(cat.measuredTag(list[2]!), { text: 'no result', kind: 'pending' });
-	assert.equal(cat.measuredTag(list[3]!), null);
+	assert.match(cat.resultTag(list[0]!).text, /^measured \d+\/\d+$/);
+	assert.equal(cat.resultTag(list[2]!).text, 'not compared');
+	assert.equal(cat.resultTag({ ...list[3]!, ref: { status: 'pass' } }).text, 'passed');
 	assert.ok(cat.matches(list[0]!, 'measured test citation'));
 	assert.equal(new Set(cat.CATALOG.map((x) => x.id)).size, cat.CATALOG.length);
 });
@@ -94,7 +95,10 @@ test('the opening plot of a model reads through tables, and names the study to s
 	assert.equal(openingStudy(m), 'sw');
 	assert.equal(firstPlotForStudy(m, 'sw')?.id, 'curve');
 	assert.equal(firstPlotForStudy(m, 'std')?.id, 'map');
-	assert.equal(openingStudy({ ...m, results: { ...m.results, plots: [m.results.plots[1]] } }), null);
+	assert.equal(openingStudy({ ...m, results: { ...m.results, plots: [m.results.plots[1]] } }), 'std');
+	assert.equal(openingStudy({ ...m, studies: [m.studies[0]], results: { ...m.results, plots: [m.results.plots[1]] } }), null);
+	const t = { unit: '1', limit: '0.7', label: 'Stress (number in ksi)' } as MeasuredTarget;
+	assert.deepEqual([shown(t), shown({ ...t, label: 'Departure at 4 mm, percent', limit: '0.2' }), shown({ ...t, label: 'Index', limit: '0.35' })].map((x) => [x.label, x.unit, x.limit]), [['Stress', 'ksi', '0.7 ksi'], ['Departure at 4 mm', '%', '0.2 points'], ['Index', '1', '0.35 abs.']]);
 });
 
 test('the generated model facts match the sims files', () => assert.ok(isCurrent(), 'run: node scripts/measured-models.ts'));
@@ -129,6 +133,14 @@ test('shipped records: valid, model and catalog entry present, conditions settab
 		}
 	}
 	assert.deepEqual(problems, []);
+});
+
+test('blind and corrected results: each model names the other; both in one model need no pointer', () => {
+	const r = parseRecord(readFileSync(new URL('../../../eval/measured/MEAS-033.json', import.meta.url), 'utf8')).record!;
+	assert.deepEqual(counterpart(r, 'silicone-layer-well-shrinkage'), { sim: 'silicone-well-shrinkage', kind: 'blind', pass: 2, graded: 23 });
+	assert.equal(counterpart(r, 'silicone-well-shrinkage')?.kind, 'corrected');
+	const w = parseRecord(readFileSync(new URL('../../../eval/measured/MEAS-034.json', import.meta.url), 'utf8')).record!;
+	for (const s of w.sims) assert.equal(counterpart(w, s), null);
 });
 
 test('a row names the mode nearest to its simulated value, within 0.5 %, in any unit of the same kind', () => {

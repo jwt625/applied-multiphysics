@@ -44,6 +44,8 @@ export interface MeasuredRecord {
 	targets: MeasuredTarget[];
 	simple_formula: string | null;
 	known_issue: string | null;
+	/** learned after the measured values were known; changes no value and no verdict */
+	later_findings?: Array<{ date: string; text: string }>;
 }
 
 export type Parsed = { record: MeasuredRecord; problems: [] } | { record: null; problems: string[] };
@@ -65,6 +67,7 @@ export function checkRecord(x: unknown): Parsed {
 	const run = isObj(x.run) ? x.run : {};
 	if (!isText(run.date) || !/^\d{4}-\d{2}-\d{2}/.test(run.date)) p.push('run.date is not an ISO date');
 	for (const k of ['simple_formula', 'known_issue'] as const) if (x[k] != null && typeof x[k] !== 'string') p.push(`${k} is not text`);
+	if (x.later_findings != null && !(Array.isArray(x.later_findings) && x.later_findings.every((l: unknown) => isObj(l) && isText(l.text) && typeof l.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.date)))) p.push('later_findings is not a list of {date, text}');
 	if (!Array.isArray(x.targets) || !x.targets.length) p.push('targets is empty');
 	else x.targets.forEach((t: unknown, i) => {
 		if (!isObj(t)) { p.push(`target ${i + 1} is not an object`); return; }
@@ -241,4 +244,31 @@ export function stepOfTarget(t: Pick<MeasuredTarget, 'simulated' | 'unit'>, step
 	let best = -1, d = MODE_REL * Math.abs(x);
 	for (let i = 0; i < steps.values.length; i++) { const e = Math.abs(steps.values[i]! - x); if (e <= d) { d = e; best = i; } }
 	return best < 0 ? null : best;
+}
+
+/** Solved after the measured values were known (the record says so at the start of the note); never graded. */
+export const notBlind = (t: MeasuredTarget): boolean => !t.gated && /^Not blind\b/.test(t.note ?? '');
+
+/** Label, unit and limit as shown. Percent and ksi are not units of the model files: such values are recorded as plain
+ *  numbers with the unit in the label, and are shown with their unit here. A limit is never a bare number. */
+export function shown(t: MeasuredTarget): { label: string; unit: string; limit: string } {
+	const bare = /^[\d.eE+-]+$/.test(t.limit);
+	if (t.unit === '1') {
+		const ksi = t.label.replace(/ \(number in ksi\)$/, ''), pc = t.label.replace(/, percent$/, '');
+		if (ksi !== t.label) return { label: ksi, unit: 'ksi', limit: bare ? `${t.limit} ksi` : t.limit };
+		if (pc !== t.label) return { label: pc, unit: '%', limit: bare ? `${t.limit} points` : t.limit };
+	}
+	return { label: t.label, unit: t.unit, limit: bare ? `${t.limit} abs.` : t.limit };
+}
+
+/** The other model of a record that carries the blind (or the corrected) result of this one; null when it has both or none. */
+export function counterpart(r: MeasuredRecord, sim: string): { sim: string; kind: 'blind' | 'corrected'; pass: number; graded: number } | null {
+	const mine = rowsOf(r, sim), corrected = (s: string) => { const x = rowsOf(r, s); return x.length > 0 && x.every(notBlind); };
+	for (const s of r.sims) {
+		if (s === sim) continue;
+		const g = rowsOf(r, s).filter((t) => t.gated);
+		if (mine.length && corrected(sim) && g.length) return { sim: s, kind: 'blind', pass: g.filter((t) => t.status === 'pass').length, graded: g.length };
+		if (corrected(s) && !mine.some(notBlind)) return { sim: s, kind: 'corrected', pass: 0, graded: 0 };
+	}
+	return null;
 }

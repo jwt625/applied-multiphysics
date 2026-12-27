@@ -1,0 +1,112 @@
+# Heat path of a ridge laser in a thin InP piece (coupon) printed on a substrate, cross-section, 0.5 mm long laser.
+# R. Loi et al., "Thermal Analysis of InP Lasers Transfer Printed to Silicon Photonics Substrates", J. Lightwave Technol. 36(24),
+# 5935-5941 (2018), doi 10.1109/JLT.2018.2881179.
+# x = 0 is the centre of the ridge, y = 0 the underside of the coupon. Two attach layers lie below the coupon: a (upper) and b (lower);
+# a single layer is split into two halves of the same material. The substrate underside is held at the stage temperature.
+# The thermal impedance is the highest temperature rise per watt of electrical power; the part of the power that leaves as light
+# (share_opt) heats nothing.
+# Assumed: no heat loss from the top or the sides, attach layers cut off 30 um beside the coupon, no resistance at the interfaces, in the paste or
+# in the heat sink, the whole coupon InP without metal or oxide, heat only in the active stripe, no heat flow along the laser.
+schema: amp-spec/0
+id: laser-coupon-on-substrate
+title: Ridge laser printed on a substrate, thermal impedance
+description: Temperature of an InP laser coupon on InP, silicon or aluminium nitride with different attach layers; the thermal impedance is compared with nine measured devices.
+params:
+  w_src: {value: 2.5, unit: um, description: width of the heated active stripe and of the ridge}
+  t_src: {value: 0.106, unit: um, description: thickness of the active stripe}
+  t_low: {value: 1.615, unit: um, description: InP between the active stripe and the coupon underside}
+  h_ridge: {value: 1.5, unit: um, description: ridge height above the active stripe}
+  h_side: {value: 3.5, unit: um, description: coupon height outside the trenches}
+  h_rec: {value: 0.9, unit: um, description: coupon height in the n-contact recess}
+  W: {value: 2000, unit: um, description: substrate width}
+  w_att: {value: 120, unit: um, description: width of the attach layers in the model (the coupon is 60 um wide)}
+  x_c: {value: 13, unit: um, description: centre of the coupon and of the substrate relative to the ridge}
+  t_a: {value: 0.5, unit: um, description: thickness of the upper attach layer}
+  k_a: {value: 1.4, unit: W/(m*K), description: conductivity of the upper attach layer}
+  t_b: {value: 0.5, unit: um, description: thickness of the lower attach layer}
+  k_b: {value: 1.4, unit: W/(m*K), description: conductivity of the lower attach layer}
+  t_sub: {value: 500, unit: um, description: substrate thickness}
+  k_sub: {value: 131, unit: W/(m*K), description: conductivity of the substrate}
+  k_inp: {value: 68, unit: W/(m*K), description: conductivity of the coupon}
+  L_cav: {value: 500, unit: um, description: laser length}
+  P_el: {value: 1, unit: W, description: electrical power}
+  share_opt: {value: 0.075, unit: '1', description: part of the electrical power that leaves as light}
+  T_stage: {value: 293.15, unit: K, description: stage temperature}
+geometry:
+  dim: 2
+  features:
+    - id: outline
+      type: polygon
+      settings:
+        points: [[-17 um, 0 um], [43 um, 0 um], [43 um, h_side], [36 um, h_side], [36 um, h_rec], [16.5 um, h_rec], [16.5 um, h_side], [6 um, h_side],
+          [6 um, t_low + t_src], [w_src/2, t_low + t_src], [w_src/2, t_low + t_src + h_ridge], [-w_src/2, t_low + t_src + h_ridge], [-w_src/2, t_low + t_src],
+          [-6 um, t_low + t_src], [-6 um, h_side], [-17 um, h_side]]
+    - {id: active, type: rect, settings: {size: [w_src, t_src], center: [0 um, t_low + t_src/2]}}
+    - {id: coupon, type: difference, settings: {base: outline, tools: [active], keepTools: true}}
+    - {id: attach_a, type: rect, settings: {size: [w_att, t_a], center: [x_c, -t_a/2]}}
+    - {id: attach_b, type: rect, settings: {size: [w_att, t_b], center: [x_c, -t_a - t_b/2]}}
+    - {id: substrate, type: rect, settings: {size: [W, t_sub], center: [x_c, -t_a - t_b - t_sub/2]}}
+materials:
+  - {id: InP, override: {k: k_inp}, select: ['dom:coupon', 'dom:active']}
+  - {id: layer_a, override: {k: k_a}, select: ['dom:attach_a']}
+  - {id: layer_b, override: {k: k_b}, select: ['dom:attach_b']}
+  - {id: base, override: {k: k_sub}, select: ['dom:substrate']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:coupon', 'dom:active', 'dom:attach_a', 'dom:attach_b', 'dom:substrate']
+    bcs:
+      - {id: heat, type: heat-source, select: ['dom:active'], settings: {Q: '(1 - share_opt)*P_el/(w_src*t_src*L_cav)'}}
+      - {id: stage, type: temperature, select: ['bnd:substrate.bottom'], settings: {T: T_stage}}
+mesh:
+  size: {hmax: 50 um, grading: 0.3}
+  refine:
+    - {select: ['dom:active'], h: t_src}
+    - {select: ['dom:coupon'], h: 1.5 um}
+studies:
+  - {id: steady, type: stationary, physics: [ht]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: steady}
+    - {id: down, type: cutline, data: sol, from: [0 um, t_low + t_src], to: [0 um, -20 um], n: 400}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: Z_th, type: global, expr: '(ht.T_max - T_stage)/P_el', unit: K/W, label: thermal impedance per watt of electrical power}
+        - {id: Z_mean, type: average, expr: '(ht.T - T_stage)/P_el', unit: K/W, over: ['dom:active'], label: 'the same, mean over the active stripe'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: rise_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: rise_surf, type: surface, expr: ht.T - T_stage, unit: K}
+    - id: rise_down
+      type: plot1d
+      items:
+        - {id: rise_line, type: linegraph, data: down, x: arc, expr: ht.T - T_stage, unit: K}
+provenance:
+  values:
+    params.w_src: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), p.5938 (source), p.5936 (ridge)", date: '2026-12-26'}
+    params.t_src: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), p.5938", date: '2026-12-26'}
+    params.t_low: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Fig. 4", date: '2026-12-26'}
+    params.h_ridge: {basis: user, source: "assumed ridge height, middle of 1 to 2 um", date: '2026-12-26'}
+    params.h_side: {basis: figure_digitized, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Fig. 4, +/-0.3 um", date: '2026-12-26'}
+    params.h_rec: {basis: figure_digitized, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Fig. 4, +/-0.3 um", date: '2026-12-26'}
+    params.W: {basis: user, source: "assumed, range 0.5 to 5 mm", date: '2026-12-26'}
+    params.w_att: {basis: user, source: "modelling choice; a thin layer carries almost no heat beyond the coupon", date: '2026-12-26'}
+    params.x_c: {basis: figure_digitized, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Fig. 4, +/-2 um", date: '2026-12-26'}
+    params.t_a: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Table I; here half of the 1 um oxide layer", date: '2026-12-26'}
+    params.k_a: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Table II", date: '2026-12-26'}
+    params.t_b: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Table I; here half of the 1 um oxide layer", date: '2026-12-26'}
+    params.k_b: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Table II", date: '2026-12-26'}
+    params.t_sub: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Tables I and III", date: '2026-12-26'}
+    params.k_sub: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Table II (silicon)", date: '2026-12-26'}
+    params.k_inp: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), Table II, used for the whole epitaxy", date: '2026-12-26'}
+    params.L_cav: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), p.5938", date: '2026-12-26'}
+    params.P_el: {basis: user, source: "1 W, so that the rise in K is the impedance in K/W (linear problem)", date: '2026-12-26'}
+    params.share_opt: {basis: user, source: "assumed, middle of 5 to 10 %", date: '2026-12-26'}
+    params.T_stage: {basis: paper_model_input, source: "R. Loi et al., J. Lightwave Technol. 36(24), 5935 (2018), p.5938: 20 C", date: '2026-12-26'}
+# eval: [MEAS-035]

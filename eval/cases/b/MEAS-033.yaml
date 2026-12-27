@@ -1,0 +1,739 @@
+# Dip of a silicone surface over metal wells, one paper, two shared models.
+# The 23 graded values are the blind result with the geometry as first read. The values ending in _layer belong to the corrected geometry, were solved after the comparison and are not graded.
+schema: amp-eval/0
+id: MEAS-033
+class: b
+title: "Silicone cured over metal wells: measured dip of the surface, blind and with the corrected geometry"
+status: unvalidated
+untestable_reason: null
+physics: [solid-linear, solid-thermal-stress]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H
+  doi: 10.1039/C8SM02105H
+  open_access: true
+  note: Two silicones, six cure temperatures. The dips at 0.5 and 1.5 mm depth are inputs, those at 0.75 and 1.0 mm are compared.
+geometry:
+  kind: analytic
+  spec: {well_diameter_mm: 3, well_depth_mm: [0.75, 1], layer_mm: 0.5, pitch_mm: 5, note: "p.781, Figs. 1 and 2; the layer is missing in the blind model"}
+  symmetry: axisymmetric
+materials:
+  silicone:
+    E_MPa: 2
+    nu: per case, from two depths
+    alpha: per case, from two depths
+    source: found from the dips at 0.5 and 1.5 mm
+  aluminium:
+    E_GPa: 68.9
+    nu: 0.3
+    alpha_1_K: 0.00002303
+    source: material library
+bcs: [{selection: silicone surface, type: free}, {selection: block bottom, type: roller}, {selection: silicone on aluminium, type: bonded}]
+initial: stress-free at the cure temperature
+study: {type: stationary}
+spec: {sim: sims/silicone-layer-well-shrinkage.yaml, study: std1}
+references:
+  - id: dip_S182_60_0p75
+    metric_id: dip_S182_60_0p75
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 60 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 30
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 333.15, nu_s: 0.496774, alpha_s: 0.000302798}, study: std1}
+  - id: dip_S182_60_1p0
+    metric_id: dip_S182_60_1p0
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 60 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 43
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 333.15, nu_s: 0.496774, alpha_s: 0.000302798}, study: std1}
+  - id: dip_S182_75_0p75
+    metric_id: dip_S182_75_0p75
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 75 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 41
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 348.15, nu_s: 0.491706, alpha_s: 0.00030572}, study: std1}
+  - id: dip_S182_75_1p0
+    metric_id: dip_S182_75_1p0
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 75 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 59
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 348.15, nu_s: 0.491706, alpha_s: 0.00030572}, study: std1}
+  - id: dip_S182_90_0p75
+    metric_id: dip_S182_90_0p75
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 90 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 51
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 363.15, nu_s: 0.49379, alpha_s: 0.000292399}, study: std1}
+  - id: dip_S182_90_1p0
+    metric_id: dip_S182_90_1p0
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 90 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 73
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 363.15, nu_s: 0.49379, alpha_s: 0.000292399}, study: std1}
+  - id: dip_S182_105_0p75
+    metric_id: dip_S182_105_0p75
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 105 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 62.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 378.15, nu_s: 0.4999, alpha_s: 0.000273277}, study: std1}
+  - id: dip_S182_105_1p0
+    metric_id: dip_S182_105_1p0
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 105 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 89
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 378.15, nu_s: 0.4999, alpha_s: 0.000273277}, study: std1}
+  - id: dip_S182_120_0p75
+    metric_id: dip_S182_120_0p75
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 120 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 72
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.00027553}, study: std1}
+  - id: dip_S182_120_1p0
+    metric_id: dip_S182_120_1p0
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 120 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 104
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.00027553}, study: std1}
+  - id: dip_S182_135_0p75
+    metric_id: dip_S182_135_0p75
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 135 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 79.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 408.15, nu_s: 0.496774, alpha_s: 0.000261282}, study: std1}
+  - id: dip_S182_135_1p0
+    metric_id: dip_S182_135_1p0
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 135 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 118
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 408.15, nu_s: 0.496774, alpha_s: 0.000261282}, study: std1}
+  - id: dip_S184_60_0p75
+    metric_id: dip_S184_60_0p75
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 60 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 30
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 333.15, nu_s: 0.482055, alpha_s: 0.000338439}, study: std1}
+  - id: dip_S184_60_1p0
+    metric_id: dip_S184_60_1p0
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 60 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 43
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 333.15, nu_s: 0.482055, alpha_s: 0.000338439}, study: std1}
+  - id: dip_S184_75_0p75
+    metric_id: dip_S184_75_0p75
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 75 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 41.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 348.15, nu_s: 0.485165, alpha_s: 0.000325772}, study: std1}
+  - id: dip_S184_75_1p0
+    metric_id: dip_S184_75_1p0
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 75 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 59.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 348.15, nu_s: 0.485165, alpha_s: 0.000325772}, study: std1}
+  - id: dip_S184_90_0p75
+    metric_id: dip_S184_90_0p75
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 90 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 54
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 363.15, nu_s: 0.488843, alpha_s: 0.000311961}, study: std1}
+  - id: dip_S184_90_1p0
+    metric_id: dip_S184_90_1p0
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 90 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 76
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 363.15, nu_s: 0.488843, alpha_s: 0.000311961}, study: std1}
+  - id: dip_S184_105_0p75
+    metric_id: dip_S184_105_0p75
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 105 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 65
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 378.15, nu_s: 0.48952, alpha_s: 0.000309129}, study: std1}
+  - id: dip_S184_105_1p0
+    metric_id: dip_S184_105_1p0
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 105 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 92
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 378.15, nu_s: 0.48952, alpha_s: 0.000309129}, study: std1}
+  - id: dip_S184_120_0p75
+    metric_id: dip_S184_120_0p75
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 120 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 73
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.000273084}, study: std1}
+  - id: dip_S184_120_1p0
+    metric_id: dip_S184_120_1p0
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 120 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 105.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 1, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.000273084}, study: std1}
+  - id: dip_S184_135_0p75
+    metric_id: dip_S184_135_0p75
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 135 degC: dip of the surface"
+    definition: lowest point of the surface below the level beside the well
+    value: 80
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0015, 0]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0], [0.0001, 0], [0.0002, 0], [0.0003, 0], [0.0004, 0], [0.0005, 0], [0.0006, 0], [0.0007, 0], [0.00075, 0], [0.0008, 0], [0.0009, 0], [0.001, 0], [0.0011, 0], [0.0012, 0], [0.0013, 0], [0.0014, 0], [0.0015, 0]]}}}
+    note: Blind result, with silicone in the wells only. This is our wrong reading of the drawing; the paper has a layer over the whole part.
+    spec: {sim: sims/silicone-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 408.15, nu_s: 0.498008, alpha_s: 0.000265176}, study: std1}
+  - id: dip_S182_60_0p75_layer
+    metric_id: dip_S182_60_0p75_layer
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 60 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 30
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives -0.83 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 333.15, nu_s: 0.4999, alpha_s: 0.000298298}, study: std1}
+  - id: dip_S182_60_1p0_layer
+    metric_id: dip_S182_60_1p0_layer
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 60 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 43
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives -1.16 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 333.15, nu_s: 0.4999, alpha_s: 0.000298298}, study: std1}
+  - id: dip_S182_75_0p75_layer
+    metric_id: dip_S182_75_0p75_layer
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 75 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 41
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +1.22 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 348.15, nu_s: 0.4999, alpha_s: 0.000292341}, study: std1}
+  - id: dip_S182_75_1p0_layer
+    metric_id: dip_S182_75_1p0_layer
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 75 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 59
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.00 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 348.15, nu_s: 0.4999, alpha_s: 0.000292341}, study: std1}
+  - id: dip_S182_90_0p75_layer
+    metric_id: dip_S182_90_0p75_layer
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 90 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 51
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +2.21 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 363.15, nu_s: 0.4999, alpha_s: 0.000283042}, study: std1}
+  - id: dip_S182_90_1p0_layer
+    metric_id: dip_S182_90_1p0_layer
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 90 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 73
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +1.71 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 363.15, nu_s: 0.4999, alpha_s: 0.000283042}, study: std1}
+  - id: dip_S182_105_0p75_layer
+    metric_id: dip_S182_105_0p75_layer
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 105 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 62.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives -0.40 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 378.15, nu_s: 0.4999, alpha_s: 0.000274198}, study: std1}
+  - id: dip_S182_105_1p0_layer
+    metric_id: dip_S182_105_1p0_layer
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 105 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 89
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.56 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 378.15, nu_s: 0.4999, alpha_s: 0.000274198}, study: std1}
+  - id: dip_S182_120_0p75_layer
+    metric_id: dip_S182_120_0p75_layer
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 120 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 72
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +3.82 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.000276234}, study: std1}
+  - id: dip_S182_120_1p0_layer
+    metric_id: dip_S182_120_1p0_layer
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 120 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 104
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +3.85 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.000276234}, study: std1}
+  - id: dip_S182_135_0p75_layer
+    metric_id: dip_S182_135_0p75_layer
+    quantity: "Sylgard 182, well 0.75 mm deep, cured at 135 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 79.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.16 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 408.15, nu_s: 0.4999, alpha_s: 0.000257449}, study: std1}
+  - id: dip_S182_135_1p0_layer
+    metric_id: dip_S182_135_1p0_layer
+    quantity: "Sylgard 182, well 1.0 mm deep, cured at 135 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 118
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives -3.60 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 408.15, nu_s: 0.4999, alpha_s: 0.000257449}, study: std1}
+  - id: dip_S184_60_0p75_layer
+    metric_id: dip_S184_60_0p75_layer
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 60 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 30
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +1.67 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 333.15, nu_s: 0.497423, alpha_s: 0.000312306}, study: std1}
+  - id: dip_S184_60_1p0_layer
+    metric_id: dip_S184_60_1p0_layer
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 60 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 43
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.00 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 333.15, nu_s: 0.497423, alpha_s: 0.000312306}, study: std1}
+  - id: dip_S184_75_0p75_layer
+    metric_id: dip_S184_75_0p75_layer
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 75 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 41.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +2.71 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 348.15, nu_s: 0.499147, alpha_s: 0.000301864}, study: std1}
+  - id: dip_S184_75_1p0_layer
+    metric_id: dip_S184_75_1p0_layer
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 75 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 59.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +1.26 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 348.15, nu_s: 0.499147, alpha_s: 0.000301864}, study: std1}
+  - id: dip_S184_90_0p75_layer
+    metric_id: dip_S184_90_0p75_layer
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 90 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 54
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.23 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 363.15, nu_s: 0.4999, alpha_s: 0.000293443}, study: std1}
+  - id: dip_S184_90_1p0_layer
+    metric_id: dip_S184_90_1p0_layer
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 90 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 76
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.99 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 363.15, nu_s: 0.4999, alpha_s: 0.000293443}, study: std1}
+  - id: dip_S184_105_0p75_layer
+    metric_id: dip_S184_105_0p75_layer
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 105 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 65
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +1.92 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 378.15, nu_s: 0.4999, alpha_s: 0.00029191}, study: std1}
+  - id: dip_S184_105_1p0_layer
+    metric_id: dip_S184_105_1p0_layer
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 105 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 92
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +2.17 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 378.15, nu_s: 0.4999, alpha_s: 0.00029191}, study: std1}
+  - id: dip_S184_120_0p75_layer
+    metric_id: dip_S184_120_0p75_layer
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 120 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 73
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +1.20 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.000273989}, study: std1}
+  - id: dip_S184_120_1p0_layer
+    metric_id: dip_S184_120_1p0_layer
+    quantity: "Sylgard 184, well 1.0 mm deep, cured at 120 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 105.5
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +0.71 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 1, T_cure: 393.15, nu_s: 0.4999, alpha_s: 0.000273989}, study: std1}
+  - id: dip_S184_135_0p75_layer
+    metric_id: dip_S184_135_0p75_layer
+    quantity: "Sylgard 184, well 0.75 mm deep, cured at 135 degC, corrected geometry: dip of the surface"
+    definition: lowest point of the surface below the level between two wells
+    value: 80
+    unit: um
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 um
+    provenance: {citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019), doi 10.1039/C8SM02105H", locator: "Fig. 5, p.782", accessed: 2026-12-26}
+    extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: u, component: 1, point: [0.0025, 0.0005]}, b: {kind: reduce, field: u, component: 1, op: min, points: [[0, 0.0005], [0.0001, 0.0005], [0.0002, 0.0005], [0.0003, 0.0005], [0.0004, 0.0005], [0.0005, 0.0005], [0.0006, 0.0005], [0.0007, 0.0005], [0.00075, 0.0005], [0.0008, 0.0005], [0.0009, 0.0005], [0.001, 0.0005], [0.0011, 0.0005], [0.0012, 0.0005], [0.0013, 0.0005], [0.0014, 0.0005], [0.0015, 0.0005]]}}}
+    note: "Not blind and not graded: solved after the measured values were known. The straight line gives +2.03 %."
+    spec: {sim: sims/silicone-layer-well-shrinkage.yaml, params: {depth: 0.75, T_cure: 408.15, nu_s: 0.4999, alpha_s: 0.000263202}, study: std1}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: "Middle one of three meshes, to keep the run short: 0.06 % (blind model) and 0.18 % (corrected model) above the frozen values."
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC-BY-NC-3.0; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: expansion and Poisson ratio of the silicone
+    assumption: found from the measured dips at 0.5 and 1.5 mm
+  - input: room temperature
+    assumption: 25 C
+assumptions:
+  - Linear elasticity, small strain, no shrinkage during the cure.
+  - Silicone modulus 2 MPa, without effect in a stiff well.
+notes:
+  - Only the geometry differs between the two sets. Method, limits and inputs from the paper are the same; expansion and Poisson ratio were found again for the corrected geometry.
+  - Expansion and Poisson ratio of each cure are taken from the frozen runs, which searched them; this case does not repeat the search.
+  - The blind test had a second condition, a Poisson ratio between 0.49 and 0.50. The blind model fails it for four of twelve cures.
+  - The dip at 1.0 mm for Sylgard 184 at 135 C has no usable measured value.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight line in depth through the two known dips passes all 23 values without any simulation (mean +1.0 %). The test therefore says little about either model.
+  known_issue: "Two sets of numbers. The published result is the blind one: 2 of 23 within the limit, about 7 % too low on average. It used silicone in the wells only, because we misread the drawing: a silicone layer of 0.5 mm covers the whole part. With this layer all 23 values are within 5 %, but they were solved after the measured values were known, so they are marked as not blind and are not graded. The model that opens first has the corrected geometry. In that model 10 of the 12 Poisson ratios sit at the upper end of the search (0.4999), so the ratio is not determined."
+  later_findings:
+    - {date: 2026-12-26, text: 'Checking the drawing again (Fig. 1, p.780, and Fig. 2, p.781) after the comparison showed a 0.5 mm silicone layer over the wells and the metal, which the blind model does not have. The corrected model was solved with the measured values known. Not blind; the graded values and verdicts are unchanged.'}
+  unc: {dip_S182_60_0p75_layer: 1.5, dip_S182_60_0p75: 1.5, dip_S182_60_1p0_layer: 1.5, dip_S182_60_1p0: 1.5, dip_S182_75_0p75_layer: 1.5, dip_S182_75_0p75: 1.5, dip_S182_75_1p0_layer: 1.5, dip_S182_75_1p0: 1.5, dip_S182_90_0p75_layer: 1.5, dip_S182_90_0p75: 1.5, dip_S182_90_1p0_layer: 1.5, dip_S182_90_1p0: 1.5, dip_S182_105_0p75_layer: 1.5, dip_S182_105_0p75: 1.5, dip_S182_105_1p0_layer: 1.5, dip_S182_105_1p0: 1.5, dip_S182_120_0p75_layer: 1.5, dip_S182_120_0p75: 1.5, dip_S182_120_1p0_layer: 1.5, dip_S182_120_1p0: 1.5, dip_S182_135_0p75_layer: 1.5, dip_S182_135_0p75: 1.5, dip_S182_135_1p0_layer: 1.5, dip_S182_135_1p0: 1.5, dip_S184_60_0p75_layer: 1.5, dip_S184_60_0p75: 1.5, dip_S184_60_1p0_layer: 1.5, dip_S184_60_1p0: 1.5, dip_S184_75_0p75_layer: 1.5, dip_S184_75_0p75: 1.5, dip_S184_75_1p0_layer: 1.5, dip_S184_75_1p0: 1.5, dip_S184_90_0p75_layer: 1.5, dip_S184_90_0p75: 1.5, dip_S184_90_1p0_layer: 1.5, dip_S184_90_1p0: 1.5, dip_S184_105_0p75_layer: 1.5, dip_S184_105_0p75: 1.5, dip_S184_105_1p0_layer: 1.5, dip_S184_105_1p0: 1.5, dip_S184_120_0p75_layer: 1.5, dip_S184_120_0p75: 1.5, dip_S184_120_1p0_layer: 1.5, dip_S184_120_1p0: 1.5, dip_S184_135_0p75_layer: 1.5, dip_S184_135_0p75: 1.5}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

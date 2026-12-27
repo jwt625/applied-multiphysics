@@ -79,7 +79,21 @@ export const FOCUS: Record<string, (p: P) => [number, number, number, number]> =
 	'tfln-mzm-7um-gap': (p) => { const x = si(p, 'ws') / 2 + 1.6 * si(p, 'g'); return [-x, -0.45 * x, x, 0.45 * x]; },
 	'ln-on-sapphire-mzm-4um': (p) => { const x = si(p, 'ws') / 2 + 1.6 * si(p, 'g'); return [-x, -0.45 * x, x, 0.45 * x]; },
 	// centre conductor (right half) and gap
-	'sc-cpw-resonator-line': (p) => { const x = si(p, 'w') / 2 + 2 * si(p, 's'); return [0, -0.4 * x, x, 0.35 * x]; }
+	'sc-cpw-resonator-line': (p) => { const x = si(p, 'w') / 2 + 2 * si(p, 's'); return [0, -0.4 * x, x, 0.35 * x]; },
+	// silicon fin, insulator and the metal and oxide next to them
+	'al-si-plasmonic-slot': (p) => { const h = si(p, 'h_core'); return [0, -0.4 * h, 0.9 * h, 1.3 * h]; },
+	// half core and guided field
+	'ln-strip-backward-phase-matching': () => [0, -0.9e-6, 1.6e-6, 1.1e-6],
+	// the four rings, both sides of the metal
+	'octagon-spiral-rings': (p) => { const w = si(p, 'w'), s = si(p, 's'), r = 0.5 * si(p, 'kring') * (si(p, 'di') + 7 * w + 6 * s) + 5 * w; return [0, -0.4 * r, r, 0.4 * r]; },
+	// centre conductor (right half), gap and crystal of the first of the four sections
+	'rutile-cpw-quarter-wave': (p) => { const x = si(p, 'w') / 2 + 5 * si(p, 's'); return [0, -0.6 * x, x, 0.3 * x]; },
+	// the laser coupon, the attach layers and the top of the substrate
+	'laser-coupon-on-substrate': () => [-20e-6, -20e-6, 46e-6, 8e-6],
+	// fingers, nitride, oxide and silicon with the top of the wafer (one period wide)
+	'aln-on-soi-surface-waves': (p) => { const q = si(p, 'p'); return [0, -(si(p, 't_aln') + si(p, 't_ox') + si(p, 't_si') + si(p, 't_box')), q, 2 * si(p, 't_al')]; },
+	// core and guided field of the bent strip
+	'si-ring-tight-bend': (p) => { const w = si(p, 'w_core'); return [-1.6 * w, -1.2 * w, 1.6 * w, 1.6 * w]; }
 };
 
 /**

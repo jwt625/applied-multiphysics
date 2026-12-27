@@ -1,0 +1,158 @@
+# Heat loss of a microactuator leg through gas, one report, one shared model. Two solutions with the same heat, without and with gas.
+# The model is linear, so the heat that restores the mean temperature in gas follows from the ratio of the two mean rises.
+schema: amp-eval/0
+id: MEAS-022
+class: b
+title: "Heated legs of a thermal microactuator in gas: measured heat, peak temperature and its position"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 3D
+units: SI
+source:
+  citation: L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009), doi 10.2172/976937
+  doi: 10.2172/976937
+  open_access: true
+  note: Heat from measured voltage and current, temperatures from Raman spectra.
+geometry:
+  kind: analytic
+  spec: {leg_length_um: 300, gap_um: 2, legs: 4, note: p.12 Table 1}
+  symmetry: one quarter
+materials:
+  polysilicon:
+    k: from the measured heat and mean temperature at 0.05 Torr
+    source: p.22 Table 3
+  gas:
+    k_W_mK: 0.031875
+    source: air at 379.6 K, material library; stands in for nitrogen
+bcs: [{selection: legs, type: heat-source, value: 8.245, unit: mW}, {selection: anchors and substrate surface, type: temperature, value: 300, unit: K}]
+initial: null
+study: {type: stationary}
+spec: &a1 {sim: sims/microactuator-legs-in-gas.yaml, study: with_gas}
+references:
+  - id: mean_vacuum
+    metric_id: mean_vacuum
+    quantity: Mean rise of the leg without gas (186 C over 300 K, set by the calibration)
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: T - T0, terms: {T: {kind: reduce, field: T, op: mean, points: [[0, 0.00000525, 0.0000065], [0, 0.00000525, 0.0000095], [0, 0.00000525, 0.0000125], [0, 0.00000525, 0.0000155], [0, 0.00000525, 0.0000185], [0, 0.00000525, 0.0000215], [0, 0.00000525, 0.0000245], [0, 0.00000525, 0.0000275], [0, 0.00000525, 0.0000305], [0, 0.00000525, 0.0000335], [0, 0.00000525, 0.0000365], [0, 0.00000525, 0.0000395], [0, 0.00000525, 0.0000425], [0, 0.00000525, 0.0000455], [0, 0.00000525, 0.0000485], [0, 0.00000525, 0.0000515], [0, 0.00000525, 0.0000545], [0, 0.00000525, 0.0000575], [0, 0.00000525, 0.0000605], [0, 0.00000525, 0.0000635], [0, 0.00000525, 0.0000665], [0, 0.00000525, 0.0000695], [0, 0.00000525, 0.0000725], [0, 0.00000525, 0.0000755], [0, 0.00000525, 0.0000785], [0, 0.00000525, 0.0000815], [0, 0.00000525, 0.0000845], [0, 0.00000525, 0.0000875], [0, 0.00000525, 0.0000905], [0, 0.00000525, 0.0000935], [0, 0.00000525, 0.0000965], [0, 0.00000525, 0.0000995], [0, 0.00000525, 0.0001025], [0, 0.00000525, 0.0001055], [0, 0.00000525, 0.0001085], [0, 0.00000525, 0.0001115], [0, 0.00000525, 0.0001145], [0, 0.00000525, 0.0001175], [0, 0.00000525, 0.0001205], [0, 0.00000525, 0.0001235], [0, 0.00000525, 0.0001265], [0, 0.00000525, 0.0001295], [0, 0.00000525, 0.0001325], [0, 0.00000525, 0.0001355], [0, 0.00000525, 0.0001385], [0, 0.00000525, 0.0001415], [0, 0.00000525, 0.0001445], [0, 0.00000525, 0.0001475], [0, 0.00000525, 0.0001505], [0, 0.00000525, 0.0001535], [0, 0.00000525, 0.0001565], [0, 0.00000525, 0.0001595], [0, 0.00000525, 0.0001625], [0, 0.00000525, 0.0001655], [0, 0.00000525, 0.0001685], [0, 0.00000525, 0.0001715], [0, 0.00000525, 0.0001745], [0, 0.00000525, 0.0001775], [0, 0.00000525, 0.0001805], [0, 0.00000525, 0.0001835], [0, 0.00000525, 0.0001865], [0, 0.00000525, 0.0001895], [0, 0.00000525, 0.0001925], [0, 0.00000525, 0.0001955], [0, 0.00000525, 0.0001985], [0, 0.00000525, 0.0002015], [0, 0.00000525, 0.0002045], [0, 0.00000525, 0.0002075], [0, 0.00000525, 0.0002105], [0, 0.00000525, 0.0002135], [0, 0.00000525, 0.0002165], [0, 0.00000525, 0.0002195], [0, 0.00000525, 0.0002225], [0, 0.00000525, 0.0002255], [0, 0.00000525, 0.0002285], [0, 0.00000525, 0.0002315], [0, 0.00000525, 0.0002345], [0, 0.00000525, 0.0002375], [0, 0.00000525, 0.0002405], [0, 0.00000525, 0.0002435], [0, 0.00000525, 0.0002465], [0, 0.00000525, 0.0002495], [0, 0.00000525, 0.0002525], [0, 0.00000525, 0.0002555], [0, 0.00000525, 0.0002585], [0, 0.00000525, 0.0002615], [0, 0.00000525, 0.0002645], [0, 0.00000525, 0.0002675], [0, 0.00000525, 0.0002705], [0, 0.00000525, 0.0002735], [0, 0.00000525, 0.0002765], [0, 0.00000525, 0.0002795], [0, 0.00000525, 0.0002825], [0, 0.00000525, 0.0002855], [0, 0.00000525, 0.0002885], [0, 0.00000525, 0.0002915], [0, 0.00000525, 0.0002945], [0, 0.00000525, 0.0002975], [0, 0.00000525, 0.0003005], [0, 0.00000525, 0.0003035]]}, T0: {kind: scalar, name: T_min}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/microactuator-legs-in-gas.yaml, study: no_gas}
+  - id: mean_gas
+    metric_id: mean_gas
+    quantity: Mean rise of the leg in gas, at the heat of the vacuum case
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: T - T0, terms: {T: {kind: reduce, field: T, op: mean, points: [[0, 0.00000525, 0.0000065], [0, 0.00000525, 0.0000095], [0, 0.00000525, 0.0000125], [0, 0.00000525, 0.0000155], [0, 0.00000525, 0.0000185], [0, 0.00000525, 0.0000215], [0, 0.00000525, 0.0000245], [0, 0.00000525, 0.0000275], [0, 0.00000525, 0.0000305], [0, 0.00000525, 0.0000335], [0, 0.00000525, 0.0000365], [0, 0.00000525, 0.0000395], [0, 0.00000525, 0.0000425], [0, 0.00000525, 0.0000455], [0, 0.00000525, 0.0000485], [0, 0.00000525, 0.0000515], [0, 0.00000525, 0.0000545], [0, 0.00000525, 0.0000575], [0, 0.00000525, 0.0000605], [0, 0.00000525, 0.0000635], [0, 0.00000525, 0.0000665], [0, 0.00000525, 0.0000695], [0, 0.00000525, 0.0000725], [0, 0.00000525, 0.0000755], [0, 0.00000525, 0.0000785], [0, 0.00000525, 0.0000815], [0, 0.00000525, 0.0000845], [0, 0.00000525, 0.0000875], [0, 0.00000525, 0.0000905], [0, 0.00000525, 0.0000935], [0, 0.00000525, 0.0000965], [0, 0.00000525, 0.0000995], [0, 0.00000525, 0.0001025], [0, 0.00000525, 0.0001055], [0, 0.00000525, 0.0001085], [0, 0.00000525, 0.0001115], [0, 0.00000525, 0.0001145], [0, 0.00000525, 0.0001175], [0, 0.00000525, 0.0001205], [0, 0.00000525, 0.0001235], [0, 0.00000525, 0.0001265], [0, 0.00000525, 0.0001295], [0, 0.00000525, 0.0001325], [0, 0.00000525, 0.0001355], [0, 0.00000525, 0.0001385], [0, 0.00000525, 0.0001415], [0, 0.00000525, 0.0001445], [0, 0.00000525, 0.0001475], [0, 0.00000525, 0.0001505], [0, 0.00000525, 0.0001535], [0, 0.00000525, 0.0001565], [0, 0.00000525, 0.0001595], [0, 0.00000525, 0.0001625], [0, 0.00000525, 0.0001655], [0, 0.00000525, 0.0001685], [0, 0.00000525, 0.0001715], [0, 0.00000525, 0.0001745], [0, 0.00000525, 0.0001775], [0, 0.00000525, 0.0001805], [0, 0.00000525, 0.0001835], [0, 0.00000525, 0.0001865], [0, 0.00000525, 0.0001895], [0, 0.00000525, 0.0001925], [0, 0.00000525, 0.0001955], [0, 0.00000525, 0.0001985], [0, 0.00000525, 0.0002015], [0, 0.00000525, 0.0002045], [0, 0.00000525, 0.0002075], [0, 0.00000525, 0.0002105], [0, 0.00000525, 0.0002135], [0, 0.00000525, 0.0002165], [0, 0.00000525, 0.0002195], [0, 0.00000525, 0.0002225], [0, 0.00000525, 0.0002255], [0, 0.00000525, 0.0002285], [0, 0.00000525, 0.0002315], [0, 0.00000525, 0.0002345], [0, 0.00000525, 0.0002375], [0, 0.00000525, 0.0002405], [0, 0.00000525, 0.0002435], [0, 0.00000525, 0.0002465], [0, 0.00000525, 0.0002495], [0, 0.00000525, 0.0002525], [0, 0.00000525, 0.0002555], [0, 0.00000525, 0.0002585], [0, 0.00000525, 0.0002615], [0, 0.00000525, 0.0002645], [0, 0.00000525, 0.0002675], [0, 0.00000525, 0.0002705], [0, 0.00000525, 0.0002735], [0, 0.00000525, 0.0002765], [0, 0.00000525, 0.0002795], [0, 0.00000525, 0.0002825], [0, 0.00000525, 0.0002855], [0, 0.00000525, 0.0002885], [0, 0.00000525, 0.0002915], [0, 0.00000525, 0.0002945], [0, 0.00000525, 0.0002975], [0, 0.00000525, 0.0003005], [0, 0.00000525, 0.0003035]]}, T0: {kind: scalar, name: T_min}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: max_gas
+    metric_id: max_gas
+    quantity: Highest rise along the leg in gas, at the heat of the vacuum case
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: T - T0, terms: {T: {kind: reduce, field: T, op: max, points: [[0, 0.00000525, 0.0000065], [0, 0.00000525, 0.0000095], [0, 0.00000525, 0.0000125], [0, 0.00000525, 0.0000155], [0, 0.00000525, 0.0000185], [0, 0.00000525, 0.0000215], [0, 0.00000525, 0.0000245], [0, 0.00000525, 0.0000275], [0, 0.00000525, 0.0000305], [0, 0.00000525, 0.0000335], [0, 0.00000525, 0.0000365], [0, 0.00000525, 0.0000395], [0, 0.00000525, 0.0000425], [0, 0.00000525, 0.0000455], [0, 0.00000525, 0.0000485], [0, 0.00000525, 0.0000515], [0, 0.00000525, 0.0000545], [0, 0.00000525, 0.0000575], [0, 0.00000525, 0.0000605], [0, 0.00000525, 0.0000635], [0, 0.00000525, 0.0000665], [0, 0.00000525, 0.0000695], [0, 0.00000525, 0.0000725], [0, 0.00000525, 0.0000755], [0, 0.00000525, 0.0000785], [0, 0.00000525, 0.0000815], [0, 0.00000525, 0.0000845], [0, 0.00000525, 0.0000875], [0, 0.00000525, 0.0000905], [0, 0.00000525, 0.0000935], [0, 0.00000525, 0.0000965], [0, 0.00000525, 0.0000995], [0, 0.00000525, 0.0001025], [0, 0.00000525, 0.0001055], [0, 0.00000525, 0.0001085], [0, 0.00000525, 0.0001115], [0, 0.00000525, 0.0001145], [0, 0.00000525, 0.0001175], [0, 0.00000525, 0.0001205], [0, 0.00000525, 0.0001235], [0, 0.00000525, 0.0001265], [0, 0.00000525, 0.0001295], [0, 0.00000525, 0.0001325], [0, 0.00000525, 0.0001355], [0, 0.00000525, 0.0001385], [0, 0.00000525, 0.0001415], [0, 0.00000525, 0.0001445], [0, 0.00000525, 0.0001475], [0, 0.00000525, 0.0001505], [0, 0.00000525, 0.0001535], [0, 0.00000525, 0.0001565], [0, 0.00000525, 0.0001595], [0, 0.00000525, 0.0001625], [0, 0.00000525, 0.0001655], [0, 0.00000525, 0.0001685], [0, 0.00000525, 0.0001715], [0, 0.00000525, 0.0001745], [0, 0.00000525, 0.0001775], [0, 0.00000525, 0.0001805], [0, 0.00000525, 0.0001835], [0, 0.00000525, 0.0001865], [0, 0.00000525, 0.0001895], [0, 0.00000525, 0.0001925], [0, 0.00000525, 0.0001955], [0, 0.00000525, 0.0001985], [0, 0.00000525, 0.0002015], [0, 0.00000525, 0.0002045], [0, 0.00000525, 0.0002075], [0, 0.00000525, 0.0002105], [0, 0.00000525, 0.0002135], [0, 0.00000525, 0.0002165], [0, 0.00000525, 0.0002195], [0, 0.00000525, 0.0002225], [0, 0.00000525, 0.0002255], [0, 0.00000525, 0.0002285], [0, 0.00000525, 0.0002315], [0, 0.00000525, 0.0002345], [0, 0.00000525, 0.0002375], [0, 0.00000525, 0.0002405], [0, 0.00000525, 0.0002435], [0, 0.00000525, 0.0002465], [0, 0.00000525, 0.0002495], [0, 0.00000525, 0.0002525], [0, 0.00000525, 0.0002555], [0, 0.00000525, 0.0002585], [0, 0.00000525, 0.0002615], [0, 0.00000525, 0.0002645], [0, 0.00000525, 0.0002675], [0, 0.00000525, 0.0002705], [0, 0.00000525, 0.0002735], [0, 0.00000525, 0.0002765], [0, 0.00000525, 0.0002795], [0, 0.00000525, 0.0002825], [0, 0.00000525, 0.0002855], [0, 0.00000525, 0.0002885], [0, 0.00000525, 0.0002915], [0, 0.00000525, 0.0002945], [0, 0.00000525, 0.0002975], [0, 0.00000525, 0.0003005], [0, 0.00000525, 0.0003035]]}, T0: {kind: scalar, name: T_min}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: base
+    metric_id: base
+    quantity: Substrate temperature
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: T_min}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: heat_ratio
+    metric_id: heat_ratio
+    quantity: Heat at 630 Torr over heat at 0.05 Torr, same mean leg temperature
+    definition: heat at 630 Torr over heat at 0.05 Torr, at the same mean leg temperature
+    value: 5.97
+    unit: "1"
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009), doi 10.2172/976937", locator: p.22 Table 3, accessed: 2026-12-26}
+    extract: {kind: combine, expr: v/g, targets: {v: mean_vacuum, g: mean_gas}}
+    note: Ratio of two measured heats. Air stands in for nitrogen. Changes by 1.0 % in the last mesh refinement. The simple formula misses (-55.53 %).
+  - id: peak
+    metric_id: peak
+    quantity: Peak temperature of the leg at 630 Torr
+    definition: highest temperature on a leg by Raman thermometry
+    value: 231
+    unit: degC
+    tolerance: {abs: 20, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009), doi 10.2172/976937", locator: p.22 Table 3, accessed: 2026-12-26}
+    extract: {kind: combine, expr: b + m*v/g, targets: {b: base, m: max_gas, v: mean_vacuum, g: mean_gas}}
+    note: Air stands in for nitrogen. The simple formula misses (+9.03 %).
+  - id: position
+    metric_id: position
+    quantity: Distance from the anchor to the peak at 630 Torr
+    definition: distance from the anchor along the leg
+    value: 210
+    unit: um
+    tolerance: {abs: 25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009), doi 10.2172/976937", locator: p.22 Table 3, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "(198 + 0.25*(a - c)/(a - 2*b + c))*1[um]", terms: {a: {kind: probe, field: T, point: [0, 0.00000525, 0.0001075]}, b: {kind: probe, field: T, point: [0, 0.00000525, 0.000107]}, c: {kind: probe, field: T, point: [0, 0.00000525, 0.0001065]}}}
+    note: "Air stands in for nitrogen. Not fully converged: moves by 2 % (4 um) in the last mesh refinement. The simple formula puts the peak at the shuttle (300 um) and misses."
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run (183k unknowns, about 1.1 GB). In the last refinement the heat ratio changes by 1.0 %, the peak position by 2 %, the peak temperature by 0.03 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public release, no licence stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: gas
+    assumption: air for nitrogen; how far nitrogen differs was not looked up
+  - input: width lost in etching
+    assumption: 0.1 um per side, lower end of the range of the authors
+assumptions:
+  - One constant conductivity for the gas (mean of 186 C and 300 K) and for the polysilicon.
+  - Straight legs, even heat, no radiation, no temperature jump at the walls.
+notes:
+  - The mean temperature is held; the test held the electrical resistance.
+  - The position is the top of a parabola through three points 0.5 um apart. The points were placed at the peak found in the frozen run, which scanned 601 points.
+  - Gas conductivity at 300 K gives a heat ratio of 5.7, at 287 C one of 8.5.
+  - Without gas the model peaks at 265.6 C, measured 287 C (not graded).
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: "A fin that loses heat only straight down through the gas misses all three values: 2.65 against 5.97, 252 against 231 C, 300 against 210 um."
+  known_issue: "The library has no conductivity for nitrogen, so air stands in for it; the gas conductivity is the input that matters most. The heat ratio and the peak position are not fully converged: they still change by 1.0 and 2 % in the last mesh refinement, small against their limits."
+  unc: {peak: 11}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

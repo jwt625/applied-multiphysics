@@ -8,9 +8,9 @@
   "citation": "M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nature Communications 11, 3911 (2020), doi 10.1038/s41467-020-17806-0",
   "doi": "10.1038/s41467-020-17806-0",
   "run": {
-    "date": "2026-12-26T14:49:56-08:00",
+    "date": "2026-12-26T15:48:27-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-009",
-    "harness": "@amp/eval@0.0.0+adfc765"
+    "harness": "@amp/eval@0.0.0+0c67f41"
   },
   "targets": [
     {
@@ -49,5 +49,11 @@
     }
   ],
   "simple_formula": "Parallel-plate estimate with full overlap, wavelength times gap over (2 n^3 r33): 2.61 V (-16 %) and 1.50 V (-21 %). It misses both.",
-  "known_issue": "Both voltages come out too high and miss the 10 % limit. No single unknown input closes the gap. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them."
+  "known_issue": "Both voltages come out too high and miss the 10 % limit. No single unknown input closes the gap. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The micrograph (Fig. 1e, p.3) shows an electrode opening of 5.5 to 6.2 um, while the text gives a design gap of 7 um, which the model uses. With the smaller gap this model gives 2.76 to 3.28 V (measured 3.1 V) and 1.59 to 1.89 V (measured 1.9 V). Which device the picture shows is not stated. Not blind; results and verdicts are unchanged."
+    }
+  ]
 }

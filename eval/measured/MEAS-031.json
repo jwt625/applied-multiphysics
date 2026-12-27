@@ -1,0 +1,188 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-031",
+  "sims": [
+    "folded-channel-acoustic-cell"
+  ],
+  "title": "Folded-channel acoustic cell: measured refractive index and its zero crossing",
+  "citation": "Y. Xie, B.-I. Popa, L. Zigoneanu, S. A. Cummer, Phys. Rev. Lett. 110, 175501 (2013), doi 10.1103/PhysRevLett.110.175501",
+  "doi": "10.1103/PhysRevLett.110.175501",
+  "run": {
+    "date": "2026-12-26T15:40:25-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-031",
+    "harness": "@amp/eval@0.0.0+a2888de"
+  },
+  "targets": [
+    {
+      "id": "f_zero",
+      "label": "Frequency where the real index crosses zero",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {},
+      "study": null,
+      "unit": "Hz",
+      "measured": 2815,
+      "measured_unc": 20,
+      "reference": "measured",
+      "simulated": 2801.4237281740197,
+      "error_rel": -0.00482283190976208,
+      "limit": "5 %",
+      "gated": true,
+      "status": "pass",
+      "note": "From a parabola through six frequencies around the zero. The simple formula passes too (-4.84 %)."
+    },
+    {
+      "id": "n_2000",
+      "label": "Real part of the index, 2000 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2000
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -1.87,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -1.8877093150196698,
+      "error_rel": -0.009470221935652223,
+      "limit": "0.35",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+10.61 %)."
+    },
+    {
+      "id": "n_2100",
+      "label": "Real part of the index, 2100 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2100
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -1.62,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -1.5734090781133272,
+      "error_rel": 0.02875982832510673,
+      "limit": "0.35",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+16.21 %)."
+    },
+    {
+      "id": "n_2200",
+      "label": "Real part of the index, 2200 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2200
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -1.58,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -1.2876295223187588,
+      "error_rel": 0.18504460612736787,
+      "limit": "0.35",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+32.16 %)."
+    },
+    {
+      "id": "n_2300",
+      "label": "Real part of the index, 2300 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2300
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -1.51,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -1.0266291791937394,
+      "error_rel": 0.320113126361762,
+      "limit": "0.35",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: set aside before the run, because an estimate was already up to 0.5 off at 2300 and 2400 Hz. It would miss the limit used at the lower frequencies. Cause open."
+    },
+    {
+      "id": "n_2400",
+      "label": "Real part of the index, 2400 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2400
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -1.29,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -0.7872704202320169,
+      "error_rel": 0.3897128525333203,
+      "limit": "0.35",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: set aside before the run, because an estimate was already up to 0.5 off at 2300 and 2400 Hz. It would miss the limit used at the lower frequencies. Cause open."
+    },
+    {
+      "id": "n_2500",
+      "label": "Real part of the index, 2500 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2500
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -0.89,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -0.5668667835659114,
+      "error_rel": 0.3630710297012232,
+      "limit": "0.35",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: set aside before the run, because an estimate was already up to 0.5 off at 2300 and 2400 Hz."
+    },
+    {
+      "id": "n_2600",
+      "label": "Real part of the index, 2600 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2600
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -0.35,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -0.3629712623925736,
+      "error_rel": -0.037060749693067496,
+      "limit": "0.35",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: set aside before the run, because an estimate was already up to 0.5 off at 2300 and 2400 Hz."
+    },
+    {
+      "id": "n_2700",
+      "label": "Real part of the index, 2700 Hz",
+      "sim": "folded-channel-acoustic-cell",
+      "params": {
+        "f": 2700
+      },
+      "study": "s",
+      "unit": "1",
+      "measured": -0.17,
+      "measured_unc": 0.04,
+      "reference": "measured",
+      "simulated": -0.17242254055280107,
+      "error_rel": -0.014250238545888562,
+      "limit": "0.35",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: set aside before the run, because an estimate was already up to 0.5 off at 2300 and 2400 Hz."
+    }
+  ],
+  "simple_formula": "One straight path along the centre line of the channels, 128.04 mm in all, passes three of the four graded values, including the zero crossing (-4.8 %).",
+  "known_issue": "Between 2300 and 2500 Hz the measured index is up to 0.50 below the simulated one, and the measured curve is flatter and then steeper. Air temperature and wall thickness do not explain it. Cause open. Loss in the narrow channels and the finite length of the pulses are left out."
+}

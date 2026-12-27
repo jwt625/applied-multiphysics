@@ -1,0 +1,109 @@
+# First resonance of a superconducting line on a strongly anisotropic crystal, one paper, one shared cross-section model.
+# The frequency follows from the capacitance of the line in three directions, weighted with the voltage along the path.
+schema: amp-eval/0
+id: MEAS-028
+class: b
+title: "Niobium coplanar resonator on a rutile crystal: measured first resonance"
+status: unvalidated
+untestable_reason: null
+physics: [electrostatics]
+dimension: 2D
+units: SI
+source:
+  citation: L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518, doi 10.1063/1.5139986
+  doi: 10.1063/1.5139986
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/1911.10518, licence: not stated}
+  note: Measured at 1.4 K; the graded value includes a correction of 1 % by the authors.
+geometry:
+  kind: analytic
+  spec: {centre_width_um: 120, gap_um: 50, length_mm: 11.533, note: p.3 and captions of Figs. 3 and 4; path read from Fig. 1c}
+  symmetry: mirror plane through the centre conductor
+materials:
+  rutile:
+    eps_r:
+      along_a: 130
+      along_c: 250
+    source: quoted in the paper, p.4
+bcs: [{selection: centre conductor of each section, type: terminal}, {selection: grounds, type: ground}]
+initial: null
+study: {type: stationary}
+spec: &a1 {sim: sims/rutile-cpw-quarter-wave.yaml, study: std1}
+references:
+  - id: f1
+    metric_id: f1
+    quantity: First resonance, perfect conductor
+    definition: lowest resonance, corrected by the authors to a perfect conductor
+    value: 0.754
+    unit: GHz
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518, doi 10.1063/1.5139986", locator: "Fig. 4a, p.3", accessed: 2026-12-26}
+    extract: &a2 {kind: result, node: f1}
+    note: "Weak limit: with 130 in all directions, so without the anisotropy of the crystal, the result is 7.2 % high and passes too. The simple formula passes too (-9.47 %)."
+    spec: *a1
+  - id: f1_raw
+    metric_id: f1_raw
+    quantity: First resonance against the uncorrected measurement
+    definition: lowest resonance as measured, with the superconductor
+    value: 0.747
+    unit: GHz
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518, doi 10.1063/1.5139986", locator: "Fig. 4a, p.3", accessed: 2026-12-26}
+    extract: *a2
+    note: "Not graded: the model has no field in the superconductor."
+    spec: *a1
+  - id: f17
+    metric_id: f17
+    quantity: Mode 17 (ninth resonance), perfect conductor
+    definition: ninth resonance, corrected by the authors to a perfect conductor
+    value: 12.68
+    unit: GHz
+    tolerance: {rel: 0.1, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry (2019), arXiv:1911.10518, doi 10.1063/1.5139986", locator: "Fig. 4, p.3", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "17*299792458[m/s]/(4*11.533[mm])*sqrt(v/(0.7949748*a + 0.0790910*m + 0.1259342*c))", terms: {v: {kind: scalar, name: C_v_v}, a: {kind: scalar, name: C_a_a}, m: {kind: scalar, name: C_m_m}, c: {kind: scalar, name: C_c_c}}}
+    note: "Not graded: nearly 17 times the first resonance, so not an independent check. The simple formula passes too (-8.49 %)."
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: crystal orientation
+    assumption: surface normal along a, inferred
+  - input: crystal thickness
+    assumption: 400 um, middle of 300 to 500 um
+assumptions:
+  - Permittivities 130 and 250 hold at 1.4 K.
+  - Thin perfect conductors, wide grounds, far end shorted, coupling end open, no feed line chip.
+notes:
+  - The frozen run solved the line equations along the path. Here the capacitance is weighted with the squared voltage of the undisturbed wave, which gives 0.01 % more for the first and 0.04 % more for the ninth resonance.
+  - The weights 0.795, 0.079 and 0.126 of the ninth resonance were calculated outside the simulation from the path; they hold for the listed path only.
+  - Permittivities of 120 and 240 would leave -2.6 %.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A quarter wave on a uniform line with half of its field in the crystal passes narrowly (-9.5 %).
+  known_issue: "Weak limit: a model that ignores the anisotropy of the crystal and uses 130 in all directions passes too (+7.2 %); only 250 in all directions is excluded (-22.6 %). The simulated frequency is 5.7 % low. Cause open."
+  unc: {f1: 0.0005, f1_raw: 0.0005, f17: 0.01}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26
