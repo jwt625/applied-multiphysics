@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Header link to the source and the start of a run. The behaviour in the browser is checked by scripts/e2e-smoke.ts
-// (controls); here: every header link shows the mark with a name, and every start of a run goes through the two methods
+// Link to the source and the start of a run. The behaviour in the browser is checked by scripts/e2e-smoke.ts
+// (controls); here: the source link is on the About page and shows the mark with a name, and every start of a run goes through the two methods
 // that open the Progress tab.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,10 +9,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 const src = new URL('../src/', import.meta.url);
 const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => /\.(svelte|ts)$/.test(f)).map((f) => ({ f, text: readFileSync(new URL(f, src), 'utf8') }));
 
-test('links to the repository show the GitHub mark with an accessible name', () => {
+test('the link to the repository is on the About page, with the GitHub mark and its name', () => {
 	const links = files.flatMap(({ f, text }) => [...text.matchAll(/<a [^>]*href="https:\/\/github\.com\/jwt625\/applied-multiphysics"[^>]*>.*?<\/a>/gs)].map((m) => ({ f, a: m[0] })));
-	assert.deepEqual(links.map((l) => l.f).sort(), ['lib/ui/TopBar.svelte']);
-	for (const { f, a } of links) { assert.match(a, /aria-label="GitHub"/, f); assert.match(a, /<GitHubMark \/><\/a>$/, f); }
+	assert.deepEqual(links.map((l) => l.f).sort(), ['routes/about/+page.svelte']);
+	assert.match(links[0]!.a, /<GitHubMark \/>GitHub<\/a>$/);
+	assert.match(files.find((x) => x.f === 'lib/ui/TopBar.svelte')!.text, /label: 'About', href: resolve\('\/about'\)/);
 	const mark = readFileSync(new URL('lib/ui/github.svg', src), 'utf8');
 	assert.match(mark, /viewBox="0 0 16 16" fill="currentColor"/);
 	assert.match(readFileSync(new URL('../NOTICE', import.meta.url), 'utf8'), /src\/lib\/ui\/github\.svg: .*Octicons/);

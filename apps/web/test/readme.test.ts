@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { aboutOf } from '../src/lib/about/readme.ts';
 import { pointsOf, type MeasuredRecord } from '../src/lib/measured/record.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
@@ -42,4 +43,14 @@ test('README: number of models, cases, papers and measured values', () => {
 	const c = (k: string) => count[k] ?? 0;
 	has(`Comparisons with measurements: ${c('measured pass')} values are within their limits, ${c('measured fail')} miss, ${c('measured pending')} are pending.`);
 	has(`Comparisons with calculations, counted separately: ${c('calculated pass')} within, ${c('calculated fail')} miss.`);
+});
+
+test('About page: shows the README sections, links resolved, no Markdown left over', () => {
+	const about = aboutOf(readme), text = JSON.stringify(about);
+	assert.equal(about.intro.length, 1);
+	for (const s of about.sections) assert.ok(s.blocks.length, s.title);
+	assert.deepEqual(about.sections.map((s) => s.blocks[0]!.kind), ['table', 'table', 'list', 'list', 'code', 'p']);
+	assert.ok(!/\*\*|\]\(|`|DevLog/.test(text), 'Markdown or internal names on the About page');
+	assert.ok(text.includes('"href":"/materials"') && text.includes(`${cat.LISTED_ENTRIES.length} models with previews;`));
+	assert.throws(() => aboutOf(readme.replace('**Engine**', '')), /Engine/);
 });
