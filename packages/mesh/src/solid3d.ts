@@ -228,6 +228,12 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
     for (const c of cs) for (const t of [0, 0.25, 0.5, 0.75, 1]) { const q = point(c, project(c, [r, p[2]!], t)), d = detmath.hyp2(q[0] - r, q[1] - p[2]!); if (d < best) { best = d; x = q[0]; z = q[1]; } }
     p[0] = (p[0]! * x) / r; p[1] = (p[1]! * x) / r; p[2] = z;
   });
+  // area between chord (order 1) or parabola (order 2) and the arc of one sector, as a share of the sector
+  const al = angle / nS, [sa, ca] = detmath.sinCos(al), [sh, ch] = detmath.sinCos(al / 2), lost = 1 - (order === 2 ? sa / 2 + (4 / 3) * sh * (1 - ch) : sa / 2) / (al / 2), warnings: string[] = [];
+  if (order === 2 ? lost > 0.002 : al > Math.PI / 3 + 1e-9) warnings.push(`revolve '${o.id}': ${nS} sectors of ${((al * 180) / Math.PI).toPrecision(3)} degrees lose ${(100 * lost).toPrecision(2)} % of the volume of round parts; use more sectors (absent: at most 45 degrees each)`);
+  const poor = mesh.quality?.nPoor ?? 0;
+  if (poor) warnings.push(`revolve '${o.id}': ${poor} of ${dom.length} cells are thin (shape below 0.1): the cell size in the sketch and the length of the sector differ much; change mesh.size.hmax or the number of sectors`);
+  if (warnings.length) mesh.warnings = warnings;
   mesh.stats = { nodes: mesh.nodes.length / 3, cells: dom.length, facets: fb.length, tris2d: nT, sectors: nS, droppedDegenerate: dropped, mesh2d_ms: t2d - t0, total_ms: performance.now() - t0 };
   return mesh;
 }

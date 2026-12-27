@@ -14,7 +14,7 @@ import { C0 } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
 import { DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, rectangularPort, type PortModel } from './ports.ts';
-import { FarField, incident, layerGeometry, layerTensors, pattern, planeWaveSource, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
+import { FarField, incident, layerGeometry, layerTensors, pattern, planeWaveSource, tooLarge, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
@@ -42,6 +42,8 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
     if ((s.excitedMode ?? 0) >= (s.nModes ?? 1)) out.push(`port '${b.id}': excitedMode ${s.excitedMode} is not among its ${s.nModes ?? 1} mode(s) (counted from 0)`);
     if (s.neff !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': neff belongs to a numeric port`);
   }
+  if (bcs.filter((b) => b.type === 'pml').length > 1) out.push('put all domains of the matched layer in one pml condition');
+  for (const b of waves) try { waveVectors(spec, b); } catch (e) { out.push((e as Error).message); }
   out.push(...specReadiness(spec, physicsId, { props: [] }));
   return out;
 }
@@ -224,7 +226,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     put('P_loss', loss, 'W'); put('P_wall', walls, 'W');
     if (region.cell >= 0 || open) put('P_open', open, 'W');
     if (chans.length) put('P_balance', (pIn - pBack - rest - loss - walls - open) / pIn, '1');
-    if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls }, put, rec);
+    if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls, open }, note, put, rec);
     else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
     // fields for drawing and probes
     writeFields(s, full, mask, md, wmu, wave, region.band, fi, fields);
@@ -244,42 +246,54 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
 const crossOf = (a: readonly number[], b: readonly number[]): number[] => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
 const dotOf = (a: readonly number[], b: readonly number[]): number => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
 
-function readWave(spec: Spec, b: BcLike, md: Media, region: OpenRegion, k0: number): PlaneWaveSource {
-  const w = b.settings as { direction: unknown; polarization?: unknown; amplitude: unknown };
+/** Unit vectors of a plane wave: direction of travel and electric field. */
+function waveVectors(spec: Spec, b: BcLike): { dir: number[]; pol: number[] } {
+  const w = b.settings as { direction: unknown; polarization?: unknown };
   const unit = (v: number[], what: string): number[] => { const l = Math.hypot(...v); if (v.length !== 3 || !(l > 0)) throw new Error(`plane wave '${b.id}': ${what} must be a vector of three numbers, not all zero`); return v.map((c) => c / l); };
   const dir = unit(qVec(spec, w.direction, `${b.id}.direction`), 'direction'), pol = unit(qVec(spec, w.polarization, `${b.id}.polarization`), 'polarization');
   if (Math.abs(dotOf(dir, pol)) > 1e-6) throw new Error(`plane wave '${b.id}': the polarization must be normal to the direction`);
+  return { dir, pol };
+}
+
+function readWave(spec: Spec, b: BcLike, md: Media, region: OpenRegion, k0: number): PlaneWaveSource {
+  const w = b.settings as { amplitude: unknown }, { dir, pol } = waveVectors(spec, b);
   const h = crossOf(dir, pol);
   for (const M of region.mirrors) if (Math.abs(Math.abs((M.kind === 'pec' ? pol : h)[M.axis]!) - 1) > 1e-6) throw new Error(`plane wave '${b.id}': the ${M.kind} plane normal to ${'xyz'[M.axis]} is no symmetry plane of this wave: the incident ${M.kind === 'pec' ? 'electric' : 'magnetic'} field must be normal to it`);
   return { dir, pol, amp: q(spec, w.amplitude, `${b.id}.amplitude`), k: k0 * Math.sqrt(md.epsRe[region.cell]! * md.mu[region.cell]!) };
 }
 
 /** Far field: pattern over directions; cross-sections of a plane wave, or directivity and gain of an antenna. */
-function radiation(s: DrivenSolver, region: OpenRegion, md: Media, k0: number, full: CVec, wave: PlaneWaveSource | null, p: { pIn: number; pBack: number; absorbed: number }, put: (n: string, v: number, u: string) => void, rec: Record<string, unknown>): void {
+function radiation(s: DrivenSolver, region: OpenRegion, md: Media, k0: number, full: CVec, wave: PlaneWaveSource | null, p: { pIn: number; pBack: number; absorbed: number; open: number }, note: (t: string) => void, put: (n: string, v: number, u: string) => void, rec: Record<string, unknown>): void {
   const er = md.epsRe[region.cell]!, mu = md.mu[region.cell]!, k = k0 * Math.sqrt(er * mu), eta = Math.sqrt((MU0 * mu) / (EPS0 * er));
-  const far = new FarField(s, region.band!, full, k, region.mirrors, wave), P = pattern(far), parts = 2 ** region.mirrors.length;
+  const far = new FarField(s, region.band!, full, k, region.mirrors, wave), large = tooLarge(far);
+  if (large) { note(`far field: not computed: ${large}`); return; }
+  // behind a ground plane there is no field: the pattern is that of the image there and is set to zero
+  const above = (t: number, f: number): boolean => region.mirrors.every((m) => m.ground === undefined || m.ground * [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)][m.axis]! > -1e-9);
+  const P = pattern(far, above), parts = 2 ** region.mirrors.length, sym = 2 ** region.symmetric, grounds = 2 ** region.grounds;
   const grid = { theta: P.theta, phi: P.phi };
+  const table = (g: (v: number) => number): number[] => Array.from(P.F2, (v, o) => (above(P.theta[Math.floor(o / P.phi.length)]!, P.phi[o % P.phi.length]!) ? g(v) : 0));
   if (wave) {
     const A2 = wave.amp ** 2, dirOf = (d: readonly number[]) => far.at(Math.acos(Math.max(-1, Math.min(1, d[2]!))), Math.atan2(d[1]!, d[0]!));
     const sigma = (d: readonly number[]): number => { const F = dirOf(d); return (4 * Math.PI * (cabs(F.th) ** 2 + cabs(F.ph) ** 2)) / A2; };
     const fw = dirOf(wave.dir), th = Math.acos(Math.max(-1, Math.min(1, wave.dir[2]!))), ph = Math.atan2(wave.dir[1]!, wave.dir[0]!);
     const ct = dotOf([Math.cos(th) * Math.cos(ph), Math.cos(th) * Math.sin(ph), -Math.sin(th)], wave.pol), cp = dotOf([-Math.sin(ph), Math.cos(ph), 0], wave.pol);
     put('rcs_back', sigma(wave.dir.map((v) => -v)), 'm^2'); put('rcs_fwd', sigma(wave.dir), 'm^2');
-    put('sigma_sca', P.total / A2, 'm^2'); put('sigma_abs', (p.absorbed * parts * 2 * eta) / A2, 'm^2');
+    
+    // over a ground plane only the half above it is real, for the scattered power as for the optical theorem
+    put('sigma_sca', P.total / A2 / grounds, 'm^2'); put('sigma_abs', (p.absorbed * sym * 2 * eta) / A2, 'm^2');
     // optical theorem for exp(+j omega t)
-    put('sigma_ext', (-(4 * Math.PI) / k) * ((fw.th[1] * ct + fw.ph[1] * cp) / wave.amp), 'm^2');
-    rec.farField = { ...grid, rcs: Array.from(P.F2, (v) => (4 * Math.PI * v) / A2) };
+    put('sigma_ext', (-(4 * Math.PI) / k / grounds) * ((fw.th[1] * ct + fw.ph[1] * cp) / wave.amp), 'm^2');
+    rec.farField = { ...grid, rcs: table((v) => (4 * Math.PI * v) / A2) };
     return;
   }
   // P.total counts the mirrored copies: all of space for symmetry planes, one half per ground plane
-  const whole = P.total / (2 * eta), per = (total: number) => (v: number): number => (4 * Math.PI * v) / (2 * eta) / total, sym = 2 ** region.symmetric;
-  const D = per(whole / 2 ** region.grounds), G = per((p.pIn - p.pBack) * sym), R = per(p.pIn * sym), dB = (v: number): number => 10 * Math.log10(v);
+  const whole = P.total / (2 * eta), per = (total: number) => (v: number): number => (4 * Math.PI * v) / (2 * eta) / total;
+  const D = per(whole / grounds), G = per((p.pIn - p.pBack) * sym), R = per(p.pIn * sym), dB = (v: number): number => 10 * Math.log10(v);
   put('P_rad', whole / parts, 'W');
+  const off = whole / parts / p.open - 1;
+  if (Math.abs(off) > 0.02) note(`warning: the radiated power from the far field is ${(100 * Math.abs(off)).toPrecision(2)} % ${off > 0 ? 'above' : 'below'} the power that leaves through the open boundary; gain and directivity are uncertain by about that much. Move the open boundary farther out, use a matched layer in place of an absorbing boundary, or use smaller cells`);
   put('D_max', D(P.max), '1'); put('D_max_dBi', dB(D(P.max)), '1'); put('G_max', G(P.max), '1'); put('G_max_dBi', dB(G(P.max)), '1'); put('Gr_max', R(P.max), '1'); put('Gr_max_dBi', dB(R(P.max)), '1');
   put('theta_max', P.thetaMax, 'rad'); put('phi_max', P.phiMax, 'rad');
-  // behind a ground plane there is no field: the pattern is that of the image there and is set to zero
-  const hidden = (i: number, j: number): boolean => region.mirrors.some((m) => m.ground !== undefined && m.ground * [Math.sin(P.theta[i]!) * Math.cos(P.phi[j]!), Math.sin(P.theta[i]!) * Math.sin(P.phi[j]!), Math.cos(P.theta[i]!)][m.axis]! < -1e-9);
-  const table = (g: (v: number) => number): number[] => Array.from(P.F2, (v, o) => (hidden(Math.floor(o / P.phi.length), o % P.phi.length) ? 0 : g(v)));
   rec.farField = { ...grid, directivity: table(D), gain: table(G), realizedGain: table(R) };
 }
 
@@ -317,6 +331,25 @@ function bareBoundaries(s: DrivenSolver, owner: ReadonlyMap<number, string>, lay
   return [...out];
 }
 
+/** Why a wall that touches the open boundary cannot stand for an endless plane, or null: its faces must be outer faces that close one whole side of the model. */
+function openSide(s: DrivenSolver, b: BcLike, fc: readonly number[], pl: { axis: 0 | 1 | 2; at: number }, far: Uint8Array, near: Uint8Array, owner: ReadonlyMap<number, string>, bcs: readonly BcLike[]): string | null {
+  const hm = s.hm, nd = s.mesh.nodes, sym = (b.settings as { symmetry?: boolean } | undefined)?.symmetry === true, what = sym ? 'symmetry plane' : 'metal or magnetic wall';
+  const lead = `the ${what} '${b.id}' touches the open boundary`, end = `Let it end at least one layer of cells before the open boundary, or let it close that whole side of the model`;
+  let lo = Infinity, hi = -Infinity;
+  for (let t = 0; t < hm.nTets; t++) if (s.mask[t]) for (let i = 0; i < 4; i++) { const x = nd[3 * hm.tets[4 * t + i]! + pl.axis]!; lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const tol = 1e-9 * (hi - lo);
+  if (fc.some((f) => s.faces.cellsOf(f, s.mask).length !== 1) || (pl.at > lo + tol && pl.at < hi - tol)) return `${lead} but does not end the model: there is space on both sides of it. ${end}`;
+  const kind = new Map(bcs.map((x) => [x.id, x.type]));
+  for (let f = 0; f < s.mesh.facets.boundary.length; f++) {
+    const id = owner.get(f); if (id === b.id || (id !== undefined && kind.get(id) === b.type)) continue;
+    const v = s.faces.vertices(f); if (!v.every((n) => Math.abs(nd[3 * n + pl.axis]! - pl.at) <= tol) || s.faces.cellsOf(f, s.mask).length !== 1) continue;
+    // another face in the same plane: an opening in the wall, which belongs to the antenna
+    if (v.some((n) => far[n])) return `${lead} but covers only a part of its side of the model. ${end}`;
+    for (const n of v) near[n] = 1;
+  }
+  return null;
+}
+
 /** Background around the model: transition band between scatterer or antenna and the open boundary, mirror planes. */
 function openRegion(s: DrivenSolver, md: Media, bcs: readonly BcLike[], layer: Uint8Array, facetsOf: (b: BcLike) => number[], owner: ReadonlyMap<number, string>): OpenRegion {
   const hm = s.hm, far = new Uint8Array(hm.nNodes), near = new Uint8Array(hm.nNodes), none = (why: string, cell = -1): OpenRegion => ({ band: null, why, cell, mirrors: [], grounds: 0, symmetric: 0 });
@@ -333,20 +366,21 @@ function openRegion(s: DrivenSolver, md: Media, bcs: readonly BcLike[], layer: U
     if (b.type === 'pml' || b.type === 'plane-wave' || b.type === 'scattering') continue;
     const fc = facetsOf(b), wall = b.type === 'pec' || b.type === 'pmc', sym = wall && (b.settings as { symmetry?: boolean } | undefined)?.symmetry === true;
     // faces that only close the outside of a matched layer
-    const inner = fc.filter((f) => !s.faces.vertices(f).every((v) => far[v]));
-    if (wall && !sym && !inner.length) continue;
+    if (wall && !sym && fc.every((f) => { const c = s.faces.cellsOf(f, s.mask); return c.length === 1 && layer[c[0]!]; })) continue;
     if (wall && (sym || fc.some((f) => s.faces.vertices(f).some((v) => far[v])))) {
       const pl = flatPlane(s, fc);
       if (!pl) return none(`'${b.id}' touches the open boundary and is not one plane normal to x, y or z; give every plane its own condition`, cell);
+      const gap = openSide(s, b, fc, pl, far, near, owner, bcs);
+      if (gap) return none(gap, cell);
       let side = 0; const c = s.faces.cellsOf(fc[0]!, s.mask)[0]; if (c !== undefined) for (let i = 0; i < 4; i++) side += s.mesh.nodes[3 * hm.tets[4 * c + i]! + pl.axis]! - pl.at;
       mirrors.push({ axis: pl.axis, at: pl.at, kind: b.type as 'pec' | 'pmc', ...(sym ? {} : { ground: Math.sign(side) }) }); if (sym) symmetric++; else grounds++;
       continue;
     }
     for (const f of fc) for (const v of s.faces.vertices(f)) near[v] = 1;
   }
-  // an outer face of the background without any condition closes it like a magnetic wall
-  for (let f = 0; f < s.mesh.facets.boundary.length; f++) if (!owner.has(f)) { const c = s.faces.cellsOf(f, s.mask); if (c.length === 1 && !layer[c[0]!] && s.faces.vertices(f).some((v) => far[v])) return none(`the outer boundary '${s.mesh.entities.boundaries[s.mesh.facets.boundary[f]!]!.id}' has no condition and touches the open boundary; use pml, scattering, or pec / pmc with symmetry: true`, cell); }
-  if (new Set(mirrors.map((m) => m.axis)).size !== mirrors.length) return none('two mirror planes have the same normal', cell);
+  // an outer face of the background without any condition closes it like a magnetic wall: refused at the open boundary, part of the scatterer inside
+  for (let f = 0; f < s.mesh.facets.boundary.length; f++) if (!owner.has(f)) { const c = s.faces.cellsOf(f, s.mask); if (c.length !== 1 || layer[c[0]!]) continue; if (!s.faces.vertices(f).some((v) => far[v])) for (const v of s.faces.vertices(f)) near[v] = 1; else return none(`the outer boundary '${s.mesh.entities.boundaries[s.mesh.facets.boundary[f]!]!.id}' has no condition and touches the open boundary; use pml, scattering, or pec / pmc with symmetry: true`, cell); }
+  if (new Set(mirrors.map((m) => m.axis)).size !== mirrors.length) return none('two walls or symmetry planes with the same normal touch the open boundary', cell);
   if (!near.some((v) => v)) return none('there is no scatterer, wall or port inside the open boundary', cell);
   const band = transition(s, near, far);
   if (!band || !band.cells.length) return none('the scatterer or antenna touches the open boundary; leave at least one layer of background cells between them', cell);

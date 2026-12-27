@@ -141,7 +141,10 @@ const STENCIL = 8, KH = 0.5, MAX_GRID = 1.5e6;
 export class FarField {
   /** 12 numbers per grid point: a (real, imaginary), b (real, imaginary) */
   private g: Float64Array; private n: number[]; private o: number[]; private h: number[]; private images: Array<{ flip: number[]; at: number[]; sa: number[]; sb: number[] }>;
-  readonly k: number; readonly radius: number;
+  /** centre of the sources with their mirrored parts, and the largest distance from it, m */
+  readonly k: number; readonly centre: number[]; readonly radius: number;
+  /** step of the grid in units of 1 / k */
+  readonly kh: number;
   /** x: coefficients of all edges; w: incident wave contained in the unknown (taken out here). */
   constructor(s: DrivenSolver, band: Band, x: CVec, k: number, mirrors: readonly Mirror[], w: PlaneWaveSource | null) {
     this.k = k;
@@ -150,7 +153,7 @@ export class FarField {
     for (const t of band.cells) { E.at(t); for (let i = 0; i < 3 * nq; i++) { lo[i % 3] = Math.min(lo[i % 3]!, E.x[i]!); hi[i % 3] = Math.max(hi[i % 3]!, E.x[i]!); } }
     let step = KH / k; const size = (): number[] => lo.map((v, d) => Math.max(1, Math.ceil((hi[d]! - v) / step)) + STENCIL);
     while (size().reduce((p, v) => p * v, 1) > MAX_GRID) step *= 1.05;
-    const n = this.n = size(); this.h = lo.map(() => step);
+    const n = this.n = size(); this.h = lo.map(() => step); this.kh = step * k;
     // the middle interval of the stencil holds the point
     this.o = lo.map((v, d) => (v + hi[d]!) / 2 - ((n[d]! - 1) / 2) * step);
     const G = this.g = new Float64Array(12 * n[0]! * n[1]! * n[2]!), P = [0, 1, 2].map(() => new Float64Array(STENCIL)), first = [0, 0, 0], v = new Float64Array(12);
@@ -191,8 +194,8 @@ export class FarField {
         }
       }
     }
-    // largest distance from the origin, mirrored parts included
-    this.radius = Math.hypot(...lo.map((l, d) => { const M = mirrors.find((m) => m.axis === d), ends = [l, hi[d]!].flatMap((e) => (M ? [e, 2 * M.at - e] : [e])); return Math.max(...ends.map(Math.abs)); }));
+    const box = lo.map((l, d) => { const M = mirrors.find((m) => m.axis === d), ends = [l, hi[d]!].flatMap((e) => (M ? [e, 2 * M.at - e] : [e])); return [Math.min(...ends), Math.max(...ends)] as const; });
+    this.centre = box.map(([a, b]) => (a + b) / 2); this.radius = Math.hypot(...box.map(([a, b]) => (b - a) / 2));
   }
   private wave(d: number, r: number): Float64Array { const n = this.n[d]!, out = new Float64Array(2 * n); for (let i = 0; i < n; i++) { const a = this.k * r * (this.o[d]! + i * this.h[d]!); out[2 * i] = Math.cos(a); out[2 * i + 1] = Math.sin(a); } return out; }
   /** Contraction over z for one r_z: 12 numbers per (x, y). */
@@ -201,8 +204,8 @@ export class FarField {
     for (let q = 0; q < nx * ny; q++) for (let l = 0; l < nz; l++) turn(G, 12 * (q * nz + l), e[2 * l]!, e[2 * l + 1]!, out, 12 * q);
     return out;
   }
-  /** The two transforms int a exp(j k r . x) and int b exp(j k r . x) for all directions of one theta: real and imaginary parts, 12 numbers each. */
-  ring(theta: number, phis: readonly number[]): Float64Array[] {
+  /** The two transforms int a exp(j k r . x) and int b exp(j k r . x) for all directions of one theta: real and imaginary parts, 12 numbers each. x is counted from `about` (default the origin of coordinates). */
+  ring(theta: number, phis: readonly number[], about: readonly number[] = [0, 0, 0]): Float64Array[] {
     const rz = Math.cos(theta), [nx, ny] = this.n as [number, number], out = phis.map(() => new Float64Array(12)), planes = new Map<number, Float64Array>(), row = new Float64Array(12), sum = new Float64Array(12);
     for (const im of this.images) {
       const z = im.flip[2]! * rz; let Z = planes.get(z); if (!Z) { Z = this.alongZ(z); planes.set(z, Z); }
@@ -210,14 +213,14 @@ export class FarField {
         const r = unitVector(theta, phi), ex = this.wave(0, im.flip[0]! * r[0]!), ey = this.wave(1, im.flip[1]! * r[1]!);
         sum.fill(0);
         for (let a = 0; a < nx; a++) { row.fill(0); for (let b = 0; b < ny; b++) turn(Z!, 12 * (a * ny + b), ey[2 * b]!, ey[2 * b + 1]!, row, 0); turn(row, 0, ex[2 * a]!, ex[2 * a + 1]!, sum, 0); }
-        const p = this.k * (r[0]! * im.at[0]! + r[1]! * im.at[1]! + r[2]! * im.at[2]!);
+        const p = this.k * (r[0]! * (im.at[0]! - about[0]!) + r[1]! * (im.at[1]! - about[1]!) + r[2]! * (im.at[2]! - about[2]!));
         for (let d = 0; d < 3; d++) { const A = im.sa[d]!, B = im.sb[d]!; sum[d]! *= A; sum[3 + d]! *= A; sum[6 + d]! *= B; sum[9 + d]! *= B; }
         turn(sum, 0, Math.cos(p), Math.sin(p), out[j]!, 0);
       });
     }
     return out;
   }
-  /** Far-field amplitude F (V) in the direction (theta, phi): E = F exp(-j k r) / r; components along theta and phi. */
+  /** Far-field amplitude F (V) in the direction (theta, phi): E = F exp(-j k r) / r with r from the origin of coordinates; components along theta and phi. */
   at(theta: number, phi: number): FarAmplitude { return amplitude(this.ring(theta, [phi])[0]!, theta, phi, this.k); }
 }
 /** out += (c + j s) v for two complex vectors stored as 3 real, 3 imaginary, 3 real, 3 imaginary numbers. */
@@ -255,22 +258,32 @@ export interface Pattern {
   theta: number[]; phi: number[];
   /** |F|^2 (V^2) on it, index theta * phi.length + phi */
   F2: Float64Array;
-  /** integral of |F|^2 over all directions, and its largest value on the grid */
+  /** integral of |F|^2 over all directions, and its largest value over the visible directions, also between those of the grid */
   total: number; max: number; thetaMax: number; phiMax: number;
+}
+
+/** Highest degree of the spherical harmonics, and the largest step of the source grid (relative error about (k h)^8 / 1000). */
+const MAX_DEGREE = 100, MAX_KH = 1;
+const degree = (kr: number): number => Math.ceil(kr + 4 * Math.cbrt(kr)) + 8;
+/** Why the sources are too large for the pattern, or null. */
+export function tooLarge(f: FarField): string | null {
+  const kr = f.k * f.radius;
+  return degree(kr) <= MAX_DEGREE && f.kh <= MAX_KH ? null : `the space around the model has a radius of ${(kr / (2 * Math.PI)).toPrecision(3)} wavelengths, more than the pattern over all directions can take (${degree(kr) > MAX_DEGREE ? 'about 12' : 'about 8 for a cube, up to 12 for a flat one'})`;
 }
 
 /**
  * |F|^2 on a regular grid and its integral. The Cartesian components of the two transforms are band-limited functions on
- * the sphere (degree about k times the source radius): they are computed at Gauss points, expanded in spherical
+ * the sphere (degree about k times the radius of the sources about their centre): they are computed at Gauss points, expanded in spherical
  * harmonics and evaluated on the grid, which costs far less than the transform in every direction.
  */
-export function pattern(f: FarField): Pattern {
-  const kr = f.k * f.radius, L = Math.min(100, Math.ceil(kr + 4 * Math.cbrt(kr)) + 8), nq = 2 * L, { x, w } = gaussLegendre01(L);
+export function pattern(f: FarField, visible: (theta: number, phi: number) => boolean = () => true): Pattern {
+  const kr = f.k * f.radius, L = degree(kr), why = tooLarge(f), nq = 2 * L, { x, w } = gaussLegendre01(L);
   const sq = (F: FarAmplitude): number => F.th[0] ** 2 + F.th[1] ** 2 + F.ph[0] ** 2 + F.ph[1] ** 2;
+  if (why) throw new Error(why);
   let total = 0;
   const S: Float64Array[] = [];
   const ph = Array.from({ length: nq }, (_, j) => (2 * Math.PI * j) / nq);
-  for (let i = 0; i < L; i++) { const t = Math.acos(1 - 2 * x[i]!); f.ring(t, ph).forEach((v, j) => { S.push(v); total += sq(amplitude(v, t, ph[j]!, f.k)) * 2 * w[i]! * ((2 * Math.PI) / nq); }); }
+  for (let i = 0; i < L; i++) { const t = Math.acos(1 - 2 * x[i]!); f.ring(t, ph, f.centre).forEach((v, j) => { S.push(v); total += sq(amplitude(v, t, ph[j]!, f.k)) * 2 * w[i]! * ((2 * Math.PI) / nq); }); }
   const step = kr > 30 ? 2 : kr > 12 ? 3 : 5, nt = 180 / step + 1, np = 360 / step;
   const theta = Array.from({ length: nt }, (_, i) => (Math.PI * i) / (nt - 1)), phi = Array.from({ length: np }, (_, j) => (2 * Math.PI * j) / np);
   const G = new Float64Array(12 * nt * np), F2 = new Float64Array(nt * np);
@@ -289,6 +302,15 @@ export function pattern(f: FarField): Pattern {
     }
   }
   let max = -1, thetaMax = 0, phiMax = 0;
-  for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) { const o = i * np + j, v = F2[o] = sq(amplitude(G.subarray(12 * o, 12 * o + 12), theta[i]!, phi[j]!, f.k)); if (v > max * (1 + 1e-9)) { max = v; thetaMax = theta[i]!; phiMax = phi[j]!; } }
+  for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) { const o = i * np + j, v = F2[o] = sq(amplitude(G.subarray(12 * o, 12 * o + 12), theta[i]!, phi[j]!, f.k)); if (v > max * (1 + 1e-9) && visible(theta[i]!, phi[j]!)) { max = v; thetaMax = theta[i]!; phiMax = phi[j]!; } }
+  // the maximum between the directions of the grid: search with halved steps around the largest value
+  for (let d = Math.PI / (nt - 1) / 2; d > 1e-3; d /= 2) {
+    const t0 = thetaMax, p0 = phiMax, dp = d / Math.max(Math.sin(t0), d);
+    for (const t of [t0 - d, t0, t0 + d]) {
+      if (t < 0 || t > Math.PI) continue;
+      const ps = [p0 - dp, p0, p0 + dp].filter((p) => visible(t, p));
+      f.ring(t, ps, f.centre).forEach((v, j) => { const F = sq(amplitude(v, t, ps[j]!, f.k)); if (F > max * (1 + 1e-9)) { max = F; thetaMax = t; phiMax = (ps[j]! + 2 * Math.PI) % (2 * Math.PI); } });
+    }
+  }
   return { theta, phi, F2, total, max, thetaMax, phiMax };
 }

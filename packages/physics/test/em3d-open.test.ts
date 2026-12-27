@@ -2,6 +2,7 @@
 // Open boundaries and far field of the driven 3D waves: guide ends against the exact reflection, and a dipole antenna
 // against an integral equation written here.
 import { test } from 'node:test';
+type Any = any;
 import assert from 'node:assert/strict';
 import { boxMesh } from '../src/common/mesh.ts';
 import { C0, ETA0, S, c, circle, drive, rect, runSpec, stackSpec, type C } from './em3d-common.ts';
@@ -74,4 +75,46 @@ test('iterative solver: same S and power as the direct one, with a matched layer
   const a = await runSpec(model('direct')), b = await runSpec(model('iterative'));
   assert.equal(b.run.solver!.kind, 'gmres'); assert.ok(a.v('S11_abs') > 0.05);
   assert.ok(c.abs(c.sub(S(a, 'S11'), S(b, 'S11'))) < 1e-5 && Math.abs(a.v('P_loss') / b.v('P_loss') - 1) < 1e-5 && Math.abs(a.v('P_balance')) < 1e-11);
+});
+
+/** Air box |x|, |y| < X with two layers of metal strips at its middle height, absorbing layer around it; lengths in mm. */
+const strips = (o: { X: number; T: number; h: number; f: number; sketch: Any[]; low: string[]; high: string[]; bcs: Any[]; fine: [string[], number] }) => {
+  const sk = [rect('all', [-o.X - o.T, o.X + o.T], [-o.X - o.T, o.X + o.T]), rect('in', [-o.X, o.X], [-o.X, o.X]), rect('hollow', [-o.X, o.X], [-o.X, o.X]), { id: 'far', type: 'difference', settings: { base: 'all', tools: ['hollow'] } }, ...o.sketch];
+  return stackSpec({ features: sk, hmax: o.h, f: o.f, refine: [o.fine], layers: [['floor', o.T, ['all'], 2], ['b2', o.X - 4, ['far', 'in'], 2], ['b1', 4, ['far', ...o.low], 1], ['mid', 0.4, ['far', 'in'], 1], ['a1', 4, ['far', ...o.high], 1], ['a2', o.X - 4, ['far', 'in'], 2], ['lid', o.T, ['all'], 2]],
+    bcs: [...o.bcs, { id: 'o', type: 'pml', select: ['dom:all.floor', 'dom:all.lid', 'dom:far'], settings: {} }] });
+};
+
+test('two crossed short dipoles in quadrature and a small loop have the patterns of the textbook', async () => {
+  const f = C0 / 0.1;
+  // dipoles of an eighth of a wavelength along x and y, fed with 90 degrees between them: 1.5 along the axis, half of it in the plane, all around
+  const arm = (id: string, x: [number, number], y: [number, number]) => rect(id, x, y), diff = (id: string, tools: string[]) => ({ id, type: 'difference', settings: { base: 'in', tools, keepTools: true } });
+  const two = await runSpec(strips({ X: 22, T: 20, h: 16, f, fine: [['dom:x1', 'dom:x2', 'dom:xg', 'dom:y1', 'dom:y2', 'dom:yg'], 3], low: ['lo'], high: ['hi'],
+    sketch: [arm('x1', [-6, -0.75], [-0.75, 0.75]), arm('xg', [-0.75, 0.75], [-0.75, 0.75]), arm('x2', [0.75, 6], [-0.75, 0.75]), arm('y1', [-0.75, 0.75], [-6, -0.75]), arm('yg', [-0.75, 0.75], [-0.75, 0.75]), arm('y2', [-0.75, 0.75], [0.75, 6]), diff('lo', ['x1', 'xg', 'x2']), diff('hi', ['y1', 'yg', 'y2'])],
+    bcs: [{ id: 'mx', type: 'pec', select: ['bnd:x1.b1.top', 'bnd:x2.b1.top'] }, { id: 'my', type: 'pec', select: ['bnd:y1.a1.bottom', 'bnd:y2.a1.bottom'] },
+      { id: 'px', type: 'port', select: ['bnd:xg.b1.top'], settings: { mode: 'lumped', direction: 'x', Z0: '50 ohm', excite: true } }, { id: 'py', type: 'port', select: ['bnd:yg.a1.bottom'], settings: { mode: 'lumped', direction: 'y', Z0: '50 ohm', excite: true, phase: '1.5707963267948966' } }] }));
+  assert.ok(two.wave3d.perFrequency[0].farField, two.notes!.join('\n'));
+  const F = two.wave3d.perFrequency[0].farField, np = F.phi.length, mid = (F.theta.length - 1) / 2, ring = (i: number) => Array.from({ length: np }, (_, j) => F.directivity[i * np + j] as number);
+  assert.ok(Math.abs(two.v('S21_abs')) < 3e-3 && Math.abs(two.v('P_rad') / two.v('P_open') - 1) < 0.015);
+  assert.ok(Math.abs(F.directivity[0] / 1.5 - 1) < 0.015 && ring(mid).every((v) => Math.abs(v / 0.75 - 1) < 0.03), `${F.directivity[0]} ${Math.min(...ring(mid))} ${Math.max(...ring(mid))}`);
+  // square loop, 6 mm sides, fed at two opposite places so that the charges cancel: nothing along the axis, near 1.5 in its plane
+  const one = await runSpec(strips({ X: 22, T: 20, h: 16, f, fine: [['dom:turn', 'dom:cut', 'dom:cut2'], 2], low: ['lo'], high: ['in'],
+    sketch: [rect('out', [-3, 3], [-3, 3]), rect('hole', [-2, 2], [-2, 2]), rect('cut', [2, 3], [-0.5, 0.5]), rect('cut2', [-3, -2], [-0.5, 0.5]), { id: 'turn', type: 'difference', settings: { base: 'out', tools: ['hole', 'cut', 'cut2'] } }, diff('lo', ['turn', 'cut', 'cut2'])],
+    bcs: [{ id: 'm', type: 'pec', select: ['bnd:turn.b1.top'] }, ...['cut', 'cut2'].map((id, i) => ({ id: `p_${id}`, type: 'port', select: [`bnd:${id}.b1.top`], settings: { mode: 'lumped', direction: 'y', Z0: '50 ohm', excite: true, phase: String(i * Math.PI) } }))] }));
+  const L = one.wave3d.perFrequency[0].farField, plane = Array.from({ length: L.phi.length }, (_, j) => L.directivity[mid * L.phi.length + j] as number);
+  assert.ok(Math.abs(one.v('P_rad') / one.v('P_open') - 1) < 0.015 && Math.abs(plane.reduce((a, b) => a + b) / plane.length / 1.5 - 1) < 0.03, `${plane.reduce((a, b) => a + b) / plane.length} ${L.directivity[0]} ${one.v('P_rad') / one.v('P_open')}`);
+});
+
+test('a wall that touches the open boundary counts as an endless plane only if it closes that side; a close absorbing boundary is named', async () => {
+  const X = 35, f = C0 / 0.1, ls = ['below', 'gap', 'arm', 'over'], side = ['right', 'left', 'top', 'bottom'];
+  // post of 20 mm over a sheet that reaches x1 on one side
+  const model = (x1: number) => stackSpec({ features: [rect('all', [-X, X], [-X, X]), rect('pl', [-20, x1], [-20, 20]), rect('pl2', [-20, x1], [-20, 20]), rect('post', [-2, 2], [-2, 2]), { id: 'plate', type: 'difference', settings: { base: 'pl', tools: ['post'], keepTools: true } }, { id: 'rest', type: 'difference', settings: { base: 'all', tools: ['pl2'] } }],
+    layers: [['below', 35, ['rest', 'plate'], 3], ['gap', 2, ['rest', 'plate'], 1], ['arm', 20, ['rest', 'plate'], 3], ['over', 18, ['rest', 'plate'], 2]], hmax: 18, f, refine: [[side.map((e) => `bnd:post.${e}`), 3]],
+    materials: [{ id: 'air', select: ['dom:rest', 'dom:plate', 'dom:post.below', 'dom:post.over'], override: { eps_r: { value: 1, unit: '1' } } }], select: ['dom:rest', 'dom:plate', 'dom:post.below', 'dom:post.over'],
+    bcs: [{ id: 'metal', type: 'pec', select: [...side.map((e) => `bnd:post.${e}.arm`), 'bnd:post.over.bottom'] }, { id: 'sheet', type: 'pec', select: ['bnd:plate.below.top', 'bnd:post.below.top'] },
+      { id: 'feed', type: 'port', select: side.map((e) => `bnd:post.${e}.gap`), settings: { mode: 'lumped', direction: 'z', Z0: '50 ohm' } },
+      { id: 'o', type: 'scattering', select: [...side.flatMap((e) => ls.map((l) => `bnd:all.${e}.${l}`)), ...(x1 === X ? ls.map((l) => `bnd:pl.right.${l}`) : []), 'bnd:rest.below.bottom', 'bnd:plate.below.bottom', 'bnd:post.below.bottom', 'bnd:rest.over.top', 'bnd:plate.over.top', 'bnd:post.over.top'] }] });
+  const touching = await runSpec(model(X)), free = await runSpec(model(20));
+  assert.equal(touching.scalars.D_max, undefined);
+  assert.match(touching.notes!.join(' '), /far field: not computed: the metal or magnetic wall 'sheet' touches the open boundary but does not end the model/);
+  assert.ok(free.v('D_max') > 1 && /radiated power from the far field is .* % above/.test(free.notes!.join(' ')));
 });
