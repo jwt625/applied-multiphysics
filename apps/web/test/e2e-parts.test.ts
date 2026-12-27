@@ -44,12 +44,22 @@ test('--part takes i/n and nothing else; the script stops before it starts anyth
 	assert.match(r.stderr, /--part 4\/3: expected i\/n/);
 });
 
-test('CI runs every part, each with its own log and artifact name', () => {
-	const job = (parseYaml(readFileSync(new URL('.github/workflows/ci.yml', root), 'utf8')).data as { jobs: { e2e: { strategy: { 'fail-fast': boolean; matrix: { part: number[] } }; 'timeout-minutes': number; steps: Array<{ run?: string; with?: { name?: string; path?: string } }> } } }).jobs.e2e;
+test('CI runs every interface check, Play view and model once, each job with its own log and artifact name', () => {
+	type Job = { strategy: { 'fail-fast': boolean; matrix: { include: Array<{ name: string; args: string }> } }; steps: Array<{ run?: string; with?: { name?: string; path?: string } }> };
+	const job = (parseYaml(readFileSync(new URL('.github/workflows/ci.yml', root), 'utf8')).data as { jobs: { e2e: Job } }).jobs.e2e;
 	const run = job.steps.map((s) => s.run ?? '').find((x) => x.includes('pnpm e2e'))!, up = job.steps.at(-1)!.with!;
-	const n = Number(/--part \$\{\{ matrix\.part \}\}\/(\d+)/.exec(run)?.[1]);
-	assert.deepEqual(job.strategy.matrix.part, Array.from({ length: n }, (_, k) => k + 1));
+	assert.match(run, /pnpm e2e --skip-3d .*\$\{\{ matrix\.args \}\} --tag ci-\$\{\{ matrix\.name \}\}$/);
 	assert.equal(job.strategy['fail-fast'], false);
-	assert.match(up.name!, /\$\{\{ matrix\.part \}\}/);
+	const jobs = job.strategy.matrix.include;
+	assert.equal(new Set(jobs.map((x) => x.name)).size, jobs.length);
+	/** parts of the jobs with exactly these flags: 1/n to n/n */
+	const whole = (flags: string) => {
+		const p = jobs.filter((x) => x.args.replace(/ ?--part \S+/, '') === flags).map((x) => parsePart(/--part (\S+)/.exec(x.args)![1]));
+		assert.deepEqual(p, Array.from({ length: p.length }, (_, k) => ({ i: k + 1, n: p.length })), flags);
+		return p.length;
+	};
+	assert.equal(whole('--skip-play --skip-sims') + whole('--skip-ui'), jobs.length);
+	assert.ok(jobs.some((x) => x.args.startsWith('--skip-play --skip-sims')) && jobs.some((x) => x.args.startsWith('--skip-ui')));
+	assert.match(up.name!, /\$\{\{ matrix\.name \}\}/);
 	assert.equal(up.path, `logs/${/--tag (.+)$/.exec(run)![1]}-e2e-*`);
 });

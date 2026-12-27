@@ -2,7 +2,8 @@
 # CI (DevLog-038, lane T1): type checks, unit tests of every package and the web app, and a fast class-a eval subset
 # through the harness CLI. The e2e smoke (apps/web/scripts/e2e-smoke.ts) runs in a separate, non-blocking job with the
 # Playwright headless shell installed on the runner only and software GL (SwiftShader flags are in the launch). It is
-# split into 3 parts (--part i/3, scripts/e2e-parts.ts), since all models in one job take longer than its 15 minutes.
+# split (--part i/n, scripts/e2e-parts.ts) into 2 jobs with the interface checks and 4 with the Play views and models:
+# on a runner the interface checks take 9 min and the models 22 min together (2026-12-26).
 # Action majors run on Node 24 (runs.using: node24; runner >= 2.327.1), per the release notes: actions/checkout v5.0.0
 # (2025-08-11), actions/setup-node v5.0.0 (2025-09-04; its automatic package-manager cache is the same pnpm cache as the
 # explicit `cache: pnpm` below), actions/upload-artifact v6.0.0 (2025-12-12), pnpm/action-setup v5.0.0 (2026-03-17).
@@ -73,7 +74,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        include:
+          - { name: ui1, args: --skip-play --skip-sims --part 1/2 }
+          - { name: ui2, args: --skip-play --skip-sims --part 2/2 }
+          - { name: models1, args: --skip-ui --part 1/4 }
+          - { name: models2, args: --skip-ui --part 2/4 }
+          - { name: models3, args: --skip-ui --part 3/4 }
+          - { name: models4, args: --skip-ui --part 4/4 }
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
@@ -85,14 +92,14 @@ jobs:
       - name: install the Playwright headless shell (runner only) and its system libraries
         working-directory: apps/web
         run: pnpm exec playwright-core install --with-deps chromium-headless-shell
-      - name: e2e smoke (landing, Play views, every 2D and axisymmetric sims file; part ${{ matrix.part }} of 3)
+      - name: e2e smoke (interface checks, Play views, every 2D and axisymmetric sims file; ${{ matrix.name }})
         working-directory: apps/web
-        run: pnpm e2e --skip-3d --timeout-scale 3 --part ${{ matrix.part }}/3 --tag ci-part${{ matrix.part }}
+        run: pnpm e2e --skip-3d --timeout-scale 3 ${{ matrix.args }} --tag ci-${{ matrix.name }}
       - name: upload e2e logs
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: e2e-logs-part${{ matrix.part }}
-          path: logs/ci-part${{ matrix.part }}-e2e-*
+          name: e2e-logs-${{ matrix.name }}
+          path: logs/ci-${{ matrix.name }}-e2e-*
           if-no-files-found: ignore
           retention-days: 14

@@ -41,13 +41,14 @@
 	.top { flex: none; display: flex; align-items: center; gap: 4px 10px; min-height: 33px; padding: 4px 12px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
 	.brand { flex: none; font-weight: 600; color: var(--ink); }
 	.line { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.tools { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; }
+	/* names give way first; what still does not fit goes to a second row, never under the page links */
+	.tools { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+	.tools > :global(.lib) { flex: 1000 1 100px; max-width: max-content; }
 	nav { flex: none; display: flex; gap: 2px; }
 	@media (max-width: 1100px) {
 		.tooled { flex-wrap: wrap; }
 		.tooled nav { margin-left: auto; }
-		.tooled .tools { order: 1; flex: 1 1 100%; flex-wrap: wrap; }
-		.tools > :global(.lib) { flex: 1000 1 100px; max-width: max-content; }
+		.tooled .tools { order: 1; flex: 1 1 100%; }
 		.tools > :global(button) { padding: 0 6px; }
 	}
 	@media (max-width: 760px) {

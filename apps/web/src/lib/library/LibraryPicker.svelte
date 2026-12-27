@@ -23,7 +23,7 @@
 	}: {
 		/** id of the open model (marked in the list, shown on the trigger) */
 		current?: string;
-		/** called with the picked sims id; the popover closes itself */
+		/** called with the picked sims id unless it is the open model; the popover closes itself */
 		onpick: (id: string) => void;
 		/** sims ids that exist (default sims.ts SIM_IDS); entries without a file are hidden, files without an entry are listed under Other */
 		available?: readonly string[];
@@ -92,7 +92,8 @@
 		return () => document.removeEventListener('pointerdown', away, true);
 	});
 
-	function pick(id: string) { onpick(id); if (!inline) open = false; }
+	/** the open model is not loaded again: that would drop the visitor's changes */
+	function pick(id: string) { if (id !== current) onpick(id); if (!inline) open = false; }
 	function onkey(e: KeyboardEvent) {
 		if (e.key === 'Escape') { if (!inline) { open = false; e.stopPropagation(); } return; }
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -109,8 +110,7 @@
 			const b = (e.target as HTMLElement).closest<HTMLElement>('button'), id = b ? b.dataset.id : order.includes(active) ? active : undefined;
 			if (!id) return;
 			e.preventDefault();
-			// the open model is not loaded again by Enter alone
-			if (id === current && !inline) open = false; else pick(id);
+			pick(id);
 		}
 	}
 </script>

@@ -11,8 +11,10 @@
 //   panels    an unknown model id says so; the Agent button and a close button of the materials list on a phone; edits
 //             survive Workbench > Play > Workbench > Back; Settings starts hidden below 1000 px unless the visitor chose
 //             otherwise; the keyboard way to the measured rows and the note before a click on one; the result row covers
-//             no axis text; the status text is whole from 761 to 1101 px; a sweep names its points with µm, says how many
+//             no axis text; the status text is whole and no button lies under the page links
+//             from 761 to 1200 px, also with wider letters; a sweep names its points with µm, says how many
 //             have no result, and one that cannot start leaves no finished steps.
+//   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
 //   menus     the panel stays as the visitor left it, sections of a page fold in place; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
 //             the filter applies to both; folded in the workbench, as left on return, with the old scroll position. The
 //             click sequence (open, fold, open) at every level of the examples tree and of the materials menu.
@@ -29,11 +31,13 @@
 // least 0.05 % of the canvas pixels differ from its dominant colour (5-bit bins); strip models (aspect 200:1) draw on
 // under 1 % of the canvas. A test threshold, not a physical number.
 // Output: logs/<tag>-e2e-<ts>.jsonl (one line per check), logs/<tag>-e2e-<ts>-summary.md, logs/<tag>-e2e-<ts>-vite.log.
-// Usage: node --max-old-space-size=1536 scripts/e2e-smoke.ts [--port 41731] [--only id,id] [--skip-landing]
+// Usage: node --max-old-space-size=1536 scripts/e2e-smoke.ts [--port 41731] [--only id,id] [--skip-ui]
 //        [--skip-play] [--skip-sims] [--skip-3d] [--timeout-scale 1] [--rss-limit-mb 2048] [--reuse] [--tag T1]
-//        [--part 2/3]
-// --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn; the
-// landing, controls, panels, menus and Play checks run in part 1. The n parts together are the full run.
+//        [--part 2/3] [--cpu 4]
+// --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn, and
+// so are the interface checks (landing, controls, panels, strip, menus per window width); the Play checks run in part 1.
+// The n parts together are the full run. --skip-ui leaves out the interface checks, --skip-play --skip-sims all others.
+// --cpu 4 slows the page down four times (Chromium's throttling), for faults that only slow machines show.
 // --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D (CI e2e job).
 // Browser: AMP_CHROME, else the newest chromium_headless_shell-* under PLAYWRIGHT_BROWSERS_PATH or the ms-playwright
 // cache in HOME, else playwright-core's own default. Exit code: 0 no fail, 1 at least one fail, 2 setup error.
@@ -52,13 +56,13 @@ const WEB = new URL('..', import.meta.url).pathname;
 const REPO = new URL('../../..', import.meta.url).pathname;
 const { values: A } = parseArgs({
 	options: {
-		port: { type: 'string', default: '41731' }, only: { type: 'string' }, 'skip-landing': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
-		'timeout-scale': { type: 'string', default: '1' }, 'rss-limit-mb': { type: 'string', default: '2048' }, reuse: { type: 'boolean' }, part: { type: 'string' }, tag: { type: 'string', default: 'T1' }
+		port: { type: 'string', default: '41731' }, only: { type: 'string' }, 'skip-ui': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
+		'timeout-scale': { type: 'string', default: '1' }, 'rss-limit-mb': { type: 'string', default: '2048' }, reuse: { type: 'boolean' }, part: { type: 'string' }, cpu: { type: 'string', default: '1' }, tag: { type: 'string', default: 'T1' }
 	}
 });
 let PART: Part;
 try { PART = parsePart(A.part); } catch (e) { console.error(`e2e setup error: ${(e as Error).message}`); process.exit(2); }
-const PORT = Number(A.port), TS = Number(A['timeout-scale']), RSS_LIMIT = Number(A['rss-limit-mb']);
+const PORT = Number(A.port), TS = Number(A['timeout-scale']), CPU = Number(A.cpu), RSS_LIMIT = Number(A['rss-limit-mb']);
 const ONLY = A.only ? A.only.split(',').map((x) => x.trim()).filter(Boolean) : null;
 const origin = `http://127.0.0.1:${PORT}`;
 const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
@@ -152,7 +156,12 @@ async function newPage(b: Browser): Promise<{ page: Page; errs: Errors }> {
 	// the per-process RSS rule (2 GB) applies to the browser here: report 2 GB device memory so the sweep worker pool
 	// (engine/pool.ts, floor(deviceMemory / 2) workers) runs one worker; the pool itself is checked outside this smoke
 	await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2, configurable: true }); });
+	await ctx.addInitScript(() => {
+		const w = window as unknown as { __ends?: number };
+		addEventListener('scrollend', (e) => { if (e.target instanceof Element && e.target.matches('.view')) w.__ends = (w.__ends ?? 0) + 1; }, true);
+	});
 	const page = await ctx.newPage();
+	if (CPU > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
 	const errs: Errors = { console: [], page: [] };
 	page.on('pageerror', (e) => errs.page.push(e.message.slice(0, 500)));
 	page.on('console', (m) => { if (m.type() === 'error') { const at = m.location().url; errs.console.push(`${m.text().slice(0, 400)}${at ? ` [${at.replace(origin, '')}]` : ''}`); } });
@@ -162,6 +171,13 @@ async function newPage(b: Browser): Promise<{ page: Page; errs: Errors }> {
 const BANNER = 'div[class^="fail"]';
 /** Text of the app's open-failure banner, without waiting for it (a missing locator would wait for the default timeout). */
 const failText = async (p: Page) => ((await p.locator(BANNER).count()) ? await p.locator(BANNER).first().textContent({ timeout: 2000 }) : null);
+/** the page has drawn what the last action changed */
+const drawn = (p: Page) => p.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+/** scrolls of the page that came to their end so far (counted in newPage; those of the panels do not count) */
+const scrollEnds = (p: Page) => p.evaluate(() => (window as unknown as { __ends?: number }).__ends ?? 0);
+/** a scroll that began after `n` was read has come to its end. Two equal positions say nothing: where painting is slow,
+ *  a smooth scroll moves the page only some 100 ms after the click */
+const scrolled = (p: Page, n: number) => p.waitForFunction((k) => ((window as unknown as { __ends?: number }).__ends ?? 0) > k, n, { timeout: 10000 * TS });
 const closePage = async (p: Page) => { try { await p.context().close(); } catch { /* already closed */ } };
 
 /** A model that opens on a line plot has no graphics canvas on screen: the curve pixels of the largest visible line plot
@@ -485,7 +501,8 @@ async function checkControls(b: Browser) {
 	record('controls', 'header link, Compute', fails, [], info);
 }
 
-async function checkPanels(b: Browser) {
+/** pages of one check: its own visitor per step, faults gathered under the name of the step */
+function panelKit(b: Browser) {
 	const fails: string[] = [], info: Record<string, unknown> = {};
 	const on = async (w: number, what: string, f: (p: Page) => Promise<void>) => {
 		const { page, errs } = await newPage(b);
@@ -499,10 +516,15 @@ async function checkPanels(b: Browser) {
 	const ready = (p: Page, hook: '__ampWorkbench' | '__ampPlay' = '__ampWorkbench') => p.waitForFunction((h) => !!(window as unknown as W)[h]?.session?.meshInfo, hook, { timeout: 60000 * TS });
 	const compute = async (p: Page) => {
 		await p.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
-		await p.waitForTimeout(100);
+		await drawn(p);
 		await p.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 60000 * TS });
-		await p.waitForTimeout(500);
+		await drawn(p);
 	};
+	return { fails, info, on, need, open, ready, compute };
+}
+
+async function checkPanels(b: Browser) {
+	const { fails, info, on, need, open, ready, compute } = panelKit(b);
 	const D = (p: Page) => p.evaluate(() => { const w = window as unknown as W; return (w.__ampWorkbench ?? w.__ampPlay).session.model.data.params.D as unknown; });
 	const setD = (p: Page, value: string) => p.evaluate((v) => { const w = window as unknown as W; (w.__ampWorkbench ?? w.__ampPlay).session.model.apply([{ op: 'replace', path: '/params/D', value: v }], 'test'); }, value);
 	const settingsShut = (p: Page) => p.getByRole('button', { name: 'Show Settings' }).isVisible();
@@ -529,7 +551,9 @@ async function checkPanels(b: Browser) {
 		await on(w, 'result row', async (p) => {
 			await open(p, 'kirsch-plate');
 			await compute(p);
-			if (w === 390) { await p.locator('.mob button').filter({ hasText: 'Graphics' }).click(); await p.waitForTimeout(300); }
+			if (w === 390) { await p.locator('.mob button').filter({ hasText: 'Graphics' }).click(); }
+			await p.waitForFunction(() => !!document.querySelector('.hl')?.getBoundingClientRect().width && document.querySelector('.graphics svg text') !== null, null, { timeout: 10000 * TS }).catch(() => undefined);
+			await drawn(p);
 			const under = await p.evaluate(() => {
 				const B = document.querySelector('.hl')?.getBoundingClientRect();
 				if (!B?.width) return null;
@@ -545,11 +569,11 @@ async function checkPanels(b: Browser) {
 			await p.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).focus();
 			await p.keyboard.press('Tab');
 			await p.keyboard.press('Enter');
-			await p.waitForTimeout(500);
+			await drawn(p);
 			need(await p.evaluate(() => document.activeElement?.tagName === 'TR'), `measured rows at ${w}: Tab and Enter after Compute do not reach the first row`);
 			need(await note.isVisible(), `measured rows at ${w}: no note before the click`);
 			await p.keyboard.press('Enter');
-			await p.waitForTimeout(500);
+			await drawn(p);
 			need(!(await p.evaluate(() => (window as unknown as W).__ampWorkbench.session.fresh)) && !(await note.count()), `measured rows at ${w}: note still shown after the result went out of date`);
 		});
 	}
@@ -577,29 +601,62 @@ async function checkPanels(b: Browser) {
 			// the button works once the page has started
 			for (let i = 0; i < 40 && (await list.getAttribute('aria-expanded')) !== 'true'; i++) { await list.click(); await p.waitForTimeout(250); }
 			await p.getByRole('button', { name: /^Hide Materials/ }).click();
-			await p.waitForTimeout(200);
+			await drawn(p);
 			need(!(await p.locator('section.side').isVisible()), `materials list at ${w}: still open`);
 			need(await p.evaluate(() => document.activeElement?.id === 'materials-list-button'), `materials list at ${w}: the focus is lost`);
 		});
 	}
-	for (const w of [1101, 1100, 820, 768, 761]) await on(w, 'status text', async (p) => {
+	for (const w of [1200, 1101, 1100, 820, 768, 761]) await on(w, 'status text', async (p) => {
 		for (const id of ['kirsch-plate', 'steel-bar-rectangular']) {
 			await open(p, id);
-			for (const text of [null, 'results unavailable']) {
-				const r = await p.locator('header .st').evaluate((e, t) => { if (t) e.textContent = t; return { text: e.textContent, cut: e.scrollWidth > e.clientWidth, right: e.getBoundingClientRect().right }; }, text);
-				need(!!r.text && !r.cut && r.right <= w, `status text at ${w}, ${id}: ${JSON.stringify(r)}`);
+			// also with wider letters, as other fonts have them; a new run writes its own text again
+			const own = await p.locator('header .st').textContent();
+			for (const wide of [false, true]) for (const text of [own, 'results unavailable']) {
+				if (wide && text === own) await p.addStyleTag({ content: 'header, header * { letter-spacing: 0.8px !important; }' });
+				const r = await p.locator('header .st').evaluate((e, t) => { e.textContent = t; return { text: t, cut: e.scrollWidth > e.clientWidth, right: e.getBoundingClientRect().right }; }, text);
+				need(!!r.text && !r.cut && r.right <= w, `status text at ${w}, ${id}${wide ? ', wider letters' : ''}: ${JSON.stringify(r)}`);
+				const under = await p.evaluate(() => { const n = document.querySelector('header nav')!.getBoundingClientRect(); return [...document.querySelector('header .tools')!.children].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 1 && q.right > n.left + 0.5 && q.left < n.right && q.top < n.bottom && q.bottom > n.top; }).map((e) => (e.textContent ?? '').trim().slice(0, 30)); });
+				need(!under.length, `buttons at ${w}, ${id}${wide ? ', wider letters' : ''}: under the page links: ${under.join(', ')}`);
 			}
 			const gap = await p.locator('header .tools').evaluate((e) => { const l = e.querySelector('.lib')!, n = l.nextElementSibling!; return Math.round(n.getBoundingClientRect().left - l.querySelector('button')!.getBoundingClientRect().right); });
 			need(gap <= 8, `status text at ${w}, ${id}: ${gap} px between the model name and the next control`);
 		}
 	});
+	await on(1440, 'sweep', async (p) => {
+		await open(p, 'kirsch-plate');
+		const run = async (values: string[]) => {
+			await p.evaluate((v) => {
+				const m = (window as unknown as W).__ampWorkbench.session.model, k = m.data.studies.findIndex((x: { id: string }) => x.id === 'sw');
+				const one = m.data.studies.find((x: { type: string }) => x.type === 'stationary');
+				const study = { id: 'sw', type: 'parametric', physics: one.physics, settings: { study: one.id, sweep: [{ param: 'D', values: v }] } };
+				return m.apply([{ op: k < 0 ? 'add' : 'replace', path: k < 0 ? '/studies/-' : `/studies/${k}`, value: study }], 'test');
+			}, values);
+			await drawn(p);
+			await p.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click();
+			await drawn(p);
+			await p.waitForFunction(() => !['solving', 'meshing'].includes((window as unknown as W).__ampWorkbench.session.status), null, { timeout: 120000 * TS });
+			await drawn(p);
+			return p.locator('.bottom .pg').evaluateAll((l) => l.map((e) => [e.querySelector('.nm')?.textContent, e.querySelector('.tag')?.textContent]));
+		};
+		await p.evaluate(() => (window as unknown as W).__ampWorkbench.session.model.apply([{ op: 'replace', path: '/params/D', value: { value: 5000, unit: 'um' } }], 'test'));
+		// a hole of no size has no geometry
+		const some = await run(['4000 um', '0 um']);
+		need(JSON.stringify(some) === JSON.stringify([['Sweep', '1 failed'], ['Point 1: D = 4000 µm', 'done'], ['Point 2: D = 0 µm', 'failed']]), `sweep with a failing point: ${JSON.stringify(some)}`);
+		const none = await run(['4000 K']);
+		need(none.length === 3 && none[0]![1] === 'failed' && none.every((x) => x[1] !== 'done'), `sweep that cannot start: ${JSON.stringify(none)}`);
+	});
+	record('panels', 'links, edits, narrow screens', fails, [], info);
+}
+
+async function checkStrip(b: Browser) {
+	const { fails, info, on, need, open } = panelKit(b);
 	// one strip for all hidden panels, in every mix; the graphics take the room; entries of an earlier version count
 	for (const w of [1440, 1100, 1000, 820, 768]) for (const mask of w === 1000 || w === 768 ? [6, 7] : [0, 1, 2, 3, 4, 5, 6, 7]) await on(w, `strip ${mask}`, async (p) => {
 		const NAMES = ['Examples', 'Model Builder', 'Settings'], hid = NAMES.filter((_, i) => mask & (1 << i));
 		await p.addInitScript((shut) => { if (!localStorage.getItem('amp-web-panes')) localStorage.setItem('amp-web-panes', JSON.stringify({ tree: 220, settings: 340, agent: 300, bottom: 170, shut, open: ['tree', 'settings'].filter((k) => !shut.includes(k)) })); }, [...(mask & 2 ? ['tree'] : []), ...(mask & 4 ? ['settings'] : [])]);
 		await open(p, 'kirsch-plate');
 		if (!(mask & 1)) await p.getByRole('button', { name: 'Show Examples' }).click();
-		await p.waitForTimeout(150);
+		await drawn(p);
 		const at = `strip at ${w}, hidden ${hid.join(', ') || 'none'}`;
 		const look = () => p.evaluate(() => {
 			const r = (q: string) => { const e = document.querySelector(q)?.getBoundingClientRect(); return e ? [e.left, e.right, e.top, e.bottom] : null; };
@@ -612,12 +669,12 @@ async function checkPanels(b: Browser) {
 		if (mask === 7) need(a.graphics[0] === 24, `${at}: the graphics start at ${a.graphics[0]}`);
 		// a low window: every entry in reach
 		await p.setViewportSize({ width: w, height: 600 });
-		await p.waitForTimeout(150);
+		await drawn(p);
 		const b = await look();
 		need(b.entries.every((e) => e.bottom - e.top >= 24 && e.bottom <= b.main[3]! + 0.5), `${at} at 600 px height: ${JSON.stringify(b.entries)}`);
 		for (const [i, n] of hid.entries()) {
 			await p.getByRole('button', { name: `Show ${n}` }).click();
-			await p.waitForTimeout(80);
+			await drawn(p);
 			need(await p.getByRole('button', { name: `Hide ${n}` }).isVisible() && (await p.evaluate((x) => (document.activeElement as HTMLElement).dataset.panel === x, n)), `${at}: ${n} does not open, or the focus is lost`);
 			need((await p.locator('.main > .folded button').count()) === hid.length - i - 1, `${at}: the other entries did not stay`);
 		}
@@ -629,7 +686,7 @@ async function checkPanels(b: Browser) {
 		const trig = p.locator('.lib .trig'), gh = p.locator('.lib .gh'), rows = p.locator('.lib .it'), list = p.locator('.lib .list'), at = `model list at ${w}`;
 		const states = () => gh.evaluateAll((l) => l.filter((e) => e.getAttribute('aria-expanded') === 'true').map((e) => (e as HTMLElement).dataset.category));
 		await trig.click();
-		await p.waitForTimeout(200);
+		await drawn(p);
 		const first = await states(), n = await gh.count();
 		need(first.length === 1 && n > 5, `${at}: open at the start: ${first.join(', ')} of ${n}`);
 		const inView = () => p.evaluate(() => { const c = document.querySelector('.lib .it.cur')?.getBoundingClientRect(), l = document.querySelector('.lib .list')!.getBoundingClientRect(); return !!c && c.top >= l.top + 20 && c.bottom <= l.bottom; });
@@ -641,7 +698,7 @@ async function checkPanels(b: Browser) {
 		await wave.click();
 		need((await wave.getAttribute('aria-expanded')) === 'true' && (await top()) === y0, `${at}: opening moves the row from ${y0} to ${await top()}`);
 		await list.evaluate((e) => { const g = [...document.querySelectorAll('.lib .gh')].find((x) => x.textContent!.includes('Wave optics'))!.parentElement!; e.scrollTop += g.getBoundingClientRect().top - e.getBoundingClientRect().top + 300; });
-		await p.waitForTimeout(150);
+		await drawn(p);
 		const y1 = await top();
 		need(Math.abs(y1 - (await list.evaluate((e) => Math.round(e.getBoundingClientRect().top)))) <= 1, `${at}: the category row does not stay at the top`);
 		await wave.click();
@@ -661,53 +718,42 @@ async function checkPanels(b: Browser) {
 		need(seen.size === ids.length && [...seen].every((x) => ids.includes(x ?? '')), `${at}: the arrow keys reach ${seen.size} of ${ids.length} rows`);
 		// a search opens every category with a match and gives the folds back
 		await search.fill('silicon');
-		await p.waitForTimeout(150);
+		await drawn(p);
 		need((await states()).length > 1 && (await gh.count()) === (await states()).length, `${at}: a search leaves categories folded`);
 		await search.fill('');
-		await p.waitForTimeout(150);
+		await drawn(p);
 		need(JSON.stringify(await states()) === JSON.stringify(first), `${at}: the folds are lost after a search: ${(await states()).join(', ')}`);
 		// folds stay while the page is open; the category of the model opens again
 		await p.locator('.lib .gh[data-category=heat]').click();
 		await p.locator(`.lib .gh[data-category=${first[0]}]`).click();
 		await p.keyboard.press('Escape');
 		await trig.click();
-		await p.waitForTimeout(200);
-		const again = await states();
-		need(again.length === 2 && again.includes('heat') && again.includes(first[0]) && (await inView()), `${at}: opened again with ${again.join(', ')}`);
+		await drawn(p);
+		const again = await states(), seen2 = await inView();
+		// the open model: a click, Space and Enter on its row close the list and keep the visitor's changes
+		await p.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; (window as unknown as W).__ampWorkbench.session.model.apply([{ op: 'replace', path: '/params/D', value: '8 mm' }], 'test'); });
+		for (const how of ['click', 'Space', 'Enter']) {
+			if (!(await p.locator('.lib .panel').count())) await trig.click();
+			const cur = p.locator('.lib .it.cur');
+			if (how === 'click') await cur.click(); else { await cur.focus(); await p.keyboard.press(how); }
+			await drawn(p);
+			await p.waitForLoadState('load');
+			const kept = await p.evaluate(() => (window as unknown as { __same?: boolean }).__same === true && (window as unknown as W).__ampWorkbench?.session?.model.data.params.D === '8 mm');
+			need(kept && !(await p.locator('.lib .panel').count()), `${at}: ${how} on the open model ${kept ? 'leaves the list open' : 'loads it again'}`);
+			if (!kept) break;
+		}
+		need(again.length === 2 && again.includes('heat') && again.includes(first[0]) && seen2, `${at}: opened again with ${again.join(', ')}`);
 	});
-	await on(1440, 'sweep', async (p) => {
-		await open(p, 'kirsch-plate');
-		const run = async (values: string[]) => {
-			await p.evaluate((v) => {
-				const m = (window as unknown as W).__ampWorkbench.session.model, k = m.data.studies.findIndex((x: { id: string }) => x.id === 'sw');
-				const one = m.data.studies.find((x: { type: string }) => x.type === 'stationary');
-				const study = { id: 'sw', type: 'parametric', physics: one.physics, settings: { study: one.id, sweep: [{ param: 'D', values: v }] } };
-				return m.apply([{ op: k < 0 ? 'add' : 'replace', path: k < 0 ? '/studies/-' : `/studies/${k}`, value: study }], 'test');
-			}, values);
-			await p.waitForTimeout(500);
-			await p.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click();
-			await p.waitForTimeout(300);
-			await p.waitForFunction(() => !['solving', 'meshing'].includes((window as unknown as W).__ampWorkbench.session.status), null, { timeout: 120000 * TS });
-			await p.waitForTimeout(300);
-			return p.locator('.bottom .pg').evaluateAll((l) => l.map((e) => [e.querySelector('.nm')?.textContent, e.querySelector('.tag')?.textContent]));
-		};
-		await p.evaluate(() => (window as unknown as W).__ampWorkbench.session.model.apply([{ op: 'replace', path: '/params/D', value: { value: 5000, unit: 'um' } }], 'test'));
-		// a hole of no size has no geometry
-		const some = await run(['4000 um', '0 um']);
-		need(JSON.stringify(some) === JSON.stringify([['Sweep', '1 failed'], ['Point 1: D = 4000 µm', 'done'], ['Point 2: D = 0 µm', 'failed']]), `sweep with a failing point: ${JSON.stringify(some)}`);
-		const none = await run(['4000 K']);
-		need(none.length === 3 && none[0]![1] === 'failed' && none.every((x) => x[1] !== 'done'), `sweep that cannot start: ${JSON.stringify(none)}`);
-	});
-	record('panels', 'links, edits, narrow screens', fails, [], info);
+	record('strip', 'hidden panels, model list', fails, [], info);
 }
 
-async function checkMenus(b: Browser) {
+async function checkMenus(b: Browser, w: number) {
 	const fails: string[] = [], info: Record<string, unknown> = {};
 	const need = (ok: boolean, text: string) => { if (!ok) fails.push(text); };
 	/** name of an item with children; the state is on the name and on the sign beside it */
 	const state = async (p: Page, name: string) => p.locator(name).getAttribute('aria-expanded');
 	const until = (p: Page, name: string, v: string) => p.waitForFunction(([n, x]) => document.querySelector(n!)?.getAttribute('aria-expanded') === x, [name, v], { timeout: 10000 * TS }).then(() => true, () => false);
-	for (const w of [1440, 900, 820, 390]) {
+	{
 		/** below 600 px the panel covers the page; from there on it is beside it, at first hidden below 1000 px */
 		const phone = w < 600, hidden = w < 1000;
 		const { page: p, errs } = await newPage(b);
@@ -719,11 +765,10 @@ async function checkMenus(b: Browser) {
 			await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
 			if (await isOpen()) return;
 			await (phone ? p.locator(id) : p.locator('.slot button.hide')).click();
-			await p.waitForTimeout(100);
+			await drawn(p);
 		};
 		const examples = () => drawer('#examples-list-button');
 		const top = () => p.locator('.view').evaluate((e) => Math.round(e.scrollTop));
-		const still = async () => { let a = -1; for (let i = 0; i < 100; i++) { const t = await top(); if (t === a) return t; a = t; await p.waitForTimeout(150); } return a; };
 		/** waits for the end of the way: the heading under the bar */
 		const arrived = (sel: string) => p.waitForFunction((q) => { const s = document.querySelector(q), k = document.querySelector('.view .bar'); return !!s && !!k && Math.abs(s.getBoundingClientRect().top - k.getBoundingClientRect().bottom - 8) < 4; }, sel, { timeout: 10000 * TS }).then(() => true, () => false);
 		const barEnd = () => p.locator('.view .bar').evaluate((e) => e.getBoundingClientRect().bottom);
@@ -735,10 +780,12 @@ async function checkMenus(b: Browser) {
 			const name = 'nav.tree a.node[data-section=heat]:not(.sub)', first = 'nav.tree a.sub[data-section=heat]';
 			need((await state(p, name)) === 'false', at('a section out of view starts open'));
 			// closed: opens and scrolls to the heading, under the bar
+			let n = await scrollEnds(p);
 			await p.locator(name).click();
 			need(await until(p, name, 'true'), at('the first click does not open the section'));
+			await scrolled(p, n);
 			const there = await arrived('#section-heat');
-			const t1 = await still(), head = await p.locator('#section-heat').evaluate((e) => e.getBoundingClientRect().top), under = await barEnd();
+			const t1 = await top(), head = await p.locator('#section-heat').evaluate((e) => e.getBoundingClientRect().top), under = await barEnd();
 			need(there && t1 > 0, at(`the heading is at ${head}, the bar ends at ${under}`));
 			need(new URL(p.url()).pathname === '/' && !p.url().includes('#'), at(`the click left the page: ${p.url()}`));
 			need(await isOpen(), at('a click on a section closed the panel'));
@@ -749,20 +796,25 @@ async function checkMenus(b: Browser) {
 			await p.locator(name).focus();
 			await p.keyboard.press('Enter');
 			need(await until(p, name, 'true'), at('Enter does not open it again'));
-			need((await still()) === t1, at('folding moved the page'));
+			await drawn(p);
+			need((await top()) === t1, at('folding moved the page'));
 			// open and out of view: scrolls only
 			await p.locator('.view').evaluate((e) => { e.dispatchEvent(new WheelEvent('wheel')); e.scrollTop = 0; });
-			await p.waitForTimeout(300);
+			await drawn(p);
 			need((await p.locator(name).getAttribute('aria-current')) === null, at('the mark does not follow the page'));
+			n = await scrollEnds(p);
 			await p.locator(name).click();
-			need(await arrived('#section-heat') && Math.abs((await still()) - t1) <= 2, at('an open section out of view is not scrolled to'));
+			await scrolled(p, n);
+			need(await arrived('#section-heat') && Math.abs((await top()) - t1) <= 2, at('an open section out of view is not scrolled to'));
 			need(await isOpen() && (await state(p, name)) === 'true', at('an open section out of view was folded'));
 			// an example: its card, marked
 			const id = await p.locator(first).nth(4).getAttribute('data-example');
+			n = await scrollEnds(p);
 			await p.locator(first).nth(4).click();
 			need((await p.locator(`#example-${id}.marked`).count()) === 1, at('the card is not marked'));
 			await p.waitForFunction((x) => { const r = document.getElementById(`example-${x}`)!.getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight + 1; }, id, { timeout: 10000 * TS }).catch(() => undefined);
-			const t2 = await still(), box = await p.locator(`#example-${id}`).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; });
+			await scrolled(p, n);
+			const t2 = await top(), box = await p.locator(`#example-${id}`).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; });
 			need(box[0]! >= (await barEnd()) - 1 && box[1]! <= 901, at(`the card is at ${box.join(' to ')}`));
 			need(new URL(p.url()).pathname === '/', at('a click on an example opened it'));
 			// opening the card: folded in the workbench, the Model Builder as wide as before; back: as left
@@ -811,21 +863,21 @@ async function checkMenus(b: Browser) {
 			const place = () => p.locator(sec).evaluate((e) => Math.round(e.getBoundingClientRect().top));
 			const visible = (sel: string) => p.locator(sel).isVisible();
 			await p.locator(sec).evaluate((e) => { const v = document.querySelector('.view')!; v.scrollTop += e.getBoundingClientRect().top - 400; });
-			await p.waitForTimeout(300);
+			await drawn(p);
 			const y = await place();
 			await p.mouse.click(w - 60, y + 10);
-			await p.waitForTimeout(300);
+			await drawn(p);
 			need(!(await visible(card)) && (await state(p, sec)) === 'false' && (await visible(sec)), at('a click on the title row does not fold the section'));
 			need(Math.abs((await place()) - y) <= 1, at(`the title moved from ${y} to ${await place()} on folding`));
 			await p.mouse.click(w - 60, y + 10);
-			await p.waitForTimeout(300);
+			await drawn(p);
 			need(await visible(card) && Math.abs((await place()) - y) <= 1, at('the second click does not open the section in place'));
 			// the last sections: nothing below holds the title
 			const lastTitle = p.locator('main > section .ft').last();
 			await lastTitle.scrollIntoViewIfNeeded();
 			const y2 = (await lastTitle.boundingBox())!.y;
 			await lastTitle.click();
-			await p.waitForTimeout(300);
+			await drawn(p);
 			need(Math.abs((await lastTitle.boundingBox())!.y - y2) <= 1, at('the last title moved on folding'));
 			await lastTitle.click();
 			// kept over a reload; a search shows the matches and gives the fold back; the tree opens it
@@ -834,10 +886,10 @@ async function checkMenus(b: Browser) {
 			need(await until(p, sec, 'false') && !(await visible(card)), at('the fold is not kept'));
 			need(phone || (await isOpen()), at('the panel is not kept open over a reload'));
 			await p.locator('input[type=search]').fill('heater');
-			await p.waitForTimeout(400);
+			await drawn(p);
 			need(await visible(card) && (await state(p, sec)) === 'true', at('a search does not show the matches of a folded section'));
 			await p.locator('input[type=search]').fill('');
-			await p.waitForTimeout(400);
+			await drawn(p);
 			need(!(await visible(card)), at('the fold is lost after a search'));
 			need(phone || (await isOpen()), at('a search closed the panel'));
 			await examples();
@@ -850,20 +902,20 @@ async function checkMenus(b: Browser) {
 			await examples();
 			if ((await state(p, name)) !== 'true') await p.locator(`${name} >> xpath=../button`).click();
 			await p.locator(first).nth(2).click();
-			await p.waitForTimeout(300);
+			await drawn(p);
 			need(await visible(card), at('an example in the tree does not open its folded section'));
 			// ten clicks, a click beside it, scrolling, a narrower window and Escape leave the panel open
 			if (!phone) {
 				for (let i = 0; i < 10; i++) {
 					await p.locator('nav.tree a.node:not(.sub)').nth(i % 4).click();
-					await p.waitForTimeout(60);
+					await drawn(p);
 					if (!(await isOpen())) { need(false, at(`the panel closed at click ${i + 1}`)); break; }
 				}
 				await p.mouse.click(w - 4, 600);
 				await p.mouse.wheel(0, 400);
 				await p.setViewportSize({ width: w - 60, height: 900 });
 				await p.keyboard.press('Escape');
-				await p.waitForTimeout(200);
+				await drawn(p);
 				need(await isOpen(), at('the panel closed without its hide button'));
 				await p.setViewportSize({ width: w, height: 900 });
 			}
@@ -913,11 +965,11 @@ async function checkMenus(b: Browser) {
 			await p.locator(ft).first().scrollIntoViewIfNeeded();
 			const id0 = await p.locator(prop).first().getAttribute('id'), size0 = await plot.boundingBox(), y4 = (await p.locator(ft).first().boundingBox())!.y;
 			await p.locator(ft).first().click();
-			await p.waitForTimeout(200);
+			await drawn(p);
 			need(!(await plot.isVisible()) && Math.abs((await p.locator(ft).first().boundingBox())!.y - y4) <= 1, at('a property does not fold in place'));
 			await list();
 			await p.locator(`nav.tree a.leaf[href="#${id0}"]`).click();
-			await p.waitForTimeout(400);
+			await drawn(p);
 			const size1 = await plot.boundingBox();
 			need(!!size0 && !!size1 && size0.width === size1.width && size0.height === size1.height, at(`the plot is ${JSON.stringify(size1)} after opening, ${JSON.stringify(size0)} before`));
 			need(phone || (await isOpen()), at('a click on a property closed the panel'));
@@ -931,7 +983,7 @@ async function checkMenus(b: Browser) {
 		fails.push(...errorFailures(errs, info, await preloadsOf(p)).map(at));
 		await closePage(p);
 	}
-	record('menus', 'examples tree, materials menu', fails, [], info);
+	record('menus', `examples tree, materials menu at ${w}`, fails, [], info);
 }
 
 async function checkPlay(b: Browser, id: string, sampler: Sampler) {
@@ -1126,7 +1178,9 @@ try {
 	emit({ kind: 'library', sims: mods.simIds.length, heroes: mods.heroes, hidden: mods.hidden, hiddenSource: mods.hiddenSource, uncatalogued: mods.simIds.filter((id) => !mods.catalog.some((e) => e.id === id)) });
 	const sampler = new Sampler();
 	const first = PART.i === 1;
-	if (first && !A['skip-landing'] && !ONLY) { await checkLanding(browser, mods); await checkControls(browser); await checkPanels(browser); await checkMenus(browser); }
+	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
+	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkPanels, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
+	if (!A['skip-ui'] && !ONLY) for (const f of inPart(ui, PART)) await f(browser);
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
 	if (first && !A['skip-play']) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);

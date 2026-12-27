@@ -474,7 +474,7 @@
 			<ShareButton disabled={!s} link={shareLink} oncopied={(u, ok) => appLog.info(ok ? `link copied (${u.length} chars)` : `link: ${u}`)} />
 			<button class="agentb" class:on={agentOpen} onclick={() => (agentOpen = !agentOpen)} data-tip="Agent panel (bring your own key; edits land in the Timeline as agent ops with a reason)">Agent</button>
 			{#if highlight.length}<button onclick={() => (highlight = [])} data-tip={`Clear the highlight: ${highlight.join(' ')}`}>Clear highlight</button>{/if}
-			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'}>{statusText}</span>
+			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
 			<div class="mob">
 				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records === undefined ? 'Messages' : 'Measured']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
@@ -543,16 +543,17 @@
 <style>
 	.fail { padding: 20px; color: var(--crit); }
 	.wb { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto var(--bh); background: var(--bg); }
-	.phys { flex: 0 2 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); white-space: nowrap; padding: 0 4px; }
-	.study { max-width: 120px; }
+	.phys { flex: 1000 1 30px; max-width: max-content; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); white-space: nowrap; padding: 0 4px; }
+	.study { flex: 1000 1 60px; max-width: 120px; }
 	.gap { width: 8px; flex: none; }
 	/* phones: the model on its own row, the actions under it */
 	.brk { display: none; }
 	/* shown while it has the keyboard focus */
 	.skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 	.case { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
-	/* room for the longest state; in a narrow window the model name gives way */
-	.st { flex: 1 1 100px; min-width: 100px; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	/* room for the longest state in any font (the unseen text below it); in a narrow window the model name gives way */
+	.st::after { content: 'results unavailable'; display: block; height: 0; visibility: hidden; }
+	.st { flex: 1 0 auto; min-width: max-content; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.mob { display: none; margin-left: auto; }
 	.main { position: relative; display: flex; min-height: 0; }
 	.tree { flex: 0 0 var(--tw); }
