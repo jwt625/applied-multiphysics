@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { exactly, partOf, testFiles, type SlowList } from '../scripts/tests.ts';
+import { cheapestFirst, exactly, partOf, testFiles, type SlowList } from '../scripts/tests.ts';
 
 const list = JSON.parse(readFileSync(new URL('../scripts/slow-tests.json', import.meta.url), 'utf8')) as SlowList;
 const key = (t: { file: string; name: string }): string => `${t.file}\n${t.name}`;
@@ -24,6 +24,9 @@ test('slow tests: the list names existing files, no test twice, and only tests o
   for (const t of list.tests) { assert.ok(files.has(t.file), t.file); assert.ok(t.seconds >= list.limit_s, t.name); }
   assert.equal(new Set(list.tests.map(key)).size, list.tests.length);
 });
+test('with a time budget new files start first, then the cheapest', () => {
+  assert.deepEqual(cheapestFirst(['dear', 'new', 'cheap'], { dear: 9, cheap: 0.2 }), ['new', 'cheap', 'dear']);
+});
 test('the pattern that leaves a test out fits its whole name only', () => {
   const name = 'G-B3 (r 0.2 a, eps 12): a/b [x] $1 +2 | c.d', body = exactly(name), re = new RegExp(body.slice(1, body.lastIndexOf('/')));
   assert.ok(re.test(name)); assert.ok(!re.test(`${name} e`)); assert.ok(!re.test(`x ${name}`)); assert.ok(!re.test(name.replace('.d', 'xd')));
@@ -37,7 +40,7 @@ test('the everyday command refuses to run on CI; CI runs the quick one, within 5
   // the owner's limit; a matrix would multiply a job
   assert.ok(jobs.every((j) => !j.strategy) && jobs.reduce((a, j) => a + (j['timeout-minutes'] ?? 360), 0) <= 5);
   const runs = jobs.flatMap((j) => j.steps.map((s) => s.run ?? ''));
-  assert.ok(runs.includes('node --no-warnings packages/eval/scripts/tests.ts --quick'));
+  assert.ok(runs.includes('node --no-warnings packages/eval/scripts/tests.ts --quick --budget 80'));
   // test files outside the packages have a step of their own
   for (const f of readdirSync(new URL('deploy/', root)).filter((x) => /\.test\.m?[jt]s$/.test(x))) assert.ok(runs.includes(`node --test deploy/${f}`), f);
   assert.doesNotMatch((JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as { scripts: { test: string } }).scripts.test, /tests\.ts|daily/);

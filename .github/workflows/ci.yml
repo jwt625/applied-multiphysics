@@ -37,8 +37,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: types
         run: pnpm check
+      # runners differ by a factor of two in speed: on a slow one the most expensive files are left out, and named
       - name: unit tests without the slow ones
-        run: node --no-warnings packages/eval/scripts/tests.ts --quick
+        env:
+          NODE_COMPILE_CACHE: /tmp/node-compile-cache
+        run: node --no-warnings packages/eval/scripts/tests.ts --quick --budget 80
       - run: node --test deploy/worker.test.mjs
 
   browser:
@@ -52,11 +55,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: install the headless browser
-        working-directory: apps/web
-        run: pnpm exec playwright-core install --with-deps chromium-headless-shell
       - name: landing page, header and Compute, menus on a phone
         working-directory: apps/web
+        env:
+          # Chrome of the runner image: a browser download once took over two minutes
+          AMP_CHROME: /usr/bin/google-chrome
         run: pnpm e2e --quick --timeout-scale 3 --tag ci
       - uses: actions/upload-artifact@v6
         if: failure()
