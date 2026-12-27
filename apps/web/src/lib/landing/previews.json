@@ -770,6 +770,21 @@
    "solveMs": 11199,
    "resultView": "1D plot T_line (spec)"
   },
+  "glass-disc-two-wires": {
+   "hash": "452debcdfb58882003007f6d175f5d2f443393904a2fd5b736bb9e786e0c752c",
+   "materials": "",
+   "engine": "285b5e764dba",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "glass-disc-two-wires-geom.webp",
+    "mesh": "glass-disc-two-wires-mesh.webp",
+    "result": "glass-disc-two-wires-result.webp"
+   },
+   "status": "solved",
+   "cells": 67073,
+   "solveMs": 3327,
+   "resultView": "default result view of the workbench"
+  },
   "glass-panel-buildup-step": {
    "hash": "4b24cf9a3e75dedfce24778ed9db66411979dcda6304ba0c5e428e7d7e73f613",
    "materials": "",
@@ -2283,6 +2298,21 @@
    "status": "solved",
    "cells": 36177,
    "solveMs": 566,
+   "resultView": "default result view of the workbench"
+  },
+  "silicon-splitter-both-ways": {
+   "hash": "6fd11d5524c3a1ff68fa21e18f563a9210e61c4718698e9cff7b08035a968aff",
+   "materials": "",
+   "engine": "285b5e764dba",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "silicon-splitter-both-ways-geom.webp",
+    "mesh": "silicon-splitter-both-ways-mesh.webp",
+    "result": "silicon-splitter-both-ways-result.webp"
+   },
+   "status": "solved",
+   "cells": 49191,
+   "solveMs": 2335,
    "resultView": "default result view of the workbench"
   },
   "silicon-strip-titania-coating": {

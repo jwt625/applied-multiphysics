@@ -39,6 +39,7 @@
 	// f a / c0 is a number of light waves
 	const aLat = $derived(w.kind === 'elastic' ? null : latticeConstant(w));
 	const bs = $derived(view === 'bands' ? bandSeries(w, { normalized: bandNorm }) : null);
+	const deg = (d: number) => `${fmt((d * 180) / Math.PI, 4)} deg`;
 	const fLabel = (f: number) => { const e = fmtEng(f, 'Hz', 4); return `${e.num} ${unitLabel(e.unit)}`; };
 </script>
 
@@ -60,7 +61,7 @@
 				</select>
 			{/if}
 		{:else}
-			<span class="t" data-tip={ff ? `2D scattering width σ2D(φ) at ${fLabel(ff.f)} (far field of the scattered field, per unit length); max ${fmtEng(ff.max, 'm').num} ${unitLabel(fmtEng(ff.max, 'm').unit)}` : at.missing}>Far field{ff && w.perFrequency.length > 1 ? ` ${fLabel(ff.f)}` : ''}</span>
+			<span class="t" data-tip={ff ? `2D scattering width σ2D(φ) at ${fLabel(ff.f)}${ff.direction !== undefined ? `, incident wave towards ${deg(ff.direction)}` : ''} (far field of the scattered field, per unit length); max ${fmtEng(ff.max, 'm').num} ${unitLabel(fmtEng(ff.max, 'm').unit)}` : at.missing}>Far field{ff?.direction !== undefined ? ` ${deg(ff.direction)}` : ff && w.perFrequency.length > 1 ? ` ${fLabel(ff.f)}` : ''}</span>
 			<div class="seg">
 				<button class:on={polar} data-tip="Polar plot" onclick={() => (polar = true)}>polar</button>
 				<button class:on={!polar} data-tip="σ2D over φ (degrees)" onclick={() => (polar = false)}>φ axis</button>

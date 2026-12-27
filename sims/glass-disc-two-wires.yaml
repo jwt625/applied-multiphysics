@@ -1,0 +1,148 @@
+# Two conducting wires, 50 nm thick and side by side, 50 nm below a glass disc of 4 um diameter, in light of 600 nm (2D, E_z along
+# the wires). Scattered-field formulation: the incident plane wave is known, the wave sent out by disc and wires is solved.
+# The direction of the light is swept by 18 degrees to each side; a second study compares one direction with and without glass.
+schema: amp-spec/0
+id: glass-disc-two-wires
+title: Two thin wires under a glass disc
+description: Light on a glass disc with two touching 50 nm wires just below it; scattered and total field for 13 directions, far field, and the field at the wires with and without the glass.
+params:
+  lam: {value: 600, unit: nm, description: "vacuum wavelength"}
+  R: {value: 2, unit: um, description: "disc radius"}
+  a: {value: 25, unit: nm, description: "wire radius"}
+  p: {value: 50, unit: nm, description: "distance between the wire axes"}
+  g: {value: 50, unit: nm, description: "gap between disc and wires"}
+  Lx: {value: 3.2, unit: um, description: "half width inside the absorbing layer"}
+  Ly: {value: 3.2, unit: um, description: "half height inside the absorbing layer"}
+  dpml: {value: 0.6, unit: um, description: "absorbing layer thickness"}
+  tilt: {value: 0, unit: deg, description: "tilt of the incident wave from straight down, single direction"}
+  hm: {value: 75, unit: nm, description: "mesh size"}
+  hw: {value: 4, unit: nm, description: "mesh size on the wires"}
+  n_glass: {value: 1.458, unit: "1", description: disc index}
+  nd: {value: "n_glass", description: "disc index in use; 1 = no disc"}
+  yw: {value: "-(R + g + a)", description: height of the wire axes}
+geometry:
+  dim: 2
+  features:
+    - {id: outer, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(Lx + dpml)", "2*(Ly + dpml)"]}}
+    - {id: inner, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*Lx", "2*Ly"]}}
+    - {id: hole, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*Lx", "2*Ly"]}}
+    - {id: disc, type: circle, settings: {center: ["0 um", "0 um"], radius: "R"}}
+    - {id: wire_l, type: circle, settings: {center: ["-p/2", "yw"], radius: "a"}}
+    - {id: wire_r, type: circle, settings: {center: ["p/2", "yw"], radius: "a"}}
+    - {id: pml, type: difference, settings: {base: outer, tools: [hole]}}
+    - {id: inside, type: difference, settings: {base: inner, tools: [wire_l, wire_r]}}
+    - {id: air, type: difference, settings: {base: inside, tools: [disc], keepTools: true}}
+materials:
+  - {id: vacuum, override: {n: 1}, select: ["dom:air", "dom:pml"]}
+  - {id: silica, override: {n: "nd"}, select: ["dom:disc"]}
+physics:
+  - id: turn
+    type: emw-2d
+    label: light from 13 directions
+    select: ["dom:air", "dom:pml", "dom:disc"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: open_turn, type: pml, select: ["dom:pml"]}
+      - {id: light_turn, type: plane-wave, select: ["dom:air", "dom:pml"], settings: {directions: [-72 deg, -75 deg, -78 deg, -81 deg, -84 deg, -87 deg, -90 deg, -93 deg, -96 deg, -99 deg, -102 deg, -105 deg, -108 deg], amplitude: 1 V/m}}
+      - {id: metal_turn, type: pec, select: ["bnd:wire_l.edge", "bnd:wire_r.edge"]}
+  - id: one
+    type: emw-2d
+    label: light from one direction
+    select: ["dom:air", "dom:pml", "dom:disc"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: open_one, type: pml, select: ["dom:pml"]}
+      - {id: light_one, type: plane-wave, select: ["dom:air", "dom:pml"], settings: {direction: "-90[deg] - tilt", amplitude: 1 V/m}}
+      - {id: metal_one, type: pec, select: ["bnd:wire_l.edge", "bnd:wire_r.edge"]}
+mesh:
+  size: {hmax: "hm"}
+  refine:
+    - {select: ["dom:disc"], h: "hm/1.5"}
+    - {select: ["bnd:wire_l.edge", "bnd:wire_r.edge"], h: "hw"}
+studies:
+  - {id: directions, type: frequency, label: 13 directions, physics: [turn], settings: {wavelengths: ["lam"]}}
+  - {id: straight, type: frequency, label: one direction, physics: [one], settings: {wavelengths: ["lam"]}}
+  - id: glass_or_not
+    type: parametric
+    label: without and with the disc
+    physics: [one]
+    settings:
+      study: straight
+      sweep:
+        - {param: nd, values: [1, "n_glass"]}
+results:
+  datasets:
+    - {id: sol_turn, type: solution, data: directions}
+    - {id: sol_one, type: solution, data: straight}
+    - {id: sol_cmp, type: solution, data: glass_or_not}
+    - {id: gap_line, type: cutline, data: sol_cmp, from: ["-1 um", "-(R + g/2)"], to: ["1 um", "-(R + g/2)"], n: 401}
+  evaluations:
+    - id: ev_cmp
+      data: sol_cmp
+      items:
+        - {id: E_wires, type: max, expr: one.Ez_abs, over: ["dom:air"], method: nodal, unit: V/m, label: "largest field in the air"}
+        - {id: c_total, type: global, expr: one.sigma2d_total, unit: um, label: "total scattering width"}
+        - {id: c_back, type: global, expr: one.sigma2d_back, unit: um, label: "scattering width, back to the source"}
+        - {id: c_fwd, type: global, expr: one.sigma2d_fwd, unit: um, label: "scattering width, forward"}
+    - id: ev_turn
+      data: sol_turn
+      items:
+        - {id: sw_total, type: global, expr: turn.sigma2d_total, unit: um, label: "total scattering width"}
+        - {id: sw_back, type: global, expr: turn.sigma2d_back, unit: um, label: "scattering width, back to the source"}
+        - {id: sw_fwd, type: global, expr: turn.sigma2d_fwd, unit: um, label: "scattering width, forward"}
+  tables:
+    - {id: tbl_turn, from: ev_turn}
+    - {id: tbl_cmp, from: ev_cmp}
+  plots:
+    - id: scattered
+      type: plot2d
+      label: scattered field, by direction
+      data: sol_turn
+      items:
+        - {id: Es, type: surface, expr: turn.Ez_sc_re, unit: V/m, colormap: balance}
+    - id: total
+      type: plot2d
+      label: total field, by direction
+      data: sol_turn
+      items:
+        - {id: Et, type: surface, expr: turn.Ez_re, unit: V/m, colormap: balance}
+    - id: size_log
+      type: plot2d
+      label: log10 of the field amplitude, by direction
+      data: sol_turn
+      items:
+        - {id: Elog, type: surface, expr: "log10(turn.Ez_abs/1[V/m])", range: {rule: manual, min: -2, max: 1}, colormap: viridis}
+    - id: width_by_direction
+      type: plot1d
+      label: scattering width against direction
+      items:
+        - {id: w_curve, type: tablegraph, table: tbl_turn}
+    - id: width_glass
+      type: plot1d
+      label: scattering width without and with the disc
+      items:
+        - {id: g_curve, type: tablegraph, table: tbl_cmp, columns: [c_total, c_back, c_fwd]}
+    - id: gap_field
+      type: plot1d
+      label: field along a line between disc and wires
+      items:
+        - {id: gap_curve, type: linegraph, data: gap_line, x: x, expr: one.Ez_abs, unit: V/m, xunit: um}
+provenance:
+  values:
+    params.n_glass: {basis: derived, source: "materials/fused-silica.yaml n (Malitson 1965) at 600 nm: 1.458038, rounded to 3 decimals", date: 2026-12-27}
+    materials.vacuum.override.n: {basis: user, date: 2026-12-27, note: "assumption: air as vacuum"}
+    params.lam: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.R: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.a: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.p: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.g: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Lx: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.Ly: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.dpml: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.tilt: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.hm: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.hw: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "Infinite disc and wires along z, field along z only", paths: [physics]}
+  - {text: "The wires are ideal conductors and touch each other in one line", paths: [physics, params.p]}
+missing: []

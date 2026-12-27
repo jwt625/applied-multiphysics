@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.2.6 - 2026-12-27
+
+- 2D waves: ports driven together, each with its power and phase; one study over several directions of a plane wave; scattering through an absorbing circle, with its accuracy stated.
+- Two models: a silicon splitter used in both directions, and two thin wires under a glass disc.
+- Ports beside absorbing layers drive and count guided waves only. A guide without a guided wave is refused in a clear message.
+- Fixed: two copies of one curved side could leave a very thin mesh cell at their common corner.
+
 ## 0.2.5 - 2026-12-27
 
 - Viewer: select bodies, faces, edges and points, one by one or with a box; hide them, show only them, or keep the rest as an outline; a list of all entities.

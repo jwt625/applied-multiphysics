@@ -254,16 +254,19 @@ export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | Li
   return { values, unit: c.unit, dim: c.dim, continuous: c.continuous, outside, notDefined: undefinedAt.length ? notDefinedText(c.partial) : '', undefinedAt };
 }
 
+/** Scalars named `<name>_<step>`: one per frequency, or per direction of the incident wave. The unit 1 marks the terminals of a capacitance matrix, whose scalars carry their own numbers. */
+export const scalarPerStep = (sol: Solution): boolean => (sol.steps?.values.length ?? 0) > 1 && (sol.steps!.kind === 'freq' || (sol.steps!.kind === 'param' && sol.steps!.unit !== '1'));
+
 /**
  * Global evaluation: an expression of params, `pi` and solution scalars (`<physicsId>.<scalar>` or `<scalar>`) only;
  * a field, coordinate or d() reference is an error. `sol` may be null (params only). `step` (DevLog-061 R1): on a
- * frequency study with several frequencies, whose scalars are named `<name>_<step>` (wave2d), a name resolves to its
+ * frequency study with several frequencies or directions of the incident wave, whose scalars are named `<name>_<step>` (wave2d), a name resolves to its
  * `<name>_<step>` form first, then to the bare name.
  */
 export function evalGlobal(sol: Solution | null, expr: string, o: Pick<ExprOptions, 'params' | 'physicsId'> & { step?: number } = {}): { value: number; unit: string; dim: number[] } {
   const scalars = sol?.scalars ?? {};
   const pv = (name: string) => paramLookup(o.params, name);
-  const stepped = o.step !== undefined && sol?.steps?.kind === 'freq' && sol.steps.values.length > 1;
+  const stepped = o.step !== undefined && !!sol && scalarPerStep(sol);
   const c = compileExpression(expr, {
     resolve: (name: string) => {
       const segs = name.split('.');
