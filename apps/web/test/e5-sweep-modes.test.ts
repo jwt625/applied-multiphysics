@@ -120,6 +120,9 @@ test('mode table: step value per mode, per-mode scalars as columns, pair scalars
 	assert.equal(at.stepName, 'f');
 	assert.deepEqual(at.columns.map((c) => c.name), ['Q with dispersion', 'Q without dispersion']);
 	assert.deepEqual(open(1, 1).columns.map((c) => c.name), ['Q']);
+	const wide = modeTable({ steps: { kind: 'eigen', values: two, unit: 'Hz' }, scalars: { fIm_0: sc(1e12, 'Hz'), linewidth_0: sc(2e12, 'Hz'), Q_0: sc(248, '1') } })!;
+	assert.equal(wide.stepName, 'f');
+	assert.deepEqual(wide.columns.map((c) => [c.name, /index held/.test(c.tip ?? '')]), [['fIm', true], ['linewidth', true], ['Q', false]]);
 	assert.equal(modeTable({ steps: { kind: 'time', values: Float64Array.from([0, 1]), unit: 's' }, scalars: {} }), null);
 	assert.equal(modeTable(null), null);
 	assert.equal(modeTable({ scalars: {} }), null);

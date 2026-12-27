@@ -128,8 +128,18 @@ Limits: warning below 5 (order 1: 20), stop below 3 (order 1: 10).
 
 - Mode table: with a library index, the columns read "Q with dispersion" and "f with dispersion" (`QDispersive`, `fDispersive`) and come first; `Q` and `f` are named "without dispersion". A value that differs by less than 1e-4 gets no column of its own.
 - `pmlCheck` gives no loss also when no mode of the run is guided.
-- Metal or strong absorber (Im n above half of Re n): only the elements at its surface count. Metal core (radius 0.5) in a shell of index 3 (radius 1), TE: a mesh 10 to 20 times coarser inside changed Q by at most 8e-4. At the surface, index 0.5 - 10j: 5.2 elements per wavelength of the metal give Q within 8e-4, 3.0 within 6e-3, 1.8 within 2 %, 1.3 within 4 % (against the finest mesh of the same model, no independent solution). Warning below 5 as elsewhere, stop below 1 (order 1: 3.3).
+- Metal or strong absorber (Im n above half of Re n): only the elements at its surface count. Metal core (radius 0.5) in a shell of index 3 (radius 1), TE: a mesh 10 to 20 times coarser inside changed Q by at most 8e-4. At the surface, index 0.5 - 10j: 5.2 elements per wavelength of the metal give Q within 8e-4, 3.0 within 6e-3, 1.8 within 2 % (against the finest mesh of the same model). Against the exact layered cylinder (core of index 1.5, gold-like shell 0.52 - 10.7j) the audit measured 6.7 % at 1.2 elements and 4.8 % at 1.5, both with the warning. Warning below 5 as elsewhere, stop below 1 (order 1: 3.3).
 - The whole part was moved onto the second release (commit fae4af5).
 - The records of the resonance solver keep their own numbers (`...FRESH`); one literal that only holds call options is listed in `tools/shared-numbers-open.json`.
 - Checks on this version (02:43 PST, Node 24.24.0): `pnpm check` exit 0; unit tests physics 403, spec 66, eval 138, web 242, agent 79, none failed; WO-05 6 of 6; disc gate passes. 75 studies of 59 shipped models with optics give the same bits as fae4af5 in numbers and fields (mesh factor 1.6, notes not compared); the 9 parametric sweeps were not run.
 - Not done: look in the browser, new previews, web build.
+
+## 10. Surface waves on a metal, after the third audit round (2026-12-27 03:41 PST)
+
+- Fault: in TE the wave on an interface where Re eps changes sign is much shorter than the waves inside both materials when the two values nearly cancel. A rod in vacuum with eps -1.10 gave Q wrong by 21 to 27 % without a mesh warning.
+- Now the elements on both sides of such an interface are counted against that wave: index |sqrt(e1 e2 / (e1 + e2))| for the stop; for the warning its decay into the dielectric is added as root of the sum of squares. Limits as before (order 2: warning below 5, stop below 3; order 1: 20 and 10). At e1 = -e2 without loss the count is 0 and the run stops; the message says so.
+- Checked against exact roots of rods in vacuum (own equation agrees with the roots of the audit), order 2. eps -1.10: 6.7 elements per vacuum wavelength stop; runs with the warning are off by up to about 10 % in Q; runs without it by up to about 2 % in Q and 0.6 % in frequency. eps -1.32: without warning at most 0.4 % in Q. eps -1.7: 0.1 %. eps -4: 0.06 %. Order 1 was sampled only in the coarse range (warning or stop).
+- Limit: close to the cancellation Q is still uncertain by 1 to 2 % when the warning is gone; refine until Q no longer changes.
+- Without the decay the warning came too late: Q off by up to 4 % for one mode at 5.1 elements (12.6 % for a mode of another order in the same run).
+- Mode table: the hover text of `fIm` and `linewidth` says that the index is held fixed.
+- Checks (03:46 PST, Node 24.24.0): `pnpm check` exit 0; unit tests physics 399, web 244, none failed. Both ring models give the same bits and notes as before; no other shipped model uses this solver.

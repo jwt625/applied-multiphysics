@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { prepareRun, registry } from '../src/index.ts';
 import { wave2dReadiness, C0 } from '../src/wave2d/index.ts';
-import { elementsPerWavelength } from '../src/wave2d/resonance.ts';
+import { elementsPerSurfaceWave, elementsPerWavelength } from '../src/wave2d/resonance.ts';
 import { media } from '../src/wave2d/media.ts';
 
 type Any = any;
@@ -165,6 +165,36 @@ test('a metal is judged by the mesh at its surface: a coarse inside does not sto
   const a = await solve(mk(0.03)), b = await registry['emw-2d']!.run(p) as Any;
   assert.ok(Math.abs(b.scalars.Q_0.value / a.scalars.Q_0.value - 1) < 1e-2, `${b.scalars.Q_0.value} vs ${a.scalars.Q_0.value}`);
   assert.ok(b.notes.some((n: string) => n.includes('mesh is coarse') && n.includes('dom:ci')));
+});
+
+test('TE surface wave on a metal: mesh too coarse for it stops or warns, a fine one is silent and right', async () => {
+  // rods of radius 1 in vacuum, exact roots of J_m and H_m, H_z and (1/eps) dH_z/dr continuous: [n, kappa, kR, Q]
+  const near: number[] = [0.002, 1.05, 1.7864779604258596, 27.43166555346175], mid = [0.02, 1.15, 2.322396521488417, 8.730792665976523], far = [0.02, 1.3, 2.908521691754308, 9.807993880059902];
+  const rod = ([n, kappa, k]: number[], per: number, pol: 'TM' | 'TE' = 'TE', out = per) => { const lam = (2 * Math.PI) / k!; return spec({ ro: 1, n: n!, kappa: kappa!, pol, k: k! * 1.003, nModes: 3, h: lam / out, hc: lam / kappa! / per, gap: 0.4 * lam, d: 0.5 * lam }); };
+  const warns = (s: Any) => s.notes.some((t: string) => t.includes('mesh is coarse') && t.includes('surface wave of dom:co against dom:air'));
+  // Re eps -1.10: the surface wave is 3.2 times shorter than the wave in vacuum
+  await assert.rejects(solve(rod(near, 6.7)), /surface wave of dom:co against dom:air 2/);
+  assert.ok(warns(await solve(rod(near, 10))));
+  // Re eps -1.32 and -1.7
+  assert.ok(warns(await solve(rod(mid, 7)))); assert.ok(warns(await solve(rod(far, 6))));
+  for (const [c, per] of [[near, 28], [mid, 14], [far, 10]] as Array<[number[], number]>) {
+    const s = await solve(rod(c, per, 'TE', 7)), e = Math.min(...s.wave2d.resonances.modes.map((m: Any) => Math.hypot(x(m.f) / c[2]! - 1, m.Q / c[3]! - 1)));
+    assert.ok(!s.notes.some((t: string) => t.includes('mesh is coarse')), s.notes.join('\n')); assert.ok(e < 2e-2, `${c}: ${e}`);
+  }
+  // not counted in TM (the rod has no resonance there) and between dielectrics; no length where the permittivities cancel
+  await assert.rejects(solve(rod(near, 6.7, 'TM')), /no resonance found/);
+  const p = await prepareRun(rod([0, 1, 2], 8), {}) as Any, md = media(p, 'emw', { wavelength: true }); assert.equal(elementsPerSurfaceWave(p.mesh, md, 2)[0]!.n, 0);
+  assert.ok(!(await solve(disc('TE', 2.5, 2))).notes.some((t: string) => t.includes('surface wave')));
+});
+
+test('gold-like shell on an adequate mesh stays without a mesh warning', async () => {
+  // core of index 1.5, radius 0.8, in a shell of index 0.52 - 10.7j, radius 1; m = 2, exact kR 2.33250, Q 108.299
+  const s = spec({ ri: 0.8, ro: 1, n: 0.52, kappa: 10.7, pol: 'TE', k: 2.335, nModes: 2, h: 0.3, hc: 0.036, gap: 1.1, d: 1.35 });
+  s.materials[0].select = s.materials[0].select.filter((d: string) => d !== 'dom:ci'); s.materials.push({ id: 'glass', override: { n: 1.5 }, select: ['dom:ci'] });
+  s.mesh.refine.push({ select: ['dom:ci'], h: q(0.2) });
+  const r = await solve(s), m = r.wave2d.resonances.modes[0];
+  assert.ok(!r.notes.some((t: string) => t.includes('mesh is coarse')), r.notes.join('\n'));
+  assert.ok(Math.abs(x(m.f) / 2.33250417676991 - 1) < 2e-3 && Math.abs(m.Q / 108.29872882591494 - 1) < 1e-2, `${x(m.f)} ${m.Q}`);
 });
 
 test('input that cannot be solved stops with a message', async () => {

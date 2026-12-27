@@ -34,7 +34,7 @@ export const Q_SPREAD_WARN = 0.01;
  *  written, below `stop` the run stops. Measured on open discs, DevLog-071 section 8; by element order. */
 export const MESH_LIMITS: Readonly<Record<1 | 2, { warn: number; stop: number }>> = { 1: { warn: 20, stop: 10 }, 2: { warn: 5, stop: 3 } };
 
-/** Share of `stop` that applies at the surface of a metal: Q moved by 4 % at 1.3 elements of order 2. */
+/** Share of `stop` that applies at the surface of a metal: Q was off by 6.7 % at 1.2 and 4.8 % at 1.5 elements of order 2 (exact layered cylinder). */
 export const METAL_STOP = 1 / 3;
 
 /** Coefficients a, m per cell (real and imaginary parts). */
@@ -114,12 +114,38 @@ export function elementsPerWavelength(mesh: RunContext['mesh'], md: Pick<Media, 
   }
   return per.flatMap((l, d) => {
     if (!l.length) return [];
-    l.sort((a, b) => a[0] - b[0]);
-    const all = l.reduce((s, x) => s + x[1], 0);
-    let sum = 0;
-    const at = l.find((x) => (sum += x[1]) >= 0.9 * all) ?? l.at(-1)!;
-    return [{ id: mesh.entities.domains[d]!.id, n: 1 / at[0], metal: metal[d]! }];
+    return [{ id: mesh.entities.domains[d]!.id, n: 1 / upper90(l), metal: metal[d]! }];
   }).sort((a, b) => a.n - b.n);
+}
+
+/** Elements per wavelength 2 pi / (k |sqrt(e1 e2 / (e1 + e2))|) of the wave that a flat interface with a change of sign of
+ *  Re eps guides in TE (H_z), per pair of domains, with the longest edge of the two elements at the interface that 90 % of
+ *  its length stays below. That wave can be much shorter than the ones inside both materials: at e1 = -e2 it has no length.
+ *  `decay`: the decay into the material with positive Re eps counts too (root of the sum of squares), used for the warning. */
+export function elementsPerSurfaceWave(mesh: RunContext['mesh'], md: Pick<Media, 'mask' | 'epsRe' | 'epsIm'>, k: number, decay = false): Array<{ id: string; n: number; metal: boolean }> {
+  const kn = NPC[mesh.cells.type], nn = nNodes(mesh), first = new Map<number, number>(), pairs = new Map<string, Array<[number, number]>>(), at = (c: number, a: number) => mesh.cells.conn[kn * c + (a % 3)]!;
+  const edge = (i: number, j: number) => Math.hypot(mesh.nodes[2 * i]! - mesh.nodes[2 * j]!, mesh.nodes[2 * i + 1]! - mesh.nodes[2 * j + 1]!), longest = (c: number) => Math.max(...[0, 1, 2].map((a) => edge(at(c, a), at(c, a + 1))));
+  let neg = false, pos = false;
+  for (let c = 0; c < nCells(mesh); c++) if (md.mask[c]) { if (md.epsRe[c]! < 0) neg = true; else pos = true; }
+  if (!neg || !pos) return [];
+  for (let c = 0; c < nCells(mesh); c++) if (md.mask[c]) for (let a = 0; a < 3; a++) {
+    const i = at(c, a), j = at(c, a + 1), key = Math.min(i, j) * nn + Math.max(i, j), d = first.get(key);
+    if (d === undefined) { first.set(key, c); continue; }
+    if (!(md.epsRe[c]! * md.epsRe[d]! < 0)) continue;
+    const e1: Cx = [md.epsRe[c]!, md.epsIm[c]!], e2: Cx = [md.epsRe[d]!, md.epsIm[d]!], sum = cabs([e1[0] + e2[0], e1[1] + e2[1]]), [m, o] = e1[0] < 0 ? [c, d] : [d, c], ratio = e1[0] < 0 ? cabs(e2) / cabs(e1) : cabs(e1) / cabs(e2);
+    const n = Math.sqrt(((cabs(e1) * cabs(e2)) / sum) * (decay ? 1 + ratio : 1)), id = `the surface wave of ${mesh.entities.domains[mesh.cells.domain[m]!]!.id} against ${mesh.entities.domains[mesh.cells.domain[o]!]!.id}`;
+    if (!pairs.has(id)) pairs.set(id, []);
+    pairs.get(id)!.push([(Math.max(longest(c), longest(d)) * k * n) / (2 * Math.PI), edge(i, j)]);
+  }
+  return [...pairs].map(([id, l]) => ({ ...FRESH, id, n: 1 / upper90(l), metal: false }));
+}
+const surfaceHint = (l: Array<{ id: string }>) => (l.some((x) => x.id.startsWith('the surface wave')) ? '. The surface wave on a metal is much shorter than the waves inside both materials where the real parts of their permittivities nearly cancel: refine the elements on both sides of that surface. With an exact cancellation and no loss no mesh is fine enough' : '');
+/** The value that 90 % of the weight stays at or below; pairs of value and weight. */
+function upper90(l: Array<[number, number]>): number {
+  l.sort((a, b) => a[0] - b[0]);
+  const all = l.reduce((s, x) => s + x[1], 0);
+  let sum = 0;
+  return (l.find((x) => (sum += x[1]) >= 0.9 * all) ?? l.at(-1)!)[0];
 }
 
 /** Outer edges of the physics where a wave meets neither an absorbing layer stretched across the edge nor a stated condition. */
@@ -297,8 +323,8 @@ export async function solveResonances(ctx: RunContext): Promise<Solution & { wav
   if (!cell.some((v) => v)) throw new Error('eigen study of emw-2d: the pml condition selects no domain of the physics');
   const pml = buildPml(mesh, md.mask, cell, R0, order), fixed = new Uint8Array(nn), wall = pol === 'TM' ? 'pec' : 'pmc', kf = NPC[mesh.facets.type];
   for (const b of bcs.filter((x) => x.type === wall)) for (const f of facetsOn(mesh, b.select)) for (let a = 0; a < kf; a++) fixed[mesh.facets.conn[kf * f + a]!] = 1;
-  const lim = MESH_LIMITS[ORDER_OF[mesh.cells.type] ?? 1], few = (l: Array<{ id: string; n: number }>, below: number) => l.filter((x) => x.n < below).map((x) => `${x.id} ${num(x.n, 2)}`).join(', '), atSearch = elementsPerWavelength(mesh, md, k0), tooFew = atSearch.filter((x) => x.n < (x.metal ? METAL_STOP : 1) * lim.stop);
-  if (tooFew.length) throw new Error(`eigen study of emw-2d with an absorbing layer: the mesh is too coarse for a quality factor. Elements per local wavelength at the search frequency ${hertz(fs)}: ${few(tooFew, Infinity)}; at least ${lim.stop} are needed (at the surface of a metal ${num(METAL_STOP * lim.stop, 2)}) and ${lim.warn} or more advised. Set mesh.size.hmax to a fraction of the wavelength in the surroundings, and refine the domains with a high index (mesh.refine)`);
+  const lim = MESH_LIMITS[ORDER_OF[mesh.cells.type] ?? 1], few = (l: Array<{ id: string; n: number }>, below: number) => l.filter((x) => x.n < below).map((x) => `${x.id} ${num(x.n, 2)}`).join(', '), counts = (k: number, decay: boolean) => [...elementsPerWavelength(mesh, md, k), ...(pol === 'TE' ? elementsPerSurfaceWave(mesh, md, k, decay) : [])].sort((a, b) => a.n - b.n), atSearch = counts(k0, false), tooFew = atSearch.filter((x) => x.n < (x.metal ? METAL_STOP : 1) * lim.stop);
+  if (tooFew.length) throw new Error(`eigen study of emw-2d with an absorbing layer: the mesh is too coarse for a quality factor. Elements per local wavelength at the search frequency ${hertz(fs)}: ${few(tooFew, Infinity)}; at least ${lim.stop} are needed (at the surface of a metal ${num(METAL_STOP * lim.stop, 2)}) and ${lim.warn} or more advised. Set mesh.size.hmax to a fraction of the wavelength in the surroundings, and refine the domains with a high index (mesh.refine)${surfaceHint(tooFew)}`);
   const mirrors = openEdges(mesh, md.mask, pml, new Set(bcs.filter((b) => b.type !== 'pml').flatMap((b) => facetsOn(mesh, b.select))));
   if (mirrors.length) notes.push(`resonances: outer edges without an absorbing layer behind them and without a stated condition act as mirrors, so Q and frequency are not those of an open structure: ${mirrors.join(', ')} (${pol === 'TM' ? 'E_z has no normal derivative there, a magnetic wall' : 'H_z has no normal derivative there, a perfect conductor'}). Put the layer on every side where light leaves; for a symmetry plane or a metal wall state pmc or pec`);
   const s = new Wave2DSolver(mesh, md.mask, pml, [], []), C = coeffs(md, pol, k0);
@@ -312,8 +338,8 @@ export async function solveResonances(ctx: RunContext): Promise<Solution & { wav
   if (r.modes.length < want) notes.push(`resonances: ${r.modes.length} of ${want} found`);
   if (!r.converged) notes.push('resonances: the eigenvalue search did not reach its tolerance; look at the residual, move the search frequency closer or ask for fewer modes');
   const modes = r.modes.slice().sort((a, b) => a.f - b.f);
-  const top = modes.at(-1)!, atModes = elementsPerWavelength(mesh, md, top.k[0]);
-  if (atModes[0]!.n < lim.warn) notes.push(`resonances: the mesh is coarse, so frequency and Q are uncertain and QSpread does not show it. Elements per local wavelength at ${hertz(top.f)}: ${few(atModes, lim.warn)}; ${lim.warn} or more are advised. Refine the mesh until Q no longer changes`);
+  const top = modes.at(-1)!, atModes = counts(top.k[0], true);
+  if (atModes[0]!.n < lim.warn) notes.push(`resonances: the mesh is coarse, so frequency and Q are uncertain and QSpread does not show it. Elements per local wavelength at ${hertz(top.f)}: ${few(atModes, lim.warn)}; ${lim.warn} or more are advised. Refine the mesh until Q no longer changes${surfaceHint(atModes.filter((x) => x.n < lim.warn))}`);
   else notes.push(`resonances: at least ${num(atModes[0]!.n, 2)} elements per local wavelength (${atModes[0]!.id}, ${hertz(top.f)})`);
   // material at the frequency of each mode
   const atLambda = (ctx as RunContext & { materialsAt?: (lambda: number, notes?: string[]) => RunContext['materials'] }).materialsAt;

@@ -46,6 +46,8 @@ export function modeTable(sol: Pick<Solution, 'steps' | 'scalars'> | null | unde
 		named.set(plain, { name: `${plain} without dispersion`, tip: 'index held at its value at the search frequency' });
 		order.push(base);
 	}
+	// both come from the complex frequency at a fixed index, also when Q and f are given with dispersion
+	for (const base of cols.keys()) if (/(^|\.)(fIm|linewidth)$/.test(base)) named.set(base, { name: base, tip: 'index held at its value at the search frequency, without its change with frequency' });
 	const keys = [...order.reverse(), ...[...cols.keys()].filter((k) => !order.includes(k))];
 	const columns = keys.map((key): ModeColumn => { const u = cols.get(key)!.unit, x = named.get(key); return { key, name: x?.name ?? key, unit: u === '1' ? '' : u, ...(x ? { tip: x.tip } : {}) }; });
 	const rows = Array.from({ length: n }, (_, k) => ({ k, value: st.values[k]!, cells: keys.map((b) => cols.get(b)!.v[k] ?? null) }));
