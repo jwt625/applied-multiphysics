@@ -19,6 +19,8 @@ fi
 gh pr checks "$pr" --watch --interval 15 >/dev/null 2>&1 || { gh pr checks "$pr" | cut -f1,2; echo "stop: a check did not pass"; exit 1; }
 gh pr merge "$pr" --squash --match-head-commit "$h" || exit 1
 m=$(gh pr view "$pr" --json mergeCommit -q .mergeCommit.oid); [ -n "$m" ] || { echo "stop: no merge commit"; exit 1; }
+# the merged branch goes from GitHub at once; worktree and local branch: clean-merged.sh
+b=$(git branch --show-current); [ -z "$b" ] || git push -q --force-with-lease="refs/heads/$b:$h" origin ":refs/heads/$b" || echo "note: branch $b is still on GitHub"
 [ "$v" != "$old" ] || { echo "merged $m, not released (version stays $v)"; exit 0; }
 git show "$h:CHANGELOG.md" | awk -v v="$v" '/^## /{on = ($2 == v); next} on' | gh release create "v$v" --target "$m" --title "$v" --notes-file - || exit 1
 # a plain push: refused when `release` holds something that is not in main
