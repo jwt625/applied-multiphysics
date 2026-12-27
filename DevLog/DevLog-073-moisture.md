@@ -90,7 +90,42 @@ Example, both levels: water at 48 h 11.479 mg/m in the compound and 13.853 mg/m 
 
 - Linear sorption, one temperature per run, `C_sat` constant. No concentration-dependent D, no vapour pressure, no reflow.
 - The solid is solved at one time; bending against time is a sweep, which repeats the time study for each point.
-- A front thinner than the elements gives w slightly below 0 near it; a note says so. Refine the mesh at the surface or read later times.
+- A front the mesh or the time steps do not resolve gives a wrong uptake (section 6); a note states the size. It looks at steps of the saturation and transfer conditions, not at jumps in `w0` or fronts that cross into another material.
 - C of a time study above 128 MB is stored for the last step only, with a note.
 - Level 2 of the 3D free plate needs 1.6 GB and runs only with `AMP_MOISTURE_FULL=1`.
 - Time units are s, ms or ks: the unit parser has no hour.
+
+## 6. Fix after the first audit (2026-12-27 00:11 PST)
+
+The audit confirmed the equations and found three silent cases:
+
+- A front that the mesh does not resolve was said only when w fell below 0, and the note called the mass much less affected, which was wrong. Drying or a step from 0.3 to 0.6 said nothing. Now `moisture/front.ts` looks at each step of a surface value above 5 % of the range of w, and compares sqrt(D t) of the first stored time after it with the height h of the cells at that surface. w outside the range of its start and boundary values is said as well.
+- Two `moisture-swelling` couplings from one moisture physics into one solid counted the swelling twice: this stops.
+- `beta_moisture` in a solid domain outside every moisture physics that feeds the solid had no effect: a note says so.
+
+Measured with this solver on a plate with one exposed face, against the half-space solution 2 sqrt(D t / pi), bdf2 with 20 steps. The error of uptake or loss depends only on x = sqrt(D t) / h, not on the size or sign of the step:
+
+| x | 0.05 | 0.08 | 0.1 | 0.15 | 0.2 | 0.25 | 0.3 | 0.4 | 0.7 |
+|---|---|---|---|---|---|---|---|---|---|
+| tri6, % | 97.7 | 41.4 | 25.3 | 8.2 | 2.7 | 0.6 | -0.1 | -0.4 | -0.1 |
+| tet10, % | 112.1 | 49.7 | 31.2 | 10.7 | 3.6 | 0.9 | -0.1 | -0.5 | -0.1 |
+
+Surface transfer, tet10, by the ratio h_transfer h / D, %:
+
+| ratio | x = 0.05 | 0.1 | 0.2 | 0.3 | 0.4 |
+|---|---|---|---|---|---|
+| 0.1 | 0.3 | 0.3 | 0.2 | 0.1 | 0.1 |
+| 1 | 2.5 | 3.2 | 2.1 | 0.9 | 0.4 |
+| 3 | 7.5 | 8.8 | 4.6 | 1.5 | 0.4 |
+| 10 | 23.7 | 22.5 | 6.5 | 1.1 | -0.1 |
+| 100 | 108.0 | 34.6 | 4.2 | 0.0 | -0.5 |
+
+Number of time steps since the step, on a mesh that resolves the front, %:
+
+| steps | 1 | 2 | 3 | 4 | 5 | 10 | 20 | 30 |
+|---|---|---|---|---|---|---|---|---|
+| bdf2 | -11.3 | -3.0 | -1.0 | -0.4 | -0.3 | -0.1 | 0.0 | 0.0 |
+| bdf1 | -11.3 | -6.0 | -4.1 | -3.1 | -2.5 | -1.3 | -0.6 | -0.4 |
+| crank-nicolson | -37.2 | -11.7 | -9.2 | -6.3 | -5.2 | -2.6 | -1.3 | -0.9 |
+
+D: sqrt(D dt) against h is not used as a criterion. With x = 0.41 the error is -0.4 % for 10 and for 50 steps, although sqrt(D dt) / h falls to 0.06, so it would warn about good results. The number of steps is checked instead. The notes state the larger value of the two element types and speak from 1 % on.

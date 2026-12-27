@@ -76,6 +76,11 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
     else if (!impl.map) reasons.push(`coupling '${c.id}' (${c.type}): sequential implementation has no map()`);
     else edges.push(c);
   }
+  // the strains of several couplings add up, so the same moisture must not come in twice
+  for (const [i, c] of edges.entries()) if (c.type === 'moisture-swelling') {
+    const same = edges.slice(0, i).find((b) => b.type === c.type && b.from === c.from && b.to === c.to);
+    if (same) reasons.push(`couplings '${same.id}' and '${c.id}' (moisture-swelling) both take '${c.from}' to '${c.to}', which would count its swelling twice. Keep one`);
+  }
   // groups: monolithic couplings join their two physics
   const groupOf = new Map<string, StudyGroup>();
   const groups: StudyGroup[] = [];

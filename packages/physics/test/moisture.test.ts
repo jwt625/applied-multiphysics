@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { physicsRegistry, prepareRun, runStudy, studyReadiness } from '../src/index.ts';
+import { cellHeight, frontError, stepError } from '../src/moisture/front.ts';
 import { compileFieldExpr, evalIntegral, locatePoints } from '../../post/src/index.ts';
 import { validateSpec } from '@amp/spec';
 
@@ -260,8 +261,77 @@ test('inputs this solver cannot handle stop with a sentence', async () => {
   assert.equal(validateSpec(base(), physicsRegistry()).ok, true);
 });
 
-test('a front thinner than the mesh is said, and C is left out of early steps only when it would fill the memory', async () => {
+/** Plate with one exposed face, stored once: relative error of the uptake or loss against the half-space solution, and the notes. */
+const front = async (o: { dim?: 3; x: number; n?: number; w0?: number; w?: unknown; biot?: number; method?: string; size?: number; late?: boolean }): Promise<{ error: number; notes: string[] }> => {
+  const h = L / (o.size ?? 6), top = o.dim ? 'bnd:e.top' : 'bnd:p.top', sel = o.dim ? 'dom:p.l' : 'dom:p', w0 = o.w0 ?? 0, w1 = (o.w ?? 1) as number;
+  const spec = (t: number, H = h): Any => model({ dim: o.dim ?? 2, features: o.dim ? box(L / 3, L / 3, L) : [rect('p', [0, L / 2], [0, L])], select: [sel], h,
+    physics: [{ id: 'mo', type: 'moisture', select: [sel], settings: { w0 }, bcs: [o.biot ? { id: 'air', type: 'surface-transfer', select: [top], settings: { h: `${(o.biot * D) / H} m/s`, w_ext: w1 } }
+      : sat([top], o.late ? `if(t <= ${t}[s], ${w0}, ${w1})` : w1)] }],
+    studies: [{ id: 'st', type: 'time', physics: ['mo'], settings: { start: '0 s', stop: `${o.late ? 2 * t : t} s`, dt: `${t / (o.n ?? 20)} s`, method: o.method ?? 'bdf2', output: [`${t} s`, ...(o.late ? [`${2 * t} s`] : [])] } }] });
+  const msh = (await solve(spec(1e3))).mesh, k = msh.cells.conn.length / msh.cells.domain.length, kf = msh.facets.conn.length / msh.facets.boundary.length;
+  let H = 0;   // height of the surface cells
+  for (let f = 0; f < msh.facets.boundary.length; f++) if ([top, 'bnd:p.l.top'].includes(msh.entities.boundaries[msh.facets.boundary[f]].id)) {
+    const c = Array.from(msh.facets.conn.slice(kf * f, kf * f + kf) as Int32Array);
+    for (let e = 0; e < msh.cells.domain.length; e++) { const q = msh.cells.conn.slice(k * e, k * e + k); if (c.every((n) => q.includes(n))) H = Math.max(H, cellHeight(msh, f, e)); }
+  }
+  const t = (o.x * H) ** 2 / D, s = await solve(spec(t, H)), b = (o.biot ?? 0) * o.x, erfc = (x: number): number => { let a = x, q = x; for (let n = 1; n < 80; n++) { a *= -x * x / n; q += a / (2 * n + 1); } return 1 - (2 / Math.sqrt(Math.PI)) * q; };
+  const exact = o.biot ? (H / o.biot) * (Math.exp(b * b) * erfc(b) - 1 + (2 * b) / Math.sqrt(Math.PI)) : 2 * Math.sqrt((D * t) / Math.PI);
+  return { error: (s.scalars.mass.value / s.scalars.mass_full.value - w0) / ((w1 - w0) * (exact / L)) - 1, notes: s.notes ?? [] };
+};
+const coarse = (n: string): boolean => /too large \(measured on a plate/.test(n), few = (n: string): boolean => /too small on a mesh that resolves/.test(n), out = (n: string): boolean => /outside the range/.test(n);
+
+test('a front the mesh does not resolve is said with its measured error, whichever way w steps', async () => {
+  for (const dim of [undefined, 3] as const) for (const x of [0.08, 0.1, 0.2, 0.3]) {
+    const r = await front({ dim, x }), said = frontError(x) / 100;
+    // the stated error is the larger one of the two element types, so it bounds both and is close for tet10
+    if (process.env.AMP_MOISTURE_PRINT) console.log(`front, ${dim ?? 2}D, x = ${x}: error ${r.error.toFixed(4)}, stated ${said.toFixed(4)}`);
+    assert.ok(r.error <= said * 1.02 + 2e-3, `x = ${x}: ${r.error} against ${said}`);
+    if (dim && x < 0.3) assert.ok(r.error >= 0.85 * said, `x = ${x}: ${r.error} against ${said}`);
+    assert.equal(r.notes.some(coarse), x < 0.25, `x = ${x}: ${r.notes.join('\n')}`);
+    if (x >= 0.3) assert.ok(Math.abs(r.error) < 0.01, `x = ${x}: ${r.error}`);
+  }
+  const up = await front({ x: 0.1 });
+  for (const o of [{ w0: 1, w: 0 }, { w0: 0.3, w: 0.6 }, { w0: 0.6, w: 0.3 }, { w0: 0.3, w: 0.6, late: true }]) {   // drying, a partial step, and one at a later time: the same relative error
+    const r = await front({ x: 0.1, ...o });
+    near(`step from ${o.w0} to ${o.w}`, r.error, up.error, o.late ? 0.02 : 1e-6);
+    assert.ok(r.notes.some((n) => coarse(n) && n.includes(`w steps from ${o.w0} to ${o.w} at 'bnd:p.top' (condition 'wet')`) && /up to about 31 % too large/.test(n)), r.notes.join('\n'));
+    assert.ok(r.notes.some(out), r.notes.join('\n'));
+  }
+  // surface transfer: a gentle one needs no fine mesh, a strong one behaves as saturation
+  for (const [biot, x] of [[0.1, 0.1], [3, 0.1], [10, 0.2]] as const) {
+    const r = await front({ x, biot }), said = frontError(x, biot) / 100;
+    assert.ok(Math.abs(r.error) <= said * 1.05, `transfer ${biot}: ${r.error} against ${said}`);
+    assert.equal(r.notes.some(coarse), biot > 1, r.notes.join('\n'));
+  }
+});
+
+test('too few time steps since the start are said with their measured error', async () => {
+  for (const [method, n] of [['bdf2', 1], ['bdf2', 2], ['bdf2', 5], ['bdf1', 5], ['crank-nicolson', 5]] as const) {
+    const r = await front({ x: 1, n, method, size: 10 }), said = stepError(n, method) / 100;
+    near(`${method}, ${n} steps`, r.error, -said, 0.005);
+    assert.equal(r.notes.some(few), n < 5 || method !== 'bdf2', r.notes.join('\n'));
+    assert.ok(!r.notes.some(coarse));
+  }
+});
+
+test('C is left out of early steps only when it would fill the memory', async () => {
   const s = await solve(model({ features: [rect('p', [0, L / 4], [0, L])], select: ['dom:p'], bcs: [sat(['bnd:p.top'])], h: L / 4, studies: [timeStudy(UNIT * 1e-5, [UNIT * 1e-5, UNIT * 1e-4])] }));
-  assert.ok(s.notes.some((n: string) => /w falls to -.*below zero: the front near the surface is thinner than the mesh/.test(n)), (s.notes ?? []).join('\n'));
   assert.equal(s.fields.filter((f: Any) => f.name === 'C').length, 2);
+});
+
+test('the same moisture into one solid twice stops; a swelling coefficient without moisture is said', async () => {
+  const spec = (): Any => { const s = model({ features: [rect('p', [0, L], [0, L]), rect('q', [L, 2 * L], [0, L])], select: ['dom:p'], materials: [mat('a', D, S, ['dom:p'], solidMat), mat('b', D, S, ['dom:q'], solidMat)], h: L / 4,
+    bcs: [sat(['bnd:p.top'])], couplings: [swell()], studies: [timeStudy(0.05 * UNIT, [UNIT], ['mo', 'so'])] });
+    s.physics.push({ id: 'so', type: 'elastic', select: ['dom:p', 'dom:q'], settings: { model: 'plane-stress' }, bcs: [{ id: 'f', type: 'fixed', select: ['bnd:p.left'] }] }); return s; };
+  const idle = (s: Any): string[] => s.notes.filter((n: string) => /beta_moisture is given in/.test(n));
+  const one = await solve(spec());
+  assert.match(idle(one).join(), /beta_moisture is given in 'dom:q', but no moisture physics that feeds 'so' covers it/);
+  const twice = spec(); twice.couplings.push({ ...swell(), id: 'again' });
+  await assert.rejects(solve(twice), /couplings 'sw' and 'again' \(moisture-swelling\) both take 'mo' to 'so', which would count its swelling twice/);
+  assert.ok(studyReadiness(twice, 'st').reasons.some((r) => /count its swelling twice/.test(r)));
+  // no coefficient there, or 0, or a second moisture physics that covers the domain: nothing to say
+  const none = spec(); delete none.materials[1].override.beta_moisture; assert.deepEqual(idle(await solve(none)), []);
+  const zero = spec(); zero.materials[1].override.beta_moisture = '0 m^3/kg'; assert.deepEqual(idle(await solve(zero)), []);
+  const two = spec(); two.physics.push({ id: 'm2', type: 'moisture', select: ['dom:q'], settings: { w0: 0 }, bcs: [{ id: 'wet2', type: 'saturation', select: ['bnd:q.top'], settings: { w: 1 } }] });
+  two.couplings.push({ ...swell(), id: 's2', from: 'm2' }); two.studies[0].physics = ['mo', 'm2', 'so']; assert.deepEqual(idle(await solve(two)), []);
 });

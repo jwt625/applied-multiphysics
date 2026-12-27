@@ -13,6 +13,7 @@ import { compileField, dependsOnTime, evalField, spaceOf } from '../common/field
 import { assembleCells } from '../common/scalar.ts';
 import { attachMesh, scalar } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode, q as qty, specReadiness, type BcLike } from '../common/ctx.ts';
+import { frontNotes, type Exposed } from './front.ts';
 
 type StageValue = { material: string; D_moisture: unknown; C_sat: unknown };
 export interface MoistureSettings { w0?: unknown; values?: StageValue[] }
@@ -70,8 +71,8 @@ function cellsAt(m: Mesh, mask: Uint8Array, facets: readonly number[]): Map<numb
 }
 
 /** The heat conditions of the moisture conditions; surface transfer is split by the C_sat below the surface (new boundary ids). */
-function heatConditions(ctx: RunContext, mask: Uint8Array, S: Float64Array): { mesh: Mesh; bcs: BcLike[] } {
-  const m = ctx.mesh, bcs: BcLike[] = [], owner = new Map<number, string>();
+function heatConditions(ctx: RunContext, mask: Uint8Array, S: Float64Array): { mesh: Mesh; bcs: BcLike[]; exposed: Exposed[] } {
+  const m = ctx.mesh, bcs: BcLike[] = [], exposed: Exposed[] = [], owner = new Map<number, string>();
   const boundary = Int32Array.from(m.facets.boundary), boundaries = [...m.entities.boundaries];
   for (const b of bcsOf(ctx.spec, ctx.physicsId)) {
     const s = b.settings ?? {}, facets = facetsOn(m, b.select), at = cellsAt(m, mask, facets);
@@ -83,6 +84,7 @@ function heatConditions(ctx: RunContext, mask: Uint8Array, S: Float64Array): { m
       if (owner.has(f)) throw new Error(`moisture: conditions '${owner.get(f)}' and '${b.id}' act on the same surface '${m.entities.boundaries[m.facets.boundary[f]!]!.id}'. Keep one`);
       owner.set(f, b.id);
     }
+    if (b.type !== 'sealed') exposed.push({ bc: b, facets, cells: at });
     if (b.type === 'saturation') bcs.push({ id: b.id, type: 'temperature', select: b.select, settings: { T: s.w } });
     else if (b.type === 'sealed') bcs.push({ id: b.id, type: 'insulation', select: b.select });
     else if (b.type === 'surface-transfer') {
@@ -99,7 +101,7 @@ function heatConditions(ctx: RunContext, mask: Uint8Array, S: Float64Array): { m
       for (const [Sf, i] of parts) bcs.push({ id: b.id, type: 'convection', select: [boundaries[i]!.id], settings: { h: { value: h * Sf, unit: 'W/(m^2*K)' }, T_ext: s.w_ext } });
     } else throw new Error(`moisture: unsupported condition type '${b.type}' (saturation, sealed, surface-transfer)`);
   }
-  return { mesh: { ...m, facets: { ...m.facets, boundary }, entities: { ...m.entities, boundaries } }, bcs };
+  return { mesh: { ...m, facets: { ...m.facets, boundary }, entities: { ...m.entities, boundaries } }, bcs, exposed };
 }
 
 /** What the heat module says, in the words of this physics. */
@@ -140,19 +142,18 @@ async function run(ctx: RunContext): Promise<Solution> {
   for (let v = 0; v < nn; v++) if (count[v]) Smean[v]! /= count[v]!;
   const W = sol.fields.filter((f) => f.name === 'T'), every = W.length * nc * k * 8 <= MAX_C_BYTES, notes: string[] = [];
   const massOf = (w: Float64Array): number => { let s = 0; for (let v = 0; v < nn; v++) s += weights[v]! * w[v]!; return s * turn; };
-  const fields: Solution['fields'] = [];
-  let low = 0, high = -Infinity, lowStep = 0;
+  const fields: Solution['fields'] = [], stored: Float64Array[] = [];
   W.forEach((f, i) => {
     const w = Float64Array.from(f.data, (v, n) => (inside[n] ? v : 0)), step = f.step === undefined ? {} : { step: f.step };
     fields.push({ name: 'w', unit: '1', space: f.space, components: 1, data: w, ...step });
-    for (let v = 0; v < nn; v++) if (inside[v]) { if (w[v]! < low) { low = w[v]!; lowStep = i; } if (w[v]! > high) high = w[v]!; }
+    stored.push(w);
     if (!every && i < W.length - 1) return;
     const el = new Float64Array(nc * k);
     for (let e = 0; e < nc; e++) if (mask[e]) for (let a = 0; a < k; a++) el[k * e + a] = S[e]! * w[conn[k * e + a]!]!;
     fields.push({ name: 'C', unit: 'kg/m^3', space: f.space, components: 1, data: Float64Array.from(w, (v, n) => v * Smean[n]!), elementNodal: el, cellGroup: group, ...step });
   });
   if (!every) notes.push(`moisture '${physicsId}': the concentration C is stored for the last time only, because all ${W.length} stored times would take ${Math.round((W.length * nc * k * 8) / 2 ** 20)} MB. Multiply w by C_sat for other times, or store fewer times (study setting output)`);
-  if (low < -1e-3 * Math.max(high, 0)) notes.push(`moisture '${physicsId}': w falls to ${Number(low.toPrecision(3))}${sol.steps ? ` at t = ${Number(sol.steps.values[lowStep]!.toPrecision(4))} s` : ''}, below zero: the front near the surface is thinner than the mesh. Refine the mesh at the exposed surfaces for early times; the mass is much less affected`);
+  notes.push(...frontNotes(ctx, { exposed: hc.exposed, D, inside, w0: st.w0, times: time ? sol.steps!.values : null, w: stored }));
   if (!time && st.w0 !== undefined) notes.push(`moisture '${physicsId}': w0 is not used in a steady study`);
   const last = W[W.length - 1]!.data, unit = m.dim === 2 && !axi ? 'kg/m' : 'kg';
   let wMax = -Infinity, wMin = Infinity, full = 0;

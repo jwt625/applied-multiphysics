@@ -5,7 +5,7 @@
 
 import * as z from 'zod';
 import { quantity, type Registration } from '@amp/spec';
-import type { RunContext, Solution } from '@amp/spec/types';
+import type { RunContext, Solution, Spec } from '@amp/spec/types';
 import type { StressFreeStrain } from '../elastic/strain.ts';
 import { assembleCells } from '../common/scalar.ts';
 import { cellMask, nCells, nNodes } from '../common/mesh.ts';
@@ -23,6 +23,12 @@ function domainMeans(down: RunContext, mask: Uint8Array, w: Float64Array): Float
   });
 }
 
+/** The moisture physics whose swelling goes into `to` in this run (`own` is one of them). */
+const swellingInto = (spec: Spec, to: string, own: string): string[] => {
+  const all = ((spec.couplings ?? []) as Array<{ type: string; from: string; to: string }>).filter((c) => c.type === 'moisture-swelling' && c.to === to).map((c) => c.from);
+  return all.includes(own) ? [...new Set(all)] : [own];
+};
+
 const moistureSwelling: CouplingImpl = {
   type: 'moisture-swelling', from: 'moisture', to: 'elastic', kind: 'sequential',
   map({ up, upId, down, node }: { up: Solution; upId: string; down: RunContext; node: { id: string; settings?: unknown } }) {
@@ -36,6 +42,13 @@ const moistureSwelling: CouplingImpl = {
     if (!both.some((v) => v)) throw new Error(`${who}: '${upId}' and '${down.physicsId}' share no domain, so nothing would swell`);
     for (let e = 0; e < nc; e++) if (both[e] && !Number.isFinite(beta[e]!)) throw new Error(`${who}: no value for 'beta_moisture' in ${m.entities.domains[m.cells.domain[e]!]!.id}. Give it, or 0 for a material that does not swell`);
     const w_ref = qty(down.spec, s.w_ref, `couplings.${node.id}.settings.w_ref`), notes = [...f.notes];
+    // a coefficient in a solid domain that no moisture physics feeds has no effect; said once, by the first of these couplings
+    const feeds = swellingInto(down.spec, down.physicsId, upId), wet = feeds.map((id) => cellMask(m, physicsNode(down.spec, id).select));
+    if (feeds[0] === upId) {
+      const dry = Uint8Array.from(solid, (v, e) => (v && !wet.some((x) => x[e]) ? 1 : 0)), idle = new Set<string>();
+      optionalCellProp(down, 'beta_moisture', dry).forEach((b, e) => { if (dry[e] && b) idle.add(`'${m.entities.domains[m.cells.domain[e]!]!.id}'`); });
+      if (idle.size) notes.push(`${who}: beta_moisture is given in ${[...idle].join(', ')}, but no moisture physics that feeds '${down.physicsId}' covers it, so nothing swells there. Add the domain to the selection of '${upId}' if it takes up moisture`);
+    }
     const coef = Float64Array.from(both, (v, e) => (v ? beta[e]! * S[e]! : 0));
     let data: StressFreeStrain = { coef, X: f.data, ref: w_ref, notes };
     if (s.concentration === 'mean') {
