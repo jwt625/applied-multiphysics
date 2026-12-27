@@ -168,7 +168,7 @@ function integral(sol: Solution, expr: string, region: Region, o: EvalOptions): 
     throw new Error(`${expr}: the region is ${all ? 'outside' : `partly (${pct < 0.1 ? 'less than 0.1' : pct >= 99.5 ? 'more than 99' : pct.toPrecision(2)} %) outside`} the domains with values: ${notDefinedText(c.partial)}. Choose a region inside them`);
   }
   const md = mPow(rdim + (rev ? 1 : 0)), d = dimMul(c.dim, md);
-  const rule = region.kind === 'line' ? 'gauss3_per_element_piece' : region.kind === 'plane' ? 'gauss_on_cut_elements' : `quad_degree_${o.degree ?? (mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 5 : 3)}`;
+  const rule = region.kind === 'line' ? 'gauss3_per_element_piece' : region.kind === 'plane' ? `gauss_on_cut_elements${region.curved ? '_curved_cells_divided' : ''}` : `quad_degree_${o.degree ?? (mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 5 : 3)}`;
   return {
     c,
     r: {

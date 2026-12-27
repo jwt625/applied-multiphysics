@@ -6,7 +6,8 @@
 //   axial vectors      v' = s det(R) R v     (H, B): with E and H both of parity s Maxwell's equations hold in the copy
 //   stresses           S' = s R S R^T
 //   revolution         E_r cos(m phi), E_phi sin(m phi), E_z cos(m phi); order 0 without the factors
-// Components named after the cylinder (`srr`, `Br`, `A_phi`) keep the axes of their own body.
+// r and phi always belong to the axis of the revolved copy a point lies in, for a component of a vector (`u.r`), a stored
+// one (`srr`, `Br`, `A_phi`) and the coordinate r alike; x, y, z are those of the whole body. phi turns from x to y.
 
 import type { FieldData, Solution } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
@@ -27,8 +28,8 @@ export function kindOf(f: FieldData, axisym: boolean): Kind {
   if (/^norm/.test(n) || /^mises/.test(n) || n === 'Q') return { k: 'magnitude' };
   const v = /^([EHBAJ])(_?)(x|y|z|r|phi)((?:_sc)?(?:_re|_im|_abs)?|Im)$/.exec(n);
   if (v) { const [, a, u, c, t] = v as unknown as [string, string, string, string, string], names = axisym ? ['r', 'phi', 'z'] : ['x', 'y', 'z']; return { k: 'part', axis: AXIS[c]!, axial: a === 'H' || a === 'B', abs: t.endsWith('_abs'), cyl: axisym, name: (i) => `${a}${u}${names[i]}${t}` }; }
-  // the planar current density points out of the plane
-  if (/^J(_re|_im)?$/.test(n)) return { k: 'part', axis: 2, axial: false, abs: false, cyl: axisym, name: (i) => (i === 2 ? n : `${n}?`) };
+  // a current density with one component stands on the plane of the mesh: along z, or around the axis of an (r, z) section
+  if (/^J(_re|_im)?$/.test(n)) { const up = axisym ? 1 : 2; return { k: 'part', axis: up, axial: false, abs: false, cyl: axisym, name: (i) => (i === up ? n : `${n}?`) }; }
   const s = /^s(xx|yy|zz|xy|yz|xz|rr|phi|rz)$/.exec(n);
   if (s) {
     const c = s[1]!, [i, j] = c === 'phi' ? [1, 1] : [AXIS[c[0]!]!, AXIS[c[1]!]!], names = ['xx', 'xy', 'xz', 'xy', 'yy', 'yz', 'xz', 'yz', 'zz'];
@@ -239,6 +240,13 @@ function along(ps: MappedSet, i: number, name: string): [number, number, number]
   if (name === 'x') return [1, 0, 0];
   if (name === 'y') return [0, 1, 0];
   if (name === 'z') return [0, 0, 1];
+  if (sp.revolve) {
+    // the axis of the copy, wherever it stands
+    const G = turns(sp).outer[ps.map.outer[i]!]!, f = ps.map.phi![i]!, c = Math.cos(f), s = Math.sin(f), e: [number, number, number] = [G[0]! * c + G[1]! * s, G[3]! * c + G[4]! * s, G[6]! * c + G[7]! * s];
+    if (name === 'r') return e;
+    if (Math.abs(Math.abs(G[8]!) - 1) > 1e-12) throw new Error('phi belongs to the axis of the body, which is turned in this copy: use the components x, y, z');
+    return [-e[1], e[0], 0];
+  }
   const D = sp.dim, x = ps.map.X[D * i]!, y = ps.map.X[D * i + 1]!, r = Math.sqrt(x * x + y * y);
   const c = r > 0 ? x / r : 1, s = r > 0 ? y / r : 0;
   return name === 'r' ? [c, s, 0] : [-s, c, 0];

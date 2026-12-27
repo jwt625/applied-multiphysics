@@ -2,7 +2,8 @@
 // Cut planes through a 3D body (a 3D solution, its copies, a revolved section; DevLog-087) and the pictures of flat bodies.
 // The plane is mapped back into each copy and cuts the elements there; every triangle keeps its element, so a field that
 // jumps between elements or materials stays sharp and no point has to be searched. Straight-sided cells are cut exactly;
-// a cell with curved sides is cut by its corners. A revolved section: a plane through the axis shows the section itself, a
+// a cell with curved sides is first divided into straight ones that follow it. On a face between two cells the plane takes
+// the cell on the side its normal points away from; a face with one cell is that cell's. A revolved section: a plane through the axis shows the section itself, a
 // plane across it is integrated exactly over the angle, any other plane is made of flat triangles whose corners lie on the
 // true body.
 
@@ -10,10 +11,10 @@ import type { CellType, Mesh } from '@amp/spec/types';
 import { NPC, nCells } from '@amp/physics/common/mesh';
 import { FRESH } from '@amp/spec/fresh';
 import { defaultRule } from '@amp/physics/common/lagrange';
-import { domainQuad, type QuadSet } from './datasets.ts';
+import { domainQuad, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
 import { NODE_REF } from './points.ts';
-import { boxOf, imageOf, lineIn, place, sweepRule, unplace, type MappedSet, type Space } from './space.ts';
+import { boxOf, imageOf, lineIn, locateIn, place, sweepRule, unplace, type MappedSet, type Space } from './space.ts';
 
 /** Triangles with their own corners (three points each), flat coordinates, material and drawn borders. */
 export interface Triangles {
@@ -36,6 +37,10 @@ export interface PlaneDataset {
   offsets: number[];
   tri: Triangles;
   points: MappedSet;
+  /** what the reader of a value should know: the side taken on a border between domains */
+  notes: string[];
+  /** cells with curved sides are divided */
+  curved: boolean;
   /** quadrature parts, built when first asked for; `m` = azimuthal order of the solution */
   quads: (m: number) => QuadSet[];
 }
@@ -147,60 +152,143 @@ function crossSection(s: ArrayLike<number>, faces: readonly (readonly number[])[
 
 interface CutArgs { split: boolean; quad: { n: number; pts: ArrayLike<number>; wts: ArrayLike<number> } | null; layers: number }
 
-/** Cut of the plane n . X = c with every copy; `flip`: which side a corner on the plane counts to. */
-function cutAll(out: Out, sp: Space, n: readonly number[], c: number, a: CutArgs, flip: boolean, outers: readonly number[]): void {
-  const mesh = sp.mesh, d = mesh.dim, k = NPC[mesh.cells.type], C = mesh.cells.conn, N = mesh.nodes, nc = nCells(mesh), R = NODE_REF[mesh.cells.type]!, rd = R.length / k, fm = facetMap(mesh), size = boxOf(mesh).size;
+/** Bend of each cell: largest distance of a middle node from the middle of its edge, over the length of the edge. */
+const bendMemo = new WeakMap<Mesh, Float64Array | null>();
+const MIDS: Partial<Record<CellType, [number, number, number][]>> = { tri6: [[0, 1, 3], [1, 2, 4], [2, 0, 5]], tet10: [[0, 1, 4], [1, 2, 5], [0, 2, 6], [0, 3, 7], [1, 3, 8], [2, 3, 9]] };
+function bends(mesh: Mesh): Float64Array | null {
+  let out = bendMemo.get(mesh);
+  if (out !== undefined) return out;
+  const E = MIDS[mesh.cells.type], d = mesh.dim, k = NPC[mesh.cells.type], C = mesh.cells.conn, N = mesh.nodes;
+  out = null;
+  if (E) for (let c = 0; c < nCells(mesh); c++) for (const [a, b, m] of E) {
+    let l = 0, s = 0;
+    for (let q = 0; q < d; q++) { const x = N[d * C[k * c + a]! + q]!, y = N[d * C[k * c + b]! + q]!; l += (y - x) ** 2; s += (N[d * C[k * c + m]! + q]! - (x + y) / 2) ** 2; }
+    const v = Math.sqrt(s / l);
+    if (v > 1e-7) { out ??= new Float64Array(nCells(mesh)); out[c] = Math.max(out[c]!, v); }
+  }
+  bendMemo.set(mesh, out);
+  return out;
+}
+/** A straight piece of a cell: its corners in the mesh and in the reference cell; `side`: side of the whole cell that each of its sides lies on (-1: inside). */
+interface Piece { x: number[][]; ref: number[][]; side: number[] }
+const TRI_REF = [[0, 0], [1, 0], [0, 1]], TET_REF = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]];
+/** Corner references of the pieces of a triangle or tetrahedron after `level` halvings. */
+const halves = new Map<string, number[][][]>();
+function piecesOf(tet: boolean, level: number): number[][][] {
+  const key = `${tet}${level}`;
+  let P = halves.get(key);
+  if (!P) {
+    P = level === 0 ? [tet ? TET_REF : TRI_REF] : piecesOf(tet, level - 1).flatMap((v) => {
+      const m = (a: number, b: number) => v[a]!.map((x, q) => (x + v[b]![q]!) / 2), [a, b, c, d] = v as [number[], number[], number[], number[]];
+      if (!tet) { const ab = m(0, 1), bc = m(1, 2), ca = m(2, 0); return [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]; }
+      const ab = m(0, 1), bc = m(1, 2), ac = m(0, 2), ad = m(0, 3), bd = m(1, 3), cd = m(2, 3);
+      return [[a, ab, ac, ad], [ab, b, bc, bd], [ac, bc, c, cd], [ad, bd, cd, d], [ab, bc, ac, ad], [ab, bc, bd, ad], [bc, ac, ad, cd], [bc, bd, ad, cd]];
+    });
+    halves.set(key, P);
+  }
+  return P;
+}
+/** Halvings after which the sides stray from the curve by less than `tol` of an edge. */
+const levelOf = (bend: number, tol: number, most: number) => (bend > 0 ? Math.max(0, Math.min(most, Math.ceil(Math.log(bend / tol) / Math.log(4)))) : 0);
+/** Sides of a triangle and a tetrahedron as in FACES, by the reference coordinate that is zero (or their sum one) on them. */
+const zeroOn = (tet: boolean, r: readonly number[]): boolean[] => { const e = 1e-9, sum = 1 - r[0]! - r[1]! - (tet ? r[2]! : 0); return tet ? [r[2]! < e, r[1]! < e, sum < e, r[0]! < e] : [r[1]! < e, sum < e, r[0]! < e]; };
+const EDGES3 = [[0, 1], [1, 2], [2, 0]];
+function pieces(mesh: Mesh, c: number, level: number): Piece[] {
+  const t = mesh.cells.type, tet = mesh.dim === 3, d = mesh.dim, k = NPC[t], C = mesh.cells.conn, N = mesh.nodes, F = tet ? FACES.tet4! : EDGES3;
+  const at = (r: readonly number[]): number[] => {
+    const L = tet ? [1 - r[0]! - r[1]! - r[2]!, r[0]!, r[1]!, r[2]!] : [1 - r[0]! - r[1]!, r[0]!, r[1]!], x = new Array<number>(d).fill(0);
+    L.forEach((l, a) => { for (let q = 0; q < d; q++) x[q]! += l * (2 * l - 1) * N[d * C[k * c + a]! + q]!; });
+    for (const [a, b, m] of MIDS[t]!) for (let q = 0; q < d; q++) x[q]! += 4 * L[a]! * L[b]! * N[d * C[k * c + m]! + q]!;
+    return x;
+  };
+  return piecesOf(tet, level).map((ref) => { const on = ref.map((r) => zeroOn(tet, r)); return { x: ref.map(at), ref: ref.map((r) => [r[0]!, r[1]!, r[2] ?? 0]), side: F.map((f) => F.findIndex((_, s) => f.every((a) => on[a]![s]))) }; });
+}
+
+/** What a cut met on the way. */
+interface Seen { borders: Set<string>; touched: boolean }
+
+/** Cut of the plane n . X = c with every copy. */
+function cutAll(out: Out, sp: Space, n: readonly number[], c: number, a: CutArgs, outers: readonly number[], seen: Seen): void {
+  const mesh = sp.mesh, d = mesh.dim, k = NPC[mesh.cells.type], C = mesh.cells.conn, N = mesh.nodes, nc = nCells(mesh), R = NODE_REF[mesh.cells.type]!, rd = R.length / k, fm = facetMap(mesh), size = boxOf(mesh).size, bend = bends(mesh);
   // a corner within rounding of the plane lies on it
-  const eps = 1e-12 * size, clean = (x: number) => (Math.abs(x) < eps ? 0 : x), pos = flip ? (x: number) => x > 0 : (x: number) => x >= 0;
+  const eps = 1e-12 * size, clean = (x: number) => (Math.abs(x) < eps ? 0 : x), below = (x: number) => x >= 0, above = (x: number) => x > 0;
   const side = (P: Vertex, Q: Vertex, f: string) => { const b = a.quad ? undefined : fm.get(f); if (b !== undefined) { out.ends.push(...P.X, ...Q.X); out.bnd.push(b); } };
+  const level = (cell: number) => (bend ? levelOf(bend[cell]!, a.quad ? 2e-3 : 8e-3, a.quad ? 4 : 3) : 0);
+  /** cell of the body right beside a point of the plane, `w` = -1 on the side the normal points away from */
+  const beside = (vs: readonly Vertex[], w: number): number => { const X = [0, 1, 2].map((q) => vs.reduce((s, v) => s + v.X[q]!, 0) / vs.length + w * 1e-7 * size * n[q]!); return locateIn(sp, X).cell[0]!; };
+  /** One straight piece with the signed distances s of its corners. */
+  const cut = (cell: number, o: number, i: number, s: ArrayLike<number>, nk: number, F: readonly (readonly number[])[], at: (x: number, y: number) => Vertex, border: (f: number) => string | null): void => {
+    let p = 0;
+    for (let v = 0; v < nk; v++) if (below(s[v]!)) p++;
+    if (p === 0) return;
+    const flat = F.findIndex((f) => f.every((v) => s[v] === 0));
+    if (p === nk && flat < 0) return;
+    const poly = crossSection(s, F, at, p === nk ? above : below);
+    if (!poly) return;
+    if (flat >= 0) {
+      // the plane runs along this side: the cell below it counts, the one above only where there is none below
+      seen.touched = true;
+      if (p === nk && beside(poly.vs, -1) >= 0) return;
+      if (p < nk && !a.quad) { const other = beside(poly.vs, 1); if (other >= 0 && mesh.cells.domain[other] !== mesh.cells.domain[cell]) seen.borders.add(`${mesh.cells.domain[cell]},${mesh.cells.domain[other]}`); }
+    }
+    addPolygon(out, sp, poly.vs, cell, o, i, a.split, a.quad);
+    poly.face.forEach((f, j) => { const b = border(f); if (b !== null) side(poly.vs[j]!, poly.vs[(j + 1) % poly.vs.length]!, b); });
+  };
   for (const o of outers) for (let i = 0; i < sp.inner.length; i++) {
     if (!sp.revolve) {
       const F = FACES[mesh.cells.type];
       if (!F) throw new Error(`cut planes through ${mesh.cells.type} cells are not supported`);
-      const g = sp.inner[i]!, m = [0, 1, 2].map((q) => g.R[q]! * n[0]! + g.R[3 + q]! * n[1]! + g.R[6 + q]! * n[2]!), e = c - dot(n, g.t), nk = F.length === 4 ? 4 : 8, s = new Float64Array(nk), S = new Float64Array(N.length / 3);
+      const g = sp.inner[i]!, m = [0, 1, 2].map((q) => g.R[q]! * n[0]! + g.R[3 + q]! * n[1]! + g.R[6 + q]! * n[2]!), e = c - dot(n, g.t), nk = F.length === 4 ? 4 : 8, s = new Float64Array(nk), S = new Float64Array(N.length / 3), dist = (x: ArrayLike<number>) => clean(m[0]! * x[0]! + m[1]! * x[1]! + m[2]! * x[2]! - e);
       for (let v = 0; v < S.length; v++) S[v] = clean(m[0]! * N[3 * v]! + m[1]! * N[3 * v + 1]! + m[2]! * N[3 * v + 2]! - e);
+      const vertex = (cell: number, t: number, p: readonly number[], q: readonly number[], rp: readonly number[], rq: readonly number[]): Vertex => { const x = [0, 1, 2].map((j) => (1 - t) * p[j]! + t * q[j]!); return { ...FRESH, X: place(sp, 0, i, x, 0), q: x, ref: [0, 1, 2].map((j) => (1 - t) * rp[j]! + t * rq[j]!), phi: 0 }; };
       for (let cell = 0; cell < nc; cell++) {
-        let p = 0;
-        for (let v = 0; v < nk; v++) { s[v] = S[C[k * cell + v]!]!; if (pos(s[v]!)) p++; }
-        if (p === 0 || p === nk) continue;
-        const at = (x: number, y: number): Vertex => { const t = s[x]! / (s[x]! - s[y]!), A = C[k * cell + x]!, B = C[k * cell + y]!, q = [0, 1, 2].map((j) => (1 - t) * N[3 * A + j]! + t * N[3 * B + j]!); return { ...FRESH, X: place(sp, 0, i, q, 0), q, ref: [0, 1, 2].map((j) => (1 - t) * R[3 * x + j]! + t * R[3 * y + j]!), phi: 0 }; };
-        const poly = crossSection(s, F, at, pos);
-        if (!poly) continue;
-        addPolygon(out, sp, poly.vs, cell, 0, i, a.split, a.quad);
-        poly.face.forEach((f, j) => side(poly.vs[j]!, poly.vs[(j + 1) % poly.vs.length]!, keyOf(F[f]!.map((x) => C[k * cell + x]!))));
+        const l = level(cell);
+        if (l) {
+          let lo = Infinity, hi = -Infinity;
+          for (let v = 0; v < k; v++) { const x = S[C[k * cell + v]!]!; lo = Math.min(lo, x); hi = Math.max(hi, x); }
+          // a curved side reaches past its nodes by less than the spread of them
+          if (lo > hi - lo || hi < lo - hi) continue;
+          for (const P of pieces(mesh, cell, l)) { for (let v = 0; v < 4; v++) s[v] = dist(P.x[v]!); cut(cell, 0, i, s, 4, F, (x, y) => vertex(cell, s[x]! / (s[x]! - s[y]!), P.x[x]!, P.x[y]!, P.ref[x]!, P.ref[y]!), (f) => (P.side[f]! < 0 ? null : keyOf(F[P.side[f]!]!.map((x) => C[k * cell + x]!)))); }
+          continue;
+        }
+        for (let v = 0; v < nk; v++) s[v] = S[C[k * cell + v]!]!;
+        const at = (x: number, y: number): Vertex => { const A = C[k * cell + x]!, B = C[k * cell + y]!; return vertex(cell, s[x]! / (s[x]! - s[y]!), [N[3 * A]!, N[3 * A + 1]!, N[3 * A + 2]!], [N[3 * B]!, N[3 * B + 1]!, N[3 * B + 2]!], [R[3 * x]!, R[3 * x + 1]!, R[3 * x + 2]!], [R[3 * y]!, R[3 * y + 1]!, R[3 * y + 2]!]); };
+        cut(cell, 0, i, s, nk, F, at, (f) => keyOf(F[f]!.map((x) => C[k * cell + x]!)));
       }
       continue;
     }
     // revolved section: rings of prisms between two azimuths; corners 0..nk-1 at the first, nk..2nk-1 at the second
     const rv = sp.revolve, G = sp.outer[o]!, g = sp.inner[i]!, m = [0, 1, 2].map((q) => G.R[q]! * n[0]! + G.R[3 + q]! * n[1]! + G.R[6 + q]! * n[2]!), e = c - dot(n, G.t), nk = mesh.cells.type === 'quad4' ? 4 : 3;
-    const h = Math.hypot(m[0]!, m[1]!), a0 = Math.atan2(m[1]!, m[0]!), K = Math.max(2, Math.ceil((a.layers * rv.sweep) / TAU)), nv = N.length / 2, rr = new Float64Array(nv), zz = new Float64Array(nv), cs = new Float64Array(K + 1), fi = new Float64Array(K + 1);
-    for (let v = 0; v < nv; v++) { rr[v] = N[2 * v]!; zz[v] = m[2]! * (g.R[3]! * N[2 * v + 1]! + g.t[1]!) - e; }
+    const h = Math.hypot(m[0]!, m[1]!), a0 = Math.atan2(m[1]!, m[0]!), K = Math.max(2, Math.ceil((a.layers * rv.sweep) / TAU)), cs = new Float64Array(K + 1), fi = new Float64Array(K + 1), high = (z: number) => m[2]! * (g.R[3]! * z + g.t[1]!) - e;
     for (let q = 0; q <= K; q++) { fi[q] = rv.start + (rv.sweep * q) / K; cs[q] = h * Math.cos(fi[q]! - a0); }
     const F = [Array.from({ length: nk }, (_, x) => x), Array.from({ length: nk }, (_, x) => nk + x), ...Array.from({ length: nk }, (_, x) => [x, (x + 1) % nk, nk + ((x + 1) % nk), nk + x])];
     const s = new Float64Array(2 * nk);
     for (let cell = 0; cell < nc; cell++) {
-      const V = Array.from({ length: nk }, (_, v) => C[k * cell + v]!);
+      const V = Array.from({ length: nk }, (_, v) => C[k * cell + v]!), whole: Piece[] = [{ x: V.map((v) => [N[2 * v]!, N[2 * v + 1]!]), ref: V.map((_, x) => [R[rd * x]!, R[rd * x + 1]!, 0]), side: V.map((_, x) => x) }];
       let lo = Infinity, hi = -Infinity;
-      for (const v of V) { lo = Math.min(lo, zz[v]! - h * rr[v]!); hi = Math.max(hi, zz[v]! + h * rr[v]!); }
-      if (lo > eps || hi < -eps) continue;
-      for (let q = 0; q < K; q++) {
-        let p = 0;
-        for (let v = 0; v < nk; v++) { s[v] = clean(rr[V[v]!]! * cs[q]! + zz[V[v]!]!); s[nk + v] = clean(rr[V[v]!]! * cs[q + 1]! + zz[V[v]!]!); p += (pos(s[v]!) ? 1 : 0) + (pos(s[nk + v]!) ? 1 : 0); }
-        if (p === 0 || p === 2 * nk) continue;
-        const at = (x: number, y: number): Vertex => {
-          const A = V[x % nk]!, B = V[y % nk]!, t = s[x]! / (s[x]! - s[y]!), pt = [(1 - t) * N[2 * A]! + t * N[2 * B]!, (1 - t) * N[2 * A + 1]! + t * N[2 * B + 1]!], ref = [0, 1].map((j) => (1 - t) * R[rd * (x % nk) + j]! + t * R[rd * (y % nk) + j]!);
-          let phi = fi[x < nk ? q : q + 1]!;
-          if (A === B) {
-            // along the ring of one corner: the azimuth at which the ring meets the plane
-            const w = Math.acos(Math.max(-1, Math.min(1, -zz[A]! / (h * rr[A]!)))), l = fi[q]!, u = fi[q + 1]!, mid = (l + u) / 2, near = (v: number) => v + TAU * Math.round((mid - v) / TAU), c1 = near(a0 + w), c2 = near(a0 - w);
-            phi = Math.max(l, Math.min(u, Math.abs(c1 - mid) < Math.abs(c2 - mid) ? c1 : c2));
-          }
-          return { ...FRESH, X: place(sp, o, i, pt, phi), q: pt, ref, phi };
-        };
-        const poly = crossSection(s, F, at, pos);
-        if (!poly) continue;
-        addPolygon(out, sp, poly.vs, cell, o, i, a.split, a.quad);
-        poly.face.forEach((f, j) => { if (f > 1) side(poly.vs[j]!, poly.vs[(j + 1) % poly.vs.length]!, keyOf([V[f - 2]!, V[(f - 1) % nk]!])); });
+      const l = level(cell);
+      for (let v = 0; v < (l ? k : nk); v++) { const w = C[k * cell + v]!, r = Math.abs(N[2 * w]!), z = high(N[2 * w + 1]!); lo = Math.min(lo, z - h * r); hi = Math.max(hi, z + h * r); }
+      const over = l ? hi - lo : 0;
+      if (lo - over > eps || hi + over < -eps) continue;
+      for (const P of l ? pieces(mesh, cell, l) : whole) {
+        const rr = P.x.map((x) => x[0]!), zz = P.x.map((x) => high(x[1]!));
+        if (Math.min(...zz.map((z, v) => z - h * rr[v]!)) > eps || Math.max(...zz.map((z, v) => z + h * rr[v]!)) < -eps) continue;
+        for (let q = 0; q < K; q++) {
+          let p = 0, z = 0;
+          for (let v = 0; v < nk; v++) { s[v] = clean(rr[v]! * cs[q]! + zz[v]!); s[nk + v] = clean(rr[v]! * cs[q + 1]! + zz[v]!); p += (below(s[v]!) ? 1 : 0) + (below(s[nk + v]!) ? 1 : 0); z += (s[v] === 0 ? 1 : 0) + (s[nk + v] === 0 ? 1 : 0); }
+          if (p === 0 || (p === 2 * nk && z < 3)) continue;
+          const at = (x: number, y: number): Vertex => {
+            const A = x % nk, B = y % nk, t = s[x]! / (s[x]! - s[y]!), pt = [0, 1].map((j) => (1 - t) * P.x[A]![j]! + t * P.x[B]![j]!), ref = [0, 1].map((j) => (1 - t) * P.ref[A]![j]! + t * P.ref[B]![j]!);
+            let phi = fi[x < nk ? q : q + 1]!;
+            if (A === B) {
+              // along the ring of one corner: the azimuth at which the ring meets the plane
+              const w = Math.acos(Math.max(-1, Math.min(1, -zz[A]! / (h * rr[A]!)))), l = fi[q]!, u = fi[q + 1]!, mid = (l + u) / 2, near = (v: number) => v + TAU * Math.round((mid - v) / TAU), c1 = near(a0 + w), c2 = near(a0 - w);
+              phi = Math.max(l, Math.min(u, Math.abs(c1 - mid) < Math.abs(c2 - mid) ? c1 : c2));
+            }
+            return { ...FRESH, X: place(sp, o, i, pt, phi), q: pt, ref, phi };
+          };
+          cut(cell, o, i, s, 2 * nk, F, at, (f) => { const b = f > 1 ? P.side[f - 2]! : -1; return b < 0 ? null : keyOf([V[b]!, V[(b + 1) % nk]!]); });
+        }
       }
     }
   }
@@ -252,26 +340,21 @@ export function planeIn(sp: Space, point: readonly number[], normal: readonly nu
   };
   const azimuths = (o: number): number[] => { const G = sp.outer[o]!, m = [0, 1].map((q) => G.R[q]! * n[0]! + G.R[3 + q]! * n[1]! + G.R[6 + q]! * n[2]!), a = Math.atan2(m[1]!, m[0]!) + Math.PI / 2, rv = sp.revolve!; return [a, a + Math.PI].filter((x) => { if (rv.sweep >= TAU - 1e-12) return true; let y = (x - rv.start) % TAU; if (y < 0) y += TAU; return y <= rv.sweep + 1e-9 || y >= TAU - 1e-9; }); };
   const outers = Array.from({ length: sp.revolve ? sp.outer.length : 1 }, (_, o) => o);
-  const planes = all.map((f) => c0 + f), sum = (f: (out: Out, c: number, flip: boolean) => void): Out => {
+  const planes = all.map((f) => c0 + f), seen: Seen = { borders: new Set(), touched: false }, sum = (f: (out: Out, c: number) => void): Out => {
     const out = new Out();
-    for (const c of planes) {
-      const from = out.cell.length;
-      f(out, c, false);
-      // a plane on the flat side of the body touches the cells from one side only
-      if (out.cell.length === from) f(out, c, true);
-    }
+    for (const c of planes) f(out, c);
     return out;
   };
-  const split = isQuadratic(sp.mesh), pic = sum((out, c, flip) => {
+  const split = isQuadratic(sp.mesh), pic = sum((out, c) => {
     if (sp.revolve) for (const o of outers) if (mode(o, c) === 'through') for (const phi of azimuths(o)) for (let i = 0; i < sp.inner.length; i++) wholeMesh(out, sp, o, i, phi, split);
-    cutAll(out, sp, n, c, { ...FRESH, split, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, flip, outers.filter((o) => mode(o, c) !== 'through'));
+    cutAll(out, sp, n, c, { ...FRESH, split, quad: null, layers: Math.max(96, sp.revolve?.layers ?? 0) }, outers.filter((o) => mode(o, c) !== 'through'), seen);
   });
   const tri = triangles(pic, sp, (X) => [dot(X, u), dot(X, v)]);
   let parts: { m: number; q: QuadSet[] } | null = null;
   const quads = (m: number): QuadSet[] => {
     if (parts && (parts.m === m || !sp.revolve)) return parts.q;
     const q: QuadSet[] = [], rule = defaultRule('tri3', 5);
-    const cut = sum((out, c, flip) => cutAll(out, sp, n, c, { split: false, quad: rule, layers: 720 }, flip, outers.filter((o) => mode(o, c) === 'other')));
+    const cut = sum((out, c) => cutAll(out, sp, n, c, { ...FRESH, split: false, quad: rule, layers: 720 }, outers.filter((o) => mode(o, c) === 'other'), seen));
     if (cut.cell.length) q.push({ points: cut.set(sp), w: Float64Array.from(cut.w), rdim: 2 });
     if (sp.revolve) for (const c of planes) for (const o of outers) {
       const kind = mode(o, c);
@@ -279,16 +362,26 @@ export function planeIn(sp: Space, point: readonly number[], normal: readonly nu
       if (kind === 'across') {
         // a circle or ring: along the radius per element, times the rule for the angle
         const G = sp.outer[o]!, z = (c - dot(n, G.t)) * (G.R[2]! * n[0]! + G.R[5]! * n[1]! + G.R[8]! * n[2]!), { lo, hi } = boxOf(sp.mesh), flat: Space = { ...sp, dim: 2, axisym: true, revolve: null, mirrors: [], arrays: [] };
-        const l = lineIn(flat, [lo[0]!, z], [hi[0]!, z], { n: 2 }).quad, at = l.points as MappedSet;
-        for (const [phi, wt] of sweepRule(sp, m)) {
-          const X = new Float64Array(3 * at.n), w = new Float64Array(at.n);
-          for (let j = 0; j < at.n; j++) { X.set(place(sp, o, at.map.inner[j]!, at.x.subarray(2 * j, 2 * j + 2), phi), 3 * j); w[j] = l.w[j]! * wt * at.x[2 * j]!; }
-          q.push({ points: { mesh: sp.mesh, n: at.n, x: at.x, cell: at.cell, ref: at.ref, map: { space: sp, X, outer: new Int32Array(at.n).fill(o), inner: at.map.inner, phi: new Float64Array(at.n).fill(phi) } } as MappedSet, w, rdim: 2 });
+        const line = (h: number) => lineIn(flat, [lo[0]!, h], [hi[0]!, h], { n: 2 }), away = (G.R[2]! * n[0]! + G.R[5]! * n[1]! + G.R[8]! * n[2]!) * 1e-7 * size;
+        // along a border of cells: those the normal points away from, and the others only beside them
+        const under = seen.touched ? line(z - away) : line(z), rest = seen.touched ? line(z + away) : null;
+        for (const [L, not] of [[under, null], ...(rest ? [[rest, under]] : [])] as Array<[LineDataset, LineDataset | null]>) {
+          const taken = (s: number) => { for (let q = 0; not && q < not.pieces.length; q += 2) if (s > not.pieces[q]! && s < not.pieces[q + 1]!) return true; return false; };
+          const l = L.quad, at = l.points as MappedSet;
+          // the cells of the shifted line, read on the plane itself
+          if (rest) { const ref = new Float64Array(3), Lc = locatorFor(sp.mesh); for (let j = 0; j < at.n; j++) if (at.cell[j]! >= 0) { const g = sp.inner[at.map.inner[j]!]!; at.x[2 * j + 1] = g.R[3]! * (z - g.t[1]!); if (Lc.inCell(at.cell[j]!, at.x.subarray(2 * j, 2 * j + 2), ref, 1e-5)) at.ref.set(ref, 3 * j); } }
+          for (const [phi, wt] of sweepRule(sp, m)) {
+            const X = new Float64Array(3 * at.n), w = new Float64Array(at.n);
+            for (let j = 0; j < at.n; j++) { X.set(place(sp, o, at.map.inner[j]!, at.x.subarray(2 * j, 2 * j + 2), phi), 3 * j); w[j] = taken(l.s![j]!) ? 0 : l.w[j]! * wt * at.x[2 * j]!; }
+            q.push({ points: { mesh: sp.mesh, n: at.n, x: at.x, cell: at.cell, ref: at.ref, map: { space: sp, X, outer: new Int32Array(at.n).fill(o), inner: at.map.inner, phi: new Float64Array(at.n).fill(phi) } } as MappedSet, w, rdim: 2 });
+          }
         }
       }
     }
     parts = { ...FRESH, m, q };
     return q;
   };
-  return { ...FRESH, kind: 'plane', mesh: sp.mesh, space: sp, origin, u, v, normal: n, offsets: all, tri, points: tri.points, quads };
+  const dom = (k: string) => (sp.mesh.entities.domains[Number(k)] as { id?: string } | undefined)?.id ?? `domain ${k}`;
+  const notes = [...seen.borders].map((b) => { const [x, y] = b.split(',') as [string, string]; return `the plane lies on the border of ${dom(x)} and ${dom(y)}: values are those of ${dom(x)}, the side its normal points away from`; });
+  return { ...FRESH, kind: 'plane', notes, curved: !!bends(sp.mesh), mesh: sp.mesh, space: sp, origin, u, v, normal: n, offsets: all, tri, points: tri.points, quads };
 }

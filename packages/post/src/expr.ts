@@ -289,7 +289,8 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
       switch (s.k) {
         case 'coord':
           for (let i = 0; i < n; i++) {
-            if (s.axis === 'rho') { const x = X[dim * i]!, y = X[dim * i + 1]!; out[i] = Math.sqrt(x * x + y * y); }
+            if (s.axis === 'rho' && sp?.revolve) out[i] = outside(i) ? NaN : ps.x[mesh.dim * i]!;   // from the axis of the copy
+            else if (s.axis === 'rho') { const x = X[dim * i]!, y = X[dim * i + 1]!; out[i] = Math.sqrt(x * x + y * y); }
             else out[i] = X[dim * i + s.axis]!;
           }
           return out;

@@ -7,11 +7,12 @@
 // pieces of a straight line. Angles are the only place where functions beyond + - * / and sqrt are used.
 
 import type { Mesh, Solution } from '@amp/spec/types';
-import { NPC, nCells } from '@amp/physics/common/mesh';
+import { NPC } from '@amp/physics/common/mesh';
 import { FRESH } from '@amp/spec/fresh';
 import { cellCopies, cellFactors, factorOf, type CellPeriod, type Factor } from './array.ts';
 import { lineCrossings, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
+import { overlapReason } from './touching.ts';
 import type { PointSet } from './points.ts';
 
 export type SpaceOp =
@@ -130,13 +131,7 @@ function addArray(sp: Space, op: Extract<SpaceOp, { type: 'array' }>): Space {
   const counts = D.map((_, i) => Math.max(1, Math.round(op.copies[i] ?? 1)));
   // periods of the solved cell stay periods of a mirrored body only along the mirror planes
   if (!own) for (const m of sp.mirrors) for (const n of m.normals) if (D.some((v, i) => counts[i]! > 1 && Math.abs(dot(v, n)) > 1e-6 * Math.hypot(...v))) throw new Error('the body is mirrored across the direction of its periodic faces: state the offsets of the array');
-  if (own) {
-    const pts = middles(sp, 400);
-    for (const [i, v] of D.entries()) if (counts[i]! > 1) {
-      const moved = pts.map((x, k) => x + v[k % d]!), hit = locateIn(sp, moved);
-      if (hit.cell.some((c) => c >= 0)) throw new Error(`the copies overlap: the offset of direction ${i + 1} is shorter than the body`);
-    }
-  }
+  if (own) { const why = overlapReason(sp, D, counts); if (why) throw new Error(why); }
   const zero = D.map(() => ({ ...FRESH, re: 1, im: 0 }));
   const add = (gs: Image[], dd: number) => cellCopies(counts, D, zero).flatMap((c) => gs.map((g): Image => ({ ...g, t: g.t.map((x, k) => (k < dd ? x + c.off[k]! : x)), n: [...g.n, c.n] })));
   const phase = op.phase === undefined || op.phase === 'floquet' || op.phase === 'off' ? (op.phase ?? 'floquet') : [...op.phase];
@@ -165,17 +160,6 @@ function addMirror(sp: Space, op: Extract<SpaceOp, { type: 'mirror' }>): Space {
   const all = (gs: Image[]) => Array.from({ length: 1 << P.length }, (_, b) => b).flatMap((b) => gs.map((g) => turn(g, b)));
   const mirrors = [...sp.mirrors, { ...FRESH, normals: P.map((p) => p.n), parity: op.parity ?? {}, inner: !sp.revolve }];
   return sp.revolve ? { ...sp, mirrors, outer: all(sp.outer) } : { ...sp, mirrors, inner: all(sp.inner) };
-}
-
-/** Middles of up to `max` cells, as points of the body (first image, middle of the sweep). */
-function middles(sp: Space, max: number): number[] {
-  const m = sp.mesh, d = m.dim, k = NPC[m.cells.type], nc = nCells(m), step = Math.max(1, Math.floor(nc / max)), out: number[] = [];
-  for (let c = 0; c < nc; c += step) {
-    const q = new Array<number>(d).fill(0);
-    for (let a = 0; a < k; a++) for (let j = 0; j < d; j++) q[j]! += m.nodes[d * m.cells.conn[k * c + a]! + j]! / k;
-    out.push(...place(sp, 0, 0, q, sp.revolve ? sp.revolve.start + sp.revolve.sweep / 2 : 0));
-  }
-  return out;
 }
 
 /** Point of the body for q in the mesh. */
