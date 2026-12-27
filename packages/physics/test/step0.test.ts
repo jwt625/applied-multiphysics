@@ -7,6 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { physicsRegistry, prepareRun, runStudy, solveElastic, solveElasticAxisym, solveHeat, studyReadiness } from '../src/index.ts';
 import { meshFromSpec } from '@amp/mesh/spec';
 import { validateSpec } from '@amp/spec';
+import { onSymbolic } from '@amp/core/la/sparse';
+import { iterativeChoice, withMemoryEstimate } from '../src/common/memory.ts';
 import { requireSupports } from '../src/common/determined.ts';
 import { boxMesh } from '../src/common/mesh.ts';
 
@@ -256,6 +258,18 @@ test('memory of a direct solve is estimated before the factor, within a factor o
   const gb = Number(/about ([\d.]+) GB/.exec(o.note)![1]);
   assert.ok(o.told >= 1 && !o.plain && /solver: amg-pcg/.test(o.note), o.note);
   assert.ok(gb > o.peak / 2 && gb < 2 * o.peak, `estimate ${gb} GB, peak ${o.peak} GB`);
+});
+
+test('a frequency study counts complex factors, twice the real ones, and names no iterative solver', async () => {
+  assert.equal(iterativeChoice(['heat'], 'frequency', false), null);
+  assert.equal(iterativeChoice(['heat'], 'stationary', false), 'amg-pcg');
+  const note = async (complex: boolean): Promise<string> => (await withMemoryEstimate({ hint: null, complex }, async () => {
+    const hook = onSymbolic(null); hook!({ n: 1, nnzLStored: 1e10, maxFront: 0 } as Any); onSymbolic(hook);
+    return { notes: [] as string[] };
+  })).notes[0]!;
+  const gb = async (complex: boolean) => Number(/about ([\d.]+) GB/.exec(await note(complex))![1]);
+  const real = await gb(false), complex = await gb(true); // 128 GB and 256 GB, each plus the resident memory of this process
+  assert.ok(Math.abs(complex - real - 128) <= 2, `${real} GB, ${complex} GB`);
 });
 
 test('undetermined stationary problems are refused, body by body; determined and transient ones are not', async () => {

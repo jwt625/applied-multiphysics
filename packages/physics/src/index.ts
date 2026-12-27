@@ -21,6 +21,7 @@ import { currentsModule as cur0 } from './currents/index.ts';
 import { emw2dModule as emw2d0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
 import { semiconductorModule as semi0 } from './semi/index.ts';
 import { useModules } from './driver.ts';
+import { PHYSICS_STUDIES, physicsStudyReasons, solvedStudy, studyUse } from './studies.ts';
 import { specReadiness, type ReadinessNeeds } from './common/ctx.ts';
 
 export type SolutionExt = Solution & { notes?: string[]; normalization?: string };
@@ -75,18 +76,23 @@ const withoutCrystals = (spec: Spec, physicsId: string): Spec => { const ids = c
 
 function wrap(m: PhysicsModule): PhysicsModule {
   const needs = NEEDS[m.type];
+  if (!PHYSICS_STUDIES[m.type]) throw new Error(`physics '${m.type}' does not state which studies it solves (studies.ts)`);
   return {
     type: m.type,
     dims: m.dims,
-    readiness(spec, physicsId) {
-      const r = m.readiness(spec, physicsId);
+    readiness(spec, physicsId, study) {
+      const r = m.readiness(spec, physicsId, study);
       let extra: string[] = [];
       try { extra = needs ? specReadiness(m.type === 'elastic' ? withoutCrystals(spec as Spec, physicsId) : spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
       try { extra.push(...eigenSolverReasons(spec as Spec, physicsId, m.type)); } catch { /* malformed studies: reported by validation */ }
+      try { extra.push(...physicsStudyReasons(spec as Spec, physicsId)); } catch { /* malformed studies: reported by validation */ }
       const reasons = [...r.reasons, ...extra.filter((x) => !r.reasons.includes(x))];
       return { ready: reasons.length === 0, reasons };
     },
-    async run(ctx: RunContext) {
+    async run(given: RunContext) {
+      const ctx: RunContext = { ...given, study: solvedStudy(given.spec, given.study) };
+      const no = studyUse(ctx.spec, given.study, ctx.physicsId).reason;
+      if (no) throw new Error(`${m.type} not ready: ${no}`);
       const rd = this.readiness(ctx.spec, ctx.physicsId);
       if (!rd.ready) throw new Error(`${m.type} not ready: ${rd.reasons.join('; ')}`);
       const c = ctx as RunContext & { timing?: Record<string, number>; notes?: string[] };
@@ -120,6 +126,7 @@ export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModu
 export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
 useModules(registry);
 
+export { solveHarmonic, type Sine } from './heat/harmonic.ts';
 export { solveHeat, SIGMA_SB, type HeatProblem, type HeatBc } from './heat/index.ts';
 export { solveElastic, stressErrorL2, dMatrix, type ElasticProblem, type ElasticBc } from './elastic/index.ts';
 export { solveElectrostatics, EPS0, MU0, type ElectrostaticsProblem } from './electrostatics/index.ts';
@@ -141,5 +148,6 @@ export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './cu
 export { solveWave2D, studyFrequencies, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D, C0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
 export { solveSemiconductor, type SemiSolution } from './semi/index.ts';
 export type { SemiProblem, SemiMobility } from './semi/device.ts';
+export { PHYSICS_STUDIES, COUPLING_STUDIES, studyUse, solvedStudy, type StudyUse } from './studies.ts';
 export { runStudy, studyReadiness, planStudy, type StudyPlan, type StudyGroup, type StudyOptions, type RunStudyOptions } from './driver.ts';
 export { COUPLINGS, COUPLING_REGISTRATIONS, couplingImpl, type CouplingImpl } from './couplings/index.ts';

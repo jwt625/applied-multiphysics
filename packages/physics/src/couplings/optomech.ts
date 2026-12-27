@@ -86,8 +86,6 @@ export function optomechReadiness(spec: Spec, node: CouplingNode): string[] {
       if ((p.frame ?? 'crystal-avg') === 'crystal-avg' && az?.includes(2)) out.push(`photoelastic '${p.material}': frame crystal-avg is exact for azimuthal orders m != 2 only`);
       if (!(spec.materials ?? []).some((m) => m.id === p.material)) out.push(`photoelastic: no material '${p.material}' in the spec`);
     }
-    const st = (spec.studies ?? []).filter((s) => s.physics.includes(node.from) && s.physics.includes(node.to));
-    if (!st.length || st.some((s) => s.type !== 'eigen')) out.push('optomechanical: eigen studies only');
   } catch (e) { out.push((e as Error).message); }
   return out;
 }

@@ -30,6 +30,7 @@ import { COUPLING_NEEDS } from './couplings/index.ts';
 import { selectEntities } from './common/mesh.ts';
 import { semiMaterials, type SemiMaterials } from './semi/materials.ts';
 import { dispersion, type Library } from '@amp/materials';
+import { solvedStudy } from './studies.ts';
 import { heatConductivity, type ConductivityLibrary } from './heat/library.ts';
 
 const NEEDS: Record<string, string[]> = {
@@ -118,7 +119,9 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const ph = args.physicsId ? phys.find((p) => p.id === args.physicsId) : phys[0];
   if (!ph) throw new Error(`no physics ${args.physicsId ?? ''} in spec`);
   const f = args.hFactor ?? 1;
-  let study = pickStudy(spec, ph.id, args.case, args.studyId);
+  const picked = pickStudy(spec, ph.id, args.case, args.studyId);
+  let study = solvedStudy(spec, picked);
+  if (study !== picked) notes.push(`study '${picked.id}' is a parametric study: this run solves the study it sweeps, '${study.id}', once at the parameter values of the model`);
   // hex8 -> tet10 split only when the selected study solves an elastic physics (audit FE item 8, DevLog-031 s.9)
   const listed = (study as { physics?: string[] }).physics;
   const elasticInStudy = listed?.length ? listed.some((pid) => phys.find((p) => p.id === pid)?.type === 'elastic') : ph.type === 'elastic';

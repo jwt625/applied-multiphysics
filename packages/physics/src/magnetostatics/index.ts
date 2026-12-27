@@ -216,7 +216,7 @@ export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: 
     const s = (ctx.study.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] };
     if (!s.values?.length) throw new Error(`magnetostatics: study '${ctx.study.id}' needs frequencies (settings.values)`);
     freqs = s.values.map((v, i) => qty(spec, v, `${ctx.study.id}.values[${i}]`));
-  } else if (ctx.study.type !== 'stationary') throw new Error(`magnetostatics: a ${ctx.study.type} study is not supported here; use stationary or frequency`);
+  }
   const sigma = optionalCellProp(ctx, 'sigma', mask), lambda = optionalCellProp(ctx, 'london_depth', mask);
   // a library conductivity of a superconductor is that of the normal state: only a value stated in the model counts
   for (const mat of spec.materials ?? []) {

@@ -645,8 +645,6 @@ export const emwModule: PhysicsModule = {
       const bad = (p.bcs ?? []).filter((b) => b.type !== 'pec' && b.type !== 'pmc');
       if (bad.length) reasons.push(`unsupported BC types: ${bad.map((b) => b.type).join(', ')} (eigen supports pec, pmc)`);
       if (spec.geometry && (spec.geometry as { dim?: number }).dim !== 3) reasons.push('emw needs a 3D geometry');
-      const st = (spec.studies ?? []).filter((s) => s.physics.includes(physicsId));
-      if (!st.some((s) => s.type === 'eigen')) reasons.push('no eigen study for this physics (frequency-domain driven runs not implemented)');
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: reasons.length === 0, reasons };
   },

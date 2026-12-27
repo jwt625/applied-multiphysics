@@ -115,8 +115,6 @@ export const acousticsModule: PhysicsModule = {
         }
         reasons.push(`unsupported BC type '${b.type}'`);
       }
-      const st = (spec.studies ?? []).filter((s) => s.physics.includes(physicsId));
-      if (!st.some((s) => s.type === 'eigen')) reasons.push('no eigen study for this physics (driven frequency response not implemented)');
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: reasons.length === 0, reasons };
   },
