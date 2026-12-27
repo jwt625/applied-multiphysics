@@ -269,7 +269,7 @@
 	const markerBoxes = $derived(placeLabels(markers.map((mk) => {
 		const p = toPx(mk.x, mk.y);
 		return { px: Math.round(p.px) + 0.5, py: Math.round(p.py) + 0.5, label: mk.label };
-	}), w, h));
+	}), w, h, toolbar + 16));
 	/** label of each cut line and cut point; one that would cover a marker label or an earlier one moves above it */
 	const guideLabels = $derived.by(() => {
 		const out: Array<{ x: number; y: number; anchor: 'start' | 'end' }> = [], used: Array<[number, number, number, number]> = [];
