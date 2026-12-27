@@ -32,7 +32,7 @@ const s = (x: unknown) => (typeof x === 'string' ? x : '');
 
 export function buildTree(data: unknown, issues: readonly SpecIssue[]): TreeNode[] {
 	if (!isObj(data)) return [];
-	const count = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).length;
+	const count = (p: string) => issues.filter((i) => i.severity !== 'notice' && (i.pointer === p || i.pointer.startsWith(p + '/'))).length;
 	const node = (kind: TreeNode['kind'], pointer: string, label: string, sub = '', children: TreeNode[] = [], childKeys?: string[]): TreeNode => ({
 		key: pointer || '/', kind, pointer, label, ...(sub ? { sub } : {}), children, issues: count(pointer), ...(childKeys ? { childKeys } : {})
 	});

@@ -7,6 +7,7 @@
 	import type { Session } from '../workbench/session.svelte';
 	import LinePlot from '../results/LinePlot.svelte';
 	import SweepMap from '../results/SweepMap.svelte';
+	import PatternPlot from '../results/PatternPlot.svelte';
 	import { plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
 	import { resultsClient, runOf } from '../results/api';
 	import { fmtMs } from './ticks';
@@ -54,6 +55,8 @@
 <div class="p1" class:stale>
 	{#if out?.map}
 		<div class="mp"><SweepMap map={out.map.map} name={out.map.name} tip={out.map.tip} bind:log={logY} /></div>
+	{:else if out?.pattern}
+		<div class="mp"><PatternPlot table={out.pattern.table} name={out.pattern.name} unit={out.pattern.unit} tip={out.pattern.tip} /></div>
 	{:else if out && out.series.length}
 		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY ariaLabel={`1D plot group ${group}`} {note} />
 	{:else}
@@ -70,7 +73,7 @@
 <style>
 	.p1 { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding: 2px 4px 4px; }
 	.p1.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
-	.mp { flex: 1; min-height: 0; }
+	.mp { position: relative; flex: 1; min-height: 0; }
 	.msg { margin: auto; font-size: 11px; max-width: 80%; text-align: center; }
 	.errs { flex: none; font-size: 11px; max-height: 60px; overflow: auto; }
 	.need { flex: none; margin: 3px 0; }

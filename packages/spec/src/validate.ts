@@ -394,7 +394,7 @@ export function validateSpec(data: unknown, reg: Registry, opts: ValidateOptions
     });
   }
   dedupe(issues);
-  return { ok: issues.length === 0, spec: r.success && issues.length === 0 ? r.data : r.success ? r.data : null, issues, params: params.info };
+  return { ok: issues.every((i) => i.severity === 'notice'), spec: r.success ? r.data : null, issues, params: params.info };
 }
 
 function dedupe(issues: SpecIssue[]): void {

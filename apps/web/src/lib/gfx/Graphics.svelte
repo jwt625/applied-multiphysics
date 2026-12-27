@@ -734,7 +734,7 @@
 		if (mode === 'geometry' || (mode === 'results' && !(sol && drawable && lat))) return { ...none, layers: [{ kind: 'region', disp: d1, regionColors, wire: mode !== 'geometry' && wire, mirror: copies(null), copies: cells?.inst2 ?? null } as Layer2D] };
 		if (mode === 'mesh') {
 			const q = s.quality;
-			if (!q || q.length !== m2.nT) return { ...none, layers: [{ kind: 'region', disp: d1, regionColors, wire: true, copies: cells?.inst2 ?? null } as Layer2D] };
+			if (!q || q.length !== m2.nT || vs.view?.color === 'domain' || plainColor) return { ...none, layers: [{ kind: 'region', disp: d1, regionColors, wire: true, ...(plainColor ? { wireColor: '#2b2d31' } : {}), copies: cells?.inst2 ?? null } as Layer2D] };
 			let lo = Infinity, hi = -Infinity;
 			for (const v of q) { if (v < lo) lo = v; if (v > hi) hi = v; }
 			const mp = mapping(lo, hi);
@@ -1820,7 +1820,7 @@
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={cells || live || (seqSpan && seqOn && animFixed) ? shownBox : fullBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={cells ? [] : pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
 		<Canvas3D surface={shown3d.surface} regionColors={shown3d.region ? regionColors : null} edges={shown3d.edges} edgeDisp={shown3d.ed} colormap={shown3d.map?.cm ?? 'viridis'} reverse={cmRev} origin={origin3} repeat={repeat3} instant={instant3} range={shown3d.range} logScale={shown3d.map?.scale === 'log'} wire={true} grid={vs.view?.grid ? lu : null} {parallel} darkWire={plainColor && !!shown3d.region} layers={layers3} dots={vs.dots3} pointer={vs.active ? vs.pointer : undefined} boxing={vs.boxing && !!vs.active} onbox={vs.box} triad={vs.view?.axes !== false}
-			showSurface={mode !== 'results' || (g3 ? !!gv?.surface || !gBase : !(sliceOn || (isoOn && !isoNo)) || clipOn)} {deform} clip={clip3} cuts={g3 && mode === 'results' ? gCuts : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
+			showSurface={mode !== 'results' || ((!g3 || !!gv?.surface || !gBase) && (!(sliceOn || (isoOn && !isoNo)) || clipOn))} {deform} clip={clip3} cuts={gCuts.length ? [...gCuts, ...cuts] : cuts} phase={!live || wave3On ? null : 'load' in live ? Math.acos(live.load ?? 1) : phase} smooth={!rawField} animValue={!!liveMode} animAbs={liveMode === 'norm' || liveMode === 'mises'} {half} fitKey={fitKey + fit} onframe={(ms) => { frameMs = ms; camNow = currentPreset(); }} onpick={probes ? pick3d : undefined} marks={probeMarks3} />
 	{:else}
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
 	{/if}
@@ -1860,7 +1860,7 @@
 		<Colorbar colormap={cb.cm} reverse={cmRev} min={cb.min} max={cb.max} scale={cb.scale} label={cb.label} unit={cb.unit} note={cb.note} rule={mode === 'results' ? (manualRange ? 'manual' : rule) : 'full'} scoped={mode === 'results' && !!rangeBox} levels={'levels' in cb ? ((cb.levels as number[] | undefined) ?? []) : []} />
 	{/if}
 
-	<GfxFoot {s} {probe} {lu} label={pair ? fieldLabel : (field?.name ?? '')} unit={disp.unit} {compact} {frameMs} />
+	<GfxFoot {s} over={vs.active ? vs.over : ''} {probe} {lu} label={pair ? fieldLabel : (field?.name ?? '')} unit={disp.unit} {compact} {frameMs} />
 </div>
 
 <style>

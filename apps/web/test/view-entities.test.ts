@@ -9,8 +9,12 @@ import { registerGeomFeatures } from '@amp/geom/spec';
 import { buildMesh } from '../src/lib/engine/spec-adapter.ts';
 import { exterior } from '../src/lib/post/solid3d.ts';
 import { entities2d } from '../src/lib/post/entities.ts';
+import { angleTable, patternHit, patternSurface } from '../src/lib/gfx/pattern3d.ts';
+import { grid3d, wallSides } from '../src/lib/gfx/grid3d.ts';
+import { arrowShape, spreadNodes } from '../src/lib/gfx/arrows3d.ts';
+import { decodeView, encodeView } from '../src/lib/gfx/view-link.ts';
 import { cellCentres, keptCells, Scene } from '../src/lib/post/scene.ts';
-import { along, find, hide, invert, nearLines, nextOf, resolve, rows, show, showAll, showOnly, viewPatch, type Entities } from '../src/lib/gfx/view-ops.ts';
+import { along, find, hide, inBox, invert, nearLines, nextOf, resolve, rows, show, showAll, showOnly, viewPatch, type Entities } from '../src/lib/gfx/view-ops.ts';
 
 const HEAD = `schema: amp-spec/0
 id: two-layer
@@ -173,4 +177,91 @@ mesh:
 	assert.deepEqual(r.bodies, m.entities.boundaries.map(() => [0]));
 	assert.equal(r.points.length, 4);
 	assert.equal(new Set(r.points.map((p) => p.id)).size, 4);
+});
+
+test('elements of a 2D mesh are left out too, and a view that names a removed body keeps the model valid', () => {
+	const y = `${HEAD}geometry:
+  dim: 2
+  features:
+    - {id: cell, type: rect, settings: {center: {value: [0, 0], unit: m}, size: {value: [2, 1], unit: m}}}
+mesh:
+  size: {hmax: {value: 0.2, unit: m}}
+views:
+  mesh: {hide: ["dom:gone"]}
+`, p = parseSpecText(y, reg);
+	assert.equal(p.ok, true);
+	assert.deepEqual(p.issues.map((i) => [i.code, i.severity]), [['unknown_feature', 'notice']]);
+	const m = buildMesh(p.spec!, p.params, 1).mesh, a = keptCells(m, 'fx < 0.5', [], null), b = keptCells(m, 'fx >= 0.5', [], null);
+	assert.ok(a.includes(1) && b.includes(1));
+	assert.ok(a.every((x, i) => x + b[i]! === 1));
+});
+
+test('a box selects what lies whole inside it', () => {
+	const N = M.mesh.nodes, on = (nodes: ArrayLike<number>) => { const o = new Float32Array(3 * nodes.length); for (let i = 0; i < nodes.length; i++) { o[3 * i] = N[3 * nodes[i]!]!; o[3 * i + 1] = N[3 * nodes[i]! + 2]!; o[3 * i + 2] = 1; } return o; };
+	const P = on(L.seg), Q = on(L.points.map((p) => p.node));
+	assert.deepEqual(inBox(E, P, L.of, Q, [-9, -9, 9, 9], 'dom'), [0, 1]);
+	// seen from the side: the lower body alone
+	assert.deepEqual(inBox(E, P, L.of, Q, [-9, -9, 9, 0.51], 'dom'), [0]);
+	assert.equal(inBox(E, P, L.of, Q, [-9, -9, 9, 0.51], 'pnt').length, 8);
+	assert.equal(inBox(E, P, L.of, Q, [-0.5, -9, 0.5, 9], 'edg').length, 0);
+});
+
+test('length grid: walls behind the model, numbers at round lengths in the model frame', () => {
+	assert.equal(wallSides([1, -1, 1]), '-+-');
+	const g = grid3d([1, 0.5, 0.25], [1, 0.5, 0.25], '-+-', { unit: 'mm', f: 1e3 });
+	const x = g.labels.filter((l) => l.axis === 0);
+	assert.ok(x[0]!.text.startsWith('0') && x.at(-1)!.text.endsWith('mm'));
+	for (const l of x) assert.ok(Math.abs((l.p[0] + 1) * 1e3 - Number.parseFloat(l.text)) < 1e-6);
+});
+
+test('arrows: along the vector, length in proportion, none for a zero vector', () => {
+	const at = spreadNodes(M.mesh, null, 4), v = new Float64Array(M.mesh.nodes.length);
+	assert.ok(at.length > 8 && new Set(at).size === at.length);
+	v[3 * at[0]! + 2] = 2; v[3 * at[1]!] = 1;
+	const a = arrowShape(M.mesh, at, v, [0, 0, 0], 0.5), far = (n: number, k: number) => { let m = 0; a.node.forEach((q, i) => { if (q === n) m = Math.max(m, a.pos[3 * i + k]! - M.mesh.nodes[3 * n + k]!); }); return m; };
+	assert.equal(a.max, 2);
+	assert.deepEqual([...new Set(a.node)].sort((p, q) => p - q), [at[0]!, at[1]!].sort((p, q) => p - q));
+	assert.ok(Math.abs(far(at[0]!, 2) - 0.5) < 1e-6 && Math.abs(far(at[1]!, 0) - 0.25) < 1e-6);
+});
+
+test('a link names the plot group', () => {
+	const back = decodeView(encodeView({ ...decodeView(''), mode: 'results', plot: 'far_field' }));
+	assert.equal(back.plot, 'far_field');
+});
+
+test('pattern of a short dipole: directivity 1.5 sin^2(theta)', () => {
+	const d2r = Math.PI / 180, theta = Array.from({ length: 37 }, (_, i) => 5 * i * d2r), phi = Array.from({ length: 36 }, (_, j) => 10 * j * d2r);
+	const v = theta.flatMap((t) => phi.map(() => 1.5 * Math.sin(t) ** 2)), T = { theta, phi, v };
+	const p = patternSurface(T, { db: true, floor: 20 }), X = p.surface.pos, r = (i: number) => Math.hypot(X[3 * i]!, X[3 * i + 1]!, X[3 * i + 2]!);
+	assert.ok(Math.abs(p.peak!.v - 1.76091) < 1e-5 && Math.abs(p.peak!.theta - Math.PI / 2) < 1e-12);
+	assert.ok(Math.abs(p.range.min - (1.76091 - 20)) < 1e-5);
+	let seen = 0;
+	for (let i = 0; i < p.at.length; i++) {
+		const t = theta[Math.floor(p.at[i]! / 36)]!, want = Math.max(0, 1 + (20 * Math.log10(Math.max(1e-12, Math.sin(t)))) / 20);
+		assert.ok(Math.abs(r(i) - want) < 1e-6);
+		if (want > 0) { assert.ok(Math.abs(X[3 * i + 2]! / r(i) - Math.cos(t)) < 1e-6); seen++; }
+	}
+	assert.ok(seen > 5000);
+	// linear: the radius is the value; the surface closes over the missing last sample of phi
+	const l = patternSurface(T), M1 = new Map<string, number>();
+	assert.deepEqual(l.range, { min: 0, max: 1.5 });
+	for (let f = 0; f < l.at.length; f += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]] as const) { const q = [a, b].map((k) => [0, 1, 2].map((d) => Math.round(1e5 * l.surface.pos[3 * (f + k) + d]!) + 0).join()).sort().join('|'); M1.set(q, (M1.get(q) ?? 0) + 1); }
+	assert.ok([...M1.values()].every((n) => n === 2));
+	// normals point outwards on the equator
+	for (let i = 0; i < l.at.length; i++) if (Math.floor(l.at[i]! / 36) === 18) assert.ok([0, 1, 2].reduce((s, k) => s + l.surface.nrm![3 * i + k]! * l.surface.pos[3 * i + k]!, 0) > 0.9);
+	assert.equal(patternHit(l, [5, 0, 0], [-1, 0, 0]), 18 * 36);
+	assert.equal(patternHit(l, [5, 0, 3], [-1, 0, 0]), null);
+});
+
+test('two swept angles as directions: either order, degrees, and what is refused', () => {
+	const m = { x: [0, 90, 180, 270], y: [0, 90, 180], v: Array.from({ length: 12 }, (_, k) => k), xName: 'phi', yName: 'theta', xUnit: 'deg', yUnit: 'deg', unit: 'dB' };
+	const t = angleTable(m);
+	assert.ok(typeof t !== 'string');
+	assert.deepEqual([...Array.from(t.v)], m.v);
+	assert.ok(t.inDb && Math.abs(t.theta[1]! - Math.PI / 2) < 1e-12);
+	const s = angleTable({ ...m, x: m.y, y: m.x, xName: 'theta', yName: 'phi', v: m.x.flatMap((_, j) => m.y.map((_, i) => i * 4 + j)) });
+	assert.ok(typeof s !== 'string');
+	assert.deepEqual(Array.from(s.v), m.v);
+	assert.match(angleTable({ ...m, xUnit: 'mm' }) as string, /two angles/);
+	assert.match(angleTable({ ...m, y: [0, 90, 270] }) as string, /0 to 180/);
 });

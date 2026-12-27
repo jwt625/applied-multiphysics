@@ -179,6 +179,8 @@ export class ViewState {
 		done(nearLines(P, F.boundary, 0, 0, tol / e.px, 2).filter((i) => s.bnd[i]).map((i) => E.bnd[i]!.id));
 	};
 
+	/** words for the footer: the entity under the cursor, else the selection */
+	readonly over = $derived.by((): string => { const id = this.hover ?? (this.selected.length === 1 ? this.selected[0]! : null); return id ? this.name(id) : this.selected.length ? `${this.selected.length} selected` : ''; });
 	name(id: string): string { return this.ents ? nameOf(this.ents, id) : id; }
 
 	// ---- cursor

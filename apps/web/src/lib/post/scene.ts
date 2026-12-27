@@ -5,7 +5,6 @@
 // shown cells left out. Positions leave the worker relative to the middle of the mesh box.
 import type { Mesh } from '@amp/spec/types';
 import { elementCondition } from '@amp/spec/view-elements';
-import { cellInfo } from './cell-tables.ts';
 import { bbox3, surfaceOf, type Surface } from './solid3d.ts';
 import { bodiesOfFaces, faceTopology, FACE_HIDDEN, FACE_SHOWN, geometryLines, shownFaces, type FaceTopology, type GeometryLines } from './entities.ts';
 
@@ -45,7 +44,7 @@ export interface Hit {
 
 /** middle of every cell (corner nodes), 3 per cell */
 export function cellCentres(m: Mesh): Float64Array {
-	const { npe, nC } = cellInfo(m), d = m.dim, k0 = m.cells.type === 'tet10' ? 4 : m.cells.type === 'tri6' ? 3 : npe, C = m.cells.conn, N = m.nodes, out = new Float64Array(d * nC);
+	const nC = m.cells.domain.length, npe = m.cells.conn.length / nC, d = m.dim, k0 = m.cells.type === 'tet10' ? 4 : m.cells.type === 'tri6' ? 3 : npe, C = m.cells.conn, N = m.nodes, out = new Float64Array(d * nC);
 	for (let e = 0; e < nC; e++) for (let k = 0; k < k0; k++) for (let j = 0; j < d; j++) out[d * e + j]! += N[d * C[npe * e + k]! + j]! / k0;
 	return out;
 }
