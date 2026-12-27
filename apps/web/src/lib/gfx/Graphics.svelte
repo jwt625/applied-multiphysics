@@ -727,7 +727,7 @@
 		let lo = inst ? -L.cx!.peak : vecInst ? 0 : L.out.lo, hi = inst ? L.cx!.peak : vecInst ? L.cxv!.peak : L.out.hi;
 		if (as && as.mode !== 'arg') {
 			const pk = wavePeak1(W!, as.mode) * (cells?.amp ?? 1);
-			if (as.mode === 'abs') { if (cells && cells.amp > 1) hi = pk; } else { lo = as.mode === 'signed' ? -pk : 0; hi = pk; }
+			if (as.mode === 'abs') { if (cells && cells.amp > 1) hi = pk; } else { if (loadOn) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); } else { lo = as.mode === 'signed' ? -pk : 0; hi = pk; } }
 		}
 		const nat = { lo, hi };
 		if (seqSpan && seqOn && animFixed) { lo = Math.min(lo, seqSpan.lo); hi = Math.max(hi, seqSpan.hi); }
@@ -756,7 +756,7 @@
 			layers.unshift({ kind: 'region', disp: D, regionColors: domains.map(() => '#262624'), regionMask: Uint8Array.from(solvedOn, (x) => 1 - x), mirror: cp } as Layer2D);
 		}
 		for (const l of layers) { l.copies = cells?.inst2 ?? null; l.move = l.disp === L.d ? mv : null; }
-		const label = wv && ((as && live) || (wv.kind === 'mises' && isComplex(wv))) ? waveLabel(wv) : g2 && gBase ? `${gBase.label ?? gBase.expr}` : pair ? fieldLabel : field!.name + (field!.components > 1 ? (comp < 0 ? ' magnitude' : ` component ${comp}`) : '');
+		const label = wv && ((as && live && !loadOn) || (wv.kind === 'mises' && isComplex(wv))) ? waveLabel(wv) : g2 && gBase ? `${gBase.label ?? gBase.expr}` : pair ? fieldLabel : field!.name + (field!.components > 1 ? (comp < 0 ? ' magnitude' : ` component ${comp}`) : '');
 		const cxNote = as ? waveNote : L.cx ? `${PART_TIP[part]}; Re and Im are the exact values at the refined lattice points, interpolated linearly and combined per pixel${inst ? `; colour range ±max |${pair?.base ?? ''}| over the mesh (fixed while the phase moves)` : ''}`
 			: vecInst ? `${PART_TIP[part]}; magnitude = norm over the components of Re(u_k e^(jφ)), from the exact Re and Im of each component at the refined lattice points (interpolated linearly between them); colour range 0 to max |${pair?.base ?? ''}| over the mesh (fixed while the phase moves)` : '';
 		return { layers, map: mp, nat, peak: live || cells ? null : L.out.peak, peakCell: !!L.out.peakCell, cb: { ...mp.range, label, unit: disp.unit, cm: mp.cm, scale: mp.scale, note: [disp.note, cxNote, L.out.peakCell && L.out.coef ? `drawn smoothed: ${L.out.coef.note}; colorbar ends and peak marker are the exact per-cell values (Raw draws the cells)` : ''].filter(Boolean).join('. '), levels } };
@@ -1015,6 +1015,7 @@
 		return val;
 	}
 	const liveOn = $derived.by(() => !!live);
+	const loadOn = $derived.by(() => liveOn && animKind?.id === 'load');
 	/** how the moving value combines its components; unchanged from frame to frame, so the surfaces are not rebuilt */
 	const liveMode = $derived.by(() => (wv && live ? drawnAs(wv, live).mode : null));
 	/** the drawing needs the complex field: copies with a phase, or motion of a complex solution */
@@ -1029,11 +1030,12 @@
 		const mo = liveMode ?? (wave3 && wv ? drawnAs(wv, null).mode : null);
 		if (mo === 'arg') return { lo: -Math.PI, hi: Math.PI };
 		if (wave3 && mo) { const p = wave3.peak * (cells?.amp ?? 1); return mo === 'signed' ? { lo: -p, hi: p } : mo === 'abs' ? { lo, hi: Math.max(hi, cells && cells.amp > 1 ? p : hi) } : { lo: 0, hi: p }; }
-		if (liveMode) { const m = Math.max(Math.abs(lo), Math.abs(hi)); return liveMode === 'signed' ? { lo: lo < 0 || animKind?.id === 'harmonic' ? -m : 0, hi: m } : { lo: 0, hi: m }; }
+		if (liveMode && loadOn) return { lo: Math.min(lo, 0), hi: Math.max(hi, 0) };
+		if (liveMode) { const m = Math.max(Math.abs(lo), Math.abs(hi)); return { lo: liveMode === 'signed' ? -m : 0, hi: m }; }
 		if (seqSpan && seqOn && animFixed) return { lo: Math.min(lo, seqSpan.lo), hi: Math.max(hi, seqSpan.hi) };
 		return { lo, hi };
 	}
-	const label3 = () => (wv && (liveOn || (wv.kind === 'mises' && isComplex(wv))) ? waveLabel(wv) : g2 && gBase ? `${gBase.label ?? gBase.expr}` : pair ? fieldLabel : field!.name);
+	const label3 = () => (wv && ((liveOn && !loadOn) || (wv.kind === 'mises' && isComplex(wv))) ? waveLabel(wv) : g2 && gBase ? `${gBase.label ?? gBase.expr}` : pair ? fieldLabel : field!.name);
 	/** copies and complex motion of the 3D view (gfx/repeat3d.ts) */
 	const repeat3 = $derived.by((): Repeat3D | null => {
 		const v = view3d, C = cells;
@@ -1246,7 +1248,8 @@
 	});
 	const dirs = $derived(arrModel?.offsets?.length ?? periods.length);
 	const arrDefault = $derived(Array.from({ length: dirs }, (_, i) => (arrModel?.copies[i] && arrModel.copies[i]! > 1 ? arrModel.copies[i]! : dirs === 1 ? 5 : 3)));
-	const arrAsk = $derived(!dirs || (arrUser ? !arrUser.on : !arrModel) ? null : { copies: arrUser?.counts ?? arrModel!.copies, phase: arrUser?.phase ?? arrModel!.phase, k: arrModel?.k ?? null, offsets: arrModel?.offsets ?? null });
+	// the mesh view opens on the one cell that is meshed; copies there only when asked for on the plot
+	const arrAsk = $derived(!dirs || (arrUser ? !arrUser.on : !arrModel || mode === 'mesh') ? null : { copies: arrUser?.counts ?? arrModel!.copies, phase: arrUser?.phase ?? arrModel!.phase, k: arrModel?.k ?? null, offsets: arrModel?.offsets ?? null });
 	const arrBuilt = $derived.by((): Cells | { error: string } | null => {
 		if (!arrAsk || !mesh || rev) return null;
 		const res = mode === 'results' && sol && field && drawable;
@@ -1258,7 +1261,7 @@
 	const arrErr = $derived(arrBuilt && 'error' in arrBuilt ? `Array not drawn: ${arrBuilt.error}` : '');
 
 	// ---------------------------------------------------------------- the complex solution behind the plot (gfx/wave.ts)
-	const wv = $derived.by((): Wave | null => (!field || !sol || mode !== 'results' || !drawable ? null : pair && !g2 ? waveOfPair(pair, part, field.components > 1 ? comp : 0) : g2 && !gRef ? null : waveOf(sol.fields, field, field.components > 1 ? comp : 0, eigen)));
+	const wv = $derived.by((): Wave | null => (!field || !sol || mode !== 'results' || !drawable ? null : pair && !g2 ? waveOfPair(pair, part, field.components > 1 ? comp : 0) : g2 && !gRef ? null : waveOf(sol.fields, field, field.components > 1 ? comp : 0, eigen || linearLoad)));
 	/** the instant that is drawn, while an animation is open */
 	const live = $derived.by(() => (animOn && animKind?.id === 'harmonic' ? { phase } : animOn && animKind?.id === 'load' ? { load: (1 - Math.cos(phase)) / 2 } : null));
 	/** still value of the part Re(u e^(j phi)) chosen by hand */
@@ -1351,7 +1354,7 @@
 	const linearLoad = $derived.by(() => {
 		// a static elastic solution is proportional to its loads: every load ramped together, displacement and stress alike
 		if (!sol || !field || sol.steps || eigen) return false;
-		const ph = ((s.model.data as { physics?: Array<{ id?: string; type?: string; settings?: Record<string, unknown> }> } | null)?.physics ?? []).filter((p) => shownPhysics.includes(String(p.id)));
+		const ph = ((s.model.data as { physics?: Array<{ id?: string; type?: string; settings?: Record<string, unknown> }> } | null)?.physics ?? []).filter((p) => !shownPhysics.length || shownPhysics.includes(String(p.id)));
 		return ph.length === 1 && ph[0]!.type === 'elastic' && (gRef !== null || !g2) && /^(u|normu|normU|mises|s(xx|yy|zz|xy|yz|xz|rr|phi|rz)|s[123])$/.test(field.name) && !ph[0]!.settings?.nonlinear;
 	});
 	const seqList = $derived.by((): Array<AnimKind & { frames: SeqFrame[] }> => {

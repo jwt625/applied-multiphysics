@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FieldData } from '@amp/spec/types';
-import { drawnAs, interleave, stressWave, waveOf, wavePeak, waveValue } from '../src/lib/gfx/wave.ts';
+import { drawnAs, driven, interleave, stressWave, waveOf, wavePeak, waveValue } from '../src/lib/gfx/wave.ts';
 
 const f = (name: string, data: number[], components = 1, o: Partial<FieldData> = {}): FieldData => ({ name, unit: '1', space: 'H1P2', components, data: Float64Array.from(data), step: 0, ...o }) as FieldData;
 const near = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
@@ -60,4 +60,21 @@ test('peak over the period is reached and never passed; the factor of a copy onl
 	// a load ramp scales the real field
 	const d = drawnAs({ kind: 'part', parts: [{ re: f('p', [2]), im: null, k: 0 }], phase0: 0, base: 'p' }, { load: 0.25 });
 	near(waveValue([2], null, d.mode, d.cs), 0.5);
+});
+
+test('a driven solid that stores complex stress components offers von Mises at each instant', () => {
+	const names = ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'], re = [3, -1, 0.5, 0.2, 0.7, 1.1], im = [0.4, 2, -1, 0.9, -0.3, 0.6];
+	const all = names.flatMap((n, i) => [f(`${n}_re`, [re[i]!], 1, { unit: 'Pa' }), f(`${n}_im`, [im[i]!], 1, { unit: 'Pa' })]);
+	const vm = (s: number[]) => Math.sqrt(0.5 * ((s[0]! - s[1]!) ** 2 + (s[1]! - s[2]!) ** 2 + (s[2]! - s[0]!) ** 2) + 3 * (s[3]! ** 2 + s[4]! ** 2 + s[5]! ** 2));
+	const [m, ...rest] = driven(all);
+	assert.equal(rest.length, 0);
+	assert.deepEqual([m!.name, m!.unit], ['mises', 'Pa']);
+	near(m!.data[0]!, vm(re));
+	const w = waveOf([...all, m!], m!, 0, false)!;
+	assert.equal(w.kind, 'mises');
+	for (const phase of [0, 0.7, 2.2, 5]) { const d = drawnAs(w, { phase }); near(waveValue(re, im, d.mode, d.cs), vm(re.map((x, i) => x * Math.cos(phase) - im[i]! * Math.sin(phase)))); }
+	assert.equal(driven([...all, f('mises', [1])]).length, 0, 'a stored one is kept');
+	assert.equal(driven(all.slice(0, 10)).length, 0, 'a missing component: nothing is offered');
+	// a real mode: von Mises goes with |cos|
+	near(waveValue([4], null, ...Object.values(drawnAs(waveOf([], f('mises', [4]), 0, true)!, { phase: 2 })) as ['norm', [number, number]]), 4 * Math.abs(Math.cos(2)));
 });
