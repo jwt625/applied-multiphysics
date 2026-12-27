@@ -171,9 +171,9 @@
    "resultView": "1D plot of ewg.normE over a capture-only cut line along the long axis (mid-height)"
   },
   "beam-with-blocks-bands": {
-   "hash": "0854597f48bf6431b69de0a7c4cf1b8dfcf65b8a4f3802540b5a7c3f5261afb8",
+   "hash": "e43c216a6b33194f7069ea8d913535de8eed95f667b6c52914956ec32d10b6ba",
    "materials": "",
-   "engine": "ac2ad818cf5f",
+   "engine": "87cfab62b373",
    "date": "2026-12-27",
    "files": {
     "geom": "beam-with-blocks-bands-geom.webp",
@@ -181,8 +181,8 @@
     "result": "beam-with-blocks-bands-result.webp"
    },
    "status": "solved",
-   "cells": 1248,
-   "solveMs": 3399,
+   "cells": 1521,
+   "solveMs": 3384,
    "resultView": "plot shape_1 (first 3D plot group)"
   },
   "bimetal-strip": {

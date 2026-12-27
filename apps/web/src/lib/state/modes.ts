@@ -30,8 +30,17 @@ export function rowOfMode(sol: Pick<Solution, 'scalars'> & { fields?: ReadonlyAr
 	};
 }
 
+/** Band diagram of a solution: the wavevectors of the path, and which of them and which band each step shows. */
+interface PathShapes { k?: number[][]; fieldSteps?: Array<{ step: number; k: number }> }
+/** Component c of the wavevector of every step. */
+const shapeWavevectors = (b: PathShapes, c: number, n: number): Array<number | null> => {
+	const v = new Array<number | null>(n).fill(null);
+	for (const s of b.fieldSteps ?? []) if (s.step < n) v[s.step] = b.k?.[s.k]?.[c] ?? null;
+	return v;
+};
+
 export function modeTable(sol: (Pick<Solution, 'steps' | 'scalars'> & Parameters<typeof rowOfMode>[0]) | null | undefined): ModeTable | null {
-	const st = sol?.steps;
+	const st = sol?.steps, along = (sol as { wave2d?: { bands?: PathShapes } } | null | undefined)?.wave2d?.bands;
 	if (!st || st.kind !== 'eigen' || !st.values.length) return null;
 	const n = st.values.length;
 	const hz = st.unit === 'Hz';
@@ -41,6 +50,8 @@ export function modeTable(sol: (Pick<Solution, 'steps' | 'scalars'> & Parameters
 		const m = PER_MODE.exec(key);
 		if (!m) continue;
 		const base = m[1]!, k = Number(m[2]);
+		// along a path these are numbered by wavevector, not by mode
+		if (along?.fieldSteps && /(^|\.)k[xyz]$/.test(base)) { if (!cols.has(base)) cols.set(base, { unit: s.unit, v: shapeWavevectors(along, 'xyz'.indexOf(base.at(-1)!), n) }); continue; }
 		// pair scalars g0_i_j: the base itself ends in _<digits>
 		if (/_\d+$/.test(base)) continue;
 		const row = rowOf(base, k);

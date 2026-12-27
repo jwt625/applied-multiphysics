@@ -107,7 +107,7 @@ export class PeriodicNodes {
   /** Wave vector (1/m) from reduced coordinates on the reciprocal vectors. */
   kFromReduced(kr: readonly number[]): number[] {
     const b = this.reciprocal();
-    if (kr.length > b.length) throw new Error(`k has ${kr.length} components but the cell has ${b.length} periodic direction${b.length === 1 ? '' : 's'}`);
+    if (kr.length > b.length) throw new Error(tooMany(kr.length, b.length));
     const k = new Array<number>(this.dim).fill(0);
     kr.forEach((v, i) => { for (let c = 0; c < this.dim; c++) k[c]! += v * b[i]![c]!; });
     return k;
@@ -241,6 +241,13 @@ export class BlochReduction {
   }
 }
 
+const tooMany = (k: number, n: number): string => `k has ${k} components but the cell has ${n} periodic direction${n === 1 ? '' : 's'}`;
+/** Points of a path (`kPath` of a bands study) with more components than the cell has periodic directions. */
+export function pathReasons(kPath: unknown, directions: number): string[] {
+  const bad = (Array.isArray(kPath) ? kPath as Array<{ label?: string; k?: unknown[] }> : []).filter((p) => Array.isArray(p?.k) && p.k.length > directions);
+  return bad.length ? [`path point ${bad.map((p) => `'${p.label ?? ''}'`).join(', ')}: ${tooMany(Math.max(...bad.map((p) => p.k!.length)), directions)}`] : [];
+}
+
 /** k points of a band path: corners plus `interp` points between consecutive corners (MPB `interpolate`). */
 export function bandPath(corners: Array<{ label: string; k: number[] }>, interp: number): { k: number[][]; label: Array<string | null> } {
   if (!corners.length) throw new Error('bands study: kPath is empty');
@@ -371,6 +378,8 @@ export interface HermitianInput {
   /** K has no negative eigenvalue: a shift below 0 is then factored by Cholesky */
   kPsd?: boolean;
   tol?: number;
+  /** start of the search */
+  seed?: number;
   /** real embedding of `pat`, kept by the caller over many wavevectors */
   emb?: { current: Embedding | null };
   signal?: AbortSignal;
@@ -399,7 +408,7 @@ const isRealMatrix = (A: CVec): boolean => { for (let t = 0; t < A.im.length; t+
  */
 export function hermitianEigen(o: HermitianInput): HermitianResult {
   const { pat, K, M, sigma } = o, n = pat.n, want = Math.min(o.want, n);
-  const opt = { sigma, kPsd: !!o.kPsd, tol: o.tol ?? 1e-11, ...(o.signal ? { signal: o.signal } : {}) };
+  const opt = { sigma, kPsd: !!o.kPsd, tol: o.tol ?? 1e-11, ...(o.seed !== undefined ? { seed: o.seed } : {}), ...(o.signal ? { signal: o.signal } : {}) };
   let found: Array<{ lambda: number; x: CVec; rounded: number }> = [], unpaired = 0, e: EigenResult;
   if (isRealMatrix(K) && isRealMatrix(M)) {
     const nWant = Math.min(want + 2, n);

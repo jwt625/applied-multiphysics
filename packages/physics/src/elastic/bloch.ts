@@ -14,14 +14,14 @@ import { jacobiEigen } from '@amp/core/la/sparse';
 import { facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder } from '../common/scalar.ts';
 import { eigenCheckNote, rigidModeResiduals } from '../common/eigen.ts';
-import { freeMotions, hertz, lossNote, matrixError } from '../common/rigid.ts';
+import { LOSSY, freeMotions, hertz, ritz, roundUp } from '../common/rigid.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solution.ts';
-import { BlochReduction, ModeFollower, PeriodicNodes, bandPath, cdotc, clusterVectors, hermitianEigen, hermitianMul, type CVec, type Embedding } from '../common/bloch.ts';
+import { BlochReduction, ModeFollower, PeriodicNodes, bandPath, pathReasons, cdotc, clusterVectors, embedValues, embedding, hermitianEigen, hermitianMul, type CVec, type Embedding } from '../common/bloch.ts';
 import { dofPattern, isoD, solidConstraints, voigtSize, type SolidModel } from '../coupled/assemble.ts';
 import { turnMatrix, turnVector, type NodeFrames } from '../coupled/frames.ts';
 import { lawOf } from './crystal.ts';
 import { solidMask, withNotes, type ElasticProblem } from './index.ts';
-import { assembleSolid, solidDofMap, solidLambdaScale } from './modal.ts';
+import { assembleSolid, solidDofMap, solidLambdaScale, strainEnergies } from './modal.ts';
 
 export const ELASTIC_BLOCH_NORMALIZATION = 'int rho |u|^2 dV = 1 over one cell (SI numbers, kg m^2; 2D per unit thickness), the largest component real and positive; time convention exp(+j omega t), u(x + a) = u(x) exp(-j k.a)';
 
@@ -56,11 +56,12 @@ export interface SolidBands {
 export type BlochSolution = Solution & { detail: { vecs: CVec[][]; residual: number[][]; orthogonality: number; weakestShare: number } };
 
 /** What a periodic body cannot be; the same sentences for readiness and run. */
-export function periodicReasons(o: { study: string; axisym: boolean; periodic: number }): string[] {
+export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown }): string[] {
   const out: string[] = [];
   if (o.periodic && o.axisym) out.push('periodic conditions are not supported in an axisymmetric model');
   if (o.periodic && o.study !== 'eigen' && o.study !== 'bands') out.push(`periodic conditions of a solid are used by eigen and bands studies; a ${o.study} study would ignore them`);
   if (!o.periodic && o.study === 'bands') out.push('a bands study needs a cell with one or more periodic conditions');
+  if (o.periodic && o.study === 'bands') out.push(...pathReasons(o.path, o.periodic));
   return out;
 }
 
@@ -94,6 +95,20 @@ function motionsAt(free: readonly Float64Array[], dim: number, pm: PeriodicNodes
   }
   return clusterVectors(xs, n, red.pat, M, xs.length / 2).map((v) => { const s = 1 / Math.sqrt(cdotc(v, hermitianMul(red.pat, M, v))[0]); return { re: v.re.map((t) => t * s), im: v.im.map((t) => t * s) }; });
 }
+
+/**
+ * A wavevector with the same motions without strain as `k`, at which the others are far from being one: the phase of a
+ * long wave differs so little from 1 that rounding would hide it. Components alike in size keep their ratio.
+ */
+function apart(k: readonly number[]): number[] {
+  const d = k.map((v) => { const t = v - Math.round(v); return Math.abs(t) > 1e-14 ? t : 0; });
+  return d.map((t) => { if (!t) return 0; const big = Math.max(...d.map(Math.abs).filter((v) => v <= 100 * Math.abs(t))); return big < 0.05 ? (t * 0.05) / big : t; });
+}
+
+/** Largest difference (share of the frequency) of two searches up to which a frequency counts as known. */
+const KNOWN = 0.01;
+/** Rounding of the matrix over an eigenvalue from which the two searches can agree on a wrong value (against plate theory: off by up to 0.06 % below it, 1 % and more above, with a difference between them of 0.04 %). */
+const BLIND = 1e12;
 
 export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution> {
   const timer = new StageTimer(), m: Mesh = p.mesh, dim = m.dim, nn = nNodes(m), nc = nCells(m), model = p.model as SolidModel;
@@ -133,20 +148,58 @@ export async function solveElasticBloch(p: BlochProblem): Promise<BlochSolution>
   const follower = new ModeFollower(red.pat, M0, rootX, dim);
   let ortho = 0, applications = 0, factor = '', zeroRes = 0;
   const seen = new Set<string>();
+  /** Modes in the span of `xs` without the motions `still`, eigenvalues from the strain energy, in rising order. */
+  const strained = (xs: readonly CVec[], still: readonly CVec[], ph: CVec, Mk: CVec): Array<{ l: number; x: CVec }> => {
+    const n = red.n, em = (emb.current ??= embedding(red.pat)), Me = embedValues(em, Mk);
+    // a complex vector and j times it, as real vectors of twice the size
+    const pair = (v: CVec): Float64Array[] => { const a = new Float64Array(2 * n), b = new Float64Array(2 * n); a.set(v.re); a.set(v.im, n); b.set(v.im.map((t) => -t)); b.set(v.re, n); return [a, b]; };
+    const energy = (vs: Float64Array[]): Float64Array => {
+      const at = vs.map((v) => { const re = new Float64Array(nn * dim), im = new Float64Array(nn * dim); red.expand(v.subarray(0, n), v.subarray(n), ph, re, im); turnVector(frames, dim, re); turnVector(frames, dim, im); return [re, im] as const; });
+      const a = strainEnergies({ mesh: m, model, mask, D }, at.map((t) => t[0])), b = strainEnergies({ mesh: m, model, mask, D }, at.map((t) => t[1]));
+      return a.map((t, i) => t + b[i]!);
+    };
+    const all = ritz(em.pat, Me, still.flatMap(pair), xs.flatMap(pair), energy), out: Array<{ x: CVec; Mx: CVec }> = [];
+    // every mode comes twice, as v and j v: a vector that is new counts
+    all.vecs.slice(all.vecs.length - 2 * xs.length).forEach((v, i, list) => {
+      if (out.length >= xs.length) return;
+      const x: CVec = { re: v.slice(0, n), im: v.slice(n) };
+      for (const o of out) { const [a, b] = cdotc(o.Mx, x); for (let t = 0; t < n; t++) { x.re[t]! -= a * o.x.re[t]! - b * o.x.im[t]!; x.im[t]! -= a * o.x.im[t]! + b * o.x.re[t]!; } }
+      const Mx = hermitianMul(red.pat, Mk, x), size = cdotc(x, Mx)[0];
+      if (size < 1e-3 && list.length - i > xs.length - out.length) return;
+      const s = 1 / Math.sqrt(size), y: CVec = { re: x.re.map((t) => t * s), im: x.im.map((t) => t * s) };
+      out.push({ x: y, Mx: hermitianMul(red.pat, Mk, y) });
+    });
+    return out.map(({ x }) => ({ ...FRESH, l: energy([pair(x)[0]!])[0]!, x })).sort((a, b) => a.l - b.l);
+  };
   for (let ki = 0; ki < kVec.length; ki++) {
     checkAbort(p.signal);
     p.progress?.('solve', ki / kVec.length, `wavevector ${ki + 1} of ${kVec.length}`);
     timer.start('solve');
     const ph = pm.phases(kVec[ki]!), Kk = red.reduce(pat, K, null, ph), Mk = red.reduce(pat, M, null, ph);
-    const e = hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma, want: nb, kPsd: true, emb, ...(p.signal ? { signal: p.signal } : {}) });
+    const search = (seed?: number) => hermitianEigen({ pat: red.pat, K: Kk, M: Mk, sigma, want: nb, kPsd: true, emb, ...(seed !== undefined ? { seed } : {}), ...(p.signal ? { signal: p.signal } : {}) });
+    let e = search();
     applications += e.applications; factor = e.factor;
     // at 0 Hz: modes whose energy lies in the motions without strain
-    const still = motionsAt(free, dim, pm, red, ph, Mk), Ms = still.map((v) => hermitianMul(red.pat, Mk, v));
-    const zero = e.vecs.map((x) => { let s = 0; for (const y of Ms) { const [a, b] = cdotc(y, x); s += a * a + b * b; } return s > 0.5; });
-    const lam = e.lambda.map((l, i) => (zero[i] ? 0 : l));
+    const still = motionsAt(free, dim, pm, red, pm.phases(pm.kFromReduced(apart(path.k[ki]!))), Mk), Ms = still.map((v) => hermitianMul(red.pat, Mk, v));
+    const isStill = (x: CVec) => { let s = 0; for (const y of Ms) { const [a, b] = cdotc(y, x); s += a * a + b * b; } return s > 0.5; };
+    let zero = e.vecs.map(isStill), lam = e.lambda.map((l, i) => (zero[i] ? 0 : l));
+    // long bending waves: rounding of the matrix is no longer small against the eigenvalue. The frequency then comes from
+    // the strain energy of the shape, for two searches; their difference tells how well it is known
+    const lossy = e.rounded.some((r, i) => !zero[i] && r > LOSSY * Math.abs(e.lambda[i]!));
+    if (lossy) {
+      const one = strained(e.vecs.filter((_, i) => !zero[i]), still, ph, Mk), e2 = search(20261227), zero2 = e2.vecs.map(isStill);
+      const two = strained(e2.vecs.filter((_, i) => !zero2[i]), still, ph, Mk), rounded = Math.max(...e2.rounded.filter((_, i) => !zero2[i]));
+      applications += e2.applications;
+      const all2 = [...e2.vecs.flatMap((x, i) => (zero2[i] ? [{ ...FRESH, l: 0, x }] : [])), ...two].sort((a, b) => a.l - b.l), nz = zero2.filter((z) => z).length;
+      const far = two.map((t, i) => (one[i] ? Math.abs(Math.sqrt(one[i]!.l / t.l) - 1) : 1)), blind = two.map((t) => rounded > BLIND * t.l), place = (ok: (i: number) => boolean) => two.flatMap((_, i) => (ok(i) ? [nz + i + 1] : [])).join(', ');
+      const lost = place((i) => far[i]! > KNOWN || blind[i]!), rough = place((i) => far[i]! > 1e-3 && far[i]! <= KNOWN && !blind[i]!);
+      const where = `at k = (${path.k[ki]!.join(', ')}), in units of the reciprocal vectors,`;
+      if (lost) say(`elastic: ${where} the frequency of mode ${lost} is not resolved: the wave is so long that rounding hides what resists it. The value shown is the best estimate and can be wrong; it is not 0 Hz. Use a larger wavevector: far below the first bending mode the frequency goes with its square`);
+      if (rough) say(`elastic: ${where} rounding limits the frequency of mode ${rough}: two independent searches differ by ${roundUp(100 * Math.max(...far.filter((v, i) => v <= KNOWN && !blind[i])))} %`);
+      e = { ...e2, vecs: all2.map((t) => t.x) }; lam = all2.map((t) => t.l); zero = lam.map((l) => l === 0);
+    }
     timer.stop('solve');
     timer.start('post');
-    say(lossNote('elastic', lam, e.rounded.map((r, i) => (zero[i] ? 0 : r)), matrixError));
     say(eigenCheckNote(e.check));
     if (!near && zero.filter((z) => z).length < Math.min(still.length, nb)) say(`elastic: at wavevector ${ki + 1} fewer modes at 0 Hz were found than the ${still.length} motions without strain of the cell; the lowest frequencies there may be mixtures`);
     if (e.unpaired) say(`elastic: ${e.unpaired} mode(s) at wavevector ${ki + 1} were found without their partner in the solver; one of several modes of equal frequency may be missing`);

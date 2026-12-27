@@ -93,7 +93,7 @@ export function assembleSolid(o: SolidAssemblyInput): void {
 }
 
 /** int eps_i . D eps_j dV of nodal displacements, from their differences within each cell: rounding of a large common shift drops out. */
-function strainEnergies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 'mask' | 'D'>, us: readonly Float64Array[]): Float64Array {
+export function strainEnergies(o: Pick<SolidAssemblyInput, 'mesh' | 'model' | 'mask' | 'D'>, us: readonly Float64Array[]): Float64Array {
   const m = o.mesh, dim = m.dim, k = NPC[m.cells.type], nd = k * dim, nv = voigtSize(o.model), axi = o.model === 'axisym', nc = nCells(m), p = us.length;
   const r = defaultRule(m.cells.type, 2 * cellOrder(m) + (axi ? 1 : 0)), t = shapeTable(m.cells.type, r);
   const X = new Float64Array(nd), G = new Float64Array(nd), B = new Float64Array(nv * nd), eps = new Float64Array(p * nv), sig = new Float64Array(nv), du = new Float64Array(p * nd);

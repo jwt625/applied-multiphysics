@@ -1,14 +1,16 @@
 # Thin plastic beam with a wide block in every period: elastic waves along the beam, band diagram from the zone centre to its edge.
-# The links bend and twist at sharp corners. At phi = 0.5, elements half as long along the links lower the second and the fourth
-# frequency by 2.1 and 2.5 percent and the others of the first ten by at most 1.4 percent.
+# The links bend and twist at sharp inner corners, which need a fine mesh. Compared with much finer meshes of a quarter of the
+# cell (16 layers of elements over the height, 0.02 mm at the corners) the ten frequencies at phi = 0.1, 0.5 and 1 are 0.1 to 2.7
+# percent too high; the finest two of those meshes differ by at most 0.2 percent.
 schema: amp-spec/0
 id: beam-with-blocks-bands
 title: Plastic beam with wide blocks, elastic bands
-description: One period of a thin plastic beam that carries a 10 mm cube every 14 mm. Ten lowest elastic bands along the beam; heavy blocks on thin links open gaps between them.
+description: One period of a thin plastic beam that carries a 10 mm cube every 14 mm. Ten lowest elastic bands along the beam; heavy blocks on thin links open gaps between them. On this small mesh the frequencies are up to 3 percent too high.
 params:
   a: {value: 14, unit: mm, description: period along the beam}
   w_block: {value: 10, unit: mm, description: 'width of the block, along and across the beam'}
   w_beam: {value: 1, unit: mm, description: thickness of the beam}
+  fine: {value: 0.3, unit: mm, description: size of the mesh elements at the inner corners}
   height: {value: 10, unit: mm, description: height of beam and block}
   E: {value: 3.5, unit: GPa, description: "Young's modulus"}
   nu: {value: 0.27, unit: '1', description: Poisson ratio}
@@ -17,10 +19,28 @@ params:
 geometry:
   dim: 3
   features:
-    - {id: block, type: rect, settings: {size: [w_block, w_block], center: [0 mm, 0 mm]}}
-    - {id: beam, type: rect, settings: {size: [a, w_beam], center: [0 mm, 0 mm]}}
-    - {id: shape, type: union, settings: {inputs: [block, beam]}}
-    - {id: body, type: extrude, settings: {layers: [{id: full, thickness: height, nz: 4, sketch: [shape]}]}}
+    # outline seen from above; the short sides e1, e5, e9, e13 at the inner corners only carry the fine mesh there
+    - id: shape
+      type: polygon
+      settings:
+        points:
+          - [-a/2, -w_beam/2]
+          - [-w_block/2 - fine, -w_beam/2]
+          - [-w_block/2, -w_beam/2]
+          - [-w_block/2, -w_block/2]
+          - [w_block/2, -w_block/2]
+          - [w_block/2, -w_beam/2]
+          - [w_block/2 + fine, -w_beam/2]
+          - [a/2, -w_beam/2]
+          - [a/2, w_beam/2]
+          - [w_block/2 + fine, w_beam/2]
+          - [w_block/2, w_beam/2]
+          - [w_block/2, w_block/2]
+          - [-w_block/2, w_block/2]
+          - [-w_block/2, w_beam/2]
+          - [-w_block/2 - fine, w_beam/2]
+          - [-a/2, w_beam/2]
+    - {id: body, type: extrude, settings: {layers: [{id: full, thickness: height, nz: 3, sketch: [shape]}]}}
 materials:
   - {id: plastic, override: {E: E, nu: nu, rho: rho}, select: ['dom:shape']}
 physics:
@@ -29,11 +49,12 @@ physics:
     select: ['dom:shape']
     settings: {model: 3d}
     bcs:
-      - {id: ends, type: periodic, select: ['bnd:beam.left', 'bnd:beam.right'], settings: {k: phi/2}}
+      - {id: ends, type: periodic, select: ['bnd:shape.e15', 'bnd:shape.e7'], settings: {k: phi/2}}
 mesh:
-  size: {hmax: 3.4 mm, grading: 0.9}
+  size: {hmax: 5 mm, grading: 0.9}
   refine:
-    - {select: ['bnd:beam.top', 'bnd:beam.bottom'], h: 0.7*w_beam}
+    - {select: ['bnd:shape.e0', 'bnd:shape.e6', 'bnd:shape.e8', 'bnd:shape.e14'], h: 0.7*w_beam}
+    - {select: ['bnd:shape.e1', 'bnd:shape.e5', 'bnd:shape.e9', 'bnd:shape.e13'], h: fine}
 studies:
   - {id: one, type: eigen, physics: [solid], settings: {nModes: 10}}
   - id: path
@@ -43,7 +64,7 @@ studies:
       kPath:
         - {label: '0', k: [0]}
         - {label: pi/a, k: [0.5]}
-      interpolate: 19
+      interpolate: 9
       nBands: 10
 results:
   datasets:
@@ -91,6 +112,7 @@ provenance:
     params.a: {basis: user, date: '2026-12-27', note: modelling choice}
     params.w_block: {basis: user, date: '2026-12-27', note: modelling choice}
     params.w_beam: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.fine: {basis: user, date: '2026-12-27', note: modelling choice}
     params.height: {basis: user, date: '2026-12-27', note: modelling choice}
     params.E: {basis: user, date: '2026-12-27', note: 'round number of the model for a stiff plastic, not a measured material'}
     params.nu: {basis: user, date: '2026-12-27', note: 'number of the model, not a measured material'}
@@ -99,4 +121,5 @@ provenance:
     mesh.size.hmax: {basis: user, date: '2026-12-27', note: modelling choice}
     mesh.refine.0.h: {basis: user, date: '2026-12-27', note: modelling choice}
 assumptions:
+  - {text: "Frequencies up to 3 percent too high from the mesh, compared with much finer meshes at three wavevectors; a smaller size at the corners and more elements over the height bring them down", paths: [mesh]}
   - {text: "Endless beam of identical periods; no loss, no air", paths: [physics.solid]}

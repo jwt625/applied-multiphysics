@@ -9,7 +9,7 @@
 // pressure / normal-velocity (acoustics), impedance (both).
 
 import { dimOf } from '@amp/spec';
-import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
+import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { NPC, nCells, nNodes, facetsOn, selectEntities } from '../common/mesh.ts';
 import { physicsNode, q, bcsOf, specReadiness, type BcLike } from '../common/ctx.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
@@ -19,6 +19,8 @@ import { Wave2DSolver, csqrtOut, type Coeffs, type Cx, type FacetBc, type FreqRe
 import { buildPml, cellBox, type PmlModel } from './pml.ts';
 import { farField } from './farfield.ts';
 import { media, type Kind, type Media } from './media.ts';
+import { solvedStudy } from '../studies.ts';
+import { pathReasons } from '../common/bloch.ts';
 import { PeriodicMap, type V2 } from './bloch.ts';
 import { solveEmwEigen, EIGEN_BC_TYPES } from './bands.ts';
 import { solveResonances, RESONANCE_BC_TYPES } from './resonance.ts';
@@ -54,10 +56,15 @@ const BC_TYPES: Record<Kind, string[]> = {
 
 const hasPml = (bcs: readonly { type: string }[] | undefined) => !!bcs?.some((b) => b.type === 'pml');
 
-export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind): string[] {
+export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind, study?: StudyNode): string[] {
   const reasons: string[] = [];
   const p = physicsNode(spec, physicsId);
   const st = (spec.studies ?? []).filter((s) => !(s as { physics?: string[] }).physics || (s as { physics?: string[] }).physics!.includes(physicsId));
+  // a path that the cell cannot take: said for the study about to be solved
+  const asked = study && solvedStudy(spec, study), directions = ((p.bcs ?? []) as BcLike[]).filter((b) => b.type === 'periodic').length;
+  const noPair = 'a bands study needs periodic conditions (one or two pairs of opposite cell sides)';
+  if (asked?.type === 'bands' && !directions) reasons.push(noPair);
+  if (asked?.type === 'bands' && directions) reasons.push(...pathReasons((asked.settings as { kPath?: unknown } | undefined)?.kPath, directions));
   if (kind === 'emw' && st.length && st.every((s) => s.type === 'eigen' || s.type === 'bands')) {
     // open structure: complex resonances with an absorbing layer (DevLog-071)
     if (hasPml(p.bcs as BcLike[] | undefined) && st.every((s) => s.type === 'eigen')) {
@@ -68,7 +75,7 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind): stri
     }
     // eigenproblems only (DevLog-050): lossless conditions
     for (const b of (p.bcs ?? []) as BcLike[]) if (!EIGEN_BC_TYPES.includes(b.type)) reasons.push(`BC '${b.id}': type '${b.type}' is not supported by the eigen and band studies (${EIGEN_BC_TYPES.join(', ')})`);
-    if (st.some((s) => s.type === 'bands') && !((p.bcs ?? []) as BcLike[]).some((b) => b.type === 'periodic')) reasons.push('a bands study needs periodic conditions (one or two pairs of opposite cell sides)');
+    if (!study && !directions && st.some((s) => s.type === 'bands')) reasons.push(noPair);
     reasons.push(...specReadiness(spec, physicsId, { props: [] }));
     return reasons;
   }
@@ -460,9 +467,9 @@ function derived(mesh: Mesh, mask: Uint8Array, C: Coeffs, r: FreqResult, kind: K
 export const emw2dModule: PhysicsModule = {
   type: 'emw-2d',
   dims: ['2d'],
-  readiness(spec, physicsId) {
+  readiness(spec, physicsId, study) {
     let reasons: string[] = [];
-    try { reasons = wave2dReadiness(spec as Spec, physicsId, 'emw'); } catch (e) { reasons = [(e as Error).message]; }
+    try { reasons = wave2dReadiness(spec as Spec, physicsId, 'emw', study); } catch (e) { reasons = [(e as Error).message]; }
     return { ready: reasons.length === 0, reasons };
   },
   async run(ctx: RunContext) { return ctx.study.type === 'eigen' && hasPml(physicsNode(ctx.spec, ctx.physicsId).bcs as BcLike[] | undefined) ? solveResonances(ctx) : ctx.study.type === 'eigen' || ctx.study.type === 'bands' ? solveEmwEigen(ctx) : solveWave2D(ctx, 'emw'); },

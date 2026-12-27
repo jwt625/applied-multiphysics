@@ -63,3 +63,14 @@ test('far field: the one of the shown frequency, or the reason why there is none
 	assert.deepEqual(farFieldAt(w, 1), { ff: null, missing: 'no far field at this frequency' });
 	assert.deepEqual(farFieldAt(w, 7), { ff: null, missing: 'no step 7 (the solve has 3)' });
 });
+
+test('band diagram: the wavevector of a line is that of its shape', async () => {
+	const one = parseYaml(readFileSync(new URL('../../../sims/phc-square-rods-bands.yaml', import.meta.url), 'utf8')).data as any;
+	Object.assign(one.studies[0].settings, { interpolate: 1, nBands: 3 });
+	const c = await prepareRun({ spec: one, physicsId: one.studies[0].physics[0], studyId: one.studies[0].id, hFactor: 3, level: 0 } as Parameters<typeof prepareRun>[0]) as any;
+	const s = await runStudy(c, { studyId: one.studies[0].id }) as Solution & { wave2d: { bands: { k: number[][]; fieldSteps: Array<{ step: number; k: number }> } } };
+	const t = modeTable(s)!, b = s.wave2d.bands;
+	for (const [i, key] of ['kx', 'ky'].entries()) { const at = t.columns.findIndex((x) => x.key.endsWith(key)); assert.deepEqual(t.rows.map((r) => r.cells[at]), b.fieldSteps.map((f) => b.k[f.k]![i])); }
+	// the first three shapes belong to the first point of the path, the next ones to the second named point
+	assert.notDeepEqual(b.fieldSteps.map((f) => f.k), b.fieldSteps.map((f) => f.step));
+});

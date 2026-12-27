@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseYaml } from '@amp/spec';
+import { studyReadiness } from '../src/index.ts';
 import { cell2d, folded, lamb, path, rayleigh, run, rytov, speeds, worst, type Iso } from './solid-bloch-common.ts';
 import { solveElasticBloch } from '../src/elastic/bloch.ts';
 import { boxMesh, nCells } from '../src/common/mesh.ts';
@@ -119,4 +120,28 @@ test('shipped model of surface waves: the ten frequencies of a free plate', asyn
   const r = await run(parseYaml(readFileSync(new URL('../../../sims/surface-wave-cell.yaml', import.meta.url), 'utf8')).data as Record<string, unknown>);
   const ref = lamb({ E: 165e9, nu: 0.22, rho: 2330 }, 1e-6, (2 * Math.PI) / 2e-6, 3e10).slice(0, 10), f = ref.map((_, i) => r.scalars[`f_${i}`]!.value);
   assert.ok(worst(f, ref) < 1e-4, `${f} ${ref}`);
+});
+
+test('very long waves: a bending wave is never 0 Hz, and a frequency that rounding hides is named', async () => {
+  const wave = (h: number, k: number) => run(cell2d({ layers: [{ d: 1, m: A }], b: h, h: 0.2, py: false, study: { type: 'eigen', settings: {} }, n: 3, kx: k }));
+  const thin = (h: number, k: number) => 2 * Math.PI * k * k * h * Math.sqrt(A.E / 12 / A.rho / (1 - A.nu ** 2));
+  const said = (r: { notes?: string[] }) => (r.notes ?? []).filter((n) => /not resolved/.test(n)).length;
+  for (const [h, k] of [[0.8, 1e-4], [0.2, 3e-4], [0.8, 1e-5]] as const) { const r = await wave(h, k); assert.ok(Math.abs(r.bands.f[0]![0]! / thin(h, k) - 1) < 1e-5, `${h} ${k}: ${r.bands.f[0]![0]}, plate ${thin(h, k)}`); assert.equal(said(r), 0); }
+  const hidden = await wave(0.8, 1e-8), centre = await wave(0.8, 0);
+  assert.ok(hidden.bands.f[0]![0]! > 0); assert.equal(said(hidden), 1);
+  assert.deepEqual(centre.bands.f[0]!.map((f) => f === 0), [true, true, false]);
+});
+
+test('what cannot be solved is said before the run, in the words of the run', async () => {
+  const spec = (study: { type: string; settings: Record<string, unknown> }, o = {}) => cell2d({ layers: [{ d: 1, m: A }], b: 1, h: 0.5, py: false, study, n: 2, ...o }) as any;
+  const bands = (k: number[]) => ({ type: 'bands', settings: { kPath: [{ label: 'a', k }] } }), open = spec(bands([0.1])); open.physics[0].bcs = [];
+  const axi = spec({ type: 'eigen', settings: {} }); axi.geometry.axisym = true; axi.physics[0].settings.model = 'axisym';
+  const light = (s: any, periodic = true) => { s.physics[0].type = 'emw-2d'; s.physics[0].settings = { polarization: 'TM' }; s.materials[0].override = { eps_r: 1, mu_r: 1 }; if (!periodic) s.physics[0].bcs = []; return s; };
+  const swept = spec({ type: 'stationary', settings: {} }); swept.studies.push({ id: 'sw', type: 'parametric', physics: ['s'], settings: { study: 'st', sweep: [] } });
+  const said = (s: any, id: string, re: RegExp) => assert.ok(studyReadiness(s, id).reasons.some((r) => re.test(r)), `${re}: ${studyReadiness(s, id).reasons}`);
+  said(spec({ type: 'stationary', settings: {} }), 'st', /a stationary study would ignore them/); said(swept, 'sw', /a stationary study would ignore them/);
+  said(open, 'st', /needs a cell with one or more periodic/); said(axi, 'st', /not supported in an axisymmetric model/);
+  for (const s of [spec(bands([0.1, 0.2])), light(spec(bands([0.1, 0.2])))]) { said(s, 'st', /path point 'a': k has 2 components but the cell has 1 periodic direction/); await assert.rejects(run(s), /k has 2 components but the cell has 1 periodic direction/); }
+  said(light(spec(bands([0.1])), false), 'st', /needs periodic conditions/);
+  for (const s of [spec(bands([0.1])), light(spec(bands([0.1]))), spec({ type: 'eigen', settings: {} })]) assert.deepEqual(studyReadiness(s, 'st').reasons, []);
 });
