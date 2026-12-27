@@ -411,7 +411,7 @@ function couplingMaterialContext(spec: Spec, study: StudyNode, scope: ReturnType
     for (const pr of [...(nd?.to ?? []), ...(nd?.from ?? [])]) if (!ctx.props.includes(pr)) ctx.props.push(pr);
     if (c.type === 'electro-optic' && !ctx.optional.includes('r_eo')) ctx.optional.push('r_eo');
     // piezoelectric (lane MT): library tensors where a material has them (absent = isotropic / non-piezo solid, no note)
-    if (c.type === 'piezoelectric') for (const pr of ['C', 'e_piezo', 'rho']) if (!ctx.optional.includes(pr)) ctx.optional.push(pr);
+    if (c.type === 'piezoelectric') for (const pr of ['C', 'e_piezo', 'rho', ...(study.type === 'frequency' ? ['loss_factor', 'tan_delta'] : [])]) if (!ctx.optional.includes(pr)) ctx.optional.push(pr);
     if (c.type === 'thermo-optic' && c.settings?.Tref !== undefined) { const r = resolveQuantity(c.settings.Tref, scope); if (!r.na) ctx.Tref = r.si; }
   }
   const wl = study.type === 'mode' ? (study.settings as { wavelength?: unknown } | undefined)?.wavelength : undefined;

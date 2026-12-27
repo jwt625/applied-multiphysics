@@ -6,12 +6,12 @@
 	import { fmt } from './ticks';
 
 	let {
-		rev, results, nodal, hasDisp, deform, autoScale,
+		rev, results, nodal, hasDisp, dispPhase = null, deform, autoScale,
 		cutaway = $bindable(true), clipOn = $bindable(false), clipAxis = $bindable(0), clipFrac = $bindable(0.5),
 		sliceOn = $bindable(false), sliceAxis = $bindable(2), sliceFrac = $bindable(0.5), isoOn = $bindable(false), isoN = $bindable(5),
 		deformOn = $bindable(true), deformUser = $bindable(null)
 	}: {
-		rev: boolean; results: boolean; nodal: boolean; hasDisp: boolean; deform: number; autoScale: number;
+		rev: boolean; results: boolean; nodal: boolean; hasDisp: boolean; dispPhase?: number | null; deform: number; autoScale: number;
 		cutaway?: boolean; clipOn?: boolean; clipAxis?: 0 | 1 | 2; clipFrac?: number; sliceOn?: boolean; sliceAxis?: 0 | 1 | 2; sliceFrac?: number;
 		isoOn?: boolean; isoN?: number; deformOn?: boolean; deformUser?: number | null;
 	} = $props();
@@ -33,7 +33,7 @@
 	{#if isoOn}<input class="n" type="number" min="1" max="12" bind:value={isoN} data-tip="Number of isosurfaces" />{/if}
 {/if}
 {#if hasDisp}
-	<button class:on={deformOn} data-tip="Deformation p + s u" onclick={() => (deformOn = !deformOn)}>Deform</button>
+	<button class:on={deformOn} data-tip={dispPhase === null ? 'Deformation p + s u' : `Deformation p + s Re(u e^(jφ)) at the phase φ = ${fmt((dispPhase * 180) / Math.PI, 3)} deg${Math.abs(dispPhase) < 1e-9 ? '' : ', unless a part is chosen the one of the largest motion'}`} onclick={() => (deformOn = !deformOn)}>Deform</button>
 	<input class="n" type="number" value={fmt(deform, 3)} data-tip={`deformation scale s; auto = 10 % of the bounding-box diagonal over max |u| = ${fmt(autoScale)}`} onchange={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value); deformUser = Number.isFinite(v) && v >= 0 ? v : null; }} />
 	{#if deformUser !== null}<button data-tip="Back to the automatic scale" onclick={() => (deformUser = null)}>Auto</button>{/if}
 {/if}

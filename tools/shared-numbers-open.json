@@ -444,9 +444,12 @@
    "step | function at line 160 | integers",
    "problemDigest.nModes, problemDigest.shiftHz | solveAcousticStructure | hashed for this run only"
   ],
+  "packages/physics/src/coupled/piezo-driven.ts": [
+   "detail.n, detail.nFree | solvePiezoDriven | integers"
+  ],
   "packages/physics/src/coupled/piezo.ts": [
-   "nComp, n | solvePiezo | options of a call",
-   "n, nFree | solvePiezo | integers",
+   "nComp, n | assemblePiezo | options of a call",
+   "n | assemblePiezo | integers",
    "sigma, nWant | solvePiezo | options of a call",
    "dof, nnz, iterations | solvePiezo | integers",
    "residual | solvePiezo | copied at once into the record around it",

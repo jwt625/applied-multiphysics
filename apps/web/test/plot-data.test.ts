@@ -156,6 +156,22 @@ test('plot1dData: point graph = one series per point over the solution steps', a
 	assert.equal(out.xLabel, 'parametric (mm)');
 });
 
+test('plot1dData: every form of steps gives its curves: one per step, named by its value; none stated draws the last step as before', async () => {
+	const steps = { kind: 'freq', values: [1e9, 2e9, 2.155e9, 3e9], unit: 'Hz' }, sol = { steps, fields: [0, 1, 2, 3].map((step) => ({ name: 'u', step })) };
+	const { rc, calls } = stub({ datasetValues: (_ds, _e, o) => { const k = o.step === undefined || o.step === 'last' ? 3 : o.step as number; return dv({ values: Float64Array.from([k, k]), s: Float64Array.from([0, 1]), stepValue: steps.values[k]! }); } });
+	const draw = async (sel: unknown, type = 'linegraph', spec: unknown = {}) => { const o = await plot1dData(rc, spec, { id: 'g', type: 'plot1d', data: 'd', ...(sel === undefined ? {} : { steps: sel }), items: [{ id: 'a', type, expr: 'solid.u', label: 'u' }] } as unknown as PlotGroup, { ...run(), solution: sol as never }); assert.deepEqual(o.errors, []); return o.series; };
+	const line = async (sel: unknown, spec?: unknown) => (await draw(sel, 'linegraph', spec)).map((x) => [x.name, x.y[0]]);
+	assert.deepEqual(await line(undefined), [['u', 3]]); assert.equal((calls.at(-1) as unknown[])[3] && ((calls.at(-1) as unknown[])[3] as { step?: unknown }).step, undefined);
+	assert.deepEqual([await line('first'), await line('last'), await line(1), await line([2]), await line({ values: [2.1], unit: 'GHz' })], [[['u', 0]], [['u', 3]], [['u', 1]], [['u', 2]], [['u', 2]]]);
+	assert.deepEqual(await line([0, 2]), [['u, 1 GHz', 0], ['u, 2.155 GHz', 2]]);
+	assert.deepEqual(await line({ values: [1, 3], unit: 'GHz' }), [['u, 1 GHz', 0], ['u, 3 GHz', 3]]);
+	assert.equal((await line('all')).length, 4); assert.ok((await draw('all')).every((x) => !x.dash));
+	// the dataset's own steps, when neither the item nor the group states any
+	assert.deepEqual(await line(undefined, { results: { datasets: [{ id: 'd', type: 'cutline', data: 's' }, { id: 's', type: 'solution', data: 'st', steps: [1] }] } }), [['u', 1]]);
+	const pts = async (sel: unknown) => arr((await draw(sel, 'pointgraph'))[0]!.x);
+	assert.deepEqual([await pts(undefined), await pts([0, 2])], [steps.values, [1e9, 2.155e9]]);
+});
+
 const table = (cells: Array<number | null>, meta: Array<Record<string, unknown> | null>, unit = 'K'): ResultTable => ({
 	id: 't', group: 'g', label: '', orient: 'rows', errors: [], hash: '', runs: [], ms: 0, cached: false,
 	columns: [{ key: 'v', name: 'v', unit, kind: 'item', tip: '' }],

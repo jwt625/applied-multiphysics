@@ -12,14 +12,14 @@ import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parseYaml, resolveParams, resultsOf, singleStep } from '@amp/spec';
+import { parseYaml, resolveParams, resultsOf } from '@amp/spec';
 import { prepareRun, runStudy } from '@amp/physics';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
-import { adhocSpec, evalDataset, evalNodal, evalTable, NOT_SELECTED, type AdapterRun } from '../src/lib/results/adapter.ts';
+import { adhocSpec, evalDataset, evalNodal, evalTable, NOT_SELECTED, plotSteps, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { baseField, enabledItems, overlay2d, plot1dData } from '../src/lib/results/plot-data.ts';
 import { runStudies, type ResultsClient, type ResultsRun } from '../src/lib/results/api.ts';
 import { datasetStudy, notSolvedText, plotUnsolved, unsolvedStudy } from '../src/lib/state/study-results.ts';
-import { pickStep, stepsIn } from '../src/lib/gfx/step-pick.ts';
+import { pickStep, plotStep, stepsIn } from '../src/lib/gfx/step-pick.ts';
 import { modeTable } from '../src/lib/state/modes.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SIMS = join(ROOT, 'sims');
@@ -107,6 +107,21 @@ export async function checkOthers(spec: any, study: string, sol: Solution, mesh:
 	return { faults, other };
 }
 
+/** Line graphs that name their steps: one curve for each, with the values of that step (eigenmodes: up to their scale). */
+export function lineFaults(spec: any, g: any, d: { series: ReadonlyArray<{ y: ArrayLike<number>; tip?: string }>; errors: ReadonlyArray<{ id: string }> }, run: AdapterRun): Array<{ item: string; step: number; message: string }> {
+	const out: Array<{ item: string; step: number; message: string }> = [], shape = (y: ArrayLike<number>) => { const a = Array.from(y).filter(Number.isFinite), m = a.reduce((x, v) => Math.max(x, Math.abs(v)), 0) || 1; return a.map((v) => v / m); };
+	for (const it of g.items as any[]) if (it.type === 'linegraph' && !d.errors.some((e) => e.id === it.id)) {
+		const want = plotSteps(it.steps ?? g.steps, run.solution), got = d.series.filter((s) => s.tip?.startsWith(`${it.id}: `));
+		if (!want) continue;
+		if (got.length !== want.length) { out.push({ item: it.id, step: -1, message: `${want.length} steps named, ${got.length} curves drawn` }); continue; }
+		want.forEach((step, k) => {
+			const v = evalDataset(spec, it.data ?? g.data, it.expr, run, { step, ...(it.unit ? { unit: it.unit } : {}) }).values, a = v ? shape(v) : [], b = shape(got[k]!.y);
+			if (a.length !== b.length || a.some((x, i) => Math.abs(x - b[i]!) > 1e-9)) out.push({ item: it.id, step: k, message: `the curve is not that of step ${step}` });
+		});
+	}
+	return out;
+}
+
 /** Every plot group and table of one solved study, at every step. */
 export async function checkPlots(spec: any, study: string, sol: Solution, mesh: Mesh, rules: ViewRules = VIEW): Promise<{ faults: PlotFault[]; plots: number; tables: number; fewer: string[]; other: number }> {
 	const run: AdapterRun = { key: study, solution: sol, mesh, params: resolveParams(spec.params).scope as AdapterRun['params'], studies: [study], label: '' }, rc = localClient(), r = resultsOf(spec), faults: PlotFault[] = [];
@@ -118,18 +133,23 @@ export async function checkPlots(spec: any, study: string, sol: Solution, mesh: 
 		if (!items.length) continue;
 		plots++;
 		const only = { ...g, items } as typeof g, fault = (item: string, step: number, message: string): void => { if (!faults.some((f) => f.plot === g.id && f.item === item && f.message === message)) faults.push({ study, plot: g.id, item, step, message }); };
-		if (g.type === 'plot1d') { for (const e of (await plot1dData(rc, spec, only, run as unknown as ResultsRun)).errors) fault(e.id, -1, e.message); continue; }
+		if (g.type === 'plot1d') {
+			const d = await plot1dData(rc, spec, only, run as unknown as ResultsRun);
+			for (const e of d.errors) fault(e.id, -1, e.message);
+			for (const m of lineFaults(spec, only, d, run)) fault(m.item, m.step, m.message);
+			continue;
+		}
 		for (let step = 0; step < n; step++) {
 			for (const it of items.filter((i) => ['surface', 'contour', 'volume'].includes(i.type))) {
 				if (typeof it.expr !== 'string' || (it.steps ?? g.steps) !== undefined && step) continue;
 				// a plain field is drawn by the view itself (checkFields); here: the plot's own step is one the field has
 				const st = it.steps ?? g.steps, ref = rules.base(spec, g, it.expr, sol, study, physics, !!mesh.axisym).ref, plain = ref ? sol.fields.filter((f) => f.name === ref.name && (ref.physics === undefined || f.physics === ref.physics)) : sol.fields.filter((f) => it.expr === `${f.physics ?? physics.find((p) => (it.expr as string).startsWith(`${p}.`))}.${f.name}`);
 				if (plain.length) {
-					const own = singleStep(st as Parameters<typeof singleStep>[0]);
+					const own = plotStep(st, sol).step;
 					if (own !== undefined) { const { field, missing } = rules.pick(plain, own, it.expr); if (!field) fault(it.id, step, missing || 'nothing is drawn'); else if (field.step !== undefined && field.step !== (own === 'last' ? stepsIn(plain).at(-1) : own)) fault(it.id, step, `shows step ${field.step} instead of ${own}`); }
 					continue;
 				}
-				const v = evalNodal(spec, it.expr, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...(typeof st === 'number' || st === 'last' || st === 'first' ? { step: st } : sol.steps ? { step } : {}) });
+				const v = evalNodal(spec, it.expr, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...(sol.steps ? { step: plotStep(st, sol).step ?? step } : {}) });
 				if (v.error) fault(it.id, step, v.error);
 			}
 			if (mesh.dim === 2) for (const e of (await overlay2d(rc, spec, { ...only, items: items.filter((i) => ['maxmin', 'point', 'line', 'arrow'].includes(i.type)) }, run as unknown as ResultsRun, () => '#000', { unit: 'm', f: 1 }, { ...(sol.steps ? { step } : {}), eigen: sol.steps?.kind === 'eigen' })).errors) fault(e.id, step, e.message);
