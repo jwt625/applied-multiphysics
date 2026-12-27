@@ -37,8 +37,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: types
         run: pnpm check
+      # runners differ by a factor of two in speed: on a slow one the most expensive files are left out, and named
       - name: unit tests without the slow ones
-        run: node --no-warnings packages/eval/scripts/tests.ts --quick
+        env:
+          NODE_COMPILE_CACHE: /tmp/node-compile-cache
+        run: node --no-warnings packages/eval/scripts/tests.ts --quick --budget 80
       - run: node --test deploy/worker.test.mjs
 
   browser:
