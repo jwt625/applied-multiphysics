@@ -21,13 +21,22 @@ export interface ViewHost {
 	tools(): boolean;
 	/** displacement of the 3D drawing and its scale */
 	disp(): FieldData | null;
+	/** its imaginary part, for a complex solution that moves or whose copies differ by a phase */
+	dispIm(): FieldData | null;
 	deform(): number;
 	clip(): { n: [number, number, number]; d: number } | null;
-	/** the overlays apply (no copies of the cell, no revolved body) */
+	/** the overlays apply (no revolved body) */
 	plain(): boolean;
+	/** the picture stands still: the cursor can pick */
+	still(): boolean;
+	/** copies of the cell: place in the viewer frame, and displacement = a Re u - b Im u; null: the cell alone */
+	copies(): readonly Copy3[] | null;
 	/** entities highlighted from the model tree */
 	tree(): readonly string[];
 }
+
+export interface Copy3 { off: readonly [number, number, number]; a: number; b: number }
+const ALONE: Copy3 = { off: [0, 0, 0], a: 1, b: 0 };
 
 export class ViewState {
 	private h: ViewHost;
@@ -68,7 +77,7 @@ export class ViewState {
 	readonly shown = $derived.by((): Shown | null => (this.ents ? resolve(this.ents, this.view) : null));
 	readonly levels = $derived.by((): Level[] => (this.ents?.dim === 2 ? ['dom', 'bnd', 'pnt'] : ['dom', 'bnd', 'edg', 'pnt']));
 	/** the level clicks act on now */
-	readonly active = $derived.by((): Level | null => (this.h.tools() && this.h.plain() && this.level !== 'off' && this.levels.includes(this.level) ? this.level : null));
+	readonly active = $derived.by((): Level | null => (this.h.tools() && this.h.plain() && this.h.still() && this.level !== 'off' && this.levels.includes(this.level) ? this.level : null));
 	private readonly marked = $derived.by((): string[] => [...(this.view?.highlight ?? []), ...(this.h.s.mesh?.dim === 3 ? this.h.tree().filter((x) => x.startsWith('bnd:')) : [])]);
 
 	/** what the worker needs to draw this view; null: everything, as without a view; undefined: entities not read yet */
@@ -107,25 +116,28 @@ export class ViewState {
 	});
 	/** edges of bodies that move: a body around a solid has its displacement at the shared nodes only, and stays */
 	private readonly moving = $derived.by((): Uint8Array | null => {
-		const m = this.h.s.mesh, U = this.h.disp()?.data, E = this.ents;
+		const m = this.h.s.mesh, U = this.h.disp()?.data, W = this.h.dispIm()?.data, E = this.ents;
 		if (!m || m.dim !== 3 || !U || !E) return null;
 		const D = m.cells.domain, C = m.cells.conn, npe = C.length / D.length, all = new Uint32Array(E.dom.length), on = new Uint32Array(E.dom.length);
-		for (let e = 0; e < D.length; e++) { let k = 0; while (k < npe) { const i = 3 * C[npe * e + k]!; if (!(U[i] || U[i + 1] || U[i + 2])) break; k++; } all[D[e]!]!++; if (k === npe) on[D[e]!]!++; }
+		for (let e = 0; e < D.length; e++) { let k = 0; while (k < npe) { const i = 3 * C[npe * e + k]!; if (!(U[i] || U[i + 1] || U[i + 2] || W?.[i] || W?.[i + 1] || W?.[i + 2])) break; k++; } all[D[e]!]!++; if (k === npe) on[D[e]!]!++; }
 		return Uint8Array.from(E.edg, (g) => (g.faces.some((f) => E.bodiesOf[f]!.some((d) => 2 * on[d]! > all[d]!)) ? 1 : 0));
 	});
 	private at(nodes: ArrayLike<number>): Shape {
-		const N = this.h.s.mesh!.nodes, U = this.h.disp()?.data, pos = new Float32Array(3 * nodes.length), disp = U ? new Float32Array(pos.length) : null;
-		for (let i = 0; i < nodes.length; i++) for (let k = 0; k < 3; k++) { pos[3 * i + k] = N[3 * nodes[i]! + k]! - this.c0[k]!; if (disp) disp[3 * i + k] = U![3 * nodes[i]! + k]!; }
-		return { pos, disp };
+		const N = this.h.s.mesh!.nodes, pos = new Float32Array(3 * nodes.length);
+		for (let i = 0; i < nodes.length; i++) for (let k = 0; k < 3; k++) pos[3 * i + k] = N[3 * nodes[i]! + k]! - this.c0[k]!;
+		return { pos, ...this.moves(nodes) };
 	}
-	private solid(r: Soup | null | undefined): Shape | null {
-		const U = this.h.disp()?.data;
-		if (!r) return null;
-		if (!U) return { pos: r.pos };
-		const disp = new Float32Array(r.pos.length);
-		for (let i = 0; i < r.node.length; i++) for (let k = 0; k < 3; k++) disp[3 * i + k] = U[3 * r.node[i]! + k]!;
-		return { pos: r.pos, disp };
+	private moves(nodes: ArrayLike<number>): { disp: Float32Array | null; dispIm: Float32Array | null } {
+		const of = (f: FieldData | null) => { if (!f) return null; const o = new Float32Array(3 * nodes.length); for (let i = 0; i < nodes.length; i++) for (let k = 0; k < 3; k++) o[3 * i + k] = f.data[3 * nodes[i]! + k]!; return o; };
+		return { disp: of(this.h.disp()), dispIm: of(this.h.dispIm()) };
 	}
+	/** nodes as they are drawn in a copy of the cell (viewer frame) */
+	private placed(nodes: ArrayLike<number>, c: Copy3): Float32Array {
+		const S = this.at(nodes), s = this.h.deform();
+		for (let i = 0; i < S.pos.length; i++) S.pos[i] = S.pos[i]! + c.off[i % 3]! + s * (c.a * (S.disp?.[i] ?? 0) - c.b * (S.dispIm?.[i] ?? 0));
+		return S.pos;
+	}
+	private solid(r: Soup | null | undefined): Shape | null { return r ? { pos: r.pos, ...this.moves(r.node) } : null; }
 	private pieces(keep: (edge: number) => boolean): Shape | null {
 		const L = this.lines;
 		if (!L) return null;
@@ -140,7 +152,7 @@ export class ViewState {
 		const mv = this.moving, a = this.pieces((e) => !off.has(e) && (!mv || mv[e] === 1)), b = mv && this.pieces((e) => !off.has(e) && !mv[e]);
 		if (!a || !b) return a ?? (b && { pos: b.pos });
 		const join = (p: Float32Array, q: Float32Array) => { const o = new Float32Array(p.length + q.length); o.set(p); o.set(q, p.length); return o; };
-		return { pos: join(a.pos, b.pos), disp: join(a.disp!, new Float32Array(b.pos.length)) };
+		return { pos: join(a.pos, b.pos), disp: join(a.disp!, new Float32Array(b.pos.length)), dispIm: a.dispIm ? join(a.dispIm, new Float32Array(b.pos.length)) : null };
 	});
 	private readonly still = $derived.by(() => { const o = this.view?.undeformed && this.h.disp() && this.h.deform() ? this.pieces(() => true) : null; return o && { pos: o.pos }; });
 	private readonly markLines = $derived.by(() => this.edgesOf(this.marked));
@@ -161,7 +173,11 @@ export class ViewState {
 		const node = (ids: readonly string[], color: string) => find(E, ids).pnt.map((i) => ({ node: E.pnt[i]!.node, color, tip: E.pnt[i]!.label }));
 		return [...node(this.marked, this.view?.highlightColor ?? MARK), ...(this.active === 'pnt' ? E.pnt.flatMap((p, i) => (this.shown!.pnt[i] ? [{ node: p.node, color: '#c9ccd1', tip: p.label }] : [])) : []), ...node(this.selected, SELECT), ...(this.hover ? node([this.hover], HOVER) : [])];
 	});
-	readonly dots3 = $derived.by(() => { if (!this.h.plain() || this.h.s.mesh?.dim !== 3) return []; const D = this.dots, P = this.at(D.map((d) => d.node)), s = this.h.deform(); return D.map((d, i) => ({ p: [0, 1, 2].map((k) => P.pos[3 * i + k]! + (P.disp ? s * P.disp[3 * i + k]! : 0)) as [number, number, number], color: d.color, tip: d.tip })); });
+	readonly dots3 = $derived.by(() => {
+		if (!this.h.plain() || !this.h.still() || this.h.s.mesh?.dim !== 3) return [];
+		const D = this.dots, n = D.map((d) => d.node);
+		return !n.length ? [] : (this.h.copies() ?? [ALONE]).flatMap((c) => { const P = this.placed(n, c); return D.map((d, i) => ({ p: [P[3 * i]!, P[3 * i + 1]!, P[3 * i + 2]!] as [number, number, number], color: d.color, tip: d.tip })); });
+	});
 
 	/** element edges without those of hidden geometric edges */
 	without(pairs: Int32Array): Int32Array {
@@ -198,30 +214,42 @@ export class ViewState {
 	private last: { ids: string[]; id: string; x: number; y: number; level: Level } | null = null;
 	private busy = false;
 	private next: Pointer3D | null = null;
-	private sent: FieldData | null | undefined = undefined;
+	private sent: { u: FieldData | null; a: number; b: number } | null = null;
 	pointer = (e: Pointer3D): void => {
 		if (e.kind === 'out') { this.next = null; this.hover = null; return; }
 		if (this.busy) { if (e.kind === 'click' || this.next?.kind !== 'click') this.next = e; return; }
 		this.busy = true;
 		void this.point(e).catch(() => {}).finally(() => { this.busy = false; const n = this.next; this.next = null; if (n) this.pointer(n); });
 	};
+	/** half size of the drawn cell with its displacement */
+	private readonly reach = $derived.by(() => { const m = this.h.s.mesh!, h = [0, 0, 0], U = this.h.disp()?.data, W = this.h.dispIm()?.data; let u = 0; for (let i = 0; i < m.nodes.length; i++) { h[i % 3] = Math.max(h[i % 3]!, Math.abs(m.nodes[i]! - this.c0[i % 3]!)); if (U) u = Math.max(u, Math.hypot(U[i]!, W?.[i] ?? 0)); } return { h, u }; });
+	/** copies the ray may meet, nearest first */
+	private along(e: Pointer3D): Copy3[] {
+		const C = this.h.copies();
+		if (!C || C.length < 2) return [C?.[0] ?? ALONE];
+		const { h, u } = this.reach, pad = this.h.deform() * u;
+		return C.map((c) => { let lo = -Infinity, hi = Infinity; for (let k = 0; k < 3; k++) { const o = e.o[k]! - c.off[k]!, w = h[k]! + pad, a = (-w - o) / e.d[k]!, b = (w - o) / e.d[k]!; if (e.d[k] === 0) { if (Math.abs(o) > w) hi = -Infinity; continue; } lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); } return { c, lo, hi }; }).filter((x) => x.hi >= x.lo).sort((x, y) => x.lo - y.lo).slice(0, 8).map((x) => x.c);
+	}
 	private async point(e: Pointer3D) {
-		const l = this.active, E = this.ents, U = this.h.disp();
+		const l = this.active, E = this.ents, U = this.h.disp(), W = this.h.dispIm()?.data, clip = this.h.clip();
 		if (!l || !E || !this.shown) return;
-		const news = U !== this.sent;
-		this.sent = U;
-		const r = await this.h.s.post.call<'pick'>({ type: 'pick', o: e.o, d: e.d, scale: this.h.deform(), clip: this.h.clip(), ...(news ? { disp: U ? Float64Array.from(U.data) : null } : {}) });
-		const cands = l === 'dom' || l === 'bnd' ? along(E, r.hits, l) : this.onScreen(e, l, r.hits.find((h) => h.drawn)?.t ?? Infinity);
+		let cands: string[] = [];
+		for (const c of this.along(e)) {
+			const news = !this.sent || U !== this.sent.u || c.a !== this.sent.a || c.b !== this.sent.b;
+			this.sent = { u: U, a: c.a, b: c.b };
+			const r = await this.h.s.post.call<'pick'>({ type: 'pick', o: [e.o[0] - c.off[0], e.o[1] - c.off[1], e.o[2] - c.off[2]], d: e.d, scale: this.h.deform(), clip: clip && { n: clip.n, d: clip.d - clip.n.reduce((s, x, k) => s + x * c.off[k]!, 0) }, ...(news ? { disp: U ? Float64Array.from(U.data, (x, i) => c.a * x - c.b * (W?.[i] ?? 0)) : null } : {}) });
+			cands = l === 'dom' || l === 'bnd' ? along(E, r.hits, l) : this.onScreen(e, l, r.hits.find((h) => h.drawn)?.t ?? Infinity, c);
+			if (cands.length) break;
+		}
 		if (e.kind === 'move') { this.hover = cands[0] ?? null; return; }
 		this.click(cands, e, l);
 	}
-	private onScreen(e: Pointer3D, l: 'edg' | 'pnt', front: number): string[] {
-		const E = this.ents!, L = this.lines, s = this.shown!, G = this.h.deform(), tol = e.touch ? 16 : 7;
-		const put = (S: Shape) => { if (S.disp) for (let i = 0; i < S.pos.length; i++) S.pos[i] = S.pos[i]! + G * S.disp[i]!; return e.project(S.pos); };
+	private onScreen(e: Pointer3D, l: 'edg' | 'pnt', front: number, c: Copy3): string[] {
+		const E = this.ents!, L = this.lines, s = this.shown!, tol = e.touch ? 16 : 7;
 		// a line on the surface itself is in front of it
 		const f = front * (1 + 1e-3) + 1e-9;
-		if (l === 'pnt') { const P = put(this.at(E.pnt.flatMap((p) => [p.node, p.node]))); return nearLines(P, E.pnt.map((_, i) => i), e.x, e.y, tol + 3, f).filter((i) => s.pnt[i]).map((i) => E.pnt[i]!.id); }
-		return L ? nearLines(put(this.at(L.seg)), L.of, e.x, e.y, tol, f).filter((i) => s.edg[i]).map((i) => E.edg[i]!.id) : [];
+		if (l === 'pnt') { const P = e.project(this.placed(E.pnt.flatMap((p) => [p.node, p.node]), c)); return nearLines(P, E.pnt.map((_, i) => i), e.x, e.y, tol + 3, f).filter((i) => s.pnt[i]).map((i) => E.pnt[i]!.id); }
+		return L ? nearLines(e.project(this.placed(L.seg, c)), L.of, e.x, e.y, tol, f).filter((i) => s.edg[i]).map((i) => E.edg[i]!.id) : [];
 	}
 	/** a click: the first candidate; again at the same place: the next one behind; with Shift added or taken away */
 	click(ids: string[], e: { x: number; y: number; shift: boolean }, l: Level) {
@@ -237,7 +265,9 @@ export class ViewState {
 	box = (e: { rect: [number, number, number, number]; shift: boolean; project: (P: Float32Array) => Float32Array }): void => {
 		const E = this.ents, L = this.lines, l = this.active, s = this.shown;
 		if (!E || !L || !l || !s) return;
-		const ids = inBox(E, e.project(this.at(L.seg).pos), L.of, e.project(this.at(E.pnt.map((p) => p.node)).pos), e.rect, l).filter((i) => s[l][i]).map((i) => E[l][i]!.id);
+		// inside the box in any copy of the cell
+		const got = new Set((this.h.copies() ?? [ALONE]).slice(0, 100).flatMap((c) => inBox(E, e.project(this.placed(L.seg, c)), L.of, e.project(this.placed(E.pnt.map((p) => p.node), c)), e.rect, l)));
+		const ids = [...got].filter((i) => s[l][i]).map((i) => E[l][i]!.id);
 		this.select(e.shift ? [...new Set([...this.selected, ...ids])] : ids);
 		this.boxing = false;
 	};

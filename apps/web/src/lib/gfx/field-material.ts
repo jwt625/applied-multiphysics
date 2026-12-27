@@ -99,7 +99,7 @@ export const WAVE_MODES = ['signed', 'abs', 'arg', 'norm', 'mises'] as const;
 function wavePosition(U: Record<keyof FieldUniforms, N>, w: WaveUniforms): N {
 	const f = attribute('ifac', 'vec2'), c = w.csd as unknown as ReturnType<typeof vec2>, r = attribute('disp', 'vec3'), i = attribute('dispi', 'vec3');
 	const a = c.x.mul(f.x).sub(c.y.mul(f.y)), b = c.x.mul(f.y).add(c.y.mul(f.x));
-	return positionLocal.add(attribute('ioff', 'vec3')).add(r.mul(a).sub(i.mul(b)).mul(U.dscale)) as unknown as N;
+	return positionLocal.add(attribute('ioff', 'vec3')).add(r.mul(a).sub(i.mul(b)).mul(U.dscale).mul(U.amp)) as unknown as N;
 }
 
 /**
@@ -154,7 +154,7 @@ export function lutTexture(bytes: Uint8Array, nearest = false): THREE.DataTextur
 }
 
 /** One colour over a surface (faint bodies, highlighted entities): same clip and deformation as the field. `through`: also behind other surfaces. */
-export function flatMaterial(u: FieldUniforms, color: { value: THREE.Color }, opts: { opacity: number; shade?: boolean; through?: boolean }): MeshBasicNodeMaterial {
+export function flatMaterial(u: FieldUniforms, color: { value: THREE.Color }, opts: { opacity: number; shade?: boolean; through?: boolean; wave: WaveUniforms }): MeshBasicNodeMaterial {
 	const U = u as unknown as Record<keyof FieldUniforms, N>, solid = opts.opacity >= 1;
 	const m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: !solid, depthWrite: solid, depthTest: !opts.through, polygonOffset: true, polygonOffsetFactor: solid ? -1 : -0.5, polygonOffsetUnits: -1 });
 	const c = color as unknown as N;
@@ -163,7 +163,7 @@ export function flatMaterial(u: FieldUniforms, color: { value: THREE.Color }, op
 		return opts.shade ? lit(c, false) : c;
 	})();
 	m.opacityNode = float(opts.opacity);
-	m.positionNode = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
+	m.positionNode = wavePosition(U, opts.wave) as never;
 	return m;
 }
 export const colorUniform = (hex: string): { value: THREE.Color } => uniform(new THREE.Color(hex)) as unknown as { value: THREE.Color };

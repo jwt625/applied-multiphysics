@@ -3,9 +3,9 @@
 // arrows and the length grid. Each layer keeps its mesh and gets new geometry (a new render object rebuilds its
 // program); a layer that was never used costs nothing.
 import * as THREE from 'three';
-import { colorUniform, flatMaterial, lineMaterial, type FieldUniforms } from './field-material';
+import { colorUniform, flatMaterial, lineMaterial, waveUniforms, type FieldUniforms } from './field-material';
 
-export interface Shape { /** vertices, m in the viewer frame */ pos: Float32Array; disp?: Float32Array | null }
+export interface Shape { /** vertices, m in the viewer frame */ pos: Float32Array; disp?: Float32Array | null; /** imaginary part of the displacement of a moving shape */ dispIm?: Float32Array | null; /** drawn for all copies of the cell already */ once?: boolean }
 /** surfaces and lines of a view; an absent layer is not drawn */
 export interface Layers3D {
 	faint?: Shape | null;
@@ -34,17 +34,22 @@ export class ViewLayers {
 	/** the undeformed body and the grid stand still and are never cut */
 	private still: FieldUniforms;
 	private markColor = colorUniform(MARK);
+	/** the instant of a moving shape; arrows are made for one instant */
+	private w = waveUniforms();
+	private one = waveUniforms();
+	/** dx, dy, dz, re, im per copy of the cell, as in repeat3d.ts */
+	private inst: Float32Array | null = null;
 	constructor(group: THREE.Group, u: FieldUniforms, still: FieldUniforms) { this.group = group; this.u = u; this.still = still; }
 
 	private make(k: Key): THREE.Mesh | THREE.LineSegments {
-		const u = this.u, hex = (c: string) => new THREE.Color(c).getHex(), line = (c: string, o: number, w = u) => new THREE.LineSegments(new THREE.BufferGeometry(), lineMaterial(w, hex(c), o));
-		const face = (c: { value: THREE.Color }, opts: Parameters<typeof flatMaterial>[2]) => new THREE.Mesh(new THREE.BufferGeometry(), flatMaterial(u, c, opts));
+		const u = this.u, hex = (c: string) => new THREE.Color(c).getHex(), line = (c: string, o: number, w = u) => new THREE.LineSegments(new THREE.BufferGeometry(), lineMaterial(w, hex(c), o, { wave: this.w }));
+		const face = (c: { value: THREE.Color }, opts: Omit<Parameters<typeof flatMaterial>[2], 'wave'>, w = this.w) => new THREE.Mesh(new THREE.BufferGeometry(), flatMaterial(u, c, { ...opts, wave: w }));
 		switch (k) {
 			case 'faint': return face(colorUniform('#8a8f98'), { opacity: 0.14 });
 			case 'mark': return face(this.markColor, { opacity: 1, shade: true });
 			case 'select': return face(colorUniform(SELECT), { opacity: 0.45, through: true });
 			case 'hover': return face(colorUniform(HOVER), { opacity: 0.28 });
-			case 'arrows': return face(colorUniform('#f2f1ec'), { opacity: 1, shade: true });
+			case 'arrows': return face(colorUniform('#f2f1ec'), { opacity: 1, shade: true }, this.one);
 			case 'outline': return line('#c9ccd1', 0.55);
 			case 'rest': return line('#c9ccd1', 0.5, this.still);
 			case 'grid': return line('#8a8f98', 0.28, this.still);
@@ -72,12 +77,29 @@ export class ViewLayers {
 			o.userData.shape = s;
 			o.visible = !!s?.pos.length;
 			if (!s) continue;
-			const g = new THREE.BufferGeometry();
-			g.setAttribute('position', new THREE.BufferAttribute(s.pos, 3));
-			g.setAttribute('disp', new THREE.BufferAttribute(s.disp ?? new Float32Array(s.pos.length), 3));
-			o.geometry.dispose();
-			o.geometry = g;
+			this.fill(o, k, s);
 		}
 	}
+	private fill(o: THREE.Mesh | THREE.LineSegments, k: Key, s: Shape) {
+		const g = new THREE.InstancedBufferGeometry(), I = this.inst && k !== 'grid' && !s.once ? this.inst : Float32Array.of(0, 0, 0, 1, 0), n = I.length / 5, off = new Float32Array(3 * n), fac = new Float32Array(2 * n);
+		for (let i = 0; i < n; i++) { off.set(I.subarray(5 * i, 5 * i + 3), 3 * i); fac.set(I.subarray(5 * i + 3, 5 * i + 5), 2 * i); }
+		g.setAttribute('position', new THREE.BufferAttribute(s.pos, 3));
+		g.setAttribute('disp', new THREE.BufferAttribute(s.disp ?? new Float32Array(s.pos.length), 3));
+		g.setAttribute('dispi', new THREE.BufferAttribute(s.dispIm ?? new Float32Array(s.pos.length), 3));
+		g.setAttribute('ioff', new THREE.InstancedBufferAttribute(off, 3));
+		g.setAttribute('ifac', new THREE.InstancedBufferAttribute(fac, 2));
+		g.instanceCount = n;
+		o.geometry.dispose();
+		o.geometry = g;
+	}
+	/** every shape once per copy of the cell; factors count for a complex displacement only */
+	copies(inst: Float32Array | null, wave: boolean) {
+		const I = inst && !wave ? inst.map((x, i) => (i % 5 === 3 ? 1 : i % 5 === 4 ? 0 : x)) : inst;
+		if (!wave) this.w.csd.value.set(1, 0);
+		if (I?.join() === this.inst?.join()) return;
+		this.inst = I;
+		for (const [k, o] of this.objs) if (o.userData.shape?.pos.length) this.fill(o, k, o.userData.shape as Shape);
+	}
+	instant(csd: readonly [number, number]) { this.w.csd.value.set(csd[0], csd[1]); }
 	dispose() { for (const o of this.objs.values()) { this.group.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); } this.objs.clear(); }
 }

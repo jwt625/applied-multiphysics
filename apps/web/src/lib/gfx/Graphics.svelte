@@ -222,8 +222,8 @@
 	let barUser = $state<{ still: boolean | null; results: boolean | null }>({ still: null, results: null });
 	const barOpen = $derived(tools && (mode === 'results' ? (barUser.results ?? false) : (barUser.still ?? !narrow())));
 	const setBar = (on: boolean) => { if (mode === 'results') barUser.results = on; else barUser.still = on; };
-	const plain3 = $derived.by(() => !cells && !rev);
-	const vs = new Entities3({ s: untrack(() => s), mode: () => mode, plot: () => (mode === 'results' ? (g2?.id ?? null) : null), tools: () => barOpen, disp: () => dispField, deform: () => deform, clip: () => clip3, plain: () => plain3, tree: () => highlight });
+	const plain3 = $derived.by(() => !rev && !(m2 && cells));
+	const vs = new Entities3({ s: untrack(() => s), mode: () => mode, plot: () => (mode === 'results' ? (g2?.id ?? null) : null), tools: () => barOpen, disp: () => (wave3On && motion ? motion.re : dispField), dispIm: () => (wave3On ? (motion?.im ?? null) : null), deform: () => deform, clip: () => clip3, plain: () => plain3, still: () => !liveOn, copies: () => copies3, tree: () => highlight });
 	vs.onselect = (ids) => { if (ids.length === 1) onentity?.(ids[0]!); };
 
 	// ---------------------------------------------------------------- plot group (DevLog-027)
@@ -1138,8 +1138,37 @@
 		if (C) C.copies.forEach((c, i) => inst.set([c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!, c.re, c.im], 5 * i));
 		else inst[3] = 1;
 		const M = wave3 && !rev ? motion : null, vec = (f: FieldData | null | undefined) => (f && ext ? interleave([0, 1, 2].map((k) => atVerts(f, k, 1, 0))) : null);
-		return { inst, surface: wave3 ? { ...v.surface, disp: M ? vec(M.re) : null, dispIm: M ? vec(M.im) : null, wave: wave3 } : v.surface, region: v.region, edges: v.edges, edgeDisp: v.ed, edgeDispIm: v.edIm, cuts: wave3 ? cuts.filter((c) => c.wave) : cuts, wave: !!wave3 };
+		return { inst, surface: wave3 ? { ...v.surface, disp: M ? vec(M.re) : null, dispIm: M ? vec(M.im) : null, wave: wave3 } : v.surface, region: v.region, edges: v.edges, edgeDisp: v.ed, edgeDispIm: v.edIm, cuts: [...gCuts, ...cuts].filter((c) => !c.fixed && (!wave3 || c.wave)), wave: !!wave3 };
 	});
+	/** where the copies stand, and the part of the complex displacement each one shows at the still instant */
+	const copies3 = $derived.by(() => {
+		const C = cells;
+		if (!is3d || rev || (!C && !wave3On)) return null;
+		const [x, y] = wave3On && !liveOn && instant3 ? instant3.csd : [1, 0], L = C ? C.copies.map((c) => ({ off: [c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!] as [number, number, number], re: c.re, im: c.im })) : [{ off: [0, 0, 0] as [number, number, number], re: 1, im: 0 }];
+		return L.map((c) => (wave3On ? { off: c.off, a: x * c.re - y * c.im, b: x * c.im + y * c.re, f: { re: c.re, im: c.im } } : { off: c.off, a: 1, b: 0, f: { re: 1, im: 0 } }));
+	});
+	/** a slice of a complex field: the same plane for every component and for both parts of the displacement */
+	async function waveSlice(W: Wave, n: [number, number, number], d: number, on: Uint8Array | null): Promise<Drawable> {
+		const nn = mesh!.nodes.length / 3, a = disp.a, M = motion, of = (g: FieldData, k: number) => { const o = new Float64Array(nn); for (let i = 0; i < nn; i++) o[i] = a * scalarAt(g, i, k); return o; };
+		const cut = (nod: Float64Array, dd: Float64Array | null) => s.post.call<'cut'>({ type: 'slice', normal: n, d, nodal: nod, disp: dd, on }), p0 = W.parts[0]!, first = of(p0.re, p0.k);
+		const [r, q, ...c] = await Promise.all([cut(first, M ? Float64Array.from(M.re.data) : null), cut(first, M?.im ? Float64Array.from(M.im.data) : null), ...W.parts.flatMap((p) => [cut(of(p.re, p.k), null), p.im ? cut(of(p.im, p.k), null) : null])]);
+		return { pos: r!.pos, val: r!.val, disp: r!.disp, dispIm: q!.disp, wave: { re: interleave(W.parts.map((_, i) => c[2 * i]!.val))!, im: interleave(W.parts.map((_, i) => c[2 * i + 1]?.val ?? null)), nc: W.parts.length } };
+	}
+	/** isosurfaces of a complex field that stands still: each copy has values of its own */
+	const ISO_COPIES = 27;
+	async function isoCopies(levels: number[], on: Uint8Array | null, now: () => boolean): Promise<Drawable[]> {
+		const W = wv, C = copies3, at = instant3, m = mesh, M = motion, out: Drawable[] = [];
+		if (!W || !C || !at || !m || C.length > ISO_COPIES) return out;
+		const nn = m.nodes.length / 3, a = disp.a;
+		for (const c of C) {
+			const re: number[] = [], im: number[] = [], nodal = new Float64Array(nn);
+			for (let i = 0; i < nn; i++) { W.parts.forEach((p, k) => { re[k] = scalarAt(p.re, i, p.k); im[k] = p.im ? scalarAt(p.im, i, p.k) : 0; }); nodal[i] = (at.mode === 'arg' ? 1 : a) * waveValue(re, im, at.mode, at.cs, c.f); }
+			const r = await s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: M ? Float64Array.from(M.re.data, (x, i) => c.a * x - c.b * (M.im?.data[i] ?? 0)) : null, on });
+			if (!now()) return [];
+			out.push({ pos: r.pos.map((x, i) => x + c.off[i % 3]!), val: r.val, disp: r.disp, fixed: true });
+		}
+		return out;
+	}
 	/** overlays of the view, and the arrows of a 3D plot group */
 	const layers3 = $derived.by(() => (vs.layers || gArrows ? { ...vs.layers, arrows: gArrows } : null));
 	const instant3 = $derived.by((): Instant3D | null => {
@@ -1155,7 +1184,7 @@
 		if (v) last3d = v;
 		return v ?? (is3d ? last3d : null);
 	});
-	const isoNo = $derived(wave3On ? 'Isosurfaces are drawn for a still field of one cell' : '');
+	const isoNo = $derived(!wave3On ? '' : liveOn ? 'Isosurfaces are drawn for a field that stands still' : (copies3?.length ?? 0) > ISO_COPIES ? `Isosurfaces are drawn for up to ${ISO_COPIES} copies with a phase` : '');
 	const clip3 = $derived.by(() => {
 		if (!clipOn || !mesh || !is3d) return null;
 		if (revSurf) { const n: [number, number, number] = [0, 0, 0]; n[clipAxis] = 1; return { n, d: (2 * clipFrac - 1) * revSurf.half[clipAxis]! }; }
@@ -1164,42 +1193,39 @@
 		return { n, d: (2 * clipFrac - 1) * half[clipAxis]! };
 	});
 	$effect(() => {
-		const f = nodal3, m = mesh, on = valueOn;
+		const f = nodal3, m = mesh, on = cutOn, t = ++qTok;
 		if (!f || !m || (!sliceOn && !isoOn) || mode !== 'results') { cuts = []; return; }
 		const nn = m.nodes.length / 3, c = f.components > 1 ? comp : 0;
 		const nodal = new Float64Array(nn);
 		for (let i = 0; i < nn; i++) nodal[i] = disp.a * scalarAt(f, i, c) + disp.b;
 		const dsp = dispField ? Float64Array.from(dispField.data) : null;
 		const b = bbox3(m.nodes);
-		const jobs: Promise<Drawable>[] = [];
-		const W = wave3On ? wv : null, M = W ? motion : null;
+		const jobs: Promise<Drawable>[] = [], W = wave3On ? wv : null;
+		let more: Promise<Drawable[]> = Promise.resolve([]);
 		if (sliceOn) {
 			const n: [number, number, number] = [0, 0, 0];
 			n[sliceAxis] = 1;
 			const cut = (nod: Float64Array, dd: Float64Array | null) => s.post.call<'cut'>({ type: 'slice', normal: n, d: b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!), nodal: nod, disp: dd, on });
-			if (!W) jobs.push(cut(nodal, dsp).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
-			else {
-				// the same plane for every component and for both parts of the displacement
-				const a = disp.a, of = (g: FieldData, k: number) => { const o = new Float64Array(nn); for (let i = 0; i < nn; i++) o[i] = a * scalarAt(g, i, k); return o; };
-				jobs.push(Promise.all([cut(nodal, M ? Float64Array.from(M.re.data) : null), cut(nodal, M?.im ? Float64Array.from(M.im.data) : null), ...W.parts.flatMap((p) => [cut(of(p.re, p.k), null), p.im ? cut(of(p.im, p.k), null) : null])]).then(([r, q, ...c]) =>
-					({ pos: r!.pos, val: r!.val, disp: r!.disp, dispIm: q!.disp, wave: { re: interleave(W.parts.map((_, i) => c[2 * i]!.val))!, im: interleave(W.parts.map((_, i) => c[2 * i + 1]?.val ?? null)), nc: W.parts.length } })));
-			}
+			if (W) jobs.push(waveSlice(W, n, b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!), on));
+			else jobs.push(cut(nodal, dsp).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
 		}
 		if (isoOn && !isoNo && view3d?.cb) {
 			const { min, max } = view3d.cb;
 			const levels = Array.from({ length: isoN }, (_, i) => min + ((i + 1) * (max - min)) / (isoN + 1));
-			jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
+			if (W) more = isoCopies(levels, on, () => t === qTok);
+			else jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
 		}
-		void Promise.all(jobs).then((d) => { if (s.mesh === m) cuts = d; });
+		void Promise.all([Promise.all(jobs), more]).then(([d, e]) => { if (s.mesh === m && t === qTok) cuts = [...d, ...e]; });
 	});
 
 	// slices, isosurfaces and arrows of a 3D plot group, each with its own expression; one colour scale: that of the first
 	let gCuts = $state.raw<Drawable[]>([]), gArrows = $state.raw<Shape | null>(null), gInfo = $state.raw<string[]>([]);
 	/** cells of the bodies the view shows, with values */
 	const cutOn = $derived.by((): Uint8Array | null => { const d = vs.shown?.dom, on = valueOn, m = mesh; return !d || !m || !d.includes(0) ? on : Uint8Array.from(m.cells.domain, (k, e) => (d[k] && (!on || on[e]) ? 1 : 0)); });
-	let cTok = 0;
+	let cTok = 0, qTok = 0;
 	$effect(() => {
 		const g = gFlat, m = mesh, so = sol, on = cutOn, cb0 = shown3d?.cb ?? null, base = nodal3, D = dispField, data = s.model.data, st = typeof reqStep === 'number' ? (field?.step ?? reqStep) : reqStep;
+		const W = wave3On ? wv : null, moving = !!W && liveOn, C = W && !moving ? copies3 : null, at0 = W && !moving ? instant3 : null, M = W ? motion : null;
 		const items = g3 && g && m && so && mode === 'results' && gDsType === 'solution' && !rev ? enabledItems(g).filter((i) => ['slice', 'isosurface', 'arrow'].includes(i.type)) : [];
 		const t = ++cTok;
 		if (!items.length || !m || !so) { if (untrack(() => gCuts.length)) gCuts = []; gArrows = null; gInfo = []; return; }
@@ -1213,9 +1239,28 @@
 				if (it.type === 'arrow') {
 					const q = /^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/.exec(String(it.expr).trim()), f = q ? pickStep(so.fields.filter((x) => x.name === q[2] && (x.physics === undefined || x.physics === q[1])), field?.step ?? step).field : null;
 					if (!f || f.components !== 3 || f.space === 'DG0') { info.push(`${key}: arrows need a vector with values at the nodes`); continue; }
-					const at = spreadNodes(m, on).filter((i) => i < f.data.length / 3), bb = bbox3(m.nodes), S = arrowShape(m, at, f.data, bb.c, Math.max(...bb.hi.map((x, k) => x - bb.lo[k]!)) / 9);
-					arrows = { pos: S.pos, disp: D ? moveOf(S.node, D) : null };
+					if (moving) { info.push(`${key}: arrows are drawn for a field that stands still`); continue; }
+					const at = spreadNodes(m, on).filter((i) => i < f.data.length / 3), bb = bbox3(m.nodes), len = Math.max(...bb.hi.map((x, k) => x - bb.lo[k]!)) / 9;
+					let S: { max: number };
+					if (C && at0) {
+						// each copy at its own phase of the complex vector, all to one scale
+						const im = /_re$/.test(f.name) ? so.fields.find((x) => x.name === f.name.replace(/_re$/, '_im') && x.physics === f.physics && (x.step ?? 0) === (f.step ?? 0)) : undefined, cs = M && f.unit === 'm' ? at0.csd : at0.cs;
+						const V = C.map((c) => { const p = cs[0] * c.f.re - cs[1] * c.f.im, q = cs[0] * c.f.im + cs[1] * c.f.re; return Float64Array.from(f.data, (x, i) => p * x - q * (im?.data[i] ?? 0)); });
+						const max = Math.max(0, ...V.map((v) => { let q = 0; for (const i of at) q = Math.max(q, Math.hypot(v[3 * i]!, v[3 * i + 1]!, v[3 * i + 2]!)); return q; }));
+						const parts = V.map((v, k) => { const c = C[k]!, A = arrowShape(m, at, v, bb.c.map((x, j) => x - c.off[j]!), len, max), re = M ? moveOf(A.node, M.re) : null, i2 = M?.im ? moveOf(A.node, M.im) : null; return { pos: A.pos, disp: re ? re.map((x, i) => c.a * x - c.b * (i2?.[i] ?? 0)) : new Float32Array(A.pos.length) }; });
+						const join = (L: Float32Array[]) => { const o = new Float32Array(L.reduce((n, x) => n + x.length, 0)); let k = 0; for (const x of L) { o.set(x, k); k += x.length; } return o; };
+						arrows = { pos: join(parts.map((p) => p.pos)), disp: join(parts.map((p) => p.disp)), once: true };
+						S = { max };
+					} else { const A = arrowShape(m, at, f.data, bb.c, len); arrows = { pos: A.pos, disp: D ? moveOf(A.node, D) : null }; S = A; }
 					info.push(`${it.label ?? it.expr}: longest arrow ${fmt(S.max)} ${unitLabel(f.unit)}`);
+					continue;
+				}
+				if (W) {
+					// copies with a phase, or motion: the complex field behind the colours
+					if (!gBase || it.expr !== gBase.expr) { info.push(`${key}: with copies at a phase or motion, only ${gBase?.expr ?? 'the colour field'} is cut`); continue; }
+					if (it.type === 'slice') { const n0 = normalOf(it.normal); if (n0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) cutsOut.push(await waveSlice(W, n0, d, on)); } continue; }
+					if (isoNo) { info.push(`${key}: ${isoNo}`); continue; }
+					cutsOut.push(...(await isoCopies(levelsOf(it as unknown as Record<string, unknown>, cb0 ?? { min: 0, max: 1 }, valueScale, si), on, () => t === cTok)));
 					continue;
 				}
 				let nodal: Float64Array | null = null, own = '';
@@ -1232,11 +1277,10 @@
 				if (!same) info.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(own)} over the same colours`);
 				const jobs: Promise<{ pos: Float32Array; val: Float32Array; disp: Float32Array | null }>[] = [];
 				if (it.type === 'slice') {
-					const n0 = it.normal === 'x' ? [1, 0, 0] : it.normal === 'y' ? [0, 1, 0] : it.normal === 'z' ? [0, 0, 1] : siVector(it.normal), l = n0 ? Math.hypot(...n0) : 0;
-					if (n0 && l > 0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) jobs.push(s.post.call<'cut'>({ type: 'slice', normal: n0.map((x) => x / l) as [number, number, number], d, nodal, disp: dsp, on })); }
+					const n0 = normalOf(it.normal);
+					if (n0) for (const q of (it.at as unknown[]) ?? []) { const d = si(q); if (Number.isFinite(d)) jobs.push(s.post.call<'cut'>({ type: 'slice', normal: n0, d, nodal, disp: dsp, on })); }
 				} else {
-					const L = it.levels as { count?: number; values?: unknown[] } | undefined, k = same ? valueScale : displayScale(own || undefined), r = same && cb0 ? cb0 : { min: lo, max: hi }, N = L?.count ?? 5;
-					const levels = Array.isArray(L?.values) ? L.values.map((q) => k.a * si(q) + k.b).filter(Number.isFinite) : Array.from({ length: N }, (_, i) => r.min + ((i + 1) * (r.max - r.min)) / (N + 1));
+					const levels = levelsOf(it as unknown as Record<string, unknown>, same && cb0 ? cb0 : { min: lo, max: hi }, same ? valueScale : displayScale(own || undefined), si);
 					jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }));
 				}
 				for (const r of await Promise.all(jobs)) cutsOut.push({ pos: r.pos, val: same ? r.val : r.val.map(shift), disp: r.disp });
@@ -1244,6 +1288,12 @@
 			if (t === cTok && s.mesh === m) { gCuts = cutsOut; gArrows = arrows; gInfo = info; }
 		})().catch((e: unknown) => { if (t === cTok) gErr = e instanceof Error ? e.message : String(e); });
 	});
+	const normalOf = (v: unknown): [number, number, number] | null => { const n = v === 'x' ? [1, 0, 0] : v === 'y' ? [0, 1, 0] : v === 'z' ? [0, 0, 1] : siVector(v), l = n ? Math.hypot(...n) : 0; return n && l > 0 ? [n[0]! / l, n[1]! / l, n[2]! / l] : null; };
+	/** levels of an isosurface item in the drawn unit: its values, or evenly between the ends */
+	function levelsOf(it: Record<string, unknown>, r: { min: number; max: number }, k: { a: number; b: number }, si: (q: unknown) => number): number[] {
+		const L = it.levels as { count?: number; values?: unknown[] } | undefined, N = L?.count ?? 5;
+		return Array.isArray(L?.values) ? L.values.map((q) => k.a * si(q) + k.b).filter(Number.isFinite) : Array.from({ length: N }, (_, i) => r.min + ((i + 1) * (r.max - r.min)) / (N + 1));
+	}
 	const moveOf = (node: Int32Array, f: FieldData) => { const o = new Float32Array(3 * node.length); for (let i = 0; i < node.length; i++) for (let k = 0; k < 3; k++) o[3 * i + k] = f.data[3 * node[i]! + k]!; return o; };
 
 	// eigen solutions open on their first non-zero mode, or the spec's plot result step

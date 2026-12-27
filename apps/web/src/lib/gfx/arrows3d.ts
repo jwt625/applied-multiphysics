@@ -24,9 +24,9 @@ export function spreadNodes(m: Mesh, on: Uint8Array | null, n = 12): Int32Array 
 }
 
 /** Arrows from the nodes along the vectors, the longest one `len` long (m); positions relative to c0. */
-export function arrowShape(m: Mesh, at: Int32Array, vec: ArrayLike<number>, c0: readonly number[], len: number): { pos: Float32Array; node: Int32Array; max: number } {
-	let max = 0;
-	for (const i of at) max = Math.max(max, Math.hypot(vec[3 * i]!, vec[3 * i + 1]!, vec[3 * i + 2]!));
+export function arrowShape(m: Mesh, at: Int32Array, vec: ArrayLike<number>, c0: readonly number[], len: number, longest = 0): { pos: Float32Array; node: Int32Array; max: number } {
+	let max = longest;
+	if (!max) for (const i of at) max = Math.max(max, Math.hypot(vec[3 * i]!, vec[3 * i + 1]!, vec[3 * i + 2]!));
 	const pos: number[] = [], node: number[] = [], S = 6;
 	for (const i of at) {
 		const v = [vec[3 * i]!, vec[3 * i + 1]!, vec[3 * i + 2]!], n = Math.hypot(...v), L = max > 0 ? (len * n) / max : 0;

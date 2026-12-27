@@ -16,7 +16,7 @@ import { grabCanvas } from './capture';
 import { ViewLayers, type Layers3D } from './layers3d';
 import { RepeatSet, type Instant3D, type Repeat3D } from './repeat3d';
 
-export interface Drawable { pos: Float32Array; val: Float32Array; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null }
+export interface Drawable { pos: Float32Array; val: Float32Array; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null; /** made for all copies of the cell: drawn once, with the copies */ fixed?: boolean }
 export type { Repeat3D, Instant3D } from './repeat3d';
 
 /** True when a triangle soup is a sequence of tet10 face groups as solid3d `exterior` writes them: 4 sub-triangles
@@ -226,13 +226,14 @@ export class Viewer3D {
 			this.rep ??= new RepeatSet(this.group, this.lut, this.regionLut!, this.u, this.ur);
 			this.rep.set(r, r.wave ? false : this.smooth && p2Groups(r.surface.pos));
 		} else this.rep?.set(null, false);
+		this.layers.copies(r?.inst ?? null, !!r?.wave);
 		this.vis();
 	}
-	setInstant(a: Instant3D) { this.rep?.instant(a); this.request(); }
+	setInstant(a: Instant3D) { this.rep?.instant(a); this.layers.instant(a.csd); this.request(); }
 	private vis() {
 		if (this.surf) this.surf.visible = !this.repOn && this.surfOn && (this.surf.geometry.getAttribute('position')?.count ?? 0) > 0;
 		if (this.wire) this.wire.visible = !this.repOn && this.wireOn && (this.wire.geometry.getAttribute('position')?.count ?? 0) > 0;
-		this.cuts.forEach((c) => (c.visible = !this.repOn && (c.geometry.getAttribute('position')?.count ?? 0) > 0));
+		this.cuts.forEach((c) => (c.visible = (!this.repOn || !!c.userData.fixed) && (c.geometry.getAttribute('position')?.count ?? 0) > 0));
 		this.rep?.show(this.surfOn, this.wireOn);
 		this.request();
 	}
@@ -245,7 +246,8 @@ export class Viewer3D {
 		this.cuts.forEach((c, i) => {
 			c.geometry.dispose();
 			c.geometry = i < L.length ? this.geom(L[i]!.pos, L[i]!.val, L[i]!.disp) : new THREE.BufferGeometry();
-			c.visible = !this.repOn && i < L.length;
+			c.userData.fixed = !!L[i]?.fixed;
+			c.visible = (!this.repOn || !!L[i]?.fixed) && i < L.length;
 		});
 		this.request();
 	}
