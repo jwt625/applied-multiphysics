@@ -168,8 +168,8 @@ references:
     extraction: text
     provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.3, accessed: 2026-12-26}
     extract: {kind: scalar, name: pull}
-    note: Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 41.9 GHz/nm.
-    spec: {status: pending, reason: The case format has no output for the coupling of vibration and light at a chosen pair of modes.}
+    note: Not graded. The app has no output yet for the coupling of vibration and light at a chosen pair of modes. A separate calculation gave 41.9 GHz/nm.
+    spec: {status: pending, reason: The app has no output yet for the coupling of vibration and light at a chosen pair of modes.}
   - id: mass
     metric_id: mass
     quantity: Effective mass, disk radius 4 um, model of the authors
@@ -182,8 +182,8 @@ references:
     extraction: text
     provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.3, accessed: 2026-12-26}
     extract: {kind: scalar, name: mass}
-    note: Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 70.6 pg.
-    spec: {status: pending, reason: The case format has no output for the coupling of vibration and light at a chosen pair of modes.}
+    note: Not graded. The app has no output yet for the coupling of vibration and light at a chosen pair of modes. A separate calculation gave 70.6 pg.
+    spec: {status: pending, reason: The app has no output yet for the coupling of vibration and light at a chosen pair of modes.}
   - id: g0
     metric_id: g0
     quantity: Vacuum coupling rate, disk radius 4 um, model of the authors
@@ -196,8 +196,8 @@ references:
     extraction: text
     provenance: {citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025), doi 10.1364/cleo_si.2026.sm4b.2", locator: p.3, accessed: 2026-12-26}
     extract: {kind: scalar, name: g0}
-    note: Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 14.2 kHz.
-    spec: {status: pending, reason: The case format has no output for the coupling of vibration and light at a chosen pair of modes.}
+    note: Not graded. The app has no output yet for the coupling of vibration and light at a chosen pair of modes. A separate calculation gave 14.2 kHz.
+    spec: {status: pending, reason: The app has no output yet for the coupling of vibration and light at a chosen pair of modes.}
 reference_results: []
 convergence:
   levels_min: 1
@@ -227,7 +227,7 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: The formula for a thin free disk passes all five mechanical values, slightly closer than the simulation. The film formula misses the optical spacing (-6.4 %).
-  known_issue: "The frequency at 4.3 um was not strictly blind: a value of about 0.95 GHz was remembered from the abstract. Part of the study of input changes was solved after the comparison. Coupling, effective mass and coupling rate are pending: the original run computed them, but this format cannot repeat them."
+  known_issue: "The frequency at 4.3 um was not strictly blind: a value of about 0.95 GHz was remembered from the abstract. Part of the study of input changes was solved after the comparison. Coupling, effective mass and coupling rate are pending: a separate calculation gave them, but the app cannot repeat them yet."
   unc: {f_45: 2, f_47: 2, fsr: 0.05}
 tags: [measured-paper, solver-test]
 created: 2026-12-26

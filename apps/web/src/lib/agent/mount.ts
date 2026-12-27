@@ -37,7 +37,7 @@ export function studyRunner(s: Session, summarize: (sol: never) => unknown): Stu
 			const onAbort = () => s.cancel();
 			signal.addEventListener('abort', onAbort, { once: true });
 			try {
-				const o = await s.compute();
+				const o = await s.computeNow();
 				if (o.kind === 'result') return { ok: true, study: studyId, solution: summarize(o.solution as never) as never };
 				if (o.kind === 'unavailable') return { ok: false, study: studyId, stage: 'readiness', message: o.reasons.join('; ') };
 				if (o.kind === 'error') return { ok: false, study: studyId, stage: o.stage ?? 'run', message: o.message };

@@ -1,0 +1,53 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-037",
+  "sims": [
+    "copper-via-array-surface-stress"
+  ],
+  "title": "Copper vias in silicon: measured stress just below the surface",
+  "citation": "S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects, J. Appl. Phys. 111, 063513 (2012), doi 10.1063/1.3696980",
+  "doi": "10.1063/1.3696980",
+  "run": {
+    "date": "2026-12-26T16:01:33-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-037",
+    "harness": "@amp/eval@0.0.0+0c67f41"
+  },
+  "targets": [
+    {
+      "id": "span_1",
+      "label": "Mean of sigma_r + sigma_theta over the middle 30 um between two vias, 0.2 um deep, first span",
+      "sim": "copper-via-array-surface-stress",
+      "params": {},
+      "study": "cooling",
+      "unit": "MPa",
+      "measured": 70,
+      "measured_unc": 10,
+      "reference": "measured",
+      "simulated": 70.13513365118091,
+      "error_rel": 0.001930480731155829,
+      "limit": "15 MPa",
+      "gated": true,
+      "status": "pass",
+      "note": "The simulated value agrees more closely than the scatter allows to claim. The simple formula passes too (+2.92 %)."
+    },
+    {
+      "id": "span_2",
+      "label": "Same, second span",
+      "sim": "copper-via-array-surface-stress",
+      "params": {},
+      "study": "cooling",
+      "unit": "MPa",
+      "measured": 63,
+      "measured_unc": 10,
+      "reference": "measured",
+      "simulated": 70.13513365118091,
+      "error_rel": 0.11325608970128426,
+      "limit": "15 MPa",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+14.35 %)."
+    }
+  ],
+  "simple_formula": "A formula for very deep vias gives 72.0 MPa and passes both spans. It was derived after the first solve and before the measured values were opened. The thin-sheet formula written before the first solve gives 36.0 MPa and would miss both.",
+  "known_issue": "The measured points scatter by 25 MPa within one span and the two spans differ by 7 MPa. The 0.2 % agreement of the first span is partly luck."
+}

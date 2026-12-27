@@ -1,0 +1,187 @@
+# Power of a metal heater over a rib guide in a 500 nm silicon film, with a narrow or a joined slab, one paper, one shared model.
+# A 2D section gives one power for all heater lengths.
+schema: amp-eval/0
+id: MEAS-041
+class: b
+title: "Heater on 500 nm silicon: measured power with a narrow and a joined slab"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838
+  doi: 10.1364/OE.574838
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {film_um: 0.5, slab_um: 0.253, narrow_slab_um: 4, joined_slab_um: 20.8, heater_um: 7, oxide_to_heater_um: 1, section_um: [700, 350]}
+  symmetry: none used
+materials:
+  oxide_and_metal:
+    source: conductivities of the paper
+  optical:
+    source: materials library
+bcs: [{selection: heater, type: heat source}, {selection: bottom, type: fixed temperature}, {selection: other faces, type: insulated}]
+initial: null
+study: {type: eigen, n: 1}
+spec: &a1 {sim: sims/thick-silicon-rib-heater.yaml, study: mode}
+references:
+  - id: narrow_210
+    metric_id: narrow_210
+    quantity: Narrow slab, heater 210 um long
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of six devices
+    value: 58.2
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: &a2 {kind: scalar, name: Ppi_0}
+    note: The simple formula passes too (-9.04 %).
+    spec: *a1
+  - id: narrow_240
+    metric_id: narrow_240
+    quantity: Narrow slab, heater 240 um long
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of six devices
+    value: 54.7
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: *a2
+    note: The simple formula passes too (-3.22 %).
+    spec: *a1
+  - id: narrow_270
+    metric_id: narrow_270
+    quantity: Narrow slab, heater 270 um long
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of six devices
+    value: 54.6
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: *a2
+    note: The simple formula passes too (-3.04 %).
+    spec: *a1
+  - id: wide_210
+    metric_id: wide_210
+    quantity: Slab joined to the film, heater 210 um long
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of six devices
+    value: 82.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: *a2
+    note: The simple formula misses (-35.83 %).
+    spec: &a3 {sim: sims/thick-silicon-rib-heater.yaml, params: {w_slab: 20.8, x_film: 10.4}, study: mode}
+  - id: wide_240
+    metric_id: wide_240
+    quantity: Slab joined to the film, heater 240 um long
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of six devices
+    value: 78.6
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: *a2
+    note: The simple formula misses (-32.64 %).
+    spec: *a3
+  - id: wide_270
+    metric_id: wide_270
+    quantity: Slab joined to the film, heater 270 um long
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of six devices
+    value: 77.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: *a2
+    note: The simple formula misses (-31.69 %).
+    spec: *a3
+  - id: ratio_210
+    metric_id: ratio_210
+    quantity: Joined slab over narrow slab, 210 um
+    definition: quotient of the two powers at equal length
+    value: 1.42
+    unit: "1"
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: {kind: combine, expr: b/a, targets: {a: narrow_210, b: wide_210}}
+    note: The simple formula misses (-29.58 %).
+    spec: *a1
+  - id: ratio_240
+    metric_id: ratio_240
+    quantity: Joined slab over narrow slab, 240 um
+    definition: quotient of the two powers at equal length
+    value: 1.44
+    unit: "1"
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: {kind: combine, expr: b/a, targets: {a: narrow_210, b: wide_210}}
+    note: The simple formula misses (-30.56 %).
+    spec: *a1
+  - id: ratio_270
+    metric_id: ratio_270
+    quantity: Joined slab over narrow slab, 270 um
+    definition: quotient of the two powers at equal length
+    value: 1.42
+    unit: "1"
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838", locator: Table 2, accessed: 2026-12-26}
+    extract: {kind: combine, expr: b/a, targets: {a: narrow_210, b: wide_210}}
+    note: The simple formula misses (-29.58 %).
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read at the publisher; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: heat lost into probes and pads
+    assumption: none
+assumptions:
+  - Heater 1 um above the rib, flat oxide.
+  - Slab thickness from the measured etch depth.
+notes:
+  - Nine rows hold three independent calculated numbers.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight column of oxide passes the three narrow-slab values and misses the other six. It cannot see the slab.
+  known_issue: All powers are 12 to 24 % low and the gain of the narrow slab is 6 to 8 % too large, just over its limit of 6 %. The cause is open.
+  later_findings:
+    - date: 2026-12-26
+      text: All dimensions agree with the drawings. The measured power includes pads and probes, and the authors blame heat flow into the probes for part of their own shortfall of 5 and 7 mW. Gold pads close to the heaters and heat loss at the heater ends are not in our two-dimensional model.
+  unc: {narrow_210: 2.49, narrow_240: 2.68, narrow_270: 2.15, wide_210: 4.64, wide_240: 2.24, wide_270: 1.09, ratio_210: 0.07, ratio_240: 0.07, ratio_270: 0.07}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

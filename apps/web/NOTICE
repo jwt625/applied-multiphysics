@@ -24,4 +24,7 @@ Third-party data and ported code:
 - src/lib/gfx/field-material.ts: pattern from advanced-packaging-atlas app/src/lib/sim/graphics/FieldLayer.ts at fe39985 (GPL-3.0-or-later).
 - src/lib/post/solid3d.ts: marching-tet case table from advanced-packaging-atlas app/src/lib/sim/post.ts at fe39985 (GPL-3.0-or-later).
 - src/service-worker/index.ts: pattern from eo-modulator-atlas app/src/service-worker/index.ts at 0546007 (GPL-3.0-or-later).
+- src/lib/ui/github.svg: icon mark-github-16 of GitHub Octicons (https://github.com/primer/octicons, accessed 2026-12-26),
+  fill set to the text colour. Copyright (c) 2026 GitHub Inc., MIT licence (the permission notice above applies). The GitHub
+  mark is a trademark of GitHub, Inc.; it is used only as the link to this project's repository there.
 - three (three.js), MIT licence, Copyright 2010-2026 three.js authors (bundled dependency).

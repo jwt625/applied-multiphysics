@@ -12,6 +12,7 @@ import { CATALOG_MODES } from './catalog-modes';
 import { CATALOG_PKG } from './catalog-pkg';
 import { CATALOG_MEASURED } from './catalog-measured';
 import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type ExampleType } from './example-types';
+import { HELPER_OF } from './helpers';
 import { countLabel, countTip, outcome, type MeasuredSummary } from '../measured/record';
 
 export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
@@ -59,6 +60,8 @@ export interface CatalogEntry {
 	measured?: MeasuredSummary | null;
 	/** what the result is compared with (example-types.ts; measured models: from the record) */
 	types?: readonly ExampleType[];
+	/** said before the visitor starts a long solve: seconds, measured */
+	time?: string;
 	/** study types of the sims file (studies.server.ts, prerendered) */
 	studies?: readonly string[];
 }
@@ -151,10 +154,12 @@ export const CATALOG: CatalogEntry[] = (() => {
  * an EM module runs them. They remain openable by `?sim=`. Other analogs (same module, exact maps) stay listed.
  */
 export const HIDDEN_ANALOGS: ReadonlySet<string> = new Set(CATALOG.filter((e) => e.analog && e.physics.includes('acoustics') && e.category !== 'acoustics').map((e) => e.id));
+/** Helpers of a measured model (helpers.ts) are not listed either: the Measured view of the main model opens them. */
+const isListed = (id: string): boolean => !HIDDEN_ANALOGS.has(id) && !Object.hasOwn(HELPER_OF, id);
 /** Catalog entries the library lists. */
-export const LISTED_ENTRIES: readonly CatalogEntry[] = CATALOG.filter((e) => !HIDDEN_ANALOGS.has(e.id));
+export const LISTED_ENTRIES: readonly CatalogEntry[] = CATALOG.filter((e) => isListed(e.id));
 /** Sims ids the library lists (from the existing files, e.g. sims.ts SIM_IDS). */
-export const listedIds = (ids: readonly string[]): string[] => ids.filter((id) => !HIDDEN_ANALOGS.has(id));
+export const listedIds = (ids: readonly string[]): string[] => ids.filter(isListed);
 
 /** Entries with the outcome of their result records (measured/files.ts loadSummaries): pass state and counts are never typed in the catalog. */
 export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Record<string, MeasuredSummary>>): CatalogEntry[] {
@@ -168,8 +173,8 @@ export function withMeasured(entries: readonly CatalogEntry[], sums: Readonly<Re
 
 /** Outcome of the recorded comparison in one word (tag on cards and picker rows) and what it means (on hover). */
 const RESULTS: Readonly<Record<RefStatus, { word: string; tip: string }>> = {
-	pass: { word: 'passed', tip: 'Every graded value is within its limit' },
-	fail: { word: 'missed', tip: 'At least one graded value is outside its limit' },
+	pass: { word: 'within limits', tip: 'Every graded value is within its limit' },
+	fail: { word: 'outside limits', tip: 'At least one graded value is outside its limit' },
 	info: { word: 'not graded', tip: 'Compared, but without a pass limit' },
 	pending: { word: 'pending', tip: 'The comparison has not been completed' },
 	error: { word: 'run error', tip: 'The recorded run stopped with an error' },
@@ -178,7 +183,8 @@ const RESULTS: Readonly<Record<RefStatus, { word: string; tip: string }>> = {
 export interface ResultTag { text: string; kind: RefStatus; tip: string }
 export function resultTag(e: CatalogEntry): ResultTag {
 	const m = e.measured, r = RESULTS[e.ref.status];
-	if (m?.graded) return { text: `measured ${m.pass}/${m.graded - m.pending}`, kind: outcome(m), tip: countTip(m) };
+	// with values still to compute the tag says so: the filter counts the model as pending
+	if (m?.graded) return { text: outcome(m) === 'pending' ? countLabel(m) : `${m.pass}/${m.graded - m.pending} within limits`, kind: outcome(m), tip: countTip(m) };
 	return { text: r.word, kind: e.ref.status, tip: m ? countTip(m) : r.tip };
 }
 

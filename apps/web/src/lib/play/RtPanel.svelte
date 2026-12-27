@@ -10,6 +10,7 @@
 	import { fmt, niceTicks } from '../gfx/ticks';
 	import { cssGradient } from '../gfx/colormaps';
 	import Tip from '../ui/Tip.svelte';
+	import Brand from '../ui/Brand.svelte';
 
 	let { kernel }: { kernel: string } = $props();
 	// the kernel is fixed for the life of the panel (links between kernels reload the page)
@@ -160,7 +161,7 @@
 <Tip />
 <div class="rt">
 	<header>
-		<a href={resolve('/workbench')} class="dim" data-tip="Workbench">applied-multiphysics</a>
+		<a href={resolve('/workbench')} class="home" data-tip="Workbench"><Brand name="applied-multiphysics" compact /></a>
 		<span class="t">{def.title}</span>
 		<span class="badge" data-tip={def.caveat}>realtime fidelity</span>
 		<span class="sp"></span>
@@ -217,6 +218,7 @@
 	.t { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 	.badge { flex: none; }
 	.badge { border: 1px solid var(--warn); color: var(--warn); font-size: 10px; padding: 0 4px; }
+	.home { flex: none; color: var(--ink); font-weight: 600; }
 	.sp { flex: 1; }
 	.btn { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--border); color: var(--ink-2); font-size: 11px; }
 	.btn.on { border-color: var(--accent); color: var(--ink); }
@@ -248,7 +250,7 @@
 	@media (max-width: 760px) {
 		.rt { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px minmax(0, 1fr) 240px; }
 		header { grid-column: 1; }
-		header .btn, header > a.dim { display: none; }
+		header .btn { display: none; }
 		aside { border-left: 0; border-top: 1px solid var(--line); }
 		.cv { padding-right: 0; padding-bottom: 56px; }
 		.cb { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 52px; flex-direction: row; gap: 10px; padding: 8px 22px 4px 8px; border-left: 0; border-top: 1px solid var(--line); }

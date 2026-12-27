@@ -684,9 +684,20 @@ export class Session {
 		this.showPoint(i);
 	}
 
+	/** Runs someone asked for: Compute, the case-value button, the agent. The workbench opens the Progress tab on each.
+	 *  Runs that follow a drag or an edit (autoCompute) do not count. */
+	startSeq = $state(0);
+
 	/** Compute through the scheduler (buttons, presets): coalesces with runs in flight. */
 	requestCompute() {
+		this.startSeq++;
 		this.schedule(1, true);
+	}
+
+	/** Compute at once, with the outcome (agent runs). */
+	computeNow(): Promise<RunOutcome> {
+		this.startSeq++;
+		return this.compute();
 	}
 
 	/** Stop the accuracy sequence (any edit): its worker is terminated at once, so it never delays a drag preview. */

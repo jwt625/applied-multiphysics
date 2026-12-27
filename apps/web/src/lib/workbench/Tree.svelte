@@ -12,6 +12,8 @@
 	// geometry feature, material, physics or condition opens Rename, Duplicate, Delete; F2 or double-click renames in
 	// place (Enter commits, Escape cancels); Delete removes. The caller builds and applies the op (state/edit-ops.ts).
 	import type { TreeNode } from '../state/tree';
+	import Icon from '../icons/Icon.svelte';
+	import { treeIcons } from '../icons/map';
 	import type { MenuEntry } from '../results/plot-ops';
 	import type { ModelMenuEntry } from '../state/edit-ops';
 	type AnyEntry = MenuEntry | ModelMenuEntry;
@@ -98,10 +100,12 @@
 
 <div class="tree" role="tree" tabindex="0" onkeydown={key}>
 	{#each flat as { n, depth } (n.key)}
+		{@const icons = treeIcons(n)}
 		<div class="row" class:sel={n.pointer === selected} class:act={!!active && n.pointer === active} role="treeitem" aria-selected={n.pointer === selected} tabindex="-1" style="padding-left: {4 + depth * 12}px" data-tip={tipOf(n)} onclick={() => onselect(n.pointer)} oncontextmenu={(e) => openAct(e, n)} ondblclick={() => startRename(n)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(n.pointer); } else if (e.key === 'ContextMenu' && (n.kind === 'result' || MODEL.has(n.kind))) { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); pop = { kind: 'act', n, x: r.left + 40, y: r.bottom }; } }}>
 			{#if n.children.length}
 				<button class="tw" tabindex="-1" aria-label="toggle" onclick={(e) => { e.stopPropagation(); closed[n.key] = !closed[n.key]; }}>{closed[n.key] ? '+' : '-'}</button>
 			{:else}<span class="tw"></span>{/if}
+			{#if icons.length}<span class="ic">{#each icons as name (name)}<Icon {name} />{/each}</span>{/if}
 			{#if renaming === n.pointer}
 				<input class="ren mono" value={n.label} {@attach focusSel} aria-label="new id" data-tip="New id: Enter renames (references are updated), Escape cancels"
 					onclick={(e) => e.stopPropagation()} ondblclick={(e) => e.stopPropagation()}
@@ -148,6 +152,8 @@
 	.sel, .sel:hover { background: var(--sel); }
 	.act .lab { background: #2462b5; color: #ffffff; padding: 0 4px; }
 	.tw { width: 14px; height: 14px; padding: 0; line-height: 12px; font-size: 11px; border: 0; background: transparent; color: var(--ink-3); flex: none; text-align: center; }
+	.ic { flex: none; display: inline-flex; color: var(--ink-2); }
+	.ic :global(svg) { display: block; height: 14px; width: auto; }
 	.lab { overflow: hidden; text-overflow: ellipsis; }
 	.lab.off { color: var(--ink-3); text-decoration: line-through; }
 	.sub { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }

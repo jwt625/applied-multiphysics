@@ -1,0 +1,98 @@
+# First vibration of a released modulator disk that carries a ring guide near its rim, one paper, one axisymmetric model.
+schema: amp-eval/0
+id: MEAS-038
+class: b
+title: "Undercut modulator disk: measured first vibration"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable photonics for visible wavelengths and cryogenic temperatures, Opt. Express 27, 28588 (2019); read as arXiv 1908.09746, doi 10.1364/OE.27.028588
+  doi: 10.1364/OE.27.028588
+  open_access: true
+  note: The preprint is arXiv 1908.09746.
+geometry:
+  kind: analytic
+  spec: {disk_radius_um: 20.4, undercut_um: 12.4, layers_um: {oxide: 0.36, aluminium_below: 0.15, aluminium_nitride: 0.45, aluminium_above: 0.2}, note: Table 1; ring core 0.8 x 0.285 um in oxide on top}
+  symmetry: rotation
+materials:
+  films:
+    source: the paper gives no constants; literature and library values, listed in the model
+bcs: [{selection: underside inside 8.0 um radius, type: fixed}, {selection: all other faces, type: free}]
+initial: null
+study: {type: eigen, n: 8}
+spec: &a1 {sim: sims/undercut-ring-modulator-disk-vibration.yaml, study: modes}
+references:
+  - id: f_first
+    metric_id: f_first
+    quantity: First vibration of the undercut disk, order 0, mainly vertical
+    definition: lowest vibration of rotational symmetry whose motion is mainly vertical
+    value: 7.26
+    unit: MHz
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: feature in the measured electro-optic response, with neighbours near 8 MHz
+    provenance: {citation: "P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable photonics for visible wavelengths and cryogenic temperatures, Opt. Express 27, 28588 (2019); read as arXiv 1908.09746, doi 10.1364/OE.27.028588", locator: "Fig. 9c, p.10", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: Passes by a narrow margin (15 %). The simple formula passes too (-13.97 %).
+    spec: *a1
+  - id: f_next
+    metric_id: f_next
+    quantity: Next vibration of order 0
+    unit: MHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_1}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: f_third
+    metric_id: f_third
+    quantity: The one after that
+    unit: MHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_2}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of four meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read at the publisher; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: film constants
+    assumption: aluminium nitride 283 GPa, silicon nitride 259 GPa, oxide 73 GPa, aluminium 68.9 GPa
+  - input: stress in the released films
+    assumption: none; not tested
+assumptions:
+  - Flat disk, isotropic layers, no metal via, no air, no piezoelectric stiffening.
+  - Only vibrations with rotational symmetry.
+notes:
+  - The frozen run chose the vibration by its share of vertical motion. That is the lowest one here, so the case picks it by position.
+  - "This is the second run: the first stopped at a mesh change of 0.22 % and a finer mesh was added before the measured value was opened."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A layered-plate formula passes too (-14.0 %), so the limit does not show that the simulation is better.
+  known_issue: "The simulated frequency is 14.8 % low, just inside the limit of 15 %. The held radius matters most: 0.5 um less gives -6.7 % and would miss, 0.5 um more gives +7.5 %. What lifts the measured value is open."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

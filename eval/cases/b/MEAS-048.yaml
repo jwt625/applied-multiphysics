@@ -1,0 +1,653 @@
+# Stop bands of gratings etched into the side walls of a lithium niobate guide, one paper, one shared mode model.
+# The mode index at the narrowest and widest places gives the coupling; coupled-mode formulas give width, depth and centre of the band.
+schema: amp-eval/0
+id: MEAS-048
+class: b
+title: "Side-wall gratings in lithium niobate: measured stop band, depth and centre"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323
+  doi: 10.1364/OE.25.032323
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {film_nm: 300, etch_nm: 270, wall_deg: 45, top_width_nm: [700, 760], period_nm: 505, periods: [500, 1000]}
+  symmetry: half of the section
+materials:
+  lithium_niobate:
+    source: materials/linbo3-congruent.yaml
+  oxide:
+    source: materials/sio2-thermal-oxide.yaml
+bcs: [{selection: mirror plane and outer walls, type: pec}]
+initial: null
+study: {type: eigen, n: 2}
+spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 750, lambda0: 1.602}, study: modes}
+references:
+  - id: n_rect_575
+    metric_id: n_rect_575
+    quantity: Mode index, top width 575 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 575, lambda0: 1.602}, study: modes}
+  - id: n_rect_600
+    metric_id: n_rect_600
+    quantity: Mode index, top width 600 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 600, lambda0: 1.602}, study: modes}
+  - id: n_rect_625
+    metric_id: n_rect_625
+    quantity: Mode index, top width 625 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 625, lambda0: 1.602}, study: modes}
+  - id: n_rect_650
+    metric_id: n_rect_650
+    quantity: Mode index, top width 650 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 650, lambda0: 1.602}, study: modes}
+  - id: n_rect_750
+    metric_id: n_rect_750
+    quantity: Mode index, top width 750 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 750, lambda0: 1.602}, study: modes}
+  - id: n_rect_775
+    metric_id: n_rect_775
+    quantity: Mode index, top width 775 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 775, lambda0: 1.602}, study: modes}
+  - id: n_rect_800
+    metric_id: n_rect_800
+    quantity: Mode index, top width 800 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 800, lambda0: 1.602}, study: modes}
+  - id: n_rect_825
+    metric_id: n_rect_825
+    quantity: Mode index, top width 825 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 825, lambda0: 1.602}, study: modes}
+  - id: n_sine_635
+    metric_id: n_sine_635
+    quantity: Mode index, top width 635 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 635, lambda0: 1.612}, study: modes}
+  - id: n_sine_660
+    metric_id: n_sine_660
+    quantity: Mode index, top width 660 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 660, lambda0: 1.612}, study: modes}
+  - id: n_sine_685
+    metric_id: n_sine_685
+    quantity: Mode index, top width 685 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 685, lambda0: 1.612}, study: modes}
+  - id: n_sine_697p5
+    metric_id: n_sine_697p5
+    quantity: Mode index, top width 697.5 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 697.5, lambda0: 1.612}, study: modes}
+  - id: n_sine_710
+    metric_id: n_sine_710
+    quantity: Mode index, top width 710 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 710, lambda0: 1.612}, study: modes}
+  - id: n_sine_722p5
+    metric_id: n_sine_722p5
+    quantity: Mode index, top width 722.5 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 722.5, lambda0: 1.612}, study: modes}
+  - id: n_sine_735
+    metric_id: n_sine_735
+    quantity: Mode index, top width 735 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 735, lambda0: 1.612}, study: modes}
+  - id: n_sine_760
+    metric_id: n_sine_760
+    quantity: Mode index, top width 760 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 760, lambda0: 1.612}, study: modes}
+  - id: n_sine_785
+    metric_id: n_sine_785
+    quantity: Mode index, top width 785 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 785, lambda0: 1.612}, study: modes}
+  - id: n_sine_797p5
+    metric_id: n_sine_797p5
+    quantity: Mode index, top width 797.5 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 797.5, lambda0: 1.612}, study: modes}
+  - id: n_sine_810
+    metric_id: n_sine_810
+    quantity: Mode index, top width 810 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 810, lambda0: 1.612}, study: modes}
+  - id: n_sine_822p5
+    metric_id: n_sine_822p5
+    quantity: Mode index, top width 822.5 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 822.5, lambda0: 1.612}, study: modes}
+  - id: n_sine_835
+    metric_id: n_sine_835
+    quantity: Mode index, top width 835 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 835, lambda0: 1.612}, study: modes}
+  - id: n_sine_860
+    metric_id: n_sine_860
+    quantity: Mode index, top width 860 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 860, lambda0: 1.612}, study: modes}
+  - id: n_sine_885
+    metric_id: n_sine_885
+    quantity: Mode index, top width 885 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 885, lambda0: 1.612}, study: modes}
+  - id: n_rect_lo
+    metric_id: n_rect_lo
+    quantity: Mode index, top width 700 nm, 1.592 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 700, lambda0: 1.592}, study: modes}
+  - id: n_rect_hi
+    metric_id: n_rect_hi
+    quantity: Mode index, top width 700 nm, 1.612 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 700, lambda0: 1.612}, study: modes}
+  - id: n_sine_lo
+    metric_id: n_sine_lo
+    quantity: Mode index, top width 760 nm, 1.602 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 760, lambda0: 1.602}, study: modes}
+  - id: n_sine_hi
+    metric_id: n_sine_hi
+    quantity: Mode index, top width 760 nm, 1.622 um
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 760, lambda0: 1.622}, study: modes}
+  - id: width_rect_500_50
+    metric_id: width_rect_500_50
+    quantity: 3 dB stop band, rectangular, 252.5 um, corrugation 50 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 10.8
+    unit: nm
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-1 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 5(c) and text, p.32329", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0032352941/((h + l)/2 - 80.10000000000001*(h - l))*sqrt((315.230961*(a - b))^2 + (pi - ((pi + (315.230961*(a - b))*((pi/((315.230961*(a - b)) + 1))^3/6 - (pi/((315.230961*(a - b)) + 1))^5/120))/((315.230961*(a - b)) + 1)))^2)", targets: {a: n_rect_750, b: n_rect_650, h: n_rect_hi, l: n_rect_lo}}
+    note: "Blind value. Passes partly by luck: the width of the guide in the model was wrong, see the later findings. The simple formula misses (-30.75 %)."
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 750, lambda0: 1.602}, study: modes}
+  - id: width_rect_500_125
+    metric_id: width_rect_500_125
+    quantity: 3 dB stop band, rectangular, 252.5 um, corrugation 125 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 23
+    unit: nm
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-1 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 5(c) and text, p.32329", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0032352941/((h + l)/2 - 80.10000000000001*(h - l))*sqrt((315.230961*(a - b))^2 + (pi - ((pi + (315.230961*(a - b))*((pi/((315.230961*(a - b)) + 1))^3/6 - (pi/((315.230961*(a - b)) + 1))^5/120))/((315.230961*(a - b)) + 1)))^2)", targets: {a: n_rect_825, b: n_rect_575, h: n_rect_hi, l: n_rect_lo}}
+    note: "Blind value. Passes partly by luck: the width of the guide in the model was wrong, see the later findings. The simple formula misses (-27.87 %)."
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 825, lambda0: 1.602}, study: modes}
+  - id: width_sine_500_50
+    metric_id: width_sine_500_50
+    quantity: 3 dB stop band, sinusoidal, 252.5 um, corrugation 50 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 3
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0032758109/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((164.030634*(a - b + c - d))^2 + (pi - ((pi + (164.030634*(a - b + c - d))*((pi/((164.030634*(a - b + c - d)) + 1))^3/6 - (pi/((164.030634*(a - b + c - d)) + 1))^5/120))/((164.030634*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_810, b: n_sine_710, c: n_sine_785, d: n_sine_735, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+91.49 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 810, lambda0: 1.612}, study: modes}
+  - id: width_sine_500_75
+    metric_id: width_sine_500_75
+    quantity: 3 dB stop band, sinusoidal, 252.5 um, corrugation 75 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 4.1
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0032758109/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((164.030634*(a - b + c - d))^2 + (pi - ((pi + (164.030634*(a - b + c - d))*((pi/((164.030634*(a - b + c - d)) + 1))^3/6 - (pi/((164.030634*(a - b + c - d)) + 1))^5/120))/((164.030634*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_835, b: n_sine_685, c: n_sine_797p5, d: n_sine_722p5, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+91.73 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 835, lambda0: 1.612}, study: modes}
+  - id: width_sine_500_100
+    metric_id: width_sine_500_100
+    quantity: 3 dB stop band, sinusoidal, 252.5 um, corrugation 100 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 5.5
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0032758109/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((164.030634*(a - b + c - d))^2 + (pi - ((pi + (164.030634*(a - b + c - d))*((pi/((164.030634*(a - b + c - d)) + 1))^3/6 - (pi/((164.030634*(a - b + c - d)) + 1))^5/120))/((164.030634*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_860, b: n_sine_660, c: n_sine_810, d: n_sine_710, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+81.35 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 860, lambda0: 1.612}, study: modes}
+  - id: width_sine_500_125
+    metric_id: width_sine_500_125
+    quantity: 3 dB stop band, sinusoidal, 252.5 um, corrugation 125 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 8.4
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0032758109/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((164.030634*(a - b + c - d))^2 + (pi - ((pi + (164.030634*(a - b + c - d))*((pi/((164.030634*(a - b + c - d)) + 1))^3/6 - (pi/((164.030634*(a - b + c - d)) + 1))^5/120))/((164.030634*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_885, b: n_sine_635, c: n_sine_822p5, d: n_sine_697p5, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+44.41 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 885, lambda0: 1.612}, study: modes}
+  - id: width_sine_1000_50
+    metric_id: width_sine_1000_50
+    quantity: 3 dB stop band, sinusoidal, 505 um, corrugation 50 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 3.1
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0016379054/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((328.061268*(a - b + c - d))^2 + (pi - ((pi + (328.061268*(a - b + c - d))*((pi/((328.061268*(a - b + c - d)) + 1))^3/6 - (pi/((328.061268*(a - b + c - d)) + 1))^5/120))/((328.061268*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_810, b: n_sine_710, c: n_sine_785, d: n_sine_735, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+60.37 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 810, lambda0: 1.612}, study: modes}
+  - id: width_sine_1000_75
+    metric_id: width_sine_1000_75
+    quantity: 3 dB stop band, sinusoidal, 505 um, corrugation 75 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 4.8
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0016379054/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((328.061268*(a - b + c - d))^2 + (pi - ((pi + (328.061268*(a - b + c - d))*((pi/((328.061268*(a - b + c - d)) + 1))^3/6 - (pi/((328.061268*(a - b + c - d)) + 1))^5/120))/((328.061268*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_835, b: n_sine_685, c: n_sine_797p5, d: n_sine_722p5, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+48.18 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 835, lambda0: 1.612}, study: modes}
+  - id: width_sine_1000_100
+    metric_id: width_sine_1000_100
+    quantity: 3 dB stop band, sinusoidal, 505 um, corrugation 100 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 6.5
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0016379054/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((328.061268*(a - b + c - d))^2 + (pi - ((pi + (328.061268*(a - b + c - d))*((pi/((328.061268*(a - b + c - d)) + 1))^3/6 - (pi/((328.061268*(a - b + c - d)) + 1))^5/120))/((328.061268*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_860, b: n_sine_660, c: n_sine_810, d: n_sine_710, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+43.17 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 860, lambda0: 1.612}, study: modes}
+  - id: width_sine_1000_125
+    metric_id: width_sine_1000_125
+    quantity: 3 dB stop band, sinusoidal, 505 um, corrugation 125 nm
+    definition: width of the dip 3 dB below the level outside
+    value: 9.2
+    unit: nm
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.2 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*0.0016379054/((h + l)/2 - 80.60000000000001*(h - l))*sqrt((328.061268*(a - b + c - d))^2 + (pi - ((pi + (328.061268*(a - b + c - d))*((pi/((328.061268*(a - b + c - d)) + 1))^3/6 - (pi/((328.061268*(a - b + c - d)) + 1))^5/120))/((328.061268*(a - b + c - d)) + 1)))^2)", targets: {a: n_sine_885, b: n_sine_635, c: n_sine_822p5, d: n_sine_697p5, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (+25.44 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 885, lambda0: 1.612}, study: modes}
+  - id: depth_sine_500_50
+    metric_id: depth_sine_500_50
+    quantity: Extinction in dB, sinusoidal, 252.5 um, corrugation 50 nm
+    definition: depth of the dip below the level outside, in dB
+    value: 7.3
+    unit: "1"
+    tolerance: {abs: 3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 dB
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log10((exp(164.030634*(a - b + c - d)) + exp(-(164.030634*(a - b + c - d))))/2), targets: {a: n_sine_810, b: n_sine_710, c: n_sine_785, d: n_sine_735}}
+    note: The simple formula misses (+148.65 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 810, lambda0: 1.612}, study: modes}
+  - id: depth_sine_500_75
+    metric_id: depth_sine_500_75
+    quantity: Extinction in dB, sinusoidal, 252.5 um, corrugation 75 nm
+    definition: depth of the dip below the level outside, in dB
+    value: 12.2
+    unit: "1"
+    tolerance: {abs: 3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 dB
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log10((exp(164.030634*(a - b + c - d)) + exp(-(164.030634*(a - b + c - d))))/2), targets: {a: n_sine_835, b: n_sine_685, c: n_sine_797p5, d: n_sine_722p5}}
+    note: The simple formula misses (+147.92 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 835, lambda0: 1.612}, study: modes}
+  - id: depth_sine_500_100
+    metric_id: depth_sine_500_100
+    quantity: Extinction in dB, sinusoidal, 252.5 um, corrugation 100 nm
+    definition: depth of the dip below the level outside, in dB
+    value: 19
+    unit: "1"
+    tolerance: {abs: 3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 dB
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log10((exp(164.030634*(a - b + c - d)) + exp(-(164.030634*(a - b + c - d))))/2), targets: {a: n_sine_860, b: n_sine_660, c: n_sine_810, d: n_sine_710}}
+    note: The simple formula misses (+123.35 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 860, lambda0: 1.612}, study: modes}
+  - id: depth_sine_500_125
+    metric_id: depth_sine_500_125
+    quantity: Extinction in dB, sinusoidal, 252.5 um, corrugation 125 nm
+    definition: depth of the dip below the level outside, in dB
+    value: 24.2
+    unit: "1"
+    tolerance: {abs: 3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.5 dB
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 6, p.32330", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log10((exp(164.030634*(a - b + c - d)) + exp(-(164.030634*(a - b + c - d))))/2), targets: {a: n_sine_885, b: n_sine_635, c: n_sine_822p5, d: n_sine_697p5}}
+    note: The simple formula misses (+126.11 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 885, lambda0: 1.612}, study: modes}
+  - id: centre_rect_500_50
+    metric_id: centre_rect_500_50
+    quantity: Centre wavelength, rectangular, corrugation 50 nm
+    definition: middle of the 3 dB band
+    value: 1530
+    unit: nm
+    tolerance: {abs: 20, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 5(c, d), p.32329", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*(1.602 + (1.01*(a + b)/2 - 1.602)*1.602/(1.01*((h + l)/2 - 80.10000000000001*(h - l))))", targets: {a: n_rect_750, b: n_rect_650, h: n_rect_hi, l: n_rect_lo}}
+    note: The simple formula misses (+6.83 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 700, lambda0: 1.602}, study: modes}
+  - id: centre_sine_500_50
+    metric_id: centre_sine_500_50
+    quantity: Centre wavelength, sinusoidal, corrugation 50 nm
+    definition: middle of the 3 dB band
+    value: 1550
+    unit: nm
+    tolerance: {abs: 20, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 5(c, d), p.32329", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*(1.612 + (1.01*((c + d)/2 + n)/2 - 1.612)*1.612/(1.01*((h + l)/2 - 80.60000000000001*(h - l))))", targets: {c: n_sine_810, d: n_sine_710, n: n_sine_760, h: n_sine_hi, l: n_sine_lo}}
+    note: "Not strictly blind: the given search window, 1350 to 1750 nm, was centred on this value. The simple formula misses (+5.82 %)."
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 760, lambda0: 1.612}, study: modes}
+  - id: centre_difference
+    metric_id: centre_difference
+    quantity: Centre wavelength, sinusoidal minus rectangular, corrugation 50 nm
+    definition: middle of the 3 dB band
+    value: 20
+    unit: nm
+    tolerance: {abs: 6, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1.5 nm
+    provenance: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323", locator: "Fig. 5(c, d), p.32329", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[um]*((1.612 + (1.01*((c + d)/2 + n)/2 - 1.612)*1.612/(1.01*((h + l)/2 - 80.60000000000001*(h - l)))) - (1.602 + (1.01*(a + b)/2 - 1.602)*1.602/(1.01*((k + m)/2 - 80.10000000000001*(k - m)))))", targets: {a: n_rect_750, b: n_rect_650, c: n_sine_810, d: n_sine_710, n: n_sine_760, k: n_rect_hi, m: n_rect_lo, h: n_sine_hi, l: n_sine_lo}}
+    note: The simple formula misses (-71.67 %).
+    spec: {sim: sims/tfln-etched-grating-guide.yaml, params: {w_top: 760, lambda0: 1.612}, study: modes}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle of three meshes, the one the frozen run used.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read at the publisher; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: made width at the top of the guide
+    assumption: the width named in the paper; wrong, see the later findings
+assumptions:
+  - No loss, no light scattered out of the guide, no scatter between periods.
+  - The top width swings by the full stated corrugation to each side.
+notes:
+  - The frozen run multiplied the matrices of all periods with code written for this paper. A case cannot do that, so the same mode indices go into coupled-mode formulas here. They agree with the frozen values within 0.3 % and change no verdict.
+  - The blind values come from the second run. The third run repeats them exactly and adds only the simple estimate of one target; it was started after the measured values had been opened.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The estimate without finite elements misses all 17 values.
+  known_issue: "Only the two rectangular bands are within their limits, and these passes are partly luck. The sinusoidal bands are 2.0 to 2.9 times too wide, their dips 30 to 78 dB too deep, and the centres 62 and 72 nm too long. Not strictly blind: the search window given before the run, 1350 to 1750 nm, was centred on one graded value, the measured centre of the sinusoidal grating (1550 nm), which the result still misses by 62 nm."
+  later_findings:
+    - date: 2026-12-26
+      text: The width named in the paper is not the width at the top. Fig. 2c shows a guide named 760 nm with about 245 nm at the top and 881 nm at the foot; our model has 760 nm at the top and 1300 nm at the foot. The corrugation at the foot is also about half of what we assumed. Period, length, crystal cut and polarisation agree. The picture shows one sinusoidal device only, so no corrected number is published.
+    - date: 2026-12-26
+      text: "The two rectangular bands that pass were partly luck: with the made shape and the full corrugation both bands would be about twice as wide, and a smaller corrugation would bring them back. The sinusoidal bands stay about three times too wide in every version tried. The cause is open."
+  unc: {width_rect_500_50: 1, width_rect_500_125: 1, width_sine_500_50: 0.2, width_sine_500_75: 0.2, width_sine_500_100: 0.2, width_sine_500_125: 0.2, width_sine_1000_50: 0.2, width_sine_1000_75: 0.2, width_sine_1000_100: 0.2, width_sine_1000_125: 0.2, depth_sine_500_50: 0.5, depth_sine_500_75: 0.5, depth_sine_500_100: 0.5, depth_sine_500_125: 0.5, centre_rect_500_50: 1, centre_sine_500_50: 1, centre_difference: 1.5}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

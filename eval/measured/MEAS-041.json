@@ -1,0 +1,187 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-041",
+  "sims": [
+    "thick-silicon-rib-heater"
+  ],
+  "title": "Heater on 500 nm silicon: measured power with a narrow and a joined slab",
+  "citation": "J. Seo, J. Lee, M. Kim, M.-S. Kwon, Opt. Express 33(19), 39947 (2025), doi 10.1364/OE.574838",
+  "doi": "10.1364/OE.574838",
+  "run": {
+    "date": "2026-12-26T16:00:00-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-041",
+    "harness": "@amp/eval@0.0.0+0c67f41"
+  },
+  "targets": [
+    {
+      "id": "narrow_210",
+      "label": "Narrow slab, heater 210 um long",
+      "sim": "thick-silicon-rib-heater",
+      "params": {},
+      "study": "mode",
+      "unit": "mW",
+      "measured": 58.2,
+      "measured_unc": 2.49,
+      "reference": "measured",
+      "simulated": 44.43745065459852,
+      "error_rel": -0.23646992002408043,
+      "limit": "20 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula passes too (-9.04 %)."
+    },
+    {
+      "id": "narrow_240",
+      "label": "Narrow slab, heater 240 um long",
+      "sim": "thick-silicon-rib-heater",
+      "params": {},
+      "study": "mode",
+      "unit": "mW",
+      "measured": 54.7,
+      "measured_unc": 2.68,
+      "reference": "measured",
+      "simulated": 44.43745065459852,
+      "error_rel": -0.18761516170752252,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-3.22 %)."
+    },
+    {
+      "id": "narrow_270",
+      "label": "Narrow slab, heater 270 um long",
+      "sim": "thick-silicon-rib-heater",
+      "params": {},
+      "study": "mode",
+      "unit": "mW",
+      "measured": 54.6,
+      "measured_unc": 2.15,
+      "reference": "measured",
+      "simulated": 44.43745065459852,
+      "error_rel": -0.18612727738830548,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-3.04 %)."
+    },
+    {
+      "id": "wide_210",
+      "label": "Slab joined to the film, heater 210 um long",
+      "sim": "thick-silicon-rib-heater",
+      "params": {
+        "w_slab": 20.8,
+        "x_film": 10.4
+      },
+      "study": "mode",
+      "unit": "mW",
+      "measured": 82.5,
+      "measured_unc": 4.64,
+      "reference": "measured",
+      "simulated": 67.98989099546064,
+      "error_rel": -0.17588010914593163,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-35.83 %)."
+    },
+    {
+      "id": "wide_240",
+      "label": "Slab joined to the film, heater 240 um long",
+      "sim": "thick-silicon-rib-heater",
+      "params": {
+        "w_slab": 20.8,
+        "x_film": 10.4
+      },
+      "study": "mode",
+      "unit": "mW",
+      "measured": 78.6,
+      "measured_unc": 2.24,
+      "reference": "measured",
+      "simulated": 67.98989099546064,
+      "error_rel": -0.13498866417989,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-32.64 %)."
+    },
+    {
+      "id": "wide_270",
+      "label": "Slab joined to the film, heater 270 um long",
+      "sim": "thick-silicon-rib-heater",
+      "params": {
+        "w_slab": 20.8,
+        "x_film": 10.4
+      },
+      "study": "mode",
+      "unit": "mW",
+      "measured": 77.5,
+      "measured_unc": 1.09,
+      "reference": "measured",
+      "simulated": 67.98989099546064,
+      "error_rel": -0.12271108392954011,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-31.69 %)."
+    },
+    {
+      "id": "ratio_210",
+      "label": "Joined slab over narrow slab, 210 um",
+      "sim": "thick-silicon-rib-heater",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.42,
+      "measured_unc": 0.07,
+      "reference": "measured",
+      "simulated": 1.5300133107078868,
+      "error_rel": 0.07747416247034289,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (-29.58 %)."
+    },
+    {
+      "id": "ratio_240",
+      "label": "Joined slab over narrow slab, 240 um",
+      "sim": "thick-silicon-rib-heater",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.44,
+      "measured_unc": 0.07,
+      "reference": "measured",
+      "simulated": 1.5300133107078868,
+      "error_rel": 0.06250924354714367,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (-30.56 %)."
+    },
+    {
+      "id": "ratio_270",
+      "label": "Joined slab over narrow slab, 270 um",
+      "sim": "thick-silicon-rib-heater",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.42,
+      "measured_unc": 0.07,
+      "reference": "measured",
+      "simulated": 1.5300133107078868,
+      "error_rel": 0.07747416247034289,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (-29.58 %)."
+    }
+  ],
+  "simple_formula": "A straight column of oxide passes the three narrow-slab values and misses the other six. It cannot see the slab.",
+  "known_issue": "All powers are 12 to 24 % low and the gain of the narrow slab is 6 to 8 % too large, just over its limit of 6 %. The cause is open.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "All dimensions agree with the drawings. The measured power includes pads and probes, and the authors blame heat flow into the probes for part of their own shortfall of 5 and 7 mW. Gold pads close to the heaters and heat loss at the heater ends are not in our two-dimensional model."
+    }
+  ]
+}

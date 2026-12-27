@@ -1,0 +1,127 @@
+# Copy of visible-ln-mzm-oxide-gap.yaml with the constants of the unclamped crystal (slow drive), written out from materials/linbo3-congruent.yaml.
+# Push-pull thin-film lithium niobate modulator for visible light: half-wave voltage times length at 532 to 938 nm.
+# Sizes from D. Renaud et al., Nature Communications 14, 1496 (2023), doi 10.1038/s41467-023-36870-w (p.2, p.5, Fig. 1c): 300 nm
+# film etched by 180 nm, 600 nm wide rib, 10 nm Ti and 800 nm Au on the 120 nm slab, gaps of 2.5 to 5 um, 10 mm long.
+# x is the crystal z axis, y the film normal (crystal x). VpiL = lambda / (2 |dn_A - dn_B|) for the signal-to-ground voltage and
+# the length of one arm. Index, permittivity and Pockels constants are the library values (clamped crystal).
+# Assumed: 60 degree side walls, 20 um signal and 100 um grounds, ribs centred, top oxide 1 um above the slab between the
+# electrodes and none on the metal, air above, constant Pockels coefficients (633 nm values), metal left out of the optical mode.
+schema: amp-spec/0
+id: visible-ln-mzm-oxide-gap-unclamped
+title: Lithium niobate modulator for visible light, unclamped crystal
+description: 'Push-pull ground-signal-ground modulator in a 300 nm lithium niobate film, with oxide filling the electrode gaps. Static field of the signal electrode and the TE mode of one rib; the other rib is its mirror image. Half-wave voltage times length at 532 to 938 nm.'
+params:
+  t_film: {value: 300, unit: nm, description: film thickness}
+  t_slab: {value: 120, unit: nm, description: slab left after the etch}
+  w_top: {value: 0.6, unit: um, description: rib top width}
+  cot_wall: {value: 0.57735027, unit: "1", description: cotangent of the 60 degree sidewall angle}
+  t_box: {value: 2, unit: um, description: buried oxide}
+  t_el: {value: 0.81, unit: um, description: electrode thickness}
+  t_cov: {value: 1, unit: um, description: top of the oxide between the electrodes above the slab}
+  ws: {value: 20, unit: um, description: signal width}
+  g: {value: 3, unit: um, description: electrode gap}
+  wg: {value: 100, unit: um, description: ground width}
+  off: {value: 0, unit: um, description: rib shift away from the signal}
+  Wd: {value: 1000, unit: um, description: width of the static domain}
+  Hd: {value: 500, unit: um, description: height of the static domain above the film and below the oxide}
+  winW: {value: 6, unit: um, description: optical window width}
+  winB: {value: 1.5, unit: um, description: optical window depth into the buried oxide}
+  winT: {value: 1.6, unit: um, description: optical window height above the buried oxide}
+  lambda0: {value: 0.738, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: ["Wd", "Hd"], center: ["0 um", "-t_box - Hd/2"]}}
+    - {id: boxl, type: rect, settings: {size: ["Wd", "t_box"], center: ["0 um", "-t_box/2"]}}
+    - {id: slab, type: rect, settings: {size: ["Wd", "t_slab"], center: ["0 um", "t_slab/2"]}}
+    - id: rib_a
+      type: polygon
+      settings: {points: [["ws/2 + g/2 + off - w_top/2 - (t_film - t_slab)*cot_wall", t_slab], ["ws/2 + g/2 + off + w_top/2 + (t_film - t_slab)*cot_wall", t_slab], ["ws/2 + g/2 + off + w_top/2", t_film], ["ws/2 + g/2 + off - w_top/2", t_film]]}
+    - id: rib_b
+      type: polygon
+      settings: {points: [["-(ws/2 + g/2 + off) - w_top/2 - (t_film - t_slab)*cot_wall", t_slab], ["-(ws/2 + g/2 + off) + w_top/2 + (t_film - t_slab)*cot_wall", t_slab], ["-(ws/2 + g/2 + off) + w_top/2", t_film], ["-(ws/2 + g/2 + off) - w_top/2", t_film]]}
+    - {id: sig, type: rect, settings: {size: ["ws", "t_el"], center: ["0 um", "t_slab + t_el/2"]}}
+    - {id: gnd_r, type: rect, settings: {size: ["wg", "t_el"], center: ["ws/2 + g + wg/2", "t_slab + t_el/2"]}}
+    - {id: gnd_l, type: rect, settings: {size: ["wg", "t_el"], center: ["-(ws/2 + g + wg/2)", "t_slab + t_el/2"]}}
+    - {id: covr_a, type: rect, settings: {size: ["g", "t_cov"], center: ["ws/2 + g/2", "t_slab + t_cov/2"]}}
+    - {id: covr_b, type: rect, settings: {size: ["g", "t_cov"], center: ["-(ws/2 + g/2)", "t_slab + t_cov/2"]}}
+    - {id: cov_a, type: difference, settings: {base: covr_a, tools: [rib_a], keepTools: true}}
+    - {id: cov_b, type: difference, settings: {base: covr_b, tools: [rib_b], keepTools: true}}
+    - {id: airr, type: rect, settings: {size: ["Wd", "Hd - t_slab"], center: ["0 um", "(Hd + t_slab)/2"]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [rib_a, rib_b, cov_a, cov_b, sig, gnd_r, gnd_l], keepTools: true}}
+    - {id: win, type: rect, settings: {size: ["winW", "winT + winB"], center: ["ws/2 + g/2", "(winT - winB)/2"]}}
+    - {id: winb, type: rect, settings: {size: ["winW", "winT + winB"], center: ["-(ws/2 + g/2)", "(winT - winB)/2"]}}
+    - {id: opt, type: fragment, settings: {inputs: [win, winb, boxl, slab, rib_a, rib_b, cov_a, cov_b, air, sig, gnd_r, gnd_l]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {eps_r: {symmetry: uniaxial, components: {perp: 85.2, par: 28.7}}, r_eo: {symmetry: trigonal-3m, unit: pm/V, components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}}}, select: ["dom:slab", "dom:rib_a", "dom:rib_b"]}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, select: ["dom:boxl", "dom:cov_a", "dom:cov_b"]}
+  - {id: Si, ref: materials/silicon, T: {value: 300, unit: K}, select: ["dom:sub"]}
+  - {id: Air, override: {n: 1, eps_r: 1}, select: ["dom:air", "dom:sig", "dom:gnd_r", "dom:gnd_l"]}
+physics:
+  - id: es
+    type: electrostatics
+    select: ["dom:sub", "dom:boxl", "dom:slab", "dom:rib_a", "dom:rib_b", "dom:cov_a", "dom:cov_b", "dom:air"]
+    bcs:
+      - {id: sig_t, type: terminal, select: ["bnd:sig.left", "bnd:sig.right", "bnd:sig.top", "bnd:sig.bottom"]}
+      - {id: gnds, type: ground, select: ["bnd:gnd_r.left", "bnd:gnd_r.right", "bnd:gnd_r.top", "bnd:gnd_r.bottom", "bnd:gnd_l.left", "bnd:gnd_l.right", "bnd:gnd_l.top", "bnd:gnd_l.bottom"]}
+      - {id: outer, type: zero-charge, select: ["bnd:sub.left", "bnd:sub.right", "bnd:sub.bottom", "bnd:boxl.left", "bnd:boxl.right", "bnd:slab.left", "bnd:slab.right", "bnd:airr.left", "bnd:airr.right", "bnd:airr.top"]}
+  - id: ewg
+    type: em-modes
+    select: ["dom:win&boxl", "dom:win&slab", "dom:win&rib_a", "dom:win&cov_a", "dom:win&air", "dom:win&sig", "dom:win&gnd_r"]
+    settings: {order: 2}
+    bcs:
+      - {id: walls, type: pec, select: ["bnd:win.left", "bnd:win.right", "bnd:win.top", "bnd:win.bottom"]}
+couplings:
+  - id: eo
+    type: electro-optic
+    from: es
+    to: ewg
+    settings: {armB: mirror, mirrorX: "0 um", terminal: sig_t, crystals: [{material: LN, cut: x, propagation: y}]}
+mesh:
+  size: {hmax: "20 um", grading: 0.3}
+  refine:
+    - {select: ["dom:win&slab", "dom:win&rib_a", "dom:winb&slab", "dom:winb&rib_b"], h: "0.06 um"}
+    - {select: ["bnd:rib_a.e1", "bnd:rib_a.e2", "bnd:rib_a.e3", "bnd:rib_b.e1", "bnd:rib_b.e2", "bnd:rib_b.e3"], h: "0.04 um"}
+    - {select: ["dom:win&boxl", "dom:win&cov_a", "dom:win&air", "dom:win&sig", "dom:win&gnd_r", "dom:winb&boxl", "dom:winb&cov_b", "dom:winb&air"], h: "0.2 um"}
+    - {select: ["bnd:sig.right", "bnd:gnd_r.left", "bnd:sig.left", "bnd:gnd_l.right"], h: "0.06 um"}
+studies:
+  - {id: std1, type: mode, physics: [es, ewg], settings: {wavelength: "lambda0", nModes: 6}}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+  evaluations:
+    - id: ev_std1
+      data: sol_std1
+      steps: first
+      items:
+        - {id: neff, type: global, expr: ewg.neff_0, unit: '1', label: effective index of the first mode}
+        - {id: te, type: global, expr: ewg.teFraction_0, unit: '1', label: TE share of that mode (above 0.5 for the TE mode)}
+        - {id: VpiL, type: global, expr: ewg.VpiL_0, unit: V*cm, label: half-wave voltage times length}
+  tables:
+    - {id: tbl_std1, from: ev_std1}
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol_std1
+      steps: first
+      items:
+        - {id: E_surf, type: surface, expr: ewg.normE, unit: V/m}
+    - id: V_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: V_surf, type: surface, expr: es.V, unit: V}
+provenance:
+  values:
+    params.t_film: {basis: paper_model_input, source: 'Renaud 2023, p.2, Fig. 1c', date: '2026-12-26'}
+    params.t_slab: {basis: paper_model_input, source: 'Renaud 2023, Fig. 1c', date: '2026-12-26'}
+    params.w_top: {basis: paper_model_input, source: 'Renaud 2023, p.2, Fig. 1c', date: '2026-12-26'}
+    params.cot_wall: {basis: user, date: '2026-12-26', note: 'assumption: 60 degree side walls; the angle is not stated'}
+    params.t_box: {basis: paper_model_input, source: 'Renaud 2023, p.2, Fig. 1c', date: '2026-12-26'}
+    params.t_el: {basis: paper_model_input, source: 'Renaud 2023, p.5: 10 nm Ti and 800 nm Au', date: '2026-12-26'}
+    params.t_cov: {basis: paper_model_input, source: 'Renaud 2023, p.5 (about 1 um) and Fig. 1c', date: '2026-12-26'}
+    params.g: {basis: paper_model_input, source: 'Renaud 2023, Fig. 2b: 2.5, 3, 4 and 5 um', date: '2026-12-26'}
+    params.ws: {basis: user, date: '2026-12-26', note: 'assumption; not stated'}
+    params.wg: {basis: user, date: '2026-12-26', note: 'assumption; not stated'}
+    params.lambda0: {basis: paper_model_input, source: 'Renaud 2023, p.2, Fig. 2a', date: '2026-12-26'}
+# eval: [MEAS-049]

@@ -263,7 +263,7 @@ notes:
   - "The mean over the active stripe, also listed in the frozen run, is left out: the paper has no value for it."
   - The values of the authors come from a commercial solver and are not used here.
   - Corrected values with oxide and gold on the coupon exist only as notes of a later check with assumed thicknesses. No stored run file repeats them, so they are not listed.
-  - A separate three-dimensional run for bare silicon gave 35.9 K/W with and 38.6 K/W without heat flow along the laser.
+  - A separate three-dimensional run for bare silicon gave 35.9 K/W with and 38.6 K/W without heat flow along the laser, not graded. Its mesh check never refined the layers through the thickness; a later solve with twice the element layers changed 35.85 to 35.89 K/W, so the effect stays.
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: Heat spreading at 45 degrees below the stripe misses all 15 values, by 26 to 730 %. The limits do test the simulation.

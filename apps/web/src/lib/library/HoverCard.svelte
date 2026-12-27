@@ -81,6 +81,7 @@
 		<div class="ph line"><Icon name={DIMENSIONS[e.dimension].icon} /><span>{DIMENSIONS[e.dimension].full}{#if n}{' '}<span class="dim">{n} cells</span>{/if}</span></div>
 		<dl>
 			{#if e.studies?.length}<dt>Study</dt><dd>{e.studies.map((x) => STUDIES[x] ?? x).join(', ')}</dd>{/if}
+			{#if e.time}<dt>Time</dt><dd>{e.time}</dd>{/if}
 			<dt>Example type</dt><dd>{typesText(e) || 'N/A'}</dd>
 			{#if ref.reference.length}<dt>Reference</dt><dd>{#each ref.reference as r (r)}<div>{r}</div>{/each}</dd>{/if}
 			<dt>Result</dt><dd><span class="tag {result.kind}">{result.text}</span>{#if e.ref.date && !e.measured}{' '}<span class="dim">{e.ref.date}</span>{/if}<div>{result.tip}</div></dd>

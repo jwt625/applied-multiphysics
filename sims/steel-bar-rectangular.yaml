@@ -136,4 +136,4 @@ provenance:
     params.E: {basis: paper_model_input, source: 'Spinner 1960: 208.4 GPa (first steel), 211.3 GPa (second steel); for the twisting bars from G / rho of Tefft 1961', date: '2026-12-26'}
     params.nu: {basis: paper_model_input, source: 'one of three published values (0.269, 0.285, 0.292)', date: '2026-12-26'}
     params.rho: {basis: paper_model_input, source: 'given per bar or as a range; middle of the range where only the range was used', date: '2026-12-26'}
-# eval: [MEAS-013, MEAS-015]
+# eval: [MEAS-013, MEAS-015, MEAS-052]

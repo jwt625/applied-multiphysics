@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { applyPatch, parseYaml } from '@amp/spec';
-import { checkRecord, conditionEdit, counterpart, countLabel, doiUrl, modelAssumptions, outcome, parseRecord, rowsOf, shown, stepOfTarget, summarize, type MeasuredRecord, type MeasuredTarget } from '../src/lib/measured/record.ts';
+import { checkRecord, conditionEdit, counterpart, countLabel, doiUrl, modelAssumptions, notBlind, outcome, parseRecord, pointsOf, rowsOf, shown, stepOfTarget, summarize, type MeasuredRecord, type MeasuredTarget } from '../src/lib/measured/record.ts';
 import { isCurrent } from '../scripts/measured-models.ts';
 import { firstPlotForStudy, openingStudy } from '../src/lib/state/study-results.ts';
 
@@ -80,9 +80,9 @@ test('measured entries: outcome from the records, no duplicated entry, no result
 	const e = (id: string, category: 'rf' | 'heat', measured?: null) => ({ id, title: id, category, physics: ['heat'], dimension: '2D' as const, evalCases: [], evalClass: [], ref: { status: 'not-run' as const }, tags: [], ...(measured === null ? { measured } : {}) });
 	const list = cat.withMeasured([e('model-a', 'rf', null), e('model-b', 'heat', null), e('model-c', 'heat', null), e('plain', 'heat')], summarize([rec()]));
 	assert.equal(list[0]!.ref.status, 'fail');
-	assert.match(cat.resultTag(list[0]!).text, /^measured \d+\/\d+$/);
+	assert.match(cat.resultTag(list[0]!).text, /^\d+\/\d+ within limits$/);
 	assert.equal(cat.resultTag(list[2]!).text, 'not compared');
-	assert.equal(cat.resultTag({ ...list[3]!, ref: { status: 'pass' } }).text, 'passed');
+	assert.equal(cat.resultTag({ ...list[3]!, ref: { status: 'pass' } }).text, 'within limits');
 	assert.ok(cat.matches(list[0]!, 'measured test citation'));
 	assert.equal(new Set(cat.CATALOG.map((x) => x.id)).size, cat.CATALOG.length);
 });
@@ -112,7 +112,7 @@ test('shipped records: valid, model and catalog entry present, conditions settab
 		if (!p.record) { problems.push(`${f}: ${p.problems.join('; ')}`); continue; }
 		if (/\/Users\/|\/home\/|\/Volumes\/|eval-private/.test(raw)) problems.push(`${f}: holds a local path`);
 		const r = p.record;
-		const shown = [r.title, r.citation, r.simple_formula, r.known_issue, ...r.targets.flatMap((t) => [t.label, t.note, t.limit])].filter(Boolean).join('\n');
+		const shown = [r.title, r.citation, r.simple_formula, r.known_issue, ...(r.later_findings ?? []).map((l) => l.text), ...r.targets.flatMap((t) => [t.label, t.note, t.limit])].filter(Boolean).join('\n');
 		const code = /\b(DevLog|MEAS-\d+|D\d{3,}|TODO|harness)\b/.exec(shown);
 		if (code) problems.push(`${f}: internal code '${code[0]}' in visible text`);
 		for (const sim of r.sims) {
@@ -150,4 +150,51 @@ test('a row names the mode nearest to its simulated value, within 0.5 %, in any 
 	assert.equal(stepOfTarget({ simulated: 49.557, unit: 'ohm' }, steps), null);
 	assert.equal(stepOfTarget({ simulated: null, unit: 'kHz' }, steps), null);
 	assert.equal(stepOfTarget({ simulated: 2.4, unit: '1' }, { values: [2.4], unit: '1' }), null);
+});
+
+const shipped = (n: string) => parseRecord(readFileSync(new URL(`../../../eval/measured/MEAS-${n}.json`, import.meta.url), 'utf8')).record!;
+
+test('a point solved with clamped and unclamped constants counts once, and only when both results pass', () => {
+	const r = shipped('049'), main = 'visible-ln-mzm-oxide-gap', sum = summarize([r]);
+	const pairs = pointsOf(rowsOf(r, main));
+	assert.equal(rowsOf(r, main).length, r.targets.length);
+	for (const p of pairs) { assert.equal(p.length, 2); assert.equal(p[0]!.measured, p[1]!.measured); assert.notEqual(p[0]!.sim, p[1]!.sim); }
+	const graded = pairs.filter((p) => p[0]!.gated), both = graded.filter((p) => p.every((t) => t.status === 'pass'));
+	for (const s of r.sims) assert.deepEqual([sum[s]!.pass, sum[s]!.graded, sum[s]!.fail, sum[s]!.pairs], [both.length, graded.length, graded.length - both.length, true]);
+	assert.equal(countLabel(sum[main]!), '4/7');
+	// one of the two missing its limit is enough to lose the point
+	const one = structuredClone(r); one.targets.find((t) => t.id === 'Vpi_4um_738nm_unclamped')!.status = 'fail';
+	assert.equal(countLabel(summarize([one])[main]!), '3/7');
+	// the card, the filters and the picker take the same count
+	const e = cat.withMeasured(cat.LISTED_ENTRIES, sum).find((x) => x.id === main)!;
+	assert.deepEqual([cat.resultTag(e).text, e.ref.status], ['4/7 within limits', 'fail']);
+	assert.match(cat.resultTag(e).tip, /^4 of 7 measured points .*both within the limit/);
+	// no other record has such pairs
+	for (const n of ['004', '036', '047', '050']) for (const s of Object.values(summarize([shipped(n)]))) assert.equal(s.pairs, undefined);
+});
+
+test('helper models: not listed, in the catalog, their values shown and counted on the main model and set on their own', async () => {
+	const { HELPER_OF } = await import('../src/lib/library/helpers.ts');
+	for (const [h, m] of Object.entries(HELPER_OF)) {
+		assert.ok(cat.CATALOG.some((e) => e.id === h) && !cat.LISTED_ENTRIES.some((e) => e.id === h), h);
+		assert.ok(cat.LISTED_ENTRIES.some((e) => e.id === m), m);
+	}
+	const r = shipped('039'), main = 'folded-spiral-heater-switch', rows = rowsOf(r, main), rise = rows.find((t) => t.sim === 'straight-heater-step')!;
+	assert.equal(countLabel(summarize([r])[main]!), '16/16');
+	assert.match(conditionEdit(rise, rows, {}, {}, main).reason, /another model/);
+	assert.equal(conditionEdit(rise, rows, {}, {}, 'straight-heater-step').reason, '');
+});
+
+test('assumptions with a remark in brackets are read; dB values carry their unit', () => {
+	assert.deepEqual(modelAssumptions('# A disk. Assumed (not in the paper): flat, no via, 8.0 um. The rest.\n', {}), ['Flat, no via, 8.0 um']);
+	const v = shown({ unit: '1', limit: '0.6', label: 'Excess loss in dB, 3 dB coupler, 1.5 um' } as MeasuredTarget);
+	assert.deepEqual([v.label, v.unit, v.limit], ['Excess loss, 3 dB coupler, 1.5 um', 'dB', '0.6 dB']);
+});
+
+test('a graded blind value never stands under "Not blind", and a model with open values says so', () => {
+	const ring = shipped('025');
+	assert.ok(ring.targets.filter((t) => t.gated).every((t) => !notBlind(t)));
+	const line = cat.withMeasured(cat.LISTED_ENTRIES, summarize([shipped('016')])).find((x) => x.id === 'sc-cpw-resonator-line')!;
+	assert.equal(line.ref.status, 'pending');
+	assert.equal(cat.resultTag(line).text, '4/4, 4 pending');
 });

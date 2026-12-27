@@ -13,30 +13,30 @@ const RUN_FC = { ...RUN, log: 'logs/FC-run-20261107T101942.jsonl' } as const;
 
 export const CATALOG_MP: CatalogEntry[] = [
 	// thermal stress
-	{ id: 'nafems-t1-hotspot', title: 'NAFEMS T1 hot spot (heat -> stress)', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D',
+	{ id: 'nafems-t1-hotspot', title: 'NAFEMS T1 hot spot', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D',
 		evalCases: ['CP-21'], evalClass: ['a'], caseStatus: 'unvalidated', ref: { status: 'pass', date: '2026-11-18', targets: '1/1 gated', via: 'harness', log: 'logs/eval-20261118T134452-summary.md', note: 'sigma_yy at D vs 50 MPa, after the curved-boundary mesh fix' },
 		couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }], tags: ['NAFEMS', 'thermal stress', 'plane stress', 'inclusion'] },
 	{ id: 'nafems-le11', title: 'NAFEMS LE11 thermal stress (axisym)', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: 'axisym',
 		evalCases: ['CP-02'], evalClass: ['a'], caseStatus: 'unvalidated', ref: { ...RUN_FC, status: 'pass', targets: '1/1 gated (single level)', note: 'sigma_zz at A vs -105 MPa (CP-02)' },
 		couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }], tags: ['NAFEMS', 'thermal stress', 'axisymmetric', 'heat source'] },
-	{ id: 'bimetal-strip', title: 'Bimetal strip, Cu on Al (heat -> stress)', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D',
+	{ id: 'bimetal-strip', title: 'Bimetal strip, Cu on Al', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D',
 		evalCases: [], evalClass: [], ref: { ...RUN, status: 'info', note: 'uy(L/4) - uy(0) vs Timoshenko 1925 closed form (validation/mp)' },
 		couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }], tags: ['Timoshenko', 'bimorph', 'curvature', 'plane stress', 'author model inputs'] },
 	{ id: 'chip-warpage-2d', title: 'Interposer-on-substrate warpage (2D)', category: 'multiphysics', physics: ['heat', 'elastic'], dimension: '2D',
 		evalCases: [], evalClass: [], ref: { ...RUN, status: 'info', note: 'bow vs laminate closed form; ECTC 2011 3D value qualitative only' },
 		couplings: [{ type: 'thermal-expansion', from: 'heat', to: 'elastic' }], tags: ['packaging', 'warpage', 'CTE mismatch', 'plane strain', 'ECTC'] },
 	// Joule heating
-	{ id: 'joule-wire', title: 'Joule-heated wire (currents -> heat)', category: 'multiphysics', physics: ['currents', 'heat'], dimension: 'axisym',
+	{ id: 'joule-wire', title: 'Joule-heated wire', category: 'multiphysics', physics: ['currents', 'heat'], dimension: 'axisym',
 		evalCases: ['CP-03'], evalClass: ['c'], caseStatus: 'unvalidated', ref: { ...RUN, status: 'pass', targets: '2/2 gated (single level)', note: 'T_center, T_surface vs the CP-03 closed form' },
 		couplings: [{ type: 'joule-heating', from: 'currents', to: 'heat' }], tags: ['Joule', 'convection', 'Rohsenow-Choi', 'Ansys VM58'] },
-	{ id: 'hot-arm-actuator', title: 'Si hot-arm electrothermal actuator (currents -> heat -> stress)', category: 'multiphysics', physics: ['currents', 'heat', 'elastic'], dimension: '3D',
+	{ id: 'hot-arm-actuator', title: 'Si hot-arm electrothermal actuator', category: 'multiphysics', physics: ['currents', 'heat', 'elastic'], dimension: '3D',
 		evalCases: ['CP-04'], evalClass: ['c'], caseStatus: 'untestable', ref: { ...RUN, status: 'info', note: 'informative: 300 K properties; the VM223 target needs k(T), alpha(T), h(T), radiation, NLGEOM' },
 		couplings: [{ type: 'joule-heating', from: 'currents', to: 'heat' }, { type: 'thermal-expansion', from: 'heat', to: 'elastic' }], tags: ['MEMS', 'electrothermal', 'actuator', 'Ansys VM223'] },
 	// photonic couplings
-	{ id: 'si-microheater-to', title: 'Si microheater phase shifter (currents -> heat -> optics)', category: 'multiphysics', physics: ['currents', 'heat', 'em-modes'], dimension: '2D',
+	{ id: 'si-microheater-to', title: 'Si microheater phase shifter', category: 'multiphysics', physics: ['currents', 'heat', 'em-modes'], dimension: '2D',
 		evalCases: [], evalClass: [], ref: { ...RUN, status: 'info', note: 'Ppi vs measured P_pi 8.5 mW (Wang 2020); out-of-plane heater current I = sqrt(P / R)' },
 		couplings: [{ type: 'joule-heating', from: 'currents', to: 'heat' }, { type: 'thermo-optic', from: 'heat', to: 'em-modes' }], tags: ['thermo-optic', 'Joule', 'silicon photonics', 'phase shifter', 'P_pi', '1550 nm'] },
-	{ id: 'tfln-mzm-eo', title: 'TFLN modulator VpiL (electrostatics -> optics)', category: 'multiphysics', physics: ['electrostatics', 'em-modes'], dimension: '2D',
+	{ id: 'tfln-mzm-eo', title: 'TFLN modulator VpiL', category: 'multiphysics', physics: ['electrostatics', 'em-modes'], dimension: '2D',
 		evalCases: ['CP-43'], evalClass: ['b'], caseStatus: 'unvalidated', ref: { ...RUN, status: 'pass', targets: '1/1 VpiL (single level)', note: 'push-pull VpiL vs paper-simulated 4.06 V cm (CP-43)' },
 		couplings: [{ type: 'electro-optic', from: 'electrostatics', to: 'em-modes' }], tags: ['Pockels', 'lithium niobate', 'MZM', 'VpiL', 'x-cut', '1957 nm'] },
 	// two-way (monolithic) couplings

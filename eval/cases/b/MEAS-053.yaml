@@ -1,0 +1,291 @@
+# Ratios of three bending resonances of a layered silicon cantilever, one paper, one shared model. A check of the inputs, not of the solver.
+schema: amp-eval/0
+id: MEAS-053
+class: b
+title: "Layered silicon cantilever: measured ratios of bending resonances"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 3D
+units: SI
+source:
+  citation: Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087
+  doi: 10.3390/s21010087
+  open_access: true
+  open_copy: {url: https://doi.org/10.3390/s21010087, licence: CC BY 4.0}
+  note: Frequencies measured in vacuum.
+geometry:
+  kind: analytic
+  spec: {length_um: 1100, end_plate_um: [90, 90], silicon_um: [10, 70], oxide_um: [0.2, 60], nitride_um: [0.5, 50], aluminium_um: [1, 30], note: "Table 2, thickness and width; end plate read from the photograph Fig. 4b"}
+  symmetry: half of the beam
+materials:
+  silicon:
+    E_GPa: 160
+    nu: 0.22
+    rho_kg_m3: 2320
+    source: paper
+  oxide:
+    E_GPa: 70
+    nu: 0.17
+    rho_kg_m3: 2700
+    source: paper
+  nitride:
+    E_GPa: 345
+    nu: 0.32
+    rho_kg_m3: 3300
+    source: paper
+  aluminium:
+    E_GPa: 70
+    nu: 0.33
+    rho_kg_m3: 2700
+    source: paper; isotropic constants as printed
+bcs: [{selection: one end, type: fixed}, {selection: mirror plane, type: symmetry}, {selection: all other faces, type: free}]
+initial: null
+study: {type: eigen, n: 6}
+spec: &a1 {sim: sims/layered-cantilever-bending.yaml, study: modes}
+references:
+  - id: r21
+    metric_id: r21
+    quantity: Second over first bending resonance
+    definition: ratio of the measured frequencies in vacuum
+    value: 6.299
+    unit: "1"
+    tolerance: {rel: 0.015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f2, b: f1}}
+    note: The simple formula passes too (-0.51 %).
+    spec: *a1
+  - id: r31
+    metric_id: r31
+    quantity: Third over first bending resonance
+    definition: ratio of the measured frequencies in vacuum
+    value: 17.68
+    unit: "1"
+    tolerance: {rel: 0.015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f3, b: f1}}
+    note: The simple formula passes too (-0.75 %).
+    spec: *a1
+  - id: f1
+    metric_id: f1
+    quantity: Bending resonance 1
+    definition: out-of-plane bending in vacuum
+    value: 11.463
+    unit: kHz
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: the silicon thickness has no tolerance in the paper, and 0.5 um changes this by 4.5 %. The simple formula misses (+6.11 %)."
+    spec: *a1
+  - id: f2
+    metric_id: f2
+    quantity: Bending resonance 2
+    definition: out-of-plane bending in vacuum
+    value: 72.208
+    unit: kHz
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: "Not graded: the silicon thickness has no tolerance in the paper, and 0.5 um changes this by 4.5 %. The simple formula misses (+5.57 %)."
+    spec: *a1
+  - id: f3
+    metric_id: f3
+    quantity: Bending resonance 3
+    definition: out-of-plane bending in vacuum
+    value: 202.701
+    unit: kHz
+    tolerance: {rel: 0.05, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_2}
+    note: "Not graded: the silicon thickness has no tolerance in the paper, and 0.5 um changes this by 4.5 %. The simple formula misses (+5.30 %)."
+    spec: *a1
+  - id: f1_plate80
+    metric_id: f1_plate80
+    quantity: Bending resonance 1, end plate 80 um
+    unit: kHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_0}
+    note: Intermediate value; the only check is its sign.
+    spec: &a2 {sim: sims/layered-cantilever-bending.yaml, params: {wp: 80, Lp: 80, Lf: 1020}, study: modes}
+  - id: f2_plate80
+    metric_id: f2_plate80
+    quantity: Bending resonance 2, end plate 80 um
+    unit: kHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_1}
+    note: Intermediate value; the only check is its sign.
+    spec: *a2
+  - id: f3_plate80
+    metric_id: f3_plate80
+    quantity: Bending resonance 3, end plate 80 um
+    unit: kHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_2}
+    note: Intermediate value; the only check is its sign.
+    spec: *a2
+  - id: r21_plate80
+    metric_id: r21_plate80
+    quantity: Second over first bending resonance, end plate 80 um
+    definition: ratio of the measured frequencies in vacuum
+    value: 6.299
+    unit: "1"
+    tolerance: {rel: 0.015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f2_plate80, b: f1_plate80}}
+    note: "Not graded: shows how much the plate size, read from a photograph, matters."
+    spec: *a2
+  - id: r31_plate80
+    metric_id: r31_plate80
+    quantity: Third over first bending resonance, end plate 80 um
+    definition: ratio of the measured frequencies in vacuum
+    value: 17.68
+    unit: "1"
+    tolerance: {rel: 0.015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f3_plate80, b: f1_plate80}}
+    note: "Not graded: shows how much the plate size, read from a photograph, matters."
+    spec: *a2
+  - id: f1_plate100
+    metric_id: f1_plate100
+    quantity: Bending resonance 1, end plate 100 um
+    unit: kHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_0}
+    note: Intermediate value; the only check is its sign.
+    spec: &a3 {sim: sims/layered-cantilever-bending.yaml, params: {wp: 100, Lp: 100, Lf: 1000}, study: modes}
+  - id: f2_plate100
+    metric_id: f2_plate100
+    quantity: Bending resonance 2, end plate 100 um
+    unit: kHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_1}
+    note: Intermediate value; the only check is its sign.
+    spec: *a3
+  - id: f3_plate100
+    metric_id: f3_plate100
+    quantity: Bending resonance 3, end plate 100 um
+    unit: kHz
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: f_2}
+    note: Intermediate value; the only check is its sign.
+    spec: *a3
+  - id: r21_plate100
+    metric_id: r21_plate100
+    quantity: Second over first bending resonance, end plate 100 um
+    definition: ratio of the measured frequencies in vacuum
+    value: 6.299
+    unit: "1"
+    tolerance: {rel: 0.015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f2_plate100, b: f1_plate100}}
+    note: "Not graded: shows how much the plate size, read from a photograph, matters."
+    spec: *a3
+  - id: r31_plate100
+    metric_id: r31_plate100
+    quantity: Third over first bending resonance, end plate 100 um
+    definition: ratio of the measured frequencies in vacuum
+    value: 17.68
+    unit: "1"
+    tolerance: {rel: 0.015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width layers, Sensors 21, 87 (2021), doi 10.3390/s21010087", locator: "section 4.1, p.8", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: f3_plate100, b: f1_plate100}}
+    note: "Not graded: shows how much the plate size, read from a photograph, matters."
+    spec: *a3
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Coarsest of three meshes, one layer of elements per film. The finer ones of the stored run add elements through the thickness, which a case cannot set; they lower the frequencies by at most 0.06 % and the ratios by 0.02 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC-BY-4.0
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: plate at the free end
+    assumption: 90 x 90 um of bare silicon, read from a photograph, about 10 um uncertain
+  - input: tolerance of the silicon thickness
+    assumption: 10 um as designed
+  - input: undercut at the fixed end
+    assumption: none; 10 um would lower all three frequencies by 1.8 %
+assumptions:
+  - Ideal clamp, one metal strip, no chromium, no piezoelectric effect, no initial stress, vacuum.
+notes:
+  - The first solve on the finest mesh ran out of memory; the mesh levels were changed before any result of the beam or any measured value was seen.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A uniform beam without the plate is within the limit for both ratios (-0.5 and -0.8 %). This case checks the inputs, not the solver.
+  known_issue: "Only the two ratios are graded. The three frequencies are 4.3 to 4.4 % high, all by nearly the same factor; they are not graded and the cause is open. Silicon 0.5 um thinner than designed or an undercut at the clamp would act in this way. The plate size was read from a photograph, and 10 um changes the ratios by about 1 %, so the agreement of the ratios to 0.1 % is partly luck. A uniform beam formula passes too, so this case checks the inputs, not the solver."
+  later_findings:
+    - date: 2026-12-26
+      text: "Not blind: found after the measured values were known. Layers, sizes and constants agree with the paper. The photograph shows the opening etched from the back to be 5 to 9 um wider than the front trench beside the fixed end. The same overhang under the fixed end is likely but cannot be seen. A trial with it lowers the first resonance by about 1.4 to 2.3 % and so explains that part of the 4.3 %; the rest is open. Both graded ratios stay within the limit. Results and verdicts are unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

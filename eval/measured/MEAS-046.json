@@ -1,0 +1,78 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-046",
+  "sims": [
+    "sic-ring-heater",
+    "sic-ring-heater-mode",
+    "sic-ring-heater-step"
+  ],
+  "title": "Heater over a silicon carbide ring: measured tuning and time constant",
+  "citation": "W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035",
+  "doi": null,
+  "run": {
+    "date": "2026-12-26T16:13:09-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-046",
+    "harness": "@amp/eval@0.0.0+415ce3b"
+  },
+  "targets": [
+    {
+      "id": "rate_36",
+      "label": "Resonance shift for 1 mW of heater power, 36 um ring",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "pm",
+      "measured": 11.7,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 10.971141767445877,
+      "error_rel": -0.06229557543197628,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Not fully blind: a tuning figure of about 11.7 pm/mW was remembered before the run and not used. The simple formula misses (+567.78 %)."
+    },
+    {
+      "id": "rate_18",
+      "label": "Resonance shift for 1 mW of heater power, 18 um ring",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "pm",
+      "measured": 21.6,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 21.83427804243078,
+      "error_rel": 0.01084620566809152,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (+623.42 %)."
+    },
+    {
+      "id": "tau_36",
+      "label": "Thermal time constant, 36 um ring",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "us",
+      "measured": 7,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 4.145039875833714,
+      "error_rel": -0.40785144630946946,
+      "limit": "35 %",
+      "gated": true,
+      "status": "fail",
+      "note": "An exponential through the paper's own curve gives 5.3 to 5.6 us, not 7 us. The verdict stays against the stated 7 us. The simple formula misses (-71.57 %)."
+    }
+  ],
+  "simple_formula": "Heat straight down through the oxide misses all three: tuning six to seven times too high, time constant 72 % too short.",
+  "known_issue": "The time constant is 41 % too short, just outside the limit of 35 %. Metal heat capacity and the opening of the heater at the bus guide are left out. Not strictly blind: about 11.7 pm/mW was remembered for this paper before the run, not certain for which ring. It turned out to be the graded tuning rate of the 36 um ring. It was not used.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The paper contradicts itself on the time constant: the text says around 7 us, an exponential through its own curve (Fig. 2e) gives 5.3 to 5.6 us, and its bandwidth of 40 kHz corresponds to 4.0 us. Against 5.6 us our 4.15 us would be 26 % low, inside the limit of 35 %. The verdict stays a miss against the stated 7 us."
+    }
+  ]
+}

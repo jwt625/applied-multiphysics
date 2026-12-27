@@ -1,0 +1,111 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-050",
+  "sims": [
+    "nitride-loaded-ln-mzm",
+    "nitride-loaded-ln-mzm-unclamped"
+  ],
+  "title": "Nitride-loaded lithium niobate modulator: measured line index, impedance and half-wave voltage",
+  "citation": "S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764",
+  "doi": "10.1109/access.2022.3207764",
+  "run": {
+    "date": "2026-12-26T16:12:22-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-050",
+    "harness": "@amp/eval@0.0.0+415ce3b"
+  },
+  "targets": [
+    {
+      "id": "index_10GHz",
+      "label": "Index of the line, 10 GHz (static model)",
+      "sim": "nitride-loaded-ln-mzm",
+      "params": {},
+      "study": "line",
+      "unit": "1",
+      "measured": 1.9,
+      "measured_unc": 0.01,
+      "reference": "measured",
+      "simulated": 1.849952598967248,
+      "error_rel": -0.02634073738565887,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-17.62 %)."
+    },
+    {
+      "id": "index_20GHz",
+      "label": "Index of the line, 20 GHz (static model)",
+      "sim": "nitride-loaded-ln-mzm",
+      "params": {},
+      "study": "line",
+      "unit": "1",
+      "measured": 1.87,
+      "measured_unc": 0.01,
+      "reference": "measured",
+      "simulated": 1.849952598967248,
+      "error_rel": -0.010720535311632109,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-16.30 %)."
+    },
+    {
+      "id": "index_40GHz",
+      "label": "Index of the line, 40 GHz (static model)",
+      "sim": "nitride-loaded-ln-mzm",
+      "params": {},
+      "study": "line",
+      "unit": "1",
+      "measured": 1.855,
+      "measured_unc": 0.01,
+      "reference": "measured",
+      "simulated": 1.849952598967248,
+      "error_rel": -0.0027209709071438918,
+      "limit": "3 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-15.62 %)."
+    },
+    {
+      "id": "Z0",
+      "label": "Impedance of the line",
+      "sim": "nitride-loaded-ln-mzm",
+      "params": {},
+      "study": "line",
+      "unit": "ohm",
+      "measured": 46,
+      "measured_unc": 2,
+      "reference": "measured",
+      "simulated": 42.39393936811163,
+      "error_rel": -0.07839262243235584,
+      "limit": "6 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+22.94 %)."
+    },
+    {
+      "id": "Vpi",
+      "label": "Half-wave voltage, 11 mm",
+      "sim": "nitride-loaded-ln-mzm-unclamped",
+      "params": {},
+      "study": null,
+      "unit": "V",
+      "measured": 2.98,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.9955984255163142,
+      "error_rel": -0.3303360988200288,
+      "limit": "10 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (-52.77 %)."
+    }
+  ],
+  "simple_formula": "Flat electrodes on oxide miss the line by 16 to 23 %, a field formula for the voltage misses by 53 %. None of the five values is met.",
+  "known_issue": "The half-wave voltage is 33 % too low and the impedance 8 % too low. No input that was varied comes near the voltage. The measured index falls with frequency, which a static model cannot show.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "Arrangement, crystal cut, overlapped length (2 x 5.5 mm) and drive frequency agree with the paper. Electrode gap (4 um) and oxide thickness (450 nm) are design values; the oxide is etched back from 2 um and its final thickness was never measured. Thicker oxide or a wider gap would move both misses the right way, but the paper has no such number, so this was not computed. The authors' own calculation is 3.3 V cm against our 2.2. The cause is open."
+    }
+  ]
+}

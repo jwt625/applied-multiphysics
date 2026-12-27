@@ -1,0 +1,124 @@
+# One wide heater over three passes of a silicon waveguide, and a narrow heater over a single waveguide.
+# D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, "Improving Performance of Silicon Thermo-Optic Switch by
+# Combing Spiral Phase Shifter and Optimized Pulse Driving", IEEE Photonics J. 14(3), 6623607 (2022), doi 10.1109/JPHOT.2022.3166167.
+# Guide 450 x 220 nm, 2 um buried oxide, heater 1 um above the silicon, 1 um oxide over it. Study heat: temperature of the guides.
+# Study mode: heat, then the optical mode of the middle guide at 1550 nm (TE).
+# Single guide: w_h = 2 um, x_film = 2.2 um, k_side = k_film (the outer guides then lie inside the silicon film and are part of it), L_h = 200 um.
+# Assumed: silicon 300 um thick and 1000 um wide with a fixed temperature below, insulated top and sides; heater without thickness;
+# straight section instead of the curved spiral; 220 nm silicon film beside the guides, its edge read from a drawing.
+schema: amp-spec/0
+id: silicon-spiral-heater-switch
+title: Three waveguide passes under one heater
+description: Temperature of silicon waveguides below a metal heater in oxide and the change of the optical mode, for the power of a half-wave phase shift.
+params:
+  W: {value: 1000, unit: um, description: width of the model}
+  t_sub: {value: 300, unit: um, description: silicon wafer thickness}
+  t_box: {value: 2, unit: um, description: buried oxide}
+  w_wg: {value: 0.45, unit: um, description: guide width}
+  t_wg: {value: 0.22, unit: um, description: guide height}
+  pitch: {value: 4, unit: um, description: 'distance between the passes, centre to centre'}
+  x_film: {value: 6.2, unit: um, description: inner edge of the silicon film beside the guides}
+  g_h: {value: 1, unit: um, description: oxide between guide and heater}
+  t_top: {value: 1, unit: um, description: oxide over the heater}
+  w_h: {value: 10, unit: um, description: heater width}
+  L_h: {value: 175.84, unit: um, description: heater length}
+  P_h: {value: 10, unit: mW, description: heater power}
+  T_sink: {value: 293.15, unit: K, description: temperature below the wafer}
+  T_ref: {value: 293.15, unit: K, description: temperature at which the indices hold}
+  k_ox: {value: 1.38, unit: W/(m*K), description: 'heat conductivity, oxide'}
+  k_si: {value: 148, unit: W/(m*K), description: 'heat conductivity, silicon wafer and middle guide'}
+  k_film: {value: k_si, description: 'heat conductivity, silicon film beside the guides'}
+  k_side: {value: k_si, description: 'heat conductivity, outer guides'}
+  n_si: {value: 3.476, unit: '1', description: silicon index at 1550 nm}
+  dndT_si: {value: 1.86e-4, unit: 1/K, description: 'index slope, silicon'}
+  n_ox: {value: 1.4444232909003691, unit: '1', description: oxide index at 1550 nm}
+  dndT_ox: {value: 8.161870601597343e-06, unit: 1/K, description: 'index slope, oxide'}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  wx: {value: 4, unit: um, description: width of the optical window}
+  wy: {value: 1, unit: um, description: optical window above and below the guide}
+  h_max: {value: 40, unit: um, description: largest mesh element}
+  h_near: {value: 0.2, unit: um, description: element size around the guides and the heater}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: [W, t_sub], center: [0 um, -t_box - t_sub/2]}}
+    - {id: boxl, type: rect, settings: {size: [W, t_box], center: [0 um, -t_box/2]}}
+    - {id: layer, type: rect, settings: {size: [W, t_wg], center: [0 um, t_wg/2]}}
+    - {id: guide_l, type: rect, settings: {size: [w_wg, t_wg], center: [-pitch, t_wg/2]}}
+    - {id: guide_m, type: rect, settings: {size: [w_wg, t_wg], center: [0 um, t_wg/2]}}
+    - {id: guide_r, type: rect, settings: {size: [w_wg, t_wg], center: [pitch, t_wg/2]}}
+    - {id: film_l0, type: rect, settings: {size: [W/2 - x_film, t_wg], center: [-(W/2 + x_film)/2, t_wg/2]}}
+    - {id: film_r0, type: rect, settings: {size: [W/2 - x_film, t_wg], center: [(W/2 + x_film)/2, t_wg/2]}}
+    - {id: film_l, type: difference, settings: {base: film_l0, tools: [guide_l], keepTools: true}}
+    - {id: film_r, type: difference, settings: {base: film_r0, tools: [guide_r], keepTools: true}}
+    - {id: side_ox, type: difference, settings: {base: layer, tools: [guide_l, guide_m, guide_r, film_l, film_r], keepTools: true}}
+    - {id: clad_m, type: rect, settings: {size: [w_h, g_h], center: [0 um, t_wg + g_h/2]}}
+    - {id: clad_l, type: rect, settings: {size: [(W - w_h)/2, g_h], center: [-(W + w_h)/4, t_wg + g_h/2]}}
+    - {id: clad_r, type: rect, settings: {size: [(W - w_h)/2, g_h], center: [(W + w_h)/4, t_wg + g_h/2]}}
+    - {id: cap, type: rect, settings: {size: [W, t_top], center: [0 um, t_wg + g_h + t_top/2]}}
+    - {id: win, type: rect, settings: {size: [wx, 2*wy + t_wg], center: [0 um, t_wg/2]}}
+    - {id: opt, type: fragment, settings: {inputs: [win, boxl, guide_m, side_ox, clad_m, clad_l, clad_r]}}
+materials:
+  - {id: Si, override: {n: n_si, dndT: dndT_si, k: k_si}, select: ['dom:sub', 'dom:guide_m']}
+  - {id: Si_side, override: {n: n_si, dndT: dndT_si, k: k_side}, select: ['dom:guide_l', 'dom:guide_r']}
+  - {id: Si_film, override: {n: n_si, dndT: dndT_si, k: k_film}, select: ['dom:film_l', 'dom:film_r']}
+  - {id: SiO2, override: {n: n_ox, dndT: dndT_ox, k: k_ox}, select: ['dom:boxl', 'dom:side_ox', 'dom:clad_m', 'dom:clad_l', 'dom:clad_r', 'dom:cap']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:sub', 'dom:boxl', 'dom:guide_l', 'dom:guide_m', 'dom:guide_r', 'dom:film_l', 'dom:film_r', 'dom:side_ox', 'dom:clad_m', 'dom:clad_l', 'dom:clad_r', 'dom:cap']
+    bcs:
+      - {id: heater, type: heat-flux, select: ['bnd:clad_m.top'], settings: {q: P_h/(w_h*L_h)}}
+      - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
+  - {id: ewg, type: em-modes, select: ['dom:win&boxl', 'dom:win&guide_m', 'dom:win&side_ox', 'dom:win&clad_m'], settings: {order: 2}, bcs: [{id: walls, type: pec, select: ['bnd:win.left', 'bnd:win.right', 'bnd:win.top', 'bnd:win.bottom']}]}
+couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref, power: P_h/L_h}}]
+mesh:
+  size: {hmax: h_max, grading: 0.3}
+  refine:
+    - {select: ['dom:win&guide_m', 'dom:win&side_ox', 'dom:win&clad_m'], h: 0.08 um}
+    - {select: ['bnd:guide_m.left', 'bnd:guide_m.right', 'bnd:guide_m.top', 'bnd:guide_m.bottom'], h: 0.03 um}
+    - {select: ['dom:guide_l', 'dom:guide_r'], h: 0.11 um}
+    - {select: ['bnd:clad_m.top'], h: h_near}
+studies:
+  - {id: heat, type: stationary, physics: [ht]}
+  - {id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: lambda0, nModes: 2}}
+results:
+  datasets:
+    - {id: sol_heat, type: solution, data: heat}
+    - {id: sol_mode, type: solution, data: mode}
+  evaluations:
+    - id: ev_heat
+      data: sol_heat
+      items:
+        - {id: dT_m, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:guide_m'], label: temperature rise of the middle guide}
+        - {id: dT_r, type: average, expr: ht.T - T_sink, unit: K, over: ['dom:guide_r'], label: temperature rise of an outer guide}
+    - id: ev_mode
+      data: sol_mode
+      steps: first
+      items:
+        - {id: neff, type: global, expr: ewg.neff_0, unit: '1', label: effective index}
+        - {id: dneff, type: global, expr: ewg.dneff_0, unit: '1', label: effective-index change}
+  tables:
+    - {id: tbl_heat, from: ev_heat}
+    - {id: tbl_mode, from: ev_mode}
+  plots:
+    - id: T_map
+      type: plot2d
+      data: sol_heat
+      items:
+        - {id: T_surf, type: surface, expr: ht.T, unit: K}
+    - id: E_map
+      type: plot2d
+      data: sol_mode
+      items:
+        - {id: E_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.W: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}
+    params.t_sub: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}
+    params.x_film: {basis: figure_digitized, source: 'Lin 2022, Fig. 1e and 1f; reading error about 0.3 um', date: '2026-12-26'}
+    params.k_ox: {basis: datasheet, source: 'materials/sio2-thermal-oxide.yaml', date: '2026-12-26'}
+    params.k_si: {basis: measured, source: 'materials/silicon.yaml at 300 K', date: '2026-12-26'}
+    params.n_ox: {basis: reference_correlation, source: 'materials/sio2-thermal-oxide at 1550 nm (Malitson 1965)', date: '2026-12-26'}
+    params.dndT_ox: {basis: derived, source: 'materials/sio2-thermal-oxide at 1550 nm (Leviton and Frey 2006)', date: '2026-12-26'}
+# eval: [MEAS-040]

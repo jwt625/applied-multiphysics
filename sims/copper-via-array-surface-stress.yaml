@@ -1,0 +1,127 @@
+# Blind copper vias in a rectangular array in silicon, cooled after annealing: in-plane stress of the silicon just below the free surface.
+# Sizes and constants from S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, "Micro-Raman spectroscopy and
+# analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects", J. Appl. Phys. 111, 063513
+# (2012), doi 10.1063/1.3696980 (p.063513-2, -3 and Fig. 6: via 10 x 55 um, pitch 50 along the scan and 40 um across, 0.4 um oxide);
+# stress-free at 300 degC, measured at 30 degC: T. Jiang et al., Microelectron. Reliab. 53, 53 (2013), doi 10.1016/j.microrel.2012.05.008.
+# Assumed: endless array, isotropic silicon, elastic copper, oxide also under the via, 0.1 um tantalum left out, 100 um of silicon.
+# Quarter cell with one quarter via at x = y = 0; all four side planes are mirror planes. Expansion is counted relative to silicon, so that
+# the cell keeps its size as the thick wafer does. z = 0 is the free surface, z = -H the bottom.
+schema: amp-spec/0
+id: copper-via-array-surface-stress
+title: Copper via array in silicon, stress below the surface
+description: Quarter cell of an array of blind copper vias with oxide liner, cooled by 270 K; sum of the in-plane stresses in the silicon 0.2 um below the free surface.
+params:
+  a: {value: 5, unit: um, description: via radius}
+  d_via: {value: 55, unit: um, description: via depth}
+  t_ox: {value: 0.4, unit: um, description: oxide thickness}
+  px: {value: 50, unit: um, description: pitch along the scan}
+  py: {value: 40, unit: um, description: pitch across the scan}
+  H: {value: 100, unit: um, description: silicon thickness in the model}
+  depth: {value: 0.2, unit: um, description: depth of the shown line below the surface}
+  E_cu: {value: 110, unit: GPa, description: Young modulus of copper}
+  nu_cu: {value: 0.35, description: Poisson ratio of copper}
+  a_cu: {value: 17.0e-6, unit: 1/K, description: thermal expansion of copper}
+  E_ox: {value: 70, unit: GPa, description: Young modulus of the oxide}
+  nu_ox: {value: 0.16, description: Poisson ratio of the oxide}
+  a_ox: {value: 0.55e-6, unit: 1/K, description: thermal expansion of the oxide}
+  E_si: {value: 130, unit: GPa, description: Young modulus of silicon}
+  nu_si: {value: 0.28, description: Poisson ratio of silicon}
+  a_si: {value: 2.3e-6, unit: 1/K, description: thermal expansion of silicon}
+  a_ref: {value: 2.3e-6, unit: 1/K, description: 'expansion of the cell itself (that of silicon), taken off all three'}
+  T_ref: {value: 573.15, unit: K, description: stress-free temperature}
+  T_use: {value: 303.15, unit: K, description: temperature of the measurement}
+geometry:
+  dim: 3
+  features:
+    - {id: core, type: circle, settings: {center: {value: [0, 0], unit: um}, radius: a}}
+    - {id: hole, type: circle, settings: {center: {value: [0, 0], unit: um}, radius: a + t_ox}}
+    - {id: quad, type: rect, settings: {size: [px/2, py/2], center: [px/4, py/4]}}
+    - {id: ring, type: difference, settings: {base: hole, tools: [core]}}
+    - {id: via, type: intersection, settings: {inputs: [core, quad]}}
+    - {id: liner, type: intersection, settings: {inputs: [ring, quad]}}
+    - {id: si, type: difference, settings: {base: quad, tools: [hole]}}
+    - id: cell
+      type: extrude
+      settings:
+        z0: -H
+        layers:
+          - {id: base, thickness: H - d_via - t_ox, sketch: [via, liner, si], nz: 2}
+          - {id: foot, thickness: t_ox, sketch: [via, liner, si], nz: 1}
+          - {id: low, thickness: 'd_via - 25[um]', sketch: [via, liner, si], nz: 2}
+          - {id: mid, thickness: 17 um, sketch: [via, liner, si], nz: 2}
+          - {id: up, thickness: 6 um, sketch: [via, liner, si], nz: 2}
+          - {id: near, thickness: 1.7 um, sketch: [via, liner, si], nz: 2}
+          - {id: skin, thickness: 0.3 um, sketch: [via, liner, si], nz: 2}
+materials:
+  - {id: Cu, override: {E: E_cu, nu: nu_cu, alpha: a_cu - a_ref, k: {value: 1, unit: W/(m*K)}}, select: ['dom:via.low', 'dom:via.mid', 'dom:via.up', 'dom:via.near', 'dom:via.skin']}
+  - {id: Ox, override: {E: E_ox, nu: nu_ox, alpha: a_ox - a_ref, k: {value: 1, unit: W/(m*K)}}, select: ['dom:via.foot', 'dom:liner.foot', 'dom:liner.low', 'dom:liner.mid', 'dom:liner.up', 'dom:liner.near', 'dom:liner.skin']}
+  - {id: Si, override: {E: E_si, nu: nu_si, alpha: a_si - a_ref, k: {value: 1, unit: W/(m*K)}}, select: ['dom:via.base', 'dom:liner.base', 'dom:si.base', 'dom:si.foot', 'dom:si.low', 'dom:si.mid', 'dom:si.up', 'dom:si.near', 'dom:si.skin']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:cell']
+    bcs:
+      - {id: even, type: temperature, select: ['bnd:cell.top', 'bnd:cell.bottom'], settings: {T: T_use}}
+  - id: solid
+    type: elastic
+    select: ['dom:cell']
+    settings: {model: 3d}
+    bcs:
+      - {id: mirror_x0, type: roller, select: ['bnd:quad.left']}
+      - {id: mirror_y0, type: roller, select: ['bnd:quad.bottom']}
+      - {id: mirror_x1, type: roller, select: ['bnd:quad.right']}
+      - {id: mirror_y1, type: roller, select: ['bnd:quad.top']}
+      - {id: base, type: roller, select: ['bnd:cell.bottom']}
+      - {id: surface, type: free, select: ['bnd:cell.top']}
+couplings:
+  - {id: expansion, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_ref}}
+mesh:
+  size: {hmax: 4.5 um, grading: 0.4}
+  refine:
+    - {select: ['dom:liner'], h: 1.5 um}
+studies:
+  - {id: cooling, type: stationary, physics: [ht, solid], settings: {solver: amg-pcg}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: cooling}
+    - {id: scan, type: cutline, data: sol, from: ['a + t_ox + 0.1[um]', 0 um, -depth], to: [px/2, 0 um, -depth], n: 200}
+    - {id: middle, type: cutpoint, data: sol, points: [[px/2, 0 um, -depth]]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: sum_mid, type: point, data: middle, expr: solid.sxx + solid.syy, unit: MPa, label: sum of the in-plane stresses half way between two vias}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: line
+      type: plot1d
+      items: [{id: sum_curve, type: linegraph, data: scan, x: arc, expr: solid.sxx + solid.syy, unit: MPa}]
+    - id: solid_view
+      type: plot3d
+      data: sol
+      items: [{id: sum_vol, type: volume, expr: solid.sxx + solid.syy, unit: MPa}]
+provenance:
+  values:
+    params.a: {basis: paper_model_input, source: 'Ryu 2012, p.063513-2 (diameter 10 um)', date: '2026-12-26'}
+    params.d_via: {basis: paper_model_input, source: 'Ryu 2012, p.063513-2', date: '2026-12-26'}
+    params.t_ox: {basis: paper_model_input, source: 'Ryu 2012, Sec. III (side wall); the same under the via is a choice', date: '2026-12-26'}
+    params.px: {basis: paper_model_input, source: 'Ryu 2012, Fig. 6; the text of Sec. III gives the two pitches the other way round', date: '2026-12-26'}
+    params.py: {basis: paper_model_input, source: 'Ryu 2012, Fig. 6 and Sec. III', date: '2026-12-26'}
+    params.H: {basis: paper_model_input, source: 'Ryu 2012, Sec. V: the authors model 100 um of the 700 um wafer', date: '2026-12-26'}
+    params.E_cu: {basis: paper_model_input, source: 'Ryu 2012, p.063513-3', date: '2026-12-26'}
+    params.nu_cu: {basis: paper_model_input, source: 'Ryu 2012, p.063513-3', date: '2026-12-26'}
+    params.a_cu: {basis: paper_model_input, source: 'Jiang 2013, p.56; Ryu 2012 prints the difference to silicon, 14.7 ppm/K', date: '2026-12-26'}
+    params.E_ox: {basis: paper_model_input, source: 'Ryu 2012, p.063513-3', date: '2026-12-26'}
+    params.nu_ox: {basis: paper_model_input, source: 'Ryu 2012, p.063513-3', date: '2026-12-26'}
+    params.a_ox: {basis: paper_model_input, source: 'Jiang 2013, p.56', date: '2026-12-26'}
+    params.E_si: {basis: paper_model_input, source: 'Ryu 2012, p.063513-3', date: '2026-12-26'}
+    params.nu_si: {basis: paper_model_input, source: 'Ryu 2012, p.063513-3', date: '2026-12-26'}
+    params.a_si: {basis: paper_model_input, source: 'Jiang 2013, p.56', date: '2026-12-26'}
+    params.T_ref: {basis: paper_model_input, source: 'Jiang 2013, p.54, sample B: 300 degC from wafer bending', date: '2026-12-26'}
+    params.T_use: {basis: paper_model_input, source: 'Jiang 2013, p.54: 30 degC', date: '2026-12-26'}
+    materials.Cu.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}
+    materials.Ox.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}
+    materials.Si.override.k: {basis: user, date: '2026-12-26', note: 'the temperature is even, so this value does not enter'}
+    mesh.size.hmax: {basis: user, date: '2026-12-26', note: 'two cells in the top 0.3 um: the line at 0.2 um lies in the second'}
+# eval: [MEAS-037]

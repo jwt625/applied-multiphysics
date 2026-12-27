@@ -1,0 +1,528 @@
+# Half-wave voltage of a visible-light modulator against electrode gap and wavelength, one paper, one shared model with two sets of crystal constants.
+# A measured point counts as met only when both sets are within the limit.
+schema: amp-eval/0
+id: MEAS-049
+class: b
+title: "Lithium niobate modulator for visible light: measured half-wave voltage"
+status: unvalidated
+untestable_reason: null
+physics: [electrostatics, optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w
+  doi: 10.1038/s41467-023-36870-w
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {film_nm: 300, etch_nm: 180, rib_top_nm: 600, wall_deg: 60, gap_um: [2.5, 3, 4, 5], length_mm: 10}
+  symmetry: second arm by mirror
+materials:
+  lithium_niobate:
+    source: materials/linbo3-congruent.yaml, clamped and unclamped constants
+  oxide:
+    source: materials/sio2-thermal-oxide.yaml
+bcs: [{selection: signal electrode, type: 1 V}, {selection: ground electrodes, type: ground}, {selection: outer faces, type: no charge}]
+initial: null
+study: {type: eigen, n: 6}
+spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 2.5, lambda0: 0.738}, study: std1}
+references:
+  - id: VpiL_2p5um_738nm_clamped
+    metric_id: VpiL_2p5um_738nm_clamped
+    quantity: Half-wave voltage times length, gap 2.5 um, 738 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 2.5, lambda0: 0.738}, study: std1}
+  - id: Vpi_2p5um_738nm_clamped
+    metric_id: Vpi_2p5um_738nm_clamped
+    quantity: Half-wave voltage, gap 2.5 um, 738 nm, clamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.47
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_2p5um_738nm_clamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-38.76 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 2.5, lambda0: 0.738}, study: std1}
+  - id: VpiL_2p5um_738nm_unclamped
+    metric_id: VpiL_2p5um_738nm_unclamped
+    quantity: Half-wave voltage times length, gap 2.5 um, 738 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 2.5, lambda0: 0.738}, study: std1}
+  - id: Vpi_2p5um_738nm_unclamped
+    metric_id: Vpi_2p5um_738nm_unclamped
+    quantity: Half-wave voltage, gap 2.5 um, 738 nm, unclamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.47
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_2p5um_738nm_unclamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-41.42 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 2.5, lambda0: 0.738}, study: std1}
+  - id: VpiL_3um_738nm_clamped
+    metric_id: VpiL_3um_738nm_clamped
+    quantity: Half-wave voltage times length, gap 3 um, 738 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
+  - id: Vpi_3um_738nm_clamped
+    metric_id: Vpi_3um_738nm_clamped
+    quantity: Half-wave voltage, gap 3 um, 738 nm, clamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.535
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_738nm_clamped}}
+    note: The point counts as a miss, although the other set is within the limit. The simple formula misses (-35.44 %).
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
+  - id: Vpi_3um_738nm_clamped_w
+    metric_id: Vpi_3um_738nm_clamped_w
+    quantity: Half-wave voltage, gap 3 um, 738 nm, clamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.55
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_738nm_clamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-37.20 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
+  - id: VpiL_3um_738nm_unclamped
+    metric_id: VpiL_3um_738nm_unclamped
+    quantity: Half-wave voltage times length, gap 3 um, 738 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
+  - id: Vpi_3um_738nm_unclamped
+    metric_id: Vpi_3um_738nm_unclamped
+    quantity: Half-wave voltage, gap 3 um, 738 nm, unclamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.535
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_738nm_unclamped}}
+    note: This set alone is within the limit, the other is not, so the point counts as a miss. The simple formula misses (-38.25 %).
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
+  - id: Vpi_3um_738nm_unclamped_w
+    metric_id: Vpi_3um_738nm_unclamped_w
+    quantity: Half-wave voltage, gap 3 um, 738 nm, unclamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.55
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_738nm_unclamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-39.93 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.738}, study: std1}
+  - id: VpiL_4um_738nm_clamped
+    metric_id: VpiL_4um_738nm_clamped
+    quantity: Half-wave voltage times length, gap 4 um, 738 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 4, lambda0: 0.738}, study: std1}
+  - id: Vpi_4um_738nm_clamped
+    metric_id: Vpi_4um_738nm_clamped
+    quantity: Half-wave voltage, gap 4 um, 738 nm, clamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.79
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_4um_738nm_clamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-41.71 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 4, lambda0: 0.738}, study: std1}
+  - id: VpiL_4um_738nm_unclamped
+    metric_id: VpiL_4um_738nm_unclamped
+    quantity: Half-wave voltage times length, gap 4 um, 738 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 4, lambda0: 0.738}, study: std1}
+  - id: Vpi_4um_738nm_unclamped
+    metric_id: Vpi_4um_738nm_unclamped
+    quantity: Half-wave voltage, gap 4 um, 738 nm, unclamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.79
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_4um_738nm_unclamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-44.24 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 4, lambda0: 0.738}, study: std1}
+  - id: VpiL_5um_738nm_clamped
+    metric_id: VpiL_5um_738nm_clamped
+    quantity: Half-wave voltage times length, gap 5 um, 738 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 5, lambda0: 0.738}, study: std1}
+  - id: Vpi_5um_738nm_clamped
+    metric_id: Vpi_5um_738nm_clamped
+    quantity: Half-wave voltage, gap 5 um, 738 nm, clamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.925
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_5um_738nm_clamped}}
+    note: The point misses with both sets. The simple formula misses (-37.77 %).
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 5, lambda0: 0.738}, study: std1}
+  - id: VpiL_5um_738nm_unclamped
+    metric_id: VpiL_5um_738nm_unclamped
+    quantity: Half-wave voltage times length, gap 5 um, 738 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 5, lambda0: 0.738}, study: std1}
+  - id: Vpi_5um_738nm_unclamped
+    metric_id: Vpi_5um_738nm_unclamped
+    quantity: Half-wave voltage, gap 5 um, 738 nm, unclamped crystal
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.925
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 V
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: Fig. 2b, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_5um_738nm_unclamped}}
+    note: The point misses with both sets. The simple formula misses (-40.47 %).
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 5, lambda0: 0.738}, study: std1}
+  - id: VpiL_3um_532nm_clamped
+    metric_id: VpiL_3um_532nm_clamped
+    quantity: Half-wave voltage times length, gap 3 um, 532 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.532}, study: std1}
+  - id: Vpi_3um_532nm_clamped_w
+    metric_id: Vpi_3um_532nm_clamped_w
+    quantity: Half-wave voltage, gap 3 um, 532 nm, clamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.42
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_532nm_clamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-44.64 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.532}, study: std1}
+  - id: VpiL_3um_532nm_unclamped
+    metric_id: VpiL_3um_532nm_unclamped
+    quantity: Half-wave voltage times length, gap 3 um, 532 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.532}, study: std1}
+  - id: Vpi_3um_532nm_unclamped_w
+    metric_id: Vpi_3um_532nm_unclamped_w
+    quantity: Half-wave voltage, gap 3 um, 532 nm, unclamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.42
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_532nm_unclamped}}
+    note: "The point passes: both sets of constants are within the limit. The simple formula misses (-47.05 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.532}, study: std1}
+  - id: VpiL_3um_638nm_clamped
+    metric_id: VpiL_3um_638nm_clamped
+    quantity: Half-wave voltage times length, gap 3 um, 638 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.638}, study: std1}
+  - id: Vpi_3um_638nm_clamped_w
+    metric_id: Vpi_3um_638nm_clamped_w
+    quantity: Half-wave voltage, gap 3 um, 638 nm, clamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.45
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_638nm_clamped}}
+    note: The point counts as a miss, although the other set is within the limit. The simple formula misses (-35.25 %).
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.638}, study: std1}
+  - id: VpiL_3um_638nm_unclamped
+    metric_id: VpiL_3um_638nm_unclamped
+    quantity: Half-wave voltage times length, gap 3 um, 638 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.638}, study: std1}
+  - id: Vpi_3um_638nm_unclamped_w
+    metric_id: Vpi_3um_638nm_unclamped_w
+    quantity: Half-wave voltage, gap 3 um, 638 nm, unclamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.45
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_638nm_unclamped}}
+    note: This set alone is within the limit, the other is not, so the point counts as a miss. The simple formula misses (-38.06 %).
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.638}, study: std1}
+  - id: VpiL_3um_838nm_clamped
+    metric_id: VpiL_3um_838nm_clamped
+    quantity: Half-wave voltage times length, gap 3 um, 838 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.838}, study: std1}
+  - id: Vpi_3um_838nm_clamped_w
+    metric_id: Vpi_3um_838nm_clamped_w
+    quantity: Half-wave voltage, gap 3 um, 838 nm, clamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.85
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_838nm_clamped}}
+    note: "Not graded: the two longest wavelengths were flagged as uncertain before the run. The simple formula misses (-53.11 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.838}, study: std1}
+  - id: VpiL_3um_838nm_unclamped
+    metric_id: VpiL_3um_838nm_unclamped
+    quantity: Half-wave voltage times length, gap 3 um, 838 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.838}, study: std1}
+  - id: Vpi_3um_838nm_unclamped_w
+    metric_id: Vpi_3um_838nm_unclamped_w
+    quantity: Half-wave voltage, gap 3 um, 838 nm, unclamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.85
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_838nm_unclamped}}
+    note: "Not graded: the two longest wavelengths were flagged as uncertain before the run. The simple formula misses (-55.15 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.838}, study: std1}
+  - id: VpiL_3um_938nm_clamped
+    metric_id: VpiL_3um_938nm_clamped
+    quantity: Half-wave voltage times length, gap 3 um, 938 nm, clamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.938}, study: std1}
+  - id: Vpi_3um_938nm_clamped_w
+    metric_id: Vpi_3um_938nm_clamped_w
+    quantity: Half-wave voltage, gap 3 um, 938 nm, clamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.8
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_938nm_clamped}}
+    note: "Not graded: the two longest wavelengths were flagged as uncertain before the run. The simple formula misses (-43.59 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap.yaml, params: {g: 3, lambda0: 0.938}, study: std1}
+  - id: VpiL_3um_938nm_unclamped
+    metric_id: VpiL_3um_938nm_unclamped
+    quantity: Half-wave voltage times length, gap 3 um, 938 nm, unclamped crystal
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.938}, study: std1}
+  - id: Vpi_3um_938nm_unclamped_w
+    metric_id: Vpi_3um_938nm_unclamped_w
+    quantity: Half-wave voltage, gap 3 um, 938 nm, unclamped crystal, wavelength series
+    definition: signal voltage between adjacent extremes of the transmission, 10 mm long
+    value: 0.8
+    unit: V
+    tolerance: {rel: 0.12, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text and figure
+    provenance: {citation: "D. Renaud et al., Nat. Commun. 14, 1496 (2023), doi 10.1038/s41467-023-36870-w", locator: p.2 and Fig. 2a, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/10[mm]", targets: {a: VpiL_3um_938nm_unclamped}}
+    note: "Not graded: the two longest wavelengths were flagged as uncertain before the run. The simple formula misses (-46.04 %)."
+    spec: {sim: sims/visible-ln-mzm-oxide-gap-unclamped.yaml, params: {g: 3, lambda0: 0.938}, study: std1}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY 4.0
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: whether the crystal is clamped at 1 MHz
+    assumption: both limits run
+  - input: active length in the tapers
+    assumption: 10 mm; a shorter electrode raises the voltage by 3 to 9 %
+assumptions:
+  - Side walls of 60 degrees, ribs in the middle of the gaps, oxide between the electrodes up to 1 um above the slab.
+  - Pockels constants do not change with wavelength.
+notes:
+  - The second set of constants is a second model file, because a case cannot change a material.
+  - The authors computed values with a commercial program; these are not used here.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A uniform field and all light in the film give 35 to 47 % too little voltage. It misses all 14 values.
+  known_issue: "By the rule set before the run, a point counts only when the clamped and the unclamped result are both within 12 %: 4 of 7 points pass (gaps 2.5 and 4 um, 532 and 738 nm), gaps 3 and 5 um and 638 nm miss. Not strictly blind: about 0.55 V cm at 738 nm was remembered from the abstract, one of the graded values."
+  later_findings:
+    - date: 2026-12-26
+      text: Sizes, walls and oxide agree with the drawings. The paper has one device per gap, and its figures and text differ by up to 4 % at 638 nm (0.47 against 0.45 V). Walls of 55 to 75 degrees or another oxide profile change our values by 2 % at most. Contact and taper sections also modulate the light (3 to 8 % of the length, Fig. 1d) and are not in the model; they would lower our voltages towards the measured ones. This was not computed. The cause is open.
+  unc: {Vpi_2p5um_738nm_clamped: 0.01, Vpi_2p5um_738nm_unclamped: 0.01, Vpi_3um_738nm_clamped: 0.01, Vpi_3um_738nm_clamped_w: 0.01, Vpi_3um_738nm_unclamped: 0.01, Vpi_3um_738nm_unclamped_w: 0.01, Vpi_4um_738nm_clamped: 0.01, Vpi_4um_738nm_unclamped: 0.01, Vpi_5um_738nm_clamped: 0.01, Vpi_5um_738nm_unclamped: 0.01, Vpi_3um_532nm_clamped_w: 0.01, Vpi_3um_532nm_unclamped_w: 0.01, Vpi_3um_638nm_clamped_w: 0.01, Vpi_3um_638nm_unclamped_w: 0.01, Vpi_3um_838nm_clamped_w: 0.02, Vpi_3um_838nm_unclamped_w: 0.02, Vpi_3um_938nm_clamped_w: 0.02, Vpi_3um_938nm_unclamped_w: 0.02}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

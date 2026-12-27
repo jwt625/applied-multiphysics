@@ -1,0 +1,148 @@
+# Electrode line and half-wave voltage of a nitride-loaded modulator, one paper, one model with two sets of crystal constants.
+# The line uses the clamped crystal, the slow half-wave voltage the unclamped one.
+schema: amp-eval/0
+id: MEAS-050
+class: b
+title: "Nitride-loaded lithium niobate modulator: measured line index, impedance and half-wave voltage"
+status: unvalidated
+untestable_reason: null
+physics: [electrostatics, rf-waveguide, optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764
+  doi: 10.1109/access.2022.3207764
+  open_access: true
+  note: The preprint is arXiv 2207.02608.
+geometry:
+  kind: analytic
+  spec: {film_nm: 300, nitride_um: [2, 0.1], oxide_over_film_nm: 450, signal_um: 24.5, gap_um: 4, ground_um: 75, electrode_um: 1, buried_oxide_um: 4.7, length_mm: 11}
+  symmetry: second arm by mirror
+materials:
+  lithium_niobate:
+    source: materials/linbo3-congruent.yaml, clamped (line) and unclamped (voltage)
+  nitride:
+    eps_r: 7
+    n: 1.943
+    source: permittivity of another film, index from the paper
+bcs: [{selection: signal electrode, type: 1 V}, {selection: ground electrodes, type: ground}, {selection: outer faces, type: no charge}]
+initial: null
+study: {type: eigen, n: 4}
+spec: &a1 {sim: sims/nitride-loaded-ln-mzm.yaml, study: line}
+references:
+  - id: index_10GHz
+    metric_id: index_10GHz
+    quantity: Index of the line, 10 GHz (static model)
+    definition: index of the line from the phase of the transmission; the model is static and has one value
+    value: 1.9
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: "S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764", locator: "p.5, Fig. 5c", accessed: 2026-12-26}
+    extract: {kind: expr, expr: c0*sqrt(C*L), terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}
+    note: The simple formula misses (-17.62 %).
+    spec: *a1
+  - id: index_20GHz
+    metric_id: index_20GHz
+    quantity: Index of the line, 20 GHz (static model)
+    definition: index of the line from the phase of the transmission; the model is static and has one value
+    value: 1.87
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: "S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764", locator: "p.5, Fig. 5c", accessed: 2026-12-26}
+    extract: {kind: expr, expr: c0*sqrt(C*L), terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}
+    note: The simple formula misses (-16.30 %).
+    spec: *a1
+  - id: index_40GHz
+    metric_id: index_40GHz
+    quantity: Index of the line, 40 GHz (static model)
+    definition: index of the line from the phase of the transmission; the model is static and has one value
+    value: 1.855
+    unit: "1"
+    tolerance: {rel: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: "S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764", locator: "p.5, Fig. 5c", accessed: 2026-12-26}
+    extract: {kind: expr, expr: c0*sqrt(C*L), terms: {c0: {value: 299792458, unit: m/s}, C: {kind: scalar, name: C_per_m}, L: {kind: scalar, name: L_per_m}}}
+    note: The simple formula misses (-15.62 %).
+    spec: *a1
+  - id: Z0
+    metric_id: Z0
+    quantity: Impedance of the line
+    definition: from the reflection above 5 GHz
+    value: 46
+    unit: ohm
+    tolerance: {rel: 0.06, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, ripple +/-2 ohm
+    provenance: {citation: "S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764", locator: Fig. 5d, accessed: 2026-12-26}
+    extract: {kind: scalar, name: Z0}
+    note: The simple formula misses (+22.94 %).
+    spec: *a1
+  - id: VpiL
+    metric_id: VpiL
+    quantity: Half-wave voltage times length
+    unit: V*cm
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: VpiL_0}
+    note: Intermediate value; the only check is its sign.
+    spec: &a2 {sim: sims/nitride-loaded-ln-mzm-unclamped.yaml, study: std1}
+  - id: Vpi
+    metric_id: Vpi
+    quantity: Half-wave voltage, 11 mm
+    definition: signal voltage between adjacent extremes of the transmission at 150 kHz
+    value: 2.98
+    unit: V
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; no error bar
+    provenance: {citation: "S. P. Nelan et al., IEEE Access 10, 100300 (2022), doi 10.1109/access.2022.3207764", locator: "Fig. 7f, p.7", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "a/11[mm]", targets: {a: VpiL}}
+    note: The simple formula misses (-52.77 %).
+    spec: *a2
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY (journal version); numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: cover during the voltage measurement
+    assumption: air
+assumptions:
+  - "Ideal conductors: no loss and no field inside the metal."
+  - Flat oxide, nitride strips in the middle of the gaps.
+notes:
+  - The three index values are compared with one calculated number, so they are one test.
+  - The second set of constants is a second model file, because a case cannot change a material.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Flat electrodes on oxide miss the line by 16 to 23 %, a field formula for the voltage misses by 53 %. None of the five values is met.
+  known_issue: The half-wave voltage is 33 % too low and the impedance 8 % too low. No input that was varied comes near the voltage. The measured index falls with frequency, which a static model cannot show.
+  later_findings:
+    - date: 2026-12-26
+      text: Arrangement, crystal cut, overlapped length (2 x 5.5 mm) and drive frequency agree with the paper. Electrode gap (4 um) and oxide thickness (450 nm) are design values; the oxide is etched back from 2 um and its final thickness was never measured. Thicker oxide or a wider gap would move both misses the right way, but the paper has no such number, so this was not computed. The authors' own calculation is 3.3 V cm against our 2.2. The cause is open.
+  unc: {index_10GHz: 0.01, index_20GHz: 0.01, index_40GHz: 0.01, Z0: 2}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

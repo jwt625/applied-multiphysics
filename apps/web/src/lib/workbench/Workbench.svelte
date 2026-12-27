@@ -34,6 +34,7 @@
 	import Graphics, { type Mode } from '../gfx/Graphics.svelte';
 	import { HOOKS } from '../shell/hooks';
 	import Headlines from '../ui/Headlines.svelte';
+	import Brand from '../ui/Brand.svelte';
 	import AgentPanel from '../agent/AgentPanel.svelte';
 	import { makeNavHost, resolvePointer, type CameraRequest, type NavResult, type SyncNavHost, type ViewMode } from '../state/nav.svelte';
 	import PaneSplitter from './PaneSplitter.svelte';
@@ -58,6 +59,8 @@
 	const LIB_IDS = listedIds(SIM_IDS);
 
 	let { simId, share = '', measured = {}, studies: studyTypes = {} }: { /** study types per model (prerendered) */ studies?: Record<string, string[]>; simId: string; share?: string; /** outcome per model from the result records (prerendered) */ measured?: Record<string, MeasuredSummary> } = $props();
+	/** said before a long solve (library/catalog-measured.ts `time`) */
+	const solveTime = $derived(CATALOG.find((e) => e.id === simId)?.time);
 	const LIB_ENTRIES = $derived(withMeasured(LISTED_ENTRIES, measured).map((e) => ({ ...e, studies: studyTypes[e.id] })));
 	/** result records of the open model when it is checked against measured data; undefined = it is not */
 	let records = $state.raw<Loaded[] | null | undefined>(undefined);
@@ -221,6 +224,17 @@
 		return `${x.id}: ${x.type}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
 	}
 	const node = $derived(findNode(tree, selected) ?? tree[1] ?? null);
+
+	// a run someone started: the bottom panel shows its progress (on a phone the panel opens). Once per run, so a tab
+	// picked while it runs stays
+	let seenStart = 0;
+	$effect(() => {
+		const n = s?.startSeq ?? 0;
+		if (n === seenStart) return;
+		seenStart = n;
+		bottomTab = 'progress';
+		mobilePane = 'bottom';
+	});
 
 	// Compute delivered a full-resolution solution: show it (a later manual mode click is not undone)
 	let seenSolved = 0;
@@ -411,7 +425,7 @@
 {:else}
 	<div class="wb" bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {agentOpen ? eff.agent : 0}px; --cs: {agentOpen ? 3 : 0}px">
 		<div class="tb">
-			<a class="home" href={resolve('/')} data-tip="Example library (landing page)">amp</a>
+			<a class="home" href={resolve('/')} data-tip="Example library (landing page)"><Brand name="amp" /></a>
 			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
@@ -420,7 +434,7 @@
 				</select>
 			{/if}
 			<button disabled={!s || s.status === 'solving'} onclick={() => s?.buildMesh()} data-tip="Build the mesh (geometry and mesh edits re-mesh automatically)">Mesh</button>
-			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip={`Mesh and run the physics of study ${runStudyId ?? 'N/A'}`}>Compute</button>
+			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip={`Mesh and run the physics of study ${runStudyId ?? 'N/A'}${solveTime ? `\n${solveTime}` : ''}`}>Compute</button>
 			<button disabled={!s || (s.status !== 'solving' && s.status !== 'meshing')} onclick={() => s?.cancel()} data-tip="Cancel the run">Cancel</button>
 			{#if s?.caseInfo && records === undefined}
 				<label class="case" data-tip={`Fill properties that are N/A in the model with the sourced inputs of eval case ${s.caseInfo.id}:\n${s.caseInfo.materials}\n${s.caseFilled.length ? `last run used: ${s.caseFilled.join(', ')}` : 'last run used no case value (materials from the model)'}`}><input type="checkbox" bind:checked={s.useCase} /> N/A from {s.caseInfo.id}{s.caseFilled.length ? ` (${s.caseFilled.length} used)` : ''}</label>
@@ -434,7 +448,7 @@
 			{#if highlight.length}<button onclick={() => (highlight = [])} data-tip={`Clear the highlight: ${highlight.join(' ')}`}>Clear highlight</button>{/if}
 			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'}>{statusText}</span>
 			<div class="mob">
-				{#each ['tree', 'settings', 'graphics', 'bottom'] as const as p}<button class:on={mobilePane === p} onclick={() => (mobilePane = p)}>{p === 'bottom' ? (records === undefined ? 'log' : 'measured') : p}</button>{/each}
+				{#each ['tree', 'settings', 'graphics', 'bottom'] as const as p}<button class:on={mobilePane === p} onclick={() => (mobilePane = p)}>{p === 'bottom' ? (bottomTab === 'progress' ? 'progress' : records === undefined ? 'log' : 'measured') : p}</button>{/each}
 			</div>
 		</div>
 		<div class="main" bind:clientWidth={mainW}>

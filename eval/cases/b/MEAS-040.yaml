@@ -1,0 +1,143 @@
+# Switching power of one heater over three waveguide passes and of a narrow heater over one guide, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-040
+class: b
+title: "Heater over three waveguide passes: measured switching power"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022), doi 10.1109/JPHOT.2022.3166167
+  doi: 10.1109/JPHOT.2022.3166167
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {guide_um: [0.45, 0.22], pitch_um: 4, heater_um: [10, 2], buried_oxide_um: 2, oxide_to_heater_um: 1}
+  symmetry: none used
+materials:
+  oxide:
+    k_W_mK: 1.38
+    source: materials library
+  silicon:
+    k_W_mK: 148
+    dndT_1_K: 0.000186
+    source: paper and materials library
+bcs: [{selection: heater area, type: heat flux}, {selection: below the wafer, type: fixed temperature}, {selection: top and sides, type: insulated}]
+initial: null
+study: {type: stationary}
+spec: &a1 {sim: sims/silicon-spiral-heater-switch.yaml, study: heat}
+references:
+  - id: slope
+    metric_id: slope
+    quantity: Change of the mode index for a whole section 1 K warmer
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: dneff_0}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/silicon-spiral-heater-switch.yaml, params: {T_sink: 294.15, P_h: 1e-9}, study: mode}
+  - id: heat_spiral
+    metric_id: heat_spiral
+    quantity: Sum of temperature rise times length over the three passes, 10 mW
+    unit: K*um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: La*(a - T0) + Lb*(b - T0) + Lc*(c - T0), terms: {a: {kind: probe, field: T, point: [-0.000004, 1.1e-7]}, b: {kind: probe, field: T, point: [0, 1.1e-7]}, c: {kind: probe, field: T, point: [0.000004, 1.1e-7]}, T0: {value: 293.15, unit: K}, La: {value: 150.72, unit: um}, Lb: {value: 175.84, unit: um}, Lc: {value: 200.96, unit: um}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: heat_straight
+    metric_id: heat_straight
+    quantity: Temperature rise times length of the single guide, 10 mW
+    unit: K*um
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: L*(b - T0), terms: {b: {kind: probe, field: T, point: [0, 1.1e-7]}, T0: {value: 293.15, unit: K}, L: {value: 200, unit: um}}}
+    note: Intermediate value; the only check is its sign.
+    spec: &a2 {sim: sims/silicon-spiral-heater-switch.yaml, params: {w_h: 2, x_film: 2.2, k_side: k_film, L_h: 200}, study: heat}
+  - id: P_spiral
+    metric_id: P_spiral
+    quantity: Switching power, three passes
+    definition: heater power for a half-wave phase shift at 1550 nm, horizontally polarised light
+    value: 8.73
+    unit: mW
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about 11 % from the rounding of the voltages
+    provenance: {citation: "D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022), doi 10.1109/JPHOT.2022.3166167", locator: p.4, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h)", targets: {s: slope, h: heat_spiral}}
+    note: The simple formula misses (+45.12 %).
+    spec: *a1
+  - id: P_straight
+    metric_id: P_straight
+    quantity: Switching power, single guide
+    definition: heater power for a half-wave phase shift at 1550 nm, horizontally polarised light
+    value: 21.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about 6 % from the rounding of the voltages
+    provenance: {citation: "D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022), doi 10.1109/JPHOT.2022.3166167", locator: p.4, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h)", targets: {s: slope, h: heat_straight}}
+    note: The simple formula misses (-30.20 %).
+    spec: *a2
+  - id: ratio
+    metric_id: ratio
+    quantity: Power of the three passes over power of the single guide
+    definition: quotient of the two powers
+    value: 0.41
+    unit: "1"
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, up to 17 % from the rounding of the voltages
+    provenance: {citation: "D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022), doi 10.1109/JPHOT.2022.3166167", locator: p.4, accessed: 2026-12-26}
+    extract: {kind: combine, expr: b/a, targets: {a: heat_spiral, b: heat_straight}}
+    note: The simple formula misses (+105.90 %).
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: share of the power lost in the heater leads
+    assumption: none; 0 to 10 % would raise the measured power by up to 11 %
+assumptions:
+  - Straight section instead of the curved spiral, heater without thickness.
+  - The silicon film beside the guides starts where the drawing shows it.
+notes:
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight column of oxide below the heater misses all three values (-30 to +106 %).
+  known_issue: The three passes need 35 % more power in the calculation than was measured, so the saving is underestimated. No input that was varied closes the gap; the cause is open.
+  later_findings:
+    - date: 2026-12-26
+      text: "The drawing shows a heater of about three quarters of a turn, while the printed lengths are full turns. This does not change our result, because heater and guide shorten together. It does explain the authors' own calculation: their temperatures are 4/3 of ours within 2 %. The quoted power also includes the leads, which would widen the gap. The measured 8.73 mW stays unexplained."
+  unc: {P_spiral: 0.96, P_straight: 1.3, ratio: 0.07}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

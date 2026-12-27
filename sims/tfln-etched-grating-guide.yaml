@@ -1,0 +1,79 @@
+# Cross-section of a thin-film lithium niobate waveguide with slanted walls, used for a Bragg grating made by changing the width
+# along the guide. Geometry from M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, "Bragg gratings
+# in thin-film LiNbO3 waveguides", Opt. Express 25(26), 32323 (2017), doi 10.1364/OE.25.032323: film 300 nm, etch 270 nm,
+# oxide 2 um (p.32325), walls 45 degrees (p.32326), period 505 nm, mean top width 700 nm (rectangular) or 760 nm (sine) (Section 2.2).
+# Film cut across the crystal y axis, light travels along x, field of the TE mode along z (the optic axis).
+# Half cross-section: the wall at x = 0 is the mirror plane of the fundamental TE mode. The index against top width and
+# wavelength gives the grating response in a transfer matrix outside the engine.
+# Assumed: the given width is the width of the top face; congruent film with the library index; silicon below the oxide left out.
+schema: amp-spec/0
+id: tfln-etched-grating-guide
+title: Lithium niobate Bragg grating guide, section
+description: 'Mode of a 300 nm lithium niobate film etched 270 nm deep with 45 degree walls, on oxide, air above. The first Bragg wavelength of a 505 nm period is twice the period times this index; the index change with width sets the width of the stop band.'
+params:
+  w_top: {value: 700, unit: nm, description: width of the top face as named in the paper}
+  w_offset: {value: 0, unit: nm, description: true top width minus the named width}
+  t_film: {value: 300, unit: nm, description: film thickness}
+  t_slab: {value: 30, unit: nm, description: film left beside the guide}
+  cot_wall: {value: 1, unit: '1', description: cotangent of the wall angle (45 degrees)}
+  period: {value: 505, unit: nm, description: grating period}
+  Wx: {value: 3, unit: um, description: half width of the window}
+  Wt: {value: 1.5, unit: um, description: air above the oxide surface}
+  Wb: {value: 2, unit: um, description: oxide below the film}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: box, type: rect, settings: {size: [Wx, Wb], center: [Wx/2, -Wb/2]}}
+    - {id: slab, type: rect, settings: {size: [Wx, t_slab], center: [Wx/2, t_slab/2]}}
+    - {id: rib, type: polygon, settings: {points: [[0 um, t_slab], [(w_top + w_offset)/2 + (t_film - t_slab)*cot_wall, t_slab], [(w_top + w_offset)/2, t_film], [0 um, t_film]]}}
+    - {id: above, type: rect, settings: {size: [Wx, Wt - t_slab], center: [Wx/2, (Wt + t_slab)/2]}}
+    - {id: air, type: difference, settings: {base: above, tools: [rib], keepTools: true}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, T: {value: 294.15, unit: K}, select: ['dom:slab', 'dom:rib']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:box']}
+  - {id: Air, override: {n: 1}, select: ['dom:air']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:box', 'dom:slab', 'dom:rib', 'dom:air']
+    settings: {order: 2, crystals: [{material: LN, cut: y, propagation: x}]}
+    bcs:
+      - {id: walls, type: pec, select: ['bnd:box.right', 'bnd:box.bottom', 'bnd:slab.right', 'bnd:above.right', 'bnd:above.top']}
+      - {id: mirror, type: pec, select: ['bnd:box.left', 'bnd:slab.left', 'bnd:rib.e3', 'bnd:above.left']}
+mesh: {size: {hmax: 0.3 um, grading: 0.3}, refine: [{select: ['dom:rib'], h: 0.08 um}, {select: ['bnd:rib.e1', 'bnd:rib.e2'], h: 0.04 um}]}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 2}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: n_0, type: global, expr: ewg.neff_0, unit: '1', label: 'Index, first mode'}
+        - {id: te_0, type: global, expr: ewg.teFraction_0, unit: '1', label: 'TE share, first mode'}
+        - {id: bragg, type: global, expr: '2*period*ewg.neff_0', unit: nm, label: 'Twice the period times the index'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.w_top: {basis: paper_model_input, source: 'Baghban 2017, Section 2.2', date: '2026-12-26'}
+    params.w_offset: {basis: user, date: '2026-12-26', note: 'zero: the mask defines the top face; -270 nm if the width were meant at half the etch depth'}
+    params.t_film: {basis: paper_model_input, source: 'Baghban 2017, Section 2.1, p.32325', date: '2026-12-26'}
+    params.t_slab: {basis: paper_model_input, source: 'Baghban 2017, Section 2.1, p.32325: 300 nm film, 270 nm etch', date: '2026-12-26'}
+    params.cot_wall: {basis: paper_model_input, source: 'Baghban 2017, Section 2.1, p.32326', date: '2026-12-26'}
+    params.period: {basis: paper_model_input, source: 'Baghban 2017, Section 2.2', date: '2026-12-26'}
+    params.Wx: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.Wt: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.Wb: {basis: paper_model_input, source: 'Baghban 2017, Section 2.1, p.32325: 2 um oxide; metal wall below is a modelling choice', date: '2026-12-26'}
+    params.lambda0: {basis: user, date: '2026-12-26', note: 'start value; the index is solved from 1350 to 1750 nm'}
+assumptions:
+  - {text: 'The given width is the top width; the walls spread below it', paths: [params.w_top, params.w_offset]}
+# eval: [MEAS-048]

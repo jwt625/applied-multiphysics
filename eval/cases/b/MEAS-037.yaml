@@ -1,0 +1,97 @@
+# Stress in silicon between copper vias, measured with Raman scattering, one paper, one 3D model.
+# An endless array gives one value for both measured spans.
+schema: amp-eval/0
+id: MEAS-037
+class: b
+title: "Copper vias in silicon: measured stress just below the surface"
+status: unvalidated
+untestable_reason: null
+physics: [solid-thermal-stress]
+dimension: 3D
+units: SI
+source:
+  citation: S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects, J. Appl. Phys. 111, 063513 (2012), doi 10.1063/1.3696980
+  doi: 10.1063/1.3696980
+  open_access: false
+  note: The temperatures of annealing (300 C) and measurement (30 C) are in T. Jiang et al., Microelectron. Reliab. 53, 53 (2013), doi 10.1016/j.microrel.2012.05.008.
+geometry:
+  kind: analytic
+  spec: {via_diameter_um: 10, via_depth_um: 55, oxide_um: 0.4, pitch_um: [50, 40]}
+  symmetry: quarter of one cell of the array
+materials:
+  copper:
+    E_GPa: 110
+    alpha_ppm_K: 17
+    source: paper
+  silicon:
+    E_GPa: 130
+    alpha_ppm_K: 2.3
+    source: paper
+  oxide:
+    E_GPa: 70
+    alpha_ppm_K: 0.55
+    source: paper
+bcs: [{selection: four side planes, type: symmetry}, {selection: bottom, type: held along its normal}, {selection: top, type: free}]
+initial: null
+study: {type: stationary}
+spec: &a1 {sim: sims/copper-via-array-surface-stress.yaml, study: cooling}
+references:
+  - id: span_1
+    metric_id: span_1
+    quantity: Mean of sigma_r + sigma_theta over the middle 30 um between two vias, 0.2 um deep, first span
+    definition: sum of the in-plane stresses, mean along the line through the via centres over the middle 30 um of the silicon, 0.2 um below the surface
+    value: 70
+    unit: MPa
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, scatter 60 to 85 MPa
+    provenance: {citation: "S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects, J. Appl. Phys. 111, 063513 (2012), doi 10.1063/1.3696980", locator: "Fig. 6, first full span", accessed: 2026-12-26}
+    extract: &a2 {kind: expr, expr: sx + sy, terms: {sx: {kind: reduce, field: sxx, op: mean, points: [[0.00001025, 0, -2e-7], [0.00001075, 0, -2e-7], [0.00001125, 0, -2e-7], [0.00001175, 0, -2e-7], [0.00001225, 0, -2e-7], [0.00001275, 0, -2e-7], [0.00001325, 0, -2e-7], [0.00001375, 0, -2e-7], [0.00001425, 0, -2e-7], [0.00001475, 0, -2e-7], [0.00001525, 0, -2e-7], [0.00001575, 0, -2e-7], [0.00001625, 0, -2e-7], [0.00001675, 0, -2e-7], [0.00001725, 0, -2e-7], [0.00001775, 0, -2e-7], [0.00001825, 0, -2e-7], [0.00001875, 0, -2e-7], [0.00001925, 0, -2e-7], [0.00001975, 0, -2e-7], [0.00002025, 0, -2e-7], [0.00002075, 0, -2e-7], [0.00002125, 0, -2e-7], [0.00002175, 0, -2e-7], [0.00002225, 0, -2e-7], [0.00002275, 0, -2e-7], [0.00002325, 0, -2e-7], [0.00002375, 0, -2e-7], [0.00002425, 0, -2e-7], [0.00002475, 0, -2e-7]]}, sy: {kind: reduce, field: syy, op: mean, points: [[0.00001025, 0, -2e-7], [0.00001075, 0, -2e-7], [0.00001125, 0, -2e-7], [0.00001175, 0, -2e-7], [0.00001225, 0, -2e-7], [0.00001275, 0, -2e-7], [0.00001325, 0, -2e-7], [0.00001375, 0, -2e-7], [0.00001425, 0, -2e-7], [0.00001475, 0, -2e-7], [0.00001525, 0, -2e-7], [0.00001575, 0, -2e-7], [0.00001625, 0, -2e-7], [0.00001675, 0, -2e-7], [0.00001725, 0, -2e-7], [0.00001775, 0, -2e-7], [0.00001825, 0, -2e-7], [0.00001875, 0, -2e-7], [0.00001925, 0, -2e-7], [0.00001975, 0, -2e-7], [0.00002025, 0, -2e-7], [0.00002075, 0, -2e-7], [0.00002125, 0, -2e-7], [0.00002175, 0, -2e-7], [0.00002225, 0, -2e-7], [0.00002275, 0, -2e-7], [0.00002325, 0, -2e-7], [0.00002375, 0, -2e-7], [0.00002425, 0, -2e-7], [0.00002475, 0, -2e-7]]}}}
+    note: The simulated value agrees more closely than the scatter allows to claim. The simple formula passes too (+2.92 %).
+    spec: *a1
+  - id: span_2
+    metric_id: span_2
+    quantity: Same, second span
+    definition: sum of the in-plane stresses, mean along the line through the via centres over the middle 30 um of the silicon, 0.2 um below the surface
+    value: 63
+    unit: MPa
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, scatter 52 to 75 MPa
+    provenance: {citation: "S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects, J. Appl. Phys. 111, 063513 (2012), doi 10.1063/1.3696980", locator: "Fig. 6, second full span", accessed: 2026-12-26}
+    extract: *a2
+    note: The simple formula passes too (+14.35 %).
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run; the last refinement changed the value by 1.6 %. The first step kept the number of element layers through the thickness; only the last step doubled it.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: silicon thickness
+    assumption: 100 um; 200 um changes little
+assumptions:
+  - Elastic copper, isotropic silicon, no stress at 300 degC.
+  - Expansion is counted relative to silicon, so that the cell keeps its size as the thick wafer does.
+  - The size of the laser spot (0.8 um) is not averaged over.
+notes:
+  - This is the second run. The first read the line at a fixed height, which was wrong for a side study with thicker silicon only; the graded values are the same and the measured values were still unknown.
+  - The paper has more points near the vias; there the stress is steep and the spot size matters, so they are not graded.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A formula for very deep vias gives 72.0 MPa and passes both spans. It was derived after the first solve and before the measured values were opened. The thin-sheet formula written before the first solve gives 36.0 MPa and would miss both.
+  known_issue: The measured points scatter by 25 MPa within one span and the two spans differ by 7 MPa. The 0.2 % agreement of the first span is partly luck.
+  unc: {span_1: 10, span_2: 10}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

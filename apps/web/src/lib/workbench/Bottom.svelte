@@ -154,7 +154,10 @@
 				{#each appLog.progress as p}
 					<div class="pg"><span class="ts mono" data-tip={p.ts}>{tsShort(p.ts)}</span><span class="mono">{p.run}/{p.stage}</span><span class="pb"><span style="width: {Math.round(100 * p.frac)}%"></span></span><span class="dim">{p.msg ?? ''}</span></div>
 				{/each}
-				{#if !appLog.progress.length}<div class="m dim">No run yet.</div>{/if}
+				{#if s.status === 'error'}<div class="m crit" role="alert">{s.error}</div>
+				{:else if s.status === 'unavailable'}{#each s.reasons as r}<div class="m" role="alert"><span class="na">unavailable</span> {r}</div>{/each}
+				{:else if !appLog.progress.length}<div class="m dim">{s.status === 'solving' ? 'Starting' : 'No run yet.'}</div>
+				{:else if s.status === 'solved' && s.fresh}<div class="m">Solved</div>{/if}
 			</div>
 		{:else if tab === 'table'}
 			<div class="tl">
@@ -277,4 +280,9 @@
 	.pg { display: grid; grid-template-columns: 84px 120px 160px minmax(0, 1fr); gap: 8px; align-items: center; padding: 1px 8px; font-size: 11px; }
 	.pb { height: 6px; background: var(--surface-3); position: relative; }
 	.pb span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+	/* phones: the message of a stage on its own line under its bar */
+	@media (max-width: 760px) {
+		.pg { grid-template-columns: auto minmax(0, 1fr) 80px; row-gap: 0; }
+		.pg .dim { grid-column: 1 / -1; }
+	}
 </style>

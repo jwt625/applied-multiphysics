@@ -49,7 +49,7 @@
     }
   ],
   "simple_formula": "Parallel-plate estimate with full overlap, wavelength times gap over (2 n^3 r33): 2.61 V (-16 %) and 1.50 V (-21 %). It misses both.",
-  "known_issue": "Both voltages come out too high and miss the 10 % limit. No single unknown input closes the gap. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them.",
+  "known_issue": "Both voltages come out too high and miss the 10 % limit. No single input closes the gap within the ranges set before the run. With gap, film, etch, cover and Pockels value all at their favourable ends the errors would be +3.9 % and -2.2 %, but that needs a Pockels value above the accepted range. A possible cause was found later: a picture of a device shows a smaller electrode gap, 5.5 to 6.2 um instead of 7 um. With 6.2 um both voltages would be within the limit, with 5.5 um both would be too low. Which device the picture shows is not stated, so the cause is not confirmed. Not strictly blind: about 3.1 V and 1.9 V were remembered before the run. No input was chosen to match them.",
   "later_findings": [
     {
       "date": "2026-12-26",

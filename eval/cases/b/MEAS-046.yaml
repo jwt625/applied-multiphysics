@@ -1,0 +1,197 @@
+# Tuning and time constant of a metal heater over a silicon carbide ring, one paper, three models of the same device.
+# The time constant is a least-squares fit of an exponential to the warming curve.
+schema: amp-eval/0
+id: MEAS-046
+class: b
+title: "Heater over a silicon carbide ring: measured tuning and time constant"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, optics-modes]
+dimension: 2D-axisym
+units: SI
+source:
+  citation: W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035
+  doi: null
+  open_access: true
+  note: Preprint arXiv 2506.15035.
+geometry:
+  kind: analytic
+  spec: {ring_radius_um: [36, 18], ring_width_um: [1.5, 2], carbide_um: 0.7, slab_um: 0.1, buried_oxide_um: 2, upper_oxide_um: 1, heater_um: 2.2}
+  symmetry: rotation (heat), none (mode)
+materials:
+  carbide:
+    k_W_mK: 370
+    source: assumed; 250 to 471 run
+  oxide:
+    k_W_mK: 1.38
+    source: materials library
+bcs: [{selection: heater, type: heat flux}, {selection: bottom of the silicon, type: fixed temperature}, {selection: other faces, type: insulated}]
+initial: whole model at 293 K (time constant)
+study: {type: stationary}
+spec: {sim: sims/sic-ring-heater.yaml, study: steady}
+references:
+  - id: core_rise_36
+    metric_id: core_rise_36
+    quantity: Mean temperature rise of the ring at 1 mW, 36 um
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: dT_core, step: last}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/sic-ring-heater.yaml, study: steady}
+  - id: slope_36
+    metric_id: slope_36
+    quantity: Index change per kelvin, 1.5 um wide
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: dneff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/sic-ring-heater-mode.yaml, study: mode}
+  - id: core_rise_18
+    metric_id: core_rise_18
+    quantity: Mean temperature rise of the ring at 1 mW, 18 um
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: dT_core, step: last}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/sic-ring-heater.yaml, params: &a1 {R0: 18, w_core: 2}, study: steady}
+  - id: slope_18
+    metric_id: slope_18
+    quantity: Index change per kelvin, 2 um wide
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: dneff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/sic-ring-heater-mode.yaml, params: {w_core: 2}, study: mode}
+  - id: rate_36
+    metric_id: rate_36
+    quantity: Resonance shift for 1 mW of heater power, 36 um ring
+    definition: slope of the resonance wavelength against heater power, near 1550 nm
+    value: 11.7
+    unit: pm
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035", locator: "Fig. 2d, p.3", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55e6[pm]*s*t/1[K]*2*pi*36[um]*475e9[Hz]/299792458[m/s]", targets: {s: slope_36, t: core_rise_36}}
+    note: "Not fully blind: a tuning figure of about 11.7 pm/mW was remembered before the run and not used. The simple formula misses (+567.78 %)."
+    spec: {sim: sims/sic-ring-heater.yaml, study: steady}
+  - id: rate_18
+    metric_id: rate_18
+    quantity: Resonance shift for 1 mW of heater power, 18 um ring
+    definition: slope of the resonance wavelength against heater power, near 1550 nm
+    value: 21.6
+    unit: pm
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035", locator: p.2 and p.7, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55e6[pm]*s*t/1[K]*2*pi*18[um]*963e9[Hz]/299792458[m/s]", targets: {s: slope_18, t: core_rise_18}}
+    note: The simple formula misses (+623.42 %).
+    spec: {sim: sims/sic-ring-heater.yaml, params: *a1, study: steady}
+  - id: fit_1
+    metric_id: fit_1
+    quantity: Weighted sum of the warming curve, part 1 of 3
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 0.02573648*ax + 0.04563043*bx + 0.06067659*cx + 0.07171917*dx + 0.07947319*ex + 0.08454292*fx + 0.08743784*gx + 0.08858633*hx + 0.08834757*ix + 0.08702168*jx + 0.08485853*kx + 0.08206527*lx + 0.07881282*mx + 0.07524141*nx + 0.07146535*ox + 0.06757711*px + 0.06365081*qx + 0.05974518*rx + 0.05590612*sx, terms: {ax: {kind: result, node: dT_step, step: 0}, bx: {kind: result, node: dT_step, step: 1}, cx: {kind: result, node: dT_step, step: 2}, dx: {kind: result, node: dT_step, step: 3}, ex: {kind: result, node: dT_step, step: 4}, fx: {kind: result, node: dT_step, step: 5}, gx: {kind: result, node: dT_step, step: 6}, hx: {kind: result, node: dT_step, step: 7}, ix: {kind: result, node: dT_step, step: 8}, jx: {kind: result, node: dT_step, step: 9}, kx: {kind: result, node: dT_step, step: 10}, lx: {kind: result, node: dT_step, step: 11}, mx: {kind: result, node: dT_step, step: 12}, nx: {kind: result, node: dT_step, step: 13}, ox: {kind: result, node: dT_step, step: 14}, px: {kind: result, node: dT_step, step: 15}, qx: {kind: result, node: dT_step, step: 16}, rx: {kind: result, node: dT_step, step: 17}, sx: {kind: result, node: dT_step, step: 18}}}
+    note: Intermediate value; the only check is its sign.
+    spec: &a2 {sim: sims/sic-ring-heater-step.yaml, study: step}
+  - id: fit_2
+    metric_id: fit_2
+    quantity: Weighted sum of the warming curve, part 2 of 3
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 0.05216883*ax + 0.04855967*bx + 0.04509771*cx + 0.04179603*dx + 0.03866284*ex + 0.03570244*fx + 0.03291597*gx + 0.03030208*hx + 0.02785749*ix + 0.02557746*jx + 0.02345611*kx + 0.02148680*lx + 0.01966235*mx + 0.01797524*nx + 0.01641780*ox + 0.01498234*px + 0.01366122*qx + 0.01244698*rx + 0.01133238*sx, terms: {ax: {kind: result, node: dT_step, step: 19}, bx: {kind: result, node: dT_step, step: 20}, cx: {kind: result, node: dT_step, step: 21}, dx: {kind: result, node: dT_step, step: 22}, ex: {kind: result, node: dT_step, step: 23}, fx: {kind: result, node: dT_step, step: 24}, gx: {kind: result, node: dT_step, step: 25}, hx: {kind: result, node: dT_step, step: 26}, ix: {kind: result, node: dT_step, step: 27}, jx: {kind: result, node: dT_step, step: 28}, kx: {kind: result, node: dT_step, step: 29}, lx: {kind: result, node: dT_step, step: 30}, mx: {kind: result, node: dT_step, step: 31}, nx: {kind: result, node: dT_step, step: 32}, ox: {kind: result, node: dT_step, step: 33}, px: {kind: result, node: dT_step, step: 34}, qx: {kind: result, node: dT_step, step: 35}, rx: {kind: result, node: dT_step, step: 36}, sx: {kind: result, node: dT_step, step: 37}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a2
+  - id: fit_3
+    metric_id: fit_3
+    quantity: Weighted sum of the warming curve, part 3 of 3
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: 0.01031045*ax + 0.009374505*bx + 0.008518195*cx + 0.007735500*dx + 0.007020740*ex + 0.006368578*fx + 0.005774012*gx + 0.005232369*hx + 0.004739295*ix + 0.004290743*jx + 0.003882958*kx + 0.003512465*lx + 0.003176051*mx + 0.002870755*nx + 0.002593845*ox + 0.002342811*px + 0.002115346*qx + 0.001909335*rx + 0.0008614189*sx, terms: {ax: {kind: result, node: dT_step, step: 38}, bx: {kind: result, node: dT_step, step: 39}, cx: {kind: result, node: dT_step, step: 40}, dx: {kind: result, node: dT_step, step: 41}, ex: {kind: result, node: dT_step, step: 42}, fx: {kind: result, node: dT_step, step: 43}, gx: {kind: result, node: dT_step, step: 44}, hx: {kind: result, node: dT_step, step: 45}, ix: {kind: result, node: dT_step, step: 46}, jx: {kind: result, node: dT_step, step: 47}, kx: {kind: result, node: dT_step, step: 48}, lx: {kind: result, node: dT_step, step: 49}, mx: {kind: result, node: dT_step, step: 50}, nx: {kind: result, node: dT_step, step: 51}, ox: {kind: result, node: dT_step, step: 52}, px: {kind: result, node: dT_step, step: 53}, qx: {kind: result, node: dT_step, step: 54}, rx: {kind: result, node: dT_step, step: 55}, sx: {kind: result, node: dT_step, step: 56}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a2
+  - id: tau_36
+    metric_id: tau_36
+    quantity: Thermal time constant, 36 um ring
+    definition: time constant of an exponential fitted to the response after a step of the power
+    value: 7
+    unit: us
+    tolerance: {rel: 0.35, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), arXiv:2506.15035", locator: "Fig. 2e, p.3", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1[us]*(4.15 - ((a + b + c)/e - 1.4836062)/0.12046595)", targets: {a: fit_1, b: fit_2, c: fit_3, e: core_rise_36}}
+    note: An exponential through the paper's own curve gives 5.3 to 5.6 us, not 7 us. The verdict stays against the stated 7 us. The simple formula misses (-71.57 %).
+    spec: *a2
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle of three meshes, the one the frozen run used.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: CC BY-NC-ND 4.0; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: conductivity of the carbide film
+    assumption: 370 W/(m K); 250 to 471 changes no verdict
+assumptions:
+  - Heater closed all round, no thickness, no heat lost in the wires.
+  - Upper oxide follows the ring, as in the drawing.
+  - Group index from the measured line spacing.
+notes:
+  - The frozen run fitted the exponential to a curve with growing time steps. Here the curve has a point every 0.5 us up to 28.5 us, and the fit is one least-squares step from 4.15 us.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: "Heat straight down through the oxide misses all three: tuning six to seven times too high, time constant 72 % too short."
+  known_issue: "The time constant is 41 % too short, just outside the limit of 35 %. Metal heat capacity and the opening of the heater at the bus guide are left out. Not strictly blind: about 11.7 pm/mW was remembered for this paper before the run, not certain for which ring. It turned out to be the graded tuning rate of the 36 um ring. It was not used."
+  later_findings:
+    - date: 2026-12-26
+      text: "The paper contradicts itself on the time constant: the text says around 7 us, an exponential through its own curve (Fig. 2e) gives 5.3 to 5.6 us, and its bandwidth of 40 kHz corresponds to 4.0 us. Against 5.6 us our 4.15 us would be 26 % low, inside the limit of 35 %. The verdict stays a miss against the stated 7 us."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

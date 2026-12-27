@@ -31,6 +31,19 @@
    "solveMs": 2729,
    "resultView": "default result view of the workbench"
   },
+  "aln-block-heater": {
+   "hash": "a2d54c73b53160ffbd0258152366ec1b000c5119e401d953f959df9b0ce6f33b",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "aln-block-heater-geom.webp",
+    "mesh": "aln-block-heater-mesh.webp",
+    "result": "aln-block-heater-result.webp"
+   },
+   "status": "solved",
+   "cells": 14601,
+   "solveMs": 1363,
+   "resultView": "default result view of the workbench"
+  },
   "aln-on-soi-surface-waves": {
    "hash": "b90082e2f5a128ba3743a53febeef9756168abb9b386c134481c8ec4c61174ce",
    "date": "2026-12-26",
@@ -56,6 +69,19 @@
    "cells": 13146,
    "solveMs": 865,
    "resultView": "1D plot u_depth (spec)"
+  },
+  "aluminium-plate-in-plane-modes": {
+   "hash": "d6c493564a36e988d1343828d27769d29cf054f083069e5dc9e0fe0c7ee0d51f",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "aluminium-plate-in-plane-modes-geom.webp",
+    "mesh": "aluminium-plate-in-plane-modes-mesh.webp",
+    "result": "aluminium-plate-in-plane-modes-result.webp"
+   },
+   "status": "solved",
+   "cells": 1274,
+   "solveMs": 8258,
+   "resultView": "default result view of the workbench"
   },
   "argon-sphere-resonances": {
    "hash": "9b30be30ff5e41fd0af846c6a37930ea19b4f99668db92b5ab84752fca410336",
@@ -239,6 +265,19 @@
    "solveMs": 278,
    "resultView": "default result view of the workbench"
   },
+  "copper-via-array-surface-stress": {
+   "hash": "8502540ecfe9f9175f03dc7e4f470f7b076d890f555971e83cae0c95ae3f3e0d",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "copper-via-array-surface-stress-geom.webp",
+    "mesh": "copper-via-array-surface-stress-mesh.webp",
+    "result": "copper-via-array-surface-stress-result.webp"
+   },
+   "status": "solved",
+   "cells": 8229,
+   "solveMs": 3417,
+   "resultView": "1D plot line (spec)"
+  },
   "cpw-halfspace": {
    "hash": "54910537ef1e0aab7e1e738b1eec439340a4e0696b7278112e5fa5ed121b43d5",
    "date": "2026-11-18",
@@ -395,6 +434,19 @@
    "solveMs": 234,
    "resultView": "default result view of the workbench"
   },
+  "folded-spiral-heater-switch": {
+   "hash": "25c3a598e080065f590cb124a75e2ca0daf5791d8322133ed5db425e95b0c5cb",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "folded-spiral-heater-switch-geom.webp",
+    "mesh": "folded-spiral-heater-switch-mesh.webp",
+    "result": "folded-spiral-heater-switch-result.webp"
+   },
+   "status": "solved",
+   "cells": 27117,
+   "solveMs": 546,
+   "resultView": "default result view of the workbench"
+  },
   "gaas-microdisk-om": {
    "hash": "a79c72da9cb1c248d8b312d33c6e42e6bf0602c91e838cac767b079e685ee8bd",
    "date": "2026-11-18",
@@ -408,6 +460,19 @@
    "solveMs": 863,
    "resultView": "default result view of the workbench"
   },
+  "germanium-heater-length": {
+   "hash": "549ea4af05c357563aa5a20af8f36b829d531f0806344a36b843c496fbc3ed7e",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "germanium-heater-length-geom.webp",
+    "mesh": "germanium-heater-length-mesh.webp",
+    "result": "germanium-heater-length-result.webp"
+   },
+   "status": "solved",
+   "cells": 134424,
+   "solveMs": 11199,
+   "resultView": "1D plot T_line (spec)"
+  },
   "glass-panel-buildup-step": {
    "hash": "4b24cf9a3e75dedfce24778ed9db66411979dcda6304ba0c5e428e7d7e73f613",
    "date": "2026-12-26",
@@ -420,6 +485,19 @@
    "cells": 957,
    "solveMs": 505,
    "resultView": "plot warp_3d (first 3D plot group)"
+  },
+  "graphene-heater-ring": {
+   "hash": "45df052106a6b82e8170617bb62c7c0e34144e8be8acd56baf0dc224eb34bbfc",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "graphene-heater-ring-geom.webp",
+    "mesh": "graphene-heater-ring-mesh.webp",
+    "result": "graphene-heater-ring-result.webp"
+   },
+   "status": "solved",
+   "cells": 10026,
+   "solveMs": 378,
+   "resultView": "default result view of the workbench"
   },
   "hadley-rib-wo02": {
    "hash": "facff05ec510bd1b55c48683cbfbf76fe636b6d62bec12696bd0c93728b270bb",
@@ -551,6 +629,19 @@
    "solveMs": 200,
    "resultView": "1D plot top_profile (spec)"
   },
+  "inp-multimode-coupler-overlap": {
+   "hash": "8991e06253003404d641f2936950573b538189f89f2b9a02d6f459a5ec0b796c",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "inp-multimode-coupler-overlap-geom.webp",
+    "mesh": "inp-multimode-coupler-overlap-mesh.webp",
+    "result": "inp-multimode-coupler-overlap-result.webp"
+   },
+   "status": "solved",
+   "cells": 1642,
+   "solveMs": 463,
+   "resultView": "1D plot E_line (spec)"
+  },
   "interposer-thermal-3d": {
    "hash": "cb29cc5b4fc49f1084a7aa5a5968937e997389c9c500f858788bb46e9af29950",
    "date": "2026-11-18",
@@ -628,6 +719,19 @@
    "cells": 5121,
    "solveMs": 214,
    "resultView": "default result view of the workbench"
+  },
+  "layered-cantilever-bending": {
+   "hash": "805a77a261121f0cf2fbd893faf7e51788f3935c7dc1fec1f3b01f940d79afb9",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "layered-cantilever-bending-geom.webp",
+    "mesh": "layered-cantilever-bending-mesh.webp",
+    "result": "layered-cantilever-bending-result.webp"
+   },
+   "status": "solved",
+   "cells": 5943,
+   "solveMs": 2481,
+   "resultView": "plot u_mode2 (first 3D plot group)"
   },
   "leaky-si-wire": {
    "hash": "1e64bb4f7f0550831a98393e8cc065247a11eec3a7a899237cdd2cf941cc4ae9",
@@ -785,6 +889,19 @@
    "solveMs": 4447,
    "resultView": "default plot"
   },
+  "molded-silicon-strip-heating": {
+   "hash": "126ef95e4d3f72a07e88f1622fad4d971ffbd60bf35b31cf3bdc9a090a852cca",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "molded-silicon-strip-heating-geom.webp",
+    "mesh": "molded-silicon-strip-heating-mesh.webp",
+    "result": "molded-silicon-strip-heating-result.webp"
+   },
+   "status": "solved",
+   "cells": 1711,
+   "solveMs": 383,
+   "resultView": "1D plot shape (spec)"
+  },
   "nafems-le1": {
    "hash": "1c0411489acd126b39d5fe187cea2ca674c4c6590e709fdab31842623662cdc1",
    "date": "2026-11-18",
@@ -862,6 +979,19 @@
    "cells": 1211,
    "solveMs": 116,
    "resultView": "default plot"
+  },
+  "nitride-loaded-ln-mzm": {
+   "hash": "98b9341d5f49f8cdf8a840e869ea5faf8f2558783972ef721d8b1c40fffdf391",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "nitride-loaded-ln-mzm-geom.webp",
+    "mesh": "nitride-loaded-ln-mzm-mesh.webp",
+    "result": "nitride-loaded-ln-mzm-result.webp"
+   },
+   "status": "solved",
+   "cells": 49083,
+   "solveMs": 4714,
+   "resultView": "default result view of the workbench"
   },
   "octagon-spiral-rings": {
    "hash": "550b0458c69a861f34fc6f9f4d47bf104032521108198d32a51452caabd7629c",
@@ -966,6 +1096,19 @@
    "cells": 315,
    "solveMs": 106,
    "resultView": "default plot"
+  },
+  "polymer-heater-sinusoidal": {
+   "hash": "be15cc800437e80bef57fee41ee6c860a6fc0a5b85f5508ed7e3b0f50822edd4",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "polymer-heater-sinusoidal-geom.webp",
+    "mesh": "polymer-heater-sinusoidal-mesh.webp",
+    "result": "polymer-heater-sinusoidal-result.webp"
+   },
+   "status": "solved",
+   "cells": 925,
+   "solveMs": 1367,
+   "resultView": "default result view of the workbench"
   },
   "pzt4-cube": {
    "hash": "6fac57a0b03d872d0ac5a7883035ac9574ec22c7a5ea5ad061980955a413b930",
@@ -1266,6 +1409,19 @@
    "solveMs": 1151,
    "resultView": "default result view of the workbench"
   },
+  "sic-ring-heater": {
+   "hash": "c2d8c55263c52956991de130d72f99c80451ebf1d54bb49d0b813720033f2ece",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "sic-ring-heater-geom.webp",
+    "mesh": "sic-ring-heater-mesh.webp",
+    "result": "sic-ring-heater-result.webp"
+   },
+   "status": "solved",
+   "cells": 8452,
+   "solveMs": 265,
+   "resultView": "default result view of the workbench"
+  },
   "silicon-slotline": {
    "hash": "4acacc648d3025e519994d7cdad610e7440ceadff01390c0f903cc53e51dc5f8",
    "date": "2026-12-26",
@@ -1278,6 +1434,19 @@
    "cells": 9878,
    "solveMs": 2351,
    "resultView": "1D plot eps_curve (spec)"
+  },
+  "silicon-spiral-heater-switch": {
+   "hash": "ca763215e3b54375c8be30f3d8e6355c8952fec56abb6be1538cd3d9924db39c",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "silicon-spiral-heater-switch-geom.webp",
+    "mesh": "silicon-spiral-heater-switch-mesh.webp",
+    "result": "silicon-spiral-heater-switch-result.webp"
+   },
+   "status": "solved",
+   "cells": 36177,
+   "solveMs": 566,
+   "resultView": "default result view of the workbench"
   },
   "silicone-layer-well-shrinkage": {
    "hash": "a2b8e5ef8147df00e4c963f42df731dfe6d2f7cc5f4a8970df217cae23b80db1",
@@ -1396,6 +1565,19 @@
    "solveMs": 134,
    "resultView": "default result view of the workbench"
   },
+  "tfln-etched-grating-guide": {
+   "hash": "665e0e7e91cd7c1da3e42f5d8401d96019f0ddd5110f9ff3b70f9d35b3e2e0de",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "tfln-etched-grating-guide-geom.webp",
+    "mesh": "tfln-etched-grating-guide-mesh.webp",
+    "result": "tfln-etched-grating-guide-result.webp"
+   },
+   "status": "solved",
+   "cells": 1452,
+   "solveMs": 261,
+   "resultView": "default result view of the workbench"
+  },
   "tfln-mzm-7um-gap": {
    "hash": "a64d3b601078dc6e813f411da82ee59868e49df87f002781e282ab6c8baffe83",
    "date": "2026-12-26",
@@ -1461,6 +1643,19 @@
    "solveMs": 602,
    "resultView": "default plot"
   },
+  "thick-silicon-rib-heater": {
+   "hash": "03aa776b18eed9f4e00222e137d698f84d5b45e5d41da3d5ba4f75829a8eafed",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "thick-silicon-rib-heater-geom.webp",
+    "mesh": "thick-silicon-rib-heater-mesh.webp",
+    "result": "thick-silicon-rib-heater-result.webp"
+   },
+   "status": "solved",
+   "cells": 14259,
+   "solveMs": 1268,
+   "resultView": "default result view of the workbench"
+  },
   "tin-heater-si-strip": {
    "hash": "82783a2fdc21c83a0ab0d2b301926b355c9e168d37f2ad95bb65863cdb0f369b",
    "date": "2026-12-26",
@@ -1511,6 +1706,32 @@
    "status": "solved",
    "cells": 3667,
    "solveMs": 163,
+   "resultView": "default result view of the workbench"
+  },
+  "undercut-ring-modulator-disk-vibration": {
+   "hash": "957ab503b3181782fe7abb378c944cc8c05bd34715b5a27775e33ded76b0e1f2",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "undercut-ring-modulator-disk-vibration-geom.webp",
+    "mesh": "undercut-ring-modulator-disk-vibration-mesh.webp",
+    "result": "undercut-ring-modulator-disk-vibration-result.webp"
+   },
+   "status": "solved",
+   "cells": 1543,
+   "solveMs": 259,
+   "resultView": "default result view of the workbench"
+  },
+  "visible-ln-mzm-oxide-gap": {
+   "hash": "4e1c204e8e74395140c027bb1a163bfd7315b73f908b05de994b591f89cbfb06",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "visible-ln-mzm-oxide-gap-geom.webp",
+    "mesh": "visible-ln-mzm-oxide-gap-mesh.webp",
+    "result": "visible-ln-mzm-oxide-gap-result.webp"
+   },
+   "status": "solved",
+   "cells": 75354,
+   "solveMs": 5107,
    "resultView": "default result view of the workbench"
   },
   "waveguide-heater-3d": {

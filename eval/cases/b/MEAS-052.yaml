@@ -1,0 +1,401 @@
+# Twenty-three measured twisting resonances of twelve steel bars from square to flat, one paper, one shared model.
+# The targets change the depth, the mesh setting and the set of symmetry planes.
+schema: amp-eval/0
+id: MEAS-052
+class: b
+title: "Free steel bars from square to flat: measured twisting resonances"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 3D
+units: SI
+source:
+  citation: S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047
+  doi: 10.6028/jres.060.047
+  open_access: true
+  open_copy: {url: https://doi.org/10.6028/jres.060.047, licence: public domain (US government)}
+  note: All values are measured; about 1 part in 10 000 for the square bar, 1 in 2000 for the flattest.
+geometry:
+  kind: analytic
+  spec: {length_cm: 15.202, width_cm: 3.143, square_bar_cm: 3.15, width_over_depth: [1, 1.237, 1.65, 1.98, 2.198, 2.473, 2.827, 3.298, 3.957, 4.938, 6.586, 9.908], note: p.461 and Table 3}
+  symmetry: one eighth of the bar
+materials:
+  steel:
+    rho_kg_m3: 7814
+    G_GPa: 82.215
+    nu: 0.285
+    E_GPa: 211.2933
+    source: density from the paper; shear modulus fitted here to the first resonance of the square bar; Poisson ratio from another paper on steel bars
+bcs: [{selection: outer surface, type: free}, {selection: three symmetry planes, type: mirror or antisymmetry}]
+initial: null
+study: {type: eigen, n: 15, note: one study for the first and one for the second resonance}
+spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.15, d: 3.15, cells: 2}, study: twist_odd}
+references:
+  - id: t1_1
+    metric_id: t1_1
+    quantity: First twisting resonance, width over depth 1, used for the fit
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 9797
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: "Not graded: the shear modulus was fitted to this value."
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.15, d: 3.15, cells: 2}, study: twist_odd}
+  - id: t2_1
+    metric_id: t2_1
+    quantity: Second twisting resonance, width over depth 1
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 19585
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula passes too (+0.05 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.15, d: 3.15, cells: 2}, study: twist_even}
+  - id: t1_1p237
+    metric_id: t1_1p237
+    quantity: First twisting resonance, width over depth 1.237
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 9584
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula passes too (+0.03 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 2.540824575586095, cells: 2}, study: twist_odd}
+  - id: t2_1p237
+    metric_id: t2_1p237
+    quantity: Second twisting resonance, width over depth 1.237
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 19160
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula passes too (+0.07 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 2.540824575586095, cells: 2}, study: twist_even}
+  - id: t1_1p65
+    metric_id: t1_1p65
+    quantity: First twisting resonance, width over depth 1.65
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 8725
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula passes too (-0.02 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.9048484848484848, cells: 2}, study: twist_odd}
+  - id: t2_1p65
+    metric_id: t2_1p65
+    quantity: Second twisting resonance, width over depth 1.65
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 17465
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula passes too (-0.11 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.9048484848484848, cells: 2}, study: twist_even}
+  - id: t1_1p98
+    metric_id: t1_1p98
+    quantity: First twisting resonance, width over depth 1.98
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 7958
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula passes too (-0.12 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.5873737373737373, cells: 1.5}, study: twist_odd}
+  - id: t2_1p98
+    metric_id: t2_1p98
+    quantity: Second twisting resonance, width over depth 1.98
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 15966
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-0.43 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.5873737373737373, cells: 1.5}, study: twist_even}
+  - id: t1_2p198
+    metric_id: t1_2p198
+    quantity: First twisting resonance, width over depth 2.198
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 7477
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.16 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.429936305732484, cells: 1.5}, study: twist_odd}
+  - id: t2_2p198
+    metric_id: t2_2p198
+    quantity: Second twisting resonance, width over depth 2.198
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 15025
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-0.64 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.429936305732484, cells: 1.5}, study: twist_even}
+  - id: t1_2p473
+    metric_id: t1_2p473
+    quantity: First twisting resonance, width over depth 2.473
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 6920
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.22 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.2709260008087344, cells: 1}, study: twist_odd}
+  - id: t2_2p473
+    metric_id: t2_2p473
+    quantity: Second twisting resonance, width over depth 2.473
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 13939
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-0.93 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.2709260008087344, cells: 1}, study: twist_even}
+  - id: t1_2p827
+    metric_id: t1_2p827
+    quantity: First twisting resonance, width over depth 2.827
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 6294
+    unit: Hz
+    tolerance: {rel: 0.0015, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.35 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.111779271312345, cells: 1}, study: twist_odd}
+  - id: t2_2p827
+    metric_id: t2_2p827
+    quantity: Second twisting resonance, width over depth 2.827
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 12709
+    unit: Hz
+    tolerance: {rel: 0.002, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-1.30 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 1.111779271312345, cells: 1}, study: twist_even}
+  - id: t1_3p298
+    metric_id: t1_3p298
+    quantity: First twisting resonance, width over depth 3.298
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 5589.1
+    unit: Hz
+    tolerance: {rel: 0.0035, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.38 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.9530018192844147, cells: 1}, study: twist_odd}
+  - id: t2_3p298
+    metric_id: t2_3p298
+    quantity: Second twisting resonance, width over depth 3.298
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 11333
+    unit: Hz
+    tolerance: {rel: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-1.74 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.9530018192844147, cells: 1}, study: twist_even}
+  - id: t1_3p957
+    metric_id: t1_3p957
+    quantity: First twisting resonance, width over depth 3.957
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 4822.2
+    unit: Hz
+    tolerance: {rel: 0.0035, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.61 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.7942886024766237, cells: 1}, study: twist_odd}
+  - id: t2_3p957
+    metric_id: t2_3p957
+    quantity: Second twisting resonance, width over depth 3.957
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 9789
+    unit: Hz
+    tolerance: {rel: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-2.07 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.7942886024766237, cells: 1}, study: twist_even}
+  - id: t1_4p938
+    metric_id: t1_4p938
+    quantity: First twisting resonance, width over depth 4.938
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 3981.4
+    unit: Hz
+    tolerance: {rel: 0.0035, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.66 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.6364925070878898, cells: 0.8}, study: twist_odd}
+  - id: t2_4p938
+    metric_id: t2_4p938
+    quantity: Second twisting resonance, width over depth 4.938
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 8115
+    unit: Hz
+    tolerance: {rel: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-2.52 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.6364925070878898, cells: 0.8}, study: twist_even}
+  - id: t1_6p586
+    metric_id: t1_6p586
+    quantity: First twisting resonance, width over depth 6.586
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 3069.3
+    unit: Hz
+    tolerance: {rel: 0.0035, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.77 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.47722441542666255, cells: 0.5}, study: twist_odd}
+  - id: t2_6p586
+    metric_id: t2_6p586
+    quantity: Second twisting resonance, width over depth 6.586
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 6268
+    unit: Hz
+    tolerance: {rel: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-2.82 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.47722441542666255, cells: 0.5}, study: twist_even}
+  - id: t1_9p908
+    metric_id: t1_9p908
+    quantity: First twisting resonance, width over depth 9.908
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 2091.3
+    unit: Hz
+    tolerance: {rel: 0.0035, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_0}
+    note: The simple formula misses (-0.87 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.31721840936616874, cells: 0.5}, study: twist_odd}
+  - id: t2_9p908
+    metric_id: t2_9p908
+    quantity: Second twisting resonance, width over depth 9.908
+    definition: free bar, room temperature, depth = width over the listed ratio
+    value: 4289.1
+    unit: Hz
+    tolerance: {rel: 0.004, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. Natl. Bur. Stand. 60(5), 459-464 (1958), doi 10.6028/jres.060.047", locator: "Table 2, p.461", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_1}
+    note: The simple formula misses (-3.33 %).
+    spec: {sim: sims/steel-bar-rectangular.yaml, params: {L: 15.202, E: 211.2933, rho: 7814, w: 3.143, d: 0.31721840936616874, cells: 0.5}, study: twist_even}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Middle one of three meshes, to save time. The finest one lowers the values by up to 0.03 %, seven times less than the limits.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: public domain (US government)
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: shear modulus
+    assumption: one value for all bars, fitted to the square bar
+  - input: Poisson ratio
+    assumption: 0.285; 0.27 to 0.29 changes no value by more than 0.06 %
+assumptions:
+  - One uniform, isotropic steel; sharp edges; no air or supports.
+  - Depth is the width divided by the listed ratio.
+notes:
+  - The mode was chosen by its twisting shape in the stored run; it is the first or second one of its study for every bar.
+  - "For flat bars the frequency goes nearly with the depth: 0.01 mm on the flattest bar is about 0.3 %, as much as the limit."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The Saint-Venant formula, with its own fit to the square bar, is within the limits for 6 of 23. It falls short by up to 3.3 % for the flattest bar.
+  known_issue: "The shear modulus, 82.215 GPa, was fitted to one frequency, the first resonance of the square bar; that value is not graded. Not strictly blind: before the fit, the shear modulus of one steel of the same laboratory (82.21 GPa) had been seen in the setup of an older comparison. The fit uses only the one frequency."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

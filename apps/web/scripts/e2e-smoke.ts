@@ -4,6 +4,8 @@
 // src/lib/shell/hooks.ts):
 //   landing   card count = the library count of the app's own catalog.ts and sims.ts modules (hidden analogs left out);
 //             a search narrows the cards to the catalog matches; no console errors.
+//   controls  the GitHub link of the landing and Materials headers is the mark with its name; Compute opens the Progress
+//             tab at once (on a phone the panel too), a tab picked while it runs stays, and nothing switches at the end.
 //   play      every HEROES route loads and settles; the graphics canvas is not blank; no console errors.
 //   sims      every sims file (SIM_IDS, sorted; hidden analogs through /workbench?sim=<id>): page loads, no console
 //             errors or uncaught exceptions, the mesh builds, Compute ends `solved` within the per-sim timeout, the
@@ -385,6 +387,46 @@ async function checkLanding(b: Browser, mods: AppMods) {
 
 const statusOf = (page: Page, hook: string) => page.evaluate((h) => { const s = (window as unknown as W)[h]?.session; return s ? { status: s.status as string, fresh: !!s.fresh, error: String(s.error ?? '').slice(0, 500), reasons: (s.reasons ?? []) as string[], ms: s.lastOutcomeMs as number, stats: s.solution?.stats ?? null, mesh: s.meshInfo ? { cells: s.meshInfo.cells, nodes: s.meshInfo.nodes, type: s.meshInfo.type, qmin: s.meshInfo.qmin } : null, sweep: s.sweep ? { points: s.sweep.points.length, done: s.sweep.points.filter((p: { status: string }) => p.status === 'solved').length } : null } : null; }, hook);
 
+async function checkControls(b: Browser) {
+	const { page, errs } = await newPage(b);
+	const fails: string[] = [], info: Record<string, unknown> = {};
+	const tab = () => page.locator('.bottom [role=tab][aria-selected=true]').first().textContent({ timeout: 5000 });
+	const solved = () => page.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 60000 * TS });
+	const compute = () => page.locator('.tb button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
+	try {
+		for (const w of [1440, 390, 360]) for (const route of ['/', '/materials']) {
+			await page.setViewportSize({ width: w, height: 900 });
+			await page.goto(origin + route, { waitUntil: 'load', timeout: 60000 * TS });
+			const link = page.getByRole('link', { name: 'GitHub', exact: true });
+			const box = await link.boundingBox(), next = await page.locator('header nav a').first().boundingBox();
+			if (!box || !next || !(await link.locator('svg').count()) || (await link.textContent())?.trim()) fails.push(`${route} at ${w}: no GitHub mark`);
+			else if (box.height !== next.height || box.x + box.width > w) fails.push(`${route} at ${w}: GitHub button ${JSON.stringify(box)}, its neighbour is ${next.height} high`);
+		}
+		for (const w of [1440, 390]) {
+			await page.setViewportSize({ width: w, height: 900 });
+			await page.goto(`${origin}/workbench?sim=steel-bar-rectangular`, { waitUntil: 'load', timeout: 60000 * TS });
+			await page.waitForFunction(() => (window as unknown as W).__ampWorkbench?.session?.status === 'meshed', null, { timeout: 60000 * TS });
+			await compute();
+			await page.waitForTimeout(100);
+			if ((await tab()) !== 'Progress' || !(await page.locator('.bottom').isVisible())) fails.push(`${w}: Compute shows '${await tab()}', not Progress`);
+			await solved();
+			await page.waitForTimeout(500);
+			if ((await tab()) !== 'Progress') fails.push(`${w}: '${await tab()}' at the end of the run, not Progress`);
+			await compute();
+			await page.waitForTimeout(100);
+			await page.locator('.bottom [role=tab]').filter({ hasText: /^Log$/ }).click();
+			const running = await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.status);
+			if (running !== 'solving') fails.push(`${w}: the run ended before the tab was picked (${running})`);
+			await solved();
+			await page.waitForTimeout(500);
+			if ((await tab()) !== 'Log') fails.push(`${w}: the picked tab did not stay: '${await tab()}'`);
+		}
+	} catch (e) { fails.push(`controls: ${(e as Error).message.split('\n')[0]}`); }
+	fails.push(...errorFailures(errs, info, await preloadsOf(page)));
+	await closePage(page);
+	record('controls', 'header link, Compute', fails, [], info);
+}
+
 async function checkPlay(b: Browser, id: string, sampler: Sampler) {
 	let attempt = 0, retried = '';
 	for (;;) {
@@ -576,7 +618,7 @@ try {
 	const mods = await appModules(browser);
 	emit({ kind: 'library', sims: mods.simIds.length, heroes: mods.heroes, hidden: mods.hidden, hiddenSource: mods.hiddenSource, uncatalogued: mods.simIds.filter((id) => !mods.catalog.some((e) => e.id === id)) });
 	const sampler = new Sampler();
-	if (!A['skip-landing'] && !ONLY) await checkLanding(browser, mods);
+	if (!A['skip-landing'] && !ONLY) { await checkLanding(browser, mods); await checkControls(browser); }
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
 	if (!A['skip-play']) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);

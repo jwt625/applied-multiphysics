@@ -162,7 +162,7 @@ convergence:
   levels_min: 1
   method: none
   h_factors: [0.5]
-  note: Finest of three meshes, as in the frozen runs.
+  note: Finest of three meshes, as in the frozen runs. The first step kept the number of element layers through the thickness; only the last step doubled it.
 speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
 dataset: null
 rights:

@@ -1,0 +1,106 @@
+# Bending of a silicon strip under molding compound when heated, one thesis, one model at three temperatures.
+schema: amp-eval/0
+id: MEAS-036
+class: b
+title: "Molding compound on silicon: measured change of bending on heating"
+status: unvalidated
+untestable_reason: null
+physics: [solid-thermal-stress]
+dimension: 2D
+units: SI
+source:
+  citation: Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)
+  doi: null
+  open_access: true
+  note: PhD thesis. The bending was measured with shadow moire while the strip was heated at 80 C/min.
+geometry:
+  kind: analytic
+  spec: {length_mm: 30, width_mm: 3, compound_mm: 0.4, silicon_mm: 0.4}
+  symmetry: half of the strip
+materials:
+  compound:
+    E_GPa: 27.7
+    alpha_ppm_K: 8
+    source: thesis, value at 65 degC used over the whole range
+  silicon:
+    E_GPa: 112
+    alpha_ppm_K: 2.6
+    source: thesis
+bcs: [{selection: mirror plane, type: symmetry}, {selection: all other faces, type: free}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/molded-silicon-strip-heating.yaml, study: heating}
+references:
+  - id: step_102
+    metric_id: step_102
+    quantity: Size of the change of the centre-to-end height, 25.5 to 102 degC
+    definition: height of the strip centre against its ends over the 30 mm length; absolute change from 25.5 degC
+    value: 73
+    unit: um
+    tolerance: {rel: 0.12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: difference of heights printed in the figure; one fringe is 25 um
+    provenance: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', locator: Figs. 4.34 and 4.35, accessed: 2026-12-26}
+    extract: &a1 {kind: expr, expr: abs(end - centre), terms: {end: {kind: probe, field: u, component: 1, point: [0.015, 0]}, centre: {kind: probe, field: u, component: 1, point: [0, 0]}}}
+    note: The simple formula passes too (+4.42 %).
+    spec: {sim: sims/molded-silicon-strip-heating.yaml, study: heating}
+  - id: step_51
+    metric_id: step_51
+    quantity: Same, 25.5 to 51 degC
+    definition: height of the strip centre against its ends over the 30 mm length; absolute change from 25.5 degC
+    value: 23
+    unit: um
+    tolerance: {rel: 0.12, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: difference of heights printed in the figure; one fringe is 25 um
+    provenance: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', locator: Figs. 4.34 and 4.35, accessed: 2026-12-26}
+    extract: *a1
+    note: "Not graded: the change is smaller than one fringe step. The simple formula passes too (+10.47 %)."
+    spec: {sim: sims/molded-silicon-strip-heating.yaml, params: {T_to: 324.15}, study: heating}
+  - id: step_76
+    metric_id: step_76
+    quantity: Same, 25.5 to 76.5 degC
+    definition: height of the strip centre against its ends over the 30 mm length; absolute change from 25.5 degC
+    value: 47
+    unit: um
+    tolerance: {rel: 0.12, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: difference of heights printed in the figure; one fringe is 25 um
+    provenance: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', locator: Figs. 4.34 and 4.35, accessed: 2026-12-26}
+    extract: *a1
+    note: "Not graded: the change is about two fringe steps. The simple formula passes too (+8.12 %)."
+    spec: {sim: sims/molded-silicon-strip-heating.yaml, params: {T_to: 349.65}, study: heating}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.25]
+  note: Finest of four meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: direction of the silicon strip in the crystal
+    assumption: the modulus of the thesis, 112 GPa; 169 GPa would lower the result by 9.8 %
+assumptions:
+  - Plane stress, linear elastic layers, perfect bond, no gravity.
+  - No relaxation of the compound; all temperatures are below its glass transition.
+notes:
+  - The thesis also has points above 102 degC. They need viscoelasticity and are left out.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The two-layer bending formula of Timoshenko passes with +4.4 % and agrees with the simulation. This case checks the inputs, not the solver.
+  known_issue: All three simulated heights lie 2.4 to 3.8 um above the measured ones, small against the fringe step of 25 um.
+  unc: {step_102: 4}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

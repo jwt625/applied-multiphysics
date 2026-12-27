@@ -1,0 +1,74 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-036",
+  "sims": [
+    "molded-silicon-strip-heating"
+  ],
+  "title": "Molding compound on silicon: measured change of bending on heating",
+  "citation": "Y. Sun, \"Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages\", PhD thesis, University of Maryland (2016)",
+  "doi": null,
+  "run": {
+    "date": "2026-12-26T15:58:53-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-036",
+    "harness": "@amp/eval@0.0.0+0c67f41"
+  },
+  "targets": [
+    {
+      "id": "step_102",
+      "label": "Size of the change of the centre-to-end height, 25.5 to 102 degC",
+      "sim": "molded-silicon-strip-heating",
+      "params": {},
+      "study": "heating",
+      "unit": "um",
+      "measured": 73,
+      "measured_unc": 4,
+      "reference": "measured",
+      "simulated": 76.19503021606572,
+      "error_rel": 0.043767537206379686,
+      "limit": "12 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+4.42 %)."
+    },
+    {
+      "id": "step_51",
+      "label": "Same, 25.5 to 51 degC",
+      "sim": "molded-silicon-strip-heating",
+      "params": {
+        "T_to": 324.15
+      },
+      "study": "heating",
+      "unit": "um",
+      "measured": 23,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 25.39834340535665,
+      "error_rel": 0.10427580023289776,
+      "limit": "12 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the change is smaller than one fringe step. The simple formula passes too (+10.47 %)."
+    },
+    {
+      "id": "step_76",
+      "label": "Same, 25.5 to 76.5 degC",
+      "sim": "molded-silicon-strip-heating",
+      "params": {
+        "T_to": 349.65
+      },
+      "study": "heating",
+      "unit": "um",
+      "measured": 47,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 50.796686810713,
+      "error_rel": 0.0807805704407021,
+      "limit": "12 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the change is about two fringe steps. The simple formula passes too (+8.12 %)."
+    }
+  ],
+  "simple_formula": "The two-layer bending formula of Timoshenko passes with +4.4 % and agrees with the simulation. This case checks the inputs, not the solver.",
+  "known_issue": "All three simulated heights lie 2.4 to 3.8 um above the measured ones, small against the fringe step of 25 um."
+}

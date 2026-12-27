@@ -6,6 +6,8 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Tip from '../ui/Tip.svelte';
+	import Brand from '../ui/Brand.svelte';
+	import GitHubMark from '../ui/GitHubMark.svelte';
 	import Card from './Card.svelte';
 	import HoverCard from '../library/HoverCard.svelte';
 	import { replaceState } from '$app/navigation';
@@ -64,14 +66,14 @@
 <HoverCard entries={lib.entries} cells={(id) => previewOf(id)?.cells} />
 <div class="land">
 	<header>
-		<span class="brand">applied-multiphysics</span>
+		<span class="brand"><Brand name="applied-multiphysics" /></span>
 		<span class="line dim">browser-native multiphysics: geometry, mesh, solve and results in the browser</span>
 		<span class="gap"></span>
 		<nav>
 			<a href={resolve(`/workbench?sim=${DEFAULT_SIM}`)} data-sveltekit-reload data-tip="Open the workbench (model {DEFAULT_SIM})">Workbench</a>
 			<a href={resolve('/play/[sim]', { sim: HEROES[0] ?? DEFAULT_SIM })} data-sveltekit-reload data-tip={`Play views: ${HEROES.join(', ')} (cards marked Play)`}>Play</a>
 			<a href={resolve('/materials')} data-sveltekit-reload data-tip="Published material properties with their sources">Materials</a>
-			<a href="https://github.com/jwt625/applied-multiphysics" rel="noopener" data-tip="Source (GPL-3.0-or-later)">GitHub</a>
+			<a href="https://github.com/jwt625/applied-multiphysics" rel="noopener" aria-label="GitHub" data-tip="GitHub: source (GPL-3.0-or-later)"><GitHubMark /></a>
 		</nav>
 	</header>
 	<div class="bar">
@@ -132,4 +134,6 @@
 		main { padding: 4px 8px 24px; }
 		.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 	}
+	/* mark, name and four links in 360 px */
+	@media (max-width: 370px) { .brand { font-size: 10px; } }
 </style>

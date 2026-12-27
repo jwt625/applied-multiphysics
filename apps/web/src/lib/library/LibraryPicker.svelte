@@ -57,7 +57,7 @@
 	const others = $derived(anyFilter(filters) ? [] : lib.uncatalogued.filter((id) => query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => id.toLowerCase().includes(w))));
 	/** flat pick order (keyboard): grouped entries, then the uncatalogued ids */
 	const order = $derived([...groups.flatMap((g) => g.items.map((e) => e.id)), ...others]);
-	const cur = $derived(lib.entries.find((e) => e.id === current));
+	const cur = $derived(lib.entries.find((e) => e.id === current) ?? CATALOG.find((e) => e.id === current)); // helpers are not listed, but have a title
 	const isOpen = $derived(inline || open);
 
 	$effect(() => { void order.length; active = Math.min(active, Math.max(0, order.length - 1)); });
@@ -156,7 +156,7 @@
 	.gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
-	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 96px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 126px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
 	.it.act { background: var(--hover); }
 	.it.cur { background: var(--sel); }
 	.it > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -172,7 +172,7 @@
 	.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
 	.tag.fail, .tag.error { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
 	@media (max-width: 640px) {
-		.it { grid-template-columns: minmax(0, 1fr) 84px 40px 96px; }
+		.it { grid-template-columns: minmax(0, 1fr) 84px 40px 126px; }
 		.it .ti, .it .fl { display: none; }
 	}
 </style>

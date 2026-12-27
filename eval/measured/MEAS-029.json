@@ -156,7 +156,7 @@
       "limit": "10 %",
       "gated": false,
       "status": "pending",
-      "note": "Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 41.9 GHz/nm."
+      "note": "Not graded. The app has no output yet for the coupling of vibration and light at a chosen pair of modes. A separate calculation gave 41.9 GHz/nm."
     },
     {
       "id": "mass",
@@ -173,7 +173,7 @@
       "limit": "10 %",
       "gated": false,
       "status": "pending",
-      "note": "Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 70.6 pg."
+      "note": "Not graded. The app has no output yet for the coupling of vibration and light at a chosen pair of modes. A separate calculation gave 70.6 pg."
     },
     {
       "id": "g0",
@@ -190,9 +190,9 @@
       "limit": "10 %",
       "gated": false,
       "status": "pending",
-      "note": "Not graded. The case format has no output for the coupling of vibration and light at a chosen pair of modes. The original run gave 14.2 kHz."
+      "note": "Not graded. The app has no output yet for the coupling of vibration and light at a chosen pair of modes. A separate calculation gave 14.2 kHz."
     }
   ],
   "simple_formula": "The formula for a thin free disk passes all five mechanical values, slightly closer than the simulation. The film formula misses the optical spacing (-6.4 %).",
-  "known_issue": "The frequency at 4.3 um was not strictly blind: a value of about 0.95 GHz was remembered from the abstract. Part of the study of input changes was solved after the comparison. Coupling, effective mass and coupling rate are pending: the original run computed them, but this format cannot repeat them."
+  "known_issue": "The frequency at 4.3 um was not strictly blind: a value of about 0.95 GHz was remembered from the abstract. Part of the study of input changes was solved after the comparison. Coupling, effective mass and coupling rate are pending: a separate calculation gave them, but the app cannot repeat them yet."
 }

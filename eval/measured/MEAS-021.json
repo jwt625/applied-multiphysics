@@ -49,7 +49,7 @@
     }
   ],
   "simple_formula": "Beam theory with a rigid bonded part passes the shear stiffness (+13 %) and misses the opening stiffness (+34 %).",
-  "known_issue": "The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The comparison followed the frozen results.",
+  "known_issue": "The shear stiffness depends on where the slide is read, and the paper does not explain the conversion from its measuring points. The pass holds only for the inner silicon faces. The results were fixed before the measured values were seen.",
   "later_findings": [
     {
       "date": "2026-12-26",

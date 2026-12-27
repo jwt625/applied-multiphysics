@@ -1,0 +1,138 @@
+# Power of a heater over a silicon guide with and without a heat-conducting block and air trenches, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-042
+class: b
+title: "Heater with aluminum nitride block: measured power with and without trenches"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5, doi 10.1364/OFC.2019.M1C.5
+  doi: 10.1364/OFC.2019.M1C.5
+  open_access: false
+geometry:
+  kind: analytic
+  spec: {core_um: [0.5, 0.22], heater_above_core_um: 1, block_width_um: 1, block_above_core_um: 0.11, trench_width_um: 5, trench_from_core_um: 3}
+  symmetry: none used
+materials:
+  all:
+    source: Fig. 1c; aluminum nitride 285 W/(m K), the value of a single crystal
+bcs: [{selection: heater, type: heat source}, {selection: top of the wafer, type: fixed temperature}, {selection: other faces, type: insulated}]
+initial: null
+study: {type: eigen, n: 1}
+spec: {sim: sims/aln-block-heater.yaml, params: &a2 {block: 1, trench: 1}, study: mode}
+references:
+  - id: plain
+    metric_id: plain
+    quantity: No block, no trench
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of about six devices
+    value: 15.1
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table; spread not given
+    provenance: {citation: "S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5, doi 10.1364/OFC.2019.M1C.5", locator: Table 1, accessed: 2026-12-26}
+    extract: &a1 {kind: scalar, name: Ppi_0}
+    note: The simple formula passes too (-18.78 %).
+    spec: {sim: sims/aln-block-heater.yaml, params: {block: 0, trench: 0}, study: mode}
+  - id: block
+    metric_id: block
+    quantity: Block, no trench
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of about six devices
+    value: 13.7
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table; spread not given
+    provenance: {citation: "S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5, doi 10.1364/OFC.2019.M1C.5", locator: Table 1, accessed: 2026-12-26}
+    extract: *a1
+    note: The simple formula passes too (-10.48 %).
+    spec: {sim: sims/aln-block-heater.yaml, params: {block: 1, trench: 0}, study: mode}
+  - id: trench
+    metric_id: trench
+    quantity: Trenches, no block
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of about six devices
+    value: 12.8
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table; spread not given
+    provenance: {citation: "S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5, doi 10.1364/OFC.2019.M1C.5", locator: Table 1, accessed: 2026-12-26}
+    extract: *a1
+    note: The simple formula passes too (-4.18 %).
+    spec: {sim: sims/aln-block-heater.yaml, params: {block: 0, trench: 1}, study: mode}
+  - id: both
+    metric_id: both
+    quantity: Block and trenches
+    definition: heater power for a half-wave phase shift at 1550 nm, mean of about six devices
+    value: 11.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table; spread not given
+    provenance: {citation: "S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, OFC 2019, paper M1C.5, doi 10.1364/OFC.2019.M1C.5", locator: Table 1, accessed: 2026-12-26}
+    extract: *a1
+    note: The simple formula passes too (+6.65 %).
+    spec: {sim: sims/aln-block-heater.yaml, params: *a2, study: mode}
+  - id: gain_plain
+    metric_id: gain_plain
+    quantity: Power with block over power without, no trench
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: combine, expr: b/a, targets: {a: plain, b: block}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/aln-block-heater.yaml, params: *a2, study: mode}
+  - id: gain_trench
+    metric_id: gain_trench
+    quantity: Power with block over power without, with trenches
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: combine, expr: b/a, targets: {a: trench, b: both}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/aln-block-heater.yaml, params: *a2, study: mode}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: interface resistance at the block
+    assumption: none
+assumptions:
+  - Designed heights, vertical block walls, still air in the trenches.
+notes:
+  - The measured benefit of the block is 9 % without and 10 % with trenches; the calculation gives 18 and 14 %.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight column of oxide passes all four values, so the limits do not show that the simulation is better. It cannot see block or trenches.
+  known_issue: All four powers are 8 to 21 % high; the plain device misses its limit by 1.3 points. The benefit of the block is overestimated.
+  later_findings:
+    - date: 2026-12-26
+      text: "A micrograph (Fig. 3a) differs from the design: the heater sits about 0.87 um above the core instead of 1.0 um, and the block is 1.34 um wide at its base and 0.8 um at its top. It shows a device with an amorphous silicon core, not the graded ones. With the heater at 0.87 um this model gives 17.5 mW for the plain device (+16 %, inside the limit); this was computed after the measured values were known and is not graded. Our 18.3 and 15.0 mW agree with the authors' own calculation of 18.0 and 14.5 mW."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

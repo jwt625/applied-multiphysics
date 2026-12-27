@@ -1,0 +1,278 @@
+# Amplitude and lag of a polymer waveguide behind its heater from 10 Hz to 2 kHz, one paper, one shared model.
+# The heat capacity was set by one measured point (90 degrees at 500 Hz); all other points are predictions.
+schema: amp-eval/0
+id: MEAS-043
+class: b
+title: "Heater on a polymer waveguide: measured amplitude and lag against frequency"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 2D
+units: SI
+source:
+  citation: S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514
+  doi: 10.1364/OE.383514
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {film_um: 18, core_um: [4, 3], core_centre_um: 11.5, heater_um: 10, heater_length_mm: 2}
+  symmetry: half of the section
+materials:
+  polymer:
+    k_W_mK: 0.2
+    diffusivity_mm2_s: 0.051616
+    source: conductivity from the paper; diffusivity set by one measured point
+bcs: [{selection: heater area, type: heat flux that follows a cosine}, {selection: silicon surface, type: fixed temperature}, {selection: other faces, type: insulated}]
+initial: whole model at 25 degC
+study: {type: transient}
+spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 500, periods: 10}, study: swing}
+references:
+  - id: swing_10
+    metric_id: swing_10
+    quantity: Amplitude of the core temperature at 10 Hz, 1 mW
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: sqrt(((a - 2*c + e)/4)^2 + ((b - 2*d + g)/4)^2), terms: &a1 {a: {kind: result, node: dT_core, step: 0}, b: {kind: result, node: dT_core, step: 1}, c: {kind: result, node: dT_core, step: 2}, d: {kind: result, node: dT_core, step: 3}, e: {kind: result, node: dT_core, step: 4}, g: {kind: result, node: dT_core, step: 5}}}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 10, periods: 3}, study: swing}
+  - id: swing_100
+    metric_id: swing_100
+    quantity: Amplitude of the core temperature at 100 Hz, 1 mW
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: sqrt(((a - 2*c + e)/4)^2 + ((b - 2*d + g)/4)^2), terms: *a1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 100, periods: 6}, study: swing}
+  - id: swing_200
+    metric_id: swing_200
+    quantity: Amplitude of the core temperature at 200 Hz, 1 mW
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: sqrt(((a - 2*c + e)/4)^2 + ((b - 2*d + g)/4)^2), terms: *a1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 200, periods: 8}, study: swing}
+  - id: swing_500
+    metric_id: swing_500
+    quantity: Amplitude of the core temperature at 500 Hz, 1 mW
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: sqrt(((a - 2*c + e)/4)^2 + ((b - 2*d + g)/4)^2), terms: *a1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 500, periods: 10}, study: swing}
+  - id: swing_1000
+    metric_id: swing_1000
+    quantity: Amplitude of the core temperature at 1000 Hz, 1 mW
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: sqrt(((a - 2*c + e)/4)^2 + ((b - 2*d + g)/4)^2), terms: *a1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 1000, periods: 14}, study: swing}
+  - id: swing_2000
+    metric_id: swing_2000
+    quantity: Amplitude of the core temperature at 2000 Hz, 1 mW
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: sqrt(((a - 2*c + e)/4)^2 + ((b - 2*d + g)/4)^2), terms: *a1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 2000, periods: 20}, study: swing}
+  - id: mag_100
+    metric_id: mag_100
+    quantity: Phase amplitude per power at 100 Hz, relative to 10 Hz
+    definition: amplitude of the optical phase per power, against its value at 10 Hz
+    value: -2.8
+    unit: dB
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 dB
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7a, p.3773", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log(a/b)/log(10), targets: {a: swing_100, b: swing_10}}
+    note: The simple formula passes too (+23.98 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 100, periods: 6}, study: swing}
+  - id: mag_200
+    metric_id: mag_200
+    quantity: Phase amplitude per power at 200 Hz, relative to 10 Hz
+    definition: amplitude of the optical phase per power, against its value at 10 Hz
+    value: -6.1
+    unit: dB
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 dB
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7a, p.3773", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log(a/b)/log(10), targets: {a: swing_200, b: swing_10}}
+    note: The simple formula passes too (+9.49 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 200, periods: 8}, study: swing}
+  - id: mag_500
+    metric_id: mag_500
+    quantity: Phase amplitude per power at 500 Hz, relative to 10 Hz
+    definition: amplitude of the optical phase per power, against its value at 10 Hz
+    value: -12.1
+    unit: dB
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 dB
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7a, p.3773", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log(a/b)/log(10), targets: {a: swing_500, b: swing_10}}
+    note: The simple formula passes too (-3.20 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 500, periods: 10}, study: swing}
+  - id: mag_1000
+    metric_id: mag_1000
+    quantity: Phase amplitude per power at 1000 Hz, relative to 10 Hz
+    definition: amplitude of the optical phase per power, against its value at 10 Hz
+    value: -18.1
+    unit: dB
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 dB
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7a, p.3773", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log(a/b)/log(10), targets: {a: swing_1000, b: swing_10}}
+    note: The simple formula passes too (-3.86 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 1000, periods: 14}, study: swing}
+  - id: mag_2000
+    metric_id: mag_2000
+    quantity: Phase amplitude per power at 2000 Hz, relative to 10 Hz
+    definition: amplitude of the optical phase per power, against its value at 10 Hz
+    value: -26.1
+    unit: dB
+    tolerance: {abs: 2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-1 dB
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7a, p.3773", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 20*log(a/b)/log(10), targets: {a: swing_2000, b: swing_10}}
+    note: The simple formula passes too (+0.40 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 2000, periods: 20}, study: swing}
+  - id: lag_100
+    metric_id: lag_100
+    quantity: Lag of the phase behind the power at 100 Hz
+    definition: lag of the optical phase behind the heater power
+    value: 40
+    unit: deg
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-6 deg
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7b, p.3773", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "atan2((b - 2*d + g)/4, (a - 2*c + e)/4)", terms: *a1}
+    note: The simple formula passes too (+3.83 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 100, periods: 6}, study: swing}
+  - id: lag_200
+    metric_id: lag_200
+    quantity: Lag of the phase behind the power at 200 Hz
+    definition: lag of the optical phase behind the heater power
+    value: 62
+    unit: deg
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-6 deg
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7b, p.3773", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "atan2((b - 2*d + g)/4, (a - 2*c + e)/4)", terms: *a1}
+    note: The simple formula passes too (+2.79 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 200, periods: 8}, study: swing}
+  - id: lag_1000
+    metric_id: lag_1000
+    quantity: Lag of the phase behind the power at 1000 Hz
+    definition: lag of the optical phase behind the heater power
+    value: 120
+    unit: deg
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-6 deg
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7b, p.3773", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "atan2((b - 2*d + g)/4, (a - 2*c + e)/4)", terms: *a1}
+    note: The simple formula passes too (-8.78 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 1000, periods: 14}, study: swing}
+  - id: lag_2000
+    metric_id: lag_2000
+    quantity: Lag of the phase behind the power at 2000 Hz
+    definition: lag of the optical phase behind the heater power
+    value: 153
+    unit: deg
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-6 deg
+    provenance: {citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020), doi 10.1364/OE.383514", locator: "Fig. 7b, p.3773", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "atan2((b - 2*d + g)/4, (a - 2*c + e)/4)", terms: *a1}
+    note: The simple formula misses (-12.16 %).
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 2000, periods: 20}, study: swing}
+  - id: lag_500_set
+    metric_id: lag_500_set
+    quantity: Lag at 500 Hz (set to 90 by the heat capacity)
+    unit: deg
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "atan2((b - 2*d + g)/4, (a - 2*c + e)/4)", terms: *a1}
+    note: Calibration point, no comparison.
+    spec: {sim: sims/polymer-heater-sinusoidal.yaml, params: {f: 500, periods: 10}, study: swing}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: free to read at the publisher; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: heat capacity of the polymer
+    assumption: set by the lag of 90 degrees at 500 Hz
+assumptions:
+  - Silicon as a perfect sink, one polymer for core and cladding, no heat loss to the air.
+  - Optical phase proportional to the mean temperature of the core.
+notes:
+  - The frozen run obtained all frequencies from one step response with code written for this paper. Here each frequency is a run with sinusoidal power, solved for a few periods, with the heat capacity found by the frozen run.
+  - In phase and quarter-period parts come from three half-periods each, which cancels the remaining start-up drift.
+  - At 2000 Hz the direct run differs from the frozen value by 0.07 dB and 0.2 degrees. It does not change with smaller time steps or more periods, so the likely reason is the growing time step of the frozen step response.
+  - "This is the second run: the first had an error in a side check only; the measured values were still unknown and the graded values are the same."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A layer heated on its whole top face, with its own calibration at 500 Hz, passes 8 of 9. It fails only the lag at 2000 Hz (134 against 153 degrees). Most values test the calibration and the general law of heat diffusion more than the two-dimensional model.
+  known_issue: The calibrated diffusivity means a heat capacity of 3.9e6 J/(m3 K), high for a polymer. It may absorb errors in depth, conductivity or the ideal sink.
+  unc: {mag_100: 1, mag_200: 1, mag_500: 1, mag_1000: 1, mag_2000: 1, lag_100: 6, lag_200: 6, lag_1000: 6, lag_2000: 6}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

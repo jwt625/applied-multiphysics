@@ -123,8 +123,8 @@ references:
       locator: Table II, p.3
       accessed: 2026-12-26
     extract: {kind: scalar, name: Q}
-    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 494 (+33.4 %), outside the 25 % limit.'
-    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+    note: 'Not run here. The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate calculation with its own mesh gave 494 (+33.4 %), outside the 25 % limit.'
+    spec: {status: pending, reason: 'The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
   - id: Q_6_pairs
     metric_id: Q_6_pairs
     quantity: loaded quality factor, 6 finger pairs
@@ -140,8 +140,8 @@ references:
       locator: Table II, p.3
       accessed: 2026-12-26
     extract: {kind: scalar, name: Q}
-    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 900 (+20.0 %), inside the 25 % limit.'
-    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+    note: 'Not run here. The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate calculation with its own mesh gave 900 (+20.0 %), inside the 25 % limit.'
+    spec: {status: pending, reason: 'The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
   - id: Q_4_pairs
     metric_id: Q_4_pairs
     quantity: loaded quality factor, 4 finger pairs
@@ -157,8 +157,8 @@ references:
       locator: Table II, p.3
       accessed: 2026-12-26
     extract: {kind: scalar, name: Q}
-    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 2190 (+28.9 %), outside the 25 % limit.'
-    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+    note: 'Not run here. The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate calculation with its own mesh gave 2190 (+28.9 %), outside the 25 % limit.'
+    spec: {status: pending, reason: 'The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
   - id: Q_2_pairs
     metric_id: Q_2_pairs
     quantity: loaded quality factor, 2 finger pairs
@@ -174,8 +174,8 @@ references:
       locator: Table II, p.3
       accessed: 2026-12-26
     extract: {kind: scalar, name: Q}
-    note: 'Not run here. The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate script with its own mesh gave 11752 (+19.9 %), inside the 25 % limit.'
-    spec: {status: pending, reason: 'The runner cannot model the finger capacitor: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
+    note: 'Not run here. The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges. A separate calculation with its own mesh gave 11752 (+19.9 %), inside the 25 % limit.'
+    spec: {status: pending, reason: 'The app cannot model the finger capacitor yet: its 3D box mesh has one uniform size and no refinement at the metal edges.'}
 reference_results: []
 convergence:
   levels_min: 1
@@ -201,9 +201,9 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   later_findings:
-    - {date: 2026-12-26, text: 'The drawing of one device (Fig. 2, p.2) shows the metal beside the fingers tapering to the line over about 100 um on the resonator side. The separate run for the quality factors had a short bar and a step instead. A taper raises the coupling and lowers all four quality factors, towards the measured ones. It is seen for four finger pairs only. Not blind; results and verdicts are unchanged.'}
+    - {date: 2026-12-26, text: 'The drawing of one device (Fig. 2, p.2) shows the metal beside the fingers tapering to the line over about 100 um on the resonator side. The separate calculation of the quality factors had a short bar and a step instead. A taper raises the coupling and lowers all four quality factors, towards the measured ones. It is seen for four finger pairs only. Not blind; results and verdicts are unchanged.'}
   simple_formula: 'The usual closed formulas miss everything: the line formula is 7 % low in frequency, the finger formula 45 to 63 % low in quality factor.'
-  known_issue: 'The app cannot solve the four quality factors yet: the finger capacitor needs a 3D mesh refined at the metal edges. A separate run with its own mesh computed them with setup and limits fixed beforehand. All four came out too high, and two missed the 25 % limit: 8 finger pairs (+33 %) and 4 finger pairs (+29 %). The cause is open. Not strictly blind: some published values of this paper were remembered and listed before the run; none was used.'
+  known_issue: 'The app cannot solve the four quality factors yet: the finger capacitor needs a 3D mesh refined at the metal edges. A separate calculation with its own mesh gave them with setup and limits fixed beforehand. All four came out too high, and two missed the 25 % limit: 8 finger pairs (+33 %) and 4 finger pairs (+29 %). A likely part of the cause was found later: in the drawing of one device the metal beside the fingers tapers to the line, and our calculation has a step instead. A taper lowers all four quality factors, towards the measured ones; whether it explains the whole difference is open. Not strictly blind: some published values of this paper were remembered and listed before the run; none was used.'
 tags: [measured-paper, solver-test]
 created: 2026-12-26
 updated: 2026-12-26

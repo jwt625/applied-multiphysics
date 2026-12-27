@@ -1,0 +1,36 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-038",
+  "sims": [
+    "undercut-ring-modulator-disk-vibration"
+  ],
+  "title": "Undercut modulator disk: measured first vibration",
+  "citation": "P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable photonics for visible wavelengths and cryogenic temperatures, Opt. Express 27, 28588 (2019); read as arXiv 1908.09746, doi 10.1364/OE.27.028588",
+  "doi": "10.1364/OE.27.028588",
+  "run": {
+    "date": "2026-12-26T15:59:00-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-038",
+    "harness": "@amp/eval@0.0.0+0c67f41"
+  },
+  "targets": [
+    {
+      "id": "f_first",
+      "label": "First vibration of the undercut disk, order 0, mainly vertical",
+      "sim": "undercut-ring-modulator-disk-vibration",
+      "params": {},
+      "study": "modes",
+      "unit": "MHz",
+      "measured": 7.26,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 6.182681007062677,
+      "error_rel": -0.14839104585913535,
+      "limit": "15 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Passes by a narrow margin (15 %). The simple formula passes too (-13.97 %)."
+    }
+  ],
+  "simple_formula": "A layered-plate formula passes too (-14.0 %), so the limit does not show that the simulation is better.",
+  "known_issue": "The simulated frequency is 14.8 % low, just inside the limit of 15 %. The held radius matters most: 0.5 um less gives -6.7 % and would miss, 0.5 um more gives +7.5 %. What lifts the measured value is open."
+}

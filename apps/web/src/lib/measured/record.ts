@@ -4,6 +4,7 @@
 // measured condition. Nothing here repairs a record: a bad one is reported, never shown as a result.
 import { classifyString, units } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
+import { mainOf } from '../library/helpers.ts';
 
 export type TargetStatus = 'pass' | 'fail' | 'info' | 'pending';
 /** what the simulated value is compared with; only `measured` counts as measured data */
@@ -101,8 +102,20 @@ export function parseRecord(text: string): Parsed {
 	return checkRecord(x);
 }
 
-/** Conditions a model takes part in: its own, and the ones computed from several models of the record. */
-export const rowsOf = (r: MeasuredRecord, sim: string): MeasuredTarget[] => r.targets.filter((t) => (t.sim === null ? r.sims.includes(sim) : t.sim === sim));
+/** Conditions a model takes part in: its own, those of its main model and helpers (library/helpers.ts), and the ones
+ *  computed from several models of the record. */
+export const rowsOf = (r: MeasuredRecord, sim: string): MeasuredTarget[] => r.targets.filter((t) => (t.sim === null ? r.sims.includes(sim) : mainOf(t.sim) === mainOf(sim)));
+
+/** A point solved with the clamped and with the unclamped crystal constants (ids `<point>_clamped...`, `<point>_unclamped...`)
+ *  is one measured value: it is within the limit only when both results are. Every other target is its own point. */
+const pointId = (t: MeasuredTarget): string => t.id.replace(/_(?:un)?clamped(?=_|$)/, '');
+export function pointsOf(rows: readonly MeasuredTarget[]): MeasuredTarget[][] {
+	const by = new Map<string, MeasuredTarget[]>();
+	for (const t of rows) { const k = `${t.reference} ${t.gated} ${pointId(t)}`; by.set(k, [...(by.get(k) ?? []), t]); }
+	return [...by.values()];
+}
+const pointStatus = (p: readonly MeasuredTarget[]): TargetStatus => (['fail', 'pending', 'info', 'pass'] as const).find((s) => p.some((t) => t.status === s))!;
+export const PAIR_RULE = 'a point counts only when the results with the clamped and with the unclamped crystal are both within the limit';
 
 /** Outcome of one model over every record that has a condition of it. Counts are of measured values only. */
 export interface MeasuredSummary {
@@ -115,6 +128,8 @@ export interface MeasuredSummary {
 	info: number;
 	/** graded comparisons with something else than a measurement (the authors' simulation, a calculation): within / all */
 	otherPass: number;
+	/** the values are points of two results each, both of which must pass (pointsOf) */
+	pairs?: true;
 	other: number;
 	citations: string[];
 	/** ISO date of the newest run */
@@ -123,14 +138,16 @@ export interface MeasuredSummary {
 
 export function summarize(records: readonly MeasuredRecord[]): Record<string, MeasuredSummary> {
 	const out: Record<string, MeasuredSummary> = {};
-	for (const r of records) for (const sim of r.sims) for (const t of rowsOf(r, sim)) {
+	for (const r of records) for (const sim of r.sims) for (const p of pointsOf(rowsOf(r, sim))) {
+		const t = p[0]!, status = pointStatus(p);
 		const s = (out[sim] ??= { pass: 0, graded: 0, fail: 0, pending: 0, info: 0, otherPass: 0, other: 0, citations: [], date: '' });
+		if (p.length > 1) s.pairs = true;
 		if (t.reference !== 'measured') {
-			if (t.gated) { s.other++; if (t.status === 'pass') s.otherPass++; }
+			if (t.gated) { s.other++; if (status === 'pass') s.otherPass++; }
 		} else if (t.gated) {
 			s.graded++;
-			if (t.status === 'pass') s.pass++;
-			else if (t.status === 'fail') s.fail++;
+			if (status === 'pass') s.pass++;
+			else if (status === 'fail') s.fail++;
 			else s.pending++;
 		} else s.info++;
 		if (!s.citations.includes(r.citation)) s.citations.push(r.citation);
@@ -145,11 +162,11 @@ export const countLabel = (s: MeasuredSummary): string => (s.graded ? `${s.pass}
 export const outcome = (s: MeasuredSummary): 'pass' | 'fail' | 'pending' | 'info' => (s.fail ? 'fail' : !s.graded ? 'info' : s.pending ? 'pending' : 'pass');
 
 export function countTip(s: MeasuredSummary): string {
-	const parts = s.graded ? [`${s.pass} of ${s.graded - s.pending} measured values reproduced within the limit`] : ['compared with measured values, none graded'];
-	if (s.fail) parts.push(`${s.fail} missed`);
+	const parts = s.graded ? [`${s.pass} of ${s.graded - s.pending} measured ${s.pairs ? `points within limits (${PAIR_RULE})` : 'values within their limits'}`] : ['compared with measured values, none graded'];
+	if (s.fail) parts.push(`${s.fail} outside`);
 	if (s.pending) parts.push(`${s.pending} pending: not computed`);
 	if (s.info) parts.push(`${s.info} for information`);
-	if (s.other) parts.push(`${s.otherPass} of ${s.other} other comparisons (calculated references) within the limit`);
+	if (s.other) parts.push(`${s.otherPass} of ${s.other} other comparisons (calculated references) within limits`);
 	return `${parts.join(', ')} (run ${s.date})`;
 }
 
@@ -186,12 +203,13 @@ export interface ConditionEdit {
  * The edit that puts the model at the condition of target `t`. A param that another condition of the model sets and this
  * one does not goes back to the value of the original file, so the result does not depend on the rows clicked before.
  */
-export function conditionEdit(t: MeasuredTarget, all: readonly MeasuredTarget[], current: unknown, original: unknown): ConditionEdit {
+export function conditionEdit(t: MeasuredTarget, all: readonly MeasuredTarget[], current: unknown, original: unknown, sim: string | null = t.sim): ConditionEdit {
 	const cur = ((current as { params?: Record<string, Def> } | null)?.params ?? {}), org = ((original as { params?: Record<string, Def> } | null)?.params ?? {});
 	const patch: JsonPatchOp[] = [];
 	const mineOf = all.filter((x) => x.sim === t.sim);
 	if (t.sim === null && t.simulated === null) return { patch, reason: 'no model of this value exists' };
 	if (t.sim === null) return { patch, reason: 'the value is computed from several models' };
+	if (t.sim !== sim) return { patch, reason: 'solved on another model' };
 	if (!Object.keys(t.params).length && !t.study) return { patch, reason: 'the value is computed from several solves' };
 	const names = new Set([...mineOf.flatMap((x) => Object.keys(x.params)), ...Object.keys(t.params)]);
 	for (const n of names) {
@@ -217,7 +235,7 @@ export function paramsText(t: MeasuredTarget): string {
 export function modelAssumptions(text: string, data: unknown): string[] {
 	const listed = ((data as { assumptions?: unknown[] } | null)?.assumptions ?? []).map((a) => (typeof a === 'string' ? a : isObj(a) && typeof a.text === 'string' ? a.text : '')).filter(Boolean);
 	const head = /^(?:#.*\n)+/.exec(text)?.[0].replace(/^#\s?/gm, '').replace(/\s+/g, ' ') ?? '';
-	const m = /\bAssumed: (.+?)\.(?=\s+[A-Z]|\s*$)/.exec(head)?.[1];
+	const m = /\bAssumed(?: \([^)]*\))?: (.+?)\.(?=\s+[A-Z]|\s*$)/.exec(head)?.[1];
 	return [...listed, ...(m ? [`${m[0]!.toUpperCase()}${m.slice(1)}`] : [])];
 }
 
@@ -249,13 +267,18 @@ export function stepOfTarget(t: Pick<MeasuredTarget, 'simulated' | 'unit'>, step
 /** Solved after the measured values were known (the record says so at the start of the note); never graded. */
 export const notBlind = (t: MeasuredTarget): boolean => !t.gated && /^Not blind\b/.test(t.note ?? '');
 
-/** Label, unit and limit as shown. Percent and ksi are not units of the model files: such values are recorded as plain
+/** Another set of inputs, shown beside the result and never graded (the note says so). */
+export const isVariation = (t: MeasuredTarget): boolean => /^Not graded: variation\b/.test(t.note ?? '');
+
+/** Label, unit and limit as shown. Percent, dB and ksi are not units of the model files: such values are recorded as plain
  *  numbers with the unit in the label, and are shown with their unit here. A limit is never a bare number. */
 export function shown(t: MeasuredTarget): { label: string; unit: string; limit: string } {
 	const bare = /^[\d.eE+-]+$/.test(t.limit);
 	if (t.unit === '1') {
 		const ksi = t.label.replace(/ \(number in ksi\)$/, ''), pc = t.label.replace(/, percent$/, '');
 		if (ksi !== t.label) return { label: ksi, unit: 'ksi', limit: bare ? `${t.limit} ksi` : t.limit };
+		const db = t.label.replace(/ in dB(?=,|$)/, '');
+		if (db !== t.label) return { label: db, unit: 'dB', limit: bare ? `${t.limit} dB` : t.limit };
 		if (pc !== t.label) return { label: pc, unit: '%', limit: bare ? `${t.limit} points` : t.limit };
 	}
 	return { label: t.label, unit: t.unit, limit: bare ? `${t.limit} abs.` : t.limit };
@@ -266,8 +289,8 @@ export function counterpart(r: MeasuredRecord, sim: string): { sim: string; kind
 	const mine = rowsOf(r, sim), corrected = (s: string) => { const x = rowsOf(r, s); return x.length > 0 && x.every(notBlind); };
 	for (const s of r.sims) {
 		if (s === sim) continue;
-		const g = rowsOf(r, s).filter((t) => t.gated);
-		if (mine.length && corrected(sim) && g.length) return { sim: s, kind: 'blind', pass: g.filter((t) => t.status === 'pass').length, graded: g.length };
+		const g = pointsOf(rowsOf(r, s).filter((t) => t.gated));
+		if (mine.length && corrected(sim) && g.length) return { sim: s, kind: 'blind', pass: g.filter((p) => pointStatus(p) === 'pass').length, graded: g.length };
 		if (corrected(s) && !mine.some(notBlind)) return { sim: s, kind: 'corrected', pass: 0, graded: 0 };
 	}
 	return null;

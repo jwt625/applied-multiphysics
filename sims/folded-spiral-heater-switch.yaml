@@ -1,0 +1,177 @@
+# Metal heater folded over a spiral of silicon wires, or a straight heater over a single wire: temperature and optical mode.
+# A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, "Compact and low power thermo-optic
+# switch using folded silicon waveguides", Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457.
+# Section through the middle: twelve heater stripes 10 um wide at 12 um pitch and 59 wires, one in the centre and 29 on each side from 8 to 64 um.
+# y = 0 is the wire axis. spiral = 1: all stripes heated; fix the temperature at the top of the wafer (condition `sink` on bnd:sub.top) and
+# add the rise of the wafer under a disc, power / (4 k a). spiral = 0: only the stripe at x = 6 um is heated, the wafer is centred below it, and
+# the wire axis below that stripe is the straight device (no wire is drawn there; wires do not conduct heat better than oxide).
+# Study heat: temperatures. Study mode: optical mode of the centre wire at 1550 nm; the vertically polarised (TM) mode is meant.
+# Assumed: wafer 300 um thick and 1000 um wide, insulated top and sides, heater without thickness; oxide thicknesses count from the wire
+# axis; wires left out of the heat flow unless wires = 1. Time response: sims/folded-spiral-heater-step.yaml.
+schema: amp-spec/0
+id: folded-spiral-heater-switch
+title: Folded heater over a spiral of silicon wires
+description: Temperature of 59 silicon wires below a folded metal heater on oxide, and the change of the optical mode, for the power of a half-wave phase shift.
+params:
+  spiral: {value: 1, unit: '1', description: 'folded heater (1) or one straight stripe (0)'}
+  wires: {value: 0, unit: '1', description: 'wires conduct heat like silicon (1) or like oxide (0)'}
+  W: {value: 1000, unit: um, description: width of the model}
+  t_sub: {value: 300, unit: um, description: silicon wafer thickness}
+  t_below: {value: 2, unit: um, description: oxide between wafer and wire axis}
+  t_above: {value: 1.5, unit: um, description: oxide between wire axis and heater}
+  w_wg: {value: 0.45, unit: um, description: wire width}
+  t_wg: {value: 0.26, unit: um, description: wire height}
+  w_h: {value: 10, unit: um, description: heater stripe width}
+  t_mark: {value: 0.2, unit: um, description: depth of the oxide blocks that mark the stripes on the surface}
+  L_h: {value: 1.355, unit: mm, description: heater length}
+  P_h: {value: 10, unit: mW, description: heater power}
+  T_sink: {value: 293.15, unit: K, description: temperature of the sink}
+  T_ref: {value: 293.15, unit: K, description: temperature at which the indices hold}
+  k_ox: {value: 1.38, unit: W/(m*K), description: 'heat conductivity, oxide'}
+  k_si: {value: 148, unit: W/(m*K), description: 'heat conductivity, silicon'}
+  n_si: {value: 3.476687043586583, unit: '1', description: silicon index at 1550 nm}
+  dndT_si: {value: 1.8181439688454373e-4, unit: 1/K, description: 'index slope, silicon'}
+  n_ox: {value: 1.4444232909003691, unit: '1', description: oxide index at 1550 nm}
+  dndT_ox: {value: 8.161870601597343e-06, unit: 1/K, description: 'index slope, oxide'}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  wx: {value: 5, unit: um, description: width of the optical window}
+  wy: {value: 1.25, unit: um, description: optical window above and below the wire axis}
+  h_ox: {value: 0.5, unit: um, description: element size in the oxide below the heater}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: [W, t_sub], center: ['6[um]*(1 - spiral)', -t_below - t_sub/2]}}
+    - {id: oxide, type: rect, settings: {size: [W, t_below + t_above], center: ['6[um]*(1 - spiral)', (t_above - t_below)/2]}}
+    - {id: wire_0, type: rect, settings: {size: [w_wg, t_wg], center: [0 um, 0 um]}}
+    - {id: wire_r8, type: rect, settings: {size: [w_wg, t_wg], center: [8 um, 0 um]}}
+    - {id: wire_l8, type: rect, settings: {size: [w_wg, t_wg], center: [-8 um, 0 um]}}
+    - {id: wire_r10, type: rect, settings: {size: [w_wg, t_wg], center: [10 um, 0 um]}}
+    - {id: wire_l10, type: rect, settings: {size: [w_wg, t_wg], center: [-10 um, 0 um]}}
+    - {id: wire_r12, type: rect, settings: {size: [w_wg, t_wg], center: [12 um, 0 um]}}
+    - {id: wire_l12, type: rect, settings: {size: [w_wg, t_wg], center: [-12 um, 0 um]}}
+    - {id: wire_r14, type: rect, settings: {size: [w_wg, t_wg], center: [14 um, 0 um]}}
+    - {id: wire_l14, type: rect, settings: {size: [w_wg, t_wg], center: [-14 um, 0 um]}}
+    - {id: wire_r16, type: rect, settings: {size: [w_wg, t_wg], center: [16 um, 0 um]}}
+    - {id: wire_l16, type: rect, settings: {size: [w_wg, t_wg], center: [-16 um, 0 um]}}
+    - {id: wire_r18, type: rect, settings: {size: [w_wg, t_wg], center: [18 um, 0 um]}}
+    - {id: wire_l18, type: rect, settings: {size: [w_wg, t_wg], center: [-18 um, 0 um]}}
+    - {id: wire_r20, type: rect, settings: {size: [w_wg, t_wg], center: [20 um, 0 um]}}
+    - {id: wire_l20, type: rect, settings: {size: [w_wg, t_wg], center: [-20 um, 0 um]}}
+    - {id: wire_r22, type: rect, settings: {size: [w_wg, t_wg], center: [22 um, 0 um]}}
+    - {id: wire_l22, type: rect, settings: {size: [w_wg, t_wg], center: [-22 um, 0 um]}}
+    - {id: wire_r24, type: rect, settings: {size: [w_wg, t_wg], center: [24 um, 0 um]}}
+    - {id: wire_l24, type: rect, settings: {size: [w_wg, t_wg], center: [-24 um, 0 um]}}
+    - {id: wire_r26, type: rect, settings: {size: [w_wg, t_wg], center: [26 um, 0 um]}}
+    - {id: wire_l26, type: rect, settings: {size: [w_wg, t_wg], center: [-26 um, 0 um]}}
+    - {id: wire_r28, type: rect, settings: {size: [w_wg, t_wg], center: [28 um, 0 um]}}
+    - {id: wire_l28, type: rect, settings: {size: [w_wg, t_wg], center: [-28 um, 0 um]}}
+    - {id: wire_r30, type: rect, settings: {size: [w_wg, t_wg], center: [30 um, 0 um]}}
+    - {id: wire_l30, type: rect, settings: {size: [w_wg, t_wg], center: [-30 um, 0 um]}}
+    - {id: wire_r32, type: rect, settings: {size: [w_wg, t_wg], center: [32 um, 0 um]}}
+    - {id: wire_l32, type: rect, settings: {size: [w_wg, t_wg], center: [-32 um, 0 um]}}
+    - {id: wire_r34, type: rect, settings: {size: [w_wg, t_wg], center: [34 um, 0 um]}}
+    - {id: wire_l34, type: rect, settings: {size: [w_wg, t_wg], center: [-34 um, 0 um]}}
+    - {id: wire_r36, type: rect, settings: {size: [w_wg, t_wg], center: [36 um, 0 um]}}
+    - {id: wire_l36, type: rect, settings: {size: [w_wg, t_wg], center: [-36 um, 0 um]}}
+    - {id: wire_r38, type: rect, settings: {size: [w_wg, t_wg], center: [38 um, 0 um]}}
+    - {id: wire_l38, type: rect, settings: {size: [w_wg, t_wg], center: [-38 um, 0 um]}}
+    - {id: wire_r40, type: rect, settings: {size: [w_wg, t_wg], center: [40 um, 0 um]}}
+    - {id: wire_l40, type: rect, settings: {size: [w_wg, t_wg], center: [-40 um, 0 um]}}
+    - {id: wire_r42, type: rect, settings: {size: [w_wg, t_wg], center: [42 um, 0 um]}}
+    - {id: wire_l42, type: rect, settings: {size: [w_wg, t_wg], center: [-42 um, 0 um]}}
+    - {id: wire_r44, type: rect, settings: {size: [w_wg, t_wg], center: [44 um, 0 um]}}
+    - {id: wire_l44, type: rect, settings: {size: [w_wg, t_wg], center: [-44 um, 0 um]}}
+    - {id: wire_r46, type: rect, settings: {size: [w_wg, t_wg], center: [46 um, 0 um]}}
+    - {id: wire_l46, type: rect, settings: {size: [w_wg, t_wg], center: [-46 um, 0 um]}}
+    - {id: wire_r48, type: rect, settings: {size: [w_wg, t_wg], center: [48 um, 0 um]}}
+    - {id: wire_l48, type: rect, settings: {size: [w_wg, t_wg], center: [-48 um, 0 um]}}
+    - {id: wire_r50, type: rect, settings: {size: [w_wg, t_wg], center: [50 um, 0 um]}}
+    - {id: wire_l50, type: rect, settings: {size: [w_wg, t_wg], center: [-50 um, 0 um]}}
+    - {id: wire_r52, type: rect, settings: {size: [w_wg, t_wg], center: [52 um, 0 um]}}
+    - {id: wire_l52, type: rect, settings: {size: [w_wg, t_wg], center: [-52 um, 0 um]}}
+    - {id: wire_r54, type: rect, settings: {size: [w_wg, t_wg], center: [54 um, 0 um]}}
+    - {id: wire_l54, type: rect, settings: {size: [w_wg, t_wg], center: [-54 um, 0 um]}}
+    - {id: wire_r56, type: rect, settings: {size: [w_wg, t_wg], center: [56 um, 0 um]}}
+    - {id: wire_l56, type: rect, settings: {size: [w_wg, t_wg], center: [-56 um, 0 um]}}
+    - {id: wire_r58, type: rect, settings: {size: [w_wg, t_wg], center: [58 um, 0 um]}}
+    - {id: wire_l58, type: rect, settings: {size: [w_wg, t_wg], center: [-58 um, 0 um]}}
+    - {id: wire_r60, type: rect, settings: {size: [w_wg, t_wg], center: [60 um, 0 um]}}
+    - {id: wire_l60, type: rect, settings: {size: [w_wg, t_wg], center: [-60 um, 0 um]}}
+    - {id: wire_r62, type: rect, settings: {size: [w_wg, t_wg], center: [62 um, 0 um]}}
+    - {id: wire_l62, type: rect, settings: {size: [w_wg, t_wg], center: [-62 um, 0 um]}}
+    - {id: wire_r64, type: rect, settings: {size: [w_wg, t_wg], center: [64 um, 0 um]}}
+    - {id: wire_l64, type: rect, settings: {size: [w_wg, t_wg], center: [-64 um, 0 um]}}
+    - {id: heat_r1, type: rect, settings: {size: [w_h, t_mark], center: [6 um, t_above - t_mark/2]}}
+    - {id: heat_l1, type: rect, settings: {size: [w_h, t_mark], center: [-6 um, t_above - t_mark/2]}}
+    - {id: heat_r2, type: rect, settings: {size: [w_h, t_mark], center: [18 um, t_above - t_mark/2]}}
+    - {id: heat_l2, type: rect, settings: {size: [w_h, t_mark], center: [-18 um, t_above - t_mark/2]}}
+    - {id: heat_r3, type: rect, settings: {size: [w_h, t_mark], center: [30 um, t_above - t_mark/2]}}
+    - {id: heat_l3, type: rect, settings: {size: [w_h, t_mark], center: [-30 um, t_above - t_mark/2]}}
+    - {id: heat_r4, type: rect, settings: {size: [w_h, t_mark], center: [42 um, t_above - t_mark/2]}}
+    - {id: heat_l4, type: rect, settings: {size: [w_h, t_mark], center: [-42 um, t_above - t_mark/2]}}
+    - {id: heat_r5, type: rect, settings: {size: [w_h, t_mark], center: [54 um, t_above - t_mark/2]}}
+    - {id: heat_l5, type: rect, settings: {size: [w_h, t_mark], center: [-54 um, t_above - t_mark/2]}}
+    - {id: heat_r6, type: rect, settings: {size: [w_h, t_mark], center: [66 um, t_above - t_mark/2]}}
+    - {id: heat_l6, type: rect, settings: {size: [w_h, t_mark], center: [-66 um, t_above - t_mark/2]}}
+    - {id: clad, type: difference, settings: {base: oxide, tools: [wire_0, wire_r8, wire_l8, wire_r10, wire_l10, wire_r12, wire_l12, wire_r14, wire_l14, wire_r16, wire_l16, wire_r18, wire_l18, wire_r20, wire_l20, wire_r22, wire_l22, wire_r24, wire_l24, wire_r26, wire_l26, wire_r28, wire_l28, wire_r30, wire_l30, wire_r32, wire_l32, wire_r34, wire_l34, wire_r36, wire_l36, wire_r38, wire_l38, wire_r40, wire_l40, wire_r42, wire_l42, wire_r44, wire_l44, wire_r46, wire_l46, wire_r48, wire_l48, wire_r50, wire_l50, wire_r52, wire_l52, wire_r54, wire_l54, wire_r56, wire_l56, wire_r58, wire_l58, wire_r60, wire_l60, wire_r62, wire_l62, wire_r64, wire_l64, heat_r1, heat_l1, heat_r2, heat_l2, heat_r3, heat_l3, heat_r4, heat_l4, heat_r5, heat_l5, heat_r6, heat_l6], keepTools: true}}
+    - {id: win, type: rect, settings: {size: [wx, 2*wy], center: [0 um, 0 um]}}
+    - {id: opt, type: fragment, settings: {inputs: [win, wire_0, clad]}}
+materials:
+  - {id: Si, override: {n: n_si, dndT: dndT_si, k: k_si}, select: ['dom:sub']}
+  - {id: Si_wire, override: {n: n_si, dndT: dndT_si, k: k_ox + wires*spiral*(k_si - k_ox)}, select: ['dom:wire_0', 'dom:wire_r8', 'dom:wire_l8', 'dom:wire_r10', 'dom:wire_l10', 'dom:wire_r12', 'dom:wire_l12', 'dom:wire_r14', 'dom:wire_l14', 'dom:wire_r16', 'dom:wire_l16', 'dom:wire_r18', 'dom:wire_l18', 'dom:wire_r20', 'dom:wire_l20', 'dom:wire_r22', 'dom:wire_l22', 'dom:wire_r24', 'dom:wire_l24', 'dom:wire_r26', 'dom:wire_l26', 'dom:wire_r28', 'dom:wire_l28', 'dom:wire_r30', 'dom:wire_l30', 'dom:wire_r32', 'dom:wire_l32', 'dom:wire_r34', 'dom:wire_l34', 'dom:wire_r36', 'dom:wire_l36', 'dom:wire_r38', 'dom:wire_l38', 'dom:wire_r40', 'dom:wire_l40', 'dom:wire_r42', 'dom:wire_l42', 'dom:wire_r44', 'dom:wire_l44', 'dom:wire_r46', 'dom:wire_l46', 'dom:wire_r48', 'dom:wire_l48', 'dom:wire_r50', 'dom:wire_l50', 'dom:wire_r52', 'dom:wire_l52', 'dom:wire_r54', 'dom:wire_l54', 'dom:wire_r56', 'dom:wire_l56', 'dom:wire_r58', 'dom:wire_l58', 'dom:wire_r60', 'dom:wire_l60', 'dom:wire_r62', 'dom:wire_l62', 'dom:wire_r64', 'dom:wire_l64']}
+  - {id: SiO2, override: {n: n_ox, dndT: dndT_ox, k: k_ox}, select: ['dom:clad', 'dom:heat_r1', 'dom:heat_l1', 'dom:heat_r2', 'dom:heat_l2', 'dom:heat_r3', 'dom:heat_l3', 'dom:heat_r4', 'dom:heat_l4', 'dom:heat_r5', 'dom:heat_l5', 'dom:heat_r6', 'dom:heat_l6']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:sub', 'dom:clad', 'dom:wire_0', 'dom:wire_r8', 'dom:wire_l8', 'dom:wire_r10', 'dom:wire_l10', 'dom:wire_r12', 'dom:wire_l12', 'dom:wire_r14', 'dom:wire_l14', 'dom:wire_r16', 'dom:wire_l16', 'dom:wire_r18', 'dom:wire_l18', 'dom:wire_r20', 'dom:wire_l20', 'dom:wire_r22', 'dom:wire_l22', 'dom:wire_r24', 'dom:wire_l24', 'dom:wire_r26', 'dom:wire_l26', 'dom:wire_r28', 'dom:wire_l28', 'dom:wire_r30', 'dom:wire_l30', 'dom:wire_r32', 'dom:wire_l32', 'dom:wire_r34', 'dom:wire_l34', 'dom:wire_r36', 'dom:wire_l36', 'dom:wire_r38', 'dom:wire_l38', 'dom:wire_r40', 'dom:wire_l40', 'dom:wire_r42', 'dom:wire_l42', 'dom:wire_r44', 'dom:wire_l44', 'dom:wire_r46', 'dom:wire_l46', 'dom:wire_r48', 'dom:wire_l48', 'dom:wire_r50', 'dom:wire_l50', 'dom:wire_r52', 'dom:wire_l52', 'dom:wire_r54', 'dom:wire_l54', 'dom:wire_r56', 'dom:wire_l56', 'dom:wire_r58', 'dom:wire_l58', 'dom:wire_r60', 'dom:wire_l60', 'dom:wire_r62', 'dom:wire_l62', 'dom:wire_r64', 'dom:wire_l64', 'dom:heat_r1', 'dom:heat_l1', 'dom:heat_r2', 'dom:heat_l2', 'dom:heat_r3', 'dom:heat_l3', 'dom:heat_r4', 'dom:heat_l4', 'dom:heat_r5', 'dom:heat_l5', 'dom:heat_r6', 'dom:heat_l6']
+    bcs:
+      - {id: first, type: heat-flux, select: ['bnd:heat_r1.top'], settings: {q: P_h/(L_h*w_h)}}
+      - {id: others, type: heat-flux, select: ['bnd:heat_l1.top', 'bnd:heat_r2.top', 'bnd:heat_l2.top', 'bnd:heat_r3.top', 'bnd:heat_l3.top', 'bnd:heat_r4.top', 'bnd:heat_l4.top', 'bnd:heat_r5.top', 'bnd:heat_l5.top', 'bnd:heat_r6.top', 'bnd:heat_l6.top'], settings: {q: spiral*P_h/(L_h*w_h)}}
+      - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
+  - {id: ewg, type: em-modes, select: ['dom:win&clad', 'dom:win&wire_0'], settings: {order: 2}, bcs: [{id: walls, type: pec, select: ['bnd:win.left', 'bnd:win.right', 'bnd:win.top', 'bnd:win.bottom']}]}
+couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref, power: P_h/L_h}}]
+mesh:
+  size: {hmax: 40 um, grading: 0.3}
+  refine:
+    - {select: ['dom:wire_r8', 'dom:wire_l8', 'dom:wire_r10', 'dom:wire_l10', 'dom:wire_r12', 'dom:wire_l12', 'dom:wire_r14', 'dom:wire_l14', 'dom:wire_r16', 'dom:wire_l16', 'dom:wire_r18', 'dom:wire_l18', 'dom:wire_r20', 'dom:wire_l20', 'dom:wire_r22', 'dom:wire_l22', 'dom:wire_r24', 'dom:wire_l24', 'dom:wire_r26', 'dom:wire_l26', 'dom:wire_r28', 'dom:wire_l28', 'dom:wire_r30', 'dom:wire_l30', 'dom:wire_r32', 'dom:wire_l32', 'dom:wire_r34', 'dom:wire_l34', 'dom:wire_r36', 'dom:wire_l36', 'dom:wire_r38', 'dom:wire_l38', 'dom:wire_r40', 'dom:wire_l40', 'dom:wire_r42', 'dom:wire_l42', 'dom:wire_r44', 'dom:wire_l44', 'dom:wire_r46', 'dom:wire_l46', 'dom:wire_r48', 'dom:wire_l48', 'dom:wire_r50', 'dom:wire_l50', 'dom:wire_r52', 'dom:wire_l52', 'dom:wire_r54', 'dom:wire_l54', 'dom:wire_r56', 'dom:wire_l56', 'dom:wire_r58', 'dom:wire_l58', 'dom:wire_r60', 'dom:wire_l60', 'dom:wire_r62', 'dom:wire_l62', 'dom:wire_r64', 'dom:wire_l64'], h: 0.225 um}
+    - {select: ['dom:heat_r1', 'dom:heat_l1', 'dom:heat_r2', 'dom:heat_l2', 'dom:heat_r3', 'dom:heat_l3', 'dom:heat_r4', 'dom:heat_l4', 'dom:heat_r5', 'dom:heat_l5', 'dom:heat_r6', 'dom:heat_l6'], h: h_ox}
+    - {select: ['dom:win&clad', 'dom:win&wire_0'], h: 0.1 um}
+    - {select: ['bnd:wire_0.left', 'bnd:wire_0.right', 'bnd:wire_0.top', 'bnd:wire_0.bottom'], h: 0.03 um}
+studies:
+  - {id: heat, type: stationary, physics: [ht]}
+  - {id: mode, type: mode, physics: [ht, ewg], settings: {wavelength: lambda0, nModes: 3}}
+results:
+  datasets:
+    - {id: sol_heat, type: solution, data: heat}
+    - {id: wire_line, type: cutline, data: sol_heat, from: [-75 um, 0 um], to: [75 um, 0 um], n: 600}
+    - {id: sol_mode, type: solution, data: mode}
+  evaluations:
+    - id: ev_mode
+      data: sol_mode
+      steps: first
+      items:
+        - {id: neff0, type: global, expr: ewg.neff_0, unit: '1', label: effective index of the horizontally polarised mode}
+        - {id: neff1, type: global, expr: ewg.neff_1, unit: '1', label: effective index of the vertically polarised mode}
+  tables:
+    - {id: tbl_mode, from: ev_mode}
+  plots:
+    - id: T_map
+      type: plot2d
+      data: sol_heat
+      items:
+        - {id: T_surf, type: surface, expr: ht.T, unit: K}
+    - id: T_wires
+      type: plot1d
+      items:
+        - {id: T_line, type: linegraph, data: wire_line, x: arc, expr: ht.T, unit: K}
+provenance:
+  values:
+    params.W: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}
+    params.t_sub: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}
+    params.k_ox: {basis: datasheet, source: 'materials/sio2-thermal-oxide.yaml', date: '2026-12-26'}
+    params.k_si: {basis: measured, source: 'materials/silicon.yaml at 300 K', date: '2026-12-26'}
+    params.n_si: {basis: derived, source: 'materials/silicon.yaml n (Li 1980) at 1.55 um and 293 K', date: '2026-12-26'}
+    params.dndT_si: {basis: derived, source: 'materials/silicon.yaml dndT (Li 1980) at 1.55 um', date: '2026-12-26'}
+    params.n_ox: {basis: reference_correlation, source: 'materials/sio2-thermal-oxide at 1550 nm (Malitson 1965)', date: '2026-12-26'}
+    params.dndT_ox: {basis: derived, source: 'materials/sio2-thermal-oxide at 1550 nm (Leviton and Frey 2006)', date: '2026-12-26'}
+# eval: [MEAS-039]

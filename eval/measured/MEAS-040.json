@@ -1,0 +1,76 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-040",
+  "sims": [
+    "silicon-spiral-heater-switch"
+  ],
+  "title": "Heater over three waveguide passes: measured switching power",
+  "citation": "D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, IEEE Photonics J. 14(3), 6623607 (2022), doi 10.1109/JPHOT.2022.3166167",
+  "doi": "10.1109/JPHOT.2022.3166167",
+  "run": {
+    "date": "2026-12-26T15:59:48-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-040",
+    "harness": "@amp/eval@0.0.0+0c67f41"
+  },
+  "targets": [
+    {
+      "id": "P_spiral",
+      "label": "Switching power, three passes",
+      "sim": "silicon-spiral-heater-switch",
+      "params": {},
+      "study": null,
+      "unit": "mW",
+      "measured": 8.73,
+      "measured_unc": 0.96,
+      "reference": "measured",
+      "simulated": 11.807008329846068,
+      "error_rel": 0.3524637262137535,
+      "limit": "25 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+45.12 %)."
+    },
+    {
+      "id": "P_straight",
+      "label": "Switching power, single guide",
+      "sim": "silicon-spiral-heater-switch",
+      "params": {},
+      "study": null,
+      "unit": "mW",
+      "measured": 21.5,
+      "measured_unc": 1.3,
+      "reference": "measured",
+      "simulated": 20.314148233966783,
+      "error_rel": -0.055155896094568224,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-30.20 %)."
+    },
+    {
+      "id": "ratio",
+      "label": "Power of the three passes over power of the single guide",
+      "sim": "silicon-spiral-heater-switch",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.41,
+      "measured_unc": 0.07,
+      "reference": "measured",
+      "simulated": 0.5812209399015738,
+      "error_rel": 0.4176120485404239,
+      "limit": "20 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+105.90 %)."
+    }
+  ],
+  "simple_formula": "A straight column of oxide below the heater misses all three values (-30 to +106 %).",
+  "known_issue": "The three passes need 35 % more power in the calculation than was measured, so the saving is underestimated. No input that was varied closes the gap; the cause is open.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The drawing shows a heater of about three quarters of a turn, while the printed lengths are full turns. This does not change our result, because heater and guide shorten together. It does explain the authors' own calculation: their temperatures are 4/3 of ours within 2 %. The quoted power also includes the leads, which would widen the gap. The measured 8.73 mW stays unexplained."
+    }
+  ]
+}

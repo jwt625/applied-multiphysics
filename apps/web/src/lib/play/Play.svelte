@@ -18,6 +18,7 @@
 	import type { Handle } from '../gfx/Canvas2D.svelte';
 	import ParamSlider from '../ui/ParamSlider.svelte';
 	import Tip from '../ui/Tip.svelte';
+	import Brand from '../ui/Brand.svelte';
 	import { ACCURACY, BAND, FOCUS, HANDLES, MIRROR, presetsFor } from './heroes';
 	import HeroHead from './HeroHead.svelte';
 	import { friendlyIssues } from '../state/issues';
@@ -190,6 +191,7 @@
 {:else}
 	<div class="play" class:withagent={agentOpen}>
 		<header>
+			<a class="home" href={resolve('/')} data-sveltekit-reload data-tip="Example library (landing page)"><Brand name="amp" compact /></a>
 			<a href="{resolve('/workbench')}?sim={simId}" data-sveltekit-reload class="dim" data-tip="Open this model in the workbench (same op log format)">workbench</a>
 			<span class="t">{title}</span>
 			<span class="sp"></span>
@@ -257,6 +259,7 @@
 	.hidden { display: none; }
 	header { grid-column: 1 / 3; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; overflow: hidden; white-space: nowrap; }
 	.t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+	.home { flex: none; color: var(--ink); font-weight: 600; }
 	.sp { flex: 1; }
 	.msg { font-size: 11px; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
 	.cv { position: relative; min-width: 0; min-height: 0; }
@@ -289,4 +292,6 @@
 		aside :global(input[type='range']) { height: 36px; }
 		header > a.dim { display: none; }
 	}
+	/* the title needs the room more than the mark */
+	@media (max-width: 370px) { header > .home { display: none; } }
 </style>

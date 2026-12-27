@@ -1,0 +1,445 @@
+# In-plane resonances of a free aluminium plate, one paper, one shared model. E and the Poisson ratio are fitted to the six lowest modes.
+schema: amp-eval/0
+id: MEAS-051
+class: b
+title: "Free aluminium plate: measured in-plane resonances"
+status: unvalidated
+untestable_reason: null
+physics: [solid-modal]
+dimension: 2D
+units: SI
+source:
+  citation: A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043
+  doi: 10.1016/j.jsv.2014.12.043
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/1602.06224, licence: none stated}
+  note: Read as arXiv 1602.06224. The uncertainty of the frequencies is not stated.
+geometry:
+  kind: analytic
+  spec: {length_mm: 1474, width_mm: 355, thickness_mm: 6.35, note: "section 4, pp.10-11"}
+  symmetry: none; whole plate
+materials:
+  plate:
+    rho_kg_m3: 2708
+    E_GPa: 71.9
+    nu: 0.41
+    source: density from the paper; E and nu fitted here to the six lowest measured modes, misfit 0.25 % (root mean square)
+bcs: [{selection: all edges, type: free}]
+initial: null
+study: {type: eigen, n: 100}
+spec: &a1 {sim: sims/aluminium-plate-in-plane-modes.yaml, study: modes}
+references:
+  - id: m7
+    metric_id: m7
+    quantity: In-plane mode 7
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 4434
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a2 {kind: scalar, name: f_9}
+    note: The simple formula passes too (-1.27 %).
+    spec: *a1
+  - id: m8
+    metric_id: m8
+    quantity: In-plane mode 8
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 4598
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a3 {kind: scalar, name: f_10}
+    note: The simple formula passes too (-0.12 %).
+    spec: *a1
+  - id: m9
+    metric_id: m9
+    quantity: In-plane mode 9
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 5017
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a5 {kind: scalar, name: f_11}
+    note: The simple formula misses (+4.52 %).
+    spec: *a1
+  - id: m10
+    metric_id: m10
+    quantity: In-plane mode 10
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 5435
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a6 {kind: scalar, name: f_12}
+    note: The simple formula passes too (-0.23 %).
+    spec: *a1
+  - id: m12
+    metric_id: m12
+    quantity: In-plane mode 12
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 6167
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a7 {kind: scalar, name: f_14}
+    note: The simple formula misses (+4.40 %).
+    spec: *a1
+  - id: m15
+    metric_id: m15
+    quantity: In-plane mode 15
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 6435
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a8 {kind: scalar, name: f_17}
+    note: The simple formula misses (+16.89 %).
+    spec: *a1
+  - id: m18
+    metric_id: m18
+    quantity: In-plane mode 18
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 7352
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a9 {kind: scalar, name: f_20}
+    note: The simple formula misses (+18.87 %).
+    spec: *a1
+  - id: m25
+    metric_id: m25
+    quantity: In-plane mode 25
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 8138
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a10 {kind: scalar, name: f_27}
+    note: The simple formula misses (+49.70 %).
+    spec: *a1
+  - id: m30
+    metric_id: m30
+    quantity: In-plane mode 30
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 9328
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a11 {kind: scalar, name: f_32}
+    note: The simple formula misses (+49.90 %).
+    spec: *a1
+  - id: m95
+    metric_id: m95
+    quantity: In-plane mode 95
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 18171
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: &a12 {kind: scalar, name: f_97}
+    note: "Not graded: a high mode, 0.09 % from the next one. The simple formula misses (+151.75 %)."
+    spec: *a1
+  - id: m1
+    metric_id: m1
+    quantity: In-plane mode 1, used for the fit
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 731
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_3}
+    note: "Not graded: E and the Poisson ratio were fitted to this value."
+    spec: *a1
+  - id: m2
+    metric_id: m2
+    quantity: In-plane mode 2, used for the fit
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 1632
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_4}
+    note: "Not graded: E and the Poisson ratio were fitted to this value."
+    spec: *a1
+  - id: m3
+    metric_id: m3
+    quantity: In-plane mode 3, used for the fit
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 1740
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_5}
+    note: "Not graded: E and the Poisson ratio were fitted to this value."
+    spec: *a1
+  - id: m4
+    metric_id: m4
+    quantity: In-plane mode 4, used for the fit
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 2634
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_6}
+    note: "Not graded: E and the Poisson ratio were fitted to this value."
+    spec: *a1
+  - id: m5
+    metric_id: m5
+    quantity: In-plane mode 5, used for the fit
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 3445
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_7}
+    note: "Not graded: E and the Poisson ratio were fitted to this value."
+    spec: *a1
+  - id: m6
+    metric_id: m6
+    quantity: In-plane mode 6, used for the fit
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 3580
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: {kind: scalar, name: f_8}
+    note: "Not graded: E and the Poisson ratio were fitted to this value."
+    spec: *a1
+  - id: m7_nu033
+    metric_id: m7_nu033
+    quantity: In-plane mode 7, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 4434
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a2
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: &a4 {sim: sims/aluminium-plate-in-plane-modes.yaml, params: {E: 70.82, nu: 0.33}, study: modes}
+  - id: m8_nu033
+    metric_id: m8_nu033
+    quantity: In-plane mode 8, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 4598
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a3
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m9_nu033
+    metric_id: m9_nu033
+    quantity: In-plane mode 9, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 5017
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a5
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m10_nu033
+    metric_id: m10_nu033
+    quantity: In-plane mode 10, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 5435
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a6
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m12_nu033
+    metric_id: m12_nu033
+    quantity: In-plane mode 12, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 6167
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a7
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m15_nu033
+    metric_id: m15_nu033
+    quantity: In-plane mode 15, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 6435
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a8
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m18_nu033
+    metric_id: m18_nu033
+    quantity: In-plane mode 18, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 7352
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a9
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m25_nu033
+    metric_id: m25_nu033
+    quantity: In-plane mode 25, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 8138
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a10
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m30_nu033
+    metric_id: m30_nu033
+    quantity: In-plane mode 30, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 9328
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a11
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+  - id: m95_nu033
+    metric_id: m95_nu033
+    quantity: In-plane mode 95, Poisson ratio 0.33
+    definition: modes counted by rising frequency; the three free motions at 0 Hz are not counted
+    value: 18171
+    unit: Hz
+    tolerance: {rel: 0.02, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: table
+    provenance: {citation: "A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations of a rectangular plate, plane wave expansion modelling and experiment, J. Sound Vib. (2015); read as arXiv 1602.06224, doi 10.1016/j.jsv.2014.12.043", locator: "Table 3, p.13", accessed: 2026-12-26}
+    extract: *a12
+    note: "Not graded: variation fixed before the measured value was seen, with its own fitted E of 70.82 GPa. It does not replace the main result."
+    spec: *a4
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Middle one of three meshes. The finest one changes the graded values by less than 0.002 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: E and Poisson ratio
+    assumption: fitted to the six lowest measured modes, Poisson ratio searched from 0.25 to 0.49
+assumptions:
+  - Plane stress, uniform isotropic metal, exact rectangle.
+  - No air, damping or supports.
+notes:
+  - "Fit: least sum of squares of the six relative errors, rule fixed before the first solve."
+  - Modes 25 and 26 lie 0.45 % apart; exchanging them would not remove the miss of mode 25.
+  - Changing the length or width by 0.5 mm moves the results by at most 0.1 %.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight beam with shear and rotary inertia is within the limit for 3 of 9. It has no modes across the width and numbers the modes wrongly above mode 10.
+  known_issue: E and the Poisson ratio were fitted to the six lowest modes. The fitted Poisson ratio, 0.41, is high for aluminium; the low modes fix it only weakly. Modes 12 and 25 miss. A variation with 0.33 and its own fitted E, fixed before the measured values were seen, puts all nine graded modes within 1.5 %. The published result stays the main one, 7 of 9. The high Poisson ratio is a symptom, not the cause; the likely cause is the assumption of an isotropic metal, see the later finding.
+  later_findings:
+    - date: 2026-12-26
+      text: "Not blind: a trial outside this solver, made after the measured values were known. Size, density, free edges and mode numbers agree with the paper. With the shear modulus left free and fitted to the same six modes, it comes out 5 % lower than an isotropic metal would have (71.6 GPa, Poisson ratio 0.325, shear modulus 25.7 GPa), and all nine graded modes agree within 0.22 %. An isotropic metal can only have such a low shear modulus with a high Poisson ratio. A rolled plate can depend on direction in this way, but the paper mentions neither rolling nor the alloy, so the physical origin is not confirmed. Results and verdicts are unchanged."
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

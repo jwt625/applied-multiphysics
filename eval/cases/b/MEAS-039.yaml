@@ -1,0 +1,339 @@
+# Switching power and rise time of a heater folded over a spiral of silicon wires and of a straight heater, one paper, three models.
+# Powers follow from the temperature rise and the slope of the mode index; rise times from the warming after a step of the power.
+schema: amp-eval/0
+id: MEAS-039
+class: b
+title: "Folded heater over a silicon wire spiral: measured switching power and rise time"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond, optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457
+  doi: 10.1364/OE.17.010457
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {wire_um: [0.45, 0.26], wire_pitch_um: 2, heater_um: 10, heater_pitch_um: 12, oxide_below_um: 2, oxide_above_um: 1.5}
+  symmetry: section through the middle of the spiral; rings for the rise time
+materials:
+  oxide:
+    k_W_mK: 1.38
+    source: materials/sio2-thermal-oxide.yaml
+  silicon:
+    k_W_mK: 148
+    source: materials/silicon.yaml
+bcs: [{selection: heater area, type: heat flux}, {selection: below the wafer, type: fixed temperature}, {selection: top and sides, type: insulated}]
+initial: whole model at the sink temperature (rise time)
+study: {type: stationary}
+spec: &a1 {sim: sims/folded-spiral-heater-switch.yaml, params: {k_si: 10000000}, study: heat}
+references:
+  - id: slope
+    metric_id: slope
+    quantity: Change of the index of the TM mode for a whole section 1 K warmer
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: dneff_1}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/folded-spiral-heater-switch.yaml, params: {T_sink: 294.15, P_h: 1e-9}, study: mode}
+  - id: rise_wires
+    metric_id: rise_wires
+    quantity: Folded heater, mean rise of the 59 wires at 10 mW, wafer included
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: m - T0 + P/(4*k*a), terms: {m: {kind: reduce, field: T, op: mean, points: [[-0.000064, 0], [-0.000062, 0], [-0.00006, 0], [-0.000058, 0], [-0.000056, 0], [-0.000054, 0], [-0.000052, 0], [-0.00005, 0], [-0.000048, 0], [-0.000046, 0], [-0.000044, 0], [-0.000042, 0], [-0.00004, 0], [-0.000038, 0], [-0.000036, 0], [-0.000034, 0], [-0.000032, 0], [-0.00003, 0], [-0.000028, 0], [-0.000026, 0], [-0.000024, 0], [-0.000022, 0], [-0.00002, 0], [-0.000018, 0], [-0.000016, 0], [-0.000014, 0], [-0.000012, 0], [-0.00001, 0], [-0.000008, 0], [0, 0], [0.000008, 0], [0.00001, 0], [0.000012, 0], [0.000014, 0], [0.000016, 0], [0.000018, 0], [0.00002, 0], [0.000022, 0], [0.000024, 0], [0.000026, 0], [0.000028, 0], [0.00003, 0], [0.000032, 0], [0.000034, 0], [0.000036, 0], [0.000038, 0], [0.00004, 0], [0.000042, 0], [0.000044, 0], [0.000046, 0], [0.000048, 0], [0.00005, 0], [0.000052, 0], [0.000054, 0], [0.000056, 0], [0.000058, 0], [0.00006, 0], [0.000062, 0], [0.000064, 0]]}, T0: {value: 293.15, unit: K}, P: {value: 10, unit: mW}, k: {value: 148, unit: W/(m*K)}, a: {value: 65, unit: um}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: rise_plane
+    metric_id: rise_plane
+    quantity: Folded heater, mean rise of the wire plane out to 65 um at 10 mW, wafer included
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: m - T0 + P/(4*k*a), terms: {m: {kind: reduce, field: T, op: mean, points: [[-0.000065, 0], [-0.000064, 0], [-0.000063, 0], [-0.000062, 0], [-0.000061, 0], [-0.00006, 0], [-0.000059, 0], [-0.000058, 0], [-0.000057, 0], [-0.000056, 0], [-0.000055, 0], [-0.000054, 0], [-0.000053, 0], [-0.000052, 0], [-0.000051, 0], [-0.00005, 0], [-0.000049, 0], [-0.000048, 0], [-0.000047, 0], [-0.000046, 0], [-0.000045, 0], [-0.000044, 0], [-0.000043, 0], [-0.000042, 0], [-0.000041, 0], [-0.00004, 0], [-0.000039, 0], [-0.000038, 0], [-0.000037, 0], [-0.000036, 0], [-0.000035, 0], [-0.000034, 0], [-0.000033, 0], [-0.000032, 0], [-0.000031, 0], [-0.00003, 0], [-0.000029, 0], [-0.000028, 0], [-0.000027, 0], [-0.000026, 0], [-0.000025, 0], [-0.000024, 0], [-0.000023, 0], [-0.000022, 0], [-0.000021, 0], [-0.00002, 0], [-0.000019, 0], [-0.000018, 0], [-0.000017, 0], [-0.000016, 0], [-0.000015, 0], [-0.000014, 0], [-0.000013, 0], [-0.000012, 0], [-0.000011, 0], [-0.00001, 0], [-0.000009, 0], [-0.000008, 0], [-0.000007, 0], [-0.000006, 0], [-0.000005, 0], [-0.000004, 0], [-0.000003, 0], [-0.000002, 0], [-0.000001, 0], [0, 0], [0.000001, 0], [0.000002, 0], [0.000003, 0], [0.000004, 0], [0.000005, 0], [0.000006, 0], [0.000007, 0], [0.000008, 0], [0.000009, 0], [0.00001, 0], [0.000011, 0], [0.000012, 0], [0.000013, 0], [0.000014, 0], [0.000015, 0], [0.000016, 0], [0.000017, 0], [0.000018, 0], [0.000019, 0], [0.00002, 0], [0.000021, 0], [0.000022, 0], [0.000023, 0], [0.000024, 0], [0.000025, 0], [0.000026, 0], [0.000027, 0], [0.000028, 0], [0.000029, 0], [0.00003, 0], [0.000031, 0], [0.000032, 0], [0.000033, 0], [0.000034, 0], [0.000035, 0], [0.000036, 0], [0.000037, 0], [0.000038, 0], [0.000039, 0], [0.00004, 0], [0.000041, 0], [0.000042, 0], [0.000043, 0], [0.000044, 0], [0.000045, 0], [0.000046, 0], [0.000047, 0], [0.000048, 0], [0.000049, 0], [0.00005, 0], [0.000051, 0], [0.000052, 0], [0.000053, 0], [0.000054, 0], [0.000055, 0], [0.000056, 0], [0.000057, 0], [0.000058, 0], [0.000059, 0], [0.00006, 0], [0.000061, 0], [0.000062, 0], [0.000063, 0], [0.000064, 0], [0.000065, 0]]}, T0: {value: 293.15, unit: K}, P: {value: 10, unit: mW}, k: {value: 148, unit: W/(m*K)}, a: {value: 65, unit: um}}}
+    note: Intermediate value; the only check is its sign.
+    spec: *a1
+  - id: rise_straight_1mm
+    metric_id: rise_straight_1mm
+    quantity: Straight heater, rise of the wire at 10 mW per mm
+    unit: K
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: m - T0, terms: {m: {kind: probe, field: T, point: [0.000006, 0]}, T0: {value: 293.15, unit: K}}}
+    note: Intermediate value; the only check is its sign.
+    spec: &a2 {sim: sims/folded-spiral-heater-switch.yaml, params: {spiral: 0, L_h: 1}, study: heat}
+  - id: straight_1p5
+    metric_id: straight_1p5
+    quantity: Straight wire, 1.5 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 38.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: &a3 {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h*1[mm])", targets: {s: slope, h: rise_straight_1mm}}
+    note: The simple formula passes too (+3.13 %).
+    spec: *a2
+  - id: straight_2p0
+    metric_id: straight_2p0
+    quantity: Straight wire, 2.0 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 37
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+7.31 %).
+    spec: *a2
+  - id: straight_2p5
+    metric_id: straight_2p5
+    quantity: Straight wire, 2.5 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 38
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+4.49 %).
+    spec: *a2
+  - id: straight_3p6
+    metric_id: straight_3p6
+    quantity: Straight wire, 3.6 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 34
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+16.78 %).
+    spec: *a2
+  - id: straight_4p6
+    metric_id: straight_4p6
+    quantity: Straight wire, 4.6 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 34
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+16.78 %).
+    spec: *a2
+  - id: straight_5p6
+    metric_id: straight_5p6
+    quantity: Straight wire, 5.6 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 35.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+11.85 %).
+    spec: *a2
+  - id: straight_6p6
+    metric_id: straight_6p6
+    quantity: Straight wire, 6.6 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 34
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+16.78 %).
+    spec: *a2
+  - id: straight_7p6
+    metric_id: straight_7p6
+    quantity: Straight wire, 7.6 mm
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 35.5
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.4 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: *a3
+    note: The simple formula passes too (+11.85 %).
+    spec: *a2
+  - id: spiral_2p1
+    metric_id: spiral_2p1
+    quantity: Folded heater, 2.1 mm of wire
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 20.2
+    unit: mW
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h*2.1[mm])", targets: {s: slope, h: rise_plane}}
+    note: The simple formula passes too (+9.80 %).
+    spec: *a1
+  - id: spiral_3p0
+    metric_id: spiral_3p0
+    quantity: Folded heater, 3.0 mm of wire
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 15.5
+    unit: mW
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h*3.0[mm])", targets: {s: slope, h: rise_plane}}
+    note: The simple formula passes too (+0.17 %).
+    spec: *a1
+  - id: spiral_4p0
+    metric_id: spiral_4p0
+    quantity: Folded heater, 4.0 mm of wire
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 11.5
+    unit: mW
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h*4.0[mm])", targets: {s: slope, h: rise_plane}}
+    note: The simple formula passes too (+1.26 %).
+    spec: *a1
+  - id: spiral_4p9
+    metric_id: spiral_4p9
+    quantity: Folded heater, 4.9 mm of wire
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 8.9
+    unit: mW
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.3 mW
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h*4.9[mm])", targets: {s: slope, h: rise_plane}}
+    note: The simple formula passes too (+6.81 %).
+    spec: *a1
+  - id: spiral_6p3
+    metric_id: spiral_6p3
+    quantity: Folded heater, 6.3 mm of wire
+    definition: heater power for a half-wave phase shift at 1550 nm, vertically polarised light
+    value: 6.5
+    unit: mW
+    tolerance: {rel: 0.25, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: "Fig. 4, p.10463", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1.55[um]*10[mW]*1[K]/(2*s*h*6.3[mm])", targets: {s: slope, h: rise_wires}}
+    note: The simple formula passes too (+13.75 %).
+    spec: *a1
+  - id: ratio
+    metric_id: ratio
+    quantity: Straight over folded, 6.3 mm of wire
+    definition: quotient of the two powers at 6.3 mm of wire
+    value: 5.5
+    unit: "1"
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: p.10462, accessed: 2026-12-26}
+    extract: {kind: combine, expr: 6.3*a/b, targets: {a: rise_wires, b: rise_straight_1mm}}
+    note: The simple formula passes too (-2.36 %).
+    spec: *a1
+  - id: time_spiral
+    metric_id: time_spiral
+    quantity: Rise time, folded heater
+    definition: 10 to 90 % of the output of the interferometer over a half-wave swing after a step of the power
+    value: 14
+    unit: us
+    tolerance: {rel: 0.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: p.10464, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "1e-6*1[s]*((17 + 0.5*(0.795167*(e - s) - (c - s))/(d - c)) - (2 + 0.5*(0.204833*(e - s) - (a - s))/(b - a)))", terms: {s: {kind: result, node: T_wires, step: 0}, a: {kind: result, node: T_wires, step: 4}, b: {kind: result, node: T_wires, step: 5}, c: {kind: result, node: T_wires, step: 34}, d: {kind: result, node: T_wires, step: 35}, e: {kind: result, node: T_wires, step: last}}}
+    note: "Depends on the wafer: a sink 20 um below the oxide instead of 300 um of silicon gives 9.3 us. The simple formula passes too (-40.96 %)."
+    spec: {sim: sims/folded-spiral-heater-step.yaml, study: step}
+  - id: time_straight
+    metric_id: time_straight
+    quantity: Rise time, straight heater
+    definition: 10 to 90 % of the output of the interferometer over a half-wave swing after a step of the power
+    value: 12
+    unit: us
+    tolerance: {rel: 0.5, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Opt. Express 17(13), 10457 (2009), doi 10.1364/OE.17.010457", locator: p.10464, accessed: 2026-12-26}
+    extract: {kind: expr, expr: "1e-6*1[s]*((10 + 0.5*(0.795167*(e - s) - (c - s))/(d - c)) - (1.5 + 0.5*(0.204833*(e - s) - (a - s))/(b - a)))", terms: {s: {kind: result, node: T_wire, step: 0}, a: {kind: result, node: T_wire, step: 3}, b: {kind: result, node: T_wire, step: 4}, c: {kind: result, node: T_wire, step: 20}, d: {kind: result, node: T_wire, step: 21}, e: {kind: result, node: T_wire, step: last}}}
+    note: The simple formula passes too (-31.11 %).
+    spec: {sim: sims/straight-heater-step.yaml, study: step}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: wafer thickness
+    assumption: 300 um
+assumptions:
+  - The rise of the wafer below the folded heater is that of a disc of 65 um radius on a half space.
+  - Shorter spirals use the mean temperature of the whole wire plane.
+  - No power lost at the probe contacts; the paper leaves 0 to 15 % open.
+notes:
+  - For the folded heater the frozen run held the top of the wafer at the sink temperature. A case cannot move a boundary condition, so the wafer conducts 1e7 W/(m K) here, which has the same effect.
+  - The rise time takes the mean along the spiral from 7 to 65 um radius instead of 29 single turns, and straight lines between output times 0.5 us apart.
+  - "Eight straight lengths are compared with one calculated value and the four shorter spirals share one temperature: thirteen powers, three independent temperatures."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A straight column of oxide below the heater passes all 16 values, so the limits do not show that the simulation is better.
+  known_issue: "All thirteen powers are 6 to 18 % low. Power lost at the probe contacts would act this way; not tested. Not strictly blind: two of the values were remembered from the abstract before the run (6.5 mW and 14 us for the folded heater). They were not used."
+  unc: {spiral_2p1: 0.3, spiral_3p0: 0.3, spiral_4p0: 0.3, spiral_4p9: 0.3, straight_1p5: 0.4, straight_2p0: 0.4, straight_2p5: 0.4, straight_3p6: 0.4, straight_4p6: 0.4, straight_5p6: 0.4, straight_6p6: 0.4, straight_7p6: 0.4}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

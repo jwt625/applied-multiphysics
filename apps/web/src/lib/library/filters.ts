@@ -14,13 +14,13 @@ const DEFS: readonly FilterDef[] = [
 	{ key: 'physics', label: 'Physics', tip: 'Field of physics', options: CATEGORIES, of: (e) => [e.category] },
 	{ key: 'dim', label: 'Dimension', tip: 'Dimension of the model as solved', of: (e) => [e.dimension.toLowerCase()], options: [
 		{ id: '2d', label: '2D', tip: 'Cross-section or plane model (a 1D problem solved on a strip counts as 2D)' },
-		{ id: 'axisym', label: 'Axisymmetric', tip: 'Radius and height, revolved around an axis' },
+		{ id: 'axisym', label: 'Axisymmetric (axisym)', tip: 'Radius and height, revolved around an axis' },
 		{ id: '3d', label: '3D', tip: 'Solid model' },
 	] },
 	{ key: 'type', label: 'Example type', tip: 'What the result is compared with. A model can have several', options: EXAMPLE_TYPE_INFO, of: (e) => e.types ?? [] },
 	{ key: 'result', label: 'Result', tip: 'Outcome of the recorded comparison with the reference', of: (e) => [e.ref.status], options: [
-		{ id: 'pass', label: 'All within limits', tip: 'Every graded value is within its limit' },
-		{ id: 'fail', label: 'With a miss', tip: 'At least one graded value is outside its limit' },
+		{ id: 'pass', label: 'Within limits', tip: 'Every graded value is within its limit' },
+		{ id: 'fail', label: 'Outside limits', tip: 'At least one graded value is outside its limit' },
 		{ id: 'info', label: 'Not graded', tip: 'Compared, but without a pass limit' },
 		{ id: 'pending', label: 'Pending', tip: 'The comparison has not been completed' },
 		{ id: 'error', label: 'Run error', tip: 'The recorded run stopped with an error' },

@@ -127,7 +127,7 @@ convergence:
   levels_min: 1
   method: none
   h_factors: [0.5]
-  note: Finest of three meshes, as in the frozen run (183k unknowns, about 1.1 GB). In the last refinement the heat ratio changes by 1.0 %, the peak position by 2 %, the peak temperature by 0.03 %.
+  note: Finest of three meshes, as in the frozen run (183k unknowns, about 1.1 GB). In the last refinement the heat ratio changes by 1.0 %, the peak position by 2 %, the peak temperature by 0.03 %. The first step kept the number of element layers through the thickness; only the last step doubled it.
 speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
 dataset: null
 rights:

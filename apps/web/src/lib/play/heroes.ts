@@ -93,7 +93,17 @@ export const FOCUS: Record<string, (p: P) => [number, number, number, number]> =
 	// fingers, nitride, oxide and silicon with the top of the wafer (one period wide)
 	'aln-on-soi-surface-waves': (p) => { const q = si(p, 'p'); return [0, -(si(p, 't_aln') + si(p, 't_ox') + si(p, 't_si') + si(p, 't_box')), q, 2 * si(p, 't_al')]; },
 	// core and guided field of the bent strip
-	'si-ring-tight-bend': (p) => { const w = si(p, 'w_core'); return [-1.6 * w, -1.2 * w, 1.6 * w, 1.6 * w]; }
+	'si-ring-tight-bend': (p) => { const w = si(p, 'w_core'); return [-1.6 * w, -1.2 * w, 1.6 * w, 1.6 * w]; },
+	// heaters: the guides or the ring, the heater above and the top of the wafer
+	'folded-spiral-heater-switch': () => [-75e-6, -45e-6, 75e-6, 6e-6],
+	'silicon-spiral-heater-switch': () => [-12e-6, -8e-6, 12e-6, 4e-6],
+	'thick-silicon-rib-heater': () => [-14e-6, -10e-6, 14e-6, 4e-6],
+	'polymer-heater-sinusoidal': (p) => { const h = si(p, 'H'); return [0, 0, 1.6 * h, h]; },
+	'graphene-heater-ring': (p) => { const r = si(p, 'R0'); return [0, -0.8 * r, 2 * r, 0.12 * r]; },
+	'sic-ring-heater': (p) => { const r = si(p, 'R0'); return [0.6 * r, -0.4 * r, 1.4 * r, 0.12 * r]; },
+	// one electrode gap with the guide in it
+	'visible-ln-mzm-oxide-gap': (p) => { const g = si(p, 'g'), x = si(p, 'ws') / 2 + g / 2; return [x - 0.8 * g, -0.45 * g, x + 0.8 * g, 0.5 * g]; },
+	'nitride-loaded-ln-mzm': (p) => { const g = si(p, 'g'), x = si(p, 'ws') / 2 + g / 2; return [x - 0.8 * g, -0.45 * g, x + 0.8 * g, 0.5 * g]; }
 };
 
 /**

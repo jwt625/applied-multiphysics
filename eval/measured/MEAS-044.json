@@ -1,0 +1,173 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-044",
+  "sims": [
+    "germanium-heater-length"
+  ],
+  "title": "Germanium waveguide with a side heater: measured power against heater length",
+  "citation": "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479",
+  "doi": "10.1364/OE.22.028479",
+  "run": {
+    "date": "2026-12-26T16:14:55-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-044",
+    "harness": "@amp/eval@0.0.0+415ce3b"
+  },
+  "targets": [
+    {
+      "id": "p_70",
+      "label": "Power for a phase of 2 pi, 70 um heater",
+      "sim": "germanium-heater-length",
+      "params": {
+        "L_h": 70
+      },
+      "study": "steady",
+      "unit": "mW",
+      "measured": 237,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 162.4535616669769,
+      "error_rel": -0.31454193389461227,
+      "limit": "20 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the absolute power depends on material values that the ratio cancels."
+    },
+    {
+      "id": "p_140",
+      "label": "Power for a phase of 2 pi, 140 um heater",
+      "sim": "germanium-heater-length",
+      "params": {
+        "L_h": 140
+      },
+      "study": "steady",
+      "unit": "mW",
+      "measured": 139,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 132.41233488778036,
+      "error_rel": -0.0473932741886305,
+      "limit": "20 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the absolute power depends on material values that the ratio cancels."
+    },
+    {
+      "id": "p_210",
+      "label": "Power for a phase of 2 pi, 210 um heater",
+      "sim": "germanium-heater-length",
+      "params": {
+        "L_h": 210
+      },
+      "study": "steady",
+      "unit": "mW",
+      "measured": 105,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 124.43786061463767,
+      "error_rel": 0.18512248204416829,
+      "limit": "20 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the absolute power depends on material values that the ratio cancels."
+    },
+    {
+      "id": "p_280",
+      "label": "Power for a phase of 2 pi, 280 um heater",
+      "sim": "germanium-heater-length",
+      "params": {
+        "L_h": 280
+      },
+      "study": "steady",
+      "unit": "mW",
+      "measured": 100,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 121.04216456415058,
+      "error_rel": 0.2104216456415058,
+      "limit": "20 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the absolute power depends on material values that the ratio cancels."
+    },
+    {
+      "id": "p_560",
+      "label": "Power for a phase of 2 pi, 560 um heater",
+      "sim": "germanium-heater-length",
+      "params": {
+        "L_h": 560
+      },
+      "study": "steady",
+      "unit": "mW",
+      "measured": 98,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 116.65789201349072,
+      "error_rel": 0.19038665319888493,
+      "limit": "20 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the absolute power depends on material values that the ratio cancels."
+    },
+    {
+      "id": "p_700",
+      "label": "Power for a phase of 2 pi, 700 um heater",
+      "sim": "germanium-heater-length",
+      "params": {
+        "L_h": 700
+      },
+      "study": "steady",
+      "unit": "mW",
+      "measured": 98,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 115.87586580417533,
+      "error_rel": 0.18240679392015646,
+      "limit": "20 %",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: the absolute power depends on material values that the ratio cancels."
+    },
+    {
+      "id": "ratio_70",
+      "label": "Power for 2 pi, 70 um heater over 700 um heater",
+      "sim": "germanium-heater-length",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 2.42,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": 1.4019620094275338,
+      "error_rel": -0.4206768556084571,
+      "limit": "20 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (-58.68 %)."
+    },
+    {
+      "id": "ratio_140",
+      "label": "Power for 2 pi, 140 um heater over 700 um heater",
+      "sim": "germanium-heater-length",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 1.42,
+      "measured_unc": 0.06,
+      "reference": "measured",
+      "simulated": 1.1427084835038115,
+      "error_rel": -0.19527571584238623,
+      "limit": "20 %",
+      "gated": true,
+      "status": "pass",
+      "note": "Marginal pass: a 14 or 16 um wide island, or trenches 10 um longer than the heater, turns it into a miss. The simple formula misses (-29.58 %)."
+    }
+  ],
+  "simple_formula": "No heat flow along the guide means a ratio of 1 for every length. It misses both ratios.",
+  "known_issue": "Short heaters need far more power than the model says: 2.42 against 1.40 times the 700 um value at 70 um. The model is 18 to 21 % high from 210 um on and 31 % low at 70 um.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "Fig. 8b shows the trenches ending 12 to 20 um before the heater at both ends, so that the metal there lies over solid silicon. Our model has trenches as long as the heater. An overhang raises the power of short heaters, towards the measured values. The picture shows a bent device and not the 70 um one, and the paper does not state the overhang of the measured devices, so no corrected number is given."
+    }
+  ]
+}

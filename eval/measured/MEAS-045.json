@@ -1,0 +1,82 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-045",
+  "sims": [
+    "graphene-heater-ring",
+    "graphene-heater-ring-mode",
+    "graphene-heater-ring-step"
+  ],
+  "title": "Graphene heater over a silicon ring: measured tuning and speed",
+  "citation": "D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Opt. Express 24(8), 7871 (2016), doi 10.1364/OE.24.007871",
+  "doi": "10.1364/OE.24.007871",
+  "run": {
+    "date": "2026-12-26T16:13:02-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-045",
+    "harness": "@amp/eval@0.0.0+415ce3b"
+  },
+  "targets": [
+    {
+      "id": "shift",
+      "label": "Resonance shift for 1 mW of heater power",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 0.33,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 0.1971716202212391,
+      "error_rel": -0.40251024175382094,
+      "limit": "25 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula misses (+54.23 %)."
+    },
+    {
+      "id": "rise",
+      "label": "Rise time, 10 to 90 %",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "us",
+      "measured": 3,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 6.106654325103706,
+      "error_rel": 1.0355514417012355,
+      "limit": "40 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Compared with a single step, as fixed before the comparison. Second calculation, not blind: 2.96 us with an assumed first-order detector filter (within the limit), 4.58 us without it (still a miss). The simple formula misses (+45.75 %)."
+    },
+    {
+      "id": "fall",
+      "label": "Fall time, 90 to 10 % (same value as the rise in a linear model)",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "us",
+      "measured": 3.6,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 6.106654325103706,
+      "error_rel": 0.6962928680843629,
+      "limit": "40 %",
+      "gated": true,
+      "status": "fail",
+      "note": "Compared with a single step, as fixed before the comparison. Second calculation, not blind: 2.96 us with an assumed first-order detector filter and 4.58 us without it (both within the limit). The simple formula passes too (+21.46 %)."
+    }
+  ],
+  "simple_formula": "Heat straight down through the oxide passes the fall time only (+21 %) and misses the shift (+54 %) and the rise time (+46 %).",
+  "known_issue": "The published result is the blind one: 0 of 3 within the limit. The shift is 40 % too small and stays a miss in the second calculation. The blind times compare a single step with a measurement under a square wave. A second calculation, not blind, brings rise and fall time within the limit only with an assumed detector filter.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The paper measured the times under a 60 kHz square wave through a detector with a lower cutoff of 10 kHz (p.7875). A second calculation, not blind, reads the same thermal model in this way: 2.96 us, within the limit for rise (3.0 us) and fall (3.6 us). This rests on an assumed first-order filter, because the paper does not give the order. Without the filter the time is 4.58 us: the rise would miss (+53 %), the fall would pass (+27 %). The shift does not change and misses by 40 %."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "The power in the paper is the total electrical power, so losses in the graphene leads are in it, and the ring lies about 0.45 um beside the middle of the heater. A second measurement in the paper gives 0.27 instead of 0.33 nm/mW. None of this closes the gap; the cause of the small shift is open."
+    }
+  ]
+}

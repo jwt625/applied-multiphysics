@@ -1,0 +1,184 @@
+# Power of a side heater on a germanium waveguide for heater lengths of 70 to 700 um, one paper, one 3D model solved at six lengths.
+# The phase is the sum of the index change along the guide; the index is quadratic in the temperature rise.
+schema: amp-eval/0
+id: MEAS-044
+class: b
+title: "Germanium waveguide with a side heater: measured power against heater length"
+status: unvalidated
+untestable_reason: null
+physics: [heat-cond]
+dimension: 3D
+units: SI
+source:
+  citation: A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479
+  doi: 10.1364/OE.22.028479
+  open_access: true
+geometry:
+  kind: analytic
+  spec: {guide_um: [2.2, 2], strip_um: [4, 2], silicon_um: 3.22, oxide_um: 2, island_um: 12, trench_um: 2.4, note: island and trench read in figures}
+  symmetry: half of the length
+materials:
+  germanium:
+    k_W_mK: 59.9
+    source: paper
+  silicon:
+    k_W_mK: 130
+    source: paper
+  oxide:
+    k_W_mK: 1.4
+    source: paper
+bcs: [{selection: metal on the strip, type: heat flux}, {selection: bottom of the substrate, type: fixed temperature}, {selection: other faces, type: insulated}]
+initial: null
+study: {type: stationary}
+spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 70}, study: steady}
+references:
+  - id: p_70
+    metric_id: p_70
+    quantity: Power for a phase of 2 pi, 70 um heater
+    definition: heater power for a phase of 2 pi at 5 um wavelength
+    value: 237
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-3 mW
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "100[mW]*(sqrt(((8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*235[um])^2 + 2*8.2443e-7[1/K^2]*q*235[um]*5[um]/1.92) - (8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*235[um])/(8.2443e-7[1/K^2]*q*235[um])", terms: {m: {kind: result, node: rise_mean, step: last}, q: {kind: result, node: rise_square, step: last}}}
+    note: "Not graded: the absolute power depends on material values that the ratio cancels."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 70}, study: steady}
+  - id: p_140
+    metric_id: p_140
+    quantity: Power for a phase of 2 pi, 140 um heater
+    definition: heater power for a phase of 2 pi at 5 um wavelength
+    value: 139
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-3 mW
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "100[mW]*(sqrt(((8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*270[um])^2 + 2*8.2443e-7[1/K^2]*q*270[um]*5[um]/1.92) - (8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*270[um])/(8.2443e-7[1/K^2]*q*270[um])", terms: {m: {kind: result, node: rise_mean, step: last}, q: {kind: result, node: rise_square, step: last}}}
+    note: "Not graded: the absolute power depends on material values that the ratio cancels."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 140}, study: steady}
+  - id: p_210
+    metric_id: p_210
+    quantity: Power for a phase of 2 pi, 210 um heater
+    definition: heater power for a phase of 2 pi at 5 um wavelength
+    value: 105
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-3 mW
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "100[mW]*(sqrt(((8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*305[um])^2 + 2*8.2443e-7[1/K^2]*q*305[um]*5[um]/1.92) - (8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*305[um])/(8.2443e-7[1/K^2]*q*305[um])", terms: {m: {kind: result, node: rise_mean, step: last}, q: {kind: result, node: rise_square, step: last}}}
+    note: "Not graded: the absolute power depends on material values that the ratio cancels."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 210}, study: steady}
+  - id: p_280
+    metric_id: p_280
+    quantity: Power for a phase of 2 pi, 280 um heater
+    definition: heater power for a phase of 2 pi at 5 um wavelength
+    value: 100
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-3 mW
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "100[mW]*(sqrt(((8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*340[um])^2 + 2*8.2443e-7[1/K^2]*q*340[um]*5[um]/1.92) - (8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*340[um])/(8.2443e-7[1/K^2]*q*340[um])", terms: {m: {kind: result, node: rise_mean, step: last}, q: {kind: result, node: rise_square, step: last}}}
+    note: "Not graded: the absolute power depends on material values that the ratio cancels."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 280}, study: steady}
+  - id: p_560
+    metric_id: p_560
+    quantity: Power for a phase of 2 pi, 560 um heater
+    definition: heater power for a phase of 2 pi at 5 um wavelength
+    value: 98
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-3 mW
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "100[mW]*(sqrt(((8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*480[um])^2 + 2*8.2443e-7[1/K^2]*q*480[um]*5[um]/1.92) - (8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*480[um])/(8.2443e-7[1/K^2]*q*480[um])", terms: {m: {kind: result, node: rise_mean, step: last}, q: {kind: result, node: rise_square, step: last}}}
+    note: "Not graded: the absolute power depends on material values that the ratio cancels."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 560}, study: steady}
+  - id: p_700
+    metric_id: p_700
+    quantity: Power for a phase of 2 pi, 700 um heater
+    definition: heater power for a phase of 2 pi at 5 um wavelength
+    value: 98
+    unit: mW
+    tolerance: {rel: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-3 mW
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "100[mW]*(sqrt(((8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*550[um])^2 + 2*8.2443e-7[1/K^2]*q*550[um]*5[um]/1.92) - (8.2443e-7[1/K^2]*293[K] + 1.7234e-4[1/K])*m*550[um])/(8.2443e-7[1/K^2]*q*550[um])", terms: {m: {kind: result, node: rise_mean, step: last}, q: {kind: result, node: rise_square, step: last}}}
+    note: "Not graded: the absolute power depends on material values that the ratio cancels."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 700}, study: steady}
+  - id: ratio_70
+    metric_id: ratio_70
+    quantity: Power for 2 pi, 70 um heater over 700 um heater
+    definition: power for 2 pi over that of the 700 um heater
+    value: 2.42
+    unit: "1"
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: from two values read in the figure, about 4 %
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: p_70, b: p_700}}
+    note: The simple formula misses (-58.68 %).
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 70}, study: steady}
+  - id: ratio_140
+    metric_id: ratio_140
+    quantity: Power for 2 pi, 140 um heater over 700 um heater
+    definition: power for 2 pi over that of the 700 um heater
+    value: 1.42
+    unit: "1"
+    tolerance: {rel: 0.2, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: from two values read in the figure, about 4 %
+    provenance: {citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Opt. Express 22(23), 28479 (2014), doi 10.1364/OE.22.028479", locator: "Fig. 11, p.28486", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a/b, targets: {a: p_140, b: p_700}}
+    note: "Marginal pass: a 14 or 16 um wide island, or trenches 10 um longer than the heater, turns it into a miss. The simple formula misses (-29.58 %)."
+    spec: {sim: sims/germanium-heater-length.yaml, params: {L_h: 140}, study: steady}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finest of three meshes, as in the frozen run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: length of the trenches
+    assumption: as long as the heater
+assumptions:
+  - Conductivities do not change with temperature, no heat loss to the air or through contact pads.
+  - 96 % of the light in the guide; index slope of germanium from the paper.
+notes:
+  - The frozen run summed the phase over 4000 points along the guide. Here two mean values along the same line are used, which is the same sum.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: No heat flow along the guide means a ratio of 1 for every length. It misses both ratios.
+  known_issue: "Short heaters need far more power than the model says: 2.42 against 1.40 times the 700 um value at 70 um. The model is 18 to 21 % high from 210 um on and 31 % low at 70 um."
+  later_findings:
+    - date: 2026-12-26
+      text: Fig. 8b shows the trenches ending 12 to 20 um before the heater at both ends, so that the metal there lies over solid silicon. Our model has trenches as long as the heater. An overhang raises the power of short heaters, towards the measured values. The picture shows a bent device and not the 70 um one, and the paper does not state the overhang of the measured devices, so no corrected number is given.
+  unc: {p_70: 3, p_140: 3, p_210: 3, p_280: 3, p_560: 3, p_700: 3, ratio_70: 0.1, ratio_140: 0.06}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26
