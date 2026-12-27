@@ -9,7 +9,7 @@
 	import { cardAnchor } from '../library/groups';
 	import { abovePlate, defaultView, previewUrl, VIEWS, type PreviewEntry, type View } from './previews';
 
-	let { id, entry, preview, eager = false, marked = false }: { /** the tree has just led here */ marked?: boolean; id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
+	let { id, entry, preview, eager = false, marked = false, off = false }: { /** beyond the one row of its section */ off?: boolean; /** the tree has just led here */ marked?: boolean; id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
 
 	const first = $derived(defaultView(preview));
 	let view = $state<View | null>(null);
@@ -20,7 +20,7 @@
 	const viewTip = (v: (typeof VIEWS)[number]) => preview?.files[v.id] ? v.tip : `${v.tip}: ${preview?.missing?.[v.id] ?? 'no image'}`;
 </script>
 
-<div class="card" id={cardAnchor(id)} class:marked role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
+<div class="card" id={cardAnchor(id)} hidden={off} class:marked role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
 	<a class="hit" {href} data-sveltekit-reload data-model={entry ? id : undefined} data-tip={entry ? undefined : `sims/${id}.yaml (no catalog entry)`}>
 		<div class="pv" class:above={abovePlate(id, preview, shown)}>
 			{#if file}

@@ -18,7 +18,7 @@
 //   view      the model is drawn as large as after Fit when the graphics pane was hidden by the phone tabs, after a turn of the
 //             phone and beside a hidden panel, before and after a solve; a zoom of the visitor stays.
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
-//   menus     the panel stays as the visitor left it, sections of a page fold in place; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
+//   menus     the panel stays as the visitor left it, sections of a page fold in place; one row of cards per section with Expand and Collapse; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
 //             the filter applies to both; folded in the workbench, as left on return, with the old scroll position. The
 //             click sequence (open, fold, open) at every level of the examples tree and of the materials menu.
 //   play      every HEROES route loads and settles; the graphics canvas is not blank; no console errors.
@@ -710,7 +710,8 @@ async function checkPanels(b: Browser) {
 		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
 		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
 		if (w !== 1440) return;
-		await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
+		// the link to a card expands its section when the card is beyond the one row
+		await p.goto(`${origin}/#example-${id}`, { waitUntil: 'load', timeout: 60000 * TS });
 		const card = p.locator(`#example-${id}`);
 		await card.scrollIntoViewIfNeeded();
 		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
@@ -952,6 +953,24 @@ async function checkMenus(b: Browser, w: number) {
 			await p.waitForFunction(() => { const n = document.querySelectorAll('nav.tree a.sub').length; return n > 0 && n === document.querySelectorAll('.card').length; }, null, { timeout: 15000 * TS }).catch(() => fails.push(at('the tree and the cards differ under a filter')));
 			const sum = (await p.locator('nav.tree .num').allTextContents()).reduce((a, x) => a + Number(x), 0);
 			need(sum === (await p.locator('.card').count()), at(`the tree counts ${sum} examples`));
+
+			// one row of cards per section; Expand shows all, is kept over a reload, Collapse leads back to the title
+			await p.evaluate(() => localStorage.removeItem('amp-examples-all'));
+			await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
+			await drawn(p);
+			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); return { id: s.id, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
+			for (const r of await sections()) need(r.rows === 1 && r.more === (r.all ? '' : `Expand (${r.left} more)`), at(`${r.id} starts with ${r.rows} rows, ${r.left} cards left out, button '${r.more}'`));
+			const more = p.locator('#section-heat .more'), heat = async () => (await sections()).find((r) => r.id === 'section-heat')!;
+			await more.click();
+			need((await heat()).all && (await heat()).rows > 1, at('Expand does not show all cards'));
+			await p.reload({ waitUntil: 'load' });
+			await drawn(p);
+			need((await heat()).all, at('the expanded section is not kept'));
+			await more.scrollIntoViewIfNeeded();
+			await more.click();
+			await settled(p);
+			const headAt = await p.locator('#section-heat h2').evaluate((e) => e.getBoundingClientRect().top);
+			need((await heat()).rows === 1 && headAt >= (await barEnd()) - 1 && headAt < 900, at(`after Collapse: ${(await heat()).rows} rows, title at ${headAt}`));
 
 			// folding a section of the page: its title stays under the pointer
 			const card = '#section-heat .grid', sec = '#section-heat .ft';
