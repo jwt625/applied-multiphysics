@@ -23,4 +23,5 @@ Browser-native, agent-native multiphysics simulation (GPL-3.0-or-later). Plan an
 - Skills in `.claude/skills/`: use the matching one for papers, blind runs, measured cases, materials and releases. Every subagent brief names `.claude/skills/run-agents/brief-rules.md`.
 - While blind runs are active: no edits in `materials/*.yaml` or `packages/{core,geom,materials,mesh,physics,post,spec}/src`; the runs check these files by hash.
 - Blind runners never open `*.key.yaml`, files with `LEAKS` in the name, paper-pool records or `references/`: they hold the measured answers.
+- Blind runners never open `validation/paper-regression/`.
 - UI: dark by default, sharp corners, dense, minimal text with details in tooltips; plots show data only, in absolute units.
