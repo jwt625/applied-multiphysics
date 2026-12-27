@@ -67,6 +67,6 @@ provenance:
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
     mesh.refine.0.h: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
 assumptions:
-  - {text: "Finite square coil cross-section s replaces the filament of the closed form; its effect on B(center) must be bounded in the EM-04 gate", paths: [params.s]}
+  - {text: "Finite square coil cross-section s replaces the filament of the closed form; its effect on B(center) is not removed here", paths: [params.s]}
   - {text: "r = 0 (air_box.left) is the symmetry axis, handled by the axisymmetric formulation; outer boundaries truncate the open domain with n x A = 0", paths: [physics.mf.bcs.outer]}
 # eval: [EM-04]

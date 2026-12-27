@@ -5,7 +5,7 @@
 schema: amp-spec/0
 id: open-ring-resonator
 title: Open ring resonator, resonance and Q (silicon, 2D in-plane model)
-description: Silicon ring in silicon dioxide without a waveguide next to it; resonance frequency and radiation-limited quality factor, checked against the exact solution of the ring. Dimensions are example values.
+description: Silicon ring in silicon dioxide without a waveguide next to it; resonance frequency and radiation-limited quality factor, compared with the exact solution of the ring. Dimensions are example values.
 params:
   fs: {value: 189.5, unit: THz, description: "search frequency: the modes nearest to it are computed, the material index and the absorbing layer belong to it"}
   nSi: {value: 3.4767, unit: "1", description: ring index}

@@ -56,6 +56,6 @@ provenance:
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
     mesh.refine.0.h: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
 assumptions:
-  - {text: "Finite quarter plate with W/D = 20 approximates the infinite-plate Kirsch solution (SM-01 gate condition)", paths: [params.W]}
+  - {text: "Finite quarter plate with W/D = 20 approximates the infinite-plate Kirsch solution", paths: [params.W]}
   - {text: "Boundary entity names (quarter.left/right/top/bottom, hole.edge) follow the provisional geometry naming convention", paths: [geometry.features]}
 # eval: [SM-01]

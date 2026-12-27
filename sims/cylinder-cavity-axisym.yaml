@@ -33,7 +33,7 @@ results:
     - id: ev_eig
       data: sol_eig
       items:
-        - {id: f_TM010, type: global, expr: rf.f_0, unit: GHz, label: "solver index 0 (merged m = 0, 1, 2 list, RF-21 indices)"}
+        - {id: f_TM010, type: global, expr: rf.f_0, unit: GHz, label: "solver index 0 (one list of the modes with m = 0, 1 and 2)"}
         - {id: f_TE111, type: global, expr: rf.f_1, unit: GHz}
         - {id: f_TM011, type: global, expr: rf.f_2, unit: GHz}
         - {id: f_TE211, type: global, expr: rf.f_3, unit: GHz}

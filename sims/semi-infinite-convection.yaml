@@ -39,7 +39,7 @@ results:
     - id: ev_tr
       data: sol_tr
       items:
-        - {id: T_probes, type: point, data: probes_pt, expr: ht.T, unit: degC, label: "T at x = 0.0223, 0.0859, 0.1866, 0.3462 m (HT-04 depths)"}
+        - {id: T_probes, type: point, data: probes_pt, expr: ht.T, unit: degC, label: "T at x = 0.0223, 0.0859, 0.1866, 0.3462 m (depths of the reference)"}
   tables:
     - {id: tbl_tr, from: ev_tr}
   plots:

@@ -55,5 +55,5 @@ assumptions:
   - {text: "2D conduction per unit depth; no internal heat source", paths: [physics.ht]}
 missing:
   - {what: "fin geometry of the plate-and-fin model: no sourced case defines it", needed_for: [geometry]}
-  - {what: "transient variant (rho, cp, initial state, time window): not defined; NAFEMS T3 (eval case HT-02) is a separate 1D case", needed_for: [solution]}
+  - {what: "transient variant (rho, cp, initial state, time window): not defined; NAFEMS T3 is a separate 1D case", needed_for: [solution]}
 # eval: [HT-01]   (informative pairing: the HT-01 case spec runs on nafems-t4)

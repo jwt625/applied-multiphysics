@@ -65,5 +65,5 @@ provenance:
     mesh.refine.0.h: {basis: user, date: 2026-11-06, note: "modelling choice: D lies on the inner edge"}
 assumptions:
   - {text: "Elastic pressure p acts as traction -p n, so p = -p_out is an outward tension", paths: [physics.solid.bcs.load]}
-  - {text: "Thickness omitted: it does not enter plane-stress stresses (SM-02 missing)", paths: [physics.solid.settings]}
+  - {text: "Thickness omitted: it does not enter plane-stress stresses", paths: [physics.solid.settings]}
 # eval: [SM-02]

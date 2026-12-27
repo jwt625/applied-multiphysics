@@ -101,11 +101,22 @@ export function shownRow(r: ComparedRow): { label: string; reference: string; co
 	return { label: nameOf(r) ?? '', reference: fmt(k * r.reference, n), computed: fmt(k * r.computed, n), unit, error: rel === null ? 'N/A' : `${rel > 0 ? '+' : ''}${fmt(100 * rel, 3)}`, limit };
 }
 
+/** Graded values outside their limit on the mesh the model opens with, while refined meshes bring every one within it. */
+const missOnMesh = (sim: string): ComparedRow[] => {
+	const rows = (comparedOf(sim)?.rows ?? []).filter((r) => r.gated);
+	return rows.some((r) => statusOf(r) === 'fail') ? [] : rows.filter((r) => statusOf(r) === 'mesh');
+};
+/** The result word needs an addition: a visitor who solves the model as it opens does not get a value within the limit. */
+export const needsRefined = (sim: string): boolean => missOnMesh(sim).length > 0;
+
 /** What the card adds to the result word when the mesh the model opens with is outside a limit that is for refined meshes. */
 export function meshTip(sim: string, status: string): string | null {
 	const s = (comparedOf(sim)?.rows ?? []).filter((r) => r.gated).map(statusOf), n = (x: ComparedStatus) => s.filter((y) => y === x).length;
 	if (!n('mesh') || n('fail')) return null;
-	if (status === 'pass') return `Every graded value is within its limit with refined meshes. On the mesh the model opens with: ${n('pass')} of ${s.length}`;
+	if (status === 'pass') {
+		const off = Math.max(...missOnMesh(sim).filter((r) => r.reference !== 0).map((r) => Math.abs(r.computed / r.reference - 1)));
+		return `Every graded value is within its limit with refined meshes. On the mesh the model opens with: ${n('pass')} of ${s.length}${Number.isFinite(off) ? `, up to ${fmt(100 * off, 2)} % off` : ''}`;
+	}
 	return status === 'fail' ? 'At least one graded value is outside its limit on the finest mesh of the recorded run' : null;
 }
 

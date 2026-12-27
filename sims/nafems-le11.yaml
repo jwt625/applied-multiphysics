@@ -94,14 +94,14 @@ provenance:
     physics.ht.bcs.T_field.settings.T: {basis: benchmark, source: "eval/cases/a/CP-02.yaml bcs[4] temperature_load sqrt(x^2 + y^2) + z degC = r + z in the meridian plane", date: 2026-11-07}
     physics.ht.bcs.src.settings.Q: {basis: derived, source: "Q = -k lap(r + z) = -k / r (axisymmetric Laplacian), so the heat solve returns T = r + z", date: 2026-11-07}
     params.k_h: {basis: user, date: 2026-11-07, note: "modelling choice: T = r + z holds for any k because Q scales with k"}
-    couplings.th2sm.settings.Tref: {basis: user, source: "eval/cases/a/CP-02.yaml missing", date: 2026-11-07, note: "assumption: reference temperature not stated on the public pages; 0 C assumed as in CP-02 and the atlas case"}
+    couplings.th2sm.settings.Tref: {basis: user, source: "eval/cases/a/CP-02.yaml missing", date: 2026-11-07, note: "assumption: reference temperature not stated on the public pages; 0 C assumed"}
     results.datasets.A_pt.points.0: {basis: benchmark, source: "eval/cases/a/CP-02.yaml references[0] point A = (1.0, 0, 0) m", date: 2026-11-07}
     mesh.size.hmax: {basis: user, date: 2026-11-07, note: "modelling choice, to be set by the convergence study"}
     mesh.refine.0.h: {basis: user, date: 2026-11-07, note: "modelling choice: refinement near A"}
 assumptions:
-  - {text: "Temperature field sqrt(x^2 + y^2) + z (FeenoX, Altair 2023, CAST3M; CP-02 assumptions); in the axisymmetric meridian this is r + z", paths: [physics.ht.bcs.T_field]}
+  - {text: "Temperature field sqrt(x^2 + y^2) + z (FeenoX, Altair 2023, CAST3M); in the axisymmetric meridian this is r + z", paths: [physics.ht.bcs.T_field]}
   - {text: "The quarter 3D model of the benchmark is the same body of revolution; its symmetry planes are implied by axisymmetry", paths: [geometry]}
   - {text: "Boundary names follow @amp/geom (circle edge, polygon e0..e4 with e0 = P4-P5, interior after the union; e3 = top face I-H)", paths: [geometry.features]}
 missing:
-  - {what: "reference temperature (stress-free state) not stated on the public pages; 0 C assumed (CP-02)", needed_for: [solution]}
+  - {what: "reference temperature (stress-free state) not stated on the public pages; 0 C assumed", needed_for: [solution]}
 # eval: [CP-02]

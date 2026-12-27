@@ -54,8 +54,8 @@ provenance:
     materials.fill.override.tan_delta: {basis: benchmark, source: "eval/cases/a/RF-21.yaml materials.fill.tan_delta (Palace docs cylinder.md)", date: 2026-11-06}
     materials.fill.override.mu_r: {basis: benchmark, source: "eval/cases/a/RF-21.yaml materials.fill.mu_r (Palace docs cylinder.md)", date: 2026-11-06}
     studies.eig.settings.shift: {basis: benchmark, source: "eval/cases/a/RF-21.yaml study.shift", date: 2026-11-06}
-    studies.eig.settings.nModes: {basis: user, date: 2026-11-06, note: "modelling choice with margin: below 5.0 GHz the analytic spectrum has degenerate pairs (azimuthal index > 0) and modes not listed in RF-01, so more than six eigenvalues are needed"}
+    studies.eig.settings.nModes: {basis: user, date: 2026-11-06, note: "modelling choice with margin: below 5.0 GHz the analytic spectrum has degenerate pairs (azimuthal index > 0) and modes not listed in the reference, so more than six eigenvalues are needed"}
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
 assumptions:
-  - {text: "Walls are PEC; the copper-wall Q variant of RF-01 (Rs 0.0184 Ohm) is not modelled here", paths: [physics.rf.bcs.walls]}
+  - {text: "Walls are PEC; the variant with copper walls and their loss (surface resistance 0.0184 Ohm) is not modelled here", paths: [physics.rf.bcs.walls]}
 # eval: [RF-21, RF-01]   (informative pairing: the case specs run on cylinder-cavity-axisym and cylinder-cavity-qd)

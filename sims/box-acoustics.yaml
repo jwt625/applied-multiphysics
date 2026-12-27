@@ -34,7 +34,7 @@ results:
     - id: ev_eig
       data: sol_eig
       items:
-        - {id: f_mode1, type: global, expr: ac.f_1, unit: Hz, label: "AC-02 mode 1 (solver index 1; index 0 is the f = 0 constant-pressure mode)"}
+        - {id: f_mode1, type: global, expr: ac.f_1, unit: Hz, label: "first mode of the room (solver index 1; index 0 is the f = 0 constant-pressure mode)"}
         - {id: f_mode2, type: global, expr: ac.f_2, unit: Hz}
         - {id: f_mode3, type: global, expr: ac.f_3, unit: Hz}
         - {id: f_mode4, type: global, expr: ac.f_4, unit: Hz}
@@ -60,7 +60,7 @@ provenance:
     params.Lz: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/AC-02.yaml)", date: 2026-11-06}
     materials.air.override.c: {basis: benchmark, source: "eval/cases/a/AC-02.yaml materials.air.c (synthetic case input)", date: 2026-11-06}
     materials.air.override.rho: {basis: benchmark, source: "eval/cases/a/AC-02.yaml materials.air.rho (synthetic case input; does not enter the eigenfrequencies)", date: 2026-11-06}
-    studies.eig.settings.nModes: {basis: user, date: 2026-11-06, note: "the ten AC-02 modes plus the zero-frequency constant-pressure mode of an all-rigid room"}
+    studies.eig.settings.nModes: {basis: user, date: 2026-11-06, note: "the ten compared modes plus the zero-frequency constant-pressure mode of an all-rigid room"}
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
 assumptions:
   - {text: "Box corner at the origin; position does not affect the eigenfrequencies", paths: [geometry.features.room]}

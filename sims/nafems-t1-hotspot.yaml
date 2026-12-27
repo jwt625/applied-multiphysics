@@ -86,7 +86,7 @@ provenance:
     mesh.size.hmax: {basis: user, date: 2026-11-07, note: "modelling choice, to be set by the convergence study"}
     mesh.refine.0.h: {basis: user, date: 2026-11-07, note: "modelling choice: resolves the stress jump at the hot-spot edge"}
 assumptions:
-  - {text: "Uniform 100 C everywhere is equivalent to the benchmark's hot-spot-only temperature because the membrane has alpha = 0 (CP-21 materials)", paths: [physics.ht, materials]}
+  - {text: "Uniform 100 C everywhere is equivalent to the benchmark's hot-spot-only temperature because the membrane has alpha = 0", paths: [physics.ht, materials]}
   - {text: "For a circular eigenstrain inclusion in a plane-stress plate of the same material, sigma_yy outside the inclusion peaks at D = (a+, 0) (sigma_theta = E e*/2 a^2 / r^2 at theta = 0), so the membrane maximum is the D value (advanced-packaging-atlas nafems-T1 independent_check)", paths: [results.evaluations.ev_std1]}
   - {text: "Thermal strain is discontinuous across the hot-spot edge: the edge is a mesh boundary (separate domains)", paths: [geometry.features]}
 missing:

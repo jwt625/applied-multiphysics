@@ -74,7 +74,7 @@ provenance:
     materials.substrate.override.n: {basis: benchmark, source: "eval/cases/b/WO-02.yaml materials.substrate.n (femwell mode_solver.py)", date: 2026-11-06}
     materials.cover.override.n: {basis: benchmark, source: "eval/cases/b/WO-02.yaml materials.cover.n (femwell mode_solver.py)", date: 2026-11-06}
     params.t_slab: {basis: user, date: 2026-11-06, note: "base value; the sweep sets it"}
-    studies.modes.settings.nModes: {basis: user, date: 2026-11-06, note: "modelling choice: the fundamental mode of each polarization; which one WO-02 gates is open (see missing)"}
+    studies.modes.settings.nModes: {basis: user, date: 2026-11-06, note: "modelling choice: the fundamental mode of each polarization; which one the reference means is open (see missing)"}
     params.W_win: {basis: user, date: 2026-11-06, note: "modelling choice, window truncation to be checked by convergence"}
     params.D_sub: {basis: user, date: 2026-11-06, note: "modelling choice, window truncation to be checked by convergence"}
     params.H_cov: {basis: user, date: 2026-11-06, note: "modelling choice, window truncation to be checked by convergence"}
@@ -82,10 +82,10 @@ provenance:
     mesh.refine.0.h: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
 assumptions:
   - {text: "Rib height H = 1 um is measured from the substrate interface and includes the slab; the eval-set source survey only says 'rib 3 x 1 um' (check the femwell source)", paths: [params.H]}
-  - {text: "Rib material over the substrate, cover above; the three indices of eval case WO-02 map to rib (guide), substrate and cover in that order", paths: [materials]}
+  - {text: "Rib material over the substrate, cover above; the three indices of the reference map to rib (guide), substrate and cover in that order", paths: [materials]}
   - {text: "PEC on the window boundary is a truncation; the guided mode must have decayed there", paths: [physics.ewg.bcs.walls]}
 missing:
-  - {what: "t = 0 point of the WO-02 table needs a geometry variant without the slab (zero-thickness feature)", needed_for: [geometry, eval]}
-  - {what: "Si/SiO2 SOI rib geometry for an SOI variant of this model: no sourced case defines it (WO-01 is a 1D slab)", needed_for: [geometry]}
-  - {what: "which mode (polarization) WO-02 gates is not stated in the eval-set source survey", needed_for: [eval]}
+  - {what: "t = 0 point of the reference table needs a geometry variant without the slab (zero-thickness feature)", needed_for: [geometry, eval]}
+  - {what: "Si/SiO2 SOI rib geometry for an SOI variant of this model: no sourced case defines it", needed_for: [geometry]}
+  - {what: "which mode (polarization) the reference values belong to is not stated in the source", needed_for: [eval]}
 # eval: [WO-02]

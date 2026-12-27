@@ -44,7 +44,9 @@ test('the card of a model says when its result needs refined meshes', () => {
 	const outsideHere = CATALOG.filter((e) => e.measured === undefined && e.ref.status === 'pass' && (comparedOf(e.id)?.rows ?? []).some((r) => statusOf(r) === 'mesh')).map((e) => e.id).sort();
 	assert.deepEqual(outsideHere, ['cpw-si-interposer', 'cylinder-cavity-axisym', 'kirsch-exact', 'microstrip-rdl', 'nafems-le10', 'pn-junction', 'si-slab-tm0', 'si-strip-te0', 'wr90-te-cutoffs']);
 	for (const id of outsideHere) assert.match(tips.get(id)!, /with refined meshes/, id);
-	assert.match(tips.get('cylinder-cavity-axisym')!, /opens with: 2 of 6$/);
+	assert.match(tips.get('cylinder-cavity-axisym')!, /opens with: 2 of 6, up to [\d.]+ % off$/);
+	assert.match(tips.get('nafems-le10')!, /opens with: 0 of 1, up to 4\.7 % off$/);
+	for (const e of CATALOG) if (e.measured === undefined && e.ref.status === 'pass') assert.equal(resultTag(e).text, outsideHere.includes(e.id) ? 'within limits, refined' : 'within limits', e.id);
 	assert.equal(tips.get('coax-line'), 'Every graded value is within its limit');
 	// outside on the finest mesh of the evaluation run too, although the extrapolated value is not
 	for (const id of ['cpw-halfspace', 'hadley-square-core', 'hadley-square-hole']) assert.match(tips.get(id)!, /outside its limit on the finest mesh/, id);

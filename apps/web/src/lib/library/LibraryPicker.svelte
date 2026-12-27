@@ -192,7 +192,7 @@
 	.sg { width: 8px; flex: none; text-align: center; font-weight: normal; }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
-	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 126px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 150px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
 	.it.act { background: var(--hover); }
 	.it.cur { background: var(--sel); }
 	.it > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -206,7 +206,7 @@
 	.none { padding: 8px; }
 	@media (max-width: 640px) {
 		/* title, physics, dimension, outcome: the id and the marks have no room */
-		.it { grid-template-columns: minmax(0, 1fr) auto 42px 118px; }
+		.it { grid-template-columns: minmax(0, 1fr) auto 42px 150px; }
 		.it[data-model] > .id, .it > .fl { display: none; }
 	}
 </style>

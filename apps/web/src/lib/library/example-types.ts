@@ -167,7 +167,7 @@ export const REFERENCES: Readonly<Record<string, string>> = {
 	'hadley-square-hole': 'Hadley 2002, simulation',
 	'si-strip-te0': 'Vector finite-element mode solver (femwell formulation)',
 	'phc-square-rods-bands': 'MPB; plane-wave expansion',
-	'open-ring-resonator': 'Exact complex roots of the ring (Bessel and Hankel functions)',
+	'open-ring-resonator': 'Exact solution of the ring (Bessel and Hankel functions): 189.0908 THz, Q 33190',
 	'meep-ring': 'Exact complex roots of the ring; Meep tutorial, Modes of a Ring Resonator',
 	'phc-triangular-rods-bands': 'MPB; plane-wave expansion',
 	'floquet-slab-oblique': 'Airy film formula (Born and Wolf, sec. 1.6.4)',

@@ -64,5 +64,5 @@ provenance:
     mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice"}
     mesh.refine.0.h: {basis: user, date: 2026-11-06, note: "modelling choice"}
 assumptions:
-  - {text: "Indices are constants at 1550 nm (WO-01 assumption)", paths: [materials]}
+  - {text: "Indices are constants at 1550 nm", paths: [materials]}
 # eval: [WO-01]

@@ -171,10 +171,10 @@
    "resultView": "default result view of the workbench"
   },
   "box-acoustics": {
-   "hash": "6ca861cc4034a85bcd1110c0609d1d815f7a2413c5bb444adde7191d135068aa",
+   "hash": "63a3f20d70b9f1608cd0d11d3b61aff7369fc703d7e9f9eb96c55db507e1ac2d",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "box-acoustics-geom.webp",
     "mesh": "box-acoustics-mesh.webp",
@@ -182,7 +182,7 @@
    },
    "status": "solved",
    "cells": 60,
-   "solveMs": 146,
+   "solveMs": 150,
    "resultView": "plot p_mode (first 3D plot group)"
   },
   "bragg-edge-lower": {
@@ -456,10 +456,10 @@
    "resultView": "default result view of the workbench"
   },
   "cylinder-cavity": {
-   "hash": "aa1286b097ee46477b7343ac3b7bdd964b92473f0f12be9c8edfca7b27778757",
+   "hash": "7f529d464216d69282fd221592602cd6a1d42b23c93db0c0c8c430f8f180dc10",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "cylinder-cavity-geom.webp",
     "mesh": "cylinder-cavity-mesh.webp",
@@ -467,14 +467,14 @@
    },
    "status": "solved",
    "cells": 6240,
-   "solveMs": 4421,
+   "solveMs": 4514,
    "resultView": "plot E_mode (first 3D plot group)"
   },
   "cylinder-cavity-axisym": {
-   "hash": "d68006f6e6ecce51812add7bdfb2d3d6a43f95f8ce0575b74703662d8bcddba6",
+   "hash": "0532c9b61a3f26b05bbc6c568759f8b122e6f10188f001e813145f0090a7953a",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "cylinder-cavity-axisym-geom.webp",
     "mesh": "cylinder-cavity-axisym-mesh.webp",
@@ -482,7 +482,7 @@
    },
    "status": "solved",
    "cells": 169,
-   "solveMs": 274,
+   "solveMs": 318,
    "resultView": "default result view of the workbench"
   },
   "cylinder-cavity-qd": {
@@ -786,10 +786,10 @@
    "resultView": "default plot"
   },
   "heat-plate-fin": {
-   "hash": "df97ba29caee52b79590d30e1a59c5c84f6029f0caa4cb087b90c77896e009f7",
+   "hash": "7271cb556a12018f91783707fda2e912a8c30f9f28f74b2ed6be39e74ef2bfc9",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "heat-plate-fin-geom.webp",
     "mesh": "heat-plate-fin-mesh.webp",
@@ -797,7 +797,7 @@
    },
    "status": "solved",
    "cells": 7573,
-   "solveMs": 193,
+   "solveMs": 229,
    "resultView": "default result view of the workbench"
   },
   "heated-plate-thermal-stress": {
@@ -831,10 +831,10 @@
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "helmholtz-coil": {
-   "hash": "925d7967cad7bdf8451d1320f0cf98ba1d40daab61564085369effc2be8db5f7",
+   "hash": "3eb58ce82e7db3d7c2de4e1171728a0932386bb076ba001bf54560ad9f860cf5",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "helmholtz-coil-geom.webp",
     "mesh": "helmholtz-coil-mesh.webp",
@@ -842,7 +842,7 @@
    },
    "status": "solved",
    "cells": 7426,
-   "solveMs": 198,
+   "solveMs": 215,
    "resultView": "default result view of the workbench"
   },
   "helmholtz-em04": {
@@ -936,10 +936,10 @@
    "resultView": "plot T_3d (first 3D plot group)"
   },
   "joule-wire": {
-   "hash": "ff3b2f9228faf9fceaf86a4cdfe984c53be006e7f9988bab33b115223bd4344e",
+   "hash": "c40a5815082dac63e56dd28c4e929ad7becad2268ebf43eb71c4ea33d825c874",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "joule-wire-geom.webp",
     "mesh": "joule-wire-mesh.webp",
@@ -947,7 +947,7 @@
    },
    "status": "solved",
    "cells": 2696,
-   "solveMs": 200,
+   "solveMs": 203,
    "resultView": "1D plot of ht.T over a capture-only cut line along the radius (mid-height)"
   },
   "kirsch-exact": {
@@ -966,10 +966,10 @@
    "resultView": "default result view of the workbench"
   },
   "kirsch-plate": {
-   "hash": "399c73488fc44c482c58230a79ea88c1abfeefbf321ae3427ae549cfe6538123",
+   "hash": "3958b0ad4ff584d93ce8f3e4eea3c7dcf998c28e64a8f81b59873830da787568",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "kirsch-plate-geom.webp",
     "mesh": "kirsch-plate-mesh.webp",
@@ -977,7 +977,7 @@
    },
    "status": "solved",
    "cells": 2647,
-   "solveMs": 206,
+   "solveMs": 216,
    "resultView": "default result view of the workbench"
   },
   "lame-cylinder": {
@@ -1251,10 +1251,10 @@
    "resultView": "1D plot shape (spec)"
   },
   "nafems-le1": {
-   "hash": "1c0411489acd126b39d5fe187cea2ca674c4c6590e709fdab31842623662cdc1",
+   "hash": "36d4664658561c3114d9cd3b5d400d842bd1a0ecb2adf6a863838d3db45a68e3",
    "materials": "",
-   "engine": "09375aa6bda7",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "nafems-le1-geom.webp",
     "mesh": "nafems-le1-mesh.webp",
@@ -1262,8 +1262,8 @@
    },
    "status": "solved",
    "cells": 1005,
-   "solveMs": 139,
-   "resultView": "default plot"
+   "solveMs": 171,
+   "resultView": "default result view of the workbench"
   },
   "nafems-le10": {
    "hash": "262c960f440c4537c01038fefde6761ec92d0950e056cd7f2e9edcebbd2a5932",
@@ -1281,10 +1281,10 @@
    "resultView": "plot syy_map (first 3D plot group)"
   },
   "nafems-le11": {
-   "hash": "1d1f9094f22d6322ecb765cd03a7817ef812d19a5ef9a5b620401c6c6f8d61b4",
+   "hash": "97055a0458749ceb541c014ddf194bd7e25dcc6a2a319f899ca135791ee18340",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "nafems-le11-geom.webp",
     "mesh": "nafems-le11-mesh.webp",
@@ -1292,14 +1292,14 @@
    },
    "status": "solved",
    "cells": 1523,
-   "solveMs": 229,
+   "solveMs": 238,
    "resultView": "plot szz_map (last physics of the coupling chain: solid)"
   },
   "nafems-t1-hotspot": {
-   "hash": "cfac70ba370888412c0b15a55366a4ac9c48b025fcda8d2866523901cd3409ab",
+   "hash": "16f25a4b83f90e1c873c5a280d0d1a79a5c32604b6b6a3cdc071ce08036835a1",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "nafems-t1-hotspot-geom.webp",
     "mesh": "nafems-t1-hotspot-mesh.webp",
@@ -1307,7 +1307,7 @@
    },
    "status": "solved",
    "cells": 2875,
-   "solveMs": 250,
+   "solveMs": 269,
    "resultView": "plot syy_map (last physics of the coupling chain: solid)"
   },
   "nafems-t2": {
@@ -1476,9 +1476,9 @@
    "resultView": "default result view of the workbench"
   },
   "open-ring-resonator": {
-   "hash": "7e0542f978170a3a2352322f00e1212af6bd52d48b1289a519af5dd7fa5d6a82",
+   "hash": "7ea8aa8b8a14d54c1bbd0be103986ed73d2621f08c9dc90c732fb3d31d26a7e1",
    "materials": "",
-   "engine": "d62d63e3c7a2",
+   "engine": "f5608ce72541",
    "date": "2026-12-27",
    "files": {
     "geom": "open-ring-resonator-geom.webp",
@@ -1487,7 +1487,7 @@
    },
    "status": "solved",
    "cells": 9451,
-   "solveMs": 2443,
+   "solveMs": 2491,
    "resultView": "default result view of the workbench"
   },
   "package-moisture-warpage": {
@@ -1806,10 +1806,10 @@
    "resultView": "default result view of the workbench"
   },
   "semi-infinite-convection": {
-   "hash": "9420c0a48c701a0d7ddf3da967924c30e380322eaa2e4f47b1d5ffcfab8345aa",
+   "hash": "1652ac43a41ea4e8ca5e2f8901c9dc20c57dad9c117b2b37769104e00b991ed2",
    "materials": "",
-   "engine": "4e7b689be5a1",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "semi-infinite-convection-geom.webp",
     "mesh": "semi-infinite-convection-mesh.webp",
@@ -1817,7 +1817,7 @@
    },
    "status": "solved",
    "cells": 257,
-   "solveMs": 266,
+   "solveMs": 294,
    "resultView": "1D plot T_line (spec)"
   },
   "si-dc-supermodes": {
@@ -1881,10 +1881,10 @@
    "resultView": "default result view of the workbench"
   },
   "si-rib-waveguide": {
-   "hash": "ed0cbb46dfbceeb1f78f1dc8ca6af9bf97904cbfd0412936a77dcba5db9521c8",
+   "hash": "811acedc1882bb3e488c75ca536fdd71234ecfbb56b692e34d882e54b1ccf65d",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "si-rib-waveguide-geom.webp",
     "mesh": "si-rib-waveguide-mesh.webp",
@@ -1892,7 +1892,7 @@
    },
    "status": "solved",
    "cells": 47037,
-   "solveMs": 2953,
+   "solveMs": 3090,
    "resultView": "default result view of the workbench"
   },
   "si-ring-tight-bend": {
@@ -1911,10 +1911,10 @@
    "resultView": "default result view of the workbench"
   },
   "si-slab-te0": {
-   "hash": "d568ff1e4549fc03e5d4a8e20f054287d2f0ff42d3bcefd53a930fc3ae5ed33a",
+   "hash": "5349fbc44144504e7d57e88519b9ca30cba9ae688bc65d8bd3d8de371a1f4035",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "si-slab-te0-geom.webp",
     "mesh": "si-slab-te0-mesh.webp",
@@ -1922,14 +1922,14 @@
    },
    "status": "solved",
    "cells": 1257,
-   "solveMs": 262,
+   "solveMs": 169,
    "resultView": "1D plot E_line (spec)"
   },
   "si-slab-tm0": {
-   "hash": "bc1997a5590113dd55d5d5412bf62d1a92f07af792ec174c2f37112c45e7824a",
+   "hash": "cf4b999e5b1c0fc48852567676f357be217e62732d58187b6d114ee1320b32b1",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "si-slab-tm0-geom.webp",
     "mesh": "si-slab-tm0-mesh.webp",
@@ -1937,7 +1937,7 @@
    },
    "status": "solved",
    "cells": 1257,
-   "solveMs": 169,
+   "solveMs": 190,
    "resultView": "1D plot E_line (spec)"
   },
   "si-slot-slab": {
@@ -2421,10 +2421,10 @@
    "resultView": "default result view of the workbench"
   },
   "tfln-mzm-eo": {
-   "hash": "129146150ec5fec8d6c16e714e5f36d4e2f68dbd89c9c96b93b9503f55e52dfe",
+   "hash": "5894ff30cfbd0c2d6bf96a2596b83839836f763609c89446ecdaf441e35ba5c2",
    "materials": "5b09b1c9e9371bd8ac2cad49388e44747dc21cdebbff0455f508eebbd7108c47",
-   "engine": "3dfbc218f3a3",
-   "date": "2026-12-26",
+   "engine": "f5608ce72541",
+   "date": "2026-12-27",
    "files": {
     "geom": "tfln-mzm-eo-geom.webp",
     "mesh": "tfln-mzm-eo-mesh.webp",
@@ -2432,7 +2432,7 @@
    },
    "status": "solved",
    "cells": 140368,
-   "solveMs": 4884,
+   "solveMs": 4250,
    "resultView": "plot E_map (last physics of the coupling chain: ewg)"
   },
   "tfln-mzm-pushpull": {
