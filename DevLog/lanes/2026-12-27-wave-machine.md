@@ -4,11 +4,11 @@ Started 2026-12-27 13:53 PST. Branch `wave-machine`.
 
 ## Plan
 - [x] 1 Geometry: the parts are flat; layer stack through the thickness of the arm. Repair the overlay of layers whose outlines share a circle or a line ("arrangement inconsistent"). No new solids.
-- [ ] 2 Wave machine: one cell with periodic sides, lowest bands over the wavevector, wave speed from the slope. Mesh error from finer meshes.
-- [ ] 3 Cyclic symmetry in the periodic condition of solids: sides turned about an axis, displacement turned with the sector, azimuthal number m as input. 2D and 3D elastic; refused elsewhere.
-- [ ] 4 Tests: free ring or disc with known modes; the sector against the whole ring; shifts and turns without strain at m = 0 and 1.
-- [ ] 5 Models with own dimensions, material values sourced or labelled as example values; views: row of cells moving at its wavevector, ring at m = 3, band diagram (needs the branch with copies and animation).
-- [ ] 6 Checks: `pnpm check`, tests of the packages touched, daily regression, previews last.
+- [x] 2 Wave machine: one cell with periodic sides, lowest bands over the wavevector, wave speed from the slope. Mesh error from finer meshes.
+- [x] 3 Cyclic symmetry in the periodic condition of solids: sides turned about an axis, displacement turned with the sector, azimuthal number m as input. 2D and 3D elastic; refused elsewhere.
+- [x] 4 Tests: free ring or disc with known modes; the sector against the whole ring; shifts and turns without strain at m = 0 and 1.
+- [x] 5 Models with own dimensions, material values sourced or labelled as example values; views: row of cells moving at its wavevector, ring at m = 3, band diagram (needs the branch with copies and animation).
+- [x] 6 Checks: `pnpm check`, tests of the packages touched, daily regression, previews last.
 
 ## Method of the cyclic condition
 Sector angle alpha = 2 pi / N, R the turn by alpha about the axis. A mode of azimuthal number m has u(R x) = R u(x) exp(-j m alpha), time exp(+j omega t).
@@ -32,3 +32,9 @@ inside once and keep a dense matrix on the periodic sides; equal to the whole fa
 2026-12-27 14:38 PST: three models with own dimensions (item 5): row of arms on a thin spine, upright meander arms, ring of 24 arms as one sector. No printed plastic
 with a source is in the materials library, so E, nu and rho are labelled numbers of the model. Mesh error against finer meshes: 1.2 % (slowest wave, spine), up to
 2.2 % (meander), about 2 % (ring). Every plot and table has values; previews made and looked at; web tests 297 pass. The m sweep of the ring takes about 100 s.
+
+2026-12-27 15:04 PST: main merged (copies, animation, saved views); no file of geometry, mesh or solver changed with it. Copies of a sector added to the array: each copy is turned with its
+vectors and lighting; hover, picking, slices, isosurfaces and arrows follow. Test: every border between neighbours is continuous, also the one that closes the ring.
+Seen in the browser: rows of 20 cells and the ring at m = 3 show opposite shapes at 0 and 180 degrees of the period. Saving a GIF works for all three.
+The sweep of the ring now runs from m = 12 down to 3, so that the view ends on m = 3; m = 0 to 2 can be typed in.
+Not done: following bands from k = 0 to the first point fails in the meander model (nine points are too coarse there), so its curves start anew at the second point.

@@ -9,7 +9,7 @@
 // A real field without an imaginary part repeats only when its own values agree on both sides.
 
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
-import { pairPeriodicFaces, pairPeriodicNodes, periodicSelections } from '@amp/mesh';
+import { pairPeriodicFaces, pairPeriodicNodes, pairTurnedFaces, periodicSelections, type SideTurn } from '@amp/mesh';
 import { facetsOn } from '@amp/physics/common/mesh';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -21,13 +21,17 @@ export interface CellPeriod {
   /** paired nodes: node b[i] = node a[i] + d */
   a: Int32Array;
   b: Int32Array;
+  /** the sides of a sector: node b[i] = node a[i] turned about an axis along z by 2 pi / sectors (then d is zero) */
+  turn?: SideTurn;
 }
 export interface Factor { re: number; im: number }
 export interface CellCopy extends Factor {
   /** index of the copy per direction (0 = the solved cell) */
   n: number[];
-  /** translation of the copy (m) */
+  /** translation of the copy (m); of a turned copy: of the point the copies are placed by (`turnedCopies`) */
   off: number[];
+  /** cosine and sine of the turn about z of a copy of a sector: x -> x0 + off + turn(x - x0) */
+  rot?: [number, number];
 }
 /** where the factors come from; `sides` = read from the two sides of the solved field */
 export type FactorSource = 'bands' | 'port' | 'sides' | 'stated' | 'off';
@@ -41,7 +45,16 @@ const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => { let s = 0; for (le
 /** Periods of the cell: one per independent translation of the model's periodic conditions, in the order of the model. */
 export function cellPeriods(spec: unknown, mesh: Mesh): CellPeriod[] {
   const out: CellPeriod[] = [], base: number[][] = [];
-  for (const { id, select } of periodicSelections((spec ?? {}) as Record<string, unknown>)) {
+  for (const { id, select, turn } of periodicSelections((spec ?? {}) as Record<string, unknown>)) {
+    if (turn) {
+      if (out.some((p) => p.turn)) continue;
+      try {
+        const facets = facetsOn(mesh, select);
+        if (mesh.dim === 3) { const p = pairTurnedFaces(mesh, facets, id); out.push({ ...FRESH, id, d: [0, 0, 0], a: p.a, b: p.b, turn: p.turn }); }
+        else { const p = pairPeriodicNodes(mesh, facets, id, 1e-9, true); out.push({ ...FRESH, id, d: [0, 0], a: p.a, b: p.b, turn: p.sides.turn! }); }
+      } catch { /* sides that do not fit: the solver says so */ }
+      continue;
+    }
     let p: { a: Int32Array; b: Int32Array; d: ArrayLike<number> };
     try {
       const facets = facetsOn(mesh, select);
@@ -61,6 +74,15 @@ export function cellPeriods(spec: unknown, mesh: Mesh): CellPeriod[] {
 
 export const factorOf = (k: ArrayLike<number>, d: ArrayLike<number>): Factor => { const t = dot(k, d); return { re: Math.cos(t), im: -Math.sin(t) }; };
 
+/** (x, y, ..) turned about z by the angle of cosine r[0] and sine r[1]; `back`: the other way */
+export const turnZ = (v: ArrayLike<number>, r: readonly [number, number] | undefined, back = false): number[] => { const o = Array.from(v); if (r) { const s = back ? -r[1] : r[1]; o[0] = r[0] * v[0]! - s * v[1]!; o[1] = s * v[0]! + r[0] * v[1]!; } return o; };
+/** a vector on side a as it stands on side b: turned with the sector */
+const carried = (p: CellPeriod, f: Pair, n: number, j: number, of: ArrayLike<number>): number => {
+  const c = f.components, T = p.turn;
+  if (!T || c < 2 || j > 1) return of[c * n + j]!;
+  return j ? T.sin * of[c * n]! + T.cos * of[c * n + 1]! : T.cos * of[c * n]! - T.sin * of[c * n + 1]!;
+};
+
 type Pair = { re: ArrayLike<number>; im: ArrayLike<number> | null; components: number };
 const covers = (p: CellPeriod, f: Pair) => { const n = f.re.length / f.components; for (const x of p.b) if (x >= n) return false; for (const x of p.a) if (x >= n) return false; return p.a.length > 0; };
 
@@ -71,7 +93,7 @@ export function sideFactor(p: CellPeriod, f: Pair): (Factor & { misfit: number }
   const c = f.components, R = f.re, I = f.im;
   for (let i = 0; i < R.length; i++) all = Math.max(all, Math.abs(R[i]!), I ? Math.abs(I[i]!) : 0);
   for (let q = 0; q < p.a.length; q++) for (let j = 0; j < c; j++) {
-    const a = c * p.a[q]! + j, b = c * p.b[q]! + j, ar = R[a]!, ai = I ? I[a]! : 0, br = R[b]!, bi = I ? I[b]! : 0;
+    const b = c * p.b[q]! + j, ar = carried(p, f, p.a[q]!, j, R), ai = I ? carried(p, f, p.a[q]!, j, I) : 0, br = R[b]!, bi = I ? I[b]! : 0;
     sr += ar * br + ai * bi; si += ar * bi - ai * br; aa += ar * ar + ai * ai; bb += br * br + bi * bi;
   }
   if (!(aa > (1e-9 * all) ** 2 * p.a.length)) return null;
@@ -86,7 +108,7 @@ export function misfit(p: CellPeriod, f: Pair, k: Factor): number | null {
   const c = f.components, R = f.re, I = f.im;
   for (let i = 0; i < R.length; i++) all = Math.max(all, Math.abs(R[i]!), I ? Math.abs(I[i]!) : 0);
   for (let q = 0; q < p.a.length; q++) for (let j = 0; j < c; j++) {
-    const a = c * p.a[q]! + j, b = c * p.b[q]! + j, ar = R[a]!, ai = I ? I[a]! : 0, br = R[b]!, bi = I ? I[b]! : 0;
+    const b = c * p.b[q]! + j, ar = carried(p, f, p.a[q]!, j, R), ai = I ? carried(p, f, p.a[q]!, j, I) : 0, br = R[b]!, bi = I ? I[b]! : 0;
     e += (br - (k.re * ar - k.im * ai)) ** 2 + (bi - (k.re * ai + k.im * ar)) ** 2; aa += ar * ar + ai * ai; bb += br * br + bi * bi;
   }
   // a field that vanishes on the sides is measured against its size in the cell
@@ -105,11 +127,13 @@ export function primaryPair(sol: Solution, step: number, mesh: Mesh): (Pair & { 
   return null;
 }
 
-interface Wave2 { bands?: { k?: number[][]; fieldSteps?: Array<{ step: number; k: number }> }; perFrequency?: Array<{ orders?: { kt?: number } }> }
+interface Wave2 { bands?: { turn?: { sectors: number; m: number }; k?: number[][]; fieldSteps?: Array<{ step: number; k: number }> }; perFrequency?: Array<{ orders?: { kt?: number } }> }
 
 /** Wave vector (1/m) the solver used at a step, when the solution states it. */
 export function solvedWavevector(sol: Solution, step: number, periods: CellPeriod[]): { k: number[]; source: 'bands' | 'port' } | null {
   const w = (sol as unknown as { wave2d?: Wave2 }).wave2d, b = w?.bands;
+  // of a sector the solution states the azimuthal number, not a wave vector (cellFactors)
+  if (b?.turn) return null;
   if (b?.k) { const fs = b.fieldSteps?.find((x) => x.step === step), k = fs ? b.k[fs.k] : undefined; if (k) return { k: Array.from(k), source: 'bands' }; }
   const kt = w?.perFrequency?.[step]?.orders?.kt;
   if (typeof kt === 'number' && periods.length === 1) { const d = periods[0]!.d, l = Math.hypot(...d); return { k: d.map((x) => (kt * x) / l), source: 'port' }; }
@@ -122,6 +146,17 @@ export function solvedWavevector(sol: Solution, step: number, periods: CellPerio
  * An error is a sentence for the user.
  */
 export function cellFactors(sol: Solution, step: number, mesh: Mesh, periods: CellPeriod[], phase: 'floquet' | 'off' | number[], field?: Pair | null): CellFactors | { error: string } {
+  const T = periods.find((p) => p.turn);
+  if (T && phase !== 'off') {
+    if (periods.length > 1) return { error: 'a sector is repeated around its axis only' };
+    if (Array.isArray(phase)) return { error: 'the copies of a sector carry the phase of its azimuthal number; a wave vector does not apply' };
+    const t = (sol as unknown as { wave2d?: Wave2 }).wave2d?.bands?.turn, P = field ?? primaryPair(sol, step, mesh);
+    if (t) {
+      const w = (2 * Math.PI * t.m) / t.sectors, f = { ...FRESH, re: Math.cos(w), im: -Math.sin(w) }, e = P ? misfit(T, P, f) : null;
+      if (e !== null && e > FIT_TOL) return { error: `the solved field does not repeat with the azimuthal number ${t.m} of this solution along '${T.id}' (mismatch ${e.toPrecision(2)})` };
+      return { ...FRESH, factors: [f], source: 'bands', k: null };
+    }
+  }
   if (phase === 'off') return { ...FRESH, factors: periods.map(() => ({ re: 1, im: 0 })), source: 'off', k: null };
   if (Array.isArray(phase)) return { ...FRESH, factors: periods.map((p) => factorOf(phase, p.d)), source: 'stated', k: phase };
   const P = field ?? primaryPair(sol, step, mesh), known = solvedWavevector(sol, step, periods);
@@ -166,6 +201,16 @@ export function cellCopies(counts: readonly number[], offsets: readonly number[]
     }
     out = next;
   });
+  return out;
+}
+
+/** Copies of a sector around its axis, the solved one in the middle; `x0`: the point of the solved sector the copies are placed by (its middle). */
+export function turnedCopies(count: number, T: SideTurn, f: Factor, x0: readonly number[]): CellCopy[] {
+  const N = Math.min(T.sectors, Math.max(1, Math.round(count))), lo = -Math.floor((N - 1) / 2), t = Math.atan2(f.im, f.re), w = (2 * Math.PI) / T.sectors, out: CellCopy[] = [];
+  for (let n = lo; n < lo + N; n++) {
+    const rot: [number, number] = [Math.cos(n * w), Math.sin(n * w)], u = x0.map((x, i) => (i < 2 ? x - T.centre[i]! : 0)), v = turnZ(u, rot);
+    out.push({ ...FRESH, n: [n], off: v.map((x, i) => x - u[i]!), rot, re: Math.cos(n * t), im: Math.sin(n * t) });
+  }
   return out;
 }
 

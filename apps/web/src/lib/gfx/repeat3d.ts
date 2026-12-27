@@ -9,7 +9,7 @@ import { p2Fill, p2Groups, type Drawable } from './viewer3d';
 import type { WaveMode } from './renderer2d';
 
 export interface Repeat3D {
-	/** dx, dy, dz, re, im per copy, in the viewer frame */
+	/** dx, dy, dz, re, im, cos, sin per copy, in the viewer frame: x -> d + turn about z (x), factor re + j im */
 	inst: Float32Array;
 	surface: Drawable;
 	region: boolean;
@@ -66,9 +66,10 @@ export class RepeatSet {
 				put('wa', a, 4); put('wb', b, 4); put('wc', c, 4);
 			}
 		} else if (kind !== 'line') { put('value', d.val, 1); if (kind === 'surface') p2Fill(g, d.val, p2); }
-		const m = r.inst.length / 5, off = new Float32Array(3 * m), fac = new Float32Array(2 * m);
-		for (let i = 0; i < m; i++) { off.set(r.inst.subarray(5 * i, 5 * i + 3), 3 * i); fac.set(r.inst.subarray(5 * i + 3, 5 * i + 5), 2 * i); }
+		const m = r.inst.length / 7, off = new Float32Array(3 * m), fac = new Float32Array(2 * m), rot = new Float32Array(2 * m);
+		for (let i = 0; i < m; i++) { off.set(r.inst.subarray(7 * i, 7 * i + 3), 3 * i); fac.set(r.inst.subarray(7 * i + 3, 7 * i + 5), 2 * i); rot.set(r.inst.subarray(7 * i + 5, 7 * i + 7), 2 * i); }
 		g.setAttribute('ioff', new THREE.InstancedBufferAttribute(off, 3));
+		g.setAttribute('irot', new THREE.InstancedBufferAttribute(rot, 2));
 		if (r.wave) g.setAttribute('ifac', new THREE.InstancedBufferAttribute(fac, 2));
 		g.instanceCount = m;
 		o.geometry.dispose();

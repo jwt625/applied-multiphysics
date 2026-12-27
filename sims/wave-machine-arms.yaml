@@ -54,6 +54,7 @@ studies:
 results:
   datasets:
     - {id: sol, type: solution, data: one}
+    - {id: row, type: array, data: sol, copies: [20]}
     - {id: sol_path, type: solution, data: path}
   evaluations:
     - id: ev
@@ -71,16 +72,18 @@ results:
     - id: shape_1
       type: plot3d
       label: Wave 1, movement
-      data: sol
+      data: row
       steps: 0
+      view: {camera: {from: [1, -0.9, 0.7]}}
       items:
         - {id: s1, type: surface, expr: solid.normU, unit: mm}
         - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
     - id: shape_2
       type: plot3d
       label: Wave 2, movement
-      data: sol
+      data: row
       steps: 1
+      view: {camera: {from: [1, -0.9, 0.7]}}
       items:
         - {id: s2, type: surface, expr: solid.normU, unit: mm}
         - {id: d2, type: deformation, expr: solid.u_re, scale: auto}

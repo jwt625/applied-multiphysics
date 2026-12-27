@@ -55,7 +55,7 @@
 	import GfxNotes from './GfxNotes.svelte';
 	import GfxFoot from './GfxFoot.svelte';
 	import { facetNodePairs, facetSegments } from './outline2d';
-	import { cellPeriods, copiesAt, type CellCopy } from '@amp/post/array';
+	import { cellPeriods, copiesAt, turnZ, type CellCopy } from '@amp/post/array';
 	import { arrayCells, followMode, phaseText, type ArrayPhase, type Cells } from './cells';
 	import { drawnAs, driven, interleave, isComplex, vectorPeak, waveLabel, waveOf, waveOfPair, wavePeak, waveValue, type Wave } from './wave';
 	import ArrayControl from './ArrayControl.svelte';
@@ -635,7 +635,7 @@
 	/** copies of a travelling wave: movement times wave number stays below 0.5, so that neighbouring cells do not fold over each other */
 	function foldLimit(auto: number, peak: () => number): number {
 		if (!cells?.phased) return auto;
-		const kn = Math.max(...cells.factors.map((x, i) => Math.abs(Math.atan2(x.im, x.re)) / Math.hypot(...cellSteps[i]!))), pk = kn > 0 ? peak() : 0;
+		const kn = Math.max(...cells.factors.map((x, i) => Math.abs(Math.atan2(x.im, x.re)) / cells!.steps[i]!)), pk = kn > 0 ? peak() : 0;
 		return pk > 0 ? Math.min(auto, 0.5 / (kn * pk)) : auto;
 	}
 	let dfmLat = $state.raw<{ key: string; ux: Float32Array; uy: Float32Array } | null>(null);
@@ -1015,6 +1015,8 @@
 		if (revSurf) return revSurf.half;
 		if (!mesh || mesh.dim !== 3) return [1, 1, 1];
 		const b = bbox3(mesh.nodes), w = (k: number) => (b.hi[k]! - b.lo[k]!) / 2 + (cells ? Math.max(...cells.copies.map((c) => c.off[k]! - cells!.mid[k]!)) : 0);
+		// a turned copy reaches as far as the diagonal of its box
+		if (cells?.copies[0]?.rot) { const r = Math.hypot((b.hi[0]! - b.lo[0]!) / 2, (b.hi[1]! - b.lo[1]!) / 2), t = (k: number) => r + Math.max(...cells!.copies.map((c) => Math.abs(c.off[k]! - cells!.mid[k]!))); return [t(0), t(1), w(2)]; }
 		return [w(0), w(1), w(2)];
 	});
 	/** model coordinates of the viewer origin: the middle of the cell, or of its copies */
@@ -1135,9 +1137,9 @@
 	const repeat3 = $derived.by((): Repeat3D | null => {
 		const v = view3d, C = cells;
 		if (!v || (!C && !wave3) || (wave3On && !wave3)) return null;
-		const inst = new Float32Array(5 * (C?.copies.length ?? 1));
-		if (C) C.copies.forEach((c, i) => inst.set([c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!, c.re, c.im], 5 * i));
-		else inst[3] = 1;
+		const inst = new Float32Array(7 * (C?.copies.length ?? 1));
+		if (C) C.copies.forEach((c, i) => inst.set([c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!, c.re, c.im, c.rot?.[0] ?? 1, c.rot?.[1] ?? 0], 7 * i));
+		else inst[3] = inst[5] = 1;
 		const M = wave3 && !rev ? motion : null, vec = (f: FieldData | null | undefined) => (f && ext ? interleave([0, 1, 2].map((k) => atVerts(f, k, 1, 0))) : null);
 		return { inst, surface: wave3 ? { ...v.surface, disp: M ? vec(M.re) : null, dispIm: M ? vec(M.im) : null, wave: wave3 } : v.surface, region: v.region, edges: v.edges, edgeDisp: v.ed, edgeDispIm: v.edIm, cuts: [...gCuts, ...cuts].filter((c) => !c.fixed && (!wave3 || c.wave)), wave: !!wave3 };
 	});
@@ -1145,8 +1147,8 @@
 	const copies3 = $derived.by(() => {
 		const C = cells;
 		if (!is3d || rev || (!C && !wave3On)) return null;
-		const [x, y] = wave3On && !liveOn && instant3 ? instant3.csd : [1, 0], L = C ? C.copies.map((c) => ({ off: [c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!] as [number, number, number], re: c.re, im: c.im })) : [{ off: [0, 0, 0] as [number, number, number], re: 1, im: 0 }];
-		return L.map((c) => (wave3On ? { off: c.off, a: x * c.re - y * c.im, b: x * c.im + y * c.re, f: { re: c.re, im: c.im } } : { off: c.off, a: 1, b: 0, f: { re: 1, im: 0 } }));
+		const [x, y] = wave3On && !liveOn && instant3 ? instant3.csd : [1, 0], L = C ? C.copies.map((c) => ({ off: [c.off[0]! - C.mid[0]!, c.off[1]! - C.mid[1]!, c.off[2]! - C.mid[2]!] as [number, number, number], re: c.re, im: c.im, rot: c.rot })) : [{ off: [0, 0, 0] as [number, number, number], re: 1, im: 0, rot: undefined }];
+		return L.map((c) => (wave3On ? { off: c.off, rot: c.rot, a: x * c.re - y * c.im, b: x * c.im + y * c.re, f: { re: c.re, im: c.im } } : { off: c.off, rot: c.rot, a: 1, b: 0, f: { re: 1, im: 0 } }));
 	});
 	/** a slice of a complex field: the same plane for every component and for both parts of the displacement */
 	async function waveSlice(W: Wave, n: [number, number, number], d: number, on: Uint8Array | null): Promise<Drawable> {
@@ -1155,6 +1157,8 @@
 		const [r, q, ...c] = await Promise.all([cut(first, M ? Float64Array.from(M.re.data) : null), cut(first, M?.im ? Float64Array.from(M.im.data) : null), ...W.parts.flatMap((p) => [cut(of(p.re, p.k), null), p.im ? cut(of(p.im, p.k), null) : null])]);
 		return { pos: r!.pos, val: r!.val, disp: r!.disp, dispIm: q!.disp, wave: { re: interleave(W.parts.map((_, i) => c[2 * i]!.val))!, im: interleave(W.parts.map((_, i) => c[2 * i + 1]?.val ?? null)), nc: W.parts.length } };
 	}
+	/** triples turned about z with a copy of a sector */
+	const turnAll = (a: Float32Array, r: [number, number] | undefined): Float32Array => { if (!r) return a; const o = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) o.set(turnZ(a.subarray(i, i + 3), r), i); return o; };
 	/** isosurfaces of a complex field that stands still: each copy has values of its own */
 	const ISO_COPIES = 27;
 	async function isoCopies(levels: number[], on: Uint8Array | null, now: () => boolean): Promise<Drawable[]> {
@@ -1166,7 +1170,8 @@
 			for (let i = 0; i < nn; i++) { W.parts.forEach((p, k) => { re[k] = scalarAt(p.re, i, p.k); im[k] = p.im ? scalarAt(p.im, i, p.k) : 0; }); nodal[i] = (at.mode === 'arg' ? 1 : a) * waveValue(re, im, at.mode, at.cs, c.f); }
 			const r = await s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: M ? Float64Array.from(M.re.data, (x, i) => c.a * x - c.b * (M.im?.data[i] ?? 0)) : null, on });
 			if (!now()) return [];
-			out.push({ pos: r.pos.map((x, i) => x + c.off[i % 3]!), val: r.val, disp: r.disp, fixed: true });
+			const P = turnAll(r.pos, c.rot);
+			out.push({ pos: P.map((x, i) => x + c.off[i % 3]!), val: r.val, disp: r.disp && turnAll(r.disp, c.rot), fixed: true });
 		}
 		return out;
 	}
@@ -1248,7 +1253,7 @@
 						const im = /_re$/.test(f.name) ? so.fields.find((x) => x.name === f.name.replace(/_re$/, '_im') && x.physics === f.physics && (x.step ?? 0) === (f.step ?? 0)) : undefined, cs = M && f.unit === 'm' ? at0.csd : at0.cs;
 						const V = C.map((c) => { const p = cs[0] * c.f.re - cs[1] * c.f.im, q = cs[0] * c.f.im + cs[1] * c.f.re; return Float64Array.from(f.data, (x, i) => p * x - q * (im?.data[i] ?? 0)); });
 						const max = Math.max(0, ...V.map((v) => { let q = 0; for (const i of at) q = Math.max(q, Math.hypot(v[3 * i]!, v[3 * i + 1]!, v[3 * i + 2]!)); return q; }));
-						const parts = V.map((v, k) => { const c = C[k]!, A = arrowShape(m, at, v, bb.c.map((x, j) => x - c.off[j]!), len, max), re = M ? moveOf(A.node, M.re) : null, i2 = M?.im ? moveOf(A.node, M.im) : null; return { pos: A.pos, disp: re ? re.map((x, i) => c.a * x - c.b * (i2?.[i] ?? 0)) : new Float32Array(A.pos.length) }; });
+						const parts = V.map((v, k) => { const c = C[k]!, A = arrowShape(m, at, v, c.rot ? bb.c : bb.c.map((x, j) => x - c.off[j]!), len, max), re = M ? moveOf(A.node, M.re) : null, i2 = M?.im ? moveOf(A.node, M.im) : null; const u = re ? re.map((x, i) => c.a * x - c.b * (i2?.[i] ?? 0)) : new Float32Array(A.pos.length); return { pos: c.rot ? turnAll(A.pos, c.rot).map((x, i) => x + c.off[i % 3]!) : A.pos, disp: turnAll(u, c.rot) }; });
 						const join = (L: Float32Array[]) => { const o = new Float32Array(L.reduce((n, x) => n + x.length, 0)); let k = 0; for (const x of L) { o.set(x, k); k += x.length; } return o; };
 						arrows = { pos: join(parts.map((p) => p.pos)), disp: join(parts.map((p) => p.disp)), once: true };
 						S = { max };
@@ -1454,7 +1459,7 @@
 		return { copies: Array.isArray(d.copies) ? d.copies.map(Number) : [], phase: (k ? 'stated' : d.phase === 'off' ? 'off' : 'floquet') as ArrayPhase, k, offsets: off?.every((x) => x) ? (off as number[][]) : null };
 	});
 	const dirs = $derived(arrModel?.offsets?.length ?? periods.length);
-	const arrDefault = $derived(Array.from({ length: dirs }, (_, i) => (arrModel?.copies[i] && arrModel.copies[i]! > 1 ? arrModel.copies[i]! : dirs === 1 ? 5 : 3)));
+	const arrDefault = $derived(Array.from({ length: dirs }, (_, i) => (arrModel?.copies[i] && arrModel.copies[i]! > 1 ? arrModel.copies[i]! : periods[i]?.turn ? periods[i]!.turn!.sectors : dirs === 1 ? 5 : 3)));
 	// the mesh view opens on the one cell that is meshed; copies there only when asked for on the plot
 	const arrAsk = $derived(!dirs || (arrUser ? !arrUser.on : !arrModel || mode === 'mesh') ? null : { copies: arrUser?.counts ?? arrModel!.copies, phase: arrUser?.phase ?? arrModel!.phase, k: arrModel?.k ?? null, offsets: arrModel?.offsets ?? null });
 	const arrBuilt = $derived.by((): Cells | { error: string } | null => {
@@ -1462,8 +1467,6 @@
 		const res = mode === 'results' && sol && field && drawable;
 		return arrayCells(arrAsk, periods, mesh, res ? sol : null, res ? field : null, res ? wv : null);
 	});
-	/** translation of one cell per direction */
-	const cellSteps = $derived(arrModel?.offsets ?? periods.map((p) => p.d));
 	const cells = $derived(arrBuilt && 'copies' in arrBuilt ? arrBuilt : null);
 	const arrErr = $derived(arrBuilt && 'error' in arrBuilt ? `Array not drawn: ${arrBuilt.error}` : '');
 
@@ -1803,11 +1806,11 @@
 		const C = cells, e = bbox3(mesh!.nodes), rad = 1.3 * Math.hypot(...[0, 1, 2].map((k) => (e.hi[k]! - e.lo[k]!) / 2));
 		let best: { ref: [number, number, number]; c: CellCopy } | null = null, near = Infinity;
 		for (const c of C.copies) {
-			const d = c.off.map((x, k) => x - C.mid[k]!), q = o.map((x, k) => x - d[k]!) as [number, number, number];
+			const d = c.off.map((x, k) => x - C.mid[k]!), q = turnZ(o.map((x, k) => x - d[k]!), c.rot, true) as [number, number, number], dir1 = turnZ(dir, c.rot, true) as [number, number, number];
 			// a ball around the copy, enlarged by the movement, before its triangles
-			const along = -(q[0] * dir[0] + q[1] * dir[1] + q[2] * dir[2]);
-			if (Math.hypot(...q.map((x, k) => x + along * dir[k]!)) > rad) continue;
-			const h = rayHit(q, dir, R.pos, moved(c.re, c.im), deform, clip3 && { n: clip3.n, d: clip3.d - clip3.n.reduce((s0, x, k) => s0 + x * d[k]!, 0) });
+			const along = -(q[0] * dir1[0] + q[1] * dir1[1] + q[2] * dir1[2]);
+			if (Math.hypot(...q.map((x, k) => x + along * dir1[k]!)) > rad) continue;
+			const h = rayHit(q, dir1, R.pos, moved(c.re, c.im), deform, clip3 && { n: turnZ(clip3.n, c.rot, true) as [number, number, number], d: clip3.d - clip3.n.reduce((s0, x, k) => s0 + x * d[k]!, 0) });
 			const z = h ? Math.hypot(...h.drawn.map((x, k) => x - q[k]!)) : Infinity;
 			if (h && z < near) { near = z; best = { ref: h.ref, c }; }
 		}
@@ -1828,7 +1831,7 @@
 		const one = (g: FieldData, k: number) => probe3d(so, me, g, k, P, dir, [bb.c[0]!, bb.c[1]!, bb.c[2]!], bb.diag, valueOn);
 		const w = wave3On || live ? wv : null, v = w ? await waveFrom(w, one, at) : await one(f, f.components > 1 ? comp : 0);
 		if (s.solution !== so) return;
-		if (at) P.forEach((_, k) => (P[k] = P[k]! + at.off[k]!));
+		if (at) { const t = turnZ(hit.ref, at.rot); P.forEach((_, k) => (P[k] = c0[k]! + t[k]! + at.off[k]!)); }
 		onprobe?.(probes.add({ dim: 3, p: P, lu: L, field: label, value: v === null ? null : w ? v : a * v + b, unit, dataset: ds, point: pt, run: so.run.startedAt, key }));
 	}
 	$effect(() => {

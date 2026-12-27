@@ -6,6 +6,7 @@
 import { untrack } from 'svelte';
 import type { FieldData, Mesh } from '@amp/spec/types';
 import type { View } from '@amp/spec';
+import { turnZ } from '@amp/post/array';
 import type { Session } from '../workbench/session.svelte';
 import { entities2d, type GeometryLines, type Level } from '../post/entities';
 import type { Param, SceneRequest, Soup } from '../post/scene';
@@ -35,7 +36,7 @@ export interface ViewHost {
 	tree(): readonly string[];
 }
 
-export interface Copy3 { off: readonly [number, number, number]; a: number; b: number }
+export interface Copy3 { off: readonly [number, number, number]; /** turn about z of a copy of a sector: cosine, sine */ rot?: [number, number]; a: number; b: number }
 const ALONE: Copy3 = { off: [0, 0, 0], a: 1, b: 0 };
 
 export class ViewState {
@@ -134,7 +135,8 @@ export class ViewState {
 	/** nodes as they are drawn in a copy of the cell (viewer frame) */
 	private placed(nodes: ArrayLike<number>, c: Copy3): Float32Array {
 		const S = this.at(nodes), s = this.h.deform();
-		for (let i = 0; i < S.pos.length; i++) S.pos[i] = S.pos[i]! + c.off[i % 3]! + s * (c.a * (S.disp?.[i] ?? 0) - c.b * (S.dispIm?.[i] ?? 0));
+		for (let i = 0; i < S.pos.length; i++) S.pos[i] = S.pos[i]! + (c.rot ? 0 : c.off[i % 3]!) + s * (c.a * (S.disp?.[i] ?? 0) - c.b * (S.dispIm?.[i] ?? 0));
+		if (c.rot) for (let i = 0; i < S.pos.length; i += 3) S.pos.set(turnZ(S.pos.subarray(i, i + 3), c.rot).map((x, k) => x + c.off[k]!), i);
 		return S.pos;
 	}
 	private solid(r: Soup | null | undefined): Shape | null { return r ? { pos: r.pos, ...this.moves(r.node) } : null; }
@@ -228,7 +230,7 @@ export class ViewState {
 		const C = this.h.copies();
 		if (!C || C.length < 2) return [C?.[0] ?? ALONE];
 		const { h, u } = this.reach, pad = this.h.deform() * u;
-		return C.map((c) => { let lo = -Infinity, hi = Infinity; for (let k = 0; k < 3; k++) { const o = e.o[k]! - c.off[k]!, w = h[k]! + pad, a = (-w - o) / e.d[k]!, b = (w - o) / e.d[k]!; if (e.d[k] === 0) { if (Math.abs(o) > w) hi = -Infinity; continue; } lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); } return { c, lo, hi }; }).filter((x) => x.hi >= x.lo).sort((x, y) => x.lo - y.lo).slice(0, 8).map((x) => x.c);
+		return C.map((c) => { let lo = -Infinity, hi = Infinity; const O = turnZ(e.o.map((x, k) => x - c.off[k]!), c.rot, true), D = turnZ(e.d, c.rot, true); for (let k = 0; k < 3; k++) { const o = O[k]!, w = h[k]! + pad, a = (-w - o) / D[k]!, b = (w - o) / D[k]!; if (D[k] === 0) { if (Math.abs(o) > w) hi = -Infinity; continue; } lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); } return { c, lo, hi }; }).filter((x) => x.hi >= x.lo).sort((x, y) => x.lo - y.lo).slice(0, 8).map((x) => x.c);
 	}
 	private async point(e: Pointer3D) {
 		const l = this.active, E = this.ents, U = this.h.disp(), W = this.h.dispIm()?.data, clip = this.h.clip();
@@ -237,7 +239,7 @@ export class ViewState {
 		for (const c of this.along(e)) {
 			const news = !this.sent || U !== this.sent.u || c.a !== this.sent.a || c.b !== this.sent.b;
 			this.sent = { u: U, a: c.a, b: c.b };
-			const r = await this.h.s.post.call<'pick'>({ type: 'pick', o: [e.o[0] - c.off[0], e.o[1] - c.off[1], e.o[2] - c.off[2]], d: e.d, scale: this.h.deform(), clip: clip && { n: clip.n, d: clip.d - clip.n.reduce((s, x, k) => s + x * c.off[k]!, 0) }, ...(news ? { disp: U ? Float64Array.from(U.data, (x, i) => c.a * x - c.b * (W?.[i] ?? 0)) : null } : {}) });
+			const r = await this.h.s.post.call<'pick'>({ type: 'pick', o: turnZ([e.o[0] - c.off[0], e.o[1] - c.off[1], e.o[2] - c.off[2]], c.rot, true) as [number, number, number], d: turnZ(e.d, c.rot, true) as [number, number, number], scale: this.h.deform(), clip: clip && { n: turnZ(clip.n, c.rot, true) as [number, number, number], d: clip.d - clip.n.reduce((s, x, k) => s + x * c.off[k]!, 0) }, ...(news ? { disp: U ? Float64Array.from(U.data, (x, i) => c.a * x - c.b * (W?.[i] ?? 0)) : null } : {}) });
 			cands = l === 'dom' || l === 'bnd' ? along(E, r.hits, l) : this.onScreen(e, l, r.hits.find((h) => h.drawn)?.t ?? Infinity, c);
 			if (cands.length) break;
 		}

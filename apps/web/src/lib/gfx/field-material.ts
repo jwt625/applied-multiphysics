@@ -10,7 +10,7 @@
 // reduces to linear interpolation), then the LUT per fragment.
 import * as THREE from 'three';
 import { LineBasicNodeMaterial, MeshBasicNodeMaterial } from 'three/webgpu';
-import { Discard, Fn, If, abs, atan, attribute, clamp, cross, dFdx, dFdy, dot, float, log, max, mix, normalView, normalize, pow, sqrt, positionLocal, positionView, positionWorld, select, texture, uniform, vec2, vec3 } from 'three/tsl';
+import { Discard, Fn, If, abs, atan, attribute, clamp, cross, dFdx, dFdy, dot, float, log, max, mix, normalView, normalize, pow, sqrt, positionLocal, positionView, positionWorld, select, texture, transformNormalToView, uniform, varying, vec2, vec3 } from 'three/tsl';
 
 export interface FieldUniforms {
 	vmin: { value: number };
@@ -36,6 +36,9 @@ export function makeUniforms(): FieldUniforms {
 }
 
 type N = ReturnType<typeof float>;
+type V3 = ReturnType<typeof vec3>;
+/** a vector turned about z with its copy: instanced attribute `irot` = (cos, sin), (1, 0) for a copy that is only shifted */
+function turnCopy(v: V3): V3 { const r = attribute('irot', 'vec2'); return vec3(r.x.mul(v.x).sub(r.y.mul(v.y)), r.y.mul(v.x).add(r.x.mul(v.y)), v.z) as unknown as V3; }
 
 /** One material per drawable; uniforms are shared so a range or clip change is one uniform write. */
 /**
@@ -45,9 +48,9 @@ type N = ReturnType<typeof float>;
  * per-vertex `normal` attribute (opts.normals) or the flat face normal from screen-space derivatives; face-forwarded so
  * sections and back faces are lit too.
  */
-function lit(base: N, normals: boolean): N {
+function lit(base: N, normals: boolean, turned = false): N {
 	const V = normalize(positionView.negate());
-	const n0 = normals ? normalize(normalView) : normalize(cross(dFdx(positionView), dFdy(positionView)));
+	const n0 = normals ? normalize(turned ? varying(transformNormalToView(turnCopy(attribute('normal', 'vec3') as unknown as V3))) : normalView) : normalize(cross(dFdx(positionView), dFdy(positionView)));
 	const n = select(dot(n0, V).lessThan(0), n0.negate(), n0);
 	const L1 = normalize(vec3(-0.42, 0.55, 0.72)), L2 = normalize(vec3(0.6, -0.3, 0.5));
 	const d1 = max(dot(n, L1), float(0)), d2 = max(dot(n, L2), float(0));
@@ -84,11 +87,11 @@ export function fieldMaterial(lut: THREE.Texture, u: FieldUniforms, opts: { shad
 	const shade = opts.shade ?? true;
 	m.colorNode = Fn(() => {
 		if (opts.clip ?? true) If(U.clipOn.greaterThan(0.5).and(dot(positionWorld, U.clipN as never).greaterThan(U.clipD)), () => { Discard(); });
-		return shade ? lit(base, !!opts.normals) : base;
+		return shade ? lit(base, !!opts.normals, !!opts.inst) : base;
 	})();
 	m.opacityNode = U.opacity as unknown as N;
 	const at = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
-	m.positionNode = opts.inst ? at.add(attribute('ioff', 'vec3')) : at;
+	m.positionNode = opts.inst ? turnCopy(at as unknown as V3).add(attribute('ioff', 'vec3')) : at;
 	return m;
 }
 
@@ -97,11 +100,11 @@ export interface WaveUniforms { mode: { value: number }; cs: { value: THREE.Vect
 export const waveUniforms = (): WaveUniforms => ({ mode: uniform(0), cs: uniform(new THREE.Vector2(1, 0)), csd: uniform(new THREE.Vector2(1, 0)) }) as unknown as WaveUniforms;
 export const WAVE_MODES = ['signed', 'abs', 'arg', 'norm', 'mises'] as const;
 
-/** displaced position in a copy: x + offset + s Re(f u e^(j phi)), u = disp + j dispi, f = factor of the copy */
+/** displaced position in a copy: offset + turn(x + s Re(f u e^(j phi))), u = disp + j dispi, f = factor of the copy */
 function wavePosition(U: Record<keyof FieldUniforms, N>, w: WaveUniforms): N {
 	const f = attribute('ifac', 'vec2'), c = w.csd as unknown as ReturnType<typeof vec2>, r = attribute('disp', 'vec3'), i = attribute('dispi', 'vec3');
 	const a = c.x.mul(f.x).sub(c.y.mul(f.y)), b = c.x.mul(f.y).add(c.y.mul(f.x));
-	return positionLocal.add(attribute('ioff', 'vec3')).add(r.mul(a).sub(i.mul(b)).mul(U.dscale).mul(U.amp)) as unknown as N;
+	return turnCopy(positionLocal.add(r.mul(a).sub(i.mul(b)).mul(U.dscale).mul(U.amp)) as unknown as V3).add(attribute('ioff', 'vec3')) as unknown as N;
 }
 
 /**
@@ -123,7 +126,7 @@ export function waveMaterial(lut: THREE.Texture, u: FieldUniforms, w: WaveUnifor
 	const base = lutAt(lut, U, v as unknown as N);
 	m.colorNode = Fn(() => {
 		if (opts.clip ?? true) If(U.clipOn.greaterThan(0.5).and(dot(positionWorld, U.clipN as never).greaterThan(U.clipD)), () => { Discard(); });
-		return lit(base, !!opts.normals);
+		return lit(base, !!opts.normals, true);
 	})();
 	m.opacityNode = U.opacity as unknown as N;
 	m.positionNode = wavePosition(U, w) as never;
@@ -142,7 +145,7 @@ export function lineMaterial(u: FieldUniforms, color: number, opacity = 0.35, in
 	})();
 	lm.opacityNode = op as never;
 	const at = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
-	lm.positionNode = inst?.wave ? (wavePosition(U, inst.wave) as never) : inst ? at.add(attribute('ioff', 'vec3')) : at;
+	lm.positionNode = inst?.wave ? (wavePosition(U, inst.wave) as never) : inst ? turnCopy(at as unknown as V3).add(attribute('ioff', 'vec3')) : at;
 	return lm;
 }
 

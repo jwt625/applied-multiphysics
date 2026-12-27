@@ -34,3 +34,14 @@ test('a mode is followed by its shape when two branches change places', () => {
 	assert.equal(followMode(a, 0, b, mesh.nodes, 2), 1);
 	assert.equal(followMode(a, 1, b, mesh.nodes, 2), 0);
 });
+
+test('a sector is repeated in 3D by the length of its vector; a component, which points elsewhere in every sector, is refused', () => {
+	// two nodes on each side of a quarter ring; side b = side a turned by 90 degrees, u turned with it and in opposite phase (m = 2)
+	const turn = { centre: [0, 0], sectors: 4, cos: 0, sin: 1, a: [1, 0], b: [0, 1] } as CellPeriod['turn'], P: CellPeriod[] = [{ id: 'around', d: [0, 0, 0], a: Int32Array.from([0, 1]), b: Int32Array.from([2, 3]), turn }];
+	const M = { dim: 3, nodes: Float64Array.from([1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 2, 0]) } as unknown as Mesh, v = (name: string, a: number[]) => ({ name, unit: 'm', space: 'H1P1', components: 3, data: Float64Array.from(a) }) as FieldData;
+	const u = v('u_re', [1, 0, 0, 2, 0, 1, 0, -1, 0, 0, -2, -1]), w = v('u_im', new Array<number>(12).fill(0)), so = { fields: [u, w], wave2d: { bands: { turn: { sectors: 4, m: 2 } } } } as unknown as Solution;
+	const A = arrayCells({ copies: [9], phase: 'floquet' }, P, M, so, u, waveOf(so.fields, u, -1, false)) as Cells;
+	assert.equal(A.copies.length, 4, 'no more copies than sectors');
+	assert.ok(A.phased && /180\.0° from one sector/.test(phaseText(A)));
+	assert.match((arrayCells({ copies: [4], phase: 'floquet' }, P, M, so, u, waveOf(so.fields, u, 0, false)) as { error: string }).error, /another direction in every sector/);
+});

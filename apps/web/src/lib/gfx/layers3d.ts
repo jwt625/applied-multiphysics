@@ -37,7 +37,7 @@ export class ViewLayers {
 	/** the instant of a moving shape; arrows are made for one instant */
 	private w = waveUniforms();
 	private one = waveUniforms();
-	/** dx, dy, dz, re, im per copy of the cell, as in repeat3d.ts */
+	/** dx, dy, dz, re, im, cos, sin per copy of the cell, as in repeat3d.ts */
 	private inst: Float32Array | null = null;
 	constructor(group: THREE.Group, u: FieldUniforms, still: FieldUniforms) { this.group = group; this.u = u; this.still = still; }
 
@@ -81,12 +81,13 @@ export class ViewLayers {
 		}
 	}
 	private fill(o: THREE.Mesh | THREE.LineSegments, k: Key, s: Shape) {
-		const g = new THREE.InstancedBufferGeometry(), I = this.inst && k !== 'grid' && !s.once ? this.inst : Float32Array.of(0, 0, 0, 1, 0), n = I.length / 5, off = new Float32Array(3 * n), fac = new Float32Array(2 * n);
-		for (let i = 0; i < n; i++) { off.set(I.subarray(5 * i, 5 * i + 3), 3 * i); fac.set(I.subarray(5 * i + 3, 5 * i + 5), 2 * i); }
+		const g = new THREE.InstancedBufferGeometry(), I = this.inst && k !== 'grid' && !s.once ? this.inst : Float32Array.of(0, 0, 0, 1, 0, 1, 0), n = I.length / 7, off = new Float32Array(3 * n), fac = new Float32Array(2 * n), rot = new Float32Array(2 * n);
+		for (let i = 0; i < n; i++) { off.set(I.subarray(7 * i, 7 * i + 3), 3 * i); fac.set(I.subarray(7 * i + 3, 7 * i + 5), 2 * i); rot.set(I.subarray(7 * i + 5, 7 * i + 7), 2 * i); }
 		g.setAttribute('position', new THREE.BufferAttribute(s.pos, 3));
 		g.setAttribute('disp', new THREE.BufferAttribute(s.disp ?? new Float32Array(s.pos.length), 3));
 		g.setAttribute('dispi', new THREE.BufferAttribute(s.dispIm ?? new Float32Array(s.pos.length), 3));
 		g.setAttribute('ioff', new THREE.InstancedBufferAttribute(off, 3));
+		g.setAttribute('irot', new THREE.InstancedBufferAttribute(rot, 2));
 		g.setAttribute('ifac', new THREE.InstancedBufferAttribute(fac, 2));
 		g.instanceCount = n;
 		o.geometry.dispose();
@@ -94,7 +95,7 @@ export class ViewLayers {
 	}
 	/** every shape once per copy of the cell; factors count for a complex displacement only */
 	copies(inst: Float32Array | null, wave: boolean) {
-		const I = inst && !wave ? inst.map((x, i) => (i % 5 === 3 ? 1 : i % 5 === 4 ? 0 : x)) : inst;
+		const I = inst && !wave ? inst.map((x, i) => (i % 7 === 3 ? 1 : i % 7 === 4 ? 0 : x)) : inst;
 		if (!wave) this.w.csd.value.set(1, 0);
 		if (I?.join() === this.inst?.join()) return;
 		this.inst = I;

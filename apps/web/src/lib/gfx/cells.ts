@@ -3,7 +3,7 @@
 // from an array dataset or the view's own setting, and the reasons why an array is not drawn. The factors come from
 // @amp/post/array (checked against the solved field). Pure (test/cells.test.ts).
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
-import { cellCopies, cellFactors, modeOverlap, realRepeat, type CellCopy, type CellPeriod, type Factor, type FactorSource } from '@amp/post/array';
+import { cellCopies, cellFactors, turnedCopies, modeOverlap, realRepeat, type CellCopy, type CellPeriod, type Factor, type FactorSource } from '@amp/post/array';
 import { isComplex, type Wave } from './wave.ts';
 
 export type ArrayPhase = 'floquet' | 'off' | 'stated';
@@ -19,6 +19,8 @@ export interface Cells {
 	source: FactorSource;
 	k: number[] | null;
 	factors: Factor[];
+	/** distance from one copy to the next per direction (m): of a sector, along the rim */
+	steps: number[];
 	/** largest amplitude of a copy (1 without loss) */
 	amp: number;
 }
@@ -31,6 +33,10 @@ export function arrayCells(ask: ArrayAsk, periods: CellPeriod[], mesh: Mesh, sol
 	const counts = D.map((_, i) => Math.max(1, Math.round(ask.copies[i] ?? 1)));
 	const total = counts.reduce((a, b) => a * b, 1);
 	if (!D.length || total <= 1) return null;
+	const T = own ? undefined : periods.find((p) => p.turn)?.turn;
+	if (T && mesh.dim !== 3) return { error: 'a sector is repeated around its axis in 3D models only' };
+	if (T && periods.length > 1) return { error: 'a sector is repeated around its axis only' };
+	if (T && sol && field && (wave ? wave.kind !== 'mises' && wave.parts.length === 1 && wave.parts[0]!.re.components > 1 : field.components > 1)) return { error: 'a component points in another direction in every sector. Plot the length of the vector' };
 	if (total > MAX_COPIES) return { error: `${total} copies are more than the ${MAX_COPIES} that are drawn` };
 	const per: CellPeriod[] = own ? own.map((d, i) => ({ id: `direction ${i + 1}`, d, a: new Int32Array(0), b: new Int32Array(0) })) : periods;
 	let factors: Factor[] = D.map(() => ({ re: 1, im: 0 })), source: FactorSource = 'off', k: number[] | null = null;
@@ -53,16 +59,19 @@ export function arrayCells(ask: ArrayAsk, periods: CellPeriod[], mesh: Mesh, sol
 			if (why) return { error: `${why}. Plot the complex field, or set the phase to off` };
 		}
 	}
-	const copies = cellCopies(counts, D, factors), dim = mesh.dim, inst2 = new Float32Array(4 * copies.length), mid = new Array<number>(dim).fill(0);
+	const box = T ? [0, 1, 2].map((k) => { let lo = Infinity, hi = -Infinity; for (let i = k; i < mesh.nodes.length; i += 3) { lo = Math.min(lo, mesh.nodes[i]!); hi = Math.max(hi, mesh.nodes[i]!); } return [lo, hi] as const; }) : [];
+	const steps = T ? [2 * Math.sin(Math.PI / T.sectors) * Math.hypot(...[0, 1].map((i) => Math.max(...box[i]!.map((x) => Math.abs(x - T.centre[i]!)))))] : D.map((d) => Math.hypot(...d));
+	const copies = T ? turnedCopies(counts[0]!, T, factors[0]!, box.map(([a, b]) => (a + b) / 2)) : cellCopies(counts, D, factors), dim = mesh.dim, inst2 = new Float32Array(4 * copies.length), mid = new Array<number>(dim).fill(0);
 	copies.forEach((c, i) => { inst2.set([c.off[0]!, c.off[1]!, c.re, c.im], 4 * i); for (let a = 0; a < dim; a++) mid[a]! += c.off[a]! / copies.length; });
-	return { copies, inst2, mid, source, k, factors, phased: factors.some((f, i) => counts[i]! > 1 && Math.hypot(f.re - 1, f.im) > 1e-9), amp: Math.max(...copies.map((c) => Math.hypot(c.re, c.im))) };
+	return { copies, inst2, mid, steps, source, k, factors, phased: factors.some((f, i) => counts[i]! > 1 && Math.hypot(f.re - 1, f.im) > 1e-9), amp: Math.max(...copies.map((c) => Math.hypot(c.re, c.im))) };
 }
 
 /** One sentence on the phase of the copies (tooltip of the array control). */
 export function phaseText(c: Cells): string {
+	const turned = !!c.copies[0]?.rot;
 	const deg = c.factors.map((f) => `${((-Math.atan2(f.im, f.re) * 180) / Math.PI).toFixed(1)}°`).join(', ');
-	const src = { bands: 'wave vector of the shown solution', port: 'tangential wave vector of the drive', sides: 'factor between the two sides of the solved field', stated: 'stated wave vector', off: 'no phase: plain repeat' }[c.source];
-	return c.source === 'off' ? src : `${src}: the phase falls by ${deg} from one cell to the next`;
+	const src = { bands: turned ? 'waves around the axis of the shown solution' : 'wave vector of the shown solution', port: 'tangential wave vector of the drive', sides: 'factor between the two sides of the solved field', stated: 'stated wave vector', off: 'no phase: plain repeat' }[c.source];
+	return c.source === 'off' ? src : `${src}: the phase falls by ${deg} from one ${turned ? 'sector' : 'cell'} to the next`;
 }
 
 /**
@@ -79,7 +88,7 @@ export function followMode(a: Solution, step: number, b: Solution, nodes: ArrayL
 		}
 		return out;
 	};
-	const kOf = (s: Solution, i: number): number[] => { const w = (s as unknown as { wave2d?: { bands?: { k?: number[][]; fieldSteps?: Array<{ step: number; k: number }> } } }).wave2d?.bands, q = w?.fieldSteps?.find((x) => x.step === i); return (q && w?.k?.[q.k]) || new Array<number>(dim).fill(0); };
+	const kOf = (s: Solution, i: number): number[] => { const w = (s as unknown as { wave2d?: { bands?: { k?: number[][]; fieldSteps?: Array<{ step: number; k: number }>; turn?: unknown } } }).wave2d?.bands, q = w?.fieldSteps?.find((x) => x.step === i); return (q && !w?.turn && w?.k?.[q.k]) || new Array<number>(dim).fill(0); };
 	const from = shapes(a).get(step);
 	if (!from) return null;
 	let best: number | null = null, most = 0;

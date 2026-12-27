@@ -134,10 +134,11 @@ studies:
   - id: numbers
     type: parametric
     physics: [solid]
-    settings: {study: one, sweep: [{param: m, values: [0, 1, 2, 3, 4, 6, 8, 10, 12]}]}
+    settings: {study: one, sweep: [{param: m, values: [12, 10, 8, 6, 5, 4, 3]}]}
 results:
   datasets:
     - {id: sol, type: solution, data: one}
+    - {id: ring, type: array, data: sol, copies: [24]}
     - {id: sol_m, type: solution, data: numbers}
   evaluations:
     - id: ev
@@ -163,16 +164,18 @@ results:
     - id: shape_1
       type: plot3d
       label: Wave 1, movement
-      data: sol
+      data: ring
       steps: 0
+      view: {camera: {from: [0.3, -0.8, 0.9]}}
       items:
         - {id: s1, type: surface, expr: solid.normU, unit: mm}
         - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
     - id: shape_2
       type: plot3d
       label: Wave 2, movement
-      data: sol
+      data: ring
       steps: 1
+      view: {camera: {from: [0.3, -0.8, 0.9]}}
       items:
         - {id: s2, type: surface, expr: solid.normU, unit: mm}
         - {id: d2, type: deformation, expr: solid.u_re, scale: auto}
