@@ -1,0 +1,145 @@
+# Sixteen strips on lithium niobate driven in four phases: surface waves leave to one side. 2D, absorbing layers all round.
+# Strips, crystal rotation and drive are the author's own design; the phase rises along x, so the waves run to the left.
+# Mesh and box at 1.9 GHz (own runs 2026-12-27): power and admittance are 0.45 % and 0.35 % high against cells of 3 nm at the
+# strip edges, where the field is singular; the shares of the power move by less than 1e-4. More room beside and below the
+# strips and thicker layers change the total power by 2e-3; the share that arrives at the side falls with the way it runs.
+schema: amp-spec/0
+id: one-way-surface-wave-transducer
+title: Four-phase transducer that sends surface waves one way
+description: Sixteen strips on lithium niobate, each driven 90 degrees after its neighbour. Surface waves leave to the left; absorbing layers at the sides and below take up the power and measure it.
+params:
+  pitch: {value: 0.5, unit: um, description: "distance from strip to strip, a quarter wavelength"}
+  w_metal: {value: 0.2, unit: um, description: "strip width"}
+  t_metal: {value: 0.1, unit: um, description: "strip thickness"}
+  gap: {value: 4, unit: um, description: "bare crystal beside the strips"}
+  depth: {value: 5, unit: um, description: "depth of the crystal above the absorbing layer"}
+  t_abs: {value: 3, unit: um, description: "thickness of the absorbing layers"}
+  h_s: {value: 0.4, unit: um, description: "largest cell"}
+  h_m: {value: 0.07, unit: um, description: "cell size under the strips"}
+  h_e: {value: 0.01, unit: um, description: "cell size at the edges of the strips"}
+  eta: {value: 0.001, unit: "1", description: "mechanical loss factor"}
+  dphi: {value: 90, unit: deg, description: "phase from strip to strip; -90 deg sends the waves to the other side"}
+geometry:
+  dim: 2
+  features:
+    - {id: ln, type: rect, settings: {size: ["16*pitch + 2*gap", depth], center: [0 um, -depth/2]}}
+    - {id: abs_left, type: rect, settings: {size: [t_abs, depth + t_abs], center: ["-(8*pitch + gap + t_abs/2)", "-(depth + t_abs)/2"]}}
+    - {id: abs_right, type: rect, settings: {size: [t_abs, depth + t_abs], center: ["8*pitch + gap + t_abs/2", "-(depth + t_abs)/2"]}}
+    - {id: abs_below, type: rect, settings: {size: ["16*pitch + 2*gap", t_abs], center: [0 um, -depth - t_abs/2]}}
+    - {id: s1, type: rect, settings: {size: [w_metal, t_metal], center: ["-7.5*pitch", t_metal/2]}}
+    - {id: s2, type: rect, settings: {size: [w_metal, t_metal], center: ["-6.5*pitch", t_metal/2]}}
+    - {id: s3, type: rect, settings: {size: [w_metal, t_metal], center: ["-5.5*pitch", t_metal/2]}}
+    - {id: s4, type: rect, settings: {size: [w_metal, t_metal], center: ["-4.5*pitch", t_metal/2]}}
+    - {id: s5, type: rect, settings: {size: [w_metal, t_metal], center: ["-3.5*pitch", t_metal/2]}}
+    - {id: s6, type: rect, settings: {size: [w_metal, t_metal], center: ["-2.5*pitch", t_metal/2]}}
+    - {id: s7, type: rect, settings: {size: [w_metal, t_metal], center: ["-1.5*pitch", t_metal/2]}}
+    - {id: s8, type: rect, settings: {size: [w_metal, t_metal], center: ["-0.5*pitch", t_metal/2]}}
+    - {id: s9, type: rect, settings: {size: [w_metal, t_metal], center: ["0.5*pitch", t_metal/2]}}
+    - {id: s10, type: rect, settings: {size: [w_metal, t_metal], center: ["1.5*pitch", t_metal/2]}}
+    - {id: s11, type: rect, settings: {size: [w_metal, t_metal], center: ["2.5*pitch", t_metal/2]}}
+    - {id: s12, type: rect, settings: {size: [w_metal, t_metal], center: ["3.5*pitch", t_metal/2]}}
+    - {id: s13, type: rect, settings: {size: [w_metal, t_metal], center: ["4.5*pitch", t_metal/2]}}
+    - {id: s14, type: rect, settings: {size: [w_metal, t_metal], center: ["5.5*pitch", t_metal/2]}}
+    - {id: s15, type: rect, settings: {size: [w_metal, t_metal], center: ["6.5*pitch", t_metal/2]}}
+    - {id: s16, type: rect, settings: {size: [w_metal, t_metal], center: ["7.5*pitch", t_metal/2]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: eta}, select: ['dom:ln', 'dom:abs_left', 'dom:abs_right', 'dom:abs_below']}
+  - {id: Al, ref: materials/aluminum, override: {loss_factor: eta}, select: ['dom:s1', 'dom:s2', 'dom:s3', 'dom:s4', 'dom:s5', 'dom:s6', 'dom:s7', 'dom:s8', 'dom:s9', 'dom:s10', 'dom:s11', 'dom:s12', 'dom:s13', 'dom:s14', 'dom:s15', 'dom:s16']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:ln', 'dom:abs_left', 'dom:abs_right', 'dom:abs_below', 'dom:s1', 'dom:s2', 'dom:s3', 'dom:s4', 'dom:s5', 'dom:s6', 'dom:s7', 'dom:s8', 'dom:s9', 'dom:s10', 'dom:s11', 'dom:s12', 'dom:s13', 'dom:s14', 'dom:s15', 'dom:s16']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: left, type: pml, select: ['dom:abs_left']}
+      - {id: right, type: pml, select: ['dom:abs_right']}
+      - {id: below, type: pml, select: ['dom:abs_below']}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln', 'dom:abs_left', 'dom:abs_right', 'dom:abs_below']
+    bcs:
+      - {id: p0, type: terminal, select: ['bnd:s1.bottom', 'bnd:s5.bottom', 'bnd:s9.bottom', 'bnd:s13.bottom'], settings: {V: 1 V, phase: 0*dphi}}
+      - {id: p90, type: terminal, select: ['bnd:s2.bottom', 'bnd:s6.bottom', 'bnd:s10.bottom', 'bnd:s14.bottom'], settings: {V: 1 V, phase: 1*dphi}}
+      - {id: p180, type: terminal, select: ['bnd:s3.bottom', 'bnd:s7.bottom', 'bnd:s11.bottom', 'bnd:s15.bottom'], settings: {V: 1 V, phase: 2*dphi}}
+      - {id: p270, type: terminal, select: ['bnd:s4.bottom', 'bnd:s8.bottom', 'bnd:s12.bottom', 'bnd:s16.bottom'], settings: {V: 1 V, phase: 3*dphi}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, 0 deg], stress: true}}
+mesh:
+  size: {hmax: h_s}
+  refine:
+    - {select: ['bnd:s1.bottom', 'bnd:s2.bottom', 'bnd:s3.bottom', 'bnd:s4.bottom', 'bnd:s5.bottom', 'bnd:s6.bottom', 'bnd:s7.bottom', 'bnd:s8.bottom', 'bnd:s9.bottom', 'bnd:s10.bottom', 'bnd:s11.bottom', 'bnd:s12.bottom', 'bnd:s13.bottom', 'bnd:s14.bottom', 'bnd:s15.bottom', 'bnd:s16.bottom'], h: h_m}
+    - {select: ['bnd:s1.left', 'bnd:s1.right', 'bnd:s2.left', 'bnd:s2.right', 'bnd:s3.left', 'bnd:s3.right', 'bnd:s4.left', 'bnd:s4.right', 'bnd:s5.left', 'bnd:s5.right', 'bnd:s6.left', 'bnd:s6.right', 'bnd:s7.left', 'bnd:s7.right', 'bnd:s8.left', 'bnd:s8.right', 'bnd:s9.left', 'bnd:s9.right', 'bnd:s10.left', 'bnd:s10.right', 'bnd:s11.left', 'bnd:s11.right', 'bnd:s12.left', 'bnd:s12.right', 'bnd:s13.left', 'bnd:s13.right', 'bnd:s14.left', 'bnd:s14.right', 'bnd:s15.left', 'bnd:s15.right', 'bnd:s16.left', 'bnd:s16.right'], h: h_e}
+studies:
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.5 GHz, 1.65 GHz, 1.75 GHz, 1.8 GHz, 1.85 GHz, 1.9 GHz, 1.95 GHz, 2 GHz, 2.05 GHz, 2.15 GHz, 2.3 GHz]}}
+results:
+  datasets:
+    - {id: sol_f, type: solution, data: driven}
+  evaluations:
+    - id: ev_P
+      data: sol_f
+      items:
+        - {id: P_in, type: global, expr: solid.P_in, unit: W/m, label: power taken in at 1 V}
+        - {id: P_left, type: global, expr: solid.P_left, unit: W/m, label: power that leaves to the left}
+        - {id: P_right, type: global, expr: solid.P_right, unit: W/m, label: power that leaves to the right}
+        - {id: P_below, type: global, expr: solid.P_below, unit: W/m, label: power that leaves downwards}
+        - {id: P_loss, type: global, expr: solid.P_loss, unit: W/m, label: power lost in the materials}
+  tables:
+    - {id: tbl_P, from: ev_P}
+  plots:
+    - id: u_driven
+      type: plot2d
+      data: sol_f
+      steps: {values: [1.9], unit: GHz}
+      label: Displacement amplitude at 1.9 GHz, 1 V
+      items:
+        - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
+    - id: powers
+      type: plot1d
+      data: sol_f
+      label: Where the power goes
+      items:
+        - {id: P_l, type: global, expr: "100*solid.P_left/solid.P_in", unit: "1", label: to the left (% of the input)}
+        - {id: P_r, type: global, expr: "100*solid.P_right/solid.P_in", unit: "1", label: to the right (% of the input)}
+        - {id: P_b, type: global, expr: "100*solid.P_below/solid.P_in", unit: "1", label: downwards (% of the input)}
+    - id: Y_magnitude
+      type: plot1d
+      data: sol_f
+      label: Admittance per metre of strip, one phase
+      items:
+        - {id: Y_abs_line, type: global, expr: solid.Y_p0_abs, unit: S/m, label: "|Y|"}
+    - id: u_wave
+      type: plot2d
+      data: sol_f
+      steps: {values: [1.9], unit: GHz}
+      label: Vertical displacement at 1.9 GHz, one instant
+      items:
+        - {id: u_wave_s, type: surface, expr: solid.u_re.y, unit: nm}
+    - id: stress_driven
+      type: plot2d
+      data: sol_f
+      steps: {values: [1.9], unit: GHz}
+      label: Stress along the surface at 1.9 GHz, one instant
+      items:
+        - {id: sxx_s, type: surface, expr: solid.sxx_re, unit: MPa}
+provenance:
+  values:
+    params.pitch: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.w_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-27, note: "modelling choice; 6 um checked, see the head of this file"}
+    params.depth: {basis: user, date: 2026-12-27, note: "modelling choice; 7 um checked, see the head of this file"}
+    params.t_abs: {basis: user, date: 2026-12-27, note: "modelling choice; 4 um checked, see the head of this file"}
+    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.h_e: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.eta: {basis: user, date: 2026-12-27, note: "example value, not measured: it makes the resonance finite"}
+    params.dphi: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by -90 degrees about model x: waves run along crystal x, the surface is normal to the c axis"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-27}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-27}
+assumptions:
+  - {text: "Displacement in the plane of the drawing only; the crystal also couples it weakly to the displacement along the strips, which is left out", paths: [physics.solid]}
+  - {text: "The strips are ideal conductors: their lower faces are the electrodes; the field in the air above is left out", paths: [physics.es]}
+  - {text: "Each absorbing layer takes up the waves that enter it; its power is the power that leaves on that side, less the losses on the way", paths: [physics.solid.bcs]}
+missing:
+  - {what: "measured loss of the crystal and the strips (eta is an example value)", needed_for: [solution]}

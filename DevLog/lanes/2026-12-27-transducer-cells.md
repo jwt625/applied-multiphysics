@@ -19,7 +19,7 @@ Conventions: exp(+i w t), u(x + a) = u(x) exp(-i k.a), peak amplitudes.
 - [x] 2 absorbing layer
 - [x] 3 phase
 - [x] 4 stress
-- [ ] 5 models
+- [x] 5 models
 
 ## Progress
 
@@ -42,3 +42,22 @@ Two wavelengths give about the same as one. At steep angles the reflection follo
 Refused: layer with a wavevector for modes, layer on a periodic side, layer between other domains, layers with different R0, lumped elements in modes with a layer or wavevector, phase and periodic sides at rest. Not covered: 2D ignores the displacement out of the plane. Waves whose phase and energy run in opposite directions grow in a stretched layer; the power into the layer is then negative and a note says so.
 
 Tests of the physics package: 486 pass.
+
+### 14:10 PST, item 5, models
+Repair found on the way: with losses and a layer in one study, the second and later frequencies used the layers of the earlier ones too (the loss matrix was the work array). Seen because the shares of the power did not add up. Now one study of several frequencies equals each solved alone (test).
+
+| Model | Unknowns | Browser (Compute, peak memory of the page process) | Main result | Mesh error |
+|---|---|---|---|---|
+| surface-wave-two-strips (2D) | 57914 | modes 2 s, driven 10 s, 1.2 GB | surface waves 1.91862 and 1.92443 GHz | 4e-5; admittance off resonance 5e-4 |
+| plate-cell-two-phases (3D) | 18238 | 3 s, 30 s, 1.4 GB | driven mode 1.3976 GHz | 2e-4; other modes to 5e-3; admittance at 1 GHz 1.4e-2 |
+| plate-cell-four-phases (3D) | 21780 | 2 s, 27 s, 1.4 GB | driven pair 1.3879 GHz, displacement amplitude nearly even along the cell: a running wave | 1.2e-3; other modes to 9e-3; admittance 1.3e-2 |
+| one-way-surface-wave-transducer (2D) | 94508 | 13 s, 1.5 GB | at 1.9 GHz 94.9 % of the power to the left, 0.4 % right, 2.8 % down, 1.9 % lost; mirrored with the phases reversed | power 4.5e-3, shares 1e-4 |
+
+The admittance errors come from the singular field at the strip edges. The 3D cells do not reach 1e-4: finer meshes need more than 2 GB for the driven study.
+
+Four-phase cell: the repeated length is 2 um with a strip every 0.5 um, one phase each. Stress has no value in absorbing layers; the drawing and the readers of fields leave them out (`packages/post/src/solved.ts`).
+
+Not included: air around strips and plate, displacement out of the plane in the 2D models, modes with strips left open.
+
+### 14:19 PST, checks
+65 studies of the existing solid models (coarse mesh, first two frequencies, sweeps and bands left out) are bit-identical to the state before this branch. Daily regression: 11 the same, none moved. Type check passes; previews up to date.
