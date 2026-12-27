@@ -43,3 +43,13 @@ Electrode on the right side only, k = 0.2: potential and terminal both 9.5675e-1
 | one-way-surface-wave-transducer | normal to z, waves along x, 2D: off by the motion along the strips | normal to y, waves along z: 2D exact by the mirror plane of class 3m. At 1.72 GHz 95.2 % left, 0.5 % right, 2.2 % down, 2.1 % lost; 8.81 W/m and 17.4 S/m at 1 V; mesh 0.3 % |
 
 A thin 3D slice of the whole transducer in the old cut needs 4 GB and 16 s per frequency; with a small box and coarse mesh still 2.0 to 2.2 GB and 8 s with 2 to 3 % error. Therefore the cut was changed. Check of 2D against the slice with the strip cell (coarse mesh): normal to y 1.70496 and 1.72921 GHz in 3D, 1.70496 and 1.72922 in 2D; old cut 1.8812 and 1.8820 in 3D, 1.9191 and 1.9247 in 2D. A 2D piezoelectric run in a cut that is not flat now has a note.
+
+### 15:10 PST, models in the browser and checks
+| Model | Compute in the browser | Peak memory of the page process |
+|---|---|---|
+| surface-wave-two-strips (3D slice) | modes 4 s, driven (19 frequencies) 26 to 34 s | 1.7 GB |
+| one-way-surface-wave-transducer (2D) | 14 s (11 frequencies) | not measured again; same number of unknowns as before (1.5 GB) |
+
+The slice is 0.05 um long, so that no cell is taller than wide enough to raise the mesh warning; 0.1 um gives the same within 1e-6. A scale stated in a deformation item now also holds in 3D pictures (it did in 2D).
+
+Checks: type check 0; tests physics 501, spec 71, post 44, mesh 36, agent 79, eval 152, web 328 pass. 65 studies of the older solid models are bit-identical to the state before the transducer work.

@@ -360,6 +360,11 @@
    "seconds": 1.8
   },
   {
+   "file": "packages/physics/test/piezo-layer.test.ts",
+   "name": "shipped transducer, coarse mesh: more than 90 % of the power leaves to one side, to the other with the phases reversed",
+   "seconds": 1.8
+  },
+  {
    "file": "packages/physics/test/wave2d-scatter.test.ts",
    "name": "G-e acoustics: rigid (sound-hard) and soft cylinder vs the Neumann / Dirichlet series",
    "seconds": 1.7
@@ -387,6 +392,11 @@
   {
    "file": "packages/spec/test/results.test.ts",
    "name": "op round trip per node type: add, edit, remove, revert, replay; schema_at resolves the type",
+   "seconds": 1.7
+  },
+  {
+   "file": "packages/physics/test/piezo-layer.test.ts",
+   "name": "four phases launch waves to one side, the reversed order to the other; power in = losses + layers",
    "seconds": 1.7
   },
   {
@@ -602,6 +612,11 @@
   {
    "file": "packages/physics/test/modes-guided.test.ts",
    "name": "strip: the film mode is no strip mode, a small window is found out, half a window with its mirror gives the same mode",
+   "seconds": 0.9
+  },
+  {
+   "file": "packages/physics/test/piezo-periodic.test.ts",
+   "name": "plate waves, free and shorted faces: partial waves, both signs of k, doubled cell",
    "seconds": 0.9
   },
   {

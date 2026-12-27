@@ -1031,7 +1031,9 @@
 		if (seqSpan && seqOn && animFixed && seqSpan.scale > 0) return seqSpan.scale;
 		return foldLimit(autoDeformScale(bbox3(mesh.nodes).diag, dispField.data), () => vectorPeak(motion!.re.data, motion!.im?.data ?? null, 3));
 	});
-	const deform = $derived(dispField && deformOn ? (deformUser ?? autoScale) : 0);
+	/** scale stated by the deformation item of the picture, as in 2D */
+	const deformStated = $derived(typeof gv?.deform?.scale === 'number' && gv.deform.scale > 0 ? gv.deform.scale : null);
+	const deform = $derived(dispField && deformOn ? (deformUser ?? deformStated ?? autoScale) : 0);
 	function pct(a: Float32Array): { lo: number; hi: number } {
 		const st = Math.max(1, Math.floor(a.length / 40000)), x: number[] = [];
 		for (let i = 0; i < a.length; i += st) if (Number.isFinite(a[i]!)) x.push(a[i]!);

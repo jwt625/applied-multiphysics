@@ -251,7 +251,7 @@ export function layerFlux(p: Pick<PiezoProblem, 'mesh' | 'solid' | 'dielectric' 
     }
   }
   out.forEach((o, i) => { if (o) for (let j = 0; j < BANDS; j++) o.u2[j]! /= size[i]![j]!; });
-  return { sides: out.filter((o) => o !== null), body: all > 0 ? body / all : 0 };
+  return { ...FRESH, sides: out.filter((o) => o !== null), body: all > 0 ? body / all : 0 };
 }
 
 /** Limits of the check: share of the power that runs back, amplitude left at the outer end over that at the inner edge. */

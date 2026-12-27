@@ -4,7 +4,7 @@
 # with repeating ends; without that motion (2D) the waves would lie 2 % too high and drive 4 times too strongly.
 # Mesh (own runs 2026-12-27): the two surface waves lie at 1.88100 and 1.88159 GHz (strips at a given voltage); with
 # cells of about 0.6 of the size everywhere they move by less than 7e-5. The admittance far from resonance is 0.8 % high; it
-# depends on the cells at the strip edges, where the field is singular. A slice half as long gives the same waves within
+# depends on the cells at the strip edges, where the field is singular. A slice twice as long gives the same waves within
 # 1e-6, a crystal 14 um deep with a layer of 6 um within 3e-6.
 schema: amp-spec/0
 id: surface-wave-two-strips
@@ -12,7 +12,7 @@ title: Surface wave cell with two strips on lithium niobate
 description: One period of a strip row on a lithium niobate half space with an absorbing layer below. Surface wave modes, and admittance and stress with the strips driven in opposite phase.
 params:
   a: {value: 2, unit: um, description: "width of the cell = one wavelength"}
-  w: {value: 0.1, unit: um, description: "length of the slice along the strips; nothing changes along them, so any value gives the same"}
+  w: {value: 0.05, unit: um, description: "length of the slice along the strips; nothing changes along them, so any value gives the same"}
   depth: {value: 8, unit: um, description: "depth of the crystal above the absorbing layer"}
   t_abs: {value: 4, unit: um, description: "thickness of the absorbing layer"}
   w_metal: {value: 0.2, unit: um, description: "strip width"}
@@ -58,8 +58,8 @@ mesh:
     - {select: ['bnd:strip_g.bottom', 'bnd:strip_s.bottom'], h: h_m}
     - {select: ['bnd:strip_g.left', 'bnd:strip_g.right', 'bnd:strip_s.left', 'bnd:strip_s.right'], h: h_e}
 studies:
-  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.8 GHz, 1.84 GHz, 1.86 GHz, 1.87 GHz, 1.875 GHz, 1.878 GHz, 1.88 GHz, 1.881 GHz, 1.8816 GHz, 1.882 GHz, 1.883 GHz, 1.884 GHz, 1.886 GHz, 1.889 GHz, 1.892 GHz, 1.9 GHz, 1.92 GHz, 1.96 GHz, 2 GHz]}}
   - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 4, shift: 1.88 GHz}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [1.8 GHz, 1.84 GHz, 1.86 GHz, 1.87 GHz, 1.875 GHz, 1.878 GHz, 1.88 GHz, 1.881 GHz, 1.8816 GHz, 1.882 GHz, 1.883 GHz, 1.884 GHz, 1.886 GHz, 1.889 GHz, 1.892 GHz, 1.9 GHz, 1.92 GHz, 1.96 GHz, 2 GHz]}}
 results:
   datasets:
     - {id: sol, type: solution, data: modes}
@@ -93,27 +93,32 @@ results:
       data: sol
       steps: {values: [1.8816], unit: GHz}
       label: Surface wave that the strips drive
+      view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
       items:
         - {id: u_mode_s, type: surface, expr: solid.normu, unit: nm}
-        - {id: u_mode_d, type: deformation, expr: solid.u_re, scale: auto}
+        - {id: u_mode_d, type: deformation, expr: solid.u_re, scale: 2.0e-15}
     - id: u_driven
       type: plot3d
       data: sol_f
       steps: {values: [1.8816], unit: GHz}
       label: Displacement amplitude at resonance, 1 V
+      view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
       items:
         - {id: u_driven_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: u_driven_d, type: deformation, expr: solid.u_im, scale: 80}
     - id: stress_driven
       type: plot3d
       data: sol_f
       steps: {values: [1.8816], unit: GHz}
       label: Stress along the surface at resonance, 1 V, at the moment of largest motion
+      view: {camera: {from: top, at: [0.5, 0.84, 0.5], zoom: 2.2}}
       items:
         - {id: sxx_s, type: surface, expr: solid.sxx_im, unit: MPa}
+        - {id: sxx_d, type: deformation, expr: solid.u_im, scale: 80}
 provenance:
   values:
     params.a: {basis: user, date: 2026-12-27, note: "design value of the author"}
-    params.w: {basis: user, date: 2026-12-27, note: "modelling choice; 0.05 um checked, see the head of this file"}
+    params.w: {basis: user, date: 2026-12-27, note: "modelling choice; 0.1 um checked, see the head of this file"}
     params.depth: {basis: user, date: 2026-12-27, note: "design value of the author"}
     params.t_abs: {basis: user, date: 2026-12-27, note: "design value of the author"}
     params.w_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
