@@ -41,6 +41,44 @@ export interface ElectrostaticsProblem {
   spec?: unknown;
 }
 
+/**
+ * Values inside the bodies left out of the solve (metal whose walls are the electrode). Nodes there are not solved. A
+ * body whose whole wall towards the solved region is electrode at one potential has that potential inside; in any
+ * other body the potential is not known: NaN, so that a plot has a gap and a reading is empty instead of 0 V.
+ * Returns the solution vector itself when nothing is left out.
+ */
+function conductorPotentials(m: Mesh, mask: Uint8Array, active: ArrayLike<number | boolean>, electrodes: Int32Array[]): (V: Float64Array) => Float64Array {
+  const n = nNodes(m), conn = m.cells.conn, k = conn.length / mask.length;
+  // bodies: nodes that no solved cell has, joined through the cells
+  const root = Int32Array.from({ length: n }, (_, i) => i);
+  const find = (i: number): number => { while (root[i] !== i) { root[i] = root[root[i]!]!; i = root[i]!; } return i; };
+  const cells: number[] = [];
+  for (let c = 0; c < mask.length; c++) {
+    if (mask[c]) continue;
+    let first = -1;
+    for (let a = k * c; a < k * c + k; a++) { const v = conn[a]!; if (active[v]) continue; if (first < 0) { first = v; cells.push(c); } else root[find(v)] = find(first); }
+  }
+  if (!cells.length) return (V) => V;
+  const isElectrode = new Uint8Array(n);
+  for (const e of electrodes) for (const v of e) isElectrode[v] = 1;
+  return (V) => {
+    // potential per body: NaN once two wall nodes differ or one is not an electrode
+    const at = new Map<number, number>(), out = V.slice();
+    for (const c of cells) {
+      let b = -1;
+      for (let a = k * c; a < k * c + k; a++) if (!active[conn[a]!]) { b = find(conn[a]!); break; }
+      for (let a = k * c; a < k * c + k; a++) {
+        const v = conn[a]!;
+        if (!active[v]) continue;
+        const u = isElectrode[v] ? V[v]! : NaN, w = at.get(b);
+        at.set(b, w === undefined || w === u ? u : NaN);
+      }
+    }
+    for (const c of cells) for (let a = k * c; a < k * c + k; a++) { const v = conn[a]!; if (!active[v]) out[v] = at.get(find(v)) ?? NaN; }
+    return out;
+  };
+}
+
 export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Solution & { C: Float64Array; C0?: Float64Array }> {
   const timer = new StageTimer();
   const m = p.mesh, n = nNodes(m), axi = !!m.axisym;
@@ -117,7 +155,9 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
     }
   }
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
-  const fields: Solution['fields'] = Vs.map((V, i) => ({ name: i < nt ? 'V' : 'V_applied', unit: 'V', space, components: 1 as const, data: V, ...(i < nt ? { step: i } : {}) }));
+  // the matrices above are done with the zero fill; what is shown gets the potential of the conductor, or none
+  const shown = conductorPotentials(m, mask, A.active, Array.from(termNodes).concat(ground.length ? [ground] : [], pots.map((x) => x.nodes)));
+  const fields: Solution['fields'] = Vs.map((V, i) => ({ name: i < nt ? 'V' : 'V_applied', unit: 'V', space, components: 1 as const, data: shown(V), ...(i < nt ? { step: i } : {}) }));
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'electrostatics', terminals: p.terminals.map((t) => t.id), n } }),
     fields, ...(nt > 1 ? { steps: { kind: 'param' as const, values: Float64Array.from({ length: nt }, (_, i) => i), unit: '1' } } : {}),
