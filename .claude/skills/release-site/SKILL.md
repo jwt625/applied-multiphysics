@@ -46,7 +46,7 @@ Copying an existing tree instead: anchor every exclude (`--exclude '/apps/web/bu
 | landing, header and Compute controls, Play | the same script with `--skip-sims --port <free port> --tag audit2`; `--only` leaves out landing and controls | 40 s |
 | landing previews | part of the web tests; in `apps/web`: `node scripts/preview-inputs.ts` lists pictures whose model file or material values changed; make them again with the printed command (needs the build with hooks) and look at each | 1 s |
 | comparisons with calculations | the models smoke fails when a value outside its limit is new, has moved or passes now; after a wanted change: `node scripts/compared-models.ts <smoke log>` in `apps/web`, then the result in the catalog | 1 s |
-| fast evaluation set | the ten cases of `.github/workflows/ci.yml` | not timed |
+| fast evaluation set | EM-01 EM-04 HT-01 HT-02 HT-03 SM-01 SM-02 WO-01 RF-21 AC-02, each `node --max-old-space-size=1536 packages/eval/src/cli.ts --case <id> --fields ts` | about 1 min |
 | contents | `sh .claude/skills/release-site/scripts/content-scan.sh "$T" "$A/files.txt" .` | 1 s |
 
 Use `nice -n 10` and `NODE_OPTIONS=--max-old-space-size=1536`. Move the plain build aside before the one with hooks; the site is built without hooks.
@@ -85,7 +85,7 @@ gh run watch <id> --interval 30 --exit-status; gh run view <id> --json jobs --jq
 ```
 Start `live-check.mts` about a minute after the live page shows the new version: pages and files do not all change at the same moment. A 404 in the first minutes is repeated before it is judged.
 
-Look at the screenshots. For new routes also fetch a direct address, a wrong name and a download with `curl -s -o /dev/null -w "%{http_code}"`. Read the result of every CI job, not only that of the run: the `e2e` jobs do not block, so the run is green although one failed; `gh run view <id> --log-failed` shows why it failed. A site you broke is repaired first, before anything else.
+Look at the screenshots. For new routes also fetch a direct address, a wrong name and a download with `curl -s -o /dev/null -w "%{http_code}"`. CI has two short jobs (5 minutes in total, the owner's limit): types with the fast unit tests, and a small browser check. The slow tests, all models and the evaluation cases run only in step 2, so they are not skipped there. `gh run view <id> --log-failed` shows why it failed. A site you broke is repaired first, before anything else.
 
 Then one dated line in the DevLog with the commit, what was checked live, and what waits for the next release. Tell the builders that their files are free again.
 
@@ -108,6 +108,6 @@ Then one dated line in the DevLog with the commit, what was checked live, and wh
 ## Done
 Audit says ready; the commit holds exactly the list; the live check prints `ok`; every CI job passed, or a failure is explained and logged.
 
-Time (2026-12-26, three releases of 154, 60 and 332 files): audit 12 to 36 min, commit to live a few minutes, CI under 10 min. Memory: the full test run peaked at 2.9 GB.
+Time (2026-12-26, three releases of 154, 60 and 332 files): audit 12 to 36 min, commit to live a few minutes, CI under 10 min (limited to 5 min in total since 2026-12-27). Memory: the full test run peaked at 2.9 GB.
 
 Checked while writing: clean tree, install, types, web tests, both builds, base check; the scripts, `check-measured.py` on 18 cases and on a spoiled record, `sw-update.mts` with two builds and with a stale one, staging in a scratch clone, live check against a local build. Not run: commit, push, `gh`, the live address.

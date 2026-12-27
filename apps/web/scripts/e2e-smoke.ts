@@ -18,7 +18,7 @@
 //   view      the model is drawn as large as after Fit when the graphics pane was hidden by the phone tabs, after a turn of the
 //             phone and beside a hidden panel, before and after a solve; a zoom of the visitor stays.
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
-//   menus     the panel stays as the visitor left it, sections of a page fold in place; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
+//   menus     the panel stays as the visitor left it, sections of a page fold in place; one row of cards per section with Expand and Collapse; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
 //             the filter applies to both; folded in the workbench, as left on return, with the old scroll position. The
 //             click sequence (open, fold, open) at every level of the examples tree and of the materials menu.
 //   play      every HEROES route loads and settles; the graphics canvas is not blank; no console errors.
@@ -41,8 +41,9 @@
 // --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn, and
 // so are the interface checks (landing, controls, panels, strip, menus per window width); the Play checks run in part 1.
 // The n parts together are the full run. --skip-ui leaves out the interface checks, --skip-play --skip-sims all others.
+// --quick runs only landing, controls and the menus at 390 px (CI job).
 // --cpu 4 slows the page down four times (Chromium's throttling), for faults that only slow machines show.
-// --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D (CI e2e job).
+// --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D.
 // Browser: AMP_CHROME, else the newest chromium_headless_shell-* under PLAYWRIGHT_BROWSERS_PATH or the ms-playwright
 // cache in HOME, else playwright-core's own default. Exit code: 0 no fail, 1 at least one fail, 2 setup error.
 import { spawn, execFile, type ChildProcess } from 'node:child_process';
@@ -61,7 +62,7 @@ const WEB = new URL('..', import.meta.url).pathname;
 const REPO = new URL('../../..', import.meta.url).pathname;
 const { values: A } = parseArgs({
 	options: {
-		port: { type: 'string', default: '41731' }, only: { type: 'string' }, 'skip-ui': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
+		port: { type: 'string', default: '41731' }, only: { type: 'string' }, quick: { type: 'boolean' }, 'skip-ui': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
 		'timeout-scale': { type: 'string', default: '1' }, 'rss-limit-mb': { type: 'string', default: '2048' }, reuse: { type: 'boolean' }, part: { type: 'string' }, cpu: { type: 'string', default: '1' }, tag: { type: 'string', default: 'T1' }
 	}
 });
@@ -712,7 +713,8 @@ async function checkPanels(b: Browser) {
 		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
 		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
 		if (w !== 1440) return;
-		await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
+		// the link to a card expands its section when the card is beyond the one row
+		await p.goto(`${origin}/#example-${id}`, { waitUntil: 'load', timeout: 60000 * TS });
 		const card = p.locator(`#example-${id}`);
 		await card.scrollIntoViewIfNeeded();
 		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
@@ -954,6 +956,26 @@ async function checkMenus(b: Browser, w: number) {
 			await p.waitForFunction(() => { const n = document.querySelectorAll('nav.tree a.sub').length; return n > 0 && n === document.querySelectorAll('.card').length; }, null, { timeout: 15000 * TS }).catch(() => fails.push(at('the tree and the cards differ under a filter')));
 			const sum = (await p.locator('nav.tree .num').allTextContents()).reduce((a, x) => a + Number(x), 0);
 			need(sum === (await p.locator('.card').count()), at(`the tree counts ${sum} examples`));
+
+			// one row of cards per section; Expand shows all, is kept over a reload, Collapse leads back to the title
+			// the count in the button appears once the page's script runs
+			const started = () => p.waitForFunction(() => [...document.querySelectorAll('.more')].some((e) => /\d more\)$/.test(e.textContent ?? '')), null, { timeout: 15000 * TS });
+			await p.evaluate(() => localStorage.removeItem('amp-examples-all'));
+			await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
+			await started();
+			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); return { id: s.id, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
+			for (const r of await sections()) need(r.rows === 1 && r.more === (r.all ? '' : `Expand (${r.left} more)`), at(`${r.id} starts with ${r.rows} rows, ${r.left} cards left out, button '${r.more}'`));
+			const more = p.locator('#section-heat .more'), heat = async () => (await sections()).find((r) => r.id === 'section-heat')!;
+			await more.click();
+			need((await heat()).all && (await heat()).rows > 1, at('Expand does not show all cards'));
+			await p.reload({ waitUntil: 'load' });
+			await started();
+			need((await heat()).all, at('the expanded section is not kept'));
+			await more.scrollIntoViewIfNeeded();
+			await more.click();
+			await settled(p);
+			const headAt = await p.locator('#section-heat h2').evaluate((e) => e.getBoundingClientRect().top);
+			need((await heat()).rows === 1 && headAt >= (await barEnd()) - 1 && headAt < 900, at(`after Collapse: ${(await heat()).rows} rows, title at ${headAt}`));
 
 			// folding a section of the page: its title stays under the pointer
 			const card = '#section-heat .grid', sec = '#section-heat .ft';
@@ -1294,11 +1316,11 @@ try {
 	const first = PART.i === 1;
 	// the interface checks, dealt out over the parts like the models; in this order two parts take about the same time
 	const ui: Array<(b: Browser) => Promise<void>> = [(b) => checkLanding(b, mods), checkControls, checkPanels, checkView, checkStrip, ...[1440, 900, 820, 390].map((w) => (b: Browser) => checkMenus(b, w))];
-	if (!A['skip-ui'] && !ONLY) for (const f of inPart(ui, PART)) await f(browser);
+	if (!A['skip-ui'] && !ONLY) for (const f of A.quick ? [ui[0]!, ui[1]!, ui.at(-1)!] : inPart(ui, PART)) await f(browser);
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
-	if (first && !A['skip-play']) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
-	if (!A['skip-sims']) {
+	if (first && !A['skip-play'] && !A.quick) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
+	if (!A['skip-sims'] && !A.quick) {
 		const ids = inPart([...mods.simIds].sort().filter(keep), PART);
 		emit({ kind: 'part', part: PART, sims: ids });
 		if (first) for (const x of ONLY ?? []) if (!mods.simIds.includes(x)) record('sim', x, [`--only names '${x}', which is not a sims file`], [], {});

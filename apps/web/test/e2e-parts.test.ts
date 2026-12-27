@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Parts of the browser smoke (scripts/e2e-parts.ts): together they are the full list, once each and balanced, and the
-// CI job runs every one of them.
+// Parts of the browser smoke (scripts/e2e-parts.ts): together they are the full list, once each and balanced.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { parseYaml } from '@amp/spec';
 import { inPart, parsePart } from '../scripts/e2e-parts.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
@@ -42,24 +40,4 @@ test('--part takes i/n and nothing else; the script stops before it starts anyth
 	const r = spawnSync(process.execPath, ['--no-warnings', new URL('../scripts/e2e-smoke.ts', import.meta.url).pathname, '--part', '4/3'], { encoding: 'utf8' });
 	assert.equal(r.status, 2);
 	assert.match(r.stderr, /--part 4\/3: expected i\/n/);
-});
-
-test('CI runs every interface check, Play view and model once, each job with its own log and artifact name', () => {
-	type Job = { strategy: { 'fail-fast': boolean; matrix: { include: Array<{ name: string; args: string }> } }; steps: Array<{ run?: string; with?: { name?: string; path?: string } }> };
-	const job = (parseYaml(readFileSync(new URL('.github/workflows/ci.yml', root), 'utf8')).data as { jobs: { e2e: Job } }).jobs.e2e;
-	const run = job.steps.map((s) => s.run ?? '').find((x) => x.includes('pnpm e2e'))!, up = job.steps.at(-1)!.with!;
-	assert.match(run, /pnpm e2e --skip-3d .*\$\{\{ matrix\.args \}\} --tag ci-\$\{\{ matrix\.name \}\}$/);
-	assert.equal(job.strategy['fail-fast'], false);
-	const jobs = job.strategy.matrix.include;
-	assert.equal(new Set(jobs.map((x) => x.name)).size, jobs.length);
-	/** parts of the jobs with exactly these flags: 1/n to n/n */
-	const whole = (flags: string) => {
-		const p = jobs.filter((x) => x.args.replace(/ ?--part \S+/, '') === flags).map((x) => parsePart(/--part (\S+)/.exec(x.args)![1]));
-		assert.deepEqual(p, Array.from({ length: p.length }, (_, k) => ({ i: k + 1, n: p.length })), flags);
-		return p.length;
-	};
-	assert.equal(whole('--skip-play --skip-sims') + whole('--skip-ui'), jobs.length);
-	assert.ok(jobs.some((x) => x.args.startsWith('--skip-play --skip-sims')) && jobs.some((x) => x.args.startsWith('--skip-ui')));
-	assert.match(up.name!, /\$\{\{ matrix\.name \}\}/);
-	assert.equal(up.path, `logs/${/--tag (.+)$/.exec(run)![1]}-e2e-*`);
 });
