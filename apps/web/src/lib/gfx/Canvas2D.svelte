@@ -8,7 +8,7 @@
 	// panning; overlays for coloured boundary lines (plot2d line item), arrows (arrow surface) and dataset guides (cut
 	// lines and cut points, dashed, labelled).
 	import { onMount, untrack } from 'svelte';
-	import { Renderer2D, type Layer2D, type View2D } from './renderer2d';
+	import { Renderer2D, type Layer2D, type Strokes2D, type View2D } from './renderer2d';
 	import { grabCanvas, registerCapture } from './capture';
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { unitLabel } from './units';
@@ -30,6 +30,7 @@
 
 	let {
 		layers,
+		strokes = null,
 		bbox,
 		background = '#0d0d0d',
 		fitKey = 0,
@@ -87,6 +88,8 @@
 		/** labelled point markers (e.g. the peak of the drawn field), world coordinates */
 		markers?: Array<{ x: number; y: number; label: string; tip: string; kind?: 'probe' }>;
 		layers: Layer2D[];
+		/** outline and arrows drawn by WebGL with the layers (moving or repeated views) */
+		strokes?: Strokes2D[] | null;
 		/** segments x0, y0, x1, y1 (m) drawn as an outline overlay (geometry boundaries) */
 		lines?: Float64Array | null;
 		/** highlighted segments (navigation highlight) */
@@ -192,7 +195,7 @@
 			if (!r) return;
 			const t0 = performance.now();
 			r.resize(w, h, devicePixelRatio || 1);
-			r.draw({ view, background, layers });
+			r.draw({ view, background, layers, strokes: strokes ?? [] });
 			onframe?.(performance.now() - t0);
 		});
 	}
@@ -209,7 +212,7 @@
 			if (changed && fittedKey !== -1 && !userMoved) fit(false);
 		});
 		ro.observe(host);
-		const unreg = registerCapture(() => (r ? grabCanvas(canvas, () => r!.draw({ view, background, layers })) : null));
+		const unreg = registerCapture(() => (r ? grabCanvas(canvas, () => r!.draw({ view, background, layers, strokes: strokes ?? [] })) : null));
 		return () => {
 			unreg();
 			ro.disconnect();
@@ -240,7 +243,7 @@
 	});
 
 	$effect(() => {
-		void layers; void view; void w; void h; void background;
+		void layers; void strokes; void view; void w; void h; void background;
 		schedule();
 	});
 

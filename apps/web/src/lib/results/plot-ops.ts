@@ -41,7 +41,7 @@ export interface MenuEntry {
 }
 
 export const DATASET_LABEL: Record<string, string> = {
-	solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', edge: 'Edge', cutplane: 'Cut Plane', revolve: 'Revolution', mirror: 'Mirror', join: 'Join'
+	solution: 'Solution', cutpoint: 'Cut Point', cutline: 'Cut Line', edge: 'Edge', cutplane: 'Cut Plane', revolve: 'Revolution', mirror: 'Mirror', array: 'Array', join: 'Join'
 };
 export const EVAL_LABEL: Record<string, string> = {
 	point: 'Point Evaluation', global: 'Global Evaluation', integral: 'Integration', average: 'Average', max: 'Maximum', min: 'Minimum', measure: 'Measure'
@@ -53,7 +53,7 @@ export const ITEM_LABEL: Record<string, string> = {
 	deformation: 'Deformation', height: 'Height', slice: 'Slice', isosurface: 'Isosurface', volume: 'Volume'
 };
 const ID_PREFIX: Record<string, string> = {
-	solution: 'sol', cutpoint: 'cpt', cutline: 'cln', edge: 'edg', cutplane: 'cpl', revolve: 'rev', mirror: 'mir', join: 'join',
+	solution: 'sol', cutpoint: 'cpt', cutline: 'cln', edge: 'edg', cutplane: 'cpl', revolve: 'rev', mirror: 'mir', array: 'arr', join: 'join',
 	group: 'ev', table: 'tbl', plot1d: 'pg1d', plot2d: 'pg2d', plot3d: 'pg3d',
 	linegraph: 'lg', pointgraph: 'ptg', global: 'glb', tablegraph: 'tg', surface: 'surf', contour: 'cont', arrow: 'arr', streamline: 'strm', line: 'line',
 	maxmin: 'mm', point: 'pt', mesh: 'mesh', deformation: 'dfm', height: 'hgt', slice: 'slc', isosurface: 'iso', volume: 'vol',
@@ -76,7 +76,7 @@ const section = (data: unknown, sec: ResultSection): O[] => arr(results(data)[se
 const geomDim = (data: unknown): number => Number((isObj(data) && isObj(data.geometry) ? data.geometry.dim : 2) ?? 2) || 2;
 const axisym = (data: unknown): boolean => !!(isObj(data) && isObj(data.geometry) && data.geometry.axisym);
 
-/** Shape of a dataset by its chain: 'domain' (solution, mirror, join, revolve), 'line', 'points', 'plane'; and its dimension. */
+/** Shape of a dataset by its chain: 'domain' (solution, mirror, array, join, revolve), 'line', 'points', 'plane'; and its dimension. */
 export function datasetShape(data: unknown, id: string | undefined, depth = 0): { kind: 'domain' | 'line' | 'points' | 'plane' | null; dim: number } {
 	const d = section(data, 'datasets').find((x) => x.id === id);
 	const gd = geomDim(data);
@@ -87,7 +87,7 @@ export function datasetShape(data: unknown, id: string | undefined, depth = 0): 
 		case 'cutpoint': return { kind: 'points', dim: datasetShape(data, str(d.data), depth + 1).dim };
 		case 'cutplane': return { kind: 'plane', dim: 2 };
 		case 'revolve': return { kind: 'domain', dim: 3 };
-		case 'mirror': return datasetShape(data, str(d.data), depth + 1);
+		case 'mirror': case 'array': return datasetShape(data, str(d.data), depth + 1);
 		case 'join': return datasetShape(data, str(d.a), depth + 1);
 		default: return { kind: null, dim: gd };
 	}
@@ -188,6 +188,10 @@ function datasetTemplate(ctx: PlotCtx, type: string, id: string): Built {
 		case 'cutplane': return gd !== 3 ? { disabled: 'a cut plane needs a 3D model' } : needSol() ?? { node: { id, type, data: sol, point: vec(centre, u), normal: [0, 0, 1] } };
 		case 'revolve': return !axisym(data) ? { disabled: 'a revolution needs an axisymmetric model' } : needSol() ?? { node: { id, type, data: sol, sweep: { value: 360, unit: 'deg' }, layers: 64 } };
 		case 'mirror': return needSol() ?? { node: { id, type, data: sol, planes: [{ normal: gd === 3 ? [1, 0, 0] : [1, 0] }] } };
+		case 'array': {
+			const n = Math.max(0, ...arr(isObj(data) ? data.physics : undefined).map((p) => arr(p.bcs).filter((b) => b.type === 'periodic').length));
+			return !n ? { disabled: 'an array needs a periodic condition in the model' } : needSol() ?? { node: { id, type, data: sol, copies: Array(n).fill(3) } };
+		}
 		case 'join': {
 			const ds = section(data, 'datasets').filter((d) => d.type === 'solution');
 			return ds.length < 2 ? { disabled: 'a join needs two solution datasets' } : { node: { id, type, a: ds[0]!.id, b: ds[1]!.id, op: 'difference' } };
@@ -576,6 +580,7 @@ export function refOptions(data: unknown, pointer: string, kind: string): RefOpt
 		}
 		if (sec === 'evaluations' && it?.type === 'point') return { test: (s) => s.kind === 'points', what: 'a cut point dataset' };
 		if (sec === 'datasets' && g) {
+			if (g.type === 'array') return { test: (_s, d) => d.type === 'solution', what: 'a solution dataset' };
 			if (g.type === 'edge') return { test: (_s, d) => d.type === 'solution' || d.type === 'join', what: 'a solution (or a join of solutions)' };
 			if (g.type === 'cutplane') return { test: (s) => s.kind === 'domain' && s.dim === 3, what: 'a 3D dataset' };
 			if (g.type === 'revolve') return { test: (s, d) => s.kind === 'domain' && s.dim === 2 && (d.type !== 'solution' || axisym(data)), what: 'an axisymmetric dataset' };

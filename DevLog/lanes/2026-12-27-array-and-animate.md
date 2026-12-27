@@ -1,0 +1,33 @@
+# Array of periodic cells and animation of solutions
+
+Lane log. Branch `plot-array-animate`, based on 81edb77. Started 2026-12-27 (reading), plan written 2026-12-27 13:23 PST.
+
+## Asked
+1. Draw a periodic solution as an array of cells, each copy with the Floquet phase of the wavevector the physics used (or none, or a stated wavevector).
+2. Animate: harmonic extension of every complex field, solved steps, swept parameters, other methods where they are honest.
+3. Views to reproduce: wedge cell in 5 copies over a period; periodic elastic cell in 8 to 10 copies deformed, with arrows; the same over a swept wavevector on one branch; axisymmetric periodic heat revolved with a cut-out; driven piezo solid in 3D; a long driven 2D model.
+4. Save one loop as a GIF.
+Limits: the solver is not extended; the settings panel belongs to another lane.
+
+## Conventions
+Fields are Re(u e^(+j w t)), Bloch u(x+a) = u(x) e^(-j k.a). The wave runs towards +k when the phase w t rises.
+
+## Plan
+- [ ] `packages/spec`: dataset type `array` (source, copies per periodic direction, offsets, phase: floquet, off or a wavevector). Tests.
+- [ ] `packages/post/src/array.ts`: pure functions. Periods and node pairs of the periodic conditions; wavevector of the shown step from the solution (bands: the k list of the field step; ports: the tangential k scalar; plane wave cell: read from the two sides of the solved field); the factor is always checked against the field at the paired nodes and refused when it does not fit. Real fields: plain repeat when the factor is 1, else a refusal, never a guess.
+- [ ] Tests: continuity across every cell border for emw-2d with ports at an angle, emw-2d bands, elastic 2D and elastic 3D at non-zero k; the opposite sign fails; the direction of the phase velocity agrees with the port angle.
+- [ ] 2D renderer: instanced copies, factor and time phase in the shader; magnitudes from the instantaneous components; deformed shapes, outline, mesh, arrows and probe in every copy.
+- [ ] 3D viewer: the same with instanced geometry; instantaneous |u| of driven solids; von Mises at each instant when complex stress components exist (tested with a synthetic field); revolved view with a cut-out for complex axisymmetric fields.
+- [ ] Animation control: what runs (period, steps, wavevectors of a branch, sweep parameter, load from zero), play, speed, frame slider, colour range fixed or per frame. Space stays.
+- [ ] Save one loop as GIF: own small encoder (no dependency) in a worker, frames k/N so the loop closes.
+- [ ] Anti-reflection models: array in the saved results; previews by the script if they change.
+- [ ] Contract lines C8, C10. Checks: `pnpm check`, tests, `preview-inputs`, browser.
+
+Commit order: array and harmonic extension in 2D, 3D, steps and sweeps, saving.
+
+## Known before starting
+- The mirror, revolve and cut plane datasets are not evaluated or drawn anywhere; the array is drawn by the graphics view, values on it for cut lines are not evaluated, as for the mirror.
+- The driven piezo solution stores displacement and potential, no stress: |u| at each instant until complex stress components exist.
+
+## Progress
+- 2026-12-27 13:40 2D done: array dataset, copies on the plot, harmonic extension for colours, arrows, outline and deformed shapes. Seen in the browser: wedge cell at 60 deg with 5 copies, surface wave cell with 20 copies, two-direction bands 3 x 3, slab at oblique incidence, grating antenna, acoustic channel cell. Tests: spec results 13, post array 7, web wave 4, cells 2, link 1 new.
