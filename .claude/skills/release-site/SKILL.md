@@ -9,7 +9,7 @@ A push to `main` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudf
 
 Roles: the **builder** gives a file list and a lane log; an independent **auditor**, who built none of it, makes the clean tree and the final list; the **coordinator** commits, pushes and checks the live site. Only the coordinator runs git commands that write.
 
-Scripts here, in `scripts/`: `content-scan.sh`, `private-numbers.py`, `check-measured.py`, `sw-update.mts`, `stage-list.sh`, `live-check.mts`.
+Scripts here, in `scripts/`: `content-scan.sh`, `private-numbers.py`, `check-measured.py`, `sw-update.mts`, `stage-list.sh`, `merge-pr.sh`, `live-check.mts`.
 
 ## 0. Before
 - The owner said to publish this. An explicit hold wins.
@@ -76,6 +76,12 @@ git commit -q -m "<one line: what a visitor gets, with counts>"     # plus the a
 git push -q origin main
 ```
 The script writes the audited content straight into the index and leaves the working copy alone, so afterwards `git status` still shows other agents' work, and mixed files as changed. Files corrected in the tree only must also be copied to the working copy, **except mixed ones**; keep the earlier version in scratch. To undo a wrong staging before the commit: `git reset -q` (index only).
+
+### By pull request (the usual way since 2026-12-27)
+Every merge to `main` is a release and has its own version:
+- After the last rebase, raise `version` in `package.json` and `apps/web/package.json` (both the same) and add the entry on top of `CHANGELOG.md`: what a visitor gets, in plain words, with the date. Second number for new physics, models or features; third for corrections only. 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers.
+- `sh .claude/skills/release-site/scripts/merge-pr.sh <pr>` from the worktree of the pull request, in the background: it stops if a check failed, the head differs or the version was not raised; after the merge it makes the tag and the GitHub release from the changelog entry.
+- `version.test.ts` checks that package files and changelog agree.
 
 ## 5. Live check and CI, both in the background
 ```
