@@ -3,12 +3,12 @@
 Started 2026-12-27 13:33 PST. Branch `em3d-driven`.
 
 ## Plan
-- [ ] 1 `emw` with a `frequency` study: curl(nu curl E) - k0^2 eps E = 0, complex eps (loss tangent, conductivity, n and kappa), PEC, PMC, impedance wall; Nedelec order 1 or 2 (order 2 default) on straight and curved tetrahedra; complex symmetric LDL^T of the engine, size stated before the factor.
-- [ ] 2 Ports: rectangular guide (TE and TM modes, analytic), coaxial TEM (analytic), numeric modes on a flat section, lumped port. S parameters at a stated reference plane, power balance, amplitudes and phases for several ports.
-- [ ] 3 Open boundaries: first-order absorbing boundary, matched layer (box and spherical shell); far field, directivity, radiated power.
-- [ ] 4 Plane wave (scattered field) and radar cross section.
-- [ ] 5 Geometry: list and cost to the coordinator first, then what is agreed.
-- [ ] 6 Two models from open sources.
+- [x] 1 `emw` with a `frequency` study: curl(nu curl E) - k0^2 eps E = 0, complex eps (loss tangent, conductivity, n and kappa), PEC, PMC, impedance wall; Nedelec order 1 or 2 (order 2 default) on straight and curved tetrahedra; complex symmetric LDL^T of the engine, size stated before the factor.
+- [x] 2 Ports: rectangular guide (TE and TM modes, analytic), coaxial TEM (analytic), numeric modes on a flat section, lumped port. S parameters at a stated reference plane, power balance, amplitudes and phases for several ports.
+- [x] 3 Open boundaries: first-order absorbing boundary, matched layer (box and spherical shell); far field, directivity, radiated power.
+- [x] 4 Plane wave (scattered field) and radar cross section.
+- [ ] 5 Geometry: `revolve` done; next one map of the nodes of a layer stack (horn, car body, ball around a board), proposal first.
+- [ ] 6 Models: launcher and dipole done; next microstrip pair to guide, bow-tie, slot, star coupler, horn and Vivaldi boards, scattering.
 - [ ] Contract lines, study table, registrations, readiness, material binding, daily regression.
 
 ## Method
@@ -31,3 +31,12 @@ Time convention exp(+j omega t), as in the 2D solver. Weak form: int nu curl E .
 
 - 2026-12-27 13:54 PST: step 1 runs through the whole model path. WR-10 guide 3 mm long at 95 GHz, order 2: error of S21 2.6e-2, 1.5e-3, 4.9e-4 with 3, 6, 8 cells across (rate about 4); dielectric slab against line theory 7e-4 to 1.5e-3; wall loss against Pozar eq. (3.96) within 0.03 %. The cavity models of sims/ give the same bytes as on main (fields and scalars). Own nested dissection on cells: 70 000 unknowns 32 M entries of L and 5 s, 163 000 unknowns 91 M entries, 20 s and 3.0 GB; under 2 GB that is about 100 000 unknowns (estimate).
 - 2026-12-27 13:57 PST: step 2, ports. Coaxial line with a bead of eps 4 against line theory: 5e-5 to 1.4e-4 with coaxial, numeric and lumped ports. Guide half filled with eps 4, numeric port: index 1.479906 against 1.479909 from the transcendental equation, S21 1.2e-3. Thick inductive window against mode matching: 4.7e-3, 1.9e-3, 9.1e-4 with edge cells of 0.1, 0.05, 0.025 mm; sharp metal edges converge at first order, so they need local refinement. The metal cap around an opening has a name of its own only if the sketch is cut there (difference with keepTools).
+- 2026-12-27 14:30 PST, summary of the work since the last entry:
+  - Open boundaries. Reflection of the absorbing sheet for TE10 as in theory to 1e-4; matched layer at the end of a guide 2e-4. Half-wave dipole (thin tube, box layer) 77.4 + j4.5 ohm against 76.8 + j4.0 ohm of an own integral equation, directivity 1.6385 against 1.641; moving the box from a quarter to an eighth of a wavelength changes about 0.3 ohm.
+  - Scattering against the Mie series: cross-sections 2e-4 to 8e-4, backscatter 5e-4 (metal) and 7e-3 to 9e-3 (dielectric).
+  - Far field on a grid of directions: sources are moved to a regular grid and transformed there; same values as the direct sum to 2e-6.
+  - `revolve` with curved cells and named faces.
+  - Powers. A lumped port also takes power from the uneven part of the field, so the accepted power is P_in - P_ports and that part is reported (P_rest). The balance closes to 1e-14 (direct) and about 1e-8 (iterative).
+  - Iterative solver for large meshes: GMRES with a direct factor of the order-1 part, of the matched layer and of flat cells (height below a tenth of the longest edge). Without the last two it does not converge in the layer and in thin boards. Same S as the direct solver to 1e-7. Launcher 187 000 unknowns 24 s, 1.5 GB; dipole 373 000 unknowns 70 s, 2.8 GB.
+  - Launcher: between two meshes at most about 0.002 dB in the transmission and 0.03 dB in the reflection from 60 to 110 GHz.
+  - Microstrip pair to guide: draft runs (144 000 unknowns, 95 GHz). Two finer meshes were refused by the 2.1 GB limit of the factor, so its mesh error is not known yet; the model is not in sims/.
