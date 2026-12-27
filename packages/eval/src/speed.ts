@@ -2,6 +2,7 @@
 // Speed metrics (R3 s.5.3): one discarded warm-up + median of N >= 5 timed runs; per-stage timing from
 // Solution.timing (C5); time-to-accuracy over a mesh sequence; CEED BP-style throughput
 // (Fischer et al. 2020, IJHPCA 34:562, eq. 3: DOF/s = CG iterations x DOFs / (nodes x seconds)).
+import { FRESH } from '@amp/spec/fresh';
 
 export function median(xs: number[]): number {
   if (!xs.length) return NaN;
@@ -42,8 +43,8 @@ export async function timeRuns<T>(fn: () => Promise<T> | T, opts: TimeOptions = 
   }
   const med = median(samples);
   return {
-    summary: {
-      warmup_ms: warm, samples_ms: samples, median_ms: med,
+    ...FRESH, summary: {
+      ...FRESH, warmup_ms: warm, samples_ms: samples, median_ms: med,
       min_ms: Math.min(...samples), max_ms: Math.max(...samples),
       mad_ms: median(samples.map((s) => Math.abs(s - med))),
       stages_median_ms: stageMedians(stages),

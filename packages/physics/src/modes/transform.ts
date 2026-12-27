@@ -9,6 +9,7 @@
 //   R < 0: centre at x0 + |R|, outer side at -x); h = 1 + (x~ - x0) / R = r / |R|, with x~ the complex stretched
 //   coordinate inside an x-PML (analytic continuation). n_eff is referenced to the radius |R| (arc length at x = x0).
 
+import { FRESH } from '@amp/spec/fresh';
 import type { Mesh } from '@amp/spec/types';
 import { NPC, nCells } from '../common/mesh.ts';
 
@@ -55,7 +56,7 @@ function bbox(mesh: Mesh, pick: (c: number) => boolean) {
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
   }
-  return { x0, x1, y0, y1 };
+  return { ...FRESH, x0, x1, y0, y1 };
 }
 
 /**

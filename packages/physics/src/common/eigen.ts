@@ -8,6 +8,7 @@
 // A projector hook (e.g. removal of a gradient null space) is applied to the start block and after every operator
 // application, so null-space eigenvalues never enter the Krylov space.
 
+import { FRESH } from '@amp/spec/fresh';
 import { analyze, SparseCholesky } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { blockArnoldi } from '@amp/core/la/arnoldi';
@@ -248,7 +249,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
   const refineMs = performance.now() - t2;
   return {
     lambda, vecs: done, residual,
-    stats: { n, nnz: pat.nnz, factor: kind, nnzL, nNegative, nPerturbed, factorMs, arnoldiMs, refineMs, opApplications: opApps + 0, restarts: ar.restarts, converged: ar.converged },
+    stats: { ...FRESH, n, nnz: pat.nnz, factor: kind, nnzL, nNegative, nPerturbed, factorMs, arnoldiMs, refineMs, opApplications: opApps + 0, restarts: ar.restarts, converged: ar.converged },
   };
   };
   const seed0 = o.seed ?? 20261106;
@@ -302,7 +303,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
     const ch = inertia(hi);
     if (ch !== null) {
       const found = inside(sigma, hi), expect = found + (sigma <= 0 && hi > 0 ? nullDim : 0);
-      intervals.push({ lo: sigma, hi, count: ch - cs, found });
+      intervals.push({ ...FRESH, lo: sigma, hi, count: ch - cs, found });
       if (ch - cs !== expect) { ok = false; reason = `${ch - cs} eigenvalues in (${sigma.toPrecision(6)}, ${hi.toPrecision(6)}), ${found} found`; }
     }
     // below the shift: (lo, sigma)
@@ -310,7 +311,7 @@ function shiftInvertEigenChecked(o: EigenInput): EigenResult {
       const cl = inertia(lo);
       if (cl !== null) {
         const found = inside(lo, sigma), expect = found + (lo <= 0 && sigma > 0 ? nullDim : 0);
-        intervals.push({ lo, hi: sigma, count: cs - cl, found });
+        intervals.push({ ...FRESH, lo, hi: sigma, count: cs - cl, found });
         if (cs - cl !== expect) { ok = false; reason = `${reason ? `${reason}; ` : ''}${cs - cl} eigenvalues in (${lo.toPrecision(6)}, ${sigma.toPrecision(6)}), ${found} found`; }
       }
     }

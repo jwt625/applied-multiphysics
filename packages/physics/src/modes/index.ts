@@ -25,6 +25,7 @@
 //   and H_t use the transformed eps' and nu weights (physical outside the PML for the metric bend); E_z is reported in
 //   bend coordinates (h E_z, metric model); TE fraction, effective area and all values in PML cells are computational-coordinate values.
 
+import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { resolveParams, resolveQuantity } from '@amp/spec';
 import { buildVectorModel, solveVectorModes } from './vector-mode.mjs';
@@ -206,7 +207,7 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
     steps: { kind: 'eigen', values: Float64Array.from(res.modes.map((m: any) => m.neff)), unit: '1' },
     scalars,
     stats: {
-      dof: res.stats.dof, nnz: res.stats.nnzA, iterations: res.stats.operatorApplications,
+      ...FRESH, dof: res.stats.dof, nnz: res.stats.nnzA, iterations: res.stats.operatorApplications,
       residual: res.modes.reduce((a: number, m: any) => Math.max(a, m.residual), 0),
       solver: `shift-invert block Arnoldi, supernodal LDL^T; Nedelec order ${model.order} + P${model.order}`,
     },

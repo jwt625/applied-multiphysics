@@ -5,6 +5,7 @@
 // and their spec registrations (kind 'coupling', for [from type, to type]). The downstream modules read the mapped data
 // from RunContext.inputs (heat: into its per-cell source Q; elastic: its `thermal` input).
 
+import { FRESH } from '@amp/spec/fresh';
 import * as z from 'zod';
 import { quantity, type Registration } from '@amp/spec';
 import type { CoupledInput, CouplingNode, RunContext, Solution, Spec } from '@amp/spec/types';
@@ -88,7 +89,7 @@ const thermalExpansion: CouplingImpl = {
     const notes = [...f.notes];
     let outside = 0; for (let c = 0; c < nc; c++) if (mask[c] && !inHeat[c]) outside++;
     if (outside) notes.push(`thermal-expansion '${node.id}': ${outside} elastic cells lie outside the heat domain; no thermal strain there`);
-    return { coupling: node.id, from: upId, kind: 'thermal-expansion', data: { alpha, T, Tref, notes } };
+    return { coupling: node.id, from: upId, kind: 'thermal-expansion', data: { ...FRESH, alpha, T, Tref, notes } };
   },
 };
 

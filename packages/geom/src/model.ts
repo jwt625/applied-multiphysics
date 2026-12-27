@@ -758,7 +758,7 @@ export function toGeometry(R: CombineResult, axisym: boolean, tol: number, featu
     x0 = Math.max(0, x0);
   }
   return {
-    dim: 2, axisym, tol, bbox: [x0, y0, x1, y1], vertices, edges,
+    ...FRESH, dim: 2, axisym, tol, bbox: [x0, y0, x1, y1], vertices, edges,
     entities: { domains, boundaries, points: pointsRef }, pointVertex: Int32Array.from(pv), features, warnings: [],
   };
 }

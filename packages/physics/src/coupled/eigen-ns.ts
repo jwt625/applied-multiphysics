@@ -110,6 +110,6 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
   const refineMs = performance.now() - t2;
   return {
     lambda: Float64Array.from(pairs, (p) => p.lam), vecs: pairs.map((p) => Float64Array.from(p.x, (v, i) => v * Dm[i]!)), residual: Float64Array.from(pairs, (p) => p.res),
-    stats: { n, nnz: pat.nnz, nnzL: Number(f.sym.nnzL), nNegative: r.nNeg ?? null, nPerturbed: r.nPerturbed ?? 0, asymmetry, factorMs, arnoldiMs, refineMs, opApplications: opApps, restarts: ar.restarts, converged: ar.converged },
+    stats: { ...FRESH, n, nnz: pat.nnz, nnzL: Number(f.sym.nnzL), nNegative: r.nNeg ?? null, nPerturbed: r.nPerturbed ?? 0, asymmetry, factorMs, arnoldiMs, refineMs, opApplications: opApps, restarts: ar.restarts, converged: ar.converged },
   };
 }

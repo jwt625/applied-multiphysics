@@ -12,6 +12,7 @@
 // Eigen: shift-invert block Arnoldi (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
 // to infinite eigenvalues, mu = 0, never selected). Stationary: LDL^T with iterative refinement.
 
+import { FRESH } from '@amp/spec/fresh';
 import { requireHeld, requireSupports } from '../common/determined.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
@@ -297,7 +298,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     p.floating.forEach((fl, j) => { scalars[`V_${fl.id}`] = scalar(full[floatDof[j]!]!, 'V'); });
     let umax = 0; for (let v = 0; v < nn; v++) { let s = 0; for (let d = 0; d < dim; d++) s += u[dim * v + d]! ** 2; umax = Math.max(umax, Math.sqrt(s)); }
     scalars.u_max = scalar(umax, 'm');
-    stats = { dof: R.pat.n, nnz: R.pat.nnz, residual: sol.relResidual, solver: 'LDL^T (supernodal) + refinement' };
+    stats = { ...FRESH, dof: R.pat.n, nnz: R.pat.nnz, residual: sol.relResidual, solver: 'LDL^T (supernodal) + refinement' };
   }
   const solOut = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'piezoelectric', model: p.model, study: p.study, mats: p.mats.length, mesh: m.hash } }),

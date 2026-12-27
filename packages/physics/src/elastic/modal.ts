@@ -176,5 +176,5 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
   ].filter((x): x is string => !!x);
   if (add.length) (sol as Solution & { notes?: string[] }).notes = [...((sol as Solution & { notes?: string[] }).notes ?? []), ...add];
   withNotes(sol, p.notes);
-  return Object.assign(sol, { detail: { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
+  return Object.assign(sol, { detail: { ...FRESH, eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, stats: { ...eig.stats, sigma, lamScale } } });
 }

@@ -16,6 +16,7 @@
 // `T` when given, else at the run temperature `T` of the caller (CaseCtx.T), else without a temperature (T-dependent
 // leaves then fail with a note, as before). The thermo-optic coupling Tref still sets the dndT temperature.
 
+import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
 import { validateSpec, resolveParams, resolveQuantity } from '@amp/spec';
 import { meshFromSpec } from '@amp/mesh/spec';
@@ -306,7 +307,7 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
   const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
   const prev = lastHash.get(key);
   if (prev && prev.hash === m.hash && prev.f !== f) notes.push(`mesh warning: hFactor ${f} gives the same mesh as hFactor ${prev.f} (hash ${m.hash.slice(0, 12)})`);
-  lastHash.set(key, { hash: m.hash, f });
+  lastHash.set(key, { ...FRESH, hash: m.hash, f });
   return m;
 }
 

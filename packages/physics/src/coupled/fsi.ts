@@ -15,6 +15,7 @@
 // fluid rows tested with w = 1 give mean(p) / (rho c^2) = -dV / V, the cavity compressibility, so the non-zero modes
 // are exact (DevLog-033, membrane-air).
 
+import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { assembleCells, cellOrder, cellPattern, facetTable } from '../common/scalar.ts';
@@ -178,11 +179,11 @@ export async function solveAcousticStructure(p: FsiProblem): Promise<Solution & 
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'acoustic-structure', model: p.model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { dof: n, nnz: pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: 'shift-invert block Arnoldi (unsymmetric u-p), LDL^T of the row-scaled shifted matrix (supernodal)' },
+    stats: { ...FRESH, dof: n, nnz: pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: 'shift-invert block Arnoldi (unsymmetric u-p), LDL^T of the row-scaled shifted matrix (supernodal)' },
     timer,
   });
   attachMesh(sol, m);
   (sol as Solution & { normalization?: string }).normalization = FSI_NORMALIZATION;
   if (closedRegions) (sol as Solution & { notes?: string[] }).notes = [`acoustic-structure: ${closedRegions} closed fluid region(s) without a p = 0 boundary: each adds an f = 0 mode of the u-p form (with a solid that has no rigid-body freedom) (uniform pressure in each region with the static deformation it causes; not vibration modes). The non-zero modes include the cavity compressibility exactly.`];
-  return Object.assign(sol, { detail: { eigResidual: eig.residual, solidEnergyShare: uShare, interfaceFaces: nFaces, closedRegions, wetMeasure: wetArea, eig: { ...eig.stats, sigma, lamScale } } });
+  return Object.assign(sol, { detail: { ...FRESH, eigResidual: eig.residual, solidEnergyShare: uShare, interfaceFaces: nFaces, closedRegions, wetMeasure: wetArea, eig: { ...eig.stats, sigma, lamScale } } });
 }

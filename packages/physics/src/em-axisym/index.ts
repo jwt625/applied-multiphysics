@@ -274,7 +274,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   const sol = await makeSolution({
     mesh, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'emw-axisym', m, order, nModes: p.nModes, shiftHz: p.shiftHz, mesh: mesh.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `axisym m=${m}: shift-invert block Arnoldi, ${eig.stats.factor}, gradient projection` },
+    stats: { ...FRESH, dof: nf, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...keep.map((i) => eig.residual[i]!)), solver: `axisym m=${m}: shift-invert block Arnoldi, ${eig.stats.factor}, gradient projection` },
     timer,
   });
   attachMesh(sol, mesh);

@@ -32,8 +32,8 @@ A warning by browser version is therefore no use.
 
 ## 3. Protection
 - `FRESH` in `packages/spec/src/fresh.ts`: a frozen empty object. A record behind a loop starts with `...FRESH`; a nested record needs its own.
-- Repaired: 84 records in 45 files that keep two records alive in normal use: optical modes, eigenfrequencies, integrals, averages, maxima, cut lines, boxes, coil areas, mode masses, mesh quality and offsets, material values, parameters, evaluation metrics.
-- `tools/shared-numbers.ts` finds the form on the syntax tree. `tools/shared-numbers-open.json` lists the 479 places left, with the reason; those marked "to read" were not reviewed one by one.
+- Repaired: 107 records in 55 files that keep two records alive in normal use: optical modes, eigenfrequencies, integrals, averages, maxima, cut lines, boxes, coil areas, mode masses, mesh quality and offsets, material values, parameters, evaluation metrics.
+- `tools/shared-numbers.ts` finds the form on the syntax tree. `tools/shared-numbers-open.json` lists the 458 places left, with the reason.
 - `apps/web/test/shared-numbers.test.ts` fails when a repaired file gets a new unprotected record.
 - `apps/web/scripts/fresh-check.ts` runs after every web build and fails when a minifier drops a leading spread.
 
@@ -56,7 +56,15 @@ Built files (minified worker chunks), setup: one short call, one long call, garb
 ### Second part, 2026-12-27 02:00 PST
 16 records in the new code: conductors of a coil (the seen fault), heat balance and end state, error of growing steps, crystal laws, reference moisture, semiconductor scales, recombination, Newton state and capacitance. The other new places hold integers, are read at once, or exist once per run; the reason stands in `tools/shared-numbers-open.json`.
 
+### Third part, 2026-12-27 02:10 PST
+The 156 places marked "to read" were read one by one: 21 repaired, 135 left with a reason. Two records can be alive in the repaired ones:
+- Box of the window, the interior and each absorbing layer of optical modes (`modes/transform.ts`). It is in the released version. A mixed box would stop the model with a false message about the stretch direction; seen for the function on its own (Node 23.7.0, 26 of 192 pairs wrong, 0 of 192 with the spread), not in a full solve.
+- Reference temperature of a thermal expansion, tolerance of a geometry, mesh size factor of the last mesh, edits of the model text.
+- Residuals and times of eigenvalue solves, checked intervals of the eigenvalue count, solver record of 3D cavities.
+- Evaluation: time to reach the tolerance (cold and warm), median, minimum and maximum of timed runs.
+
 ## 5. Open
-- [ ] Read the places marked "to read".
+- [x] Read the places marked "to read" (2026-12-27, section 4, third part).
+- [ ] The check programs of the realtime kernels (`packages/rt/src/gates.ts`, `bench.ts`) keep rows of several runs and are not protected: use Node 24 for the next report.
 - [ ] Stored results made in Node 23.7.0 with two or more modes, coils or integrals: repeat in Node 24 and compare.
 - [ ] Report the fault to V8 with the stand-alone reproduction.

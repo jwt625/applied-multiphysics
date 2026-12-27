@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Minimal RFC 6902 patch between two JSON values (YAML tab edits, share URLs): per-key recursion for objects, per-index
 // recursion for equal-length arrays, whole replacement otherwise. Applying the patch to `a` gives `b` exactly.
+import { FRESH } from '@amp/spec/fresh';
 import type { JsonPatchOp } from '@amp/spec/types';
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -33,7 +34,7 @@ export function diffPatch(a: unknown, b: unknown, path = ''): JsonPatchOp[] {
 		return out;
 	}
 	if (path === '') throw new Error('root replacement is not an edit');
-	return [{ op: 'replace', path, value: b }];
+	return [{ ...FRESH, op: 'replace', path, value: b }];
 }
 
 /** Value at a JSON Pointer, or undefined. */

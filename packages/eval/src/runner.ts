@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Runner: loaded cases + a source -> case and target results; exit code policy.
 
+import { FRESH } from '@amp/spec/fresh';
 import type { LoadedCase, LoadIssue } from './loader.ts';
 import { getPath, referenceValue, targetId } from './loader.ts';
 import { evaluateTarget, pendingTarget, type TargetObservation, type TargetResult } from './evaluate.ts';
@@ -131,7 +132,7 @@ export async function runCase(lc: LoadedCase, source: Source, opts: RunOptions =
         const v = !x.reached ? null : t.tol.after === 'richardson' ? med.reduce<number>((a, b) => a + (b ?? NaN), 0) : x.t_cum_ms;
         tt = tt === null || v === null ? null : Math.max(tt, v);
       }
-      return { tt, per };
+      return { ...FRESH, tt, per };
     };
     const gatedRuns = (obs.levelRuns ?? []).filter((l) => !l.informative);
     const cold = gatedRuns.filter((l) => !l.spec || l.spec === gatedRuns[0]?.spec).map((l) => l.wall_ms);
