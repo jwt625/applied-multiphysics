@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.2.2 - 2026-12-27
+
+- The Settings panel is a tree: named groups that fold with one click or the keyboard, closed groups say what is set, and the panel remembers what was open.
+- Material settings start with the values the model uses; overrides are grouped by kind.
+- Library values are shown at the temperature of the material, not always at 293.15 K.
+- Fixed: a value typed into an empty group was lost, and optional switches could not be set to off.
+
 ## 0.2.1 - 2026-12-27
 
 - Waveguide mode studies can keep guided modes only, and stop with a clear message when the guide has none.
