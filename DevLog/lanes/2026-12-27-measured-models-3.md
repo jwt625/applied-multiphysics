@@ -37,3 +37,6 @@
 ## After the audit, 2026-12-27
 - RIGHTS.md: rows for the seven papers. MEAS-065: air friction and the width of the spacer rings said plainly, cause open; no value, limit or verdict changed.
 - All plots of the seven models have a readable name, and the toolbar shows a plot's `label` instead of its id when there is one. Levy: `strain_map` drew the movement and is now `uy_map`.
+
+## Pipe stack, later finding, 2026-12-27 11:18 PST
+- Fig. 2 of the journal version read a second time, independently: the printed lengths are those of the field amplitude. MEAS-068: known issue rewritten, one later finding added, record made again with `measured-record.ts`. Values, limits and verdicts unchanged (0 of 2).

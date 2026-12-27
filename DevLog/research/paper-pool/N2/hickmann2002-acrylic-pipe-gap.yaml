@@ -123,3 +123,13 @@ second_reading:
     by: second reader, each item checked again on the page image
     changed: ['decay per layer: the paper averages the transmission over the band for every stack and then fits an exponential; the old definition averaged
         slopes']
+later_reading:
+  date: '2026-12-27'
+  by: two readers of the journal version with its figures, independently; after the run, not blind
+  source: J. Appl. Phys. 92, 6918 (2002), Fig. 1 (p. 6918) and Fig. 2 (p. 6919)
+  finding: the printed 5.2 and 8.1 layers are 1/e lengths of the field amplitude, not of the power as the text says; the insets of Fig. 2 equal
+    10^(dB/20) of the curves of the same figure
+  as_power_lengths: [2.6, 4.05]
+  layers_in_the_fit: 2 to 20 in steps of 2
+  wave_direction: 'still an assumption: the sketch in Fig. 1 shows the wave along the rows of touching pipes'
+  unchanged: targets, limits and the result of the blind run

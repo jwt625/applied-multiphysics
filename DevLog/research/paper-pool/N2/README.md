@@ -21,7 +21,7 @@ Counts below are those of the first reading. After the second reading: 21 record
 | brooke2020-pancake-absorber | acoustics | B | now | three of eight | order of layers | passes |
 | mortada2017-zno-plate-wave | piezoelectric layered plate | C (was B) | now | no, 14 to 22 % high | finger width; ZnO and Mo data | full text |
 | dai2008-crystal-channel-steps | microwave crystal channel | C (was B) | now | metal yes, crystal no | how the channel width is counted | passes |
-| hickmann2002-acrylic-pipe-gap | microwave crystal | B | now | centre yes, depth no | stacking direction; plots absent from the copy | passes |
+| hickmann2002-acrylic-pipe-gap | microwave crystal | B | now | centre yes, depth no | stacking direction; plots absent from the arXiv copy, read later in the journal version | passes |
 | oria2013-quartz-fork | natural frequency | B, not blind | now | no, 22 % high | density | passes |
 | goepfert2023-plate-in-oil | layered plate in fluid | B | now | yes | stiffness of the rim | passes |
 | moleron2015-slit-block | acoustics with wall friction | B | now for the frequency | frequency yes, height no | none | engine check |

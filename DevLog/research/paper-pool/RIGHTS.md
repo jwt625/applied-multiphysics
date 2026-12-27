@@ -294,7 +294,7 @@ Date: 2026-12-27. Seven papers published as measured examples. Same columns and 
 | brooke2020 | D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, J. Sound Vib. 485, 115585 (2020) | Elsevier | yes, publisher | 8 comparisons with measured values (MEAS-065); dimensions |
 | stang1943 | A. H. Stang, M. Greenspan, J. Res. Natl. Bur. Stand. 30, 15 (1943), RP1514 | National Bureau of Standards, now NIST (US government) | yes, NIST | 27 comparisons with measured values (MEAS-066); dimensions |
 | levy1949 | S. Levy, F. C. Smith, J. Res. Natl. Bur. Stand. 42, 397 (1949), RP1979 | National Bureau of Standards, now NIST (US government) | yes, NIST | 14 comparisons with measured values (MEAS-067); dimensions |
-| hickmann2002 | J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao (2002); arXiv:physics/0209059 | AIP Publishing (by the DOI prefix) | arXiv version: yes; journal version: N/A | 6 comparisons with measured values (MEAS-068); dimensions |
+| hickmann2002 | J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao (2002); arXiv:physics/0209059 | AIP Publishing (by the DOI prefix) | arXiv version: yes; journal version: N/A | 6 comparisons with measured values (MEAS-068); dimensions; single values read from Fig. 2 of the journal version |
 | hersh1979 | A. S. Hersh, B. Walker, NASA CR-3177 (1979) | NASA (US government); authors from a contractor | yes, NASA | 29 comparisons with measured values (MEAS-069); dimensions |
 
 ## Papers of the sixth round

@@ -254,7 +254,7 @@ All reruns below are **NOT blind**, one mesh level, in a working folder that is 
 | levy1949 | fault: steel ends at 2 in, not 2.5 in | three of four misses smaller, one larger |
 | sun2022 | no geometry fault found | |
 | stang1943 | no geometry fault found | |
-| hickmann2002 | no geometry fault found; hint inside the paper that the printed length may not be the power length | open |
+| hickmann2002 | no geometry fault found; printed lengths are those of the field amplitude by Fig. 2 of the journal version (settled 2026-12-27, below) | factor of two explained, smaller difference open |
 | hersh1979 (passed) | no geometry fault found; layout of one four-hole plate not stated | |
 
 ### burgess1923
@@ -312,6 +312,9 @@ All reruns below are **NOT blind**, one mesh level, in a working folder that is 
 - Not stated: the row counts in the fit and the direction of the stack. The figures are missing in the cached copy. Only the 20-layer slab of the angle test is given.
 - **Hint in the paper (inference).** For 20 layers it uses "the -15 dB points" for both polarisations (p. 4). A power length of 8.1 layers gives a band mean of -10.7 dB for a line through full power, a field length of 8.1 gives -21 dB. A band can be deeper than its mean, so this does not prove a factor of two. The words still say "1/e power decay length".
 - To settle it: Fig. 2 with its insets in the journal version.
+- **Settled, 2026-12-27 11:18 PST, not blind.** Journal version (J. Appl. Phys. 92, 6918, 2002) read by two readers, the second before seeing the numbers of the first. The insets of Fig. 2 (p. 6919) equal 10^(dB/20) of the curves of the same figure, averaged over the bands of the text, at 4, 8, 12, 16 and 20 layers in both polarisations: ln(inset)/ln(mean power) is 0.49 to 0.54 (0.5 is amplitude, 1 is power). At 8 layers: inset 0.28 and 0.52 (+-0.01), curves -10.7 and -5.6 dB (+-0.5 dB). An unweighted exponential fit to the insets gives 5.1 and 8.0 layers, printed 5.2 and 8.1. So the printed lengths are those of the amplitude, against the wording "power"; as power lengths they are 2.6 and 4.05, the frozen run has 2.93 (+13 %) and 3.99 (-2 %).
+- **A smaller difference remains, cause open.** At 12 rows the simulated mean power is 0.032 and 0.111, the curves give 0.012 and 0.066. From 6 to 15 rows the simulated amplitude length is 25 to 48 % (across) and 9 to 21 % (along) longer than the one from the insets, depending on fit weighting and on whether the mean is of the amplitude or the root of the mean power.
+- **Wave direction still an assumption.** The sketch in Fig. 1 (p. 6918) shows the wave along the rows of touching pipes; the model has it at right angles to them. In the frozen side run with the other direction there is no clear fall in the bands (lengths of thousands of rows). The fit of the paper uses 2 to 20 layers, the model 6 to 15.
 
 ### hersh1979 (passed)
 - Agrees with p. 33 and Table IV (p. 109): cavity 50.8 x 38.1 mm, plate 1.02 mm, hole sizes 7.11, 3.56, 1.78, 0.89 mm, row of four through the centre (Fig. 29), resonance as zero reactance at 70 dB, temperatures of Appendix D. For 36 holes Table IV gives 1.19 mm, Appendix D 1.18 mm.

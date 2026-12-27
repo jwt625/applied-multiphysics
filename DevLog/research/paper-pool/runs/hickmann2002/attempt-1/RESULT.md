@@ -101,3 +101,8 @@ No transmitted and reflected power of a periodic cell under a plane wave, no mea
 | vary | 40 | 171 | 766 | 2026-12-26T23:56:06-08:00 |
 
 Engine @amp/physics 0.0.1, commit 5b59c0b, source 2110abd9f0e2, Node v23.7.0. Repeat: `node packages/eval/src/repro/cli.ts DevLog/research/paper-pool/runs/hickmann2002/setup.yaml run` with the inputs in `attempt-1/inputs`.
+
+## Later note, 2026-12-27 11:18 PST (not blind; everything above is unchanged, 0 of 2)
+The figures of the journal version (J. Appl. Phys. 92, 6918, 2002) were read by two readers independently. The insets of Fig. 2 (p. 6919), to which the authors fitted their lengths, show the field amplitude and not the power: they equal 10^(dB/20) of the curves of the same figure. The printed 5.2 and 8.1 rows are therefore amplitude lengths, although the text calls them power lengths; as power lengths they are 2.6 and 4.05, against 2.93 (+13 %) and 3.99 (-2 %) here. This explains the factor of two. It replaces "The cause is open" and "It is not a cause" above.
+
+A smaller difference remains, cause open: at 12 rows the mean power here is 0.032 (across) and 0.111 (along), the curves of Fig. 2 give 0.012 and 0.066 (+-0.5 dB). The direction of the wave is still an assumption; the sketch in Fig. 1 (p. 6918) shows it along the rows of touching pipes, where the model has no clear fall. Details: `GEOMETRY-RECHECK.md`, section 8.

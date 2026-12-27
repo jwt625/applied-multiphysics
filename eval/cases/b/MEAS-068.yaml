@@ -13,7 +13,7 @@ source:
   doi: 10.1063/1.1518162
   open_access: true
   open_copy: {url: https://arxiv.org/abs/physics/0209059, licence: none stated}
-  note: Fall of the power fitted by the authors to stacks of different length. Read as arXiv physics/0209059.
+  note: Fall of the power fitted by the authors to stacks of different length. Read as arXiv physics/0209059, which has no figures; Figs. 1 and 2 read later in the journal version (pp. 6918 and 6919).
 geometry:
   kind: analytic
   spec: {pipe_outer_in: 0.5, pipe_inner_in: 0.375, pattern: close-packed, rows: [6, 9, 12, 15], note: text}
@@ -241,12 +241,14 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: null
-  known_issue: "Both graded values miss: the power falls to 1/e in 2.9 rows against 5.2 measured (field across the pipes, -44 %) and in 4.0 rows against 8.1 (field along the pipes, -51 %), with a limit of 25 %. The simulated fall is about twice as steep as the measured one. Cause open. The mesh, the absorbing layers and the pipe diameter within its range do not explain it. The paper does not state the numbers of rows used in the fit or the direction of the stack. A beam of finite width and pipes of finite length were not modelled; power that passes around the stack would make the measured fall slower. Middle and width of the stop band agree roughly, but the input already showed where the band lies, so they do not count. No published value of this paper was remembered."
+  known_issue: "Both graded values miss the limit of 25 %: the power falls to 1/e in 2.9 rows against a printed 5.2 (field across the pipes, -44 %) and in 4.0 rows against 8.1 (field along the pipes, -51 %). This factor of two was explained later: by the paper's own Fig. 2 (J. Appl. Phys. 92, 6919, 2002) the printed lengths are those of the field amplitude, not of the power. A smaller difference remains, cause open: through 12 rows the model passes 3.2 and 11 % of the power, the figure shows about 1.2 and 6.6 %. The wave direction is an assumption; the sketch in Fig. 1 (p. 6918) shows another one. The finite beam and pipe length were not modelled. Middle and width of the stop band do not count, because the input showed where the band lies. No published value of this paper was remembered."
   later_findings:
     - date: 2026-12-27
       text: "Not blind: the fit was repeated in other ways from the same solutions, because the paper does not state whether the mean is taken of the power or of its value in dB, nor which stacks were used. The mean in dB makes both lengths shorter. Every choice of stacks between 6 and 15 rows stays 40 to 56 % too short. Only the fall from full power to the first 6 rows comes near the measured values (4.5 and 8.1 rows), and nothing in the paper is known to support that reading. The graded result is unchanged."
     - date: 2026-12-27
       text: "Checked against the paper again, with the measured values known: no fault found in pipe sizes, spacing and polarisation. The gap of 0.1 mm between the pipes is a choice of the model; without it the misses would be larger. Cause still open."
+    - date: 2026-12-27
+      text: "Not blind: the figures of the journal version were read twice, independently. At 8 rows the small plots in Fig. 2 (J. Appl. Phys. 92, 6919, 2002), to which the lengths were fitted, give 0.28 (field across) and 0.52 (field along), read to about 0.01. The curves in dB of the same figure average to a power of 0.08 and 0.27 (read to about 0.5 dB), which is an amplitude of 0.29 and 0.52: the small plots show the amplitude. The other four stacks drawn in both agree. As power lengths the printed 5.2 and 8.1 rows are 2.6 and 4.05; the simulated 2.93 and 3.99 are 13 % longer and 2 % shorter. From 6 to 15 rows, however, the simulated amplitude falls more slowly than the measured one: its length is 25 to 48 % (across) and 9 to 21 % (along) longer, depending on the fit. The text does not state the wave direction: Fig. 1 (p. 6918) draws it along the rows of touching pipes, the model has it at right angles to them, and along them the model shows no clear fall. The result is unchanged: both values miss."
   paper_run:
     folder: DevLog/research/paper-pool/runs/hickmann2002/attempt-1
     sim: plastic-pipe-stack-microwaves
