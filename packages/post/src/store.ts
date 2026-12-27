@@ -42,7 +42,7 @@ export function fieldOf(sol: Solution, name: string, step?: number, physics?: st
   const f = all.find((x) => (x.step ?? 0) === step)
     // merged multiphysics solution (C11): a stationary physics' field (no steps) holds for every step of the other one
     ?? (all.length === 1 && all[0]!.step === undefined && all[0]!.physics !== undefined && sol.fields.some((x) => x.physics !== all[0]!.physics && x.step !== undefined) ? all[0] : undefined);
-  if (!f) throw new Error(`field '${name}' has no step ${step}`);
+  if (!f) { const have = all.map((x) => x.step ?? 0).sort((a, b) => a - b); throw new Error(`field '${name}' has no step ${step} (it has ${have.length > 2 && have.at(-1)! - have[0]! === have.length - 1 ? `${have[0]} to ${have.at(-1)}` : have.join(', ')})`); }
   return f;
 }
 

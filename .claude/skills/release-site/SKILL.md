@@ -42,6 +42,7 @@ Copying an existing tree instead: anchor every exclude (`--exclude '/apps/web/bu
 | build | `BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` (ends with the private check) | 8 s |
 | base path, headers, content policy | the same build with `VITE_AMP_HOOKS=1`, then in `apps/web`: `BASE_PATH=/applied-multiphysics node scripts/base-check.ts <shots folder> <free port>` | under 1 min |
 | models | in `apps/web`: `node --max-old-space-size=1536 scripts/e2e-smoke.ts --only <ids> --skip-play --port <free port> --tag audit` | minutes |
+| every plot and table of every model, at every step | when models, fields or steps changed: `nice -n 10 node --no-warnings apps/web/scripts/plot-check.ts [ids]` from the root; no browser, coarse meshes; exit 0 = none ends in an error | all models: 5 min |
 | landing, header and Compute controls, Play | the same script with `--skip-sims --port <free port> --tag audit2`; `--only` leaves out landing and controls | 40 s |
 | landing previews | part of the web tests; in `apps/web`: `node scripts/preview-inputs.ts` lists pictures whose model file or material values changed; make them again with the printed command (needs the build with hooks) and look at each | 1 s |
 | comparisons with calculations | the models smoke fails when a value outside its limit is new, has moved or passes now; after a wanted change: `node scripts/compared-models.ts <smoke log>` in `apps/web`, then the result in the catalog | 1 s |

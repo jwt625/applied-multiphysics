@@ -3,11 +3,12 @@
 	// Note chips of the graphics view (split from Graphics.svelte, DevLog-052): plot-group items not evaluated or not
 	// drawn, group info, solver notes of the solution; the details are in the tooltips. Bottom right, above the footer:
 	// the headline box of the workbench sits bottom left (DevLog-040 s.5).
-	let { errs = [], notes = [], info = [], infoLabel = 'info', solver = [] }: { errs?: string[]; notes?: string[]; info?: string[]; infoLabel?: string; solver?: string[] } = $props();
+	let { missing = '', errs = [], notes = [], info = [], infoLabel = 'info', solver = [] }: { /** why nothing is drawn, shown in full */ missing?: string; errs?: string[]; notes?: string[]; info?: string[]; infoLabel?: string; solver?: string[] } = $props();
 </script>
 
-{#if errs.length || notes.length || info.length || solver.length}
+{#if missing || errs.length || notes.length || info.length || solver.length}
 	<div class="gnotes">
+		{#if missing}<span class="crit" data-tip="Choose one of its steps in the list of the toolbar, or another field">{missing}</span>{/if}
 		{#if errs.length}<span class="crit" data-tip={errs.join('\n')}>{errs.length} not evaluated</span>{/if}
 		{#if notes.length}<span class="na" data-tip={notes.join('\n')}>{notes.length} not drawn</span>{/if}
 		{#if info.length}<span data-tip={info.join('\n')}>{infoLabel}</span>{/if}

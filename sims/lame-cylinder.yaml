@@ -52,8 +52,8 @@ results:
     - id: ev_std1
       data: sol_std1
       items:
-        - {id: u_A, type: point, data: u_A_pt, expr: solid.u, unit: m}
-        - {id: u_B, type: point, data: u_B_pt, expr: solid.u, unit: m}
+        - {id: u_A, type: point, data: u_A_pt, expr: solid.u.x, unit: m}
+        - {id: u_B, type: point, data: u_B_pt, expr: solid.u.x, unit: m}
         - {id: sxx_A, type: point, data: sxx_A_pt, expr: solid.sxx, unit: MPa}
         - {id: syy_A, type: point, data: syy_A_pt, expr: solid.syy, unit: MPa}
   plots:

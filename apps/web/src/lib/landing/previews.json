@@ -981,10 +981,10 @@
    "resultView": "default result view of the workbench"
   },
   "lame-cylinder": {
-   "hash": "4a2b1f22886b777502a1b0c1c5b5c20de91f76cf2b20f9d336bb4f34ca1f22c5",
+   "hash": "a252f7dbe8489697deeaa5c6c9e0c5072e126e049f245a7abbf8f9068717614a",
    "materials": "",
-   "engine": "8934da7d0358",
-   "date": "2026-11-07",
+   "engine": "87df6236aa84",
+   "date": "2026-12-27",
    "files": {
     "geom": "lame-cylinder-geom.webp",
     "mesh": "lame-cylinder-mesh.webp",
@@ -992,8 +992,8 @@
    },
    "status": "solved",
    "cells": 4471,
-   "solveMs": 273,
-   "resultView": "default plot"
+   "solveMs": 277,
+   "resultView": "default result view of the workbench"
   },
   "laser-coupon-on-substrate": {
    "hash": "06b9cec05640a1956cb1c6392da8090e478b6466f1a914c0bd6e3742c75813d7",

@@ -18,7 +18,7 @@
 	type Mode = 'geometry' | 'mesh' | 'results';
 	let {
 		s, m2, rev, focus, fullBox, mirror, mirrored, field, compact, wire, cb, g2, cmUser, map, is3d, has3d, camNow, tools, shownExpr, grp, onplot,
-		sol, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, stepLabel, scaleUser, canAnimate, eigen, contours,
+		sol, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, nSteps, ownSteps, stepLabel, scaleUser, canAnimate, eigen, contours,
 		band, probePts, fluxField, flux, aphi, wave, hasS, hasBands, hasFF, mesh,
 		mode = $bindable(), frameAll = $bindable(), mirrorOn = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(),
 		axes = $bindable(), tool = $bindable(), fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(),
@@ -34,7 +34,7 @@
 		camNow: CameraPreset | null;
 		tools: boolean; shownExpr: string | null; grp: { id: string; type: string; label?: string } | null; onplot?: ((id: string | null) => void) | undefined;
 		sol: Solution | null; drawable: boolean; exprName: string | null; fieldLabel: string; saveQuick: () => void; names: string[];
-		cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void; nSteps: number;
+		cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void; nSteps: number; ownSteps: number[];
 		stepLabel: (i: number) => string; scaleUser: ScaleMode; canAnimate: boolean; eigen: boolean; contours: boolean;
 		band: { probe: string; field: string; rel: number; tip: string } | null; probePts: Array<{ id: string }>; fluxField: FieldData | null;
 		flux: { n: number } | null; aphi: FieldData | null; wave: unknown; hasS: boolean; hasBands: boolean; hasFF: boolean; mesh: { cells: { type: string } } | null;
@@ -116,11 +116,14 @@
 					{#each Array.from({ length: field.components }, (_, i) => i) as i}<option value={i}>{field.name === 'E_rphiz' ? ['r', 'phi', 'z'][i] : i}</option>{/each}
 				</select>
 			{/if}
+			{/if}
 			{#if nSteps > 1}
 				<select bind:value={step} data-tip={sol.steps ? `${sol.steps.kind} step` : 'step'}>
-					{#each Array.from({ length: nSteps }, (_, i) => i) as i}<option value={i}>{stepLabel(i)}</option>{/each}
+					{#if !ownSteps.includes(step)}<option value={step} disabled>{stepLabel(step)}: none</option>{/if}
+					{#each ownSteps as i}<option value={i}>{stepLabel(i)}</option>{/each}
 				</select>
 			{/if}
+			{#if drawable}
 			<select bind:value={ruleUser} data-tip="Colour range rule: full = min to max; robust = area-weighted 1st-99th percentile (values outside saturate). Over the view box when the view has one, else the whole mesh">
 				<option value="full">range: full</option>
 				<option value="robust">range: p1-99</option>

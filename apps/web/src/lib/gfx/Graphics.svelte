@@ -56,6 +56,7 @@
 	import GfxFoot from './GfxFoot.svelte';
 	import { facetSegments } from './outline2d';
 	import { applyCamera, cameraPose, currentPreset, type CameraPreset } from './camera';
+	import { pickStep, stepsIn } from './step-pick';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
 	import { fmtEng } from './ticks';
 	import { registerViewHooks, type QuickViewInfo, type QuickViewPatch } from '../state/nav.svelte';
@@ -331,7 +332,11 @@
 		const k = entryKey;
 		if (!k) return;
 		untrack(() => {
-			if (compEntry && compEntry !== k) compUser = -1;
+			if (compEntry && compEntry !== k) {
+				compUser = -1;
+				// another field that does not have the shown step (mechanical after optical modes): its first one, named in the toolbar
+				if (ownSteps.length && !ownSteps.includes(step)) step = ownSteps[0]!;
+			}
 			compEntry = k;
 		});
 	});
@@ -340,8 +345,7 @@
 	const pair = $derived.by(() => {
 		if (!cxGroup) return null;
 		const R = stepsOf(cxGroup.re), I = stepsOf(cxGroup.im);
-		const re = R[Math.min(step, R.length - 1)] ?? R[0];
-		const im = re ? (I.find((f) => (f.step ?? 0) === (re.step ?? 0)) ?? I[Math.min(step, I.length - 1)]) : undefined;
+		const re = pickStep(R, step).field, im = re ? I.find((f) => (f.step ?? 0) === (re.step ?? 0)) : undefined;
 		return re && im && re.data.length === im.data.length ? { re, im, n: R.length, base: re.name.slice(0, -3) } : null;
 	});
 	/** parts drawn from two lattices (Re, Im) combined at the lattice points: exact there, linear in between */
@@ -358,20 +362,23 @@
 		const { elementNodal: _el, ...re } = P.re;
 		return { ...re, name: P.base, unit: part === 'arg' ? 'rad' : P.re.unit, data: complexPart(P.re.data, P.im.data, part, part === 'inst' ? phaseStatic : 0) };
 	});
+	/** entries of the shown field at all its steps: of the group's field, else of the chosen one */
+	const shownList = $derived(gRef ? fieldList.filter((x) => x.f.name === gRef.name && (gRef.physics === undefined || x.f.physics === gRef.physics)).map((x) => x.f) : g2 ? [] : stepsOf(cxGroup?.re ?? entryKey));
+	const picked = $derived(pickStep(shownList, g2 && gStep === 'last' ? 'last' : g2 && typeof gStep === 'number' ? gStep : step, shownList[0] ? keyOf(shownList[0]) : ''));
+	/** the shown field has steps, but not the asked one: said in words, and nothing is drawn */
+	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? picked.missing : '');
+	const ownSteps = $derived(stepsIn(shownList));
 	const field = $derived.by((): FieldData | null => {
 		if (!fieldList.length) return null;
 		if (g2) {
 			if (!gBase || gDsType !== 'solution') return null;
 			if (!gRef) return gNodal && gNodal.key === gKey && gNodal.meshHash === mesh?.hash ? gNodal.f : null;
-			const st = fieldList.filter((x) => x.f.name === gRef.name && (gRef.physics === undefined || x.f.physics === gRef.physics));
-			const k = gStep === 'last' ? st.length - 1 : typeof gStep === 'number' ? gStep : step;
-			return (st[Math.min(k, st.length - 1)] ?? st[0])?.f ?? null;
+			return picked.field;
 		}
 		if (cxGroup) return cxField;
-		const steps = fieldList.filter((x) => keyOf(x.f) === entryKey);
-		return (steps[Math.min(step, steps.length - 1)] ?? steps[0])?.f ?? null;
+		return picked.field;
 	});
-	const nSteps = $derived(pair ? pair.n : field ? fieldList.filter((x) => keyOf(x.f) === keyOf(field)).length : 0);
+	const nSteps = $derived(ownSteps.length);
 	/** frequency steps of a driven solve are labelled with an engineering prefix */
 	const stepLabel = (i: number) => {
 		const st = sol?.steps;
@@ -391,7 +398,7 @@
 	const drawable = $derived(drawableSpace(field));
 	const eigenSol = $derived(sol?.steps?.kind === 'eigen');
 	/** a static field that comes with a mode solve (the temperature or voltage behind the modes) has one step and real values */
-	const eigen = $derived(eigenSol && !(field && (sol?.steps?.values.length ?? 0) > 1 && fieldList.filter((x) => keyOf(x.f) === keyOf(field)).length === 1));
+	const eigen = $derived(eigenSol && !(field && (sol?.steps?.values.length ?? 0) > 1 && field.step === undefined));
 	/** the phase animation Re(u e^(i phase)) is meaningful for a signed component, not for a magnitude */
 	const signedField = $derived.by(() => {
 		if (!field || (field.components > 1 && comp < 0)) return false;
@@ -530,7 +537,7 @@
 		if (!m || !sol || !physIds.includes(m[1]!)) return null;
 		const fs = sol.fields.filter((f) => f.name === m[2] && (f.physics === undefined || f.physics === m[1]) && f.components === 2 && (f.space === 'H1P1' || f.space === 'H1P2'));
 		// the displacement of the shown step
-		return fs.find((f) => (f.step ?? 0) === (field?.step ?? 0)) ?? fs[0] ?? null;
+		return field ? pickStep(fs, field.step ?? step).field : null;
 	});
 	const dfmScale = $derived.by(() => {
 		const d = gv?.deform, f = dfmRef;
@@ -833,7 +840,7 @@
 		return [(b.hi[0] - b.lo[0]) / 2, (b.hi[1] - b.lo[1]) / 2, (b.hi[2] - b.lo[2]) / 2];
 	});
 	const nodal3 = $derived(is3d && !rev && mesh?.dim === 3 && sol && field && (field.space === 'H1P1' || field.space === 'H1P2') ? field : null);
-	const dispField = $derived(is3d && sol ? (sol.fields.find((f) => f.components === 3 && f.unit === 'm' && (f.space === 'H1P1' || f.space === 'H1P2') && (f.step ?? 0) === (field?.step ?? 0)) ?? null) : null);
+	const dispField = $derived(is3d && sol ? pickStep(sol.fields.filter((f) => f.components === 3 && f.unit === 'm' && (f.space === 'H1P1' || f.space === 'H1P2')), field?.step ?? step).field : null);
 	/** revolved magnitude of a real eigenmode: |E(t)| = |E| |cos(w t)| (exact for a lossless real mode) */
 	const animAbs = $derived(rev && eigen && comp < 0);
 	const canAnimate = $derived(drawable && ((eigen && (signedField || !!dispField || animAbs)) || !!pair || (!eigenSol && nSteps > 1)));
@@ -956,6 +963,7 @@
 				const low = loss.some((x) => x > 0) ? loss.reduce((m, x, i) => (x < loss[m]! || Number.isNaN(loss[m]!) ? i : m), 0) : null;
 				const want = ps === 'last' ? (sol.steps?.values.length ?? 1) - 1 : (ps ?? low ?? (v ? v.findIndex((x) => x > 0) : 0));
 				step = want > 0 ? want : 0;
+				if (ownSteps.length && !ownSteps.includes(step)) step = ownSteps[0]!;
 			}
 			// a complex field opens on the part the spec's plot names (`<u>_abs` -> |.|), unless the user chose one
 			if (!partUser) {
@@ -1049,7 +1057,7 @@
 			const dt = (t - last) / 1000;
 			last = t;
 			if (eigen || nSteps <= 1 || pair) phase = (phase + dt * 2 * Math.PI * 0.5) % (2 * Math.PI);
-			else if (dt > 0) step = (step + 1) % nSteps;
+			else if (dt > 0) step = ownSteps[(ownSteps.indexOf(step) + 1) % ownSteps.length] ?? step;
 		};
 		raf = requestAnimationFrame(tick);
 		const key = (e: KeyboardEvent) => {
@@ -1196,7 +1204,7 @@
 	<div class="top" bind:clientHeight={topH}>
 		<GfxToolbar {s} {m2} {rev} {focus} {fullBox} {mirror} {mirrored} {field} {compact} {wire} {cb} {g2} {cmUser} {map} {is3d} has3d={!!Canvas3D} {camNow} {tools} {shownExpr}
 			grp={grp ? { id: grp.id, type: grp.type, ...(grp.label ? { label: grp.label } : {}) } : null} {onplot} {sol} {drawable} {exprName} {fieldLabel} {saveQuick} {names} {cx} {entryKey} {pair} onpart={() => (partUser = true)}
-			{nSteps} {stepLabel} {scaleUser} {canAnimate} {eigen} {contours} {band} {probePts} {fluxField} {flux} {aphi} {wave} {hasS} {hasBands} {hasFF} {mesh}
+			{nSteps} {ownSteps} {stepLabel} {scaleUser} {canAnimate} {eigen} {contours} {band} {probePts} {fluxField} {flux} {aphi} {wave} {hasS} {hasBands} {hasFF} {mesh}
 			bind:mode bind:frameAll bind:mirrorOn bind:wireUser bind:fit bind:cmPick bind:cmRev bind:axes bind:tool bind:fieldKey bind:part bind:phase bind:playing
 			bind:compUser bind:step bind:ruleUser bind:scalePick bind:contoursUser bind:rawField bind:bandOn bind:fieldLines bind:level bind:inset />
 		{#if is3d && (!compact || rev)}
@@ -1208,7 +1216,7 @@
 		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes errs={groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
+		<GfxNotes missing={stepErr} errs={groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
 	{/if}
 	<GfxStatus {s} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
 

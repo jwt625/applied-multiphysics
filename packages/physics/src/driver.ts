@@ -258,7 +258,10 @@ function mergeSolutions(plan: StudyPlan, sols: Map<string, { sol: SolutionExt; g
   for (const g of plan.groups) distinct.push({ sol: sols.get(g.ids[0]!)!.sol, group: g, ids: g.ids });
   // fields, tagged by physics
   const fields: FieldData[] = [];
-  for (const d of distinct) for (const f of d.sol.fields) fields.push({ ...f, physics: f.physics ?? (d.group.coupling ? d.group.coupling.from : d.ids[0]!) });
+  // a solve without steps gives fields without a step index (electrostatics numbers its terminals, also a single one):
+  // they hold for every step of the other physics, while an index 0 would tie them to the first mode, frequency or time
+  const still = ({ step: _, ...f }: FieldData): FieldData => f;
+  for (const d of distinct) for (const f of d.sol.steps ? d.sol.fields : d.sol.fields.map(still)) fields.push({ ...f, physics: f.physics ?? (d.group.coupling ? d.group.coupling.from : d.ids[0]!) });
   // steps: at most one distinct step set
   const stepped = distinct.filter((d) => d.sol.steps);
   let steps: Solution['steps'] | undefined;
