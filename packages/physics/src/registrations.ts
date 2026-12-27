@@ -16,6 +16,7 @@ import { PLANNED_REGISTRATIONS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
 import { MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
+import { EM3D_REGISTRATIONS, RESULT_NAMES_EM3D } from './em3d/spec.ts';
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 import { orientationIssues } from './elastic/crystal.ts';
 
@@ -52,8 +53,8 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...MAGNETOSTATICS_REGISTRATIONS,
   { kind: 'physics', type: 'em-modes', ...own, dims: ['2d'], description: 'Full-vector waveguide modes (Nedelec + Lagrange); optional material loss, PML (leaky modes), bends, material dispersion in n_g',
     settings: EM_MODES_SETTINGS },
-  { kind: 'physics', type: 'emw', ...own, dims: ['3d'], description: 'Electromagnetic eigenmodes, Nedelec order 1-2',
-    settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY }) },
+  { kind: 'physics', type: 'emw', ...own, dims: ['3d'], description: 'Electromagnetic waves in 3D, edge elements of order 1 or 2: closed cavities (eigen study), or driven at a frequency by ports or a plane wave, with S parameters, open boundaries, far field and scattering cross-sections',
+    settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY, farField: z.boolean().optional().meta({ description: 'false: leave out the far field of an open model (frequency study)' }) }) },
   { kind: 'physics', type: 'acoustics', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Pressure acoustics eigenfrequencies; order 2 (default) = P2 on tet10 / tri6, order 1 = P1 / Q1 hex',
     settings: z.strictObject({ order: z.union([z.literal(1), z.literal(2)]).optional() }) },
   { kind: 'physics', type: 'emw-axisym', ...own, dims: ['2d-axisym'], description: 'Electromagnetic eigenmodes of a body of revolution, per azimuthal order m (meridional Nedelec + Lagrange); the 3D emw path stays available',
@@ -91,6 +92,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...HEAT_CONDITIONS,
   ...COUPLING_REGISTRATIONS,
   ...WAVE2D_REGISTRATIONS,
+  ...EM3D_REGISTRATIONS,
   ...SEMI_REGISTRATIONS,
   ...MOISTURE_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
@@ -104,7 +106,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
-  emw: { fields: ['E', 'E_nodal'], scalars: ['f_<k>', 'Q_<k>'] },
+  emw: { fields: ['E', 'E_nodal', ...RESULT_NAMES_EM3D.fields], scalars: ['f_<k>', 'Q_<k>', ...RESULT_NAMES_EM3D.scalars] },
   'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>', 'Q_<k>'] },
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,

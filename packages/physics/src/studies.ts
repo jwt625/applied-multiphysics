@@ -15,7 +15,7 @@ export const PHYSICS_STUDIES: Record<string, { name: string; solves: readonly st
   magnetostatics: { name: 'magnetic fields', solves: ['stationary', 'frequency'] },
   semiconductor: { name: 'a semiconductor', solves: ['stationary'] },
   'em-modes': { name: 'waveguide modes', solves: ['mode'] },
-  emw: { name: '3D electromagnetic waves', solves: ['eigen'] },
+  emw: { name: '3D electromagnetic waves', solves: ['frequency', 'eigen'] },
   'emw-axisym': { name: 'axisymmetric electromagnetic waves', solves: ['eigen'] },
   'emw-2d': { name: '2D electromagnetic waves', solves: ['frequency', 'eigen', 'bands'] },
   acoustics: { name: 'acoustics', solves: ['frequency', 'eigen'] },

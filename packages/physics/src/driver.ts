@@ -174,8 +174,8 @@ function stepKindOf(spec: Spec, pid: string, study: StudyNode | null): string | 
   switch (p.type) {
     case 'electrostatics': { const n = (p.bcs ?? []).filter((b) => b.type === 'terminal').length; return n > 1 ? `param steps: ${n} terminal solves` : null; }
     case 'heat': case 'moisture': return study.type === 'time' ? 'time steps' : study.type === 'frequency' ? 'freq steps' : null;
-    case 'em-modes': case 'emw': case 'emw-axisym': return 'eigen steps';
-    case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
+    case 'em-modes': case 'emw-axisym': return 'eigen steps';
+    case 'emw': case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'acoustics': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'magnetostatics': return study.type === 'frequency' ? 'freq steps' : null;
     case 'elastic': return study.type === 'eigen' || study.type === 'bands' ? 'eigen steps' : null;

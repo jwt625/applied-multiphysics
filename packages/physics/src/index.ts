@@ -74,8 +74,14 @@ function eigenSolverReasons(spec: Spec, physicsId: string, type: string): string
 /** The spec without the materials that elasticity solves with a stiffness tensor: they need no E and nu. */
 const withoutCrystals = (spec: Spec, physicsId: string): Spec => { const ids = crystalMaterials(spec, physicsId); return ids.size ? { ...spec, materials: (spec.materials ?? []).filter((x) => !ids.has(x.id)) } : spec; };
 
+/** Properties that readiness asks for: a driven 3D wave takes eps_r or n and a non-magnetic default like the 2D one. */
+const needsOf = (m: PhysicsModule, spec: Spec, physicsId: string): ReadinessNeeds | undefined => {
+  if (m.type !== 'emw') return NEEDS[m.type];
+  const own = (spec.studies ?? []).filter((s) => !(s as StudyLike).physics?.length || (s as StudyLike).physics!.includes(physicsId)).map((s) => solvedStudy(spec, s));
+  return own.length && own.every((s) => s.type === 'frequency') ? { props: [] } : NEEDS.emw;
+};
+
 function wrap(m: PhysicsModule): PhysicsModule {
-  const needs = NEEDS[m.type];
   if (!PHYSICS_STUDIES[m.type]) throw new Error(`physics '${m.type}' does not state which studies it solves (studies.ts)`);
   return {
     type: m.type,
@@ -83,7 +89,7 @@ function wrap(m: PhysicsModule): PhysicsModule {
     readiness(spec, physicsId, study) {
       const r = m.readiness(spec, physicsId, study);
       let extra: string[] = [];
-      try { extra = needs ? specReadiness(m.type === 'elastic' ? withoutCrystals(spec as Spec, physicsId) : spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
+      try { const needs = needsOf(m, spec as Spec, physicsId); extra = needs ? specReadiness(m.type === 'elastic' ? withoutCrystals(spec as Spec, physicsId) : spec as Spec, physicsId, needs) : []; } catch (e) { extra = [(e as Error).message]; }
       try { extra.push(...eigenSolverReasons(spec as Spec, physicsId, m.type)); } catch { /* malformed studies: reported by validation */ }
       try { extra.push(...physicsStudyReasons(spec as Spec, physicsId)); } catch { /* malformed studies: reported by validation */ }
       const reasons = [...r.reasons, ...extra.filter((x) => !r.reasons.includes(x))];
@@ -93,7 +99,7 @@ function wrap(m: PhysicsModule): PhysicsModule {
       const ctx: RunContext = { ...given, study: solvedStudy(given.spec, given.study) };
       const no = studyUse(ctx.spec, given.study, ctx.physicsId).reason;
       if (no) throw new Error(`${m.type} not ready: ${no}`);
-      const rd = this.readiness(ctx.spec, ctx.physicsId);
+      const rd = m.type === 'emw' ? this.readiness(ctx.spec, ctx.physicsId, ctx.study) : this.readiness(ctx.spec, ctx.physicsId);
       if (!rd.ready) throw new Error(`${m.type} not ready: ${rd.reasons.join('; ')}`);
       const c = ctx as RunContext & { timing?: Record<string, number>; notes?: string[] };
       const sol = (await m.run(ctx)) as SolutionExt;
