@@ -16,8 +16,8 @@ export const WAVE2D_REGISTRATIONS: Registration[] = [
     settings: z.strictObject({ R0: quantity('1', { gt: 0, lt: 1 }).optional(), order: z.number().int().min(0).max(4).optional() }) },
   { kind: 'bc', type: 'plane-wave', ...own, for: BOTH, select: ['dom'], description: 'Background plane wave, scattered-field formulation; select = the background domains (one homogeneous medium; PML domains hold it too). direction = propagation angle from +x; amplitude in V/m (TM), A/m (TE) or Pa',
     settings: z.strictObject({ direction: quantity('1'), amplitude: quantity('*') }) },
-  { kind: 'bc', type: 'port', ...own, for: BOTH, select: ['bnd'], description: 'Modal port on a straight exterior boundary: modes of the port cross-section (1D eigenproblem), exact discrete DtN; S-parameters of the first nModes modes; excite = the port whose fundamental mode drives the field output',
-    settings: z.strictObject({ excite: z.boolean().optional(), nModes: z.number().int().min(1).max(32).optional(), power: quantity('W/m', { gt: 0 }).optional() }) },
+  { kind: 'bc', type: 'port', ...own, for: BOTH, select: ['bnd'], description: 'Modal port on a straight exterior boundary: modes of the port cross-section (1D eigenproblem), exact discrete DtN; S-parameters of the first nModes modes; excite = the port whose fundamental mode drives the field output. In a cell with periodic sides (emw-2d) a port is an open end of the cell: a plane wave comes in at `angle` through the excited port, and reflectance and transmittance are given per diffraction order',
+    settings: z.strictObject({ angle: quantity('1').optional().meta({ description: 'Periodic cells, excited port: angle of incidence from the port normal, in the medium at the port; positive = the wave runs towards +x (+y for a vertical period) along the period; absent = 0' }), excite: z.boolean().optional(), nModes: z.number().int().min(1).max(32).optional(), power: quantity('W/m', { gt: 0 }).optional() }) },
   { kind: 'bc', type: 'scattering', ...own, for: BOTH, select: ['bnd'], description: 'First-order absorbing (Sommerfeld) boundary: dn u = -j k u' },
   { kind: 'bc', type: 'pec', ...own, for: ['emw-2d'], select: ['bnd'], description: 'Perfect electric conductor (TM: E_z = 0; TE: dn H_z = 0)' },
   { kind: 'bc', type: 'pmc', ...own, for: ['emw-2d'], select: ['bnd'], description: 'Perfect magnetic conductor (TM: dn E_z = 0; TE: H_z = 0)' },
@@ -33,7 +33,7 @@ export const WAVE2D_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'normal-velocity', ...own, for: ['acoustics'], select: ['bnd'], description: 'Normal velocity into the domain (frequency domain)',
     settings: z.strictObject({ v: quantity('m/s') }) },
   // periodic cells (DevLog-050)
-  { kind: 'bc', type: 'periodic', ...own, for: ['emw-2d'], select: ['bnd'], description: 'Bloch (Floquet) periodicity between two opposite, straight, parallel cell sides (select both): u(x + a) = u(x) exp(-j k.a), a = the translation between the sides. The mesh puts the same nodes on both sides. k comes from the band path (bands study), from the plane wave (frequency study), or from the setting k',
+  { kind: 'bc', type: 'periodic', ...own, for: ['emw-2d'], select: ['bnd'], description: 'Bloch (Floquet) periodicity between two opposite, straight, parallel cell sides (select both): u(x + a) = u(x) exp(-j k.a), a = the translation between the sides. The mesh puts the same nodes on both sides. k comes from the band path (bands study), from the plane wave or the excited port (frequency study), or from the setting k',
     settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Bloch wave-vector component along this pair, k.a / (2 pi) (0 = periodic, 0.5 = antiperiodic); used by eigen studies and by frequency studies without a plane wave' }) }) },
   { kind: 'study', type: 'bands', ...own, description: 'Band structure: eigenfrequencies of a periodic cell along a path of Bloch wave vectors (lossless media; periodic, pec, pmc conditions)',
     settings: z.strictObject({
@@ -47,7 +47,9 @@ export const WAVE2D_REGISTRATIONS: Registration[] = [
 // frequencies suffixes every scalar with the step index, '<name>_<s>' (DevLog-047 R3, DevLog-061)
 const S_HIGHER = ['S<i><j>_<p><q>_re', 'S<i><j>_<p><q>_im', 'S<i><j>_<p><q>_abs', 'S<i><j>_<p><q>_dB', 'S<i><j>_<p><q>_phase'];
 const stepped = (names: string[]) => names.map((n) => `${n}_<s>`);
-const FREQ_EMW = ['S<i><j>_re', 'S<i><j>_im', 'S<i><j>_abs', 'S<i><j>_dB', 'S<i><j>_phase', 'beta_<i>_<k>', 'neff_<i>_<k>', 'P_in', 'P_src_<i>', 'sigma2d_back', 'sigma2d_fwd', 'sigma2d_total', 'freq'];
+const FREQ_EMW = ['S<i><j>_re', 'S<i><j>_im', 'S<i><j>_abs', 'S<i><j>_dB', 'S<i><j>_phase', 'beta_<i>_<k>', 'neff_<i>_<k>', 'P_in', 'P_src_<i>', 'sigma2d_back', 'sigma2d_fwd', 'sigma2d_total', 'freq',
+  // periodic cell with ports: totals, per diffraction order m (0, p1, m1, ...), order-0 amplitudes, wavenumber along the period
+  'R', 'T', 'A', 'R_<m>', 'T_<m>', 'r_re', 'r_im', 't_re', 't_im', 'kx'];
 const FREQ_AC = ['S<i><j>_re', 'S<i><j>_im', 'S<i><j>_abs', 'S<i><j>_dB', 'S<i><j>_phase', 'beta_<i>_<k>', 'P_in', 'P_src_<i>', 'sigma2d_back', 'sigma2d_fwd', 'sigma2d_total', 'freq'];
 
 export const RESULT_NAMES_WAVE2D: Record<string, { fields: string[]; scalars: string[] }> = {

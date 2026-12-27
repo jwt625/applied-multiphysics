@@ -18,6 +18,7 @@ import { stretch, type PmlModel } from './pml.ts';
 import { symGenEig, cplxGenEig } from './dense.ts';
 import { BlochReduction, type PeriodicMap, type V2 } from './bloch.ts';
 import { EnvelopeLU } from './lu.ts';
+import type { PortBlock } from './orders.ts';
 
 export interface Csr { n: number; rowptr: Int32Array; colidx: Int32Array; nnz: number }
 export type Cx = [number, number];
@@ -53,6 +54,8 @@ export interface FreqInput {
   powerC: number;
   /** periodic cells (DevLog-050): Bloch wave vector k = kRe + j kIm (1/m); u(x + a) = u(x) exp(-j k.a) */
   bloch?: { kRe: V2; kIm: V2 };
+  /** periodic cells with plane-wave ports (orders.ts): dense blocks of the port lines and the load of the incident wave */
+  portBlocks?: PortBlock[];
 }
 
 export interface PortMode { beta: Cx; phiRe: Float64Array; phiIm: Float64Array; propagating: boolean }
@@ -75,6 +78,8 @@ export interface FreqResult {
   /** ports with sources (Neumann sources, non-zero Dirichlet values): power per unit depth (W/m) that the sources
    *  alone send out through each port, summed over its propagating modes (S-parameters are computed with sources off) */
   srcPower?: number[];
+  /** with portBlocks: Im(u^H A u) of the system without the port blocks, i.e. what the media and walls absorb */
+  lossForm?: number;
   relResidual: number;
   nPerturbed: number;
   notes: string[];
@@ -156,7 +161,6 @@ export class Wave2DSolver {
     this.factorKind = o.factor ?? null;
     this.periodic = o.periodic ?? null;
     this.envelopeMaxBytes = o.envelopeMaxBytes;
-    if (this.periodic && ports.length) throw new Error('wave2d: ports in a periodic (Floquet) cell are not supported; use a plane wave with PML layers');
     const ord = mesh.cells.type === 'tri6' ? 2 : 1;
     this.tab = shapeTable(mesh.cells.type, defaultRule(mesh.cells.type, 2 * ord));
     this.ftab = shapeTable(mesh.facets.type, defaultRule(mesh.facets.type, 2 * ord + 3));
@@ -371,6 +375,17 @@ export class Wave2DSolver {
         Are[sl]! += DR[i * np + j]!; Aim[sl]! += DI[i * np + j]!;
       }
     }
+    // periodic cell: diffraction orders on the port lines; the part without them (symmetric) gives the absorbed power
+    const lossIm = fi.portBlocks ? Float64Array.from(Aim) : null;
+    for (const b of fi.portBlocks ?? []) {
+      const np = b.nodes.length;
+      for (let i = 0; i < np; i++) {
+        const ni = b.nodes[i]!;
+        if (dirVal.has(ni)) throw new Error(`port: node ${ni} is also on a wall with a fixed value; a port of a periodic cell must not touch a wall`);
+        bRe[ni]! += b.bRe[i]!; bIm[ni]! += b.bIm[i]!;
+        for (let j = 0; j < np; j++) { const sl = slotOf(pat, ni, b.nodes[j]!); Are[sl]! += b.re[i * np + j]!; Aim[sl]! += b.im[i * np + j]!; }
+      }
+    }
     const tPorts = performance.now() - tP;
     // Dirichlet rows: identity; inactive nodes too. Lifting list for every RHS.
     const t1 = performance.now();
@@ -445,6 +460,13 @@ export class Wave2DSolver {
         }
         res.uRe = ur; res.uIm = ui2;
       } else { res.uRe = r.re; res.uIm = r.im; }
+      if (lossIm) {
+        // the matrix without the ports is symmetric, so Im(u^H A u) = u^H Im(A) u
+        const u = res.uRe, v = res.uIm;
+        let q = 0;
+        for (let i = 0; i < nn; i++) for (let p = pat.rowptr[i]!; p < pat.rowptr[i + 1]!; p++) { const c = lossIm[p]!; if (c !== 0) { const j = pat.colidx[p]!; q += c * (u[i]! * u[j]! + v[i]! * v[j]!); } }
+        res.lossForm = q;
+      }
     } else {
       if (pw) throw new Error('wave2d: a plane wave and ports in one run are not supported');
       // one RHS per reported propagating (port, mode), all sources off (S-parameters); the sources (Neumann data,

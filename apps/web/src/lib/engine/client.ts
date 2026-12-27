@@ -99,7 +99,7 @@ export class EngineClient {
 	 * sequence as a serial loop over `run`, identical solutions). A running single run or sweep is cancelled first;
 	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial).
 	 */
-	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number): Promise<Ended[]> {
+	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number, room: ((ahead: number) => boolean) | null = null): Promise<Ended[]> {
 		this.cancel();
 		this.clearPoolIdle();
 		// the pool size follows the device rule (or the workers toggle), not the job count: WorkerPool.run starts at most
@@ -110,6 +110,7 @@ export class EngineClient {
 			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, freshPerPoint());
 		}
 		const pool = this.pool;
+		pool.room = room;
 		return pool.run(jobs, onPoint, false).then((out) => {
 			// idle workers are released POOL_IDLE_MS after the sweep (unless another sweep started meanwhile)
 			if (this.pool === pool && !pool.busy) {
@@ -121,6 +122,11 @@ export class EngineClient {
 			}
 			return out;
 		});
+	}
+
+	/** The caller of runSweep has room for more points (see WorkerPool.room). */
+	wakeSweep(): void {
+		this.pool?.wake();
 	}
 
 	private clearPoolIdle(): void {

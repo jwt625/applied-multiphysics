@@ -1,0 +1,96 @@
+# One period of a glass surface with triangular ridges (a tapered surface texture) under an oblique plane wave: periodic
+# sides, a plane-wave port on the air side and one in the glass. The model is two-dimensional: the ridges are infinitely
+# long wedges, not cones.
+schema: amp-spec/0
+id: anti-reflection-glass-wedges
+title: Glass wedges against reflection over angle and frequency
+description: Reflectance of a glass surface textured with 400 nm high wedges at a period of 200 nm, for angles from 0 to 60 deg and frequencies from 400 to 800 THz.
+params:
+  f0: {value: 600, unit: THz, description: frequency}
+  theta: {value: 24, unit: deg, description: angle of incidence in air from the surface normal}
+  a: {value: 200, unit: nm, description: period of the wedges}
+  H: {value: 400, unit: nm, description: height of the wedges}
+  l_air: {value: 1, unit: um, description: height of the air region above the glass surface}
+  l_glass: {value: 0.5, unit: um, description: depth of the glass region}
+  hm: {value: 25, unit: nm, description: mesh size}
+geometry:
+  dim: 2
+  features:
+    - {id: above, type: rect, settings: {size: ["a", "l_air"], center: ["0 um", "l_air/2"]}}
+    - {id: wedge, type: polygon, settings: {points: [["-a/2", "0 um"], ["a/2", "0 um"], ["0 um", "H"]]}}
+    - {id: air, type: difference, settings: {base: above, tools: [wedge], keepTools: true}}
+    - {id: glass, type: rect, settings: {size: ["a", "l_glass"], center: ["0 um", "-l_glass/2"]}}
+materials:
+  - {id: vac, override: {n: 1}, select: ["dom:air"]}
+  - {id: glass_mat, ref: materials/fused-silica, select: ["dom:wedge", "dom:glass"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:air", "dom:wedge", "dom:glass"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: from_air, type: port, select: ["bnd:above.top"], settings: {excite: true, angle: "theta"}}
+      - {id: into_glass, type: port, select: ["bnd:glass.bottom"]}
+      - {id: sides, type: periodic, select: ["bnd:above.left", "bnd:glass.left", "bnd:above.right", "bnd:glass.right"]}
+mesh:
+  size: {hmax: "hm"}
+studies:
+  - {id: s, type: frequency, physics: [w], settings: {values: ["f0"]}}
+  - id: sweep
+    type: parametric
+    physics: [w]
+    settings:
+      study: s
+      sweep:
+        - {param: theta, range: {start: 0 deg, stop: 60 deg, n: 21}}
+        - {param: f0, range: {start: 400 THz, stop: 800 THz, n: 5}}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: R, type: global, expr: w.R, unit: "1", label: reflectance}
+        - {id: T, type: global, expr: w.T, unit: "1", label: "transmittance, all diffraction orders"}
+        - {id: T_m1, type: global, expr: w.T_m1, unit: "1", label: "transmittance into diffraction order -1"}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: reflectance, type: global, expr: w.R, unit: "1", label: reflectance}
+        - {id: into_order_m1, type: global, expr: w.T_m1, unit: "1", label: "transmittance into diffraction order -1"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: reflectance_map
+      label: Reflectance over angle and frequency
+      type: plot1d
+      items:
+        - {id: R_map, type: tablegraph, table: tbl_sweep, columns: [reflectance], as: map}
+    - id: reflectance_curves
+      label: Reflectance against angle
+      type: plot1d
+      items:
+        - {id: R_curves, type: tablegraph, table: tbl_sweep, columns: [reflectance]}
+    - id: Ez_field
+      label: Field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.theta: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.a: {basis: user, date: 2026-12-27, note: "period of the design"}
+    params.H: {basis: user, date: 2026-12-27, note: "height of the design"}
+    params.l_air: {basis: user, date: 2026-12-27, note: "modelling choice; the ports are exact at any distance"}
+    params.l_glass: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.hm: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    materials.vac.override.n: {basis: derived, source: "air taken as vacuum, n = 1", date: 2026-12-27}
+assumptions:
+  - {text: "Electric field out of the plane (parallel to the surface); glass is fused silica with the index at each frequency, no loss", paths: [materials]}
+  - {text: "The texture does not vary out of the plane: wedges stand for cones", paths: [geometry]}
+missing: []

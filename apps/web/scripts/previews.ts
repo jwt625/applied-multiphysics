@@ -214,8 +214,10 @@ function resultPlan(p: Page, measured: boolean): Promise<Plan> {
 		const ph = f0?.physics ?? String((d.physics ?? [])[0]?.id ?? '');
 		const expr = shown ? String(surf(shown)!.expr) : f0 && ph ? `${ph}.${f0.name}` : null;
 		const unit = shown && surf(shown)!.unit ? String(surf(shown)!.unit) : null;
+		// a map over two swept parameters as the first plot is what the model is about
+		const map = plots[0]?.type === 'plot1d' && ((plots[0].items as O[] | undefined) ?? []).some((i) => i.type === 'tablegraph' && i.as === 'map' && i.enabled !== false);
 		return {
-			last, pick: pick ? String(pick.id) : three && p2[0] ? String(p2[0].id) : null, why: (pick ? 'last' : three && p2[0] ? 'first3d' : null) as 'last' | 'first3d' | null, thin: a.measured ? plots[0]?.type === 'plot1d' : aspect > a.thin, aspect,
+			last, pick: pick ? String(pick.id) : three && p2[0] ? String(p2[0].id) : null, why: (pick ? 'last' : three && p2[0] ? 'first3d' : null) as 'last' | 'first3d' | null, thin: a.measured ? plots[0]?.type === 'plot1d' : map || aspect > a.thin, aspect,
 			plot1d: String(plots.find((g) => g.type === 'plot1d' && g.enabled !== false)?.id ?? '') || null,
 			cutline: String((d.results?.datasets ?? []).find((x) => x.type === 'cutline')?.id ?? '') || null,
 			expr, unit, lo, hi, axisym: !!m?.axisym,
@@ -266,7 +268,7 @@ async function linePlot(p: Page, plan: Plan): Promise<{ png: Buffer; view: strin
 	// larger type at the card size: the 1D view is shot at the output size
 	await p.setViewportSize({ width: W, height: H });
 	try {
-		await p.waitForFunction(() => !!document.querySelector('.g1 .p1 canvas') || /^(?!evaluating)./.test(document.querySelector('.g1 .p1 .msg')?.textContent?.trim() ?? ''), null, { timeout: 30000 });
+		await p.waitForFunction(() => !!document.querySelector('.g1 .p1 canvas, .g1 .p1 .sm') || /^(?!evaluating)./.test(document.querySelector('.g1 .p1 .msg')?.textContent?.trim() ?? ''), null, { timeout: 30000 });
 	} catch { return { error: '1D plot did not render' }; }
 	await settle(p);
 	const msg = await p.evaluate(() => document.querySelector('.g1 .p1 .msg')?.textContent?.trim() ?? '');

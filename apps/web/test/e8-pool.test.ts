@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshPerPoint, WorkerPool, poolSize, type WorkerLike } from '../src/lib/engine/pool.ts';
+import { evalRoom, SweepEvalQueue } from '../src/lib/workbench/sweep-evals.ts';
 
 type Msg = { type: string; id: string; specText?: string };
 
@@ -117,4 +118,28 @@ test('pool: a fresh worker per point on devices of 2 GB or less gives the same o
 		pool.dispose();
 		assert.ok(mk.every((w) => w.terminated));
 	}
+});
+
+test('pool with room: a sweep that solves faster than its points are evaluated waits, and no point is skipped', async () => {
+	const CAP = 8, done = new Set<number>(), skipped: number[] = [];
+	let most = 0;
+	const pool = new WorkerPool(() => new MockWorker(), 4);
+	const q = new SweepEvalQueue<{ tok: number; i: number }>(
+		async (j) => { await new Promise((r) => setTimeout(r, 6)); done.add(j.i); }, (j) => done.has(j.i), CAP,
+		{ skip: (j) => skipped.push(j.i), taken: () => pool.wake() });
+	const room = evalRoom(q, CAP, { watched: true });
+	const jobs = Array.from({ length: 40 }, () => ({ specText: '0', options: {} }));
+	const onPoint = (i: number) => { q.push({ tok: 1, i }); most = Math.max(most, q.size); };
+	pool.room = room;
+	const out = await pool.run(jobs, onPoint, false);
+	while (done.size < 40 && !skipped.length) await new Promise((r) => setTimeout(r, 5));
+	assert.equal(out.length, 40);
+	assert.deepEqual(skipped, []);
+	assert.ok(most <= CAP);
+	// the same sweep without it leaves points out (the fault seen with a two-parameter sweep of 105 points)
+	done.clear();
+	pool.room = null;
+	await pool.run(jobs, onPoint, false);
+	assert.ok(skipped.length > 0);
+	pool.dispose();
 });

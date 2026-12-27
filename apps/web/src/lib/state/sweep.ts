@@ -8,6 +8,7 @@
 //     param's own unit; one series per combination of the other axes; unsolved points are gaps (NaN).
 import { NODE_ID, PARAM_NAME, classifyString } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
+import { FRESH } from '@amp/spec/fresh';
 import { allIds, freshId, type EditResult } from './edit-ops.ts';
 
 type O = Record<string, unknown>;
@@ -231,4 +232,30 @@ export function sweepSeries(sw: SweepLike, scalar: string): { series: SweepSerie
 	}
 	const series = [...groups.values()].map((g) => ({ name: g.name, x: g.pts.map((q) => q[0]), y: g.pts.map((q) => q[1]) }));
 	return { series, xLabel: `${ax0.param}${ax0.unit && ax0.unit !== '1' ? ` (${ax0.unit})` : ''}`, yUnit, solved };
+}
+
+/** One quantity over the two swept parameters: cell (i, j) = value at x[i], y[j]; NaN where there is no value. */
+export interface SweepMap { x: number[]; y: number[]; v: number[]; xName: string; yName: string; xUnit: string; yUnit: string; unit: string; solved: number }
+
+/** `scalar` over both axes of a two-parameter sweep (values ascending, in the params' units), or why there is no map. */
+export function sweepMap(sw: SweepLike, scalar: string): SweepMap | string {
+	if (sw.axes.length !== 2) return `a map needs a sweep over two parameters; ${sw.studyId} sweeps ${sw.axes.length}`;
+	const [ax, ay] = sw.axes as [SweepLike['axes'][number], SweepLike['axes'][number]];
+	const sorted = (v: readonly number[]) => [...new Set(v)].sort((a, b) => a - b);
+	const x = sorted(ax.values), y = sorted(ay.values), v = new Array<number>(x.length * y.length).fill(NaN);
+	if (x.length < 2 || y.length < 2) return `a map needs at least two values of each parameter (${ax.param}: ${x.length}, ${ay.param}: ${y.length})`;
+	let unit = '', solved = 0;
+	for (const p of sw.points) {
+		const i = x.indexOf(p.values[ax.param]!), j = y.indexOf(p.values[ay.param]!), s = p.status === 'solved' ? p.scalars?.[scalar] : undefined;
+		if (i < 0 || j < 0 || !s || !Number.isFinite(s.value)) continue;
+		v[j * x.length + i] = s.value; unit ||= s.unit; solved++;
+	}
+	const u = (t: string) => (t === '1' ? '' : t);
+	return { ...FRESH, x, y, v, xName: ax.param, yName: ay.param, xUnit: u(ax.unit), yUnit: u(ay.unit), unit: u(unit), solved };
+}
+
+/** Cell borders of ascending sample positions: half way between neighbours, the outer cells as wide as their inner half. */
+export function cellEdges(x: readonly number[]): number[] {
+	const n = x.length, mid = x.slice(1).map((b, i) => (x[i]! + b) / 2);
+	return [2 * x[0]! - mid[0]!, ...mid, 2 * x[n - 1]! - mid[n - 2]!];
 }

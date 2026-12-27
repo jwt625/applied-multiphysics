@@ -154,7 +154,7 @@ export function buildResultsSchema(l: ResultLeaves) {
       linegraph: node('Plot1d_linegraph', 'linegraph', { ...pBase, x: z.union([z.literal('arc'), expr()]).meta({ description: "abscissa: 'arc' (arc length along the line, m) or an expression" }), expr: expr(), unit: unitOpt, xunit: unitOpt }, 'Expression along a line dataset'),
       pointgraph: node('Plot1d_pointgraph', 'pointgraph', { ...pBase, expr: expr(), unit: unitOpt }, 'Expression at cut points versus steps'),
       global: node('Plot1d_global', 'global', { ...pBase, expr: expr(), unit: unitOpt }, 'Global value versus steps'),
-      tablegraph: node('Plot1d_tablegraph', 'tablegraph', { table: ref('table'), columns: z.array(ref('item')).min(1).optional().meta({ description: 'evaluation items of the table to draw (absent = all)' }) }, 'Columns of a table versus its rows'),
+      tablegraph: node('Plot1d_tablegraph', 'tablegraph', { table: ref('table'), columns: z.array(ref('item')).min(1).optional().meta({ description: 'evaluation items of the table to draw (absent = all)' }), as: z.enum(['lines', 'map']).optional().meta({ description: 'lines (default), or map: one column over the two parameters of a parametric study as coloured cells' }) }, 'Columns of a table versus its rows'),
     },
     plot2d: {
       surface: node('Plot2d_surface', 'surface', surfaceLike, 'Colour map of an expression'),

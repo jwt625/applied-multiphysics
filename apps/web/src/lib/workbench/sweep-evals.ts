@@ -122,6 +122,11 @@ export function evalGaps(sw: EvalSweepLike | null, key: string, group?: string):
  *  (evaluated when the point is shown), or none (evaluated, or never queued). */
 export type EvalState = 'queued' | 'running' | 'skipped' | null;
 
+/** When a further sweep point may start (`ahead` points are solved or in work and not queued yet): while the queue has
+ *  room, so that none is dropped. Without a watch on the evaluation worker (`post.watched`) nothing waits for it: a
+ *  dead one would stop the sweep, and points dropped by the cap are shown as gaps. */
+export const evalRoom = (queue: { readonly size: number }, cap: number, post: { readonly watched: boolean }) => (ahead: number): boolean => !post.watched || ahead + queue.size < cap;
+
 /** A queued evaluation: sweep token, point index and what the evaluator needs (the point's solution and mesh). */
 export interface EvalJob { tok: number; i: number }
 
@@ -140,8 +145,8 @@ export class SweepEvalQueue<J extends EvalJob> {
 	private readonly evaluate: (job: J) => Promise<void>;
 	private readonly done: (job: J) => boolean;
 	private readonly cap: number;
-	private readonly on: { skip?: (job: J) => void; error?: (job: J, e: unknown) => void };
-	constructor(evaluate: (job: J) => Promise<void>, done: (job: J) => boolean, cap: number, on: { skip?: (job: J) => void; error?: (job: J, e: unknown) => void } = {}) {
+	private readonly on: { skip?: (job: J) => void; error?: (job: J, e: unknown) => void; taken?: () => void };
+	constructor(evaluate: (job: J) => Promise<void>, done: (job: J) => boolean, cap: number, on: { skip?: (job: J) => void; error?: (job: J, e: unknown) => void; /** a waiting job left the queue */ taken?: () => void } = {}) {
 		this.evaluate = evaluate;
 		this.done = done;
 		this.cap = cap;
@@ -161,6 +166,9 @@ export class SweepEvalQueue<J extends EvalJob> {
 		if (!this.busy) void this.drain();
 		return true;
 	}
+
+	/** jobs that wait (without the one in flight) */
+	get size(): number { return this.waiting.length; }
 
 	has(tok: number, i: number): boolean {
 		return (this.cur !== null && this.cur.tok === tok && this.cur.i === i) || this.waiting.some((q) => q.tok === tok && q.i === i);
@@ -183,6 +191,7 @@ export class SweepEvalQueue<J extends EvalJob> {
 		this.busy = true;
 		try {
 			for (let q = this.waiting.shift(); q; q = this.waiting.shift()) {
+				this.on.taken?.();
 				if (this.done(q)) continue;
 				this.cur = q;
 				try { await this.evaluate(q); }

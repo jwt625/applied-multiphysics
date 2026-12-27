@@ -215,7 +215,7 @@ export class ResultsClient {
 			while (this.held.size > ResultsClient.MAX_RUNS) {
 				const k = this.held.keys().next().value!;
 				this.held.delete(k);
-				void this.call({ type: 'results:drop', key: k });
+				this.call({ type: 'results:drop', key: k }).catch(() => {}); // a worker that ended holds nothing
 			}
 		} else { this.held.delete(run.key); this.held.set(run.key, run.solution); }
 		return { key: run.key, studies: run.studies, label: run.label };

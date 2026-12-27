@@ -29,6 +29,15 @@
 		const apart = (a: number, b: number) => (Math.abs(pos(a) - pos(b)) / 100) * barWidth >= half(a) + half(b) + 4;
 		return ticks.filter((t, i) => i === 0 || i === ticks.length - 1 || (apart(t, min) && apart(t, max)));
 	});
+	// the same on a low vertical bar: inner labels keep one line height from the ends and from each other
+	let barHeight = $state(0);
+	const ticksV = $derived.by(() => {
+		if (!barHeight) return ticks;
+		const apart = (a: number, b: number) => (Math.abs(pos(a) - pos(b)) / 100) * barHeight >= 12;
+		const kept: number[] = [];
+		for (const t of ticks.slice(1, -1)) if (apart(t, min) && apart(t, max) && (!kept.length || apart(t, kept.at(-1)!))) kept.push(t);
+		return [min, ...kept, max];
+	});
 	const u = $derived(unitLabel(unit));
 	const tip = $derived(`${label}${u ? ` [${u}]` : ' (dimensionless)'}\nrange ${fmt(min, sig)} to ${fmt(max, sig)}${u ? ` ${u}` : ''}${scale === 'log' ? ', log scale' : ''}\nrule: ${rule === 'robust' ? 'area-weighted 1st-99th percentile (values outside saturate)' : rule === 'manual' ? 'manual min and max of the plot item (values outside saturate)' : 'full min to max'}${scoped ? ', over the view box' : ''}${levels.length ? `\ncontour lines at the ${levels.length} marks in the bar (step ${fmt(levels.length > 1 ? levels[1]! - levels[0]! : 0)}${u ? ` ${u}` : ''})` : ''}${note ? `\n${note}` : ''}`);
 </script>
@@ -36,9 +45,9 @@
 <div class="cb" data-tip={tip}>
 	<!-- 'norm.' only for normalized fields (eigenmodes); a dimensionless quantity shows 1 (DevLog-027) -->
 	<div class="lab mono">{u || (/^normalized/.test(note) ? 'norm.' : unit === '1' ? '1' : '')}{rule === 'robust' ? ' p1-99' : ''}</div>
-	<div class="bar v" style="background: {cssGradient(colormap, reverse)}">
+	<div class="bar v" bind:clientHeight={barHeight} style="background: {cssGradient(colormap, reverse)}">
 		{#each marks as m}<div class="lvl" style="bottom: {m}%"></div>{/each}
-		{#each ticks as t}<div class="tick" style="bottom: {pos(t)}%"><span class="mono">{fmt(t, sig)}</span></div>{/each}
+		{#each ticksV as t}<div class="tick" style="bottom: {pos(t)}%"><span class="mono">{fmt(t, sig)}</span></div>{/each}
 	</div>
 	<div class="bar h" bind:clientWidth={barWidth} style="background: {cssGradient(colormap, reverse, 'to right')}">
 		{#each marks as m}<div class="lvlh" style="left: {m}%"></div>{/each}
