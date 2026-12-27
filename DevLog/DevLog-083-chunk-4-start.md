@@ -321,6 +321,19 @@ What it does to our results, for information and not as an argument:
 - The plate resonator falls by 0.9 % and needs new mode numbers and search frequency (`ln-fbar-2d`).
 - The frozen modulator papers write their coefficients into their own files and do not move. The visible-light and nitride-loaded models (renaud2023, nelan2022) used 30.8 to 32.2 pm/V; that suits the visible model. The nitride-loaded one is at 1550 nm, where it is 10 to 13 % high.
 
+### 7.2 Loss tangent rules after the release audit (2026-12-26)
+
+Plan, before code. Condition: no prepared value of a tracked model changes (all studies of all tracked models, old against new, exact).
+1. emw eigen study without a search frequency and with `permittivity: low-frequency`: the library loss tangent stays, as the library permittivity does. Test: ptfe, Q = 1 / tan_delta.
+2. emw-axisym reads no library loss tangent at any frequency (it is not in its property list); the contract said it did. Contract corrected, solver unchanged.
+3. emw-axisym always needs a search frequency. Its stop text offers that only.
+4. A library loss tangent that cannot be read as one number (sapphire, by direction) gives a warning in emw as in emw-2d.
+5. A loss tangent set that the model names (`alternative`) counts as stated by the model: it is kept from 3 THz on, with a warning outside its stated range.
+
+Result (2026-12-26): all five done, tests in `packages/physics/test/silicon-index.test.ts` and `engine-feedback.test.ts`. 426 tracked model files, 787 pairs of study and physics prepared with the old and the new engine: materials, stops and notes identical, so no shipped number can move. Consequence of point 1: when one material of such a run has a library loss and another has none, the solver stops and asks for a loss on every domain, as it already does below 3 THz.
+
+Lithium niobate, table row r33 = 28.6 pm/V at 1550 nm (quoted by Li 2022, Table 2): the note said that the value contains the length change of the crystal. Li 2022 prints only the number and its reference (Yonekura 2008). The title of that paper says "effective" coefficients, which may have led to the note; the later report of the same laboratory (Takizawa 2010, p.3) says that its values exclude the length change. The row now states the conflict; the old guess is corrected in the draft and in AUDIT-linbo3 too. The value is unchanged; Yonekura 2008 itself was not read.
+
 ## 8. TODO
 
 - [x] Snapshot and regression command built and tested

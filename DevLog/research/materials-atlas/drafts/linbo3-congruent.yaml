@@ -229,7 +229,7 @@ properties:
         source: takizawa2010
         locator: "Figs. 3 to 6 p.3, read from the vector markers at 1550 nm. Curves r_eo--090 to 093"
         accessed: 2026-12-26
-        uncertainty: {abs: 0.1, unit: pm/V, note: "figure reading (estimate). r13 and r33 probably contain the length change of the crystal; without it about 0.3 lower (our inference)"}
+        uncertainty: {abs: 0.1, unit: pm/V, note: "figure reading (estimate). The source states that the values exclude the length change of the crystal by the inverse piezoelectric effect (p.3). At 633 nm the figures read about 0.4 above Table 2-1 (p.2) for r13 and r33; the source gives no reason"}
         conditions: {lambda: "1550 nm", text: "unclamped (constant stress), congruent"}
         valid: {lambda: {unit: nm, range: [1480, 1580]}, T: {na: "not given"}}
       - id: film_1550nm

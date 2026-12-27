@@ -242,6 +242,36 @@ test('3D eigen study without a search frequency: a library material stops the ru
   assert.equal(left(p, 'because the study states no frequency'), 1);
 });
 
+test('3D eigen study without a search frequency: permittivity: low-frequency keeps the library loss', async () => {
+  const s = box(3, { ...silica(), override: { mu_r: q(1, '1') } }) as any; s.physics[0].settings = { permittivity: 'low-frequency' };
+  const p = await prepareRun(s, { library: lib });
+  assert.equal(p.materials.m!.tan_delta, LOSS);
+  assert.equal(p.materials.m!.eps_r, lib.getProperty('fused-silica', 'eps_r', {}).value);
+  assert.equal(left(p, ''), 0);
+  const r = (await runStudy(p) as any).scalars;
+  assert.ok(Object.entries(r).some(([k, v]) => k.startsWith('Q') && Math.abs((v as any).value * LOSS - 1) < 1e-9), JSON.stringify(r));
+  // the note of a loss left out names the ways back
+  const none = await prepareRun(box(3, { ...silica(), override: { eps_r: q(2.09, '1') } }), { library: lib });
+  assert.ok(none.notes.some((n) => n.includes('is not used because the study states no frequency') && n.includes('settings.shift') && n.includes('permittivity: low-frequency')), none.notes.join('\n'));
+});
+
+test('a loss tangent set that the model names counts as stated by the model', async () => {
+  const set = 'naftaly_144ghz', value = lib.getProperty('fused-silica', 'tan_delta', { alternative: set }).value;
+  assert.notEqual(value, LOSS);
+  for (const alternative of [set, { tan_delta: set }]) for (const f of [THz(193.4), undefined]) {
+    const p = await prepareRun(box(3, { ...silica(), alternative, override: { mu_r: q(1, '1'), eps_r: q(2.09, '1') } }, f), { library: lib });
+    assert.equal(p.materials.m!.tan_delta, value);
+    assert.equal(p.notes.filter((n) => n.startsWith('warning:') && n.includes('loss tangent is stated for 144 GHz')).length, f ? 1 : 0, p.notes.join('\n'));
+    assert.ok(!p.notes.some((n) => n.includes('is not used')));
+  }
+});
+
+test('direction-dependent library loss: a warning in 3D as in 2D', async () => {
+  const s = (dim: 2 | 3, o: Record<string, unknown> = {}) => prepareRun(box(dim, { id: 'm', ref: 'materials/sapphire', override: { eps_r: q(10, '1'), mu_r: q(1, '1'), ...o } }, q(150, 'GHz')), { library: lib });
+  const warned = (p: { notes: string[] }) => p.notes.some((n) => n.startsWith("warning: material 'm'") && n.includes('could not be read as one number'));
+  for (const dim of [2, 3] as const) { assert.ok(warned(await s(dim)), String(dim)); assert.ok(!warned(await s(dim, { tan_delta: q(1e-4, '1') }))); }
+});
+
 test('extinction coefficient outside the library range next to a stated n: a warning, not a silent zero', async () => {
   const s = strip({ type: 'emw-2d', um: 5 }) as any;
   s.materials[0] = { id: 'si', ref: 'materials/gold', override: { n: q(3, '1') }, select: ['dom:core'] };

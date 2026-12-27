@@ -77,6 +77,9 @@ test('optical eigenmodes: n^2 is the default from 3 THz on; permittivity: low-fr
   const auto = await prep(sp());
   assert.equal(auto.materials.g!.eps_r, 2.25);
   assert.ok(auto.notes.some((x) => /permittivity 2\.25 = n\^2 .*default from 3 THz on; permittivity: low-frequency/.test(x)), auto.notes.join('\n'));
+  // without a search frequency the axisymmetric solver has one way out, and the text names no other
+  const no = sp(); delete no.studies[0].settings.shift;
+  await assert.rejects(prep(no), (e: Error) => /no search frequency.*settings\.shift.*always needs one/s.test(e.message) && !/override eps_r|low-frequency in/.test(e.message));
   const base = await prep(sp({ permittivity: 'low-frequency' }));
   assert.equal(base.materials.g!.eps_r, 4);
   assert.ok(base.notes.some((x) => /low-frequency value; its refractive index at 1\.4989\d* um gives 2\.25/.test(x)), base.notes.join('\n'));

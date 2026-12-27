@@ -697,7 +697,7 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
       if (choice === 'optical') throw new Error(`${ph.id}: permittivity 'optical' needs a search frequency (eigen study shift)`);
       // as in the 2D solver: nothing says whether the modes are optical, so a library material needs a stated choice
       const m = choice === undefined ? (spec.materials ?? []).find((x) => (x as { ref?: string }).ref && !('eps_r' in ((x as { override?: Record<string, unknown> }).override ?? {})) && opticalUser(x, { ...mc, nodes: [ph] }, [ph.type])) : undefined;
-      if (m) throw new Error(`${ph.id}: no search frequency for the library material '${m.id}' (${(m as { ref?: string }).ref}): its permittivity holds at low frequency and its refractive index at a stated wavelength. Give the study a search frequency (settings.shift), override eps_r of the material, or set permittivity: low-frequency in the settings of physics '${ph.id}'`);
+      if (m) throw new Error(`${ph.id}: no search frequency for the library material '${m.id}' (${(m as { ref?: string }).ref}): its permittivity holds at low frequency and its refractive index at a stated wavelength. Give the study a search frequency (settings.shift)${ph.type === 'emw' ? `, override eps_r of the material, or set permittivity: low-frequency in the settings of physics '${ph.id}'` : '; this solver always needs one'}`);
       continue;
     }
     const optical = choice === 'optical' || (choice === undefined && f >= OPTICAL_HZ), auto = choice === undefined;
@@ -749,8 +749,10 @@ function opticalPermittivity(spec: Spec, study: StudyNode, nodes: Array<{ id: st
 
 /**
  * Loss tangent of the wave solvers (emw, emw-axisym, emw-2d). A library tan_delta is stated at radio or microwave
- * frequencies, so from OPTICAL_HZ on, and where the study states no frequency, only a tan_delta written in the model is
- * used; the library one is taken out of the table, with a note. Below OPTICAL_HZ it stays, with a warning where the run
+ * frequencies, so from OPTICAL_HZ on, and where the study states no frequency, only a tan_delta stated by the model is
+ * used (written in it, or a set of the library that it names); the library default is taken out of the table, with a
+ * note. An emw run without a frequency that asks for `permittivity: low-frequency` keeps it, like the library
+ * permittivity. Below OPTICAL_HZ it stays, with a warning where the run
  * frequency is outside the range for which the library permittivity or loss tangent is stated. A mode study without
  * settings.loss leaves out the library absorption: a warning where it is strong (a metal solved as a dielectric).
  */
@@ -763,16 +765,19 @@ function lossTangents(spec: Spec, study: StudyNode, nodes: Array<{ id: string; t
     const several = lambdaAt === undefined && ph.type === 'emw-2d' && mc.multiFreq !== undefined;   // each frequency has its own table
     const f = lambdaAt !== undefined ? C0 / lambdaAt : ph.type === 'emw' || ph.type === 'emw-axisym' ? searchFrequency(spec, study, ph.id) : several ? mc.lowestFreq! : mc.lambda !== undefined ? C0 / mc.lambda : NaN;
     if (several && f < OPTICAL_HZ) continue;
-    const low = f < OPTICAL_HZ, choice = (ph.settings as { permittivity?: string } | undefined)?.permittivity;
+    const choice = (ph.settings as { permittivity?: string } | undefined)?.permittivity;
+    const low = f < OPTICAL_HZ || (!(f > 0) && choice === 'low-frequency');
     for (const m of spec.materials ?? []) {
       const ref = (m as { ref?: string }).ref, rec = table[m.id], ov = (m as { override?: Record<string, unknown> }).override ?? {};
       if (!ref || !rec || !opticalUser(m, { ...mc, nodes: [ph] }, [ph.type])) continue;
       const leaves = (libraryOf(libAll, m as { id: string; ref?: string })!.get?.(ref.replace(/^materials\//, '')) as { properties?: Record<string, { value?: unknown; valid?: { f?: { unit?: string; range?: [number, number] } } }> } | undefined)?.properties ?? {};
       const keys = Object.keys(rec).filter((k) => k === 'tan_delta' || k.startsWith('tan_delta.')), own = 'tan_delta' in ov;
-      if (!own && !low && keys.length) {
+      const alt = (m as { alternative?: string | Record<string, string> }).alternative, set = typeof alt === 'object' ? alt.tan_delta : alt;
+      const named = !own && set !== undefined && ((leaves.tan_delta as LeafLike | undefined)?.alternatives ?? []).some((a) => a.id === set);
+      if (!own && !named && !low && keys.length) {
         const v = keys.map((k) => rec[k]).join(', ');
         for (const k of keys) delete rec[k];
-        say(`material '${m.id}' (${ref}): the library loss tangent ${v} is not used ${f > 0 ? `at an optical frequency (from ${OPTICAL_HZ / 1e12} THz on)` : 'because the study states no frequency'}; it is a radio or microwave value. Override tan_delta to include a loss`);
+        say(`material '${m.id}' (${ref}): the library loss tangent ${v} is not used ${f > 0 ? `at an optical frequency (from ${OPTICAL_HZ / 1e12} THz on)` : 'because the study states no frequency'}; it is a radio or microwave value. Override tan_delta${ph.type === 'emw' && !(f > 0) ? `, give the study a search frequency (settings.shift) or set permittivity: low-frequency in the settings of physics '${ph.id}'` : ''} to include a loss`);
         continue;
       }
       if (ph.type === 'em-modes' && !low && (ph.settings as { loss?: boolean } | undefined)?.loss !== true && typeof rec.n === 'number' && !('n' in ov) && !('eps_r' in ov) && leaves.kappa) {
@@ -781,11 +786,11 @@ function lossTangents(spec: Spec, study: StudyNode, nodes: Array<{ id: string; t
         const k = libraryValue(libraryOf(libAll, m as { id: string; ref?: string })!, ref.replace(/^materials\//, ''), 'kappa', { lambda: C0 / f }, T).value;
         if (typeof k === 'number' && k > MAX_KAPPA_RATIO * rec.n) say(`warning: material '${m.id}' (${ref}) absorbs strongly at this wavelength (index n = ${Number(rec.n.toPrecision(5))}, extinction coefficient k = ${Number(k.toPrecision(5))}), and this mode study leaves the absorption out, so it uses the permittivity ${Number((rec.n * rec.n).toPrecision(5))} instead of ${Number((rec.n * rec.n - k * k).toPrecision(5))}. Set loss: true in the settings of physics '${ph.id}'`);
       }
-      if (!low) continue;
-      if (ph.type === 'emw-2d' && !own && rec.tan_delta === undefined && !('n' in ov) && leaves.tan_delta && leaves.tan_delta.value !== 'N/A')
-        say(`warning: material '${m.id}' (${ref}): its library loss tangent depends on direction, frequency or temperature and could not be read as one number; it is taken as zero. Override tan_delta to include the loss`);
+      if (!low && !named) continue;
+      if (low && (ph.type === 'emw' || (ph.type === 'emw-2d' && !('n' in ov))) && !own && rec.tan_delta === undefined && leaves.tan_delta && leaves.tan_delta.value !== 'N/A')
+        say(`warning: material '${m.id}' (${ref}): its library loss tangent depends on direction, frequency or temperature and could not be read as one number; ${ph.type === 'emw' ? 'no loss of this material enters Q' : 'it is taken as zero'}. Override tan_delta to include the loss`);
       for (const [p, text] of [['eps_r', 'permittivity'], ['tan_delta', 'loss tangent']] as const) {
-        if (p in ov || !Object.keys(rec).some((k) => k === p || k.startsWith(`${p}.`)) || (p === 'eps_r' && (choice === 'optical' || rec.n !== undefined)) || (p === 'tan_delta' && ph.type === 'em-modes')) continue;
+        if (p in ov || !Object.keys(rec).some((k) => k === p || k.startsWith(`${p}.`)) || (p === 'eps_r' && (choice === 'optical' || rec.n !== undefined)) || (p === 'tan_delta' && ph.type === 'em-modes') || (p === 'eps_r' && !low)) continue;
         const r = leaves[p]?.valid?.f;
         if (!r?.unit || !r.range) continue;
         const [lo, hi] = r.range.map((x) => (resolveQuantity({ value: x, unit: r.unit! }, scopeOf(spec)) as { si: number }).si) as [number, number];

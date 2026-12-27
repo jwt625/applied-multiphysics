@@ -29,7 +29,7 @@ Checked: `materials/observations/linbo3-congruent.csv` (459 rows), its sources f
 | r51 | 32.2 | 29.0 | N/A | 0.90 |
 
 - Miller's rule gives only -3 % for r33; measured is -7.5 %. Turner's clamped pair (30.8 to 28 at 3390 nm, 0.909) supports the measurement (0.893).
-- The report's Table 2 gives r33 = 30.52 +- 0.03 at 633 nm against 30.9 in its figure. The figure may include the length change of the crystal (about 0.3); not resolved. Unclamped r33 at 1550 nm is thus 28.2 to 28.6.
+- The report's Table 2 gives r33 = 30.52 +- 0.03 at 633 nm against 30.9 in its figure. The gap is about as large as the length change of the crystal (0.3), but the report states on p.3 that its values exclude it (corrected 2026-12-26); not resolved. Unclamped r33 at 1550 nm is thus 28.2 to 28.6.
 - Unclamped minus clamped, from photoelastic and piezoelectric values: 0.1 to 0.8 pm/V.
 - Clamped at 1550 nm: 28.5 (Turner), 26.6 (Kaminow 1980, 28.8 at 633 nm), 29.0 (Turner 3390 nm scaled back), 27.5 to 28.5 (Takizawa minus the difference).
 
