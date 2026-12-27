@@ -1837,6 +1837,8 @@
 		else s.post.setField(null);
 	});
 
+	/** curves of a driven or a band solve stand beside the picture, not on it */
+	const insetOn = $derived(mode === 'results' && !!wave && inset !== 'none' && !stale);
 	const running = $derived(s.status === 'solving');
 	const longRun = $derived(running && s.runStart > 0 && now - s.runStart > 1000);
 	const cb = $derived(m2 && !rev ? view2d.cb : (shown3d?.cb ?? null));
@@ -1864,7 +1866,7 @@
 {/if}
 <div class="gfx" bind:this={gfxEl} style:right={listOn ? `${listPane.size.list + 3}px` : undefined} class:stale={stale || invalid.length > 0} role="presentation" onpointerdown={firstTouch}>
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
-	<div class="stage" class:bg3={is3d}>
+	<div class="stage" class:bg3={is3d} class:beside={insetOn}>
 	{#if m2 && !rev}
 			<Canvas2D bind:this={c2} layers={layers2} dots={vs.dots2} onpoint={vs.active ? vs.pointer2 : undefined} bbox={frameBox} {frameKey} {padTop} axisRoom={!compact} toolbar={topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={strokes ? null : boundaryLines} {strokes} hiLines={hi2 ?? hiLines} selLines={sel2} hovLines={hov2} {markers} flow={flux && !stale && !g2 && !cells ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale && !strokes ? arrowsShown : null} {guides}
@@ -1907,7 +1909,7 @@
 		{/if}
 	</div>
 
-	{#if mode === 'results' && wave && inset !== 'none' && !stale}
+	{#if insetOn && wave && inset !== 'none'}
 		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
@@ -1925,6 +1927,8 @@
 <style>
 	.gfx { position: absolute; inset: 0; background: #0d0d0d; overflow: hidden; user-select: none; -webkit-user-select: none; }
 	.stage { position: absolute; left: 0; top: 0; bottom: 0; right: 84px; }
+	/* the width of DrivenInset, its distance from the edge and a gap */
+	.stage.beside { right: calc(96px + max(260px, min(48%, 520px))); }
 	.stage.bg3 { background: radial-gradient(ellipse at 50% 42%, #1d1e20 0%, #131314 55%, #0d0d0d 100%); }
 	.gfx.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
 	.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -1942,6 +1946,7 @@
 		.ents { top: 58%; left: 0; width: auto !important; border-left: 0; border-top: 1px solid var(--line); }
 		.entsp { display: none; }
 		.top { right: 6px; }
-		.stage { right: 0; bottom: 52px; }
+		.stage, .stage.beside { right: 0; bottom: 52px; }
+		.stage.beside { top: calc(70px + 45%); }
 	}
 </style>
