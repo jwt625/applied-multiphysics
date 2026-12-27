@@ -76,7 +76,7 @@ export function sideFactor(p: CellPeriod, f: Pair): (Factor & { misfit: number }
   }
   if (!(aa > (1e-9 * all) ** 2 * p.a.length)) return null;
   const re = sr / aa, im = si / aa;
-  return { re, im, misfit: misfit(p, f, { re, im })! };
+  return { ...FRESH, re, im, misfit: misfit(p, f, { ...FRESH, re, im })! };
 }
 
 /** |u_b - f u_a| over the larger of |u_a|, |u_b| (rms over the paired nodes); null when the field has no values there. */
