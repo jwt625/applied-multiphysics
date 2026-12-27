@@ -1,0 +1,215 @@
+# Settings of scout.py. Lists are regular expressions, matched without case.
+# A topic must match `topic` in title or abstract. Score = measurement + configuration +
+# device terms + comparison terms + people and labs - negative terms; `cut` is the lowest score that is read.
+
+[common]
+cut = 4   # was 7: the first test on graded papers kept only 10 of 24 usable hand-picked ones; changed once, 2026-12-26
+measured = ['\bmeasur', 'experiment', 'specimen', 'test vehicle', 'test chip', 'interferomet', 'thermocouple', 'characteri[sz]ed', 'fabricated']
+configuration = ['\d\s?(nm|um|µm|μm|\\mu ?m|mm|cm|micron|inch|in\.)', 'thickness|thick\b', 'cross[- ]section', 'diameter|radius|width', 'dimension|geometr', 'layer|stack|substrate', 'known (material|geometr|dimension)|material propert']
+reference_quality = ['round[- ]robin', 'benchmark', 'interlaborator', 'reference (data|standard|resonator|material)', 'validat', 'uncertaint', 'absolute (determination|measurement)', 'parts in|ppm|per cent|percent']
+compared = ['finite[- ]element|numerical|simulat|theor|calculat|analytical|model', 'agree|compar|predict']
+negative = ['\breview\b', '\bsurvey\b', 'neural|machine[- ]learning|deep[- ]learning|surrogate|bayesian', 'first[- ]principles|ab[- ]initio|density functional|molecular dynamics', 'nanofluid|boiling|two-phase', 'fatigue li(fe|ves)|reliability test|lifetime test|power cycling', 'purely (theoretical|numerical)|numerical study|theoretical study|we propose a (theor|numer)', 'roof|building|human|patient|clinical|biolog|food|wine|solar cell|battery|fuel cell|concrete|bridge deck|wind turbine', 'particle detector|calorimet(er|ry) for|telescope|beam instabilit|erratum|corrigendum', 'inverter|converter topolog|neural']
+
+# Whole fields that never hold our cases, by arXiv class and by journal. A topic can allow a class back with `arxiv_allow`.
+arxiv_drop = ['^astro-ph', '^hep-', '^nucl-', '^gr-qc', '^q-bio', '^math', '^stat', '^cs\.', '^econ', '^quant-ph', '^cond-mat\.supr-con', '^cond-mat\.mes-hall', '^physics\.(flu-dyn|bio-ph|med-ph|geo-ph|plasm-ph|acc-ph|ao-ph|space-ph|atom-ph)']
+venue_drop = ['computers (and|&) mathematics', 'tactile|haptic', 'medic|clinic|biolog|physiolog', 'building|construction', 'additive manufact', 'astrono|geophys']
+
+[points]
+measured = 2        # any one term
+configuration = 1   # each, at most 5
+device = 1          # each, at most 3
+reference_quality = 1 # each, at most 3
+compared = 1        # each, at most 2
+thesis = 1
+person = 2          # once
+lab = 1             # once
+negative = -3       # each
+
+[topics.mechanics]
+arxiv_allow = ['^cond-mat\.mes-hall']
+physics = "linear elasticity, eigenfrequency and static"
+readiness = "now"
+topic = ['(resonan|vibrat|natural frequenc|eigenfrequenc|modal).{0,120}(bar|beam|plate|cylinder|disc|disk|ring|shell|cantilever|sphere|cube|parallelepiped|tuning fork|membrane)', '(bar|beam|plate|cylinder|disc|disk|ring|shell|cantilever|sphere|parallelepiped|tuning fork).{0,120}(resonan|vibrat|natural frequenc|stress concentration|deflection)', 'resonant ultrasound', 'stress concentration|photoelastic|strain gage|strain gauge']
+device = ['natural frequenc|resonan(ce|t) frequenc', 'elastic (constant|modul)|young', 'stress concentration|photoelast', 'strain ga(u)?ge', 'cantilever|clamped|free[- ]free', 'mode shape']
+negative = ['nonlinear|chaos|parametric resonance', 'quantum|qubit|cooling to the ground', 'aeroelast|flutter|seismic|earthquake|railway', 'composite laminate|crack growth', 'atomic force|biosens|mass sens']
+arxiv = ['(ti:"resonant ultrasound" OR ti:"vibrations of" OR ti:"natural frequencies" OR ti:"normal modes" OR ti:"bending vibrations") AND (abs:measured OR abs:experiment) AND (abs:plate OR abs:rod OR abs:beam OR abs:disk OR abs:elastic)', '(ti:cantilever OR ti:cantilevers OR ti:"tuning fork" OR ti:"mechanical resonators") AND abs:"finite element" AND (abs:measured OR abs:measurements OR abs:experimental)']
+hal = ['title_t:(vibration OR vibrations OR eigenfrequencies OR "natural frequencies" OR "resonant ultrasound" OR photoelasticity OR "stress concentration" OR cantilever) AND abstract_t:((measured OR measurements OR experimental) AND ("finite element" OR numerical OR elastic))']
+osti = ["natural frequencies", "resonant ultrasound", "stress concentration"]
+ntrs = ['natural frequencies measured', 'stress concentration measured', 'ring vibration experimental']
+nist = ["resonance frequencies bars elastic moduli", "vibration cylinders disks elastic constants", "strain gage stress distribution"]
+doaj = ['bibjson.title:("natural frequencies" OR "modal analysis" OR "resonant ultrasound" OR "photoelastic") AND bibjson.abstract:("finite element" AND measured AND thickness)']
+
+[topics.thermal_stress]
+physics = "thermal strain, residual stress, warpage and curvature"
+readiness = "now"
+topic = ['(thermal|residual|thermo-?mechanical) (stress|strain|mismatch)', 'warpage|wafer bow|curvature|bimetal|bi-material|bilayer', 'deformation.{0,60}(bonded|package|chip)']
+device = ['thermal expansion|\bCTE\b', 'moir|raman|x-ray diffraction|digital image|interferom|strain ga(u)?ge', 'silicon|glass|copper|epoxy|sapphire', 'anodic|direct bond|bonded', 'through[- ]silicon|\bTSV|package|solder|underfill', 'cool(ed|ing) (from|to)|temperature change']
+also = ['package|die[- ]attach|solder|mou?ld(ing)? compound|underfill|interposer|\bchip|wafer|through[- ]silicon', 'plate|strip|bimetal|glass[- ](to|metal|ceramic)|metal[- ]glass|bonded|coating|thin film|sandwich|laminate']
+negative = ['tie ?rods|self-deployment|micro-?actuator|3D print', 'weld|additive|laser powder|casting|forging|quench', 'shot peen|machining|grinding', 'crack growth|fatigue', 'perovskite|2D material|MoS2|graphene', 'concrete|asphalt|bone|dental']
+arxiv = ['(ti:"thermal stress" OR ti:"thermal stresses" OR ti:"residual stress" OR ti:warpage OR ti:"wafer bow" OR ti:"thermal deformation" OR ti:"through-silicon") AND (abs:measured OR abs:experimental OR abs:measurements)', '(ti:"anodic bonding" OR ti:bilayer OR ti:bimetal OR ti:"thermal expansion") AND (abs:curvature OR abs:bending) AND (abs:measured OR abs:measurements)']
+hal = ['title_t:("thermal stress" OR "thermal stresses" OR "residual stress" OR "residual stresses" OR warpage OR curvature OR thermomechanical OR "thermo-mechanical") AND abstract_t:((silicon OR glass OR copper OR electronic OR wafer OR film) AND (measured OR measurements OR experimental))']
+osti = ["thermal stresses", "warpage", "bimaterial", "through-silicon"]
+ntrs = ['thermal stresses measured plate', 'bonded joint thermal stress', 'thermal deformation bimetallic']
+nist = ["thermal stress glass metal seal", "stresses bonded bimetal"]
+doaj = ['bibjson.title:(warpage OR "wafer bow" OR "residual stress" OR "thermal stress") AND bibjson.abstract:((silicon OR package OR chip OR glass) AND measured AND thickness)']
+
+[topics.piezo]
+arxiv_allow = ['^quant-ph', '^cond-mat\.mes-hall']
+physics = "piezoelectric eigenfrequency and static"
+readiness = "now"
+topic = ['piezoelectric|lithium niobate|quartz resonator|\bAlN\b|\bPZT\b|surface acoustic wave|bulk acoustic']
+device = ['resonator|transducer|actuator|disc|disk|plate', 'impedance|admittance', 'coupling (factor|coefficient)', 'electrode', 'lamb|lam[eé]|contour|thickness[- ]shear|SAW', 'resonan(ce|t) frequenc']
+negative = ['energy harvest|nanogenerator', 'polymer composite|PVDF|0-3 composite', 'phonon laser|qubit|quantum', 'filter topology|oscillator circuit|damage detection|health monitoring', 'ferroelectric switching|epitaxial growth']
+arxiv = ['(ti:"piezoelectric" OR ti:"lithium niobate" OR ti:"aluminum nitride" OR ti:quartz) AND (ti:resonator OR ti:resonators OR ti:transducer OR ti:actuator OR ti:disc OR ti:disk) AND abs:measured AND (abs:"finite element" OR abs:thickness OR abs:electrode) AND (abs:acoustic OR abs:mechanical)']
+hal = ['title_t:(piezoelectric OR quartz OR "lithium niobate" OR AlN OR "bulk acoustic" OR piezoceramic) AND title_t:(resonator OR resonators OR transducer OR disc OR plate OR actuator OR ceramics OR vibration) AND abstract_t:(measured OR measurements OR experimental)']
+osti = ["piezoelectric resonator", "piezoelectric transducer"]
+ntrs = ['piezoelectric transducer resonance measured', 'piezoelectric bimorph deflection']
+nist = ["quartz crystal vibrators plates", "piezoelectric"]
+doaj = ['bibjson.title:((piezoelectric OR "lithium niobate" OR AlN) AND (resonator OR transducer OR disc)) AND bibjson.abstract:("finite element" AND measured)']
+
+[topics.acoustics]
+physics = "pressure acoustics, eigenmodes, 2D driven, acoustic-structure"
+readiness = "now"
+topic = ['helmholtz resonator|acoustic (resonator|cavit|metamaterial|metasurface|duct|waveguide|crystal|mode|black hole|lens)|sonic crystal|muffler|resonan.{0,60}(air|gas|pipe|cavity)|phononic crystal|room acoustic|sound (transmission|absor)|acoustic resonan|labyrinth']
+device = ['transmission|insertion loss|reflect', 'resonan(ce|t) frequenc|eigenfrequenc', 'impedance tube', 'radius|neck|cavity', 'cylinder|rod|array|lattice', 'band gap|bandgap']
+negative = ['flow[- ]induced|turbulen|jet noise|aeroacoustic|grazing flow', 'thermoacoustic (engine|cool|instab)', 'speech|hearing|vocal|cochlea|ocean|seismic', 'tunable active|topological (insulator|phase)|non-hermitian', 'microfluid|particle manip']
+arxiv = ['(ti:"Helmholtz resonator" OR ti:"Helmholtz resonators" OR ti:"acoustic resonator" OR ti:"acoustic resonators" OR ti:"sonic crystal" OR ti:"sonic crystals" OR ti:"acoustic metamaterial" OR ti:"acoustic waveguide" OR ti:labyrinthine) AND (abs:measured OR abs:experimental OR abs:experimentally)', '(ti:sound OR ti:acoustic) AND (ti:cylinders OR ti:cavity OR ti:pipe OR ti:tube OR ti:resonance) AND abs:measurements AND (abs:radius OR abs:diameter OR abs:geometry)']
+hal = ['title_t:("Helmholtz resonator" OR "Helmholtz resonators" OR "sonic crystal" OR "sonic crystals" OR "acoustic metamaterial" OR "acoustic resonator" OR "acoustic cavity" OR "wind instrument" OR "acoustic impedance") AND abstract_t:(measured OR experimental OR experiments OR measurements)']
+osti = ["acoustic resonator", "helmholtz resonator"]
+ntrs = ['acoustic resonator measured', 'muffler attenuation', 'helmholtz resonator impedance']
+nist = ["acoustic resonator speed of sound", "acoustic resonance cavity"]
+doaj = ['bibjson.title:("Helmholtz resonator" OR "acoustic metamaterial" OR "sonic crystal" OR muffler) AND bibjson.abstract:(measured AND (dimension OR thickness OR diameter))']
+
+[topics.magnetostatics]
+arxiv_allow = ['^physics\.(acc-ph|atom-ph)']
+physics = "axisymmetric magnetostatics, inductance and force"
+readiness = "now"
+topic = ['mutual inductance|self[- ]inductance|solenoid|helmholtz coil|voice[- ]coil|permanent magnet.{0,100}(field|force)|magnetic (bearing|levitation|shield)|induction coil|inductance of|\bLVDT\b|coil system']
+device = ['turns|winding', 'axial|on-axis', 'force', 'field (map|profile|uniform|homogene)', 'hall probe|gaussmeter|magnetometer', 'inductance']
+negative = ['tokamak|stellarator|plasma', 'accelerator magnet|undulator|wiggler|quadrupole|dipole magnet', 'MRI gradient|transcranial', 'spin|magnon|ferrofluid|micromagnet', 'motor|generator|wireless power']
+arxiv = ['(ti:"mutual inductance" OR ti:inductance OR ti:solenoid OR ti:"Helmholtz coil" OR ti:"Helmholtz coils" OR ti:"magnetic shield" OR ti:"permanent magnets" OR ti:"coil system") AND abs:measured AND (abs:"finite element" OR abs:calculated OR abs:radius OR abs:turns)']
+hal = ['title_t:(solenoid OR coil OR coils OR inductance OR "permanent magnet" OR "permanent magnets" OR "magnetic shielding" OR "voice coil") AND abstract_t:((measured OR measurements OR experimental) AND ("magnetic field" OR inductance OR force))']
+osti = ["mutual inductance", "solenoid field", "permanent magnet force", "magnetic shield"]
+ntrs = ['solenoid magnetic field measured', 'permanent magnet force measured', 'magnetic shielding measured']
+nist = ["mutual inductance solenoid", "inductance coils measured computed", "magnetic field of coils", "current balance coils"]
+doaj = ['bibjson.title:("mutual inductance" OR solenoid OR "Helmholtz coil" OR "permanent magnet") AND bibjson.abstract:(measured AND "finite element" AND (radius OR turns OR dimensions))']
+
+[topics.eddy_currents]
+physics = "eddy currents, conductor loss, skin and proximity effect"
+readiness = "chunk4"
+topic = ['eddy[- ]current|skin effect|proximity effect|ac (resistance|loss)|conductor loss|induction heating|impedance of (a )?(coil|conductor)']
+device = ['coil', 'impedance change|resistance ratio|ac resistance', 'kHz|MHz|frequency', 'conductiv', 'litz|round wire|bus ?bar|tube|plate|sphere|cylinder', 'lift-off|probe']
+negative = ['superconduct.{0,40}(cable|tape)', 'spin|andreev|josephson', 'defect classif|crack sizing|pulsed eddy', 'motor|transformer design|brake', 'plasma|tokamak|beam impedance|cardiac']
+arxiv = ['(ti:"eddy current" OR ti:"eddy currents" OR ti:"skin effect" OR ti:"AC resistance" OR ti:"induction heating" OR ti:"conductor loss") AND (abs:measured OR abs:experimental)']
+hal = ['title_t:("eddy current" OR "eddy currents" OR "skin effect" OR "proximity effect" OR "induction heating" OR "AC resistance") AND abstract_t:(measured OR experimental OR measurements)']
+osti = ["eddy current coil", "skin effect", "eddy current probe impedance"]
+ntrs = ['eddy current coil impedance', 'skin effect resistance']
+nist = ["skin effect resistance conductors", "alternating current resistance inductance conductors", "eddy current coil"]
+doaj = ['bibjson.title:("eddy current" OR "skin effect" OR "AC resistance" OR "induction heating") AND bibjson.abstract:(measured AND "finite element" AND (coil OR conductor) AND diameter)']
+
+[topics.capacitance_lines]
+arxiv_allow = ['^cond-mat\.supr-con', '^quant-ph', '^cond-mat\.mes-hall', '^physics\.acc-ph']
+physics = "electrostatics, line parameters, superconducting films"
+readiness = "now; loss and London films after chunk 4"
+topic = ['coplanar|microstrip|stripline|slotline|interdigital capacit|capacitance of|calculable capacitor|parasitic capacitance|transmission line.{0,60}(silicon|glass|film|substrate|superconduct)|kinetic inductance|spiral inductor']
+device = ['effective (permittivity|dielectric constant)|characteristic impedance|phase (constant|velocity)', 'attenuation|loss', 'gap|cent(er|re) conductor|signal line', 'resonator|resonant frequenc', 'S-parameter|TRL|on-wafer|network analy', 'penetration depth|sheet (inductance|resistance)']
+negative = ['antenna array|filter design|amplifier|mixer design', 'qubit coherence|two-level system|quasiparticle|vortex|astronom|photon detect', 'metamaterial|split[- ]ring|spin wave|magnon', 'biosens|wearable|textile', 'hybrid cavity|electron spin']
+arxiv = ['(ti:coplanar OR ti:microstrip OR ti:stripline OR ti:interdigital OR ti:"kinetic inductance" OR ti:"transmission lines" OR ti:capacitance) AND abs:measured AND (abs:thickness OR abs:"cross section" OR abs:permittivity OR abs:geometry) AND (abs:simulation OR abs:simulations OR abs:calculated OR abs:model)', '(ti:inductance OR ti:"penetration depth") AND abs:superconducting AND abs:film AND abs:width AND abs:measured']
+hal = ['title_t:(coplanar OR microstrip OR stripline OR "transmission line" OR "transmission lines" OR interdigital OR capacitance OR inductor OR inductors) AND abstract_t:((measured OR measurements) AND (substrate OR permittivity OR silicon OR thickness))']
+osti = ["coplanar waveguide", "microstrip", "stripline", "capacitance measurement"]
+ntrs = ['coplanar waveguide measured', 'microstrip silicon measured', 'slotline measured']
+nist = ["coplanar waveguide capacitance conductor loss", "calculable capacitor", "guard ring capacitor", "transmission line characteristic impedance"]
+doaj = ['bibjson.title:(coplanar OR microstrip OR stripline OR "transmission line") AND bibjson.abstract:(measured AND (thickness OR permittivity) AND (silicon OR glass OR substrate) AND attenuation)']
+
+[topics.microwave_cavity]
+arxiv_allow = ['^cond-mat\.supr-con', '^quant-ph', '^cond-mat\.mes-hall', '^physics\.acc-ph']
+physics = "3D and axisymmetric electromagnetic eigenmodes, open resonances"
+readiness = "now for closed cavities; open resonators after chunk 4"
+topic = ['dielectric resonator|(microwave|cylindrical|spherical|re-entrant|reentrant|cavity) (cavity|resonator)|whispering[- ]gallery|sapphire resonator|photonic (crystal|band)|quasi-?spherical']
+device = ['TE0?1|TM0?1|HE\d|azimuthal', 'resonan(ce|t) frequenc', 'permittivity|dielectric constant|refractive index', 'quality factor|Q[- ]factor', 'sapphire|rutile|quartz|alumina|silicon', 'diameter|height|gap']
+negative = ['qubit|circuit QED|axion|dark matter|haloscope|atom', 'accelerat|klystron|superconducting radio|beam', 'comb|soliton|kerr|laser|biosens|sensing', 'filter|oscillator noise|clock|maser', 'plasma|gas hydrate|topolog']
+arxiv = ['(ti:"dielectric resonator" OR ti:"microwave cavity" OR ti:"sapphire resonator" OR ti:"whispering gallery" OR ti:"re-entrant" OR ti:"cavity resonator") AND abs:measured AND (abs:"finite element" OR abs:permittivity OR abs:dimensions OR abs:calculated)', '(ti:"photonic crystal" OR ti:"photonic band") AND abs:microwave AND abs:measured AND (abs:rods OR abs:cylinders OR abs:alumina)', '(au:Dietz_B OR au:Richter_A) AND abs:dielectric AND abs:microwave', '(au:Oxborrow OR au:Krupka_J OR au:Tobar_M) AND (ti:resonator OR ti:resonators OR ti:permittivity OR ti:"whispering gallery") AND abs:measured']
+hal = ['title_t:("dielectric resonator" OR "dielectric resonators" OR "microwave cavity" OR "whispering gallery" OR "photonic crystal" OR "photonic crystals" OR "cavity resonator") AND abstract_t:((microwave OR sapphire OR alumina) AND (measured OR measurements OR experimental))']
+osti = ["dielectric resonator", "microwave cavity"]
+ntrs = ['dielectric resonator measured', 'microwave cavity resonant frequency', 'whispering gallery resonator']
+nist = ["cavity resonator dielectric measurement", "microwave cavity resonant frequency", "dielectric resonator permittivity"]
+doaj = ['bibjson.title:("dielectric resonator" OR "cavity resonator" OR "re-entrant cavity") AND bibjson.abstract:(measured AND permittivity AND (dimensions OR diameter))']
+
+[topics.device_heat]
+physics = "heat conduction, joule heating, steady and transient"
+readiness = "now"
+topic = ['self[- ]heating|joule heating|micro-?heater|hot ?spot|thermal (resistance|impedance|spreading|conductance)|junction temperature|heat (spread|conduction)|temperature (distribution|rise|field)|thermo-?reflectance|thermal test chip|hotplate']
+device = ['transistor|HEMT|diode|chip|die|interconnect|wire|heater', 'thermal conductivity', 'thermoreflectance|raman|infrared|thermocouple|RTD|sensor', 'substrate|silicon|sapphire|diamond|SiC', 'W/mm|W/cm|mW|W/\(?m|K/W', 'transient|time constant']
+also = ['transistor|HEMT|MOSFET|diode|\bchip|\bdie\b|package|interposer|interconnect|\bwire|micro-?heater|hot ?plate|semiconductor|electronic|solder|junction temperature|substrate|heat (sink|spreader)|metal plate|slab|laser (diode|bar)']
+arxiv_allow = ['^cond-mat\.mes-hall']
+negative = ['skin (contact|temperature|thick)|tactile', 'ballistic|phonon hydrodynamic|nanotube|molecular junction|quantum dot', 'heat exchanger|heat pipe|cooling tower|combust|refriger', 'data cent|server|battery pack|building|roof', 'magnetic tunnel|skyrmion|phase[- ]change memory|thermoelectric (figure|material)', 'proton exchange|soil|geotherm']
+arxiv = ['(ti:"self-heating" OR ti:"Joule heating" OR ti:microheater OR ti:"thermal resistance" OR ti:"hot spot" OR ti:"heat spreading" OR ti:"temperature distribution" OR ti:thermoreflectance OR ti:hotplate) AND abs:measured AND (abs:"finite element" OR abs:simulation OR abs:simulations OR abs:thickness)']
+hal = ['title_t:("self-heating" OR "Joule heating" OR "thermal resistance" OR "thermal impedance" OR "temperature distribution" OR "hot plate" OR microheater OR "electro-thermal" OR electrothermal OR "thermal characterization") AND abstract_t:((measured OR measurements) AND ("finite element" OR simulation OR simulations OR model))']
+osti = ["self-heating", "thermal resistance", "thermal spreading", "joule heating", "junction temperature"]
+ntrs = ['temperature distribution measured conduction electronics', 'thermal resistance chip', 'thermal spreading resistance']
+nist = ["thermal resistance semiconductor devices", "guarded hot plate analysis", "hot-wire heat conduction apparatus"]
+doaj = ['bibjson.title:("self-heating" OR "thermal resistance" OR microheater OR "Joule heating" OR "junction temperature") AND bibjson.abstract:(measured AND "finite element" AND (thickness OR layer))']
+
+[topics.dc_currents]
+arxiv_allow = ['^cond-mat\.mes-hall']
+physics = "electric conduction, contact and spreading resistance"
+readiness = "now; contact resistance condition is a gap"
+topic = ['spreading resistance|van der pauw|four[- ]point probe|contact resistance|current (distribution|crowding)|sheet resistance|hall (plate|bar)|electrical resistance tomograph|transfer length']
+device = ['probe|electrode|contact', 'geometr|correction factor', 'ohm|Ω|resistivity', 'thin film|wafer|layer', 'square|circular|cross', 'finite[- ]element|conformal']
+negative = ['quantum hall|superconduct|graphene|2D material|MoS2|topolog|nanotube|magnetoresist', 'tribolog|railway|weld|wear', 'perovskite|solar', 'battery|fuel cell|soil|medical', 'spintronic|weyl']
+arxiv = ['(ti:"spreading resistance" OR ti:"van der Pauw" OR ti:"four-point probe" OR ti:"contact resistance" OR ti:"current crowding" OR ti:"sheet resistance") AND abs:measured AND (abs:geometry OR abs:"finite element" OR abs:thickness)']
+hal = ['title_t:("van der Pauw" OR "four-point probe" OR "contact resistance" OR "spreading resistance" OR "current crowding") AND abstract_t:(measured OR measurements)']
+osti = ["van der Pauw", "contact resistance", "current distribution"]
+ntrs = ['contact resistance semiconductor measured', 'four point probe']
+nist = ["four-probe resistivity", "contact resistance test structure", "spreading resistance"]
+doaj = ['bibjson.title:("van der Pauw" OR "four-point probe" OR "contact resistance" OR "spreading resistance") AND bibjson.abstract:(measured AND ("finite element" OR geometry))']
+
+[topics.photonics]
+arxiv_allow = ['^quant-ph', '^cond-mat\.mes-hall']
+physics = "waveguide modes, 2D waves, thermo-optic, electro-optic, optomechanics"
+readiness = "now"
+topic = ['waveguide|ring resonator|microring|grating|photonic crystal|phase shifter|directional coupler|multimode interference|optomechanic|brillouin|modulator|microdisk|micro-?resonator']
+device = ['group index|effective index|dispersion|birefringence', 'propagation loss|bend(ing)? loss|leakage', 'heater|thermo-?optic|electro-?optic|V.?pi|half-wave voltage', 'nm (thick|wide)|width|etch', 'silicon|nitride|lithium|germanium|InP|GaAs|glass|silica', 'free spectral range|extinction|insertion loss|coupling']
+negative = ['entangle|single[- ]photon|quantum|squeez|qubit', 'neural|comput|neuromorphic|transceiver|link|data rate|Gb/s', 'supercontinuum|soliton|frequency comb', 'biosens|gas sens|refractometric sens', 'topolog|metasurface|non-hermitian|exceptional point', 'laser|amplifier|gain', 'inverse design|roadmap']
+arxiv = ['(ti:waveguide OR ti:waveguides OR ti:"directional coupler" OR ti:"grating coupler" OR ti:"multimode interference" OR ti:microring OR ti:"ring resonator") AND (abs:measured OR abs:measurement) AND (abs:"group index" OR abs:birefringence OR abs:"bend loss" OR abs:"bending loss" OR abs:"thermo-optic" OR abs:"cross section" OR abs:dispersion) AND (abs:simulated OR abs:simulation OR abs:calculated OR abs:simulations)', '(ti:"Brillouin" OR ti:optomechanical OR ti:"phononic") AND abs:measured AND abs:"finite element"']
+hal = ['title_t:(waveguide OR waveguides OR microring OR "directional coupler" OR "grating coupler" OR "photonic crystal") AND abstract_t:(measured AND (simulation OR simulated OR calculated) AND (thickness OR width OR "effective index" OR "group index"))']
+osti = ["silicon photonic", "optical waveguides", "phase shifter"]
+ntrs = ['optical waveguide measured propagation']
+nist = []
+doaj = ['bibjson.title:(waveguide OR microring OR "directional coupler" OR "grating coupler" OR "phase shifter") AND bibjson.abstract:(measured AND simulated AND (thickness OR width)) AND bibjson.journal.title:(Optics OR Photonics)']
+
+[topics.semiconductor]
+arxiv_allow = ['^cond-mat\.mes-hall', '^hep-ex']
+physics = "drift-diffusion: diodes, junction capacitance, carrier profiles"
+readiness = "chunk4"
+topic = ['p-?i?-?n (diode|junction|photodiode)|\bpn junction|schottky (diode|barrier|contact)|C-?V (measure|characteri|profil)|capacitance[- ]voltage|doping profile|carrier (lifetime|mobility)|\bMOS (capacitor|structure)|silicon (diode|sensor|detector|photodiode|modulator)|depletion']
+device = ['doping|implant|dopant|cm\^?\{?-3', 'SIMS|spreading resistance prof', 'capacitance', 'current[- ]voltage|I-?V', 'TCAD|drift[- ]diffusion|device simulat', 'breakdown|leakage|dark current', 'guard ring|junction depth']
+negative = ['irradiat.{0,40}(fluence|damage)|radiation damage|fluence', 'perovskite|organic|quantum dot|nanowire|2D|MoS2|graphene', 'readout|tracker|beam test|timing resolution|trigger', 'solar cell|photovolt', 'spin|qubit|neural']
+arxiv = ['(ti:diode OR ti:diodes OR ti:"p-n junction" OR ti:"doping profile" OR ti:"MOS capacitor" OR ti:"capacitance-voltage") AND (abs:TCAD OR abs:"device simulation" OR abs:"drift-diffusion" OR abs:"doping profile" OR abs:simulations) AND abs:measured AND (abs:silicon OR abs:germanium OR abs:GaN OR abs:SiC)']
+hal = ['title_t:(diode OR diodes OR "p-n junction" OR "pn junction" OR "doping profile" OR "MOS capacitor" OR photodiode) AND abstract_t:((measured OR measurements) AND (TCAD OR simulation OR simulations) AND (doping OR silicon OR SiC OR GaN))']
+osti = ["silicon diode", "p-n junction", "doping profile", "Schottky diode"]
+ntrs = ['silicon diode doping profile', 'p-n junction capacitance']
+nist = ["silicon p-n junction", "carrier lifetime silicon diode", "spreading resistance profile"]
+doaj = ['bibjson.title:(diode OR "p-n junction" OR "MOS capacitor" OR "doping profile") AND bibjson.abstract:(measured AND (TCAD OR "device simulation") AND doping)']
+
+[topics.transport]
+arxiv_allow = ['^physics\.flu-dyn']
+physics = "advection, diffusion, reaction of a scalar; moisture and gas diffusion"
+readiness = "diffusion now; advection and reaction after chunk 4"
+topic = ['moisture (diffusion|absorption|uptake)|hygroscopic|diffusion (coefficient|of water|in)|residence time|taylor dispersion|axial dispersion|mass transfer|T-?(sensor|mixer|junction)|permeation|breakthrough']
+device = ['epoxy|polymer|glass|silicon|package|encapsul', 'fick', 'weight gain|gravimetr|concentration', 'laminar|poiseuille|channel', 'peclet|diffusivity|solubility', 'swelling']
+negative = ['turbulen|two-phase|bubble|droplet', 'soil|groundwater|atmospher|aquifer|ocean|river', 'cell|protein|tissue|drug|food|wood|blood', 'lithium-ion|electrolyte|fuel cell', 'neutrino|cosmic|anomalous diffusion|quantum']
+arxiv = ['(ti:"moisture diffusion" OR ti:"water diffusion" OR ti:"Taylor dispersion" OR ti:"Taylor-Aris" OR ti:"residence time" OR ti:permeation OR ti:"axial dispersion") AND (abs:measured OR abs:experimental)']
+hal = ['title_t:("moisture diffusion" OR "water diffusion" OR "water absorption" OR hygroscopic OR "Taylor dispersion" OR "residence time distribution" OR permeation) AND abstract_t:(measured OR experimental OR measurements)']
+osti = ["moisture diffusion", "permeation", "axial dispersion"]
+ntrs = ['moisture absorption epoxy diffusion', 'permeation measured']
+nist = ["diffusion of water vapor", "permeation moisture"]
+doaj = ['bibjson.title:("moisture diffusion" OR "moisture absorption" OR "Taylor dispersion" OR hygroscopic) AND bibjson.abstract:(measured AND (epoxy OR package OR channel OR encapsulant) AND "finite element")']
+
+[topics.material_data]
+physics = "input for cases: one property, stated form, method and locator"
+readiness = "data"
+topic = ['conductivity|permittivity|modulus|stress|expansion|resistivity|index|constants|density|creep|cure|optic|heat capacity|mobility|mechanical|dielectric']
+device = ['film|membrane|wafer|bulk|crystal', 'silicon|nitride|oxide|copper|niobate|tantalate|solder|platinum|glass']
+negative = ['hypothetical|metallic glass|chalcogenide|perovskite|organic']
+# no queries: collected by seed lists and by the needs of records already accepted

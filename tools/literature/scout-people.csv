@@ -1,0 +1,254 @@
+kind,match,name,why,evidence
+lab,National Institute of Standards|National Bureau of Standards|\bNIST\b|\bNBS\b,NIST and NBS,by hand: 4 papers graded A or B with complete inputs,spinner1960 tefft1961 curtis1938 moldover1988
+lab,Langley|Lewis Research|Glenn Research|National Advisory Committee|\bNACA\b,"NASA Langley, Lewis (Glenn) and NACA",by hand: 3 papers graded A or B,heldenfels1952 kielb1985 simons1993
+lab,Lincoln Laboratory,MIT Lincoln Laboratory,by hand: 2 papers graded B on superconducting line inductance,tolpygo2014 tolpygo2021
+lab,Imperial College,Imperial College,by hand: thesis with 2 records graded B,guo1990
+lab,Sandia National,Sandia National Laboratories,by hand: 1 record graded B and material data; many other Sandia papers were rejected or C,baker2009 (phinney2009) wyatt2015
+lab,Delft University|TU Delft,TU Delft,by hand: 1 record graded B; three other papers C or rejected,fernandes2019
+lab,Georgia (Institute of Technology|Tech),Georgia Institute of Technology,by hand: 1 record graded B on package warpage,godbole2026
+lab,University of Maryland,University of Maryland,by hand: thesis with 2 records graded B and a material data thesis,sun2016 lee2021
+lab,imec|KU Leuven|Katholieke Universiteit Leuven,imec and KU Leuven,by hand: thesis with 2 records graded B,wei2023
+lab,Physikalisch-Technische|National Physical Laboratory,PTB and NPL,by hand: metrology institutes that publish dimensions and uncertainties; no graded paper yet,web search 2026-12-26
+person,oxborrow m,Mark Oxborrow,by hand: measured and calculated modes of axisymmetric sapphire resonators,10.48550/arxiv.quant-ph/0611099
+person,dietz b,Barbara Dietz,by hand: Darmstadt group that compares measured and calculated dielectric microwave resonators; to be confirmed in the abstracts,arXiv listing
+person,theodoulidis t,Theodoros Theodoulidis,by hand: eddy current benchmark problems with measured coil impedance,web search 2026-12-26
+person,alasio m,Matteo G. C. Alasio,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2024.3352437
+person,asghari m,Mehdi Asghari,"author of 3 usable paper(s), first or last on 3",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941
+person,baets r,Roel Baets,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2015.11
+person,baghban m,Mohammad Amin Baghban,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.032323
+person,baker m,Michael Baker,"author of 1 usable paper(s), first or last on 1",10.2172/976937
+person,bauters j,J. F. Bauters,"author of 1 usable paper(s), first or last on 1",10.1109/jphot.2012.2234095
+person,beausoleil r,Raymond G. Beausoleil,"author of 1 usable paper(s), first or last on 1",10.1364/oe.16.004309
+person,benedictus r,Rinze Benedictus,"author of 1 usable paper(s), first or last on 1",10.1016/j.engfracmech.2019.106607
+person,besse p,P.A. Besse,"author of 1 usable paper(s), first or last on 1",10.1109/50.296191
+person,bhave s,Sunil A. Bhave,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-020-16812-6
+person,boes a,Andreas Boes,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.023919
+person,bogaerts w,Wim Bogaerts,"author of 1 usable paper(s), first or last on 1",10.1109/lpt.2015.2398464
+person,bolkhovsky v,Vladimir Bolkhovsky,"author of 2 usable paper(s), first or last on 1",10.1088/1361-6668/ac04b9 10.1109/tasc.2014.2369213
+person,bowers j,John E. Bowers,"author of 4 usable paper(s), first or last on 3",10.1038/s41467-021-26804-9 10.1109/jlt.2014.2310780 10.1109/jphot.2012.2234095 10.1364/oe.27.023919
+person,bucio t,Thalía Domínguez Bucio,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.027310
+person,cai l,Lutong Cai,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.009794
+person,cai x,Xinlun Cai,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-020-17806-0
+person,campbell j,Joe C. Campbell,"author of 1 usable paper(s), first or last on 1",10.1109/jstqe.2006.884073
+person,campenhout j,Joris Van Campenhout,"author of 2 usable paper(s), first or last on 1",10.1109/jlt.2025.3594842 10.1364/oe.22.028479
+person,cao w,Wei Cao,"author of 1 usable paper(s), first or last on 1",10.1364/optica.5.001055
+person,chang l,Lin Chang,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-021-26804-9 10.1364/oe.27.023919
+person,charrier j,Joël Charrier,"author of 1 usable paper(s), first or last on 1",10.1364/oe.573449
+person,cheben p,Pavel Cheben,"author of 1 usable paper(s), first or last on 1",10.1364/oe.17.010457
+person,chen b,Baile Chen,"author of 2 usable paper(s), first or last on 1",10.1038/s41467-026-69880-5 10.1109/tcpmt.2026.3717381
+person,chen g,Gengxin Chen,"author of 1 usable paper(s), first or last on 1",10.1063/5.0077232
+person,chen h,Hui Chen,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-020-17806-0 10.1364/oe.448614
+person,chen n,Nuo Chen,"author of 1 usable paper(s), first or last on 1",10.1002/lpor.202200927
+person,chen z,Zaijun Chen,"author of 3 usable paper(s), first or last on 0",10.1038/s41467-026-77674-y 10.1364/prj.468518 10.3788/col202220.022502
+person,cheng b,Binbin Cheng,"author of 1 usable paper(s), first or last on 1",10.1109/tcpmt.2026.3717381
+person,cheng x,Xiulan Cheng,"author of 1 usable paper(s), first or last on 1",10.1364/oe.448328
+person,chu t,Tao Chu,"author of 1 usable paper(s), first or last on 1",10.1002/lpor.202200927
+person,colgan e,Evan G. Colgan,"author of 1 usable paper(s), first or last on 1",10.1109/tcpmt.2023.3266666
+person,corbett b,Brian Corbett,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2018.2881179
+person,cui y,Yiping Cui,"author of 1 usable paper(s), first or last on 1",10.1109/jphot.2022.3166167
+person,cummer s,Steven A. Cummer,"author of 1 usable paper(s), first or last on 1",10.1103/physrevlett.110.175501
+person,curtis h,Harvey L. Curtis,"author of 1 usable paper(s), first or last on 1",10.6028/jres.021.023
+person,dagenais m,Mario Dagenais,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.017918
+person,dagli n,N. Dagli,"author of 1 usable paper(s), first or last on 1",10.1109/lpt.2004.838133
+person,dai d,Daoxin Dai,"author of 2 usable paper(s), first or last on 0",10.1063/5.0077232 10.1109/jphot.2012.2234095
+person,das b,Bijoy Krishna Das,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2017.2759162
+person,davis r,R.S. Davis,"author of 1 usable paper(s), first or last on 1",10.6028/jres.093.010
+person,densmore a,Adam Densmore,"author of 1 usable paper(s), first or last on 1",10.1364/oe.17.010457
+person,didier p,Pierre Didier,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-026-69880-5
+person,dong p,Po Dong,"author of 3 usable paper(s), first or last on 2",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941
+person,dulkeith e,Eric Dulkeith,"author of 1 usable paper(s), first or last on 1",10.1364/oe.14.003853
+person,dwivedi s,Sarvagya Dwivedi,"author of 2 usable paper(s), first or last on 1",10.1109/lpt.2015.2398464 10.1364/oe.22.028479
+person,eichenfield m,M. Eichenfield,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.028588
+person,ernst l,L.J. Ernst,"author of 1 usable paper(s), first or last on 1",10.1016/j.ijadhadh.2011.10.007
+person,feng d,Dazeng Feng,"author of 3 usable paper(s), first or last on 0",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941
+person,feng j,Jianyu Feng,"author of 1 usable paper(s), first or last on 1",10.1109/itherm55375.2024.10709474
+person,feng n,Ning-Ning Feng,"author of 3 usable paper(s), first or last on 1",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941
+person,fernandes r,Romina Lopes Fernandes,"author of 1 usable paper(s), first or last on 1",10.1016/j.engfracmech.2019.106607
+person,fretwurst e,E. Fretwurst,"author of 1 usable paper(s), first or last on 1",10.1016/j.nima.2017.05.046
+person,fujisawa t,Takeshi Fujisawa,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.009150
+person,gaeta a,Alexander L. Gaeta,"author of 1 usable paper(s), first or last on 1",10.1364/oe.14.004357
+person,gallo k,Katia Gallo,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.032323
+person,gao f,Feng Gao,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2023.3241308
+person,gardes f,F. Y. Gardes,"author of 3 usable paper(s), first or last on 1",10.1364/oe.19.011507 10.1364/oe.25.027310 10.1364/optica.5.001055
+person,gatkine p,Pradip Gatkine,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.017918
+person,goano m,Michele Goano,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2024.3352437
+person,godbole k,Kaushik U. Godbole,"author of 1 usable paper(s), first or last on 1",10.1109/ectc51846.2026.00103
+person,goppl m,M. Göppl,"author of 1 usable paper(s), first or last on 1",10.1063/1.3010859
+person,grange r,Rachel Grange,"author of 2 usable paper(s), first or last on 2",10.1038/s41467-026-69880-5 10.1364/ol.469358
+person,green f,F.H. Green,"author of 1 usable paper(s), first or last on 1",10.1109/68.275500
+person,guha b,Biswajeet Guha,"author of 1 usable paper(s), first or last on 1",10.1364/oe.21.026557
+person,gundlapalli p,Prithvi Gundlapalli,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2022.3231638
+person,guo x,Xin Guo,"author of 2 usable paper(s), first or last on 0",10.1109/jphot.2022.3170366 10.1109/jstqe.2006.884073
+person,gupta r,Ramesh K. Gupta,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2017.2759162
+person,han i,Insub Han,"author of 2 usable paper(s), first or last on 0",10.1109/ectc51906.2022.00055 10.4071/001c.129276
+person,hasegawa k,Koichi Hasegawa,"author of 1 usable paper(s), first or last on 1",10.1109/ectc51906.2022.00360
+person,heideman r,Rene Heideman,"author of 1 usable paper(s), first or last on 1",10.1364/oe.23.014018
+person,hosseini n,Naser Hosseini,"author of 1 usable paper(s), first or last on 1",10.1364/oe.23.014018
+person,hou f,Fengze Hou,"author of 1 usable paper(s), first or last on 1",10.1109/itherm55375.2024.10709474
+person,hu h,H. Hu,"author of 1 usable paper(s), first or last on 1",10.1364/oe.17.024261
+person,hu j,Juejun Hu,"author of 3 usable paper(s), first or last on 2",10.1038/nphoton.2014.138 10.1186/s43074-022-00070-4 10.1364/oe.18.017631
+person,hu y,Yaowen Hu,"author of 3 usable paper(s), first or last on 0",10.1038/s41467-023-36870-w 10.1364/oe.19.011507 10.1364/oe.25.017918
+person,huang g,Guanhao Huang,"author of 1 usable paper(s), first or last on 1",10.1103/physreva.99.061801
+person,huang r,Rui Huang,"author of 2 usable paper(s), first or last on 1",10.1016/j.ijsolstr.2021.111129 10.1063/1.3696980
+person,huang z,Zhihong Huang,"author of 1 usable paper(s), first or last on 1",10.1109/jstqe.2006.884073
+person,im c,Chul-Soon Im,"author of 2 usable paper(s), first or last on 1",10.1364/oe.383304 10.1364/oe.383514
+person,ingerly d,D. B. Ingerly,"author of 1 usable paper(s), first or last on 1",10.1109/iedm19573.2019.8993637
+person,ishikawa h,Hiroshi Ishikawa,"author of 1 usable paper(s), first or last on 1",10.1364/oe.22.002545
+person,jacques m,Maxime Jacques,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.010456
+person,jensen l,L. Jensen,"author of 1 usable paper(s), first or last on 1",10.1109/tmtt.2006.883655
+person,karimelahi s,Samira Karimelahi,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.020202
+person,kawachi m,M. Kawachi,"author of 2 usable paper(s), first or last on 2",10.1109/50.143072 10.1109/50.372465
+person,kellner j,Jost Kellner,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-026-69880-5 10.1364/ol.469358
+person,kervazo r,Ronan Kervazo,"author of 1 usable paper(s), first or last on 1",10.1364/oe.573449
+person,kharel p,Prashanta Kharel,"author of 1 usable paper(s), first or last on 1",10.1364/optica.416155
+person,kim s,Sung-Moon Kim,"author of 3 usable paper(s), first or last on 2",10.1364/oe.22.002545 10.1364/oe.383304 10.1364/oe.383514
+person,kimerling l,Lionel Kimerling,"author of 1 usable paper(s), first or last on 1",10.1364/oe.18.017631
+person,kippenberg t,Tobias J. Kippenberg,"author of 3 usable paper(s), first or last on 2",10.1038/s41467-020-16812-6 10.1038/s41467-026-69588-6 10.1103/physreva.99.061801
+person,kitoh t,T. Kitoh,"author of 1 usable paper(s), first or last on 1",10.1109/50.372465
+person,kittlaus e,Eric A. Kittlaus,"author of 1 usable paper(s), first or last on 1",10.1038/s41566-020-00711-9
+person,kiyat i,I. Kiyat,"author of 1 usable paper(s), first or last on 1",10.1109/lpt.2004.838133
+person,krause a,Alexander G. Krause,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2012.245
+person,krishnamoorthy a,Ashok V. Krishnamoorthy,"author of 3 usable paper(s), first or last on 0",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941
+person,krivitsky l,Leonid Krivitsky,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2022.3231638
+person,krupka j,J. Krupka,"author of 1 usable paper(s), first or last on 1",10.1109/tmtt.2006.883655
+person,kukkadapu k,K.A. Kukkadapu,"author of 1 usable paper(s), first or last on 1",10.1088/1748-0221/21/07/p07008
+person,kumar l,Lakshmi Narasimha Vijay Kumar,"author of 1 usable paper(s), first or last on 1",10.1109/ectc51906.2022.00360
+person,kurz h,Heinrich Kurz,"author of 1 usable paper(s), first or last on 1",10.1364/oe.24.007871
+person,kwon m,Min-Suk Kwon,"author of 1 usable paper(s), first or last on 1",10.1364/oe.574838
+person,kwong d,D. L. Kwong,"author of 1 usable paper(s), first or last on 1",10.1364/oe.19.008888
+person,laer r,Raphaël Van Laer,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2015.11
+person,lee c,Chun-Ho Lee,"author of 2 usable paper(s), first or last on 1",10.1038/s41467-026-77674-y 10.1109/jphot.2022.3170366
+person,lee j,Jyung Chan Lee,"author of 2 usable paper(s), first or last on 1",10.1364/oe.474256 10.1364/oe.574838
+person,lee s,Sang-Shin Lee,"author of 2 usable paper(s), first or last on 1",10.1364/oe.383304 10.1364/oe.383514
+person,li g,Guoliang Li,"author of 2 usable paper(s), first or last on 0",10.1364/oe.18.007994 10.1364/oe.18.010941
+person,li j,Jiayi Li,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-025-67902-2 10.1109/tcpmt.2026.3717381
+person,li l,Lan Li,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2014.138
+person,li q,Qiyuan Li,"author of 2 usable paper(s), first or last on 2",10.1038/s41467-025-67902-2 10.1364/cleo_si.2026.sm4b.2
+person,li y,Yang Li,"author of 4 usable paper(s), first or last on 2",10.1364/cleo_at.2024.am4j.4 10.1364/oe.448328 10.1364/ofc.2019.m1c.5 10.3788/col202220.022502
+person,li z,Zhaohui Li,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-020-17806-0 10.1038/s41467-026-69588-6
+person,liang h,Hong Liang,"author of 4 usable paper(s), first or last on 0",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941 10.1364/optica.5.001006
+person,liao s,Shirong Liao,"author of 2 usable paper(s), first or last on 0",10.1364/oe.18.007994 10.1364/oe.18.010941
+person,liechti k,Kenneth M. Liechti,"author of 1 usable paper(s), first or last on 1",10.1016/j.ijsolstr.2021.111129
+person,lin d,Dongdong Lin,"author of 1 usable paper(s), first or last on 1",10.1109/jphot.2022.3166167
+person,lin m,Mengxin Lin,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-026-69588-6
+person,lin q,Qiang Lin,"author of 2 usable paper(s), first or last on 1",10.1038/nphoton.2012.245 10.1364/optica.5.001006
+person,lipson m,Michal Lipson,"author of 3 usable paper(s), first or last on 1",10.1364/oe.14.004357 10.1364/oe.21.026557 10.1364/oe.26.001547
+person,lischke s,S. Lischke,"author of 1 usable paper(s), first or last on 1",10.1038/s41566-021-00893-w
+person,littlejohns c,Callum G. Littlejohns,"author of 2 usable paper(s), first or last on 0",10.1109/jphot.2022.3170366 10.1364/optica.5.001055
+person,liu j,Junqiu Liu,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-020-16812-6 10.1103/physreva.99.061801
+person,liu l,Liu Liu,"author of 2 usable paper(s), first or last on 1",10.1063/5.0077232 10.1109/tcpmt.2026.3717381
+person,liu y,Yuncong Liu,"author of 1 usable paper(s), first or last on 1",10.1364/cleo_si.2026.sm4b.2
+person,lo g,Guo-Qiang Lo,"author of 5 usable paper(s), first or last on 2",10.1109/jlt.2022.3225464 10.1109/jlt.2023.3241308 10.1364/oe.19.008888 10.1364/oe.22.010938 10.1364/oe.448614
+person,loi r,Ruggero Loi,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2018.2881179
+person,loncar m,Marko Lončar,"author of 3 usable paper(s), first or last on 2",10.1038/s41467-023-36870-w 10.1364/oe.26.001547 10.1364/prj.468518
+person,loo r,Roger Loo,"author of 2 usable paper(s), first or last on 0",10.1109/jlt.2025.3594842 10.1364/oe.22.028479
+person,luo r,Rui Luo,"author of 1 usable paper(s), first or last on 1",10.1364/optica.5.001006
+person,luo x,Xianshu Luo,"author of 3 usable paper(s), first or last on 0",10.1109/jlt.2022.3225464 10.1109/jlt.2023.3241308 10.1364/oe.448614
+person,maeder a,Andreas Maeder,"author of 1 usable paper(s), first or last on 1",10.1364/ol.469358
+person,malik a,Aditya Malik,"author of 1 usable paper(s), first or last on 1",10.1364/oe.22.028479
+person,mallik a,Aditi Mallik,"author of 1 usable paper(s), first or last on 1",10.4071/isom-2010-wa4-paper5
+person,mashanovich g,Goran Z. Mashanovich,"author of 3 usable paper(s), first or last on 1",10.1364/oe.19.011507 10.1364/oe.25.027310 10.1364/optica.5.001055
+person,mitchell a,Arnan Mitchell,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.023919
+person,moldover m,M.R. Moldover,"author of 1 usable paper(s), first or last on 1",10.6028/jres.093.010
+person,muller a,Angelina Müller,"author of 1 usable paper(s), first or last on 1",10.1039/c8sm02105h
+person,nelan s,Sean P. Nelan,"author of 1 usable paper(s), first or last on 1",10.1109/access.2022.3207764
+person,oh m,Min-Cheol Oh,"author of 2 usable paper(s), first or last on 1",10.1364/oe.383304 10.1364/oe.383514
+person,painter o,Oskar Painter,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2012.245
+person,pavesi l,Lorenzo Pavesi,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2016.2516758
+person,perdigues j,J. M. Perdigues,"author of 1 usable paper(s), first or last on 1",10.1109/lpt.2007.904330
+person,peters j,Jonathan Peters,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-021-26804-9 10.1364/oe.27.023919
+person,petta j,J.R. Petta,"author of 1 usable paper(s), first or last on 1",10.1103/physrevapplied.21.014019
+person,phinney l,Leslie Phinney,"author of 1 usable paper(s), first or last on 1",10.2172/976937
+person,piazza g,Gianluca Piazza,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.009794
+person,piels m,Molly Piels,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2014.2310780
+person,plant d,David V. Plant,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.010456
+person,poon j,Joyce K. S. Poon,"author of 2 usable paper(s), first or last on 1",10.1364/oe.22.010938 10.1364/oe.448614
+person,prather d,Dennis W. Prather,"author of 1 usable paper(s), first or last on 1",10.1109/access.2022.3207764
+person,qi y,Yifan Qi,"author of 1 usable paper(s), first or last on 1",10.1364/cleo_at.2024.am4j.4
+person,raghunathan v,Vivek Raghunathan,"author of 1 usable paper(s), first or last on 1",10.1364/oe.18.017631
+person,raiszadeh m,Mina Rais-Zadeh,"author of 1 usable paper(s), first or last on 1",10.1038/s41566-020-00711-9
+person,reano r,Ronald M. Reano,"author of 1 usable paper(s), first or last on 1",10.1364/oe.19.004722
+person,reed g,Graham T. Reed,"author of 3 usable paper(s), first or last on 1",10.1109/jphot.2022.3170366 10.1364/oe.19.011507 10.1364/optica.5.001055
+person,remortel n,N. van Remortel,"author of 1 usable paper(s), first or last on 1",10.1088/1748-0221/21/07/p07008
+person,renaud d,Dylan Renaud,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-023-36870-w
+person,richardson k,Kathleen Richardson,"author of 2 usable paper(s), first or last on 0",10.1038/nphoton.2014.138 10.1186/s43074-022-00070-4
+person,rios c,Carlos Ríos,"author of 1 usable paper(s), first or last on 1",10.1186/s43074-022-00070-4
+person,roelkens g,Gunther Roelkens,"author of 1 usable paper(s), first or last on 1",10.1364/oe.22.028479
+person,ruffieux s,S Ruffieux,"author of 1 usable paper(s), first or last on 1",10.1088/1361-6668/ab6014
+person,ryu s,Suk-Kyu Ryu,"author of 1 usable paper(s), first or last on 1",10.1063/1.3696980
+person,sabatier f,Franck Sabatier,"author of 1 usable paper(s), first or last on 1",10.70675/dd496556za397z40f3z9866zcb5b7da001dd
+person,sacher w,Wesley D. Sacher,"author of 2 usable paper(s), first or last on 2",10.1364/oe.22.010938 10.1364/oe.448614
+person,sadeghinia m,M. Sadeghinia,"author of 1 usable paper(s), first or last on 1",10.1016/j.ijadhadh.2011.10.007
+person,saitoh k,Kunimasa Saitoh,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.009150
+person,samusenko a,Alina Samusenko,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2016.2516758
+person,sanchis p,P. Sanchis,"author of 1 usable paper(s), first or last on 1",10.1109/lpt.2007.904330
+person,schall d,Daniel Schall,"author of 1 usable paper(s), first or last on 1",10.1364/oe.24.007871
+person,scheffler m,Marc Scheffler,"author of 1 usable paper(s), first or last on 1",10.1063/1.5139986
+person,semenov v,Vasili K. Semenov,"author of 1 usable paper(s), first or last on 1",10.1109/tasc.2014.2369213
+person,seo j,Jihoon Seo,"author of 1 usable paper(s), first or last on 1",10.1364/oe.574838
+person,shafiiha r,Roshanak Shafiiha,"author of 3 usable paper(s), first or last on 0",10.1364/oe.18.007994 10.1364/oe.18.009852 10.1364/oe.18.010941
+person,shahin a,Amir Shahin,"author of 1 usable paper(s), first or last on 1",10.1109/jlt.2025.3594842
+person,sheikholeslami a,Ali Sheikholeslami,"author of 1 usable paper(s), first or last on 1",10.1364/oe.25.020202
+person,shi s,Shouyuan Shi,"author of 2 usable paper(s), first or last on 0",10.1109/access.2022.3207764 10.1109/jphot.2022.3166167
+person,sia j,Jia Xu Brian Sia,"author of 1 usable paper(s), first or last on 1",10.1109/jphot.2022.3170366
+person,singh n,Navab Singh,"author of 1 usable paper(s), first or last on 1",10.1364/ofc.2019.m1c.5
+person,sitaraman s,Suresh K. Sitaraman,"author of 1 usable paper(s), first or last on 1",10.1109/ectc51846.2026.00103
+person,smit m,M.K. Smit,"author of 2 usable paper(s), first or last on 1",10.1109/50.296191 10.1109/68.275500
+person,sohler w,W. Sohler,"author of 1 usable paper(s), first or last on 1",10.1364/oe.17.024261
+person,soldano l,L.B. Soldano,"author of 2 usable paper(s), first or last on 1",10.1109/50.296191 10.1109/68.275500
+person,sparks c,C.M. Sparks,"author of 1 usable paper(s), first or last on 1",10.6028/jres.021.023
+person,speidell j,James L. Speidell,"author of 1 usable paper(s), first or last on 1",10.1109/tcpmt.2023.3266666
+person,spinner s,S. Spinner,"author of 2 usable paper(s), first or last on 2",10.6028/jres.064a.014 10.6028/jres.065a.020
+person,stanfield p,P. R. Stanfield,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.028588
+person,stout r,Roger Stout,"author of 1 usable paper(s), first or last on 1",10.4071/isom-2010-wa4-paper5
+person,sun p,Peng Sun,"author of 1 usable paper(s), first or last on 1",10.1364/oe.19.004722
+person,takagi a,A. Takagi,"author of 1 usable paper(s), first or last on 1",10.1109/50.143072
+person,tefft w,W. E. Tefft,"author of 2 usable paper(s), first or last on 2",10.6028/jres.064a.014 10.6028/jres.065a.020
+person,thomson d,D. J. Thomson,"author of 2 usable paper(s), first or last on 1",10.1364/oe.19.011507 10.1364/optica.5.001055
+person,thourhout d,Dries Van Thourhout,"author of 2 usable paper(s), first or last on 0",10.1038/nphoton.2015.11 10.1109/jlt.2025.3594842
+person,tian h,Hao Tian,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-020-16812-6
+person,timurdogan e,E. Timurdogan,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2017.14
+person,tolpygo s,Sergey K Tolpygo,"author of 2 usable paper(s), first or last on 2",10.1088/1361-6668/ac04b9 10.1109/tasc.2014.2369213
+person,torrescompany v,Victor Torres-Company,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.035719
+person,turner a,Amy C. Turner,"author of 1 usable paper(s), first or last on 1",10.1364/oe.14.004357
+person,vlasov y,Yurii A. Vlasov,"author of 1 usable paper(s), first or last on 1",10.1364/oe.14.003853
+person,wallrabe u,Ulrike Wallrabe,"author of 1 usable paper(s), first or last on 1",10.1039/c8sm02105h
+person,wallraff a,A. Wallraff,"author of 1 usable paper(s), first or last on 1",10.1063/1.3010859
+person,wang b,Binhao Wang,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-026-70461-9
+person,wang c,Cheng Wang,"author of 2 usable paper(s), first or last on 2",10.1364/oe.26.001547 10.1364/prj.468518
+person,wang h,Hong Wang,"author of 3 usable paper(s), first or last on 1",10.1038/s41467-021-26804-9 10.1109/jphot.2022.3170366 10.1364/optica.5.001055
+person,wang j,Jiawei Wang,"author of 2 usable paper(s), first or last on 0",10.1109/jphot.2022.3170366 10.1364/optica.5.001055
+person,wang w,Wanjun Wang,"author of 2 usable paper(s), first or last on 0",10.1109/jphot.2022.3170366 10.1364/optica.5.001055
+person,watts m,M. R. Watts,"author of 1 usable paper(s), first or last on 1",10.1038/nphoton.2017.14
+person,weberpals m,M. Weberpals,"author of 1 usable paper(s), first or last on 1",10.1016/j.nima.2017.05.046
+person,weir t,Terence J Weir,"author of 2 usable paper(s), first or last on 0",10.1088/1361-6668/ac04b9 10.1109/tasc.2014.2369213
+person,wendel l,Lars Wendel,"author of 1 usable paper(s), first or last on 1",10.1063/1.5139986
+person,winkler d,D Winkler,"author of 1 usable paper(s), first or last on 1",10.1088/1361-6668/ab6014
+person,wu l,Lue Wu,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-021-26804-9 10.1364/oe.448328
+person,xiang c,Chao Xiang,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-021-26804-9
+person,xie w,Weiqiang Xie,"author of 3 usable paper(s), first or last on 0",10.1038/s41467-021-26804-9 10.1109/jlt.2023.3241308 10.1109/tcpmt.2026.3717381
+person,xie y,Yangbo Xie,"author of 1 usable paper(s), first or last on 1",10.1103/physrevlett.110.175501
+person,xu j,Jinbin Xu,"author of 1 usable paper(s), first or last on 1",10.1364/oe.448328
+person,xu m,Mengyue Xu,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-020-17806-0
+person,xu q,Qianfan Xu,"author of 1 usable paper(s), first or last on 1",10.1364/oe.16.004309
+person,xue j,Jintao Xue,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-026-70461-9
+person,yang f,Fan Yang,"author of 1 usable paper(s), first or last on 1",10.3788/col202220.022502
+person,yang t,Tianhao Yang,"author of 1 usable paper(s), first or last on 1",10.1016/j.ijsolstr.2021.111129
+person,yanikgonul s,Salih Yanikgonul,"author of 2 usable paper(s), first or last on 1",10.1109/jlt.2022.3225464 10.1109/jlt.2022.3231638
+person,ye z,Zhichao Ye,"author of 1 usable paper(s), first or last on 1",10.1364/oe.27.035719
+person,yong z,Zheng Yong,"author of 1 usable paper(s), first or last on 1",10.1364/oe.448614
+person,yoo s,Sanghwa Yoo,"author of 1 usable paper(s), first or last on 1",10.1364/oe.474256
+person,yook j,Jongmin Yook,"author of 2 usable paper(s), first or last on 2",10.1109/ectc51906.2022.00055 10.4071/001c.129276
+person,yu j,Jein Yu,"author of 2 usable paper(s), first or last on 2",10.1109/ectc51906.2022.00055 10.4071/001c.129276
+person,yu m,Mengjie Yu,"author of 1 usable paper(s), first or last on 1",10.1038/s41467-026-77674-y
+person,yu y,Yalong Yu,"author of 2 usable paper(s), first or last on 0",10.1002/lpor.202200927 10.1038/s41467-026-77674-y
+person,zell z,Z. Zell,"author of 1 usable paper(s), first or last on 1",10.1109/iedm19573.2019.8993637
+person,zhang m,Mian Zhang,"author of 3 usable paper(s), first or last on 2",10.1038/s41467-025-67902-2 10.1364/oe.26.001547 10.1364/optica.416155
+person,zhang w,Wenfu Zhang,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-026-70461-9 10.1364/optica.5.001055
+person,zhang x,X. Zhang,"author of 1 usable paper(s), first or last on 1",10.1103/physrevapplied.21.014019
+person,zhang y,Yichi Zhang,"author of 3 usable paper(s), first or last on 1",10.1038/s41467-026-69588-6 10.1186/s43074-022-00070-4 10.1364/prj.468518
+person,zheng s,Shuang Zheng,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-025-67902-2 10.1038/s41467-026-69588-6
+person,zheng x,Xuezhe Zheng,"author of 2 usable paper(s), first or last on 0",10.1364/oe.18.009852 10.1364/oe.18.010941
+person,zhu d,Di Zhu,"author of 2 usable paper(s), first or last on 0",10.1038/s41467-023-36870-w 10.1364/prj.468518
+person,zhu s,Shiyang Zhu,"author of 2 usable paper(s), first or last on 2",10.1364/oe.19.008888 10.1364/ofc.2019.m1c.5
+person,zimmermann l,L. Zimmermann,"author of 1 usable paper(s), first or last on 1",10.1038/s41566-021-00893-w

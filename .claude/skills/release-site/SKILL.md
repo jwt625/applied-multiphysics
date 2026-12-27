@@ -1,0 +1,99 @@
+---
+name: release-site
+description: Release this repo's web site - independent audit on a clean tree, commit of exactly the audited files, push (which deploys), live check and CI. Use when the owner asked to publish finished work, or when you are asked to audit a release candidate. Not for unfinished work of other agents, and not for a plain local build to show something.
+---
+
+# Release the site
+
+A push to `main` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudflare Pages, see `deploy/README.md`). Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
+
+Roles: the **builder** gives a file list and a lane log; an independent **auditor**, who built none of it, makes the clean tree and the final list; the **coordinator** commits, pushes and checks the live site. Only the coordinator runs git commands that write.
+
+Scripts here: `scripts/content-scan.sh`, `scripts/stage-list.sh`, `scripts/live-check.mts`.
+
+## 0. Before
+- The owner said to publish this. An explicit hold wins.
+- A local build was shown first and its address given.
+- The release has a purpose in one sentence; everything else stays out and is named.
+
+## 1. Clean tree (auditor)
+From the repo root, with `A=<scratch>/audit` and `T=$A/tree`:
+```
+mkdir -p "$T" && git archive HEAD | tar -x -C "$T"
+# copy each listed file from the working copy into $T, keeping its path:
+while IFS= read -r f; do mkdir -p "$T/$(dirname "$f")" && cp -p "$f" "$T/$f"; done < "$A/files.txt"
+(cd "$T" && pnpm install --frozen-lockfile --offline && mkdir -p logs)
+```
+The offline install takes seconds and almost no disk. Do not link `node_modules` folders of the packages from the working copy: `@amp/*` would then point to the unaudited sources.
+
+Build the list from the builder's list plus `git status --short`, and follow the imports. **Mixed files** (a file with lines of this release and of another job): put a release version into the tree with only the lines that belong, and say so. New binary previews count as files.
+
+## 2. Gates, in the clean tree
+| Gate | Command | Seen |
+|---|---|---|
+| types | `pnpm check` | 29 s |
+| tests | `pnpm --filter ./apps/web test`; all packages: `pnpm test` | 29 s; 259 s |
+| build | `BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` (ends with the private check) | 8 s |
+| base path, headers, content policy | the same build with `VITE_AMP_HOOKS=1`, then in `apps/web`: `BASE_PATH=/applied-multiphysics node scripts/base-check.ts <shots folder> <free port>` | under 1 min |
+| models | in `apps/web`: `node --max-old-space-size=1536 scripts/e2e-smoke.ts --only <ids> --skip-play --port <free port> --tag audit` | minutes |
+| fast evaluation set | the ten cases of `.github/workflows/ci.yml` | not timed |
+| contents | `sh .claude/skills/release-site/scripts/content-scan.sh "$T" "$A/files.txt" .` | 1 s |
+
+Use `nice -n 10` and `NODE_OPTIONS=--max-old-space-size=1536`. Move the plain build aside before the one with hooks; the site is built without hooks.
+
+## 3. What gates do not see
+1. **Numbers:** measured cases against the frozen runs (values, limits, verdicts, number of misses); solve a sample again; for data pages a random draw with a stated seed, page and download against the table.
+2. **Labels:** nothing called measured that is quoted or calculated; blind results are the published ones; later findings dated and marked not blind.
+3. **Rights:** no sentences or figures of papers (compare runs of seven words with the local text), licences and attribution shown, no private value or name. Search private values by a script that prints yes or no, never the values.
+4. **Text a visitor sees:** no case numbers in prose, batch letters, file names, DevLog words, local paths, emoji.
+5. **Pages:** screenshots at 1440 and 390 px of everything that changed. Look at each at full size. Overlap, cut columns, sideways scroll, empty default views, filter counts that do not add up.
+6. **Side effects:** an engine or material change in the list: does any other result move? If so, it leaves the release or gets its own.
+7. Selectors of `apps/web/scripts/e2e-smoke.ts` still match what they mean.
+
+Report in `DevLog/audits/<date>-<name>.md` (no scratch paths, no private values): ready or not, blockers with exact fixes, smaller faults, checks with counts, what was not checked. Beside the tree: `files.txt` (one path per line) and `sha256.txt`:
+```
+(cd "$T" && xargs shasum -a 256 < ../files.txt > ../sha256.txt)      # when files.txt lies beside the tree
+```
+A fix after the audit means: new file in the tree, gates that touch it again, new hash list, and the auditor's word.
+
+## 4. Commit and push (coordinator)
+```
+git fetch origin && git status -sb | head -1          # not behind
+sh .claude/skills/release-site/scripts/stage-list.sh "$T" "$A/files.txt" "$A/sha256.txt"
+git diff --cached --stat | tail -1                    # read the list; nothing staged that is not listed
+git commit -q -m "<one line: what a visitor gets, with counts>"     # plus the attribution line your session asks for
+git push -q origin main
+```
+The script writes the audited content straight into the index and leaves the working copy alone, so afterwards `git status` still shows other agents' work, and mixed files as changed. Files corrected in the tree only must also be copied to the working copy, **except mixed ones**; keep the earlier version in scratch. To undo a wrong staging before the commit: `git reset -q` (index only).
+
+## 5. Live check and CI, both in the background
+```
+nice -n 10 node .claude/skills/release-site/scripts/live-check.mts https://outside5sigma.com/applied-multiphysics/ <scratch>/live <model id>,<model id> "<text only the new version shows>"
+gh run list --limit 1 --json databaseId,headSha,status
+gh run watch <id> --interval 30 --exit-status; gh run view <id> --json jobs --jq '.jobs[]|"\(.name) \(.conclusion)"'
+```
+Look at the screenshots. For new routes also fetch a direct address, a wrong name and a download with `curl -s -o /dev/null -w "%{http_code}"`. The `e2e` job does not block a merge, so read its result as well; `gh run view <id> --log-failed` shows why it failed. A site you broke is repaired first, before anything else.
+
+Then one dated line in the DevLog with the commit, what was checked live, and what waits for the next release. Tell the builders that their files are free again.
+
+## Known failures
+| What happened | Guard |
+|---|---|
+| CI smoke read a new result tag as the "failed to open" banner; seven models were not solved | step 3.7 |
+| live check reported a hang because it waited for a button that is always there | `live-check.mts` waits for "solved in" |
+| `base-check.ts` stopped in a fresh tree: no `logs/` | create it (step 1) |
+| a page linked to a part that was not in the release | release version of the mixed file |
+| two misses missing in a case; dozens of values falsely called measured | steps 3.1 and 3.2 |
+| `.gitignore` itself named a private record | content scan covers every listed file |
+| a test process stood still for 11 min with 1.5 s of CPU time (JIT compiler of Node 23.7); the file alone passed in 1 s | write test output to a log, not through a filter; compare CPU with wall time (`ps -o etime,time`); stop it, run that file alone, then run the package tests in separate commands |
+| the old version came from the service worker | the live check blocks service workers |
+
+## Brief for the auditor
+> Use the skill release-site, steps 1 to 3. You built none of this; do not trust the builder. Release: `<purpose>`. Builder's list: `<file>`; lane log: `<file>`. Not in this release: `<items>`: confirm that they are out. Points to look at closely: `<list>`. Own folder `<scratch>/audit-<name>/`. Fix nothing in the repo; corrections go into the tree and into your report. Rules: `.claude/skills/run-agents/brief-rules.md`. Report under 400 words: ready or not; blockers with file, line and fix; smaller faults; paths of tree, list and hashes; what you ran with counts; what you did not check.
+
+## Done
+Audit says ready; the commit holds exactly the list; the live check prints `ok`; both CI jobs passed, or a failure is explained and logged.
+
+Time (2026-12-26, three releases of 154, 60 and 332 files): audit 12 to 36 min, commit to live a few minutes, CI under 10 min. Memory: the full test run peaked at 2.9 GB.
+
+Checked while writing: clean tree, install, types, web tests, both builds, base check; the three scripts, staging in a scratch clone, live check against a local build. Not run: commit, push, `gh`, the live address.

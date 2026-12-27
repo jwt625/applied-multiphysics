@@ -165,6 +165,7 @@ Coupling rules: G1 and G6 both touch packaging sims: G1 only material blocks of 
 - [x] Chunk 1 integration, two fresh-context audits, fixes, commit, push
 - [x] Chunk 2 lane plans (13:15), launch, integration, two fresh-context audits, fixes, commit, push
 - [x] Chunk 3 (s.4.2): launch, integration, two fresh-context audits, fixes, commit, push
+- [ ] Chunk 4: plan and progress in DevLog-068
 
 ## 7. Progress log
 

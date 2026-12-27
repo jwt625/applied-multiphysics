@@ -36,3 +36,11 @@ references/*/*
 
 # Material values not published: local only
 /materials-private/
+
+# Raw output of every single solve of the paper runs (thousands of files, written again by the repro command);
+# setups, inputs, summaries (run/converge/vary/comparison/record .json) and RESULT.md are committed
+DevLog/research/paper-pool/runs/**/solves/
+DevLog/research/paper-pool/runs/**/check-solves/
+
+# Local screenshots
+apps/web/shots/

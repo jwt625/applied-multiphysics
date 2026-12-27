@@ -13,3 +13,4 @@ export {
   type StepSelect, type SolutionSteps, type CutPointsDataset, type LineDataset, type EdgeDataset, type QuadSet,
 } from './datasets.ts';
 export { evalPoint, evalGlobal, evalIntegral, evalAverage, evalMax, evalMin, evalMeasure, type Region, type EvalOptions, type EvalResult, type ExtremeMethod } from './evaluations.ts';
+export { rankModes, sweptVolume, signChanges, type ModeRule, type ModeOptions, type ModeGroup, type ModeRanking } from './modes.ts';
