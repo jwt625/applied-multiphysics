@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.2.4 - 2026-12-27
+
+- Periodic results can be drawn as several cells side by side, in 2D and 3D, each with the phase of the wave that was solved.
+- Animation: oscillation of any field driven at a frequency, solved steps, wave vectors of a band, points of a sweep, and a load raised from zero.
+- Axisymmetric results can be revolved with a quarter cut out, also while they move.
+- One loop of an animation can be saved as a GIF.
+
 ## 0.2.3 - 2026-12-27
 
 - Models compared with another solver are now found under the example type "Another solver".

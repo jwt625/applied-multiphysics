@@ -7,7 +7,7 @@
 //
 // Never throws for a node: a value that cannot be computed carries the reason (honesty rule: unavailable is never
 // shown as a value). Supported datasets: solution, cutpoint, cutline (uniform n or element crossings), edge (2D);
-// cutplane, revolve, mirror and join report "not evaluated" (stages R4 / R5).
+// cutplane, revolve, mirror, array and join report "not evaluated" (stages R4 / R5).
 import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
@@ -164,7 +164,7 @@ export type DatasetMemo = Map<string, Built>;
 function buildDataset(d: DatasetNode, run: AdapterRun, memo: DatasetMemo | undefined): Built {
 	const mesh = run.mesh;
 	if (d.type === 'solution') return { kind: 'solution' };
-	if (d.type === 'cutplane' || d.type === 'revolve' || d.type === 'mirror' || d.type === 'join') throw new Error(`${d.type} datasets are not evaluated yet (not implemented)`);
+	if (d.type === 'cutplane' || d.type === 'revolve' || d.type === 'mirror' || d.type === 'array' || d.type === 'join') throw new Error(`${d.type} datasets are not evaluated yet (not implemented)`);
 	let key: string, make: () => Built;
 	if (d.type === 'cutpoint') {
 		const pts = (Array.isArray(d.points) ? d.points : []).map((p) => vectorOf(p, run.params));
@@ -547,7 +547,8 @@ export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { ste
 	if (o.dataset) {
 		const c = chainOf(ix, o.dataset);
 		if ('error' in c) return fail(c.error);
-		if (c.chain[0]!.type !== 'solution') return fail(`nodal values read a solution dataset ('${o.dataset}' is ${c.chain[0]!.type})`);
+		// the nodal values of an array are those of the solved cell; the graphics view draws the copies
+		if (c.chain[0]!.type !== 'solution' && !(c.chain[0]!.type === 'array' && c.chain.length === 2)) return fail(`nodal values read a solution dataset ('${o.dataset}' is ${c.chain[0]!.type})`);
 		if (!run.studies.includes(c.study)) return fail(`study '${c.study}' is not solved in this session`);
 		study = c.study; rootSteps = c.root.steps;
 	}

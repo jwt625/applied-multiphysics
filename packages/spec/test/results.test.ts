@@ -18,7 +18,7 @@ import { readHero } from './heroes.ts';
 
 const reg = wave1Registry();
 type O = Record<string, any>;
-const TEXT = { kirsch: readHero('kirsch-plate'), box: readHero('box-acoustics'), coil: readHero('helmholtz-coil'), fin: readHero('heat-plate-fin') };
+const TEXT = {  kirsch: readHero('kirsch-plate'), box: readHero('box-acoustics'), coil: readHero('helmholtz-coil'), fin: readHero('heat-plate-fin') };
 const dataOf = (t: string): O => parseStrict(t).toJS() as O;
 const issuesOf = (d: unknown) => validateSpec(d, reg).issues.filter((i) => i.severity !== 'notice');
 const codes = (d: unknown) => issuesOf(d).map((i) => `${i.code} ${i.dotted}`);
@@ -50,6 +50,7 @@ const SAMPLES: Sample[] = [
   ds('box', { id: 'n_cpl', type: 'cutplane', data: 'sol_eig', point: ['Lx/2', 'Ly/2', 'Lz/2'], normal: [0, 0, 1], offsets: ['0.1 m'] }),
   ds('coil', { id: 'n_rev', type: 'revolve', data: 'sol_std1', sweep: '270 deg', layers: 64 }),
   ds('kirsch', { id: 'n_mir', type: 'mirror', data: 'sol_std1', planes: [{ normal: [1, 0] }, { normal: [0, 1] }], parity: { 'solid.sxy': [-1, -1] } }),
+  ds('kirsch', { id: 'n_arr', type: 'array', data: 'sol_std1', copies: [5], offsets: [['W', '0 mm']], phase: 'off' }),
   ds('kirsch', { id: 'n_join', type: 'join', a: 'sol_std1', b: 'sol_std1', op: 'difference' }),
   { name: 'evaluation group', base: 'kirsch', at: '/results/evaluations/-', node: { id: 'n_evg', data: 'sol_std1', items: [{ id: 'n_evg_g', type: 'global', expr: 'sigma_inf', unit: 'MPa' }] }, type: 'group' },
   ev({ id: 'n_pt', type: 'point', data: 'n_cp', expr: 'solid.mises', unit: 'MPa' }, ['cp']),
@@ -354,4 +355,17 @@ test('node hashes for value artifacts: upstream and param changes propagate; sib
   assert.ok(!(await changedResultNodes(a, g)).includes('Fx'));
   const run = await runId({ engine: 'e', specHash: 'a', meshHash: 'b', startedAt: '2026-11-06T23:00:00-08:00', platform: { runtime: 'node' }, fidelity: 'rigorous' });
   assert.equal(artifactKey(h0!, run), `${h0}:${run}`);
+});
+
+test('array dataset: stated offsets, one count per direction, phase', () => {
+  const at = (node: O) => { const d = dataOf(TEXT.kirsch); d.results.datasets.push({ id: 'n_arr', type: 'array', data: 'sol_std1', ...node }); return codes(d); };
+  const x = ['W', '0 mm'], y = ['0 mm', 'W'];
+  assert.deepEqual(at({ copies: [2, 3], offsets: [x, y], phase: 'off' }), []);
+  assert.deepEqual(at({ copies: [5], offsets: [x], phase: ['3 1/m', '0 1/m'] }), []);
+  const has = (c: string[], code: string) => assert.ok(c.some((v) => v.startsWith(code)), c.join('; ') || 'no issue');
+  has(at({ copies: [2] }), 'dataset_kind'); // no periodic condition and no offsets
+  has(at({ copies: [2, 2], offsets: [x] }), 'vector_length');
+  has(at({ copies: [2], offsets: [x], phase: ['1 1/m'] }), 'vector_length');
+  has(at({ copies: [2], offsets: [['0 m', '0 m']] }), 'degenerate');
+  has(at({ copies: [0], offsets: [x] }), '');
 });

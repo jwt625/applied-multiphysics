@@ -36,3 +36,8 @@ test('registry: the mounted view answers, an unmounted one does not', () => {
 	off();
 	assert.equal(currentViewCode(), '');
 });
+
+test('copies of the periodic cell travel with the link', () => {
+	for (const cells of [{ counts: [5, 3], phase: 'floquet' as const }, { counts: [8], phase: 'off' as const }, { counts: [], phase: 'floquet' as const }]) assert.deepEqual(decodeView(encodeView({ cells })).cells, cells);
+	for (const x of ['ar:0_floquet', 'ar:2_3_4_5_off', 'ar:5_other', 'ar:1.5_off']) assert.equal(decodeView(encodeURIComponent(x)).cells, undefined, x);
+});

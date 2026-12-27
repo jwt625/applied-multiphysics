@@ -239,6 +239,8 @@ export interface Overlay2D {
 	/** arrows: x y vx vy per arrow (m; v already scaled to a world length) */
 	arrows: Float64Array | null;
 	/** mesh node of each arrow (a deformed view moves the arrow with its node) */
+	/** length of the longest arrow (m) */
+	arrowMax: number;
 	arrowNodes: Int32Array | null;
 	arrowNote: string;
 	errors: Array<{ id: string; message: string }>;
@@ -251,7 +253,7 @@ const allDomains = (mesh: Mesh) => mesh.entities.domains.map((d) => d.id);
 export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, cmap: (t: number) => string, lu: { unit: string; f: number }, o: { step?: number | 'last'; eigen?: boolean } = {}): Promise<Overlay2D> {
 	// one step for every item (the step the colour field shows); eigenmodes have no absolute amplitude: no numbers
 	const so = o.step !== undefined ? { step: o.step } : {};
-	const out: Overlay2D = { markers: [], lines: [], lineRange: null, arrows: null, arrowNodes: null, arrowNote: '', errors: [] };
+	const out: Overlay2D = { markers: [], lines: [], lineRange: null, arrows: null, arrowMax: 0, arrowNodes: null, arrowNote: '', errors: [] };
 	const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(2) : String(Number(v.toPrecision(4))));
 	for (const it of enabledItems(g)) {
 		const fail = (message: string) => out.errors.push({ id: it.id, message });
@@ -318,6 +320,7 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 				const sc = vmax > 0 ? (0.8 * h) / vmax : 0, A: number[] = [], nodes: number[] = [];
 				for (const i of best) if (i >= 0 && Number.isFinite(vx!.values[i]!) && Number.isFinite(vy!.values[i]!)) { A.push(N[2 * i]!, N[2 * i + 1]!, sc * vx!.values[i]!, sc * vy!.values[i]!); nodes.push(i); }
 				out.arrows = Float64Array.from(A);
+				out.arrowMax = 0.8 * h;
 				out.arrowNodes = Int32Array.from(nodes);
 				out.arrowNote = `${it.id}: arrows of ${it.expr} at the mesh node nearest each cell of a ${nx} x ${ny} grid; length proportional to |v|, longest = 0.8 cell (max |v| = ${fmt(vmax)} ${vx!.siUnit})`;
 			}

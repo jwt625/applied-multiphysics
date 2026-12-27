@@ -13,10 +13,44 @@
 // follow the curved FE field inside each element; the lattice r then only shapes curved (tri6) element geometry.
 // Without `coef`: one value per lattice point, linear inside sub-triangles (raw element view, mesh quality).
 import { colormapLut, type ColormapName } from './colormaps';
+// Moving and repeated layers (lane array-and-animate, 2026-12-27): `wave` holds the complex components of the drawn
+// quantity, `copies` the cells of a periodic array (translation and complex factor, one instance each), `move` a complex
+// displacement. The shader forms the instantaneous components Re(f u e^(j phi)) first and the value (a component, a
+// length, von Mises) from them, so a frame changes uniforms only. Outlines and arrows of such views are drawn here too.
 import type { ElementCoef, RefinedDisplay } from '../post/field2d';
 
 export type ScaleMode = 'linear' | 'log' | 'symlog';
 export interface Range { min: number; max: number }
+
+/** complex components (1 to 4 per lattice point, interleaved) and how the value is formed from them at an instant */
+export type WaveMode = 'signed' | 'abs' | 'arg' | 'norm' | 'mises';
+export interface Wave2D {
+	re: Float32Array;
+	im: Float32Array | null;
+	nc: number;
+	mode: WaveMode;
+	/** the instant: value components are cs[0] Re - cs[1] Im (cos and sin of the phase, or an amplitude and 0) */
+	cs: [number, number];
+}
+/** displacement: complex vector per point (re x, re y, im x, im y), drawn at scale s and the instant cs */
+export interface Move2D { u: Float32Array; s: number; cs: [number, number] }
+/** boundary segments and arrows drawn by WebGL (moving or repeated views; otherwise the SVG overlay draws them) */
+export interface Strokes2D {
+	kind: 'lines' | 'arrows';
+	/** lines: x0, y0, x1, y1; arrows: x, y, Re v (world lengths), relative to c0 */
+	seg: Float32Array;
+	/** lines: displacement of both ends (re x, re y, im x, im y each); arrows: of the foot, then Im v and two zeros */
+	u: Float32Array | null;
+	c0: [number, number];
+	copies: Float32Array | null;
+	s: number;
+	cs: [number, number];
+	/** the instant of the arrow vectors */
+	vcs?: [number, number];
+	color: string;
+	alpha: number;
+	width: number;
+}
 
 export interface View2D {
 	/** world point (m) at the canvas centre */
@@ -57,9 +91,15 @@ export interface Layer2D {
 	 * the value by `sign` (the field's parity under that reflection). Default: the layer as computed only.
 	 */
 	mirror?: Array<{ sx: number; sy: number; sign: number }>;
+	/** complex components of the drawn value; replaces `values` and `coef` */
+	wave?: Wave2D | null;
+	/** cells of a periodic array: dx, dy (m), factor re, im per copy; not combined with `mirror` */
+	copies?: Float32Array | null;
+	/** displacement at the lattice points */
+	move?: Move2D | null;
 }
 
-export interface DrawState2D { view: View2D; background: string; layers: Layer2D[] }
+export interface DrawState2D { view: View2D; background: string; layers: Layer2D[]; strokes?: Strokes2D[] }
 
 const MAX_LEVELS = 64;
 /** 1x1 placeholder bound to the coefficient sampler when a layer has none */
@@ -68,9 +108,14 @@ const WARM_COEF: ElementCoef = { data: new Float32Array(4), width: 1, height: 1,
 const VS = `#version 300 es
 in vec2 aPos;
 in vec2 aBary;
-in float aVal;
-in float aVal2;
+in vec4 aVal;
+in vec4 aVal2;
+in vec4 aU;
+in vec4 aInst;
 in float aReg;
+uniform vec4 uParts;
+uniform vec2 uUcs;
+uniform float uUs;
 uniform vec2 uScale;
 uniform vec2 uOffset;
 uniform float uValSign;
@@ -79,16 +124,17 @@ uniform int uNp;
 uniform int uK;
 uniform float uX0;
 uniform highp sampler2D uCoef;
-out float vVal;
-out float vVal2;
+out vec4 vVal;
+out vec4 vVal2;
 out vec3 vBary;
 out float vX;
 flat out int vReg;
 flat out vec4 vC[5];
 void main() {
 	vBary = vec3(aBary, 1.0 - aBary.x - aBary.y);
-	vVal = aVal * uValSign;
-	vVal2 = aVal2 * uValSign;
+	// the copy's factor on the complex components (1, 0 for a single cell)
+	vVal = (aInst.z * aVal - aInst.w * aVal2) * uValSign * uParts;
+	vVal2 = (aInst.z * aVal2 + aInst.w * aVal) * uValSign * uParts;
 	vReg = int(aReg + 0.5);
 	vX = aPos.x + uX0;
 	for (int k = 0; k < 5; k++) vC[k] = vec4(0.0);
@@ -101,14 +147,15 @@ void main() {
 			vC[k] = texelFetch(uCoef, ivec2(i % w, i / w), 0);
 		}
 	}
-	gl_Position = vec4(aPos * uScale + uOffset, 0.0, 1.0);
+	vec2 d = uUcs.x * (aInst.z * aU.xy - aInst.w * aU.zw) - uUcs.y * (aInst.z * aU.zw + aInst.w * aU.xy);
+	gl_Position = vec4((aPos + aInst.xy + uUs * d) * uScale + uOffset, 0.0, 1.0);
 }`;
 
 const FS = `#version 300 es
 precision highp float;
 precision highp int;
-in float vVal;
-in float vVal2;
+in vec4 vVal;
+in vec4 vVal2;
 in vec3 vBary;
 in float vX;
 uniform int uCx;
@@ -156,10 +203,14 @@ vec3 lut(float t) { return texture(uLut, vec2(clamp(t, 0.0, 1.0) * (255.0 / 256.
 /** P2 basis at the parent barycentrics (L0, L1, L2) = (vBary.z, vBary.x, vBary.y), corners 0 1 2, mids 01 12 20 */
 float fieldValue() {
 	if (uCoefOn == 0) {
-		if (uCx == 1) return length(vec2(vVal, vVal2));
-		if (uCx == 2) return atan(vVal2, vVal);
-		if (uCx == 3) return uCS.x * vVal - uCS.y * vVal2;
-		return vVal;
+		if (uCx == 1) return sqrt(dot(vVal, vVal) + dot(vVal2, vVal2));
+		if (uCx == 2) return atan(vVal2.x, vVal.x);
+		if (uCx == 0) return vVal.x;
+		vec4 w = uCS.x * vVal - uCS.y * vVal2;
+		if (uCx == 4) return length(w);
+		// von Mises of the instantaneous stress, components xx, yy, zz, xy
+		if (uCx == 5) return sqrt(max(0.0, 0.5 * ((w.x - w.y) * (w.x - w.y) + (w.y - w.z) * (w.y - w.z) + (w.z - w.x) * (w.z - w.x)) + 3.0 * w.w * w.w));
+		return w.x;
 	}
 	float L0 = vBary.z, L1 = vBary.x, L2 = vBary.y;
 	float N[6] = float[6](L0 * (2.0 * L0 - 1.0), L1 * (2.0 * L1 - 1.0), L2 * (2.0 * L2 - 1.0), 4.0 * L0 * L1, 4.0 * L1 * L2, 4.0 * L2 * L0);
@@ -211,6 +262,51 @@ void main() {
 	outColor = vec4(col, alpha);
 }`;
 
+/** Outline segments (6 vertices each) and arrows (shaft and two head strokes, 18 vertices), moved and repeated like the layers. */
+const LINE_VS = `#version 300 es
+in vec4 aSeg;
+in vec4 aUa;
+in vec4 aUb;
+in vec4 aInst;
+uniform vec2 uScale;
+uniform vec2 uOffset;
+uniform vec2 uPx;
+uniform vec2 uUcs;
+uniform vec2 uVcs;
+uniform float uUs;
+uniform float uW;
+uniform int uArrow;
+vec2 at(vec4 u, vec2 cs) { return cs.x * (aInst.z * u.xy - aInst.w * u.zw) - cs.y * (aInst.z * u.zw + aInst.w * u.xy); }
+vec2 px(vec2 p) { return ((p + aInst.xy) * uScale + uOffset) * 0.5 * uPx; }
+void main() {
+	vec2 a, b;
+	if (uArrow == 1) {
+		vec2 foot = aSeg.xy + uUs * at(aUa, uUcs), v = at(vec4(aSeg.zw, aUb.xy), uVcs);
+		vec2 p = px(foot), q = px(foot + v), d = q - p;
+		float L = length(d);
+		if (L < 0.5) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); return; }
+		vec2 u = d / L, w = vec2(-u.y, u.x);
+		float hl = min(6.0, 0.35 * L);
+		int k = (gl_VertexID / 6) % 3;
+		a = k == 0 ? p : q - hl * u + (k == 1 ? 0.5 : -0.5) * hl * w;
+		b = q;
+	} else {
+		a = px(aSeg.xy + uUs * at(aUa, uUcs));
+		b = px(aSeg.zw + uUs * at(aUb, uUcs));
+	}
+	int c = gl_VertexID % 6;
+	vec2 e = b - a;
+	float l = length(e);
+	vec2 n = l > 0.0 ? vec2(-e.y, e.x) / l : vec2(0.0);
+	vec2 p = ((c == 0 || c == 1 || c == 3) ? a : b) + n * uW * 0.5 * ((c == 0 || c == 2 || c == 4) ? 1.0 : -1.0);
+	gl_Position = vec4(p / (0.5 * uPx), 0.0, 1.0);
+}`;
+const LINE_FS = `#version 300 es
+precision mediump float;
+uniform vec4 uColor;
+out vec4 outColor;
+void main() { outColor = uColor; }`;
+
 export function hexToRgb(hex: string): [number, number, number] {
 	const h = hex.replace('#', '');
 	return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
@@ -251,6 +347,10 @@ export class Renderer2D {
 	private lutTex: WebGLTexture;
 	private regTex: WebGLTexture;
 	private maskTex: WebGLTexture;
+	/** program and buffers of outlines and arrows, made at the first moving or repeated view */
+	private stroke: { prog: WebGLProgram; vao: WebGLVertexArrayObject; u: Record<string, WebGLUniformLocation | null>; loc: Record<string, number> } | null = null;
+	private strokeBufs = new Map<Float32Array, { b: WebGLBuffer; used: number }>();
+	private inst: { of: Float32Array; b: WebGLBuffer } | null = null;
 	private lutKey = '';
 	private regKey = '';
 	private entries = new Map<RefinedDisplay, Entry>();
@@ -277,9 +377,9 @@ export class Renderer2D {
 		this.gl = gl;
 		this.prog = compile(gl, VS, FS);
 		this.maxTex = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 2048;
-		for (const n of ['uScale', 'uOffset', 'uMode', 'uLog', 'uMin', 'uMax', 'uLut', 'uRegions', 'uMask', 'uUseMask', 'uWire', 'uWireColor', 'uNLevels', 'uLevels', 'uUniform', 'uUniformColor', 'uValSign', 'uOpacity', 'uCoefOn', 'uNp', 'uK', 'uX0', 'uCoef', 'uNc', 'uMag', 'uPsi', 'uA', 'uB', 'uCx', 'uCS'])
+		for (const n of ['uScale', 'uOffset', 'uMode', 'uLog', 'uMin', 'uMax', 'uLut', 'uRegions', 'uMask', 'uUseMask', 'uWire', 'uWireColor', 'uNLevels', 'uLevels', 'uUniform', 'uUniformColor', 'uValSign', 'uOpacity', 'uCoefOn', 'uNp', 'uK', 'uX0', 'uCoef', 'uNc', 'uMag', 'uPsi', 'uA', 'uB', 'uCx', 'uCS', 'uParts', 'uUcs', 'uUs'])
 			this.u[n] = gl.getUniformLocation(this.prog, n);
-		for (const n of ['aPos', 'aBary', 'aVal', 'aVal2', 'aReg']) this.loc[n] = gl.getAttribLocation(this.prog, n);
+		for (const n of ['aPos', 'aBary', 'aVal', 'aVal2', 'aReg', 'aU', 'aInst']) this.loc[n] = gl.getAttribLocation(this.prog, n);
 		this.vao = gl.createVertexArray()!;
 		const tex = () => {
 			const t = gl.createTexture()!;
@@ -315,7 +415,8 @@ export class Renderer2D {
 		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(6), gl.STATIC_DRAW);
 		gl.enableVertexAttribArray(this.loc.aPos!);
 		gl.vertexAttribPointer(this.loc.aPos!, 2, gl.FLOAT, false, 0, 0);
-		for (const n of ['aBary', 'aVal', 'aVal2', 'aReg']) gl.disableVertexAttribArray(this.loc[n]!);
+		for (const n of ['aBary', 'aVal', 'aVal2', 'aReg', 'aU', 'aInst']) gl.disableVertexAttribArray(this.loc[n]!);
+		gl.vertexAttrib4f(this.loc.aInst!, 0, 0, 1, 0); gl.vertexAttrib4f(this.loc.aU!, 0, 0, 0, 0);
 		const u = this.u;
 		gl.uniform2f(u.uScale!, 1, 1); gl.uniform2f(u.uOffset!, 0, 0); gl.uniform1f(u.uValSign!, 1); gl.uniform1f(u.uOpacity!, 1);
 		gl.uniform1i(u.uCoefOn!, 0); gl.uniform1i(u.uNp!, 1); gl.uniform1i(u.uK!, 2); gl.uniform1i(u.uNc!, 1);
@@ -485,7 +586,8 @@ export class Renderer2D {
 			const e = this.entry(L.disp);
 			used.add(L.disp);
 			const scalar = L.kind !== 'region';
-			const vals = scalar && L.values && L.values.length === L.disp.nT * L.disp.np ? L.values : null;
+			const nv = L.disp.nT * L.disp.np, W = scalar && L.wave && L.wave.re.length === nv * L.wave.nc && (!L.wave.im || L.wave.im.length === L.wave.re.length) ? L.wave : null;
+			const vals = W ? W.re : scalar && L.values && L.values.length === nv ? L.values : null;
 			if (scalar && !vals) continue;
 			const bind = (buf: WebGLBuffer, name: string, size: number) => {
 				gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -495,20 +597,28 @@ export class Renderer2D {
 			bind(e.pos, 'aPos', 2);
 			bind(e.bary, 'aBary', 2);
 			bind(e.reg, 'aReg', 1);
-			if (vals) bind(this.valueBuf(e, vals), 'aVal', 1);
+			const nc = W ? W.nc : 1;
+			gl.uniform4f(u.uParts!, 1, nc > 1 ? 1 : 0, nc > 2 ? 1 : 0, nc > 3 ? 1 : 0);
+			if (vals) bind(this.valueBuf(e, vals), 'aVal', nc);
 			else {
 				gl.disableVertexAttribArray(this.loc.aVal!);
-				gl.vertexAttrib1f(this.loc.aVal!, 0);
+				gl.vertexAttrib4f(this.loc.aVal!, 0, 0, 0, 0);
 			}
-			const vals2 = vals && L.complex && L.values2 && L.values2.length === vals.length ? L.values2 : null;
-			if (vals2) bind(this.valueBuf(e, vals2), 'aVal2', 1);
+			const vals2 = W ? W.im : vals && L.complex && L.values2 && L.values2.length === vals.length ? L.values2 : null;
+			if (vals2) bind(this.valueBuf(e, vals2), 'aVal2', nc);
 			else if (this.loc.aVal2! >= 0) {
 				gl.disableVertexAttribArray(this.loc.aVal2!);
-				gl.vertexAttrib1f(this.loc.aVal2!, 0);
+				gl.vertexAttrib4f(this.loc.aVal2!, 0, 0, 0, 0);
 			}
-			const cxMode = vals2 ? (L.complex!.mode === 'abs' ? 1 : L.complex!.mode === 'arg' ? 2 : 3) : 0;
+			const mv = L.move && L.move.u.length === 4 * nv ? L.move : null;
+			if (mv) bind(this.valueBuf(e, mv.u), 'aU', 4);
+			else { gl.disableVertexAttribArray(this.loc.aU!); gl.vertexAttrib4f(this.loc.aU!, 0, 0, 0, 0); }
+			gl.uniform1f(u.uUs!, mv ? mv.s : 0);
+			gl.uniform2f(u.uUcs!, mv ? mv.cs[0] : 1, mv ? mv.cs[1] : 0);
+			const cells = this.bindCopies(L.copies ?? null, this.loc.aInst!);
+			const cxMode = W ? { signed: 3, abs: 1, arg: 2, norm: 4, mises: 5 }[W.mode] : vals2 ? (L.complex!.mode === 'abs' ? 1 : L.complex!.mode === 'arg' ? 2 : 3) : 0;
 			gl.uniform1i(u.uCx!, cxMode);
-			gl.uniform2f(u.uCS!, Math.cos(L.complex?.phase ?? 0), Math.sin(L.complex?.phase ?? 0));
+			gl.uniform2f(u.uCS!, W ? W.cs[0] : Math.cos(L.complex?.phase ?? 0), W ? W.cs[1] : Math.sin(L.complex?.phase ?? 0));
 			const r = L.range ?? { min: 0, max: 1 };
 			gl.uniform1i(u.uMode!, L.kind === 'surface' ? 1 : L.kind === 'contour' ? 2 : 0);
 			gl.uniform1i(u.uLog!, L.scale === 'log' ? 1 : L.scale === 'symlog' ? 2 : 0);
@@ -536,7 +646,7 @@ export class Renderer2D {
 			gl.uniform3fv(u.uUniformColor!, rgb01(L.uniform ?? '#ffffff'));
 			gl.uniform1f(u.uOpacity!, L.opacity ?? 1);
 			// per-fragment element basis (DevLog-019) when the layer carries coefficients for this element count
-			let C = scalar && L.coef && L.coef.width * L.coef.height >= L.disp.nT * L.coef.K ? L.coef : null;
+			let C = scalar && !W && L.coef && L.coef.width * L.coef.height >= L.disp.nT * L.coef.K ? L.coef : null;
 			// unit 3 before a new coefficient texture is made: its upload would replace the mask on unit 2
 			gl.activeTexture(gl.TEXTURE3);
 			const ct = C ? this.coefTexture(C) : null;
@@ -554,12 +664,81 @@ export class Renderer2D {
 				gl.uniform2f(u.uScale!, sx * m.sx, sy * m.sy);
 				gl.uniform2f(u.uOffset!, (m.sx * L.disp.c0[0] - s.view.cx) * sx, (m.sy * L.disp.c0[1] - s.view.cy) * sy);
 				gl.uniform1f(u.uValSign!, m.sign);
-				gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_INT, 0);
+				if (cells) gl.drawElementsInstanced(gl.TRIANGLES, e.n, gl.UNSIGNED_INT, 0, cells);
+				else gl.drawElements(gl.TRIANGLES, e.n, gl.UNSIGNED_INT, 0);
 			}
 		}
+		for (const S of s.strokes ?? []) this.drawStrokes(S, s.view, sx, sy, c);
 		gl.disable(gl.BLEND);
 		gl.bindVertexArray(null);
 		this.evict(used);
+		for (const [k, x] of this.strokeBufs) if (x.used !== this.frame) { gl.deleteBuffer(x.b); this.strokeBufs.delete(k); }
+	}
+
+	/** Instance attribute (dx, dy, re, im per copy) at `loc`; returns the number of copies, 0 = one cell without instancing. */
+	private bindCopies(a: Float32Array | null, loc: number): number {
+		const gl = this.gl;
+		if (!a || a.length < 4) { gl.disableVertexAttribArray(loc); gl.vertexAttrib4f(loc, 0, 0, 1, 0); return 0; }
+		if (this.inst?.of !== a) {
+			if (this.inst) gl.deleteBuffer(this.inst.b);
+			this.inst = { of: a, b: gl.createBuffer()! };
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.inst.b);
+			gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+		} else gl.bindBuffer(gl.ARRAY_BUFFER, this.inst.b);
+		gl.enableVertexAttribArray(loc);
+		gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+		gl.vertexAttribDivisor(loc, 1);
+		return a.length / 4;
+	}
+
+	/** Buffer with each group of `size` floats repeated for the `rep` vertices of its stroke. */
+	private strokeBuf(a: Float32Array, size: number, rep: number): WebGLBuffer {
+		const gl = this.gl, hit = this.strokeBufs.get(a);
+		if (hit) { hit.used = this.frame; return hit.b; }
+		const n = a.length / size, out = new Float32Array(n * size * rep);
+		for (let i = 0; i < n; i++) for (let r = 0; r < rep; r++) out.set(a.subarray(size * i, size * (i + 1)), size * (rep * i + r));
+		const b = gl.createBuffer()!;
+		gl.bindBuffer(gl.ARRAY_BUFFER, b);
+		gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
+		this.strokeBufs.set(a, { b, used: this.frame });
+		return b;
+	}
+
+	private drawStrokes(S: Strokes2D, view: View2D, sx: number, sy: number, c: HTMLCanvasElement) {
+		const gl = this.gl, n = S.seg.length / 4;
+		if (!n) return;
+		if (!this.stroke) {
+			const prog = compile(gl, LINE_VS, LINE_FS), u: Record<string, WebGLUniformLocation | null> = {}, loc: Record<string, number> = {};
+			for (const k of ['uScale', 'uOffset', 'uPx', 'uUcs', 'uVcs', 'uUs', 'uW', 'uArrow', 'uColor']) u[k] = gl.getUniformLocation(prog, k);
+			for (const k of ['aSeg', 'aUa', 'aUb', 'aInst']) loc[k] = gl.getAttribLocation(prog, k);
+			this.stroke = { prog, vao: gl.createVertexArray()!, u, loc };
+		}
+		const { prog, vao, u, loc } = this.stroke, rep = S.kind === 'arrows' ? 18 : 6, dpr = c.width / this.cssW;
+		gl.useProgram(prog);
+		gl.bindVertexArray(vao);
+		const at = (k: string, b: WebGLBuffer | null, stride: number, off: number) => {
+			if (!b) { gl.disableVertexAttribArray(loc[k]!); gl.vertexAttrib4f(loc[k]!, 0, 0, 0, 0); return; }
+			gl.bindBuffer(gl.ARRAY_BUFFER, b);
+			gl.enableVertexAttribArray(loc[k]!);
+			gl.vertexAttribPointer(loc[k]!, 4, gl.FLOAT, false, stride, off);
+		};
+		at('aSeg', this.strokeBuf(S.seg, 4, rep), 16, 0);
+		const ub = S.u && S.u.length === 8 * n ? this.strokeBuf(S.u, 8, rep) : null;
+		at('aUa', ub, 32, 0);
+		at('aUb', ub, 32, 16);
+		const cells = this.bindCopies(S.copies, loc.aInst!);
+		gl.uniform2f(u.uScale!, sx, sy);
+		gl.uniform2f(u.uOffset!, (S.c0[0] - view.cx) * sx, (S.c0[1] - view.cy) * sy);
+		// lengths in CSS px, as the SVG overlay has them
+		gl.uniform2f(u.uPx!, this.cssW, this.cssH);
+		gl.uniform2f(u.uUcs!, S.cs[0], S.cs[1]);
+		gl.uniform2f(u.uVcs!, S.vcs?.[0] ?? S.cs[0], S.vcs?.[1] ?? S.cs[1]);
+		gl.uniform1f(u.uUs!, S.s);
+		gl.uniform1f(u.uW!, Math.max(S.width, 1 / dpr));
+		gl.uniform1i(u.uArrow!, S.kind === 'arrows' ? 1 : 0);
+		gl.uniform4f(u.uColor!, ...rgb01(S.color), S.alpha);
+		if (cells) gl.drawArraysInstanced(gl.TRIANGLES, 0, n * rep, cells);
+		else gl.drawArrays(gl.TRIANGLES, 0, n * rep);
 	}
 
 	dispose(): void {
@@ -568,6 +747,9 @@ export class Renderer2D {
 		this.entries.clear();
 		for (const t of [this.lutTex, this.regTex, this.maskTex, ...this.coefs.values()]) gl.deleteTexture(t);
 		this.coefs.clear();
+		for (const x of this.strokeBufs.values()) gl.deleteBuffer(x.b);
+		if (this.inst) gl.deleteBuffer(this.inst.b);
+		if (this.stroke) gl.deleteProgram(this.stroke.prog);
 		gl.deleteProgram(this.prog);
 		gl.getExtension('WEBGL_lose_context')?.loseContext();
 	}

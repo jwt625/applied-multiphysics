@@ -27,6 +27,8 @@ export interface ViewState {
 	log?: boolean;
 	axes?: AxesMode;
 	cam?: CameraPose | CameraPreset;
+	/** copies of the periodic cell per direction ([] = none, where the model has an array) and their phase */
+	cells?: { counts: number[]; phase: 'floquet' | 'off' | 'stated' };
 }
 
 const MODES: GfxMode[] = ['geometry', 'mesh', 'results'];
@@ -71,6 +73,7 @@ export function encodeView(v: ViewState): string {
 	put('r', v.rule);
 	put('lg', v.log);
 	put('ax', v.axes);
+	if (v.cells && v.cells.counts.length <= 3 && v.cells.counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100)) put('ar', [...v.cells.counts, v.cells.phase].join('_'));
 	if (typeof v.cam === 'string') put('cam', v.cam);
 	else if (v.cam && [...v.cam.pos, ...v.cam.target].every(Number.isFinite) && Math.hypot(v.cam.pos[0] - v.cam.target[0], v.cam.pos[1] - v.cam.target[1], v.cam.pos[2] - v.cam.target[2]) > 0) put('cam', [...v.cam.pos, ...v.cam.target].map(g6).join('_'));
 	return encodeURIComponent(p.join('~'));
@@ -97,6 +100,11 @@ export function decodeView(code: string): ViewState {
 			case 'r': if (x === 'full' || x === 'robust') v.rule = x; break;
 			case 'lg': if (x === '0' || x === '1') v.log = x === '1'; break;
 			case 'ax': if ((AXES as string[]).includes(x)) v.axes = x as AxesMode; break;
+			case 'ar': {
+				const a = x.split('_'), ph = a.pop(), n = a.map(num);
+				if ((ph === 'floquet' || ph === 'off' || ph === 'stated') && n.length <= 3 && n.every((q) => q !== null && Number.isInteger(q) && q >= 1 && q <= 100)) v.cells = { counts: n as number[], phase: ph };
+				break;
+			}
 			case 'cam': {
 				if (isPreset(x)) { v.cam = x; break; }
 				const a = x.split('_').map(num);

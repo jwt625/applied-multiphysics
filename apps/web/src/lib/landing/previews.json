@@ -111,9 +111,9 @@
    "resultView": "default result view of the workbench"
   },
   "anti-reflection-glass-wedges": {
-   "hash": "84d1ee51f913f5e088455a880e0af9c385429a183ceab796ba899649f27b82ba",
+   "hash": "269bbe94a14ef0bc4bc362ae0e948a7c806758924dd9122717241b2c9518d09b",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
-   "engine": "f74511c4f327",
+   "engine": "d448f4411cfe",
    "date": "2026-12-27",
    "files": {
     "geom": "anti-reflection-glass-wedges-geom.webp",
@@ -122,13 +122,13 @@
    },
    "status": "solved",
    "cells": 2473,
-   "solveMs": 5055,
+   "solveMs": 2502,
    "resultView": "1D plot reflectance_map (spec)"
   },
   "anti-reflection-quarter-wave-layer": {
-   "hash": "2958daf0e13e388457e152a0fff2a84c74172091e2844b4e09598219c07c3622",
+   "hash": "ef9c904202f51ad356d90fd1e8cc0ba1fa2a009c71cf9c44053a212840cca887",
    "materials": "f4312fd4b95d7476c0c6b5374cdc7b6c55453c7e625ca86aabf2632cc6ace049",
-   "engine": "f74511c4f327",
+   "engine": "d448f4411cfe",
    "date": "2026-12-27",
    "files": {
     "geom": "anti-reflection-quarter-wave-layer-geom.webp",
@@ -137,7 +137,7 @@
    },
    "status": "solved",
    "cells": 2424,
-   "solveMs": 4086,
+   "solveMs": 3026,
    "resultView": "1D plot reflectance_map (spec)"
   },
   "argon-sphere-resonances": {

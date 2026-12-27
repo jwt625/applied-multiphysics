@@ -22,7 +22,7 @@
 		band, probePts, fluxField, flux, aphi, wave, hasS, hasBands, hasFF, mesh,
 		mode = $bindable(), frameAll = $bindable(), mirrorOn = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(),
 		axes = $bindable(), tool = $bindable(), fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(),
-		step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(), contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(),
+		step = $bindable(), ruleUser = $bindable(), scalePick = $bindable(), contoursUser = $bindable(), rawField = $bindable(), bandOn = $bindable(), animOn, ontoggle, revUser = $bindable(false), revNo = null,
 		fieldLines = $bindable(), level = $bindable(), inset = $bindable()
 	}: {
 		s: Session; m2: unknown; rev: boolean; focus: [number, number, number, number] | null; fullBox: [number, number, number, number] | null;
@@ -42,6 +42,10 @@
 		tool: 'none' | 'line' | 'point'; fieldKey: string; part: ComplexPart; phase: number; playing: boolean; compUser: number; step: number;
 		ruleUser: RangeRule; scalePick: ScaleMode; contoursUser: boolean; rawField: boolean; bandOn: boolean; fieldLines: boolean; level: number;
 		inset: 'none' | 'sparams' | 'farfield' | 'bands';
+		/** the animation bar is open */
+		animOn: boolean; ontoggle: () => void;
+		/** (r, z) results turned about the axis; revNo: why not ('' = possible, null = no axis) */
+		revUser?: boolean; revNo?: string | null;
 	} = $props();
 	const modeTip: Record<Mode, string> = { geometry: 'Geometry: domains by colour (G)', mesh: 'Mesh: element quality and wireframe (M)', results: 'Results: solution fields (R)' };
 </script>
@@ -108,7 +112,7 @@
 		{/if}
 		{#if mode === 'results' && sol && names.length && !g2}
 			{#if cx.entries.length > 1}<select value={entryKey} onchange={(e) => (fieldKey = (e.currentTarget as HTMLSelectElement).value)} data-tip={cx.groups.size ? 'Field. A complex field (driven solve) is one entry; its part is chosen next to it' : 'Field'}>{#each cx.entries as n}<option value={n}>{n}{cx.groups.has(n) ? ' (complex)' : ''}</option>{/each}</select>{/if}
-			{#if pair}<ComplexControls bind:part bind:phase bind:playing {onpart} />{/if}
+			{#if pair}<ComplexControls bind:part bind:phase bind:playing slider={!animOn} {onpart} />{/if}
 		{#if drawable}
 			{#if field && field.components > 1}
 					<select bind:value={compUser} data-tip={pair && part === 'arg' && compUser < 0 ? 'Component. The phase is defined per component: magnitude shows the phase of component 0' : pair && compUser < 0 ? 'Component. Magnitude of a complex vector: the norm over the components of the chosen part' : 'Component'}>
@@ -129,7 +133,6 @@
 				<option value="robust">range: p1-99</option>
 			</select>
 			{#if map?.logOk}<button class:on={scaleUser === 'log'} data-tip="Logarithmic colour scale (the data span more than two decades)"onclick={() => (scalePick = scalePick === 'log' ? 'linear' : 'log')}>Log</button>{/if}
-			{#if canAnimate}<button class:on={playing} data-tip={eigen ? 'Animate the mode: Re(u e^(i phase)) (Space)' : pair ? 'Animate the phase: Re(u e^(jφ)), φ from 0 to 360° (Space)' : 'Play the steps (Space)'} onclick={() => { if (pair && part !== 'inst') part = 'inst'; playing = !playing; }}>{playing ? 'Pause' : 'Animate'}</button>{/if}
 			{#if m2 && !rev}
 				{#if field?.space !== 'DG0' || !rawField}<button class:on={contours} data-tip="Contour lines at the colorbar ticks" onclick={() => (contoursUser = !contoursUser)}>Contours</button>{/if}
 				<button class:on={rawField} data-tip={`Raw element field: per-cell values flat, nodal values linear between the lattice points. Off: the element basis is evaluated per pixel${field?.space === 'DG0' ? '; per-cell values recovered to the element corners (area-weighted mean within each domain)' : ''}. The probe always shows the exact FE value`} onclick={() => (rawField = !rawField)}>Raw</button>
@@ -144,6 +147,8 @@
 			{/if}
 		{/if}
 	{/if}
+		{#if mode === 'results' && sol && revNo !== null}<button class:on={rev} disabled={!!revNo} data-tip={revNo || 'The (r, z) result turned about the axis, with a cut-out quarter'} onclick={() => (revUser = !revUser)}>Revolve</button>{/if}
+		{#if mode === 'results' && sol && canAnimate}<button class:on={animOn} data-tip={animOn ? 'End the animation' : 'Animate: one period of the oscillation, solved steps, a swept parameter (Space)'} onclick={ontoggle}>Animate</button>{/if}
 		{#if mode === 'results' && wave && sol}
 			<div class="seg">
 				{#if hasS}<button class:on={inset === 'sparams'} data-tip="S-parameters of the ports vs frequency (|S| in dB, phase)" onclick={() => (inset = inset === 'sparams' ? 'none' : 'sparams')}>S-params</button>{/if}

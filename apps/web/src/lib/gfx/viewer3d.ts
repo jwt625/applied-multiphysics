@@ -13,8 +13,10 @@ import { fieldMaterial, lineMaterial, lutTexture, makeUniforms, type FieldUnifor
 import { colormapLut, type ColormapName } from './colormaps';
 import { hexToRgb } from './renderer2d';
 import { grabCanvas } from './capture';
+import { RepeatSet, type Instant3D, type Repeat3D } from './repeat3d';
 
-export interface Drawable { pos: Float32Array; val: Float32Array; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null }
+export interface Drawable { pos: Float32Array; val: Float32Array; disp: Float32Array | null; /** smooth unit normals per vertex (lighting); flat normals when absent */ nrm?: Float32Array | null; /** complex components behind the value, interleaved (gfx/wave.ts), and the imaginary part of the displacement: a repeated or moving field */ wave?: { re: Float32Array; im: Float32Array | null; nc: number } | null; dispIm?: Float32Array | null }
+export type { Repeat3D, Instant3D } from './repeat3d';
 
 /** True when a triangle soup is a sequence of tet10 face groups as solid3d `exterior` writes them: 4 sub-triangles
  *  (A ab ca) (ab B bc) (ca bc C) (ab bc ca), detected from the repeated mid-edge positions. */
@@ -25,6 +27,39 @@ export function p2Groups(pos: Float32Array): boolean {
 	for (let g = 0; g < n; g += 12)
 		if (!(eq(g + 3, g + 1) && eq(g + 9, g + 1) && eq(g + 6, g + 2) && eq(g + 11, g + 2) && eq(g + 7, g + 5) && eq(g + 10, g + 5))) return false;
 	return true;
+}
+
+/** P2 attributes of a surface (field-material opts.p2): per tet10 face group, or pa = pb = the vertex value. The
+ *  attribute arrays are reused when the vertex count is unchanged (value updates, animation; audit m4). */
+export function p2Fill(g: THREE.BufferGeometry, val: Float32Array, p2: boolean) {
+	const n = val.length;
+	const arr = (name: string) => {
+		const a = g.getAttribute(name) as THREE.BufferAttribute | undefined;
+		if (a && a.array.length === 3 * n) { a.needsUpdate = true; return a.array as Float32Array; }
+		const b = new THREE.BufferAttribute(new Float32Array(3 * n), 3);
+		g.setAttribute(name, b);
+		return b.array as Float32Array;
+	};
+	const fb = arr('fb'), pa = arr('pa'), pb = arr('pb');
+	if (p2 && n % 12 === 0) {
+		// vertex order per face (solid3d exterior): (A ab ca) (ab B bc) (ca bc C) (ab bc ca)
+		const B = [[1, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0.5, 0.5, 0], [0, 1, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0, 0.5, 0.5], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]];
+		for (let gi = 0; gi < n; gi += 12) {
+			const a0 = val[gi]!, a1 = val[gi + 4]!, a2 = val[gi + 8]!, m01 = val[gi + 1]!, m12 = val[gi + 5]!, m20 = val[gi + 2]!;
+			for (let k = 0; k < 12; k++) {
+				const o = 3 * (gi + k);
+				fb[o] = B[k]![0]!; fb[o + 1] = B[k]![1]!; fb[o + 2] = B[k]![2]!;
+				pa[o] = a0; pa[o + 1] = a1; pa[o + 2] = a2;
+				pb[o] = m01; pb[o + 1] = m12; pb[o + 2] = m20;
+			}
+		}
+	} else
+		for (let i = 0; i < n; i++) {
+			const v = val[i]!, o = 3 * i;
+			fb[o] = 1; fb[o + 1] = 0; fb[o + 2] = 0;
+			pa[o] = pa[o + 1] = pa[o + 2] = v;
+			pb[o] = pb[o + 1] = pb[o + 2] = v;
+		}
 }
 
 export class Viewer3D {
@@ -131,11 +166,11 @@ export class Viewer3D {
 		this.fill(this.surf.geometry, d.pos, d.val, d.disp, d.nrm ?? null, true);
 		this.surfP2 = p2Groups(d.pos);
 		this.p2Attrs(this.surf.geometry, d.val);
-		this.surf.visible = this.surfOn && d.pos.length > 0;
+		this.surf.visible = !this.repOn && this.surfOn && d.pos.length > 0;
 		const E = edges ?? new Float32Array(0);
 		if (!this.wire) { this.wire = new THREE.LineSegments(new THREE.BufferGeometry(), this.matLine!); this.wire.frustumCulled = false; this.group.add(this.wire); }
 		this.fill(this.wire.geometry, E, new Float32Array(E.length / 3), edgeDisp);
-		this.wire.visible = this.wireOn && E.length > 0;
+		this.wire.visible = !this.repOn && this.wireOn && E.length > 0;
 		this.request();
 	}
 
@@ -162,43 +197,34 @@ export class Viewer3D {
 	setSmooth(on: boolean) {
 		if (on === this.smooth) return;
 		this.smooth = on;
+		this.rep?.smooth(on);
 		if (this.surf && this.lastVal) this.p2Attrs(this.surf.geometry, this.lastVal);
 		this.request();
 	}
-	/**
-	 * P2 attributes of the surface (field-material opts.p2): per tet10 face group, or pa = pb = the vertex value. The
-	 * attribute arrays are reused when the vertex count is unchanged (value updates, animation; audit m4).
-	 */
 	private p2Attrs(g: THREE.BufferGeometry, val: Float32Array) {
-		const n = val.length;
 		this.lastVal = val;
-		const arr = (name: string) => {
-			const a = g.getAttribute(name) as THREE.BufferAttribute | undefined;
-			if (a && a.array.length === 3 * n) { a.needsUpdate = true; return a.array as Float32Array; }
-			const b = new THREE.BufferAttribute(new Float32Array(3 * n), 3);
-			g.setAttribute(name, b);
-			return b.array as Float32Array;
-		};
-		const fb = arr('fb'), pa = arr('pa'), pb = arr('pb');
-		if (this.smooth && this.surfP2 && n % 12 === 0) {
-			// vertex order per face (solid3d exterior): (A ab ca) (ab B bc) (ca bc C) (ab bc ca)
-			const B = [[1, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0.5, 0.5, 0], [0, 1, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0, 0.5, 0.5], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]];
-			for (let gi = 0; gi < n; gi += 12) {
-				const a0 = val[gi]!, a1 = val[gi + 4]!, a2 = val[gi + 8]!, m01 = val[gi + 1]!, m12 = val[gi + 5]!, m20 = val[gi + 2]!;
-				for (let k = 0; k < 12; k++) {
-					const o = 3 * (gi + k);
-					fb[o] = B[k]![0]!; fb[o + 1] = B[k]![1]!; fb[o + 2] = B[k]![2]!;
-					pa[o] = a0; pa[o + 1] = a1; pa[o + 2] = a2;
-					pb[o] = m01; pb[o + 1] = m12; pb[o + 2] = m20;
-				}
-			}
-		} else
-			for (let i = 0; i < n; i++) {
-				const v = val[i]!, o = 3 * i;
-				fb[o] = 1; fb[o + 1] = 0; fb[o + 2] = 0;
-				pa[o] = pa[o + 1] = pa[o + 2] = v;
-				pb[o] = pb[o + 1] = pb[o + 2] = v;
-			}
+		p2Fill(g, val, this.smooth && this.surfP2);
+	}
+
+	// ---- copies of a periodic cell, and complex fields that move (repeat3d.ts): drawn instead of the single surface
+	private rep: RepeatSet | null = null;
+	private repOn = false;
+	setRepeat(r: Repeat3D | null) {
+		this.repOn = !!r;
+		if (r) {
+			this.materials();
+			this.rep ??= new RepeatSet(this.group, this.lut, this.regionLut!, this.u, this.ur);
+			this.rep.set(r, r.wave ? false : this.smooth && p2Groups(r.surface.pos));
+		} else this.rep?.set(null, false);
+		this.vis();
+	}
+	setInstant(a: Instant3D) { this.rep?.instant(a); this.request(); }
+	private vis() {
+		if (this.surf) this.surf.visible = !this.repOn && this.surfOn && (this.surf.geometry.getAttribute('position')?.count ?? 0) > 0;
+		if (this.wire) this.wire.visible = !this.repOn && this.wireOn && (this.wire.geometry.getAttribute('position')?.count ?? 0) > 0;
+		this.cuts.forEach((c) => (c.visible = !this.repOn && (c.geometry.getAttribute('position')?.count ?? 0) > 0));
+		this.rep?.show(this.surfOn, this.wireOn);
+		this.request();
 	}
 
 	setCuts(list: Drawable[]) {
@@ -209,15 +235,15 @@ export class Viewer3D {
 		this.cuts.forEach((c, i) => {
 			c.geometry.dispose();
 			c.geometry = i < L.length ? this.geom(L[i]!.pos, L[i]!.val, L[i]!.disp) : new THREE.BufferGeometry();
-			c.visible = i < L.length;
+			c.visible = !this.repOn && i < L.length;
 		});
 		this.request();
 	}
 
 	private surfOn = true;
 	private wireOn = true;
-	showSurface(on: boolean) { this.surfOn = on; if (this.surf) this.surf.visible = on && this.surf.geometry.getAttribute('position').count > 0; this.request(); }
-	showWire(on: boolean) { this.wireOn = on; if (this.wire) this.wire.visible = on; this.request(); }
+	showSurface(on: boolean) { this.surfOn = on; this.vis(); }
+	showWire(on: boolean) { this.wireOn = on; this.vis(); }
 
 	setRange(min: number, max: number, logScale: boolean) {
 		this.u.vmin.value = min;
@@ -328,8 +354,9 @@ export class Viewer3D {
 
 	/** Render now and read the canvas back (screenshot tool). */
 	grab(): { base64: string; width: number; height: number } | null {
-		return grabCanvas(this.renderer.domElement, () => this.renderer.render(this.scene, this.camera));
+		return grabCanvas(this.renderer.domElement, () => this.redraw());
 	}
+	redraw() { this.renderer.render(this.scene, this.camera); }
 
 	request() {
 		if (this.raf) return;
@@ -352,6 +379,7 @@ export class Viewer3D {
 	dispose() {
 		cancelAnimationFrame(this.raf);
 		this.clearSurface();
+		this.rep?.dispose();
 		this.setCuts([]);
 		this.controls.dispose();
 		for (const m of [this.matField, this.matRegion, this.matCut, this.matLine]) m?.dispose();

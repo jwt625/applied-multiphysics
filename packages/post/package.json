@@ -7,7 +7,8 @@
   "description": "Post-processing: solution store, derived values, field evaluation at points, sampling for plots, CSV export (DevLog-010)",
   "exports": {
     ".": "./src/index.ts",
-    "./solved": "./src/solved.ts"
+    "./solved": "./src/solved.ts",
+    "./array": "./src/array.ts"
   },
   "scripts": {
     "test": "node --max-old-space-size=1536 --test --test-concurrency=1 \"test/*.test.ts\"",

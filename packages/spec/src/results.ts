@@ -22,7 +22,7 @@ import type { PathKey } from './registry.ts';
 // ---- vocabulary -------------------------------------------------------------------------------------------------
 export const RESULT_SECTIONS = ['datasets', 'evaluations', 'tables', 'plots'] as const;
 export type ResultSection = (typeof RESULT_SECTIONS)[number];
-export const DATASET_TYPES = ['solution', 'cutpoint', 'cutline', 'edge', 'cutplane', 'revolve', 'mirror', 'join'] as const;
+export const DATASET_TYPES = ['solution', 'cutpoint', 'cutline', 'edge', 'cutplane', 'revolve', 'mirror', 'array', 'join'] as const;
 export type DatasetType = (typeof DATASET_TYPES)[number];
 export const EVAL_ITEM_TYPES = ['point', 'global', 'integral', 'average', 'max', 'min', 'measure'] as const;
 export type EvalItemType = (typeof EVAL_ITEM_TYPES)[number];
@@ -33,6 +33,8 @@ export const PLOT_ITEM_TYPES = {
   plot2d: ['surface', 'contour', 'arrow', 'streamline', 'line', 'maxmin', 'point', 'mesh', 'deformation', 'height'],
   plot3d: ['surface', 'slice', 'isosurface', 'volume', 'arrow', 'streamline', 'line', 'maxmin', 'mesh', 'deformation'],
 } as const;
+/** Phase of the copies of an array dataset (or a wave vector). */
+export const ARRAY_PHASES = ['floquet', 'off'] as const;
 /** Plot items that modify the whole group (COMSOL plot attributes) rather than draw a layer of their own. */
 export const ATTRIBUTE_ITEMS: ReadonlySet<string> = new Set(['deformation', 'height']);
 /** How a max / min is found (honesty rule: each max / min states its method; DevLog-023 s.3.1, DevLog-026). */
@@ -117,6 +119,12 @@ export function buildResultsSchema(l: ResultLeaves) {
       parity: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}\.[A-Za-z_][A-Za-z0-9_]{0,63}(\.(x|y|z|r|phi))?$/, { message: 'parity key: <physics id>.<field>[.<component>]' }), z.array(z.union([z.literal(1), z.literal(-1)])).min(1).max(3)).optional()
         .meta({ description: 'sign of a field (or component) in each mirrored copy, one entry per plane; fields not listed are even (+1)' }),
     }, 'Mirror copies across up to 3 planes (2D or 3D source)'),
+    array: node('Dataset_array', 'array', {
+      data: dataRef,
+      copies: z.array(posInt(100)).min(1).max(3).meta({ description: 'number of cells per direction: one entry per periodic condition of the model (or per offset), the solved cell in the middle' }),
+      offsets: z.array(l.vector('m')).min(1).max(3).optional().meta({ description: 'translation of one cell per direction (absent = the translations of the periodic conditions)' }),
+      phase: z.union([z.enum(ARRAY_PHASES), l.vector('1/m')]).optional().meta({ description: "factor exp(-j k.d) from cell to cell: 'floquet' (default) = the wave vector the physics used at the shown step, 'off' = plain repeat, or a wave vector" }),
+    }, 'Array of the periodic cell (2D or 3D source): each copy is the complex field times its Floquet factor'),
     join: node('Dataset_join', 'join', { a: dataRef, b: dataRef, op: z.enum(['difference']) }, 'Combination of two datasets of the same shape (b evaluated at the points of a)'),
   };
 
@@ -199,6 +207,8 @@ export interface DatasetNode extends NodeBase {
   type: DatasetType; data?: string; steps?: StepSelection; points?: unknown[]; from?: unknown; to?: unknown; n?: number;
   select?: string[]; point?: unknown; normal?: unknown; offsets?: unknown[]; start?: unknown; sweep?: unknown; layers?: number;
   planes?: Array<{ point?: unknown; normal: unknown }>; parity?: Record<string, Array<1 | -1>>; a?: string; b?: string; op?: 'difference';
+  /** array: a vector, or 'floquet' / 'off' */
+  phase?: unknown; copies?: number[];
 }
 export interface EvalItem extends NodeBase { type: EvalItemType; data?: string; steps?: StepSelection; expr?: string; unit?: string; over?: string[]; method?: (typeof MAXMIN_METHODS)[number] }
 export interface EvalGroup { id: string; label?: string; enabled?: boolean; data?: string; steps?: StepSelection; items: EvalItem[] }
@@ -474,6 +484,22 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
           else if (root && !physicsOfStudy(root).has(pid)) push([...P, 'parity', key], 'unknown_physics', `physics '${pid}' is not solved by study '${root.id}'`);
         }
         return { ...s, type: 'mirror', entities: false };
+      }
+      case 'array': {
+        if (!need(domainLike && s.dim >= 2 && s.type === 'solution', at, `an array needs a 2D or 3D solution dataset ('${d.data}' is ${desc(s)})`)) return null;
+        const root = studies.get(s.study), used = root ? new Set(physicsOfStudy(root).keys()) : null;
+        const nPer = ((env.spec.physics ?? []) as Array<{ id: string; bcs?: Array<{ type?: string }> }>).filter((p) => !used || used.has(p.id)).reduce((m, p) => Math.max(m, (p.bcs ?? []).filter((b) => b?.type === 'periodic').length), 0);
+        const off = d.offsets as unknown[] | undefined, nc = Array.isArray(d.copies) ? d.copies.length : 0;
+        if (!off && !nPer) push([...P, 'copies'], 'dataset_kind', `study '${s.study}' has no periodic condition: state the offsets of the array`);
+        else if (nc > (off?.length ?? nPer)) push([...P, 'copies'], 'vector_length', `copies has ${nc} entries, there ${(off?.length ?? nPer) === 1 ? 'is 1 direction' : `are ${off?.length ?? nPer} directions`}`);
+        off?.forEach((v, k) => {
+          const n = vecLen(v);
+          if (n !== null && n !== s.embed) push([...P, 'offsets', k], 'vector_length', `offset has ${n} components, dataset '${d.data}' has ${s.embed}`);
+          const x = refsFailed(v, env.failed) ? null : vecSi(v, env.scope);
+          if (x && x.every((q) => q === 0)) push([...P, 'offsets', k], 'degenerate', 'offset is the zero vector');
+        });
+        if (d.phase !== undefined && typeof d.phase !== 'string') { const n = vecLen(d.phase); if (n !== null && n !== s.embed) push([...P, 'phase'], 'vector_length', `wave vector has ${n} components, dataset '${d.data}' has ${s.embed}`); }
+        return { ...s, type: 'array', entities: false };
       }
     }
     return null;
