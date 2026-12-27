@@ -320,6 +320,21 @@
    "solveMs": 106,
    "resultView": "default result view of the workbench"
   },
+  "coil-current-crowding": {
+   "hash": "c40c0a40f0dca2f23079f5f18ecac2df22de47de5183ec1540f8c2990cedfab5",
+   "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
+   "engine": "6c3699ac68d7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "coil-current-crowding-geom.webp",
+    "mesh": "coil-current-crowding-mesh.webp",
+    "result": "coil-current-crowding-result.webp"
+   },
+   "status": "solved",
+   "cells": 16564,
+   "solveMs": 4543,
+   "resultView": "default result view of the workbench"
+  },
   "coplanar-rings": {
    "hash": "2c86c9d13e0e9b6401fff579806d52f62ee525685ca8d7f0e4995edf36574b5c",
    "materials": "",
@@ -528,6 +543,21 @@
    "status": "solved",
    "cells": 14827,
    "solveMs": 1662,
+   "resultView": "default result view of the workbench"
+  },
+  "eddy-hollow-cylinder": {
+   "hash": "92c8c0c5d5996d01c2d07608552ee58b4d81977bac194b282403c2966375e54e",
+   "materials": "",
+   "engine": "6c3699ac68d7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "eddy-hollow-cylinder-geom.webp",
+    "mesh": "eddy-hollow-cylinder-mesh.webp",
+    "result": "eddy-hollow-cylinder-result.webp"
+   },
+   "status": "solved",
+   "cells": 4750,
+   "solveMs": 378,
    "resultView": "default result view of the workbench"
   },
   "floquet-slab-oblique": {
@@ -1038,6 +1068,21 @@
    "status": "solved",
    "cells": 317,
    "solveMs": 102,
+   "resultView": "default result view of the workbench"
+  },
+  "micro-coax-superconducting": {
+   "hash": "9014cbcf3a6f53554f52cb40d64915d5f442e4dc945458f601557994b9f83aae",
+   "materials": "",
+   "engine": "6c3699ac68d7",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "micro-coax-superconducting-geom.webp",
+    "mesh": "micro-coax-superconducting-mesh.webp",
+    "result": "micro-coax-superconducting-result.webp"
+   },
+   "status": "solved",
+   "cells": 317,
+   "solveMs": 455,
    "resultView": "default result view of the workbench"
   },
   "microactuator-legs-in-gas": {

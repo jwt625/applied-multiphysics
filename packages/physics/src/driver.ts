@@ -162,6 +162,7 @@ function stepKindOf(spec: Spec, pid: string, study: StudyNode | null): string | 
     case 'em-modes': case 'emw': case 'emw-axisym': return 'eigen steps';
     case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'acoustics': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
+    case 'magnetostatics': return study.type === 'frequency' ? 'freq steps' : null;
     case 'elastic': return study.type === 'eigen' ? 'eigen steps' : null;
     default: return null;
   }

@@ -2634,8 +2634,22 @@ def t2_apply(cid: str, d: dict) -> None:
         R["L_geom"]["extract"] = {"kind": "expr", "expr": "Lp * l", "terms": {
             "Lp": {"kind": "scalar", "name": "L_per_m"},
             "l": _const(4.0e-05, "m", "eval/cases/c/EM-61.yaml geometry.spec.length_m")}}
-        note("L_total_london and L_kin stay pending: no London-film (kinetic inductance) model in the engine "
-             "(DevLog-022 s.3.5); the case passes only when they run.")
+        for mid, name in (("L_total_london", "L_per_m"), ("L_kin", "Lkin_per_m")):
+            R[mid]["spec"] = "sims/micro-coax-superconducting.yaml"
+            R[mid]["extract"] = {"kind": "expr", "expr": "Lp * l", "terms": {
+                "Lp": {"kind": "scalar", "name": name},
+                "l": _const(4.0e-05, "m", "eval/cases/c/EM-61.yaml geometry.spec.length_m")}}
+        note("L_total_london and L_kin run on sims/micro-coax-superconducting.yaml: planar A_z in the gap, each conductor a thin "
+             "superconducting film with the sheet inductance of the reference, times the length.")
+    if cid == "EM-05":
+        d["spec"] = "sims/eddy-hollow-cylinder.yaml"
+        for mid, node in (("By_center_re", "By_re"), ("By_center_im", "By_im")):
+            R[mid]["extract"] = {"kind": "result", "node": node}
+        R["loss_per_length"]["extract"] = {"kind": "scalar", "name": "P_loss"}
+        R["VM166_target_loss_quarter_section_inferred"]["extract"] = {"kind": "expr", "expr": "P / 4", "terms": {
+            "P": {"kind": "scalar", "name": "P_loss"}}}
+        d["assumptions"] = [a.replace(" in the generator.", " in the generator; the model puts the boundary at 100 outer radii "
+                                      "(6.985 m).") for a in d["assumptions"]]
     if cid == "WO-63":
         # E9 (DevLog-055 s.6): the 1.0M-DOF finest level came from the 1-degree tool-edge pieces of the keepTools rods;
         # with merged arcs the default levels stay small. The quarter-supercell eigen study returns only the mode

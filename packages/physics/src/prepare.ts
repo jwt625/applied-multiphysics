@@ -334,6 +334,12 @@ function opticalMaterialContext(spec: Spec, study: StudyNode, nodes: Array<{ id:
   if (mc.lambda !== undefined) mc.lambdaFrom = 'mode';
   mc.domainsOf = (sel) => { try { return selectEntities(mesh.entities, 'domains', sel); } catch { return []; } };
   for (const n of nodes) {
+    // penetration depth of superconductors; conductivity only where eddy currents or solid turns use it
+    if (n.type === 'magnetostatics') {
+      opt('london_depth');
+      const x = n as { settings?: { netCurrent?: boolean }; bcs?: Array<{ settings?: { netCurrent?: boolean } }> };
+      if (study.type === 'frequency' || x.settings?.netCurrent || x.bcs?.some((b) => b.settings?.netCurrent)) opt('sigma');
+    }
     if (n.type === 'em-modes') {
       const s = (n.settings ?? {}) as { loss?: boolean; dispersion?: boolean | { dndlambda?: Record<string, unknown>; dkappadlambda?: Record<string, unknown>; library?: Record<string, { alternative?: string; extrapolate?: boolean }> } };
       if (s.loss === true) opt('kappa');
@@ -549,6 +555,8 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
         } catch (e) {
           const stop = p === 'n' && typeof caseMats[m.id]?.n !== 'number' ? opticalIndexStop(m, id, ov, lib, mc, optT, (e as Error).message) : undefined;
           if (stop) throw new Error(stop);
+          // a conductivity that the library holds but cannot give here (mostly: no temperature) must not become an insulator
+          if (p === 'sigma' && optional.has(p) && !/no property|N\/A/.test((e as Error).message)) throw new Error(`materials.${m.id} (${ref}): its conductivity could not be read: ${(e as Error).message.slice(0, 200)}. State a temperature T of the material or override sigma`);
           // an extinction coefficient that the library holds but cannot give here (range, temperature): not a silent zero
           if (p === 'kappa' && !('eps_r' in ov) && mc.lambda !== undefined && C0 / mc.lambda >= OPTICAL_HZ && !/no property|N\/A/.test((e as Error).message) && opticalUser(m, mc, ['em-modes', 'emw-2d']))
             notes.push(`warning: the absorption of material '${m.id}' (${ref}) at ${Number((mc.lambda * 1e6).toPrecision(6))} um could not be read and is taken as zero: ${(e as Error).message.slice(0, 160)}`);

@@ -20,7 +20,7 @@ export const CATALOG_BC: CatalogEntry[] = [
 		tags: ['Ansys VM58', 'Rohsenow-Choi', 'heat source', 'convection', '1D radial'] },
 	// electrostatics / magnetostatics
 	{ id: 'micro-coax-lgeom', title: 'Micro-coax geometric inductance', category: 'em-static', physics: ['electrostatics'], dimension: '2D', evalCases: ['EM-61'], evalClass: ['c'], caseStatus: 'unvalidated',
-		ref: { ...RUN, status: 'pass', targets: '1/3 gated (L_kin, L_total pending: no London-film model)' },
+		ref: { ...RUN, status: 'pass', targets: '1/1 gated on this model (the films are in Superconducting micro-coax)' },
 		analog: "L_geom = L' l with the TEM L' = mu0 eps0 / C'_vacuum from 2D electrostatics", tags: ['Palace', 'coax', 'inductance', 'superconductor'] },
 	// RF / microwave
 	{ id: 'cpw-halfspace', title: 'CPW on a half-space', category: 'rf', physics: ['electrostatics'], dimension: '2D', evalCases: ['RF-62'], evalClass: ['c'], caseStatus: 'unvalidated',

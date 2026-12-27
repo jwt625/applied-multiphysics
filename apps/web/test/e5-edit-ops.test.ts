@@ -42,10 +42,10 @@ test('add: menus from the registry; templates hold id, type and empty containers
 	const bcs = modelAddMenu(h.data, reg, '/physics/0');
 	assert.ok(bcs.some((e) => e.type === 'roller') && bcs.every((e) => e.kind === 'bc'));
 	assert.deepEqual(modelAddMenu(h.data, reg, '/studies'), []);
-	// planar magnetostatics is planned: listed as not available for a planar model, and refused
-	const mag = modelAddMenu(h.data, reg, '/physics').find((e) => e.type === 'magnetostatics')!;
-	assert.match(mag.disabled ?? '', /not for 2d models \(supports 2d-axisym\)/);
-	assert.equal(addNodePatch(h.data, reg, '/physics', 'magnetostatics').ok, false);
+	// a physics without a planar form: listed as not available for a planar model, and refused
+	const wave = modelAddMenu(h.data, reg, '/physics').find((e) => e.type === 'emw')!;
+	assert.match(wave.disabled ?? '', /not for 2d models \(supports 3d\)/);
+	assert.equal(addNodePatch(h.data, reg, '/physics', 'emw').ok, false);
 
 	const r = ok(addNodePatch(h.data, reg, '/geometry', 'rect'));
 	assert.deepEqual(r.patch, [{ op: 'add', path: '/geometry/features/3', value: { id: 'rect1', type: 'rect', settings: {} } }]);

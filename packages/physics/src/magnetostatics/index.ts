@@ -17,10 +17,11 @@ import { defaultRule, gatherX, physGrad, shapeTable, shape, REF_DIM } from '../c
 import { elementSlots } from '@amp/core/la/sparse';
 import { makeSolution, StageTimer, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
-import { bcsOf, cellProps, physicsNode, q as qty } from '../common/ctx.ts';
+import { bcsOf, cellProps, optionalCellProp, physicsNode, q as qty } from '../common/ctx.ts';
 import { MU0 } from '../electrostatics/index.ts';
 import { refNodes } from '../elastic/index.ts';
 import { FRESH } from '@amp/spec/fresh';
+import { solveEddy, type EddyProblem } from './eddy.ts';
 
 export interface Coil { id: string; select: string[]; turns: number; current: number }
 export interface MagnetostaticsProblem {
@@ -111,7 +112,7 @@ export function nodalB(m: Mesh, A: Float64Array, mask: Uint8Array): { Br: Float6
 export async function solveMagnetostatics(p: MagnetostaticsProblem): Promise<Solution & { A: Float64Array; L?: Float64Array }> {
   const timer = new StageTimer();
   const m = p.mesh, n = nNodes(m);
-  if (!m.axisym) throw new Error('magnetostatics: wave 1 supports axisymmetric (r, z) meshes only');
+  if (!m.axisym) throw new Error('magnetostatics: this solver takes axisymmetric (r, z) meshes; planar meshes go to solveEddy');
   const mask = p.mask ?? Uint8Array.from(p.muR, (v) => (Number.isFinite(v) ? 1 : 0));
   const nu = Float64Array.from(p.muR, (v, c) => (mask[c] ? 1 / (MU0 * v) : 0));
   const S0 = timer.time('assemble', () => assemble(m, nu, mask));
@@ -194,19 +195,80 @@ export function magnetostaticsProblemFromContext(ctx: RunContext): Magnetostatic
   return { mesh: ctx.mesh, muR: values.mu_r!, mask, coils, insulation, inductance: !!ph.settings?.inductance, spec };
 }
 
+type Settings = { inductance?: boolean; netCurrent?: boolean };
+const NEW_BCS = new Set(['return-conductor', 'external-field', 'superconducting-film']);
+
+/** True when the axisymmetric stationary solver above is enough: strands only, no superconductor. */
+function plainCoils(ctx: RunContext): boolean {
+  const spec = ctx.spec as Spec, ph = physicsNode(spec, ctx.physicsId) as { settings?: Settings };
+  if (!ctx.mesh.axisym || ctx.study.type === 'frequency' || ph.settings?.netCurrent) return false;
+  if (bcsOf(spec, ctx.physicsId).some((b) => NEW_BCS.has(b.type) || b.settings?.netCurrent)) return false;
+  return !optionalCellProp(ctx, 'london_depth', new Uint8Array(ctx.mesh.cells.domain.length).fill(1)).some((v) => v > 0);
+}
+
+/** Problem of the general solver (eddy.ts): planar, frequency study, solid turns, superconductors. */
+export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: string[] } {
+  const spec = ctx.spec as Spec, notes: string[] = [];
+  const { mask, values } = cellProps(ctx, ['mu_r']);
+  const set = (physicsNode(spec, ctx.physicsId) as { settings?: Settings }).settings ?? {};
+  let freqs: number[] | null = null;
+  if (ctx.study.type === 'frequency') {
+    const s = (ctx.study.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] };
+    if (!s.values?.length) throw new Error(`magnetostatics: study '${ctx.study.id}' needs frequencies (settings.values)`);
+    freqs = s.values.map((v, i) => qty(spec, v, `${ctx.study.id}.values[${i}]`));
+  } else if (ctx.study.type !== 'stationary') throw new Error(`magnetostatics: a ${ctx.study.type} study is not supported here; use stationary or frequency`);
+  const sigma = optionalCellProp(ctx, 'sigma', mask), lambda = optionalCellProp(ctx, 'london_depth', mask);
+  // a library conductivity of a superconductor is that of the normal state: only a value stated in the model counts
+  for (const mat of spec.materials ?? []) {
+    const rec = ctx.materials[mat.id] ?? {};
+    if (rec.london_depth !== undefined && rec.sigma !== undefined && !('sigma' in ((mat as { override?: object }).override ?? {}))) {
+      const on = cellMask(ctx.mesh, mat.select); for (let e = 0; e < on.length; e++) if (on[e]) sigma[e] = NaN;
+      notes.push(`material '${mat.id}': the library conductivity is that of the normal state and is not used next to the penetration depth; override sigma to add a normal current`);
+    }
+  }
+  if (freqs) {
+    const without = (spec.materials ?? []).filter((mat) => { const on = cellMask(ctx.mesh, mat.select); return on.some((v, e) => v === 1 && mask[e] === 1) && !on.some((v, e) => v === 1 && (sigma[e]! > 0 || lambda[e]! > 0)); }).map((mat) => mat.id);
+    if (without.length) notes.push(`no conductivity, taken as insulating: ${without.join(', ')}`);
+  }
+  const p: EddyProblem = { mesh: ctx.mesh, muR: values.mu_r!, mask, sigma, lambda, coils: [], films: [], returns: [], insulation: [], external: [], freqs, inductance: !!set.inductance, spec, ...(ctx.signal ? { signal: ctx.signal } : {}), progress: (st, f) => ctx.progress?.(st, f) };
+  for (const b of bcsOf(spec, ctx.physicsId)) {
+    const s = b.settings ?? {}, opt = (k: string): number => (s[k] === undefined ? 0 : qty(spec, s[k], `${b.id}.${k}`));
+    switch (b.type) {
+      case 'coil-current': {
+        const turns = s.turns as number;
+        if (!(Number.isInteger(turns) && turns >= 1)) throw new Error(`${b.id}: turns must be a positive integer`);
+        const solid = (s.netCurrent ?? set.netCurrent) as boolean | undefined;
+        if (freqs && solid === undefined) { const on = cellMask(ctx.mesh, b.select); if (on.some((v, e) => v === 1 && sigma[e]! > 0)) throw new Error(`${b.id}: this coil has a conductivity. State netCurrent: true for solid turns with skin and proximity effect (one domain per turn), or netCurrent: false for fine strands with uniform current`); }
+        p.coils.push({ id: b.id, select: b.select, turns, current: qty(spec, s.current, `${b.id}.current`), solid: !!solid });
+        break;
+      }
+      case 'magnetic-insulation': p.insulation.push(...b.select); break;
+      case 'return-conductor': p.returns.push({ id: b.id, select: b.select }); break;
+      case 'external-field': p.external.push({ select: b.select, Bx: opt('Bx'), By: opt('By'), Bz: opt('Bz') }); break;
+      case 'superconducting-film': p.films.push({ id: b.id, select: b.select, lambda: opt('london_depth'), thickness: opt('thickness'), ...(s.current !== undefined ? { current: opt('current') } : {}) }); break;
+      default: throw new Error(`magnetostatics: unsupported condition '${b.type}'`);
+    }
+  }
+  return { ...p, notes };
+}
+
 export const magnetostaticsModule: PhysicsModule = {
   type: 'magnetostatics',
-  dims: ['2d-axisym'],
+  dims: ['2d', '2d-axisym'],
   readiness(spec, physicsId) {
     const reasons: string[] = [];
     try {
       const ph = physicsNode(spec as Spec, physicsId);
-      const ok = new Set(['coil-current', 'magnetic-insulation']);
+      const ok = new Set(['coil-current', 'magnetic-insulation', ...NEW_BCS]);
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
-      const g = (spec as Spec).geometry as { dim?: number; axisym?: boolean };
-      if (!g.axisym) reasons.push('wave 1 magnetostatics is axisymmetric only');
+      if ((spec as Spec).geometry.dim !== 2) reasons.push('magnetostatics solves planar and axisymmetric models only');
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };
   },
-  async run(ctx) { return solveMagnetostatics(magnetostaticsProblemFromContext(ctx)); },
+  async run(ctx) {
+    if (plainCoils(ctx)) return solveMagnetostatics(magnetostaticsProblemFromContext(ctx));
+    const { notes, ...p } = eddyProblemFromContext(ctx), sol = await solveEddy(p);
+    if (notes.length) sol.notes = [...notes, ...(sol.notes ?? [])];
+    return sol;
+  },
 };

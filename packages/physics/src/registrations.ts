@@ -13,6 +13,7 @@ import { crystalsSchema } from './couplings/photonic.ts';
 import { PLANNED_REGISTRATIONS, PLANNED_SETTINGS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
+import { MAGNETOSTATICS_REGISTRATIONS, RESULT_NAMES_EDDY } from './magnetostatics/spec.ts';
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 
 const own = { owner: '@amp/physics' } as const;
@@ -31,8 +32,7 @@ export const L4_REGISTRATIONS: Registration[] = [
     } },
   { kind: 'physics', type: 'electrostatics', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Electrostatics; terminals give the Maxwell capacitance matrix',
     settings: z.strictObject({ crystals: crystalsSchema.optional() }) },
-  { kind: 'physics', type: 'magnetostatics', ...own, dims: ['2d', '2d-axisym'], plannedDims: ['2d'], description: 'Axisymmetric magnetostatics, A_phi; optional inductance matrix of the coils',
-    settings: z.strictObject({ inductance: z.boolean().optional(), ...PLANNED_SETTINGS.magnetostatics }) },
+  ...MAGNETOSTATICS_REGISTRATIONS,
   { kind: 'physics', type: 'em-modes', ...own, dims: ['2d'], description: 'Full-vector waveguide modes (Nedelec + Lagrange); optional material loss, PML (leaky modes), bends, material dispersion in n_g',
     settings: EM_MODES_SETTINGS },
   { kind: 'physics', type: 'emw', ...own, dims: ['3d'], description: 'Electromagnetic eigenmodes, Nedelec order 1-2',
@@ -73,7 +73,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary'] },
   elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
-  magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB'], scalars: ['W_m', 'L_<i>_<j>'] },
+  magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
   emw: { fields: ['E', 'E_nodal'], scalars: ['f_<k>', 'Q_<k>'] },
   'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>', 'Q_<k>'] },

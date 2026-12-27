@@ -8,7 +8,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 | Part | What it offers |
 |---|---|
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | 150 models with previews; filters for physics, dimension, example type and result |
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | 153 models with previews; filters for physics, dimension, example type and result |
 | [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
 | [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
 | [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 40 materials, 2,303 values with conditions, sources and licences: 1,943 collected in tables and 360 more in the simulation library, a curve counts once; plots, CSV and YAML downloads |
@@ -21,7 +21,7 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 | Heat | steady and transient; convection and radiation; 2D, axisymmetric, 3D |
 | Solid mechanics | linear elasticity and vibration modes; 2D, axisymmetric, 3D |
 | Electrostatics, currents | capacitance matrix, conduction, Joule heating |
-| Magnetostatics | axisymmetric coils and inductance |
+| Magnetic fields | planar and axisymmetric conductors and coils; inductance; eddy currents, resistance and inductance against frequency; superconductors by their penetration depth |
 | Semiconductor devices | potential, electrons and holes in steady state; current and capacitance against bias; 2D, axisymmetric |
 | Optical waveguides | full-vector modes with loss, bends, leakage and dispersion |
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, closed-cavity resonances (3D and axisymmetric) |
@@ -45,10 +45,10 @@ The model and its limits are fixed before the run, without looking at the measur
 **Does not work yet**
 
 - 3D driven electromagnetic waves (ports, open boundaries); 3D is limited to closed-cavity resonances.
-- Moisture diffusion and swelling, eddy currents, resonances of open structures.
+- Moisture diffusion and swelling, resonances of open structures.
 - Flow in the finite-element engine (only the real-time panel), contact, plasticity, buckling.
 
-**Next:** fixes for known engine gaps; then moisture, eddy currents, open resonances, and extensions to solids and heat. After that, 3D driven electromagnetics.
+**Next:** fixes for known engine gaps; then moisture, open resonances, and extensions to solids and heat. After that, 3D driven electromagnetics.
 
 **Where things are**
 

@@ -10,6 +10,7 @@ import { CATALOG_MP } from './catalog-mp';
 import { CATALOG_DRIVEN } from './catalog-driven';
 import { CATALOG_MODES } from './catalog-modes';
 import { CATALOG_PKG } from './catalog-pkg';
+import { CATALOG_MAGNETICS } from './catalog-magnetics';
 import { CATALOG_MEASURED } from './catalog-measured';
 import { CATALOG_SEMI } from './catalog-semi';
 import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type ExampleType } from './example-types';
@@ -148,7 +149,7 @@ export const CATALOG_A: CatalogEntry[] = [
 /** Every catalog entry (class a + existing sims here, W4 class b / c in catalog-bc.ts, MX multiphysics in catalog-mp.ts); first entry per id wins. */
 export const CATALOG: CatalogEntry[] = (() => {
 	const seen = new Set<string>();
-	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_MEASURED, ...CATALOG_SEMI].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).map((e) => ({ ...e, types: e.types ?? EXAMPLE_TYPES[e.id] ?? [] }));
+	return [...CATALOG_A, ...CATALOG_BC, ...CATALOG_MP, ...CATALOG_DRIVEN, ...CATALOG_MODES, ...CATALOG_PKG, ...CATALOG_MAGNETICS, ...CATALOG_MEASURED, ...CATALOG_SEMI].filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true))).map((e) => ({ ...e, types: e.types ?? EXAMPLE_TYPES[e.id] ?? [] }));
 })();
 
 /**

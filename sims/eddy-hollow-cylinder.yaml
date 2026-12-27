@@ -1,0 +1,73 @@
+# Long hollow aluminium cylinder in a uniform 60 Hz field across its axis (eddy currents). Inputs of the verification case
+# Ansys VM166 (target: C. R. I. Emson, RAL-86-049, 1986, p. 39): radii 57.15 and 69.85 mm, conductivity 2.5380711e7 S/m, peak
+# field 0.1 T. Reference: exact Bessel solution (eval/expected/EM-05.json). The outer boundary is 100 outer radii away; its
+# effect on the field inside is about 1e-4.
+schema: amp-spec/0
+id: eddy-hollow-cylinder
+title: Hollow cylinder in a 60 Hz field
+description: Eddy currents in an aluminium tube shield the space inside from a field across the tube. Field on the axis and loss per metre.
+params:
+  ri: {value: 57.15, unit: mm, description: inner radius}
+  ro: {value: 69.85, unit: mm, description: outer radius}
+  sig: {value: 25380711, unit: S/m, description: conductivity}
+  f: {value: 60, unit: Hz, description: frequency}
+  B0: {value: 0.1, unit: T, description: peak value of the applied field}
+  Rb: {value: 100*ro, description: distance to the outer boundary}
+geometry:
+  dim: 2
+  features:
+    - {id: far, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: Rb}}
+    - {id: outer, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: ro}}
+    - {id: bore, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: ri}}
+    - {id: tube, type: difference, settings: {base: outer, tools: [bore], keepTools: true}}
+    - {id: space, type: difference, settings: {base: far, tools: [tube, bore], keepTools: true}}
+materials:
+  - {id: air, override: {mu_r: 1}, select: ['dom:space', 'dom:bore']}
+  - {id: aluminium, override: {mu_r: 1, sigma: sig}, select: ['dom:tube']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:space', 'dom:tube', 'dom:bore']
+    settings: {model: planar}
+    bcs:
+      - {id: applied, type: external-field, select: ['bnd:far.edge'], settings: {By: B0}}
+mesh:
+  size: {hmax: Rb/8}
+  refine:
+    - {select: ['dom:tube'], h: (ro - ri)/2}
+    - {select: ['dom:bore'], h: ri/5}
+studies:
+  - {id: std, type: frequency, physics: [mf], settings: {values: [f]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: axis_pt, type: cutpoint, data: sol, points: [[0 m, 0 m]]}
+    - {id: line_x, type: cutline, data: sol, from: [0 m, 0 m], to: [2*ro, 0 m], n: 200}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: By_re, type: point, data: axis_pt, expr: mf.By_re, unit: T, label: 'field on the axis, in phase'}
+        - {id: By_im, type: point, data: axis_pt, expr: mf.By_im, unit: T, label: 'field on the axis, 90 degrees out of phase'}
+        - {id: P, type: global, expr: mf.P_loss, unit: W/m, label: loss per metre}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: current
+      type: plot2d
+      data: sol
+      items:
+        - {id: J_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
+    - id: B_line
+      type: plot1d
+      items:
+        - {id: B_curve, type: linegraph, data: line_x, x: arc, expr: mf.normB, unit: mT}
+provenance:
+  values:
+    params.ri: {basis: paper_model_input, source: 'Ansys VM166 inputs', date: '2026-12-26'}
+    params.ro: {basis: paper_model_input, source: 'Ansys VM166 inputs', date: '2026-12-26'}
+    params.sig: {basis: paper_model_input, source: 'Ansys VM166 inputs', date: '2026-12-26'}
+    params.f: {basis: paper_model_input, source: 'Ansys VM166 inputs', date: '2026-12-26', note: 'the page writes omega = 60 Hz, read as the frequency'}
+    params.B0: {basis: paper_model_input, source: 'Ansys VM166 inputs', date: '2026-12-26', note: 'peak value'}
+    params.Rb: {basis: user, date: '2026-12-26', note: 'modelling choice; error of the field inside falls with its square'}
+# eval: [EM-05]

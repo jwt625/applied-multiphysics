@@ -1,0 +1,122 @@
+# Ten turns of round copper wire in two layers, axisymmetric (r, z): resistance and inductance against frequency. All dimensions
+# are example values, not taken from a product or a paper. Every turn is a separate ring with the same net current, so the
+# current moves to the surface of the wire (skin effect) and towards the neighbours (proximity effect).
+# reference: none (example). The solver is checked against exact solutions of a round wire, two parallel wires and foil turns.
+schema: amp-spec/0
+id: coil-current-crowding
+title: Copper coil, current crowding against frequency
+description: Ten-turn coil of round copper wire with example dimensions. Current density in the wires, and resistance and inductance from 100 Hz to 1 MHz.
+params:
+  dw: {value: 1, unit: mm, description: wire diameter (example value)}
+  p: {value: 1.2, unit: mm, description: distance between wire centres (example value)}
+  ra: {value: 10, unit: mm, description: radius of the inner layer (example value)}
+  I: {value: 1, unit: A, description: peak current}
+  f: {value: 100, unit: kHz, description: frequency}
+  Rb: {value: 150, unit: mm, description: distance to the outer boundary}
+  hs: {value: 0.05, unit: mm, description: mesh size at the wire surface}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: box, type: rect, settings: {size: [Rb, 2*Rb], center: [Rb/2, 0 m]}}
+    - {id: w11, type: circle, settings: {center: [ra + 0*p, -2*p], radius: dw/2}}
+    - {id: w12, type: circle, settings: {center: [ra + 0*p, -1*p], radius: dw/2}}
+    - {id: w13, type: circle, settings: {center: [ra + 0*p, 0*p], radius: dw/2}}
+    - {id: w14, type: circle, settings: {center: [ra + 0*p, 1*p], radius: dw/2}}
+    - {id: w15, type: circle, settings: {center: [ra + 0*p, 2*p], radius: dw/2}}
+    - {id: w21, type: circle, settings: {center: [ra + 1*p, -2*p], radius: dw/2}}
+    - {id: w22, type: circle, settings: {center: [ra + 1*p, -1*p], radius: dw/2}}
+    - {id: w23, type: circle, settings: {center: [ra + 1*p, 0*p], radius: dw/2}}
+    - {id: w24, type: circle, settings: {center: [ra + 1*p, 1*p], radius: dw/2}}
+    - {id: w25, type: circle, settings: {center: [ra + 1*p, 2*p], radius: dw/2}}
+    - {id: air, type: difference, settings: {base: box, tools: [w11, w12, w13, w14, w15, w21, w22, w23, w24, w25], keepTools: true}}
+materials:
+  - {id: air_mat, ref: materials/air, override: {mu_r: 1}, select: ['dom:air']}
+  - id: copper
+    ref: materials/copper
+    T: 293.15 K
+    override: {mu_r: 1}
+    select: ['dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25']
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:air', 'dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25']
+    settings: {netCurrent: true}
+    bcs:
+      - id: coil
+        type: coil-current
+        select: ['dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25']
+        settings: {turns: 10, current: I}
+      - {id: outer, type: magnetic-insulation, select: ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom']}
+mesh:
+  size: {hmax: Rb/8}
+  refine:
+    - select: ['dom:w11', 'dom:w12', 'dom:w13', 'dom:w14', 'dom:w15', 'dom:w21', 'dom:w22', 'dom:w23', 'dom:w24', 'dom:w25']
+      h: dw/6
+    - select: ['bnd:w11.edge', 'bnd:w12.edge', 'bnd:w13.edge', 'bnd:w14.edge', 'bnd:w15.edge', 'bnd:w21.edge', 'bnd:w22.edge', 'bnd:w23.edge', 'bnd:w24.edge', 'bnd:w25.edge']
+      h: hs
+studies:
+  - {id: std, type: frequency, physics: [mf], settings: {values: [f]}}
+  - id: spectrum
+    type: parametric
+    physics: [mf]
+    settings:
+      study: std
+      sweep:
+        - {param: f, values: [0.1 kHz, 0.3 kHz, 1 kHz, 3 kHz, 10 kHz, 30 kHz, 100 kHz, 300 kHz, 1000 kHz]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_f, type: solution, data: spectrum}
+    - {id: across, type: cutline, data: sol, from: [ra - dw/2, 0 m], to: [ra + p + dw/2, 0 m], n: 300}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: R, type: global, expr: mf.R_coil, unit: mohm, label: resistance}
+        - {id: Rdc, type: global, expr: mf.Rdc_coil, unit: mohm, label: direct-current resistance}
+        - {id: L, type: global, expr: mf.L_coil, unit: uH, label: inductance}
+        - {id: cells, type: global, expr: mf.cellsPerDepth, unit: '1', label: mesh cells per skin depth}
+    - id: ev_R
+      data: sol_f
+      items:
+        - {id: ratio, type: global, expr: mf.R_coil/mf.Rdc_coil, unit: '1', label: resistance over direct-current resistance}
+    - id: ev_L
+      data: sol_f
+      items:
+        - {id: L_f, type: global, expr: mf.L_coil, unit: uH, label: inductance}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_R, from: ev_R}
+    - {id: tbl_L, from: ev_L}
+  plots:
+    - id: current
+      type: plot2d
+      data: sol
+      items:
+        - {id: J_surf, type: surface, expr: mf.normJ, unit: A/mm^2}
+    - id: R_frequency
+      type: plot1d
+      items:
+        - {id: R_curve, type: tablegraph, table: tbl_R}
+    - id: L_frequency
+      type: plot1d
+      items:
+        - {id: L_curve, type: tablegraph, table: tbl_L}
+    - id: J_across
+      type: plot1d
+      items:
+        - {id: J_curve, type: linegraph, data: across, x: arc, expr: mf.normJ, unit: A/mm^2}
+provenance:
+  values:
+    params.dw: {basis: user, date: '2026-12-26', note: 'example value'}
+    params.p: {basis: user, date: '2026-12-26', note: 'example value'}
+    params.ra: {basis: user, date: '2026-12-26', note: 'example value'}
+    params.I: {basis: user, date: '2026-12-26', note: 'example value; the problem is linear, so R and L do not depend on it'}
+    params.f: {basis: user, date: '2026-12-26', note: 'example value'}
+    params.Rb: {basis: user, date: '2026-12-26', note: 'modelling choice'}
+    params.hs: {basis: user, date: '2026-12-26', note: 'modelling choice: 1.3 cells per skin depth at 1 MHz'}
+    materials.air_mat.override.mu_r: {basis: user, date: '2026-12-26', note: 'vacuum value'}
+    materials.copper.override.mu_r: {basis: user, date: '2026-12-26', note: 'non-magnetic'}
+assumptions:
+  - {text: 'Each turn is a closed ring in series with the others; the pitch of the winding and the leads are left out', paths: [geometry]}
