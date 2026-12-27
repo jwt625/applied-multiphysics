@@ -35,6 +35,11 @@
   {"case":"RF-21","metric":"f_TE211","form":"closed_form","reference":4146881712.463177,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":4147055781.6593695},
   {"case":"RF-21","metric":"f_TE011","form":"closed_form","reference":5000146299.18556,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":5002059646.547783}
  ]},
+ "eddy-hollow-cylinder": {"date": "2026-12-27", "rows": [
+  {"case":"EM-05","metric":"By_center_re","form":"closed_form","reference":-0.0018439155993120807,"unit":"T","limit":{"abs":0.000042,"after":"richardson"},"gated":true,"computed":-0.0018441187165165983},
+  {"case":"EM-05","metric":"By_center_im","form":"closed_form","reference":-0.021044761843139963,"unit":"T","limit":{"abs":0.000042,"after":"richardson"},"gated":true,"computed":-0.021046733782198433},
+  {"case":"EM-05","metric":"loss_per_length","form":"closed_form","reference":9151.78562574126,"unit":"W/m","limit":{"rel":0.002,"after":"richardson"},"gated":true,"computed":9153.643144640459}
+ ]},
  "hadley-square-core": {"date": "2026-12-26", "rows": [
   {"case":"WO-41","metric":"n_eff_A","form":"paper_sim","reference":1.27627404,"unit":"1","limit":{"abs":1e-7,"after":"richardson"},"gated":true,"computed":1.2762799367761128}
  ]},
@@ -99,6 +104,9 @@
  "nafems-t4": {"date": "2026-12-26", "rows": [
   {"case":"HT-01","metric":"T_E","form":"closed_form","reference":18.253756537134215,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":18.258742525781088},
   {"case":"HT-01","metric":"T_E_nafems","form":"benchmark","reference":18.3,"unit":"degC","limit":{"abs":0.05},"gated":false,"computed":18.258742525781088}
+ ]},
+ "pn-junction": {"date": "2026-12-27", "rows": [
+  {"case":"SC-01","metric":"E_max_PB_0V.epsr11.7","form":"closed_form","reference":37323514.516489305,"unit":"V/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":37490363.16766497}
  ]},
  "semi-infinite-convection": {"date": "2026-12-26", "rows": [
   {"case":"HT-04","metric":"T_x0.0223_t2000","form":"closed_form","reference":140.41883083582596,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":140.4188270862398},

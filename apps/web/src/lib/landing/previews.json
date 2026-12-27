@@ -321,10 +321,10 @@
    "resultView": "default result view of the workbench"
   },
   "coil-current-crowding": {
-   "hash": "c40c0a40f0dca2f23079f5f18ecac2df22de47de5183ec1540f8c2990cedfab5",
+   "hash": "83a5b15879839f40875771444ba3cda66941b5b26547ae616d1eb12b99cf658f",
    "materials": "e285a487ebdca0e7917fc37efc5f08483076285c5cf254e5bd4129a83e5777af",
-   "engine": "6c3699ac68d7",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "coil-current-crowding-geom.webp",
     "mesh": "coil-current-crowding-mesh.webp",
@@ -332,7 +332,7 @@
    },
    "status": "solved",
    "cells": 16564,
-   "solveMs": 4543,
+   "solveMs": 5025,
    "resultView": "default result view of the workbench"
   },
   "coplanar-rings": {
@@ -503,8 +503,8 @@
   "dealii-step7": {
    "hash": "18ef8f21975d0099341a18e1b3d2986ae0478e3bc294269da56797627e5c05de",
    "materials": "",
-   "engine": "acc5d4563880",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "dealii-step7-geom.webp",
     "mesh": "dealii-step7-mesh.webp",
@@ -512,8 +512,38 @@
    },
    "status": "solved",
    "cells": 1236,
-   "solveMs": 440,
+   "solveMs": 473,
    "resultView": "default result view of the workbench"
+  },
+  "dealii-step7-linear": {
+   "hash": "47f21acadbea9599d7386bcbe28ae013df66125cba7f93808669f55c4e7d25ba",
+   "materials": "",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "dealii-step7-linear-geom.webp",
+    "mesh": "dealii-step7-linear-mesh.webp",
+    "result": "dealii-step7-linear-result.webp"
+   },
+   "status": "solved",
+   "cells": 5196,
+   "solveMs": 641,
+   "resultView": "default result view of the workbench"
+  },
+  "devsim-diode-1d": {
+   "hash": "2b2fe1cf17e53fab7c6c48c856002c73b0648fd4f5d4d6d34bfd6af6f942bf30",
+   "materials": "",
+   "engine": "68f1b00608ed",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "devsim-diode-1d-geom.webp",
+    "mesh": "devsim-diode-1d-mesh.webp",
+    "result": "devsim-diode-1d-result.webp"
+   },
+   "status": "solved",
+   "cells": 1098,
+   "solveMs": 914,
+   "resultView": "1D plot current_voltage (spec)"
   },
   "die-warpage-3d": {
    "hash": "7e141499a04d0fa3cfb3a13dde612ace127ea4c7c32ad90d891af6942c996ea1",
@@ -548,8 +578,8 @@
   "dispersion-reactor": {
    "hash": "045867229f255b274fa61aa4cebfece8756ceaa14bf76dc2ffeae514a1b82c11",
    "materials": "",
-   "engine": "acc5d4563880",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "dispersion-reactor-geom.webp",
     "mesh": "dispersion-reactor-mesh.webp",
@@ -557,7 +587,7 @@
    },
    "status": "solved",
    "cells": 276,
-   "solveMs": 160,
+   "solveMs": 190,
    "resultView": "1D plot C_line (spec)"
   },
   "doped-si-heater-rib": {
@@ -576,10 +606,10 @@
    "resultView": "default result view of the workbench"
   },
   "eddy-hollow-cylinder": {
-   "hash": "92c8c0c5d5996d01c2d07608552ee58b4d81977bac194b282403c2966375e54e",
+   "hash": "ab44f025e12d3608826fc5017bbf6261f591474a706c0bc44fc39a9980ffa603",
    "materials": "",
-   "engine": "6c3699ac68d7",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "eddy-hollow-cylinder-geom.webp",
     "mesh": "eddy-hollow-cylinder-mesh.webp",
@@ -587,7 +617,7 @@
    },
    "status": "solved",
    "cells": 4750,
-   "solveMs": 378,
+   "solveMs": 360,
    "resultView": "default result view of the workbench"
   },
   "floquet-slab-oblique": {
@@ -1086,10 +1116,10 @@
    "resultView": "default result view of the workbench"
   },
   "micro-coax-lgeom": {
-   "hash": "17173b08e4b4f76703bae2ab0754a93dcbd300b781833edadad64e01b02d7c46",
+   "hash": "74e0dde853cab52aacd842c397e1ddcb5acfd181c5590313b0f751ca184176a1",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "micro-coax-lgeom-geom.webp",
     "mesh": "micro-coax-lgeom-mesh.webp",
@@ -1097,14 +1127,14 @@
    },
    "status": "solved",
    "cells": 317,
-   "solveMs": 102,
+   "solveMs": 157,
    "resultView": "default result view of the workbench"
   },
   "micro-coax-superconducting": {
-   "hash": "9014cbcf3a6f53554f52cb40d64915d5f442e4dc945458f601557994b9f83aae",
+   "hash": "9a84c753ff5d5771a6de534e154d5f68c471a41f5516e83fac652267a0ae6cf5",
    "materials": "",
-   "engine": "6c3699ac68d7",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "micro-coax-superconducting-geom.webp",
     "mesh": "micro-coax-superconducting-mesh.webp",
@@ -1112,7 +1142,7 @@
    },
    "status": "solved",
    "cells": 317,
-   "solveMs": 455,
+   "solveMs": 578,
    "resultView": "default result view of the workbench"
   },
   "microactuator-legs-in-gas": {
@@ -1356,10 +1386,10 @@
    "resultView": "default result view of the workbench"
   },
   "package-moisture-warpage": {
-   "hash": "44752901c59e21a75176e92d1130eecaa6b44644f94b070634fb25b8ed6bb3a9",
+   "hash": "7cb13cd716852ec8d60535435185604a045c105f2540fd045ace582fb651d7c9",
    "materials": "",
-   "engine": "115a055b2b6c",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "package-moisture-warpage-geom.webp",
     "mesh": "package-moisture-warpage-mesh.webp",
@@ -1367,7 +1397,7 @@
    },
    "status": "solved",
    "cells": 2902,
-   "solveMs": 2094,
+   "solveMs": 1921,
    "resultView": "1D plot uptake (spec)"
   },
   "pancake-absorber-stack": {
@@ -1519,6 +1549,21 @@
    "cells": 5952,
    "solveMs": 992,
    "resultView": "default result view of the workbench"
+  },
+  "pn-junction": {
+   "hash": "befa35d378f03ffe48df5901f1d49706d6c014f0f7beaec0a0600d00bd88f12e",
+   "materials": "",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "pn-junction-geom.webp",
+    "mesh": "pn-junction-mesh.webp",
+    "result": "pn-junction-result.webp"
+   },
+   "status": "solved",
+   "cells": 498,
+   "solveMs": 185,
+   "resultView": "1D plot of sd.psi over a capture-only cut line along the long axis (mid-height)"
   },
   "poisson-square": {
    "hash": "d2289884e0ea99f3de5551ffd5bb645d9d373375a825974427c7e3a60ec59b2e",
@@ -1955,11 +2000,26 @@
    "solveMs": 2125,
    "resultView": "default result view of the workbench"
   },
+  "silicon-diode": {
+   "hash": "bfd0d3e895de89227c9cebe8b9d2dfaf8d9f934f5116382d9db1b28a90e22bef",
+   "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "silicon-diode-geom.webp",
+    "mesh": "silicon-diode-mesh.webp",
+    "result": "silicon-diode-result.webp"
+   },
+   "status": "solved",
+   "cells": 5884,
+   "solveMs": 3408,
+   "resultView": "default result view of the workbench"
+  },
   "silicon-hot-strip": {
    "hash": "04df64cb671cd72aae40b0a1fe8bd43e6fa7557567cf5ad95dfc5eafceca3680",
    "materials": "608a0522121cbadf5cbedd10c9a2cdb7e46c1a62d09d9d4b19203007d007d8db",
-   "engine": "acc5d4563880",
-   "date": "2026-12-26",
+   "engine": "6b6a8d33395b",
+   "date": "2026-12-27",
    "files": {
     "geom": "silicon-hot-strip-geom.webp",
     "mesh": "silicon-hot-strip-mesh.webp",
@@ -1967,7 +2027,7 @@
    },
    "status": "solved",
    "cells": 1640,
-   "solveMs": 373,
+   "solveMs": 397,
    "resultView": "default result view of the workbench"
   },
   "silicon-slotline": {
