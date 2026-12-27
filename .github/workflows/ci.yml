@@ -33,7 +33,7 @@ env:
   AMP_RT_ALLOW_NO_GPU: '1'
 
 jobs:
-  check-test-eval:
+  check-eval:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,8 +47,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: check (tsc per package, svelte-check in apps/web)
         run: pnpm check
-      - name: test (every package and apps/web)
-        run: pnpm test
       - name: eval, class-a subset (harness CLI, engine adapter)
         # --fields ts: the TypeScript exact-field evaluators (the Python ones need uv, not installed on the runner)
         # cases that run in seconds each on a laptop (logs/W3-eval-class-a-20261106T205440.log); exit 2 = a gated target missed
@@ -65,6 +63,30 @@ jobs:
           path: logs/eval-*
           if-no-files-found: ignore
           retention-days: 14
+
+  # the complete suite in parallel jobs, one after the other it outgrew 15 minutes; tests-command.test.ts checks that nothing is left out
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: physics1, dir: packages/physics, run: 'node --max-old-space-size=1536 --test --test-concurrency=1 --test-shard=1/3 "test/*.test.ts"' }
+          - { name: physics2, dir: packages/physics, run: 'node --max-old-space-size=1536 --test --test-concurrency=1 --test-shard=2/3 "test/*.test.ts"' }
+          - { name: physics3, dir: packages/physics, run: 'node --max-old-space-size=1536 --test --test-concurrency=1 --test-shard=3/3 "test/*.test.ts"' }
+          - { name: others, dir: ., run: "pnpm -r --if-present --filter '!@amp/physics' test" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: test (${{ matrix.name }})
+        working-directory: ${{ matrix.dir }}
+        run: ${{ matrix.run }}
 
   e2e:
     if: github.event_name != 'workflow_dispatch' || inputs.e2e

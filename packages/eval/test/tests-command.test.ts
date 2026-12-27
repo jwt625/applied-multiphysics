@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 import { exactly, partOf, testFiles, type SlowList } from '../scripts/tests.ts';
 
 const list = JSON.parse(readFileSync(new URL('../scripts/slow-tests.json', import.meta.url), 'utf8')) as SlowList;
@@ -31,6 +32,12 @@ test('the everyday command refuses to run on CI, and CI calls the complete suite
   const r = spawnSync(process.execPath, ['--no-warnings', fileURLToPath(new URL('../scripts/tests.ts', import.meta.url)), '--only', 'tests-command'], { encoding: 'utf8', env: { ...process.env, CI: 'true' } });
   assert.equal(r.status, 1); assert.match(r.stderr, /pnpm test/);
   const root = new URL('../../../', import.meta.url), ci = readFileSync(new URL('.github/workflows/ci.yml', root), 'utf8');
-  assert.match(ci, /run: pnpm test$/m); assert.doesNotMatch(ci, /test:daily/);
+  assert.doesNotMatch(ci, /test:daily/);
+  // the physics tests in parts 1/n to n/n with the options of their package, every other package in one job
+  const jobs = (parse(ci) as { jobs: { test: { strategy: { matrix: { include: Array<{ dir: string; run: string }> } } } } }).jobs.test.strategy.matrix.include;
+  const own = (JSON.parse(readFileSync(new URL('packages/physics/package.json', root), 'utf8')) as { scripts: { test: string } }).scripts.test;
+  const physics = jobs.filter((j) => j.dir === 'packages/physics'), n = physics.length;
+  assert.deepEqual(physics.map((j) => j.run), Array.from({ length: n }, (_, k) => own.replace('"test/', `--test-shard=${k + 1}/${n} "test/`)));
+  assert.deepEqual(jobs.filter((j) => j.dir !== 'packages/physics'), [{ name: 'others', dir: '.', run: "pnpm -r --if-present --filter '!@amp/physics' test" }]);
   assert.doesNotMatch((JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as { scripts: { test: string } }).scripts.test, /tests\.ts|daily/);
 });
