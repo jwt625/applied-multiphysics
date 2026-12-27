@@ -14,8 +14,8 @@ import type { CouplingNode, Mesh, RunContext, Solution, Spec } from '@amp/spec/t
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
-import { refuseUnusedStiffness } from '../elastic/index.ts';
-import { unreadElasticSettings } from '../elastic/crystal.ts';
+import { refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
+import { stiffnessOf, unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
 import { compileField, evalField, spaceOf } from '../common/field.ts';
 import { EPS0 } from '../electrostatics/index.ts';
@@ -133,6 +133,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
     const used = new Set<number>();
     for (let c = 0; c < nc; c++) if (solid[c] || dielectric[c]) { if (matIdx[c]! < 0) throw new Error(`piezoelectric: cell ${c} has no material`); used.add(matIdx[c]!); }
     const eigen = cE.study.type === 'eigen';
+    const said: string[] = [];
     const mats: PiezoCellMaterial[] = specMats.map((mt, k) => {
       if (!used.has(k)) return { rho: NaN };
       const rec = cE.materials[mt.id] ?? {};
@@ -141,9 +142,10 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
       const R = rotOf(mt.id);
       if (inSolid) {
         if (eigen && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho`);
-        const Ct = materialTensor(spec, cE.materials, mt.id, 'C', STIFFNESS_COMPONENTS);
+        const Ct = stiffnessOf(spec, cE.materials, mt), none = Ct && unusedModuli(mt);
+        if (none) said.push(none);
         let C: Mat;
-        if (Ct) C = stiffnessMatrix(Ct.sym, Ct.c);
+        if (Ct) C = Ct;
         else if (typeof rec.E === 'number' && typeof rec.nu === 'number') C = isotropicStiffness(rec.E, rec.nu);
         else throw new Error(`piezoelectric: material '${mt.id}' has neither a stiffness tensor C nor E, nu`);
         out.C = R ? rotateStiffness(C, R) : C;
@@ -177,7 +179,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
       mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m),
       ground, potentials, floating, study, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to }, ...(strains.length ? { strains } : {}),
     });
-    return sol as Solution;
+    return withNotes(sol as Solution, said);
   },
 };
 

@@ -36,7 +36,7 @@ export const L4_REGISTRATIONS: Registration[] = [
     settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
   { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study); axisym = axisymmetric (r, z), azimuthal order 0',
     settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional(), crystals: ORIENTATIONS.optional(),
-      reactions: z.boolean().optional().meta({ description: 'also return the force of every support on the solid (R<x|y|z>_<condition>), their sum (R<x|y|z>_total) and the applied load (load_<x|y|z>); 2D: per metre, or in N when thickness is given; axisymmetric: axial force on the full circle' }) }),
+      reactions: z.boolean().optional().meta({ description: 'also return the force of every support on the solid (R<x|y|z>_<condition>), their sum (R<x|y|z>_total) and the applied load (load_<x|y|z>); 2D: per metre, or in N when thickness is given; axisymmetric: axial force on the full circle. Where two supports hold the same node in the same direction, the force counts for the one listed first' }) }),
     check: (n, ctx) => {
       const model = (n.settings as { model?: string } | undefined)?.model;
       const want = ctx.space === '3d' ? ['3d'] : ctx.space === '2d-axisym' ? ['axisym'] : ['plane-stress', 'plane-strain'];

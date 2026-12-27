@@ -29,7 +29,7 @@ import { StageTimer, attachMesh, checkAbort, makeSolution } from '../common/solu
 import { solveAxisymModes, nodalFields, unnamedWallsNote } from '../em-axisym/index.ts';
 import { materialTensor, solidBcsOf } from './twoway.ts';
 import { STIFFNESS_COMPONENTS } from '../coupled/tensors.ts';
-import { unreadElasticSettings } from '../elastic/crystal.ts';
+import { unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
 import { isoD } from '../coupled/assemble.ts';
 import { cubicT4, azimuthalAverage, axisymD, type T4 } from '../optomech/tensors.ts';
 import {
@@ -145,7 +145,10 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
       const id = matOf[e]!;
       let d = Dof.get(id);
       if (d) return d;
+      const mat = (spec.materials ?? []).find((x) => x.id === id), none = mat && unusedModuli(mat);
+      if (mat && 'compliance' in (mat.override ?? {})) throw new Error(`optomechanical: material '${id}' overrides the compliance tensor, which this study does not read; give a cubic stiffness tensor C, or E and nu`);
       const Ct = materialTensor(spec, cM.materials, id, 'C', STIFFNESS_COMPONENTS);
+      if (Ct && none) stiffNote.add(none);
       const rec = cM.materials[id] ?? {};
       if (Ct) {
         if (Ct.sym !== 'cubic') throw new Error(`optomechanical: stiffness tensor of '${id}' has symmetry ${Ct.sym}; axisymmetric runs take cubic (azimuthally averaged) or isotropic E, nu`);

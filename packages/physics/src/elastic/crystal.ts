@@ -114,7 +114,8 @@ export function lawOf(c: CrystalCells | undefined, model: SolidModel, e: number)
 }
 export const strainRows = (model: SolidModel): number => voigtSize(model);
 
-const ownTensor = (mat: { override?: Record<string, unknown> }): 'C' | 'compliance' | null => {
+/** Which elastic tensor the model itself gives for a material, if any. */
+export const ownTensor = (mat: { override?: Record<string, unknown> }): 'C' | 'compliance' | null => {
   const has = (k: string) => k in (mat.override ?? {});
   return has('C') ? 'C' : has('compliance') ? 'compliance' : null;
 };
@@ -133,6 +134,24 @@ export function unreadElasticSettings(ph: { id?: string; settings?: unknown; bcs
   return out;
 }
 
+/** Stiffness tensor of a material in its own axes: C or the inverse of `compliance`, from the model or the library; null when it has none. */
+export function stiffnessOf(spec: Spec, materials: RunContext['materials'], mat: { id: string; override?: Record<string, unknown> }): Mat | null {
+  const own = ownTensor(mat);
+  if (own && 'C' in (mat.override ?? {}) && 'compliance' in (mat.override ?? {})) throw new Error(`material '${mat.id}': give C or compliance, not both`);
+  if (own === 'compliance') {
+    const s = materialTensor(spec, materials, mat.id, 'compliance', COMPLIANCE_COMPONENTS)!;
+    const inv = invertSpd(stiffnessMatrix(s.sym, Object.fromEntries(Object.entries(s.c).map(([k, v]) => [k.replace('S', 'C'), v]))));
+    if (!inv) throw new Error(`material '${mat.id}': the compliance tensor is not positive definite, so no stable solid has it; check the components (S12 = -nu12 / E1)`);
+    return inv;
+  }
+  const t = materialTensor(spec, materials, mat.id, 'C', STIFFNESS_COMPONENTS);
+  return t && stiffnessMatrix(t.sym, t.c);
+}
+
+/** Note for a material solved with a tensor while the model also gives E or nu; null when it gives neither. */
+export const unusedModuli = (mat: { id: string; override?: Record<string, unknown> }): string | null =>
+  ['E', 'nu'].some((k) => k in (mat.override ?? {})) ? `material '${mat.id}': E and nu of the model are not used, the stiffness tensor is` : null;
+
 /** Crystals of the physics on its mesh (undefined when every material is isotropic), with notes for the solution. */
 export function crystalsOfPhysics(ctx: RunContext): { cells: CrystalCells; notes: string[] } | undefined {
   const spec = ctx.spec, m = ctx.mesh, ph = physicsNode(spec, ctx.physicsId) as { select: string[]; settings?: { crystals?: OrientationSpec[] } };
@@ -150,20 +169,11 @@ export function crystalsOfPhysics(ctx: RunContext): { cells: CrystalCells; notes
     if (!ids.has(mat.id)) continue;
     const doms = selectEntities(m.entities, 'domains', mat.select).filter((d) => mine.has(d));
     if (!doms.length) continue;
-    const own = ownTensor(mat as { override?: Record<string, unknown> });
-    if (['E', 'nu'].some((k) => k in (mat.override ?? {}))) notes.push(`material '${mat.id}': E and nu of the model are not used, the stiffness tensor is`);
-    if (own && 'C' in (mat.override ?? {}) && 'compliance' in (mat.override ?? {})) throw new Error(`material '${mat.id}': give C or compliance, not both`);
-    let T: Mat;
-    if (own === 'compliance') {
-      const s = materialTensor(spec, ctx.materials, mat.id, 'compliance', COMPLIANCE_COMPONENTS)!;
-      const inv = invertSpd(stiffnessMatrix(s.sym, Object.fromEntries(Object.entries(s.c).map(([k, v]) => [k.replace('S', 'C'), v]))));
-      if (!inv) throw new Error(`material '${mat.id}': the compliance tensor is not positive definite, so no stable solid has it; check the components (S12 = -nu12 / E1)`);
-      T = inv;
-    } else {
-      const t = materialTensor(spec, ctx.materials, mat.id, 'C', STIFFNESS_COMPONENTS);
-      if (!t) throw new Error(`elastic '${ctx.physicsId}': crystals lists the material '${mat.id}', which has no stiffness tensor C. Give C in the material (override), or take it off the list to use E and nu`);
-      T = stiffnessMatrix(t.sym, t.c);
-    }
+    const none = unusedModuli(mat);
+    if (none) notes.push(none);
+    const own = stiffnessOf(spec, ctx.materials, mat);
+    if (!own) throw new Error(`elastic '${ctx.physicsId}': crystals lists the material '${mat.id}', which has no stiffness tensor C. Give C in the material (override), or take it off the list to use E and nu`);
+    let T: Mat = own;
     const o = list.find((c) => c.material === mat.id);
     if (o) T = rotateStiffness(T, orientationMatrix(o, o.rotation !== undefined ? q(spec, o.rotation, `crystals rotation of '${mat.id}'`) : 0));
     else notes.push(`material '${mat.id}': direction-dependent stiffness from the model, with the axes of the tensor along the model axes. List the material under crystals in the settings of physics '${ctx.physicsId}' to turn it`);

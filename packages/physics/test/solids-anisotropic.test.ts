@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { prepareRun, runStudy } from '../src/index.ts';
 
 type Any = any;
@@ -215,6 +216,54 @@ test('inputs that would give a silent wrong answer stop with a way out', async (
   await assert.rejects(go({ override: { C: { symmetry: 'cubic', unit: 'GPa', components: { C11: 100, C12: 120, C44: 50 } } } }, { model: 'plane-stress' }), /not positive definite/);
   const n = (await go({ override: { ...C.override, E: '1 GPa', nu: 0.3 } }, { model: 'plane-stress' })).notes as string[];
   assert.ok(n.some((x) => /E and nu of the model are not used/.test(x)) && n.some((x) => /axes of the tensor along the model axes/.test(x)));
+});
+
+// 1 m cube of S or C, elastic and electrostatics coupled, pulled along x with free sides: every strain is uniform
+const S = { symmetry: 'orthotropic', unit: '1/TPa', components: { S11: 10, S22: 20, S33: 25, S12: -3, S13: -2, S23: -5, S44: 40, S55: 30, S66: 25 } };
+const coupled = (override: Any, extra: Any = {}): Any => ({
+  schema: 'amp-spec/0', id: 'c', title: 'c', params: {}, geometry: { dim: 3, features: [{ id: 'b', type: 'box', settings: { size: ['1 m', '1 m', '1 m'], center: ['0.5 m', '0.5 m', '0.5 m'] } }] },
+  materials: [{ id: 's', override: { rho: '1000 kg/m^3', eps_r: 4, ...override }, select: ['dom:b'] }],
+  physics: [{ id: 'el', type: 'elastic', select: ['dom:b'], settings: { model: '3d' }, bcs: [...['x', 'y', 'z'].map((d) => ({ id: d, type: 'roller', select: [`bnd:b.${d}min`] })), { id: 'p', type: 'pressure', select: ['bnd:b.xmax'], settings: { p: '-1 MPa' } }] },
+    { id: 'es', type: 'electrostatics', select: ['dom:b'], bcs: [{ id: 'g', type: 'ground', select: ['bnd:b.zmin'] }] }],
+  couplings: [{ id: 'pz', type: 'piezoelectric', from: 'el', to: 'es', ...extra }], mesh: { size: { hmax: '0.6 m' } }, studies: [{ id: 'st', type: 'stationary', physics: ['el', 'es'] }],
+});
+const corner = (s: Any): number[] => { const X = s.mesh.nodes, u = field(s, 'u'); for (let v = 0; v < X.length / 3; v++) if (X[3 * v] === 1 && X[3 * v + 1] === 1 && X[3 * v + 2] === 1) return [u[3 * v]!, u[3 * v + 1]!, u[3 * v + 2]!]; return []; };
+
+test('piezoelectric run: takes the compliance tensor also when E and nu are given, says so, and turns it', async () => {
+  const both = { compliance: S, E: '200 GPa', nu: 0.3 }, c = S.components;
+  const s = await run(coupled(both));
+  [c.S11, c.S12, c.S13].forEach((v, i) => assert.ok(rel(corner(s)[i]!, v * 1e-12 * 1e6) < 1e-9, `${i}: ${corner(s)}`));
+  assert.ok(s.notes.some((x: string) => /E and nu of the model are not used/.test(x)));
+  // model x along the third axis of the tensor, z along its first (quarter turn about y)
+  const t = await run(coupled(both, { settings: { crystals: [{ material: 's', cut: 'y', propagation: 'x' }] } }));
+  [c.S33, c.S23, c.S13].forEach((v, i) => assert.ok(rel(corner(t)[i]!, v * 1e-12 * 1e6) < 1e-9, `turned ${i}: ${corner(t)}`));
+  const iso = await run(coupled({ E: '200 GPa', nu: 0.3 }));
+  assert.ok(rel(corner(iso)[0]!, 1e6 / 200e9) < 1e-9 && !iso.notes?.some((x: string) => /not used/.test(x)));
+  await assert.rejects(run(coupled({ compliance: S, C: SI })), /C or compliance, not both/);
+});
+
+test('acoustic-structure and optomechanical runs stop at a compliance tensor, which they do not read', async () => {
+  const fsi = (over: Any): Any => ({
+    schema: 'amp-spec/0', id: 'f', title: 'f', params: {}, geometry: { dim: 2, features: [{ id: 'a', type: 'rect', settings: { size: ['0.1 m', '0.5 m'], center: ['0 m', '0.25 m'] } }, { id: 'w', type: 'rect', settings: { size: ['0.1 m', '1 m'], center: ['0 m', '1 m'] } }] },
+    materials: [{ id: 's', override: { E: '1 GPa', nu: 0.25, rho: '1000 kg/m^3', ...over }, select: ['dom:a'] }, { id: 'f', override: { c: '1500 m/s', rho: '1000 kg/m^3' }, select: ['dom:w'] }],
+    physics: [{ id: 'el', type: 'elastic', select: ['dom:a'], settings: { model: 'plane-strain' }, bcs: [{ id: 'b', type: 'fixed', select: ['bnd:a.bottom'] }] }, { id: 'ac', type: 'acoustics', select: ['dom:w'] }],
+    couplings: [{ id: 'c', type: 'acoustic-structure', from: 'el', to: 'ac' }], mesh: { size: { hmax: '0.1 m' } }, studies: [{ id: 'e', type: 'eigen', physics: ['el', 'ac'], settings: { nModes: 2 } }] });
+  assert.ok((await run(fsi({}))).steps.values.length > 0);
+  await assert.rejects(run(fsi({ compliance: S })), /overrides the compliance tensor.*remove compliance or the coupling/);
+  const YAML = createRequire(new URL('../../eval/package.json', import.meta.url))('yaml') as { parse(s: string): Any };
+  const disk = YAML.parse(fs.readFileSync(new URL('../../../sims/gaas-microdisk-om.yaml', import.meta.url), 'utf8'));
+  for (const m of disk.materials) m.override = { ...m.override, compliance: S };
+  await assert.rejects(async () => runStudy(await prepareRun({ spec: disk, hFactor: 4 } as Any)), /optomechanical: material '.*' overrides the compliance tensor/);
+});
+
+test('roller and a displacement along the same axis: stop where they contradict, in either order', async () => {
+  const roll = { id: 'r', type: 'roller', select: ['bnd:p.left'] }, base = { id: 'b', type: 'roller', select: ['bnd:p.bottom'] };
+  const move = (side: string, v: string): Any => ({ id: 'd', type: 'displacement', select: [`bnd:p.${side}`], settings: { ux: v } });
+  const go = (bcs: Any[]): Promise<Any> => run(sheet(ISO, { model: 'plane-stress' }, bcs));
+  for (const bcs of [[roll, base, move('left', '1 mm')], [move('left', '1 mm'), base, roll], [roll, base, move('top', '1 mm')]]) await assert.rejects(go(bcs), /contradict each other: the roller on bnd:p\.left holds the x direction/);
+  await go([roll, base, move('left', '0 mm')]);
+  await go([roll, base, move('right', '1 mm')]);
+  await go([roll, base, move('top', '1e-3*x')]);   // zero where the roller holds
 });
 
 test('library silicon: isotropic with a note that names the way to its tensor, or its tensor when listed', async () => {

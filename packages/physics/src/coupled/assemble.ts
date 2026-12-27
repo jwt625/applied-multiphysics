@@ -222,18 +222,23 @@ export type SolidBc =
  */
 export function solidConstraints(m: Mesh, model: SolidModel, bcs: readonly { type: string; select: string[]; component?: number; value?: number | ((x: Float64Array) => number); normal?: number[] }[], frames?: NodeFrames): { fixed: Uint8Array; value: Float64Array } {
   const dim = m.dim, nn = nNodes(m), fixed = new Uint8Array(nn * dim), value = new Float64Array(nn * dim);
-  const oblique: Array<{ select: string[]; n: number[] }> = [];
+  const oblique: Array<{ select: string[]; n: number[] }> = [], axes: Array<{ select: string[]; axis: number }> = [];
   for (const b of bcs) {
     if (b.type === 'fixed') for (const v of bcNodes(m, b.select)) for (let d = 0; d < dim; d++) fixed[dim * v + d] = 1;
     else if (b.type === 'displacement') for (const v of bcNodes(m, b.select)) { fixed[dim * v + b.component!] = 1; value[dim * v + b.component!] = typeof b.value === 'function' ? b.value(m.nodes.subarray(dim * v, dim * v + dim)) : b.value!; }
     else if (b.type === 'roller') {
       if (b.select.some((x) => x.startsWith('pnt:'))) throw new Error(`elastic: roller on ${b.select.join(', ')}: a point has no normal; use a displacement condition with the components to fix`);
       const dir = rollerDirection(m, b.select, b.normal);
-      if ('axis' in dir) for (const v of facetNodes(m, facetsOn(m, b.select))) fixed[dim * v + dir.axis] = 1;
+      if ('axis' in dir) { axes.push({ select: b.select, axis: dir.axis }); for (const v of facetNodes(m, facetsOn(m, b.select))) fixed[dim * v + dir.axis] = 1; }
       else if (frames) oblique.push({ select: b.select, n: dir.n });
       else throw new Error(`elastic: roller on ${b.select.join(', ')} holds a direction that is not a coordinate axis; this coupled study takes only rollers along x, y or z`);
     }
   }
+  // a roller holds zero: another condition with a displacement along the same axis contradicts it
+  let big = 0;
+  for (const v of value) big = Math.max(big, Math.abs(v));
+  if (big > 0) for (const o of axes) for (const v of facetNodes(m, facetsOn(m, o.select))) if (Math.abs(value[dim * v + o.axis]!) > 1e-9 * big)
+    throw new Error(`elastic: the conditions at (${Array.from({ length: dim }, (_, d) => m.nodes[dim * v + d]!.toPrecision(6)).join(', ')}) m contradict each other: the roller on ${o.select.join(', ')} holds the ${(model === 'axisym' ? ['r', 'z'] : ['x', 'y', 'z'])[o.axis]} direction, along which another condition gives a displacement. Remove one of them there`);
   if (model === 'axisym') {
     let rmax = 0;
     for (let v = 0; v < nn; v++) rmax = Math.max(rmax, Math.abs(m.nodes[2 * v]!));

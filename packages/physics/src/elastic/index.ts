@@ -25,7 +25,7 @@ import { freeStrainAt, strainInputs, type StressFreeStrain } from './strain.ts';
 export { constitutiveGroups } from './groups.ts';
 import { bcNodes, solidConstraints, solidKernel, solidKernelWork, type SolidModel } from '../coupled/assemble.ts';
 import { rollerDirection, supportForces, turnMatrix, turnVector, type NodeFrames, type Support } from '../coupled/frames.ts';
-import { crystalMaterials, crystalsOfPhysics, lawOf, type CrystalCells } from './crystal.ts';
+import { crystalMaterials, crystalsOfPhysics, lawOf, ownTensor, type CrystalCells } from './crystal.ts';
 import { buildAMGSA, buildTwoLevel, rigidBodyModes } from '@amp/core/la/amg-sa';
 
 export type Model = 'plane-stress' | 'plane-strain' | '3d' | 'axisym';   // axisym: elastic/axisym.ts (lane MT)
@@ -565,13 +565,14 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
   return out;
 }
 
-/** Error when a spec override gives a stiffness tensor C that the isotropic solve (E, nu) would ignore. */
+/** Error when a spec override gives a stiffness tensor (C or compliance) that the isotropic solve (E, nu) would ignore. */
 export function refuseUnusedStiffness(ctx: RunContext): void {
   const m = ctx.mesh, doms = new Set(selectEntities(m.entities, 'domains', physicsNode(ctx.spec, ctx.physicsId).select));
   for (const mat of ctx.spec.materials ?? []) {
-    if (!('C' in ((mat as { override?: Record<string, unknown> }).override ?? {}))) continue;
+    const own = ownTensor(mat);
+    if (!own) continue;
     if (selectEntities(m.entities, 'domains', mat.select).some((d) => doms.has(d)))
-      throw new Error(`elastic: material '${mat.id}' overrides the stiffness tensor C, but this coupled study solves isotropic elasticity from E and nu and would ignore it. C is used by an elastic study of its own and with a piezoelectric or optomechanical coupling; remove C or the coupling`);
+      throw new Error(`elastic: material '${mat.id}' overrides the ${own === 'C' ? 'stiffness tensor C' : 'compliance tensor'}, but this coupled study solves isotropic elasticity from E and nu and would ignore it. ${own === 'C' ? 'C is used by an elastic study of its own and with a piezoelectric or optomechanical coupling' : 'It is used by an elastic study of its own and with a piezoelectric coupling'}; remove ${own} or the coupling`);
   }
 }
 
