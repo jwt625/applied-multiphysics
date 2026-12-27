@@ -35,6 +35,13 @@ export const CATALOG_DRIVEN: CatalogEntry[] = [
 		evalCases: ['WO-73'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { status: 'pass', date: '2026-11-18', targets: '8/8 gated (2 mesh levels): reciprocity and energy', via: 'harness', log: 'logs/eval-20261118T141734.jsonl', note: 'resonances, free spectral range and loaded Q vs the exact isolated-ring modes: scripted scan on two mesh levels (not a harness gate)' },
 		tags: ['ring resonator', 'add-drop', 'microring', 'free spectral range', 'Q factor', 'whispering gallery', 'silicon photonics', 'S-parameters', 'author model inputs'] },
+	// 3D, ports and antennas
+	{ id: 'coax-to-wr10-launcher', title: 'Coaxial line to WR-10 waveguide, 90 degrees', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
+		ref: { status: 'not-run', note: 'no evaluation case; coaxial and guide ports agree with line theory in the solver tests (packages/physics/test/em3d-ports.test.ts)' },
+		tags: ['waveguide', 'WR-10', 'coax', 'launcher', 'transition', 'S-parameters', 'ports', 'millimetre wave', 'sweep', 'author model inputs'] },
+	{ id: 'half-wave-dipole', title: 'Half-wave dipole antenna', category: 'rf', physics: ['emw'], dimension: '3D', evalCases: [], evalClass: [],
+		ref: { status: 'not-run', note: 'no evaluation case; impedance and directivity of a thin dipole agree with an integral equation in the solver tests (packages/physics/test/em3d-open.test.ts)' },
+		tags: ['antenna', 'dipole', 'far field', 'directivity', 'gain', 'input impedance', 'PML', 'lumped port', 'symmetry', 'author model inputs'] },
 	// acoustics, frequency domain
 	{ id: 'acoustic-duct', title: 'Duct with a matched end (plane wave)', category: 'acoustics', physics: ['acoustics'], dimension: '2D',
 		evalCases: ['AC-01'], evalClass: ['b'], caseStatus: 'unvalidated',
