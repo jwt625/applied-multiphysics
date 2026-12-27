@@ -231,7 +231,7 @@ properties:
     source: tcpmt2025_3538554
     locator: "p.7 Table IV row SiO2 (CTE 0.5 ppm/C)"
     accessed: 2026-10-20
-    uncertainty: {range: [0.5, 0.59], unit: ppm/K, note: "bulk fused silica, means over ranges from 5 to 35 C up to 0 to 300 C; no valid film value"}
+    uncertainty: {range: [0.48, 0.57], unit: ppm/K, note: "bulk fused silica, public rows, means over ranges between -100 and 200 C; no valid film value"}
     note: "bulk value used for the film. Row alpha--001 (0.24 ppm/K) not used: it depends on 2.67 ppm/K for silicon over 25 to 1050 C"
     conditions: {text: "interposer FEM model input; kind not stated (the advanced-packaging-atlas project recorded instantaneous)"}
     valid: {T: {na: "model input; temperature not stated"}}
@@ -246,7 +246,7 @@ properties:
     derivation: "value inside the film: 1 / (1 / 1.27 - R_B / d), d = 0.47 um, R_B = 0.25e-7 m^2*K/W. R_B is the sum of both interfaces fitted for deposited oxide annealed at 1150 C in the same structure; the four fits, 0.21e-7 to 0.36e-7, give 1.35 to 1.41"
     uncertainty: {abs: 0.15, unit: W/(m*K), note: "from the plotted error bar"}
     conditions: {T: "60 degC", text: "internal value, cross-plane, oxide 0.3 um and thicker (measured at 0.47 um); add a boundary resistance for each interface"}
-    valid: {T: {unit: degC, range: [20, 60]}, note: "measured at 60 C; use down to 20 C is our estimate: bulk silica changes by about 0.04 W/(m K) over this range (vendor data sheet, values not published here)"}
+    valid: {T: {unit: degC, range: [20, 60]}, note: "measured at 60 C; use down to 20 C is our estimate"}
     note: "the effective value 1.27 includes interfaces and must not be used as a film value. Not for deposited oxide. Boundary resistance: interface record silicon--sio2-thermal-oxide, text in DRAFT-sio2-effect.md"
     alternatives:
       - id: thin_below_150nm

@@ -138,7 +138,7 @@ properties:
     source: corning_hpfs_2014
     locator: "p.3 Mechanical Properties: Elastic (Young's) Modulus 73 GPa"
     accessed: 2026-11-06
-    uncertainty: {range: [70, 74], unit: GPa, note: "other sources, rows E--001 to --004"}
+    uncertainty: {range: [73, 74], unit: GPa, note: "span of the public rows"}
     conditions: {T: "25 degC"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "sheet: all values at 25 C; measurement temperature range not stated"}
     alternatives: []
@@ -160,7 +160,7 @@ properties:
     source: corning_hpfs_2014
     locator: "p.3 Mechanical Properties: Poisson's Ratio 0.16"
     accessed: 2026-11-06
-    uncertainty: {range: [0.16, 0.17], note: "other sources, rows nu--001, --002"}
+    uncertainty: {na: "one public row"}
     conditions: {T: "25 degC"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "sheet: all values at 25 C; measurement temperature range not stated"}
     alternatives: []
