@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getModel } from '@amp/materials/node';
+import { solveSemiconductor } from '../src/index.ts';
 import { rel, richardson, solve, strip, type Any } from './semi-common.ts';
-import { REF, junction, mos, pin, rib } from './semi-devices.ts';
+import { REF, acDiode, junction, mos, pin, rib } from './semi-devices.ts';
 
 const q = 1.602176634e-19, kB = 1.380649e-23, Vt = kB * 300 / q;
 const mu = { kind: 'constant', mu_n: '0.04 m^2/(V*s)', mu_p: '0.02 m^2/(V*s)' }, ni = '1e10 1/cm^3';
@@ -73,12 +74,53 @@ test('metal-oxide-silicon capacitor from accumulation to inversion against the c
   for (const r of REF.mos.rows) { const x = await solve(mos(r.V), { hFactor: 0.25 }); near(s(x, 'C_g') / 0.01e-6, r.C_F_m2, 2e-3, `C at ${r.V} V`); }
 });
 
-test('capacitance is the derivative of the charge, and the charges of both contacts cancel', async () => {
+test('forward capacitance against the small-signal solve of DEVSIM: carriers that leave through the other contact do not count', async () => {
+  for (const V of [0.6, 0.75]) {
+    const ref = REF.ac.rows.find((r: Any) => r.V === V).C_F_cm2, v: number[] = [];
+    let r: Any;
+    for (const f of [1, 0.5, 0.25]) { r = await solve(acDiode(V), { hFactor: f }); v.push(s(r, 'C_a') / 0.01e-6 * 1e-4); near(s(r, 'C_c'), s(r, 'C_a'), 1e-6, 'both contacts'); }
+    near(richardson(v), ref, 1e-3, `C at ${V} V`);
+    // the slope of the stored charge is another quantity, and a note says so
+    if (V === 0.75) assert.ok(r.device.capacitance(0).stored / s(r, 'C_a') > 1.3 && r.notes.some((n: string) => /leaves through the other contact/.test(n)), r.notes.join());
+  }
+});
+
+test('capacitance on a fine mesh in reverse bias is given, for both contacts', async () => {
+  const r = await solve(rib(-1, true), { hFactor: 0.5 });
+  near(s(r, 'C_a') * 1e-2, REF.devsim.rib.rows.find((x: number[]) => x[0] === -1)[2], 3.1e-3, 'rib, oxide'); near(s(r, 'C_c'), s(r, 'C_a'), 1e-6, 'both contacts');
+});
+
+test('stored charge: its slope is the linear response, and the charges of both contacts cancel', async () => {
   for (const [f, V, h] of [[junction, -1, 2e-3], [pin, 0.6, 1e-4]] as const) {
     const [a, b, m] = [await solve(f(V - h)), await solve(f(V + h)), await solve(f(V))];
-    near(s(m, 'C_a'), (s(b, 'Q_a') - s(a, 'Q_a')) / (2 * h), 1e-5, `C at ${V} V`);
+    near(m.device.capacitance(0).stored, (s(b, 'Q_a') - s(a, 'Q_a')) / (2 * h), 1e-5, `slope at ${V} V`);
     near(s(m, 'Q_c'), -s(m, 'Q_a'), 1e-8, 'charge');
   }
+});
+
+test('what the physics leaves out or takes over unchecked is said in the run', async () => {
+  const diode = (N: number, o: Any = {}): Any => strip({ parts: [[0.5, 0, N], [0.5, N, 0]], h: 0.05, V: 0.1, settings: { ni, mobility: mu }, ...o });
+  const said = async (x: Any, re: RegExp): Promise<boolean> => (await solve(x)).notes.some((n: string) => re.test(n));
+  assert.ok(await said(diode(1e20, { h: 0.02 }), /Boltzmann statistics and an unchanged band gap/)); assert.ok(!await said(diode(1e18), /Boltzmann/));
+  assert.ok(await said(diode(1e17, { T: 350 }), /used as it is at 350 K/)); assert.ok(!await said(diode(1e17), /intrinsic density/));
+  assert.ok(await said(diode(1e17, { T: 350, ref: 'materials/silicon' }), /the law of materials\/silicon gives/));
+  assert.ok(await said(diode(1e17, { V: -20, h: 0.02 }), /Avalanche and tunnelling are not part/)); assert.ok(!await said(diode(1e17), /Avalanche/));
+  const poly = mos(0.5); assert.ok(await said(poly, /'oxide' is not named in settings\.doping and is treated as an insulator/));
+  // contact cells with a field-dependent mobility: named on the usual mesh, silent on a mesh that resolves them
+  const f = structuredClone(junction(0.9)); f.physics[0].settings.mobility.kind = 'field';
+  assert.ok(await said(f, /depends on the cells at the contacts/));
+  const coarse = s(await solve(f), 'I_a'); f.mesh.refine.push({ select: ['bnd:r0.left', 'bnd:r1.right'], h: '1.25 nm' });
+  const r = await solve(f); assert.ok(!r.notes.some((n: string) => /cells at the contacts/.test(n)), r.notes.join());
+  assert.ok(rel(coarse, s(r, 'I_a')) > 0.02, 'the note is needed');
+});
+
+test('flat obtuse triangles stop the run; a bias that only creeps up stops too', async () => {
+  const x = strip({ parts: [[1, 1e17, 0]], h: 0.06, height: 0.6, V: 0.1, settings: { ni, mobility: mu } }), m = (await solve(x)).mesh, nc = m.cells.domain.length;
+  const bar = (f: number): Any => ({ mesh: { ...m, nodes: Float64Array.from(m.nodes as Float64Array, (v, i) => (i % 2 ? v * f : v)) }, mask: new Uint8Array(nc).fill(1), semi: new Uint8Array(nc).fill(1), epsR: new Float64Array(nc).fill(11.7), doping: () => [1e23, 0], T: 300, ni: 1e16,
+    constants: { q, kB, eps0: 8.8541878128e-12 }, mobility: { low: () => [0.04, 0.02] }, contacts: [{ id: 'a', select: ['bnd:r0.left'], V: 0.1 }, { id: 'c', select: ['bnd:r0.right'], V: 0 }] });
+  assert.ok((await solveSemiconductor(bar(1))).scalars.I_a);
+  await assert.rejects(solveSemiconductor(bar(0.3)), /flat triangles with obtuse angles/);
+  await assert.rejects(solve(strip({ parts: [[0.5, 0, 1e17], [0.5, 1e17, 0]], h: 0.02, V: -200, settings: { ni, mobility: mu, recombination: srh('1e-7 s') } })), /volt.*per step.*too strong for this mesh/s);
 });
 
 test('unsupported or missing input stops with a sentence', async () => {

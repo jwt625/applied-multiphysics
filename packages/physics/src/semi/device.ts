@@ -14,6 +14,8 @@ export interface SemiMobility {
   low(N: number): [number, number];
   /** mobility at field F (V/m) over its low-field value mu0, per carrier; absent = no field dependence */
   field?: { n(mu0: number, F: number): number; p(mu0: number, F: number): number };
+  /** saturated velocities (electrons, holes), m/s, where the high-field law states them */
+  vsat?: [number, number];
 }
 export interface SemiProblem {
   mesh: Mesh;

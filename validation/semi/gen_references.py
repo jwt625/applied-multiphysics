@@ -6,10 +6,13 @@ mos   closed form: capacitance of a metal-oxide-semiconductor capacitor in therm
 devsim  copied from the sibling repository eo-modulator-atlas (GPL-3.0-or-later, same owner), file
       validation/reference/summary-s8.json at 5ce99b3: DEVSIM runs, extrapolated over meshes. Only copied, not run here.
 
+ac    DEVSIM small-signal solve of a diode in forward bias, run here on three meshes (devsim_ac.py), extrapolated.
+
 Run from validation/:  uv run python semi/gen_references.py [path to the sibling's summary-s8.json]
 """
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -41,11 +44,30 @@ def mos(na: float, ni: float, tox: float, er_s: float, er_ox: float, temp: float
             "bulk_potential_V": -vt * math.asinh(na / (2 * ni)), "status": "example values", "rows": rows}
 
 
+def ac() -> dict:
+    runs = []
+    for refine in (1, 2, 4):
+        p = subprocess.run([sys.executable, str(HERE / "devsim_ac.py"), str(refine)], capture_output=True, text=True, check=True)
+        runs.append(json.loads(next(x for x in p.stdout.splitlines() if x.startswith("RESULT "))[7:]))
+    rows = []
+    for a, b, c in zip(*(r["rows"] for r in runs), strict=True):
+        row = {"V": c["V"]}
+        for k in ("J_A_cm2", "C_F_cm2"):
+            d1, d2 = b[k] - a[k], c[k] - b[k]
+            q = d1 / d2 if d2 else 0
+            row[k] = c[k] + d2 / (q - 1) if 1.4 < q < 16 else c[k]
+            row[k + "_finest"] = c[k]
+        rows.append(row)
+    return {"source": f"DEVSIM {runs[-1]['devsim']}, validation/semi/devsim_ac.py, meshes of {[r['nodes'] for r in runs]} nodes, 1 kHz",
+            "device": "p 0.2 um 5e17, n 0.5 um 2e16 1/cm^3 (example values)", "parameters": runs[-1]["parameters"], "rows": rows}
+
+
 def main() -> None:
     out = HERE / "references.json"
     data = json.loads(out.read_text()) if out.exists() else {}
     data["generator"] = "validation/semi/gen_references.py"
     data["mos"] = mos(1e23, 1e16, 5e-9, 11.7, 3.9, 300.0)
+    data["ac"] = ac()
     if len(sys.argv) > 1:
         s = json.loads(Path(sys.argv[1]).read_text())
         data["devsim"] = {

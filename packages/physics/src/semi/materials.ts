@@ -66,6 +66,9 @@ export function mobilityOf(s: MobilitySettings, m: SemiMaterial, id: string, T: 
         return mu0 > 0 ? law.evaluate({ mu0: mu0 / u.mu, F: F / u.F, T }, c).mu! * u.mu / mu0 : 1;
       };
     };
+    const vs = (c: 'electron' | 'hole') => { const x = lawOf(m, id, 'mobility_field', c, s.fieldAlternative, s.donor), v = x.params?.vsat; return typeof v === 'number' ? v * parseUnit(x.vars.mu0!.unit).factor * parseUnit(x.vars.F!.unit).factor : NaN; };
+    const v = [vs('electron'), vs('hole')] as [number, number];
+    if (v.every((x) => x > 0)) out.vsat = v;
     out.field = { n: fast(lawOf(m, id, 'mobility_field', 'electron', s.fieldAlternative, s.donor)), p: fast(lawOf(m, id, 'mobility_field', 'hole', s.fieldAlternative, s.donor)) };
   }
   return out;

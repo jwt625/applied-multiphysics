@@ -33,7 +33,7 @@ Settings as agreed in step 0, plus what they could not express: `mobility` gains
 | built-in voltage, abrupt junction 1e18 / 1e18 cm^-3 | closed form (`eval/expected/SC-01.json`) | 1e-5 |
 | peak field of the same junction | first integral of Poisson-Boltzmann | 1e-3 after Richardson, 3 meshes |
 | forward current 0.1 to 0.5 V | DEVSIM in extended precision (`eval/expected/SC-02.json`) | 1e-3 after Richardson, 3 meshes |
-| C(V) 0 to -4 V, junction 1e17 / 5e17 | DEVSIM reference of the sibling repo and depletion form | 1.9e-4 (limit of the sibling) |
+| C(V) 0 to -4 V, junction 1e17 / 5e17 | DEVSIM reference of the sibling repo and depletion form | 1.9e-4 (mesh budget of the sibling's engine; not the uncertainty of DEVSIM, about 3e-5, and not an error estimate for the mesh here) |
 | p-i-n forward current 0.5 to 0.9 V, Masetti mobility, SRH | DEVSIM reference of the sibling | 2e-3 |
 | rib C(V), silicon only / with oxide | DEVSIM reference of the sibling | 3.9e-3 / 3.1e-3 (limits of the sibling) |
 | ring-shaped resistor, axisymmetric | 2 pi h sigma V / ln(b/a) | 1e-3 |
@@ -70,7 +70,7 @@ No Auger, no radiative recombination, no band-gap narrowing, no incomplete ionis
 
 - Evaluation cases SC-01 (2/2 gated; the depletion width of the depletion approximation is not compared) and SC-02 (5/5) pass in the harness.
 - Two evaluations of one current agree within 1e-6 in the tests. The sum of the two contact currents is zero by construction of the weights, so it is not evidence; the second evaluation is.
-- Field-dependent mobility in devices has no reference here: only the uniform bar is checked. On the 1e17 / 5e17 junction at 0.9 V the current changes by 1 % from the base mesh to the next, so such runs need a mesh study.
+- Field-dependent mobility in devices has no reference here: only the uniform bar is checked. On the 1e17 / 5e17 junction at 0.9 V it rises by 1 % at every overall refinement and the steps do not shrink: the cells at the contacts are too coarse, the base mesh (40 nm there) is 3.2 % low. Refine at the contacts (s.7).
 - Existing results: 12 models of eight physics types give bitwise the same fields, scalars and notes as 5b59c0b. The physics suite passes, 272 tests.
 
 ## 5. Commands
@@ -93,3 +93,22 @@ No Auger, no radiative recombination, no band-gap narrowing, no incomplete ionis
 - The silicon-diode example has no reference. Its peak field sits at the sharp corner of the well and grows with refinement (5.7e6, 6.3e6, 6.7e6 V/m), so no peak field is shown; the current changes by 0.04 % and the capacitance by 0.02 % between the two finest meshes.
 - Second-order (tri6) meshes, which arise only when another caller passes them, are split into four triangles; no test covers this.
 - Three or more contacts, a gate together with a current (transistor): accepted by the solver, no reference.
+
+## 7. Corrections after the audit (plan 2026-12-27, written before any comparison)
+- **Capacitance.** Up to here `C_` was d(all stored carriers)/dV. In forward bias part of the injected carriers leaves through the other contact, so the terminal shows less. New: Im(Y)/omega in the limit of low frequency. With the response x = x0 + i omega x1: J x0 = -(column of the terminal), J x1 = -(stored carriers of x0), current of order omega = displacement current of x0 + particle current of x1. One more linear solve with the same factors, no complex system. `Q_` stays the stored charge, a note says when its slope departs by more than 1 %.
+- **Reference:** the AC solve of DEVSIM (`validation/semi/devsim_ac.py`), 1D diode 5e17 / 2e16 cm^-3, -1 to 0.75 V. **Limit: 1e-3 after Richardson on three meshes of both programs.**
+
+### Results (2026-12-27 00:25 PST)
+| Bias | C, off after Richardson | finest mesh | current, off |
+|---|---|---|---|
+| -1 / 0 / 0.4 / 0.5 V | 1.7e-6 / 7.4e-7 / 1.6e-8 / 1.8e-7 | at most 1.2e-5 | at most 7.7e-5 |
+| 0.6 / 0.7 / 0.75 V | 2.1e-6 / 1.2e-5 / 7.2e-6 | at most 3.5e-5 | at most 1.9e-5 |
+
+- At 0.9 and 1.0 V the capacitance of this diode is negative; DEVSIM gives the same: -3.0516e-6 and -6.530e-6 F/cm^2, here -3.0502e-6 and -6.516e-6 (second mesh, not graded).
+- The shipped example at 0.6 V: 5.06 nF/m for both halves instead of 7.00 nF/m. Capacitances in reverse bias are unchanged within 1e-9.
+- **Contact cells with field-dependent mobility**, junction at 0.9 V, current in A/m: 40 nm 1.3198, 20 nm 1.3287, 10 nm 1.3441, 5 nm 1.3516, 2.5 nm 1.3608, 1.25 nm 1.3603, 0.6 nm 1.3636. The scale is V_t mu / v_sat of the arriving carrier (5 to 18 nm here); a run-time note asks for a quarter of it.
+- **Squashed meshes** (a good mesh pressed flat; bar against its closed form, three cell sizes): largest removed coupling 0.05 to 0.07 of the strongest, current 0.5 to 1.1 % off; 0.087 to 0.103, 1.9 to 4.2 %; 0.135 to 0.142, 18 to 38 %. Runs stop above 0.08. No mesh of the models or tests has any such coupling.
+- **High doping:** a note from N / (sqrt(8) N_c) = 5 % on, N_c = 2 (2 pi m_e k T / h^2)^(3/2) = 2.51e19 1/cm^3 at 300 K for a band with the mass of the free electron (constants CODATA 2018), so from 3.5e18 1/cm^3. It is an estimate of size, not a value for silicon.
+- **Further notes:** stated intrinsic density away from 300 K or 20 % off the law of the material, material without a file taken as insulator, reverse bias with its peak field (no breakdown). The breakdown field itself is not stated: no source was read for one.
+- **Large bias:** the ramp stops when 30 steps made less than 0.2 V each and more than 300 such steps are left. -200 V on the junction stops after 0.6 s near -28 V with a message; -40 V still runs (250 steps, 4 s).
+- The second linear solve is asked for a relative residual of 1e-8: rounding leaves 1e-10 to 4e-9 in reverse bias, and with 1e-11 the capacitance of the fine rib mesh was left out (found by the complete comparison, now a test). All 56 rows of that comparison pass.

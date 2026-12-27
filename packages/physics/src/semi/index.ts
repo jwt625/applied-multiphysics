@@ -17,16 +17,37 @@ import { mobilityOf, type MobilitySettings, type SemiMaterials } from './materia
 
 /** Exact constants of the SI (2019). */
 const Q_E = 1.602176634e-19, K_B = 1.380649e-23;
+/** A stated intrinsic density may differ from the law of the material by this fraction before a note says so. */
+const NI_CHECK = 0.2;
 /** The two evaluations of a contact current may differ by this fraction before a note says so. */
 const CURRENT_CHECK = 1e-3;
+/** The slope of the stored charge may differ from the capacitance by this fraction before a note says so. */
+const STORED_CHECK = 0.01;
+/** Constants of the SI and the electron mass (CODATA 2018), for the density of states of a free-electron band. */
+const PLANCK = 6.62607015e-34, M_E = 9.1093837015e-31;
+/** Error of the Boltzmann form in the carrier density, N / (sqrt(8) N_c), before a note says so. */
+const DEGENERATE = 0.05;
+/**
+ * Largest negative coupling set to zero, as a fraction of the strongest one. Measured on bars and diodes with squashed
+ * meshes (DevLog-069 s.7): up to 0.07 the current is 0.5 to 1.1 % off, from 0.087 on 2 to 4 %, at 0.14 18 to 38 %.
+ */
+const CLAMP_STOP = 0.08;
+/** Contact cells may have this fraction of V_t mu / v_sat before a note says so (field-dependent mobility). */
+const CONTACT_CELL = 0.25;
 
 export type SemiSolution = Solution & { notes: string[]; terminals: Terminal[]; device: DriftDiffusion };
 
 export async function solveSemiconductor(p: SemiProblem, o: { spec?: unknown; notes?: Set<string>; signal?: AbortSignal; progress?: (frac: number, text: string) => void } = {}): Promise<SemiSolution> {
   const timer = new StageTimer(), m = p.mesh, axi = !!m.axisym, notes = o.notes ?? new Set<string>();
   const dev = timer.time('assemble', () => buildDevice(p));
+  if (dev.stats.clampedMax > CLAMP_STOP) throw new Error(`semiconductor: the mesh has flat triangles with obtuse angles at ${dev.stats.clamped} edge(s) that cannot be corrected; the current would be wrong by several percent or more. Use a mesh with better shaped triangles (cells about as wide as high)`);
   if (dev.stats.clamped) notes.add(`semiconductor: ${dev.stats.clamped} mesh edge(s) of ${dev.edges.n} lie opposite an obtuse angle; their negative coupling (largest ${(100 * dev.stats.clampedMax).toPrecision(2)} % of the strongest) was set to zero. Compare with a finer mesh`);
+  let Nmax = 0;
+  for (let i = 0; i < dev.nN; i++) if (dev.isSemi[i]) Nmax = Math.max(Nmax, Math.abs(dev.ND[i]! - dev.NA[i]!));
+  const Nc = 2 * (2 * Math.PI * M_E * K_B * p.T / PLANCK ** 2) ** 1.5, boltzmann = Nmax / (Math.sqrt(8) * Nc);
+  if (boltzmann > DEGENERATE) notes.add(`semiconductor: net doping up to ${(Nmax / 1e6).toPrecision(2)} 1/cm^3. Boltzmann statistics and an unchanged band gap are assumed; at this density both fail. ${boltzmann < 1 ? `The Boltzmann form alone is about ${(100 * boltzmann).toPrecision(2)} % off in the carrier density` : 'The Boltzmann form does not hold at all'} (estimate for a band with the mass of the free electron, ${(Nc / 1e6).toPrecision(3)} states per cm^3). Built-in voltage and injection from such regions are affected`);
   const dd = new DriftDiffusion(dev), target = [...p.contacts, ...(p.gates ?? [])].map((c) => c.V);
+  let reverse = false;
   const biased = p.contacts.some((c) => c.V !== p.contacts[0]!.V);
   const top = Math.max(...target.map(Math.abs), 1e-300);
   dd.onStep = (b) => { checkAbort(o.signal); o.progress?.(Math.max(...b.map(Math.abs)) / top, `bias ${Math.max(...b.map(Math.abs)).toFixed(2)} V`); };
@@ -47,23 +68,31 @@ export async function solveSemiconductor(p: SemiProblem, o: { spec?: unknown; no
   const Imax = Math.max(...terminals.map((t) => Math.abs(t.I ?? 0)));
   for (const t of terminals) if (biased && t.Icheck !== undefined && Math.abs(t.Icheck - t.I!) > CURRENT_CHECK * Imax) notes.add(`semiconductor: the current of '${t.id}' is ${t.I!.toPrecision(4)} A${per} from the flux through the device and ${t.Icheck.toPrecision(4)} A${per} from the particle balance. Such a small current is not resolved well; use a finer mesh`);
   if (dev.hasMobility) {
-    const q1 = dd.charges();
+    const q1 = dd.charges(), departs: string[] = [];
     timer.time('post', () => terminals.forEach((t, k) => {
       if (q1[k] === null) return;
-      const C = dd.capacitance(k)[k];
+      const { C, stored } = dd.capacitance(k);
       scalars[`Q_${t.id}`] = scalar(q1[k]! - q0[k]!, `C${per}`);
-      if (C !== null && C !== undefined) scalars[`C_${t.id}`] = scalar(C, `F${per}`);
+      if (C !== null) scalars[`C_${t.id}`] = scalar(C, `F${per}`);
       else notes.add(`semiconductor: the capacitance of '${t.id}' is left out, its linear solve did not converge`);
+      if (C !== null && stored !== null && Math.abs(stored - C) > STORED_CHECK * Math.abs(C)) departs.push(`${t.id}: capacitance ${C.toPrecision(3)}, slope of Q ${stored.toPrecision(3)} F${per}`);
     }));
+    if (departs.length) notes.add(`semiconductor: the capacitance is the one seen at the contact at low frequency. The charge Q counts all stored carriers, and part of them leaves through the other contact; its slope is not the capacitance (${departs.join('; ')}). At strong injection the capacitance can be negative: the current lags the voltage`);
     if (q1.some((v) => v === null)) notes.add('semiconductor: no charge or capacitance is given for the contacts, because several contacts of one doping kind share the same stored carriers. A model with one n and one p contact gives both');
     if (dev.fieldLaw) notes.add('semiconductor: the capacitance is taken at fixed mobility (its change with the field is left out)');
     if (!p.srh && biased) notes.add('semiconductor: no recombination is stated, so carriers recombine at the contacts only');
+  }
+  if (biased && dd.forward(target) < 0) reverse = true;
+  if (dev.fieldLaw && biased && p.mobility?.vsat) {
+    const need = CONTACT_CELL * Vt * Math.min(...contactMobility(dd, p.contacts.length).map(([a, b], k) => (dev.contactType[k] === 'p' ? a / p.mobility!.vsat![0] : b / p.mobility!.vsat![1]))), have = contactCell(p, dd);
+    if (have > need) notes.add(`semiconductor: with field-dependent mobility the current depends on the cells at the contacts, where the arriving carriers run at saturated velocity. The cells there are up to ${(1e9 * have).toPrecision(2)} nm, about ${(1e9 * need).toPrecision(2)} nm are needed. Refine the mesh at the contacts; comparing two overall refinements does not show this error (3 % too little current in a checked diode with 40 nm cells)`);
   }
   // fields: SI, insulator nodes without carriers are NaN, nodes outside the physics too
   const nodal = (f: (i: number) => number, semi = true) => Float64Array.from({ length: N }, (_, i) => ((semi ? dev.isSemi[i] : dev.active[i]) ? f(i) : NaN));
   const net = nodal((i) => dev.ND[i]! - dev.NA[i]!), n = nodal((i) => C0 * dd.n[i]!), pp = nodal((i) => C0 * dd.p[i]!);
   const E = field(p, (i) => -Vt * dd.psi[i]!);
-  scalars.E_max = scalar(peakField(p, E, (i) => -Vt * dd.psi[i]!), 'V/m'); scalars.n_i = scalar(dev.scale.ni, '1/m^3'); scalars.V_t = scalar(Vt, 'V');
+  scalars.E_max = scalar(peakField(p, E, (i) => -Vt * dd.psi[i]!), 'V/m'); if (reverse) notes.add(`semiconductor: reverse bias with a peak field of ${(scalars.E_max.value / 100).toPrecision(3)} V/cm. Avalanche and tunnelling are not part of this physics, so no breakdown appears in the current; compare the field with the breakdown field of the material`);
+  scalars.n_i = scalar(dev.scale.ni, '1/m^3'); scalars.V_t = scalar(Vt, 'V');
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const F = (name: string, unit: string, data: Float64Array) => ({ name, unit, space, components: 1 as const, data });
   if (dd.stats.gmresFailures) notes.add(`semiconductor: ${dd.stats.gmresFailures} linear solve(s) on the way stopped early; the final state met its residual limit`);
@@ -76,6 +105,21 @@ export async function solveSemiconductor(p: SemiProblem, o: { spec?: unknown; no
   attachMesh(sol, m);
   // the solver object stays out of messages between threads: it holds functions, which cannot be copied
   return Object.defineProperty(Object.assign(sol, { notes: [...notes], terminals }), 'device', { value: dd, enumerable: false }) as SemiSolution;
+}
+
+/** Smallest low-field mobility (electrons, holes) on each contact. */
+function contactMobility(dd: DriftDiffusion, nc: number): Array<[number, number]> {
+  const d = dd.dev, low = (k: number, m: Float64Array) => Math.min(...Array.from(d.termNodes[k]!, (i) => (d.isSemi[i] ? m[i]! : Infinity)));
+  return Array.from({ length: nc }, (_, k) => [low(k, d.muN), low(k, d.muP)]);
+}
+/** Largest distance from a contact node to its nearest neighbour inside the semiconductor. */
+function contactCell(p: SemiProblem, dd: DriftDiffusion): number {
+  const d = dd.dev, X = p.mesh.nodes, near = new Map<number, number>();
+  for (let e = 0; e < d.edges.n; e++) for (const [i, j] of [[d.edges.i[e]!, d.edges.j[e]!], [d.edges.j[e]!, d.edges.i[e]!]] as const) {
+    if (d.termOf[i]! < 0 || d.termOf[i]! >= d.nContacts || d.termOf[j]! >= 0) continue;
+    near.set(i, Math.min(near.get(i) ?? Infinity, Math.hypot(X[2 * i]! - X[2 * j]!, X[2 * i + 1]! - X[2 * j + 1]!)));
+  }
+  return Math.max(0, ...near.values());
 }
 
 /** Gradient of a nodal function per mesh cell (mean over a quadratic cell). */
@@ -159,6 +203,8 @@ export function semiProblemFromContext(ctx: RunContext, notes: Set<string>): Sem
     let inS = false, outS = false;
     for (let c = 0; c < nc; c++) if (on[c] && mask[c]) { if (semi[c]) inS = true; else outS = true; }
     if (inS) used.add(mat.id);
+    // a library material that is no semiconductor (an oxide) needs no word
+    if (outS && !inS && !mat.ref) notes.add(`semiconductor: material '${mat.id}' is not named in settings.doping and is treated as an insulator without carriers. If it is a semiconductor, name its domains there`);
     let isLaw = false;
     try { isLaw = !!table[mat.id]?.model?.('intrinsic_density'); } catch { /* not a semiconductor of the library */ }
     if (outS && (inS || isLaw)) throw new Error(`semiconductor: a part of material '${mat.id}' is not named in settings.doping. Add it (N = 0 where undoped), or leave it out of the physics`);
@@ -168,7 +214,13 @@ export function semiProblemFromContext(ctx: RunContext, notes: Set<string>): Sem
   if (T === undefined) throw new Error(`semiconductor: no temperature. Set T on the material '${mid}'`);
   const val = (v: unknown, what: string) => q(spec, v, `${id}.${what}`);
   let ni: number;
-  if (s.ni !== undefined) ni = val(s.ni, 'ni');
+  if (s.ni !== undefined) {
+    ni = val(s.ni, 'ni');
+    let own: number | undefined;
+    try { own = mat.model?.('intrinsic_density').evaluate({ T }).values.n_i; } catch { /* no law, or not at this temperature */ }
+    if (own !== undefined && Math.abs(ni / own - 1) > NI_CHECK) notes.add(`semiconductor: the stated intrinsic density ${(ni / 1e6).toPrecision(3)} 1/cm^3 is used, while the law of ${mat.ref} gives ${(own / 1e6).toPrecision(3)} 1/cm^3 at ${T} K. Leave ni out to use the law`);
+    else if (own === undefined && Math.abs(T - 300) > 1) notes.add(`semiconductor: the stated intrinsic density ${(ni / 1e6).toPrecision(3)} 1/cm^3 is used as it is at ${T} K. It changes strongly with temperature; state the value for ${T} K`);
+  }
   else {
     if (!mat.model) throw new Error(`semiconductor: material '${mid}' has no library file, so settings.ni must state the intrinsic density`);
     const law = mat.model('intrinsic_density');

@@ -30,6 +30,8 @@ const QUAD_STOP_VT = 1e-5;
 const UPDATE_TOL = 1e-8, RESIDUAL_TOL = 1e-6, MAX_NEWTON = 40, FAST_NEWTON = 12;
 /** Largest bias step (V): reverse or neutral, and rising forward bias. */
 const MAX_STEP = 1, FORWARD_STEP = 0.1, MIN_STEP = 1e-3;
+/** The ramp stops when the last CREEP_WINDOW steps made less than CREEP_PACE volts each and, at that pace, more than CREEP_LEFT steps are still to come. */
+const CREEP_WINDOW = 30, CREEP_LEFT = 300, CREEP_PACE = 0.2;
 
 export interface Terminal {
   id: string; V: number;
@@ -412,6 +414,7 @@ export class DriftDiffusion {
     const far = (a: ArrayLike<number>, b: ArrayLike<number>) => { let m = 0; for (let k = 0; k < tgt.length; k++) m = Math.max(m, Math.abs(a[k]! - b[k]!)); return m; };
     if (this.flat(tgt)) return this.equilibriumAt(tgt);
     let h = MAX_STEP, residual = 0;
+    const trail: number[] = [far(this.bias, tgt)];
     do {
       const from = this.snapshot(), left = far(from.bias, tgt), lim = this.forward(tgt) > Math.max(0, this.forward(from.bias)) ? Math.min(h, FORWARD_STEP) : h;
       const f = left > lim ? lim / left : 1, next = from.bias.map((v, k) => (f === 1 ? tgt[k]! : v + f * (tgt[k]! - v)));
@@ -428,6 +431,9 @@ export class DriftDiffusion {
         continue;
       }
       residual = r.residual; this.stats.steps++; this.onStep(this.bias);
+      trail.push(far(this.bias, tgt));
+      const now = trail.at(-1)!, pace = trail.length > CREEP_WINDOW ? (trail.at(-1 - CREEP_WINDOW)! - now) / CREEP_WINDOW : Infinity;
+      if (pace < CREEP_PACE && now > CREEP_LEFT * pace) throw new Error(`semiconductor: near ${dev.termIds.map((id, k) => `${id} ${this.bias[k]!.toPrecision(3)} V`).join(', ')} the voltage rises by only ${pace.toPrecision(2)} V per step, and ${now.toPrecision(3)} V are left (about ${Math.round(now / pace)} steps). The field is too strong for this mesh. Use smaller cells between the contacts, or a lower voltage; breakdown is not part of this physics`);
       if (r.iterations <= 5) h = Math.min(MAX_STEP, h * 1.5);
     } while (far(this.bias, tgt) > 0);
     return residual;
@@ -447,7 +453,7 @@ export class DriftDiffusion {
     return this.sizes(this.residual(this.rowScale())).all;
   }
   /** Mean voltage of the p contacts minus that of the n contacts; 0 when one kind is missing. */
-  private forward(b: ArrayLike<number>): number {
+  forward(b: ArrayLike<number>): number {
     const mean = (t: 'n' | 'p') => { const k = this.dev.contactType.flatMap((x, i) => (x === t ? [b[i]!] : [])); return k.length ? k.reduce((s, v) => s + v, 0) / k.length : NaN; };
     return mean('p') - mean('n') || 0;
   }
@@ -531,9 +537,16 @@ export class DriftDiffusion {
       return s.eps0 * s.Vt * metal(k) + (k === own[0] ? -u * n : 0) + (k === own[1] ? u * p : 0);
     });
   }
-  /** d(charge) / dV_k of every terminal: derivative of the solved state from one linear solve. */
-  capacitance(k: number): Array<number | null> {
-    const { dev, J, nPsi: a, nCar: c } = this, { pat } = dev, h = 1 / dev.scale.Vt;
+  /**
+   * Terminal k. `C`: capacitance seen at the terminal, Im(Y) / omega of the small-signal response in the limit of low
+   * frequency (null when a linear solve fails). `stored`: d(charge)/dV of `charges`, which counts every stored carrier;
+   * larger than C as soon as injected carriers leave through the other contact instead of the one they came from.
+   *
+   * With all quantities x0 + i omega x1: J x0 = -(column of the terminal), J x1 = -(stored carriers of x0). The current of
+   * order omega is the displacement current of x0 plus the particle current of x1. One linear solve each, same factors.
+   */
+  capacitance(k: number): { C: number | null; stored: number | null } {
+    const { dev, J, nPsi: a, nCar: c } = this, { pat } = dev, h = 1 / dev.scale.Vt, both = (v: number | null) => ({ C: v, stored: v });
     this.assemble(true); this.factorAll();
     const ds = f64(dev.nN), dn = f64(dev.nN), dp = f64(dev.nN), d = this.rowScale(), b = f64(this.dof);
     for (const i of dev.termNodes[k]!) { ds[i] = h; if (dev.isSemi[i]) { dn[i] = h; dp[i] = h; } }
@@ -555,23 +568,58 @@ export class DriftDiffusion {
       const rhs = f64(a), z = f64(a);
       this.psiNodes.forEach((i, r) => { rhs[r] = b[r]! / d[r]!; });
       this.S.solve(rhs, z); this.psiNodes.forEach((i, r) => { ds[i] = z[r]!; });
-      return this.chargeRates(ds, dn, dp);
+      return both(this.chargeRates(ds, dn, dp)[k]!);
     }
     const before = this.stats.gmresFailures, x = this.solveLinear(b, d, 1e-11, true).x;
-    if (this.stats.gmresFailures > before) return dev.termIds.map(() => null);
+    if (this.stats.gmresFailures > before) return both(null);
     this.psiNodes.forEach((i, r) => { ds[i] = x[r]!; });
     this.carNodes.forEach((i, r) => { dn[i] = x[a + r]!; dp[i] = x[a + c + r]!; });
-    return this.chargeRates(ds, dn, dp);
+    const stored = this.chargeRates(ds, dn, dp)[k]!;
+    // a gate carries no particles, a single contact receives all of them
+    if (stored === null || k >= dev.nContacts || dev.nContacts === 1) return both(stored);
+    const Mn = f64(dev.nN), Mp = f64(dev.nN), rhs = f64(this.dof);
+    let sn = 0, sp = 0;
+    for (const i of this.carNodes) {
+      const q = this.carIdx[i]!;
+      sn += Mn[i] = dev.cvArea[i]! * this.n[i]! * (ds[i]! - dn[i]!); sp += Mp[i] = dev.cvArea[i]! * this.p[i]! * (dp[i]! - ds[i]!);
+      rhs[a + q] = -Mn[i]! * d[a + q]!; rhs[a + c + q] = -Mp[i]! * d[a + c + q]!;
+    }
+    // rounding leaves a relative residual of 1e-10 to 4e-9 here in reverse bias, so 1e-11 as above cannot be asked for
+    const y = this.solveLinear(rhs, d, 1e-8, true).x;
+    if (this.stats.gmresFailures > before) return { C: null, stored };
+    const es = f64(dev.nN), en = f64(dev.nN), ep = f64(dev.nN);
+    this.psiNodes.forEach((i, r) => { es[i] = y[r]!; });
+    this.carNodes.forEach((i, r) => { en[i] = y[a + r]!; ep[i] = y[a + c + r]!; });
+    // particles entering at the contacts: minority carriers from their rows there, majority carriers from the balance
+    // of the whole device (stored + recombined - entered elsewhere), as for the direct current
+    let rec = 0;
+    if (dev.srh) for (const i of this.carNodes) {
+      const [, Un, Up] = this.srh(i), A = dev.cvArea[i]! * dev.scale.kappa;
+      rec += A * (Un * this.n[i]! * (es[i]! - en[i]!) + Up * this.p[i]! * (ep[i]! - es[i]!));
+    }
+    const enter = (c: 'n' | 'p', q: number) => {
+      const [Js, Jc, e] = c === 'n' ? [J.ns, J.nn, en] : [J.ps, J.pp, ep];
+      let t = 0;
+      for (const i of dev.termNodes[q]!) if (dev.isSemi[i]) for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) { const j = pat.colidx[z]!; if (this.carIdx[j]! >= 0) t += Js[z]! * es[j]! + Jc[z]! * e[j]!; }
+      return t;
+    };
+    const major = (c: 'n' | 'p') => { let t = rec + (c === 'n' ? sn : sp); for (let q = 0; q < dev.nContacts; q++) if (q !== k) t -= enter(c, q); return t; };
+    const In = this.owner('n') === k ? major('n') : enter('n', k), Ip = this.owner('p') === k ? major('p') : enter('p', k);
+    const s = dev.scale;
+    return { C: s.eps0 * s.Vt * this.metalRate(k, ds, dn, dp) + s.q * s.C0 * (Ip - In), stored };
   }
   private chargeRates(ds: Float64Array, dn: Float64Array, dp: Float64Array): Array<number | null> {
-    const { dev, J } = this, { pat } = dev;
+    const { dev } = this;
     let sn = 0, sp = 0;
     for (let i = 0; i < dev.nN; i++) if (dev.isSemi[i]) { sn += dev.cvArea[i]! * this.n[i]! * (ds[i]! - dn[i]!); sp += dev.cvArea[i]! * this.p[i]! * (dp[i]! - ds[i]!); }
-    const metal = (t: number) => dev.termNodes[t]!.reduce((s, i) => {
+    return this.toTerminals((t) => this.metalRate(t, ds, dn, dp), sn, sp);
+  }
+  private metalRate(t: number, ds: Float64Array, dn: Float64Array, dp: Float64Array): number {
+    const { dev, J } = this, { pat } = dev;
+    return dev.termNodes[t]!.reduce((s, i) => {
       let y = dev.isSemi[i] ? J.sn[i]! * dn[i]! + J.sp[i]! * dp[i]! : 0;
       for (let z = pat.rowptr[i]!; z < pat.rowptr[i + 1]!; z++) y += J.ss[z]! * ds[pat.colidx[z]!]!;
       return s + y;
     }, 0);
-    return this.toTerminals(metal, sn, sp);
   }
 }

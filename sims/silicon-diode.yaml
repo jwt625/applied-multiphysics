@@ -62,12 +62,12 @@ results:
       data: sol
       items:
         - {id: I, type: global, expr: "2*sd.I_anode", unit: uA/um, label: current of both halves per depth}
-        - {id: C, type: global, expr: "2*sd.C_anode", unit: pF/m, label: capacitance of both halves per depth}
+        - {id: C, type: global, expr: "2*sd.C_anode", unit: pF/m, label: "capacitance seen at the contact, low frequency, both halves per depth"}
     - id: ev_sweep
       data: sol_sweep
       items:
         - {id: logI_V, type: global, expr: "log10(abs(2*sd.I_anode)/(1[A/m]))", unit: "1", label: "log10 of the size of the current in A/m"}
-        - {id: C_V, type: global, expr: "2*sd.C_anode", unit: pF/m, label: capacitance of both halves per depth}
+        - {id: C_V, type: global, expr: "2*sd.C_anode", unit: pF/m, label: "capacitance seen at the contact, low frequency, both halves per depth"}
   tables:
     - {id: tbl, from: ev}
     - {id: tbl_sweep, from: ev_sweep}
@@ -107,4 +107,5 @@ assumptions:
   - Boltzmann statistics, all dopants ionized, no band-gap narrowing, abrupt doping steps.
   - The free surface beside the contact carries no charge and no surface recombination.
   - Mobility depends on doping only; velocity saturation is left out.
+  - The capacitance is the one a slow small-signal measurement at the contact shows; breakdown is not modelled.
   - The left side is a mirror plane. Current and capacitance are given for the whole device per unit depth.

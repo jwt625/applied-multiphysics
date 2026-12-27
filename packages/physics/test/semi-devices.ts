@@ -16,6 +16,11 @@ export const junction = (V: number): Any => strip({ parts: [[1, 0, 1e17], [1, 5e
 export const pin = (V: number): Any => strip({ parts: [[0.5, 0, 1e19], [1, 0, 1e15], [0.5, 1e19, 0]], h: 0.02, height: 0.01, V, ref: 'materials/silicon', settings: { ...law, recombination: life(1e-9) },
   refine: [{ select: ['bnd:r0.right', 'bnd:r1.right'], h: um(0.001) }] });
 
+/** Diode of the small-signal reference: p 5e17 0.2 um, n 2e16 0.5 um, constants of DEVSIM's silicon example. */
+export const acDiode = (V: number): Any => strip({ parts: [[0.2, 0, 5e17], [0.5, 2e16, 0]], h: 0.02, height: 0.01, V, override: { eps_r: 11.1 },
+  settings: { ni: cm3(1e10), mobility: { kind: 'constant', mu_n: '0.04 m^2/(V*s)', mu_p: '0.02 m^2/(V*s)' }, recombination: life(1e-8), constants: { q: '1.6e-19 C', kB: '1.3806503e-23 J/K', eps0: '8.85e-12 F/m' } },
+  refine: [{ select: ['bnd:r0.right'], h: um(0.002) }] });
+
 const rect = (id: string, x: [number, number], y: [number, number]) => ({ id, type: 'rect', settings: { center: um([(x[0] + x[1]) / 2, (y[0] + y[1]) / 2]), size: um([x[1] - x[0], y[1] - y[0]]) } });
 /** Silicon rib 0.5 x 0.22 um on a 0.09 um slab with a lateral junction, without or with the oxide around it. */
 export function rib(V: number, oxide: boolean, h = 0.05, hj = 0.005): Any {
