@@ -11,6 +11,7 @@ import { registerMaterialProperties } from '@amp/materials';
 import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { crystalsSchema } from './couplings/photonic.ts';
 import { HEAT_CONDITIONS, HEAT_SCALARS, HEAT_SETTINGS } from './heat/spec.ts';
+import { MOISTURE_REGISTRATIONS } from './moisture/spec.ts';
 import { PLANNED_REGISTRATIONS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { SEMI_REGISTRATIONS, RESULT_NAMES_SEMI } from './semi/spec.ts';
@@ -67,12 +68,14 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...COUPLING_REGISTRATIONS,
   ...WAVE2D_REGISTRATIONS,
   ...SEMI_REGISTRATIONS,
+  ...MOISTURE_REGISTRATIONS,
   ...PLANNED_REGISTRATIONS,
 ];
 
 /** Field and scalar names of each module's Solution (C5), for results[].expr ('<physics id>.<name>'). */
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
   heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
+  moisture: { fields: ['w', 'C'], scalars: ['mass', 'mass_full', 'w_max', 'w_min'] },
   elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },

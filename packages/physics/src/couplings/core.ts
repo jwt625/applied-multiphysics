@@ -36,19 +36,22 @@ function lastField(up: Solution, name: string): { data: Float64Array; space: str
 /** Setting `time` of a coupling that reads a transient. */
 export const timeSetting = quantity('s').optional().meta({ description: 'only for a time-dependent upstream solution: the time whose temperature is used, between the first and the last stored time (straight line between two stored steps). Absent: the last stored time, with a note' });
 /** Nodal temperature at `time`; for a transient without `time`, the last stored step and a note that says so. */
-export function temperatureAt(up: Solution, time: number | undefined, what: string): { data: Float64Array; space: string; components: number; notes: string[]; last: boolean } {
-  const f = lastField(up, 'T'), t = up.steps?.kind === 'time' ? up.steps.values : null;
-  if (!t) { if (time !== undefined) throw new Error(`${what}: settings.time is given, but the heat solution does not depend on time`); return { ...f, notes: [], last: true }; }
+export const temperatureAt = (up: Solution, time: number | undefined, what: string): NodalAt => nodalAt(up, 'T', time, what, 'heat', 'temperature');
+export interface NodalAt { data: Float64Array; space: string; components: number; notes: string[]; last: boolean }
+/** The same for the nodal field `name` of a `source` solution (heat, moisture); `quantity` names the field in the notes. */
+export function nodalAt(up: Solution, name: string, time: number | undefined, what: string, source: string, quantity: string): NodalAt {
+  const f = lastField(up, name), t = up.steps?.kind === 'time' ? up.steps.values : null;
+  if (!t) { if (time !== undefined) throw new Error(`${what}: settings.time is given, but the ${source} solution does not depend on time`); return { ...f, notes: [], last: true }; }
   const n = t.length, end = t[n - 1]!, tol = 1e-9 * Math.max(Math.abs(t[0]!), Math.abs(end));
-  if (time === undefined) return { ...f, last: true, notes: [`${what}: only the last temperature of the time-dependent heat solution is used (t = ${Number(end.toPrecision(6))} s); results at other times are not computed. Choose one with settings.time`] };
+  if (time === undefined) return { ...f, last: true, notes: [`${what}: only the last ${quantity} of the time-dependent ${source} solution is used (t = ${Number(end.toPrecision(6))} s); results at other times are not computed. Choose one with settings.time`] };
   if (!(time >= t[0]! - tol && time <= end + tol)) throw new Error(`${what}: settings.time ${time} s is outside the stored times ${t[0]} to ${end} s`);
-  const at = (i: number): Float64Array => up.fields.find((x) => x.name === 'T' && (x.step ?? 0) === i)!.data;
+  const at = (i: number): Float64Array => up.fields.find((x) => x.name === name && (x.step ?? 0) === i)!.data;
   let i = 0; while (i < n - 2 && t[i + 1]! < time) i++;
   const w = n > 1 ? Math.min(1, Math.max(0, (time - t[i]!) / (t[i + 1]! - t[i]!))) : 0;
   const exact = w < 1e-9 ? i : w > 1 - 1e-9 ? i + 1 : -1, a = at(exact < 0 ? i : exact);
-  if (exact >= 0) return { ...f, data: a, last: exact === n - 1, notes: [`${what}: temperature at t = ${time} s of the time-dependent heat solution`] };
+  if (exact >= 0) return { ...f, data: a, last: exact === n - 1, notes: [`${what}: ${quantity} at t = ${time} s of the time-dependent ${source} solution`] };
   const b = at(i + 1);
-  return { ...f, data: Float64Array.from(a, (v, k) => v + w * (b[k]! - v)), last: false, notes: [`${what}: temperature at t = ${time} s, on a straight line between the stored steps at ${t[i]} and ${t[i + 1]} s`] };
+  return { ...f, data: Float64Array.from(a, (v, k) => v + w * (b[k]! - v)), last: false, notes: [`${what}: ${quantity} at t = ${time} s, on a straight line between the stored steps at ${t[i]} and ${t[i + 1]} s`] };
 }
 
 const jouleHeating: CouplingImpl = {

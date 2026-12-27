@@ -14,16 +14,6 @@ const alternative = z.string().min(1).optional().meta({ description: 'id of an a
 export const PLANNED_REGISTRATIONS: Registration[] = [
   // lane 1: silicon devices (the physics type itself: semi/spec.ts)
   { kind: 'coupling', type: 'carriers-to-index', ...own, for: ['semiconductor', 'em-modes'], description: 'Change of index and absorption by carriers in the mode solver', settings: z.strictObject({ alternative }) },
-  // lane 5: moisture
-  { kind: 'physics', type: 'moisture', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Moisture diffusion; unknown w = C / C_sat, continuous across material interfaces',
-    settings: z.strictObject({ w0: field('1', { bounds: { ge: 0 }, vars: 'space' }).optional().meta({ description: 'w at the start of a time study' }) }) },
-  { kind: 'bc', type: 'saturation', ...own, for: ['moisture'], select: ['bnd'], description: 'Fixed w (humidity over the humidity at which C_sat holds)', settings: z.strictObject({ w: field('1', { bounds: { ge: 0 } }) }) },
-  { kind: 'bc', type: 'sealed', ...own, for: ['moisture'], select: ['bnd'], description: 'No flux (the default, stated)' },
-  { kind: 'bc', type: 'surface-transfer', ...own, for: ['moisture'], select: ['bnd'], description: 'Flux h C_sat (w_ext - w)', settings: z.strictObject({ h: quantity('m/s', { gt: 0 }), w_ext: field('1', { bounds: { ge: 0 } }) }) },
-  { kind: 'coupling', type: 'moisture-swelling', ...own, for: ['moisture', 'elastic'], description: 'Swelling strain beta_moisture C_sat (w - w_ref) in the elastic physics (input kind stress-free-strain)', settings: z.strictObject({ w_ref: quantity('1', { ge: 0 }), time: quantity('s').optional() }) },
-  { kind: 'property', type: 'D_moisture', ...own, unit: 'm^2/s', bounds: { gt: 0 }, description: 'Diffusivity of moisture' },
-  { kind: 'property', type: 'C_sat', ...own, unit: 'kg/m^3', bounds: { ge: 0 }, description: 'Saturated moisture concentration at the stated humidity and temperature' },
-  { kind: 'property', type: 'beta_moisture', ...own, unit: 'm^3/kg', description: 'Linear swelling strain per moisture concentration' },
 ];
 
 /** Optional settings that existing types accept from now on and that no solver reads yet. */

@@ -199,7 +199,9 @@ test('registry: property types (with scalar / tensor forms) supersede the provis
     if (MAT_SIMS.includes(f.replace(/\.yaml$/, '')) || usesMaterialForms(text)) continue;
     const r = parseSpecText(text, reg), r0 = parseSpecText(text, wave1Registry());
     assert.equal(r.ok, r0.ok, `${f}: ${JSON.stringify(r.issues?.slice(0, 2))}`);
-    assert.deepEqual(r.issues.map((i) => i.message), r0.issues.map((i) => i.message), f);
+    // a message about an unknown key ends with the known ones, and this registration adds to those
+    const said = (x: typeof r) => x.issues.map((i) => i.message.replace(/ \(allowed: [^)]*\)/, ''));
+    assert.deepEqual(said(r), said(r0), f);
   }
 });
 

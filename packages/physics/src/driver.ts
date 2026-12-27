@@ -11,6 +11,7 @@ import type { CoupledInput, CouplingNode, FieldData, PhysicsModule, RunContext, 
 import { isoNow } from '@amp/spec';
 import { plannedUse } from './planned.ts';
 import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './couplings/index.ts';
+import { requireOneTemperature } from './moisture/index.ts';
 import { specReadiness } from './common/ctx.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
@@ -121,7 +122,6 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
     if (!mod) { reasons.push(`no @amp/physics module registered for type '${t}' (${pid})`); continue; }
     const r = mod.readiness(spec, pid);
     if (!r.ready) reasons.push(...r.reasons.map((x) => `${pid}: ${x}`));
-    if (t !== 'heat' && plan.study?.type === 'time' && (plan.study.settings as { growth?: number } | undefined)?.growth !== undefined) reasons.push(`${pid}: growing time steps (growth) are only read by heat; remove growth or give a constant dt`);
   }
   for (const c of [...plan.edges, ...plan.groups.flatMap((g) => (g.coupling ? [g.coupling] : []))]) {
     const need = COUPLING_NEEDS[c.type];
@@ -134,7 +134,7 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
     }
   }
   // thermal strain enters the static elastic solve only: modal analysis has no thermal prestress (audit FE item 1)
-  for (const c of plan.edges) if (c.type === 'thermal-expansion' && plan.study?.type === 'eigen') reasons.push(`coupling '${c.id}': thermal-expansion into an eigen study is not supported (no thermal prestress in modal analysis)`);
+  for (const c of plan.edges) if ((c.type === 'thermal-expansion' || c.type === 'moisture-swelling') && plan.study?.type === 'eigen') reasons.push(`coupling '${c.id}': ${c.type} into an eigen study is not supported (no ${c.type === 'thermal-expansion' ? 'thermal ' : ''}prestress in modal analysis)`);
   // electro-optic uses one electrostatics solve: exactly one terminal condition (audit FE item 3)
   for (const c of plan.edges) if (c.type === 'electro-optic') {
     const terms = ((spec.physics ?? []).find((p) => p.id === c.from)?.bcs ?? []).filter((b) => b.type === 'terminal').map((b) => b.id);
@@ -142,7 +142,10 @@ export function studyReadiness(spec: Spec, studyId?: string, o: StudyOptions & {
   }
   // a merged solution holds one step set: at most one solve group may produce steps (MO finding, DevLog-031)
   const stepped = plan.groups.map((g) => ({ g, k: g.ids.map((id) => stepKindOf(spec, id, plan.study)).find((x) => x) })).filter((x) => x.k);
-  if (stepped.length > 1) reasons.push(`physics ${stepped.map((x) => `'${x.g.ids.join('+')}' (${x.k})`).join(' and ')} all produce steps, and a merged multiphysics solution holds one step set${stepped.some((x) => x.k!.startsWith('param')) ? '; an electrostatics physics feeding a coupling needs one terminal (plus ground or potentials): the coupling uses its 1 V or applied solve' : ''}`);
+  // time steps of one study are the same for all of its physics (checked again when the solutions are merged)
+  if (stepped.length > 1 && !stepped.every((x) => x.k === 'time steps')) reasons.push(`physics ${stepped.map((x) => `'${x.g.ids.join('+')}' (${x.k})`).join(' and ')} all produce steps, and a merged multiphysics solution holds one step set${stepped.some((x) => x.k!.startsWith('param')) ? '; an electrostatics physics feeding a coupling needs one terminal (plus ground or potentials): the coupling uses its 1 V or applied solve' : ''}`);
+  // growing steps: heat and moisture (one kernel) read them; a physics without time steps is solved once and needs none
+  if ((plan.study?.settings as { growth?: number } | undefined)?.growth !== undefined && plan.study!.type === 'time' && !stepped.some((x) => x.k === 'time steps')) reasons.push(`study '${plan.study!.id}': growing time steps (growth) are only read by heat and moisture, and the study solves neither; remove growth or give a constant dt`);
   // monolithic groups: the coupling's own readiness (MT, DevLog-033 R3)
   const impls = o.couplings ?? COUPLINGS;
   for (const g of plan.groups) if (g.coupling) {
@@ -159,7 +162,7 @@ function stepKindOf(spec: Spec, pid: string, study: StudyNode | null): string | 
   if (!p || !study) return null;
   switch (p.type) {
     case 'electrostatics': { const n = (p.bcs ?? []).filter((b) => b.type === 'terminal').length; return n > 1 ? `param steps: ${n} terminal solves` : null; }
-    case 'heat': return study.type === 'time' ? 'time steps' : null;
+    case 'heat': case 'moisture': return study.type === 'time' ? 'time steps' : null;
     case 'em-modes': case 'emw': case 'emw-axisym': return 'eigen steps';
     case 'emw-2d': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
     case 'acoustics': return study.type === 'frequency' ? 'freq steps' : 'eigen steps';
@@ -239,6 +242,7 @@ async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan,
     }
   }
   checkAbort(signal);
+  requireOneTemperature(spec, prep.mesh, [...sols].map(([id, s]) => ({ id, sol: viewOf(s.sol, id, s.group) })));
   const merged = mergeSolutions(plan, sols, prep, startedAt, coupleMs);
   if (notes.length) merged.notes = [...new Set([...(merged.notes ?? []), ...notes])];
   return merged;

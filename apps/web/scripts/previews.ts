@@ -83,7 +83,7 @@ const CSS = `
 /** a 2D model whose mesh box is longer than this (either way) shows its result as a 1D line plot */
 const THIN = 4;
 /** couplings that run one way (C11): the result view shows the last physics of their chain */
-const SEQUENTIAL = ['joule-heating', 'thermal-expansion', 'thermo-optic', 'electro-optic'];
+const SEQUENTIAL = ['joule-heating', 'thermal-expansion', 'thermo-optic', 'electro-optic', 'moisture-swelling'];
 /** capture-only result views (applied to the page's model, never written to the sims file), chosen by looking at
  *  both candidates at card size (DevLog-030) */
 // 2026-11-07: gaas-microdisk-om compared (breathing-mode |u| with deformation vs the spec's optical E_r plot): the

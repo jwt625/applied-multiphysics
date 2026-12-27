@@ -8,6 +8,7 @@
 
 import type { PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { heatModule as heat0 } from './heat/index.ts';
+import { moistureModule as moist0 } from './moisture/index.ts';
 import { elasticModule as elastic0 } from './elastic/index.ts';
 import { electrostaticsModule as es0 } from './electrostatics/index.ts';
 import { magnetostaticsModule as ms0 } from './magnetostatics/index.ts';
@@ -25,6 +26,7 @@ export type SolutionExt = Solution & { notes?: string[]; normalization?: string 
 
 const NEEDS: Record<string, ReadinessNeeds> = {
   heat: { props: [], t0: true },         // k: checked by the module (a model may state it in settings.conductivity)
+  moisture: { props: [] },               // D_moisture, C_sat: checked by the module (settings.values can state them)
   elastic: { props: ['E', 'nu'] },
   electrostatics: { props: ['eps_r'] },
   magnetostatics: { props: ['mu_r'] },
@@ -98,6 +100,7 @@ function wrap(m: PhysicsModule): PhysicsModule {
 }
 
 export const heatModule = wrap(heat0);
+export const moistureModule = wrap(moist0);
 export const elasticModule = wrap(elastic0);
 export const electrostaticsModule = wrap(es0);
 export const magnetostaticsModule = wrap(ms0);
@@ -109,7 +112,7 @@ export const currentsModule = wrap(cur0);
 export const emw2dModule = wrap(emw2d0);
 export const semiconductorModule = wrap(semi0);
 
-export const modules: PhysicsModule[] = [heatModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule];
+export const modules: PhysicsModule[] = [heatModule, moistureModule, elasticModule, electrostaticsModule, magnetostaticsModule, emModes, emwModule, acousticsModule, emwAxisymModule, currentsModule, emw2dModule, semiconductorModule];
 export const registry: Record<string, PhysicsModule> = Object.fromEntries(modules.map((x) => [x.type, x]));
 useModules(registry);
 

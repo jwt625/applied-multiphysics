@@ -33,7 +33,7 @@ import { heatConductivity, type ConductivityLibrary } from './heat/library.ts';
 const NEEDS: Record<string, string[]> = {
   heat: ['k', 'rho', 'cp'], elastic: ['E', 'nu', 'alpha'], electrostatics: ['eps_r'], magnetostatics: ['mu_r'],
   'em-modes': ['n', 'eps_r'], emw: ['eps_r', 'tan_delta', 'mu_r'], 'emw-axisym': ['eps_r', 'mu_r'], acoustics: ['c', 'rho'],
-  currents: ['sigma'], semiconductor: ['eps_r'],
+  currents: ['sigma'], semiconductor: ['eps_r'], moisture: ['D_moisture', 'C_sat'],
   // emw-2d (DevLog-042 R2): every property optional; the module needs eps_r or n per domain (eps_r wins when both)
   'emw-2d': ['eps_r', 'tan_delta', 'mu_r', 'n', 'kappa'],
 };
@@ -659,11 +659,13 @@ function unusedLaws(lib: MaterialLibrary, id: string, types: readonly string[]):
  * property of a physics that is not solved on the material's domains (e.g. eps_r of an equipotential metal).
  */
 function irrelevant(m: { select: readonly string[] }, p: string, mc: MatContext): boolean {
-  if (mc.props.includes(p)) return false;
+  // swelling counts only where a moisture physics is solved (a sealed domain needs no coefficient)
+  const swelling = p === 'beta_moisture';
+  if (mc.props.includes(p) && !swelling) return false;
   if (p === 'alpha') return true;
   if (!mc.nodes || !mc.domainsOf) return false;
   const doms = mc.domainsOf(m.select);
-  return doms.length > 0 && !mc.nodes.some((n) => (NEEDS[n.type] ?? []).includes(p) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
+  return doms.length > 0 && !mc.nodes.some((n) => (swelling ? n.type === 'moisture' : (NEEDS[n.type] ?? []).includes(p)) && mc.domainsOf!((n.select ?? []) as string[]).some((d) => doms.includes(d)));
 }
 
 /** Mesh settings a 3D box list or single cylinder does not read (only hmax is used there). */

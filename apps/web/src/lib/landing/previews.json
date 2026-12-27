@@ -1355,6 +1355,21 @@
    "solveMs": 266,
    "resultView": "default result view of the workbench"
   },
+  "package-moisture-warpage": {
+   "hash": "44752901c59e21a75176e92d1130eecaa6b44644f94b070634fb25b8ed6bb3a9",
+   "materials": "",
+   "engine": "115a055b2b6c",
+   "date": "2026-12-26",
+   "files": {
+    "geom": "package-moisture-warpage-geom.webp",
+    "mesh": "package-moisture-warpage-mesh.webp",
+    "result": "package-moisture-warpage-result.webp"
+   },
+   "status": "solved",
+   "cells": 2902,
+   "solveMs": 2094,
+   "resultView": "1D plot uptake (spec)"
+  },
   "pancake-absorber-stack": {
    "hash": "07a1561cf09c4af11da20aa2119dcb94c7f3fcefdd201d5614ea3c559af9e74a",
    "materials": "",
