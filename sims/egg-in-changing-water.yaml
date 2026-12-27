@@ -4,13 +4,17 @@
 # only: no motion of the liquid, no change of the egg by cooking. Frequency study about a constant mean: at every point
 # T = T_mean + Re(A exp(j 2 pi f t)); results are the amplitude |A| and the lag behind the water.
 # Mesh: quadratic triangles, 1 mm inside and 0.6 mm at the surface, 5086 cells. Thermal depth sqrt(k/(pi f rho cp)) of the white:
-# 67 mm at 0.01 mHz, 3.3 mm at 4 mHz (yolk 3.3 mm); 3.3 cells per depth at 4 mHz, 6.6 at 1 mHz. Largest change on the axis and
-# across the middle against a mesh four times finer, share of the 20 K of the water: 8.1e-5 at 4 mHz, 1.3e-5 at 1 mHz, below 1e-6
-# up to 0.2 mHz; with a mesh twice finer 6.1e-6 at 4 mHz.
-# Checks through the same model with a_white = b_white, against closed forms (sinh(s r)/r in each layer): sphere of white alone
-# 5.7e-5, yolk in white 6.0e-5 of 20 K at 4 mHz, 7.6e-6 each on the mesh twice finer (apps/web/test/egg-model.test.ts).
+# 67 mm at 0.01 mHz, 3.3 mm at 4 mHz (yolk 3.3 mm); 3.3 cells per depth at 4 mHz, 6.6 at 1 mHz.
+# Error, always the largest at any point sampled every 0.1 mm, as a share of the 20 K of the water. Against a mesh four times finer,
+# on the long axis and across the middle: 1.8e-4 at 4 mHz (3.7 mm below the tip), 2.6e-5 at 1 mHz, 1.5e-6 at 0.2 mHz; with a mesh
+# twice finer 2.9e-5 at 4 mHz.
+# Checks through the same model with a_white = b_white, against closed forms (sinh(s r)/r in each layer), on three radii (axis,
+# middle, 45 degrees between): sphere of white alone 1.8e-4, yolk in white 1.8e-4 at 4 mHz; 4.1e-5 and 4.2e-5 with a mesh twice
+# finer (test with coarser sampling: apps/web/test/egg-model.test.ts).
 # Material values: materials/egg-white, materials/egg-yolk at 40 degC. Density measured; conductivity a fit quoted second hand;
-# heat capacity calculated from composition. Values in the literature differ by up to about 20 % for the conductivity.
+# heat capacity calculated from composition. Conductivity: other values of stated origin lie 8 % below to 7 % above for the white; for
+# the yolk the value used is the highest found, the others lie down to 21 % below (an input of another simulation 27 %). Heat capacity
+# of the yolk: others 15 % below to 16 % above.
 schema: amp-spec/0
 id: egg-in-changing-water
 title: Egg in water of changing temperature
@@ -57,14 +61,16 @@ results:
     - {id: yolk_side, type: cutpoint, data: sol, points: [["r_yolk", "0 mm"]]}
   evaluations:
     - id: ev
+      label: "Values at 1 mHz"
       data: centre
+      steps: 6
       items:
-        - {id: centre_amplitude, type: point, expr: ht.T_abs, unit: K, label: "amplitude at the centre"}
-        - {id: centre_lag, type: point, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1", label: "lag at the centre, periods"}
-        - {id: yolk_edge_amplitude, type: point, data: yolk_side, expr: ht.T_abs, unit: K, label: "amplitude at the edge of the yolk, middle of the egg"}
-        - {id: yolk_edge_lag, type: point, data: yolk_side, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1", label: "lag at the edge of the yolk, periods"}
+        - {id: centre_amplitude_1mHz, type: point, expr: ht.T_abs, unit: K, label: "amplitude at the centre, 1 mHz"}
+        - {id: centre_lag_1mHz, type: point, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1", label: "lag at the centre, periods, 1 mHz"}
+        - {id: yolk_edge_amplitude_1mHz, type: point, data: yolk_side, expr: ht.T_abs, unit: K, label: "amplitude at the edge of the yolk, middle of the egg, 1 mHz"}
+        - {id: yolk_edge_lag_1mHz, type: point, data: yolk_side, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1", label: "lag at the edge of the yolk, periods, 1 mHz"}
   tables:
-    - {id: tbl, from: ev, label: "Amplitude and lag"}
+    - {id: tbl, from: ev, label: "Amplitude and lag at 1 mHz"}
   plots:
     - id: amplitude_map
       type: plot2d
@@ -90,9 +96,14 @@ results:
         - {id: f_4, type: linegraph, label: "4 mHz", steps: 8, expr: ht.T_abs, x: arc, unit: K}
     - id: amplitude_frequency
       type: plot1d
-      label: "Amplitude at the centre against frequency"
+      label: "Amplitude at the centre"
       data: centre
       items: [{id: amp_point, type: pointgraph, expr: ht.T_abs, unit: K}]
+    - id: lag_frequency
+      type: plot1d
+      label: "Lag at the centre, periods"
+      data: centre
+      items: [{id: lag_point, type: pointgraph, label: lag, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1"}]
 provenance:
   values:
     params.r_yolk: {basis: user, date: 2026-12-27, note: "example dimension"}

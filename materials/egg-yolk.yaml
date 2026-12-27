@@ -6,7 +6,8 @@ id: egg-yolk
 name: Hen egg yolk, liquid
 class: liquid
 description: >-
-  Raw hen egg yolk, liquid, for heat conduction near 40 degC. Not for coagulated egg.
+  Raw hen egg yolk, liquid, for heat conduction near 40 degC. Not for coagulated egg. The conductivity used is the highest of all
+  published values found; a measurement at 20 degC lies 10 % lower.
 verified_on: 2026-12-27
 sources:
   abbasnezhad2016:
@@ -71,7 +72,7 @@ properties:
     locator: "Table 1, row Thermal conductivity, Yolk: k = 0.0008 T + 0.395 (r2 0.998), T in degC, attributed there to Abbasnezhad et al. 2014"
     reading: {kind: second_hand, status: quoted, note: "Fit of a closed 2014 paper as printed in the open 2016 paper of the same group; the original was not read", checked: 2026-12-27}
     accessed: 2026-12-27
-    uncertainty: {range: [0.337, 0.427], unit: W/(m*K), note: "spread of the values found near 40 degC or without a stated temperature, not a statistical uncertainty; the measurement read in the original gives 0.369 at 20 degC, 10 % below this fit there; this fit is the highest value found"}
+    uncertainty: {range: [0.337, 0.427], unit: W/(m*K), note: "The value used is the highest of all found. Lowest and highest value of stated origin near 40 degC or without a temperature, not a statistical uncertainty; 0.337 is quoted second hand. Measured, original read: 0.369 at 20 degC, 10 % below this fit there. Left out: 0.31, an input of a simulation, origin not clear (Sanchez-Garcia et al. 2024, doi 10.1016/j.crfs.2024.100872)"}
     conditions: {text: "liquid; water content and range of the fit not stated in the paper read; that paper uses it for eggs heated from 20 to 60 degC, which is the range given here"}
     alternatives:
       - id: needle_probe_0_20c
@@ -113,7 +114,7 @@ properties:
     locator: "p.302 Table 4: rho = -0.0037 T^2 - 0.52 T + 1042.3 (r2 0.9997, S_est 0.1756), T in degC; points at 23 to 45 degC in Figure 1 p.301"
     reading: {kind: original, status: measured, note: "Fit of the measured points, checked against the figure; the figure prints g/cm^3 for values near 1030, which are kg/m^3", checked: 2026-12-27}
     accessed: 2026-12-27
-    uncertainty: {abs: 0.18, unit: kg/m^3, note: "S_est of the fit (Table 4: 0.1756); other sources differ by about 1 %"}
+    uncertainty: {abs: 0.18, unit: kg/m^3, note: "S_est of the fit (Table 4: 0.1756). Other sources at 40 degC or without a temperature: 1028 (fit, second hand), 1035 (quoted from a book of 1949). Coimbra et al. 2006, measured but not read, is quoted in conflict: 1023 (Wolfram page) and 1134 (CIGR Journal 14(4), 2012); the values of white and yolk are probably exchanged in one of them. Input of a simulation, origin not clear: 1100 (Sanchez-Garcia et al. 2024, doi 10.1016/j.crfs.2024.100872)"}
     conditions: {text: "densitometer; total dry solids 48.87 +- 0.307 % by weight (Table 3); Table 4 states 4 to 60 degC, the points shown span 23 to 45 degC, which is the range given here"}
     alternatives:
       - id: abbasnezhad
@@ -167,7 +168,7 @@ properties:
     locator: "eqs. 6-8, 10-12 (mass-weighted sum) with the composition of p.351: water 49.7, protein 16.5, fat 31.2, ash 1.7, other 1.9 % (sum 101.0, scaled to 100)"
     reading: {kind: correlation, status: calculated, note: "Calculated by us from a published composition and quoted equations; no original with a measured heat capacity could be read", checked: 2026-12-27}
     accessed: 2026-12-27
-    uncertainty: {range: [2742, 3560], unit: J/(kg*K), note: "spread of the values found (3560: quoted by Sampanis et al. 2025, doi 10.3390/app15031263, from a book of 1949), not a statistical uncertainty"}
+    uncertainty: {range: [2600, 3560], unit: J/(kg*K), note: "lowest and highest value of stated origin, not a statistical uncertainty, both quoted second hand: 2600 from Coimbra et al. 2006 on the Wolfram page, 3560 from a book of 1949 (Sampanis et al. 2025, doi 10.3390/app15031263). Left out: 3700, an input of a simulation, origin not clear (Sanchez-Garcia et al. 2024, doi 10.1016/j.crfs.2024.100872)"}
     conditions: {text: "derived, not a measurement; residual matter counted as carbohydrate; the equations are those of Choi and Okos as printed by Onita and Ivan"}
     note: "Cross-check: the thermal effusivity 1122 W*s^0.5/(m^2*K) measured near room temperature by Szafner et al. (p.352 Table 1) gives 2960 to 3320 J/(kg*K) with the two conductivities listed under k and the density at 24 degC"
     alternatives:
@@ -194,7 +195,7 @@ properties:
         basis: paper_model_input
         source: wolfram_egg
         locator: "cp = 0.668 + 0.0025 T + 2.4929 Ww in J/(g K), T in K, Ww = 0.518; range 273-311 K from the abstract of Coimbra et al."
-        reading: {kind: second_hand, status: quoted, note: "Extrapolated to 40 degC: 2742. Lower than all other values found", checked: 2026-12-27}
+        reading: {kind: second_hand, status: quoted, note: "Extrapolated to 40 degC: 2742. The same page also uses a constant of 2600 from the same paper", checked: 2026-12-27}
         accessed: 2026-12-27
         uncertainty: {na: "not stated on the page"}
         conditions: {text: "water fraction 0.518"}
