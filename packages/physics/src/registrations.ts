@@ -35,11 +35,13 @@ const ORIENTATIONS = z.array(z.strictObject({ material: z.string().min(1), x: DI
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'roller', ...own, for: ['elastic'], select: ['bnd'], description: 'Zero displacement along the normal of a flat boundary (symmetry plane), or along a given direction',
     settings: z.strictObject({ normal: vector('1').optional().meta({ description: 'direction to hold, e.g. [1, 1, 0]; needed on a curved boundary, else the normal of the boundary' }) }) },
-  { kind: 'bc', type: 'periodic', ...own, for: ['elastic'], select: ['bnd'], description: 'Bloch periodicity between two opposite, flat, parallel sides of the cell (select both): u(x + a) = u(x) exp(-j k.a), a = the translation between the sides. For eigen and bands studies; the mesh puts the same nodes on both sides',
-    settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Wavevector component along this pair, k.a / (2 pi) (0 = every cell moves alike, 0.5 = neighbours move oppositely); for a wavelength w: a / w. Used by eigen studies; a bands study takes its own path' }) }) },
+  { kind: 'bc', type: 'periodic', ...own, for: ['elastic'], select: ['bnd'], description: 'Bloch periodicity between two opposite, flat, parallel sides of the cell (select both): u(x + a) = u(x) exp(-j k.a), a = the translation between the sides. For eigen, bands and frequency studies; with a piezoelectric coupling the potential repeats too (select the sides of all domains, air included). The mesh puts the same nodes on both sides',
+    settings: z.strictObject({ k: quantity('1').optional().meta({ description: 'Wavevector component along this pair, k.a / (2 pi) (0 = every cell moves alike, 0.5 = neighbours move oppositely); for a wavelength w: a / w. Used by eigen and frequency studies; a bands study takes its own path' }) }) },
+  { kind: 'bc', type: 'pml', ...own, for: ['elastic'], select: ['dom'], description: 'Absorbing layer: waves leave the solid without coming back. Slabs and corners outside the box of the other domains, about one wavelength thick; stretched coordinates for displacement and potential. Frequency studies, and eigen studies with a piezoelectric coupling. The result P_<id> is the power into it',
+    settings: z.strictObject({ R0: quantity('1', { gt: 0, lt: 1 }).optional().meta({ description: 'amplitude with which the fastest wave comes back at normal incidence on a fine mesh (default 1e-6); smaller is stronger and needs a finer mesh in the layer' }), order: z.number().int().min(0).max(4).optional().meta({ description: 'growth of the absorption with depth (default 2)' }) }) },
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0, or sinusoidal (frequency study: amplitude and phase about the mean state)',
     settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...HEAT_SETTINGS }) },
-  { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study), also of periodic cells at a wavevector or along a path (bands study); axisym = axisymmetric (r, z), azimuthal order 0',
+  { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study), also of periodic cells at a wavevector or along a path (bands study), or driven by loads at given frequencies (frequency study: peak amplitudes u_re, u_im); axisym = axisymmetric (r, z), azimuthal order 0',
     settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional(), crystals: ORIENTATIONS.optional(),
       reactions: z.boolean().optional().meta({ description: 'also return the force of every support on the solid (R<x|y|z>_<condition>), their sum (R<x|y|z>_total) and the applied load (load_<x|y|z>); 2D: per metre, or in N when thickness is given; axisymmetric: axial force on the full circle. Where two supports hold the same node in the same direction, the force counts for the one listed first' }) }),
     check: (n, ctx) => {
@@ -61,7 +63,7 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'pec', ...own, for: ['emw-axisym'], select: ['bnd'], description: 'Perfect electric conductor, n x E = 0 (meridional boundary)' },
   { kind: 'bc', type: 'terminal', ...own, for: ['electrostatics'], select: ['bnd'],
     description: 'Conductor surface; one row/column of the capacitance matrix. The settings belong to an electrode of a piezoelectric body: a source (voltage V, charge Q or current I into the electrode, peak amplitudes; none = floating) and lumped elements, in series between the voltage source and the electrode, or in parallel from the electrode to ground',
-    settings: z.strictObject({ V: quantity('V').optional(), Q: quantity('C').optional(), I: quantity('A').optional(), series: RLC.optional(), parallel: RLC.optional() }),
+    settings: z.strictObject({ V: quantity('V').optional(), Q: quantity('C').optional(), I: quantity('A').optional(), phase: quantity('1').optional().meta({ description: 'phase of the source in a frequency study, V exp(i phase), with unit, e.g. 90 deg: drives several electrodes one after the other' }), series: RLC.optional(), parallel: RLC.optional() }),
     check: (n) => {
       const s = (n.settings ?? {}) as Record<string, unknown>, out: Array<{ path: string[]; message: string }> = [];
       if (['V', 'Q', 'I'].filter((k) => s[k] !== undefined).length > 1) out.push({ path: ['settings'], message: 'terminal: give one of V, Q or I' });
@@ -96,11 +98,12 @@ export const L4_REGISTRATIONS: Registration[] = [
   ...PLANNED_REGISTRATIONS,
 ];
 
+const STRESS_WAVES = ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'].flatMap((s) => [`${s}_re`, `${s}_im`]);
 /** Field and scalar names of each module's Solution (C5), for results[].expr ('<physics id>.<name>'). */
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
   heat: { fields: ['T', 'T_mean', 'T_re', 'T_im', 'T_abs'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary', ...HEAT_SCALARS] },
   moisture: { fields: ['w', 'C'], scalars: ['mass', 'mass_full', 'w_max', 'w_min'] },
-  elastic: { fields: ['u', 'u_re', 'u_im', 'normU', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'follow_<b>_<k>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
+  elastic: { fields: ['u', 'u_re', 'u_im', 'normU', 'normu', ...STRESS_WAVES, 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'freq', 'P_in', 'P_loss', 'P_<layer>', 'f_<k>', 'f_<b>_<k>', 'fmax_<b>', 'fmin_<b>', 'follow_<b>_<k>', 'kx', 'ky', 'kz', 'kx_<k>', 'ky_<k>', 'kz_<k>', 'R<x|y|z>_<condition>', 'R<x|y|z>_total', 'load_<x|y|z>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB', ...RESULT_NAMES_EDDY.fields], scalars: [...new Set(['W_m', 'L_<i>_<j>', ...RESULT_NAMES_EDDY.scalars])] },
   'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
@@ -110,7 +113,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   ...RESULT_NAMES_SEMI,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
-  piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs'], scalars: ['f_<k>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
+  piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs', ...STRESS_WAVES], scalars: ['f_<k>', 'Q_<k>', 'layer_<k>', 'kx', 'ky', 'kz', 'P_in', 'P_loss', 'P_<layer>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p'], scalars: ['f_<k>'] },
   // optomechanical (lane MOM, DevLog-034): pair scalars per optical mode i and mechanical mode j, g/2pi in Hz and Hz/m;
   // merged keys <elastic id>.<name> plus the bare name; per-mode elastic f_/meff_/xzpf_<j>, emw-axisym f_/m_/ezFraction_<i>

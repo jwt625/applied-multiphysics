@@ -14,7 +14,9 @@ import type { CouplingNode, Mesh, RunContext, Solution, Spec, StudyNode } from '
 import type { CouplingImpl } from './core.ts';
 import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
-import { refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
+import { periodicOf, refuseUnusedStiffness, withNotes } from '../elastic/index.ts';
+import { layersOf } from '../coupled/layer.ts';
+import { isTurned } from '../coupled/periodic.ts';
 import { displacementComponents, tractionComponents } from '../elastic/components.ts';
 import { stiffnessOf, unreadElasticSettings, unusedModuli } from '../elastic/crystal.ts';
 import { strainInputs } from '../elastic/strain.ts';
@@ -52,7 +54,7 @@ export function solidBcsOf(spec: Spec, physicsId: string, mesh: Mesh): SolidBc[]
       case 'fixed': out.push({ type: 'fixed', select: b.select, id: b.id }); break;
       case 'roller': out.push({ type: 'roller', select: b.select, id: b.id, ...(s.normal !== undefined ? { normal: qVec(spec, s.normal, `${b.id}.normal`) } : {}) }); break;
       case 'displacement': for (const { name: k, component: c } of displacementComponents(s, b.id, mesh.dim, !!mesh.axisym)) { const f = compileField(spec, s[k], sp, `${b.id}.${k}`, 'space'); out.push({ type: 'displacement', select: b.select, id: b.id, component: c, value: typeof f === 'number' ? f : (x) => f(x, 0) }); } break;
-      case 'free': break;
+      case 'free': case 'periodic': case 'pml': break;   // read by the piezoelectric run; the other coupled runs refuse them before
       case 'pressure': { const pf = compileField(spec, s.p, sp, `${b.id}.p`, 'space'); out.push({ type: 'pressure', select: b.select, p: typeof pf === 'number' ? pf : (x) => pf(x, 0) }); break; }
       case 'boundary-load': {
         const comps = tractionComponents(s.traction, b.id, mesh.dim, !!mesh.axisym);
@@ -112,7 +114,7 @@ function piezoTerminals(spec: Spec, node: CouplingNode, dim: number): { terminal
     // per metre: R and L times the length, C divided by it
     const rlc = (k: 'series' | 'parallel'): Rlc | undefined => { const e = s[k] as Record<string, unknown> | undefined; if (!e) return undefined; const v = (x: string): number => q(spec, e[x], `${b.id}.${k}.${x}`); return { ...(e.R !== undefined ? { R: v('R') * d } : {}), ...(e.L !== undefined ? { L: v('L') * d } : {}), ...(e.C !== undefined ? { C: v('C') / d } : {}) }; };
     const series = rlc('series'), parallel = rlc('parallel');
-    return { id: b.id, select: b.select, ...(s.V !== undefined ? { V: num('V') } : {}), ...(s.Q !== undefined ? { Q: num('Q') / d } : {}), ...(s.I !== undefined ? { I: num('I') / d } : {}), ...(series ? { series } : {}), ...(parallel ? { parallel } : {}) };
+    return { id: b.id, select: b.select, ...(s.V !== undefined ? { V: num('V') } : {}), ...(s.Q !== undefined ? { Q: num('Q') / d } : {}), ...(s.I !== undefined ? { I: num('I') / d } : {}), ...(s.phase !== undefined ? { phase: num('phase') } : {}), ...(series ? { series } : {}), ...(parallel ? { parallel } : {}) };
   });
   return { terminals, ...(length !== undefined ? { length } : {}) };
 }
@@ -123,8 +125,19 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
   for (const t of terminals) if (t.series && t.V === undefined) out.push(`terminal '${t.id}': elements in series lie between a voltage source and the terminal; give V (0 V for a connection to ground)`);
   if (st.type === 'eigen') for (const t of terminals) if (t.V === undefined || t.series) try { branchesOf(t.id, t.series, t.parallel); } catch (e) { out.push((e as Error).message); }
   if (st.type === 'stationary') for (const t of terminals) if (t.series || t.parallel || t.I !== undefined) out.push(`terminal '${t.id}': a current source and lumped elements belong to frequency and eigen studies, not to ${what}`);
-  // a voltage, or an element to ground, ties a terminal to ground; without any tie the potential has no reference
-  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel));
+  const own = physicsNode(spec, node.from).bcs ?? [], pml = own.some((b) => b.type === 'pml'), cells = periodicOf({ spec, physicsId: node.from }), turned = isTurned(cells);
+  if (st.type === 'stationary') {
+    if (cells.length) out.push(`${node.from}: periodic conditions belong to eigen and frequency studies, not to ${what}`);
+    if (pml) out.push(`${node.from}: an absorbing layer belongs to eigen and frequency studies, not to ${what}`);
+    for (const t of terminals) if (t.phase) out.push(`terminal '${t.id}': a phase belongs to frequency studies, not to ${what}`);
+  }
+  if (st.type === 'eigen') {
+    if (pml && turned) out.push(`${what}: an absorbing layer together with a wavevector other than 0 is not solved for modes; use k = 0 or a frequency study`);
+    if (pml && !(eigenShift(spec, st) > 0)) out.push(`${what}: with an absorbing layer it needs the frequency to search near (settings.shift), to which the strength of the layer belongs`);
+    if (pml || turned) for (const t of terminals) if (t.parallel || t.series) out.push(`terminal '${t.id}': its elements are not solved in ${what} with ${pml ? 'an absorbing layer' : 'a wavevector other than 0'}; remove them or use a frequency study`);
+  }
+  // a voltage, or an element to ground, ties a terminal to ground, and with a wavevector a constant potential cannot repeat; without any tie the potential has no reference
+  const tied = bcs.some((b) => b.type === 'ground' || b.type === 'potential') || terminals.some((t) => t.V !== undefined || (st.type !== 'stationary' && !!t.parallel)) || (turned && st.type !== 'stationary');
   if (!tied) out.push(`${node.to}: nothing fixes the potential in ${what}: give a ground, a potential, or a terminal with a voltage${st.type === 'stationary' ? '' : ' or a parallel element (it leads to ground)'}`);
   if (st.type === 'frequency') {
     const values = (st.settings as { values?: unknown[] } | undefined)?.values;
@@ -136,6 +149,7 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
   }
   return out;
 }
+const eigenShift = (spec: Spec, st: StudyNode): number => { const v = (st.settings as { shift?: unknown } | undefined)?.shift; return v === undefined ? 0 : q(spec, v, `${st.id}.shift`); };
 const isDirectional = (v: unknown): boolean => !!v && typeof v === 'object' && 'components' in v;
 const directionalLoss = (id: string): string => `material '${id}': its loss tangent depends on the direction, which is not solved; override tan_delta with one number`;
 
@@ -144,7 +158,7 @@ export function piezoReadiness(spec: Spec, node: CouplingNode, study?: StudyNode
   const out: string[] = [];
   try {
     const el = physicsNode(spec, node.from), es = physicsNode(spec, node.to);
-    const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement']), okV = new Set(['ground', 'potential', 'terminal', 'zero-charge']);
+    const okE = new Set(['fixed', 'roller', 'free', 'boundary-load', 'pressure', 'displacement', 'periodic', 'pml']), okV = new Set(['ground', 'potential', 'terminal', 'zero-charge']);
     for (const b of el.bcs ?? []) if (!okE.has(b.type)) out.push(`${node.from}: condition '${b.type}' not supported in a piezoelectric run`);
     for (const b of es.bcs ?? []) if (!okV.has(b.type)) out.push(`${node.to}: condition '${b.type}' not supported in a piezoelectric run`);
     out.push(...unreadElasticSettings(el, 'a piezoelectric run', 'give the orientation under crystals in the settings of the coupling'));
@@ -230,11 +244,12 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode, 
     const study = eigen ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
     const st = strainInputs(cE, nCells(m), nNodes(m));
     const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
-    const common = { mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m), ground, potentials, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to } };
+    const periodic = periodicOf({ spec, physicsId: a.node.from }), layers = layersOf(spec, a.node.from, m);
+    const common = { ...(periodic.length ? { periodic } : {}), ...(layers ? { layers } : {}), mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m), ground, potentials, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to } };
     if (driven) {
       if (strains.length) throw new Error('piezoelectric: thermal and moisture strains are constant in time and have no part in a frequency study');
       const freqs = ((cE.study.settings as { values?: unknown[] }).values ?? []).map((v, i) => q(spec, v, `${cE.study.id}.values[${i}]`));
-      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), progress: (st, f) => cE.progress?.(st, f) });
+      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), ...((a.node.settings as { stress?: boolean } | undefined)?.stress ? { stress: true } : {}), progress: (st, f) => cE.progress?.(st, f) });
       return withNotes(r as Solution, said);
     }
     const sol = await solvePiezo({ ...common, floating, study, ...(strains.length ? { strains } : {}) });
@@ -288,11 +303,12 @@ export const TWOWAY_COUPLINGS: CouplingImpl[] = [piezoelectric, acousticStructur
 const own = { owner: '@amp/physics', provisional: true } as const;
 export const TWOWAY_REGISTRATIONS: Registration[] = [
   { kind: 'coupling', type: 'piezoelectric', owner: '@amp/physics', for: ['elastic', 'electrostatics'],
-    description: 'Monolithic piezoelectric u-V (stress-charge form); eigen with short circuit (grounded electrodes) or open circuit (terminal = floating electrode), stationary, and driven over frequency with the admittance of the terminals; capacitors, inductors and resistors on a terminal; 3d and plane-strain',
+    description: 'Monolithic piezoelectric u-V (stress-charge form); eigen with short circuit (grounded electrodes) or open circuit (terminal = floating electrode), stationary, and driven over frequency with the admittance of the terminals; capacitors, inductors and resistors on a terminal; periodic cells at a wavevector and absorbing layers (conditions of the solid); 3d and plane-strain',
     settings: z.strictObject({
       crystals: crystalsSchema.optional(),
       euler: vector('1', 3).optional().meta({ description: 'advanced alternative to crystals: ZXZ Euler angles (phi, theta, psi), R = Rz(phi) Rx(theta) Rz(psi) maps crystal-frame to model-frame components, applied to every material' }),
       length: quantity('m', { gt: 0 }).optional().meta({ description: 'out-of-plane length of a 2D model: charges, currents, admittances and lumped elements belong to a device of this length (absent: results per metre)' }),
+      stress: z.boolean().optional().meta({ description: 'frequency study: also return the stress of the solid, complex components sxx_re, sxx_im, ... in the axes of the model (peak values, with the piezoelectric part and the losses). They take memory in 3D' }),
     }),
     check: (n) => { const st = (n.settings ?? {}) as { euler?: unknown; crystals?: unknown }; return st.euler !== undefined && st.crystals !== undefined ? [{ path: ['settings'], message: 'give crystals or euler, not both' }] : []; } },
   { kind: 'coupling', type: 'acoustic-structure', owner: '@amp/physics', for: ['elastic', 'acoustics'],
@@ -307,7 +323,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
   { kind: 'property', type: 'C', ...own, unit: 'Pa', scalar: false, tensor: STIFFNESS_COMPONENTS, description: 'Elastic stiffness tensor c^E (Voigt, crystal frame; z = c / poling axis)' },
   { kind: 'property', type: 'compliance', ...own, unit: '1/Pa', scalar: false, tensor: COMPLIANCE_COMPONENTS, description: 'Elastic compliance tensor s (Voigt), e.g. from engineering constants: S11 = 1/E1, S12 = -nu12/E1, S66 = 1/G12; instead of C' },
   { kind: 'property', type: 'e_piezo', ...own, unit: 'C/m^2', scalar: false, tensor: PIEZO_COMPONENTS, description: 'Piezoelectric stress constants e (3x6 Voigt, crystal frame)' },
-  { kind: 'property', type: 'loss_factor', ...own, unit: '1', bounds: { ge: 0 }, description: 'Mechanical loss factor eta of a piezoelectric frequency study: stiffness C (1 + i eta), eta = 1 / Q of the material' },
+  { kind: 'property', type: 'loss_factor', ...own, unit: '1', bounds: { ge: 0 }, description: 'Mechanical loss factor eta of a frequency study: stiffness C (1 + i eta), eta = 1 / Q of the material' },
   // eps_r gains the uniaxial tensor form of @amp/materials (properties.ts: eps_r scalar | uniaxial); piezoelectric materials give the clamped eps^S
   { kind: 'property', type: 'eps_r', ...own, unit: '1', tensor: PERMITTIVITY_COMPONENTS, description: 'Relative permittivity (real part); scalar, or uniaxial perp / par in the crystal frame (piezoelectric: clamped eps^S)' },
 ];

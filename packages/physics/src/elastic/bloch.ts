@@ -59,7 +59,7 @@ export type BlochSolution = Solution & { detail: { vecs: CVec[][]; residual: num
 export function periodicReasons(o: { study: string; axisym: boolean; periodic: number; path?: unknown }): string[] {
   const out: string[] = [];
   if (o.periodic && o.axisym) out.push('periodic conditions are not supported in an axisymmetric model');
-  if (o.periodic && o.study !== 'eigen' && o.study !== 'bands') out.push(`periodic conditions of a solid are used by eigen and bands studies; a ${o.study} study would ignore them`);
+  if (o.periodic && o.study !== 'eigen' && o.study !== 'bands' && o.study !== 'frequency') out.push(`periodic conditions of a solid are used by eigen, bands and frequency studies; a ${o.study} study would ignore them`);
   if (!o.periodic && o.study === 'bands') out.push('a bands study needs a cell with one or more periodic conditions');
   if (o.periodic && o.study === 'bands') out.push(...pathReasons(o.path, o.periodic));
   return out;
