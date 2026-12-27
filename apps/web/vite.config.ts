@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { Adapter } from '@sveltejs/kit';
+import { freshRecord } from './scripts/fresh-check.ts';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 // @amp/physics prepareRun loads materials through @amp/materials/node (fs); in the browser the same documents come from
@@ -43,6 +44,8 @@ function subroute(inner: Adapter): Adapter {
 
 export default defineConfig({
 	plugins: [
+		// what goes into each built file before it is minified, for scripts/fresh-check.ts
+		freshRecord(),
 		sveltekit({
 			adapter: BASE ? subroute(staticAdapter) : staticAdapter,
 			paths: { base: BASE as '' | `/${string}`, relative: false },
@@ -77,6 +80,6 @@ export default defineConfig({
 	server: { fs: { allow: [repo], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/eval-private/**', '**/materials-private/**'] }, headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } },
 	preview: { headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } },
 	resolve: { alias: [{ find: /^@amp\/materials\/node$/, replacement: materialsShim }] },
-	worker: { format: 'es' },
+	worker: { format: 'es', plugins: () => [freshRecord()] },
 	build: { target: 'es2023', chunkSizeWarningLimit: 1200, manifest: true }
 });

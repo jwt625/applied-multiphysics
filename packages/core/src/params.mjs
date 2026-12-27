@@ -1,7 +1,7 @@
-// Ported from advanced-packaging-atlas/engine/src/params/params.mjs at fe39985 (GPL-3.0-or-later). Changes: none.
+// Ported from advanced-packaging-atlas/engine/src/params/params.mjs at fe39985 (GPL-3.0-or-later). Changes: see below.
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from eo-modulator-atlas engine/src/params.mjs at eb97f96 (GPL-3.0-or-later).
-// Local changes: none (verbatim copy).
+// Local changes: the record of a named constant starts with ...FRESH (DevLog-084).
 // Config parameters and a safe arithmetic expression evaluator (DevLog-023 D5, DevLog-026).
 // Own recursive-descent parser: numbers, parameter names, + - * / ^, parentheses, unary minus, the functions
 // min max sqrt abs sin cos tan and the constant pi. No eval, no Function, no property access. GPL-3.0-or-later.
@@ -23,6 +23,8 @@ const FUNCTIONS = {
   tan: { arity: [1, 1], f: Math.tan },
 };
 const CONSTANTS = { pi: Math.PI };
+// start of a record behind a loop; packages/spec/src/fresh.ts says why (core has no dependencies, so it has its own)
+const FRESH = Object.freeze({});
 const RESERVED = new Set([...Object.keys(FUNCTIONS), ...Object.keys(CONSTANTS)]);
 export const PARAM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -124,7 +126,7 @@ export function parseExpression(src) {
         return { k: 'call', name: tk.v, args };
       }
       if (Object.hasOwn(FUNCTIONS, tk.v)) err(src, tk.pos, `function '${tk.v}' needs parentheses`);
-      if (Object.hasOwn(CONSTANTS, tk.v)) return { k: 'num', v: CONSTANTS[tk.v], name: tk.v };
+      if (Object.hasOwn(CONSTANTS, tk.v)) return { ...FRESH, k: 'num', v: CONSTANTS[tk.v], name: tk.v };
       return { k: 'ref', name: tk.v };
     }
     err(src, tk.pos, tk.t === 'end' ? 'unexpected end of expression' : `unexpected '${tk.t}'`);

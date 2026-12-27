@@ -32,10 +32,10 @@ A warning by browser version is therefore no use.
 
 ## 3. Protection
 - `FRESH` in `packages/spec/src/fresh.ts`: a frozen empty object. A record behind a loop starts with `...FRESH`; a nested record needs its own.
-- Repaired: 107 records in 55 files that keep two records alive in normal use: optical modes, eigenfrequencies, integrals, averages, maxima, cut lines, boxes, coil areas, mode masses, mesh quality and offsets, material values, parameters, evaluation metrics.
-- `tools/shared-numbers.ts` finds the form on the syntax tree. `tools/shared-numbers-open.json` lists the 458 places left, with the reason.
+- Repaired: 118 records in 59 files that keep two records alive in normal use: optical modes, eigenfrequencies, integrals, averages, maxima, cut lines, boxes, coil areas, mode masses, mesh quality and offsets, material values, parameters, evaluation metrics.
+- `tools/shared-numbers.ts` finds the form on the syntax tree. `tools/shared-numbers-open.json` lists the 456 places left, with the reason.
 - `apps/web/test/shared-numbers.test.ts` fails when a repaired file gets a new unprotected record.
-- `apps/web/scripts/fresh-check.ts` runs after every web build and fails when a minifier drops a leading spread.
+- `apps/web/scripts/fresh-check.ts` runs after every web build and fails when a minifier drops a leading spread. It compares each built file with what went into it before minification (list written by a plugin in `vite.config.ts`, pages and workers).
 
 ## 4. Checked
 Built files (minified worker chunks), setup: one short call, one long call, garbage collections, then two calls that are compared. Wrong runs of 20 fresh workers, Node 23.7.0, two mesh sizes (3000 and 11028 cells):
@@ -62,6 +62,10 @@ The 156 places marked "to read" were read one by one: 21 repaired, 135 left with
 - Reference temperature of a thermal expansion, tolerance of a geometry, mesh size factor of the last mesh, edits of the model text.
 - Residuals and times of eigenvalue solves, checked intervals of the eigenvalue count, solver record of 3D cavities.
 - Evaluation: time to reach the tolerance (cold and warm), median, minimum and maximum of timed runs.
+
+### Fourth part, 2026-12-27 02:21 PST
+- Build check per file. The build holds 178 copies of such records in 10 files; the counts before and after minification agree. Each copy without its spread is reported (178 of 178, by count); one copy changed in a real worker file stops the check. A record that is not shipped while a plain one with the same keys is no longer stops a good build.
+- Named constants in expressions (`params.mjs`) and the axis limits of the polar plot are protected. The only named constant is pi, so no wrong value was possible there; the page shows one polar plot at a time.
 
 ## 5. Open
 - [x] Read the places marked "to read" (2026-12-27, section 4, third part).

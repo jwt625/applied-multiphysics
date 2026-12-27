@@ -34,7 +34,7 @@ export function literals(path: string, text: string): Literal[] {
   const walk = (n: ts.Node): void => {
     if (ts.isObjectLiteralExpression(n)) {
       const [a] = n.properties, lead = a && ts.isSpreadAssignment(a) ? a.expression : null, keys: string[] = [];
-      for (const p of lead ? n.properties.slice(1) : n.properties) { if (!p.name || ts.isComputedPropertyName(p.name)) break; keys.push(p.name.getText()); }
+      for (const p of lead ? n.properties.slice(1) : n.properties) { if (!p.name || ts.isComputedPropertyName(p.name)) break; keys.push(ts.isIdentifier(p.name) || ts.isStringLiteralLike(p.name) || ts.isNumericLiteral(p.name) ? p.name.text : p.name.getText()); }
       out.push({ line: src.getLineAndCharacterOfPosition(n.getStart()).line + 1, first: lead ? (ts.isIdentifier(lead) ? lead.text : '') : null, keys: keys.join(',') });
     }
     ts.forEachChild(n, walk);

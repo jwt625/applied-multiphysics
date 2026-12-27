@@ -3,6 +3,7 @@
 	// Polar plot of a quantity over the angle phi (degrees from +x, counter-clockwise, the model's x-y frame): the 2D
 	// scattering width sigma_2D(phi) of a driven solve (DevLog-052 s.2 item 4). SVG; radial axis linear in an absolute
 	// unit with an engineering prefix, or dB relative to a reference with a floor; hover reads the nearest sample.
+	import { FRESH } from '@amp/spec/fresh';
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { sigmaDb } from './driven';
 	import { unitLabel } from './units';
@@ -27,9 +28,9 @@
 		let mx = -Infinity, mn = Infinity;
 		for (const v of vals) if (Number.isFinite(v)) { mx = Math.max(mx, v); mn = Math.min(mn, v); }
 		if (!Number.isFinite(mx)) return { lo: 0, hi: 1 };
-		if (db) return { lo: Math.floor(mn / 10) * 10, hi: Math.ceil(mx / 10) * 10 === Math.floor(mn / 10) * 10 ? Math.ceil(mx / 10) * 10 + 10 : Math.ceil(mx / 10) * 10 };
+		if (db) return { ...FRESH, lo: Math.floor(mn / 10) * 10, hi: Math.ceil(mx / 10) * 10 === Math.floor(mn / 10) * 10 ? Math.ceil(mx / 10) * 10 + 10 : Math.ceil(mx / 10) * 10 };
 		const t = niceTicks(0, mx, 4);
-		return { lo: 0, hi: t.length && t[t.length - 1]! >= mx ? t[t.length - 1]! : mx };
+		return { ...FRESH, lo: 0, hi: t.length && t[t.length - 1]! >= mx ? t[t.length - 1]! : mx };
 	});
 	const rad = (v: number) => (lim.hi > lim.lo ? (R * (Math.max(lim.lo, v) - lim.lo)) / (lim.hi - lim.lo) : 0);
 	const xy = (deg: number, rr: number) => ({ x: cxp + rr * Math.cos((deg * Math.PI) / 180), y: cyp - rr * Math.sin((deg * Math.PI) / 180) });

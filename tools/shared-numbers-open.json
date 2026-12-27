@@ -28,8 +28,6 @@
    "length | function at line 911 | options of a call"
   ],
   "apps/web/src/lib/gfx/PolarPlot.svelte": [
-   "lo, hi | function at line 26 | one polar plot at a time",
-   "hi | function at line 26 | one polar plot at a time",
    "x, y | onMove | one pointer label at a time"
   ],
   "apps/web/src/lib/gfx/complex.ts": [
@@ -282,7 +280,6 @@
   "packages/core/src/params.mjs": [
    "pos | tokenize | integers",
    "name | primary | integers",
-   "v, name | primary | constants that are the same for every run",
    "name | primary | integers",
    "path, expression, value | visit | no caller in the shipped sources"
   ],
