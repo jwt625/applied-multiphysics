@@ -47,6 +47,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: check (tsc per package, svelte-check in apps/web)
         run: pnpm check
+      - name: test of the redirect worker (outside the packages)
+        run: node --test deploy/worker.test.mjs
       - name: eval, class-a subset (harness CLI, engine adapter)
         # --fields ts: the TypeScript exact-field evaluators (the Python ones need uv, not installed on the runner)
         # cases that run in seconds each on a laptop (logs/W3-eval-class-a-20261106T205440.log); exit 2 = a gated target missed

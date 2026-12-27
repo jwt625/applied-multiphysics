@@ -7,8 +7,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { accept } from '../src/regress/accept.ts';
-import { columnNotes, diffFlat, flatten, readResult, relDiff, shaFile, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
+import { columnNotes, diffFlat, flatten, isVerdict, leaveOut, readResult, relDiff, shaFile, SNAPSHOT, type Manifest } from '../src/regress/common.ts';
 import { dailyChoice, loadManifest, missingFile, regress, schedule, type Report } from '../src/regress/run.ts';
+import { SCRIPTS } from '../src/regress/scripts.ts';
 import { altered } from '../src/regress/snapshot.ts';
 
 test('relative difference: scale of small values, missing and infinite values', () => {
@@ -23,6 +24,22 @@ test('result files: changed, missing and text entries are found; run facts are n
   const d = diffFlat(flatten({ run_at: 'b', engine_notes: [], rows: [{ id: 'a', f_GHz: 2.002, status: 'miss' }, { id: 'b' }] }), old);
   assert.ok(Math.abs(d.max - 1e-3) < 1e-12); assert.equal(d.where, 'rows[0].f_GHz');
   assert.deepEqual(d.absent, ['rows[1].f_GHz']); assert.deepEqual(d.texts, [{ at: 'rows[0].status', before: 'pass', now: 'miss' }]);
+});
+
+test('modes of equal frequency: the rule of a paper leaves out exactly the entries that depend on their order, in its stored files', (t) => {
+  if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
+  const with_ = Object.entries(SCRIPTS).filter(([, s]) => s.unordered); assert.deepEqual(with_.map(([p]) => p), ['steel-bars']);
+  const x = flatten(readResult(join(SNAPSHOT, 'papers/steel-bars/script/frozen/results.json'))), all = [...x.numbers.keys()], { at } = SCRIPTS['steel-bars']!.unordered!;
+  assert.equal(leaveOut(x, at), 4);
+  assert.deepEqual(all.filter((k) => !x.numbers.has(k)), [0, 1, 2, 3].map((i) => `cases.twist A11.convergence[${i}].info[0].twist`));
+  // the frequencies of the pair and the shares of the other modes and bars are still compared
+  for (const k of ['cases.twist A11.f_Hz[0]', 'cases.twist A11.convergence[1].f[0]', 'cases.twist A11.convergence[1].info[1].twist', 'cases.twist A1.convergence[1].info[0].twist']) assert.ok(x.numbers.has(k), k);
+});
+
+test('graded values of a paper with its own script: only verdicts of simulated values count', (t) => {
+  if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
+  const n = Object.fromEntries(Object.entries(SCRIPTS).filter(([, s]) => s.grade).map(([p, s]) => [p, [...flatten(readResult(join(SNAPSHOT, `papers/${p}/script/frozen/${s.grade!.out}`))).texts].filter(([k, w]) => isVerdict(k, w)).length]));
+  assert.deepEqual(n, { cai2019: 4, didier2026: 55, goppl2008: 8, guo1990: 55, huang2019: 0, laer2015: 6, moldover1988: 10, soltani2007: 5, 'steel-bars': 43, tian2020: 32, xu2020: 24 });
 });
 
 test('scheduling: limits of memory and number hold, an oversized task runs alone, a failure stops nothing', async () => {
@@ -116,23 +133,25 @@ test('a moved number is reported; accepted with a reason it becomes the referenc
 test('a grading script that fails makes the run fail, whatever the numbers and stored verdicts say, and it cannot be accepted', async (t) => {
   if (!existsSync(join(SNAPSHOT, 'manifest.json'))) { t.skip('no snapshot'); return; }
   const m = loadManifest(), stored = m.entries.find((x) => x.id === 'xu2020/script')!, runs = 'DevLog/research/paper-pool/runs/xu2020';
-  const go = async (o: { broken?: boolean; flipped?: boolean }): Promise<{ r: Report; dir: string; frozen: string }> => {
+  const go = async (o: { broken?: boolean; flipped?: boolean; wordless?: boolean }): Promise<{ r: Report; dir: string; frozen: string }> => {
     const dir = mkdtempSync(join(tmpdir(), 'amp-regress-')), e = structuredClone(stored);
     t.after(() => { rmSync(dir, { recursive: true, force: true }); });
     cpSync(join(SNAPSHOT, e.folder), join(dir, e.folder), { recursive: true }); cpSync(join(SNAPSHOT, 'materials'), join(dir, 'materials'), { recursive: true });
     const set = (path: string, text: string): void => { const f = join(dir, e.folder, 'files', path); writeFileSync(f, text); e.files.find((x) => x.path === path)!.hash_copy = shaFile(f); };
     // instead of the solve and of the grading (10 s): scripts that write the stored numbers and verdicts
     set(`${runs}/run.ts`, `import { copyFileSync } from 'node:fs';\ncopyFileSync(${JSON.stringify(join(dir, e.folder, 'frozen/results-base.json'))}, new URL('./results-base.json', import.meta.url));\n`);
-    const verdicts = join(dir, 'verdicts.json'); cpSync(join(dir, e.folder, 'frozen/comparison.json'), verdicts);
+    const f = join(dir, e.folder, 'frozen/comparison.json'), verdicts = join(dir, 'verdicts.json');
+    if (o.wordless) { writeFileSync(f, readFileSync(f, 'utf8').replace(/"(pass|miss|fail|yes|no|true|false|reported)"/g, '"-"').replace(/: (true|false)\b/g, ': "-"')); e.results['comparison.json'] = shaFile(f)!; }
+    cpSync(f, verdicts);
     set(`${runs}/compare.ts`, `import { copyFileSync } from 'node:fs';\ncopyFileSync(${JSON.stringify(verdicts)}, new URL('./comparison.json', import.meta.url));\n`);
     if (o.broken) set(`${runs}/compare.ts`, "throw new Error('broken on purpose');\n");
-    const f = join(dir, e.folder, 'frozen/comparison.json');
     if (o.flipped) { const text = readFileSync(f, 'utf8'); assert.match(text, /"result": "miss"/); writeFileSync(f, text.replace('"result": "miss"', '"result": "pass"')); e.results['comparison.json'] = shaFile(f)!; }
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ ...m, engines: {}, entries: [e], accepted: {} }));
     return { r: (await regress({ level: 'stage', snapshot: dir, out: join(dir, 'out') })).reports[0]!, dir, frozen: f };
   };
   const good = await go({}); assert.equal(good.r.status, 'same', good.r.notes.join('; ')); assert.ok(good.r.graded > 0);
   assert.equal((await go({ flipped: true })).r.status, 'verdict changed');
+  const plain = (await go({ wordless: true })).r; assert.equal(plain.status, 'same'); assert.equal(plain.graded, 0); assert.match(plain.notes.join(), /no verdicts to compare/); assert.ok(!/no verdicts to compare/.test(good.r.notes.join()));
   for (const flipped of [false, true]) {
     const { r, dir, frozen } = await go({ broken: true, flipped }), was = shaFile(frozen);
     assert.equal(r.status, 'failed'); assert.match(r.notes.join(), /grading script compare\.ts failed/);

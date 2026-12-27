@@ -2,7 +2,7 @@
 // The everyday test command leaves slow tests out on some days: none may be left out for good (DevLog-075).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -39,5 +39,7 @@ test('the everyday command refuses to run on CI, and CI calls the complete suite
   const physics = jobs.filter((j) => j.dir === 'packages/physics'), n = physics.length;
   assert.deepEqual(physics.map((j) => j.run), Array.from({ length: n }, (_, k) => own.replace('"test/', `--test-shard=${k + 1}/${n} "test/`)));
   assert.deepEqual(jobs.filter((j) => j.dir !== 'packages/physics'), [{ name: 'others', dir: '.', run: "pnpm -r --if-present --filter '!@amp/physics' test" }]);
+  // test files outside the packages have a step of their own
+  for (const f of readdirSync(new URL('deploy/', root)).filter((x) => /\.test\.m?[jt]s$/.test(x))) assert.ok(ci.includes(`run: node --test deploy/${f}\n`), f);
   assert.doesNotMatch((JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as { scripts: { test: string } }).scripts.test, /tests\.ts|daily/);
 });

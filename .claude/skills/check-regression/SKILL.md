@@ -65,6 +65,7 @@ R stage <the same papers>          # must now say: same
 ## Known traps
 - A result file with a new column, or a changed warning text, is not a moved number.
 - Numbers near zero are measured on the scale of their limit; error columns of older scripts on the scale of 1.
+- Values that depend on which of two modes with equal frequency comes first are no result: the rule `unordered` in `packages/eval/src/regress/scripts.ts` names them with the reason, and the report says how many were left out. Not for modes that are only close: those stay compared.
 - Four older script folders have no grading: numbers are compared, verdicts are not.
 - moldover1988 is repeated with one changed line, because the engine refuses a side check without support since 2026-12-26.
 - Values that a measured case takes from a paper run are reported as "not repeated" by `merge`: use `stage` for that paper.

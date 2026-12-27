@@ -5803,19 +5803,36 @@
    }
   },
   "steel-bars/script": {
-   "engine": "2110abd9f0e2",
-   "on": "2026-12-27T01:09:54-08:00",
-   "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit. The large changes are the twist shares of two nearly equal modes of one bar, which mix differently; every frequency stays within 1e-7.",
+   "engine": "dd3140bd5351",
+   "on": "2026-12-27T05:51:17-08:00",
+   "reason": "Modes are sorted by eigenvalue since 2026-12-27 (engine commit 4d2b10e). Bar A11 is a cube whose first twisting mode is one of two with equal frequency; their order changed, and the script records the twist share of whichever comes first (0.6859 to 0.3008 at level 4, 0.0824 to 0.9042 at level 6). Shown: the engine just before that commit gives the earlier numbers exactly, that commit the new ones. Frequencies agree to 3.3e-15, all 43 graded values pass as before. These four shares are no longer compared (rule 'unordered' in scripts.ts).",
    "from_frozen": {
-    "max_rel": 4.502968524006967,
-    "where": "results.json: cases.twist A11.convergence[1].info[0].twist",
+    "max_rel": 0.5714285714285714,
+    "where": "results.json: cases.twist A11.convergence[0].info[2].sign_change_label",
     "verdicts": [],
     "notes": []
    },
    "files": {
-    "results.json": "f8ed0bf90542ec50f143e2b2118f91ffec8eec33fb50ccfbf3c1014ba9d523ca",
+    "results.json": "250ca3f8822d1d09517961813624719c140af28dc133cd27f988238594ab6b62",
     "grade-comparison.csv": "995a665e4cdffcee6f6bb565669cf0f648ffe09b48beeb3910c807a9eed08e62"
-   }
+   },
+   "earlier": [
+    {
+     "engine": "2110abd9f0e2",
+     "on": "2026-12-27T01:09:54-08:00",
+     "reason": "Tetrahedra are integrated with a symmetric rule instead of the collapsed one since 2026-12-26. Shown: with only the old rule set back (AMP_TET_QUADRATURE=collapsed) the same engine gives the frozen numbers bit for bit. The large changes are the twist shares of two nearly equal modes of one bar, which mix differently; every frequency stays within 1e-7.",
+     "from_frozen": {
+      "max_rel": 4.502968524006967,
+      "where": "results.json: cases.twist A11.convergence[1].info[0].twist",
+      "verdicts": [],
+      "notes": []
+     },
+     "files": {
+      "results.json": "f8ed0bf90542ec50f143e2b2118f91ffec8eec33fb50ccfbf3c1014ba9d523ca",
+      "grade-comparison.csv": "995a665e4cdffcee6f6bb565669cf0f648ffe09b48beeb3910c807a9eed08e62"
+     }
+    }
+   ]
   },
   "wei2023/attempt-1": {
    "engine": "2110abd9f0e2",

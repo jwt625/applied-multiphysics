@@ -11,7 +11,7 @@ import { pointId, type Batch } from '../repro/jobs.ts';
 import { loadSetup, type Limit } from '../repro/setup.ts';
 import type { ConvergeFile, RunFile, VaryFile } from '../repro/report.ts';
 import type { MeasuredRecord } from '../../scripts/measured-record.ts';
-import { bandOf, columnNotes, diffFlat, engineHash, flatten, readResult, relDiff, SNAPSHOT, type Accepted, type Entry, type Manifest } from './common.ts';
+import { bandOf, columnNotes, diffFlat, engineHash, flatten, isVerdict, leaveOut, readResult, relDiff, SNAPSHOT, type Accepted, type Entry, type Flat, type Manifest } from './common.ts';
 import { SCRIPTS } from './scripts.ts';
 import { altered } from './snapshot.ts';
 import { makeTree } from './tree.ts';
@@ -177,18 +177,22 @@ async function scriptEntry(snap: string, m: Manifest, e: Entry, o: Options, fold
   }
   const acc = acceptedOf(m, e, o), kept = join(snap, 'accepted', e.id), first: Accepted['from_frozen'] = { max_rel: 0, where: null, verdicts: [], notes: [] };
   const made: Array<[string, string[]]> = [];
+  let left = 0;
+  const stored = (f: string): Flat => { const x = flatten(readResult(f)); if (s.unordered) leaveOut(x, s.unordered.at); return x; };
   for (const [i, c] of [...s.base, ...(o.level === 'moved' ? s.more : [])].entries()) {
     r.peak_mb = Math.max(r.peak_mb!, await child(process.execPath, ['--no-warnings', '--max-old-space-size=1536', `${rel}/${s.script}`, ...c.args], tree, join(folder, `solve-${i}.log`), Math.ceil(1.5 * s.mb) + 200, o.minutes ?? 90));
-    for (const [f, stored] of Object.entries(c.out)) {
-      const as = [stored].flat(), now = flatten(readResult(join(at, f))), own = acc?.files[f] ? join(kept, f) : null;
+    for (const [f, old] of Object.entries(c.out)) {
+      const as = [old].flat(), now = flatten(readResult(join(at, f))), own = acc?.files[f] ? join(kept, f) : null;
       made.push([f, as]);
-      if (acc) { const t = { max_rel: first.max_rel, where: first.where, verdicts: first.verdicts, modes: first.notes, notes: first.notes, compared: 0 }; tally(t, f, diffFlat(now, flatten(readResult(join(frozen, as[0]!))))); first.max_rel = t.max_rel; first.where = t.where; }
-      tally(r, f, diffFlat(now, flatten(readResult(own ?? join(frozen, as[0]!)))));
+      if (s.unordered) left += leaveOut(now, s.unordered.at);
+      if (acc) { const t = { max_rel: first.max_rel, where: first.where, verdicts: first.verdicts, modes: first.notes, notes: first.notes, compared: 0 }; tally(t, f, diffFlat(now, stored(join(frozen, as[0]!)))); first.max_rel = t.max_rel; first.where = t.where; }
+      tally(r, f, diffFlat(now, stored(own ?? join(frozen, as[0]!))));
       if (f.endsWith('.csv')) for (const x of columnNotes(readResult(join(at, f)), readResult(own ?? join(frozen, as[0]!)))) r.notes.push(`${f}: ${x}`);
       const warned = (p: string): string => { const x = readResult(p) as { engine_notes?: string[] }; return [...(x.engine_notes ?? [])].sort().join('\n'); };
       if (warned(join(at, f)) !== warned(join(frozen, as[0]!))) r.notes.push(`${f}: the engine's warning texts differ (not counted as a change of the result)`);
     }
   }
+  if (s.unordered) { if (!left) throw new Error('the rule for modes of equal frequency fits no entry of the result files'); r.notes.push(`${left} entries not compared: ${s.unordered.why}`); }
   r.solve_seconds = +((performance.now() - t0) / 1000).toFixed(1); r.solve_seconds_frozen = s.seconds;
   let ungraded = '';
   if (s.grade) {
@@ -203,9 +207,10 @@ async function scriptEntry(snap: string, m: Manifest, e: Entry, o: Options, fold
     try {
       await child(s.grade.cmd === 'node' ? process.execPath : 'uv', s.grade.cmd === 'node' ? ['--no-warnings', `${rel}/${s.grade.file}`] : ['run', '--offline', '--no-project', 'python', `${rel}/${s.grade.file}`], g, join(folder, 'grade.log'), 2000, 5);
       const now = flatten(readResult(join(here, s.grade.out))), own = acc?.files[`grade-${s.grade.out}`] ? join(kept, `grade-${s.grade.out}`) : null;
-      const judge = (file: string, to: Report['verdicts']): number => { let n = 0; for (const [k, b] of flatten(readResult(file)).texts) { const x = now.texts.get(k); if (/^(pass|miss|fail|yes|no|true|false|reported)$/i.test(b)) { n++; if (x !== b) to.push({ target: k, before: b, now: x ?? 'missing' }); } } return n; };
+      const judge = (file: string, to: Report['verdicts']): number => { let n = 0; for (const [k, b] of flatten(readResult(file)).texts) { const x = now.texts.get(k); if (/^(pass|miss|fail|yes|no|true|false|reported)$/i.test(b)) { if (isVerdict(k, b)) n++; if (x !== b) to.push({ target: k, before: b, now: x ?? 'missing' }); } } return n; };
       if (acc) judge(join(frozen, s.grade.out), first.verdicts);
       r.graded += judge(own ?? join(frozen, s.grade.out), r.verdicts);
+      if (!r.graded) r.notes.push(`${s.grade.out} gives errors without the words pass or miss: no verdicts to compare, only the numbers of the result files`);
     } catch (x) { ungraded = (x as Error).message.slice(0, 300); r.notes.push(`the grading script ${s.grade.file} failed, so the verdicts are not known (grade.log): ${ungraded}`); }
   } else r.notes.push('no grading script: verdict judged from the change of the numbers only');
   r.reference = acc ? { kind: 'accepted', engine: acc.engine, reason: acc.reason } : { kind: 'frozen' };

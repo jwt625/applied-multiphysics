@@ -117,6 +117,14 @@ export function columnNotes(now: unknown, before: unknown): string[] {
 }
 /** Entries that are themselves a small difference of two values: compared on the scale of the value they refer to. */
 const SMALL = /(err|error|change|dev|deviation|_vs_|last_|identity|rel)(?!.*\bf_)/i;
+/** Takes the entries out that a rule names (see `unordered` in scripts.ts); returns how many. */
+export function leaveOut(x: Flat, at: RegExp): number {
+  let n = 0;
+  for (const l of [x.numbers, x.texts]) for (const k of [...l.keys()]) if (at.test(k)) { l.delete(k); n++; }
+  return n;
+}
+/** Entry of a grading table that is the verdict of a simulated value: not the verdict of a simple formula beside it, not the mark whether a value is graded, not a value that is only reported. */
+export const isVerdict = (key: string, word: string): boolean => /(^|[.\]])(result|verdict|pass|within[\w.]*)$/i.test(key) && /^(pass|miss|fail|yes|no|true|false)$/i.test(word);
 export interface Diff { max: number; where: string | null; compared: number; texts: Array<{ at: string; before: string; now: string }>; absent: string[] }
 export function diffFlat(now: Flat, before: Flat): Diff {
   const d: Diff = { max: 0, where: null, compared: 0, texts: [], absent: [] };
