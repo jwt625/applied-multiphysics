@@ -1880,7 +1880,7 @@
 	.entsp { position: absolute; top: 0; bottom: 0; z-index: 4; display: flex; }
 	@media (max-width: 760px) {
 		.gfx { right: 0 !important; }
-		.ents { max-width: 75%; }
+		.ents { top: 58%; left: 0; width: auto !important; border-left: 0; border-top: 1px solid var(--line); }
 		.entsp { display: none; }
 		.top { right: 6px; }
 		.stage { right: 0; bottom: 52px; }

@@ -47,6 +47,8 @@ studies:
       study: modes
       sweep:
         - {param: t_slab, values: ["0.1 um", "0.2 um", "0.3 um", "0.4 um", "0.5 um", "0.6 um", "0.7 um"]}
+views:
+  mesh: {camera: {at: [0.65, 0.57], zoom: 4}, color: domain}
 results:
   datasets:
     - {id: sol_sweep_t, type: solution, data: sweep_t}

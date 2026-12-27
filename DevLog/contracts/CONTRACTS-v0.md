@@ -272,8 +272,30 @@ Rules:
 - Planned: couplings `carriers-to-index` (semiconductor to em-modes) and `section {point, x, y}` of `thermo-optic` for the plane of the mode cross-section in a 3D heat model.
 - `moisture-swelling` (moisture to elastic): free strain `beta_moisture` `C_sat` (w - `w_ref`), added to the thermal one. Settings `w_ref` (required), `time` (s; default the last stored step, named in a note), `concentration`: `local` (default) or `mean` (volume mean of each domain). Not in eigen studies. In a time study the solid is solved once, at `time`; stress against time is a sweep over `time`. Two of these couplings from the same moisture physics into the same solid stop the run; `beta_moisture` in a solid domain that no feeding moisture physics covers gives a note.
 
+## C12 Views (what a picture of the model shows; DevLog-086, 2026-12-27)
+
+Authority: `packages/spec/src/view.ts`, `view-elements.ts` (the parts without zod, for workers). Additive: a model without views is drawn as before. Display only: an operation that touches only views makes no mesh and no solution stale.
+
+```yaml
+views:
+  geometry: <view>
+  mesh:     <view>
+results: {plots: [ {type: plot2d | plot3d, ..., view: <view>} ]}
+# <view>, every key optional
+{camera: {from: iso | top | bottom | front | back | left | right | [x, y, z], at: [fractions of the model box], zoom: 1 = fitted, projection: perspective | parallel},
+ base: all | none, hide: [entities], show: [entities], rest: none | outline | faint,
+ highlight: [entities], highlightColor: "#rrggbb",
+ elements: {where: "fx < 0.5 || z > 1[mm]", of: [dom ids]}, color: quality | domain | plain, grid, axes, undeformed}
+```
+
+- Entities: `dom:`, `bnd:`, `pnt:` ids; an edge or point without a name = the faces that meet there, `edg bnd:a ^ bnd:b`, `pnt bnd:a ^ bnd:b ^ bnd:c`, `~k` = k-th piece. A hidden body takes its own faces with it, a face its edges, an edge its points; `show` brings one back on its own.
+- `elements.where`: x, y, z (m), fx, fy, fz (0 to 1 over the model box) at the centre of the element, and params; whole elements are kept or left out.
+- An id whose geometry feature is gone is a `notice`: the model stays valid. `validateSpec().ok` is false only for issues that are not notices.
+- `tablegraph` takes `as: pattern`: one column over two swept angles (theta from z, 0 to 180 deg; phi from x to y) as a surface in 3D. A far field from elsewhere is drawn with `apps/web/src/lib/results/PatternPlot.svelte` from `{theta, phi (rad), v[i * phi.length + j]}`.
+
 ## Changelog
 
+- 2026-12-27 14:15 PST, viewer lane: C12 views added; `as: pattern` of a table graph; notices no longer make a spec invalid (DevLog-086).
 - 2026-11-07 08:3x PST, coordinator: C11 couplings added (DevLog-029). Owners: MC = DevLog-031, MO = DevLog-032, MT = DevLog-033.
 - 2026-11-07 08:46 PST, from MC (DevLog-031), C11 as implemented (additive; no rename of C11 names):
   - Types: `CoupledInput`, `RunContext.inputs?`, `FieldData.physics?` as in C11; also `Solution.stats.byPhysics?` (per-physics stats of a merged solution, keyed by physics id, `a+b` for a monolithic group).

@@ -90,6 +90,9 @@ studies:
   - {id: with_capacitor, type: eigen, physics: [solid, es_cap], settings: {nModes: 12, shift: "2.3 GHz"}}
   - {id: with_inductor, type: eigen, physics: [solid, es_ind], settings: {nModes: 12, shift: "2.3 GHz"}}
   - {id: driven, type: frequency, physics: [solid, es], settings: {values: ["1 GHz", "1.5 GHz", "1.9 GHz", "2.05 GHz", "2.1 GHz", "2.13 GHz", "2.155 GHz", "2.18 GHz", "2.22 GHz", "2.3 GHz", "2.37 GHz", "2.4 GHz", "2.415 GHz", "2.43 GHz", "2.5 GHz", "2.8 GHz"]}}
+views:
+  geometry: {base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], rest: outline}
+  mesh: {elements: {where: "fy > 0.5"}, color: domain}
 results:
   datasets:
     - {id: sol_short, type: solution, data: shorted}

@@ -105,6 +105,14 @@ export class ViewState {
 		for (let k = 0; k < 3; k++) { let lo = Infinity, hi = -Infinity; for (let i = k; i < m.nodes.length; i += 3) { const x = m.nodes[i]!; if (x < lo) lo = x; if (x > hi) hi = x; } c[k] = (lo + hi) / 2; }
 		return c;
 	});
+	/** edges of bodies that move: a body around a solid has its displacement at the shared nodes only, and stays */
+	private readonly moving = $derived.by((): Uint8Array | null => {
+		const m = this.h.s.mesh, U = this.h.disp()?.data, E = this.ents;
+		if (!m || m.dim !== 3 || !U || !E) return null;
+		const D = m.cells.domain, C = m.cells.conn, npe = C.length / D.length, all = new Uint32Array(E.dom.length), on = new Uint32Array(E.dom.length);
+		for (let e = 0; e < D.length; e++) { let k = 0; while (k < npe) { const i = 3 * C[npe * e + k]!; if (!(U[i] || U[i + 1] || U[i + 2])) break; k++; } all[D[e]!]!++; if (k === npe) on[D[e]!]!++; }
+		return Uint8Array.from(E.edg, (g) => (g.faces.some((f) => E.bodiesOf[f]!.some((d) => 2 * on[d]! > all[d]!)) ? 1 : 0));
+	});
 	private at(nodes: ArrayLike<number>): Shape {
 		const N = this.h.s.mesh!.nodes, U = this.h.disp()?.data, pos = new Float32Array(3 * nodes.length), disp = U ? new Float32Array(pos.length) : null;
 		for (let i = 0; i < nodes.length; i++) for (let k = 0; k < 3; k++) { pos[3 * i + k] = N[3 * nodes[i]! + k]! - this.c0[k]!; if (disp) disp[3 * i + k] = U![3 * nodes[i]! + k]!; }
@@ -129,7 +137,10 @@ export class ViewState {
 	private readonly outline = $derived.by(() => {
 		if (this.view?.rest !== 'outline' || !this.shown || !this.ents || (this.shown.all && !this.view.elements)) return null;
 		const off = new Set(find(this.ents, this.view.hide).edg);
-		return this.pieces((e) => !off.has(e));
+		const mv = this.moving, a = this.pieces((e) => !off.has(e) && (!mv || mv[e] === 1)), b = mv && this.pieces((e) => !off.has(e) && !mv[e]);
+		if (!a || !b) return a ?? (b && { pos: b.pos });
+		const join = (p: Float32Array, q: Float32Array) => { const o = new Float32Array(p.length + q.length); o.set(p); o.set(q, p.length); return o; };
+		return { pos: join(a.pos, b.pos), disp: join(a.disp!, new Float32Array(b.pos.length)) };
 	});
 	private readonly still = $derived.by(() => { const o = this.view?.undeformed && this.h.disp() && this.h.deform() ? this.pieces(() => true) : null; return o && { pos: o.pos }; });
 	private readonly markLines = $derived.by(() => this.edgesOf(this.marked));
