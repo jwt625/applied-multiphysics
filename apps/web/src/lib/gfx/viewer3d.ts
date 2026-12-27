@@ -13,6 +13,7 @@ import { fieldMaterial, lineMaterial, lutTexture, makeUniforms, type FieldUnifor
 import { colormapLut, type ColormapName } from './colormaps';
 import { hexToRgb } from './renderer2d';
 import { grabCanvas } from './capture';
+import { realModeAt } from './motion';
 import { ViewLayers, type Layers3D } from './layers3d';
 import { RepeatSet, type Instant3D, type Repeat3D } from './repeat3d';
 
@@ -321,12 +322,14 @@ export class Viewer3D {
 
 	setPhase(phase: number, animValue: boolean, magnitude = false) {
 		// a magnitude of a real mode Re(u e^(i w t)) = u cos(w t) scales by |cos|
-		this.u.amp.value = magnitude ? Math.abs(Math.cos(phase)) : Math.cos(phase);
+		const a = realModeAt(phase, magnitude);
+		this.u.amp.value = a.shape;
+		this.u.vamp.value = a.value;
 		this.u.animValue.value = animValue ? 1 : 0;
 		this.request();
 	}
 
-	resetPhase() { this.u.amp.value = 1; this.u.animValue.value = 0; this.request(); }
+	resetPhase() { this.u.amp.value = 1; this.u.vamp.value = 1; this.u.animValue.value = 0; this.request(); }
 
 	/** camera distance that fits a box of half extents `half` in the view */
 	private fitDist(half: [number, number, number]): number {

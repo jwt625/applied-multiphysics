@@ -34,3 +34,6 @@ Started 2026-12-27. Goal: the pictures a simulation is shared with can be made i
 - New: `viewBox`, `layers2`, `bnd2`, `goCamera`, `saveCamera`, `copies3`, `waveSlice`, `isoCopies`, `cutOn`, `normalOf`, `levelsOf`, `moveOf`, the effect that fills `gCuts`, `gArrows`, `gInfo`.
 - Changed: `view2d` (mesh colours), `frameBox`, `regionColors`, `repeat3`, `layers3`, `isoNo`, `plain3`, the effect of the quick slice and isosurface.
 - The selection, the visible parts and the edits of a view are in `view-state.svelte.ts` and `view-ops.ts`.
+
+- 2026-12-27 14:36 PST: approved by the owner. Section, Parallel, Grid and Save camera of 3D views moved into one menu (`MoreMenu.svelte`), checked at 1440 and 390 px.
+- 2026-12-27 14:36 PST: found by the owner: animated vibration modes in 3D coloured by magnitude bent to one side only. The shader used one amplitude, |cos phi|, for the colour and for the displacement (since 2026-11-06). The displacement now has its own amplitude with its sign; test in `driven-motion.test.ts`; seen at 0, 92, 180 and 276 deg on the lithium niobate block and the silicon cantilever.

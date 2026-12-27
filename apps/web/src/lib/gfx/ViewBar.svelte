@@ -1,15 +1,15 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Entities of the shown picture (view-state.svelte.ts): selection level, hide and show, how left-out parts look,
-	// elements left out by a condition, colour, grid, projection, and the camera saved with the picture.
+	// elements left out by a condition, colour. Grid, projection and the saved camera of 3D views are in MoreMenu.svelte.
 	import Slider from '../ui/Slider.svelte';
 	import type { ViewState } from './view-state.svelte';
 	import type { Level } from '../post/entities';
 	import type { Mode } from './Graphics.svelte';
 	import { fmt } from './ticks';
 
-	let { v, open, onopen, mode, is3d, parallel, onparallel, saved, onsave, onreset }: {
-		v: ViewState; open: boolean; onopen: (on: boolean) => void; mode: Mode; is3d: boolean; parallel: boolean; onparallel: (on: boolean) => void;
+	let { v, open, onopen, mode, is3d, saved, onsave, onreset }: {
+		v: ViewState; open: boolean; onopen: (on: boolean) => void; mode: Mode; is3d: boolean;
 		/** the picture has a camera of its own */
 		saved: boolean; onsave: () => void; onreset: () => void;
 	} = $props();
@@ -77,15 +77,13 @@
 			<option value="plain">plain</option>
 		</select>
 	{/if}
-	{#if is3d}
+	{#if is3d && mode === 'results'}
 		<div class="seg">
-			<button class:on={!!view?.grid} data-tip="Grid with lengths behind the model" onclick={() => void v.set({ grid: view?.grid ? undefined : true } as never, view?.grid ? 'grid off' : 'grid on')}>Grid</button>
-			<button class:on={parallel} data-tip="Parallel projection: no perspective" onclick={() => onparallel(!parallel)}>Parallel</button>
-			{#if mode === 'results'}<button class:on={!!view?.undeformed} data-tip="Outline of the undeformed shape" onclick={() => void v.set({ undeformed: view?.undeformed ? undefined : true } as never, view?.undeformed ? 'undeformed outline off' : 'undeformed outline on')}>Undeformed</button>{/if}
+			<button class:on={!!view?.undeformed} data-tip="Outline of the undeformed shape" onclick={() => void v.set({ undeformed: view?.undeformed ? undefined : true } as never, view?.undeformed ? 'undeformed outline off' : 'undeformed outline on')}>Undeformed</button>
 		</div>
 	{/if}
 	<div class="seg">
-		<button data-tip={`Save the camera with this picture: it opens like this.${quick}`} onclick={onsave}>Save camera</button>
+		{#if !is3d}<button data-tip={`Save the camera with this picture: it opens like this.${quick}`} onclick={onsave}>Save camera</button>{/if}
 		{#if saved}<button data-tip="Back to the saved camera" onclick={onreset}>Reset</button>{/if}
 		<button class:on={v.list} data-tip="List of bodies, faces and edges, to show, hide and select" onclick={() => (v.list = !v.list)}>List</button>
 	</div>

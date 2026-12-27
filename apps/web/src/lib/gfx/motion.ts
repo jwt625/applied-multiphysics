@@ -6,6 +6,13 @@ import type { FieldData } from '@amp/spec/types';
 import { complexPart } from './complex.ts';
 import { pickStep } from './step-pick.ts';
 
+/** Amplitudes of a real mode at the phase phi: its shape swings to both sides with cos phi; a component goes with it, a
+ *  magnitude (a length, von Mises) has no sign and goes with |cos phi|. */
+export function realModeAt(phase: number, magnitude: boolean): { shape: number; value: number } {
+	const shape = Math.cos(phase);
+	return { shape, value: magnitude ? Math.abs(shape) : shape };
+}
+
 /** Phase in (-pi/2, pi/2] at which the sum over the nodes of |Re(u e^(j phi))|^2 is largest: minus half the argument of the sum of u . u. */
 export function largestPhase(re: ArrayLike<number>, im: ArrayLike<number>): number {
 	let a = 0, b = 0;

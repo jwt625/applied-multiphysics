@@ -17,8 +17,10 @@ export interface FieldUniforms {
 	vmax: { value: number };
 	log: { value: number };
 	dscale: { value: number };
-	/** animation amplitude: cos(phase), or |cos(phase)| for a magnitude */
+	/** animation amplitude of the displacement: cos(phase), with its sign */
 	amp: { value: number };
+	/** animation amplitude of the value: cos(phase), or |cos(phase)| for a magnitude */
+	vamp: { value: number };
 	animValue: { value: number };
 	clipOn: { value: number };
 	clipN: { value: THREE.Vector3 };
@@ -28,7 +30,7 @@ export interface FieldUniforms {
 
 export function makeUniforms(): FieldUniforms {
 	return {
-		vmin: uniform(0), vmax: uniform(1), log: uniform(0), dscale: uniform(0), amp: uniform(1), animValue: uniform(0),
+		vmin: uniform(0), vmax: uniform(1), log: uniform(0), dscale: uniform(0), amp: uniform(1), vamp: uniform(1), animValue: uniform(0),
 		clipOn: uniform(0), clipN: uniform(new THREE.Vector3(1, 0, 0)), clipD: uniform(0), opacity: uniform(1)
 	} as unknown as FieldUniforms;
 }
@@ -69,7 +71,7 @@ export function fieldMaterial(lut: THREE.Texture, u: FieldUniforms, opts: { shad
 	const U = u as unknown as Record<keyof FieldUniforms, N>;
 	// pushed back slightly so edge lines lying on the surface do not z-fight with it
 	const m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-	const amp = mix(float(1), U.amp, U.animValue);
+	const amp = mix(float(1), U.vamp, U.animValue);
 	let raw: N = attribute('value', 'float') as unknown as N;
 	if (opts.p2) {
 		const fb = attribute('fb', 'vec3'), pa = attribute('pa', 'vec3'), pb = attribute('pb', 'vec3');

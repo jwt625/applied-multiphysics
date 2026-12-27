@@ -68,6 +68,7 @@
 	import { fmtEng } from './ticks';
 	import { ViewState as Entities3 } from './view-state.svelte';
 	import ViewBar from './ViewBar.svelte';
+	import MoreMenu from './MoreMenu.svelte';
 	import EntityList from './EntityList.svelte';
 	import PaneSplitter from '../ui/PaneSplitter.svelte';
 	import { Panes } from '../ui/panes.svelte';
@@ -1891,10 +1892,18 @@
 				onkind={(id) => { animPick = id; startAnim(); }} onplay={togglePlay} onphase={(p) => { playing = false; phase = p; }} onframe={(i) => void goFrame(i)} onspeed={(v) => (animSpeed = v)} onfixed={(v) => { animFixed = v; if (seqOn) void runSequence(); }} onsave={() => void saveGif()} onclose={endAnim} />
 		{/if}
 		{#if tools && !rev}
-				<ViewBar v={vs} open={barOpen} onopen={setBar} {mode} {is3d} {parallel} onparallel={(on) => (parallelUser = on)} saved={!!vs.view?.camera} onsave={() => void saveCamera()} onreset={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }} />
+				<ViewBar v={vs} open={barOpen} onopen={setBar} {mode} {is3d} saved={!!vs.view?.camera} onsave={() => void saveCamera()} onreset={() => { const c = vs.view?.camera; parallelUser = null; if (is3d) { if (c) goCamera(c); } else fit++; }} />
 			{/if}
 		{#if is3d && (!compact || rev)}
 			<Tools3D {rev} results={mode === 'results'} nodal={!!nodal3} {isoNo} hasDisp={!!dispField} dispPhase={motion?.phase ?? null} {deform} {autoScale} bind:cutaway bind:clipOn bind:clipAxis bind:clipFrac bind:sliceOn bind:sliceAxis bind:sliceFrac bind:isoOn bind:isoN bind:deformOn bind:deformUser />
+			<MoreMenu items={[
+				{ label: 'Section', tip: 'Cut away the half space beyond a plane', on: clipOn, run: () => (clipOn = !clipOn) },
+				{ label: 'Parallel', tip: 'Parallel projection: no perspective', on: parallel, run: () => (parallelUser = !parallel) },
+				...(tools && !rev ? [
+					{ label: 'Grid', tip: 'Grid with lengths behind the model', on: !!vs.view?.grid, run: () => void vs.set({ grid: vs.view?.grid ? undefined : true } as never, vs.view?.grid ? 'grid off' : 'grid on') },
+					{ label: 'Save camera', tip: `Save the camera with this picture: it opens like this.${vs.picture ? '' : ' This plot is not saved in the model: the view lasts until the page closes'}`, run: () => void saveCamera() }
+				] : [])
+			]} />
 		{/if}
 	</div>
 

@@ -3,6 +3,16 @@
 One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.2.5 - 2026-12-27
+
+- Viewer: select bodies, faces, edges and points, one by one or with a box; hide them, show only them, or keep the rest as an outline; a list of all entities.
+- Meshes can be cut open by whole elements, along an axis or by a condition.
+- Views are saved with a picture of the model and travel with a shared link. Five library models open with such a view.
+- 3D plots draw slices, isosurfaces and arrows, also on copies of a periodic cell, and the outline of the undeformed shape.
+- Radiation patterns in 3D from a table over two angles.
+- Grid, parallel projection, section and saved camera of 3D views are in one menu.
+- Fixed: animated vibration modes in 3D, coloured by magnitude, bent to one side only; they now swing to both sides.
+
 ## 0.2.4 - 2026-12-27
 
 - Periodic results can be drawn as several cells side by side, in 2D and 3D, each with the phase of the wave that was solved.
