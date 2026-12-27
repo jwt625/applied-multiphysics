@@ -129,6 +129,12 @@ function arrangeOnce(curves: Curve[], tol: number, endsOnly: boolean): Arrangeme
     splits[i]!.push({ t, v });
   };
 
+  // two lines with a common end meet there and nowhere else, but rounding can put their computed crossing a little beside
+  // it (two copies of one side, or sides at a very small angle): within 1000 tol of the common end it is that end, and a
+  // vertex of its own would leave a sliver
+  const atCommonEnd = (i: number, j: number, x: number, y: number): boolean => curves[i]!.kind === 'line' && curves[j]!.kind === 'line'
+    && [vStart[i]!, vEnd[i]!].some((v) => (v === vStart[j] || v === vEnd[j]) && hyp2(VX[v]! - x, VY[v]! - y) <= 1e3 * tol);
+
   for (let i = 0; i < n; i++) {
     const Pi = fineP[i]!, mi = fineT[i]!.length - 1, bi = bbox[i]!;
     for (let j = i + 1; j < n; j++) {
@@ -173,6 +179,7 @@ function arrangeOnce(curves: Curve[], tol: number, endsOnly: boolean): Arrangeme
             else { px = 0.5 * (pa[0] + pb[0]); py = 0.5 * (pa[1] + pb[1]); }
           }
           if (nearEnd(i, ti) || nearEnd(j, tj)) continue; // endpoint contacts: vertex merge / T-junction
+          if (atCommonEnd(i, j, px, py)) continue;
           const v = vertexAt(px, py);
           splits[i]!.push({ t: ti, v });
           splits[j]!.push({ t: tj, v });

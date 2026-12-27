@@ -237,3 +237,17 @@ test('S3: a feature below the geometric tolerance is an error, not a silent drop
   assert.throws(() => buildGeometry2D({ features: f(1e-9) }), /h: extent .* below 10 x the geometric tolerance/);
   assert.throws(() => buildGeometry2D({ features: f(2e-9) }), /below 10 x the geometric tolerance|below the geometric tolerance/);
 });
+
+test('two copies of one side of a bend do not cross again just beside its corner', () => {
+  // a bend of 120 straight pieces and the guide in front of it, cut out of the box around the bend: rounding of the two
+  // copies of the first side put a vertex 0.85 pm beside its corner, 58 times the merge distance, and left a sliver
+  const N = 120, u = 1e-6, x = (k: number) => 5.125 + (3 * k) / N, y = (k: number) => 0.27 + 0.47 * (1 - Math.cos((Math.PI * k) / N));
+  const pts = [...Array.from({ length: N + 1 }, (_, k) => [x(k), -y(k)]), ...Array.from({ length: N + 1 }, (_, k) => [x(N - k), -(y(N - k) + 0.4)])].reverse().map(([a, b]) => [a! * u, b! * u] as [number, number]);
+  const box = (id: string, x0: number, x1: number, y0: number, y1: number): Feature => {
+    const side = (a: number, b: number): [number, number] => { const c = ((a + b) / 2) * u, h = ((b - a) * u) / 2; return [c - h, c + h]; };
+    return { id, type: 'rect', x: side(x0, x1), y: side(y0, y1) };
+  };
+  const g = buildGeometry2D({ features: [box('room', 5.125, 8.125, -2, 0), box('guide', 3.625, 5.125, -0.67, -0.27), { id: 'bend', type: 'polygon', points: pts }, { id: 'air', type: 'difference', target: 'room', tools: ['guide', 'bend'], keepTools: true }] });
+  const L = g.edges.map((e) => Math.hypot(g.vertices[2 * e.v0]! - g.vertices[2 * e.v1]!, g.vertices[2 * e.v0 + 1]! - g.vertices[2 * e.v1 + 1]!));
+  assert.ok(Math.min(...L) > 0.0249 * u, `shortest edge ${Math.min(...L)} m`);
+});
