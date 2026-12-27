@@ -62,8 +62,9 @@ test('one-way couplings: a steady physics is carried by a time or mode study onl
   assert.deepEqual(chain(['currents', 'heat', 'em-modes'], [['joule-heating', 0, 1], ['thermo-optic', 1, 2]], 'mode'), ['steady', 'steady', 'solves']);
   assert.deepEqual(chain(['electrostatics', 'em-modes'], [['electro-optic', 0, 1]], 'mode'), ['steady', 'solves']);
   assert.deepEqual(chain(['electrostatics', 'em-modes'], [], 'mode'), ['no', 'solves']);
-  // modes at one time of a transient need a mode study for wavelength and number of modes
-  const s = sketch(['heat', 'em-modes'], 'time', [{ id: 'c', type: 'thermo-optic', from: 'p0', to: 'p1' }]);
+  // modes at a steady temperature need a mode study for wavelength and number of modes; a time study gives two sets of steps
+  assert.match(studyUse(sketch(['heat', 'em-modes'], 'time', [{ id: 'c', type: 'thermo-optic', from: 'p0', to: 'p1' }]), { id: 'st', type: 'time', physics: ['p0', 'p1'] } as Any, 'p1').reason!, /cannot be solved in a time study/);
+  const s = sketch(['heat', 'em-modes'], 'stationary', [{ id: 'c', type: 'thermo-optic', from: 'p0', to: 'p1' }]);
   assert.match(studyUse(s, s.studies[0], 'p1').reason!, /the model has a mode study/); s.studies.push({ id: 'm', type: 'mode', physics: ['p1'] }); assert.equal(studyUse(s, s.studies[0], 'p1').as, 'modes');
 });
 
@@ -78,6 +79,12 @@ test('solved for real: the same bar at rest and refused when driven; a sweep giv
   assert.ok(Math.abs(at.scalars.u_max.value / 2e-5 - 1) < 1e-9, `${at.scalars.u_max.value}`);   // F L / E
   assert.equal(sw.scalars.u_max.value, at.scalars.u_max.value); assert.ok(sw.notes.some((n: string) => /'sw' is a parametric study: this run solves/.test(n)));
   for (const id of ['hz', 'tr']) { assert.equal(studyReadiness(spec, id).ready, false); await assert.rejects(run(id), /elasticity is solved in stationary and eigen studies/); }
+});
+
+test('modes inside a stationary study are allowed as before', () => {
+  const spec = parseYaml(readFileSync(new URL('../../../sims/aln-block-heater.yaml', import.meta.url), 'utf8')).data as Any;
+  spec.studies.push({ id: 'rest', type: 'stationary', physics: ['ht', 'ewg'] });
+  assert.deepEqual(['ht', 'ewg'].map((p) => studyUse(spec, spec.studies.at(-1), p).as), ['solves', 'modes']);
 });
 
 test('all models: every study is one that its physics solve', () => {

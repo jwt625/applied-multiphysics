@@ -9,6 +9,7 @@
 
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
+import { classifyString, expressionRefs } from '@amp/spec';
 import type { Solution, Spec, StudyNode } from '@amp/spec/types';
 import { FRESH } from '@amp/spec/fresh';
 import { NPC, nCells, nNodes } from '../common/mesh.ts';
@@ -27,17 +28,28 @@ const MAX_CELL_PER_DEPTH = 1;
 /** Conditions that a frequency study solves; the first four can carry an amplitude. */
 export const DRIVEN = ['temperature', 'heat-flux', 'heat-source', 'convection'], LINEAR = [...DRIVEN, 'insulation', 'heat-exchange'];
 
+/** True when a setting (quantity, expression, list) is an expression in `name` that no parameter defines. */
+function reads(spec: Spec, v: unknown, name: string): boolean {
+  if (Array.isArray(v)) return v.some((x) => reads(spec, x, name));
+  const src = typeof v === 'string' ? v : v && typeof v === 'object' && 'expr' in v ? String(v.expr) : null;
+  if (src === null || Object.hasOwn(spec.params ?? {}, name) || (typeof v === 'string' && classifyString(v).kind !== 'expr')) return false;
+  try { return expressionRefs(src).includes(name); } catch { return false; }   // a broken expression is reported by the validator
+}
+const K_OF_T = 'a conductivity that depends on temperature is not supported in a frequency study, which is linear', IN_TIME = 'is an expression in the time t. In a frequency study the value is the mean, and the change is given by amplitude and phase; any other course in time needs a time study';
+
 /** Reasons of the heat physics that depend on the type of the chosen study. */
 export function harmonicReasons(spec: Spec, id: string, study: StudyNode): string[] {
   const bcs = bcsOf(spec, id), out: string[] = [], sine = bcs.filter((b) => b.settings?.amplitude !== undefined);
   if (study.type === 'time') for (const b of sine) out.push(`condition '${b.id}' has an amplitude, which only a frequency study reads. For the time study '${study.id}' write the sine into the value itself, such as 300[K] + 10[K]*cos(2*pi*f*t)`);
   if (study.type === 'time' || study.type === 'frequency') out.push(...specReadiness(spec, id, { props: ['rho', 'cp'] }).filter((r) => r.startsWith('materials.')));
   if (study.type !== 'frequency') return out;
-  const s = (study.settings ?? {}) as { values?: unknown[] }, set = (physicsNode(spec, id) as { settings?: { conductivityOfT?: boolean } }).settings;
+  const s = (study.settings ?? {}) as { values?: unknown[] }, set = (physicsNode(spec, id) as { settings?: { conductivityOfT?: boolean; conductivity?: Array<{ k?: unknown; along?: unknown }> } }).settings;
   if (!s.values?.length) out.push(`study '${study.id}': heat needs frequencies (settings.values)`);
   if (!sine.length) out.push(`study '${study.id}': no condition of '${id}' has an amplitude, so nothing changes with time. Add amplitude to a ${DRIVEN.slice(0, 3).join(', ')} or ${DRIVEN[3]} condition`);
   for (const b of bcs) if (!LINEAR.includes(b.type)) out.push(`condition '${b.id}' (${b.type}) is not supported in a frequency study: ${b.type === 'surface-radiation' ? 'radiation is not linear in the temperature. Use convection with the coefficient of the small change, 4 emissivity sigma T^3, or a time study' : 'heat carried by a flow is solved in stationary and time studies'}`);
-  if (set?.conductivityOfT) out.push(`'${id}': a conductivity that depends on temperature is not supported in a frequency study, which is linear. Remove conductivityOfT (the library value at the stated temperature is then used), or use a time study`);
+  if (set?.conductivityOfT) out.push(`'${id}': ${K_OF_T}. Remove conductivityOfT (the library value at the stated temperature is then used), or use a time study`);
+  if (set?.conductivity?.some((e) => reads(spec, e.k, 'T') || reads(spec, e.along, 'T'))) out.push(`'${id}': ${K_OF_T}. State a constant conductivity, or use a time study`);
+  for (const b of bcs) for (const [key, v] of Object.entries(b.settings ?? {})) if (reads(spec, v, 't')) out.push(`condition '${b.id}': ${key} ${IN_TIME}`);
   return out;
 }
 
@@ -63,7 +75,7 @@ function partOf(p: HeatProblem, im: boolean): HeatProblem {
 function refuse(p: HeatProblem): void {
   if (!p.rhoCp) throw new Error('heat: a frequency study needs density and heat capacity (rho, cp)');
   if (p.flow?.length) throw new Error('heat: heat carried by a flow is not supported in a frequency study');
-  if (p.conductivity?.laws.some((l) => l.k.some((q) => !q.constant))) throw new Error('heat: a conductivity that depends on temperature is not supported in a frequency study, which is linear. State a constant conductivity, or use a time study');
+  if (p.conductivity?.laws.some((l) => l.k.some((q) => !q.constant))) throw new Error(`heat: ${K_OF_T}. State a constant conductivity, or use a time study`);
   const values: Array<[string, FieldValue]> = [...(p.sources ?? []).flatMap((s): Array<[string, FieldValue]> => [['a heat source', s.Q], ...(s.sine ? [['the amplitude of a heat source', s.sine.amplitude] as [string, FieldValue]] : [])]), ...(p.exchange ?? []).map((e): [string, FieldValue] => ['the outer temperature of an exchange per volume', e.T_ext])];
   for (const b of p.bcs) {
     if (b.type === 'temperature' || b.type === 'inlet') values.push([`the temperature on ${b.select.join(', ')}`, b.T]);
@@ -71,7 +83,7 @@ function refuse(p: HeatProblem): void {
     if (b.type === 'convection') values.push([`the outer temperature on ${b.select.join(', ')}`, b.T_ext]);
     if ('sine' in b && b.sine) values.push([`the amplitude on ${b.select.join(', ')}`, b.sine.amplitude]);
   }
-  for (const [what, v] of values) if (dependsOnTime(v)) throw new Error(`heat: ${what} is an expression in the time t. In a frequency study the value is the mean, and the change is given by amplitude and phase; any other course in time needs a time study`);
+  for (const [what, v] of values) if (dependsOnTime(v)) throw new Error(`heat: ${what} ${IN_TIME}`);
 }
 
 export async function solveHarmonic(p: HeatProblem, freqs: readonly number[], progress?: (f: number) => void): Promise<Solution & { notes?: string[] }> {

@@ -57,7 +57,7 @@ const twoWay = (spec: Spec, study: StudyNode, physicsId: string): CouplingNode |
 };
 
 export interface StudyUse {
-  /** solves: the study itself; steady: one steady state inside it; modes: modes of another study at one state of this one */
+  /** solves: the study itself; steady: one steady state inside it; modes: modes at the steady state of this study */
   as?: 'solves' | 'steady' | 'modes';
   /** why the physics cannot take part */
   reason?: string;
@@ -76,15 +76,15 @@ export function studyUse(spec: Spec, asked: StudyNode, physicsId: string): Study
   }
   if (own.solves.includes(study.type)) return { as: 'solves' };
   const steady = own.solves.includes('stationary') && CARRIES_STEADY.includes(study.type);
-  const others = CARRIES_STEADY.includes(study.type) ? connected(spec, study, physicsId).slice(1) : [];
+  const others = CARRIES_STEADY.includes(study.type) || study.type === 'stationary' ? connected(spec, study, physicsId).slice(1) : [];
   const led = others.some((id) => PHYSICS_STUDIES[typeOf(spec, id) ?? '']?.solves.includes(study.type));
   if (steady && led) return { as: 'steady' };
-  // modes at one stored temperature of a transient: wavelength and number of modes come from the mode study of the model
-  const modes = type === 'em-modes' && study.type === 'time';
+  // modes at the steady temperature or voltage: wavelength and number of modes come from the mode study of the model
+  const modes = type === 'em-modes' && study.type === 'stationary';
   if (modes && led && studiesOf(spec).some((s) => s.type === 'mode' && s.physics?.includes(physicsId))) return { as: 'modes' };
   const leaders = Object.values(PHYSICS_STUDIES).filter((p) => p.solves.includes(study.type)).map((p) => p.name);
   const also = steady ? `, and as a steady state inside ${article(study.type)} ${study.type} study when a coupling connects it to ${list(leaders, 'or')}`
-    : modes ? ', and at one time of a time study when a thermo-optic coupling connects it to heat and the model has a mode study for it' : '';
+    : modes ? ', and at the state of a stationary study when a coupling connects it to a physics solved there and the model has a mode study for it' : '';
   return { reason: `'${physicsId}' cannot be solved in ${where}: ${own.name} ${/s$/.test(own.name) && own.name !== 'electrostatics' && own.name !== 'acoustics' ? 'are' : 'is'} solved in ${list(own.solves, 'and')} studies${also}` };
 }
 

@@ -97,15 +97,15 @@ const model = (o: Any = {}): Any => ({ schema: 'amp-spec/0', id: 's', title: 's'
 const solve = async (spec: Any, studyId = 'hz'): Promise<Any> => runStudy(await prepareRun({ spec, library: null, studyId } as Any));
 
 test('what a frequency study cannot answer stops with a sentence; the other studies say what they do with an amplitude', async () => {
-  const cases: Array<[Any, RegExp, boolean]> = [
-    [{ more: [{ id: 'r', type: 'surface-radiation', select: ['bnd:p.right'], settings: { emissivity: 0.5, T_amb: '300 K' } }] }, /'r' \(surface-radiation\) is not supported in a frequency study: radiation is not linear/, true],
-    [{ more: [{ id: 'u', type: 'flow', select: ['dom:p'], settings: { u: ['1 mm/s', '0 m/s'] } }] }, /'u' \(flow\) is not supported/, true],
-    [{ settings: { conductivityOfT: true } }, /a conductivity that depends on temperature is not supported/, true],
-    [{ settings: { conductivity: [{ select: ['dom:p'], k: '2[W/(m*K)]*(300[K]/T)' }] } }, /a conductivity that depends on temperature is not supported/, false],
-    [{ bcs: [{ id: 'T', type: 'temperature', select: ['bnd:p.left'], settings: { T: '300 K' } }] }, /no condition of 'h' has an amplitude/, true],
-    [{ more: [{ id: 'q', type: 'heat-flux', select: ['bnd:p.right'], settings: { q: '10[W/m^2]*sin(t/1[s])' } }] }, /the flux on bnd:p\.right is an expression in the time t/, false],
+  const cases: Array<[Any, RegExp]> = [
+    [{ more: [{ id: 'r', type: 'surface-radiation', select: ['bnd:p.right'], settings: { emissivity: 0.5, T_amb: '300 K' } }] }, /'r' \(surface-radiation\) is not supported in a frequency study: radiation is not linear/],
+    [{ more: [{ id: 'u', type: 'flow', select: ['dom:p'], settings: { u: ['1 mm/s', '0 m/s'] } }] }, /'u' \(flow\) is not supported/],
+    [{ settings: { conductivityOfT: true } }, /a conductivity that depends on temperature is not supported/],
+    [{ settings: { conductivity: [{ select: ['dom:p'], k: '2[W/(m*K)]*(300[K]/T)' }] } }, /a conductivity that depends on temperature is not supported/],
+    [{ bcs: [{ id: 'T', type: 'temperature', select: ['bnd:p.left'], settings: { T: '300 K' } }] }, /no condition of 'h' has an amplitude/],
+    [{ more: [{ id: 'q', type: 'heat-flux', select: ['bnd:p.right'], settings: { q: '10[W/m^2]*sin(t/1[s])' } }] }, /'q': q is an expression in the time t/],
   ];
-  for (const [o, why, early] of cases) { const spec = model(o); if (early) assert.match(studyReadiness(spec, 'hz').reasons.join('; '), why); await assert.rejects(solve(spec), why); }
+  for (const [o, why] of cases) { const spec = model(o); assert.match(studyReadiness(spec, 'hz').reasons.join('; '), why); await assert.rejects(solve(spec), why); }
   assert.match(studyReadiness(model(), 'tr').reasons.join('; '), /'T' has an amplitude, which only a frequency study reads/); await assert.rejects(solve(model(), 'tr'), /only a frequency study reads/);
   const noRho: Any = model(); delete Object.values(noRho.materials as Record<string, Any>)[0].override.rho;
   for (const id of ['hz', 'tr']) assert.match(studyReadiness(noRho, id).reasons.join('; '), /materials.m has no rho/); assert.ok(studyReadiness(noRho, 'rest').ready);
