@@ -1,0 +1,19 @@
+# Changelog
+
+One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
+Second number: new physics, models or features. Third number: corrections only. The first number becomes 1 when the model format is declared stable.
+
+## 0.2.0 - 2026-12-27
+
+- Models driven at a frequency: temperature under a periodic heat source, and piezoelectric solids with voltage, charge, current and admittance per electrode, resistors, capacitors and inductors attached.
+- Periodic faces and band diagrams for elastic solids, in 2D and 3D.
+- Plane-wave ports on periodic 2D cells: reflection and transmission by diffraction order, at any angle.
+- Colour map of a result over two swept parameters.
+- Seven models: periodic heating of an egg, two anti-reflection layers, a surface wave cell, a slow strip that guides sound, a beam with blocks, a lithium niobate block with two strips.
+- Egg white and egg yolk in the materials library.
+- A study type that a physics does not solve is refused; before, some returned the static result.
+- Releases have version numbers, this changelog and tags.
+
+## 0.1.0 - 2026-11-06
+
+- First version; changes up to 2026-12-27 were released without a new number.
