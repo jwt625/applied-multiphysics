@@ -955,16 +955,18 @@ async function checkMenus(b: Browser, w: number) {
 			need(sum === (await p.locator('.card').count()), at(`the tree counts ${sum} examples`));
 
 			// one row of cards per section; Expand shows all, is kept over a reload, Collapse leads back to the title
+			// the count in the button appears once the page's script runs
+			const started = () => p.waitForFunction(() => [...document.querySelectorAll('.more')].some((e) => /\d more\)$/.test(e.textContent ?? '')), null, { timeout: 15000 * TS });
 			await p.evaluate(() => localStorage.removeItem('amp-examples-all'));
 			await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
-			await drawn(p);
+			await started();
 			const sections = () => p.evaluate(() => [...document.querySelectorAll('main > section')].map((s) => { const c = [...s.querySelectorAll<HTMLElement>('.card')], on = c.filter((x) => x.offsetHeight > 0); return { id: s.id, rows: new Set(on.map((x) => x.offsetTop)).size, all: on.length === c.length, more: s.querySelector('.more')?.textContent ?? '', left: c.length - on.length }; }));
 			for (const r of await sections()) need(r.rows === 1 && r.more === (r.all ? '' : `Expand (${r.left} more)`), at(`${r.id} starts with ${r.rows} rows, ${r.left} cards left out, button '${r.more}'`));
 			const more = p.locator('#section-heat .more'), heat = async () => (await sections()).find((r) => r.id === 'section-heat')!;
 			await more.click();
 			need((await heat()).all && (await heat()).rows > 1, at('Expand does not show all cards'));
 			await p.reload({ waitUntil: 'load' });
-			await drawn(p);
+			await started();
 			need((await heat()).all, at('the expanded section is not kept'));
 			await more.scrollIntoViewIfNeeded();
 			await more.click();
