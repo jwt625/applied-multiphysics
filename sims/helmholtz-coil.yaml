@@ -37,6 +37,8 @@ mesh:
     - {select: ["dom:coil1", "dom:coil2"], h: "s/4"}
 studies:
   - {id: std1, type: stationary, physics: [mf]}
+views:
+  mesh: {camera: {at: [0.1, 0.525], zoom: 250}, color: domain}
 results:
   datasets:
     - {id: sol_std1, type: solution, data: std1}

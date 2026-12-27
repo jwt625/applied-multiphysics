@@ -13,6 +13,8 @@ export type AxesMode = 'axes' | 'scale' | 'none';
 
 export interface ViewState {
 	mode?: GfxMode;
+	/** plot group in view */
+	plot?: string;
 	/** field key (`<physics>.<name>` on multiphysics solutions) or complex group key */
 	field?: string;
 	part?: ComplexPart;
@@ -32,6 +34,8 @@ export interface ViewState {
 }
 
 const MODES: GfxMode[] = ['geometry', 'mesh', 'results'];
+/** id of a plot group */
+const PLOT = /^[A-Za-z_][\w-]{0,63}$/;
 const AXES: AxesMode[] = ['axes', 'scale', 'none'];
 /** a finite number written plainly (1e999 = Infinity and NaN are rejected) */
 const num = (s: string): number | null => {
@@ -63,6 +67,7 @@ export function encodeView(v: ViewState): string {
 	const p: string[] = [];
 	const put = (k: string, x: string | number | boolean | undefined) => { if (x !== undefined && x !== '') p.push(`${k}:${typeof x === 'boolean' ? (x ? 1 : 0) : x}`); };
 	put('m', v.mode);
+	if (v.plot && PLOT.test(v.plot)) put('g', v.plot);
 	if (v.field && /^[A-Za-z_][\w.]*$/.test(v.field)) put('f', v.field);
 	put('p', v.part);
 	if (v.comp !== undefined && Number.isInteger(v.comp)) put('c', v.comp);
@@ -90,6 +95,7 @@ export function decodeView(code: string): ViewState {
 		const n = num(x);
 		switch (k) {
 			case 'm': if ((MODES as string[]).includes(x)) v.mode = x as GfxMode; break;
+			case 'g': if (PLOT.test(x)) v.plot = x; break;
 			case 'f': if (/^[A-Za-z_][\w.]*$/.test(x)) v.field = x; break;
 			case 'p': if ((COMPLEX_PARTS as string[]).includes(x)) v.part = x as ComplexPart; break;
 			case 'c': if (n !== null && Number.isInteger(n) && n >= -1 && n <= COMP_MAX) v.comp = n; break;

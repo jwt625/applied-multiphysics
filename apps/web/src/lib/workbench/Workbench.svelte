@@ -15,7 +15,8 @@
 	// step is bound here so the Modes table selects a mode; after a solve of another study the plot group of that study
 	// is shown (state/study-results.ts).
 	import { onMount, tick, untrack } from 'svelte';
-	import { specJsonSchema, validateSpec } from '@amp/spec';
+	import { parseEntityId, specJsonSchema, validateSpec } from '@amp/spec';
+	import { parseMeet } from '@amp/spec/view-elements';
 	import { SIM_IDS, loadSimText } from '../sims';
 	import { loadPhysics } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
@@ -328,6 +329,11 @@
 			if (g) openPlot(opener, String(g.node.id), String(g.node.type));
 		}
 	}
+	/** an entity selected in the picture: its geometry feature is the selected node of the tree, the picture stays */
+	function fromView(id: string) {
+		const f = parseEntityId(parseMeet(id)?.faces[0] ?? id)?.features[0], fs = (s?.model.data as { geometry?: { features?: Array<{ id?: unknown }> } } | null)?.geometry?.features ?? [], i = fs.findIndex((x) => x?.id === f);
+		if (i >= 0 && findNode(tree, `/geometry/features/${i}`)) { selected = `/geometry/features/${i}`; treeHi = []; }
+	}
 	/** show a plot group: 2D drawn by Graphics (Results mode), 1D in the 1D view and 3D groups in the graphics pane */
 	function show(id: string, type: string) {
 		if (type === 'plot1d') { plot1d = id; if (!split) pane = '1d'; }
@@ -523,7 +529,7 @@
 								<div class="gv">
 								<Graphics {s} bind:mode bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
-									{editLine} tools oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} ondragms={(ms) => (dragMs = ms)} />
+									{editLine} tools onentity={fromView} oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} ondragms={(ms) => (dragMs = ms)} />
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
 								</div>
 								{#if hv}<Headlines s={hv} />{/if}

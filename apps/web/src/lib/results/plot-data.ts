@@ -14,6 +14,7 @@ import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/s
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
 import { fmtEng } from '../gfx/ticks.ts';
+import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
 import { plotSteps } from './adapter.ts';
 import type { ResultsClient, ResultsRun } from './api';
 import type { Series } from './LinePlot.svelte';
@@ -57,6 +58,8 @@ export interface Plot1DData {
 	notes: string[];
 	/** a table graph drawn as a map over two swept parameters (alone in its group) */
 	map?: { map: SweepMap; name: string; tip: string };
+	/** a table graph over two swept angles, drawn as a 3D pattern (alone in its group) */
+	pattern?: { table: AngleTable; name: string; unit: string; tip: string };
 	/** datasets drawn (for the 2D overlay of the split view) */
 	datasets: string[];
 	ms: number;
@@ -172,12 +175,13 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));
 				if (!qs.length) { fail('no sweep point evaluated yet'); continue; }
-				if (it.as === 'map') {
+				if (it.as === 'map' || it.as === 'pattern') {
 					const q = qs[0]!;
-					if (qs.length > 1) { fail(`a map shows one column: name it in columns (${qs.map((x) => x.name).join(', ')})`); continue; }
-					if (out.map) { fail('one map per plot group'); continue; }
+					if (qs.length > 1) { fail(`a ${it.as} shows one column: name it in columns (${qs.map((x) => x.name).join(', ')})`); continue; }
+					if (out.map || out.pattern) { fail('one map or pattern per plot group'); continue; }
 					const m = sweepMap({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
 					if (typeof m === 'string') { fail(m); continue; }
+					if (it.as === 'pattern') { const t = angleTable({ ...m, unit: q.unit }); if (typeof t === 'string') fail(t); else out.pattern = { table: t, name: q.name, unit: q.unit, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` }; continue; }
 					out.map = { map: { ...m, unit: q.unit }, name: q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
 					continue;
 				}
@@ -191,7 +195,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])
 					: await rc.table(spec, str(it.table), [run]);
 				if (whole.errors.length) { fail(whole.errors.join('; ')); continue; }
-				if (it.as === 'map') { fail('a map needs the solved sweep: compute the parametric study of its table'); continue; }
+				if (it.as === 'map' || it.as === 'pattern') { fail(`a ${it.as} needs the solved sweep: compute the parametric study of its table`); continue; }
 				// the steps the plot names; a table keeps its own selection when the plot names none
 				const only = it.steps ?? g.steps, keep = only === undefined ? null : new Set(plotSteps(only, run.solution)!.map((k) => (k === 'last' ? (run.solution.steps?.values.length ?? 1) - 1 : k)));
 				const t = keep ? { ...whole, rows: whole.rows.filter((r) => keep.has(r.step)) } : whole;

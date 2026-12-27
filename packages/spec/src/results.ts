@@ -18,6 +18,7 @@ import { units, FIELD_SYMBOLS, type Dim, type ScopeValue } from './units.ts';
 import { resolveQuantity, quantityRefs, type QuantityInput } from './quantity.ts';
 import { canonicalJson, sha256Hex } from './canonical.ts';
 import type { PathKey } from './registry.ts';
+import { viewSchema, type View } from './view.ts';
 
 // ---- vocabulary -------------------------------------------------------------------------------------------------
 export const RESULT_SECTIONS = ['datasets', 'evaluations', 'tables', 'plots'] as const;
@@ -162,7 +163,7 @@ export function buildResultsSchema(l: ResultLeaves) {
       linegraph: node('Plot1d_linegraph', 'linegraph', { ...pBase, x: z.union([z.literal('arc'), expr()]).meta({ description: "abscissa: 'arc' (arc length along the line, m) or an expression" }), expr: expr(), unit: unitOpt, xunit: unitOpt }, 'Expression along a line dataset'),
       pointgraph: node('Plot1d_pointgraph', 'pointgraph', { ...pBase, expr: expr(), unit: unitOpt }, 'Expression at cut points versus steps'),
       global: node('Plot1d_global', 'global', { ...pBase, expr: expr(), unit: unitOpt }, 'Global value versus steps'),
-      tablegraph: node('Plot1d_tablegraph', 'tablegraph', { table: ref('table'), columns: z.array(ref('item')).min(1).optional().meta({ description: 'evaluation items of the table to draw (absent = all)' }), as: z.enum(['lines', 'map']).optional().meta({ description: 'lines (default), or map: one column over the two parameters of a parametric study as coloured cells' }) }, 'Columns of a table versus its rows'),
+      tablegraph: node('Plot1d_tablegraph', 'tablegraph', { table: ref('table'), columns: z.array(ref('item')).min(1).optional().meta({ description: 'evaluation items of the table to draw (absent = all)' }), as: z.enum(['lines', 'map', 'pattern']).optional().meta({ description: 'lines (default); map: one column over the two parameters of a parametric study as coloured cells; pattern: one column over two swept angles (theta from z, phi from x) as a surface in 3D' }) }, 'Columns of a table versus its rows'),
     },
     plot2d: {
       surface: node('Plot2d_surface', 'surface', surfaceLike, 'Colour map of an expression'),
@@ -189,6 +190,7 @@ export function buildResultsSchema(l: ResultLeaves) {
     data: dataRequired ? dataRef : dataRef.optional(),
     steps: steps.optional(),
     items: z.array(disc(`${g} item`, Object.values(plotItems[g]), PLOT_ITEM_TYPES[g])),
+    ...(g === 'plot1d' ? {} : { view: viewSchema.optional() }),
   }).meta({ id: `PlotGroup_${g}`, description: `${g.slice(4)} plot group` });
   const plotGroup = disc('plot group', [groupOf('plot1d', false), groupOf('plot2d', true), groupOf('plot3d', true)], PLOT_GROUP_TYPES);
 
@@ -214,7 +216,7 @@ export interface EvalItem extends NodeBase { type: EvalItemType; data?: string; 
 export interface EvalGroup { id: string; label?: string; enabled?: boolean; data?: string; steps?: StepSelection; items: EvalItem[] }
 export interface TableNode { id: string; label?: string; enabled?: boolean; from: string; orient?: 'rows' | 'columns' }
 export interface PlotItem extends NodeBase { data?: string; steps?: StepSelection; expr?: string; unit?: string; x?: string; table?: string; columns?: string[]; select?: string[]; [k: string]: unknown }
-export interface PlotGroup { id: string; type: PlotGroupType; label?: string; enabled?: boolean; data?: string; steps?: StepSelection; items: PlotItem[] }
+export interface PlotGroup { id: string; type: PlotGroupType; label?: string; enabled?: boolean; data?: string; steps?: StepSelection; items: PlotItem[]; /** saved view (view.ts; 2D and 3D groups) */ view?: View }
 export interface ResultsBlock { datasets?: DatasetNode[]; evaluations?: EvalGroup[]; tables?: TableNode[]; plots?: PlotGroup[] }
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -807,8 +809,9 @@ function upstream(r: Required<ResultsBlock>, id: string): Array<Record<string, u
     const n = byId.get(nid);
     if (!n) return; // a study id (solution datasets) or unknown
     seen.add(nid);
-    const { items, label: _l, ...own } = n.node;
-    const { label: _g, ...full } = n.node;
+    // the view of a plot group changes the picture, no value
+    const { items, label: _l, view: _v, ...own } = n.node;
+    const { label: _g, view: _w, ...full } = n.node;
     if (Array.isArray(items) && !shallow) full.items = items.map((it) => (isObj(it) ? (({ label: _x, ...rest }) => rest)(it) : it));
     if (shallow && fromItem) delete own.data;
     if (shallow && ownSteps) delete own.steps;

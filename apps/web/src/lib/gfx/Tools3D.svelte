@@ -18,8 +18,8 @@
 </script>
 
 {#if rev}<button class:on={cutaway} data-tip="Cutaway: a quarter of the revolved body removed (phi 270 to 360 deg); the two meridional section planes show the field inside (the vertex-averaged P1 projection of the (r, z) Nedelec solution times the azimuthal factor)" onclick={() => (cutaway = !cutaway)}>Cutaway</button>{/if}
-<button class:on={clipOn} data-tip="Section: cut away the half space beyond the plane" onclick={() => (clipOn = !clipOn)}>Section</button>
 {#if clipOn}
+	<button class="on" data-tip="Section: the half space beyond the plane is cut away. Click: off" onclick={() => (clipOn = false)}>Section</button>
 	<select bind:value={clipAxis} aria-label="Section axis">{#each ['x', 'y', 'z'] as a, i}<option value={i}>{a}</option>{/each}</select>
 	<span class="sl"><Slider min={0} max={1} step={0.005} value={clipFrac} label="Section position" tip="Section position (fraction of the bounding box)" oninput={(v) => (clipFrac = v)} /></span>
 {/if}

@@ -56,8 +56,19 @@
 		axesBox = null,
 		axisNames = ['x', 'y'],
 		lu = { unit: 'm', f: 1 },
-		boxes = []
+		boxes = [],
+		selLines = null,
+		hovLines = null,
+		dots = [],
+		onpoint
 	}: {
+		/** selected boundaries, and the one under the cursor */
+		selLines?: Float64Array | null;
+		hovLines?: Float64Array | null;
+		/** highlighted, selected and hovered points, m */
+		dots?: Array<{ x: number; y: number; color: string; tip?: string | undefined }>;
+		/** the cursor and clicks at a point in m; px = m per px */
+		onpoint?: (e: { kind: 'move' | 'click' | 'out'; x: number; y: number; px: number; shift: boolean; touch: boolean }) => void;
 		/** frame axes along the model box (ticks in the length unit), a scale bar, or nothing (DevLog-052) */
 		axes?: 'axes' | 'scale' | 'none';
 		/** model box the axes follow (m); clamped to the visible area */
@@ -135,11 +146,8 @@
 		anim = requestAnimationFrame(step);
 	}
 
-	function fit(ease = false) {
-		// a hidden pane has no size: it is fitted when it is shown (resize below)
-		if (!bbox || w <= 1) return;
-		userMoved = false;
-		const [x0, y0, x1, y1] = bbox;
+	function fitted(box: [number, number, number, number]): View2D {
+		const [x0, y0, x1, y1] = box;
 		// room for the axis names above and below the model (the same in every view, so a change of view does not move it);
 		// desktop: colorbar on the right; phones (<= 760 px): horizontal colorbar at the bottom
 		const narrow = typeof window !== 'undefined' && window.innerWidth <= 760;
@@ -148,12 +156,25 @@
 		const scale = Math.min((0.94 * aw) / Math.max(1e-30, x1 - x0), (0.94 * ah) / Math.max(1e-30, y1 - y0));
 		// centre of the free area (left of the colorbar, below the toolbar)
 		const dx = (pr - 8) / 2 / scale, dy = (pt - pb) / 2 / scale;
-		const t = { cx: (x0 + x1) / 2 + dx, cy: (y0 + y1) / 2 + dy, scale };
+		return { cx: (x0 + x1) / 2 + dx, cy: (y0 + y1) / 2 + dy, scale };
+	}
+	function fit(ease = false) {
+		// a hidden pane has no size: it is fitted when it is shown (resize below)
+		if (!bbox || w <= 1) return;
+		userMoved = false;
+		const t = fitted(bbox);
 		if (ease && Number.isFinite(view.scale) && view.scale > 0) animateTo(t);
 		else { cancelAnimationFrame(anim); view = t; }
 	}
 
 	export function fitView() { fit(true); }
+	/** the view as fractions of a box and a size relative to that box fitted (the inverse of `fit`) */
+	export function look(b: [number, number, number, number]): { at: [number, number]; zoom: number } {
+		const v = { ...view }, own = untrack(() => userMoved), ref = fitted(b);
+		userMoved = own;
+		const zoom = v.scale / ref.scale;
+		return { at: [(v.cx - (ref.cx - (b[0] + b[2]) / 2) / zoom - b[0]) / (b[2] - b[0] || 1), (v.cy - (ref.cy - (b[1] + b[3]) / 2) / zoom - b[1]) / (b[3] - b[1] || 1)], zoom };
+	}
 
 	const toWorld = (px: number, py: number) => ({ x: view.cx + (px - w / 2) / view.scale, y: view.cy - (py - h / 2) / view.scale });
 	const toPx = (x: number, y: number) => ({ px: w / 2 + (x - view.cx) * view.scale, py: h / 2 - (y - view.cy) * view.scale });
@@ -186,7 +207,7 @@
 		}
 		return d;
 	});
-	const hiPath = $derived(pathOf(hiLines));
+	const hiPath = $derived(pathOf(hiLines)), selPath = $derived(pathOf(selLines)), hovPath = $derived(pathOf(hovLines));
 
 	function schedule() {
 		if (raf) return;
@@ -341,7 +362,7 @@
 			onhandle?.(drag.h.id, p.x, p.y, 'move');
 		} else if (drag?.kind === 'draw') {
 			drag = { ...drag, p1: p };
-		} else onhover?.(p);
+		} else { onhover?.(p); onpoint?.({ kind: 'move', x: p.x, y: p.y, px: 1 / view.scale, shift: e.shiftKey, touch: e.pointerType === 'touch' }); }
 	}
 	function up(e: PointerEvent) {
 		if (drag?.kind === 'draw') {
@@ -355,9 +376,10 @@
 			const b = host.getBoundingClientRect();
 			const p = toWorld(e.clientX - b.left, e.clientY - b.top);
 			onhandle?.(drag.h.id, p.x, p.y, 'end');
-		} else if (drag?.kind === 'pan' && !drag.moved && onpick) {
-			const b = host.getBoundingClientRect();
-			onpick(toWorld(e.clientX - b.left, e.clientY - b.top));
+		} else if (drag?.kind === 'pan' && !drag.moved && (onpoint || onpick)) {
+			const b = host.getBoundingClientRect(), p = toWorld(e.clientX - b.left, e.clientY - b.top);
+			if (onpoint) onpoint({ kind: 'click', x: p.x, y: p.y, px: 1 / view.scale, shift: e.shiftKey, touch: e.pointerType === 'touch' });
+			else onpick?.(p);
 		}
 		drag = null;
 	}
@@ -374,12 +396,15 @@
 	}
 </script>
 
-<div class="host" class:drawing={!!draw} bind:this={host} role="presentation" onpointerdown={down} onpointermove={move} onpointerup={up} onpointerleave={() => !drag && onhover?.(null)} onwheel={wheel}>
+<div class="host" class:drawing={!!draw} bind:this={host} role="presentation" onpointerdown={down} onpointermove={move} onpointerup={up} onpointerleave={() => { if (!drag) { onhover?.(null); onpoint?.({ kind: 'out', x: 0, y: 0, px: 1, shift: false, touch: false }); } }} onwheel={wheel}>
 	<canvas bind:this={canvas}></canvas>
 	<svg class="ov" width={w} height={h}>
 		{#if flowPath}<path class="fl" d={flowPath} /><path class="fm" d={flowMarks} />{/if}
 		{#if linePath}<path class="ln" d={linePath} />{/if}
 		{#if hiPath}<path class="hl" d={hiPath} />{/if}
+		{#if hovPath}<path class="hv" d={hovPath} />{/if}
+		{#if selPath}<path class="sl" d={selPath} />{/if}
+		{#each dots as d}{@const q = toPx(d.x, d.y)}<rect class="dot" x={q.px - 3.5} y={q.py - 3.5} width="7" height="7" style:fill={d.color} data-tip={d.tip} />{/each}
 		{#each colorPaths as c, k (k)}<path class="cl" d={c.d} style:stroke={c.color} />{/each}
 		{#if arrowPath}<path class="ar" d={arrowPath} />{/if}
 		{#each boxes as bx, k (k)}
@@ -456,6 +481,9 @@
 	.fm { fill: none; stroke: #f2f1ec; stroke-width: 1.3; opacity: 0.85; }
 	.ln { fill: none; stroke: #e8e8e8; stroke-width: 1; opacity: 0.85; }
 	.hl { fill: none; stroke: #e0a526; stroke-width: 3; }
+	.hv { fill: none; stroke: #9ec5f4; stroke-width: 2.5; }
+	.sl { fill: none; stroke: var(--accent); stroke-width: 3; }
+	.dot { stroke: #0d0d0d; stroke-width: 1; pointer-events: all; }
 	.mk { pointer-events: all; shape-rendering: crispEdges; }
 	.mkx { stroke: #f2f1ec; stroke-width: 1; fill: none; }
 	.mkr { fill: none; stroke: #f2f1ec; stroke-width: 1; }

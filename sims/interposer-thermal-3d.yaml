@@ -62,6 +62,8 @@ studies:
   - {id: std1, type: stationary, physics: [ht], settings: {solver: auto}}
 mesh:
   size: {hmax: 0.5 mm}
+views:
+  mesh: {elements: {where: "fy > 0.5"}, color: domain}
 results:
   datasets:
     - {id: sol_std1, type: solution, data: std1}

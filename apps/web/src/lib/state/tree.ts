@@ -32,14 +32,14 @@ const s = (x: unknown) => (typeof x === 'string' ? x : '');
 
 export function buildTree(data: unknown, issues: readonly SpecIssue[]): TreeNode[] {
 	if (!isObj(data)) return [];
-	const count = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).length;
+	const count = (p: string) => issues.filter((i) => i.severity !== 'notice' && (i.pointer === p || i.pointer.startsWith(p + '/'))).length;
 	const node = (kind: TreeNode['kind'], pointer: string, label: string, sub = '', children: TreeNode[] = [], childKeys?: string[]): TreeNode => ({
 		key: pointer || '/', kind, pointer, label, ...(sub ? { sub } : {}), children, issues: count(pointer), ...(childKeys ? { childKeys } : {})
 	});
 	const list = (kind: TreeNode['kind'], ptr: string, items: O[], child: (o: O, i: number) => TreeNode[] = () => [], childKeys?: string[]) =>
 		items.map((o, i) => node(kind, `${ptr}/${i}`, s(o.id) || `#${i}`, s(o.type), child(o, i), childKeys));
 	const out: TreeNode[] = [];
-	out.push(node('model', '', s(data.title) || s(data.id), s(data.id), [], ['params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results', 'provenance', 'assumptions', 'missing']));
+	out.push(node('model', '', s(data.title) || s(data.id), s(data.id), [], ['params', 'geometry', 'materials', 'physics', 'couplings', 'mesh', 'studies', 'results', 'provenance', 'assumptions', 'missing', 'views']));
 	if (isObj(data.params)) out.push(node('params', '/params', 'Parameters', String(Object.keys(data.params).length)));
 	if (isObj(data.geometry)) {
 		const g = data.geometry;
@@ -70,7 +70,7 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[]): TreeNode
 				const ptr = `/results/${sec}/${i}`, gid = s(o.id);
 				const sub = sec === 'tables' ? `table of ${s(o.from)}` : sec === 'evaluations' ? 'group' : s(o.type);
 				const ch = grouped ? arr(o.items).map((it, j) => ({ ...node('result', `${ptr}/items/${j}`, s(it.id) || `#${j}`, s(it.type)), section: sec, rid: s(it.id), group: gid, off: offOf(o) || offOf(it) })) : [];
-				return { ...node('result', ptr, gid || `#${i}`, sub, ch, grouped ? ['items'] : undefined), section: sec, rid: gid, addable: grouped, off: offOf(o) };
+				return { ...node('result', ptr, gid || `#${i}`, sub, ch, grouped ? ['items', 'view'] : undefined), section: sec, rid: gid, addable: grouped, off: offOf(o) };
 			});
 			folders.push({ ...node('rfolder', `/results/${sec}`, label, items.length ? String(items.length) : '', kids), section: sec, addable: true });
 		}

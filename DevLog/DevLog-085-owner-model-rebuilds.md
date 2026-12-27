@@ -29,7 +29,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 | 12 | Settings panel: fold empty and default values | none | live (tree, approved by the owner) |
 | 13 | Repeat cells in the results, animation, saving a loop as GIF | array dataset with the phase of the wavevector | approved by the owner, in 0.2.4 |
 | 14 | Make the owner's exported pictures again | views of 13, stress of driven solids (8) | after 8 and 13; pictures compared locally only |
-| 15 | Select, hide and cut open entities; mesh views; saved views (DevLog-086) | none | running, shown to the owner before merge |
+| 15 | Select, hide and cut open entities; mesh views; saved views (DevLog-086) | none | approved by the owner, in 0.2.5 |
 | 16 | Copies, revolved bodies and mirrors as datasets that cut lines, cut planes, evaluations and plots can use, with shortcuts for common setups (DevLog-087) | none | planned 2026-12-27 |
 
 Simulations the owner has shown in public come first (owner, 2026-12-27):

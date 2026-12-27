@@ -96,6 +96,7 @@ results:
       label: Wave 1, movement
       data: sol_one
       steps: 0
+      view: {undeformed: true}
       items:
         - {id: s1, type: surface, expr: solid.normU, unit: mm}
         - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
@@ -104,6 +105,7 @@ results:
       label: Wave 5, movement
       data: sol_one
       steps: 4
+      view: {undeformed: true}
       items:
         - {id: s5, type: surface, expr: solid.normU, unit: mm}
         - {id: d5, type: deformation, expr: solid.u_re, scale: auto}

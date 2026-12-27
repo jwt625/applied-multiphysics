@@ -12,6 +12,7 @@ import { classifyString, quantityRefs, resolveQuantity, resolveField, dimMatches
 import { units, expressionRefs, FIELD_SYMBOLS, type ScopeValue, type Dim } from './units.ts';
 import type { Registry, Registration, RegKind, SpaceDim } from './registry.ts';
 import { buildResultsSchema } from './results.ts';
+import { viewsSchema } from './view.ts';
 
 export const SCHEMA_ID = 'amp-spec/0';
 
@@ -371,6 +372,7 @@ function specFromParts<P extends Parts>(p: P) {
     mesh: meshSchema.optional(),
     studies: z.array(p.study as P['study']).optional(),
     results: resultsSchema.optional(),
+    views: viewsSchema.optional(),
     provenance: z.strictObject({ values: z.record(dottedPath, provenanceEntry) }).optional(),
     assumptions: z.array(assumptionEntry).optional(),
     missing: z.array(missingEntry).optional(),

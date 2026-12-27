@@ -17,8 +17,10 @@ export interface FieldUniforms {
 	vmax: { value: number };
 	log: { value: number };
 	dscale: { value: number };
-	/** animation amplitude: cos(phase), or |cos(phase)| for a magnitude */
+	/** animation amplitude of the displacement: cos(phase), with its sign */
 	amp: { value: number };
+	/** animation amplitude of the value: cos(phase), or |cos(phase)| for a magnitude */
+	vamp: { value: number };
 	animValue: { value: number };
 	clipOn: { value: number };
 	clipN: { value: THREE.Vector3 };
@@ -28,7 +30,7 @@ export interface FieldUniforms {
 
 export function makeUniforms(): FieldUniforms {
 	return {
-		vmin: uniform(0), vmax: uniform(1), log: uniform(0), dscale: uniform(0), amp: uniform(1), animValue: uniform(0),
+		vmin: uniform(0), vmax: uniform(1), log: uniform(0), dscale: uniform(0), amp: uniform(1), vamp: uniform(1), animValue: uniform(0),
 		clipOn: uniform(0), clipN: uniform(new THREE.Vector3(1, 0, 0)), clipD: uniform(0), opacity: uniform(1)
 	} as unknown as FieldUniforms;
 }
@@ -69,7 +71,7 @@ export function fieldMaterial(lut: THREE.Texture, u: FieldUniforms, opts: { shad
 	const U = u as unknown as Record<keyof FieldUniforms, N>;
 	// pushed back slightly so edge lines lying on the surface do not z-fight with it
 	const m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-	const amp = mix(float(1), U.amp, U.animValue);
+	const amp = mix(float(1), U.vamp, U.animValue);
 	let raw: N = attribute('value', 'float') as unknown as N;
 	if (opts.p2) {
 		const fb = attribute('fb', 'vec3'), pa = attribute('pa', 'vec3'), pb = attribute('pb', 'vec3');
@@ -99,7 +101,7 @@ export const WAVE_MODES = ['signed', 'abs', 'arg', 'norm', 'mises'] as const;
 function wavePosition(U: Record<keyof FieldUniforms, N>, w: WaveUniforms): N {
 	const f = attribute('ifac', 'vec2'), c = w.csd as unknown as ReturnType<typeof vec2>, r = attribute('disp', 'vec3'), i = attribute('dispi', 'vec3');
 	const a = c.x.mul(f.x).sub(c.y.mul(f.y)), b = c.x.mul(f.y).add(c.y.mul(f.x));
-	return positionLocal.add(attribute('ioff', 'vec3')).add(r.mul(a).sub(i.mul(b)).mul(U.dscale)) as unknown as N;
+	return positionLocal.add(attribute('ioff', 'vec3')).add(r.mul(a).sub(i.mul(b)).mul(U.dscale).mul(U.amp)) as unknown as N;
 }
 
 /**
@@ -132,12 +134,13 @@ export function waveMaterial(lut: THREE.Texture, u: FieldUniforms, w: WaveUnifor
 export function lineMaterial(u: FieldUniforms, color: number, opacity = 0.35, inst: { wave?: WaveUniforms } | null = null): LineBasicNodeMaterial {
 	const U = u as unknown as Record<keyof FieldUniforms, N>;
 	const lm = new LineBasicNodeMaterial({ transparent: true, depthWrite: false });
-	const col = uniform(new THREE.Color(color));
+	const col = uniform(new THREE.Color(color)), op = uniform(opacity);
+	lm.userData.tone = { color: col, opacity: op };
 	lm.colorNode = Fn(() => {
 		If(U.clipOn.greaterThan(0.5).and(dot(positionWorld, U.clipN as never).greaterThan(U.clipD)), () => { Discard(); });
 		return col;
 	})();
-	lm.opacityNode = float(opacity);
+	lm.opacityNode = op as never;
 	const at = positionLocal.add(attribute('disp', 'vec3').mul(U.dscale).mul(U.amp));
 	lm.positionNode = inst?.wave ? (wavePosition(U, inst.wave) as never) : inst ? at.add(attribute('ioff', 'vec3')) : at;
 	return lm;
@@ -151,3 +154,18 @@ export function lutTexture(bytes: Uint8Array, nearest = false): THREE.DataTextur
 	t.needsUpdate = true;
 	return t;
 }
+
+/** One colour over a surface (faint bodies, highlighted entities): same clip and deformation as the field. `through`: also behind other surfaces. */
+export function flatMaterial(u: FieldUniforms, color: { value: THREE.Color }, opts: { opacity: number; shade?: boolean; through?: boolean; wave: WaveUniforms }): MeshBasicNodeMaterial {
+	const U = u as unknown as Record<keyof FieldUniforms, N>, solid = opts.opacity >= 1;
+	const m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: !solid, depthWrite: solid, depthTest: !opts.through, polygonOffset: true, polygonOffsetFactor: solid ? -1 : -0.5, polygonOffsetUnits: -1 });
+	const c = color as unknown as N;
+	m.colorNode = Fn(() => {
+		If(U.clipOn.greaterThan(0.5).and(dot(positionWorld, U.clipN as never).greaterThan(U.clipD)), () => { Discard(); });
+		return opts.shade ? lit(c, false) : c;
+	})();
+	m.opacityNode = float(opts.opacity);
+	m.positionNode = wavePosition(U, opts.wave) as never;
+	return m;
+}
+export const colorUniform = (hex: string): { value: THREE.Color } => uniform(new THREE.Color(hex)) as unknown as { value: THREE.Color };
