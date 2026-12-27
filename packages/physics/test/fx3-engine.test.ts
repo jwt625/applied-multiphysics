@@ -85,7 +85,7 @@ test('material T on a T-independent library leaf: Si n (293 K table in lambda) r
   const base = parseYaml(readFileSync(new URL('sims/si-dc-supermodes.yaml', ROOT), 'utf8')).data as { materials: Array<Record<string, unknown>>; params?: unknown };
   const withSi = (extra: Record<string, unknown>) => {
     const s = structuredClone(base);
-    s.materials[0] = { id: 'Si', ref: 'materials/silicon', ...extra, select: s.materials[0]!.select };
+    s.materials[0] = { id: 'Si', ref: 'materials/silicon', alternative: 'li1980_table1', ...extra, select: s.materials[0]!.select };
     return s;
   };
   const p0 = await prepareRun(withSi({}) as never, { library: lib });

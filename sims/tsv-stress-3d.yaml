@@ -98,7 +98,7 @@ provenance:
     params.T_ref: {basis: user, date: 2026-11-18, note: "illustrative stress-free temperature, not from a paper"}
     params.T_use: {basis: user, date: 2026-11-18, note: "illustrative final temperature (25 C)"}
     materials.cu.T: {basis: user, date: 2026-11-18, note: "library alpha, k, cp of materials/copper evaluated at 298.15 K (25 C, the final temperature) and held constant over the temperature change; alpha = 1.6581238447607446e-5 1/K (NIST cryogenic OFHC Cu fit), k does not enter (uniform T)"}
-    materials.silicon.T: {basis: user, date: 2026-11-18, note: "library alpha, k, cp of materials/silicon evaluated at 298.15 K (25 C, the final temperature) and held constant over the temperature change; alpha = 2.600985401459854e-6 1/K (Swenson 1983 Table 2, linear interpolation), k does not enter (uniform T)"}
+    materials.silicon.T: {basis: user, date: 2026-12-26, note: "library alpha, k, cp of materials/silicon evaluated at 298.15 K (25 C, the final temperature) and held constant over the temperature change; alpha = 2.564859124087591e-6 1/K (Middelmann 2015, linear interpolation), k does not enter (uniform T)"}
     mesh.size.hmax: {basis: user, date: 2026-11-18, note: "modelling choice; nested levels also halve the layer cells in z"}
     mesh.refine.0.h: {basis: user, date: 2026-11-18, note: "modelling choice: the interface carries the stress jump"}
 assumptions:

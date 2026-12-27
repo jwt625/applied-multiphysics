@@ -231,12 +231,12 @@ test('tooltips of every plot: at most five short lines, nothing that is the same
 
 test('silicon: the simulation curve carries the label of its source in the table, and says what is converted from air', () => {
 	const { data: si } = atlas.materials.find((m) => m.summary.id === 'silicon')!, short = (r: { source: string[] }) => r.source.map((s) => si.sources[s]!.short).join();
-	const k = si.rows.filter((r) => r.prop === 'k' && short(r) === 'Ho 1972');
+	const k = si.rows.filter((r) => r.prop === 'k' && short(r) === 'Glassbrenner 1964');
 	assert.ok(k.length > 1 && k.some((r) => r.lib === 'default'));
-	assert.deepEqual([...new Set(k.map((r) => r.status))], ['quoted']);
-	const lib = (p: string) => si.rows.find((r) => r.prop === p && r.lib === 'default')!.note ?? '';
-	assert.match(lib('n'), /converts wavelength and index from air to vacuum/);
-	assert.match(lib('dndT'), /converts the wavelength from air to vacuum, not the value/);
+	assert.deepEqual([...new Set(k.map((r) => r.status))], ['measured']);
+	const notes = (prop: string, lib: string) => si.rows.filter((r) => r.prop === prop && r.lib === lib).map((r) => r.note ?? '');
+	assert.ok(notes('n', 'alternative').every((x) => /converts wavelength and index from air to vacuum/.test(x)));
+	assert.ok(notes('n', 'default').every((x) => !/from air/.test(x)));                                               // Frey 2006 measured in vacuum
 	// every simulation value has a record of how its source was read
 	assert.deepEqual(atlas.materials.flatMap(({ summary, data }) => data.rows.filter((r) => r.unrecorded).map((r) => `${summary.id} ${r.prop}`)), []);
 	// never "measured" for a simulation value when the tables call the same source quoted for the property

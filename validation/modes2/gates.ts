@@ -90,7 +90,7 @@ const sim = (name: string) => parseYaml(readFileSync(new URL(`../../sims/${name}
 const q = (v: number) => ({ value: v, unit: '1/m' });
 {
   const rows = [];
-  for (const [w, siOpt, hf] of [[450, { alternative: 'salzberg_villa_tatian' }, 1], [450, { alternative: 'salzberg_villa_tatian' }, 0.5], [450, {}, 1], [500, { alternative: 'salzberg_villa_tatian' }, 1]] as const) {
+  for (const [w, siOpt, hf] of [[450, { alternative: 'salzberg_villa_tatian' }, 1], [450, { alternative: 'salzberg_villa_tatian' }, 0.5], [450, { alternative: 'li1980_eq22' }, 1], [500, { alternative: 'salzberg_villa_tatian' }, 1]] as const) {
     const run = async (lam: number, on: boolean) => {
       const si = dispersion(lib, 'silicon', lam, siOpt), ox = dispersion(lib, 'sio2-thermal-oxide', lam);
       const spec = sim('si-strip-te0.yaml');

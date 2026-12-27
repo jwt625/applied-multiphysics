@@ -152,10 +152,10 @@ test('plasticity: bilinear between temperatures, voce, engineering table convert
   close(t.evaluate({ strain, T: 300 }).values.flow_stress, stress * 1e6, 1e-12);
 });
 
-test('the curated files load unchanged and hold no models yet', () => {
+test('the curated files load; silicon holds the carrier laws, no other file has models', () => {
   const r = loadMaterialsDir();
   assert.deepEqual([r.issues.length, r.docs.length], [0, r.files.length]);
-  assert.ok(r.docs.every((d) => !('models' in d)));
+  assert.deepEqual(r.docs.filter((d) => 'models' in d).map((d) => [d.id, Object.keys(d.models!).sort().join()]), [['silicon', 'intrinsic_density,mobility_field,mobility_low_field,plasma_dispersion,srh']]);
 });
 
 test('validator: every rule of the models block has a failing case', () => {

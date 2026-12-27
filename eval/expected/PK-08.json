@@ -5,7 +5,7 @@
   "generator": "validation/pkg2/bump_bounds.py",
   "command": "cd validation && uv run python pkg2/bump_bounds.py",
   "method": "variational two-sided bounds with exact (uniform flux) and Galerkin (isothermal disc) plate spreading resistances (own derivation)",
-  "generated_at": "2026-11-18T18:24:50-08:00",
+  "generated_at": "2026-12-26T17:35:15-08:00",
   "versions": {
     "python": "3.12.11",
     "numpy": "2.5.4",
@@ -20,25 +20,25 @@
   "targets": [
     {
       "metric_id": "R_lower",
-      "value": 234.13629468046014,
+      "value": 230.11448819672614,
       "unit": "K/W",
       "definition": "R_col + R_iso(die) + R_iso(interposer) (Dirichlet principle)",
       "precision": {
-        "galerkin_rel_change_M4_M6": 6.430768078540477e-10,
+        "galerkin_rel_change_M4_M6": 6.430769796876028e-10,
         "series_terms": [
           40000,
           80000
         ],
         "iso_rel_change_N_2N": [
-          1.905459746742521e-06,
-          2.959900900129168e-06
+          1.9054597402841388e-06,
+          2.9599008911270153e-06
         ]
       },
       "locator": "validation/pkg2/bump_bounds.py r_uf(), r_iso(), main()"
     },
     {
       "metric_id": "R_upper",
-      "value": 239.04662330889593,
+      "value": 234.77029591742894,
       "unit": "K/W",
       "definition": "R_col + R_uf(die) + R_uf(interposer) (complementary energy)",
       "precision": {
@@ -49,7 +49,7 @@
     },
     {
       "metric_id": "R_1D",
-      "value": 206.8685821474723,
+      "value": 204.26016435335353,
       "unit": "K/W",
       "definition": "parallel-column 1D resistance (no spreading), looser lower bound",
       "locator": "validation/pkg2/bump_bounds.py r_uf(), r_iso(), main()"
@@ -62,28 +62,28 @@
     "h_b_m": 7.5e-05,
     "t_die_m": 0.0002,
     "t_interposer_m": 0.0001,
-    "k_si": 149.038,
+    "k_si": 157.18552011303296,
     "k_sac305": 61.0
   },
   "parts_K_per_W": {
     "R_col": 156.54584566415934,
-    "R_uf_die": 49.62167079852934,
-    "R_uf_interposer": 32.879106846207236,
-    "R_iso_die": 47.170477179448845,
-    "R_iso_interposer": 30.419971836851936
+    "R_uf_die": 47.04959189086286,
+    "R_uf_interposer": 31.17485836240671,
+    "R_iso_die": 44.725452909499424,
+    "R_iso_interposer": 28.84318962306736
   },
   "galerkin_convergence": {
     "2": [
-      47.17047754980533,
-      30.419972436910175
+      44.725453260658995,
+      28.84319019202232
     ],
     "4": [
-      47.17047715992089,
-      30.419971817289557
+      44.725452890983696,
+      28.84318960451897
     ],
     "6": [
-      47.170477179448845,
-      30.419971836851936
+      44.725452909499424,
+      28.84318962306736
     ]
   },
   "half_space_check": {

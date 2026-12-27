@@ -26,7 +26,7 @@ geometry:
 materials:
   copper: {ref: materials/copper, source: 'annealed bulk copper, 300 K; the paper gives no resistivity'}
   barrier: {ref: materials/tantalum-film, source: library film value; the paper names tantalum only}
-  liner: {ref: materials/sio2-thermal-oxide, source: library static permittivity 3.9; the paper says oxide only}
+  liner: {ref: materials/sio2-thermal-oxide, source: library static permittivity 3.88; the paper says oxide only}
 bcs: [{selection: via bottom, type: ground}, {selection: via top, type: terminal, value: 1, unit: V}, {selection: silicon side of the liner, type: ground}]
 initial: null
 study: {type: stationary}
@@ -161,7 +161,7 @@ references:
       locator: Fig. 13, p.469
       accessed: '2026-12-26'
     extract: {kind: scalar, name: C_metal_metal}
-    note: 'Known miss, not re-tuned: -8.4 % against 8 % on 2026-12-26. One liner thickness for all diameters does not explain the measured trend; taken one by one the four capacitances need 0.526, 0.507, 0.488 and 0.470 um.'
+    note: 'Known miss, not re-tuned: -8.9 % against 8 % on 2026-12-26. One liner thickness for all diameters does not explain the measured trend; taken one by one the four capacitances need 0.523, 0.505, 0.486 and 0.467 um.'
     spec: {sim: sims/cu-tsv-rc.yaml, params: {D: 13}, study: std_c}
   - id: C_ratio_13_7
     metric_id: C_ratio_13_7
@@ -203,8 +203,11 @@ notes:
   - Not a blind test. The measured values had been read before the model was set up. Limits were fixed before the first run on 2026-12-26 and are unchanged.
 x-measured:
   simple_formula: 'The parallel resistance of two cylinders and the coaxial capacitance give the same numbers and the same verdicts. This case checks dimensions and materials, not the solver.'
-  known_issue: 'The capacitance at 13 um and the capacitance ratio miss. One liner thickness for all diameters does not explain the measured trend; taken one by one, the four capacitances need liners of 0.526, 0.507, 0.488 and 0.470 um. This was not a blind test: the measured values had been read before the model was set up. The limits were fixed before the run.'
+  known_issue: 'The capacitance at 13 um and the capacitance ratio miss. One liner thickness for all diameters does not explain the measured trend; taken one by one, the four capacitances need liners of 0.523, 0.505, 0.486 and 0.467 um. This was not a blind test: the measured values had been read before the model was set up. The limits were fixed before the run.'
   unc: {R_7um: 2, R_9um: 1, R_11um: 1, R_13um: 1, C_7um: 0.004, C_9um: 0.004, C_11um: 0.004, C_13um: 0.004}
+  later_findings:
+    - date: 2026-12-26
+      text: The library permittivity of the oxide film was replaced after a check of its sources, not to fit this case. All capacitances fall by 0.5 %; the miss at 13 um goes from -8.4 to -8.9 %, all verdicts stay.
 tags: [measured-paper, input-test]
 created: '2026-12-26'
 updated: '2026-12-26'

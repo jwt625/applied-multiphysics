@@ -108,7 +108,7 @@ results:
         - {id: T_curve, type: tablegraph, table: tbl_sweep}
 provenance:
   values:
-    params.nSi: {basis: derived, source: "materials/silicon.yaml n (Li 1980) at 1.55 um: 3.476687, rounded to 4 decimals", date: 2026-11-18}
+    params.nSi: {basis: derived, source: "materials/silicon.yaml n, alternative li1980_table1 (Li 1980) at 1.55 um: 3.476687, rounded to 4 decimals", date: 2026-11-18}
     params.nOx: {basis: derived, source: "materials/sio2-thermal-oxide.yaml n (Malitson 1965) at 1.55 um: 1.444423, rounded to 4 decimals", date: 2026-11-18}
     params.lam: {basis: user, date: 2026-11-18, note: "modelling input: drop peak 1.530397 um on the default mesh (validation/driven/ring_scan.ts, 2026-11-18)"}
     studies.sweep.settings.sweep.0.values: {basis: user, date: 2026-11-18, note: "modelling input: 21 points over 2.8 nm around the order-24 resonance (FWHM 0.68 nm on the default mesh)"}

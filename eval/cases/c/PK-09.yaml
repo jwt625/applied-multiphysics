@@ -19,8 +19,8 @@ geometry:
 materials:
   cu: {ref: materials/copper, E_Pa: 123500000000.0, nu: 0.35, alpha_per_K: 1.6581238447607446e-05, source: 'materials/copper.yaml
       E, nu (Ledbetter-Naimon 1974); alpha at 298.15 K (NIST OFHC fit)'}
-  sio2: {ref: materials/sio2-thermal-oxide, E_Pa: 73000000000.0, nu: 0.16, alpha_per_K: 5.0e-07, source: materials/sio2-thermal-oxide.yaml}
-  si: {alpha_per_K: 2.600985401459854e-06, source: materials/silicon.yaml alpha at 298.15 K (Swenson 1983); wafer rigid}
+  sio2: {ref: materials/sio2-thermal-oxide, E_Pa: 72200000000.0, nu: 0.17, alpha_per_K: 5.0e-07, source: materials/sio2-thermal-oxide.yaml}
+  si: {alpha_per_K: 2.564859124087591e-06, source: materials/silicon.yaml alpha at 298.15 K (Middelmann 2015); wafer rigid}
 bcs:
 - {selection: pad and oxide bottom, type: fixed (frame of the Si wafer)}
 - {selection: rim r = R, type: roller}
@@ -34,7 +34,7 @@ references:
 - id: uz_pad_wide
   quantity: pad-centre top rise, wide pad (frame of the Si wafer)
   metric_id: uz_pad_wide
-  value: 2.9035910172768076
+  value: 2.9110941671925854
   unit: nm
   tolerance: {rel: 0.001}
   bounds: null
@@ -52,7 +52,7 @@ references:
 - id: uz_rim_wide
   quantity: oxide top rise at the rim, wide pad cell (frame of the Si wafer)
   metric_id: uz_ox_wide
-  value: -0.2901360792492179
+  value: -0.2910705030340339
   unit: nm
   tolerance: {rel: 0.001}
   bounds: null
@@ -111,7 +111,7 @@ references:
   tolerance:
     rule:
       type: range
-      range: [1.6081238447607447, 3.1937270965260254]
+      range: [1.6081238447607447, 3.2021646702266193]
       note: 'informative: laterally free and biaxially constrained limits (estimates, not bounds)'
   bounds: null
   basis: D

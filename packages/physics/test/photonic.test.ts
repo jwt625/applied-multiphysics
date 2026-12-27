@@ -51,8 +51,8 @@ test('G-TO1 Si strip in SiO2, uniform dT: direct vs first order; sum n_d dneff/d
   spec.mesh.size.hmax = 'W/12';
   const ctx = (await prepareRun(spec, { physicsId: 'ewg' })) as RunContext;
   const lam = 1.55e-6, Tref = 293;
-  // dn/dT from the library: Si Li 1980 Table 2 (293 K), SiO2 Leviton-Frey 2006 fit (Corning 7980) at 293 K
-  const dSi = prop('silicon', 'dndT', { lambda: lam }) as number, dOx = prop('fused-silica', 'dndT', { lambda: lam, T: Tref }) as number;
+  // dn/dT from the library: Si Frey 2006 at 293 K, SiO2 Leviton-Frey 2006 fit (Corning 7980) at 293 K
+  const dSi = prop('silicon', 'dndT', { lambda: lam, T: Tref }) as number, dOx = prop('fused-silica', 'dndT', { lambda: lam, T: Tref }) as number;
   ctx.materials.Si!.dndT = dSi; ctx.materials.SiO2!.dndT = dOx;
   (ctx.spec.physics as any[]).push({ id: 'heat1', type: 'heat', select: ['dom:core', 'dom:clad'] });
   const dT = 1;
@@ -168,7 +168,7 @@ test('G-TO2 heat -> em-modes end to end (spec, prepareRun, runStudy): heater sou
       { id: 'clad', type: 'difference', settings: { base: 'win', tools: ['core', 'htr'], keepTools: true } },
     ] },
     materials: [
-      { id: 'Si', override: { n: prop('silicon', 'n', { lambda: lam }), k: { value: kOf('silicon'), unit: 'W/(m*K)' } }, select: ['dom:core'] },
+      { id: 'Si', override: { n: prop('silicon', 'n', { lambda: lam, T: Tref }), k: { value: kOf('silicon'), unit: 'W/(m*K)' } }, select: ['dom:core'] },
       { id: 'SiO2', override: { n: prop('fused-silica', 'n', { lambda: lam }), k: { value: kOf('fused-silica'), unit: 'W/(m*K)' } }, select: ['dom:clad'] },
       { id: 'Au', override: { k: { value: kOf('gold'), unit: 'W/(m*K)' } }, select: ['dom:htr'] },
     ],
@@ -188,7 +188,7 @@ test('G-TO2 heat -> em-modes end to end (spec, prepareRun, runStudy): heater sou
     const prep = await prepareRun(mk(Q), { physicsId: 'ewg', studyId: 'std' });
     // dndT is not a valid override key of physicsRegistry() yet (request R0 to MC: register the @amp/materials
     // properties); set it on the resolved materials as prepareRun will once it is
-    prep.materials.Si!.dndT = prop('silicon', 'dndT', { lambda: lam }) as number;
+    prep.materials.Si!.dndT = prop('silicon', 'dndT', { lambda: lam, T: Tref }) as number;
     prep.materials.SiO2!.dndT = prop('fused-silica', 'dndT', { lambda: lam, T: Tref }) as number;
     const sol = await runStudy(prep);
     out.push(sol.scalars);

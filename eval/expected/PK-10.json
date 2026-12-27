@@ -5,7 +5,7 @@
   "generator": "validation/pkg2/heater_layers.py",
   "command": "cd validation && uv run python pkg2/heater_layers.py",
   "method": "compliance bounds of steady conduction (monotonicity in k; Dirichlet and complementary principles with exact cosine-series fields of layered models as trials; own derivation)",
-  "generated_at": "2026-11-18T18:30:49-08:00",
+  "generated_at": "2026-12-26T17:35:28-08:00",
   "versions": {
     "python": "3.12.11",
     "numpy": "2.5.4",
@@ -20,36 +20,36 @@
   "targets": [
     {
       "metric_id": "dT_heater_lower",
-      "value": 18.042142436358702,
+      "value": 18.160800420261946,
       "unit": "K",
       "definition": "mean heater temperature rise at 1 mW: Dirichlet bound with the all-Si-core-layer field as trial",
       "precision": {
         "modes_per_direction": 300,
-        "rel_change_vs_half": 0.00013307323221933842
+        "rel_change_vs_half": 0.00013414936259814603
       },
       "locator": "validation/pkg2/heater_layers.py improved(), core_energies(), mean_rise(), z_surface(); eval/expected/PK-10.json (3D quarter model), PK-11.json (2D section)"
     },
     {
       "metric_id": "dT_heater_upper",
-      "value": 24.176429468495638,
+      "value": 24.51947452216738,
       "unit": "K",
       "definition": "mean heater temperature rise at 1 mW: complementary bound with the all-oxide-core-layer flux as trial",
       "precision": {
         "modes_per_direction": 300,
-        "rel_change_vs_half": 0.00013307323221933842
+        "rel_change_vs_half": 0.00013414936259814603
       },
       "locator": "validation/pkg2/heater_layers.py improved(), core_energies(), mean_rise(), z_surface(); eval/expected/PK-10.json (3D quarter model), PK-11.json (2D section)"
     },
     {
       "metric_id": "dT_heater_all_si",
-      "value": 16.69885568670126,
+      "value": 16.84311650981056,
       "unit": "K",
       "definition": "mean heater temperature rise at 1 mW, core layer all Si (exact for that layered model; plain lower bound)",
       "locator": "validation/pkg2/heater_layers.py improved(), core_energies(), mean_rise(), z_surface(); eval/expected/PK-10.json (3D quarter model), PK-11.json (2D section)"
     },
     {
       "metric_id": "dT_heater_all_oxide",
-      "value": 24.404690637074616,
+      "value": 24.75125395243853,
       "unit": "K",
       "definition": "mean heater temperature rise at 1 mW, core layer all oxide (exact for that layered model; plain upper bound)",
       "locator": "validation/pkg2/heater_layers.py improved(), core_energies(), mean_rise(), z_surface(); eval/expected/PK-10.json (3D quarter model), PK-11.json (2D section)"
@@ -66,32 +66,32 @@
     "t_wg": 2.2e-07,
     "t_c": 1e-06,
     "P_h": 0.001,
-    "k_si": 149.038,
-    "k_oxide": 1.38,
+    "k_si": 157.18552011303296,
+    "k_oxide": 1.36,
     "q_W_per_m2": 24999999.999999996
   },
   "sharp_by_modes": {
     "150": {
-      "plain_upper": 24.401687917393804,
-      "plain_lower": 16.695852967020446,
-      "upper": 24.174027689172895,
-      "lower": 18.039741829605035
+      "plain_upper": 24.74820707511538,
+      "plain_lower": 16.840069632487396,
+      "upper": 24.517037421928,
+      "lower": 18.15836448724016
     },
     "300": {
-      "plain_upper": 24.404088983005213,
-      "plain_lower": 16.698254032631848,
-      "upper": 24.176429468495638,
-      "lower": 18.042142436358702
+      "plain_upper": 24.750643450515167,
+      "plain_lower": 16.8425060078872,
+      "upper": 24.51947452216738,
+      "lower": 18.160800420261946
     }
   },
   "plain_by_modes": {
     "300": [
-      16.698254032631834,
-      24.404088983005202
+      16.84250600788721,
+      24.750643450515177
     ],
     "600": [
-      16.69885568670126,
-      24.404690637074616
+      16.84311650981056,
+      24.75125395243853
     ]
   }
 }

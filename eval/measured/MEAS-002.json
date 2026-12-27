@@ -8,9 +8,9 @@
   "citation": "D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469, doi 10.1109/IEDM19573.2019.8993637",
   "doi": "10.1109/IEDM19573.2019.8993637",
   "run": {
-    "date": "2026-12-26T14:49:23-08:00",
+    "date": "2026-12-26T22:15:58-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-002",
-    "harness": "@amp/eval@0.0.0+adfc765"
+    "harness": "@amp/eval@0.0.0+3eac3c6"
   },
   "targets": [
     {
@@ -101,8 +101,8 @@
       "measured": 0.1,
       "measured_unc": 0.004,
       "reference": "measured",
-      "simulated": 0.1031051361385427,
-      "error_rel": 0.031051361385426995,
+      "simulated": 0.10257639185065272,
+      "error_rel": 0.025763918506527123,
       "limit": "8 %",
       "gated": true,
       "status": "pass",
@@ -120,8 +120,8 @@
       "measured": 0.136,
       "measured_unc": 0.004,
       "reference": "measured",
-      "simulated": 0.13500000919503033,
-      "error_rel": -0.007352873565953532,
+      "simulated": 0.1343077014555686,
+      "error_rel": -0.012443371650230864,
       "limit": "8 %",
       "gated": false,
       "status": "info",
@@ -139,8 +139,8 @@
       "measured": 0.175,
       "measured_unc": 0.004,
       "reference": "measured",
-      "simulated": 0.1668755786404456,
-      "error_rel": -0.04642526491173931,
+      "simulated": 0.16601980644228967,
+      "error_rel": -0.05131539175834469,
       "limit": "8 %",
       "gated": true,
       "status": "pass",
@@ -158,12 +158,12 @@
       "measured": 0.217,
       "measured_unc": 0.004,
       "reference": "measured",
-      "simulated": 0.1987411402438336,
-      "error_rel": -0.08414221085790966,
+      "simulated": 0.1977219549092501,
+      "error_rel": -0.08883891746889355,
       "limit": "8 %",
       "gated": true,
       "status": "fail",
-      "note": "Known miss, not re-tuned: -8.4 % against 8 % on 2026-12-26. One liner thickness for all diameters does not explain the measured trend; taken one by one the four capacitances need 0.526, 0.507, 0.488 and 0.470 um."
+      "note": "Known miss, not re-tuned: -8.9 % against 8 % on 2026-12-26. One liner thickness for all diameters does not explain the measured trend; taken one by one the four capacitances need 0.523, 0.505, 0.486 and 0.467 um."
     },
     {
       "id": "C_ratio_13_7",
@@ -175,8 +175,8 @@
       "measured": 2.17,
       "measured_unc": null,
       "reference": "measured",
-      "simulated": 1.9275580993053971,
-      "error_rel": -0.1117243782002778,
+      "simulated": 1.9275580993054002,
+      "error_rel": -0.11172437820027636,
       "limit": "6 %",
       "gated": true,
       "status": "fail",
@@ -184,5 +184,11 @@
     }
   ],
   "simple_formula": "The parallel resistance of two cylinders and the coaxial capacitance give the same numbers and the same verdicts. This case checks dimensions and materials, not the solver.",
-  "known_issue": "The capacitance at 13 um and the capacitance ratio miss. One liner thickness for all diameters does not explain the measured trend; taken one by one, the four capacitances need liners of 0.526, 0.507, 0.488 and 0.470 um. This was not a blind test: the measured values had been read before the model was set up. The limits were fixed before the run."
+  "known_issue": "The capacitance at 13 um and the capacitance ratio miss. One liner thickness for all diameters does not explain the measured trend; taken one by one, the four capacitances need liners of 0.523, 0.505, 0.486 and 0.467 um. This was not a blind test: the measured values had been read before the model was set up. The limits were fixed before the run.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "The library permittivity of the oxide film was replaced after a check of its sources, not to fit this case. All capacitances fall by 0.5 %; the miss at 13 um goes from -8.4 to -8.9 %, all verdicts stay."
+    }
+  ]
 }

@@ -27,15 +27,16 @@ const rodsAtX = (rod: Record<string, unknown>) => {
   return spec;
 };
 
-test('bands study (no wavelength): a library material with eps_r and n uses the library eps_r, not n', async () => {
+test('bands study: a library material stops the run, since the study states no wavelength; eps_r or n in the model is used', async () => {
   // borofloat33: library eps_r 4.6 (low frequency) and n 1.471 (stated at 587.6 nm only); tan_delta 0 for a lossless pencil
-  const ref = await emw2dModule.run(await prepareRun(rodsAtX({ ref: 'materials/borofloat33', override: { mu_r: 1, tan_delta: 0 } }), {}));
-  const ovr = await emw2dModule.run(await prepareRun(rodsAtX({ override: { eps_r: 4.6, mu_r: 1 } }), {}));
-  assert.equal(ref.scalars.f_0_0!.value, ovr.scalars.f_0_0!.value);
-  assert.equal(ref.scalars.f_1_0!.value, ovr.scalars.f_1_0!.value);
-  assert.ok(notesOf(ref).some((n) => n.includes("'rod_mat'") && n.includes('library eps_r (4.6') && n.includes('no wavelength')), notesOf(ref).join('\n'));
-  // the library tan_delta is applied as before: a band study refuses the lossy medium
-  await assert.rejects(emw2dModule.run(await prepareRun(rodsAtX({ ref: 'materials/borofloat33', override: { mu_r: 1 } }), {})), /lossy/);
+  await assert.rejects(prepareRun(rodsAtX({ ref: 'materials/borofloat33', override: { mu_r: 1, tan_delta: 0 } }), {}), /no wavelength for the library material 'rod_mat'.*this bands study gives none\. Override n or eps_r/s);
+  const f = async (rod: Record<string, unknown>) => (await emw2dModule.run(await prepareRun(rodsAtX(rod), {}))).scalars.f_0_0!.value as number;
+  const n = await f({ ref: 'materials/borofloat33', override: { n: 1.5, mu_r: 1 } }), e = await f({ ref: 'materials/borofloat33', override: { eps_r: 2.25, mu_r: 1, tan_delta: 0 } });
+  assert.ok(Math.abs(n / e - 1) < 1e-12, `${n} ${e}`);
+  // the library tan_delta (stated at 1 MHz) is left out with a note; one stated in the model still stops a band study
+  assert.equal(await f({ ref: 'materials/borofloat33', override: { eps_r: 2.25, mu_r: 1 } }), e);
+  assert.ok((await prepareRun(rodsAtX({ ref: 'materials/borofloat33', override: { eps_r: 2.25, mu_r: 1 } }), {})).notes.some((x) => x.includes('loss tangent 0.0037 is not used because the study states no frequency')));
+  await assert.rejects(f({ ref: 'materials/borofloat33', override: { eps_r: 2.25, mu_r: 1, tan_delta: 0.0037 } }), /lossy/);
 });
 
 test('driven run at 1.55 um: a library SiO2 film uses the library n at that wavelength (n wins over the library eps_r)', async () => {

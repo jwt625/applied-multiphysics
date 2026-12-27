@@ -15,9 +15,9 @@ geometry:
 materials:
   cu: {ref: materials/copper, E_Pa: 123500000000.0, nu: 0.35, alpha_per_K: 1.6581238447607446e-05, source: 'materials/copper.yaml
       E, nu (Ledbetter-Naimon 1974); alpha at 298.15 K (NIST OFHC fit)'}
-  si: {ref: materials/silicon, E_Pa: 162580000000.0, nu: 0.2231, alpha_per_K: 2.600985401459854e-06, note: isotropic Voigt-Reuss-Hill
+  si: {ref: materials/silicon, E_Pa: 162580000000.0, nu: 0.2231, alpha_per_K: 2.564859124087591e-06, note: isotropic Voigt-Reuss-Hill
       average of the cubic C (derived), source: 'materials/silicon.yaml E, nu (derived from Hall 1967 C); alpha at 298.15
-      K (Swenson 1983)'}
+      K (Middelmann 2015)'}
 bcs:
 - {selection: 'faces z = 0, z = H', type: roller (u_z = 0)}
 - {selection: rim r = R, type: traction-free}
@@ -29,7 +29,7 @@ study: {type: stationary}
 references:
 - quantity: radial stress in the Cu (uniform; = -p)
   metric_id: cu_srr
-  value: 170100106.91368437
+  value: 170491498.50047076
   unit: Pa
   tolerance: {rel: 0.001}
   bounds: null
@@ -43,7 +43,7 @@ references:
   extract: {kind: result, node: cu_srr}
 - quantity: axial stress in the Cu (plane strain)
   metric_id: cu_szz
-  value: 323848369.667531
+  value: 324122343.77828145
   unit: Pa
   tolerance: {rel: 0.001}
   bounds: null
@@ -57,7 +57,7 @@ references:
   extract: {kind: result, node: cu_szz}
 - quantity: radial stress in the Si at r = 2a
   metric_id: si_srr_2a
-  value: 37209398.387368456
+  value: 37295015.29697798
   unit: Pa
   tolerance: {rel: 0.003}
   bounds: null
@@ -73,7 +73,7 @@ references:
     0.25 (DevLog-049), hence 3e-3'
 - quantity: hoop stress in the Si at r = 2a
   metric_id: si_sphi_2a
-  value: -51384407.2968422
+  value: -51502640.17201723
   unit: Pa
   tolerance: {rel: 0.003}
   bounds: null
@@ -88,7 +88,7 @@ references:
   note: single-point stress, as si_srr_2a
 - quantity: radial displacement at r = R
   metric_id: rim_ur
-  value: -1.0024369216656939e-08
+  value: -9.918669830614547e-09
   unit: m
   tolerance: {rel: 0.001}
   bounds: null

@@ -69,9 +69,9 @@ LAME_LOC = "validation/pkg/tsv_lame.py lame(); same form as advanced-packaging-a
 TSV_GEOM = {"kind": "analytic", "spec": {"via_radius_m": 5e-6, "cell_radius_m": 25e-6, "plane_strain": True}}
 TSV_MAT = {"cu": {"ref": "materials/copper", "E_Pa": 123.5e9, "nu": 0.35, "alpha_per_K": 1.6581238447607446e-5,
                   "source": "materials/copper.yaml E, nu (Ledbetter-Naimon 1974); alpha at 298.15 K (NIST OFHC fit)"},
-           "si": {"ref": "materials/silicon", "E_Pa": 162.58e9, "nu": 0.2231, "alpha_per_K": 2.600985401459854e-6,
+           "si": {"ref": "materials/silicon", "E_Pa": 162.58e9, "nu": 0.2231, "alpha_per_K": 2.564859124087591e-6,
                   "note": "isotropic Voigt-Reuss-Hill average of the cubic C (derived)",
-                  "source": "materials/silicon.yaml E, nu (derived from Hall 1967 C); alpha at 298.15 K (Swenson 1983)"}}
+                  "source": "materials/silicon.yaml E, nu (derived from Hall 1967 C); alpha at 298.15 K (Middelmann 2015)"}}
 TSV_BCS = [{"selection": "faces z = 0, z = H", "type": "roller (u_z = 0)"},
            {"selection": "rim r = R", "type": "traction-free"},
            {"selection": "all", "type": "uniform temperature change", "params": {"T_ref_K": 398.15, "T_K": 298.15}}]
@@ -236,7 +236,7 @@ def _pk05() -> dict:
         geometry={"kind": "analytic", "spec": {"interposer_m": [14e-3, 8e-3, 100e-6], "bump_layer_m": 40e-6,
                                               "die_thickness_m": 300e-6, "active_layer_m": 10e-6,
                                               "dies_m": {"logic": [6e-3, 6e-3], "mem_l": [3e-3, 5e-3], "mem_r": [3e-3, 5e-3]}}},
-        materials={"si": {"ref": "materials/silicon", "k_W_per_mK": LIB_SI_K, "source": "materials/silicon.yaml k (HPL 1972) at 298.15 K"},
+        materials={"si": {"ref": "materials/silicon", "k_W_per_mK": LIB_SI_K, "source": "materials/silicon.yaml k (Glassbrenner and Slack 1964) at 298.15 K"},
                    "bump_layer": {"k_W_per_mK": 0.1623 * 61, "source": "f k_SAC305 (materials/sac305.yaml k, Indium PDS); underfill term left out (k N/A)"}},
         bcs=[{"selection": "die tops", "type": "temperature", "params": {"T_K": Tc}},
              {"selection": "die active layers", "type": "heat_source", "params": {"P_W": P}},
@@ -249,7 +249,7 @@ def _pk05() -> dict:
     )
 
 
-LIB_SI_K = 149.038
+LIB_SI_K = 157.18552011303296
 CASES.append(_pk05())
 
 
@@ -282,7 +282,7 @@ def _pk06() -> dict:
         budget=10.0,
         geometry={"kind": "analytic", "spec": {"plate_side_m": 10e-3, "die_t_m": 0.3e-3, "substrate_t_m": 0.5e-3,
                                               "probes_bottom_x_m": [1e-3, 2e-3]}},
-        materials={"die": {"ref": "materials/silicon", "E_Pa": 162.58e9, "nu": 0.2231, "alpha_per_K": 2.600985401459854e-6,
+        materials={"die": {"ref": "materials/silicon", "E_Pa": 162.58e9, "nu": 0.2231, "alpha_per_K": 2.564859124087591e-6,
                            "source": "materials/silicon.yaml (Hill E, nu; alpha at 298.15 K)"},
                    "substrate": {"ref": "materials/bt-hl832nx", "E_Pa": 28e9, "nu": 0.19, "alpha_per_K": 14e-6,
                                  "source": "MGC HL832NX product page via materials/bt-hl832nx.yaml (in-plane, below Tg)"}},

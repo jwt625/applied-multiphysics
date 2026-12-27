@@ -153,7 +153,9 @@ export async function solveEmwEigen(ctx: RunContext): Promise<Solution & { wave2
   if (pol !== 'TM' && pol !== 'TE') throw new Error('emw-2d: settings.polarization (TM or TE) is required');
   const isBands = study.type === 'bands';
   timer.start('assemble');
-  const md = media(ctx, 'emw', { wavelength: false });   // eigen / bands studies bind no wavelength
+  // an eigen study with a search frequency has its materials at that wavelength; without one no wavelength is bound
+  const sh = isBands ? undefined : (study.settings as { shift?: unknown } | undefined)?.shift;
+  const md = media(ctx, 'emw', { wavelength: sh !== undefined && q(spec, sh, `study ${study.id} shift`) > 0 });
   const notes = [...md.notes];
   const nc = nCells(mesh), nn = nNodes(mesh);
   const bcs = bcsOf(spec, ctx.physicsId);

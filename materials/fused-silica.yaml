@@ -1,4 +1,5 @@
-# Fused silica, synthetic (lane L10, DevLog-013).
+# Fused silica, synthetic (lane L10, DevLog-013; microwave permittivity and loss since 2026-12-26, DevLog-080 and
+# DevLog-083).
 schema: amp-material/0
 id: fused-silica
 name: Fused silica (synthetic, amorphous SiO2)
@@ -6,8 +7,8 @@ class: glass
 description: >-
   Bulk synthetic fused silica. Index: Malitson 1965 Sellmeier (default) and the temperature-dependent Leviton-Frey fit
   of Corning 7980 (alternative); thermo-optic coefficient from Leviton-Frey; mechanics and thermal data from the Corning
-  HPFS 7980 product sheet.
-verified_on: 2026-11-06
+  HPFS 7980 product sheet. Permittivity and loss tangent are values at 36 GHz (Naftaly 2021); others by frequency.
+verified_on: 2026-12-26
 sources:
   malitson1965:
     citation: "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965)"
@@ -34,6 +35,12 @@ sources:
     access: vendor_open
     read: "the web page read for an earlier project on 2026-10-20; not read again here"
     via: "values copied from an earlier project of the same author"
+    licence: "not stated in our record"
+  naftaly2021:
+    citation: "M. Naftaly, A. Gregory, Terahertz and microwave optical properties of single-crystal quartz and vitreous silica and the behavior of the boson peak, Appl. Sci. 11, 6733 (2021)"
+    doi: 10.3390/app11156733
+    access: open
+    read: "read 2026-12-26: Table 1"
     licence: "not stated in our record"
 properties:
   n:
@@ -124,7 +131,7 @@ properties:
     source: corning_hpfs_2014
     locator: "p.3 Mechanical Properties: Density 2.20 g/cm3 ('Unless otherwise stated, all values @ 25 C')"
     accessed: 2026-11-06
-    uncertainty: {na: "not stated"}
+    uncertainty: {range: [2.20, 2.2033], unit: g/cm^3, note: "other sources"}
     conditions: {T: "25 degC", text: "HPFS 7980"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "sheet: all values at 25 C; measurement temperature range not stated"}
     alternatives: []
@@ -135,7 +142,7 @@ properties:
     source: corning_hpfs_2014
     locator: "p.3 Mechanical Properties: Elastic (Young's) Modulus 73 GPa"
     accessed: 2026-11-06
-    uncertainty: {na: "not stated"}
+    uncertainty: {range: [73, 74], unit: GPa, note: "span of the public rows"}
     conditions: {T: "25 degC"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "sheet: all values at 25 C; measurement temperature range not stated"}
     alternatives: []
@@ -157,7 +164,7 @@ properties:
     source: corning_hpfs_2014
     locator: "p.3 Mechanical Properties: Poisson's Ratio 0.16"
     accessed: 2026-11-06
-    uncertainty: {na: "not stated"}
+    uncertainty: {na: "one public row"}
     conditions: {T: "25 degC"}
     valid: {T: {unit: degC, range: [25, 25]}, note: "sheet: all values at 25 C; measurement temperature range not stated"}
     alternatives: []
@@ -223,18 +230,53 @@ properties:
         conditions: {text: "mean coefficient over -100 to +200 C"}
         valid: {T: {unit: degC, range: [-100, 200]}, note: "mean over the stated range"}
   eps_r:
-    value: 3.75
+    value: 3.83
     unit: "1"
-    basis: datasheet
-    source: korth_silica
-    locator: "silica glass page: dielectric constant 3.75 at 100 MHz, 293 K (as recorded in the advanced-packaging-atlas project)"
-    accessed: 2026-10-20
-    uncertainty: {na: "not stated"}
-    conditions: {f: "100 MHz", T: "293 K", text: "Heraeus Infrasil / Suprasil class"}
-    valid: {T: {unit: K, range: [293, 293]}, f: {unit: MHz, range: [100, 100]}, note: "single stated condition"}
-    alternatives: []
+    basis: derived
+    source: naftaly2021
+    locator: "Table 1, silica samples A1 to D3, 36 GHz"
+    accessed: 2026-12-26
+    derivation: "mean of seven samples 3.827, rounded"
+    uncertainty: {abs: 0.012, note: "stated per sample; samples span 3.817 to 3.834"}
+    conditions: {f: "36 GHz", text: "Spectrosil 2000, open resonator"}
+    valid: {T: {na: "sample temperature not found"}, f: {unit: GHz, range: [36, 144]}, note: "3.830 and 3.837 at 144 GHz"}
+    note: "NIST abstract 3.87 +- 0.03, 0.32 to 325 GHz"
+    alternatives:
+      - id: korth_100mhz
+        use: "100 MHz; the default before 2026-12-26"
+        value: 3.75
+        unit: "1"
+        basis: datasheet
+        source: korth_silica
+        locator: "silica glass page: dielectric constant 3.75 at 100 MHz, 293 K (read for an earlier project)"
+        accessed: 2026-10-20
+        uncertainty: {na: "not stated"}
+        conditions: {f: "100 MHz", T: "293 K", text: "Heraeus Infrasil / Suprasil class"}
+        valid: {T: {unit: K, range: [293, 293]}, f: {unit: MHz, range: [100, 100]}, note: "single stated condition"}
   tan_delta:
-    value: N/A
+    value: 3.9e-4
     unit: "1"
-    missing: "no primary or data-sheet loss tangent read for fused silica at RF"
-    alternatives: []
+    basis: derived
+    source: naftaly2021
+    locator: "Table 1, silica samples A1 to D3, 36 GHz"
+    accessed: 2026-12-26
+    derivation: "mean of seven samples 3.94e-4; the source prints microradian"
+    uncertainty: {range: [2.6e-4, 5.2e-4], note: "span over seven samples; stated per sample 0.2e-4 to 0.4e-4"}
+    conditions: {f: "36 GHz", text: "Spectrosil 2000, open resonator; differs by batch"}
+    valid: {T: {na: "sample temperature not found"}, f: {unit: GHz, range: [36, 36]}, note: "rises with frequency"}
+    alternatives:
+      - id: naftaly_144ghz
+        use: "144 GHz"
+        value: 1.4e-3
+        unit: "1"
+        basis: derived
+        source: naftaly2021
+        locator: "Table 1, samples A1 and A2, 144 GHz"
+        accessed: 2026-12-26
+        derivation: "mean of 1.37e-3 and 1.40e-3, rounded"
+        uncertainty: {abs: 1.2e-4, note: "stated"}
+        conditions: {f: "144 GHz", text: "Spectrosil 2000, batch A"}
+        valid: {T: {na: "sample temperature not found"}, f: {unit: GHz, range: [144, 144]}}
+missing:
+  - {property: k, what: "above room temperature: a vendor data sheet exists; its values are not published here"}
+  - {property: p_pe, what: "photoelastic constants: no single default; p11 0.092 to 0.125, p12 0.237 to 0.285. Values are set in the simulation"}

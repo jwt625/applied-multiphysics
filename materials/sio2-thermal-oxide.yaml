@@ -1,13 +1,15 @@
-# Thermal SiO2 film (lane L10, DevLog-013). No film-specific primary source was read in this lane; values are either
-# paper model inputs (labelled) or bulk fused-silica values marked with analog_of.
+# Silicon dioxide grown thermally on silicon (lane L10, DevLog-013; conductivity, permittivity, modulus, Poisson's ratio
+# and density are film values since 2026-12-26, DevLog-080 and DevLog-083). The index stays the bulk law: a film index
+# is known from an abstract only.
 schema: amp-material/0
 id: sio2-thermal-oxide
 name: SiO2, thermal oxide film
 class: dielectric_film
 description: >-
-  Thermally grown SiO2 on Si (BOX / cladding). Optical index and thermal data are bulk fused-silica analogs (analog_of);
-  RF permittivity and mechanics are model inputs from published tables, not film measurements.
-verified_on: 2026-11-06
+  SiO2 grown thermally on silicon (buried oxide, cladding). Conductivity is the value inside the film: add the thermal
+  boundary resistance of each interface separately. The index is the bulk fused-silica law. Permittivity is a 1 MHz value.
+  Not valid for deposited oxide (PECVD, LPCVD, TEOS, sputtered), which is process specific and has no default.
+verified_on: 2026-12-26
 sources:
   malitson1965:
     citation: "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965)"
@@ -42,6 +44,42 @@ sources:
     read: "p.7 Table IV (page crop) read for an earlier project on 2026-10-20; not read again here"
     via: "values copied from an earlier project of the same author"
     licence: "copyright IEEE (notice on the paper), all rights reserved"
+  goodson1993:
+    citation: "K. E. Goodson, M. I. Flik, L. T. Su, D. A. Antoniadis, Annealing-temperature dependence of the thermal conductivity of LPCVD silicon-dioxide layers, IEEE Electron Device Lett. 14, 490-492 (1993)"
+    doi: 10.1109/55.244740
+    access: open
+    read: "author-hosted copy read 2026-12-26: Fig. 2 (p.491) and Fig. 3 caption (p.492)"
+    licence: "copyright IEEE; numbers only"
+  kading1994:
+    citation: "O. W. Kading, H. Skurk, K. E. Goodson, Thermal conduction in metallized silicon-dioxide layers on silicon, Appl. Phys. Lett. 65, 1629-1631 (1994)"
+    url: https://nanoheat.stanford.edu/wp-content/uploads/1994/09/A12.pdf
+    access: open
+    read: "author-hosted copy read 2026-12-26: p.1630 text, p.1631 Fig. 4"
+    licence: "copyright AIP; numbers only"
+  tsou2005:
+    citation: "C. Tsou, Y.-S. Huang, H.-C. Li, T.-H. Lai, Determination of thermal expansion coefficient of thermal oxide, Sens. Mater. 17(8), 441-451 (2005)"
+    url: https://sensors.myu-group.co.jp/sm_pdf/SM622.pdf
+    access: open
+    read: "read 2026-12-26: p.444 s.2.1 (modulus), p.447 to 449 (expansion)"
+    licence: "not stated"
+  martins2008:
+    citation: "P. Martins, C. Malhaire, S. Brida, D. Barbier, On the determination of Poisson's ratio of stressed monolayer and bilayer submicron thick films (2008); arXiv:0805.0899"
+    url: https://arxiv.org/abs/0805.0899
+    access: open
+    read: "read 2026-12-26: p.4 s.IV"
+    licence: "arXiv licence not checked"
+  muon2022:
+    citation: "M. I. Mendes Martins et al., Defect profiling of oxide-semiconductor interfaces using low-energy muons, arXiv:2206.00925 (2022)"
+    url: https://arxiv.org/abs/2206.00925
+    access: open
+    read: "read 2026-12-26: p.3 Table 1, p.6 s.2.2, p.10"
+    licence: "arXiv licence not checked"
+  naftaly2021:
+    citation: "M. Naftaly, A. Gregory, Terahertz and microwave optical properties of single-crystal quartz and vitreous silica and the behavior of the boson peak, Appl. Sci. 11, 6733 (2021)"
+    doi: 10.3390/app11156733
+    access: open
+    read: "read 2026-12-26: Table 1"
+    licence: "not stated in our record"
 properties:
   n:
     fit:
@@ -81,7 +119,7 @@ properties:
     accessed: 2026-11-06
     derivation: "dn/dT = [n(T + h) - n(T - h)] / (2 h), h = 0.01 K, of the Table 3 model (formula leviton-frey-sellmeier-dndT; changing h to 0.1 K changes the result by < 1e-15 /K at 1.55 um, 295 K)"
     uncertainty: {abs: 6.8e-7, unit: 1/K, note: "spread between the two routes of the source, computed at 295 K over the 16 Table 6 wavelengths: Table 6 (per-wavelength quadratic n(T) fits, dn/dT = 2aT + b, p.6) minus this Sellmeier derivative is +0.9e-7 .. +3.2e-7 /K for 0.4-2.0 um and down to -6.8e-7 /K at 2.6 um; the abstract's +-2e-8 /K is only the statistical variation within one route"}
-    conditions: {text: "Corning 7980, bulk value used for the film"}
+    conditions: {text: "Corning 7980, bulk value used for the film; no film data found"}
     n_medium: vacuum
     n_medium_note: "absolute index (relative to vacuum, vacuum wavelength): CHARMS measures in vacuum and Leviton and Frey adjust Malitson's air-based law to vacuum for comparison (arXiv p.3)"
     alternatives:
@@ -105,37 +143,70 @@ properties:
         n_medium: vacuum
         n_medium_note: "absolute index (arXiv p.3)"
   eps_r:
-    value: 3.9
+    value: 3.88
     unit: "1"
-    basis: paper_model_input
-    source: zhu2021
-    locator: "Table 1, SiO2 row, column 'RF dielectric constant' (3.9); arXiv PDF p.5"
-    accessed: 2026-10-15
-    uncertainty: {na: "not stated; deposition method, frequency and temperature not stated in the table"}
-    conditions: {text: "review table value; no primary reference given"}
-    valid: {T: {na: "not stated"}, f: {na: "not stated"}}
+    basis: derived
+    source: muon2022
+    locator: "p.6 s.2.2; thickness p.3 Table 1"
+    accessed: 2026-12-26
+    derivation: "by the source, from accumulation capacitance and measured thickness"
+    uncertainty: {na: "not stated; one film"}
+    conditions: {f: "1 MHz", text: "oxide 110 nm, grown at 1050 C in O2, no anneal; room temperature, dark"}
+    valid: {T: {na: "room temperature, value not stated"}, f: {na: "measured at 1 MHz only; bulk silica gives 3.83 at 36 GHz, no film value at GHz"}}
+    alternatives:
+      - id: bulk_36ghz
+        use: "microwave and millimetre-wave models: bulk value at 36 GHz"
+        value: 3.83
+        unit: "1"
+        basis: derived
+        source: naftaly2021
+        analog_of: fused-silica
+        locator: "Table 1, 36 GHz"
+        accessed: 2026-12-26
+        derivation: "mean of seven samples 3.827, rounded"
+        uncertainty: {abs: 0.012, note: "stated per sample; samples span 3.817 to 3.834"}
+        conditions: {f: "36 GHz", text: "bulk Spectrosil 2000"}
+        valid: {T: {na: "sample temperature not found"}, f: {unit: GHz, range: [36, 36]}}
+      - id: zhu2021_review
+        use: "the default before 2026-12-26; frequency not stated by the source"
+        value: 3.9
+        unit: "1"
+        basis: paper_model_input
+        source: zhu2021
+        locator: "Table 1, SiO2 row, column 'RF dielectric constant' (3.9); arXiv PDF p.5"
+        accessed: 2026-10-15
+        uncertainty: {na: "not stated; deposition method, frequency and temperature not stated in the table"}
+        conditions: {text: "review table value; no primary reference given"}
+        valid: {T: {na: "not stated"}, f: {na: "not stated"}}
+  tan_delta:
+    value: N/A
+    unit: "1"
+    missing: "no loss data for thermal oxide found; bulk value at 36 GHz in fused-silica"
     alternatives: []
   E:
-    value: 73.0
+    value: 72.2
     unit: GPa
-    basis: paper_model_input
-    source: tcpmt2025_3538554
-    locator: "p.7 Table IV row SiO2 (E 73.0 GPa, nu 0.16, CTE 0.5 ppm/C)"
-    accessed: 2026-10-20
-    uncertainty: {na: "model input, not a measurement"}
-    conditions: {text: "interposer FEM model input"}
-    valid: {T: {na: "model input; temperature not stated"}}
+    basis: measured
+    source: tsou2005
+    locator: "p.444 s.2.1"
+    accessed: 2026-12-26
+    uncertainty: {abs: 2.5, unit: GPa, note: "stated; 72 +- 3 when checked against other sources"}
+    conditions: {text: "oxide 0.98 um, grown at 1050 C for 150 min; nanoindentation at 5 % and 10 % of the thickness"}
+    valid: {T: {na: "room temperature, value not stated"}}
+    note: "other published values, not used: 87 GPa (about +-20) and 46 to 75 GPa (quoted)"
     alternatives: []
   nu:
-    value: 0.16
+    value: 0.17
     unit: "1"
-    basis: paper_model_input
-    source: tcpmt2025_3538554
-    locator: "p.7 Table IV row SiO2"
-    accessed: 2026-10-20
-    uncertainty: {na: "model input"}
-    conditions: {text: "interposer FEM model input"}
-    valid: {T: {na: "model input; temperature not stated"}}
+    basis: derived
+    source: martins2008
+    locator: "p.4 s.IV"
+    accessed: 2026-12-26
+    derivation: "by the source, mixture law on the bilayer"
+    uncertainty: {na: "not stated; quoted, not measured well"}
+    conditions: {text: "oxide 98 nm under 90 nm nitride; bulge test, mixture law"}
+    valid: {T: {na: "room temperature, value not stated"}}
+    note: "a second, quoted value is 0.17 as well"
     alternatives: []
   alpha:
     value: 0.5
@@ -145,26 +216,59 @@ properties:
     source: tcpmt2025_3538554
     locator: "p.7 Table IV row SiO2 (CTE 0.5 ppm/C)"
     accessed: 2026-10-20
-    uncertainty: {na: "model input"}
+    uncertainty: {range: [0.48, 0.57], unit: ppm/K, note: "bulk fused silica, public rows, means over ranges between -100 and 200 C; no valid film value"}
+    note: "bulk value used for the film. A published film value of 0.24 ppm/K is not used: it depends on 2.67 ppm/K for silicon over 25 to 1050 C"
     conditions: {text: "interposer FEM model input; kind not stated (the advanced-packaging-atlas project recorded instantaneous)"}
     valid: {T: {na: "model input; temperature not stated"}}
     alternatives: []
   k:
-    value: 1.38
+    value: 1.36
     unit: W/(m*K)
-    basis: datasheet
-    source: corning_hpfs_2014
-    analog_of: fused-silica
-    locator: "p.3 Thermal Properties: Thermal Conductivity 1.38 W/(m K) (bulk HPFS 7980)"
-    accessed: 2026-11-06
-    uncertainty: {na: "film value not quantified"}
-    conditions: {T: "25 degC", text: "bulk fused silica used for the film"}
-    valid: {T: {unit: degC, range: [25, 25]}, note: "bulk value at 25 C"}
-    alternatives: []
+    basis: derived
+    source: goodson1993
+    locator: "p.491 Fig. 2 (thermal oxide, effective 1.27 +- 0.13) and Eq. 2; p.492 Fig. 3 caption (boundary resistance)"
+    accessed: 2026-12-26
+    derivation: "value inside the film: 1 / (1 / 1.27 - R_B / d), d = 0.47 um, R_B = 0.25e-7 m^2*K/W. R_B is the sum of both interfaces fitted for deposited oxide annealed at 1150 C in the same structure; the four fits, 0.21e-7 to 0.36e-7, give 1.35 to 1.41"
+    uncertainty: {abs: 0.15, unit: W/(m*K), note: "from the plotted error bar"}
+    conditions: {T: "60 degC", text: "internal value, cross-plane, oxide 0.3 um and thicker (measured at 0.47 um); add a boundary resistance for each interface"}
+    valid: {T: {unit: degC, range: [20, 60]}, note: "measured at 60 C; use down to 20 C is our estimate"}
+    note: "the effective value 1.27 includes interfaces and must not be used as a film value. Not for deposited oxide. Boundary resistance: state it in the model"
+    alternatives:
+      - id: thin_below_150nm
+        use: "oxide of 0.019 to 0.14 um; internal value, add a boundary resistance"
+        value: 1.18
+        unit: W/(m*K)
+        basis: derived
+        source: kading1994
+        locator: "p.1631 Fig. 4, thermally grown oxide"
+        accessed: 2026-12-26
+        derivation: "mean of nine points read from the figure, 1.11 to 1.26"
+        uncertainty: {abs: 0.15, unit: W/(m*K), note: "plotted error bars 0.11 to 0.21"}
+        conditions: {text: "grown at 850 C, cross-plane, boundary resistance removed by the source; room temperature implied. No data between 0.14 and 0.47 um"}
+        valid: {T: {na: "room temperature implied"}}
+      - id: bulk_corning
+        use: "bulk fused silica, the default before 2026-12-26"
+        value: 1.38
+        unit: W/(m*K)
+        basis: datasheet
+        source: corning_hpfs_2014
+        analog_of: fused-silica
+        locator: "p.3 Thermal Properties: Thermal Conductivity 1.38 W/(m K) (bulk HPFS 7980)"
+        accessed: 2026-11-06
+        uncertainty: {na: "not stated"}
+        conditions: {T: "25 degC", text: "bulk"}
+        valid: {T: {unit: degC, range: [25, 25]}, note: "bulk value at 25 C"}
   rho:
-    value: N/A
+    value: 2200
     unit: kg/m^3
-    missing: "thermal-oxide film density not read from a source"
+    basis: measured
+    source: muon2022
+    locator: "p.10 Density measurements: 2.2 g/cm3"
+    accessed: 2026-12-26
+    uncertainty: {range: [2200, 2250], unit: kg/m^3, note: "high end: average of a 96 nm film"}
+    conditions: {text: "grown at 1050 C in O2, no anneal; x-ray reflectivity"}
+    valid: {T: {na: "room temperature, value not stated"}}
+    note: "up to 2460 only within about 1 nm of the silicon"
     alternatives: []
   cp:
     value: N/A
@@ -172,4 +276,6 @@ properties:
     missing: "thermal-oxide film heat capacity not read from a source (bulk value in fused-silica)"
     alternatives: []
 missing:
-  - {what: "film-specific measurements (index, density, modulus, conductivity of thermal oxide) not read; candidates to be searched"}
+  - {what: "residual stress is process specific and has no default: -180 to -323 MPa"}
+  - {what: "breakdown field is process specific and has no default: 8.5 to 13.5 MV/cm, quoted"}
+  - {what: "film index: Herzinger 1998 states about 0.4 % above the bulk values (abstract read, paper not read); film dn/dT, loss tangent, heat capacity: no data found"}

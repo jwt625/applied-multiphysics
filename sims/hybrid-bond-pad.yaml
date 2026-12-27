@@ -22,7 +22,7 @@ params:
   T_ref: {value: 298.15, unit: K, description: "stress-free (flush) temperature"}
   T_use: {value: 398.15, unit: K, description: final uniform temperature}
   alpha_cu: {value: 1.6581238447607446e-5, unit: 1/K, description: Cu expansion coefficient (library at 298.15 K)}
-  alpha_si: {value: 2.600985401459854e-6, unit: 1/K, description: Si expansion coefficient (library at 298.15 K)}
+  alpha_si: {value: 2.564859124087591e-6, unit: 1/K, description: Si expansion coefficient (library at 298.15 K)}
   alpha_ox: {value: 0.5e-6, unit: 1/K, description: SiO2 expansion coefficient (library)}
 geometry:
   dim: 2
@@ -88,7 +88,7 @@ provenance:
     params.T_ref: {basis: user, date: 2026-11-18, note: "illustrative: pad flush with the oxide at 25 C"}
     params.T_use: {basis: user, date: 2026-11-18, note: "illustrative: 100 K heating"}
     params.alpha_cu: {basis: measured, source: "materials/copper.yaml alpha (NIST cryogenic OFHC Cu fit, valid 4-300 K) evaluated by @amp/materials at 298.15 K", date: 2026-11-18, note: "held constant over the 100 K heating (above the fit range; Cu alpha rises with temperature)"}
-    params.alpha_si: {basis: measured, source: "materials/silicon.yaml alpha (Swenson 1983 Table 2) linearly interpolated by @amp/materials at 298.15 K", date: 2026-11-18, note: "held constant over the heating"}
+    params.alpha_si: {basis: measured, source: "materials/silicon.yaml alpha (Middelmann 2015) linearly interpolated by @amp/materials at 298.15 K", date: 2026-12-26, note: "held constant over the heating"}
     params.alpha_ox: {basis: paper_model_input, source: "materials/sio2-thermal-oxide.yaml alpha (0.5 ppm/K)", date: 2026-11-18}
     materials.cu.override.alpha: {basis: derived, date: 2026-11-18, note: "expansion relative to the Si wafer (frame change, exact): alpha_Cu - alpha_Si"}
     materials.cu.T: {basis: user, date: 2026-11-18, note: "library k, cp of materials/copper evaluated at 298.15 K (k = 401.004 W/(m K)); k does not enter (uniform T); alpha stays the relative-expansion override"}

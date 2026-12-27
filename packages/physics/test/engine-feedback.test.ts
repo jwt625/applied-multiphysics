@@ -88,7 +88,9 @@ test('optical eigenmodes: n^2 is the default from 3 THz on; permittivity: low-fr
   assert.ok((await prep(sp({}, { n: 1.5 }, 1e10))).notes.some((x) => /ignores n/.test(x)));
   assert.equal((await prep(sp({}, { n: 1.6 }))).materials.g!.eps_r, 1.6 ** 2);
   const noIndex = { getProperty: (id: string, p: string) => { if (p === 'n') throw new Error('g has no property n'); return glass().getProperty(id, p); } };
-  assert.ok((await prep(sp(), noIndex)).notes.some((x) => /has no refractive index, so its permittivity 4, a low-frequency value, is used/.test(x)));
+  await assert.rejects(prep(sp(), noIndex), /needs a scalar refractive index of material 'g'.*no property n.*eps_r for it/);
+  assert.equal((await prep(sp({ permittivity: 'low-frequency' }), noIndex)).materials.g!.eps_r, 4);
+  assert.equal((await prep(sp({}, { eps_r: 3 }), noIndex)).materials.g!.eps_r, 3);
   const opt = await prep(sp({ permittivity: 'optical' }));
   assert.equal(opt.materials.g!.eps_r, 2.25);
   // frequencies of a filled cavity scale as 1 / n: 4 -> 2.25 raises them by 4/3
@@ -166,15 +168,15 @@ test('electrostatics with the iterative solver reports its iterations and residu
   assert.ok(Math.abs(it.C[0]! / (2 * 8.8541878128e-12) - 1) < 1e-8);
 });
 
-test('waveguide modes: a missing index is named, both as a note and in the dispersion error', async () => {
+test('waveguide modes: a missing index stops the run; with n or eps_r stated it runs, and the dispersion error names the material', async () => {
   const lib = { getProperty: (_i: string, p: string, a: Any = {}) => { if (p === 'eps_r') return { value: 4 }; if (p === 'n' && a.T === undefined) throw new Error('core.n depends on T: pass {T} in SI (K)'); if (p === 'n') return { value: 2 }; throw new Error(`no ${p}`); }, get: () => ({ properties: {} }) };
-  const sp = (settings: Any): Any => ({ schema: 'amp-spec/0', id: 'w', title: 'w', params: {},
+  const sp = (settings: Any, override: Any = { eps_r: 4 }): Any => ({ schema: 'amp-spec/0', id: 'w', title: 'w', params: {},
     geometry: { dim: 2, features: [{ id: 'c', type: 'rect', settings: { size: ['2 um', '1 um'], center: ['0 um', '0 um'] } }] },
-    materials: [{ id: 'core', ref: 'materials/x', select: ['dom:c'] }],
+    materials: [{ id: 'core', ref: 'materials/x', override, select: ['dom:c'] }],
     physics: [{ id: 'm', type: 'em-modes', select: ['dom:c'], settings, bcs: [{ id: 'w', type: 'pec', select: ['bnd:c.left', 'bnd:c.right', 'bnd:c.top', 'bnd:c.bottom'] }] }],
     mesh: { size: { hmax: '0.3 um' } }, studies: [{ id: 'st', type: 'mode', physics: ['m'], settings: { nModes: 1, wavelength: '1.5 um', neffShift: 1.95 } }] });
   const s = await runStudy(await prepareRun({ spec: sp({}), library: lib } as Any));
-  assert.ok(notesOf(s).some((x) => /'core' .*has no refractive index .*low-frequency value, was used instead/.test(x)), notesOf(s).join('\n'));
+  await assert.rejects(prepareRun({ spec: sp({}, {}), library: lib } as Any), /no refractive index of material 'core'.*depends on T/);
   // hollow-guide index of the lowest mode: n_eff^2 = 4 - (lambda / 2a)^2, a = 2 um
   assert.ok(Math.abs(s.steps!.values[0]! - Math.sqrt(4 - (1.5 / 4) ** 2)) < 1e-4);
   await assert.rejects(prepareRun({ spec: sp({ dispersion: true }), library: lib } as Any).then((c) => runStudy(c)), /no dn\/dlambda for material\(s\) core.*depends on T/);

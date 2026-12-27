@@ -51,8 +51,11 @@ test('tables: nodes reproduce the printed values; interpolation; SI conversion',
   close(lib.getProperty('water', 'cp', { T: 300 }).value as number, 4180.64, 1e-12);
   // Li Table 1 node 1.55 um (air-referenced): queried at the vacuum wavelength exactly at the node's vacuum equivalent
   const nAir = lib.getProperty('air', 'n', { lambda: 1.55e-6 }).value as number;
-  close(lib.getProperty('silicon', 'n', { lambda: 1.55e-6 * nAir }).value as number, 3.4757 * (lib.getProperty('air', 'n', { lambda: 1.55e-6 * nAir }).value as number), 1e-9);
-  close(lib.getProperty('silicon', 'dndT', { lambda: 1.55e-6 * nAir }).value as number, 1.818e-4, 1e-9); // Li Table 2 (not converted)
+  close(lib.getProperty('silicon', 'n', { lambda: 1.55e-6 * nAir, alternative: 'li1980_table1' }).value as number, 3.4757 * (lib.getProperty('air', 'n', { lambda: 1.55e-6 * nAir }).value as number), 1e-9);
+  // defaults since 2026-12-26: Frey 2006, absolute index; 295 K: dn/dT 1.765e-4 at 1.55 um; a temperature is required
+  assert.ok(Math.abs((lib.getProperty('silicon', 'dndT', { lambda: 1.55e-6, T: 295 }).value as number) - 1.765e-4) < 1e-7);
+  assert.throws(() => lib.getProperty('silicon', 'n', { lambda: 1.55e-6 }), /depends on T/);
+  assert.throws(() => lib.getProperty('silicon', 'n', { lambda: 1.55e-6, T: 760 }), MaterialRangeError);
   // linear interpolation midway between nodes
   close(lib.getProperty('air', 'c', { T: 305 }).value as number, (347.4 + 353.1) / 2, 1e-12);
 });
@@ -90,8 +93,8 @@ test('fits: Sellmeier forms (Malitson, Zelmon) give the transparent-range indice
   assert.deepEqual(ln.matrix, [[v.perp, 0, 0], [0, v.perp, 0], [0, 0, v.par]]);
   const fs = lib.getProperty('fused-silica', 'n', { lambda: 1.55e-6 }).value as number;
   assert.ok(fs > 1.44 && fs < 1.45);
-  // Li 1980 (default) and Salzberg-Villa (alternative) agree within Li's +-2e-3 plus the 26 C vs 20 C offset
-  const a = lib.getProperty('silicon', 'n', { lambda: 1.55e-6 }).value as number;
+  // Frey 2006 (default) and Salzberg-Villa (alternative) at 26 C
+  const a = lib.getProperty('silicon', 'n', { lambda: 1.55e-6, T: 299.15 }).value as number;
   const b = lib.getProperty('silicon', 'n', { lambda: 1.55e-6, alternative: 'salzberg_villa_tatian' }).value as number;
   assert.ok(Math.abs(a - b) < 4e-3, `${a} vs ${b}`);
 });
@@ -263,8 +266,8 @@ test('S2: refractive index is relative to vacuum at the vacuum wavelength; air-r
   assert.ok(Math.abs((fs.value as number) - (lf.value as number)) < 1e-5, `${fs.value} vs ${lf.value}`);
   assert.equal(lib.getProperty('linbo3-congruent', 'n', { lambda: 1.55e-6 }).nMedium, 'unstated');
   // beyond the Ciddor range (1.69 um) the conversion is flagged
-  assert.equal(lib.getProperty('silicon', 'n', { lambda: 1.957e-6 }).extrapolated, true);
-  assert.throws(() => lib.getProperty('silicon', 'n', { lambda: 1.55e-6, T: 400 }), MaterialRangeError);
+  assert.equal(lib.getProperty('silicon', 'n', { lambda: 1.957e-6, alternative: 'li1980_table1' }).extrapolated, true);
+  assert.throws(() => lib.getProperty('silicon', 'n', { lambda: 1.55e-6, T: 400, alternative: 'li1980_eq22' }), MaterialRangeError);
 });
 
 test('S3: fused-silica dn/dT is the derivative of the Leviton-Frey fit; Table 6 only at its nodes', () => {
@@ -282,4 +285,33 @@ test('M2 / M3: range tolerance at the fit edge; uncertainty in SI', () => {
   assert.ok(lib.getProperty('linbo3-congruent', 'n', { lambda: 5e-6 }).value);
   close(lib.getProperty('silicon', 'rho').uncertaintySI?.abs as number, 0.2, 1e-9);
   close(lib.getProperty('silicon', 'C').uncertaintySI?.rel as number, 2e-4, 1e-12);
+});
+
+test('silicon index above 300 K: Frey 2006 at 300 K plus the change of the Li 1980 formula, up to 750 K', () => {
+  const at = (p: string, um: number, T: number) => lib.getProperty('silicon', p, { lambda: um * 1e-6, T });
+  // printed values of Li 1980 Table 2 (journal p.578), 1e-4 1/K; the formula with L(T) = 1 lies 0.3 to 0.7 % above them
+  const table2: Array<[number, Array<[number, number]>]> = [
+    [1.30, [[350, 2.072], [400, 2.183], [500, 2.350], [600, 2.446], [700, 2.473]]],
+    [1.55, [[350, 1.967], [400, 2.078], [500, 2.245], [600, 2.340], [700, 2.365], [750, 2.352]]],
+  ];
+  for (const [um, rows] of table2) for (const [T, v] of rows) {
+    const r = at('dndT', um, T).value as number / (v * 1e-4) - 1;
+    assert.ok(r > 0.003 && r < 0.007, `${um} um, ${T} K: ${r}`);
+  }
+  for (const um of [1.2, 1.31, 1.55, 2, 5]) {
+    // no jump of the index at 300 K, and dndT is the slope of the index on both sides
+    const lo = at('n', um, 300).value as number, hi = at('n', um, 300 + 1e-6).value as number;
+    assert.ok(Math.abs(hi - lo) < 1e-9, `${um} um: ${hi - lo}`);
+    for (const T of [250, 350, 500, 740]) {
+      const s = ((at('n', um, T + 0.01).value as number) - (at('n', um, T - 0.01).value as number)) / 0.02;
+      close(at('dndT', um, T).value as number, s, 1e-6);
+    }
+  }
+  const v = at('n', 1.55, 350);
+  assert.match(v.combined!.note, /combined from two sources/);
+  assert.deepEqual(v.sourceKeys, ['frey2006', 'li1980']);
+  assert.equal(at('n', 1.55, 300).combined, undefined);
+  assert.throws(() => at('n', 1.55, 751), MaterialRangeError);
+  assert.throws(() => at('n', 1.15, 350), MaterialRangeError);
+  assert.throws(() => at('n', 5.7, 350), MaterialRangeError);
 });

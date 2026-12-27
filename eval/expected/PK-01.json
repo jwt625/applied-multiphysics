@@ -5,7 +5,7 @@
   "generator": "validation/pkg/tsv_lame.py",
   "command": "cd validation && uv run python pkg/tsv_lame.py",
   "method": "Two-phase plane-strain Lame solution (eps_zz = 0), Cu core radius a in a Si annulus to R, traction-free rim, uniform dT = T_use - T_ref; isotropic constants from the library at 298.15 K (Si: Voigt-Reuss-Hill E, nu)",
-  "generated_at": "2026-11-18T13:47:38-08:00",
+  "generated_at": "2026-12-26T17:35:13-08:00",
   "versions": {
     "python": "3.12.11",
     "numpy": "2.5.4",
@@ -20,7 +20,7 @@
   "targets": [
     {
       "metric_id": "cu_srr",
-      "value": 170100106.91368437,
+      "value": 170491498.50047076,
       "unit": "Pa",
       "definition": "radial stress in the Cu (uniform; = -p)",
       "precision": {
@@ -30,7 +30,7 @@
     },
     {
       "metric_id": "cu_szz",
-      "value": 323848369.667531,
+      "value": 324122343.77828145,
       "unit": "Pa",
       "definition": "axial stress in the Cu (plane strain)",
       "precision": {
@@ -40,7 +40,7 @@
     },
     {
       "metric_id": "si_srr_2a",
-      "value": 37209398.387368456,
+      "value": 37295015.29697798,
       "unit": "Pa",
       "definition": "radial stress in the Si at r = 2a",
       "precision": {
@@ -50,7 +50,7 @@
     },
     {
       "metric_id": "si_sphi_2a",
-      "value": -51384407.2968422,
+      "value": -51502640.17201723,
       "unit": "Pa",
       "definition": "hoop stress in the Si at r = 2a",
       "precision": {
@@ -60,7 +60,7 @@
     },
     {
       "metric_id": "si_szz",
-      "value": 39124376.169230714,
+      "value": 38529758.52979479,
       "unit": "Pa",
       "definition": "axial stress in the Si (uniform, plane strain)",
       "precision": {
@@ -70,7 +70,7 @@
     },
     {
       "metric_id": "rim_ur",
-      "value": -1.0024369216656939e-08,
+      "value": -9.918669830614547e-09,
       "unit": "m",
       "definition": "radial displacement at r = R",
       "precision": {
@@ -92,10 +92,10 @@
     "silicon": {
       "E": 162580000000.0,
       "nu": 0.2231,
-      "alpha": 2.600985401459854e-06,
-      "k": 149.038
+      "alpha": 2.564859124087591e-06,
+      "k": 157.18552011303296
     },
-    "p_interface_Pa": -170100106.91368437,
-    "p_infinite_matrix_Pa": -177769523.68595144
+    "p_interface_Pa": -170491498.50047076,
+    "p_infinite_matrix_Pa": -178178562.20579794
   }
 }

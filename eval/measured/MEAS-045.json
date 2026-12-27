@@ -10,9 +10,9 @@
   "citation": "D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Opt. Express 24(8), 7871 (2016), doi 10.1364/OE.24.007871",
   "doi": "10.1364/OE.24.007871",
   "run": {
-    "date": "2026-12-26T16:13:02-08:00",
+    "date": "2026-12-26T21:12:20-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-045",
-    "harness": "@amp/eval@0.0.0+415ce3b"
+    "harness": "@amp/eval@0.0.0+3eac3c6"
   },
   "targets": [
     {
@@ -25,8 +25,8 @@
       "measured": 0.33,
       "measured_unc": null,
       "reference": "measured",
-      "simulated": 0.1971716202212391,
-      "error_rel": -0.40251024175382094,
+      "simulated": 0.19659101133019727,
+      "error_rel": -0.40426966263576586,
       "limit": "25 %",
       "gated": true,
       "status": "fail",

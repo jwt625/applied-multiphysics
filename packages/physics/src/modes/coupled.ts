@@ -8,6 +8,8 @@
 //   (modes/crystal.mjs labFromCrystal(cut, propagation, rotation)).
 //   Thermo-optic: n_i(T) = n_i + (dn/dT)_i (T - Tref) along each principal (crystal) axis; isotropic materials have
 //   one n and one dn/dT. Direct: eps = A diag(n_i(T)^2) A^T per triangle (triangle mean of T - Tref).
+//   A library index that depends on T (silicon) is read at each temperature instead: n(T) - n(Tref) of that function
+//   (RunContext.indexAtT, prepareRun), so a heated model and a plain model at the same temperature share one index.
 //   First order: d eps = A diag(2 n_i (dn/dT)_i dT) A^T at each of the 6 quadrature points of the kernel.
 //   Pockels: delta(1/eps)_I = r_Ij E_j (crystal frame, Voigt I = xx, yy, zz, yz, xz, xy), d eps = -eps d(1/eps) eps
 //   (lab); E = -grad V of the electrostatics solution, V/m per volt of the terminal voltage V_t.
@@ -275,6 +277,8 @@ export async function runCoupledModes(ctx: RunContext, base: ModesProblem, solve
       if (Array.isArray(d.notes)) notes.push(...d.notes.map(String));
     }
     const missing = new Set<string>();
+    const laws = (ctx as RunContext & { indexAtT?: Record<string, (T: number) => number> }).indexAtT ?? {};
+    const Trefs = new Set(thermo.map((i) => (i.data as unknown as ThermoData).Tref)), Tref = [...Trefs][0]!;
     for (let c = 0; c < nT; c++) {
       if (!live(c)) continue;
       let mean = 0, any = false;
@@ -282,6 +286,14 @@ export async function runCoupledModes(ctx: RunContext, base: ModesProblem, solve
       if (!any) continue;
       const o = optics[mesh.cells.domain[c]!];
       if (!o) throw new Error(`em-modes: domain ${mesh.entities.domains[mesh.cells.domain[c]!]!.id} has no optical material`);
+      const law = laws[o.id];
+      if (law) {
+        if (Trefs.size > 1) throw new Error(`thermo-optic: couplings with different Tref (${[...Trefs].join(', ')} K) cannot share the temperature-dependent index of '${o.id}'`);
+        const n0 = o.n[0], n1 = law(Tref + mean), n2 = n1 * n1;
+        epsT.set([n2, 0, n2, n2], 4 * c);
+        for (let q = 0; q < NQ; q++) { const e = 2 * n0 * (law(Tref + dT[NQ * c + q]!) - n0); dEpsTq.set([e, 0, e, e], 4 * (NQ * c + q)); }
+        continue;
+      }
       const dn = dndtOf(o);
       if (!dn) { missing.add(o.id); continue; }
       const nT_ = [0, 1, 2].map((i) => o.n[i]! + dn[i]! * mean) as [number, number, number];

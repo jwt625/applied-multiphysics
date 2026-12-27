@@ -72,7 +72,7 @@ test('Si: Li 1980 eq. (22) alternative reproduces the Li Table 1 nodes at 293 K 
   for (const lam of [1.2, 1.3, 1.4, 1.55, 2.0, 3.0, 5.0, 10.0, 14.0]) {
     const nAir = lib.getProperty('air', 'n', { lambda: lam * 1e-6, extrapolate: true }).value as number;
     const l0 = lam * 1e-6 * nAir; // vacuum wavelength of the table node
-    const t = lib.getProperty('silicon', 'n', { lambda: l0, T: 293, extrapolate: true }).value as number;
+    const t = lib.getProperty('silicon', 'n', { lambda: l0, T: 293, alternative: 'li1980_table1', extrapolate: true }).value as number;
     const f = lib.getProperty('silicon', 'n', { lambda: l0, T: 293, alternative: 'li1980_eq22', extrapolate: true }).value as number;
     assert.ok(Math.abs(f - t) < 5e-5, `${lam} um: eq22 ${f} table ${t}`);
   }
@@ -110,7 +110,7 @@ test('dispersion(): SiN, LN, GaAs, InP, Si (eq. 22) group indices are above the 
   const si = dispersion(lib, 'silicon', 1.55e-6, { T: 293, alternative: 'li1980_eq22' });
   assert.equal(si.derivative, 'smooth');
   assert.ok(si.ng > 3.6 && si.ng < 3.7, String(si.ng));
-  assert.equal(dispersion(lib, 'silicon', 1.55e-6).derivative, 'piecewise-linear');
+  assert.equal(dispersion(lib, 'silicon', 1.55e-6, { alternative: 'li1980_table1' }).derivative, 'piecewise-linear');
   const au = dispersion(lib, 'gold', 1.55e-6);
   assert.equal(au.derivative, 'piecewise-linear');
   assert.ok((au.kappa as number) > 9 && au.epsRe < 0);

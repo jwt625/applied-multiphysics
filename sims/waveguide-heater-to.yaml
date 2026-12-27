@@ -7,7 +7,7 @@
 # mode reference); the same section feeds the phase estimate of the 3D model (case PK-10).
 # Modelling inputs NOT from a paper (illustrative): dimensions, P_h, L_h, T_sub, the optical window. Optical constants as
 # in sims/si-microheater-to.yaml (library values at 1.55 um and 293 K): Si n (Li 1980) and dn/dT (Li 1980), SiO2 n
-# (Malitson 1965) and dn/dT (Leviton and Frey 2006). k: Si materials/silicon at 298.15 K, oxide 1.38 W/(m K) (Corning).
+# (Malitson 1965) and dn/dT (Leviton and Frey 2006). k: Si materials/silicon at 298.15 K, oxide film 1.36 W/(m K) (Goodson 1993).
 schema: amp-spec/0
 id: waveguide-heater-to
 title: Waveguide under a heater, thermo-optic cross-section
@@ -39,8 +39,8 @@ geometry:
     - {id: win, type: rect, settings: {size: ["4 um", "d_win + t_wg + t_c"], center: ["0 um", "(t_wg + t_c - d_win)/2"]}}
     - {id: opt, type: fragment, settings: {inputs: [win, boxl, core_ox, core, clad_l, clad_m, clad_r]}}
 materials:
-  - {id: Si, override: {n: 3.476687043586583, dndT: {value: 1.8181439688454373e-4, unit: 1/K}, k: {value: 149.038, unit: W/(m*K)}}, select: ["dom:sub", "dom:core"]}
-  - {id: SiO2, override: {n: 1.4444232909003691, dndT: {value: 8.161870601597343e-6, unit: 1/K}, k: {value: 1.38, unit: W/(m*K)}}, select: ["dom:boxl", "dom:core_ox", "dom:clad_l", "dom:clad_m", "dom:clad_r"]}
+  - {id: Si, override: {n: 3.476687043586583, dndT: {value: 1.8181439688454373e-4, unit: 1/K}, k: {value: 157.18552011303296, unit: W/(m*K)}}, select: ["dom:sub", "dom:core"]}
+  - {id: SiO2, override: {n: 1.4444232909003691, dndT: {value: 8.161870601597343e-6, unit: 1/K}, k: {value: 1.36, unit: W/(m*K)}}, select: ["dom:boxl", "dom:core_ox", "dom:clad_l", "dom:clad_m", "dom:clad_r"]}
 physics:
   - id: ht
     type: heat
@@ -111,12 +111,12 @@ provenance:
     params.T_sub: {basis: user, date: 2026-11-18, note: "293.15 K, the temperature of the Li 1980 index data"}
     params.lambda0: {basis: user, date: 2026-11-18, note: "telecom C band"}
     params.d_win: {basis: user, date: 2026-11-18, note: "modelling choice (PEC wall 1.5 um below the core)"}
-    materials.Si.override.n: {basis: derived, source: "materials/silicon.yaml n (Li 1980 p.576 Table 1, 293 K) at 1.55 um, vacuum wavelength (value as in sims/si-microheater-to.yaml)", date: 2026-11-18}
-    materials.Si.override.dndT: {basis: derived, source: "materials/silicon.yaml dndT (Li 1980 p.578 Table 2, 293 K) at 1.55 um (value as in sims/si-microheater-to.yaml)", date: 2026-11-18}
-    materials.Si.override.k: {basis: measured, source: "materials/silicon.yaml k (HPL 1972) at 298.15 K", date: 2026-11-18, note: "constant k"}
+    materials.Si.override.n: {basis: derived, source: "materials/silicon.yaml n, alternative li1980_table1 (Li 1980 p.576 Table 1, 293 K) at 1.55 um, vacuum wavelength (value as in sims/si-microheater-to.yaml)", date: 2026-11-18}
+    materials.Si.override.dndT: {basis: derived, source: "Li 1980 p.578 Table 2, 293 K (dndT of materials/silicon.yaml until 2026-12-26) at 1.55 um (value as in sims/si-microheater-to.yaml)", date: 2026-11-18}
+    materials.Si.override.k: {basis: measured, source: "materials/silicon.yaml k (Glassbrenner and Slack 1964) at 298.15 K", date: 2026-12-26, note: "constant k"}
     materials.SiO2.override.n: {basis: derived, source: "materials/sio2-thermal-oxide.yaml n (Malitson 1965 Sellmeier) at 1.55 um (value as in sims/si-microheater-to.yaml)", date: 2026-11-18}
     materials.SiO2.override.dndT: {basis: derived, source: "materials/sio2-thermal-oxide.yaml dndT (Leviton and Frey 2006, bulk Corning 7980) at 1.55 um, 293.15 K (value as in sims/si-microheater-to.yaml)", date: 2026-11-18, note: "bulk fused silica stands in for the oxide film"}
-    materials.SiO2.override.k: {basis: datasheet, source: "materials/sio2-thermal-oxide.yaml k (Corning HPFS 7980: 1.38 W/(m K), bulk value used for the film)", date: 2026-11-18}
+    materials.SiO2.override.k: {basis: measured, source: "materials/sio2-thermal-oxide.yaml k (Goodson 1993, value inside the film)", date: 2026-12-26}
     couplings.to.settings.Tref: {basis: user, date: 2026-11-18, note: "= T_sub: zero index change at zero heater power"}
     couplings.to.settings.power: {basis: derived, source: "P_h / L_h (heater power per unit length of the 2D section)", date: 2026-11-18}
     geometry.features.8.settings.size: {basis: user, date: 2026-11-18, note: "modelling choice: optical window 4 um wide from 1.5 um below the core to the cladding top (PEC walls)"}

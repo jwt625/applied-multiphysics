@@ -171,8 +171,8 @@ provenance:
     params.t_sub: {basis: user, date: '2026-12-26', note: 'assumption, not stated in the paper'}
     params.k_ox: {basis: datasheet, source: 'materials/sio2-thermal-oxide.yaml', date: '2026-12-26'}
     params.k_si: {basis: measured, source: 'materials/silicon.yaml at 300 K', date: '2026-12-26'}
-    params.n_si: {basis: derived, source: 'materials/silicon.yaml n (Li 1980) at 1.55 um and 293 K', date: '2026-12-26'}
-    params.dndT_si: {basis: derived, source: 'materials/silicon.yaml dndT (Li 1980) at 1.55 um', date: '2026-12-26'}
+    params.n_si: {basis: derived, source: 'materials/silicon.yaml n, alternative li1980_table1 (Li 1980) at 1.55 um and 293 K', date: '2026-12-26'}
+    params.dndT_si: {basis: derived, source: 'Li 1980 (dndT of materials/silicon.yaml until 2026-12-26) at 1.55 um', date: '2026-12-26'}
     params.n_ox: {basis: reference_correlation, source: 'materials/sio2-thermal-oxide at 1550 nm (Malitson 1965)', date: '2026-12-26'}
     params.dndT_ox: {basis: derived, source: 'materials/sio2-thermal-oxide at 1550 nm (Leviton and Frey 2006)', date: '2026-12-26'}
 # eval: [MEAS-039]

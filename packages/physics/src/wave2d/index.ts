@@ -102,7 +102,8 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   timer.start('assemble');
   // wavelength bound for the material table: one frequency (prepareRun evaluates at c0 / f) or per-frequency tables
   const atLambda = (ctx as RunContext & { materialsAt?: (lambda: number, notes?: string[]) => RunContext['materials'] }).materialsAt;
-  const md = media(ctx, kind, { wavelength: freqs.length === 1 || !!atLambda });
+  // several frequencies: the masks and the background test read the materials at the first one
+  const md = media(kind === 'emw' && freqs.length > 1 && atLambda ? { ...ctx, materials: atLambda(C0 / freqs[0]!, []) } : ctx, kind, { wavelength: freqs.length === 1 || !!atLambda });
   const notes = [...md.notes];
   const nc = nCells(mesh), nn = nNodes(mesh);
   const bcs = bcsOf(spec, ctx.physicsId);

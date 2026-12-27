@@ -17,7 +17,7 @@ geometry:
     substrate_t_m: 0.0005
     probes_bottom_x_m: [0.001, 0.002]
 materials:
-  die: {ref: materials/silicon, E_Pa: 162580000000.0, nu: 0.2231, alpha_per_K: 2.600985401459854e-06, source: 'materials/silicon.yaml
+  die: {ref: materials/silicon, E_Pa: 162580000000.0, nu: 0.2231, alpha_per_K: 2.564859124087591e-06, source: 'materials/silicon.yaml
       (Hill E, nu; alpha at 298.15 K)'}
   substrate: {ref: materials/bt-hl832nx, E_Pa: 28000000000.0, nu: 0.19, alpha_per_K: 1.4e-05, source: 'MGC HL832NX product
       page via materials/bt-hl832nx.yaml (in-plane, below Tg)'}
@@ -65,7 +65,7 @@ references:
 - id: w_curv
   quantity: centre curvature d2w/dr2 of the bottom surface from two probes
   metric_id: w_curv
-  value: -2.0602699631116472
+  value: -2.066799464719502
   unit: 1/m
   tolerance: {rel: 0.002, note: thin-plate interior limit; the 3D model differs by about 1e-4 at x <= 2 mm (DevLog-049); 2e-3
       covers the edge zone and the 3D stress state}

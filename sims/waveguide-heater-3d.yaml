@@ -102,7 +102,7 @@ provenance:
     params.t_c: {basis: user, date: 2026-11-18, note: "illustrative modelling input, not from a paper"}
     params.P_h: {basis: user, date: 2026-11-18, note: "1 mW: the temperature rises are per milliwatt (linear model)"}
     params.T_sub: {basis: user, date: 2026-11-18, note: "293.15 K, the temperature of the index data used by the 2D cross-section"}
-    materials.silicon.T: {basis: user, date: 2026-11-18, note: "library k of materials/silicon evaluated at 298.15 K (k = 149.038 W/(m K), HPL 1972) and held constant (linear model)"}
+    materials.silicon.T: {basis: user, date: 2026-12-26, note: "library k of materials/silicon evaluated at 298.15 K (k = 157.19 W/(m K), Glassbrenner and Slack 1964) and held constant (linear model)"}
     mesh.size.hmax: {basis: user, date: 2026-11-18, note: "modelling choice (memory limit of the second nested level)"}
     mesh.refine.0.h: {basis: user, date: 2026-11-18, note: "modelling choice"}
     mesh.refine.1.h: {basis: user, date: 2026-11-18, note: "modelling choice: heat-flux discontinuity at the heater edges"}

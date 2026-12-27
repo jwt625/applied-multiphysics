@@ -53,6 +53,8 @@ export interface PropertyValue {
   /** Reference temperature of a secant CTE, K. */
   T_ref?: number;
   extrapolated?: boolean;
+  /** Set above the temperature range of the leaf, where a second source continues it (`above_T`): how, and its note. */
+  combined?: { from: number; unit: string; note: string };
   /** Validity range of the leaf as stored (per variable {unit, range} or {na}). */
   valid?: Valid;
   /** Uncertainty converted to SI (abs and range in `unit`; rel unchanged), when the stored one has numbers. */
@@ -183,7 +185,11 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
       airExtrapolated = a.extrapolated === true;
       o = { ...opts, lambda: opts.lambda / airIndex };
     }
-    const ctx: Ctx = { mat: d.id, prop, opts: o, extrapolated: false };
+    // above the leaf's temperature range a second source may continue it: the leaf is read at the top of its range
+    const vT = l.above_T && l.valid?.T && 'range' in l.valid.T ? l.valid.T : undefined;
+    const above = vT !== undefined && typeof opts.T === 'number' && fromSI(opts.T, parseUnit(vT.unit)) > vT.range[1] && !inRange(fromSI(opts.T, parseUnit(vT.unit)), vT.range[0], vT.range[1]);
+    const Ttop = above ? toSI(vT!.range[1], parseUnit(vT!.unit)) : undefined;
+    const ctx: Ctx = { mat: d.id, prop, opts: above ? { ...o, T: Ttop! } : o, extrapolated: false };
     checkValid(ctx, l.valid);
     const ref = parseUnit(def.unit);
     const scale = (prop === 'n' || prop === 'kappa') && airIndex !== undefined ? airIndex : 1;
@@ -206,17 +212,26 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
     } else {
       if (opts.component !== undefined) throw new Error(`${d.id}.${prop} is a scalar; 'component' does not apply`);
       value = toRef(evalForm(ctx, l, l.unit, l.missing));
+      if (above) {
+        const a = l.above_T!, up: Ctx = { ...ctx, prop: `${prop} above ${vT!.range[1]} ${vT!.unit}`, opts: o };
+        const u = parseUnit(l.unit), v = toRef(toSI(evalFit(up, a.fit), u));
+        value = a.rule === 'value' ? v : value + v - toRef(toSI(evalFit({ ...up, opts: { ...o, T: Ttop! } }, a.fit), u));
+        ctx.extrapolated ||= up.extrapolated;
+      }
     }
     const keys = l.source === undefined ? [] : ([] as string[]).concat(l.source);
+    if (above && !keys.includes(l.above_T!.source)) keys.push(l.above_T!.source);
     const out: PropertyValue = {
       material: d.id, property: prop, value, unit: def.unit,
       source: citation(d, keys), sourceKeys: keys,
-      basis: l.basis ?? 'N/A', locator: l.locator ?? 'N/A', accessed: l.accessed ?? 'N/A',
+      basis: l.basis ?? 'N/A', locator: `${l.locator ?? 'N/A'}${above ? `; above ${vT!.range[1]} ${vT!.unit}: ${l.above_T!.locator}` : ''}`, accessed: l.accessed ?? 'N/A',
     };
     if (symmetry) out.symmetry = symmetry;
     if (matrix) out.matrix = matrix;
     if (l.conditions) out.conditions = l.conditions;
-    if (l.uncertainty) out.uncertainty = l.uncertainty;
+    const unc = above ? undefined : l.uncertainty;   // the stated uncertainty belongs to the leaf's own range
+    if (unc) out.uncertainty = unc;
+    if (above) out.combined = { from: vT!.range[1], unit: vT!.unit, note: l.above_T!.note };
     if (alt) out.alternative = alt;
     if (l.derivation) out.derived = l.derivation;
     if (l.analog_of) out.analogOf = l.analog_of;
@@ -226,7 +241,7 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
     if (l.valid) out.valid = l.valid;
     if (l.n_medium) out.nMedium = l.n_medium;
     if (airIndex !== undefined) out.airIndex = airIndex;
-    const u = l.uncertainty;
+    const u = unc;
     if (u && !('na' in u)) {
       const uu = parseUnit(u.unit ?? l.unit);
       const si: { abs?: number; rel?: number; range?: [number, number] } = {};

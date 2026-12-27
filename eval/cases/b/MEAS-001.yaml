@@ -62,7 +62,7 @@ references:
       locator: Fig. 3 inset
       accessed: '2026-12-26'
     extract: {kind: scalar, name: ng_0}
-    note: 'Known miss, not re-tuned: +2.19 % against 2 % on 2026-12-26. The measured point is a low cluster at the edge of the laser range and its scatter (0.04) is half of the limit; the five other wavelengths pass.'
+    note: 'Known miss, not re-tuned: +2.39 % against 2 % on 2026-12-26. The measured point is a low cluster at the edge of the laser range and its scatter (0.04) is half of the limit; the five other wavelengths pass.'
     spec: {sim: sims/si-strip-ng-dispersion.yaml, params: {lambda0: 1.485}, study: te}
   - id: ng_TE_1500
     metric_id: ng_TE_1500
@@ -238,8 +238,11 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged.
 x-measured:
   simple_formula: 'None known for a strip with this index contrast. The limit is weak in the middle of the band: without material dispersion the 1550 nm point still passes, 1270 and 1631 nm do not.'
-  known_issue: 'The TE point at 1485 nm misses narrowly (+2.19 % against 2 %). It is a low cluster at the edge of the laser range, and its scatter is half of the limit; the five other TE wavelengths pass.'
+  known_issue: 'The TE point at 1485 nm misses narrowly (+2.39 % against 2 %). It is a low cluster at the edge of the laser range, and its scatter is half of the limit; the five other TE wavelengths pass.'
   unc: {ng_TE_1485: 0.04, ng_TE_1500: 0.04, ng_TE_1550: 0.04, ng_TE_1620: 0.04, ng_TM_1250: 0.2, ng_TM_1300: 0.2, ng_TM_1350: 0.2, ng_TM_1480: 0.1, ng_TM_1510: 0.1}
+  later_findings:
+    - date: 2026-12-26
+      text: The library index of silicon was replaced after a check of its sources (now Frey, Leviton and Madison 2006, with its own change over wavelength), not to fit this case. The group indices rise by 0.1 to 0.5 %; the miss at 1485 nm goes from +2.19 to +2.39 %, all verdicts stay.
 tags: [measured-paper, solver-test]
 created: '2026-12-26'
 updated: '2026-12-26'

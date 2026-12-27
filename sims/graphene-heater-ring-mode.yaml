@@ -44,7 +44,7 @@ physics:
   - id: ewg
     type: em-modes
     select: ['dom:box', 'dom:core', 'dom:slab', 'dom:hsq', 'dom:al', 'dom:air']
-    settings: {order: 2, dispersion: {library: {Si: {alternative: li1980_eq22}}, dndlambda: {Air: 0 1/m, Al2O3: -11374.7 1/m}}}
+    settings: {order: 2, dispersion: {dndlambda: {Air: 0 1/m, Al2O3: -11374.7 1/m}}}
     bcs: [{id: walls, type: pec, select: ['bnd:box.bottom', 'bnd:box.left', 'bnd:box.right', 'bnd:slabr.left', 'bnd:slabr.right', 'bnd:hsqr.left', 'bnd:hsqr.right', 'bnd:al.left', 'bnd:al.right', 'bnd:air.left', 'bnd:air.right', 'bnd:air.top']}]
 couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref}}]
 mesh:

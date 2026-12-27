@@ -123,7 +123,21 @@ const provenance = {
   needed_for: z.array(z.enum(STAGES)).optional(),
 };
 
-const leafShape = { ...valueForms, tensor: tensorSchema.optional(), ...provenance };
+/**
+ * Continuation above the upper end of `valid.T`, from a second source (contracts C6b, 2026-12-26). rule 'change': the
+ * leaf at the top of its range plus the change of this fit from there; 'value': the value of this fit.
+ */
+export const aboveTSchema = z.strictObject({
+  rule: z.enum(['change', 'value']),
+  fit: fitSchema,
+  source: text(64),
+  locator: text(),
+  accessed: isoDate,
+  uncertainty: uncertaintySchema,
+  note: text(),
+});
+
+const leafShape = { ...valueForms, tensor: tensorSchema.optional(), above_T: aboveTSchema.optional(), ...provenance };
 
 export const alternativeSchema = z.strictObject({
   id: z.string().regex(KEY),

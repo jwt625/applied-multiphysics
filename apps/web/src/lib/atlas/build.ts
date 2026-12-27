@@ -278,7 +278,7 @@ function addLibrary(page: Page, group: string, doc: MaterialDoc, lib: Library, r
 					if (conditions) row.conditions = conditions;
 					const loc = (typeof c === 'object' && c.locator) || l.locator;
 					if (loc) row.locator = clean(loc);
-					const note = [alt ? `alternative: ${alt.use}` : '', label.note, airNote(prop, l, v.curve?.x.length ?? 0), l.analog_of ? `value of ${l.analog_of}` : '', l.derivation ?? '', l.note ?? '', l.valid?.note ?? ''].filter(Boolean).join('; ');
+					const note = [alt ? `alternative: ${alt.use}` : '', label.note, airNote(prop, l, v.curve?.x.length ?? 0), l.analog_of ? `value of ${l.analog_of}` : '', l.derivation ?? '', l.note ?? '', l.valid?.note ?? '', l.above_T && !alt ? `above ${l.valid?.T && 'range' in l.valid.T ? `${l.valid.T.range[1]} ${l.valid.T.unit}` : 'this range'}: ${l.above_T.note}` : ''].filter(Boolean).join('; ');
 					if (note) row.note = clean(note);
 					page.rows.push(row);
 				});

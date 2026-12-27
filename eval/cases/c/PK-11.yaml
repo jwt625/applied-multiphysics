@@ -14,8 +14,10 @@ geometry:
   spec: {W_m: 3.0e-05, w_wg_m: 5.0e-07, t_wg_m: 2.2e-07, w_h_m: 2.0e-06, L_h_m: 2.0e-05, t_sub_m: 1.5e-05, t_box_m: 2.0e-06,
     t_c_m: 1.0e-06, P_h_W: 0.001, model: cross-section}
 materials:
-  si: {ref: materials/silicon, k_W_per_mK: 149.038, source: materials/silicon.yaml k (HPL 1972) at 298.15 K}
-  oxide: {ref: materials/sio2-thermal-oxide, k_W_per_mK: 1.38, source: materials/sio2-thermal-oxide.yaml k (Corning HPFS 7980)}
+  si: {ref: materials/silicon, k_W_per_mK: 157.18552011303296, source: materials/silicon.yaml k (Glassbrenner and Slack 1964)
+      at 298.15 K}
+  oxide: {ref: materials/sio2-thermal-oxide, k_W_per_mK: 1.36, source: 'materials/sio2-thermal-oxide.yaml k (Goodson 1993,
+      film)'}
 bcs:
 - selection: heater rectangle on the cladding top
   type: heat flux
@@ -35,9 +37,9 @@ references:
   tolerance:
     rule:
       type: range
-      range: [19.492507058555315, 25.73658847334053]
+      range: [19.620987991910006, 26.098264645415227]
       note: rigorous two-sided bound (about 33 % wide); the finite-element value approaches the exact value from below
-  bounds: [19.492507058555315, 25.73658847334053]
+  bounds: [19.620987991910006, 26.098264645415227]
   basis: D
   form: closed_form
   gate: true
@@ -58,9 +60,9 @@ references:
   tolerance:
     rule:
       type: range
-      range: [312.6425070585553, 318.8865884733405]
+      range: [312.77098799191, 319.2482646454152]
       note: 'informative: same bound on the temperature'
-  bounds: [312.6425070585553, 318.8865884733405]
+  bounds: [312.77098799191, 319.2482646454152]
   basis: D
   form: closed_form
   gate: false
@@ -78,9 +80,9 @@ references:
   tolerance:
     rule:
       type: range
-      range: [18.036802770408784, 25.977362535398065]
+      range: [18.1905949747096, 26.34275528084834]
       note: 'informative: the two layered models bracket it too (wider)'
-  bounds: [18.036802770408784, 25.977362535398065]
+  bounds: [18.1905949747096, 26.34275528084834]
   basis: D
   form: closed_form
   gate: false
@@ -101,10 +103,10 @@ references:
   tolerance:
     rule:
       type: range
-      range: [293.15, 318.8865884733405]
+      range: [293.15, 319.2482646454152]
       note: 'informative: the core lies below the heater (maximum principle: below the heater maximum; the mean heater bound
         is used as a loose indication)'
-  bounds: [293.15, 318.8865884733405]
+  bounds: [293.15, 319.2482646454152]
   basis: D
   form: closed_form
   gate: false

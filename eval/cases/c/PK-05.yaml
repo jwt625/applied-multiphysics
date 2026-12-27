@@ -21,7 +21,8 @@ geometry:
       mem_l: [0.003, 0.005]
       mem_r: [0.003, 0.005]
 materials:
-  si: {ref: materials/silicon, k_W_per_mK: 149.038, source: materials/silicon.yaml k (HPL 1972) at 298.15 K}
+  si: {ref: materials/silicon, k_W_per_mK: 157.18552011303296, source: materials/silicon.yaml k (Glassbrenner and Slack 1964)
+      at 298.15 K}
   bump_layer: {k_W_per_mK: 9.9003, source: 'f k_SAC305 (materials/sac305.yaml k, Indium PDS); underfill term left out (k N/A)'}
 bcs:
 - selection: die tops
@@ -43,7 +44,7 @@ references:
   tolerance:
     rule:
       type: range
-      range: [298.15, 300.0088349081243]
+      range: [298.15, 299.912484463186]
       note: 'rigorous but loose: 0 <= P_i dT_i <= sum_j P_j dT_j <= upper bound'
   bounds: null
   basis: D
@@ -61,7 +62,7 @@ references:
   tolerance:
     rule:
       type: range
-      range: [298.15, 309.3030094487461]
+      range: [298.15, 308.7249067791162]
       note: 'rigorous but loose: 0 <= P_i dT_i <= sum_j P_j dT_j <= upper bound'
   bounds: null
   basis: D
@@ -79,7 +80,7 @@ references:
   tolerance:
     rule:
       type: range
-      range: [298.15, 309.3030094487461]
+      range: [298.15, 308.7249067791162]
       note: 'rigorous but loose: 0 <= P_i dT_i <= sum_j P_j dT_j <= upper bound'
   bounds: null
   basis: D
@@ -97,9 +98,9 @@ references:
   tolerance:
     rule:
       type: range
-      range: [1.195065447345067, 1.394126181093263]
+      range: [1.1331206844837498, 1.321863347389528]
       note: two-sided bound, exact for the modelled geometry (not an estimate); checked on every mesh level
-  bounds: [1.195065447345067, 1.394126181093263]
+  bounds: [1.1331206844837498, 1.321863347389528]
   basis: D
   form: closed_form
   gate: true

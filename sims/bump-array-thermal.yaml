@@ -82,7 +82,7 @@ provenance:
     params.k_sac: {basis: datasheet, source: "materials/sac305.yaml k (Indium Corporation Indalloy 256 product data sheet)", date: 2026-11-18, note: "repeated as a parameter for the heat-flow expression; must equal the library value"}
     params.T_hot: {basis: user, date: 2026-11-18, note: "1 K difference: Q is numerically the conductance (linear model)"}
     params.T_cold: {basis: user, date: 2026-11-18, note: "illustrative; the resistance does not depend on it (constant k)"}
-    materials.si.T: {basis: user, date: 2026-11-18, note: "library k of materials/silicon evaluated at 298.15 K (k = 149.038 W/(m K), HPL 1972) and held constant (linear model)"}
+    materials.si.T: {basis: user, date: 2026-12-26, note: "library k of materials/silicon evaluated at 298.15 K (k = 157.19 W/(m K), Glassbrenner and Slack 1964) and held constant (linear model)"}
     mesh.size.hmax: {basis: user, date: 2026-11-18, note: "modelling choice; the harness refines it by 1/2 per level (nested)"}
     mesh.refine.0.h: {basis: user, date: 2026-11-18, note: "modelling choice: temperature-gradient singularity at the contact edges r = a"}
 assumptions:

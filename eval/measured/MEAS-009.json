@@ -8,9 +8,9 @@
   "citation": "M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nature Communications 11, 3911 (2020), doi 10.1038/s41467-020-17806-0",
   "doi": "10.1038/s41467-020-17806-0",
   "run": {
-    "date": "2026-12-26T15:48:27-08:00",
+    "date": "2026-12-26T21:09:50-08:00",
     "command": "node packages/eval/src/cli.ts --case MEAS-009",
-    "harness": "@amp/eval@0.0.0+0c67f41"
+    "harness": "@amp/eval@0.0.0+3eac3c6"
   },
   "targets": [
     {
@@ -23,8 +23,8 @@
       "measured": 3.1,
       "measured_unc": null,
       "reference": "measured",
-      "simulated": 3.870007723169529,
-      "error_rel": 0.24838958811920284,
+      "simulated": 3.869598389000831,
+      "error_rel": 0.2482575448389777,
       "limit": "10 %",
       "gated": true,
       "status": "fail",
@@ -40,8 +40,8 @@
       "measured": 1.9,
       "measured_unc": null,
       "reference": "measured",
-      "simulated": 2.2326967633670356,
-      "error_rel": 0.1751035596668609,
+      "simulated": 2.2324606090389407,
+      "error_rel": 0.17497926791523202,
       "limit": "10 %",
       "gated": true,
       "status": "fail",

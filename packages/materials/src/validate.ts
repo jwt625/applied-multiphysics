@@ -102,6 +102,14 @@ function checkLeaf(issues: Issue[], where: string, l: Leaf | AltLeaf, def: Prope
     if (!Object.hasOwn(sources, s)) issues.push({ path: `${where}.source`, message: `source '${s}' not in sources` });
   if (l.table) checkTable(issues, `${where}.table`, l.table);
   if (l.fit) checkFit(issues, `${where}.fit`, l.fit);
+  if (l.above_T) {
+    const w = `${where}.above_T`, vt = l.valid?.T, ft = l.above_T.fit.vars.find((v) => v.name === 'T');
+    checkFit(issues, `${w}.fit`, l.above_T.fit);
+    if (!Object.hasOwn(sources, l.above_T.source)) issues.push({ path: `${w}.source`, message: `source '${l.above_T.source}' not in sources` });
+    if (l.tensor) issues.push({ path: w, message: 'a continuation above the temperature range is for scalar properties' });
+    if (!vt || !('range' in vt)) issues.push({ path: w, message: 'needs valid.T with a range on the leaf: the continuation starts at its upper end' });
+    else if (!ft || ft.unit !== vt.unit || ft.range[0] > vt.range[1] || ft.range[1] <= vt.range[1]) issues.push({ path: `${w}.fit.vars`, message: `needs T in ${vt.unit} with a range that contains ${vt.range[1]} and goes above it` });
+  }
   if (def.name === 'alpha') {
     if (!l.cte_kind) issues.push({ path: `${where}.cte_kind`, message: 'CTE needs cte_kind: instantaneous | secant (APA A6)' });
     if (l.cte_kind === 'secant' && !l.T_ref) issues.push({ path: `${where}.T_ref`, message: 'secant CTE needs T_ref' });

@@ -20,9 +20,9 @@ ETA0 = math.sqrt(MU0 / EPS0)
 # Library values used by the sims (SI), evaluated by @amp/materials at 298.15 K where the leaf is a T table (same values
 # as validation/pkg/common_pkg.py LIB); scalar leaves as stored. Source leaves are named in each sim's provenance.
 LIB = {
-    "silicon": {"k": 149.038, "E": 162.58e9, "nu": 0.2231, "alpha": 2.600985401459854e-6},
+    "silicon": {"k": 157.18552011303296, "E": 162.58e9, "nu": 0.2231, "alpha": 2.564859124087591e-6},
     "copper": {"k": 401.004, "E": 123.5e9, "nu": 0.35, "alpha": 1.6581238447607446e-5},
     "sac305": {"k": 61.0},
-    "sio2": {"k": 1.38, "E": 73.0e9, "nu": 0.16, "alpha": 0.5e-6},
+    "sio2": {"k": 1.36, "E": 72.2e9, "nu": 0.17, "alpha": 0.5e-6},
     "polyimide": {"eps_r": 2.9},
 }

@@ -99,7 +99,7 @@ results:
         - {id: split_curve, type: tablegraph, table: tbl_sweep}
 provenance:
   values:
-    params.nSi: {basis: derived, source: "materials/silicon.yaml n (Li 1980) at 1.55 um: 3.476687, rounded to 4 decimals", date: 2026-11-18}
+    params.nSi: {basis: derived, source: "materials/silicon.yaml n, alternative li1980_table1 (Li 1980) at 1.55 um: 3.476687, rounded to 4 decimals", date: 2026-11-18}
     params.nOx: {basis: derived, source: "materials/sio2-thermal-oxide.yaml n (Malitson 1965) at 1.55 um: 1.444423, rounded to 4 decimals", date: 2026-11-18}
     params.lam: {basis: user, date: 2026-11-18, note: "modelling input"}
     params.w: {basis: user, date: 2026-11-18, note: "modelling input"}

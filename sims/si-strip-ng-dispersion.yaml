@@ -2,7 +2,7 @@
 # Geometry from E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, "Group index and group velocity dispersion in
 # silicon-on-insulator photonic wires", Opt. Express 14(9), 3853 (2006), doi 10.1364/OE.14.003853 (p.3856, electron microscope).
 # Half cross-section with the mirror plane at x = 0: a conducting wall for TE (study te), the natural condition for TM (study tm).
-# Indices from the material library (silicon: Li 1980 at 293 K; oxide: Malitson 1965; air: Ciddor 1996). Assumed: vertical walls,
+# Indices from the material library (silicon: Frey 2006 at 293 K; oxide: Malitson 1965; air: Ciddor 1996). Assumed: vertical walls,
 # no oxide mask left on top (the layer named mask is air), silicon substrate left out (it moves the TM group index by 0.1 % or less).
 # The mode of interest is mode 0, the one with the highest effective index.
 schema: amp-spec/0
@@ -32,8 +32,8 @@ materials:
   - {id: clad, ref: materials/air, select: ['dom:air']}
   - {id: top, ref: materials/air, select: ['dom:mask']}
 physics:
-  - {id: ewg, type: em-modes, select: ['dom:core', 'dom:mask', 'dom:air', 'dom:box'], settings: {order: 2, dispersion: {library: {si: {alternative: li1980_eq22}}}}, bcs: [{id: walls, type: pec, select: ['bnd:airr.right', 'bnd:airr.top', 'bnd:box.right', 'bnd:box.bottom']}, {id: sym_te, type: pec, select: ['bnd:core.e3', 'bnd:mask.e3', 'bnd:airr.left', 'bnd:box.left']}]}
-  - {id: ewg_tm, type: em-modes, select: ['dom:core', 'dom:mask', 'dom:air', 'dom:box'], settings: {order: 2, dispersion: {library: {si: {alternative: li1980_eq22}}}}, bcs: [{id: walls_tm, type: pec, select: ['bnd:airr.right', 'bnd:airr.top', 'bnd:box.right', 'bnd:box.bottom']}]}
+  - {id: ewg, type: em-modes, select: ['dom:core', 'dom:mask', 'dom:air', 'dom:box'], settings: {order: 2, dispersion: true}, bcs: [{id: walls, type: pec, select: ['bnd:airr.right', 'bnd:airr.top', 'bnd:box.right', 'bnd:box.bottom']}, {id: sym_te, type: pec, select: ['bnd:core.e3', 'bnd:mask.e3', 'bnd:airr.left', 'bnd:box.left']}]}
+  - {id: ewg_tm, type: em-modes, select: ['dom:core', 'dom:mask', 'dom:air', 'dom:box'], settings: {order: 2, dispersion: true}, bcs: [{id: walls_tm, type: pec, select: ['bnd:airr.right', 'bnd:airr.top', 'bnd:box.right', 'bnd:box.bottom']}]}
 mesh: {size: {hmax: 0.15 um, grading: 0.3}, refine: [{select: ['dom:core'], h: 0.04 um}, {select: ['bnd:core.e0', 'bnd:core.e1', 'bnd:core.e2'], h: 0.015 um}]}
 studies:
   - {id: te, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}

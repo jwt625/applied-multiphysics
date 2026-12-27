@@ -65,6 +65,14 @@ export const FORMULAS: Record<string, Formula> = {
       '(documented in the materials notes), so a YAML fit using this form states its T validity (293 K)',
     evaluate: (x, c) => Math.sqrt(polyval(arr(c, 'eps'), x.T as number) + polyval(arr(c, 'A'), x.T as number) / (x.lambda as number) ** 2),
   },
+  'li1980-eq22-dndT': {
+    id: 'li1980-eq22-dndT', vars: ['lambda', 'T'], coeffs: { eps: 'array', A: 'array' },
+    description: 'dn/dT of li1980-eq22 (L(T) = 1): [eps\'(T) + (A1 + 2 A2 T) / lambda^2] / (2 n), lambda in um, T in K',
+    evaluate: (x, c) => {
+      const d = (a: number[]) => polyval(a.slice(1).map((v, i) => v * (i + 1)), x.T as number);
+      return (d(arr(c, 'eps')) + d(arr(c, 'A')) / (x.lambda as number) ** 2) / (2 * (FORMULAS['li1980-eq22'] as Formula).evaluate(x, c));
+    },
+  },
   'nist-cryo-log-poly': {
     id: 'nist-cryo-log-poly', vars: ['T'], coeffs: { a: 'array' },
     description: 'NIST cryogenic materials pages: log10 y = sum_i a_i (log10 T)^i, i = 0..8 (coefficients a..i)',

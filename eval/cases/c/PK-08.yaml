@@ -14,7 +14,8 @@ geometry:
   spec: {bump_radius_m: 5.0e-05, pitch_m: 0.0002, cell_radius_m: 0.00011283791670955128, bump_height_m: 7.5e-05, die_m: 0.0002,
     interposer_m: 0.0001}
 materials:
-  si: {ref: materials/silicon, k_W_per_mK: 149.038, source: materials/silicon.yaml k (HPL 1972) at 298.15 K}
+  si: {ref: materials/silicon, k_W_per_mK: 157.18552011303296, source: materials/silicon.yaml k (Glassbrenner and Slack 1964)
+      at 298.15 K}
   solder: {ref: materials/sac305, k_W_per_mK: 61, source: materials/sac305.yaml k (Indium Indalloy 256 data sheet)}
 bcs:
 - selection: die back
@@ -35,9 +36,9 @@ references:
   tolerance:
     rule:
       type: range
-      range: [0.004183284357494565, 0.00427101659469225]
+      range: [0.004259482640647648, 0.004345662925600297]
       note: same bounds, as a conductance at 1 K
-  bounds: [0.004183284357494565, 0.00427101659469225]
+  bounds: [0.004259482640647648, 0.004345662925600297]
   basis: D
   form: closed_form
   gate: false
@@ -55,10 +56,10 @@ references:
   tolerance:
     rule:
       type: range
-      range: [234.13629468046014, 239.04662330889593]
+      range: [230.11448819672614, 234.77029591742894]
       note: two-sided variational bound, rigorous for the modelled geometry up to the stated reference digits; the finite-element
         value approaches the exact R from below
-  bounds: [234.13629468046014, 239.04662330889593]
+  bounds: [230.11448819672614, 234.77029591742894]
   basis: D
   form: closed_form
   gate: true
@@ -74,14 +75,14 @@ references:
 - id: R_vs_1D
   quantity: R relative to the parallel-column resistance without spreading
   metric_id: R_1D
-  value: 206.8685821474723
+  value: 204.26016435335353
   unit: K/W
   tolerance:
     rule:
       type: range
-      range: [206.8685821474723, 239.04662330889593]
+      range: [204.26016435335353, 234.77029591742894]
       note: 'informative: the 1D parallel formula is a looser lower bound (no spreading)'
-  bounds: [206.8685821474723, 239.04662330889593]
+  bounds: [204.26016435335353, 234.77029591742894]
   basis: D
   form: closed_form
   gate: false

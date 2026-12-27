@@ -138,7 +138,7 @@ references:
     extraction: read from the figure, +/-0.02 GHz
     provenance: {citation: "E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (2020); read as arXiv 2004.01270 with its supplement, doi 10.1038/s41566-020-00711-9", locator: "Fig. 2c, p.4", accessed: 2026-12-26}
     extract: {kind: scalar, name: f_9}
-    note: "The pass rests on a close ranking of two waves: the second and third strongest, at 2.557 and 2.256 GHz, have couplings of 0.076 and 0.045 %."
+    note: "The pass rests on a close ranking of two waves: the second and third strongest, at 2.549 and 2.248 GHz, have couplings of 0.081 and 0.043 %."
     spec: {sim: sims/aln-on-soi-surface-waves.yaml, params: {p: 900}, study: short}
   - id: p900_2
     metric_id: p900_2
@@ -152,7 +152,7 @@ references:
     extraction: read from the figure, +/-0.02 GHz
     provenance: {citation: "E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (2020); read as arXiv 2004.01270 with its supplement, doi 10.1038/s41566-020-00711-9", locator: "Fig. 2c, p.4", accessed: 2026-12-26}
     extract: {kind: scalar, name: f_10}
-    note: "The pass rests on a close ranking of two waves: the second and third strongest, at 2.557 and 2.256 GHz, have couplings of 0.076 and 0.045 %."
+    note: "The pass rests on a close ranking of two waves: the second and third strongest, at 2.549 and 2.248 GHz, have couplings of 0.081 and 0.043 %."
     spec: {sim: sims/aln-on-soi-surface-waves.yaml, params: {p: 900}, study: short}
   - id: p750_1
     metric_id: p750_1
@@ -258,7 +258,7 @@ references:
     extraction: text
     provenance: {citation: "E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (2020); read as arXiv 2004.01270 with its supplement, doi 10.1038/s41566-020-00711-9", locator: supplement p.4, accessed: 2026-12-26}
     extract: {kind: combine, expr: 100*(1 - (s/o)^2), targets: {s: p750_2, o: open_750}}
-    note: "Not graded: 0.42 against 0.22 %, about twice the value the authors derive from their circuit model. Cause open."
+    note: "Not graded: 0.43 against 0.22 %, about twice the value the authors derive from their circuit model. Cause open."
 reference_results: []
 convergence:
   levels_min: 1
@@ -288,8 +288,11 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: null
-  known_issue: At a pitch of 900 nm the verdict rests on a close ranking of two waves (coupling 0.076 against 0.045 %); a film 5 % softer would swap them and one value would miss. The coupling of the strongest wave at 750 nm is about twice the value of the authors (0.42 against 0.22 %, not graded). No simple formula gives the waves of a layered stack.
+  known_issue: At a pitch of 900 nm the verdict rests on a close ranking of two waves (coupling 0.081 against 0.043 %); a film 5 % softer would swap them and one value would miss. The coupling of the strongest wave at 750 nm is about twice the value of the authors (0.43 against 0.22 %, not graded). No simple formula gives the waves of a layered stack.
   unc: {p1500_1: 0.02, p1500_2: 0.02, p1250_1: 0.02, p1250_2: 0.02, p1000_1: 0.02, p1000_2: 0.02, p1000_3: 0.02, p900_1: 0.02, p900_2: 0.02, p750_1: 0.02, p750_2: 0.02, p750_3: 0.02, p500_1: 0.02, p500_2: 0.02, p500_3: 0.02}
+  later_findings:
+    - date: 2026-12-26
+      text: The library constants of the oxide film were replaced after a check of their sources, not to fit this case. The frequencies fall by up to 0.33 %, all verdicts stay.
 tags: [measured-paper, solver-test]
 created: 2026-12-26
 updated: 2026-12-26
