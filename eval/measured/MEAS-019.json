@@ -117,5 +117,5 @@
     }
   ],
   "simple_formula": "A point dipole between two loops passes at -4 and 4 mm and misses at -5 and 5 mm.",
-  "known_issue": "Weak test: the limit of 0.2 percentage points is 29 to 47 % of the measured values. The permeability of the magnet is assumed (1.05). The response per volt is 6.7 % above the measured one and 8.1 % above the value simulated by the authors; the numbers of turns are derived, not printed. Cause open."
+  "known_issue": "Weak test: the limit of 0.2 percentage points is 29 to 47 % of the measured values. The permeability of the magnet is assumed (1.05). The response per volt is 6.7 % above the measured one and 8.1 % above the value simulated by the authors; the numbers of turns are derived, not printed. Cause open. Not strictly blind: the limit was given before the run, and its size hints that the departure is about one percent."
 }

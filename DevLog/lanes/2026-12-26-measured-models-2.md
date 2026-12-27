@@ -256,3 +256,8 @@ First run `node scripts/measured-models.ts` in apps/web, then add these lines to
 ## Visible wording (2026-12-26 16:56 PST)
 - Read: titles, labels, notes, known issues, simple formulas and later findings of MEAS-001 to 053. Six records written again, text only: 009, 016 (known issue in line with the later finding), 020, 021, 029, 045 (internal words replaced). Values, verdicts and run dates unchanged.
 - 009, 016, 020, 021 had no saved run file of the present records; their evaluation logs of 15:48 were used instead.
+
+## Disclosures (2026-12-26 17:36 PST)
+- All runs checked by script: setup fixed later than the first opening of the measured values (baghban2017, zhu2011, schall2016, mueller2019), and remembered values missing from the known issue (malik2014, schall2016, mueller2019).
+- Known issue extended in MEAS-026, 033, 044, 045, 048; records written again from the saved runs, no value or verdict changed. schall2016 and mueller2019 already stated their later, not blind solves.
+- Later the same day, one sentence each in MEAS-017, 019, 031, 035: hints known before the run (wave speed of the disc, size of the limits, sign of the index).

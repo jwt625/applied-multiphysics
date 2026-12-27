@@ -304,7 +304,7 @@
     }
   ],
   "simple_formula": "The estimate without finite elements misses all 17 values.",
-  "known_issue": "Only the two rectangular bands are within their limits, and these passes are partly luck. The sinusoidal bands are 2.0 to 2.9 times too wide, their dips 30 to 78 dB too deep, and the centres 62 and 72 nm too long. Not strictly blind: the search window given before the run, 1350 to 1750 nm, was centred on one graded value, the measured centre of the sinusoidal grating (1550 nm), which the result still misses by 62 nm.",
+  "known_issue": "Only the two rectangular bands are within their limits, and these passes are partly luck. The sinusoidal bands are 2.0 to 2.9 times too wide, their dips 30 to 78 dB too deep, and the centres 62 and 72 nm too long. Not strictly blind: the search window given before the run, 1350 to 1750 nm, was centred on one graded value, the measured centre of the sinusoidal grating (1550 nm), which the result still misses by 62 nm. The first comparison stopped with an error after it had opened the file with the measured values; by the notes of the run none was shown. The setup was then fixed again, with one line added to the simple estimate, and solved again: all 30 simulated values equal those saved before the file was opened.",
   "later_findings": [
     {
       "date": "2026-12-26",

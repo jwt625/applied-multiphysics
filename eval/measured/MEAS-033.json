@@ -1028,7 +1028,7 @@
     }
   ],
   "simple_formula": "A straight line in depth through the two known dips passes all 23 values without any simulation (mean +1.0 %). The test therefore says little about either model.",
-  "known_issue": "Two sets of numbers. The published result is the blind one: 2 of 23 within the limit, about 7 % too low on average. It used silicone in the wells only, because we misread the drawing: a silicone layer of 0.5 mm covers the whole part. With this layer all 23 values are within 5 %, but they were solved after the measured values were known, so they are marked as not blind and are not graded. The model that opens first has the corrected geometry. In that model 10 of the 12 Poisson ratios sit at the upper end of the search (0.4999), so the ratio is not determined.",
+  "known_issue": "Two sets of numbers. The published result is the blind one: 2 of 23 within the limit, about 7 % too low on average. It used silicone in the wells only, because we misread the drawing: a silicone layer of 0.5 mm covers the whole part. With this layer all 23 values are within 5 %, but they were solved after the measured values were known, so they are marked as not blind and are not graded. The model that opens first has the corrected geometry. In that model 10 of the 12 Poisson ratios sit at the upper end of the search (0.4999), so the ratio is not determined. Not strictly blind: Poisson ratios near 0.495 (Sylgard 184) and 0.497 (Sylgard 182) were remembered from the abstract before the run, uncertain and not used; no dip was remembered.",
   "later_findings": [
     {
       "date": "2026-12-26",

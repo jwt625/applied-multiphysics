@@ -192,7 +192,7 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: Heat straight down through the oxide passes the fall time only (+21 %) and misses the shift (+54 %) and the rise time (+46 %).
-  known_issue: "The published result is the blind one: 0 of 3 within the limit. The shift is 40 % too small and stays a miss in the second calculation. The blind times compare a single step with a measurement under a square wave. A second calculation, not blind, brings rise and fall time within the limit only with an assumed detector filter."
+  known_issue: "The published result is the blind one: 0 of 3 within the limit. The shift is 40 % too small and stays a miss in the second calculation. The blind times compare a single step with a measurement under a square wave. A second calculation, not blind, brings rise and fall time within the limit only with an assumed detector filter. Not strictly blind: a rise time of a few microseconds was remembered from the abstract before the run, not certain and not used."
   later_findings:
     - date: 2026-12-26
       text: "The paper measured the times under a 60 kHz square wave through a detector with a lower cutoff of 10 kHz (p.7875). A second calculation, not blind, reads the same thermal model in this way: 2.96 us, within the limit for rise (3.0 us) and fall (3.6 us). This rests on an assumed first-order filter, because the paper does not give the order. Without the filter the time is 4.58 us: the rise would miss (+53 %), the fall would pass (+27 %). The shift does not change and misses by 40 %."

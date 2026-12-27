@@ -451,5 +451,5 @@
     }
   ],
   "simple_formula": "An endlessly high slot, solved exactly, passes 7 of the 9 graded losses. It misses two hafnia samples (-16.6 and -15.0 %).",
-  "known_issue": "One of nine graded losses misses: 52 nm core with 7 nm oxide, 19.1 % too high (limit 15 %). Cause open. Two passes are narrow (+14.2 and +14.7 %). Only partly blind: the range of the copper losses and their ratio to aluminium were known from the abstract. The copper losses are about 2 times the measured ones (not graded)."
+  "known_issue": "One of nine graded losses misses: 52 nm core with 7 nm oxide, 19.1 % too high (limit 15 %). Cause open. Two passes are narrow (+14.2 and +14.7 %). Only partly blind: the range of the copper losses and their ratio to aluminium were known from the abstract. The copper losses are about 2 times the measured ones (not graded). The measured values were opened by mistake before the mesh check and the study of input changes were done; the setup was then fixed again without the case that had stopped the mesh check, and all simulated values came out equal."
 }

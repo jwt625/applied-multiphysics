@@ -261,7 +261,7 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: One straight path along the centre line of the channels, 128.04 mm in all, passes three of the four graded values, including the zero crossing (-4.8 %).
-  known_issue: Between 2300 and 2500 Hz the measured index is up to 0.50 below the simulated one, and the measured curve is flatter and then steeper. Air temperature and wall thickness do not explain it. Cause open. Loss in the narrow channels and the finite length of the pulses are left out.
+  known_issue: Between 2300 and 2500 Hz the measured index is up to 0.50 below the simulated one, and the measured curve is flatter and then steeper. Air temperature and wall thickness do not explain it. Cause open. Loss in the narrow channels and the finite length of the pulses are left out. Not strictly blind, because the title of the paper names a negative index, so the sign was known before the run; no measured number was.
   unc: {f_zero: 20, n_2000: 0.04, n_2100: 0.04, n_2200: 0.04, n_2300: 0.04, n_2400: 0.04, n_2500: 0.04, n_2600: 0.04, n_2700: 0.04}
 tags: [measured-paper, solver-test]
 created: 2026-12-26

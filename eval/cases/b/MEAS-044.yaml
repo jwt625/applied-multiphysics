@@ -174,7 +174,7 @@ notes:
   - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
 x-measured:
   simple_formula: No heat flow along the guide means a ratio of 1 for every length. It misses both ratios.
-  known_issue: "Short heaters need far more power than the model says: 2.42 against 1.40 times the 700 um value at 70 um. The model is 18 to 21 % high from 210 um on and 31 % low at 70 um."
+  known_issue: "Short heaters need far more power than the model says: 2.42 against 1.40 times the 700 um value at 70 um. The model is 18 to 21 % high from 210 um on and 31 % low at 70 um. Not strictly blind: about 105 mW for a phase of 2 pi was remembered from the abstract before the run, without the heater length; it equals the measured power at 210 um, which is not graded. It was not used."
   later_findings:
     - date: 2026-12-26
       text: Fig. 8b shows the trenches ending 12 to 20 um before the heater at both ends, so that the metal there lies over solid silicon. Our model has trenches as long as the heater. An overhang raises the power of short heaters, towards the measured values. The picture shows a bent device and not the 70 um one, and the paper does not state the overhang of the measured devices, so no corrected number is given.

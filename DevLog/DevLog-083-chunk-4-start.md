@@ -344,7 +344,7 @@ What it does to our results, for information and not as an argument:
 
 ## Open for Wentao
 Kept up to date by the coordinator; repeated at the end of every message to him.
-Nothing open (2026-12-26 17:02 PST).
+1. Six notes stay local for now (the pool's rights list, four audits, DevLog-079): they say for which papers no official copy is held. Publish as they are, reword first, or keep local? Recommended: reword, then publish. Blocks nothing. (Added 2026-12-26 17:37 PST.)
 
 Answered 2026-12-26: logo 4x4; style changes 1-4, 7-13, 17, 18 yes (UI must be consistent and logical); refractive index as default for the full-wave optical solvers above about 3 THz yes; audited silicon and silicon dioxide values as engine defaults yes (separate commit after step 0); after chunk 4 comes driven 3D electromagnetics; audited lithium niobate values as engine defaults yes (own commit after the silicon one; the example that then misses stays a miss).
 - 2026-12-26 16:39 PST: README update and distilling of repeated work into .claude/skills started, both by new agents, at Wentao's request.
@@ -352,3 +352,6 @@ Answered 2026-12-26: logo 4x4; style changes 1-4, 7-13, 17, 18 yes (UI must be c
 - 2026-12-26 16:44 PST: README current state rewritten for the live site; replacement numbers for releases 1 and 2 in the README agent's report (cases 150/168, measured 35/53, papers 33/51, within 237/341, miss 42/80).
 - 2026-12-26 16:51 PST: Seven skills written in .claude/skills (run-agents, scout-papers, prepare-blind, run-blind, publish-measured, collect-material, release-site), reviewed by the coordinator: no private details found. They point to files not yet committed (repro command, tools/literature, paper-pool notes, DevLogs 080 to 082), so they go out together with those after a rights and privacy audit, once the blind runs have ended. A skill for the regression command follows after its first full run.
 - 2026-12-26 17:02 PST: Three lines on skills and blind runs added to CLAUDE.md at Wentao's word; goes out with the skills.
+- 2026-12-26 17:28 PST: Wentao: commit and push as the work progresses. Raw output of single solves (about 3,000 files) is now ignored; first batch pushed (3e5333a): skills, repro and regression commands, tools, DevLogs. Next batches: paper pool, materials research, regression snapshot, after a rights and privacy check.
+- 2026-12-26 17:32 PST: Batch A of the research files pushed (8010997, 244 files) after a rights and privacy check.
+- 2026-12-26 17:37 PST: Second release live (624f15d). Paper pool (446 files), finished runs (1305) and regression snapshot (1119) pushed as 3df1e87, c790a6b, bf7ad8c. Left untracked: five papers still in work, their models, and six notes held for Wentao.

@@ -68,7 +68,7 @@
     }
   ],
   "simple_formula": "Heat straight down through the oxide passes the fall time only (+21 %) and misses the shift (+54 %) and the rise time (+46 %).",
-  "known_issue": "The published result is the blind one: 0 of 3 within the limit. The shift is 40 % too small and stays a miss in the second calculation. The blind times compare a single step with a measurement under a square wave. A second calculation, not blind, brings rise and fall time within the limit only with an assumed detector filter.",
+  "known_issue": "The published result is the blind one: 0 of 3 within the limit. The shift is 40 % too small and stays a miss in the second calculation. The blind times compare a single step with a measurement under a square wave. A second calculation, not blind, brings rise and fall time within the limit only with an assumed detector filter. Not strictly blind: a rise time of a few microseconds was remembered from the abstract before the run, not certain and not used.",
   "later_findings": [
     {
       "date": "2026-12-26",
