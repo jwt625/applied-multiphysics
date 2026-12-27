@@ -86,6 +86,7 @@
 		onprobe,
 		plot = null,
 		stepPick = null,
+		stepDrawn = $bindable(null),
 		onplot,
 		editLine = null,
 		oncreated,
@@ -96,6 +97,8 @@
 		plot?: string | null;
 		/** solution step asked for from a table (mode of a measured row, Modes table): shown instead of the group's own step */
 		stepPick?: number | null;
+		/** step a plot group is drawn at (null: the quick view), for the marked line of the Modes table */
+		stepDrawn?: number | null;
 		/** a plot group was saved from the quick view (its id), or the view returns to the quick view (null) */
 		onplot?: (id: string | null) => void;
 		/** JSON Pointer of a cut-line dataset whose ends are shown as handles (selected in the tree) */
@@ -972,6 +975,7 @@
 			}
 		}
 	});
+	$effect(() => { stepDrawn = g2 && gBase && sol?.steps ? (typeof reqStep === 'number' ? reqStep : (field?.step ?? null)) : null; });
 	// quick view (no plot group for this study): the step asked for from a table moves the toolbar step
 	$effect(() => { if (stepPick !== null && sol && !(g2 && gBase)) step = stepPick; });
 
@@ -1216,7 +1220,7 @@
 		<DrivenInset w={wave} view={inset} step={field?.step ?? step} top={topH + 12} onclose={() => (inset = 'none')} />
 	{/if}
 	{#if mode === 'results'}
-		<GfxNotes missing={stepErr} errs={groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
+		<GfxNotes missing={stepErr} missingTip={g2 ? `Choose another ${eigenSol ? 'mode in the Modes table, or another step' : 'step'} in the settings of this plot` : undefined} errs={groupChips.errs} notes={groupChips.notes} info={groupChips.info} infoLabel={dfmRef && dfmScale ? `deformed x${fmt(dfmScale)}` : 'info'} solver={solverNotes} />
 	{/if}
 	<GfxStatus {s} {mode} hasSol={!!sol} {field} {drawable} {invalid} {stale} {coarse} {running} {longRun} {now} {meshChanged} grp={plot && grp ? { id: grp.id, type: grp.type, ...(grp.enabled === false ? { enabled: false } : {}) } : null} showGroupBadges={tools} top={topH + 8} />
 

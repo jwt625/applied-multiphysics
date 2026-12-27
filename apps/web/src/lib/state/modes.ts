@@ -2,7 +2,7 @@
 // Eigenmode table data: one row per mode (solution step of an eigen solution) with the step value (frequency in Hz,
 // or n_eff for mode solvers whose step unit is 1) and every per-mode scalar the physics module reports, named
 // `<name>_<k>` with k the 0-based step index (`Q_k`, `neff_k`, `ng_k`, `lossDbPerM_k`, `ezFraction_k`, ...; merged
-// multiphysics solutions prefix `<physics>.`). Pair scalars (`g0_i_j`) are not per mode and are left out. A scalar
+// multiphysics solutions prefix `<physics>.`, and k then counts the modes of that physics, see `rowOfMode`). Pair scalars (`g0_i_j`) are not per mode and are left out. A scalar
 // column that repeats the step value is dropped. Values are shown as reported (no recomputation).
 import type { Solution } from '@amp/spec/types';
 
@@ -14,21 +14,40 @@ export interface ModeTable { stepName: string; stepUnit: string; columns: ModeCo
 const SAME = 1e-4;
 const PER_MODE = /^(.*[^\d_])_(\d+)$/;
 
-export function modeTable(sol: Pick<Solution, 'steps' | 'scalars'> | null | undefined): ModeTable | null {
+/**
+ * Solution step of mode k of a numbered scalar. In a coupled solution each physics numbers its own modes from 0, while the
+ * steps hold the modes of all of them (optical modes 0 to 3, then the mechanical ones): `mech.f_0` belongs to the first
+ * step that has a field of `mech`. A scalar without the name of a physics is a copy of the one with it. Null: no such mode.
+ */
+export function rowOfMode(sol: Pick<Solution, 'scalars'> & { fields?: ReadonlyArray<Pick<Solution['fields'][number], 'physics' | 'step'>> }): (base: string, k: number) => number | null {
+	const own = new Map<string, Set<number>>();
+	for (const f of sol.fields ?? []) if (f.physics && f.step !== undefined) (own.get(f.physics) ?? own.set(f.physics, new Set()).get(f.physics)!).add(f.step);
+	const steps = new Map([...own].map(([p, s]) => [p, [...s].sort((a, b) => a - b)]));
+	return (base, k) => {
+		const p = base.includes('.') ? base.slice(0, base.indexOf('.')) : [...steps.keys()].find((q) => { const a = sol.scalars[`${q}.${base}_${k}`], b = sol.scalars[`${base}_${k}`]; return a && b && Object.is(a.value, b.value) && a.unit === b.unit; });
+		const st = p === undefined ? undefined : steps.get(p);
+		return st ? (st[k] ?? null) : k;
+	};
+}
+
+export function modeTable(sol: (Pick<Solution, 'steps' | 'scalars'> & Parameters<typeof rowOfMode>[0]) | null | undefined): ModeTable | null {
 	const st = sol?.steps;
 	if (!st || st.kind !== 'eigen' || !st.values.length) return null;
 	const n = st.values.length;
 	const hz = st.unit === 'Hz';
+	const rowOf = rowOfMode(sol!);
 	const cols = new Map<string, { unit: string; v: Array<number | null> }>();
 	for (const [key, s] of Object.entries(sol!.scalars ?? {})) {
 		const m = PER_MODE.exec(key);
 		if (!m) continue;
 		const base = m[1]!, k = Number(m[2]);
 		// pair scalars g0_i_j: the base itself ends in _<digits>
-		if (/_\d+$/.test(base) || k >= n) continue;
+		if (/_\d+$/.test(base)) continue;
+		const row = rowOf(base, k);
+		if (row === null || row >= n) continue;
 		const c = cols.get(base) ?? { unit: s.unit, v: new Array<number | null>(n).fill(null) };
 		cols.set(base, c);
-		c.v[k] = Number.isFinite(s.value) ? s.value : null;
+		c.v[row] = Number.isFinite(s.value) ? s.value : null;
 	}
 	// a column equal to the step value (f_k for Hz steps, neff_k for n_eff steps) repeats it
 	for (const [base, c] of cols) {

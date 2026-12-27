@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Every plot and table that a shipped model defines, evaluated at every step of its solution, on a coarse mesh: which
-// ones end in an error instead of a picture. One model after another, each in its own process; no browser.
+// Every field, plot and table of a shipped model at every step of its solution, on a coarse mesh: which
+// ones end in an error, or show the values of another step or mode. One model after another, each in its own process; no browser.
 //   nice -n 10 node apps/web/scripts/plot-check.ts                 all models (many minutes)
 //   nice -n 10 node apps/web/scripts/plot-check.ts tfln-mzm-eo ... only these
 // options: --coarse <factor on the mesh size> (3; a model that cannot be solved so is repeated on its own mesh)
 //          --seconds <per model> (300)
-// exit: 0 every plot has values, 2 a plot or table ends in an error, 1 a model could not be solved
+// exit: 0 every plot has values, 2 a plot or table ends in an error or shows another step, 1 a model could not be solved
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parseYaml, resolveParams, resultsOf } from '@amp/spec';
+import { parseYaml, resolveParams, resultsOf, singleStep } from '@amp/spec';
 import { prepareRun, runStudy } from '@amp/physics';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import { adhocSpec, evalDataset, evalNodal, evalTable, NOT_SELECTED, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { enabledItems, fieldRef, overlay2d, plot1dData } from '../src/lib/results/plot-data.ts';
 import type { ResultsClient, ResultsRun } from '../src/lib/results/api.ts';
+import { pickStep, stepsIn } from '../src/lib/gfx/step-pick.ts';
+import { modeTable } from '../src/lib/state/modes.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SIMS = join(ROOT, 'sims');
 export interface PlotFault { study: string; plot: string; item: string; step: number; message: string }
@@ -34,8 +36,39 @@ export function localClient(): ResultsClient {
 	} as unknown as ResultsClient;
 }
 
+/** The rules of the view and of the Modes table that are checked; a test puts a wrong one in to see that it is found. */
+export interface ViewRules { pick: typeof pickStep; modes: typeof modeTable }
+
+/** Fields of the 2D and 3D view: at each step of the solution the view draws the values stored for that step, those of a
+ *  field that holds for all steps, or a message. Never the values of another step. */
+export function checkFields(sol: Solution, pick: ViewRules['pick'] = pickStep): Array<{ name: string; step: number; message: string }> {
+	const out: Array<{ name: string; step: number; message: string }> = [], by = new Map<string, FieldData[]>();
+	for (const f of sol.fields) { const k = f.physics ? `${f.physics}.${f.name}` : f.name; by.set(k, [...(by.get(k) ?? []), f]); }
+	for (const [name, list] of by) {
+		const have = stepsIn(list);
+		for (let step = 0; step < (sol.steps?.values.length ?? 1); step++) {
+			const { field, missing } = pick(list, step, name), due = have.length === 0 || have.includes(step);
+			const message = field && field.step !== undefined && field.step !== step ? `the view shows ${name} of step ${field.step} instead` : due && !field ? `the view draws nothing, ${name} has this step` : !due && !missing ? `${name} has no such step, and the view does not say so` : '';
+			if (message) out.push({ name, step, message });
+		}
+	}
+	return out;
+}
+
+/** Modes table: a value of a physics stands on a line only if that physics has a field at this step, and none is lost. */
+export function checkModes(sol: Solution, modes: ViewRules['modes'] = modeTable): Array<{ name: string; step: number; message: string }> {
+	const t = modes(sol), out: Array<{ name: string; step: number; message: string }> = [];
+	t?.columns.forEach((c, i) => {
+		const p = c.key.includes('.') ? c.key.slice(0, c.key.indexOf('.')) : '', own = new Set(sol.fields.flatMap((f) => (f.physics === p && f.step !== undefined ? [f.step] : [])));
+		for (const row of t.rows) if (p && own.size && row.cells[i] !== null && !own.has(row.k)) out.push({ name: c.key, step: row.k, message: `the Modes table gives ${c.key} on a line without a mode of ${p}` });
+		const given = Object.entries(sol.scalars).filter(([k, s]) => k.startsWith(`${c.key}_`) && /^\d+$/.test(k.slice(c.key.length + 1)) && Number.isFinite(s.value)).length, shown = t.rows.filter((row) => row.cells[i] !== null).length;
+		if (given !== shown) out.push({ name: c.key, step: -1, message: `the Modes table shows ${shown} of ${given} values of ${c.key}` });
+	});
+	return out;
+}
+
 /** Every plot group and table of one solved study, at every step. */
-export async function checkPlots(spec: any, study: string, sol: Solution, mesh: Mesh): Promise<{ faults: PlotFault[]; plots: number; tables: number; fewer: string[] }> {
+export async function checkPlots(spec: any, study: string, sol: Solution, mesh: Mesh, rules: ViewRules = { pick: pickStep, modes: modeTable }): Promise<{ faults: PlotFault[]; plots: number; tables: number; fewer: string[] }> {
 	const run: AdapterRun = { key: study, solution: sol, mesh, params: resolveParams(spec.params).scope as AdapterRun['params'], studies: [study], label: '' }, rc = localClient(), r = resultsOf(spec), faults: PlotFault[] = [];
 	const rootOf = (d: unknown): string | undefined => { let x = r.datasets.find((q) => q.id === d) as { type: string; data?: string } | undefined; while (x && x.type !== 'solution') x = r.datasets.find((q) => q.id === x!.data) as typeof x; return x?.data; };
 	const n = sol.steps?.values.length ?? 1, physics = (spec.physics as Array<{ id: string }>).map((p) => p.id);
@@ -49,9 +82,14 @@ export async function checkPlots(spec: any, study: string, sol: Solution, mesh: 
 		for (let step = 0; step < n; step++) {
 			for (const it of items.filter((i) => ['surface', 'contour', 'volume'].includes(i.type))) {
 				if (typeof it.expr !== 'string' || (it.steps ?? g.steps) !== undefined && step) continue;
-				// a plain field is drawn by the view itself; an expression is evaluated at the nodes
-				if (fieldRef(it.expr, sol.fields, physics, !!mesh.axisym) || sol.fields.some((f) => it.expr === `${f.physics ?? physics.find((p) => (it.expr as string).startsWith(`${p}.`))}.${f.name}`)) continue;
-				const st = it.steps ?? g.steps, v = evalNodal(spec, it.expr, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...(typeof st === 'number' || st === 'last' || st === 'first' ? { step: st } : sol.steps ? { step } : {}) });
+				// a plain field is drawn by the view itself (checkFields); here: the plot's own step is one the field has
+				const st = it.steps ?? g.steps, ref = fieldRef(it.expr, sol.fields, physics, !!mesh.axisym), plain = ref ? sol.fields.filter((f) => f.name === ref.name && (ref.physics === undefined || f.physics === ref.physics)) : sol.fields.filter((f) => it.expr === `${f.physics ?? physics.find((p) => (it.expr as string).startsWith(`${p}.`))}.${f.name}`);
+				if (plain.length) {
+					const own = singleStep(st as Parameters<typeof singleStep>[0]);
+					if (own !== undefined) { const { field, missing } = rules.pick(plain, own, it.expr); if (!field) fault(it.id, step, missing || 'nothing is drawn'); else if (field.step !== undefined && field.step !== (own === 'last' ? stepsIn(plain).at(-1) : own)) fault(it.id, step, `shows step ${field.step} instead of ${own}`); }
+					continue;
+				}
+				const v = evalNodal(spec, it.expr, run, { ...(g.data ? { dataset: String(g.data) } : {}), ...(typeof st === 'number' || st === 'last' || st === 'first' ? { step: st } : sol.steps ? { step } : {}) });
 				if (v.error) fault(it.id, step, v.error);
 			}
 			if (mesh.dim === 2) for (const e of (await overlay2d(rc, spec, { ...only, items: items.filter((i) => ['maxmin', 'point', 'line', 'arrow'].includes(i.type)) }, run as unknown as ResultsRun, () => '#000', { unit: 'm', f: 1 }, { ...(sol.steps ? { step } : {}), eigen: sol.steps?.kind === 'eigen' })).errors) fault(e.id, step, e.message);
@@ -63,6 +101,8 @@ export async function checkPlots(spec: any, study: string, sol: Solution, mesh: 
 		for (const m of t.errors) faults.push({ study, plot: e.id, item: '', step: -1, message: m });
 		t.rows.forEach((row) => row.errors.forEach((m, k) => { if (m && m !== NOT_SELECTED) faults.push({ study, plot: e.id, item: t.columns[k]!.key, step: row.step, message: m }); }));
 	}
+	for (const x of checkFields(sol, rules.pick)) faults.push({ study, plot: 'field view', item: x.name, step: x.step, message: x.message });
+	for (const x of checkModes(sol, rules.modes)) faults.push({ study, plot: 'Modes table', item: x.name, step: x.step, message: x.message });
 	const by = new Map<string, FieldData[]>();
 	for (const f of sol.fields) { const k = f.physics ? `${f.physics}.${f.name}` : f.name; by.set(k, [...(by.get(k) ?? []), f]); }
 	const fewer = [...by].filter(([, fs]) => fs.length < n).map(([k, fs]) => `${k}: ${fs.every((f) => f.step === undefined) ? 'no steps' : `steps ${fs.map((f) => f.step ?? '-').join(' ')}`}`);

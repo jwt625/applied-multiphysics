@@ -25,7 +25,7 @@ The electro-optic coupling skips cells outside the electrostatics, so the modula
 
 ## Open: other physics
 
-Heat, currents, solids and the piezoelectric solver fill nodes outside their domains with 0 in the same way (0 K, 0 V, no displacement). No line plot or point value of the 183 models reads a field there (checked on every one, parametric studies left out), so nothing shown today is wrong. A line that a visitor draws across such a border can show it. The general repair belongs in the reader of fields: no value outside the domains of the physics.
+Heat, currents, solids and the displacement of the piezoelectric solver are filled with 0 at nodes outside their domains in the same way (0 K, 0 V, no displacement). The voltage of the piezoelectric solver has no value there, so it shows a gap already. No line plot or point value of the 183 models reads a field there (checked on every one, parametric studies left out), so nothing shown today is wrong. A line that a visitor draws across such a border can show it. The general repair belongs in the reader of fields: no value outside the domains of the physics.
 
 ## Progress
 

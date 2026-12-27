@@ -54,6 +54,7 @@
 	import SidePanel from '../ui/SidePanel.svelte';
 	import { pairedCases } from '../cases';
 	import { isMeasuredCase, loadRecord, type Loaded } from '../measured/files';
+	import { openPlot, openPlotById } from '../state/show-plot';
 	import { stepOfTarget, type MeasuredSummary, type MeasuredTarget } from '../measured/record';
 	import Plot1D from '../gfx/Plot1D.svelte';
 	import { setCameraPreset } from '../gfx/camera';
@@ -284,6 +285,8 @@
 	});
 	/** solution step shown by Graphics (eigen mode, time, frequency); the Modes table sets it */
 	let gstep = $state(0);
+	/** step of the plot group in view, null in the quick view */
+	let stepDrawn = $state<number | null>(null);
 	/** mode asked for by a click: a measured row (its simulated value names the mode) or a line of the Modes table */
 	let modeAsk = $state.raw<{ target: MeasuredTarget } | { step: number; seq: number } | null>(null);
 	const stepPick = $derived.by(() => {
@@ -315,9 +318,8 @@
 		const at = s ? nodeAt(s.model.data, p) : null;
 		editId = at?.sec === 'datasets' && at.node.type === 'cutline' ? String(at.node.id) : null;
 		if (n?.section === 'plots' && n.kind === 'result') {
-			modeAsk = null;
 			const g = s ? nodeAt(s.model.data, p.replace(/\/items\/\d+$/, '')) : null;
-			if (g) show(String(g.node.id), String(g.node.type));
+			if (g) openPlot(opener, String(g.node.id), String(g.node.type));
 		}
 	}
 	/** show a plot group: 2D drawn by Graphics (Results mode), 1D in the 1D view and 3D groups in the graphics pane */
@@ -325,15 +327,13 @@
 		if (type === 'plot1d') { plot1d = id; if (!split) pane = '1d'; }
 		else { plot2d = id; pane = '2d'; mode = 'results'; }
 	}
+	const opener = { dropMode: () => { modeAsk = null; }, select: (p: string) => { selected = p; }, show };
 	/** agent host hook (`show_plot`, lane R3): select the group in the tree and show it */
 	function showPlot(id: string): NavResult {
 		const r = (s?.model.data as { results?: { plots?: Array<{ id?: unknown; type?: unknown }> } } | null)?.results?.plots ?? [];
-		const i = r.findIndex((g) => g?.id === id);
-		if (i < 0) return { ok: false, message: `no plot group '${id}' (results.plots ids: ${r.map((g) => String(g?.id)).join(', ') || 'none'})` };
-		selected = `/results/plots/${i}`;
-		show(id, String(r[i]!.type));
-		mobilePane = 'graphics';
-		return { ok: true };
+		const done = openPlotById(opener, r, id);
+		if (done.ok) mobilePane = 'graphics';
+		return done;
 	}
 	const ctxOf = () => ({ data: s?.model.data ?? null, mesh: s?.mesh ?? null, sol: s?.solution && s.mesh && s.solution.meshHash === s.mesh.hash ? s.solution : null, names: resultNames });
 	function menuFor(n: TreeNode): Array<MenuEntry | ModelMenuEntry> {
@@ -508,7 +508,7 @@
 						<div class="gview" class:split={show1d && show2d}>
 							<div class="g2" class:hide={!show2d}>
 								<div class="gv">
-								<Graphics {s} bind:mode bind:step={gstep} {stepPick} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
+								<Graphics {s} bind:mode bind:step={gstep} {stepPick} bind:stepDrawn {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
 									{editLine} tools oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} ondragms={(ms) => (dragMs = ms)} />
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
@@ -538,7 +538,7 @@
 		</div>
 		{#if shut.bottom}<div class="edge"></div>{:else}<PaneSplitter dir="row" label="Resize bottom panel" sign={-1} size={eff.bottom} min={MIN.bottom} max={maxOf('bottom')} onsize={(px) => panes.set('bottom', px, maxOf('bottom'))} onreset={() => panes.reset('bottom')} onend={panes.save} />{/if}
 		<section class="bottom" class:mshow={mobilePane === 'bottom'}>
-			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={jump} {probes} step={stepPick ?? gstep} onrow={(t) => (modeAsk = { target: t })} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; }} measured={records} />{/if}
+			{#if s}<Bottom {s} bind:tab={bottomTab} shut={shut.bottom} ontoggle={(v) => panes.toggle('bottom', v)} onjump={jump} {probes} step={stepPick ?? stepDrawn ?? gstep} onrow={(t) => (modeAsk = { target: t })} onstep={(k) => { gstep = k; modeAsk = { step: k, seq: s!.solvedSeq }; mode = 'results'; pane = '2d'; }} measured={records} />{/if}
 		</section>
 	</div>
 {/if}

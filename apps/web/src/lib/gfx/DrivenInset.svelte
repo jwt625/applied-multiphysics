@@ -6,7 +6,7 @@
 	import type { Wave2DExtras } from '../engine/protocol';
 	import LinePlot, { type Series } from '../results/LinePlot.svelte';
 	import PolarPlot from './PolarPlot.svelte';
-	import { bandSeries, latticeConstant, farFields, powerBalance, sParamSeries } from './driven';
+	import { bandSeries, latticeConstant, farFieldAt, farFields, powerBalance, sParamSeries } from './driven';
 	import { fmt, fmtEng } from './ticks';
 	import { unitLabel } from './units';
 
@@ -33,7 +33,7 @@
 		return `sum over outputs of |S|^2 per input: 1 for a lossless structure with every propagating mode reported; largest deviation from 1 here ${fmt(worst, 3)} (${balance.length} input columns over ${sp.nFreq} frequencies)`;
 	});
 	const ffs = $derived(farFields(w));
-	const ff = $derived(ffs.find((f) => f.f === w.perFrequency[Math.min(step, w.perFrequency.length - 1)]?.f) ?? ffs[0] ?? null);
+	const at = $derived(farFieldAt(w, step)), ff = $derived(at.ff);
 	const ffSeries = $derived<Series[]>(ff ? [{ name: 'σ2D', tip: '2D scattering width σ2D(φ), φ from +x', x: ff.phiDeg, y: ffDb ? ff.sigma.map((v) => (v > 0 ? 10 * Math.log10(v) : NaN)) : ff.sigma }] : []);
 	let bandNorm = $state(false);
 	const aLat = $derived(latticeConstant(w));
@@ -59,7 +59,7 @@
 				</select>
 			{/if}
 		{:else}
-			<span class="t" data-tip={ff ? `2D scattering width σ2D(φ) at ${fLabel(ff.f)} (far field of the scattered field, per unit length); max ${fmtEng(ff.max, 'm').num} ${unitLabel(fmtEng(ff.max, 'm').unit)}` : 'no far field at this frequency'}>Far field{ff && ffs.length > 1 ? ` ${fLabel(ff.f)}` : ''}</span>
+			<span class="t" data-tip={ff ? `2D scattering width σ2D(φ) at ${fLabel(ff.f)} (far field of the scattered field, per unit length); max ${fmtEng(ff.max, 'm').num} ${unitLabel(fmtEng(ff.max, 'm').unit)}` : at.missing}>Far field{ff && w.perFrequency.length > 1 ? ` ${fLabel(ff.f)}` : ''}</span>
 			<div class="seg">
 				<button class:on={polar} data-tip="Polar plot" onclick={() => (polar = true)}>polar</button>
 				<button class:on={!polar} data-tip="σ2D over φ (degrees)" onclick={() => (polar = false)}>φ axis</button>
@@ -80,7 +80,7 @@
 		{:else if ff}
 			{#if polar}<PolarPlot phiDeg={ff.phiDeg} r={ff.sigma} unit="m" db={ffDb} label="scattering width polar plot" />
 			{:else}<LinePlot series={ffSeries} xLabel="φ (deg)" yLabel={ffDb ? 'σ2D (dB re 1 m)' : 'σ2D (m)'} ariaLabel="scattering width vs angle" toggles={!ffDb} legend />{/if}
-		{:else}<div class="msg dim">no far field: the model has no plane-wave excitation or a lossy background</div>{/if}
+		{:else}<div class="msg dim">{ffs.length ? `${at.missing}; ${ffs.length} of ${w.perFrequency.length} have one` : 'no far field: the model has no plane-wave excitation or a lossy background'}</div>{/if}
 	</div>
 </div>
 

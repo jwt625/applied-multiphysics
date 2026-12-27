@@ -34,3 +34,21 @@ Six more models hold a voltage with step 0 behind optical modes (ln-on-sapphire-
 - 2026-12-27 05:35 PST: The same after it: 0 with an error, 0 not solved.
 - 2026-12-27 05:42 PST: Looked at on the local build at 1440 and 390 px: voltage lines of both modulators, voltage map, optical and mechanical modes of the disk, a mechanical mode picked in the Modes table for each field.
 - 2026-12-27 05:51 PST: Web type check clean; tests of post, web, eval and physics pass (Node 24.24.0). The new model test fails when the change where solutions are merged is taken back.
+
+## Second part: numbers and plots of another mode
+
+Found by the audit of the first part. All faults are older than it.
+
+| Place | Before | Now |
+|---|---|---|
+| Modes table of gaas-microdisk-om | effective mass and zero-point motion of the mechanical modes 0 to 5 stood on lines 0 to 5, four of them optical modes; the line of the 1.375 GHz mode had none | on lines 4 to 9, the steps of the mechanical modes |
+| `show_plot` of the agent | the mode clicked last replaced the step of the plot, without a word | the plot's own step, as after a click in the tree; both use `state/show-plot.ts` |
+| Marked line of the Modes table | the mode clicked last | the mode that is drawn, also when a plot sets it |
+| Tip of the message "has no step" | named the list of the toolbar, which a plot does not have | inside a plot: the Modes table or the settings of the plot |
+| Far field of a driven solve | a frequency without one showed the first one stored | the reason, and at how many frequencies there is one |
+
+Rule for numbered scalars (`rowOfMode` in `apps/web/src/lib/state/modes.ts`): `mech.meff_2` is the third mode of `mech`, so it belongs to the third step that has a field of `mech`. The solver output is as before.
+
+Compared before and after for the 18 models that couple physics in a study with modes: the table changes for gaas-microdisk-om only.
+
+`plot-check.ts` now also covers the fields that the view draws itself and the Modes table. With the former rules put in, it reports both faults of the disk (test `mode-rows.test.ts`).
