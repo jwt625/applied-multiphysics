@@ -113,7 +113,7 @@ export function lossNote(who: string, lambda: ArrayLike<number>, rounded: ArrayL
     if (rounded[i]! >= l) throw tooSlender(who, i + 1, lambda[i]!);
     at.push(i + 1); worst = Math.max(worst, 1 - Math.sqrt(1 - r));
   }
-  return at.length ? `${who}: the solid is so slender that rounding limits its lowest frequencies: mode${at.length > 1 ? 's' : ''} ${at.join(', ')} may be off by up to ${roundUp(100 * worst)} %. A finer mesh does not help` : null;
+  return at.length ? `${who}: the solid is so slender that rounding limits its lowest frequencies: mode${at.length > 1 ? 's' : ''} ${at.join(', ')} may be off by about ${roundUp(100 * worst)} %, an estimate; the true error can be larger. A finer mesh does not help` : null;
 }
 
 /** Rounding of the matrix over an eigenvalue from which even the two searches below can agree on a wrong mode. */
@@ -129,7 +129,7 @@ export function searchNote(who: string, a: ArrayLike<number>, b: ArrayLike<numbe
     if (d > 0.01 * f || rounded[i]! > LOST * Math.abs(b[i]!)) throw tooSlender(who, i + 1, b[i]!);
     if (d > 1e-3 * f) { at.push(i + 1); worst = Math.max(worst, d / f); }
   }
-  return at.length ? `${who}: the solid is so slender that rounding limits its lowest frequencies: two independent searches differ by ${roundUp(100 * worst)} % in mode${at.length > 1 ? 's' : ''} ${at.join(', ')}. A finer mesh does not help` : null;
+  return at.length ? `${who}: the solid is so slender that rounding limits its lowest frequencies: two independent searches differ by ${roundUp(100 * worst)} % in mode${at.length > 1 ? 's' : ''} ${at.join(', ')}; the true error can be larger. A finer mesh does not help` : null;
 }
 
 /**
