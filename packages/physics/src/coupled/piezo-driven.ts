@@ -100,7 +100,7 @@ export async function solvePiezoDriven(p: PiezoDrivenProblem): Promise<Solution 
     checkAbort(p.signal);
     p.progress?.('solve', fi / steps.length);
     const f = steps[fi]!, w = 2 * Math.PI * f, w2 = w * w;
-    const Ar = Float64Array.from(Ks, (v, z) => v - w2 * Ms[z]!), Ai = Is ? Js ? Float64Array.from(Is, (v, z) => v - w2 * Js[z]!) : Is : L ? new Float64Array(Ks.length) : null;
+    const Ar = Float64Array.from(Ks, (v, z) => v - w2 * Ms[z]!), Ai = Is ? Js ? Float64Array.from(Is, (v, z) => v - w2 * Js[z]!) : L ? Is.slice() : Is : L ? new Float64Array(Ks.length) : null;
     // share of the layers in the matrix: sum and each condition
     const parts = L ? timer.time('assemble', () => assembleLayers(p, s, L, frame!, w).map((l) => ({ ...FRESH, re: l.Kr.map((v, z) => v - w2 * l.Mr[z]!), im: l.Ki.map((v, z) => v - w2 * l.Mi[z]!) }))) : null;
     const sum = parts ? parts.reduce((a, l) => { for (let z = 0; z < a.re.length; z++) { a.re[z]! += l.re[z]!; a.im[z]! += l.im[z]!; } return a; }, { ...FRESH, re: new Float64Array(pat.nnz), im: new Float64Array(pat.nnz) }) : null;

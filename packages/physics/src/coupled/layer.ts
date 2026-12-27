@@ -33,7 +33,7 @@ export function layersOf(spec: Spec, physicsId: string, m: Mesh): AbsorbingLayer
   const all = list.map((b, i) => {
     for (const d of selectEntities(m.entities, 'domains', b.select)) { if (at[d]! >= 0) throw new Error(`absorbing layer: the domain ${m.entities.domains[d]!.id} is in '${list[at[d]!]!.id}' and in '${b.id}'`); at[d] = i; }
     const s = (b.settings ?? {}) as { R0?: unknown; order?: number };
-    return { R0: s.R0 !== undefined ? q(spec, s.R0, `${b.id}.R0`) : LAYER_R0, order: s.order ?? LAYER_ORDER };
+    return { ...FRESH, R0: s.R0 !== undefined ? q(spec, s.R0, `${b.id}.R0`) : LAYER_R0, order: s.order ?? LAYER_ORDER };
   });
   if (all.some((x) => x.R0 !== all[0]!.R0 || x.order !== all[0]!.order)) throw new Error('absorbing layers of one solid need the same R0 and order: they share their corners');
   for (let e = 0; e < of.length; e++) of[e] = at[m.cells.domain[e]!]!;

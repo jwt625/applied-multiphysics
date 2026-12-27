@@ -2,6 +2,8 @@
 // Absorbing layers, phases of the sources and stresses of driven solids (lane transducer-cells, 2026-12-27).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseYaml } from '@amp/spec';
 import { boxMesh, rectTriMesh, nCells } from '../src/common/mesh.ts';
 import { solvePiezo } from '../src/coupled/piezo.ts';
 import { solvePiezoDriven, type PiezoDrivenProblem } from '../src/coupled/piezo-driven.ts';
@@ -74,6 +76,9 @@ test('four phases launch waves to one side, the reversed order to the other; pow
     assert.ok(Math.abs(el / val(s, 'P_in') - 1) < 1e-8 && Math.abs(out / el - 1) < 1e-8, `${el} ${val(s, 'P_in')} ${out}`);
   }
   assert.ok(val(a, 'P_loss') === 0 && val(two, 'P_loss') > 0);
+  // several frequencies in one study: each as if solved alone, with losses and layers
+  const many = await solvePiezoDriven({ ...transducer([0, 0, 180, 180, 0, 0, 180, 180], { eta: 0.01 }), freqs: [1.5e6, 1.8e6, f] });
+  for (const n of ['P_in', 'P_left', 'P_right', 'P_below', 'P_loss']) assert.ok(Math.abs(val(many, `${n}_2`) / val(two, n) - 1) < 1e-8, `${n} ${val(many, `${n}_2`)} ${val(two, n)}`);
 });
 
 test('stress of the driven piezoelectric solid: the change over the depth carries the inertia, with losses', async () => {
@@ -141,4 +146,15 @@ test('a tensor given by all its components equals the same tensor given by its s
   assert.deepEqual(stiffnessMatrix('triclinic', Object.fromEntries(STIFFNESS_COMPONENTS.triclinic!.map((k) => [k, C[+k[1]! - 1]![+k[2]! - 1]!]))), C);
   assert.deepEqual(piezoMatrix('triclinic', Object.fromEntries(PIEZO_COMPONENTS.triclinic!.map((k) => [k, P[+k[1]! - 1]![+k[2]! - 1]!]))), P);
   assert.equal(STIFFNESS_COMPONENTS.triclinic!.length, 21); assert.throws(() => stiffnessMatrix('triclinic', c), /C15 missing/);
+});
+
+test('shipped transducer, coarse mesh: more than 90 % of the power leaves to one side, to the other with the phases reversed', async () => {
+  const spec = parseYaml(readFileSync(new URL('../../../sims/one-way-surface-wave-transducer.yaml', import.meta.url), 'utf8')).data as { params: Record<string, { value: number }>; studies: Array<{ settings: { values: string[] } }> };
+  spec.studies[0]!.settings.values = ['1.9 GHz']; spec.params.h_s!.value = 0.6; spec.params.h_e!.value = 0.05;
+  for (const [deg, to, other] of [[90, 'P_left', 'P_right'], [-90, 'P_right', 'P_left']] as const) {
+    spec.params.dphi!.value = deg;
+    const s = await runStudy(await prepareRun({ spec, studyId: 'driven' } as unknown as Parameters<typeof prepareRun>[0])), P = val(s, 'P_in');
+    assert.ok(val(s, to) > 0.9 * P && val(s, other) < 0.01 * P, `${val(s, to) / P} ${val(s, other) / P}`);
+    assert.ok(Math.abs((val(s, 'P_left') + val(s, 'P_right') + val(s, 'P_below') + val(s, 'P_loss')) / P - 1) < 1e-8);
+  }
 });

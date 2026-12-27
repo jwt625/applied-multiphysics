@@ -40,7 +40,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const notes: string[] = [];
   let lam: Array<readonly [number, number]>, vecs: CVec[], solver: string, iterations = 0, residual: number[];
   if (L) {
-    const r = complexShiftInvert({ pat: R.pat, sym: analyze(R.pat), K: A, M: B }, { sigma: w * w, nWant: st.nModes, tol: 1e-10, factor: 'wasm', ...(p.signal ? { signal: p.signal } : {}) });
+    const r = complexShiftInvert({ pat: R.pat, sym: analyze(R.pat), K: A, M: B }, { ...FRESH, sigma: w * w, nWant: st.nModes, tol: 1e-10, factor: 'wasm', ...(p.signal ? { signal: p.signal } : {}) });
     const near = r.pairs.slice(0, st.nModes).sort((a, b) => a.lambda[0] - b.lambda[0]);
     lam = near.map((x) => x.lambda); vecs = near.map((x) => x.x); residual = near.map((x) => x.residual); iterations = r.basis;
     solver = 'complex symmetric pencil, shift-invert block Arnoldi, LDL^T (supernodal)';
@@ -50,7 +50,7 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
     let c2 = 0, diag2 = 0;
     for (let e = 0; e < p.solid.length; e++) if (p.solid[e]) { const mt = p.mats[p.matOf[e]!]!; for (let i = 0; i < 6; i++) c2 = Math.max(c2, mt.C![i]![i]! / mt.rho); }
     for (let c = 0; c < dim; c++) { let lo = Infinity, hi = -Infinity; for (let v = 0; v < nn; v++) { const x = m.nodes[dim * v + c]!; lo = Math.min(lo, x); hi = Math.max(hi, x); } diag2 += (hi - lo) ** 2; }
-    const r = hermitianEigen({ pat: R.pat, K: A, M: B, sigma: w > 0 ? w * w : (-0.01 * Math.PI ** 2 * c2) / diag2, want: st.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+    const r = hermitianEigen({ ...FRESH, pat: R.pat, K: A, M: B, sigma: w > 0 ? w * w : (-0.01 * Math.PI ** 2 * c2) / diag2, want: st.nModes, tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
     lam = r.lambda.map((l) => [l, 0]); vecs = r.vecs; residual = r.residual; iterations = r.applications;
     solver = `Hermitian pencil of one periodic cell, shift-invert block Arnoldi, ${r.factor} (supernodal)`;
     const c = eigenCheckNote(r.check);
@@ -98,5 +98,5 @@ export async function solvePiezoWaves(p: PiezoProblem): Promise<Solution & { det
   const o = sol as Solution & { notes?: string[]; normalization?: string };
   o.normalization = PIEZO_WAVES_NORMALIZATION;
   if (notes.length) o.notes = [...new Set(notes)];
-  return Object.assign(sol, { detail: { n, residual, lambda: lam } });
+  return Object.assign(sol, { detail: { ...FRESH, n, residual, lambda: lam } });
 }
