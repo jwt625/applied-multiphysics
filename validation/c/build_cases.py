@@ -2651,7 +2651,7 @@ def t2_apply(cid: str, d: dict) -> None:
         R["L_geom"]["extract"] = {"kind": "expr", "expr": "Lp * l", "terms": {
             "Lp": {"kind": "scalar", "name": "L_per_m"},
             "l": _const(4.0e-05, "m", "eval/cases/c/EM-61.yaml geometry.spec.length_m")}}
-        for mid, name in (("L_total_london", "L_per_m"), ("L_kin", "Lkin_per_m")):
+        for mid, name in (("L_total_london", "L_per_m"), ("L_kin", "Lfilm_per_m")):
             R[mid]["spec"] = "sims/micro-coax-superconducting.yaml"
             R[mid]["extract"] = {"kind": "expr", "expr": "Lp * l", "terms": {
                 "Lp": {"kind": "scalar", "name": name},

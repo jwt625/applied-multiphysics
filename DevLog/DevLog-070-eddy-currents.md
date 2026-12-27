@@ -107,3 +107,29 @@ Limits
 - 2026-12-26 23:48 PST: results written; a note now lists materials without conductivity in a frequency study; complete test runs under way.
 - 2026-12-26 23:53 PST: all tests and type checks pass: physics 277, spec 66, eval 138, agent 78, post 28, web 233. Static hashes
   equal again. The case builder reproduces EM-05 and EM-61; 8 other class-c files differ in a clone without their download cache.
+- 2026-12-27 00:10 PST: corrections after the independent audit (section 8).
+- 2026-12-27 00:17 PST: all tests and type checks pass after the corrections: physics 283, spec 66, eval 138, agent 78, post 28, web 233; static hashes
+  equal; EM-03, EM-04, EM-05 and EM-61 pass.
+
+## 8. Corrections after the audit
+
+An independent audit confirmed equations, signs and factors, and found three setups with a wrong number and no proper warning.
+
+| Setup | Before | Now | Check |
+|---|---|---|---|
+| Coax, return conductor inside an insulated outer boundary, 50 Hz | return current -0.056 - 0.232j A | -1 A; R and L equal to the model without that boundary | resistances in series and closed-form L at 1 Hz, 1e-4 |
+| Insulation on the return conductor itself | current leaks to the boundary | stops, names the current that the boundary takes | test |
+| Conductor without a condition, cut by a symmetry plane | 5.54 W/m for half a plate | stops and names `return-conductor`, which gives 14.65 W/m = half of 29.29 | test, 1e-3 |
+| `return-conductor` in an external field | 7.38 or 210.7 W/m, by the origin of the coordinates | stops, except where such a symmetry plane cuts the conductor | test |
+| Coil with a current in an external field | L from 7.8e-7 to -1.0e-3 H/m, by the origin | R and L left out, with a note; Rdc stays | test |
+
+- Return conductors inside a boundary with a given potential get one unknown common voltage and the net current that closes the
+  coils (one more row in the dense system). The voltage of a coil is measured against them. Without such a boundary the solution
+  is the former one. Strands and direct current go the same way.
+- `Rdc` of a coil and of the model now holds the return conductors, as `R` does: R tends to Rdc at low frequency.
+- `Lkin` is the inductance of the moving carriers in films and in volumes. A film stores them in the share 1/2 + u / sinh(2 u),
+  u = d / lambda, of its sheet inductance. The whole sheet inductance is `Lfilm_per_m` / `L_film`; EM-61 and its model read that one.
+- `external-field` without a component stops. An insulation boundary that meets the external field away from the plane of zero
+  potential stops; one inside the field gives a warning. The note on insulating materials names the others before air.
+- 19 solutions of the reference and example models: fields and scalars bitwise equal before and after, `Rdc`, `Lkin` and `Lfilm` left out
+  of the comparison because their meaning changed for return conductors of metal and for films.

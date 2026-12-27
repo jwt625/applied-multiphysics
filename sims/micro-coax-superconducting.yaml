@@ -47,12 +47,12 @@ results:
       data: sol
       items:
         - {id: L_all, type: global, expr: mf.L_per_m, unit: uH/m, label: inductance per metre}
-        - {id: L_film, type: global, expr: mf.Lkin_per_m, unit: uH/m, label: part in the films}
+        - {id: L_film, type: global, expr: mf.Lfilm_per_m, unit: uH/m, label: part in the films}
     - id: ev_l
       data: sol_l
       items:
         - {id: L_all_l, type: global, expr: mf.L_per_m, unit: uH/m, label: inductance per metre}
-        - {id: L_film_l, type: global, expr: mf.Lkin_per_m, unit: uH/m, label: part in the films}
+        - {id: L_film_l, type: global, expr: mf.Lfilm_per_m, unit: uH/m, label: part in the films}
   tables:
     - {id: tbl, from: ev}
     - {id: tbl_l, from: ev_l}

@@ -46,7 +46,7 @@ The model and its limits are fixed before the run, without looking at the measur
 **Does not work yet**
 
 - 3D driven electromagnetic waves (ports, open boundaries); 3D is limited to closed-cavity resonances.
-- Resonances of open structures.
+- Resonances of open structures, eddy currents in 3D.
 - Flow in the finite-element engine (only the real-time panel), contact, plasticity, buckling.
 
 **Next:** fixes for known engine gaps; then open resonances. After that, 3D driven electromagnetics.

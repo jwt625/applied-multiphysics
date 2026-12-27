@@ -120,3 +120,70 @@ test('library copper: the conductivity needs a temperature, and a coil of the li
   assert.ok(S(await runStudy(p), 'R_per_m') > 0);
   assert.equal(validateSpec(spec, physicsRegistry()).ok, true); assert.deepEqual(studyReadiness(spec, 'st').reasons, []);
 });
+
+const cu = { sigma: '5.8e7 S/m' };
+/** Coax: wire of 2 mm radius, shell from 8 to 9 mm, air to 30 mm. */
+const coaxIn = (f: number, outer: Any[]): Any => model({ features: [circle('box', 30e-3), circle('o', 9e-3), circle('oi', 8e-3), circle('w', 2e-3), diff('ext', 'box', ['o']), diff('shell', 'o', ['oi']), diff('gap', 'oi', ['w'])],
+  air: ['dom:ext', 'dom:gap'], metal: ['dom:w', 'dom:shell'], mat: cu, bcs: [bc('i', 'coil-current', ['dom:w'], { ...I1 }), bc('u', 'return-conductor', ['dom:shell']), ...outer], hmax: 5e-3, refine: [[['dom:w', 'dom:shell'], 0.7e-3]], f: [f] });
+
+test('return conductor inside an insulated outer boundary takes the whole return current', async () => {
+  // direct-current resistances of wire and shell in series, and the closed-form inductance of a coax with uniform currents
+  const a = 2e-3, b = 8e-3, c = 9e-3, Rs = 1 / (5.8e7 * Math.PI * a * a) + 1 / (5.8e7 * Math.PI * (c * c - b * b));
+  const L = 2e-7 * (Math.log(b / a) + 0.25 + (c ** 4 * Math.log(c / b) / (c * c - b * b) ** 2 - (3 * c * c - b * b) / (4 * (c * c - b * b))));
+  for (const outer of [[], [bc('z', 'magnetic-insulation', ['bnd:box.edge'])]]) {
+    const s = await solve(coaxIn(1, outer)); near('return current', S(s, 'I_u_re'), -1, 1e-9); assert.ok(Math.abs(S(s, 'I_u_im')) < 1e-9);
+    near('R', S(s, 'R_per_m'), Rs, 1e-4); near('L', S(s, 'L_per_m'), L, 1e-4); near('direct-current R', S(s, 'Rdc_per_m'), Rs, 1e-4); near('direct-current R of the coil', S(s, 'Rdc_i'), Rs, 1e-4); near('loss', S(s, 'P_loss'), S(s, 'R_per_m') / 2, 1e-6);
+  }
+  const x = await solve(coaxIn(1000, [])), y = await solve(coaxIn(1000, [bc('z', 'magnetic-insulation', ['bnd:box.edge'])]));
+  near('R, 1 kHz', S(y, 'R_per_m'), S(x, 'R_per_m'), 1e-7); near('L, 1 kHz', S(y, 'L_per_m'), S(x, 'L_per_m'), 1e-7);
+  // insulation on the shell itself takes part of the current: stops
+  await assert.rejects(solve(coaxIn(1, [bc('z', 'magnetic-insulation', ['bnd:o.edge'])])), /takes .* A of the current of the coils without resistance. Leave a gap/);
+});
+
+test('two return conductors share the current as two resistors at one voltage', async () => {
+  const q = (id: string, x: number, w: number) => rect(id, x, x + w, -1e-3, 1e-3), ids = ['g', 'r1', 'r2'];
+  const s = await solve(model({ features: [circle('box', 0.1), q('g', -1e-3, 2e-3), q('r1', -6e-3, 1e-3), q('r2', 5e-3, 3e-3), diff('air', 'box', ids)], air: ['dom:air'], metal: ids.map((x) => `dom:${x}`), mat: cu,
+    bcs: [bc('c', 'coil-current', ['dom:g'], { ...I1 }), bc('b1', 'return-conductor', ['dom:r1']), bc('b2', 'return-conductor', ['dom:r2']), bc('z', 'magnetic-insulation', ['bnd:box.edge'])], hmax: 0.02, refine: [[ids.map((x) => `dom:${x}`), 0.5e-3]], f: [0.1] }));
+  near('narrow', S(s, 'I_b1_re'), -0.25, 1e-4); near('wide', S(s, 'I_b2_re'), -0.75, 1e-4); near('R', S(s, 'R_per_m'), S(s, 'Rdc_per_m'), 1e-4);
+});
+
+const plate = (half: boolean, cond: Any[] = []): Any => model({ features: [rect('box', half ? 0 : -0.3, 0.3, -0.3, 0.3), rect('pl', half ? 0 : -0.02, 0.02, -1e-3, 1e-3), diff('ext', 'box', ['pl'])], air: ['dom:ext'], metal: ['dom:pl'], mat: cu,
+  bcs: [bc('z', 'external-field', ['bnd:box.right', 'bnd:box.top', 'bnd:box.bottom', ...(half ? [] : ['bnd:box.left'])], { By: '0.01 T' }), ...(half ? [bc('sy', 'magnetic-insulation', ['bnd:box.left', 'bnd:pl.left'])] : []), ...cond], hmax: 0.05, refine: [[['dom:pl'], 1e-3]], f: [200] });
+
+test('a conductor cut by a symmetry plane stops without a condition; as a return conductor the half has half the loss', async () => {
+  await assert.rejects(solve(plate(true)), /dom:pl has no condition and touches a boundary where the vector potential is given.*give the conductor return-conductor/);
+  near('loss', 2 * S(await solve(plate(true, [bc('r', 'return-conductor', ['dom:pl'])])), 'P_loss'), S(await solve(plate(false)), 'P_loss'), 1e-3);
+  const edge = plate(false); edge.physics[0].bcs[0].select.push('bnd:pl.left'); edge.geometry.features[1] = rect('pl', -0.3, -0.28, -1e-3, 1e-3);
+  await assert.rejects(solve(edge), /Move the external-field boundary away from it/);
+});
+
+test('results in an external field do not depend on the origin of the coordinates, or the run stops', async () => {
+  const rod = (x: number, cond: Any[]): Any => model({ features: [circle('box', 0.2, x), circle('w', 5e-3, x), diff('ext', 'box', ['w'])], air: ['dom:ext'], metal: ['dom:w'], mat: cu, bcs: [bc('z', 'external-field', ['bnd:box.edge'], { By: '0.01 T' }), ...cond], hmax: 0.05, refine: [[['dom:w'], 1e-3]], f: [500] });
+  for (const x of [0, 0.1]) await assert.rejects(solve(rod(x, [bc('r', 'return-conductor', ['dom:w'])])), /its current would depend on the origin/);
+  const P: number[] = [];
+  for (const x of [0, 0.1]) {
+    const s = await solve(rod(x, [bc('c', 'coil-current', ['dom:w'], { ...I1 })])); P.push(S(s, 'P_loss'));
+    assert.deepEqual(Object.keys(s.scalars).filter((n) => /^(R|L)_/.test(n)), []); assert.ok(s.scalars.Rdc_c); assert.ok(s.notes.some((n: string) => /inductance and resistance of the coils are left out/.test(n)));
+  }
+  near('loss', P[1]!, P[0]!, 1e-4);
+  const shifted = plate(true, [bc('r', 'return-conductor', ['dom:pl'])]); shifted.geometry.features = [rect('box', 0.1, 0.4, -0.3, 0.3), rect('pl', 0.1, 0.12, -1e-3, 1e-3), diff('ext', 'box', ['pl'])];
+  await assert.rejects(solve(shifted), /through the origin of the coordinates/);
+  const none = plate(false); none.physics[0].bcs[0].settings = {}; await assert.rejects(solve(none), /external-field has no component; state Bx or By/);
+});
+
+test('kinetic inductance means the moving carriers in films and in volumes; films also give their whole share', async () => {
+  // flat-film limit: films of a wide coax against the same films drawn as domains; lambda / radius = 0.03
+  const lam = 0.2e-6, a = 6e-6, b = 7e-6, m = (x: number) => `${x} m`, mu0 = 4e-7 * Math.PI, w = (1 / a + 1 / b) / (2 * Math.PI);
+  for (const t of [0.1e-6, 0.4e-6]) {
+    const film = await solve(model({ features: [circle('o', b), circle('i', a), diff('g', 'o', ['i'])], air: ['dom:g'], metal: [], mat: {}, bcs: [bc('c', 'superconducting-film', ['bnd:i.edge'], { london_depth: m(lam), thickness: m(t), current: '1 A' }), bc('s', 'superconducting-film', ['bnd:o.edge'], { london_depth: m(lam), thickness: m(t) })], hmax: 0.5e-6 }));
+    const vol = await solve(model({ features: [circle('oo', b + t), circle('o', b), circle('i', a), circle('ii', a - t), diff('sh', 'oo', ['o']), diff('g', 'o', ['i']), diff('co', 'i', ['ii'])], air: ['dom:g', 'dom:ii'], metal: ['dom:co', 'dom:sh'], mat: { london_depth: m(lam) }, bcs: [bc('c', 'coil-current', ['dom:co'], { ...I1 }), bc('s', 'return-conductor', ['dom:sh'])], hmax: 1e-6, refine: [[['dom:co', 'dom:sh'], 0.1e-6]] }));
+    const u = t / lam, share = (u / 2 + Math.sinh(2 * u) / 4) / Math.sinh(u) ** 2;
+    near('carriers of the film', S(film, 'Lkin_per_m'), mu0 * lam * share * w, 1e-5); near('whole film', S(film, 'Lfilm_per_m'), mu0 * lam / Math.tanh(u) * w, 1e-5);
+    near('film against volume', S(film, 'Lkin_per_m'), S(vol, 'Lkin_per_m'), 0.04); assert.ok(!('Lfilm_per_m' in vol.scalars));
+  }
+});
+
+test('materials without conductivity are named, metals before air', async () => {
+  const s = plate(false); s.materials[0].ref = 'materials/air'; delete s.materials[1].override.sigma;
+  assert.ok((await solve(s)).notes.some((n: string) => /^no conductivity, taken as insulating: metal; also air_mat\. State sigma/.test(n)));
+});

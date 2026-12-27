@@ -24,7 +24,7 @@ export const MAGNETOSTATICS_REGISTRATIONS: Registration[] = [
     } },
   { kind: 'bc', type: 'coil-current', ...FOR, select: ['dom'], description: 'Coil: turns in series, each with the stated current (peak value in a frequency study)',
     settings: z.strictObject({ turns: z.number().int().min(1), current: field('A', { vars: 'time' }), netCurrent }) },
-  { kind: 'bc', type: 'return-conductor', ...FOR, select: ['dom'], description: 'Planar: conductor at zero voltage per length; it takes the current that the coils do not close themselves' },
+  { kind: 'bc', type: 'return-conductor', ...FOR, select: ['dom'], description: 'Planar: takes the current that the coils do not close themselves; all return conductors are at one voltage. Cut by a symmetry plane with magnetic-insulation and without coils: zero voltage' },
   { kind: 'bc', type: 'external-field', ...FOR, select: ['bnd'], description: 'Uniform applied field, set on a far outer boundary (peak value in a frequency study)',
     settings: z.strictObject({ Bx: quantity('T').optional(), By: quantity('T').optional(), Bz: quantity('T').optional() }) },
   { kind: 'bc', type: 'superconducting-film', ...FOR, select: ['bnd'], description: 'Thin superconducting film on an outer boundary, field on one side only: sheet inductance mu0 lambda coth(d / lambda)',
@@ -35,7 +35,7 @@ export const MAGNETOSTATICS_REGISTRATIONS: Registration[] = [
   { kind: 'property', type: 'london_depth', ...own, unit: 'm', bounds: { gt: 0 }, description: 'Magnetic penetration depth of a superconductor' },
 ];
 
-const PER_STEP = ['P_loss', 'W_m', 'cellsPerDepth', 'R_<coil>', 'L_<coil>', 'Rdc_<coil>', 'R_<i>_<j>', 'L_<i>_<j>', 'I_<return>_re', 'I_<return>_im', 'R', 'L', 'Rdc', 'L_kin', 'R_per_m', 'L_per_m', 'Rdc_per_m', 'Lkin_per_m', 'freq'];
+const PER_STEP = ['P_loss', 'W_m', 'cellsPerDepth', 'R_<coil>', 'L_<coil>', 'Rdc_<coil>', 'R_<i>_<j>', 'L_<i>_<j>', 'I_<return>_re', 'I_<return>_im', 'R', 'L', 'Rdc', 'L_kin', 'L_film', 'R_per_m', 'L_per_m', 'Rdc_per_m', 'Lkin_per_m', 'Lfilm_per_m', 'freq'];
 const parts = (n: string) => [`${n}_re`, `${n}_im`];
 export const RESULT_NAMES_EDDY = {
   fields: ['A_z', 'Bx', 'By', 'J', ...['A_phi', 'A_z', 'Br', 'Bz', 'Bx', 'By', 'J'].flatMap(parts), 'normJ', 'Q'],

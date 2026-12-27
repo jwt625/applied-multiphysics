@@ -79,7 +79,7 @@ references:
     kind: expr
     expr: Lp * l
     terms:
-      Lp: {kind: scalar, name: Lkin_per_m}
+      Lp: {kind: scalar, name: Lfilm_per_m}
       l: {value: 4.0e-05, unit: m, source: eval/cases/c/EM-61.yaml geometry.spec.length_m}
 reference_results:
 - {solver: 'Palace (256 hex elements, order 3)', L_geom_pH: 9.6234, L_total_pH: 30.3591, L_kin_pH: 20.7357, locator: palace

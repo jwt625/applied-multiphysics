@@ -22,7 +22,7 @@ type Cx = [number, number];
 const mul = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
 
 export interface EddyCoil { id: string; select: string[]; turns: number; current: number; /** each connected body is one solid turn */ solid: boolean }
-export interface EddyFilm { id: string; select: string[]; lambda: number; thickness: number; /** absent: return conductor */ current?: number }
+export interface EddyFilm { id: string; select: string[]; lambda: number; thickness: number; /** absent: return conductor (planar), closed ring (axisymmetric) */ current?: number }
 export interface EddyProblem {
   mesh: Mesh;
   /** per cell; NaN outside the physics */
@@ -55,8 +55,10 @@ export const MIN_CELLS_PER_DEPTH = 0.7;
 /** One conductor with an unknown voltage (or zero voltage when `held`). */
 interface Turn {
   owner: string; held: boolean; label: string;
+  /** return conductor at an unknown voltage, all of them the same, with the net current that closes the coils */
+  tied?: boolean;
   /** cells, or facets of a film */
-  cells: Int32Array; facets: number[] | null; Ls: number;
+  cells: Int32Array; facets: number[] | null; Ls: number; /** film: share of the moving carriers in the energy 1/2 Ls |K|^2 */ kin?: number;
   current: number;
   /** nodes with an entry in q; q is y times qs (sigma part) and ql (superconducting part) */
   nodes: Int32Array; qs: Float64Array; ql: Float64Array; Ys: number; Yl: number;
@@ -172,11 +174,13 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
       const all = facetsOn(m, f.select);
       for (const q of all) if (!seen.has(edgeKey(m.facets.conn[kf * q]!, m.facets.conn[kf * q + 1]!, n))) throw new Error(`${f.id}: a superconducting film needs the field on one side only; leave the domain behind ${m.entities.boundaries[m.facets.boundary[q]!]!.id} out of the physics, or draw the film as a domain with london_depth`);
       const Ls = MU0 * f.lambda / Math.tanh(f.thickness / f.lambda);
+      // current density ~ cosh((d - z) / lambda): int J^2 against int J^2 + int H^2 / lambda^2 gives 1/2 + u / sinh(2 u)
+      const u = 2 * f.thickness / f.lambda, kin = 0.5 + (u > 700 ? 0 : u / 2 / Math.sinh(u));
       for (const part of facetGroups(m, all)) {
         const ql = new Float64Array(n); assembleFacets(m, cellPattern(m), part, { g: 1 / Ls, F: ql });
         const nodes = facetNodes(m, part), held = f.current === undefined, o = new Float64Array(n); let Yl = 0;
         assembleFacets(m, cellPattern(m), part, { g: axi ? (x) => 1 / (Ls * x[0]!) : 1 / Ls, F: o }); for (const v of nodes) Yl += o[v]!;
-        turns.push({ owner: f.id, label: f.id, held, cells: new Int32Array(0), facets: part, Ls, current: f.current ?? 0, nodes, qs: new Float64Array(nodes.length), ql: Float64Array.from(nodes, (v) => ql[v]!), Ys: 0, Yl });
+        turns.push({ owner: f.id, label: f.id, held, cells: new Int32Array(0), facets: part, Ls, kin, current: f.current ?? 0, nodes, qs: new Float64Array(nodes.length), ql: Float64Array.from(nodes, (v) => ql[v]!), Ys: 0, Yl });
       }
     }
   }
@@ -210,11 +214,32 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     if (!axi && b.Bz) throw new Error(`${who}: an external field of a planar model has only Bx and By`);
     for (const v of facetNodes(m, facetsOn(m, b.select))) { fixed[v] = 1; const x = m.nodes[2 * v]!, y = m.nodes[2 * v + 1]!; A0[v] = axi ? b.Bz * x / 2 : b.Bx * y - b.By * x; }
   }
-  for (const v of facetNodes(m, facetsOn(m, p.insulation))) { fixed[v] = 1; A0[v] = 0; }
+  const onFar = new Uint8Array(n), onZero = new Uint8Array(n), Amax = A0.reduce((s, v) => Math.max(s, Math.abs(v)), 0);
+  for (const b of p.external) for (const v of facetNodes(m, facetsOn(m, b.select))) onFar[v] = 1;
+  for (const v of facetNodes(m, facetsOn(m, p.insulation))) {
+    // the insulation boundary is a field line at A = 0; it has to be one of the applied field too
+    if (onFar[v] && Math.abs(A0[v]!) > 1e-6 * Amax) throw new Error(`${who}: a magnetic-insulation boundary meets the external field where the potential of that field is not zero. ${axi ? 'Only the axis can be such a boundary' : 'A symmetry plane with magnetic-insulation has to run along the applied field through the origin of the coordinates'}; move the model, or give that boundary external-field too`);
+    fixed[v] = 1; A0[v] = 0; onZero[v] = 1;
+  }
+  if (!axi) givenPotential();
   const held = Uint8Array.from(fixed);
   for (const x of turns) if (x.held) for (const v of x.nodes) held[v] = 1;
   for (const x of turns) if (x.facets && x.nodes.every((v) => fixed[v])) throw new Error(`${x.label}: the film lies on a boundary where the potential is already given`);
   requireHeld(m, p.mask, held, (place) => `${who}: nothing fixes the vector potential${place}: ${axi ? 'it neither reaches the axis nor has a magnetic-insulation boundary' : 'give an outer boundary magnetic-insulation, or make one conductor the return conductor'}`);
+  /**
+   * Planar conductors and boundaries with a given potential. Such a boundary acts as a lossless conductor at zero voltage:
+   * a conductor cut by it, or a return conductor next to it, must not share its current with it unnoticed.
+   */
+  function givenPotential(): void {
+    const at = (x: Turn, on: Uint8Array): boolean => x.nodes.some((v) => on[v] === 1);
+    for (const x of turns) if (!x.owner && (at(x, onZero) || at(x, onFar))) throw new Error(`${who}: the conductor ${x.label} has no condition and touches a boundary where the vector potential is given. ${at(x, onFar) ? 'Move the external-field boundary away from it' : 'If the boundary is a symmetry plane that cuts the conductor, give the conductor return-conductor (zero voltage by symmetry, net current free in the half); else leave a gap between them'}`);
+    const ret = turns.filter((x) => x.held);
+    if (ret.length && p.external.length && ret.some((x) => at(x, onFar) || !ret.some((y) => at(y, onZero)))) throw new Error(`${ret[0]!.owner}: a return conductor in an external field has no defined voltage: its current would depend on the origin of the coordinates. Remove return-conductor (a conductor without a condition carries induced current with no net current), or, for half a model, let the symmetry plane with magnetic-insulation cut the conductor`);
+    if (p.external.length && facetGroups(m, facetsOn(m, p.insulation)).some((g) => !facetNodes(m, g).some((v) => onFar[v]))) notes.push('warning: magnetic-insulation inside an external field sets the potential to zero there, so the net current on that boundary depends on the origin of the coordinates; right only where symmetry puts the origin at its centre');
+    if (!ret.length || p.external.length || ret.some((x) => at(x, onZero)) || !onZero.includes(1)) return;
+    if (bodiesOf(m, p.mask).count > 1) throw new Error(`${ret[0]!.owner}: the model falls into separate parts, and a return conductor closes the coils of one part only; put each part into a physics of its own, or remove the magnetic-insulation boundary`);
+    for (const x of ret) x.tied = true;
+  }
   const net = p.coils.reduce((s, x) => s + x.current * x.turns, 0) + turns.reduce((s, x) => s + (x.facets ? x.current : 0), 0);
   const biggest = Math.max(0, ...p.coils.map((x) => Math.abs(x.current * x.turns)), ...turns.map((x) => Math.abs(x.current)));
   if (!axi && Math.abs(net) > 1e-9 * biggest && !turns.some((x) => x.held)) notes.push(`the stated currents add up to ${Number(net.toPrecision(6))} A; the rest returns on the outer boundary, so the inductance depends on where that boundary is`);
@@ -226,8 +251,11 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
   const sym = timer.time('analyze', () => analyze(R.pat, { ordering: 'nd', x: px, y: py }));
 
   // ---- excitations: stated currents, then one ampere per coil for the matrix
-  const loose = turns.filter((x) => !x.held);
+  const loose = turns.filter((x) => !x.held || x.tied), tied = loose.flatMap((x, j) => (x.tied ? [j] : [])), back = axi ? [] : turns.filter((x) => x.held);
   const owners = [...p.coils.map((x) => ({ id: x.id, current: x.current })), ...p.films.filter((f) => f.current !== undefined).map((f) => ({ id: f.id, current: f.current! }))];
+  /** Times that the current of a coil or film passes through the plane of a planar model. */
+  const passes = new Map(owners.map((o) => [o.id, known.some((x) => x.owner === o.id) ? p.coils.find((x) => x.id === o.id)!.turns : loose.filter((x) => x.owner === o.id).length]));
+  const total = (amp: Map<string, number>): number => owners.reduce((s, o) => s + (amp.get(o.id) ?? 0) * passes.get(o.id)!, 0);
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {};
   const per = axi ? '' : '/m', space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const allMu = p.muR.filter((_, e) => p.mask[e] === 1), kinds = new Map([...new Set(allMu)].map((v, i) => [v, i])), oneMu = kinds.size === 1;
@@ -262,21 +290,48 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
       const a = solveFull(br, bi, false, true);
       for (let i = 0; i < N; i++) { const d = dot(loose[i]!, a); S[N * i + j] = i === j ? [x.Yl - d[0], w * x.Ys - d[1]] : [-d[0], -d[1]]; }
     }
+    // return conductors at an unknown voltage: one row for their current, the others for equal voltage
+    if (tied.length) {
+      const t0 = tied[0]!;
+      for (let j = 0; j < N; j++) { const v: Cx = [0, 0]; for (const i of tied) { v[0] += S[N * i + j]![0]; v[1] += S[N * i + j]![1]; } S[N * t0 + j] = v; }
+      const d = Math.hypot(...S[N * t0 + t0]!);
+      for (const i of tied.slice(1)) for (let j = 0; j < N; j++) S[N * i + j] = [j === i ? d : j === t0 ? -d : 0, 0];
+    }
     const solveDense = denseLU(S, N);
+    /** Current of a return conductor. */
+    const currentOf = (x: Turn, a: { re: Float64Array; im: Float64Array; U: Cx[] }): Cx => {
+      const d = dot(x, a); if (!x.tied) return [-d[0], -d[1]];
+      const z = mul([x.Yl, w * x.Ys], a.U[loose.indexOf(x)]!); return [z[0] - d[0], z[1] - d[1]];
+    };
+    /** Untied return conductors are held at zero voltage: with coils they must take the whole return current. */
+    const balanced = <T extends { re: Float64Array; im: Float64Array; U: Cx[] }>(amp: Map<string, number>, a: T): T => {
+      const big = Math.max(0, ...owners.map((o) => Math.abs((amp.get(o.id) ?? 0) * passes.get(o.id)!)));
+      if (!back.length || tied.length || !big) return a;
+      const s: Cx = [total(amp), 0]; for (const x of back) { const i = currentOf(x, a); s[0] += i[0]; s[1] += i[1]; }
+      if (Math.hypot(...s) > 1e-6 * big) throw new Error(`${back[0]!.owner}: the return conductor touches a magnetic-insulation boundary, which takes ${Number(Math.hypot(...s).toPrecision(3))} A of the current of the coils without resistance. Leave a gap between the return conductor and that boundary, or remove the condition there`);
+      return a;
+    };
     const drive = (amp: Map<string, number>, given: boolean): { re: Float64Array; im: Float64Array; U: Cx[] } => {
       const br = new Float64Array(n), bi = new Float64Array(n);
       for (const q of known) { const I = amp.get(q.owner) ?? 0; if (I) for (let i = 0; i < n; i++) br[i]! += I * q.load[i]!; }
       const a0 = known.length || (given && p.external.length) ? solveFull(br, bi, given, true) : null;
-      const U = solveDense(loose.map((x) => { const d: Cx = a0 ? dot(x, a0) : [0, 0]; return [(amp.get(x.owner) ?? 0) + d[0], d[1]]; }));
-      if (!N) return { ...(a0 ?? { re: new Float64Array(n), im: new Float64Array(n) }), U };
+      const rhs = loose.map((x): Cx => { const d: Cx = a0 ? dot(x, a0) : [0, 0]; return [(amp.get(x.owner) ?? 0) + d[0], d[1]]; });
+      if (tied.length) {
+        const s: Cx = [-total(amp), 0]; for (const i of tied) { s[0] += rhs[i]![0]; s[1] += rhs[i]![1]; rhs[i] = [0, 0]; }
+        rhs[tied[0]!] = s;
+      }
+      const U = solveDense(rhs);
+      if (!N) return balanced(amp, { ...(a0 ?? { re: new Float64Array(n), im: new Float64Array(n) }), U });
       loose.forEach((x, j) => { for (let i = 0; i < x.nodes.length; i++) { const q = mul(y(x, i), U[j]!); br[x.nodes[i]!]! += q[0]; bi[x.nodes[i]!]! += q[1]; } });
-      return { ...solveFull(br, bi, given, true), U };
+      return balanced(amp, { ...solveFull(br, bi, given, true), U });
     };
     /** Flux linkage (coil voltage over j w) of an owner in a solution. */
     const linkage = (id: string, a: { re: Float64Array; im: Float64Array; U: Cx[] }): Cx => {
       const q = known.find((x) => x.owner === id); let re = 0, im = 0;
       if (q) for (let i = 0; i < n; i++) { re += q.load[i]! * a.re[i]!; im += q.load[i]! * a.im[i]!; }
       else loose.forEach((x, j) => { if (x.owner === id) { re += a.U[j]![0]; im += a.U[j]![1]; } });
+      // the voltage is that between the coil and the return conductors
+      if (tied.length) { const u = a.U[tied[0]!]!, t = passes.get(id)!; re -= t * u[0]; im -= t * u[1]; }
       return [c * re, c * im];
     };
     const a = drive(new Map(owners.map((o) => [o.id, o.current])), true);
@@ -285,22 +340,26 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     // ---- per coil
     const Rdc = (id: string): number => { const q = known.find((x) => x.owner === id); if (q) return q.Rdc; return loose.reduce((s, x) => s + (x.owner !== id || x.Yl > 0 ? 0 : c / x.Ys), 0); };
     let LI = 0, RI = 0, RdcAll = 0;
+    // direct current through the return conductors: their resistances in parallel, none with a superconductor among them
+    const Gret = back.reduce((s, x) => s + (x.Yl > 0 ? Infinity : x.Ys), 0), Vret = back.length ? total(new Map(owners.map((o) => [o.id, o.current]))) / Gret : 0;
+    // with an applied field the coil voltage also holds the voltage that this field induces (planar: up to a constant)
+    const applied = p.external.some((b) => b.Bx || b.By || b.Bz);
     const driven = owners.filter((o) => o.current !== 0), I0 = driven.length ? Math.abs(driven[0]!.current) : 0;
     const strands = p.coils.some((x) => !x.solid && x.current !== 0);
     for (const o of driven) {
-      const v = linkage(o.id, a), L = v[0] / o.current, dcR = Rdc(o.id);
+      const v = linkage(o.id, a), L = v[0] / o.current, dcR = Rdc(o.id) + (Vret ? passes.get(o.id)! * Vret / o.current : 0);
       // direct current: the resistance is that of the metal; else from the voltage
       const Rac = dc ? dcR : -w * v[1] / o.current;
-      put(`L_${o.id}`, L, `H${per}`);
-      if (Number.isFinite(Rac) && Number.isFinite(dcR)) put(`R_${o.id}`, Rac, `ohm${per}`);
+      if (!applied) put(`L_${o.id}`, L, `H${per}`);
+      if ((!applied || dc) && Number.isFinite(Rac) && Number.isFinite(dcR)) put(`R_${o.id}`, Rac, `ohm${per}`);
       if (Number.isFinite(dcR) && !dc) put(`Rdc_${o.id}`, dcR, `ohm${per}`);
       LI += v[0] * o.current; RI += Rac * o.current ** 2; RdcAll += dcR;
     }
     if (driven.length && driven.every((o) => Math.abs(Math.abs(o.current) - I0) <= 1e-12 * I0)) {
-      put(axi ? 'L' : 'L_per_m', LI / I0 ** 2, `H${per}`);
-      if (!strands) { put(axi ? 'R' : 'R_per_m', RI / I0 ** 2, `ohm${per}`); if (!dc) put(axi ? 'Rdc' : 'Rdc_per_m', RdcAll, `ohm${per}`); }
+      if (!applied) put(axi ? 'L' : 'L_per_m', LI / I0 ** 2, `H${per}`);
+      if (!strands) { if (!applied || dc) put(axi ? 'R' : 'R_per_m', RI / I0 ** 2, `ohm${per}`); if (!dc) put(axi ? 'Rdc' : 'Rdc_per_m', RdcAll, `ohm${per}`); }
     }
-    for (const x of turns) if (x.held && x.owner) { const d = dot(x, a); put(`I_${x.owner}_re`, -d[0], 'A'); if (!dc) put(`I_${x.owner}_im`, -d[1], 'A'); }
+    for (const x of turns) if (x.held && x.owner) { const d = currentOf(x, a); put(`I_${x.owner}_re`, d[0], 'A'); if (!dc) put(`I_${x.owner}_im`, d[1], 'A'); }
 
     // ---- fields and integrals
     const U = new Map<Turn, Cx>(loose.map((x, j) => [x, a.U[j]!])), cellTurn: Array<Turn | undefined> = new Array(nc);
@@ -316,7 +375,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
       const l = isLondon(e) ? 1 / (MU0 * p.lambda[e]! ** 2) : 0, s = isMetal(e) ? w * p.sigma[e]! : 0;
       return [-(l * g[0] - s * g[1]), -(l * g[1] + s * g[0])];
     };
-    let P = 0, W = 0, Wk = 0; const mean = dc ? 0.5 : 0.25;
+    let P = 0, W = 0, Wk = 0, Wf = 0; const mean = dc ? 0.5 : 0.25;
     const Qd = new Float64Array(nc), J2 = new Float64Array(nc), hd = new Float64Array(nc);
     for (let e = 0; e < nc; e++) {
       if (!p.mask[e]) continue;
@@ -346,9 +405,10 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
         if (g > 0) { let lo = Infinity, hi = -Infinity; for (let b = 0; b < k; b++) { const s = (X[2 * b]! * dx + X[2 * b + 1]! * dy) / g; if (s < lo) lo = s; if (s > hi) hi = s; } hd[e] = (hi - lo) / depth(isMetal(e) ? w * p.sigma[e]! * MU0 * p.muR[e]! : 0, isLondon(e) ? p.muR[e]! / p.lambda[e]! ** 2 : 0); }
       }
     }
-    // energy of the films (field inside the film and moving carriers): 1/2 Ls |K|^2, K = -(A - U / s) / Ls
+    // energy of the films: 1/2 Ls |K|^2, K = -(A - U / s) / Ls, field inside the film and moving carriers together; the
+    // carriers alone hold the share x.kin of it
     for (const x of turns) if (x.facets) {
-      Wk += filmSquare(m, x.facets, a, U.get(x) ?? [0, 0], axi) / x.Ls * mean * c;
+      const z = filmSquare(m, x.facets, a, U.get(x) ?? [0, 0], axi) / x.Ls * mean * c; Wf += z; Wk += x.kin! * z;
     }
     let jm = 0; for (const x of turns) for (const e of x.cells) jm = Math.max(jm, J2[e]!);
     let hmax = 0, he = -1; for (let e = 0; e < nc; e++) if (J2[e]! >= 0.01 * jm && hd[e]! > hmax) { hmax = hd[e]!; he = e; }
@@ -356,7 +416,10 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     if (!dc) put('freq', f, 'Hz');
     if (turns.length || dcTurns.length) put('P_loss', P, axi ? 'W' : 'W/m');
     put('W_m', W, axi ? 'J' : 'J/m');
-    if (Wk > 0 && I0 > 0 && driven.every((o) => Math.abs(Math.abs(o.current) - I0) <= 1e-12 * I0)) put(axi ? 'L_kin' : 'Lkin_per_m', Wk / (mean * I0 ** 2), `H${per}`);
+    if (Wk > 0 && I0 > 0 && !applied && driven.every((o) => Math.abs(Math.abs(o.current) - I0) <= 1e-12 * I0)) {
+      put(axi ? 'L_kin' : 'Lkin_per_m', Wk / (mean * I0 ** 2), `H${per}`);
+      if (Wf > 0) put(axi ? 'L_film' : 'Lfilm_per_m', Wf / (mean * I0 ** 2), `H${per}`);
+    }
 
     // ---- stored fields
     const an = axi ? 'A_phi' : 'A_z', [b1, b2] = axi ? ['Br', 'Bz'] as const : ['Bx', 'By'] as const;
@@ -398,6 +461,7 @@ export async function solveEddy(p: EddyProblem): Promise<Solution & { notes?: st
     });
   }
   if (!dc && p.coils.some((x) => !x.solid)) notes.push(`${p.coils.filter((x) => !x.solid).map((x) => x.id).join(', ')}: fine strands with uniform current; the resistance of the strands is not part of the results`);
+  if (p.external.some((b) => b.Bx || b.By || b.Bz) && owners.some((o) => o.current !== 0)) notes.push('an external field acts on coils that carry current: inductance and resistance of the coils are left out, because the coil voltage also holds the voltage induced by that field; run the coils without external-field for R and L');
   if (worst < MIN_CELLS_PER_DEPTH) notes.push(`warning: the mesh does not resolve the current near the surface: ${Number(worst.toPrecision(2))} cells per ${p.lambda.some((v) => v > 0) ? 'penetration or skin' : 'skin'} depth in ${worstAt}; expect errors of resistance and loss of about 1 % at 0.5 and 6 % at 0.33 cells. Refine the conductor surfaces (mesh.refine) or lower the frequency`);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: who, coils: p.coils, freqs: p.freqs, n } }), fields,

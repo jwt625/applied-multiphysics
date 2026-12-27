@@ -228,7 +228,11 @@ export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: 
   }
   if (freqs) {
     const without = (spec.materials ?? []).filter((mat) => { const on = cellMask(ctx.mesh, mat.select); return on.some((v, e) => v === 1 && mask[e] === 1) && !on.some((v, e) => v === 1 && (sigma[e]! > 0 || lambda[e]! > 0)); }).map((mat) => mat.id);
-    if (without.length) notes.push(`no conductivity, taken as insulating: ${without.join(', ')}`);
+    // a metal without a value comes first; air is expected here
+    const isAir = (id: string): boolean => /^(air|vacuum)/i.test(String(spec.materials!.find((q) => q.id === id)?.ref ?? '').split('/').pop() || id);
+    const solid = without.filter((id) => !isAir(id)), air = without.filter(isAir);
+    if (solid.length) notes.push(`no conductivity, taken as insulating: ${solid.join(', ')}${air.length ? `; also ${air.join(', ')}` : ''}. State sigma for each metal among them`);
+    else if (air.length) notes.push(`taken as insulating: ${air.join(', ')}`);
   }
   const p: EddyProblem = { mesh: ctx.mesh, muR: values.mu_r!, mask, sigma, lambda, coils: [], films: [], returns: [], insulation: [], external: [], freqs, inductance: !!set.inductance, spec, ...(ctx.signal ? { signal: ctx.signal } : {}), progress: (st, f) => ctx.progress?.(st, f) };
   for (const b of bcsOf(spec, ctx.physicsId)) {
@@ -244,7 +248,9 @@ export function eddyProblemFromContext(ctx: RunContext): EddyProblem & { notes: 
       }
       case 'magnetic-insulation': p.insulation.push(...b.select); break;
       case 'return-conductor': p.returns.push({ id: b.id, select: b.select }); break;
-      case 'external-field': p.external.push({ select: b.select, Bx: opt('Bx'), By: opt('By'), Bz: opt('Bz') }); break;
+      case 'external-field':
+        if (s.Bx === undefined && s.By === undefined && s.Bz === undefined) throw new Error(`${b.id}: external-field has no component; state ${ctx.mesh.axisym ? 'Bz' : 'Bx or By'}`);
+        p.external.push({ select: b.select, Bx: opt('Bx'), By: opt('By'), Bz: opt('Bz') }); break;
       case 'superconducting-film': p.films.push({ id: b.id, select: b.select, lambda: opt('london_depth'), thickness: opt('thickness'), ...(s.current !== undefined ? { current: opt('current') } : {}) }); break;
       default: throw new Error(`magnetostatics: unsupported condition '${b.type}'`);
     }
