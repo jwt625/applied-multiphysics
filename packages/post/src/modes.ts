@@ -9,6 +9,9 @@
 // score low although the pair contains the wanted shape. Modes whose values agree within `degenerate` are scored
 // together: swept-volume and pattern add the squared projections, which does not depend on the mixture (the modes of a
 // group are orthogonal under the mass density: give `density` when materials differ); energy-share takes the mean.
+// Split pairs: the mesh usually separates an exactly degenerate pair a little, and its members are still mixtures. Modes
+// within `near` (relative, default 1e-3) of the best group that hold more than 1 % of its score are returned in `split`,
+// and `clear` is false. To score them together, set `degenerate` above the splitting.
 
 import type { Mesh, Solution } from '@amp/spec/types';
 import { compileFieldExpr, isPointSet, type ExprOptions } from './expr.ts';
@@ -35,6 +38,8 @@ export interface ModeOptions extends Omit<ExprOptions, 'step'> {
   density?: Readonly<Record<string, number>>;
   /** relative difference of the step values below which modes count as degenerate (default 1e-6) */
   degenerate?: number;
+  /** relative distance from the best group within which another mode may be the other half of a mesh-split pair (default 1e-3) */
+  near?: number;
 }
 
 export interface ModeGroup {
@@ -50,8 +55,10 @@ export interface ModeRanking {
   /** best first */
   groups: ModeGroup[];
   best: ModeGroup;
-  /** false when the second group scores more than half of the best one: the choice is then not safe */
+  /** false when the second group scores more than half of the best one, or when `split` is not empty: the choice is then not safe */
   clear: boolean;
+  /** neighbours of the best group (within `near`) that share the wanted shape: probably one degenerate pair split by the mesh */
+  split: ModeGroup[];
   /** modes removed by `where` or `range` */
   left_out: number[];
 }
@@ -166,8 +173,12 @@ export function rankModes(sol: Solution, rule: ModeRule, o: ModeOptions = {}): M
   }
   groups.sort((a, b) => b.score - a.score);
   const best = groups[0]!, next = groups[1];
-  const clear = rule.kind === 'value' ? !next || next.score < best.score : best.score > 0 && (!next || next.score <= best.score / 2);
-  return { groups, best, clear, left_out };
+  // share of the wanted shape: squared for swept-volume, whose score is a square root
+  const share = (g: ModeGroup) => (rule.kind === 'swept-volume' ? g.score ** 2 : g.score), near = o.near ?? 1e-3;
+  const dist = (g: ModeGroup) => Math.min(...g.steps.flatMap((k) => best.steps.map((j) => Math.abs(values[k]! - values[j]!) / Math.max(Math.abs(values[k]!), Math.abs(values[j]!), Number.MIN_VALUE))));
+  const split = rule.kind === 'value' ? [] : groups.slice(1).filter((g) => share(g) > 0.01 * share(best) && dist(g) <= near);
+  const clear = rule.kind === 'value' ? !next || next.score < best.score : best.score > 0 && !split.length && (!next || next.score <= best.score / 2);
+  return { groups, best, clear, split, left_out };
 }
 
 function domainFlags(m: Mesh, ids?: readonly string[]): boolean[] {

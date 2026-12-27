@@ -17,12 +17,13 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/SiC/nk/Wang-4H-o.yml
     access: paywalled
     read: "primary not read; coefficients from the refractiveindex.info entries (CC0) SiC/nk/Wang-4H-o.yml (sha256 1f91a6b29905..., formula 2: 0 0.20075 -12.07224 5.54861 0.02641 35.65066 1268.24708, 0.4047-5 um) and Wang-4H-e.yml (sha256 0867dd341bb0..., formula 4: 6.79485 0.15558 0 0.03535 1 0 0 0 1 -0.02296 2, 0.4047-2.325 um), fetched 2026-11-18"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   nist_solder_db_v4:
     citation: "T. Siewert, S. Liu, D. R. Smith, J. C. Madeni, Database for solder properties with emphasis on new lead-free solders, release 4.0, NIST and Colorado School of Mines (2002-02-11)"
     url: https://www.msed.nist.gov/solder/NIST_LeadfreeSolder_v4.pdf
     access: open
-    read: "text layer of the local copy (cache/materials/gold/solderdb.txt), Table 2.2.6 row Silicon Carbide re-read 2026-11-18 (Winterbottom, JOM 1993, as cited; polytype not stated)"
+    read: "text of the database release, Table 2.2.6 row Silicon Carbide re-read 2026-11-18 (Winterbottom, JOM 1993, as cited; polytype not stated)"
+    licence: "not stated in the NIST report read"
 properties:
   n:
     tensor:
@@ -42,6 +43,7 @@ properties:
           locator: "Wang-4H-e.yml formula 4 (n^2 = C1 + C2 l^C3/(l^2 - C4^C5) + C6 l^C7/(l^2 - C8^C9) + C10 l^C11), coefficients 6.79485 0.15558 0 0.03535 1 0 0 0 1 -0.02296 2 (extraordinary; the zero C6 term is omitted)"
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: wang2013
     locator: "refractiveindex.info SiC/nk/Wang-4H-o.yml and Wang-4H-e.yml (perp = n_o, par = n_e)"
     accessed: 2026-11-18

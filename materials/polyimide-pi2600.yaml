@@ -14,6 +14,7 @@ sources:
     url: https://www.epfl.ch/research/facilities/cmi/wp-content/uploads/2026/06/tds_PI2600_series.pdf
     access: vendor_open
     read: "text layer of the 4-page PDF (hosted by EPFL CMI) fetched 2026-11-18 (sha256 3fa83a7f7f81359e...; PDF not kept): Table 2 cured film properties, cure guidance (350 C, 30 min nominal)"
+    licence: "not stated in our record"
 properties:
   E:
     value: 8.5

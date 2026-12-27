@@ -15,27 +15,29 @@ sources:
     doi: 10.1063/1.1285884
     url: https://srd.nist.gov/jpcrdreprint/1.1285884.pdf
     access: open
-    read: "text layer: abstract (uncertainties), p.334 (constants, molar mass), p.366-367 Table A2 0.101325 MPa isobar; read 2026-11-06; cached under cache/materials/air/"
+    read: "text layer: abstract (uncertainties), p.334 (constants, molar mass), p.366-367 Table A2 0.101325 MPa isobar; read 2026-11-06"
+    licence: "copyright notice of the U.S. Secretary of Commerce, assigned to the American Institute of Physics, all rights reserved (journal copy read)"
   ciddor1996:
     citation: "P. E. Ciddor, Refractive index of air: new equations for the visible and near infrared, Appl. Opt. 35, 1566-1573 (1996); standard-air dispersion as tabulated by refractiveindex.info other/mixed gases/air/nk/Ciddor.yml"
     doi: 10.1364/AO.35.001566
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/other/mixed%20gases/air/nk/Ciddor.yml
     access: paywalled
     read: "primary not read; refractiveindex.info entry (CC0) fetched and read 2026-11-06: formula 6, coefficients 0 0.05792105 238.0185 0.00167917 57.362, 0.23-1.690 um, standard air (dry, 15 C, 101.325 kPa, 450 ppm CO2)"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   mathar2007:
     citation: "R. J. Mathar, Refractive index of humid air in the infrared: model fits, J. Opt. A: Pure Appl. Opt. 9, 470-476 (2007); dry-air table at 15 C, 101.325 kPa, 370 ppm CO2 as computed by refractiveindex.info other/mixed gases/air/nk/Mathar-1.3.yml"
     doi: 10.1088/1464-4258/9/5/008
     url: "https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/other/mixed%20gases/air/nk/Mathar-1.3.yml"
     access: open
     read: "primary not read (its access not checked); tabulated values of the open database entry (CC0) fetched 2026-11-07"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   kadoya1985:
     citation: "K. Kadoya, N. Matsunaga, A. Nagashima, Viscosity and thermal conductivity of dry air in the gaseous phase, J. Phys. Chem. Ref. Data 14(4), 947-970 (1985)"
     doi: 10.1063/1.555744
     url: https://srd.nist.gov/jpcrdreprint/1.555744.pdf
     access: open
     read: "150 dpi page renders of p.954 (Table 8) and p.962 (Table 12), row 0.10 MPa (the text layer is OCR and garbled); read 2026-11-06"
+    licence: "copyright notice assigned to the American Institute of Physics, for the National Institute of Standards and Technology (journal copy read)"
 properties:
   rho:
     table:

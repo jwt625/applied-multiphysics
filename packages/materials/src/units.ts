@@ -2,6 +2,7 @@
 // Units of the materials library (DevLog-013). Every unit string goes to @amp/core/units, except a short list of
 // whole-string extensions with exact defining factors, so source values can be stored in the units the source prints:
 //   degC     affine absolute temperature, K = degC + 273.15 (definition of the Celsius scale)
+//   degF     K = (degF + 459.67) 5 / 9 (exact)
 //   ksi, psi pound-force per square inch: 1 lbf = 4.4482216152605 N, 1 in = 0.0254 m (exact) -> 1 psi = 6894.757293168361 Pa
 //   eV       1 eV = 1.602176634e-19 J (exact, SI 2019 elementary charge); whole string only
 //   lb/in^3  1 lb = 0.45359237 kg, 1 in = 0.0254 m (exact)
@@ -14,6 +15,7 @@ export interface Unit { dim: number[]; factor: number; offset: number }
 const PSI = 4.4482216152605 / (0.0254 * 0.0254);
 const EXT: Record<string, Unit> = {
   degC: { dim: [0, 0, 0, 0, 1], factor: 1, offset: 273.15 },
+  degF: { dim: [0, 0, 0, 0, 1], factor: 5 / 9, offset: (459.67 * 5) / 9 },
   ksi: { dim: [-1, 1, -2, 0, 0], factor: 1e3 * PSI, offset: 0 },
   psi: { dim: [-1, 1, -2, 0, 0], factor: PSI, offset: 0 },
   eV: { dim: [2, 1, -2, 0, 0], factor: 1.602176634e-19, offset: 0 },

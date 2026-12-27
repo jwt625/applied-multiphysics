@@ -83,8 +83,8 @@ const tabCache = new Map<string, ShapeTable>();
 
 /** Default rule for a cell type and polynomial degree of the integrand (exact for affine simplices). */
 /**
- * Tet quadrature mode (DevLog-060; option, default 'collapsed'): 'collapsed' = collapsed Gauss tetRule for every
- * requested degree (the engine's rule since the start); 'matched' = symmetric positive-weight rules exact to the
+ * Tet quadrature mode (DevLog-060; default 'matched' since 2026-12-26, DevLog-083): 'collapsed' = collapsed Gauss tetRule
+ * for every requested degree (the default before that date); 'matched' = symmetric positive-weight rules exact to the
  * requested degree (quad.ts symTetRule: 1, 4 or 14 points up to degree 5; collapsed above), and in elastic assembly on
  * affine tet cells the per-term degrees (stiffness 2 (p - 1), loads (p - 1) + p). On affine cells both modes integrate
  * the same polynomials exactly (round-off differences); on curved isoparametric cells the integrands are rational and
@@ -93,7 +93,7 @@ const tabCache = new Map<string, ShapeTable>();
 export type TetQuadrature = 'collapsed' | 'matched';
 let tetMode: TetQuadrature = (() => {
   const v = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.AMP_TET_QUADRATURE;
-  return v === 'matched' ? 'matched' : 'collapsed';
+  return v === 'collapsed' ? 'collapsed' : 'matched';
 })();
 /** Set the tet quadrature mode; returns the previous one. */
 export function setTetQuadrature(mode: TetQuadrature): TetQuadrature {

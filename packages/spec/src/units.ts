@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Units and expressions used by the spec, behind a small interface (DevLog-003 s.1.6). Backed by @amp/core/units and
-// @amp/core/expr (lane L1). The spec adds one thing on top: affine absolute-temperature units (degC) in literal
+// @amp/core/expr (lane L1). The spec adds one thing on top: absolute-temperature units with an offset (degC, degF) in literal
 // quantities, with the exact defining offset 273.15 K. Affine units are refused inside expressions.
 
 import { parseUnit as coreParseUnit, dimEq as coreDimEq, formatUnit as coreFormatUnit, DIMLESS } from '@amp/core/units';
@@ -27,14 +27,15 @@ const namedDim = (n: string): number[] => {
   return d;
 };
 
-/** Affine absolute-temperature units: K value = value * 1 + 273.15 (definition of the Celsius scale). */
-const AFFINE: Record<string, { offset: number }> = { degC: { offset: 273.15 }, '°C': { offset: 273.15 } };
+/** Absolute-temperature units with an offset: K = degC + 273.15 = (degF + 459.67) 5 / 9 (exact definitions). */
+const DEGF = { factor: 5 / 9, offset: (459.67 * 5) / 9 };
+const AFFINE: Record<string, { factor: number; offset: number }> = { degC: { factor: 1, offset: 273.15 }, '°C': { factor: 1, offset: 273.15 }, degF: DEGF, '°F': DEGF };
 
 export const units: UnitsApi = {
   parseUnit(src: string) {
     const key = src.trim();
     const affine = AFFINE[key];
-    if (affine) return { dim: [0, 0, 0, 0, 1], factor: 1, offset: affine.offset };
+    if (affine) return { dim: [0, 0, 0, 0, 1], factor: affine.factor, offset: affine.offset };
     const u = coreParseUnit(key);
     return { dim: u.dim, factor: u.factor, offset: 0 };
   },

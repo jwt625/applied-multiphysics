@@ -6,6 +6,7 @@
 // h may depend on space only). Steady (Newton when radiation is present) or transient: bdf1, bdf2 (BDF1 first
 // step) or crank-nicolson (linear problems), consistent mass. Material values come from the spec / caller.
 
+import { requireHeld } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes, cellMask } from '../common/mesh.ts';
 import { assembleCells, assembleFacets, cellOrder, facetSlots, restrict, SpdSolver, type Csr, facetTable } from '../common/scalar.ts';
@@ -13,7 +14,7 @@ import { gatherX, facetJac } from '../common/lagrange.ts';
 import { makeSolution, StageTimer, checkAbort, scalar } from '../common/solution.ts';
 import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, q as qty, physicsNode } from '../common/ctx.ts';
-import { compileField, dependsOnTime, evalField, spaceOf, type FieldValue } from '../common/field.ts';
+import { compileField, dependsOnTime, evalField, spaceOf, type FieldFn, type FieldValue } from '../common/field.ts';
 
 /** Stefan-Boltzmann constant, W m^-2 K^-4 (CODATA 2018, exact in the 2019 SI: 2 pi^5 k^4 / (15 h^3 c^2)). */
 export const SIGMA_SB = 5.670374419e-8;
@@ -67,7 +68,7 @@ function build(p: HeatProblem, timer: StageTimer): Sys {
     k, mask, weight: w, ...(p.rhoCp ? { m: Float64Array.from(p.rhoCp, (v, c) => (mask[c] ? v : 0)) } : {}),
   }));
   const K = A.K!;
-  const dir: Sys['dir'] = [], rad: Sys['rad'] = [];
+  const dir: Sys['dir'] = [], rad: Sys['rad'] = [], held = new Uint8Array(n);   // held: nodes that see a given temperature
   const loads: Array<(F: Float64Array, t: number) => void> = [];
   let timeDep = false;
   if (p.Q) {
@@ -91,13 +92,19 @@ function build(p: HeatProblem, timer: StageTimer): Sys {
         timeDep ||= dependsOnTime(b.q);
         loads.push((F, t) => assembleFacets(m, A.pat, fs, { g: typeof b.q === 'number' ? b.q : (x) => evalField(b.q, x, t), F, weight: w }));
       } else if (b.type === 'convection') {
-        if (dependsOnTime(b.h)) throw new Error('heat: a time-dependent convection coefficient h is not supported (h may depend on space)');
+        // h without a statement: a function of one argument can only depend on space
+        if (dependsOnTime(b.h) && !((b.h as { time?: boolean }).time === undefined && (b.h as FieldFn).length === 1)) throw new Error('heat: a time-dependent convection coefficient h is not supported (h may depend on space)');
         assembleFacets(m, A.pat, fs, { h: typeof b.h === 'number' ? b.h : (x) => evalField(b.h, x), Kval: K, weight: w });
+        for (const v of facetNodes(m, fs)) if ((typeof b.h === 'number' ? b.h : evalField(b.h, m.nodes.subarray(m.dim * v, m.dim * (v + 1)))) !== 0) held[v] = 1;
         timeDep ||= dependsOnTime(b.T_ext);
         loads.push((F, t) => assembleFacets(m, A.pat, fs, { g: (x) => evalField(b.h, x) * evalField(b.T_ext, x, t), F, weight: w }));
-      } else if (b.type === 'radiation') rad.push({ facets: fs, eps: b.emissivity, Tamb: b.T_amb });
+      } else if (b.type === 'radiation') { rad.push({ facets: fs, eps: b.emissivity, Tamb: b.T_amb }); if (b.emissivity !== 0) for (const v of facetNodes(m, fs)) held[v] = 1; }
     }
   });
+  if (!p.transient) {
+    for (const d of dir) for (const v of d.nodes) held[v] = 1;
+    requireHeld(m, mask, held, (place) => `heat: nothing fixes the temperature${place}: no temperature, convection or surface-radiation condition touches it. A stationary study then has no unique solution, and none at all when heat enters. Add one of these conditions, or use a time study`);
+  }
   let cache: Float64Array | null = null;
   const F = (t: number): Float64Array => {
     if (cache && !timeDep) return cache;
@@ -283,7 +290,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
   let Tmax = -Infinity, Tmin = Infinity;
   for (let i = 0; i < n; i++) if (S.active[i]) { Tmax = Math.max(Tmax, T[i]!); Tmin = Math.min(Tmin, T[i]!); }
   // Q_total (DevLog-031 R5): integral of the volume heat sources (per-cell Q incl. coupled Joule heat, heat-source
-  // conditions; at the last solved time) over the heat domain; boundary fluxes are not included. W/m per unit depth in
+  // conditions; at the last solved time) over the heat domain; boundary fluxes are in Q_boundary. W/m per unit depth in
   // 2D, W in axisymmetry (2 pi r) and 3D. Present only when the problem has a volume source.
   let Qtot: number | undefined;
   if (p.Q || p.sources?.length) {
@@ -295,13 +302,20 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     for (const src of p.sources ?? []) Qtot += sum(assembleCells(m, { mask: Uint8Array.from(src.mask, (v, c) => (v && mask[c] ? 1 : 0)), weight: w, fFn: (x) => evalField(src.Q, x, tEnd) }).F);
     if (m.axisym) Qtot *= 2 * Math.PI;
   }
+  // Q_boundary (DevLog-083, B9): integral of the prescribed heat fluxes at the last solved time, same units as Q_total
+  let Qbnd: number | undefined;
+  for (const b of p.bcs) if (b.type === 'heat-flux') {
+    const F = new Float64Array(n), tEnd = p.transient ? p.transient.t1 : 0;
+    assembleFacets(m, S.pat, facetsOn(m, b.select), { g: typeof b.q === 'number' ? b.q : (x) => evalField(b.q, x, tEnd), F, weight: m.axisym ? 'r' : 'none' });
+    Qbnd = (Qbnd ?? 0) + F.reduce((a, v) => a + v, 0) * (m.axisym ? 2 * Math.PI : 1);
+  }
   timer.add('post', performance.now() - t0);
   let nActive = 0; for (let i = 0; i < n; i++) nActive += S.active[i]!;
   const dof = nActive - S.fixedNodes.length;
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { physics: 'heat', bcs: p.bcs.map((b) => b.type), n } }),
     fields, ...(times ? { steps: { kind: 'time' as const, values: times, unit: 's' } } : {}),
-    scalars: { T_max: scalar(Tmax, 'K'), T_min: scalar(Tmin, 'K'), ...(Qtot !== undefined ? { Q_total: scalar(Qtot, m.dim === 2 && !m.axisym ? 'W/m' : 'W') } : {}) },
+    scalars: { T_max: scalar(Tmax, 'K'), T_min: scalar(Tmin, 'K'), ...(Qtot !== undefined ? { Q_total: scalar(Qtot, m.dim === 2 && !m.axisym ? 'W/m' : 'W') } : {}), ...(Qbnd !== undefined ? { Q_boundary: scalar(Qbnd, m.dim === 2 && !m.axisym ? 'W/m' : 'W') } : {}) },
     stats: { dof, nnz: S.pat.nnz, iterations: newton.reduce((s, v) => s + v, 0), solver: `${kind}${S.rad.length ? '+newton' : ''}${p.transient ? `+${method}` : ''}` },
     timer,
   });

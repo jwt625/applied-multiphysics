@@ -60,7 +60,7 @@ test('every option of the example filters has an icon', async () => {
 test('model tree: every type of the model format has its icon, or is named here as one without', async () => {
 	const { physicsRegistry } = await import('@amp/physics');
 	const { DATASET_TYPES, EVAL_ITEM_TYPES, PLOT_GROUP_TYPES, PLOT_ITEM_TYPES } = await import('@amp/spec');
-	const reg = physicsRegistry(), types = (k: 'feature' | 'bc' | 'coupling' | 'study' | 'physics') => reg.list(k).map((r) => r.type);
+	const reg = physicsRegistry(), types = (k: 'feature' | 'bc' | 'coupling' | 'study' | 'physics') => reg.list(k).filter((r) => !r.planned).map((r) => r.type);
 	const groups: Record<keyof typeof I.TREE_TYPES, readonly string[]> = {
 		feature: types('feature'), bc: types('bc'), coupling: types('coupling'), study: types('study'),
 		dataset: DATASET_TYPES, evaluation: EVAL_ITEM_TYPES, plot: [...PLOT_GROUP_TYPES, ...Object.values(PLOT_ITEM_TYPES).flat()],

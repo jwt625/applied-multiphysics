@@ -17,6 +17,7 @@
 // E_z, Q = sigma E_z^2, I = E_z G', P' = E_z^2 G' (W/m), R' = 1 / G' (Ohm/m). End effects are neglected. No in-plane
 // potential is solved (no V field; in-plane conditions other than insulation are an error).
 
+import { requireHeld } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { assembleCells, matVec, restrict, pcgStats, SpdSolver, cellOrder } from '../common/scalar.ts';
@@ -103,6 +104,9 @@ export async function solveCurrents(p: CurrentsProblem): Promise<Solution & { V:
   for (let i = 0; i < n; i++) if (!A.active[i] || role[i]! >= 0) fixed[i] = 1;
   const hasRef = !!p.ground?.length || pots.length > 0 || p.terminals.some((t) => t.V !== undefined);
   if (!hasRef) throw new Error('currents: no ground, potential or voltage terminal: the potential is not fixed');
+  // a terminal with a given current sits at an unknown potential: it holds a body only through another one it touches
+  const held = Uint8Array.from(role, (r) => (r >= nt || (r >= 0 && p.terminals[r]!.V !== undefined) ? 1 : 0));
+  requireHeld(m, mask, held, (place) => `currents: nothing fixes the potential${place}: no ground, potential or voltage terminal touches it. Add one, or leave that body out of the selection`, termNodes.filter((_, i) => p.terminals[i]!.V === undefined));
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = timer.time('assemble', () => restrict(A.pat, K, free));
   const S = new SpdSolver(R.pat, p.solver ?? 'cholesky');

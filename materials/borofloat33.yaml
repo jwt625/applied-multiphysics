@@ -15,7 +15,8 @@ sources:
     citation: "SCHOTT Technical Glass Solutions GmbH, BOROFLOAT 33 - Technical Data (PDF created 2019-03-21), hosted by Edmund Optics"
     url: https://www.edmundoptics.com/ViewDocument/schott-borofloat-technical-data-sheet-english.pdf
     access: vendor_open
-    read: "text layer of the 1-page PDF fetched 2026-11-18 (sha256 52591e4aaf8bb75a...; PDF not kept): Thermal, Mechanical, Electrical and Optical properties columns (the left optical-index table column is garbled in the text layer and not used). The the advanced-packaging-atlas project read an earlier file of the same sheet (2014-11-04); the values used here agree with the APA record"
+    read: "text layer of the 1-page PDF fetched 2026-11-18 (sha256 52591e4aaf8bb75a...; PDF not kept): Thermal, Mechanical, Electrical and Optical properties columns (the left optical-index table column is garbled in the text layer and not used). An earlier file of the same sheet (2014-11-04), read for an earlier project, gives the same values"
+    licence: "not stated in our record"
 properties:
   rho:
     value: 2.23

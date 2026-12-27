@@ -14,6 +14,7 @@ sources:
     url: https://wiki.nanofab.ucsb.edu/w/images/7/72/BCB-cyclotene-3000-revA.pdf
     access: vendor_open
     read: "text layer of the 8-page PDF (hosted by the UCSB nanofab wiki) fetched 2026-11-18 (sha256 fd75274f5d710e25...; PDF not kept): p.1 Table 1 'Thermal, electrical and mechanical properties of CYCLOTENE 3000 series resins'"
+    licence: "not stated in our record"
 properties:
   E:
     value: 2.9

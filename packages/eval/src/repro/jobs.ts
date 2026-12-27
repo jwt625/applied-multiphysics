@@ -12,7 +12,7 @@ import { combineTarget } from '../registry.ts';
 import type { Reference } from '../loader.ts';
 import { REPO_ROOT, repoCommit } from '../node-io.ts';
 import { loadEngine } from './model.ts';
-import { findFile, hookFiles, type Loaded, type SolveSpec, type Target } from './setup.ts';
+import { findFile, hookFiles, versionOf, type Loaded, type SolveSpec, type Target } from './setup.ts';
 import type { Item, Job, ModePick, Solved } from './solve.ts';
 
 export const sha256 = (x: string | Buffer): string => createHash('sha256').update(x).digest('hex');
@@ -35,16 +35,16 @@ export interface Runner { loaded: Loaded; folder: string; memory_mb: number; min
 export function startSolve(job: Job, memory_mb: number, minutes: number): Promise<Solved> {
   return new Promise((done, fail) => {
     const c = fork(fileURLToPath(new URL('./solve.ts', import.meta.url)), [], { execArgv: ['--no-warnings', '--max-old-space-size=1536'], env: { ...process.env, AMP_REPRO_SOLVE: '1' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
-    let err = '', late = false, got = false;
+    let err = '', estimate = '', late = false, got = false;
     const timer = setTimeout(() => { late = true; c.kill('SIGKILL'); }, minutes * 60000);
     c.stderr!.on('data', (b: Buffer) => { err = (err + b.toString()).slice(-4000); });
-    c.on('message', (m: { ok: true; r: Solved } | { ok: false; error: string }) => { got = true; if (m.ok) done(m.r); else fail(new Error(m.error)); });
+    c.on('message', (m: { estimate: string } | { ok: true; r: Solved } | { ok: false; error: string }) => { if ('estimate' in m) { estimate = m.estimate; return; } got = true; if (m.ok) done(m.r); else fail(new Error(m.error)); });
     c.on('error', fail);
     c.on('close', () => {
       clearTimeout(timer);
       if (got) return;
       const mem = /MEMORY (\d+)/.exec(err);
-      fail(new Error(mem ? `stopped: it used ${mem[1]} MB, above the limit of ${memory_mb} MB. Use a coarser level or a smaller model, or allow more with --memory <MB>`
+      fail(new Error(mem ? `stopped: it used ${mem[1]} MB, above the limit of ${memory_mb} MB${estimate ? ` (${estimate})` : ''}. Use a coarser level or a smaller model, or allow more with --memory <MB>`
         : late ? `stopped: not finished after ${minutes} minutes. Allow more with --minutes <n>`
           : /heap out of memory|heap limit/i.test(err) ? 'stopped: out of memory (JavaScript heap of 1536 MB). Use a coarser level or a smaller model'
             : `the solve process ended without a result: ${err.trim().split('\n').slice(-3).join(' ') || 'no message'}`));
@@ -60,7 +60,7 @@ export async function solve(r: Runner, q: Request): Promise<SolveFile> {
   const study = q.study ?? setup.study;
   const job: Job = {
     dir, model, params: { ...setup.params, ...q.params }, set: { ...setup.set, ...q.set }, change: q.change ?? null, level: q.level,
-    items: q.items, ...(study ? { study } : {}), ...(setup.hook ? { hook: setup.hook.file } : {}),
+    items: q.items, ...(study ? { study } : {}), ...(setup.hook ? { hook: setup.hook.file } : {}), ...versionOf(setup),
   };
   const read = (f: string): string => sha256(readFileSync(findFile(dir, f)));
   // a hook may act on the name of the change; without a hook it does not matter, so equal solves are shared

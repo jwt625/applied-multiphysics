@@ -9,6 +9,7 @@
 // gates use R_b >= 100 R (shift <= 1.4e-6). Inductance matrix from the flux linkage L_ij = int A_j J_i dV / (I_i I_j).
 // Nodal B fields are averages of element values at the nodes (on the axis, A/r -> dA/dr).
 
+import { requireHeld } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, cellMask, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellPattern, restrict, pcgStats, SpdSolver, cellOrder, matVec } from '../common/scalar.ts';
@@ -123,6 +124,7 @@ export async function solveMagnetostatics(p: MagnetostaticsProblem): Promise<Sol
   const axisTol = 1e-12 * Math.max(rMax, zSpan);   // relative to the bounding box (audit M4)
   for (let i = 0; i < n; i++) if (Math.abs(m.nodes[2 * i]!) <= axisTol) fixed[i] = 1;
   for (const v of facetNodes(m, facetsOn(m, p.insulation))) fixed[v] = 1;
+  requireHeld(m, mask, fixed, (place) => `magnetostatics: nothing fixes the vector potential${place}: it neither reaches the axis nor has a magnetic-insulation boundary`);
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = timer.time('assemble', () => restrict(S0.pat, S0.K, free));
   const S = new SpdSolver(R.pat, p.solver ?? 'cholesky');

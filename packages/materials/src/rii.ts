@@ -152,7 +152,7 @@ export function riiTables(m: RiiMaterial, list: Pick<RiiList, 'commit' | 'read_d
     out.sources.push({
       source_id: e.source_id, citation: p.citation, doi_or_url: doi ?? 'N/A', year: p.year, access: 'data open; paper not read',
       licence: 'database entry CC0 1.0', read_status: 'secondary', read_date: list.read_date,
-      note: [`primary not read, taken from refractiveindex.info: database/data/${e.entry}.yml at commit ${list.commit}, sha256 ${p.sha256}`, e.doi_reason, e.rights && `RIGHTS: ${e.rights}`].filter(Boolean).join('; '),
+      note: [`primary not read, taken from refractiveindex.info: database/data/${e.entry}.yml at commit ${list.commit}, sha256 ${p.sha256}`, e.doi_reason, e.rights && `origin of the data: ${e.rights}`].filter(Boolean).join('; '),
     });
     p.blocks.forEach((b, i) => {
       const lo = Math.max(b.range[0], w0), hi = Math.min(b.range[1], w1);

@@ -23,10 +23,10 @@ export function stageFacts(solves: SolveFile[], engine: EngineVersion, after_key
 const command = (l: Loaded, step: string): string => `node packages/eval/src/repro/cli.ts ${showPath(l.file)} ${step}`;
 /** The limit as the record writes it; a factor becomes its range around the reference. */
 const tolerance = (l: Limit | null, ref: number | null): { rel?: number; abs?: number; rule?: { type: string; range: [number, number] } } =>
-  (l?.factor !== undefined && ref !== null ? { rule: { type: 'range', range: [ref / l.factor, ref * l.factor].sort((a, b) => a - b) as [number, number] } } : { ...(l?.rel !== undefined ? { rel: l.rel } : {}), ...(l?.abs !== undefined ? { abs: l.abs } : {}) });
+  (l?.side !== undefined && ref !== null ? { rule: { type: 'range', range: l.side === 'below' ? [-Number.MAX_VALUE, ref] : [ref, Number.MAX_VALUE] } } : l?.factor !== undefined && ref !== null ? { rule: { type: 'range', range: [ref / l.factor, ref * l.factor].sort((a, b) => a - b) as [number, number] } } : { ...(l?.rel !== undefined ? { rel: l.rel } : {}), ...(l?.abs !== undefined ? { abs: l.abs } : {}) });
 
 /** `0.2 %` could mean of the value or of the unit: an absolute limit on a percentage is written in percentage points. */
-const limitOf = (l: Limit, unit: string): string => (l.factor ? `factor ${l.factor}` : l.abs !== undefined && unit === '%' ? [...(l.rel !== undefined ? [limitText({ rel: l.rel }, unit)] : []), `${l.abs} percentage points`].join(' or ') : limitText(l, unit));
+const limitOf = (l: Limit, unit: string): string => (l.side ? `not ${l.side === 'below' ? 'above' : 'below'} the reference${l.rel !== undefined || l.abs !== undefined ? ` by more than ${limitOf({ ...(l.rel !== undefined ? { rel: l.rel } : {}), ...(l.abs !== undefined ? { abs: l.abs } : {}) }, unit)}` : ''}` : l.factor ? `factor ${l.factor}` : l.abs !== undefined && unit === '%' ? [...(l.rel !== undefined ? [limitText({ rel: l.rel }, unit)] : []), `${l.abs} percentage points`].join(' or ') : limitText(l, unit));
 
 export function toRecord(l: Loaded, run: RunFile, rows: Row[], harness: string): MeasuredRecord {
   const s = l.setup, id = s.case ?? s.id, kept = rows.filter((r) => r.reference !== null);
@@ -42,7 +42,7 @@ export function toRecord(l: Loaded, run: RunFile, rows: Row[], harness: string):
   const status = rows.some((r) => r.status === 'fail') ? 'fail' : 'pass';
   const cli: CliRun = { meta: { started_at: run.finished_at, harness }, results: [{ case: id, status, targets: kept.map((r) => ({ target: r.id, status: r.status, value: r.simulated })) }] };
   const rec = buildRecord(c, cli);
-  for (const t of rec.targets) { const r = kept.find((x) => x.id === t.id); if (r?.unit === '%' && r.limit?.abs !== undefined) t.limit = limitOf(r.limit, r.unit); }
+  for (const t of rec.targets) { const r = kept.find((x) => x.id === t.id); if (r?.limit && (r.limit.side !== undefined || (r.unit === '%' && r.limit.abs !== undefined))) t.limit = limitOf(r.limit, r.unit); }
   rec.run.command = command(l, 'run');
   return rec;
 }

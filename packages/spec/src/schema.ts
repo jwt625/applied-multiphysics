@@ -43,7 +43,7 @@ export const freeText = (max = 2000) => z.string().max(max).meta({ 'x-amp-untrus
 
 export const unitString = z.string().min(1).max(64).superRefine((u, ctx) => {
   try { units.parseUnit(u); } catch (e) { ctx.addIssue({ code: 'custom', message: msg(e), input: u }); }
-}).meta({ id: 'Unit', description: 'Unit string, e.g. mm, W/(m^2*K), GHz, degC (affine, literals only)' });
+}).meta({ id: 'Unit', description: 'Unit string, e.g. mm, W/(m^2*K), GHz, ksi, inch, degC or degF (the last two in literals only)' });
 
 const safeId = (dim: string) => (dim === '*' ? 'any' : dim.replace(/\^/g, '').replace(/\//g, '_per_').replace(/[^A-Za-z0-9_]/g, '_'));
 
@@ -311,7 +311,7 @@ export const NONNEG: Bounds = Object.freeze({ ge: 0 });
 
 export const meshSchema = z.strictObject({
   mesher: typeName.optional(),
-  size: z.strictObject({ hmax: quantity('m', POS), hmin: quantity('m', POS).optional(), grading: quantity('1', POS).optional().meta({ description: 'Maximum size growth per unit distance, |dh/dx| (dimensionless; L3 mapping, contract changelog 2026-11-06)' }), maxLayerAspect: quantity('1', POS).optional().meta({ description: 'Layer stacks: in-plane cell size at most this times a layer z cell height (thin layers refined in plane; off when absent; the 2D mesh is shared by all layers)' }) }),
+  size: z.strictObject({ hmax: quantity('m', POS), hmaxZ: quantity('m', POS).optional().meta({ description: 'Box grids: cell size along z apart from hmax (planned)' }), hmin: quantity('m', POS).optional(), grading: quantity('1', POS).optional().meta({ description: 'Maximum size growth per unit distance, |dh/dx| (dimensionless; L3 mapping, contract changelog 2026-11-06)' }), maxLayerAspect: quantity('1', POS).optional().meta({ description: 'Layer stacks: in-plane cell size at most this times a layer z cell height (thin layers refined in plane; off when absent; the 2D mesh is shared by all layers)' }) }),
   refine: z.array(z.strictObject({ select: selection(), h: quantity('m', POS) })).optional(),
   budget: z.strictObject({ maxNodes: z.number().int().positive().optional(), maxDof: z.number().int().positive().optional() }).optional(),
 });
@@ -359,10 +359,12 @@ function specFromParts<P extends Parts>(p: P) {
       label,
       ref: z.string().regex(MATERIAL_REF, { message: 'materials/<id>' }).optional(),
       override: (p.override as P['override']).optional(),
+      alternative: z.union([z.string().min(1).max(80), z.record(z.string().regex(PARAM_NAME), z.string().min(1).max(80))]).optional().meta({ description: 'Named alternative values of the library file (properties.<p>.alternatives[].id) used in place of its defaults: one id, applied to every property that has it, or {property: id}. Overrides win' }),
       T: quantity('K', POS).optional().meta({ description: 'Material temperature: library tables / fits of this material are evaluated at this T (else at the run temperature, when the caller passes one); overrides are not affected' }),
       select: selection(['dom']),
     }).superRefine((m, ctx) => {
       if (m.ref === undefined && m.override === undefined) ctx.addIssue({ code: 'custom', message: 'a material needs ref or override' });
+      if (m.alternative !== undefined && m.ref === undefined) ctx.addIssue({ code: 'custom', message: 'alternative names values of a library material: it needs ref', path: ['alternative'] });
     })).optional(),
     physics: z.array(p.physics as P['physics']).optional(),
     couplings: z.array(p.coupling as P['coupling']).optional(),

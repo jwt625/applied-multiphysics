@@ -129,7 +129,8 @@ physics:
       - {id: others, type: heat-flux, select: ['bnd:heat_l1.top', 'bnd:heat_r2.top', 'bnd:heat_l2.top', 'bnd:heat_r3.top', 'bnd:heat_l3.top', 'bnd:heat_r4.top', 'bnd:heat_l4.top', 'bnd:heat_r5.top', 'bnd:heat_l5.top', 'bnd:heat_r6.top', 'bnd:heat_l6.top'], settings: {q: spiral*P_h/(L_h*w_h)}}
       - {id: sink, type: temperature, select: ['bnd:sub.bottom'], settings: {T: T_sink}}
   - {id: ewg, type: em-modes, select: ['dom:win&clad', 'dom:win&wire_0'], settings: {order: 2}, bcs: [{id: walls, type: pec, select: ['bnd:win.left', 'bnd:win.right', 'bnd:win.top', 'bnd:win.bottom']}]}
-couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref, power: P_h/L_h}}]
+# power is that of one stripe: with spiral = 1 all twelve stripes heat, so the check against the whole heat is off
+couplings: [{id: to, type: thermo-optic, from: ht, to: ewg, settings: {Tref: T_ref, power: P_h/L_h, checkPower: false}}]
 mesh:
   size: {hmax: 40 um, grading: 0.3}
   refine:

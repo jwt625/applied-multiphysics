@@ -15,12 +15,14 @@ sources:
     citation: "W. E. Luecke, J. D. McColskey, C. N. McCowan, S. W. Banovic, R. J. Fields, T. Foecke, T. A. Siewert, F. W. Gayle, Mechanical Properties of Structural Steels, NIST NCSTAR 1-3D, Federal Building and Fire Safety Investigation of the World Trade Center Disaster (September 2005)"
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/NCSTAR/ncstar1-3d.pdf
     access: open
-    read: "report p.12-13 (pdf p.46-47), Sec. 2.3 Eqs. 2-2 to 2-4 read from 140 dpi page renders (text layer garbles exponents), Sec. 2.6, and Appendix E pdf p.320 (render); read 2026-11-06; cached under cache/materials/structural-steel/"
+    read: "report p.12-13 (pdf p.46-47), Sec. 2.3 Eqs. 2-2 to 2-4 read from 140 dpi page renders (text layer garbles exponents), Sec. 2.6, and Appendix E pdf p.320 (render); read 2026-11-06"
+    licence: "not stated in the NIST report read"
   fhwa_sbdh_vol1:
     citation: "FHWA, Steel Bridge Design Handbook: Bridge Steels and Their Mechanical Properties, Publication No. FHWA-IF-12-052, Vol. 1 (November 2012)"
     url: https://rosap.ntl.bts.gov/view/dot/49740
     access: open
     read: "text layer p.21 (pdf p.31), read 2026-11-06"
+    licence: "no restrictions (distribution statement of the report)"
 properties:
   E:
     fit:
@@ -28,7 +30,8 @@ properties:
       vars: [{name: T, unit: degC, range: [0, 600]}]
       coeffs: {x0: 0, c: [206.0, -0.04326, -3.502e-5, -6.592e-8]}
     unit: GPa
-    basis: measured
+    basis: reference_correlation
+    reading: {kind: report, status: calculated, note: "Fit of the NIST report to its own measurements on three steels.", checked: 2026-12-26}
     source: ncstar1_3d
     locator: "p.12 Eq. 2-2: E(T) = e0 + e1 T + e2 T^2 + e3 T^3, e0 = 206.0 GPa, e1 = -0.04326 GPa/C, e2 = -3.502e-5 GPa/C^2, e3 = -6.592e-8 GPa/C^3, 0 C < T < 600 C"
     accessed: 2026-11-06
@@ -52,7 +55,8 @@ properties:
       vars: [{name: T, unit: degC, range: [0, 725]}]
       coeffs: {x0: 0, c: [0.28737362, 2.5302417e-5, 2.6333384e-8, -9.9419588e-11, 1.2617779e-13]}
     unit: "1"
-    basis: measured
+    basis: reference_correlation
+    reading: {kind: report, status: calculated, note: "Fit of the NIST report to literature data.", checked: 2026-12-26}
     source: ncstar1_3d
     locator: "p.12 Eq. 2-3: nu(T) = n0 + n1 T + n2 T^2 + n3 T^3 + n4 T^4, n0 = 0.28737362, n1 = 2.5302417e-5, n2 = 2.6333384e-8, n3 = -9.9419588e-11, n4 = 1.2617779e-13 (C^-i), 0 C < T < 725 C"
     accessed: 2026-11-06

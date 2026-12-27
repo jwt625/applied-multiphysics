@@ -96,7 +96,7 @@ test('eigen notes: a skipped missed-mode check is stated; a residual that belong
   assert.equal(eigenCheckNote(c('check off')), null);
   assert.equal(eigenCheckNote({ status: 'pass', intervals: [], attempts: 1, checkMs: 0 }), null);
   const r = rigidModeResiduals([0, 0, 5], [0.9, 0.4, 1e-12]);
-  assert.equal(r.rigid, 2); assert.equal(r.elastic, 1e-12); assert.match(r.note!, /9\.0e-1 belongs to the 2 rigid-body/);
+  assert.equal(r.rigid, 2); assert.equal(r.elastic, 1e-12); assert.match(r.note!, /2 rigid-body mode\(s\) at 0 Hz are left out .*9\.0e-1/);
   assert.equal(rigidModeResiduals([3, 5], [1e-9, 1e-12]).note, null);
 });
 
@@ -113,7 +113,7 @@ test('free plate: three 0 Hz modes, the note and detail give the residual of the
   const s: Any = await runStudy(await prepareRun({ spec: plate({ bcs: [{ id: 'l', type: 'pressure', select: ['bnd:p.right'], settings: { p: '1 MPa' } }] }), library: null } as Any));
   assert.equal(s.detail.rigidModes, 3);
   assert.ok(s.detail.residualElastic < 1e-8);
-  assert.ok(s.stats.residual <= 1e-6 || notesOf(s).some((x) => /rigid-body/.test(x)));
+  assert.equal(s.stats.residual, s.detail.residualElastic);   // rigid modes apart
   assert.ok(notesOf(s).some((x) => /1 load condition\(s\) have no effect on the eigenfrequencies/.test(x)));
 });
 

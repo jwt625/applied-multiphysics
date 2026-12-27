@@ -118,3 +118,13 @@ test('tensors: 3m stiffness and e invariant under the 3-fold rotation about z (1
   for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) assert.ok(Math.abs(Cm[i]![j]! - C3[i]![j]!) < 1e-3, `Cm ${i}${j}`);
   for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) assert.ok(Math.abs(em[i]![j]! - e3[i]![j]!) < 1e-12, `em ${i}${j}`);
 });
+
+test('piezo stationary: a floating electrode does not fix the potential of a body without a ground', async () => {
+  const m = boxMesh({ x: [0, 3e-3], y: [0, 1e-3], z: [0, 1e-3], nx: 3, ny: 1, nz: 1, cell: 'hex8' }), nc = nCells(m), k = m.cells.conn.length / nc;
+  // two separate blocks: the middle third is left out
+  const on = Uint8Array.from({ length: nc }, (_, c) => { let x = 0; for (let a = 0; a < k; a++) x += m.nodes[3 * m.cells.conn[k * c + a]!]! / k; return x < 1e-3 || x > 2e-3 ? 1 : 0; });
+  const p = { mesh: m, model: '3d', solid: on, dielectric: on, matOf: new Int32Array(nc), mats: [{ id: 'pz', C, e, eps, rho }], solidBcs: [{ type: 'fixed', select: ['bnd:box.zmin'] }], potentials: [], study: { kind: 'stationary' } };
+  const run = (o: object) => solvePiezo({ ...p, ...o } as unknown as PiezoProblem);
+  await assert.rejects(run({ ground: ['bnd:box.xmin'], floating: [{ id: 'f', select: ['bnd:box.xmax'] }] }), /piezo: nothing fixes the potential/);
+  await run({ ground: ['bnd:box.xmin', 'bnd:box.xmax'], floating: [] });
+});

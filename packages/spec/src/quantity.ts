@@ -93,7 +93,7 @@ export function resolveField(q: unknown, scope: ReadonlyMap<string, ScopeValue>,
   return resolveQuantity(q, scope);
 }
 
-const affineHint = (src: string, msg: string) => (/degC|°C/.test(src) ? `${msg}; affine units (degC) are allowed only in literals such as "20 degC" or as {expr, unit: degC}` : msg);
+const affineHint = (src: string, msg: string) => (/deg[CF]|°[CF]/.test(src) ? `${msg}; affine units (degC, degF) are allowed only in literals such as "20 degC" or as {expr, unit: degC}` : msg);
 
 /** Resolve a scalar quantity to SI. Throws QuantityError with a user-facing message. */
 export function resolveQuantity(q: unknown, scope: ReadonlyMap<string, ScopeValue>): Resolved | ResolvedNA {

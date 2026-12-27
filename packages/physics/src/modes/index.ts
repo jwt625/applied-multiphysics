@@ -10,7 +10,8 @@
 //   Boundaries not listed as PEC are PMC (natural condition of the formulation).
 // Results: steps {kind: eigen, values: n_eff (descending), unit: '1'}; scalars neff_<k>, teFraction_<k>, ng_<k>
 //   (non-dispersive materials: eps_g = eps), powerW_<k>; fields per mode (step k) on triangle centroids (DG0):
-//   Ex, Ey, Ez, Hx, Hy, Hz, normE (EO phase convention: E_t, H_t real, E_z = j ez, H_z = j hz), normalised to
+//   Ex, Ey, Ez, Hx, Hy, Hz, normE (EO phase convention: E_t, H_t real, E_z = j ez, H_z = j hz; complex solves add the
+//   imaginary parts ExIm ... HzIm, E_t = Ex + j ExIm, E_z = j (Ez + j EzIm)), normalised to
 //   max |E| = 1 V/m. Result expression names: <physicsId>.neff, <physicsId>.Ex ... <physicsId>.normE.
 // Coupled inputs (C11, DevLog-032): with thermo-optic / electro-optic entries in RunContext.inputs, run() goes through
 //   modes/coupled.ts (perturbed permittivity, first-order overlaps, VpiL, Ppi); without inputs the path above is
@@ -69,6 +70,8 @@ export interface ModesProblem {
   /** per domain index: loss part of eps_g = epsG - j epsGIm; required in a lossy solve that gives epsG (error otherwise),
    *  default epsIm only when epsG is omitted too (non-dispersive) */
   epsGIm?: DomainEps[];
+  /** domains of the absorbing layers: only for the note on the loss that the layers add */
+  pmlDomains?: number[];
   /** coordinate transform (PML stretching, bend metric), per triangle complex factors (transform.ts modeTransform) */
   transform?: ModeTransform;
   /** bend radius (m) of the transform, for bendLossDbPer90_<k> */
@@ -187,6 +190,12 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
     const add = (name: string, unit: string, data: Float64Array) => fields.push({ name, unit, space: 'DG0', components: 1, data, step: k });
     add('Ex', 'V/m', F.ex); add('Ey', 'V/m', F.ey); add('Ez', 'V/m', F.ez);
     add('Hx', 'A/m', F.hx); add('Hy', 'A/m', F.hy); add('Hz', 'A/m', F.hz);
+    // lossy, bent or leaky modes are complex: the imaginary parts as fields of their own (DevLog-083, B3), with
+    // E_t = Ex + j ExIm, E_z = j (Ez + j EzIm), H alike. An overlap or a power needs both parts
+    if (F.exIm) {
+      add('ExIm', 'V/m', F.exIm); add('EyIm', 'V/m', F.eyIm); add('EzIm', 'V/m', F.ezIm);
+      add('HxIm', 'A/m', F.hxIm); add('HyIm', 'A/m', F.hyIm); add('HzIm', 'A/m', F.hzIm);
+    }
     add('normE', 'V/m', normE);
   });
   if (res.modes[0]) scalars.neff = scalar(res.modes[0].neff, '1');
@@ -205,6 +214,13 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
   });
   attachMesh(solution, p.mesh);
   const notes = [...(p.notes ?? []), ...(res.warnings as string[]).map((w) => `em-modes: ${w}`)];
+  // DevLog-083, B8: an absorbing layer that is too close, too thin or too coarse adds loss of its own
+  if (p.pmlDomains?.length && res.modes.length) {
+    const nPml = Math.sqrt(Math.max(...p.pmlDomains.flatMap((d) => tensorOf(p.eps[d]!))));
+    const bound = p.bendRadius !== undefined ? [] : (res.modes as any[]).flatMap((m, k) => (m.lossy && m.neff > nPml ? [`mode ${k}: ${Number(Math.abs(m.lossDbPerCm).toPrecision(2))} dB/cm`] : []));
+    if (bound.length && !p.epsIm) notes.push(`em-modes: loss from the absorbing layer itself. These modes are guided (n_eff above the index ${Number(nPml.toPrecision(4))} of the layers) and no material absorbs, so their loss is an error of the layer and not of the guide: ${bound.join('; ')}. Move the layer outward, make it thicker or refine it`);
+    else notes.push('em-modes: the absorbing layer adds loss of its own, which this run does not measure. Before using a loss, solve again with the layer farther out and thicker; the change is the error');
+  }
   if (notes.length) (solution as Solution & { notes?: string[] }).notes = notes;
   p.progress?.('done', 1);
   return { solution, result: res, model };
@@ -220,6 +236,12 @@ function digestTransform(t: ModeTransform) {
 
 type AnyRec = Record<string, unknown>;
 const NA = 'N/A';
+
+/** Does the model report a group index? True as well for a model without evaluations: its caller reads the scalars. */
+function reportsGroupIndex(spec: Spec): boolean {
+  const ev = (spec as { results?: { evaluations?: Array<{ items?: Array<{ expr?: unknown }> }> } }).results?.evaluations;
+  return !ev?.length || ev.some((e) => e.items?.some((i) => /\bng(_|\b)/.test(String(i.expr ?? ''))));
+}
 
 function physicsNode(spec: Spec, physicsId: string): AnyRec | undefined {
   return (spec.physics ?? []).find((p) => p.id === physicsId) as AnyRec | undefined;
@@ -334,7 +356,7 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
     }
     if (used.length) {
       epsIm = im;
-      const ngNote = set.dispersion !== undefined && set.dispersion !== false ? '' : '; n_g is the real part of the complex group index with eps_g = eps (no material dispersion)';
+      const ngNote = set.dispersion !== undefined && set.dispersion !== false ? '' : '; n_g is the real part of the complex group index';
       notes.push(`em-modes loss: complex permittivity eps = (n - j kappa)^2 for ${used.join('; ')}${ngNote}`);
     }
     else notes.push('em-modes loss: on, but no material of the selection has kappa (lossless solve)');
@@ -404,8 +426,13 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
     if (lossyUsed.length) notes.push(`em-modes dispersion: lossy material(s) with complex eps_g = N (N - lambda dN/dlambda), N = n - j kappa, dN/dlambda = dn/dlambda - j dkappa/dlambda, at lambda = ${lam} m: ${lossyUsed.join('; ')}; n_g is the real part of the complex group index`);
     if (kappaConst.length) notes.push(`em-modes dispersion: no dkappa/dlambda for ${kappaConst.join(', ')} (settings.dispersion.dkappadlambda.<material> in 1/m or a material dkappa_dlambda): kappa treated as wavelength-independent in n_g`);
   }
+  else if (reportsGroupIndex(ctx.spec)) {
+    const ids = matsIn.map((r) => r.m.id);
+    notes.push(`em-modes: the group index leaves out material dispersion: the index of ${ids.join(', ')} is taken as constant over wavelength. Set settings.dispersion (true, or dndlambda per material) to include it`);
+  }
   let transform: ModeTransform | undefined;
   let bendRadius: number | undefined;
+  let pmlDomains: number[] = [];
   const pmlIn = set.pml as Array<AnyRec> | undefined;
   const bendIn = set.bend as AnyRec | undefined;
   if ((pmlIn && pmlIn.length) || bendIn) {
@@ -421,6 +448,7 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
     const bend: BendOptions | undefined = bendIn ? { radius: q(bendIn.radius, 'bend.radius'), x0: bendIn.x0 !== undefined ? q(bendIn.x0, 'bend.x0') : 0, model: (bendIn.model as 'metric' | 'conformal' | undefined) ?? 'metric' } : undefined;
     const tr = modeTransform(mesh, { pml, ...(bend ? { bend } : {}), ...(active.size < nDom ? { cellMask } : {}), domainName: (d) => mesh.entities.domains[d]!.id });
     transform = { sx: tr.sx, sy: tr.sy, h: tr.h, model: tr.model };
+    pmlDomains = [...new Set(tr.layers.map((l) => l.domain))];
     if (bend) { bendRadius = bend.radius; notes.push(`em-modes bend: ${bend.model} model, radius ${bend.radius} m, centre of curvature at x = ${(bend.x0 ?? 0) - bend.radius} m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = ${bend.x0 ?? 0} m${bend.model === 'metric' ? '; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)' : ''}${bend.model === 'conformal' ? '; conformal = Heiblum-Harris scalar equivalent index n (1 + (x - x0) / R), an approximation' : ''}`); }
     if (tr.layers.length) notes.push(`em-modes pml: ${tr.layers.map((l) => `${mesh.entities.domains[l.domain]!.id}${l.x ? ` x ${l.x[0]} -> ${l.x[1]} m` : ''}${l.y ? ` y ${l.y[0]} -> ${l.y[1]} m` : ''}`).join('; ')}; s = 1 - j a xi^p (a, p per entry; defaults a ${PML_DEFAULT.strength}, p ${PML_DEFAULT.power})`);
   }
@@ -431,7 +459,7 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
   return {
     mesh, eps: eps.map((e) => e ?? 1), pec, wavelength, nModes, ...(neffShift !== undefined ? { neffShift } : {}),
     ...(order ? { order } : {}), ...(active.size < nDom ? { cellMask } : {}), signal: ctx.signal, progress: ctx.progress,
-    ...(epsIm ? { epsIm } : {}), ...(epsG ? { epsG } : {}), ...(epsGIm ? { epsGIm } : {}), ...(transform ? { transform } : {}), ...(bendRadius !== undefined ? { bendRadius } : {}),
+    ...(epsIm ? { epsIm } : {}), ...(epsG ? { epsG } : {}), ...(epsGIm ? { epsGIm } : {}), ...(transform ? { transform } : {}), ...(bendRadius !== undefined ? { bendRadius } : {}), ...(pmlDomains.length ? { pmlDomains } : {}),
     ...(notes.length ? { notes } : {}),
   };
 }

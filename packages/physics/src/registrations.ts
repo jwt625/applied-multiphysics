@@ -10,6 +10,7 @@ import { registerGeomFeatures } from '@amp/geom/spec';
 import { registerMaterialProperties } from '@amp/materials';
 import { COUPLING_REGISTRATIONS } from './couplings/index.ts';
 import { crystalsSchema } from './couplings/photonic.ts';
+import { PLANNED_REGISTRATIONS, PLANNED_SETTINGS } from './planned.ts';
 import { RESULT_NAMES_COUPLED, EM_MODES_SETTINGS, RESULT_NAMES_MODES2 } from './modes/coupled.ts';
 import { WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D } from './wave2d/spec.ts';
 
@@ -19,7 +20,7 @@ const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ desc
 
 export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'heat', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Heat transfer in solids: steady, or transient (bdf1, bdf2, crank-nicolson) from the initial field T0',
-    settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional() }) },
+    settings: z.strictObject({ T0: field('K', { bounds: { ge: 0 }, vars: 'space' }).optional(), ...PLANNED_SETTINGS.heat }) },
   { kind: 'physics', type: 'elastic', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Linear elasticity (small strain), P2 by default; stationary, or eigenfrequencies (eigen study); axisym = axisymmetric (r, z), azimuthal order 0',
     settings: z.strictObject({ model: z.enum(['plane-stress', 'plane-strain', '3d', 'axisym']), thickness: quantity('m', { gt: 0 }).optional() }),
     check: (n, ctx) => {
@@ -29,8 +30,8 @@ export const L4_REGISTRATIONS: Registration[] = [
     } },
   { kind: 'physics', type: 'electrostatics', ...own, dims: ['2d', '2d-axisym', '3d'], description: 'Electrostatics; terminals give the Maxwell capacitance matrix',
     settings: z.strictObject({ crystals: crystalsSchema.optional() }) },
-  { kind: 'physics', type: 'magnetostatics', ...own, dims: ['2d-axisym'], description: 'Axisymmetric magnetostatics, A_phi; optional inductance matrix of the coils',
-    settings: z.strictObject({ inductance: z.boolean().optional() }) },
+  { kind: 'physics', type: 'magnetostatics', ...own, dims: ['2d', '2d-axisym'], plannedDims: ['2d'], description: 'Axisymmetric magnetostatics, A_phi; optional inductance matrix of the coils',
+    settings: z.strictObject({ inductance: z.boolean().optional(), ...PLANNED_SETTINGS.magnetostatics }) },
   { kind: 'physics', type: 'em-modes', ...own, dims: ['2d'], description: 'Full-vector waveguide modes (Nedelec + Lagrange); optional material loss, PML (leaky modes), bends, material dispersion in n_g',
     settings: EM_MODES_SETTINGS },
   { kind: 'physics', type: 'emw', ...own, dims: ['3d'], description: 'Electromagnetic eigenmodes, Nedelec order 1-2',
@@ -62,15 +63,16 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'bc', type: 'insulation', ...own, for: ['currents'], select: ['bnd'], description: 'Electric insulation, n . J = 0 (explicit)' },
   ...COUPLING_REGISTRATIONS,
   ...WAVE2D_REGISTRATIONS,
+  ...PLANNED_REGISTRATIONS,
 ];
 
 /** Field and scalar names of each module's Solution (C5), for results[].expr ('<physics id>.<name>'). */
 export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] }> = {
-  heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total'] },
+  heat: { fields: ['T'], scalars: ['T_max', 'T_min', 'Q_total', 'Q_boundary'] },
   elastic: { fields: ['u', 'sxx', 'syy', 'sxy', 'szz', 'syz', 'sxz', 'srr', 'sphi', 'srz', 'mises', 's1', 's2', 's3'], scalars: ['mises_max', 'u_max', 'f_<k>'] },
   electrostatics: { fields: ['V'], scalars: ['C_<i>_<j>', 'C_per_m', 'L_per_m', 'Z0'] },
   magnetostatics: { fields: ['A_phi', 'Br', 'Bz', 'normB'], scalars: ['W_m', 'L_<i>_<j>'] },
-  'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
+  'em-modes': { fields: ['Ex', 'Ey', 'Ez', 'Hx', 'Hy', 'Hz', 'normE', 'ExIm', 'EyIm', 'EzIm', 'HxIm', 'HyIm', 'HzIm'], scalars: ['neff_<k>', 'teFraction_<k>', 'ng_<k>', 'powerW_<k>', 'lossDbPerM_<k>', ...RESULT_NAMES_MODES2, ...RESULT_NAMES_COUPLED.thermo, ...RESULT_NAMES_COUPLED.eo] },
   emw: { fields: ['E', 'E_nodal'], scalars: ['f_<k>', 'Q_<k>'] },
   'emw-axisym': { fields: ['E_rphiz (meridional E_r, E_phi, E_z; 3D: reconstruct3D)'], scalars: ['f_<k>', 'm_<k>', 'ezFraction_<k>', 'Q_<k>'] },
   acoustics: { fields: ['p', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.fields], scalars: ['f_<k>', ...RESULT_NAMES_WAVE2D['acoustics-frequency']!.scalars] },

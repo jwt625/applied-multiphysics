@@ -3,7 +3,7 @@
 // A frozen attempt is never changed or removed: another freeze makes the next attempt.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { parse } from 'yaml';
 import { isoWithOffset, REPO_ROOT } from '../node-io.ts';
 import { engineVersion, sha256, type EngineVersion } from './jobs.ts';
@@ -27,9 +27,11 @@ const prefix = (l: Loaded): string => { const s = basename(l.file).replace(/\.ya
 export const beside = (l: Loaded, name: string): string => join(l.dir, prefix(l) + name);
 
 /** Every file that decides the result, with its hash: setup, blind file, models, materials, hook modules. */
-export function inputFiles(l: Loaded): Record<string, string> {
-  const s = l.setup, out: Record<string, string> = {}, models: ModelRef[] = [s.model];
-  const add = (abs: string): void => { out[showPath(abs)] = sha256(readFileSync(abs)); };
+export const inputFiles = (l: Loaded): Record<string, string> => Object.fromEntries([...inputPaths(l)].map(([show, abs]) => [show, sha256(readFileSync(abs))]));
+/** The same files: name in the results -> place on disk. */
+export function inputPaths(l: Loaded): Map<string, string> {
+  const s = l.setup, out = new Map<string, string>(), models: ModelRef[] = [s.model];
+  const add = (abs: string): void => { out.set(showPath(abs), abs); };
   add(l.file); add(findFile(l.dir, s.blind));
   const items = [...s.targets, ...(Array.isArray(s.known) ? s.known : []), ...(s.vary ? changes(s.vary) : [])];
   for (const i of items) if (i.model !== undefined) models.push(i.model);
@@ -87,8 +89,13 @@ export function freeze(l: Loaded, reason: string | null): Attempt {
     engine: engineVersion(), known: check.known, no_known_reason: check.no_known_reason, key_opened_before: keyOpenings(l)[0]?.opened_at ?? null,
   };
   mkdirSync(join(folder, 'inputs'), { recursive: true });
-  const own = [l.file, findFile(l.dir, l.setup.blind), ...(typeof l.setup.model === 'string' ? [findFile(l.dir, l.setup.model)] : []), ...(l.setup.hook ? hookFiles(l.dir, l.setup.hook.file).map((h) => findFile(l.dir, h)) : [])];
-  for (const p of own) copyFileSync(p, join(folder, 'inputs', basename(p)));
+  // every hashed file, so that the attempt can be repeated from its folder alone. Two files of one name: the later ones
+  // go under their path from the repository root
+  const taken = new Set<string>();
+  for (const [show, abs] of inputPaths(l)) {
+    const name = taken.has(basename(abs)) ? show : basename(abs), to = join(folder, 'inputs', name);
+    taken.add(name); mkdirSync(dirname(to), { recursive: true }); copyFileSync(abs, to);
+  }
   writeFileSync(join(folder, 'freeze.json'), JSON.stringify(f, null, 1) + '\n', { flag: 'wx' });
   return { n, folder, freeze: f };
 }

@@ -78,6 +78,14 @@ const valueForms = {
   fit: fitSchema.optional(),
 };
 
+/** What kind of text the value was read from, and the label a reader may see (measured only when the original was read). */
+export const readingSchema = z.strictObject({
+  kind: z.enum(['original', 'report', 'compilation', 'database', 'abstract', 'second_hand', 'datasheet', 'standard', 'correlation']),
+  status: z.enum(['measured', 'calculated', 'quoted']),
+  note: text(400),
+  checked: isoDate,
+}).meta({ description: 'How the source was read: kind of text, label shown (measured | calculated | quoted) and a remark for readers' });
+
 export const componentSchema = z.union([
   finite,
   NA,
@@ -99,6 +107,7 @@ const provenance = {
   basis: z.enum(BASIS).optional(),
   source: z.union([text(64), z.array(text(64)).min(1)]).optional(),
   locator: text().optional(),
+  reading: readingSchema.optional(),
   accessed: isoDate.optional(),
   uncertainty: uncertaintySchema.optional(),
   conditions: conditionsSchema.optional(),

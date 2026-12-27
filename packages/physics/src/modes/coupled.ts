@@ -319,7 +319,7 @@ export async function runCoupledModes(ctx: RunContext, base: ModesProblem, solve
       if (power && dn !== 0) put('Ppi', k, (base.wavelength * power.value) / (2 * Math.abs(dn)), 'W');
     }
     notes.push(power
-      ? `thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = ${power.value} W/m (${power.source}, as given: not checked against the heat solution); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm`
+      ? `thermo-optic: Ppi = lambda P' / (2 |dneff|) with heat input P' = ${power.value} W/m (${power.source}); assumes T - Tref proportional to P' (linear heat problem, ambient at Tref), a uniform heater along the length and no thermal crosstalk into the other MZM arm`
       : 'thermo-optic: no heater power per length given (coupling settings.power): Ppi not reported');
   }
 
@@ -416,7 +416,7 @@ export async function runCoupledModes(ctx: RunContext, base: ModesProblem, solve
         if (jp < 0 || jm < 0) { notes.push(`electro-optic: mode ${k} not found in the +-Vp re-solves (direct check skipped for it)`); continue; }
         S[`dneffdVdirect_${k}`] = scalar((rp[jp].neff - rm[jm].neff) / (2 * Vp), '1/V');
       }
-      notes.push(`electro-optic: direct check = central difference of two re-solves at +-${Vp.toPrecision(4)} V (first-order |dneff| = 1e-5 for the most sensitive mode, numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points`);
+      notes.push(`electro-optic: direct check = central difference of two re-solves, at the voltage that shifts the most sensitive mode by 1e-5 to first order (numerical choice), triangle-mean d eps, modes matched by TE fraction and n_eff; first order uses d eps at the 6 quadrature points`);
     }
     for (let k = 0; k < modes.length; k++) {
       const a = dnA[k]!;

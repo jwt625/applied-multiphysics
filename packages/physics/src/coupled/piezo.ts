@@ -12,6 +12,7 @@
 // Eigen: shift-invert block Arnoldi (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
 // to infinite eigenvalues, mu = 0, never selected). Stationary: LDL^T with iterative refinement.
 
+import { requireHeld, requireSupports } from '../common/determined.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
@@ -21,6 +22,7 @@ import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.t
 import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh, scalar } from '../common/solution.ts';
 import { dofPattern, scatterPair, solidConstraints, solidLoads, strainB, csrMv, jacobiScale, scaleSym, type SolidBc } from './assemble.ts';
+import { freeStrainAt, type StressFreeStrain } from '../elastic/strain.ts';
 import type { Mat } from './tensors.ts';
 
 export const PIEZO_NORMALIZATION =
@@ -49,6 +51,8 @@ export interface PiezoProblem {
   ground: string[];
   potentials: Array<{ id: string; select: string[]; V: number }>;
   floating: Array<{ id: string; select: string[] }>;
+  /** stress-free strains (elastic/strain.ts): stationary only */
+  strains?: readonly StressFreeStrain[];
   study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' };
   spec?: unknown;
   signal?: AbortSignal;
@@ -98,7 +102,8 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     red.set(mi, h);
     return h;
   };
-  const N0 = new Float64Array(k);
+  const N0 = new Float64Array(k), F = new Float64Array(n);
+  if (p.strains && p.study.kind === 'eigen') throw new Error('piezo: a stress-free strain has no effect in an eigen study (no prestress)');
   for (let e = 0; e < nc; e++) {
     const S = !!p.solid[e], Dl = !!p.dielectric[e];
     if (!S && !Dl) continue;
@@ -163,6 +168,14 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
         }
       }
     }
+    // stress-free strain e0 in all three directions, with the full 3D stiffness and coupling rows (plane strain: the
+    // out-of-plane strain is held at zero, so e0 acts there too): F_u += B^T C e0, F_V += grad N . e e0
+    if (S && p.strains) for (let q = 0; q < r.n; q++) {
+      const w = physGrad(t, q, X, dim, G) * r.wts[q]!, e0 = freeStrainAt(p.strains, m.cells.conn, k, e, t.N, q * k) * w;
+      strainB(p.model, G, N0, 0, k, B);
+      for (let a = 0; a < ndU; a++) { let s = 0; for (let I = 0; I < nv; I++) s += B[I * ndU + a]! * (mt.C![vi[I]!]![0]! + mt.C![vi[I]!]![1]! + mt.C![vi[I]!]![2]!); const g = map[nComp * m.cells.conn[k * e + Math.floor(a / dim)]! + (a % dim)]!; F[g]! += s * e0; }
+      if (pz) for (let a = 0; a < k; a++) { let s = 0; for (let i = 0; i < dim; i++) s += G[dim * a + i]! * (mt.e![i]![0]! + mt.e![i]![1]! + mt.e![i]![2]!); F[map[nComp * m.cells.conn[k * e + a]! + dim]!]! += s * e0; }
+    }
     // symmetric fill: uu and VV from the upper triangle, Vu = uV^T
     for (let a = 0; a < nd; a++) for (let b = 0; b < a; b++) {
       if (a < ndU || b >= ndU) { Ae[a * nd + b] = Ae[b * nd + a]!; Me[a * nd + b] = Me[b * nd + a]!; }
@@ -176,7 +189,6 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     scatterPair(pat, K, S ? M : null, dofs, Ae, S ? Me : null, nd);
   }
   // loads and constraints
-  const F = new Float64Array(n);
   const eigen = p.study.kind === 'eigen';
   if (!eigen) {
     const Fu = new Float64Array(nn * dim);
@@ -200,6 +212,12 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   if (p.ground.length) fixV(p.ground, 0, 'ground');
   for (const x of p.potentials) fixV(x.select, x.V, x.id);
   if (!elect.length) throw new Error('piezo: no ground or potential electrode (the potential is undetermined)');
+  if (!eigen) {
+    requireSupports(m, p.solid, sc.fixed, 'piezo');
+    const held = new Uint8Array(nn);
+    for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!; if (g >= 0 && fixed[g]) held[v] = 1; }
+    requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground or potential touches it. A terminal carries no charge from outside and does not fix it`, p.floating.map((_, j) => { const at: number[] = []; for (let v = 0; v < nn; v++) if (floatOf[v] === j) at.push(v); return at; }));
+  }
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = restrict(pat, K, free);
   // Jacobi scaling of the restricted system (u and V blocks differ by ~20 orders of magnitude in SI)
@@ -248,8 +266,8 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
       p.floating.forEach((f, j) => { scalars[`V_${f.id}_${i}`] = scalar(full[floatDof[j]!]!, 'V'); });
     });
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
-    stats = { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
     const rr = rigidModeResiduals(freqs, eig.residual);
+    stats = { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
     for (const x of [eigenCheckNote(eig.stats.check), rr.note]) if (x) eigNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {
@@ -274,6 +292,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     fields.push({ name: 'V', unit: 'V', space, components: 1, data: V, ...tagV });
     // electrode charges: Q = -sum of the V-row residuals over the electrode DOFs (per unit length in 2D)
     const Kx = csrMv(pat, K, full, new Float64Array(n));
+    if (p.strains) for (let i = 0; i < n; i++) Kx[i]! -= F[i]!;   // the stress-free strain carries no charge
     for (const el of elect) { let s = 0; for (const g of el.dofs) s += Kx[g]!; scalars[`Q_${el.id}`] = scalar(-s, dim === 2 ? 'C/m' : 'C'); }
     p.floating.forEach((fl, j) => { scalars[`V_${fl.id}`] = scalar(full[floatDof[j]!]!, 'V'); });
     let umax = 0; for (let v = 0; v < nn; v++) { let s = 0; for (let d = 0; d < dim; d++) s += u[dim * v + d]! ** 2; umax = Math.max(umax, Math.sqrt(s)); }

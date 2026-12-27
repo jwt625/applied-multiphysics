@@ -16,12 +16,14 @@ sources:
     url: https://www.indium.com/wp-content/uploads/2025/03/Indalloy256-for-Preforms-PDS-100346-R0-1.pdf
     access: vendor_open
     read: "text layer of the 1-page PDF fetched 2026-11-18 (sha256 a376690b5546eb85..., created 2024-12-09; PDF not kept): Indalloy 256 Properties table (liquidus, solidus, density, thermal conductivity, CTE, electrical resistivity, Young's modulus, Poisson's ratio, strengths, elongation)"
+    licence: "not stated in our record"
   tcpmt2025_3614186:
     citation: "Board-level reliability of 100 x 100 mm large glass packages: warpage and thermomechanical reliability for AI/HPC applications, IEEE Trans. Compon. Packag. Manuf. Technol. 16(2) (2026)"
     doi: 10.1109/TCPMT.2025.3614186
     access: paywalled
-    read: "not re-read (its Table III is an image in the advanced-packaging-atlas text extract); values transcribed from the advanced-packaging-atlas data file, which read the p.7 Table III page render on 2026-10-20 (row 13 SAC 305 Solder: E -50 C 52.5 GPa, 220 C 33.6 GPa, nu 0.29, CTE 2.05e-5 / 2.50e-5 /C; the paper cites Zhang et al., Microelectron. Reliab. 54, 281 (2014), which prints Anand parameters only, so the primary of this elastic / CTE set is not identified)"
-    via: "advanced-packaging-atlas engine/data/materials/solders.yaml at fe39985 (sac305.properties.elastic, .cte)"
+    read: "the p.7 Table III page render read for an earlier project on 2026-10-20; not read again here (row 13 SAC 305 Solder: E -50 C 52.5 GPa, 220 C 33.6 GPa, nu 0.29, CTE 2.05e-5 / 2.50e-5 /C; the paper cites Zhang et al., Microelectron. Reliab. 54, 281 (2014), which prints Anand parameters only, so the primary of this elastic / CTE set is not identified)"
+    via: "values copied from an earlier project of the same author"
+    licence: "copyright IEEE (notice on the paper), all rights reserved"
 properties:
   rho:
     value: 7.35

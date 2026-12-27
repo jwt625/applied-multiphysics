@@ -15,13 +15,14 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/TiN/nk/Beliaev-sputtering.yml
     access: paywalled
     read: "abstract on DTU Orbit (orbit.dtu.dk publication page, fetched 2026-11-18): 50 nm films on Si, ellipsometry and FTIR 210 nm to the mid-IR, all measurements at room temperature, resistivity measured (values not in the abstract); full-text PDF request returned HTTP 403 (not retried). n, k table from the refractiveindex.info entry (CC0) TiN/nk/Beliaev-sputtering.yml (sha256 6829a7708416..., 1176 rows 0.2114-20 um, comment '50 nm thick film deposited by pulsed-DC sputtering'); rows at >= 0.05 um spacing from 0.40 to 2.58 um transcribed"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   moraes2015:
     citation: "V. Moraes, Thermal conductivity of nitride based thin films, Diploma (MSc) thesis, Vienna University of Technology (TU Wien), Institute of Materials Science and Technology, 2015-03-31 (supervisor P. H. Mayrhofer); contains the manuscript 'Publication I'"
     doi: 10.34726/hss.2015.29230
     url: https://repositum.tuwien.at/handle/20.500.12708/5225
     access: open
     read: "text layer of the repositum PDF fetched 2026-11-18 (sha256 f1d0463fb8f4e670..., 49 pages; PDF not kept): Publication I abstract, Sec. II Experimental (deposition, 3-omega method), Table I (deposition parameters, composition, thickness), Sec. III results text (room-temperature k values, 200-330 K trend)"
+    licence: "not stated in our record"
 properties:
   n:
     table:
@@ -31,6 +32,7 @@ properties:
       ys: [2.04562, 1.62673, 1.20392, 0.93267, 0.81889, 0.78958, 0.80420, 0.84419, 0.90026, 0.96726, 1.04209, 1.12200, 1.20994, 1.29653, 1.38510, 1.47526, 1.56666, 1.65900, 1.75203, 1.84551, 1.93922, 2.03297, 2.12659, 2.21992, 2.31282, 2.40517, 3.05703, 3.17854, 3.30729, 3.43304, 3.56590, 3.69437, 3.82965, 3.95893, 4.09459, 4.22248, 4.35616, 4.49600]
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; only the abstract of the paper was read.", checked: 2026-12-26}
     source: beliaev2023
     locator: "refractiveindex.info TiN/nk/Beliaev-sputtering.yml, tabulated, column n, 38 rows 0.40011-2.57751 um"
     accessed: 2026-11-18
@@ -48,6 +50,7 @@ properties:
       ys: [0.90038, 1.01591, 1.34506, 1.83530, 2.33326, 2.79087, 3.21030, 3.59922, 3.96373, 4.30812, 4.63526, 4.94666, 5.26381, 5.55697, 5.84161, 6.11864, 6.38876, 6.65252, 6.91040, 7.16281, 7.41011, 7.65260, 7.89059, 8.12433, 8.35407, 8.58003, 9.90258, 10.11440, 10.33355, 10.54268, 10.75870, 10.96300, 11.17364, 11.37085, 11.57375, 11.76139, 11.95400, 12.15179]
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; only the abstract of the paper was read.", checked: 2026-12-26}
     source: beliaev2023
     locator: "refractiveindex.info TiN/nk/Beliaev-sputtering.yml, tabulated, column k, 38 rows 0.40011-2.57751 um"
     accessed: 2026-11-18

@@ -40,6 +40,8 @@ export interface Registration {
   for?: readonly string[];
   /** physics / feature: space dimensions it supports. */
   dims?: readonly SpaceDim[];
+  /** those of `dims` that are planned: valid in a model, refused by its runs, not offered in menus. */
+  plannedDims?: readonly SpaceDim[];
   /** property: false when only tensor forms are allowed (default true). */
   scalar?: boolean;
   /** property: allowed tensor forms, symmetry -> independent component names (e.g. {cubic: ['C11', 'C12', 'C44']}). */
@@ -57,6 +59,8 @@ export interface Registration {
   description?: string;
   /** Set on seed registrations that another lane is expected to supersede. */
   provisional?: boolean;
+  /** Name agreed, solver not there yet: a model may use it, but its runs stop. Menus and type lists leave it out. */
+  planned?: boolean;
   owner?: string;
 }
 

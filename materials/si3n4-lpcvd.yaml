@@ -17,13 +17,14 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Si3N4/nk/Luke.yml
     access: paywalled
     read: "primary not read (paywalled). Abstract read via NCBI PubMed (PMID 26512459) 2026-11-18: 'a Sellmeier equation we derive from experimental measurements performed on Si3N4 films from the UV to the IR', deposition-anneal cycling. Coefficients from the refractiveindex.info entry (CC0) Si3N4/nk/Luke.yml fetched 2026-11-18 (sha256 36afc6d0536f...): formula 1, 0 3.0249 0.1353406 40314 1239.842, 0.310-5.504 um; comment '340 nm Si3N4 on 3.1 um of thermal SiO2 on silicon'"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   arbabi2013:
     citation: "A. Arbabi, L. L. Goddard, Measurements of the refractive indices and thermo-optic coefficients of Si3N4 and SiOx using microring resonances, Opt. Lett. 38(19), 3878-3881 (2013)"
     doi: 10.1364/OL.38.003878
     url: https://experts.illinois.edu/en/publications/measurements-of-the-refractive-indices-and-thermo-optic-coefficie/
     access: paywalled
     read: "abstract only (University of Illinois research portal page, fetched 2026-11-18): 'At 1550 nm, we determine nSi3N4 = 1.977 +- 0.003 for stoichiometric silicon nitride deposited using low-pressure chemical vapor deposition (LPCVD) technique ... dnSi3N4/dT = (2.45 +- 0.09) x 10-5 (RIU/C)'; full text not read"
+    licence: "not stated in our record"
 properties:
   n:
     fit:
@@ -32,6 +33,7 @@ properties:
       coeffs: {A: 0, B: [3.0249, 40314], C: [0.1353406, 1239.842]}
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: luke2015
     locator: "refractiveindex.info Si3N4/nk/Luke.yml: formula 1 (n^2 = 1 + C1 + C2 l^2/(l^2 - C3^2) + C4 l^2/(l^2 - C5^2)), coefficients 0 3.0249 0.1353406 40314 1239.842 (Sellmeier of the paper)"
     accessed: 2026-11-18
@@ -46,6 +48,7 @@ properties:
         value: 1.977
         unit: "1"
         basis: measured
+        reading: {kind: abstract, status: quoted, note: "Taken from the abstract; the paper was not read.", checked: 2026-12-26}
         source: arbabi2013
         locator: "abstract: nSi3N4 = 1.977 +- 0.003 at 1550 nm, LPCVD stoichiometric"
         accessed: 2026-11-18
@@ -58,6 +61,7 @@ properties:
     value: 2.45e-5
     unit: 1/K
     basis: measured
+    reading: {kind: abstract, status: quoted, note: "Taken from the abstract; the paper was not read.", checked: 2026-12-26}
     source: arbabi2013
     locator: "abstract: dnSi3N4/dT = (2.45 +- 0.09) x 10-5 (RIU/C), stoichiometric LPCVD Si3N4, from temperature sensitivities of microring modes of different polarizations"
     accessed: 2026-11-18

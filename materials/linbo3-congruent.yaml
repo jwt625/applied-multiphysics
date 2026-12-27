@@ -17,24 +17,27 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/LiNbO3/nk/Zelmon-o.yml
     access: paywalled
     read: "primary not read; coefficients from the refractiveindex.info entries (CC0) LiNbO3/nk/Zelmon-o.yml and Zelmon-e.yml, fetched 2026-11-06"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   weis1985:
     citation: "R. S. Weis, T. K. Gaylord, Lithium niobate: summary of physical properties and crystal structure, Appl. Phys. A 37, 191-203 (1985)"
     doi: 10.1007/BF00614817
     access: paywalled
     read: "version of record read: Table 1 (p.197) and Table 4 (p.199) on page renders 2026-10-15, Table 6 (p.200) on a page render 2026-11-07"
+    licence: "not stated in our record"
   ogi2002:
     citation: "H. Ogi, Y. Kawasaki, M. Hirao, H. Ledbetter, Acoustic spectroscopy of lithium niobate: elastic and piezoelectric coefficients, J. Appl. Phys. 92, 2451-2456 (2002)"
     doi: 10.1063/1.1497702
     url: https://hdl.handle.net/11094/84216
     access: open
     read: "open repository copy (version of record), p.2452 text and p.2455 Table III read from a page render 2026-11-07"
+    licence: "not stated in our record"
   moretti2005:
     citation: "L. Moretti, M. Iodice, F. G. Della Corte, I. Rendina, Temperature dependence of the thermo-optic coefficient of lithium niobate, from 300 to 515 K in the visible and infrared regions, J. Appl. Phys. 98, 036101 (2005)"
     doi: 10.1063/1.1988987
     url: https://doi.org/10.1063/1.1988987
     access: paywalled
     read: "version of record read, full text; eqs. (1)-(4) and Figs. 2-3 on p.036101-2 checked on a page render 2026-12-26"
+    licence: "not stated in our record"
   bashir2024:
     citation: "U. Bashir, M. Ruesing, D. Klimm, R. Blukis, B. Koppitz, L. M. Eng, M. Bickermann, S. Ganschow, Thermal conductivity in solid solutions of lithium niobate tantalate single crystals from 300 K up to 1300 K, J. Alloys Compd. 1008, 176549 (2024)"
     doi: 10.1016/j.jallcom.2024.176549
@@ -61,6 +64,7 @@ properties:
           locator: "Zelmon-e.yml formula 2, coefficients 0 2.9804 0.02047 0.5981 0.0666 8.9543 416.08 (extraordinary)"
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: zelmon1997
     locator: "refractiveindex.info LiNbO3/nk/Zelmon-o.yml and Zelmon-e.yml (perp = n_o, par = n_e)"
     accessed: 2026-11-06
@@ -75,7 +79,8 @@ properties:
       symmetry: uniaxial
       components: {perp: 44.3, par: 27.9}
     unit: "1"
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
     source: weis1985
     locator: "Table 1 'Relative permittivity coefficients', p.197, row Ref. [23] (Warner, Onoe, Coquin 1967): eps^S_11 44.3, eps^S_33 27.9, T_c 1165 C"
     accessed: 2026-10-15
@@ -89,7 +94,8 @@ properties:
           symmetry: uniaxial
           components: {perp: 85.2, par: 28.7}
         unit: "1"
-        basis: measured
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
         locator: "Table 1, p.197, row Ref. [23]: eps^T_11 85.2, eps^T_33 28.7"
         accessed: 2026-10-15
@@ -101,7 +107,8 @@ properties:
       symmetry: trigonal-3m
       components: {r13: 8.6, r22: 3.4, r33: 30.8, r51: 28}
     unit: pm/V
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
     source: weis1985
     locator: "Table 4 'Linear electro-optic coefficients', p.199, row r^S, 633 nm, Ref. [45] (Turner 1966): r51 28, r22 3.4, r13 8.6, r33 30.8 (1e-12 m/V)"
     accessed: 2026-10-15
@@ -115,7 +122,8 @@ properties:
           symmetry: trigonal-3m
           components: {r13: 7.7, r22: 3.4, r33: 28.8, r51: 18.2}
         unit: pm/V
-        basis: measured
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
         locator: "Table 4, p.199, rows r^S 633 nm Ref. [11]: r51 18.2; Ref. [44]: r22 3.4, r13 7.7, r33 28.8"
         accessed: 2026-10-15
@@ -128,7 +136,8 @@ properties:
           symmetry: trigonal-3m
           components: {r13: 6.5, r22: 3.1, r33: 28, r51: 23}
         unit: pm/V
-        basis: measured
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
         locator: "Table 4, p.199, row r^S 3390 nm Ref. [46]: r51 23, r22 3.1, r13 6.5, r33 28"
         accessed: 2026-10-15
@@ -141,7 +150,8 @@ properties:
           symmetry: trigonal-3m
           components: {r13: 10.0, r22: 6.81, r33: 32.2, r51: 32}
         unit: pm/V
-        basis: measured
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
         locator: "Table 4, p.199, rows r^T 633 nm Ref. [37]: r22 6.81, r13 10.0, r33 32.2; Ref. [41]: r51 32"
         accessed: 2026-10-15
@@ -153,7 +163,8 @@ properties:
       symmetry: trigonal-3m
       components: {C11: 203, C12: 53, C13: 75, C14: 9, C33: 245, C44: 60}
     unit: GPa
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
     source: weis1985
     locator: "Table 6 p.200 'Elastic stiffness coefficients [x 10^11 N/m^2] at constant electric field', row c^E [23] (Warner, Onoe, Coquin 1967): 2.03 0.53 0.75 0.09 2.45 0.60 (c11 c12 c13 c14 c33 c44); read from a page render 2026-11-07"
     accessed: 2026-11-07
@@ -168,7 +179,8 @@ properties:
           symmetry: trigonal-3m
           components: {C11: 203.0, C12: 57.3, C13: 75.2, C14: 8.5, C33: 242.4, C44: 59.5}
         unit: GPa
-        basis: measured
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
         source: weis1985
         locator: "Table 6 p.200 row c^E [24] (Smith, Welsh 1971): 2.030 0.573 0.752 0.085 2.424 0.595 x 1e11 N/m^2"
         accessed: 2026-11-07
@@ -182,6 +194,7 @@ properties:
       components: {e15: 3.7, e22: 2.5, e31: 0.2, e33: 1.3}
     unit: C/m^2
     basis: measured
+    reading: {kind: second_hand, status: quoted, note: "Value of Warner and co-workers as listed in Ogi 2002.", checked: 2026-12-26}
     source: ogi2002
     locator: "Table III p.2455, column 'Warner and co-workers (Ref. 28)': e15 3.7, e22 2.5, e31 0.2, e33 1.3 C/m^2 (same column: C values identical to Weis-Gaylord Table 6 row [23]); read from a page render 2026-11-07"
     accessed: 2026-11-07
@@ -209,6 +222,7 @@ properties:
           uncertainty: {abs: 1.0e-6, unit: 1/K}
     unit: 1/K
     basis: measured
+    reading: {kind: original, status: calculated, note: "Linear fit of the authors to their own measurements.", checked: 2026-12-26}
     source: moretti2005
     locator: "p.036101-2: linear fits to the 1523 nm data of Fig. 3 (perp = n_o, par = n_e); 300 K: 0.0 and 3.34e-5 /K"
     accessed: 2026-12-26
@@ -239,6 +253,7 @@ properties:
               uncertainty: {abs: 1.0e-6, unit: 1/K}
         unit: 1/K
         basis: measured
+        reading: {kind: original, status: calculated, note: "Linear fit of the authors to their own measurements.", checked: 2026-12-26}
         source: moretti2005
         locator: "p.036101-2: linear fits to the 632 nm data of Fig. 2"
         accessed: 2026-12-26
@@ -253,6 +268,7 @@ properties:
       components: {perp: 2.24, par: 2.68}
     unit: W/(m*K)
     basis: measured
+    reading: {kind: original, status: calculated, note: "Calculated by the authors from the measured diffusivity, the density and a heat capacity from the literature.", checked: 2026-12-26}
     source: bashir2024
     locator: "p.2 Table 1, column k_RT: LiNbO3 a-axis 2.24, c-axis 2.68 W/(m K)"
     accessed: 2026-12-26
@@ -263,7 +279,8 @@ properties:
   rho:
     value: 4.628
     unit: g/cm^3
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
     source: weis1985
     locator: "p.194 text: 'mass density (4.628 x 10^3 kg/m3)', used there in the hexagonal unit-cell volume calculation"
     accessed: 2026-11-07

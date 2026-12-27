@@ -9,6 +9,7 @@
 // in-plane tensor per cell (aniso.ts); C_ij = int grad V_i . eps grad V_j dA. Without anisotropic materials the
 // scalar path is unchanged.
 
+import { requireHeld } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { facetNodes, facetsOn, nCells, nNodes, cellMask } from '../common/mesh.ts';
 import { assembleCells, matVec, restrict, pcgStats, SpdSolver, cellOrder } from '../common/scalar.ts';
@@ -58,6 +59,8 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   for (const t of termNodes) for (const v of t) fixed[v] = 1;
   const pots = (p.potentials ?? []).map((x) => ({ nodes: facetNodes(m, facetsOn(m, x.select)), V: x.V }));
   for (const x of pots) for (const v of x.nodes) fixed[v] = 1;
+  if (p.terminals.length === 1 && !ground.length && !pots.length) throw new Error(`electrostatics: terminal '${p.terminals[0]!.id}' is the only electrode, so there is no field and no capacitance to report. Add a ground, a potential or a second terminal`);
+  requireHeld(m, mask, fixed, (place) => `electrostatics: nothing fixes the potential${place}: no ground, potential or terminal touches it. Add one, or leave that body out of the selection`);
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = timer.time('assemble', () => restrict(A.pat, A.K!, free));
   const S = new SpdSolver(R.pat, p.solver ?? 'cholesky');
@@ -121,6 +124,7 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
     scalars, stats: { dof: R.pat.n, nnz: R.pat.nnz, solver: S.kind, ...pcgStats(S, ...(S0used ? [S0used] : [])) }, timer,
   });
   attachMesh(sol, m);
+  if (scalars.L_per_m) (sol as Solution & { notes?: string[] }).notes = ['electrostatics: L_per_m and Z0 follow from the capacitance without dielectric, so the magnetic field inside the conductors is left out (current on the surface, as at high frequency). The inductance of thick conductors at low frequency is larger; the magnetic solver includes that part'];
   return Object.assign(sol, { C, ...(C0 ? { C0 } : {}) });
 }
 

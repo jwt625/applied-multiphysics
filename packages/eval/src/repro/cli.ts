@@ -11,11 +11,11 @@ import { parse } from 'yaml';
 import { richardson } from '../metrics.ts';
 import { isoWithOffset, logsDir, repoCommit, timestampStamp } from '../node-io.ts';
 import { beside, frozenAttempt, freeze, inputFiles, changedFiles, keyLeaks, keyOpenings, keyFormProblems, latestAttempt, openKey, readJson, writeJson, type Attempt, type CheckFile, type KnownResult } from './attempt.ts';
-import { compareTargets, keyProblems, within } from './compare.ts';
+import { compareTargets, keyProblems, simpleProblems, within } from './compare.ts';
 import { combine, engineVersion, solve, solveTargets, type Batch, type Runner, type SolveFile } from './jobs.ts';
-import { buildModel, evalNumber, loadEngine, loadHook, scopeOf } from './model.ts';
+import { buildModel, evalNumber, loadEngine, loadHook, numericPoints, scopeOf } from './model.ts';
 import { resultPath, stageFacts, toMarkdown, toRecord, type ComparisonFile, type ConvergeFile, type RunFile, type VaryFile } from './report.ts';
-import { changes, keyRefProblems, levelInUse, loadSetup, SetupError, type KeyRef, type Loaded, type SolveSpec, type Target } from './setup.ts';
+import { changes, versionOf, keyRefProblems, levelInUse, loadSetup, SetupError, type KeyRef, type Loaded, type SolveSpec, type Target } from './setup.ts';
 
 export const STEPS = ['check', 'freeze', 'run', 'converge', 'vary', 'compare', 'report'] as const;
 const USAGE = `usage: node packages/eval/src/repro/cli.ts <setup.yaml> <step>
@@ -56,8 +56,9 @@ export async function step(setupPath: string, name: string | undefined, o: RunOp
       const build = (what: string, x: SolveSpec, t?: Target): ReturnType<typeof buildModel> | null => {
         const study = x.study ?? s.study, params = { ...s.params, ...x.params };
         try {
-          const b = buildModel(engine, { dir: l.dir, model: x.model ?? s.model, params, set: { ...s.set, ...x.set }, ...(study ? { study } : {}) }, hook, { ids: [what], params, change: null, level });
+          const b = buildModel(engine, { dir: l.dir, model: x.model ?? s.model, params, set: { ...s.set, ...x.set }, ...(study ? { study } : {}), ...versionOf(s) }, hook, { ids: [what], params, change: null, level });
           if (t?.simple !== undefined) evalNumber(t.simple, scopeOf(b.spec), t.unit);
+          if (t) numericPoints(t.extract, scopeOf(b.spec));   // a wrong name or unit in a point shows here, not after the solve
           return b;
         } catch (e) { problems.push(`${what}: ${(e as Error).message}`); return null; }
       };
@@ -67,6 +68,7 @@ export async function step(setupPath: string, name: string | undefined, o: RunOp
       for (const t of s.targets) if (t.extract.kind === 'combine') try { await combine(t, s.targets, trial); } catch (e) { problems.push(`target ${(e as Error).message}`); }
       const form = s.targets.some((t) => t.key) ? keyFormProblems(l, (k) => keyProblems(l, k)) : [];
       problems.push(...(form ?? []));
+      if (!problems.length) problems.push(...simpleProblems(l, engine, hook));   // the estimates are first needed after the key is open: an error must show here
       if (!form) say('  the key file is not here: the places in it are not checked');
       const known: KnownResult[] = [];
       for (const k of Array.isArray(s.known) ? s.known : []) {
@@ -79,7 +81,7 @@ export async function step(setupPath: string, name: string | undefined, o: RunOp
         say(`  known answer '${k.id}': exact ${exact.toPrecision(8)}, simulated ${v.toPrecision(8)} ${k.unit}: ${known.at(-1)!.pass ? 'within the limit' : 'OUTSIDE the limit'}`);
       }
       if (problems.length) { say(`${problems.length} problem(s):`); for (const p of problems) say(`- ${p}`); return 1; }
-      for (const t of s.targets) if (t.key) { const b = l.blind.targets![t.key.target]!; say(`  target '${t.id}' [${t.unit}] is compared with entry ${t.key.target} of the key: ${String(b.quantity)} [${String(b.unit ?? '?')}]${t.key.at !== undefined ? `, row '${t.key.at}'` : ''}${t.key.mean ? `, mean of the rows ${t.key.mean.join('; ')}` : ''}${t.key.column !== undefined ? `, column ${[t.key.column].flat().join(', ')}` : ''}`); }
+      for (const t of s.targets) if (t.key) { const b = l.blind.targets![t.key.target]!; say(`  target '${t.id}' [${t.unit}] is compared with entry ${t.key.target} of the key: ${String(b.quantity)} [${String(b.unit ?? '?')}]${t.key.at !== undefined ? `, row '${t.key.at}'` : ''}${t.key.expr !== undefined ? `, as ${t.key.expr} with ${Object.entries(t.key.of!).map(([n, x]) => `${n} = ${x.target !== undefined ? `entry ${x.target}, ` : ''}${x.at !== undefined ? `row '${x.at}'` : 'the entry'}`).join(', ')}` : ''}${t.key.mean ? `, mean of the rows ${t.key.mean.join('; ')}` : ''}${t.key.column !== undefined ? `, column ${[t.key.column].flat().join(', ')}` : ''}`); }
       const pass = known.every((k) => k.pass);
       writeJson(beside(l, 'check.json'), { checked_at: isoWithOffset(), files, engine: engineVersion(), known, no_known_reason: typeof s.known === 'string' ? s.known : null, pass } satisfies CheckFile);
       say(pass ? 'setup valid. Next: freeze' : 'a known answer is outside its limit: correct the model or the mesh');

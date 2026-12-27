@@ -32,7 +32,7 @@ function indexOf(dirs: string[]): Map<string, string> {
 export function snapshot(o: SnapshotOptions = {}): Manifest {
   const to = o.to ?? SNAPSHOT, now = o.now ?? isoWithOffset(), say = o.say ?? (() => {}), file = join(to, 'manifest.json'), runs = join(REPO_ROOT, o.runs ?? RUNS), dry = !!o.dry;
   const before = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Manifest) : null;
-  const copy = (from: string, dst: string): void => { if (!dry) put(from, dst); };
+  const copy = (from: string, dst: string): void => { if (!dry && from !== dst) put(from, dst); };
   const m: Manifest = before ?? { schema: 'amp-paper-regression/0', about: '', updated: now, totals: {}, engines: {}, materials: {}, entries: [], missing: [] };
   m.updated = now;
   m.about = 'Inputs, results and engine versions of all frozen paper reproductions, for repeating them on a later engine. Do not edit: each file is checked by its hash. Measured values appear only as the reference numbers of finished comparisons; key files, papers and result texts are not included. Command: node packages/eval/src/regress/cli.ts';
@@ -71,6 +71,12 @@ export function snapshot(o: SnapshotOptions = {}): Manifest {
     return s ? [s, label(s)] : null;
   };
 
+  /** The copy this snapshot already holds (its working copy may be gone by now), with the origin written down at that time. */
+  const stored = (id: string, path: string, h: string, old?: Entry): [string, string] | null => {
+    const f = join(to, 'papers', id, 'files', path);
+    return shaFile(f) === h ? [f, old?.files.find((x) => x.path === path)?.source ?? 'snapshot'] : null;
+  };
+
   const papers = readdirSync(runs, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
   for (const paper of papers) {
     const dir = join(runs, paper), attempts = readdirSync(dir).flatMap((d) => { const x = /^(.*?)attempt-(\d+)$/.exec(d); return x && existsSync(join(dir, d, 'freeze.json')) ? [{ d, prefix: x[1]!, n: Number(x[2]) }] : []; });
@@ -82,7 +88,7 @@ export function snapshot(o: SnapshotOptions = {}): Manifest {
       const files: FileEntry[] = [];
       for (const [path, h] of Object.entries(fz.files)) {
         if (isKey(path)) throw new Error(`${id}: a key file is listed as an input`);
-        const f = find(path, h, [join(folder, 'inputs')]);
+        const f = find(path, h, [join(folder, 'inputs')]) ?? stored(id, path, h, old);
         if (f) copy(f[0], join(to, 'papers', id, 'files', path)); else missing(id, path, h, run ? 'this attempt cannot be repeated' : 'attempt without a result');
         files.push({ path, hash_frozen: h, hash_now: shaFile(join(REPO_ROOT, path)), hash_copy: f ? shaFile(f[0]) : null, source: f?.[1] ?? 'not found' });
       }

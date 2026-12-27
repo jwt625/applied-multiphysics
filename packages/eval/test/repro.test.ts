@@ -3,6 +3,7 @@
 // "measured" values are synthetic. Slab with source Q, T = 0 on two sides: T_max = Q L^2 / (8 k).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -60,6 +61,15 @@ test('setup problems are named in plain words, all at once', async () => {
   const p = setupProblems(bad).join('\n');
   for (const re of [/unknown entry 'modle'/, /'T1'\.limit: a limit is missing/, /'T2'\.extract: kind 'mode' needs a mode rule/, /'nope' is not a target that is solved directly/, /coarse to fine/, /known: at least one test/, /'gap' is missing/, /this is the key file/]) assert.match(p, re);
   assert.match(setupProblems(null)[0]!, /not a list/);
+});
+
+test('mode choice: near and degenerate are accepted and checked', async () => {
+  const { parse } = await import('yaml');
+  const s = parse(SETUP) as any, rule = { kind: 'pattern', pattern: { x: 'x' } };
+  s.mode = { rule, near: 0.01, degenerate: 1e-4 };
+  assert.deepEqual(setupProblems(s), []);
+  s.mode = { rule, near: -1 };
+  assert.match(setupProblems(s).join(), /mode\.near: a relative difference/);
 });
 
 test('set edits a model by path, members of lists by id', () => {
@@ -138,6 +148,31 @@ test('percent as a unit, and the place of a maximum', async () => {
   assert.ok(Math.abs(peak(y, 8).at - 2.6) < 1e-12 && Math.abs(peak(y.map((v) => -v), 8, 'min').at - 2.6) < 1e-12);
   assert.deepEqual([peak([3, 2, 1], 2), peak([1, 2, 2, 1], 3).at], [{ at: 0, end: true }, 1.5]);
   assert.throws(() => peak([1, NaN], 1), /outside the model/);
+});
+
+test('points of probe and reduce follow the model parameters', async () => {
+  const f = folder(`schema: amp-repro/0
+id: points
+title: Heated slab
+citation: Synthetic, no paper
+blind: blind.yaml
+model: model.yaml
+params: {L: 2}
+mesh: {levels: [1, 0.5], limit_pct: 1}
+targets:
+  - {id: mid, label: Middle, unit: K, extract: {kind: probe, field: T, point: [L/2, 0.5*L]}, simple: Q*L^2/(8*k)}
+  - {id: top, label: Highest of two, unit: K, extract: {kind: reduce, field: T, op: max, points: [[L/4, L/2], [L/2, L/2]]}}
+  - {id: rise, label: Rise to the middle, unit: K, extract: {kind: expr, expr: a - b, terms: {a: {kind: probe, field: T, point: [L/2, 1]}, b: {kind: probe, field: T, point: [0, L/2]}}}}
+known: none, a test
+`);
+  try {
+    for (const x of ['check', 'freeze', 'run']) { const r = await f.run(x); assert.equal(r.code, 0, r.out); }
+    const v = f.read('attempt-1/run.json').values;
+    for (const id of ['mid', 'top', 'rise']) assert.ok(Math.abs(v[id].value - 4) < 1e-6, `${id} ${v[id].value}`);
+    f.write('setup.yaml', readFileSync(join(f.dir, 'setup.yaml'), 'utf8').replace('point: [L/2, 0.5*L]', 'point: [Q, 0.5*L]'));
+    const bad = await f.run('check');
+    assert.equal(bad.code, 1); assert.match(bad.out, /target 'mid'.*'Q' does not have the unit m/);
+  } finally { f.done(); }
 });
 
 test('a place in the key that is not clear is reported by check, without values, and never opens the key', async () => {
@@ -247,6 +282,17 @@ test('whole run: guards, results, resume, second attempt', async () => {
   } finally { f.done(); }
 });
 
+test('every hashed file is copied into the attempt, also models of single targets and material files', async () => {
+  const f = folder(SETUP.replace('- {id: T1, label', '- {id: T0, model: other.yaml, label: Second model, unit: K, extract: {kind: scalar, name: T_max}}\n  - {id: T1, label'));
+  try {
+    f.write('other.yaml', MODEL.replace("override: {k: k}", 'ref: materials/silicon'));
+    for (const x of ['check', 'freeze']) { const r = await f.run(x); assert.equal(r.code, 0, r.out); }
+    const files = Object.entries(f.read('attempt-1/freeze.json').files as Record<string, string>), dir = join(f.dir, 'attempt-1/inputs');
+    assert.deepEqual(files.map(([x]) => x.split('/').at(-1)).sort(), ['blind.yaml', 'model.yaml', 'other.yaml', 'setup.yaml', 'silicon.yaml']);
+    for (const [x, h] of files) assert.equal(createHash('sha256').update(readFileSync(join(dir, x.split('/').at(-1)!))).digest('hex'), h);
+  } finally { f.done(); }
+});
+
 test('a wrong place in the key is corrected beside the frozen setup', async () => {
   const f = folder(SETUP.replace('key: {target: 0, at: 2}', 'key: {target: 0, at: 7}'));
   try {
@@ -279,6 +325,31 @@ test('hook: used, hashed, reported as a gap, and kept away from the key', async 
   } finally { f.done(); }
 });
 
+test('hook parameters: SI numbers of all model parameters in version 1, as written in version 0', async () => {
+  const model = MODEL.replace('L: {value: 1, unit: m}', 'L: {value: 1000, unit: mm}, half: L/2');
+  const hook = `let seen; export function edit(m, c) { seen = c.params; }
+export function extract(sol, c) { return c.params.L === seen.L && c.params.half === seen.half ? c.params.L + 10 * (c.params.half ?? 0) : -1; }`;
+  for (const [v, want] of [[1, 12], [0, 2000]] as const) {   // 2 m and half = 1 m; then the number as written
+    const f = folder(`schema: amp-repro/${v}
+id: hook-units
+title: Heated slab
+citation: Synthetic, no paper
+blind: blind.yaml
+model: model.yaml
+params: {L: 2000}
+hook: {file: hook.mjs, gap: a test}
+mesh: {levels: [1, 0.5], limit_pct: 1}
+targets: [{id: L, label: Side as the hook sees it, unit: '1', extract: {kind: hook}}]
+known: none, a test
+`);
+    try {
+      f.write('model.yaml', model); f.write('hook.mjs', hook);
+      for (const x of ['check', 'freeze', 'run']) { const r = await f.run(x); assert.equal(r.code, 0, r.out); }
+      assert.equal(f.read('attempt-1/run.json').values.L.value, want);
+    } finally { f.done(); }
+  }
+});
+
 test('a solve above the memory limit is stopped with a plain message and leaves no result', async () => {
   const f = folder();
   try {
@@ -297,5 +368,35 @@ test('check: a known answer outside its limit blocks the freeze; model errors ar
     const c = await f.run('check');
     assert.equal(c.code, 1);
     assert.match(c.out, /'QQ': no such param/); assert.match(c.out, /ratio: combine expr has dimension/);
+  } finally { f.done(); }
+});
+
+test('a derived value: difference and ratio of key rows, one-sided limits, estimate of a combination', async () => {
+  await loadEngine();
+  const key = { targets: [{ points: [[1, 5], [2, 8]] }, { value: 4 }] };
+  assert.equal(keyValue(key, { target: 0, expr: 'b - a', of: { a: { at: 1 }, b: { at: 2 } } }), 3);
+  assert.equal(keyValue(key, { target: 0, expr: '100*(b/a - 1)', of: { a: { target: 1 }, b: { at: 2 } } }), 100);
+  assert.throws(() => keyValue(key, { target: 0, expr: 'b - c', of: { b: { at: 2 } } }), (e: Error) => /key expression 'b - c'/.test(e.message) && !/8/.test(e.message));
+  assert.match(keyRefProblems({ target: 0, expr: 'a' }, 'k').join(), /go together/);
+  assert.match(keyRefProblems({ target: 0, expr: 'a', of: { a: { at: 1, unit: 'K' } } }, 'k').join(), /without expr, of or unit/);
+  assert.deepEqual([within(0.1, 1, { side: 'below' }), within(1.02, 1, { side: 'below' }), within(1.02, 1, { side: 'below', rel: 0.05 }), within(0.5, 1, { side: 'above' }), within(9, 1, { side: 'above' }), within(-3, -2, { side: 'below' })], [true, false, true, false, true, true]);
+  const f = folder(SETUP.replace('amp-repro/0', 'amp-repro/1').replace("targets: {a: T1, b: T2}}}", `targets: {a: T1, b: T2}}, key: {target: 0, expr: b/a, of: {a: {at: 1}, b: {at: 2}}}, limit: {side: below}}`)
+    .replace('limit: {abs: 0.05}}', 'limit: {abs: 0.05}, simple: Q*L^2/(8*k)}'));
+  try {
+    assert.equal((await f.run('check')).code, 0);
+    for (const s of ['freeze', 'run', 'converge', 'vary', 'compare', 'report']) await f.run(s);
+    const q = f.read('attempt-1/comparison.json').rows.find((x: { id: string }) => x.id === 'ratio');
+    assert.ok(Math.abs(q.reference - 2.5 / 1.005) < 1e-12 && q.status === 'pass' && Math.abs(q.simple - 2) < 1e-12, JSON.stringify(q));
+    assert.match(readFileSync(join(f.dir, 'attempt-1/RESULT.md'), 'utf8'), /not above the reference/);
+  } finally { f.done(); }
+});
+
+test('an error in an estimate of the hook shows in check, before the key is open', async () => {
+  const f = folder(SETUP.replace('known:', 'hook: {file: hook.ts, gap: test}\nknown:'));
+  try {
+    f.write('hook.ts', "export function simple(id) { if (id === 'curve') throw new Error('no table entry'); return id === 'T2' ? NaN : null; }\n");
+    const c = await f.run('check');
+    assert.equal(c.code, 1);
+    assert.match(c.out, /simple estimate of target 'curve': no table entry/); assert.match(c.out, /simple estimate of target 'T2': not a finite number/);
   } finally { f.done(); }
 });

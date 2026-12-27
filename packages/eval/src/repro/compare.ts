@@ -2,9 +2,9 @@
 // Measured against simulated. Values are read from the key by target number and row; nothing is solved here.
 
 import { checkScalar } from '../metrics.ts';
-import { buildModel, evalNumber, scopeOf, toUnit, type Engine, type Hook } from './model.ts';
+import { buildModel, evalNames, evalNumber, scopeOf, toUnit, type Engine, type Hook } from './model.ts';
 import { pointId, type Batch } from './jobs.ts';
-import type { KeyRef, Limit, Loaded, Target, Value } from './setup.ts';
+import { versionOf, type KeyRef, type Limit, type Loaded, type Target, type Value } from './setup.ts';
 
 export interface Row {
   id: string; label: string; unit: string; params: Record<string, Value>; study: string | null; model: string | null;
@@ -45,8 +45,16 @@ export function keyEntry(key: Key, r: KeyRef): KeyTarget {
   return t;
 }
 /** One value of the key. `blind`: the same entry of the blind file; its `compute_at` names the members of a plain list. */
-export function keyValue(key: Key, r: KeyRef, blind?: KeyTarget): number {
+export function keyValue(key: Key, r: KeyRef, blind?: KeyTarget | KeyTarget[]): number {
+  if (r.expr !== undefined) {
+    const v = Object.fromEntries(Object.entries(r.of!).map(([n, x]) => [n, keyValue(key, { target: r.target, ...x }, blind)]));
+    let out = NaN;
+    try { out = evalNames(r.expr, v); } catch (e) { throw new Error(`key expression '${r.expr}': ${/unknown|undefined|not defined/i.test((e as Error).message) ? `a name in it is not one of ${Object.keys(v).join(', ')}` : 'it cannot be evaluated'}`); }
+    if (!Number.isFinite(out)) throw new Error(`key expression '${r.expr}': no finite value`);
+    return out;
+  }
   if (r.mean) { const v = r.mean.map((at) => { const { mean: _, ...one } = r; return keyValue(key, { ...one, at }, blind); }); return v.reduce((a, b) => a + b, 0) / v.length; }
+  if (Array.isArray(blind)) blind = blind[r.target];
   const t = keyEntry(key, r), v = t.points ?? t.value, w = `key target ${r.target}`, plain = Array.isArray(v) && !v.some((x) => x && typeof x === 'object');
   if (r.at === undefined) {
     if (plain) return valueCell(v as unknown[], 0, r.column, w);
@@ -91,7 +99,7 @@ export function keyProblems(l: Loaded, key: Key, map: Record<string, KeyRef> = {
   return l.setup.targets.flatMap((t) => {
     const r = map[t.id] ?? t.key;
     if (!r) return [];
-    try { if (t.curve) keyRows(key, r); else keyValue(key, r, l.blind.targets?.[r.target]); if (r.unit) toUnit(1, r.unit, t.unit); return []; }
+    try { if (t.curve) keyRows(key, r); else keyValue(key, r, l.blind.targets); if (r.unit) toUnit(1, r.unit, t.unit); return []; }
     catch (e) { return [`target '${t.id}': ${(e as Error).message}`]; }
   });
 }
@@ -108,36 +116,57 @@ export function interpolate(xs: number[], ys: number[], x: number, scale: 'linea
 }
 
 export function within(value: number, ref: number, l: Limit): boolean {
+  if (l.side !== undefined) return Number.isFinite(value) && (l.side === 'below' ? value - ref : ref - value) <= Math.max(l.abs ?? 0, (l.rel ?? 0) * Math.abs(ref), 1e-12 * Math.abs(ref));
   if (l.factor !== undefined) { const r = value / ref; return r > 0 && Math.max(r, 1 / r) <= l.factor; }
   return checkScalar(value, ref, l).pass;
 }
 
-export function compareTargets(l: Loaded, run: Batch['values'], key: { targets?: KeyTarget[] }, map: Record<string, KeyRef>, e: Engine, hook: Hook | null): Row[] {
-  const simple = (t: Target, params: Record<string, Value>): number | null => {
+/** The simple estimate of one target, or null. A target combined from others takes the same combination of their
+ * estimates unless it brings its own; the hook is not asked for it (setups of version 0: the hook is asked first). */
+export function simpleValue(l: Loaded, t: Target, params: Record<string, Value>, e: Engine, hook: Hook | null): number | null {
+  const x = t.extract, v0 = l.setup.schema === 'amp-repro/0';
+  if (x.kind === 'combine' && t.simple === undefined) {
+    const own = v0 && hook?.simple ? direct() : null;
+    if (own !== null) return own;
+    if (v0) return null;
+    const v = Object.entries(x.targets).map(([n, id]) => { const m = l.setup.targets.find((q) => q.id === id)!, s = simpleValue(l, m, m.params ?? {}, e, hook); return [n, s, m.unit] as const; });
+    return v.some(([, s]) => s === null) ? null : evalNames(x.expr, Object.fromEntries(v.map(([n, s, u]) => [n, [s!, u] as const])), t.unit);
+  }
+  return direct();
+  function direct(): number | null {
     if (t.simple === undefined && !hook?.simple) return null;
-    const { spec } = buildModel(e, { dir: l.dir, model: t.model ?? l.setup.model, ...(t.study ?? l.setup.study ? { study: (t.study ?? l.setup.study)! } : {}), params: { ...l.setup.params, ...params }, set: { ...l.setup.set, ...t.set } }, hook, { ids: [t.id], params, change: null });
+    const { spec } = buildModel(e, { dir: l.dir, model: t.model ?? l.setup.model, ...(t.study ?? l.setup.study ? { study: (t.study ?? l.setup.study)! } : {}), params: { ...l.setup.params, ...params }, set: { ...l.setup.set, ...t.set }, ...versionOf(l.setup) }, hook, { ids: [t.id], params, change: null });
     const scope = scopeOf(spec);
     const own = hook?.simple?.(t.id, Object.fromEntries([...scope].map(([k, v]) => [k, v.si])));
     return own ?? (t.simple === undefined ? null : evalNumber(t.simple, scope, t.unit));
-  };
+  }
+}
+/** Problems of the simple estimates, found before the freeze: each one is computed, at every simulated point of a curve. */
+export function simpleProblems(l: Loaded, e: Engine, hook: Hook | null): string[] {
+  return l.setup.targets.flatMap((t) => (t.curve?.values ?? [null]).flatMap((x) => {
+    try { const v = simpleValue(l, t, { ...t.params, ...(x === null ? {} : { [t.curve!.param]: x }) }, e, hook); if (v !== null && !Number.isFinite(v)) throw new Error('not a finite number'); return []; } catch (err) { return [`simple estimate of target '${t.id}': ${(err as Error).message}`]; }
+  }).slice(0, 1));
+}
+
+export function compareTargets(l: Loaded, run: Batch['values'], key: { targets?: KeyTarget[] }, map: Record<string, KeyRef>, e: Engine, hook: Hook | null): Row[] {
   const rows: Row[] = [];
   for (const t of l.setup.targets) {
     const ref = map[t.id] ?? t.key, entry = ref ? keyEntry(key, ref) : null;
     const conv = (v: number): number => (ref?.unit ? toUnit(v, ref.unit, t.unit) : v);
     const model = t.model ?? l.setup.model;
     const add = (id: string, label: string, params: Record<string, Value>, reference: number | null, simulated: number | null, interpolated: boolean, note: string | null): void => {
-      const s = simple(t, params), limit = t.limit ?? null, gated = !!ref && t.gated !== false;
+      const s = simpleValue(l, t, params, e, hook), limit = t.limit ?? null, gated = !!ref && t.gated !== false;
       const err = (v: number | null): number | null => (v !== null && reference ? (100 * (v - reference)) / Math.abs(reference) : null);
       const ok = (v: number | null): boolean | null => (v !== null && reference !== null && limit ? within(v, reference, limit) : null);
       const basis = String(entry?.basis ?? 'measured');
       rows.push({
         id, label, unit: t.unit, params, study: t.study ?? l.setup.study ?? null, model: typeof model === 'string' ? model : null,
-        reference, reference_kind: /^(measured|figure_read)/.test(basis) ? 'measured' : basis === 'paper_sim' ? 'simulated_by_authors' : 'computed', reference_uncertainty: entry?.uncertainty === undefined ? null : String(entry.uncertainty), uncertainty: t.uncertainty ?? null,
+        reference, reference_kind: /^(measured|figure_read)/.test(basis) ? 'measured' : basis === 'paper_sim' ? 'simulated_by_authors' : 'computed', reference_uncertainty: entry?.uncertainty === undefined || ref?.expr !== undefined ? null : String(entry.uncertainty), uncertainty: t.uncertainty ?? null,
         simulated, interpolated, error_pct: err(simulated), limit, gated, status: simulated === null ? 'pending' : !gated ? 'info' : ok(simulated) ? 'pass' : 'fail',
         simple: s, simple_error_pct: err(s), simple_pass: ok(s), note: [t.note, note].filter(Boolean).join(' ') || null,
       });
     };
-    if (!t.curve) { add(t.id, t.label, t.params ?? {}, ref ? conv(keyValue(key, ref, l.blind.targets?.[ref.target])) : null, run[t.id]!.value, false, null); continue; }
+    if (!t.curve) { add(t.id, t.label, t.params ?? {}, ref ? conv(keyValue(key, ref, l.blind.targets)) : null, run[t.id]!.value, false, null); continue; }
     if (!ref) continue;
     const xs = t.curve.values, ys = xs.map((x) => run[pointId(t.id, x)]!.value);
     for (const [x, y] of keyRows(key, ref)) {

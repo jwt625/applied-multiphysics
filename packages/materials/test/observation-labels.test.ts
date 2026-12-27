@@ -11,7 +11,7 @@ import { DEFAULT_OBSERVATIONS_DIR, readObservationFiles } from '../src/observati
 
 type Column = 'obs_id' | 'process' | 'conditions' | 'method' | 'basis' | 'fitted_to' | 'uncertainty_origin' | 'source_id' | 'locator' | 'read_status' | 'note' | 'citation' | 'doi_or_url' | 'access';
 type Rec = Record<Column, string>;
-interface Leaf { id?: string; value?: unknown; basis?: string; source?: string | string[]; locator?: string; alternatives?: Leaf[] }
+interface Leaf { id?: string; reading?: { kind: string; status: string; note: string; checked: string }; value?: unknown; basis?: string; source?: string | string[]; locator?: string; alternatives?: Leaf[] }
 interface Material { id: string; sources: Record<string, { citation: string; doi?: string; url?: string; read?: string }>; properties: Record<string, Leaf> }
 interface Entry { material: string; property: string; alternative?: string; kind: string; status: string; note: string; checked: string }
 interface Origin { citation: string; link: string; used_in: string[]; kind: string; licence: string; checked: string }
@@ -30,6 +30,8 @@ const list = (s: string | string[] | undefined): string[] => (s === undefined ? 
 const values = library.flatMap((m) => Object.entries(m.properties).flatMap(([property, l]) => [l, ...(l.alternatives ?? [])].map((x) => ({ m, property, x, alternative: x === l ? undefined : x.id, keys: list(x.source) })))).filter((v) => v.keys.length > 0);
 const kindOf = new Map(records.sources.flatMap((s) => s.used_in.map((u) => [u, s.kind] as const)));
 const name = (v: { m: Material; property: string; alternative?: string }): string => [v.m.id, v.property, v.alternative].filter(Boolean).join('/');
+/** `reading` of the values themselves; entries of the record file are for values that have none. */
+const entries: Entry[] = [...records.entries, ...values.filter((v) => v.x.reading).map((v) => ({ material: v.m.id, property: v.property, ...(v.alternative ? { alternative: v.alternative } : {}), ...v.x.reading! }))];
 const none = (bad: string[], what: string): void => assert.deepEqual(bad, [], what);
 
 /** 'abstract, Results' names a second place that was read and is allowed. Wording of a citation, a place or a reading note that shows the original was not read or that others' values are listed. */
@@ -54,13 +56,14 @@ test('simulation values: every source has a record, and the records name existin
   assert.equal(records.schema, 'amp-library-sources/0');
   none(values.flatMap((v) => v.keys.map((k) => `${v.m.id}/${k}`)).filter((k) => !KINDS.has(kindOf.get(k) ?? '')), 'source without a kind');
   const known = new Set(values.map(name)), sources = new Set(library.flatMap((m) => Object.keys(m.sources).map((k) => `${m.id}/${k}`)));
-  none(records.entries.map((e) => [e.material, e.property, e.alternative].filter(Boolean).join('/')).filter((k, i, a) => !known.has(k) || a.indexOf(k) !== i), 'entry without a value, or listed twice');
+  assert.ok(values.filter((v) => v.x.reading).length >= 70);
+  none(entries.map((e) => [e.material, e.property, e.alternative].filter(Boolean).join('/')).filter((k, i, a) => !known.has(k) || a.indexOf(k) !== i), 'entry without a value, or listed twice');
   none(records.sources.flatMap((s) => s.used_in).filter((k, i, a) => !sources.has(k) || a.indexOf(k) !== i), 'source record without a source, or listed twice');
-  none([...records.entries, ...records.sources].filter((e) => !KINDS.has(e.kind) || !/^\d{4}-\d\d-\d\d$/.test(e.checked)).map((e) => JSON.stringify(e)), 'kind or date');
+  none([...entries, ...records.sources].filter((e) => !KINDS.has(e.kind) || !/^\d{4}-\d\d-\d\d$/.test(e.checked)).map((e) => JSON.stringify(e)), 'kind or date');
 });
 
 test('simulation values: measured only when the original was read', () => {
-  const entry = new Map(records.entries.map((e) => [[e.material, e.property, e.alternative].filter(Boolean).join('/'), e]));
+  const entry = new Map(entries.map((e) => [[e.material, e.property, e.alternative].filter(Boolean).join('/'), e]));
   const bad: string[] = [];
   for (const v of values) {
     const e = entry.get(name(v)), read = v.keys.every((k) => READ.has(kindOf.get(`${v.m.id}/${k}`) ?? ''));
@@ -98,7 +101,7 @@ test('visible text holds no internal ids', () => {
   assert.ok(internal('see k--012') && internal('x--k--999') && !internal(`see ${rows[0]!.r.obs_id}`));
   const cells: Column[] = ['process', 'conditions', 'method', 'fitted_to', 'uncertainty_origin', 'locator', 'note'];
   none(rows.flatMap(({ r }) => cells.filter((c) => internal(r[c])).map((c) => `${r.obs_id} ${c}`)), 'row text');
-  none(records.entries.filter((e) => internal(e.note) || /\w+(?:19|20)\d\d\b|\.yaml/.test(e.note)).map((e) => e.note), 'record notes');
+  none(entries.filter((e) => internal(e.note) || /\w+(?:19|20)\d\d\b|\.yaml/.test(e.note)).map((e) => e.note), 'record notes');
   const shown = `${licences}\n${records.sources.map((s) => s.licence).join('\n')}`;
   none(shown.split('\n').filter((l) => internal(l) || /\bDecided on\b|\.yaml\b|DevLog|-private/.test(l)), 'licence text');
 });

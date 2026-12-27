@@ -1,6 +1,7 @@
 // Ported from advanced-packaging-atlas/engine/src/params/units.mjs at fe39985 (GPL-3.0-or-later). Changes: none.
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ported from eo-modulator-atlas engine/src/postproc/units.mjs at eb97f96 (GPL-3.0-or-later).
+// Added 2026-12-26 (DevLog-083): inch, psi, ksi.
 // Local changes (lane L1, 2026-10-20): fifth base dimension K (temperature) appended; dimension vectors have 5 entries
 // and every dimension operation treats a missing fifth entry as 0, so EO 4-entry vectors behave as before; symbols K
 // (prefixable, e.g. mK) and ppm (dimensionless 1e-6); named thermal forms in NAMED.
@@ -12,6 +13,7 @@ export const BASE_UNITS = Object.freeze(['m', 'kg', 's', 'A', 'K']);
 const D = (m = 0, kg = 0, s = 0, A = 0, K = 0) => Object.freeze([m, kg, s, A, K]);
 export const DIMLESS = D();
 
+const PSI = 4.4482216152605 / (0.0254 * 0.0254);
 /** Named units (exact symbol match is tried before a prefix split). */
 const SYMBOLS = {
   m: [D(1), 1], g: [D(0, 1), 1e-3], s: [D(0, 0, 1), 1], A: [D(0, 0, 0, 1), 1],
@@ -23,6 +25,8 @@ const SYMBOLS = {
   dB: [DIMLESS, 1], Np: [DIMLESS, 1],
   // L1 additions: temperature and parts per million
   K: [D(0, 0, 0, 0, 1), 1], ppm: [DIMLESS, 1e-6],
+  // inch-pound units of older papers (exact: 1 in = 0.0254 m, 1 lbf = 4.4482216152605 N); no prefixes
+  inch: [D(1), 0.0254], psi: [D(-1, 1, -2), PSI], ksi: [D(-1, 1, -2), 1e3 * PSI],
 };
 const ALIASES = { Ohm: 'ohm', 'Ω': 'ohm', '°': 'deg' };
 const PREFIXES = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, 'μ': 1e-6, m: 1e-3, c: 1e-2, k: 1e3, M: 1e6, G: 1e9, T: 1e12 };
@@ -50,7 +54,7 @@ function symbol(name) {
   for (const [p, f] of Object.entries(PREFIXES)) {
     if (!key.startsWith(p) || key.length <= p.length) continue;
     const rest = ALIASES[key.slice(p.length)] ?? key.slice(p.length);
-    if (Object.hasOwn(SYMBOLS, rest) && !['1', 'deg', 'dB', 'Np', 'ppm'].includes(rest)) return { dim: [...SYMBOLS[rest][0]], factor: f * SYMBOLS[rest][1] };
+    if (Object.hasOwn(SYMBOLS, rest) && !['1', 'deg', 'dB', 'Np', 'ppm', 'inch', 'psi', 'ksi'].includes(rest)) return { dim: [...SYMBOLS[rest][0]], factor: f * SYMBOLS[rest][1] };
   }
   return null;
 }

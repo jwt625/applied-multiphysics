@@ -406,7 +406,7 @@ export class AgentSession {
           const t = this.geometry()?.table;
           out.geometry = t ? { domains: t.domains.map((e) => e.id), boundaries: t.boundaries.map((e) => e.id), edges: (t.edges ?? []).map((e) => e.id), points: (t.points ?? []).map((e) => e.id) } : 'unavailable: geometry not built yet';
         }
-        if (want('types')) out.types = Object.fromEntries(REG_KINDS.map((k) => [k, this.registry.list(k).map((r) => ({ type: r.type, ...(r.for ? { for: r.for } : {}), ...(r.select ? { select: r.select } : {}), ...(r.description ? { description: r.description } : {}) }))]));
+        if (want('types')) out.types = Object.fromEntries(REG_KINDS.map((k) => [k, this.registry.list(k).filter((r) => !r.planned).map((r) => ({ type: r.type, ...(r.for ? { for: r.for } : {}), ...(r.select ? { select: r.select } : {}), ...(r.description ? { description: r.description } : {}) }))]));
         return ok({ kind }, { data: out, source: 'spec' });
       }
       case 'list_ops': {

@@ -8,7 +8,7 @@ import { parseYaml } from '@amp/spec';
 import { defaultLibrary } from '@amp/materials/node';
 import { prepareRun, runStudy } from '../src/index.ts';
 import { rectTriMesh, nCells } from '../src/common/mesh.ts';
-import { solveElastic } from '../src/elastic/index.ts';
+import { elasticPreconditioner, solveElastic } from '../src/elastic/index.ts';
 import { SpdSolver, withStudySolver, PCG_ACCEPT_FACTOR, type Csr } from '../src/common/scalar.ts';
 
 const ROOT = new URL('../../../', import.meta.url);
@@ -31,7 +31,7 @@ test('axisymmetric elasticity: AMG-PCG with the (r, z) rigid-body near-nullspace
   assert.ok(dm <= 1e-7 * mx, `max |srr| difference ${dm} of ${mx}`);
 });
 
-test('AMG-PCG on an under-constrained (floating) elastic body throws like the direct solver', async () => {
+test('AMG-PCG on an under-constrained (floating) elastic body is refused with either solver, and the solver itself refuses a singular matrix', async () => {
   const mesh = rectTriMesh({ x: [0, 1], y: [0, 0.5], nx: 40, ny: 20, order: 1 });
   const nc = nCells(mesh);
   const p = {
@@ -39,8 +39,15 @@ test('AMG-PCG on an under-constrained (floating) elastic body throws like the di
     // balanced tractions: a consistent singular system (three rigid-body modes free)
     bcs: [{ type: 'traction' as const, select: ['bnd:rect.right'], t: [1e6, 0] }, { type: 'traction' as const, select: ['bnd:rect.left'], t: [-1e6, 0] }],
   };
-  await assert.rejects(solveElastic(p), /not positive definite/);
-  await assert.rejects(solveElastic({ ...p, solver: 'amg-pcg' }), /AMG-PCG: matrix not positive definite .*under-constrained/);
+  for (const solver of ['cholesky', 'amg-pcg'] as const) await assert.rejects(solveElastic({ ...p, solver }), /still move as a rigid body/);
+  // the solver's own guard for a singular matrix, below that check: springs between neighbouring nodes, nothing held
+  const nn = mesh.nodes.length / 2, near = Array.from({ length: nn }, () => new Set<number>());
+  for (let c = 0; c < nc; c++) for (let a = 0; a < 3; a++) for (let q = 0; q < 3; q++) near[mesh.cells.conn[3 * c + a]!]!.add(mesh.cells.conn[3 * c + q]!);
+  const rowptr = [0], colidx: number[] = [], val: number[] = [];
+  for (let i = 0; i < 2 * nn; i++) { const v = i >> 1, set = [...near[v]!].sort((x, y) => x - y); for (const w of set) { colidx.push(2 * w + (i & 1)); val.push(w === v ? set.length - 1 : -1); } rowptr.push(colidx.length); }
+  const pat: Csr = { n: 2 * nn, rowptr: Int32Array.from(rowptr), colidx: Int32Array.from(colidx), nnz: colidx.length }, id = Int32Array.from({ length: 2 * nn }, (_, i) => i);
+  const S = new SpdSolver(pat, 'amg-pcg', undefined, { amg: (A) => elasticPreconditioner(mesh, id, id, new Uint8Array(nc).fill(1), A) });
+  assert.throws(() => S.factor(Float64Array.from(val)), /AMG-PCG: matrix not positive definite .*under-constrained/);
   // constrained: unchanged
   const ok = await solveElastic({ ...p, bcs: [{ type: 'fixed', select: ['bnd:rect.left'] }, { type: 'traction', select: ['bnd:rect.right'], t: [1e6, 0] }], solver: 'amg-pcg' });
   assert.ok(ok.stats.residual! <= 1e-10);

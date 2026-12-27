@@ -11,23 +11,26 @@ sources:
     citation: "NIST Chemistry WebBook, SRD 69, Thermophysical Properties of Fluid Systems: isobaric properties for water, 0.101325 MPa, 275-370 K step 5 K (author list of the fluid-properties section not recorded)"
     url: "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=6&P=0.101325&THigh=370&TLow=275&TInc=5&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa*s&STUnit=N%2Fm"
     access: open
-    read: "tab-separated data (sha256 a5de197c...) and the results page with 'References and Notes', fetched and read 2026-11-06; cached under cache/materials/water/"
-    licence: "NIST Standard Reference Data: page states '(c) 2026 by the U.S. Secretary of Commerce ... All rights reserved. Copyright for NIST Standard Reference Data is governed by the Standard Reference Data Act'; 100 values extracted with attribution"
+    read: "tab-separated data (sha256 a5de197c...) and the results page with 'References and Notes', fetched and read 2026-11-06"
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce, all rights reserved (notice on the page)"
   iapws95:
     citation: "W. Wagner, A. Pruss, The IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance for general and scientific use, J. Phys. Chem. Ref. Data 31(2), 387-535 (2002); IAPWS R6-95 (2016)"
     doi: 10.1063/1.1461829
     access: paywalled
     read: "not read; named by the WebBook results page as its equation of state, with the uncertainty statement quoted in the locators"
+    licence: "not stated (paper not read, named by the NIST WebBook)"
   iapws2008_visc:
     citation: "M. L. Huber et al., New international formulation for the viscosity of H2O, J. Phys. Chem. Ref. Data 38(2), 101-125 (2009); IAPWS release 2008"
     doi: 10.1063/1.3088050
     access: paywalled
     read: "not read; named by the WebBook results page as its viscosity model"
+    licence: "not stated (paper not read, named by the NIST WebBook)"
   iapws2011_tc:
     citation: "M. L. Huber et al., New international formulation for the thermal conductivity of H2O, J. Phys. Chem. Ref. Data 41(3), 033102 (2012); IAPWS release 2011"
     doi: 10.1063/1.4738955
     access: paywalled
     read: "not read; named by the WebBook results page as its thermal-conductivity model"
+    licence: "not stated (paper not read, named by the NIST WebBook)"
 properties:
   rho:
     table:

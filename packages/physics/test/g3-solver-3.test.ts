@@ -141,7 +141,7 @@ test('eigen completeness: pass leaves the result bitwise unchanged; a hidden eig
 import { symTetRule } from '../src/common/quad.ts';
 import { setTetQuadrature, tetQuadrature, defaultRule } from '../src/common/lagrange.ts';
 
-test('symmetric tet rules: exact moments up to their degree; option off by default', () => {
+test('symmetric tet rules: exact moments up to their degree', () => {
   const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1));
   for (const [d, np] of [[1, 1], [2, 4], [5, 14]] as const) {
     const r = symTetRule(d)!;
@@ -155,8 +155,8 @@ test('symmetric tet rules: exact moments up to their degree; option off by defau
     assert.ok(r.wts.every((w) => w > 0));
   }
   assert.equal(symTetRule(6), null);
-  assert.equal(tetQuadrature(), 'collapsed');
-  assert.equal(defaultRule('tet10', 4).n, 64);
+  assert.equal(tetQuadrature(), 'matched');
+  assert.equal(defaultRule('tet10', 4).n, 14);
 });
 
 test("tet quadrature 'matched': elastic on an affine tet10 mesh equals the collapsed rule to round-off", async () => {
@@ -168,9 +168,11 @@ test("tet quadrature 'matched': elastic on an affine tet10 mesh equals the colla
       thermal: { alpha: new Float64Array(nc).fill(2.6e-6), T: Float64Array.from({ length: mesh.nodes.length / 3 }, (_, v) => 300 + 1e5 * mesh.nodes[3 * v]!), Tref: 300 },
       bcs: [{ type: 'fixed', select: ['bnd:box.xmin'] }, { type: 'traction', select: ['bnd:box.xmax'], t: [0, 1e6, -1e6] }] };
   };
-  const ref = await solveElastic(block());
-  const prev = setTetQuadrature('matched');
+  assert.equal(tetQuadrature(), 'matched');   // default since 2026-12-26
+  const prev = setTetQuadrature('collapsed');
   try {
+    const ref = await solveElastic(block());
+    setTetQuadrature('matched');
     assert.equal(defaultRule('tet10', 4).n, 14);
     const m = await solveElastic(block());
     const r = relDiff(ref.u, m.u);

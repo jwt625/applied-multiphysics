@@ -14,24 +14,27 @@ sources:
     doi: 10.1364/JOSA.55.001205
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/SiO2/nk/Malitson.yml
     access: paywalled
-    read: "primary not read; coefficients from refractiveindex.info SiO2/nk/Malitson.yml (CC0), fetched 2026-11-06 (identical to eo-modulator-atlas engine/data/materials.json); the entry states the formula is reported for 0.21-3.71 um and verified to 6.7 um by C. Z. Tan, J. Non-Cryst. Solids 223, 158 (1998)"
-    licence: "refractiveindex.info database: CC0 1.0"
+    read: "primary not read; coefficients from refractiveindex.info SiO2/nk/Malitson.yml (CC0), fetched 2026-11-06; the entry states the formula is reported for 0.21-3.71 um and verified to 6.7 um by C. Z. Tan, J. Non-Cryst. Solids 223, 158 (1998)"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   leviton2006:
     citation: "D. B. Leviton, B. J. Frey, Temperature-dependent absolute refractive index measurements of synthetic fused silica, Proc. SPIE 6273, 62732K (2006); arXiv:0805.0091"
     url: https://arxiv.org/abs/0805.0091
     access: open
-    read: "text layer of the arXiv PDF (p.3 air / vacuum convention, p.6 Table 3 and dn/dT method, p.7 Tables 4 and 6), read 2026-11-06; cached under cache/materials/fused-silica/"
+    read: "text layer of the arXiv PDF (p.3 air / vacuum convention, p.6 Table 3 and dn/dT method, p.7 Tables 4 and 6), read 2026-11-06"
+    licence: "not stated in the copy read (arXiv)"
   corning_hpfs_2014:
     citation: "Corning Incorporated, HPFS 7979, 7980, 8655 Fused Silica, Product Information Sheet, February 2014 (hosted by Edmund Optics)"
     url: "https://www.edmundoptics.co.uk/ViewDocument/Corning%20Fused%20Silica%20Grades.pdf"
     access: vendor_open
     read: "text layer p.3 (Mechanical and Thermal Properties blocks), read 2026-11-06; corning.com returned HTTP 403 for its own copies"
+    licence: "copyright Corning 2014, all rights reserved (notice on the sheet)"
   korth_silica:
     citation: "Korth Kristalle GmbH, Silica glass (Infrasil, Suprasil; produced by Heraeus Quarzglas) material page, korth.de"
     url: https://www.korth.de/en/materials/detail/Silica%20Glass
     access: vendor_open
-    read: "not re-read; the advanced-packaging-atlas project read the web page on 2026-10-20"
-    via: "advanced-packaging-atlas engine/data/materials/glass_inorganic.yaml at 608b1dc (sio2_fused.properties.eps_r)"
+    read: "the web page read for an earlier project on 2026-10-20; not read again here"
+    via: "values copied from an earlier project of the same author"
+    licence: "not stated in our record"
 properties:
   n:
     fit:
@@ -40,6 +43,7 @@ properties:
       coeffs: {A: 0, B: [0.6961663, 0.4079426, 0.8974794], C: [0.0684043, 0.1162414, 9.896161]}
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: malitson1965
     locator: "refractiveindex.info SiO2/nk/Malitson.yml: formula 1, coefficients 0 0.6961663 0.0684043 0.4079426 0.1162414 0.8974794 9.896161"
     accessed: 2026-11-06
@@ -63,6 +67,7 @@ properties:
             L3: [9.34454, -7.09788e-3, 1.01968e-4, -5.07660e-7, 8.21348e-10]
         unit: "1"
         basis: measured
+        reading: {kind: original, status: calculated, note: "Fit of the authors to their own index measurements.", checked: 2026-12-26}
         source: leviton2006
         locator: "arXiv p.6 Table 3 (coefficients, constant .. T^4 terms; lambda_i in um); check values in Table 4"
         accessed: 2026-11-06

@@ -17,18 +17,21 @@ sources:
     doi: 10.1063/1.555624
     url: https://srd.nist.gov/jpcrdreprint/1.555624.pdf
     access: open
-    read: "local cache cache/materials/silicon/li1980-jpcrd-9-561.pdf: page renders (200 and 400 dpi) of journal p.584 (pdf p.25: eq. (28) and coefficients, energy gap text), p.585 (pdf p.26: dL/L293 polynomials 'from reference [60]', uncertainty text), p.593 (pdf p.34: Table 4, 293 K column and footnote) and p.595 (pdf p.36: Table 5, 293 K column and footnote); text layer p.583 (air/vacuum remark on Ge data) and reference list ([60] = Touloukian, Kirby, Taylor, Desai, Thermal Expansion - Metallic Elements and Alloys, TPRC Data Series Vol. 12); read 2026-11-18"
+    read: "page renders (200 and 400 dpi) of journal p.584 (pdf p.25: eq. (28) and coefficients, energy gap text), p.585 (pdf p.26: dL/L293 polynomials 'from reference [60]', uncertainty text), p.593 (pdf p.34: Table 4, 293 K column and footnote) and p.595 (pdf p.36: Table 5, 293 K column and footnote); text layer p.583 (air/vacuum remark on Ge data) and reference list ([60] = Touloukian, Kirby, Taylor, Desai, Thermal Expansion - Metallic Elements and Alloys, TPRC Data Series Vol. 12); read 2026-11-18"
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
   hpl1972:
     citation: "C. Y. Ho, R. W. Powell, P. E. Liley, Thermal conductivity of the elements, J. Phys. Chem. Ref. Data 1, 279-421 (1972)"
     doi: 10.1063/1.3253100
     url: https://srd.nist.gov/jpcrdreprint/1.3253100.pdf
     access: open
     read: "PDF fetched 2026-11-18 (sha256 84a8af6036cff51a..., 144 pages, scanned; PDF not kept); 400 dpi page render of journal p.339 (pdf p.62) 'Thermal conductivity of germanium': recommended-value table (solid) and REMARKS read from the render"
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
   glassbrenner1964:
     citation: "C. J. Glassbrenner, G. A. Slack, Thermal conductivity of silicon and germanium from 3 K to the melting point, Phys. Rev. 134(4A), A1058-A1069 (1964)"
     doi: 10.1103/PhysRev.134.A1058
     access: local_cache
-    read: "300 dpi page render of journal p.A1062 (Table I, Ge column, caption 'accuracy +-5%', footnote on barred digits) from the local copy in the advanced-packaging-atlas project (references/physrev.134.a1058/source.pdf, sha256 7004494c36b16a97...); read 2026-11-18"
+    read: "300 dpi page render of journal p.A1062 (Table I, Ge column, caption 'accuracy +-5%', footnote on barred digits) of the published version; read 2026-11-18"
+    licence: "not stated in the copy read"
 properties:
   n:
     table:
@@ -37,7 +40,8 @@ properties:
       xs: [1.90, 1.92, 1.94, 1.96, 1.98, 2.00, 2.05, 2.10, 2.15, 2.20, 2.25, 2.30, 2.40, 2.50, 2.60, 2.70, 2.80, 2.90, 3.00, 3.20, 3.40, 3.60, 3.80, 4.00, 4.25, 4.50, 4.75, 5.00, 5.50, 6.00, 6.50, 7.00, 8.00, 9.00, 10.00, 11.00, 12.00, 13.00, 14.00, 15.00, 16.00, 17.00, 18.00]
       ys: [4.1117, 4.1094, 4.1072, 4.1050, 4.1029, 4.1008, 4.0959, 4.0914, 4.0872, 4.0832, 4.0795, 4.0761, 4.0698, 4.0642, 4.0593, 4.0549, 4.0509, 4.0474, 4.0442, 4.0387, 4.0341, 4.0302, 4.0270, 4.0242, 4.0212, 4.0188, 4.0167, 4.0149, 4.0120, 4.0098, 4.0081, 4.0068, 4.0048, 4.0034, 4.0025, 4.0017, 4.0012, 4.0008, 4.0004, 4.0001, 3.9999, 3.9997, 3.9996]
     unit: "1"
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
     source: li1980
     locator: "journal p.593 Table 4 'Recommended values on the refractive index of germanium', column 293 K (400 dpi page render); all 43 rows 1.90-18.00 um"
     accessed: 2026-11-18
@@ -55,7 +59,8 @@ properties:
           vars: [{name: lambda, unit: um, range: [1.9, 18]}, {name: T, unit: K, range: [100, 550]}]
           coeffs: {eps: [15.2892, 1.4549e-3, 3.5078e-6, -1.2071e-9], A: [2.5381, 1.8260e-3, 2.8888e-6]}
         unit: "1"
-        basis: measured
+        basis: handbook
+        reading: {kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
         source: li1980
         locator: "journal p.584 eq. (28) and coefficients (400 dpi page render): n^2 = eps(T) + L(T)/lambda^2 (A0 + A1 T + A2 T^2), eps(T) = 15.2892 + 1.4549e-3 T + 3.5078e-6 T^2 - 1.2071e-9 T^3, A0 2.5381, A1 1.8260e-3, 'A3' 2.8888e-6 (printed A3; it is the T^2 coefficient A2 of eq. (28)); 1.9-18 um, 100-550 K"
         accessed: 2026-11-18
@@ -90,7 +95,8 @@ properties:
       xs: [200, 223.2, 250, 273.2, 298.2, 300, 323.2, 350, 373.2, 400, 473.2, 500, 573.2, 600, 673.2, 700, 773.2, 800, 873.2, 900, 973.2, 1000, 1073.2, 1100, 1173.2, 1200]
       ys: [0.968, 0.859, 0.749, 0.667, 0.602, 0.599, 0.548, 0.495, 0.465, 0.432, 0.359, 0.338, 0.288, 0.273, 0.237, 0.227, 0.204, 0.198, 0.185, 0.182, 0.176, 0.174, 0.171, 0.170, 0.172, 0.174]
     unit: W/(cm*K)
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
     source: hpl1972
     locator: "journal p.339, Thermal conductivity of germanium, recommended values (solid), rows 200-1200 K (page render)"
     accessed: 2026-11-18

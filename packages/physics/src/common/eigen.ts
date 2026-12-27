@@ -100,7 +100,7 @@ export function eigenCheckNote(c: EigenCheck | undefined): string | null {
 /**
  * Residuals of a solid modal solve without its rigid-body modes (freqs exactly 0 Hz): the relative residual of a 0 Hz
  * mode compares two round-off terms and is near 1 whatever the accuracy. `elastic` is the largest residual of the other
- * modes (null when every mode is rigid); `note` explains a reported maximum that comes from a rigid-body mode.
+ * modes (null when every mode is rigid) and is the residual reported in `stats`; `note` gives that of the rigid modes.
  */
 export function rigidModeResiduals(freqs: ArrayLike<number>, residual: ArrayLike<number>): { rigid: number; elastic: number | null; note: string | null } {
   let rigid = 0, rMax = 0, eMax: number | null = null;
@@ -108,8 +108,8 @@ export function rigidModeResiduals(freqs: ArrayLike<number>, residual: ArrayLike
     if (freqs[i] === 0) { rigid++; rMax = Math.max(rMax, residual[i]!); }
     else eMax = Math.max(eMax ?? 0, residual[i]!);
   }
-  const note = rigid && rMax > 1e-6 && rMax > (eMax ?? 0)
-    ? `eigen: the reported residual ${rMax.toExponential(1)} belongs to the ${rigid} rigid-body mode(s) at 0 Hz, where a relative residual has no meaning${eMax === null ? '' : `; the largest residual of the other modes is ${eMax.toExponential(1)}`}`
+  const note = rigid && rMax > 1e-6
+    ? `eigen: ${rigid} rigid-body mode(s) at 0 Hz are left out of the reported residual${eMax === null ? ', and no other mode was found' : ''}: at 0 Hz a relative residual (here ${rMax.toExponential(1)}) has no meaning`
     : null;
   return { rigid, elastic: eMax, note };
 }

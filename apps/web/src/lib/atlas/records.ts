@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// materials/observations/library-sources.yaml: how the source of each simulation value was read. It decides the label
-// of the value; a value without a record is never called measured.
+// How the source of each simulation value was read decides its label; a value without a record is never called measured.
+// The value itself says it (`reading` in materials/<id>.yaml), else the kind of its source in
+// materials/observations/library-sources.yaml.
 import { statusOf } from './build.ts';
 import type { Status } from './types.ts';
 
@@ -28,7 +29,8 @@ export function parseRecords(data: unknown): Records {
 }
 
 /** Label of a simulation value, with the remark of its record; `unrecorded` when neither the value nor its source is listed. */
-export function labelOfValue(r: Records, material: string, property: string, alternative: string, basis: string, keys: readonly string[]): { status: Status; note: string; unrecorded?: true } {
+export function labelOfValue(r: Records, material: string, property: string, alternative: string, basis: string, keys: readonly string[], reading?: { status: Status; note: string }): { status: Status; note: string; unrecorded?: true } {
+	if (reading) return { status: reading.status, note: reading.note.replace(/\.$/, '') };
 	const e = r.entries.get(`${material}|${property}|${alternative}`);
 	if (e) return e;
 	const kinds = keys.map((k) => r.sources.get(`${material}/${k}`)?.kind);

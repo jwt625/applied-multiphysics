@@ -12,9 +12,10 @@ import * as z from 'zod';
 import { resolveQuantity, vector, quantity, type Registration } from '@amp/spec';
 import type { CouplingNode, Mesh, RunContext, Solution, Spec } from '@amp/spec/types';
 import type { CouplingImpl } from './core.ts';
-import { cellMask, nCells, selectEntities } from '../common/mesh.ts';
+import { cellMask, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { bcsOf, cellProps, eigenStudy, physicsNode, q, qVec, specScope } from '../common/ctx.ts';
 import { refuseUnusedStiffness } from '../elastic/index.ts';
+import { strainInputs } from '../elastic/strain.ts';
 import { compileField, evalField, spaceOf } from '../common/field.ts';
 import { EPS0 } from '../electrostatics/index.ts';
 import { electrostaticsCrystals } from '../electrostatics/aniso.ts';
@@ -195,9 +196,11 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
     }
     const study = eigen ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
     if (!eigen && cE.study.type !== 'stationary') throw new Error(`piezoelectric: study type '${cE.study.type}' not supported (eigen, stationary)`);
+    const st = strainInputs(cE, nCells(m), nNodes(m));
+    const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
     const sol = await solvePiezo({
       mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m),
-      ground, potentials, floating, study, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to },
+      ground, potentials, floating, study, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to }, ...(strains.length ? { strains } : {}),
     });
     return sol as Solution;
   },

@@ -17,7 +17,7 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/LiTaO3/nk/Bond-o.yml
     access: paywalled
     read: "primary not read; tables from the refractiveindex.info entries (CC0) LiTaO3/nk/Bond-o.yml (sha256 562ca3db5bdb...) and Bond-e.yml (sha256 23ca4c3395ee...), fetched 2026-11-18, 22 rows each 0.45-4.00 um, comment 'Room temperature'; all rows transcribed"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   bashir2024:
     citation: "U. Bashir, M. Ruesing, D. Klimm, R. Blukis, B. Koppitz, L. M. Eng, M. Bickermann, S. Ganschow, Thermal conductivity in solid solutions of lithium niobate tantalate single crystals from 300 K up to 1300 K, J. Alloys Compd. 1008, 176549 (2024)"
     doi: 10.1016/j.jallcom.2024.176549
@@ -38,6 +38,7 @@ properties:
           locator: "Bond-e.yml tabulated n (extraordinary)"
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: bond1965
     locator: "refractiveindex.info LiTaO3/nk/Bond-o.yml and Bond-e.yml (perp = n_o, par = n_e)"
     accessed: 2026-11-18
@@ -53,6 +54,7 @@ properties:
       components: {perp: 3.09, par: 3.80}
     unit: W/(m*K)
     basis: measured
+    reading: {kind: original, status: calculated, note: "Calculated by the authors from the measured diffusivity, the density and a heat capacity from the literature.", checked: 2026-12-26}
     source: bashir2024
     locator: "p.2 Table 1, column k_RT: LiTaO3 a-axis 3.09, c-axis 3.80 W/(m K)"
     accessed: 2026-12-26

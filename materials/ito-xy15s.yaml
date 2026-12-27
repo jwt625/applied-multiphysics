@@ -16,7 +16,7 @@ sources:
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10895603/
     access: open
     read: "PMC full text (HTML) read 2026-11-18: Table 1 (thickness, 4-wire sheet resistance and resistivity, ellipsometric resistivity) with footnote I (XY15S, Xinyan Technology), and the text on the optical model (Tauc-Lorentz + Gaussian oscillators + Drude term + roughness layer; its Subsection 4.2 not read). n, k table from the refractiveindex.info entry (CC0) In2O3-SnO2/nk/Minenkov-glass.yml (sha256 2861e8774e0d..., 706 rows 0.19146-1.68869 um, 'Numerical data kindly provided by Manuela Schiek', comment '110 nm thick ITO layer on glass type XY15S purchased from Xinyan Technology LTD.'); rows at >= 0.05 um spacing from 0.40 to 1.685 um transcribed"
-    licence: "article open access (PMC); refractiveindex.info database: CC0 1.0"
+    licence: "article open access (PubMed Central), licence not stated in the record; optical table from the refractiveindex.info database: CC0 1.0"
 properties:
   n:
     table:
@@ -26,6 +26,7 @@ properties:
       ys: [2.04210, 1.96586, 1.90288, 1.84527, 1.78897, 1.73162, 1.67166, 1.60790, 1.53928, 1.46477, 1.38321, 1.29316, 1.18739, 1.06935, 0.93218, 0.76873, 0.57293, 0.38484, 0.28888, 0.25032, 0.23336, 0.22606, 0.22395, 0.22502, 0.22823, 0.23301]
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database entry of this paper: an optical model fitted to ellipsometry data.", checked: 2026-12-26}
     source: minenkov2024
     locator: "refractiveindex.info In2O3-SnO2/nk/Minenkov-glass.yml (data of paper Fig. 3, pristine ITO-glass), tabulated, column n, 26 rows 0.40101-1.68520 um"
     accessed: 2026-11-18
@@ -43,6 +44,7 @@ properties:
       ys: [0.01121, 0.00747, 0.00735, 0.00880, 0.01121, 0.01447, 0.01859, 0.02369, 0.02999, 0.03774, 0.04738, 0.05949, 0.07596, 0.09779, 0.12915, 0.17916, 0.27342, 0.46053, 0.69079, 0.89361, 1.07007, 1.22844, 1.37415, 1.51059, 1.63998, 1.76384]
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database entry of this paper: an optical model fitted to ellipsometry data.", checked: 2026-12-26}
     source: minenkov2024
     locator: "refractiveindex.info In2O3-SnO2/nk/Minenkov-glass.yml (data of paper Fig. 3, pristine ITO-glass), tabulated, column k, 26 rows 0.40101-1.68520 um"
     accessed: 2026-11-18

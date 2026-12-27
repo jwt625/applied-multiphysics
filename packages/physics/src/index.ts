@@ -124,6 +124,7 @@ export { ENGINE, PHYSICS_VERSION } from './common/solution.ts';
 export { compileField, type FieldValue } from './common/field.ts';
 export { solveElasticModes, ELASTIC_MODAL_NORMALIZATION } from './elastic/modal.ts';
 export { solveElasticAxisym } from './elastic/axisym.ts';
+export { freeStrainAt, strainInputs, type StressFreeStrain } from './elastic/strain.ts';
 export { solvePiezo, PIEZO_NORMALIZATION } from './coupled/piezo.ts';
 export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
 export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';

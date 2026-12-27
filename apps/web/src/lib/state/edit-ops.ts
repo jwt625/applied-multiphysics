@@ -268,6 +268,9 @@ const firstLine = (s: string | undefined) => (s ?? '').split(/(?<=\.)\s|\n/)[0] 
 /** settings `{}` is accepted (the key may be left out) */
 const settingsOptional = (r: { settings?: { safeParse(x: unknown): { success: boolean } } }) => !r.settings || r.settings.safeParse({}).success;
 
+/** space dimensions a type can be solved in today */
+const ready = (r: { dims?: readonly SpaceDim[]; plannedDims?: readonly SpaceDim[] }) => r.dims?.filter((d) => !r.plannedDims?.includes(d));
+
 /** "+" menu of a tree node: features (Geometry), a blank material (Materials), physics types (Physics), conditions of a physics node. */
 export function modelAddMenu(data: unknown, reg: Registry, pointer: string): ModelMenuEntry[] {
 	const space = spaceOf(data);
@@ -275,14 +278,14 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 	if (pointer === '/geometry') {
 		return reg.list('feature').map((r) => ({
 			parent: pointer, kind: 'feature' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nadds {id, type}${settingsOptional(r) ? '' : ' and empty settings to fill in the form'}`,
-			...(okDim(r.dims) ? {} : { disabled: `not for ${space} models (supports ${r.dims!.join(', ')})` })
+			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}
 	if (pointer === '/materials') return [{ parent: pointer, kind: 'material', type: 'material', label: 'Material', tip: 'a material with an empty selection; choose a library ref or override values in the form' }];
 	if (pointer === '/physics') {
-		return reg.list('physics').map((r) => ({
+		return reg.list('physics').filter((r) => !r.planned).map((r) => ({
 			parent: pointer, kind: 'phys' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nadds {id, type, select: []}; choose the domains in the form`,
-			...(okDim(r.dims) ? {} : { disabled: `not for ${space} models (supports ${r.dims!.join(', ')})` })
+			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}
 	const t = editTarget(data, pointer);
@@ -328,7 +331,7 @@ export function addNodePatch(data: unknown, reg: Registry | null, parent: string
 	if (parent === '/physics') {
 		const r = reg?.get('physics', type);
 		if (reg && !r) return { ok: false, reason: `unknown physics type '${type}' (types: ${reg.list('physics').map((x) => x.type).join(', ')})` };
-		if (r?.dims && spaceOf(data) && !r.dims.includes(spaceOf(data)!)) return { ok: false, reason: `physics type '${type}' does not support ${spaceOf(data)} models` };
+		if (r?.dims && spaceOf(data) && !ready(r)!.includes(spaceOf(data)!)) return { ok: false, reason: `physics type '${type}' does not support ${spaceOf(data)} models` };
 		const nid = pick(type);
 		if (typeof nid !== 'string') return { ok: false, ...nid };
 		const node = { id: nid, type, select: [] as string[], ...settingsFor(r) };

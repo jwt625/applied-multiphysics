@@ -7,6 +7,7 @@
 // 1e-8 of the spectral scale); a positive study `shift` (Hz) selects the modes closest to it instead.
 // Shift-invert block Arnoldi on common/eigen.ts (Cholesky of K - sigma M below the spectrum, LDL^T for a shift).
 
+import { freeStrainAt, type StressFreeStrain } from './strain.ts';
 import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
@@ -38,6 +39,8 @@ export interface SolidAssemblyInput {
   body?: Float64Array;
   /** thermal strain: eps_th(e, dT) in Voigt order, nodal T, Tref */
   thermal?: { eps: (e: number, dT: number) => Float64Array; T: Float64Array; Tref: number };
+  /** further stress-free strains (strain.ts); 3D and axisymmetric only, where the first three strains are normal */
+  strains?: readonly StressFreeStrain[];
 }
 
 /** Volume assembly of the solid stiffness (and mass, body force, thermal load) into the given pattern. */
@@ -69,6 +72,10 @@ export function assembleSolid(o: SolidAssemblyInput): void {
         let T = 0; for (let a = 0; a < k; a++) T += N[a]! * o.thermal.T[m.cells.conn[k * e + a]!]!;
         const ev = o.thermal.eps(e, T - o.thermal.Tref);
         for (let a = 0; a < nd; a++) { let s = 0; for (let l = 0; l < nv; l++) s += DB[l * nd + a]! * ev[l]!; Fe[a]! += s * w; }
+      }
+      if (o.F && o.strains) {
+        const e0 = freeStrainAt(o.strains, m.cells.conn, k, e, N);
+        for (let a = 0; a < nd; a++) { let s = 0; for (let l = 0; l < 3; l++) s += DB[l * nd + a]! * e0; Fe[a]! += s * w; }
       }
     }
     for (let a = 0; a < nd; a++) for (let b = 0; b < a; b++) { Ke[a * nd + b] = Ke[b * nd + a]!; Me[a * nd + b] = Me[b * nd + a]!; }
@@ -146,17 +153,19 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
     scalars[`f_${i}`] = { value: freqs[i]!, unit: 'Hz' };
   });
   timer.stop('post');
+  const rr = rigidModeResiduals(freqs, eig.residual);
   const sol = await makeSolution({
     mesh: m, ...(p.spec !== undefined ? { spec: p.spec } : { problemDigest: { module: 'elastic-modal', model, nModes: p.nModes, shiftHz: p.shiftHz ?? null, bcs: p.bcs.map((b) => b.type), mesh: m.hash } }),
     fields, steps: { kind: 'eigen', values: freqs, unit: 'Hz' }, scalars,
-    stats: { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, residual: Math.max(0, ...eig.residual), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` },
+    stats: { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` },
     timer,
   });
   attachMesh(sol, m);
+  if (model === 'axisym') (sol as Solution).angularOrders = [0];
   (sol as Solution & { normalization?: string }).normalization = ELASTIC_MODAL_NORMALIZATION;
-  const rr = rigidModeResiduals(freqs, eig.residual);
   const loads = p.bcs.filter((b) => b.type === 'traction' || b.type === 'pressure').length;
   const add = [
+    model === 'axisym' ? 'elastic: only modes without variation around the axis (order 0) and without twisting are computed. Bending and other modes that vary around the axis are not in the list; they need a 3D model' : null,
     eigenCheckNote(eig.stats.check), rr.note,
     loads ? `elastic: ${loads} load condition(s) have no effect on the eigenfrequencies (loads do not prestress the body in this study)` : null,
   ].filter((x): x is string => !!x);

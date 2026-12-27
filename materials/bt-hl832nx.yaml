@@ -15,6 +15,7 @@ sources:
     url: https://d3nxinunz3v6qf.cloudfront.net/eng/products/sc/btprint/lineup/hfbt.html
     access: vendor_open
     read: "HTML page fetched 2026-11-18 (sha256 0010f96209456879..., CDN host of mgc.co.jp /eng/products/sc/btprint/lineup/hfbt.html; page not kept): property table rows Dielectric Constant, Dissipation Factor, Flexural / Young's Modulus, Glass Transition Temp. (DMA, TMA), CTE X,Y alpha1 / alpha2, Density, Specific heat, Thermal Conductivity, Poisson's ratio; no revision date on the page; measurement conditions other than those named are not given"
+    licence: "not stated in our record"
 properties:
   E:
     value: 28

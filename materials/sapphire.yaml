@@ -14,12 +14,13 @@ sources:
     url: https://github.com/awslabs/palace/blob/main/docs/src/examples/cpw.md
     access: open
     read: "raw markdown fetched 2026-11-06 (sha256 dfe6c1e8...), lines 21-24; read. The page's reference [1] (Visser, Antenna Theory and Applications, 2012) is cited for Z0, not for the material values"
-    licence: Apache-2.0
+    licence: "Apache-2.0"
   nist_cryo_sapphire:
     citation: "NIST Cryogenic Technologies Group, Material properties: Sapphire, trc.nist.gov"
     url: https://trc.nist.gov/cryogenics/materials/Sapphire/Sapphire_rev.htm
     access: open
     read: "web page fetched and read 2026-11-06 (expansion coefficient 5-80 K and linear expansion 15-300 K fits; crystal direction not stated)"
+    licence: "not stated on the NIST page read"
 properties:
   eps_r:
     tensor:
@@ -56,6 +57,7 @@ properties:
     cte_kind: secant
     T_ref: "293 K"
     basis: derived
+    reading: {kind: compilation, status: calculated, note: "Calculated here from the expansion fit of a NIST reference page.", checked: 2026-12-26}
     source: nist_cryo_sapphire
     locator: "Linear expansion column, (L - L293)/L293 x 1e5 = a + bT + cT^2 + dT^3 + eT^4, a..e = -7.8850E+01, -2.2346E-02, 1.0185E-04, 5.5594E-06, -8.5422E-09; data range 20-293 K, equation range 15-300 K"
     accessed: 2026-11-06

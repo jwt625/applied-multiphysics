@@ -90,8 +90,8 @@ A conductance or a contact resistance times another area unit is converted, with
 - Remarks are shown to readers: no row numbers (`k--012`), no history of ids. A complete id of an existing row is allowed; the pages replace it.
 
 ## Sources of the simulation values: `library-sources.yaml` (added 2026-12-26)
-Schema `amp-library-sources/0`. It corrects the label of values in `materials/<id>.yaml` without changing those files, and holds the terms of their sources.
-- `entries`: `material`, `property`, `alternative` (id of the alternative; absent for the default), `kind`, `status` (measured, calculated, quoted), `note` (shown), `checked`.
+Schema `amp-library-sources/0`. It holds the kind and the terms of the sources of `materials/<id>.yaml`. The label of a value stands in that file: `reading: {kind, status, note, checked}` next to `basis` (since 2026-12-26).
+- `entries`: for values without `reading`; empty now. Fields `material`, `property`, `alternative` (id of the alternative; absent for the default), `kind`, `status` (measured, calculated, quoted), `note` (shown), `checked`.
 - `sources`: one item per publication: `citation`, `link`, `used_in` (list of `<material>/<source key>`), `kind`, `licence` (shown), `checked`.
 - `kind`: original, report (holds the measurement or fit itself), compilation, database (the original paper was not read), abstract, second_hand, datasheet, standard, correlation.
 - An entry decides first. Without one, only `original` and `report` let the basis count as read; every other kind is quoted. A value whose source is not listed is shown as "source type not recorded".

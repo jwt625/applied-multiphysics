@@ -17,12 +17,14 @@ sources:
     url: https://arxiv.org/abs/cond-mat/0305683
     access: open
     read: "text layer of the arXiv v2 PDF fetched 2026-11-18 (sha256 0e896bc27ffd7751..., 10 pages; PDF not kept): abstract, Sec. 2 deposition, Sec. 3.1 thickness, Sec. 3.5 resistivity, Sec. 4 conclusion (phase sequence), Table 1 (thickness, lattice constant, resistivity vs N2 partial pressure); journal reference from the arXiv abstract page"
+    licence: "not stated in our record (arXiv)"
   zhang2025:
     citation: "M. Zhang, T. Chen, A. Zeng, J. Tang, R. Guo, P. Jiang, Simultaneous measurement of thermal conductivity, heat capacity, and interfacial thermal conductance by leveraging negative delay-time data in time-domain thermoreflectance, Prog. Nat. Sci.: Mater. Int. 35, 375-384 (2025); arXiv:2411.15767"
     doi: 10.1016/j.pnsc.2025.02.001
     url: https://arxiv.org/abs/2411.15767
     access: open
     read: "text layer of the arXiv PDF fetched 2026-11-18 (sha256 c71d1d5226c4566f..., PDF not kept): Sec. 3.2 TaN film (deposition, thickness, fitted k, C, G at room temperature), Table I (measured vs literature k, C); journal reference from the arXiv abstract page"
+    licence: "not stated in our record (arXiv)"
 properties:
   rho_e:
     value: 0.426e-3

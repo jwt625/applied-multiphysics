@@ -663,7 +663,17 @@ function etreeOf(pat, perm, pinv) {
  *   the analysis is reused), timing {ordering_ms, symbolic_ms}. n = 0 gives an empty analysis; ordering 'nd' requires
  *   x and y of length n.
  */
+/** Called with every new symbolic analysis, which comes before the numeric factor and gives its exact size. Returns
+ * the listener it replaces (null: none), so that a caller can put it back. */
+export function onSymbolic(fn) { const before = symbolicListener; symbolicListener = fn; return before; }
+let symbolicListener = null;
+
 export function analyze(pat, opts = {}) {
+  const sym = symbolic(pat, opts);
+  symbolicListener?.(sym);
+  return sym;
+}
+function symbolic(pat, opts) {
   const t0 = performance.now();
   const n = pat.n;
   const patternKey = patternFingerprint(pat);

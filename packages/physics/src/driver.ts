@@ -9,9 +9,11 @@
 
 import type { CoupledInput, CouplingNode, FieldData, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
 import { isoNow } from '@amp/spec';
+import { plannedUse } from './planned.ts';
 import { COUPLINGS, COUPLING_NEEDS, couplingImpl, type CouplingImpl } from './couplings/index.ts';
 import { specReadiness } from './common/ctx.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
+import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
 
 type SolutionExt = Solution & { notes?: string[]; normalization?: string };
@@ -56,6 +58,7 @@ export function planStudy(spec: Spec, studyId?: string, o: StudyOptions & { phys
   const listed = (study as { physics?: string[] }).physics;
   const physics = listed?.length ? [...listed] : o.physicsId ? [o.physicsId] : [];
   if (!physics.length) reasons.push(`study '${study.id}' lists no physics`);
+  reasons.push(...plannedUse(spec, physics, study));
   for (const pid of physics) if (!physType(spec, pid)) reasons.push(`physics '${pid}' not in the spec`);
   const impls = o.couplings ?? COUPLINGS;
   const inStudy = new Set(physics);
@@ -170,11 +173,17 @@ function viewOf(sol: Solution, pid: string, group: StudyGroup): Solution {
   return { ...sol, fields: sol.fields.filter((f) => (f.physics ?? group.coupling!.from) === pid) };
 }
 
-/** Run every physics of the study (C11). */
+/** Run every physics of the study (C11). A large direct solve says how much memory it needs before it starts. */
 export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Promise<SolutionExt> {
+  const plan = planStudy(prep.spec, opts.studyId ?? prep.study.id, { ...opts, physicsId: prep.physicsId });
+  const progress = opts.progress ?? prep.progress, type = (plan.study ?? prep.study).type;
+  const hint = iterativeChoice(plan.groups.filter((g) => !g.coupling).flatMap((g) => g.ids.map((i) => physType(prep.spec, i)!)), type, plan.groups.every((g) => g.coupling));
+  let at = prep.physicsId;   // the physics (or monolithic group) being solved
+  return withMemoryEstimate({ hint, tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, opts, plan, (ids) => { at = ids.join(', '); }));
+}
+async function runPlan(prep: RunContext, opts: RunStudyOptions, plan: StudyPlan, enter: (ids: readonly string[]) => void): Promise<SolutionExt> {
   const spec = prep.spec;
   const sid = opts.studyId ?? prep.study.id;
-  const plan = planStudy(spec, sid, { ...opts, physicsId: prep.physicsId });
   if (plan.reasons.length) throw new Error(`study '${sid}' not ready: ${plan.reasons.join('; ')}`);
   const study = sid === prep.study.id ? prep.study : plan.study!;
   const mods = opts.modules ?? defaultModules;
@@ -191,6 +200,7 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
   // one physics, no coupling: the plain module run
   if (plan.groups.length === 1 && !plan.groups[0]!.coupling && !plan.edges.length) {
     const pid = plan.groups[0]!.ids[0]!;
+    enter([pid]);
     return (await withStudySolver(study, physType(spec, pid), () => modOf(pid).run(base(pid)))) as SolutionExt;
   }
   const startedAt = isoNow();
@@ -199,6 +209,7 @@ export async function runStudy(prep: RunContext, opts: RunStudyOptions = {}): Pr
   const coupleMs: Record<string, number> = {};
   for (const g of plan.groups) {
     checkAbort(signal);
+    enter(g.ids);
     const inputsFor = (pid: string): CoupledInput[] => plan.edges.filter((e) => e.to === pid).map((e) => {
       const up = sols.get(e.from);
       if (!up) throw new Error(`coupling '${e.id}': '${e.from}' has not been solved before '${pid}'`);

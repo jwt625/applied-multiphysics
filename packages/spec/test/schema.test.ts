@@ -279,3 +279,14 @@ test('schemaAt: the sub-schema at a pointer, registered unions resolved by type,
   assert.equal(schemaAt(reg, '/mesh/size/hmax')!.json['x-amp-quantity'], 'm');
   assert.equal(schemaAt(reg, '/nope', data), null);
 });
+
+test('inch-pound units: psi, ksi, inch and degF read as their exact SI values', () => {
+  const si = (v: unknown) => (resolveQuantity(v, new Map()) as { si: number }).si;
+  assert.ok(Math.abs(si('1 psi') / 6894.757293168361 - 1) < 1e-15);
+  assert.ok(Math.abs(si('10 ksi') / 68.94757293168361e6 - 1) < 1e-15);
+  assert.equal(si('2 inch'), 0.0508);
+  assert.ok(Math.abs(si('32 degF') - 273.15) < 1e-12 && Math.abs(si({ value: 212, unit: 'degF' }) - 373.15) < 1e-12);
+  assert.ok(Math.abs(si('30[inch]*2') - 1.524) < 1e-15);   // inside an expression
+  assert.throws(() => si('2*70 degF'));
+  assert.throws(() => si('1 kinch'));                      // no prefixes
+});

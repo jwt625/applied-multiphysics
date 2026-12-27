@@ -17,7 +17,7 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/AlN/nk/Pastrnak-o.yml
     access: paywalled
     read: "primary not read; coefficients from the refractiveindex.info entries (CC0) AlN/nk/Pastrnak-o.yml (sha256 854600e9a0c7...) and Pastrnak-e.yml (sha256 4302c29ff5d3...), fetched 2026-11-18: formula 1, o: 2.1399 1.3786 0.1715 3.861 15.03; e: 2.0729 1.6173 0.1746 4.139 15.03; 0.22-5.0 um"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
 properties:
   n:
     tensor:
@@ -37,6 +37,7 @@ properties:
           locator: "Pastrnak-e.yml formula 1, coefficients 2.0729 1.6173 0.1746 4.139 15.03 (extraordinary)"
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: pastrnak1966
     locator: "refractiveindex.info AlN/nk/Pastrnak-o.yml and Pastrnak-e.yml (perp = n_o, par = n_e)"
     accessed: 2026-11-18

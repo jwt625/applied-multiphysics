@@ -40,7 +40,9 @@ export interface SolverRecord { kind: 'direct' | 'amg-pcg' | 'ams-pcg'; rtol: nu
 export interface Solution {
   meshHash: string;
   fields: FieldData[];
-  steps?: { kind: 'time' | 'eigen' | 'freq' | 'param'; values: Float64Array; unit: string };
+  steps?: { kind: 'time' | 'eigen' | 'freq' | 'param'; values: Float64Array; unit: string; /** imaginary part of complex eigenvalues, same unit */ imag?: Float64Array };
+  /** numbers of full periods around the axis that a list of modes covers, e.g. [0]: the list is not complete beyond them */
+  angularOrders?: number[];
   /** Derived values, e.g. 'K_t', 'f_TM010'. */
   scalars: Record<string, { value: number; unit: string }>;
   stats: {

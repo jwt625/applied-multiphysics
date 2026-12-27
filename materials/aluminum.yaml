@@ -15,28 +15,30 @@ sources:
     citation: "T. Siewert, S. Liu, D. R. Smith, J. C. Madeni, Database for solder properties with emphasis on new lead-free solders, release 4.0, NIST and Colorado School of Mines (2002-02-11)"
     url: https://www.msed.nist.gov/solder/NIST_LeadfreeSolder_v4.pdf
     access: open
-    read: "text layer of the local copy (cache/materials/gold/solderdb.txt, fetched 2026-11-06), Tables 1.10, 2.2.5, 2.2.7, 2.2.8 re-read 2026-11-18; a compilation: each table names its source (Lange 1956, AIP Handbook 1957, Smithells 1983, ASM Handbook Vol. 6 1993)"
+    read: "text of the database release, Tables 1.10, 2.2.5, 2.2.7, 2.2.8 re-read 2026-11-18; a compilation: each table names its source (Lange 1956, AIP Handbook 1957, Smithells 1983, ASM Handbook Vol. 6 1993)"
+    licence: "not stated in the NIST report read"
   hpl1972:
     citation: "C. Y. Ho, R. W. Powell, P. E. Liley, Thermal conductivity of the elements, J. Phys. Chem. Ref. Data 1, 279-421 (1972)"
     doi: 10.1063/1.3253100
     url: https://srd.nist.gov/jpcrdreprint/1.3253100.pdf
     access: open
-    read: "not re-read; values transcribed from the advanced-packaging-atlas data file, which read the p.305 recommended-value table on 2026-10-20"
-    via: "advanced-packaging-atlas engine/data/materials/metals.yaml at fe39985 (al.properties.k)"
+    read: "the p.305 recommended-value table read for an earlier project on 2026-10-20 and copied from its data; not read again here"
+    via: "values copied from an earlier project of the same author"
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
   rakic1995:
     citation: "A. D. Rakic, Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum, Appl. Opt. 34(22), 4755-4767 (1995)"
     doi: 10.1364/AO.34.004755
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Al/nk/Rakic.yml
     access: paywalled
     read: "primary not read; n, k table from the refractiveindex.info entry (CC0) Al/nk/Rakic.yml fetched 2026-11-18 (sha256 e93b31fe8215...), 206 rows 1.24e-4 to 200 um, comment: optical and electron-energy-loss data for evaporated-aluminum films analysed (Kramers-Kronig + semiquantum model); all 27 rows from 0.413 to 2.755 um transcribed"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   mcpeak2015:
     citation: "K. M. McPeak, S. V. Jayanti, S. J. P. Kress, S. Meyer, S. Iotti, A. Rossinelli, D. J. Norris, Plasmonic films can easily be better: rules and recipes, ACS Photonics 2, 326-333 (2015)"
     doi: 10.1021/ph5004237
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/Al/nk/McPeak.yml
     access: open
     read: "paper not read; n, k table from the refractiveindex.info entry (CC0) Al/nk/McPeak.yml fetched 2026-11-18 (sha256 4cc03719aeee...), 297 rows 0.15-1.7 um, comment 'Thermally evaporated Al at 150 A/s, template stripped from Si wafer'; rows at >= 0.05 um spacing from 0.40 to 1.68 um transcribed"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
 properties:
   rho:
     value: 2.702
@@ -75,6 +77,7 @@ properties:
     value: 0.300
     unit: "1"
     basis: derived
+    reading: {kind: compilation, status: calculated, note: "Calculated here from E and G of a compilation.", checked: 2026-12-26}
     source: nist_solder_db_v4
     locator: "Table 1.10 row Aluminum 99.996, annealed: E 68.9 GPa, G 26.5 GPa"
     accessed: 2026-11-18
@@ -90,7 +93,8 @@ properties:
       xs: [200, 223.2, 250, 273.2, 298.2, 300, 323.2, 350, 373.2, 400, 473.2, 500, 573.2, 600]
       ys: [2.37, 2.35, 2.35, 2.36, 2.37, 2.37, 2.39, 2.40, 2.40, 2.40, 2.37, 2.36, 2.33, 2.31]
     unit: W/(cm*K)
-    basis: measured
+    basis: handbook
+    reading: {kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
     source: hpl1972
     locator: "journal p.305, Thermal conductivity of aluminum, recommended values (solid)"
     accessed: 2026-10-20
@@ -162,6 +166,7 @@ properties:
       ys: [0.52135, 0.60790, 0.72780, 0.87340, 1.0728, 1.3660, 1.5724, 1.8301, 2.1606, 2.6154, 2.7675, 2.7668, 2.6945, 2.2802, 1.9739, 1.6784, 1.4867, 1.4359, 1.3998, 1.3281, 1.3157, 1.3899, 1.5782, 1.9205, 2.4738, 3.3372, 3.9380]
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: rakic1995
     locator: "refractiveindex.info Al/nk/Rakic.yml, tabulated nk, column n, all rows 0.41328-2.7552 um"
     accessed: 2026-11-18
@@ -180,6 +185,7 @@ properties:
           ys: [0.375150842, 0.489220122, 0.625686295, 0.789405353, 0.992465612, 1.246364405, 1.559751729, 1.958355454, 2.373653298, 2.204898553, 1.64715608, 1.302164463, 1.126639087, 1.043454926, 1.009905005, 1.005317282, 1.021736807, 1.049913391, 1.08667656, 1.132981867, 1.20897633, 1.265153644, 1.325289614, 1.385662006, 1.44609075, 1.427335087]
         unit: "1"
         basis: measured
+        reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
         source: mcpeak2015
         locator: "refractiveindex.info Al/nk/McPeak.yml, tabulated nk, column n, rows at >= 0.05 um spacing"
         accessed: 2026-11-18
@@ -196,6 +202,7 @@ properties:
       ys: [5.0008, 5.3676, 5.7781, 6.2418, 6.7839, 7.4052, 7.7354, 8.0601, 8.3565, 8.4914, 8.3866, 8.2573, 8.1878, 8.1134, 8.3058, 8.5970, 9.0655, 9.4939, 9.8914, 10.969, 12.245, 13.784, 15.656, 17.991, 20.982, 25.004, 27.580]
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: rakic1995
     locator: "refractiveindex.info Al/nk/Rakic.yml, tabulated nk, column k, all rows 0.41328-2.7552 um"
     accessed: 2026-11-18
@@ -214,6 +221,7 @@ properties:
           ys: [4.226433266, 4.778319404, 5.320477736, 5.851936501, 6.368986418, 6.852329839, 7.27391404, 7.571403838, 7.522581337, 7.188085811, 7.393045594, 7.928721983, 8.511598888, 9.083765639, 9.649917519, 10.18335224, 10.70579031, 11.21616325, 11.71967858, 12.21775953, 12.99198306, 13.46516297, 13.94978109, 14.41873986, 14.8956765, 15.38951869]
         unit: "1"
         basis: measured
+        reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
         source: mcpeak2015
         locator: "refractiveindex.info Al/nk/McPeak.yml, tabulated nk, column k, rows at >= 0.05 um spacing"
         accessed: 2026-11-18

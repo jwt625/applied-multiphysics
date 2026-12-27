@@ -10,7 +10,8 @@ import { applyOverrides, convertUnit, loadDefaultRegistry, setUnitsApi, specRunt
 import { findFile, type ModelRef, type Value } from './setup.ts';
 
 export type Json = Record<string, unknown>;
-/** `level`: element-size factor of this solve (an entry of mesh.levels). Absent only where nothing is solved. */
+/** `params`: see `schema` of the setup (version 1: all model parameters in SI; version 0: as written in the setup).
+ * `level`: element-size factor of this solve (an entry of mesh.levels). Absent only where nothing is solved. */
 export interface HookContext { ids: string[]; params: Record<string, Value>; change: string | null; level?: number }
 /** Functions a paper-specific module may export. Each use is reported as a gap. */
 export interface Hook {
@@ -69,20 +70,27 @@ export function applySet(model: Json, set: Record<string, unknown> | undefined):
   }
 }
 
-export interface BuildArgs { dir: string; model: ModelRef; study?: string; params?: Record<string, Value>; set?: Record<string, unknown> }
-export function buildModel(e: Engine, a: BuildArgs, hook: Hook | null, c: HookContext): { spec: Spec; study: string; physicsId: string } {
+/** Slices through the thickness of extruded layers as written in the model. */
+const slices = (m: Json): string => JSON.stringify(((m.geometry as { features?: Array<{ settings?: { layers?: Array<{ nz?: unknown; dz?: unknown }> } }> } | undefined)?.features ?? []).map((f) => (f.settings?.layers ?? []).map((l) => [l.nz, l.dz])));
+
+export interface BuildArgs { dir: string; model: ModelRef; study?: string; params?: Record<string, Value>; set?: Record<string, unknown>; version?: 1 }
+export function buildModel(e: Engine, a: BuildArgs, hook: Hook | null, c: HookContext): { spec: Spec; study: string; physicsId: string; hookSlices: boolean; params: Record<string, Value> } {
   const text = typeof a.model === 'string' ? readFileSync(findFile(a.dir, a.model), 'utf8') : JSON.stringify(a.model);
   const o = applyOverrides(text, { sim: typeof a.model === 'string' ? a.model : 'inline', ...(a.params ? { params: a.params } : {}), ...(a.study ? { study: a.study } : {}) });
   if ('error' in o) throw new Error(o.error);
   applySet(o.data, a.set);
-  hook?.edit?.(o.data, c);
+  const before = slices(o.data);
+  const own = (params: unknown): Record<string, Value> => (a.version ? Object.fromEntries([...resolveParams(params ?? {}).scope].map(([k, v]) => [k, v.si])) : c.params);
+  hook?.edit?.(o.data, a.version ? { ...c, params: own(o.data.params) } : c);
+  const hookSlices = slices(o.data) !== before;
+  if (!a.version) for (const k of (o.data.couplings ?? []) as Array<{ type?: string; settings?: Json }>) if (k.type === 'thermo-optic' && k.settings?.power !== undefined) k.settings.checkPower ??= false;
   const spec = e.validate(o.data);
   const studies = ((spec as { studies?: Array<{ id: string }> }).studies ?? []).map((s) => s.id);
   if (!a.study && studies.length !== 1) throw new Error(`the model has ${studies.length} studies (${studies.join(', ')}): name one with 'study'`);
   const study = a.study ?? studies[0]!;
   const rd = e.registry.studyReadiness!(spec, study);
   if (!rd.ready) throw new Error(`study '${study}' cannot run: ${rd.reasons.join('; ')}`);
-  return { spec, study, physicsId: rd.order[0]! };
+  return { spec, study, physicsId: rd.order[0]!, hookSlices, params: own((spec as { params?: unknown }).params) };
 }
 
 export type Scope = ReturnType<typeof resolveParams>['scope'];
@@ -95,6 +103,18 @@ export function evalNumber(v: Value, scope: Scope, unit: string | null): number 
   const u = parseUnit(unit);
   if (!units.dimEq(r.dim, u.dim)) throw new Error(`'${v}' does not have the unit ${unit}`);
   return (r.si - u.offset) / u.factor;
+}
+/** An expression in named numbers; a pair [number, unit] carries its unit, a plain number has none. */
+export function evalNames(expr: string, values: Record<string, number | readonly [number, string]>, unit: string | null = null): number {
+  return evalNumber(expr, resolveParams(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === 'number' ? { value: v, unit: '1' } : { value: v[0], unit: v[1] }]))).scope, unit);
+}
+/** Points of `probe` and `reduce` (also inside the terms of `expr`) in m: each coordinate may be an expression. */
+export function numericPoints<T>(x: T, scope: Scope): T {
+  const e = x as { kind: string; point?: Value[]; points?: Value[][]; terms?: Record<string, unknown> }, at = (q: Value[]): number[] => q.map((c) => evalNumber(c, scope, 'm'));
+  if (e.kind === 'probe' && e.point) return { ...e, point: at(e.point) } as T;
+  if (e.kind === 'reduce' && e.points) return { ...e, points: e.points.map(at) } as T;
+  if (e.kind === 'expr' && e.terms) return { ...e, terms: Object.fromEntries(Object.entries(e.terms).map(([k, t]) => [k, numericPoints(t, scope)])) } as T;
+  return x;
 }
 export function toUnit(v: number, from: string, to: string): number {
   const c = convertUnit(v, from, to);

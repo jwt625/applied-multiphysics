@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The setup file of one paper reproduction (`amp-repro/0`): what to solve, what to read from it, and the limits, all
+// The setup file of one paper reproduction (`amp-repro/1`): what to solve, what to read from it, and the limits, all
 // written before the measured values are looked at. Guide: DevLog/research/paper-pool/HOWTO-reproduce.md.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,10 +10,14 @@ import type { ConstTerm } from '../loader.ts';
 
 export type Value = number | string;
 export type ModelRef = string | Record<string, unknown>;   // file (sims/<id>.yaml) or a model written in the setup
-export interface Limit { rel?: number; abs?: number; factor?: number }
+/** `side`: one-sided. The result must not be above (`below`) or below (`above`) the measured value, by more than rel or
+ * abs when one is given. */
+export interface Limit { rel?: number; abs?: number; factor?: number; side?: 'below' | 'above' }
 /** Place of one measured value in the key file. No value is written here. `mean`: average over these rows; a list of
- * columns: average over these cells; `nth`: one of several rows with the same name, from 0, lowest value first. */
-export interface KeyRef { target: number; at?: Value; nth?: number; mean?: Value[]; column?: number | number[]; unit?: string }
+ * columns: average over these cells; `nth`: one of several rows with the same name, from 0, lowest value first.
+ * `expr` with `of`: a value derived from several places, e.g. {target: 0, expr: b - a, of: {a: {at: 1}, b: {at: 2}}};
+ * numbers as written in the key, places in entry `target` unless they name another, `unit` is that of the result. */
+export interface KeyRef { target: number; at?: Value; nth?: number; mean?: Value[]; column?: number | number[]; unit?: string; expr?: string; of?: Record<string, Omit<KeyRef, 'target' | 'expr' | 'of'> & { target?: number }> }
 export interface ModeChoice {
   /** rule of rankModes (@amp/post); numbers may be expressions in the model parameters */
   rule: { kind: 'swept-volume'; boundaries: string[] } | { kind: 'pattern'; pattern: Record<string, string>; domains?: string[] }
@@ -22,14 +26,17 @@ export interface ModeChoice {
   range?: { min?: Value; max?: Value };
   density?: Record<string, number>;
   field?: string;
+  /** relative difference below which modes are scored together (default 1e-6) */
   degenerate?: number;
+  /** relative distance within which a mode that shares the shape counts as the other half of a pair split by the mesh (default 1e-3) */
+  near?: number;
 }
 export type Term = ConstTerm | { kind: 'scalar' | 'probe' | 'reduce' | 'expr'; name?: string; [k: string]: unknown };
 export type Extraction =
   | { kind: 'scalar'; name: string }
   | { kind: 'mode'; name?: string }                          // step value of the chosen mode, or its scalar `<name>_<mode>`
-  | { kind: 'probe'; field: string; point: number[]; component?: number }
-  | { kind: 'reduce'; field: string; op: string; points: number[][]; component?: number }
+  | { kind: 'probe'; field: string; point: Value[]; component?: number }                 // m, or expressions in the model parameters
+  | { kind: 'reduce'; field: string; op: string; points: Value[][]; component?: number }
   | { kind: 'position'; field: string; from: Value[]; to: Value[]; op?: 'max' | 'min'; component?: number | 'norm' }   // distance from `from` to the highest or lowest value on a straight line
   | { kind: 'expr'; expr: string; terms: Record<string, Term> }
   | { kind: 'combine'; expr: string; targets: Record<string, string> }
@@ -45,7 +52,9 @@ export interface Target extends SolveSpec {
 export interface Known extends SolveSpec { id: string; unit: string; extract: Extraction; exact: Value; limit: Limit; level?: number }
 export interface Change { id?: string; param?: string; values?: Value[]; params?: Record<string, Value>; set?: Record<string, unknown>; model?: ModelRef }
 export interface Setup extends SolveSpec {
-  schema: 'amp-repro/0'; id: string; title: string; citation: string; doi?: string | null;
+  /** version 1: a hook gets every model parameter as an SI number. Version 0: only the parameters of the setup, as
+   * they are written there; and a typed heater power that differs from the solved heat is reported, not refused */
+  schema: 'amp-repro/0' | 'amp-repro/1'; id: string; title: string; citation: string; doi?: string | null;
   blind: string; key?: string; case?: string; model: ModelRef;
   mesh: { levels: number[]; use?: number; limit_pct: number; /** largest accepted change in the unit of the target, instead of percent: for values that are zero by symmetry */ limit_abs?: Record<string, number>; converge?: string[] };
   targets: Target[];
@@ -91,6 +100,8 @@ export function hookFiles(dir: string, file: string): string[] {
 }
 export const isKeyName = (p: string): boolean => /\.key\.ya?ml$/i.test(p);
 export const keyPath = (l: Loaded): string => findFile(l.dir, l.setup.key ?? l.setup.blind.replace(/\.ya?ml$/, '.key.yaml'));
+/** Build argument of version 1; empty for version 0, so that the names of old solve files stay. */
+export const versionOf = (s: Setup): { version?: 1 } => (s.schema === 'amp-repro/1' ? { version: 1 } : {});
 export const levelInUse = (s: Setup): number => s.mesh.use ?? s.mesh.levels.at(-1)!;
 
 const KEYS = {
@@ -99,7 +110,7 @@ const KEYS = {
   target: ['id', 'label', 'unit', 'extract', 'key', 'limit', 'gated', 'uncertainty', 'note', 'simple', 'curve'],
   known: ['id', 'unit', 'extract', 'exact', 'limit', 'level'],
   change: ['id', 'param', 'values', 'params', 'set', 'model'],
-  mode: ['rule', 'where', 'range', 'density', 'field', 'degenerate'],
+  mode: ['rule', 'where', 'range', 'density', 'field', 'degenerate', 'near'],
 };
 const EXTRACT: Record<string, { need: string[]; may: string[] }> = {
   scalar: { need: ['name'], may: [] }, mode: { need: [], may: ['name'] }, hook: { need: [], may: [] },
@@ -111,7 +122,7 @@ const EXTRACT: Record<string, { need: string[]; may: string[] }> = {
 /** Problems of one place in the key (`key` of a target, or an entry of a --key-map file). */
 export function keyRefProblems(k: unknown, w: string): string[] {
   if (!obj(k) || !Number.isInteger(k.target) || (k.target as number) < 0) return [`${w}: {target: <number of the entry in the blind file, from 0>, at: <name of the row>, column: <from 0>}`];
-  const p = Object.keys(k).filter((x) => !['target', 'at', 'nth', 'mean', 'column', 'unit'].includes(x)).map((x) => `${w}: unknown entry '${x}' (allowed: target, at, nth, mean, column, unit)`);
+  const p = Object.keys(k).filter((x) => !['target', 'at', 'nth', 'mean', 'column', 'unit', 'expr', 'of'].includes(x)).map((x) => `${w}: unknown entry '${x}' (allowed: target, at, nth, mean, column, unit, expr, of)`);
   const col = (x: unknown): boolean => Number.isInteger(x) && (x as number) >= 0;
   if (k.at !== undefined && !isVal(k.at)) p.push(`${w}.at: one row name; several leading cells are joined by commas in quotes, e.g. '0,1.5'`);
   if (k.mean !== undefined && (!Array.isArray(k.mean) || k.mean.length < 2 || k.mean.some((x) => !isVal(x)))) p.push(`${w}.mean: a list of at least two row names`);
@@ -119,6 +130,11 @@ export function keyRefProblems(k: unknown, w: string): string[] {
   if (k.mean !== undefined && k.at !== undefined) p.push(`${w}: 'at' or 'mean', not both`);
   if (k.column !== undefined && !(Array.isArray(k.column) ? k.column.length > 1 && k.column.every(col) : col(k.column))) p.push(`${w}.column: number of a cell counted from 0, or a list of at least two for their mean`);
   if (k.unit !== undefined && (typeof k.unit !== 'string' || !k.unit.trim())) p.push(`${w}.unit: must be text`);
+  if (k.expr !== undefined || k.of !== undefined) {
+    if (typeof k.expr !== 'string' || !obj(k.of) || !Object.keys(k.of).length) p.push(`${w}: 'expr' and 'of' go together, e.g. {target: 0, expr: b - a, of: {a: {at: 1}, b: {at: 2}}}`);
+    else for (const [n, x] of Object.entries(k.of)) p.push(...(!obj(x) || x.expr !== undefined || x.of !== undefined || x.unit !== undefined ? [`${w}.of.${n}: one place in the key, without expr, of or unit`] : keyRefProblems({ target: k.target, ...x }, `${w}.of.${n}`)));
+    if (['at', 'nth', 'mean', 'column'].some((x) => k[x] !== undefined)) p.push(`${w}: with 'expr' the rows and columns are named inside 'of'`);
+  }
   return p;
 }
 
@@ -130,15 +146,17 @@ export function setupProblems(s: unknown): string[] {
   const text = (o: Record<string, unknown>, k: string, where: string) => { if (typeof o[k] !== 'string' || !(o[k] as string).trim()) p.push(`${where}: '${k}' is missing or not text`); };
   const vals = (o: unknown, where: string) => { if (o !== undefined && (!obj(o) || Object.values(o).some((v) => !isVal(v)))) p.push(`${where}: must be a list of name: number or expression`); };
   const limit = (o: unknown, where: string, factor = true) => {
-    if (!obj(o) || !Object.keys(o).length) { p.push(`${where}: a limit is missing. Write {rel: 0.03}, {abs: 0.2} (in the unit of the target)${factor ? ' or {factor: 2}' : ''}`); return; }
-    known(o, factor ? ['rel', 'abs', 'factor'] : ['rel', 'abs'], where);
-    if (Object.values(o).some((v) => !isNum(v) || v <= 0)) p.push(`${where}: limits must be positive numbers`);
+    if (!obj(o) || !Object.keys(o).length) { p.push(`${where}: a limit is missing. Write {rel: 0.03}, {abs: 0.2} (in the unit of the target)${factor ? ', {factor: 2} or, one-sided, {side: below}' : ''}`); return; }
+    known(o, factor ? ['rel', 'abs', 'factor', 'side'] : ['rel', 'abs'], where);
+    if (o.side !== undefined && o.side !== 'below' && o.side !== 'above') p.push(`${where}.side: below (the result must not exceed the measured value) or above`);
+    if (Object.entries(o).some(([k, v]) => k !== 'side' && (!isNum(v) || v <= 0))) p.push(`${where}: limits must be positive numbers`);
     if (o.factor !== undefined && (Object.keys(o).length > 1 || !(isNum(o.factor) && o.factor > 1))) p.push(`${where}: 'factor' stands alone and is above 1`);
   };
   const mode = (o: unknown, where: string) => {
     if (o === undefined) return;
     if (!obj(o) || !obj(o.rule)) { p.push(`${where}: needs a rule, e.g. {rule: {kind: pattern, pattern: {x: "sin(pi*x/w)"}}}`); return; }
     known(o, KEYS.mode, where);
+    for (const k of ['degenerate', 'near']) if (o[k] !== undefined && !(isNum(o[k]) && (o[k] as number) >= 0)) p.push(`${where}.${k}: a relative difference, 0 or more`);
     const r = o.rule, need = ({ 'swept-volume': 'boundaries', pattern: 'pattern', 'energy-share': 'domains', value: 'order' } as Record<string, string>)[String(r.kind)];
     if (!need) p.push(`${where}.rule.kind: '${String(r.kind)}' is not one of swept-volume, pattern, energy-share, value`);
     else if (r[need] === undefined) p.push(`${where}.rule: kind '${String(r.kind)}' needs '${need}'`);
@@ -158,16 +176,22 @@ export function setupProblems(s: unknown): string[] {
     known(o, ['kind', ...e.need, ...e.may], `${where}.extract`);
     for (const k of e.need) if (o[k] === undefined) p.push(`${where}.extract: kind '${String(o.kind)}' needs '${k}'`);
     if (o.kind === 'mode' && !own.mode && !s.mode) p.push(`${where}.extract: kind 'mode' needs a mode rule (entry 'mode' of this item or of the setup)`);
+    const pt = (x: unknown): x is Value[] => Array.isArray(x) && (x.length === 2 || x.length === 3) && x.every(isVal), form = 'points [x, y] or [x, y, z] in m, or expressions in the model parameters';
+    const reads = (x: Record<string, unknown>, w: string): void => {
+      if (x.kind === 'probe' && x.point !== undefined && !pt(x.point)) p.push(`${w}.point: ${form}`);
+      if (x.kind === 'reduce' && x.points !== undefined && (!Array.isArray(x.points) || !x.points.length || !x.points.every(pt))) p.push(`${w}.points: a list of ${form}`);
+    };
+    reads(o, `${where}.extract`);
+    if (o.kind === 'expr' && obj(o.terms)) for (const [k, x] of Object.entries(o.terms)) if (obj(x)) reads(x, `${where}.extract.terms.${k}`);
     if (o.kind === 'position') {
-      const pt = (x: unknown): x is Value[] => Array.isArray(x) && (x.length === 2 || x.length === 3) && x.every(isVal);
-      if (!pt(o.from) || !pt(o.to) || o.from.length !== o.to.length) p.push(`${where}.extract: 'from' and 'to' are points [x, y] or [x, y, z] in m, or expressions in the model parameters`);
+      if (!pt(o.from) || !pt(o.to) || o.from.length !== o.to.length) p.push(`${where}.extract: 'from' and 'to' are ${form}`);
       if (o.op !== undefined && o.op !== 'max' && o.op !== 'min') p.push(`${where}.extract.op: max or min`);
       if (o.component !== undefined && o.component !== 'norm' && !(Number.isInteger(o.component) && (o.component as number) >= 0)) p.push(`${where}.extract.component: number of the component from 0, or norm`);
     }
     if (o.kind === 'hook' && !s.hook) p.push(`${where}.extract: kind 'hook' needs the entry 'hook' of the setup`);
   };
 
-  if (s.schema !== 'amp-repro/0') p.push(`schema: must be amp-repro/0 (got ${JSON.stringify(s.schema)})`);
+  if (s.schema !== 'amp-repro/0' && s.schema !== 'amp-repro/1') p.push(`schema: must be amp-repro/1, or amp-repro/0 for setups written before 2026-12-26 (got ${JSON.stringify(s.schema)})`);
   known(s, KEYS.setup, 'setup');
   for (const k of ['id', 'title', 'citation', 'blind']) text(s, k, 'setup');
   if (typeof s.id === 'string' && !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(s.id)) p.push('id: letters, digits and - only');
@@ -215,7 +239,7 @@ export function setupProblems(s: unknown): string[] {
       if (!obj(c) || typeof c.param !== 'string' || !Array.isArray(c.values) || c.values.length < 2 || c.values.some((x, k, a) => !isNum(x) || (k > 0 && x <= (a[k - 1] as number)))) p.push(`${w}.curve: {param: <name>, values: [at least two, increasing]}`);
       else { known(c, ['param', 'values', 'scale'], `${w}.curve`); if (c.scale !== undefined && c.scale !== 'linear' && c.scale !== 'log') p.push(`${w}.curve.scale: linear or log`); if (c.scale === 'log' && (c.values[0] as number) <= 0) p.push(`${w}.curve: a log scale needs positive values`); }
       if (obj(t.extract) && t.extract.kind === 'combine') p.push(`${w}: a curve cannot be a combination of other targets`);
-      if (obj(t.key) && (t.key.at !== undefined || t.key.mean !== undefined || Array.isArray(t.key.column))) p.push(`${w}.key: a curve is compared at every row of the key entry; leave out 'at' and 'mean', and name one column`);
+      if (obj(t.key) && (t.key.at !== undefined || t.key.mean !== undefined || t.key.expr !== undefined || Array.isArray(t.key.column))) p.push(`${w}.key: a curve is compared at every row of the key entry; leave out 'at' and 'mean', and name one column`);
     }
   });
   for (const t of targets) if (obj(t) && obj(t.extract) && t.extract.kind === 'combine' && obj(t.extract.targets)) for (const id of Object.values(t.extract.targets)) {
@@ -276,7 +300,7 @@ export function loadSetup(path: string): Loaded {
   const dir = dirname(file);
   const blind = read(readFileSync(findFile(dir, setup.blind), 'utf8'), setup.blind) as Loaded['blind'];
   const n = blind?.targets?.length ?? 0;
-  for (const t of setup.targets) if (t.key && t.key.target >= n) problems.push(`target '${t.id}'.key.target: ${t.key.target}, but the blind file lists ${n} (counted from 0)`);
+  for (const t of setup.targets) if (t.key) for (const k of [t.key.target, ...Object.values(t.key.of ?? {}).flatMap((x) => x.target ?? [])]) if (k >= n) problems.push(`target '${t.id}'.key.target: ${k}, but the blind file lists ${n} (counted from 0)`);
   if (problems.length) throw new SetupError(problems);
   return { file, dir, text, setup, blind };
 }

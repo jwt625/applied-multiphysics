@@ -16,16 +16,19 @@ sources:
     url: https://datasheets.tdx.henkel.com/LOCTITE-ECCOBOND-UF-8830S-en_GL.pdf
     access: vendor_open
     read: "text layer p.1-2 of the PDF fetched 2026-11-18 (sha256 e3b67a50cd763228..., 2 pages; PDF not kept): Typical properties of cured material (CTE by TMA below / above Tg, Tg by TMA and DMA, storage modulus by DMA at 25 C), typical properties of uncured material, cure schedule"
+    licence: "not stated in our record"
   henkel_lt8234:
     citation: "Henkel, LOCTITE ECCOBOND UF 8830S product information sheet 'Semiconductor-level underfill for fine-pitch flip-chip devices', 160826/LT-8234 (6/19) US, (c) 2019 Henkel Corporation"
     url: https://dm.henkel-dam.com/is/content/henkel/lt-8234-Product_information_sheet-loctite-eccobond-uf-8830s
     access: vendor_open
     read: "text layer p.1-2 of the PDF fetched 2026-11-18 (sha256 2f351fadff75f497..., 2 pages, PDF creation date 2019-10-22; PDF not kept): table 'Thermal Properties' (Tg by TMA 118 C, CTE1 25, CTE2 100 ppm, DMA 3-point bend modulus 11,496 MPa at 25 C and 352 MPa at 250 C, tan delta peak 127 C); no thermal conductivity on the sheet"
+    licence: "not stated in our record"
   krayden_uf8830s:
     citation: "Krayden (distributor; former CAPLINQ product page, which redirects there), product page 'Loctite Eccobond UF8830S | Semiconductor capillary underfill that achieves MSL 3/2A', Technical Specifications section"
     url: https://www.krayden.com/products/eccobond-uf8830s
     access: open
     read: "raw HTML fetched 2026-11-18 (sha256 af43a61ad231b7c4..., page not kept; https://www.caplinq.com/loctite-eccobond-uf8830s-semiconductor-capillary-underfill-that-achieves-msl-3/2a-uf8830s.html returns HTTP 301 to this page): Technical Specifications rows Pot Life 24 hours, Specific Gravity 1.6, Tg 118 C, Thermal Conductivity '0.6 W/m.K', Thixotropic index 0.85, Viscosity 22,120 mPa.s; no test method, temperature or source document stated for any row. DISTRIBUTOR listing, not a Henkel document"
+    licence: "not stated in our record"
 properties:
   E:
     value: 11500

@@ -26,7 +26,7 @@ import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { gaussLegendre01, triRule } from '../common/quad.ts';
 import { shape, shapeTable, physGrad, gatherX } from '../common/lagrange.ts';
 import { restrict } from '../common/scalar.ts';
-import { shiftInvertEigen, eigenCheckNote } from '../common/eigen.ts';
+import { shiftInvertEigen, eigenCheckNote, rigidModeResiduals } from '../common/eigen.ts';
 import { dofPattern, solidConstraints, type SolidBc } from '../coupled/assemble.ts';
 import { assembleSolid, solidDofMap, solidLambdaScale } from '../elastic/modal.ts';
 import { t4, type T4 } from './tensors.ts';
@@ -291,7 +291,7 @@ export function solidModesAxisym(p: SolidModesInput): SolidModes {
   const freqs = Float64Array.from(order, (i) => { const l = eig.lambda[i]!; return Math.abs(l) < 1e-8 * lamScale ? 0 : Math.sign(l) * Math.sqrt(Math.abs(l)) / (2 * Math.PI); });
   const u = order.map((i) => { const x = eig.vecs[i]!, out = new Float64Array(nn * 2); for (let r = 0; r < R.pat.n; r++) out[R.inv[r]!] = x[r]!; return out; });
   const chk = eigenCheckNote(eig.stats.check);
-  return { freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: Math.max(0, ...eig.residual), solver: `axisym solid (MOM): shift-invert block Arnoldi, ${eig.stats.factor}`, ms: { assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
+  return { freqs, u, dof: R.pat.n, nnz: R.pat.nnz, residual: rigidModeResiduals(freqs, order.map((i) => eig.residual[i]!)).elastic ?? 0, solver: `axisym solid (MOM): shift-invert block Arnoldi, ${eig.stats.factor}`, ms: { assemble: t1 - t0, solve: t2 - t1 }, ...(chk ? { checkNote: chk } : {}) };
 }
 
 /** Fix the arbitrary sign of a mode: the dominant component of u at the max-|u| node is made positive (in place). */

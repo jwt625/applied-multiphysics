@@ -15,29 +15,33 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/SiO2/nk/Malitson.yml
     access: paywalled
     read: "primary not read; refractiveindex.info SiO2/nk/Malitson.yml (CC0), fetched 2026-11-06"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   leviton2006:
     citation: "D. B. Leviton, B. J. Frey, Temperature-dependent absolute refractive index measurements of synthetic fused silica, Proc. SPIE 6273, 62732K (2006); arXiv:0805.0091"
     url: https://arxiv.org/abs/0805.0091
     access: open
     read: "text layer of the arXiv PDF, p.3 (air / vacuum convention), p.6 Table 3, p.7 Table 6, read 2026-11-06"
+    licence: "not stated in the copy read (arXiv)"
   corning_hpfs_2014:
     citation: "Corning Incorporated, HPFS 7979, 7980, 8655 Fused Silica, Product Information Sheet, February 2014 (hosted by Edmund Optics)"
     url: "https://www.edmundoptics.co.uk/ViewDocument/Corning%20Fused%20Silica%20Grades.pdf"
     access: vendor_open
     read: "text layer p.3, read 2026-11-06"
+    licence: "copyright Corning 2014, all rights reserved (notice on the sheet)"
   zhu2021:
     citation: "D. Zhu et al., Integrated photonics on thin-film lithium niobate, Adv. Opt. Photon. 13, 242 (2021); arXiv:2102.11956"
     url: https://arxiv.org/abs/2102.11956
     access: open
-    read: "not re-read; the eo-modulator-atlas project read Table 1 (arXiv PDF p.5, rendered) on 2026-10-15; the table gives no primary reference"
-    via: "eo-modulator-atlas engine/data/materials.json at bc68738 (library.silicon_dioxide.eps_r)"
+    read: "Table 1 (arXiv PDF p.5, rendered) read for an earlier project on 2026-10-15; not read again here; the table gives no primary reference"
+    via: "values copied from an earlier project of the same author"
+    licence: "not stated in our record (arXiv)"
   tcpmt2025_3538554:
     citation: "Double-layer-stacked silicon interposer for 2.5-D packaging of 32 x 32 micromirror array chip, IEEE Trans. Compon. Packag. Manuf. Technol. 15(4), 706-715 (2025)"
     doi: 10.1109/TCPMT.2025.3538554
     access: local_cache
-    read: "not re-read; the advanced-packaging-atlas project read p.7 Table IV (page crop) on 2026-10-20"
-    via: "advanced-packaging-atlas engine/data/materials/glass_inorganic.yaml at 608b1dc (sio2_film)"
+    read: "p.7 Table IV (page crop) read for an earlier project on 2026-10-20; not read again here"
+    via: "values copied from an earlier project of the same author"
+    licence: "copyright IEEE (notice on the paper), all rights reserved"
 properties:
   n:
     fit:
@@ -46,6 +50,7 @@ properties:
       coeffs: {A: 0, B: [0.6961663, 0.4079426, 0.8974794], C: [0.0684043, 0.1162414, 9.896161]}
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: malitson1965
     analog_of: fused-silica
     locator: "refractiveindex.info SiO2/nk/Malitson.yml: formula 1 coefficients (bulk fused silica)"

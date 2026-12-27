@@ -7,6 +7,7 @@
 // nodes on the axis r = 0 get u_r = 0. Derived: srr, szz, srz, sphi (nodal averages of element values at the
 // element nodes), von Mises, principal stresses s1 >= s2 >= s3.
 
+import { requireSupports } from '../common/determined.ts';
 import type { Solution } from '@amp/spec/types';
 import { NPC, nCells, nNodes } from '../common/mesh.ts';
 import { cellOrder, restrict, SpdSolver } from '../common/scalar.ts';
@@ -16,6 +17,7 @@ import { dofPattern, isoD, solidConstraints, solidLoads, strainB, type SolidBc }
 import { assembleSolid, solidDofMap } from './modal.ts';
 import { elasticPreconditioner, type ElasticProblem } from './index.ts';
 import { constitutiveGroups } from './groups.ts';
+import { freeStrainAt } from './strain.ts';
 
 const REF: Record<string, number[][]> = {
   tri3: [[0, 0], [1, 0], [0, 1]],
@@ -40,6 +42,7 @@ export function axisymCellStress(p: ElasticProblem, u: Float64Array, e: number, 
     const eth = p.thermal.alpha[e]! * (T - p.thermal.Tref);
     for (let i = 0; i < 3; i++) eps[i]! -= eth;
   }
+  if (p.strains) { const e0 = freeStrainAt(p.strains, m.cells.conn, k, e, N); for (let i = 0; i < 3; i++) eps[i]! -= e0; }
   const D = isoD('axisym', p.E[e]!, p.nu[e]!);
   for (let i = 0; i < 4; i++) { let s = 0; for (let j = 0; j < 4; j++) s += D[4 * i + j]! * eps[j]!; out[i] = s; }
 }
@@ -58,10 +61,12 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
       mesh: m, model: 'axisym', mask, D: (e) => isoD('axisym', p.E[e]!, p.nu[e]!), uDof: dm.map, pat, K, F,
       ...(p.body ? { body: p.body } : {}),
       ...(p.thermal ? { thermal: { eps: (e: number, dT: number) => { const v = p.thermal!.alpha[e]! * dT; return Float64Array.of(v, v, v, 0); }, T: p.thermal.T, Tref: p.thermal.Tref } } : {}),
+      ...(p.strains ? { strains: p.strains } : {}),
     });
     solidLoads(m, 'axisym', p.bcs as SolidBc[], F, mask);
   });
   const { fixed, value } = solidConstraints(m, 'axisym', p.bcs as Parameters<typeof solidConstraints>[2]);
+  requireSupports(m, mask, fixed, 'elastic');
   const N = nn * 2, free = new Uint8Array(N);
   for (let v = 0; v < nn; v++) if (active[v]) for (let d = 0; d < 2; d++) free[2 * v + d] = fixed[2 * v + d] ? 0 : 1;
   const R = timer.time('assemble', () => restrict(pat, K, free));
@@ -113,7 +118,7 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
   timer.add('post', performance.now() - t0);
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   // constitutive group per cell (FieldData.cellGroup: per-material recovery in @amp/post, DevLog-066)
-  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha);
+  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains);
   const fields: Solution['fields'] = [
     { name: 'u', unit: 'm', space, components: 2, data: u },
     ...(['srr', 'szz', 'sphi', 'srz'] as const).map((nm, j) => ({ name: nm, unit: 'Pa', space, components: 1 as const, data: comp(j), elementNodal: eComp(j), cellGroup })),

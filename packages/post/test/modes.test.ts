@@ -85,3 +85,28 @@ test('degenerate pair: the score does not depend on how the solver mixes the two
     if (th === Math.PI / 4) assert.ok(Math.max(...r.best.each) < 0.51);
   }
 });
+
+test('degenerate pair split by the mesh: both halves are reported and the choice is not called clear', () => {
+  const m = rectTriMesh({ x: [0, 1], y: [0, 1], nx: 6, ny: 6, order: 2 }), th = 0.3, c = Math.cos(th), s = Math.sin(th);
+  const mix = (p: number, q: number) => (x: number, y: number): [number, number] => [p * (x - 0.5), q * (y - 0.5)];
+  const shear = (x: number, y: number): [number, number] => [(y - 0.5) * 0.7, (x - 0.5) * 0.7];
+  const rule = { kind: 'pattern' as const, pattern: { x: 'x - 0.5[m]' } };
+  const pair = (gap: number) => solOf(m, [100, 100 * (1 + gap), 130], [mix(c, s), mix(-s, c), shear]);
+  const r = rankModes(pair(1e-4), rule);
+  assert.deepEqual(r.best.steps, [0]);
+  assert.ok(Math.abs(r.best.score - c * c) < 1e-12);
+  assert.equal(r.clear, false);
+  assert.deepEqual(r.split.map((g) => g.steps), [[1]]);
+  assert.ok(Math.abs(r.best.score + r.split[0]!.score - 1) < 1e-12, 'the two halves add up to the wanted shape');
+  // the same pair scored together
+  const j = rankModes(pair(1e-4), rule, { degenerate: 1e-3 });
+  assert.ok(j.clear && j.split.length === 0 && Math.abs(j.best.score - 1) < 1e-12);
+  // swept volume (its score is a square root): right side, moved by the x part only
+  const right = m.entities.boundaries.map((b) => b.id).filter((id) => id.endsWith('.right'));
+  const w = rankModes(pair(1e-4), { kind: 'swept-volume', boundaries: right });
+  assert.equal(w.clear, false); assert.deepEqual(w.split.map((g) => g.steps), [[1]]);
+  // farther apart than `near`: two separate modes, decided by their scores
+  assert.ok(rankModes(pair(2e-3), rule).clear);
+  // a close neighbour without the wanted shape does not make the choice unclear
+  assert.ok(rankModes(solOf(m, [100, 100.01], [mix(1, 0), shear]), rule).clear);
+});

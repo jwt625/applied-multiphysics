@@ -248,7 +248,7 @@ function addLibrary(page: Page, group: string, doc: MaterialDoc, lib: Library, r
 				vals.forEach((v, i) => {
 					const alt = 'use' in l ? (l as AltLeaf) : null;
 					const cText = l.conditions?.text ?? '';
-					const label = labelOfValue(records, doc.id, prop, alt?.id ?? '', l.basis ?? '', ([] as string[]).concat(l.source ?? []));
+					const label = labelOfValue(records, doc.id, prop, alt?.id ?? '', l.basis ?? '', ([] as string[]).concat(l.source ?? []), l.reading);
 					const form = group === 'dielectric_film' || doc.id.endsWith('-film') ? 'film' : 'bulk';
 					const row: Row = {
 						id: ['library', doc.id, prop, comp, alt?.id, i ? i + 1 : ''].filter(Boolean).join('--'), prop, comp: comp ? componentLabel(prop, comp) : '',

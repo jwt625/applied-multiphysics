@@ -26,6 +26,8 @@ export function ndOrder(pat: CsrPattern, x: Float64Array, y: Float64Array, leaf?
 /** Approximate minimum degree; perm new -> old. */
 export function amdOrder(pat: CsrPattern, options?: { denseFactor?: number }): Int32Array;
 export function analyze(pat: CsrPattern, opts?: AnalyzeOptions): SymbolicAnalysis;
+/** Called with every new symbolic analysis, before the numeric factor; returns the listener it replaces. */
+export function onSymbolic(fn: ((sym: SymbolicAnalysis) => void) | null): ((sym: SymbolicAnalysis) => void) | null;
 export function patternFingerprint(pat: CsrPattern): string;
 export function checkSymbolic(sym: SymbolicAnalysis, pat: CsrPattern): void;
 /** `factor`: real front kernel ('blocked' JS, 'wasm' SIMD; default ldlt-select DEFAULT_REAL_FACTOR); bitwise-identical results. */

@@ -15,7 +15,7 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/InP/nk/Pettit.yml
     access: paywalled
     read: "primaries and the handbook not read; coefficients from the refractiveindex.info entry (CC0) InP/nk/Pettit.yml fetched 2026-11-18 (sha256 257c1ee45938...): formula 1, 6.255 2.316 0.6263 2.765 32.935, 0.95-10 um, comment 'Room temperature'; the entry states the handbook provides the Sellmeier equation based on refs 1 and 2"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
 properties:
   n:
     fit:
@@ -24,6 +24,7 @@ properties:
       coeffs: {A: 6.255, B: [2.316, 2.765], C: [0.6263, 32.935]}
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: pettit1965
     locator: "refractiveindex.info InP/nk/Pettit.yml: formula 1 (n^2 = 1 + C1 + C2 l^2/(l^2 - C3^2) + C4 l^2/(l^2 - C5^2)), coefficients 6.255 2.316 0.6263 2.765 32.935 (Handbook of Optics fit)"
     accessed: 2026-11-18

@@ -18,13 +18,14 @@ sources:
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/GaAs/nk/Skauli.yml
     access: paywalled
     read: "primary not read; refractiveindex.info entry (CC0) fetched 2026-11-07 (sha256 4c7b62ff...): formula 1, coefficients 4.372514 5.466742 0.4431307 0.02429960 0.8746453 1.957522 36.9166, 0.97-17 um, 22 C"
-    licence: "refractiveindex.info database: CC0 1.0"
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
   baker2014:
     citation: "C. Baker, W. Hease, D.-T. Nguyen, A. Andronico, S. Ducci, G. Leo, I. Favero, Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22(12), 14072-14086 (2014); arXiv:1403.4269v1"
     doi: 10.1364/OE.22.014072
     url: https://arxiv.org/abs/1403.4269
     access: open
     read: "text layer of the arXiv v1 PDF (sha256 3c4930ba...), Table 2 and Table 4, read 2026-11-07; Table 2 re-read 2026-11-18 (same sha256): GaAs 1.15 um p11 -0.165, p12 -0.140, p44 -0.072, ref [34] Lide and Bruno, CRC Handbook of Chemistry and Physics (CRC Press, 2012)"
+    licence: "not stated in our record (arXiv)"
 properties:
   n:
     fit:
@@ -33,6 +34,7 @@ properties:
       coeffs: {A: 4.372514, B: [5.466742, 0.02429960, 1.957522], C: [0.4431307, 0.8746453, 36.9166]}
     unit: "1"
     basis: measured
+    reading: {kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
     source: skauli2003
     locator: "refractiveindex.info GaAs/nk/Skauli.yml: formula 1 (n^2 = 1 + C1 + C2 l^2 / (l^2 - C3^2) + C4 l^2 / (l^2 - C5^2) + C6 l^2 / (l^2 - C7^2)), converted by the database from the paper's g0..g3, lambda1..lambda3 (conversion lines in the entry)"
     accessed: 2026-11-07

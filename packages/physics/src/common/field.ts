@@ -16,8 +16,11 @@ export type Space = '1d' | '2d' | '2d-axisym' | '3d';
 export const spaceOf = (m: Mesh): Space => (m.dim === 3 ? '3d' : m.dim === 1 ? '1d' : m.axisym ? '2d-axisym' : '2d');
 const SYMS: Record<Space, string[]> = { '1d': ['x'], '2d': ['x', 'y'], '2d-axisym': ['r', 'z'], '3d': ['x', 'y', 'z'] };
 
-/** True when the field depends on t. */
-export function dependsOnTime(v: FieldValue): boolean { return typeof v === 'function' && !!(v as FieldFn & { time?: boolean }).time; }
+/**
+ * True when the field may depend on t. compileField states it (`time`); a function handed over directly without that
+ * statement counts as time dependent, so a load is never frozen at its first value (DevLog-083, B1).
+ */
+export function dependsOnTime(v: FieldValue): boolean { return typeof v === 'function' && (v as FieldFn & { time?: boolean }).time !== false; }
 
 /**
  * Compile a field setting. Returns a number for constants (and N/A throws, naming `what`), else a function.

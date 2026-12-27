@@ -129,6 +129,13 @@ test('G-EO1 PEC box of z-cut LN, uniform E_y: TE10 dneff/dV vs closed form; dire
   t.diagnostic(`dneff/dV first order ${S.dneffdV_0!.value}, direct ${S.dneffdVdirect_0!.value}, closed form ${exact} 1/V; VpiL single ${S.VpiL_0!.value * 100} V cm`);
   assert.ok(Math.abs(S.dneffdV_0!.value / exact - 1) < 1e-6, 'first order vs closed form');
   assert.ok(Math.abs(S.dneffdVdirect_0!.value / exact - 1) < 1e-4, 'direct vs closed form');
+  // the note on the direct check is the same text in every solve, so a sweep shows it once
+  const checkNote = async (volts: number): Promise<string[]> => {
+    const inp = impl('electro-optic').map!({ up: nodalSol(mesh, 'V_applied', V.map((v) => v * volts)), upId: 'es1', down: ctx, node: { id: 'eo1', type: 'electro-optic', from: 'es1', to: 'ewg', settings: { armB: 'none', crystals } } as any });
+    return ((await emModes.run({ ...ctx, inputs: [inp] })) as { notes?: string[] }).notes!.filter((x) => /direct check =/.test(x));
+  };
+  const one = await checkNote(1);
+  assert.equal(one.length, 1); assert.deepEqual(await checkNote(3), one);
   assert.ok(Math.abs(S.VpiL_0!.value - lam / (2 * Math.abs(exact))) < 1e-6 * S.VpiL_0!.value, 'single-arm VpiL');
   const I = await run('ideal', { direct: false });
   assert.ok(Math.abs(I.dneffdVB_0!.value + I.dneffdV_0!.value) < 1e-20 && Math.abs(I.VpiL_0!.value - S.VpiL_0!.value / 2) < 1e-9 * S.VpiL_0!.value, 'ideal push-pull halves VpiL');

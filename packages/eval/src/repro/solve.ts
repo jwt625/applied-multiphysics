@@ -11,7 +11,7 @@ import type { Reference } from '../loader.ts';
 import { REPO_ROOT } from '../node-io.ts';
 import { callPrepare, extractFromSolution, setExpressionCompiler } from '../registry.ts';
 import { importWorkspace } from '../workspace.ts';
-import { buildModel, evalNumber, loadEngine, loadHook, scopeOf, toUnit, type BuildArgs, type HookContext, type Scope } from './model.ts';
+import { buildModel, evalNumber, loadEngine, loadHook, numericPoints, scopeOf, toUnit, type BuildArgs, type HookContext, type Scope } from './model.ts';
 import type { Extraction, ModeChoice } from './setup.ts';
 
 export interface Item { id: string; unit: string; extract: Extraction; mode?: ModeChoice }
@@ -22,7 +22,7 @@ export interface Solved {
   unknowns: number | null; residual: number | null; seconds: number; peak_mb: number; notes: string[]; hook_used: string[]; started: string;
 }
 
-type Ranking = { best: { steps: number[]; value: number; score: number }; groups: Array<{ value: number; score: number }>; clear: boolean };
+type Ranking = { best: { steps: number[]; value: number; score: number }; groups: Array<{ value: number; score: number }>; clear: boolean; split: Array<{ steps: number[]; value: number }> };
 type RankModes = (sol: Solution, rule: unknown, o: Record<string, unknown>) => Ranking;
 
 const WATCH = `const {workerData:w}=require('node:worker_threads'),fs=require('node:fs');
@@ -42,7 +42,7 @@ async function densities(spec: Spec, mesh: Mesh, materials: Record<string, Recor
   return mesh.entities.domains.every((d) => out[d.id] !== undefined) ? out : undefined;
 }
 
-async function chooseMode(sol: Solution, mesh: Mesh, spec: Spec, materials: Record<string, Record<string, number>>, c: ModeChoice, scope: Scope): Promise<ModePick> {
+async function chooseMode(sol: Solution, mesh: Mesh, spec: Spec, materials: Record<string, Record<string, number>>, c: ModeChoice, scope: Scope, say: (s: string) => void): Promise<ModePick> {
   const post = await importWorkspace<{ rankModes: RankModes }>('@amp/post', REPO_ROOT);
   if (!post.mod?.rankModes) throw new Error(`rankModes is not available: ${post.reason}`);
   const n = (v: string | number): number => evalNumber(v, scope, null);
@@ -51,8 +51,9 @@ async function chooseMode(sol: Solution, mesh: Mesh, spec: Spec, materials: Reco
   const range = c.range && { ...(c.range.min !== undefined ? { min: n(c.range.min) } : {}), ...(c.range.max !== undefined ? { max: n(c.range.max) } : {}) };
   const r = post.mod.rankModes(sol, c.rule.kind === 'value' && c.rule.target !== undefined ? { ...c.rule, target: n(c.rule.target) } : c.rule, {
     mesh, params: scope, ...(c.where ? { where: c.where } : {}), ...(range ? { range } : {}), ...(rho ? { density: rho } : {}),
-    ...(c.field ? { field: c.field } : {}), ...(c.degenerate !== undefined ? { degenerate: c.degenerate } : {}),
+    ...(c.field ? { field: c.field } : {}), ...(c.degenerate !== undefined ? { degenerate: c.degenerate } : {}), ...(c.near !== undefined ? { near: c.near } : {}),
   });
+  if (r.split.length) say(`mode ${r.best.steps.join('/')} shares the wanted shape with mode ${r.split.flatMap((g) => g.steps).join(', ')} close to it: probably one degenerate pair split by the mesh. Set 'degenerate' above their distance to score them together`);
   const next = r.groups[1];
   return { value: r.best.value, unit: sol.steps!.unit, numbers: r.best.steps, score: r.best.score, next: next ? { value: next.value, score: next.score } : null, clear: r.clear };
 }
@@ -74,9 +75,12 @@ export async function solveJob(job: Job): Promise<Solved> {
   const engine = await loadEngine(), hook = await loadHook(job.dir, job.hook);
   if (job.items.some((i) => i.extract.kind === 'expr')) setExpressionCompiler((await importWorkspace<{ compileExpression: Parameters<typeof setExpressionCompiler>[0] }>('@amp/core/expr', REPO_ROOT)).mod?.compileExpression ?? null);
   const hc: HookContext = { ids: job.items.map((i) => i.id), params: job.params ?? {}, change: job.change, level: job.level };
-  const { spec, study, physicsId } = buildModel(engine, job, hook, hc);
-  const ctx = await callPrepare(engine.registry.prepare!, { case: undefined as never, spec, physicsId, studyId: study, level: 0, hFactor: job.level, dtFactor: 1, signal: new AbortController().signal });
+  const { spec, study, physicsId, hookSlices, params } = buildModel(engine, job, hook, hc);
+  const ctx = await callPrepare(engine.registry.prepare!, { case: undefined as never, spec, physicsId, studyId: study, level: 0, hFactor: job.level, dtFactor: 1, signal: new AbortController().signal,
+    ...(hookSlices ? { scaleSlices: false } : {}) });   // the paper's hook already set the slices for this level: do not scale them twice
   const extra: string[] = [];
+  // the memory estimate goes out before the solve, so that a stopped run can name it
+  if (process.send) (ctx as { progress?: unknown }).progress = (stage: string, _f: number, text?: string) => { if (stage === 'memory' && text) process.send!({ estimate: text }); };
   const sol = await engine.registry.runStudy!(ctx) as Solution & { notes?: string[] };
   const scope = scopeOf(spec), values: Record<string, number> = {}, modes: Record<string, ModePick> = {}, hook_used = hook?.edit ? ['edit'] : [];
   for (const it of job.items) {
@@ -84,7 +88,7 @@ export async function solveJob(job: Job): Promise<Solved> {
     const x = it.extract;
     if (x.kind === 'hook') {
       if (!hook?.extract) throw new Error(`'${it.id}': the hook module exports no function 'extract'`);
-      v = await hook.extract(sol, { ...hc, id: it.id, unit: it.unit, mesh: ctx.mesh, materials: ctx.materials });
+      v = await hook.extract(sol, { ...hc, params, id: it.id, unit: it.unit, mesh: ctx.mesh, materials: ctx.materials });
       hook_used.push(`extract ${it.id}`);
     } else if (x.kind === 'position') {
       const sample = engine.registry.sample as ((s: Solution, f: string, p: number[][], o: { mesh: Mesh; component?: number | 'norm' }) => ArrayLike<number>) | undefined;
@@ -96,7 +100,7 @@ export async function solveJob(job: Job): Promise<Solved> {
         v = toUnit(r.at, 'm', it.unit);
       } catch (e) { throw new Error(`'${it.id}': ${(e as Error).message}`); }
     } else if (x.kind === 'mode') {
-      const m = modes[it.id] = await chooseMode(sol, ctx.mesh, spec, ctx.materials, it.mode!, scope);
+      const m = modes[it.id] = await chooseMode(sol, ctx.mesh, spec, ctx.materials, it.mode!, scope, (s) => extra.push(`${it.id}: ${s}`));
       if (x.name === undefined) v = toUnit(m.value, m.unit, it.unit);
       else {
         const s = m.numbers.map((k) => sol.scalars[`${x.name}_${k}`] ?? sol.scalars[`${physicsId}.${x.name}_${k}`]);
@@ -104,7 +108,7 @@ export async function solveJob(job: Job): Promise<Solved> {
         v = toUnit(s.reduce((a, q) => a + q!.value, 0) / s.length, s[0]!.unit, it.unit);
       }
     } else {
-      const r = extractFromSolution(sol, { quantity: it.id, metric_id: it.id, unit: it.unit, extract: x } as unknown as Reference, { mesh: ctx.mesh, ...(engine.registry.sample ? { sample: engine.registry.sample } : {}) });
+      const r = extractFromSolution(sol, { quantity: it.id, metric_id: it.id, unit: it.unit, extract: numericPoints(x, scope) } as unknown as Reference, { mesh: ctx.mesh, ...(engine.registry.sample ? { sample: engine.registry.sample } : {}) });
       if (!('value' in r)) throw new Error(`'${it.id}': ${'pending' in r ? r.pending : r.error}`);
       if (typeof r.value !== 'number') throw new Error(`'${it.id}': the result is a list, not one number`);
       v = r.value;

@@ -12,7 +12,8 @@ import { quantity, type Registration } from '@amp/spec';
 import type { CouplingNode, Solution } from '@amp/spec/types';
 import { NPC, nCells, nNodes, cellMask } from '../common/mesh.ts';
 import { physicsNode, q as qty } from '../common/ctx.ts';
-import type { CouplingImpl } from './core.ts';
+import { PLANNED_SETTINGS } from '../planned.ts';
+import { temperatureAt, timeSetting, type CouplingImpl } from './core.ts';
 
 /** The last step of a nodal field (or the stationary one). */
 function nodalField(up: Solution, name: string, nn: number, what: string, step?: number): { data: Float64Array; space: string; stepped: boolean } {
@@ -22,6 +23,20 @@ function nodalField(up: Solution, name: string, nn: number, what: string, step?:
   if (!f) throw new Error(`${what}: upstream field '${name}' has no step ${step}`);
   if ((f.space !== 'H1P1' && f.space !== 'H1P2') || f.components !== 1 || f.data.length !== nn) throw new Error(`${what}: field '${name}' is not nodal on the study mesh`);
   return { data: f.data, space: f.space, stepped: all.length > 1 };
+}
+
+/** DevLog-083, B9: the typed heater power against the heat put into the solution (volume sources and prescribed fluxes). Stops above 1 %. */
+const POWER_TOL = 0.01;
+function comparePower(a: { power: number; up: Solution; stop: boolean; time: { last: boolean }; what: string }): string {
+  const parts = [a.up.scalars.Q_total, a.up.scalars.Q_boundary].filter((q) => q !== undefined), Q = parts.reduce((x, q) => x + q.value, 0), where = `${a.what}: settings.power ${a.power} W/m`;
+  if (!parts.length || !a.time.last) return `${where} was not compared with the solved heat: ${!parts.length ? 'the heat physics has no heat source or heat flux' : 'the temperature is taken before the end of a transient'}`;
+  const d = Math.abs(a.power / Q - 1);
+  if (!(d <= POWER_TOL)) {
+    const text = `${where}, but the heat solution takes in ${Number(Q.toPrecision(6))} W/m (${(100 * (a.power / Q - 1)).toFixed(1)} %)`;
+    if (a.stop) throw new Error(`${text}. The power for a shift of pi would be wrong by the same factor. Correct the power or the source; if the difference is meant (for example half of a symmetric heater is modelled), set settings.checkPower to false`);
+    return `${text}; the run goes on because checkPower is false`;
+  }
+  return `${where} agrees with the solved heat to ${(100 * d).toPrecision(2)} %`;
 }
 
 /** Nodes of the cells of a physics selection. */
@@ -41,15 +56,15 @@ const thermoOptic: CouplingImpl = {
     const s = settingsOf(node);
     if (s.Tref === undefined) throw new Error(`${what}: settings.Tref is required`);
     const Tref = qty(down.spec, s.Tref, `couplings.${node.id}.settings.Tref`);
-    const f = nodalField(up, 'T', nn, what);
+    nodalField(up, 'T', nn, what);   // checks that T is nodal on this mesh
+    const f = temperatureAt(up, s.time === undefined ? undefined : qty(down.spec, s.time, `couplings.${node.id}.settings.time`), what);
     // nodes outside the heat domain carry no temperature: Tref there (no index change)
     const inHeat = nodesOf(m, physicsNode(down.spec, upId).select ?? []);
     const T = Float64Array.from(f.data, (v, i) => (inHeat[i] ? v : Tref));
     const cells = cellMask(m, physicsNode(down.spec, upId).select ?? []);
-    const notes: string[] = [];
-    if (f.stepped) notes.push(`${what}: the heat solution has several steps; the last one is used`);
+    const notes = [...f.notes];
     const data: Record<string, unknown> = { T, space: f.space, Tref, cells, notes };
-    if (s.power !== undefined) { data.power = qty(down.spec, s.power, `couplings.${node.id}.settings.power`); data.powerSource = `couplings.${node.id}.settings.power`; }
+    if (s.power !== undefined) { data.power = qty(down.spec, s.power, `couplings.${node.id}.settings.power`); data.powerSource = `couplings.${node.id}.settings.power`; notes.push(comparePower({ power: data.power as number, up, stop: s.checkPower !== false, time: f, what })); }
     if (s.crystals !== undefined) data.crystals = s.crystals;
     return { coupling: node.id, from: upId, kind: 'thermo-optic', data };
   },
@@ -112,7 +127,10 @@ export const PHOTONIC_REGISTRATIONS: Registration[] = [
     description: 'Thermo-optic index change n + dn/dT (T - Tref) of the heat temperature in the mode solver; dneff, phase per length, Ppi (with the heater power per length)',
     settings: z.strictObject({
       Tref: quantity('K', { ge: 0 }).meta({ description: 'temperature at which the material indices n hold (no index change)' }),
-      power: quantity('W/m', { gt: 0 }).optional().meta({ description: 'heat input per unit length of the 2D heat solution; enables Ppi = lambda P / (2 |dneff|)' }),
+      power: quantity('W/m', { gt: 0 }).optional().meta({ description: 'heat input per unit length of the 2D heat solution; enables Ppi = lambda P / (2 |dneff|). Must agree with the heat sources and fluxes of the solution within 1 %' }),
+      checkPower: z.boolean().optional().meta({ description: 'false: a power that differs from the solved heat is reported but does not stop the run, e.g. when half of a symmetric heater is modelled (default true)' }),
+      time: timeSetting,
+      ...PLANNED_SETTINGS.thermoOptic,
       crystals: crystalsSchema.optional(),
     }) },
   { kind: 'coupling', type: 'electro-optic', ...own, for: ['electrostatics', 'em-modes'],

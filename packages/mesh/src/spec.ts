@@ -26,6 +26,7 @@ export function meshFromSpec(spec: Record<string, unknown>, o: SpecMeshOptions =
   const R = makeResolver(P.scope);
   const geo = spec.geometry as { dim: number; axisym?: boolean; features: FeatureNodeLike[] };
   const mb = (spec.mesh ?? {}) as { size?: { hmax?: unknown; hmin?: unknown; grading?: unknown; maxLayerAspect?: unknown }; refine?: Array<{ select: string[]; h: unknown }>; budget?: { maxNodes?: number } };
+  if ((mb.size as { hmaxZ?: unknown } | undefined)?.hmaxZ !== undefined) throw new Error('mesh: size.hmaxZ is planned; no mesher reads it yet');
   const G = geometryFromSpec(geo, R);
   const hmax = mb.size?.hmax !== undefined ? R.q(mb.size.hmax) : undefined;
   if (G.dim === 2) {

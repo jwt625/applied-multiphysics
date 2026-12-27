@@ -15,6 +15,7 @@ sources:
     url: https://api.pim.na.industrial.panasonic.com/file_stream/main/fileversion/247174
     access: vendor_open
     read: "text layer p.1 property table of the PDF fetched 2026-11-18 (sha256 aca340dde2f14e32..., 3 pages; PDF not kept); column CV8710U used (CV8710MYC is the low-alpha grade)"
+    licence: "not stated in our record"
 properties:
   E:
     value: 24

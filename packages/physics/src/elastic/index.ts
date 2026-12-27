@@ -6,6 +6,7 @@
 // prescribed component. Derived: stresses (nodal averages of element values at the nodes), von Mises, principal
 // stresses, K_t = max over a selection of sigma_1 / sigma_ref.
 
+import { requireSupports } from '../common/determined.ts';
 import type { Mesh, PhysicsModule, RunContext, Solution, Spec } from '@amp/spec/types';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
 import { cellPattern, cellBlockSlots, restrict, SpdSolver, facetTable, cellOrder, type Csr } from '../common/scalar.ts';
@@ -19,6 +20,7 @@ import { eigenStudy, q } from '../common/ctx.ts';
 import { solveElasticModes } from './modal.ts';
 import { solveElasticAxisym } from './axisym.ts';
 import { constitutiveGroups } from './groups.ts';
+import { freeStrainAt, strainInputs, type StressFreeStrain } from './strain.ts';
 export { constitutiveGroups } from './groups.ts';
 import { bcNodes, solidKernel, solidKernelWork } from '../coupled/assemble.ts';
 import { buildAMGSA, buildTwoLevel, rigidBodyModes } from '@amp/core/la/amg-sa';
@@ -40,6 +42,8 @@ export interface ElasticProblem {
   body?: Float64Array;
   /** thermal strain input: alpha per cell, nodal temperature, reference temperature */
   thermal?: { alpha: Float64Array; T: Float64Array; Tref: number };
+  /** further stress-free strains (strain.ts), added to the thermal one */
+  strains?: readonly StressFreeStrain[];
   /** out-of-plane thickness for 2D reaction forces (m); stiffness is per unit thickness either way */
   thickness?: number;
   bcs: ElasticBc[];
@@ -163,6 +167,10 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
           // F += B^T D eps_th
           for (let a = 0; a < nd; a++) { let s = 0; for (let l = 0; l < nv; l++) s += DB[l * nd + a]! * ev[l]!; Fe[a]! += s * w; }
         }
+        if (p.strains) {
+          const e0 = freeStrainAt(p.strains, m.cells.conn, k, e, tt.N, q * k) * (p.model === 'plane-strain' ? 1 + p.nu[e]! : 1);
+          for (let a = 0; a < nd; a++) { let s = 0; for (let l = 0; l < dim; l++) s += DB[l * nd + a]! * e0; Fe[a]! += s * w; }
+        }
       };
       if (tK && tF && (k === 4 || isAffineTet10(X))) {
         // degree-matched option on an affine tet: stiffness with degree 2 (p - 1), loads with degree (p - 1) + p
@@ -171,7 +179,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
           bMatrix(G, k, dim, B);
           solidKernel(D, B, nv, nd, w, Ke, kw);
         }
-        if (p.body || p.thermal) for (let q = 0; q < tF.rule.n; q++) {
+        if (p.body || p.thermal || p.strains) for (let q = 0; q < tF.rule.n; q++) {
           const w = physGrad(tF, q, X, dim, G) * tF.rule.wts[q]!;
           bMatrix(G, k, dim, B);
           for (let l = 0; l < nv; l++) for (let a = 0; a < nd; a++) { let s2 = 0; for (let j = 0; j < nv; j++) s2 += D[l * nv + j]! * B[j * nd + a]!; DB[l * nd + a] = s2; }
@@ -239,6 +247,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
       for (const v of ns) fixed[dim * v + axis] = 1;
     }
   }
+  requireSupports(m, mask, fixed, 'elastic');
   const N = nn * dim, free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = timer.time('assemble', () => restrict(pat, K, free));
   const b = new Float64Array(R.pat.n);
@@ -269,7 +278,7 @@ export async function solveElastic(p: ElasticProblem): Promise<Solution & { deta
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1';
   const comp = (j: number) => Float64Array.from({ length: nn }, (_, v) => sig[nsc * v + j]!);
   const names = dim === 2 ? ['sxx', 'syy', 'sxy', 'szz'] : ['sxx', 'syy', 'szz', 'syz', 'sxz', 'sxy'];
-  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha);
+  const cellGroup = constitutiveGroups(mask, p.E, p.nu, p.thermal?.alpha, p.strains);
   const fields: Solution['fields'] = [
     { name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u },
     ...names.map((nm, j) => ({ name: nm, unit: 'Pa', space, components: 1 as const, data: comp(j), elementNodal: eComp(j), cellGroup })),
@@ -372,9 +381,12 @@ export function cellStress(p: ElasticProblem, u: Float64Array, e: number, ref: A
   const E = p.E[e]!, nu = p.nu[e]!, al = p.thermal ? p.thermal.alpha[e]! : 0;
   const eth = al * dT * (p.model === 'plane-strain' ? 1 + nu : 1);
   for (let i = 0; i < (dim === 2 ? 2 : 3); i++) eps[i]! -= eth;
+  const e0 = p.strains ? freeStrainAt(p.strains, m.cells.conn, k, e, N) : 0;
+  if (e0) for (let i = 0; i < (dim === 2 ? 2 : 3); i++) eps[i]! -= e0 * (p.model === 'plane-strain' ? 1 + nu : 1);
   const D = dMatrix(p.model, E, nu);
   for (let i = 0; i < nv; i++) { let s = 0; for (let j = 0; j < nv; j++) s += D[nv * i + j]! * eps[j]!; out[i] = s; }
   if (dim === 2) out[3] = p.model === 'plane-strain' ? nu * (out[0]! + out[1]!) - E * al * dT : 0;
+  if (e0 && p.model === 'plane-strain') out[3]! -= E * e0;
 }
 
 /** Nodal averages of the element stresses at the element nodes, and the element values themselves
@@ -489,14 +501,10 @@ export function elasticProblemFromContext(ctx: RunContext): ElasticProblem {
   }
   void optionalCellProp;
   const out: ElasticProblem = { mesh: m, model, E: values.E!, nu: values.nu!, mask, bcs, spec };
-  // coupled input (C11): thermal strain from a heat physics (alpha per cell, nodal T, Tref)
-  const th = (ctx.inputs ?? []).filter((i) => i.kind === 'thermal-expansion');
-  if (th.length > 1) throw new Error(`elastic: ${th.length} thermal-expansion couplings into '${ctx.physicsId}' (one is supported)`);
-  if (th.length) {
-    const d = th[0]!.data as { alpha: Float64Array; T: Float64Array; Tref: number };
-    if (!(d.alpha instanceof Float64Array) || d.alpha.length !== values.E!.length || !(d.T instanceof Float64Array) || d.T.length !== m.nodes.length / m.dim) throw new Error(`elastic: coupled input '${th[0]!.coupling}' does not match the mesh`);
-    out.thermal = { alpha: d.alpha, T: d.T, Tref: d.Tref };
-  }
+  // coupled inputs (C11): thermal strain (alpha per cell, nodal T, Tref) and further stress-free strains (strain.ts)
+  const st = strainInputs(ctx, values.E!.length, m.nodes.length / m.dim);
+  if (st.thermal) out.thermal = st.thermal;
+  if (st.strains.length) out.strains = st.strains;
   return out;
 }
 
