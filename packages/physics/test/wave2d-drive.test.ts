@@ -138,11 +138,113 @@ test('several directions in one study: the same numbers as one run per direction
   assert.ok(Math.abs(sc(all, 'sigma2d_fwd_0') / sc(all, 'sigma2d_fwd_1') - 1) < 1e-3);
 });
 
-test('refusals: phase without excitation, two step lists, two drives in a periodic cell', () => {
-  const why = (s: Record<string, unknown>) => wave2dReadiness(s as unknown as Spec, 'w', 'emw').join('; ');
+type Layer = { id: string; y: [number, number]; mat: Record<string, unknown>; pml?: boolean; h?: number };
+/** straight layers along x, 0.3 m long, a port across all of them at each end */
+function layers(ly: Layer[], pol: 'TM' | 'TE', nModes: number) {
+  const dom = (l: Layer) => `dom:${l.id}`, port = (id: string, side: string) => ({ id, type: 'port', select: ly.map((l) => `bnd:${l.id}.${side}`), settings: { nModes } });
+  return {
+    schema: 'amp-spec/0', id: 'layers', title: 'layers', geometry: { dim: 2, features: ly.map((l) => rect(l.id, 0, 0.3, ...l.y)) },
+    materials: ly.map((l) => ({ id: `m_${l.id}`, override: l.mat, select: [dom(l)] })),
+    physics: [{ id: 'w', type: 'emw-2d', select: ly.map(dom), settings: { polarization: pol }, bcs: [
+      ...(ly.some((l) => l.pml) ? [{ id: 'absorb', type: 'pml', select: ly.filter((l) => l.pml).map(dom) }] : []), port('p1', 'left'), port('p2', 'right')] }],
+    mesh: { size: { hmax: { value: 0.1, unit: 'm' } }, refine: ly.filter((l) => l.h).map((l) => ({ select: [dom(l)], h: { value: l.h, unit: 'm' } })) },
+    studies: [{ id: 's', type: 'frequency', physics: ['w'], settings: { wavelengths: [{ value: 1, unit: 'm' }] } }],
+  };
+}
+const air = { n: 1 };
+const notesOf = (sol: { notes?: string[] }) => (sol.notes ?? []).join(' | ');
+
+test('no guided wave: a film below cutoff between absorbing layers is refused', async () => {
+  const film: Layer[] = [{ id: 'p', y: [-1.4, -1], mat: { n: 1.45 }, pml: true }, { id: 'sub', y: [-1, 0], mat: { n: 1.45 } }, { id: 'f', y: [0, 0.3], mat: { n: 1.5 } }, { id: 'a', y: [0.3, 1], mat: air }, { id: 'q', y: [1, 1.4], mat: air, pml: true }];
+  await assert.rejects(run(layers(film, 'TE', 1)), /port 'p1': the structure along the port line guides no wave at 299\.792 MHz, so there is nothing to drive/);
+});
+
+test('wave along a metal surface and the plane wave along a uniform line, both beside absorbing layers, are driven', async () => {
+  // surface wave of a metal: neff = sqrt(eps / (1 + eps)) = 1.025978 for eps = -20
+  const { sol } = await run(layers([{ id: 'm', y: [-0.12, 0], mat: { eps_r: -20 }, h: 0.02 }, { id: 'a', y: [0, 2], mat: air, h: 0.08 }, { id: 'q', y: [2, 2.6], mat: air, pml: true }], 'TE', 1));
+  log('surface wave', sc(sol, 'neff_1_0'), sc(sol, 'P_out_2'));
+  assert.ok(Math.abs(sc(sol, 'neff_1_0') - Math.sqrt(20 / 19)) < 2e-4 && Math.abs(sc(sol, 'P_out_2') - 1) < 1e-4, `${sc(sol, 'neff_1_0')} ${sc(sol, 'P_out_2')}`);
+  // the plane wave along a uniform line solves the equations, layers included
+  const u = (await run(layers([{ id: 'p', y: [-1, -0.6], mat: air, pml: true }, { id: 'a', y: [-0.6, 0.6], mat: air }, { id: 'q', y: [0.6, 1], mat: air, pml: true }], 'TM', 1))).sol;
+  log('uniform', sc(u, 'neff_1_0') - 1, sc(u, 'S21_abs') - 1, u.notes);
+  assert.ok(Math.abs(sc(u, 'neff_1_0') - 1) < 1e-6 && Math.abs(sc(u, 'S21_abs') - 1) < 1e-5);
+});
+
+test('port line without absorbing layers: a strongly damped first mode is not swapped for a weaker one', async () => {
+  const { sol } = await run(layers([{ id: 'a', y: [0, 0.4], mat: { n: 2, kappa: 0.3 } }, { id: 'b', y: [0.4, 1.2], mat: air }], 'TM', 1));
+  assert.ok(Math.abs(sc(sol, 'neff_1_0') - 1.935) < 2e-3, String(sc(sol, 'neff_1_0')));
+  assert.match(notesOf(sol), /excited port 'p1': fundamental mode not propagating; fields are zero/);
+  assert.ok(!('S21_abs' in sol.scalars) && field(sol, 'Ez_abs').every((v) => v === 0));
+});
+
+test('waves that are not guided do not count as power of the port: P_rest is the same for any number of modes', async () => {
+  const rest: number[] = [];
+  for (const nModes of [1, 4]) {
+    const s = guide({ h: 0.05, H: 1, d: 0.5, p1: { nModes }, p2: { nModes } }) as Record<string, any>;
+    // a thin core that guides one mode, and a rod beside it that throws power out of the guide
+    const t = 0.05, y: Record<string, [number, number]> = { lo: [-1, -t], core: [-t, t], up: [t, 1] };
+    s.geometry.features = s.geometry.features.map((f: { id: string }) => (y[f.id] ? rect(f.id, 0, L, ...y[f.id]!) : f));
+    s.geometry.features.push({ id: 'rod', type: 'circle', settings: { center: { value: [L / 2, 0.2], unit: 'm' }, radius: { value: 0.1, unit: 'm' } } }, { id: 'up2', type: 'difference', settings: { base: 'up', tools: ['rod'], keepTools: true } });
+    const swap = (l: string[]) => l.map((d) => (d === 'dom:up' ? 'dom:up2' : d));
+    s.materials[0].select = swap(s.materials[0].select); s.materials.push({ id: 'glass', override: { n: 2.5 }, select: ['dom:rod'] });
+    s.physics[0].select = [...swap(s.physics[0].select), 'dom:rod'];
+    const { sol } = await run(s);
+    rest.push(sc(sol, 'P_rest'));
+    if (nModes > 1) assert.match(notesOf(sol), /port 'p2': \d of the \d reported waves are not guided but spread into the absorbing layers; the power in them counts in P_rest/);
+    else assert.doesNotMatch(notesOf(sol), /not guided/);
+  }
+  log('rest', rest);
+  assert.ok(rest[0]! > 0.02 && Math.abs(rest[1]! - rest[0]!) < 1e-9, String(rest));
+});
+
+test('two equal guides on one port line: a note says that the split between them is arbitrary', async () => {
+  const g = { n: 3.5 };
+  const two = await run(layers([{ id: 'p', y: [-1.6, -1.2], mat: air, pml: true }, { id: 'a', y: [-1.2, -0.8], mat: air }, { id: 'g1', y: [-0.8, -0.55], mat: g, h: 0.05 }, { id: 'c', y: [-0.55, 0.55], mat: air }, { id: 'g2', y: [0.55, 0.8], mat: g, h: 0.05 }, { id: 'd', y: [0.8, 1.2], mat: air }, { id: 'q', y: [1.2, 1.6], mat: air, pml: true }], 'TE', 1));
+  assert.match(notesOf(two.sol), /port 'p1': mode 0 shares its wavenumber with another mode/);
+});
+
+const at = (x: number, y = 0) => ({ center: [{ value: x, unit: 'm' }, { value: y, unit: 'm' }] });
+const why = (s: Record<string, unknown>) => wave2dReadiness(s as unknown as Spec, 'w', 'emw').join('; ');
+/** the run stops with exactly the sentence that readiness gives */
+async function refused(s: Record<string, unknown>, re: RegExp) {
+  const said = why(s);
+  assert.match(said, re);
+  await assert.rejects(run(s), (e: Error) => { assert.equal(e.message, said); return true; });
+}
+
+test('centre of the absorbing circle: on or outside it is refused, off the middle gives a note', async () => {
+  for (const x of [1.5, 4, 1e9]) await refused(roundSpec(at(x)), /scattering 'absorb': center \(.*\) m lies on or outside the absorbing boundary/);
+  assert.equal(why(roundSpec(at(0.3))), '');
+  assert.match(notesOf((await run(roundSpec(at(0.3)))).sol), /the boundary is not a circle around center .*distance 1\.20 to 1\.80 m/);
+  assert.doesNotMatch(notesOf((await run(roundSpec(at(0)))).sol), /not a circle/);
+});
+
+test('two media behind the plane wave, or another medium at the absorbing circle: readiness says what the run says', async () => {
+  const two = roundSpec(at(0));
+  bcs(two).find((b) => b.type === 'plane-wave')!.select = ['dom:air', 'dom:cyl'];
+  await refused(two, /the background domains must hold one homogeneous medium/);
+  // a bar that crosses the circle
+  const bar = () => {
+    const s = roundSpec(at(0)), g = s.geometry as { features: unknown[] };
+    g.features = [circle('disc', 1.5), rect('box', 1.2, 2, -0.2, 0.2), { id: 'cyl', type: 'intersection', settings: { inputs: ['disc', 'box'] } }, circle('all', 1.5), { id: 'air', type: 'difference', settings: { base: 'all', tools: ['cyl'], keepTools: true } }];
+    bcs(s)[0]!.select = ['bnd:all.edge', 'bnd:disc.edge'];
+    return s;
+  };
+  await refused(bar(), /plane wave: the scattering condition on .*\(next to 'dom:cyl'\) touches a medium other than the background/);
+  const open = bar(); bcs(open).splice(0, 1);
+  await refused(open, /plane wave: boundary .*\(next to 'dom:cyl'\) has no condition/);
+  // the same medium in both parts, and library materials
+  const same = bar(); (same.materials as Array<{ override: unknown }>)[1]!.override = { eps_r: 1, mu_r: 1 };
+  assert.equal(why(same), '');
+  const lib = bar(); (lib.materials as Array<Record<string, unknown>>)[1] = { id: 'core', ref: 'materials/sio2-thermal-oxide', select: ['dom:cyl'] };
+  assert.match(why(lib), /touches a medium other than the background/);
+});
+
+test('refusals: phase or power without excitation, two step lists, two drives in a periodic cell', () => {
   const g = (p1: Record<string, unknown>, p2: Record<string, unknown>) => guide({ h: 0.05, H: 1.9, d: 0.6, p1, p2 });
   assert.equal(why(g({ excite: true }, { excite: true, phase: 1 })), '');
   assert.match(why(g({ excite: true }, { phase: 1 })), /port 'p2': phase applies to an excited port/);
+  assert.match(why(g({ excite: true }, { power: { value: 2, unit: 'W/m' } })), /port 'p2': power applies to an excited port/);
   const c = roundSpec(); const pw = bcs(c).find((b) => b.type === 'plane-wave')!;
   pw.settings = { amplitude: pw.settings!.amplitude, directions: [0, 1] };
   (c.studies as Array<{ settings: Record<string, unknown> }>)[0]!.settings = { wavelengths: [{ value: 1, unit: 'm' }, { value: 1.1, unit: 'm' }] };

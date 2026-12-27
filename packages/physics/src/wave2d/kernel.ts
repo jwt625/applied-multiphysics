@@ -61,7 +61,8 @@ export interface FreqInput {
   keepFactor?: boolean;
 }
 
-export interface PortMode { beta: Cx; phiRe: Float64Array; phiIm: Float64Array; propagating: boolean }
+/** open: on a port line with absorbing layers, a wave of the open space or of the layers and not one held by the guide */
+export interface PortMode { beta: Cx; phiRe: Float64Array; phiIm: Float64Array; propagating: boolean; open?: boolean }
 export interface PortResult {
   id: string; nodes: Int32Array; modes: PortMode[];
   /** Ma phi_k per mode (projection rows) */
@@ -78,7 +79,7 @@ export interface FreqResult {
   S?: { keys: Array<{ port: number; mode: number }>; re: Float64Array; im: Float64Array };
   /** incident power per unit depth of the driven port modes together (W/m) */
   Pin?: number;
-  /** without other sources: power per unit depth (W/m) that leaves through each port in its reported modes, all driven ports acting together */
+  /** without other sources: power per unit depth (W/m) that leaves through each port in its reported guided modes (without `open` ones), all driven ports acting together */
   Pout?: number[];
   /** ports with sources (Neumann sources, non-zero Dirichlet values): power per unit depth (W/m) that the sources
    *  alone send out through each port, summed over its propagating modes (S-parameters are computed with sources off) */
@@ -482,6 +483,16 @@ export class Wave2DSolver {
       // power and phase, + source field.
       const keys: Array<{ port: number; mode: number }> = [];
       ports.forEach((pr, pi) => { for (let q = 0; q < Math.min(fi.ports[pi]!.nModes, pr.modes.length); q++) if (pr.modes[q]!.propagating) keys.push({ port: pi, mode: q }); });
+      const hz = fi.omega / (2 * Math.PI), [un, by] = ([['THz', 1e12], ['GHz', 1e9], ['MHz', 1e6], ['kHz', 1e3]] as const).find(([, v]) => hz >= v) ?? (['Hz', 1] as const);
+      const freqText = `${Number((hz / by).toPrecision(6))} ${un}`;
+      ports.forEach((pr, pi) => {
+        const p = fi.ports[pi]!, shown = pr.modes.slice(0, p.nModes).filter((m) => m.propagating);
+        if (p.excite && pr.modes[0]!.open) throw new Error(`port '${p.id}': the structure along the port line guides no wave at ${freqText}, so there is nothing to drive; only waves that spread into the absorbing layers exist there. Check the wavelength, the indices and the thickness of the guide`);
+        const nOpen = shown.filter((m) => m.open).length;
+        if (nOpen) notes.push(`port '${p.id}': ${nOpen} of the ${shown.length} reported waves ${nOpen > 1 ? 'are' : 'is'} not guided but ${nOpen > 1 ? 'spread' : 'spreads'} into the absorbing layers; the power in ${nOpen > 1 ? 'them' : 'it'} counts in P_rest, not in P_out`);
+        const twin = pr.modes.findIndex((m, i) => i < p.nModes && m.propagating && pr.modes.some((o, j) => j > i && o.propagating && Math.hypot(o.beta[0] - m.beta[0], o.beta[1] - m.beta[1]) < 1e-5 * m.beta[0]));
+        if (twin >= 0) notes.push(`port '${p.id}': mode ${twin} shares its wavenumber with another mode (difference below 1e-5), for example two equal guides on one port line; how the field splits between such modes is arbitrary, so their single S-parameters and a drive with one of them have no unique meaning. Give each guide its own port`);
+      });
       const nk = keys.length;
       const Sre = new Float64Array(nk * nk), Sim = new Float64Array(nk * nk);
       const amp = (pi: number, q: number): number => {
@@ -548,6 +559,7 @@ export class Wave2DSolver {
         // waves leaving through each port: b_i = sum_j S_ij sqrt(P_j) exp(j phase_j)
         res.Pout = ports.map(() => 0);
         keys.forEach((ki, row) => {
+          if (ports[ki.port]!.modes[ki.mode]!.open) return;
           let bR = 0, bI = 0;
           keys.forEach((kj, col) => {
             const p = fi.ports[kj.port]!;
@@ -565,6 +577,42 @@ export class Wave2DSolver {
     return res;
   }
 
+  /**
+   * Port line with absorbing layers: true for a wave that is not held by the guide. Across the line a wave falls off
+   * like exp(-sqrt(beta^2 - k^2) y), k = wavenumber of the medium: it spreads where Re(beta^2 - k^2) is negative or
+   * smaller than the imaginary part. The part of the line from the layers inwards where it does is open space.
+   * A wave with most of |phi|^2 there or in the layers is not guided. Exception: beta (nearly real) not below k of
+   * every layer, i.e. a weakly guided wave with a long tail, or the plane wave along a uniform line.
+   */
+  private openWaves(p: PortDef, modes: readonly PortMode[], C: Coeffs, tx: number, ty: number, loc: Map<number, number>): boolean[] {
+    const mesh = this.mesh, ft = this.ftab, kf = ft.nn, tol = 1e-6;
+    const segs = p.facets.map((f) => {
+      const inf = this.facet(f, `port '${p.id}'`, true), c = inf.cell;
+      const at = Array.from(inf.nodes, (n) => mesh.nodes[2 * n]! * tx + mesh.nodes[2 * n + 1]! * ty);
+      return { mid: (at[0]! + at[1]!) / 2, len: Math.abs(at[1]! - at[0]!), nodes: Array.from(inf.nodes, (n) => loc.get(n)!), layer: !!this.pml!.cell[c], k2: cdiv([C.mRe[c]!, C.mIm[c]!], [C.aRe[c]!, C.aIm[c]!]) };
+    }).sort((a, b) => a.mid - b.mid);
+    const kLayer = Math.max(0, ...segs.filter((g) => g.layer).map((g) => g.k2[0]));
+    return modes.map((m) => {
+      const b2 = cmul(m.beta, m.beta), above = b2[0] - kLayer;
+      if (m.propagating && above > -tol * kLayer && Math.abs(b2[1]) < Math.max(0.1 * above, tol * kLayer)) return false;
+      const isOpen = segs.map((g) => g.layer);
+      const spread = (i: number, j: number) => { if (isOpen[j] && !isOpen[i] && b2[0] - segs[i]!.k2[0] < Math.abs(b2[1] - segs[i]!.k2[1])) isOpen[i] = true; };
+      for (let i = 1; i < segs.length; i++) spread(i, i - 1);
+      for (let i = segs.length - 2; i >= 0; i--) spread(i, i + 1);
+      let all = 0, out = 0;
+      segs.forEach((g, i) => {
+        let e = 0;
+        for (let q = 0; q < ft.rule.n; q++) {
+          let r = 0, w = 0;
+          for (let a = 0; a < kf; a++) { const N = ft.N[q * kf + a]!; r += N * m.phiRe[g.nodes[a]!]!; w += N * m.phiIm[g.nodes[a]!]!; }
+          e += ft.rule.wts[q]! * g.len * (r * r + w * w);
+        }
+        all += e; if (isOpen[i]) out += e;
+      });
+      return out > 0.5 * all;
+    });
+  }
+
   /** 1D modes of a port: (M_m - K_a) phi = beta^2 M_a phi on the port nodes; projections M_a phi. */
   private portModes(p: PortDef, fi: FreqInput, dirVal: Map<number, Cx>, notes: string[]): PortResult {
     const mesh = this.mesh, ft = this.ftab, kf = ft.nn;
@@ -574,6 +622,7 @@ export class Wave2DSolver {
     const KR = new Float64Array(np * np), KI = new Float64Array(np * np), MaR = new Float64Array(np * np), MaI = new Float64Array(np * np), MmR = new Float64Array(np * np), MmI = new Float64Array(np * np);
     /** Re(a) weighted mass outside absorbing layers */
     const Mf = new Float64Array(this.pml ? np * np : 0);
+    const layered = !!this.pml && p.facets.some((f) => this.pml!.cell[this.facet(f, `port '${p.id}'`, true).cell]);
     const Xf = new Float64Array(2 * kf), nrm = new Float64Array(2), s = new Float64Array(4);
     // straightness: every port node on the line through the first facet
     let tx = 0, ty = 0, ox = 0, oy = 0, len = 0;
@@ -659,9 +708,14 @@ export class Wave2DSolver {
         }
         modes.push({ beta, phiRe: pr, phiIm: pi, propagating: beta[0] > 10 * Math.abs(beta[1]) && e.lr[kk]! > 1e-10 * scale });
       }
-      // in an absorbing layer beside the guide the squared wavenumbers of the damped modes turn far into the complex plane,
-      // with a real part that can exceed the guided ones: modes that propagate come first (both parts keep their order)
-      modes.sort((x, y) => Number(y.propagating) - Number(x.propagating));
+      if (layered) {
+        // beside a guide the absorbing layers hold damped waves of their own, whose Re(beta^2) can exceed the guided ones:
+        // guided waves come first, then the others that propagate (order kept otherwise). Without layers: by Re(beta^2)
+        const open = this.openWaves(p, modes, C, tx, ty, loc);
+        modes.forEach((m, i) => { m.open = open[i]!; });
+        const rank = (m: PortMode) => (!m.open ? 0 : m.propagating ? 1 : 2);
+        modes.sort((x, y) => rank(x) - rank(y));
+      }
       if (modes.slice(0, p.nModes).some((m) => m.propagating && Math.abs(m.beta[1]) > 1e-6 * m.beta[0])) notes.push(`port '${p.id}': lossy or leaky reported mode (Im beta / Re beta > 1e-6); S-parameters use Re(beta) for the power normalisation`);
     }
     // sign convention: int a phi ds > 0, else the first moment along the global +x / +y axis of the port tangent

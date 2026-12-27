@@ -25,6 +25,7 @@ import { PeriodicMap, type V2 } from './bloch.ts';
 import { solveEmwEigen, EIGEN_BC_TYPES } from './bands.ts';
 import { solveResonances, RESONANCE_BC_TYPES } from './resonance.ts';
 import { OrderPorts, orderKey } from './orders.ts';
+import { addBeside, besideProblem, mixedBackground, sideProblems, type Beside } from './sides.ts';
 import type { FactorKind } from '@amp/core/la/ldlt-select';
 
 /** Speed of light in vacuum, m/s (SI defining constant, exact). */
@@ -85,6 +86,7 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind, study
   if (bcs.some((b) => b.type === 'plane-wave') && bcs.some((b) => b.type === 'port')) reasons.push('plane-wave and port in one physics are not supported');
   reasons.push(...driveProblems(bcs, st));
   reasons.push(...cellPortProblems(bcs));
+  reasons.push(...sideProblems(spec, physicsId, kind).reasons);
   if (kind === 'acoustics') reasons.push(...specReadiness(spec, physicsId, { props: ['c', 'rho'] }));
   else reasons.push(...specReadiness(spec, physicsId, { props: [] }));
   return reasons;
@@ -97,7 +99,8 @@ const drivenPorts = (ports: readonly BcLike[]): BcLike[] => { const m = ports.fi
 /** Settings of ports and plane waves that would have no effect, or two lists of steps at once. */
 function driveProblems(bcs: readonly BcLike[], studies: readonly StudyNode[]): string[] {
   const out: string[] = [], ports = bcs.filter((b) => b.type === 'port'), driven = drivenPorts(ports);
-  for (const b of ports) if ((b.settings as PortSettings | undefined)?.phase !== undefined && !driven.includes(b)) out.push(`port '${b.id}': phase applies to an excited port; set excite: true`);
+  const cell = bcs.some((b) => b.type === 'periodic');   // its ports have their own sentence for power
+  for (const b of ports) for (const k of ['phase', 'power'] as const) if ((b.settings as PortSettings | undefined)?.[k] !== undefined && !driven.includes(b) && !(cell && k === 'power')) out.push(`port '${b.id}': ${k} applies to an excited port; set excite: true`);
   const n = (bcs.find((b) => b.type === 'plane-wave')?.settings as { directions?: unknown[] } | undefined)?.directions?.length ?? 1;
   for (const s of studies) { const t = (s.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] }; if (n > 1 && (t.values ?? t.wavelengths ?? []).length > 1) out.push(`study '${s.id}': several directions of the plane wave and several frequencies in one study are not supported; give one of the two lists`); }
   return out;
@@ -165,8 +168,10 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const unknown = bcs.filter((b) => !BC_TYPES[kind].includes(b.type));
   if (unknown.length) throw new Error(`unsupported BC types for the frequency-domain solver: ${unknown.map((b) => `${b.id} (${b.type})`).join(', ')}`);
   const cellPorts = bcs.some((b) => b.type === 'periodic') && bcs.some((b) => b.type === 'port');
-  const portWhy = [...driveProblems(bcs, [ctx.study]), ...cellPortProblems(bcs)];
+  const centre = sideProblems(spec, ctx.physicsId, kind, 'centres');
+  const portWhy = [...driveProblems(bcs, [ctx.study]), ...cellPortProblems(bcs), ...centre.reasons];
   if (portWhy.length) throw new Error(portWhy.join('; '));
+  notes.push(...centre.notes);
   // PML cells
   const pmlCell = new Uint8Array(nc), R0 = new Float64Array(nc), ordArr = new Float64Array(nc);
   for (const b of bcs.filter((x) => x.type === 'pml')) {
@@ -193,7 +198,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     if (bgCell < 0) throw new Error(`${pwBc.id}: the background selection has no cells of the physics`);
     for (const c of mats) {
       const same = kind === 'acoustics' ? md.rho[c] === md.rho[bgCell] && md.c[c] === md.c[bgCell] : md.epsRe[c] === md.epsRe[bgCell] && md.epsIm[c] === md.epsIm[bgCell] && md.mu[c] === md.mu[bgCell];
-      if (!same) throw new Error(`${pwBc.id}: the background domains must hold one homogeneous medium`);
+      if (!same) throw new Error(mixedBackground(pwBc.id));
     }
   }
   // facets per BC, Dirichlet facets
@@ -433,35 +438,28 @@ function checkOpenBoundaries(mesh: Mesh, md: Media, kind: Kind, pmlCell: Uint8Ar
   const sameMedium = (c: number) => (kind === 'acoustics' ? md.rho[c] === md.rho[bgCell] && md.c[c] === md.c[bgCell]
     : md.epsRe[c] === md.epsRe[bgCell] && md.epsIm[c] === md.epsIm[bgCell] && md.mu[c] === md.mu[bgCell]);
   const kf = NPC[mesh.facets.type], nf = mesh.facets.boundary.length;
-  const bad = new Map<string, Set<string>>();   // boundary id -> domain ids
+  const bad: Beside = new Map();
   for (let f = 0; f < nf; f++) {
     if (covered.has(f)) continue;
     const c = edgeCell.get(key(mesh.facets.conn[kf * f]!, mesh.facets.conn[kf * f + 1]!));
     if (c === undefined || c < 0 || pmlCell[c] || sameMedium(c)) continue;
     const b = mesh.entities.boundaries[mesh.facets.boundary[f]!]?.id ?? `#${mesh.facets.boundary[f]}`;
     const d = mesh.entities.domains[mesh.cells.domain[c]!]?.id ?? `#${mesh.cells.domain[c]}`;
-    (bad.get(b) ?? bad.set(b, new Set()).get(b)!).add(d);
+    addBeside(bad, b, d);
   }
   // first-order absorbing (scattering) facets next to another medium: the condition acts on the scattered field with
   // that medium's wavenumber, but there u_s also carries the incident-field correction of the cell: ill-posed
   // (DevLog-050 s.1.7), so it is rejected like an open boundary
-  const absorbBad = new Map<string, Set<string>>();
+  const absorbBad: Beside = new Map();
   for (const f of absorbing) {
     const c = edgeCell.get(key(mesh.facets.conn[kf * f]!, mesh.facets.conn[kf * f + 1]!));
     if (c === undefined || c < 0 || pmlCell[c] || sameMedium(c)) continue;
     const b = mesh.entities.boundaries[mesh.facets.boundary[f]!]?.id ?? `#${mesh.facets.boundary[f]}`;
     const d = mesh.entities.domains[mesh.cells.domain[c]!]?.id ?? `#${mesh.cells.domain[c]}`;
-    (absorbBad.get(b) ?? absorbBad.set(b, new Set()).get(b)!).add(d);
+    addBeside(absorbBad, b, d);
   }
-  if (absorbBad.size) {
-    const list = [...absorbBad].map(([b, ds]) => `'${b}' (next to ${[...ds].map((d) => `'${d}'`).join(', ')})`).join('; ');
-    throw new Error(`plane wave: the scattering condition on ${list} ${absorbBad.size > 1 ? 'touch' : 'touches'} a medium other than the background; under a plane wave it absorbs only waves of the background medium. Move the boundary into the background, or use a PML domain`);
-  }
-  if (!bad.size) return;
-  const walls = kind === 'acoustics' ? 'sound-hard, pressure, impedance' : 'pec, pmc, impedance';
-  const list = [...bad].map(([b, ds]) => `'${b}' (next to ${[...ds].map((d) => `'${d}'`).join(', ')})`).join('; ');
-  const many = bad.size > 1;
-  throw new Error(`plane wave: ${many ? 'boundaries' : 'boundary'} ${list} ${many ? 'have' : 'has'} no condition and ${many ? 'touch' : 'touches'} a medium other than the background, so the plane-wave (scattered-field) formulation cannot treat ${many ? 'them' : 'it'} as open. Add a PML domain beyond ${many ? 'them' : 'it'}, a scattering condition, or a wall condition (${walls}) on ${many ? 'them' : 'it'}`);
+  const why = besideProblem(absorbBad, bad, kind);
+  if (why) throw new Error(why);
 }
 
 const cmulC = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
