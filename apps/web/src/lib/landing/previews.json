@@ -2616,9 +2616,9 @@
    "resultView": "default result view of the workbench"
   },
   "thin-nitride-strip-top-oxide": {
-   "hash": "adeae8574cc672d8ac8bfd85c92200281a2761f292ad42b269196301fb836766",
+   "hash": "aa041af73208a31fa030b714b5d72a03ab9d5ea1249387903301918daad1cf62",
    "materials": "080fb85be7f70d2641b10a5daa97264603edc51b54d7f8419e9b0320b2fc3432",
-   "engine": "3850467319ad",
+   "engine": "9f8d9cf3d470",
    "date": "2026-12-27",
    "files": {
     "geom": "thin-nitride-strip-top-oxide-geom.webp",
@@ -2627,7 +2627,7 @@
    },
    "status": "solved",
    "cells": 9347,
-   "solveMs": 11475,
+   "solveMs": 10100,
    "resultView": "default result view of the workbench"
   },
   "tin-heater-si-strip": {

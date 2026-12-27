@@ -35,7 +35,7 @@ import { StageTimer, checkAbort, makeSolution, scalar, attachMesh } from '../com
 import { runCoupledModes, photonicInputs, crystalsOf, materialOptics, kernelTensor, type Crystal } from './coupled.ts';
 import { modeTransform, type LayerChange, type PmlRegion, type BendOptions } from './transform.ts';
 import { checkedModes } from './layer-check.ts';
-import { guidedModes, type GuidedOptions } from './guided.ts';
+import { guidedConflicts, guidedModes, type GuidedOptions } from './guided.ts';
 import type { ModeTransform } from './vector-mode.mjs';
 
 const UM = 1e6; // metres -> um
@@ -53,6 +53,8 @@ export interface ModesProblem {
   epsIm?: DomainEps[];
   /** boundary entity ids with PEC; every other outer boundary is PMC */
   pec?: string[];
+  /** more PEC edges, as node pairs (settings.guided, where a wall is no named boundary) */
+  pecEdges?: ReadonlyArray<readonly [number, number]>;
   /** vacuum wavelength (m) */
   wavelength: number;
   nModes: number;
@@ -83,7 +85,7 @@ export interface ModesProblem {
   /** true when the caller measures the loss added by the layers: no general note about it */
   layersChecked?: boolean;
   /** choice among the solved modes, in the order found, with scalars per kept mode (settings.guided, guided.ts); may throw */
-  pick?: (modes: any[]) => { modes: any[]; scalars: Record<string, number[]>; notes: string[] };
+  pick?: (modes: any[]) => Promise<{ modes: any[]; scalars: Record<string, number[]>; notes: string[] }>;
   /** bend radius (m) of the transform, for bendLossDbPer90_<k> */
   bendRadius?: number;
   /** notes carried into the Solution */
@@ -102,7 +104,7 @@ export interface ModesOutput {
 const tensorOf = (e: DomainEps): [number, number, number, number] => (typeof e === 'number' ? [e, 0, e, e] : e);
 
 /** Kernel mesh (um) + PEC sets from a C2 mesh. */
-export function kernelMesh(mesh: Mesh, pecIds: readonly string[] = []) {
+export function kernelMesh(mesh: Mesh, pecIds: readonly string[] = [], more: ReadonlyArray<readonly [number, number]> = []) {
   if (mesh.dim !== 2) throw new Error('em-modes: 2D mesh required');
   if (mesh.axisym) throw new Error('em-modes: axisymmetric meshes are not supported');
   const type = mesh.cells.type;
@@ -124,6 +126,7 @@ export function kernelMesh(mesh: Mesh, pecIds: readonly string[] = []) {
     pecNodes[a] = 1; pecNodes[b] = 1;
     pecKeys.add(a < b ? a * nn + b : b * nn + a);
   }
+  for (const [a, b] of more) { pecNodes[a] = 1; pecNodes[b] = 1; pecKeys.add(a < b ? a * nn + b : b * nn + a); }
   return {
     mesh: { nNodes: nn, nTris: nc, tri, x, y, triRegion: mesh.cells.domain },
     pecNodes,
@@ -140,7 +143,7 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
   const nDom = p.mesh.entities.domains.length;
   if (p.eps.length !== nDom) throw new Error(`em-modes: eps needs one entry per domain (${nDom}), got ${p.eps.length}`);
   p.progress?.('model', 0);
-  const km = p.model ? null : timer.time('model', () => kernelMesh(p.mesh, p.pec ?? []));
+  const km = p.model ? null : timer.time('model', () => kernelMesh(p.mesh, p.pec ?? [], p.pecEdges));
   const nT = p.model ? p.model.mesh.nTris : km!.mesh.nTris;
   const dead = new Uint8Array(nT);
   if (p.cellMask) for (let t = 0; t < nT; t++) dead[t] = p.cellMask[t] ? 0 : 1;
@@ -173,7 +176,7 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
     numModes: p.nModes, nTarget: p.neffShift ?? null, blockSize: p.blockSize ?? 1, tol: p.tol ?? 1e-7, fields: p.fields !== false,
   });
   checkAbort(p.signal);
-  const picked = p.pick?.(res.modes);
+  const picked = p.pick ? await p.pick(res.modes) : undefined;
   if (picked) res.modes = picked.modes;
   timer.add('assemble', res.timing.assembleMs);
   timer.add('factor', res.timing.factorMs);
@@ -268,13 +271,13 @@ function modeStudy(spec: Spec, physicsId: string, study?: StudyNode): AnyRec | u
 const baseName = (id: string) => id.replace(/^dom:/, '').replace(/#.*$/, '');
 const pieceOf = (id: string) => baseName(id).split('&');
 
-function readiness(spec: Spec, physicsId: string): { ready: boolean; reasons: string[] } {
+function readiness(spec: Spec, physicsId: string, study?: StudyNode): { ready: boolean; reasons: string[] } {
   const reasons: string[] = [];
   const ph = physicsNode(spec, physicsId);
   if (!ph) return { ready: false, reasons: [`no physics '${physicsId}'`] };
   if (ph.type !== 'em-modes') reasons.push(`physics '${physicsId}' is ${String(ph.type)}, not em-modes`);
   if (spec.geometry.dim !== 2 || spec.geometry.axisym) reasons.push('em-modes needs a 2D (non-axisymmetric) geometry');
-  const st = modeStudy(spec, physicsId);
+  const st = modeStudy(spec, physicsId, study);
   if (!st) reasons.push(`no study of type 'mode' for '${physicsId}'`);
   else {
     const s = (st.settings ?? {}) as AnyRec;
@@ -295,6 +298,8 @@ function readiness(spec: Spec, physicsId: string): { ready: boolean; reasons: st
     if (v === NA || (typeof v === 'object' && v !== null && (v as AnyRec).value === NA)) reasons.push(`material '${m.id}': n is N/A`);
   }
   for (const b of (ph.bcs ?? []) as AnyRec[]) if (b.type !== 'pec' && b.type !== 'pmc') reasons.push(`bc '${String(b.id)}': type ${String(b.type)} not supported by em-modes (pec, pmc)`);
+  // the same sentences as in the run
+  try { if (guidedOptions(spec, physicsId)) reasons.push(...guidedConflicts((ph.settings ?? {}) as AnyRec, (st?.settings ?? {}) as AnyRec, coupledTo(spec, physicsId))); } catch (e) { reasons.push((e as Error).message.replace(/^em-modes: /, '')); }
   return { ready: reasons.length === 0, reasons };
 }
 
@@ -482,26 +487,32 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
 }
 
 /** settings.guided: true or {cutoff?, keep?}; null = off */
-function guidedOptions(ctx: RunContext): GuidedOptions | null {
-  const g = ((physicsNode(ctx.spec, ctx.physicsId)?.settings ?? {}) as AnyRec).guided;
+function guidedOptions(spec: Spec, physicsId: string): GuidedOptions | null {
+  const g = ((physicsNode(spec, physicsId)?.settings ?? {}) as AnyRec).guided;
   if (g === undefined || g === false) return null;
   const { cutoff, keep } = (g === true ? {} : g) as { cutoff?: unknown; keep?: string[] };
   if (cutoff === undefined) return keep ? { keep } : {};
-  const r = resolveQuantity(cutoff, resolveParams(ctx.spec.params).scope);
+  const r = resolveQuantity(cutoff, resolveParams(spec.params).scope);
   if (r.na) throw new Error('em-modes: settings.guided.cutoff is N/A');
   return { cutoff: r.si, ...(keep ? { keep } : {}) };
 }
+
+/** Does a heat or voltage coupling act on this physics? */
+const coupledTo = (spec: Spec, physicsId: string): boolean => ((spec as { couplings?: Array<{ type: string; to?: string }> }).couplings ?? []).some((c) => c.to === physicsId && (c.type === 'thermo-optic' || c.type === 'electro-optic'));
 
 export const emModes: PhysicsModule = {
   type: 'em-modes',
   dims: ['2d'],
   readiness,
   async run(ctx: RunContext): Promise<Solution> {
-    const r = readiness(ctx.spec, ctx.physicsId);
+    const r = readiness(ctx.spec, ctx.physicsId, ctx.study);
     if (!r.ready) throw new Error(`em-modes not ready: ${r.reasons.join('; ')}`);
-    const guided = guidedOptions(ctx);
+    const guided = guidedOptions(ctx.spec, ctx.physicsId);
+    if (guided) {
+      const no = guidedConflicts((physicsNode(ctx.spec, ctx.physicsId)?.settings ?? {}) as AnyRec, (modeStudy(ctx.spec, ctx.physicsId, ctx.study)?.settings ?? {}) as AnyRec, photonicInputs(ctx).length > 0 || !!ctx.inputs?.length);
+      if (no.length) throw new Error(`em-modes: ${no.join('; ')}`);
+    }
     if (photonicInputs(ctx).length || ctx.inputs?.length) {
-      if (guided) throw new Error('em-modes: settings.guided together with thermo-optic or electro-optic couplings is not supported yet');
       const crystals = crystalsOf(ctx);
       const base = problemFromContext(ctx, crystals);
       // the first-order overlaps of the coupled path are not transformed (DevLog-043 O1)

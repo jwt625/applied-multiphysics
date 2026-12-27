@@ -29,3 +29,12 @@ Goal: publish a weakly guided thin nitride strip as a model, and let the engine 
 ## Checks (12:38)
 - `pnpm check` exit 0; all 61 tests of the mode solver pass; everyday set: 2 of 1169 failed, both the model count in the README (168 to 170, corrected, test repeated). Quick regression: 11 of 11 papers the same. The complete suite and the merge regression were not run.
 - Previews of both models made and looked at.
+
+## After the audit (13:13)
+- Cutoff from the largest principal value of the permittivity tensor (off-diagonal part included).
+- Comparison mode by mode dropped. Index alone was considered and not used: walls can lift one mode as given and a different one when exchanged. Now the field must lie in the span of the modes of the second solve near its index; the distance in index that holds half of its power is `neffWallError_<k>` and must be smaller than the distance to the cutoff. More modes of the second solve are taken until every mode is found (64 at most, then the run says that it is not decided).
+- Walls are all outer edges of the solved cells, also towards cells that are not solved. Holes and conductors inside stay as they are.
+- `neffShift`, pml, bend, couplings and cutoff N/A are refused by readiness and run with the same sentence.
+- Absorbing medium at the walls is refused: the continuum there lies on n^2 = eps - s in the complex plane, so no real index separates it from guided modes.
+- Audit cases: 7 cores with 1, 3, 14 modes and 5 cores with 3 all confirmed; 183 small windows, none accepted.
+- Left to the user: a stated `cutoff` that is too low, or a kept wall next to a medium above the cutoff; a note says when the walls still move a mode by more than 1e-4.

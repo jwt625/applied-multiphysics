@@ -80,5 +80,5 @@ provenance:
     mesh.refine.0.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
     mesh.refine.1.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
 assumptions:
-  - {text: 'Metal walls around the window. Halving the window to 20 um moves the index by 2e-6 or less from 1 um of oxide on top, and by 5e-5 at 0.7 um, close to where the guided mode ends', paths: [physics.ewg.bcs.walls]}
+  - {text: 'Metal walls around the window. A window 20 um wide instead of 40 um moves the index by 1e-6 at most from 1 um of oxide on top, and by 2e-5 at 0.7 um, close to where the guided mode ends (5e-5 with only 10 um of oxide below as well)', paths: [physics.ewg.bcs.walls]}
   - {text: 'No silicon below: the leakage into a silicon substrate is a model of its own, Thin nitride strip, leakage into silicon', paths: [geometry]}
