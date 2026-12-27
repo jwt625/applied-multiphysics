@@ -32,7 +32,8 @@ Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git.
 |---|---|
 | Repository | `applied-multiphysics` (GitHub) |
 | Project name | `applied-multiphysics` (gives `applied-multiphysics.pages.dev`) |
-| Production branch | `main` |
+| Production branch | `release` (moved by `merge-pr.sh` when a merge raises the version; pushes to `main` build nothing) |
+| Preview branches | None (Settings > Build > Branch control) |
 | Framework preset | None |
 | Root directory | (empty: repository root) |
 | Build command | `pnpm install --frozen-lockfile && BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` |
