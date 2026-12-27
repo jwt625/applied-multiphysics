@@ -1,11 +1,11 @@
 ---
 name: release-site
-description: Release this repo's web site - independent audit on a clean tree, commit of exactly the audited files, push (which deploys), live check and CI. Use when the owner asked to publish finished work, or when you are asked to audit a release candidate. Not for unfinished work of other agents, and not for a plain local build to show something.
+description: Release this repo's web site - independent audit on a clean tree, commit of exactly the audited files, release by a version bump (which deploys), live check and CI. Use when the owner asked to publish finished work, or when you are asked to audit a release candidate. Not for unfinished work of other agents, and not for a plain local build to show something.
 ---
 
 # Release the site
 
-A push to `main` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudflare Pages, see `deploy/README.md`). Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
+A push to the branch `release` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudflare Pages, see `deploy/README.md`); a push to `main` does not. `merge-pr.sh` moves `release` when a merge raises the version. Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
 
 Roles: the **builder** gives a file list and a lane log; an independent **auditor**, who built none of it, makes the clean tree and the final list; the **coordinator** commits, pushes and checks the live site. Only the coordinator runs git commands that write.
 
@@ -73,17 +73,20 @@ git fetch origin && git status -sb | head -1          # not behind
 sh .claude/skills/release-site/scripts/stage-list.sh "$T" "$A/files.txt" "$A/sha256.txt"
 git diff --cached --stat | tail -1                    # read the list; nothing staged that is not listed
 git commit -q -m "<one line: what a visitor gets, with counts>"     # plus the attribution line your session asks for
-git push -q origin main
+git push -q origin main                               # merged, not deployed
+git push -q origin HEAD:release                       # release: only with a raised version
 ```
 The script writes the audited content straight into the index and leaves the working copy alone, so afterwards `git status` still shows other agents' work, and mixed files as changed. Files corrected in the tree only must also be copied to the working copy, **except mixed ones**; keep the earlier version in scratch. To undo a wrong staging before the commit: `git reset -q` (index only).
 
 ### By pull request (the usual way since 2026-12-27)
-Every merge to `main` is a release and has its own version:
-- After the last rebase, raise `version` in `package.json` and `apps/web/package.json` (both the same) and add the entry on top of `CHANGELOG.md`: what a visitor gets, in plain words, with the date. Third number for small features, new example models and corrections (the usual case); second number only for large additions, such as a new kind of physics or study (owner, 2026-12-27). 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers.
-- `sh .claude/skills/release-site/scripts/merge-pr.sh <pr>` from the worktree of the pull request, in the background: it stops if a check failed, the head differs or the version was not raised; after the merge it makes the tag and the GitHub release from the changelog entry.
+Merging and releasing are two steps, to keep the load on GitHub and Cloudflare low (owner, 2026-12-27):
+- **A change:** its pull request leaves the version alone and adds its lines under `## Unreleased` on top of `CHANGELOG.md`: what a visitor gets, in plain words. Push a branch once it is finished and checked locally, not for every commit: each push to an open pull request runs CI. Finished branches that belong together go into one pull request.
+- **A release** bundles the changes of a finished stretch of work, not one or two examples. Release earlier only when the owner asks, or to repair a fault on the live site. Its pull request, on the newest `main`, raises `version` in `package.json` and `apps/web/package.json` (both the same) and turns `## Unreleased` into `## <version> - <date>`, shortened to what matters; it may carry the last change of the bundle. Third number for small features, new example models and corrections (the usual case); second number only for large additions, such as a new kind of physics or study (owner, 2026-12-27). 1.0.0 only on the owner's word. The packages in `packages/` keep their own numbers.
+- `sh .claude/skills/release-site/scripts/merge-pr.sh <pr>` from the worktree of the pull request, in the background: it stops if a check failed or the head differs. With the version of `main` it merges and nothing is deployed. With a raised version it also makes the tag and the GitHub release from the changelog entry and moves the branch `release`, which deploys. Do steps 1 to 3 on the bundle and step 5 after it.
 - `version.test.ts` checks that package files and changelog agree.
 
 ## 5. Live check and CI, both in the background
+Only after a release. CI runs on pull requests, not again on `main`.
 ```
 nice -n 10 node .claude/skills/release-site/scripts/live-check.mts https://outside5sigma.com/applied-multiphysics/ <scratch>/live <model id>,<model id> "<text only the new version shows>"
 gh run list --limit 1 --json databaseId,headSha,status
