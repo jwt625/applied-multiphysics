@@ -570,6 +570,8 @@
 			const has = new Set(resolveEntityIds(mesh.entities, 'domains', sel as string[]).indices);
 			for (let i = 0; i < on.length; i++) if (!has.has(i)) on[i] = 0;
 		}
+		// a stress has no value in absorbing layers
+		if (valueOn) for (let c = 0; c < valueOn.length; c++) if (!valueOn[c]) on[mesh.cells.domain[c]!] = 0;
 		return on.includes(0) && on.includes(1) ? on : null;
 	});
 	/** colour-range box: the region of interest unless the view frames the whole model */
