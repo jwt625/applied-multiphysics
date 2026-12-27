@@ -1,0 +1,89 @@
+# Entries imported from the refractiveindex.info database by import-rii.ts, and what we add to each.
+# Rows are numbered in this order: append new entries at the end of a material, never reorder.
+# Left out because the numbers come from a copyrighted compilation: main/Si/nk/Li-*, main/Ge/nk/Li-* (H. H. Li 1980,
+# J. Phys. Chem. Ref. Data), main/Si/nk/Pierce (numbers read from the Palik handbook), main/Cu/nk/Werner* (J. Phys. Chem. Ref. Data 2009).
+commit: e6d15e364f70de1cad8a96a20f75689f2fba8b21
+commit_date: "2026-11-07"
+archive_sha256: fcfe11b5e12a7e6a9c82566027c6e4cc2b8011c1c06cf66959f8b4c5154b5c3d
+read_date: "2026-12-26"
+window_um: [0.2, 12]
+materials:
+  - id: optical-silicon
+    entries:
+      - {entry: main/Si/nk/Aspnes, source_id: rii_aspnes1983, form: bulk}
+      - {entry: main/Si/nk/Jellison, source_id: rii_jellison1992, form: bulk}
+      - {entry: main/Si/nk/Vuye-20C, source_id: rii_vuye1993, form: bulk, note: "entries for 100 to 450 C exist and are not imported"}
+      - {entry: main/Si/nk/Sik-25C, source_id: rii_sik1998, form: bulk, note: "entries for 250 to 850 C exist and are not imported"}
+      - {entry: main/Si/nk/Green-1995, source_id: rii_green1995, form: bulk, basis: evaluated, duplicate_of: "silicon--n--006 holds part of this table; superseded by Green 2008"}
+      - {entry: main/Si/nk/Green-2008, source_id: rii_green2008, form: bulk, basis: evaluated, duplicate_of: "silicon--n--005 and silicon--kappa--002 hold part of this table", rights: "the author's own evaluation of earlier data sets; origin of the parts not checked"}
+      - {entry: main/Si/nk/Schinke, source_id: rii_schinke2015, form: bulk, basis: evaluated, duplicate_of: "silicon--n--004 and silicon--kappa--001 hold part of this table"}
+      - {entry: main/Si/nk/Daub, source_id: rii_daub1995, note: "thesis data as cited by Schinke et al. 2013"}
+      - {entry: main/Si/nk/Salzberg, source_id: rii_salzberg1957, form: bulk, fitted_to: "index data of Salzberg and Villa 1957, fitted by Tatian 1984", duplicate_of: "the same formula is an alternative of n in materials/silicon.yaml"}
+      - {entry: main/Si/nk/Edwards, source_id: rii_edwards1980, form: bulk}
+      - {entry: main/Si/nk/Chandler-Horowitz, source_id: rii_chandlerhorowitz2005, form: bulk}
+      - {entry: main/Si/nk/Franta-20C, source_id: rii_franta2017_20c, form: bulk, basis: fitted, fitted_to: "dispersion model fitted to ellipsometry, spectrophotometry and the index of Frey et al. 2006", doi: 10.1016/j.apsusc.2017.02.021, doi_reason: "DOI without its prefix in the entry, completed here", note: "not independent of frey2006 (silicon--n--001)"}
+      - {entry: main/Si/nk/Franta-300K, source_id: rii_franta2017_300k, form: bulk, basis: fitted, fitted_to: "dispersion model fitted to ellipsometry, spectrophotometry and the index of Frey et al. 2006", doi: 10.1016/j.apsusc.2017.02.021, doi_reason: "DOI without its prefix in the entry, completed here", note: "not independent of frey2006 (silicon--n--001)"}
+      - {entry: main/Si/nk/Franta-400K, source_id: rii_franta2017_400k, form: bulk, basis: fitted, fitted_to: "dispersion model fitted to ellipsometry, spectrophotometry and the index of Frey et al. 2006", doi: 10.1016/j.apsusc.2017.02.021, doi_reason: "DOI without its prefix in the entry, completed here", note: "above the 300 K limit of Frey et al. 2006"}
+      - {entry: main/Si/nk/Wang-25C, source_id: rii_wang2025_25c, form: film, process: silicon-on-insulator device layer}
+      - {entry: main/Si/nk/Wang-65C, source_id: rii_wang2025_65c, form: film, process: silicon-on-insulator device layer}
+      - {entry: main/Si/nk/Shkondin, source_id: rii_shkondin2017, form: bulk, note: "3.470 at 5 um against 3.423 in the other sets"}
+  - id: optical-silicon-amorphous
+    entries:
+      - {entry: main/Si/nk/Franta, source_id: rii_franta2013, form: film, process: "hydrogenated amorphous silicon film, deposition not stated in the entry", basis: fitted, fitted_to: "dispersion model fitted to ellipsometry and spectrophotometry"}
+      - {entry: main/Si/nk/Karaman-20C, source_id: rii_karaman2025, form: film, process: "amorphous silicon film, deposition not stated in the entry"}
+  - id: optical-fused-silica
+    entries:
+      - {entry: main/SiO2/nk/Malitson, source_id: rii_malitson1965, form: bulk, fitted_to: "index data, 0.21 to 3.71 um", duplicate_of: "default of materials/fused-silica.yaml; fused-silica--n--001 to 003 are points of it", note: "above 3.71 um the formula is an extrapolation checked by Tan 1998 up to 6.7 um"}
+      - {entry: main/SiO2/nk/Arosa, source_id: rii_arosa2020, form: bulk, fitted_to: "phase index and group velocity dispersion data of the paper", duplicate_of: "fused-silica--n--004 to 006 are points of it"}
+      - {entry: main/SiO2/nk/Franta, source_id: rii_franta2016_plate, form: bulk, thickness_um: 405, basis: fitted, fitted_to: "dispersion model fitted to ellipsometry, spectrophotometry, vendor index data and, in the extreme ultraviolet, the shape of handbook data", duplicate_of: "fused-silica--n--020 and fused-silica--kappa--002 hold the part above 1.5 um", rights: "model partly guided by the Palik handbook, only below the wavelengths kept here"}
+      - {entry: main/SiO2/nk/Popova, source_id: rii_popova1972, form: bulk, basis: fitted, fitted_to: "data of Popova et al. 1972, model of Kitamura et al.", duplicate_of: "fused-silica--n--019 and fused-silica--kappa--001"}
+      - {entry: main/SiO2/nk/Nyakuchena, source_id: rii_nyakuchena2023, form: N/A, process: glass microspheres, note: "1.420 at 1.55 um against 1.444 for fused silica: not bulk fused silica"}
+  - id: optical-sio2-film
+    entries:
+      - {entry: main/SiO2/nk/Lemarchand, source_id: rii_lemarchand2013, form: film, thickness_um: 0.58, process: "magnetron sputtering, 580 nm on BK7", duplicate_of: "sio2-pecvd-teos--n--007 to 009 are points of it"}
+      - {entry: main/SiO2/nk/Gao, source_id: rii_gao2013, form: film, thickness_um: 0.3, process: "ion-assisted electron-beam deposition, 300 nm on fused silica", duplicate_of: "sio2-pecvd-teos--n--010 is a point of it"}
+      - {entry: main/SiO2/nk/Kischkat, source_id: rii_kischkat2012_sio2, form: film, thickness_um: 0.51, process: "reactive sputtering at room temperature, 510 nm on silicon", duplicate_of: "sio2-pecvd-teos--n--020 and sio2-pecvd-teos--kappa--006"}
+      - {entry: main/SiO2/nk/Rodriguez-de Marcos, source_id: rii_rodriguez2016, form: film, process: "reactive electron-beam evaporation at 300 C", duplicate_of: "sio2-pecvd-teos--n--018 and 019 are points of it"}
+      - {entry: main/SiO2/nk/Franta-25C, source_id: rii_franta2016_25c, form: film, process: "electron-beam evaporation at 25 C on silicon", basis: fitted, fitted_to: "dispersion model fitted to ellipsometry and spectrophotometry", duplicate_of: "sio2-pecvd-teos--n--014 to 016 are points of it"}
+      - {entry: main/SiO2/nk/Franta-300C, source_id: rii_franta2016_300c, form: film, process: "electron-beam evaporation at 300 C on silicon", basis: fitted, fitted_to: "dispersion model fitted to ellipsometry and spectrophotometry", duplicate_of: "sio2-pecvd-teos--n--021 and kappa--007 hold the part above 1.5 um; n--011 to 013 are points of it"}
+  - id: optical-linbo3
+    entries:
+      - {entry: main/LiNbO3/nk/Zelmon-o, source_id: rii_zelmon1997_o, form: bulk, process: congruent, duplicate_of: "default of materials/linbo3-congruent.yaml and linbo3-congruent--n--013"}
+      - {entry: main/LiNbO3/nk/Zelmon-e, source_id: rii_zelmon1997_e, form: bulk, process: congruent, duplicate_of: "default of materials/linbo3-congruent.yaml and linbo3-congruent--n--014"}
+      - {entry: other/doped crystals/MgO-LiNbO3/nk/Zelmon-o, source_id: rii_zelmon1997_mgo_o, form: bulk, process: "congruent, 5 mol% MgO"}
+      - {entry: other/doped crystals/MgO-LiNbO3/nk/Zelmon-e, source_id: rii_zelmon1997_mgo_e, form: bulk, process: "congruent, 5 mol% MgO"}
+      - {entry: other/doped crystals/MgO-LiNbO3/nk/Gayer-5-o, source_id: rii_gayer2008_5_o, form: bulk, process: "congruent, 5 mol% MgO", note: "an erratum exists, 10.1007/s00340-008-3316-8; not checked whether the entry includes it"}
+      - {entry: other/doped crystals/MgO-LiNbO3/nk/Gayer-5-e, source_id: rii_gayer2008_5_e, form: bulk, process: "congruent, 5 mol% MgO", note: "an erratum exists, 10.1007/s00340-008-3316-8; not checked whether the entry includes it"}
+      - {entry: other/doped crystals/MgO-LiNbO3/nk/Gayer-1-e, source_id: rii_gayer2008_1_e, form: bulk, process: "1 mol% MgO; the title of the paper says stoichiometric for this crystal, the entry says congruent and SLN", note: "an erratum exists, 10.1007/s00340-008-3316-8; not checked whether the entry includes it"}
+  - id: optical-litao3
+    entries:
+      - {entry: main/LiTaO3/nk/Bond-o, source_id: rii_bond1965_o, form: bulk, duplicate_of: "default of materials/litao3.yaml"}
+      - {entry: main/LiTaO3/nk/Bond-e, source_id: rii_bond1965_e, form: bulk, duplicate_of: "default of materials/litao3.yaml"}
+  - id: optical-copper
+    entries:
+      - {entry: main/Cu/nk/Johnson, source_id: rii_johnson1972}
+      - {entry: main/Cu/nk/McPeak, source_id: rii_mcpeak2015, form: film, process: "thermal evaporation at 35 angstrom/s, template stripped from silicon"}
+      - {entry: main/Cu/nk/Babar, source_id: rii_babar2015, basis: evaluated, note: "title says revisited: a new evaluation of earlier measurements; primary not read"}
+      - {entry: main/Cu/nk/Hagemann, source_id: rii_hagemann1975, note: "the database also cites the DESY report SR-74/7; how much is the authors' own measurement was not checked"}
+      - {entry: main/Cu/nk/Ordal, source_id: rii_ordal1985, note: "how much is the authors' own measurement was not checked"}
+      - {entry: main/Cu/nk/Querry, source_id: rii_querry1985, form: bulk, process: ingot, drop: ["5.1020 2.853 30.846"], drop_reason: "one line of the entry left out: 5.1020 um is listed twice, and the second line fits the missing 5.0505 um"}
+      - {entry: main/Cu/nk/Stahrenberg, source_id: rii_stahrenberg2001}
+  - id: optical-si3n4
+    entries:
+      - {entry: main/Si3N4/nk/Luke, source_id: rii_luke2015, form: film, thickness_um: 0.34, duplicate_of: "default of materials/si3n4-lpcvd.yaml"}
+      - {entry: main/Si3N4/nk/Philipp, source_id: rii_philipp1973, fitted_to: "index data of Philipp 1973, fitted by Baak 1982"}
+      - {entry: main/Si3N4/nk/Beliaev, source_id: rii_beliaev2022, form: film, process: plasma-enhanced chemical vapour deposition}
+      - {entry: main/Si3N4/nk/Kischkat, source_id: rii_kischkat2012_sin, form: film, thickness_um: 0.437, process: "reactive sputtering at room temperature, 437 nm on silicon"}
+      - {entry: main/Si3N4/nk/Vogt-1, source_id: rii_vogt2015_1, form: film, process: "deposition not stated; n = 1.91 at 633 nm"}
+      - {entry: main/Si3N4/nk/Vogt-2, source_id: rii_vogt2015_2, form: film, process: "deposition not stated; n = 2.09 at 633 nm"}
+      - {entry: main/Si3N4/nk/Vogt-3, source_id: rii_vogt2015_3, form: film, process: "deposition not stated; n = 2.13 at 633 nm"}
+  - id: optical-germanium
+    entries:
+      - {entry: main/Ge/nk/Nunley, source_id: rii_nunley2016}
+      - {entry: main/Ge/nk/Aspnes, source_id: rii_aspnes1983, form: bulk}
+      - {entry: main/Ge/nk/Jellison, source_id: rii_jellison1992, form: bulk}
+      - {entry: main/Ge/nk/Burnett, source_id: rii_burnett2016, form: bulk, uncertainty_n: "8e-05", note: "uncertainty is the largest of the stated range"}
+      - {entry: main/Ge/nk/Icenogle, source_id: rii_icenogle1976, form: bulk, fitted_to: "index data of Icenogle et al. 1976, fitted by Barnes and Piltch 1979"}
+      - {entry: main/Ge/nk/Amotchkina, source_id: rii_amotchkina2020_substrate, form: bulk, process: "uncoated substrate, from the name of the data file", note: "3.16 at 0.633 um against 5.47 in Nunley 2016: not usable where germanium absorbs"}
+      - {entry: main/Ge/nk/Amotchkina-film, source_id: rii_amotchkina2020_film, form: film, process: "electron-beam evaporation at 120 C on ZnSe"}
+      - {entry: main/Ge/nk/Ciesielski-20nm, source_id: rii_ciesielski2018, form: film, process: "20 nm film on SiO2, deposition not stated in the entry"}

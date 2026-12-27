@@ -1,0 +1,16 @@
+# synthetic entry; the coefficients are invented for the test
+REFERENCES: |
+    C. Tester. Synthetic crystal. <i>J. Test</i> <b>2</b>, 3 (2002)
+COMMENTS: |
+    Ordinary ray (o); 20 °C
+CONDITIONS:
+    temperature: 293
+    direction: o
+DATA:
+  - type: formula 1
+    wavelength_range: 0.5 2.0
+    coefficients: 0 1.0 0.1 0.5 10
+  - type: tabulated k
+    data: |
+        0.6 1e-6
+        0.7 2e-6

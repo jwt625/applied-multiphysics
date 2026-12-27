@@ -1,0 +1,14 @@
+# TEST DATA ONLY. Not a material entry: Anand constants printed in 10.1109/ITHERM.2012.6231522, Fig. 12, stress-strain column; the other sets are synthetic.
+schema: amp-material/0
+id: test-solder
+name: test data
+class: metal
+description: test data for the models block, not for use
+verified_on: 2026-12-26
+sources: {fix: {citation: "test fixture, not a source", access: open, read: "not applicable"}}
+properties: {}
+models:
+  creep:
+    {law: anand, vars: {stress: {unit: MPa, range: [1, 60]}, T: {unit: K, range: [298.15, 398.15]}, rate: {unit: 1/s, range: [1.0e-12, 1]}}, out: {rate: 1/s}, params: {s0: 21.00, Q_over_R: 9320, A: 3501, xi: 4.0, m: 0.25, h0: 180000, s_hat: 30.2, n: 0.01, a: 1.78}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: [
+      {id: norton, use: test, law: norton, vars: {stress: {unit: MPa, range: [1, 60]}, T: {unit: K, range: [298.15, 398.15]}, rate: {unit: 1/s, range: [1.0e-12, 1]}}, out: {rate: 1/s}, params: {A: 1.0e-3, n: 5, Q_over_R: 6000}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data},
+      {id: garofalo, use: test, law: garofalo, vars: {stress: {unit: MPa, range: [1, 60]}, T: {unit: K, range: [298.15, 398.15]}, rate: {unit: 1/s, range: [1.0e-12, 1]}}, out: {rate: 1/s}, params: {A: 1.0e5, alpha: 0.05, n: 5, Q_over_R: 9000}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data}]}

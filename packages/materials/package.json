@@ -14,7 +14,10 @@
     "check": "tsc -p . --noEmit",
     "validate": "node --max-old-space-size=1536 scripts/validate.ts",
     "table": "node --max-old-space-size=1536 scripts/summary-table.ts",
-    "schema": "node scripts/json-schema.ts"
+    "schema": "node scripts/json-schema.ts",
+    "observations": "node --max-old-space-size=1536 scripts/check-observations.ts",
+    "spread": "node --max-old-space-size=1536 scripts/spread.ts",
+    "import-rii": "node --max-old-space-size=1536 scripts/import-rii.ts"
   },
   "dependencies": {
     "@amp/core": "workspace:*",

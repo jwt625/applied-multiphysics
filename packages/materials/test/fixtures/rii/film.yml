@@ -1,0 +1,18 @@
+# synthetic entry in the format of the refractiveindex.info database; all numbers are invented for the test
+REFERENCES: |
+    A. Tester and B. Tester.
+    Synthetic film.
+    <a href="https://doi.org/10.0000%2Ftest.1"><i>J. Test</i> <b>1</b>, 1-2 (2001)</a><br>
+    (Numerical data are synthetic)
+COMMENTS: |
+    100 nm film deposited at 300 °C on Si, 5×10<sup>-3</sup> doping.
+CONDITIONS:
+    film_thickness: 100e-9
+    substrate: Si
+DATA:
+  - type: tabulated nk
+    data: |
+        1.00E-1 1.10 0.5
+        3.00E-1 1.50 0.1
+        1.00E+0 1.450 0
+        1.30E+1 1.40 1E-3

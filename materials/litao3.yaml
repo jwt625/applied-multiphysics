@@ -1,6 +1,6 @@
 # Lithium tantalate (lane T4, DevLog-041): ordinary and extraordinary indices tabulated by Bond 1965 (room temperature).
-# Composition (congruent or stoichiometric) not stated in the entries read; EO, piezo and RF data not authored (see
-# eo-modulator-atlas materials.json `missing`: no primary readable there either).
+# Composition (congruent or stoichiometric) not stated in the entries read; EO, piezo and RF data not authored:
+# no primary was readable.
 schema: amp-material/0
 id: litao3
 name: Lithium tantalate (LiTaO3)
@@ -8,7 +8,7 @@ class: crystal
 description: >-
   LiTaO3, trigonal 3m, uniaxial optics (c axis = frame z): n_o, n_e measured at 0.45-4.0 um (Bond 1965), linear
   interpolation between the tabulated wavelengths.
-verified_on: 2026-11-18
+verified_on: 2026-12-26
 frame: "crystal axes: z = c axis (optic axis)"
 sources:
   bond1965:
@@ -18,6 +18,13 @@ sources:
     access: paywalled
     read: "primary not read; tables from the refractiveindex.info entries (CC0) LiTaO3/nk/Bond-o.yml (sha256 562ca3db5bdb...) and Bond-e.yml (sha256 23ca4c3395ee...), fetched 2026-11-18, 22 rows each 0.45-4.00 um, comment 'Room temperature'; all rows transcribed"
     licence: "refractiveindex.info database: CC0 1.0"
+  bashir2024:
+    citation: "U. Bashir, M. Ruesing, D. Klimm, R. Blukis, B. Koppitz, L. M. Eng, M. Bickermann, S. Ganschow, Thermal conductivity in solid solutions of lithium niobate tantalate single crystals from 300 K up to 1300 K, J. Alloys Compd. 1008, 176549 (2024)"
+    doi: 10.1016/j.jallcom.2024.176549
+    url: https://doi.org/10.1016/j.jallcom.2024.176549
+    access: open
+    read: "version of record, pp.2-3: methods, Table 1, Fig. 1; Fig. 1 checked on a page render 2026-12-26; supplement not read"
+    licence: "CC BY 4.0"
 properties:
   n:
     tensor:
@@ -40,5 +47,18 @@ properties:
     n_medium_note: "database entries do not state air or vacuum wavelength; primary not read"
     valid: {T: {na: "room temperature, not quantified"}, note: "tabulated 0.45-4.0 um; nodes 1.4 and 1.6 um around 1.55 um (piecewise-linear derivative)"}
     alternatives: []
+  k:
+    tensor:
+      symmetry: uniaxial
+      components: {perp: 3.09, par: 3.80}
+    unit: W/(m*K)
+    basis: measured
+    source: bashir2024
+    locator: "p.2 Table 1, column k_RT: LiTaO3 a-axis 3.09, c-axis 3.80 W/(m K)"
+    accessed: 2026-12-26
+    uncertainty: {rel: 0.05}
+    conditions: {T: "300 K", text: "congruent Czochralski crystal; laser flash diffusivity times density and literature heat capacity. Uncertainty is the paper's 'approximately 5 %' for diffusivity under optimum conditions; heat capacity adds to it. A commercial single-domain x-cut wafer gave 3.11 along a (same table)"}
+    valid: {T: {unit: K, range: [300, 300]}, note: "bulk crystal; k(T) of Fig. 1 not digitized"}
+    alternatives: []
 missing:
-  - {what: "LiTaO3 r_eo, eps_r, C, e_piezo, dn/dT, density: no primary read for this library (eo-modulator-atlas lists the same gap)"}
+  - {what: "LiTaO3 r_eo, eps_r, C, e_piezo, dn/dT, density: no primary read for this library"}

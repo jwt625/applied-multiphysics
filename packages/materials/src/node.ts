@@ -7,6 +7,8 @@ import { join, resolve, basename } from 'node:path';
 import { parseMaterialText, type Issue } from './validate.ts';
 import { createLibrary, type Library, type EvalOptions, type PropertyValue } from './library.ts';
 import type { MaterialDoc } from './schema.ts';
+import type { ModelKind } from './laws.ts';
+import type { MaterialModel, ModelOptions } from './models.ts';
 
 export const DEFAULT_MATERIALS_DIR = resolve(import.meta.dirname, '../../../materials');
 
@@ -41,4 +43,9 @@ export function defaultLibrary(): Library {
 /** getProperty on the default library: `getProperty('copper', 'k', {T: 300})` -> {value, unit, source, ...} (SI). */
 export function getProperty(materialId: string, prop: string, opts: EvalOptions = {}): PropertyValue {
   return defaultLibrary().getProperty(materialId, prop, opts);
+}
+
+/** getModel on the default library: `getModel('silicon', 'mobility_low_field', {alternative})` -> coefficients, ranges, source, evaluate(). */
+export function getModel(materialId: string, kind: ModelKind, opts: ModelOptions = {}): MaterialModel {
+  return defaultLibrary().getModel(materialId, kind, opts);
 }

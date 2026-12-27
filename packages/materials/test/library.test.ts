@@ -157,7 +157,21 @@ test('listNA covers every N/A with its reason', () => {
   const na = lib.listNA();
   assert.ok(na.length > 0);
   for (const n of na) assert.ok(n.missing.length > 10, `${n.material}.${n.property}`);
-  assert.ok(na.some((n) => n.material === 'linbo3-congruent' && n.property === 'dndT')); // was pzt-4 C until 2026-11-07 (now sourced, DevLog-035)
+  assert.ok(na.some((n) => n.material === 'tin-film' && n.property === 'rho_e')); // was linbo3-congruent dndT until 2026-12-26 (now sourced)
+});
+
+test('LiNbO3 thermo-optic coefficient and thermal conductivity (Moretti 2005, Bashir 2024)', () => {
+  const g = (p: string, o: object) => lib.getProperty('linbo3-congruent', p, o).value as number;
+  const at = { lambda: 1.55e-6, T: 300 };
+  close(g('dndT', { ...at, component: 'par' }), 3.34e-5, 1e-9);
+  assert.ok(Math.abs(g('dndT', { ...at, component: 'perp' })) < 1e-12); // -0.9 + 3.0e-3 * 300 = 0
+  close(g('dndT', { lambda: 1.523e-6, T: 450, component: 'par' }), 6.31e-5, 1e-9); // on the Fig. 3 line
+  close(g('dndT', { lambda: 632e-9, T: 300, alternative: 'moretti_632nm', component: 'par' }), 4.12e-5, 1e-9);
+  assert.throws(() => g('dndT', { lambda: 1.31e-6, T: 300, component: 'par' }), MaterialRangeError);
+  assert.throws(() => g('dndT', { lambda: 1.55e-6, T: 293, component: 'par' }), MaterialRangeError);
+  close(g('k', { component: 'perp' }), 2.24, 1e-12);
+  close(g('k', { component: 'par' }), 2.68, 1e-12);
+  close(lib.getProperty('litao3', 'k', { component: 'par' }).value as number, 3.80, 1e-12);
 });
 
 test('registry: property types (with scalar / tensor forms) supersede the provisional spec seed; sims/ outcomes unchanged', () => {

@@ -33,3 +33,6 @@ references/*/*
 
 # Private evaluation set (DevLog-079): stays local on this machine, never committed or copied elsewhere
 /eval-private/
+
+# Material values not published: local only
+/materials-private/

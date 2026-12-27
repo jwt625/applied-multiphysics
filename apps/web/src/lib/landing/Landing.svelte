@@ -68,6 +68,7 @@
 		<nav>
 			<a href={resolve(`/workbench?sim=${DEFAULT_SIM}`)} data-sveltekit-reload data-tip="Open the workbench (model {DEFAULT_SIM})">Workbench</a>
 			<a href={resolve('/play/[sim]', { sim: HEROES[0] ?? DEFAULT_SIM })} data-sveltekit-reload data-tip={`Play views: ${HEROES.join(', ')} (cards marked Play)`}>Play</a>
+			<a href={resolve('/materials')} data-sveltekit-reload data-tip="Published material properties with their sources">Materials</a>
 			<a href="https://github.com/jwt625/applied-multiphysics" rel="noopener" data-tip="Source (GPL-3.0-or-later)">GitHub</a>
 		</nav>
 	</header>

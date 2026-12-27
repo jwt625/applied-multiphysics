@@ -1,0 +1,535 @@
+# How the source of each simulation value was read, and the terms the source states.
+# Overrides the label that the pages would take from `basis` in materials/<id>.yaml. Format: FORMAT.md.
+schema: amp-library-sources/0
+entries:
+  - {material: aln, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: aluminum-6061-t6, property: E, alternative: nist_cryo_e_t, kind: compilation, status: quoted, note: "Fit to recommended values of a NIST reference page, not a single measurement.", checked: 2026-12-26}
+  - {material: aluminum-6061-t6, property: k, kind: compilation, status: quoted, note: "Fit to recommended values of a NIST reference page, not a single measurement.", checked: 2026-12-26}
+  - {material: aluminum-6061-t6, property: cp, kind: compilation, status: quoted, note: "Fit to recommended values of a NIST reference page, not a single measurement.", checked: 2026-12-26}
+  - {material: aluminum-6061-t6, property: alpha, kind: compilation, status: calculated, note: "Calculated here from the expansion fit of a NIST reference page.", checked: 2026-12-26}
+  - {material: aluminum, property: nu, kind: compilation, status: calculated, note: "Calculated here from E and G of a compilation.", checked: 2026-12-26}
+  - {material: aluminum, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: aluminum, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: aluminum, property: n, alternative: mcpeak2015, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: aluminum, property: kappa, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: aluminum, property: kappa, alternative: mcpeak2015, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: copper, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: copper, property: rho_e, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: copper, property: E, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: copper, property: nu, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: copper, property: alpha, kind: compilation, status: quoted, note: "Fit to recommended values of a NIST reference page, not a single measurement.", checked: 2026-12-26}
+  - {material: fused-silica, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: fused-silica, property: n, alternative: leviton_frey_corning7980, kind: original, status: calculated, note: "Fit of the authors to their own index measurements.", checked: 2026-12-26}
+  - {material: gaas, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: germanium, property: n, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: germanium, property: n, alternative: li1980_eq28, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: germanium, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: gold, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: gold, property: rho_e, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: gold, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: gold, property: n, alternative: olmon2012_evaporated, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: gold, property: kappa, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: gold, property: kappa, alternative: olmon2012_evaporated, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: inp, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: ito-xy15s, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database entry of this paper: an optical model fitted to ellipsometry data.", checked: 2026-12-26}
+  - {material: ito-xy15s, property: kappa, kind: database, status: quoted, note: "Taken from the refractiveindex.info database entry of this paper: an optical model fitted to ellipsometry data.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: eps_r, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: eps_r, alternative: unclamped, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: r_eo, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: r_eo, alternative: clamped_kaminow1980, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: r_eo, alternative: clamped_3390nm, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: r_eo, alternative: unclamped, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: C, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: C, alternative: smith_welsh1971, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: e_piezo, kind: second_hand, status: quoted, note: "Value of Warner and co-workers as listed in Ogi 2002.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: rho, kind: compilation, status: quoted, note: "Listed in the review of Weis and Gaylord 1985, not measured there.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: dndT, kind: original, status: calculated, note: "Linear fit of the authors to their own measurements.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: dndT, alternative: moretti_632nm, kind: original, status: calculated, note: "Linear fit of the authors to their own measurements.", checked: 2026-12-26}
+  - {material: linbo3-congruent, property: k, kind: original, status: calculated, note: "Calculated by the authors from the measured diffusivity, the density and a heat capacity from the literature.", checked: 2026-12-26}
+  - {material: litao3, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: litao3, property: k, kind: original, status: calculated, note: "Calculated by the authors from the measured diffusivity, the density and a heat capacity from the literature.", checked: 2026-12-26}
+  - {material: nickel, property: nu, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: nickel, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: ptfe, property: k, kind: compilation, status: quoted, note: "Fit to recommended values of a NIST reference page, not a single measurement.", checked: 2026-12-26}
+  - {material: ptfe, property: cp, kind: compilation, status: quoted, note: "Fit to recommended values of a NIST reference page, not a single measurement.", checked: 2026-12-26}
+  - {material: ptfe, property: alpha, kind: compilation, status: calculated, note: "Calculated here from the expansion fit of a NIST reference page.", checked: 2026-12-26}
+  - {material: sapphire, property: alpha, kind: compilation, status: calculated, note: "Calculated here from the expansion fit of a NIST reference page.", checked: 2026-12-26}
+  - {material: si3n4-lpcvd, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: si3n4-lpcvd, property: n, alternative: arbabi2013_1550, kind: abstract, status: quoted, note: "Taken from the abstract; the paper was not read.", checked: 2026-12-26}
+  - {material: si3n4-lpcvd, property: dndT, kind: abstract, status: quoted, note: "Taken from the abstract; the paper was not read.", checked: 2026-12-26}
+  - {material: sic-4h, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: silicon, property: C, alternative: mcskimin1964, kind: second_hand, status: quoted, note: "Value of McSkimin and Andreatch as listed in Hall 1967.", checked: 2026-12-26}
+  - {material: silicon, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: silicon, property: alpha, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: silicon, property: n, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: silicon, property: n, alternative: salzberg_villa_tatian, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: silicon, property: n, alternative: li1980_eq22, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: sio2-thermal-oxide, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: structural-steel, property: E, kind: report, status: calculated, note: "Fit of the NIST report to its own measurements on three steels.", checked: 2026-12-26}
+  - {material: structural-steel, property: nu, kind: report, status: calculated, note: "Fit of the NIST report to literature data.", checked: 2026-12-26}
+  - {material: ta2o5-film, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: tantalum-film, property: k, alternative: bulk_hpl1972, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: tin-film, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; only the abstract of the paper was read.", checked: 2026-12-26}
+  - {material: tin-film, property: kappa, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; only the abstract of the paper was read.", checked: 2026-12-26}
+  - {material: titanium, property: k, kind: compilation, status: quoted, note: "Recommended value of a compilation, not a single measurement.", checked: 2026-12-26}
+  - {material: tungsten, property: nu, kind: compilation, status: calculated, note: "Calculated here from E and G of a compilation.", checked: 2026-12-26}
+  - {material: tungsten, property: n, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+  - {material: tungsten, property: kappa, kind: database, status: quoted, note: "Taken from the refractiveindex.info database; the original paper was not read.", checked: 2026-12-26}
+sources:
+  - citation: "Effective build-up substrate design for warpage reduction and reliability enhancement in advanced semiconductor packages, Proc. IEEE ECTC 2025, pp. 847-851"
+    link: "10.1109/ECTC51687.2025.00148"
+    used_in: [abf-gl102/ectc2025_00148]
+    kind: second_hand
+    licence: "copyright IEEE (notice on the paper)"
+    checked: 2026-12-26
+  - citation: "Study of SeWaRe failure in a glass-core substrate with redistribution layers, Proc. IEEE ECTC 2026, pp. 610-617"
+    link: "10.1109/ECTC51846.2026.00103"
+    used_in: [abf-gl102/ectc2026_00103]
+    kind: second_hand
+    licence: "copyright IEEE (notice on the paper)"
+    checked: 2026-12-26
+  - citation: "E. W. Lemmon, R. T Jacobsen, S. G. Penoncello, D. G. Friend, Thermodynamic properties of air and mixtures of nitrogen, argon, and oxygen from 60 to 2000 K at pressures to 2000 MPa, J. Phys. Chem. Ref. Data 29(3), 331-385 (2000)"
+    link: "10.1063/1.1285884"
+    used_in: [air/lemmon2000]
+    kind: correlation
+    licence: "copyright notice of the U.S. Secretary of Commerce, assigned to the American Institute of Physics, all rights reserved (journal copy read)"
+    checked: 2026-12-26
+  - citation: "K. Kadoya, N. Matsunaga, A. Nagashima, Viscosity and thermal conductivity of dry air in the gaseous phase, J. Phys. Chem. Ref. Data 14(4), 947-970 (1985)"
+    link: "10.1063/1.555744"
+    used_in: [air/kadoya1985]
+    kind: correlation
+    licence: "copyright notice assigned to the American Institute of Physics, for the National Institute of Standards and Technology (journal copy read)"
+    checked: 2026-12-26
+  - citation: "P. E. Ciddor, Refractive index of air: new equations for the visible and near infrared, Appl. Opt. 35, 1566-1573 (1996); standard-air dispersion as tabulated by refractiveindex.info other/mixed gases/air/nk/Ciddor.yml"
+    link: "10.1364/AO.35.001566"
+    used_in: [air/ciddor1996]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "R. J. Mathar, Refractive index of humid air in the infrared: model fits, J. Opt. A: Pure Appl. Opt. 9, 470-476 (2007); dry-air table at 15 C, 101.325 kPa, 370 ppm CO2 as computed by refractiveindex.info other/mixed gases/air/nk/Mathar-1.3.yml"
+    link: "10.1088/1464-4258/9/5/008"
+    used_in: [air/mathar2007]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "J. Pastrnak, L. Roskovcova, Refraction index measurements on AlN single crystals, Phys. Status Solidi 14, K5-K8 (1966)"
+    link: "10.1002/pssb.19660140127"
+    used_in: [aln/pastrnak1966]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "MIL-HDBK-5J, Department of Defense Handbook: Metallic Materials and Elements for Aerospace Vehicle Structures, 31 January 2003 (cancelled; superseded by MMPDS)"
+    link: "https://everyspec.com/MIL-HDBK/MIL-HDBK-0001-0099/MIL_HDBK_5J_139/"
+    used_in: [aluminum-6061-t6/mil_hdbk_5j]
+    kind: compilation
+    licence: "approved for public release, distribution unlimited (statement on the document)"
+    checked: 2026-12-26
+  - citation: "NIST Cryogenic Technologies Group, Material properties: 6061-T6 Aluminum (UNS A96061), trc.nist.gov"
+    link: "https://trc.nist.gov/cryogenics/materials/6061%20Aluminum/6061_T6Aluminum_rev.htm"
+    used_in: [aluminum-6061-t6/nist_cryo_6061]
+    kind: compilation
+    licence: "not stated on the NIST page read"
+    checked: 2026-12-26
+  - citation: "T. Siewert, S. Liu, D. R. Smith, J. C. Madeni, Database for solder properties with emphasis on new lead-free solders, release 4.0, NIST and Colorado School of Mines (2002-02-11)"
+    link: "https://www.msed.nist.gov/solder/NIST_LeadfreeSolder_v4.pdf"
+    used_in: [aluminum/nist_solder_db_v4, copper/nist_solder_db_v4, gold/nist_solder_db_v4, nickel/nist_solder_db_v4, sic-4h/nist_solder_db_v4, tungsten/nist_solder_db_v4]
+    kind: compilation
+    licence: "not stated in the NIST report read"
+    checked: 2026-12-26
+  - citation: "C. Y. Ho, R. W. Powell, P. E. Liley, Thermal conductivity of the elements, J. Phys. Chem. Ref. Data 1, 279-421 (1972)"
+    link: "10.1063/1.3253100"
+    used_in: [aluminum/hpl1972, copper/hpl1972, germanium/hpl1972, gold/hpl1972, nickel/hpl1972, silicon/hpl1972, tantalum-film/hpl1972, titanium/hpl1972]
+    kind: compilation
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
+    checked: 2026-12-26
+  - citation: "A. D. Rakic, Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum, Appl. Opt. 34(22), 4755-4767 (1995)"
+    link: "10.1364/AO.34.004755"
+    used_in: [aluminum/rakic1995]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "K. M. McPeak, S. V. Jayanti, S. J. P. Kress, S. Meyer, S. Iotti, A. Rossinelli, D. J. Norris, Plasmonic films can easily be better: rules and recipes, ACS Photonics 2, 326-333 (2015)"
+    link: "10.1021/ph5004237"
+    used_in: [aluminum/mcpeak2015]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "The Dow Chemical Company, CYCLOTENE Advanced Electronic Resins, Processing procedures for CYCLOTENE 3000 series dry etch resins, revised February 2005"
+    link: "https://wiki.nanofab.ucsb.edu/w/images/7/72/BCB-cyclotene-3000-revA.pdf"
+    used_in: [bcb-cyclotene3000/dow_cyclotene3000]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "SCHOTT Technical Glass Solutions GmbH, BOROFLOAT 33 - Technical Data (PDF created 2019-03-21), hosted by Edmund Optics"
+    link: "https://www.edmundoptics.com/ViewDocument/schott-borofloat-technical-data-sheet-english.pdf"
+    used_in: [borofloat33/schott_b33]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "Mitsubishi Gas Chemical Company, Non-haloganated Low CTE BT Resin Laminate for IC Plastic Packages, product web page, table 'Typical properties of Materials', column HL832NX (A)"
+    link: "https://d3nxinunz3v6qf.cloudfront.net/eng/products/sc/btprint/lineup/hfbt.html"
+    used_in: [bt-hl832nx/mgc_hl832]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "R. A. Matula, Electrical resistivity of copper, gold, palladium, and silver, J. Phys. Chem. Ref. Data 8, 1147-1298 (1979)"
+    link: "10.1063/1.555614"
+    used_in: [copper/matula1979, gold/matula1979]
+    kind: compilation
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "H. M. Ledbetter, E. R. Naimon, Elastic properties of metals and alloys. II. Copper, J. Phys. Chem. Ref. Data 3, 897-935 (1974)"
+    link: "10.1063/1.3253150"
+    used_in: [copper/ledbetter_naimon1974]
+    kind: compilation
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "NIST Cryogenic Technologies Group, Material properties: OFHC copper (UNS C10100/C10200), trc.nist.gov (page revised 2010-02-03)"
+    link: "https://trc.nist.gov/cryogenics/materials/OFHC%20Copper/OFHC_Copper_rev1.htm"
+    used_in: [copper/nist_cryo_ofhc_cu]
+    kind: compilation
+    licence: "not stated on the NIST page read"
+    checked: 2026-12-26
+  - citation: "M. W. Chase Jr., NIST-JANAF Thermochemical Tables, 4th ed., J. Phys. Chem. Ref. Data Monograph 9 (1998), p.1005, Copper (Cu) reference-state table"
+    link: "https://janaf.nist.gov/tables/Cu-001.html"
+    used_in: [copper/janaf1998_cu]
+    kind: compilation
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
+    checked: 2026-12-26
+  - citation: "Panasonic Corporation Electronic Materials Business Division, Data Sheet Encapsulation Materials CV8710 series, No. 200908-3, Sep. 2020 ('The data in the above table are not guaranteed values')"
+    link: "https://api.pim.na.industrial.panasonic.com/file_stream/main/fileversion/247174"
+    used_in: [emc-cv8710u/panasonic_cv8710]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "I. H. Malitson, Interspecimen comparison of the refractive index of fused silica, J. Opt. Soc. Am. 55, 1205-1208 (1965)"
+    link: "10.1364/JOSA.55.001205"
+    used_in: [fused-silica/malitson1965, sio2-thermal-oxide/malitson1965]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "D. B. Leviton, B. J. Frey, Temperature-dependent absolute refractive index measurements of synthetic fused silica, Proc. SPIE 6273, 62732K (2006); arXiv:0805.0091"
+    link: "https://arxiv.org/abs/0805.0091"
+    used_in: [fused-silica/leviton2006, sio2-thermal-oxide/leviton2006]
+    kind: original
+    licence: "not stated in the copy read (arXiv)"
+    checked: 2026-12-26
+  - citation: "Corning Incorporated, HPFS 7979, 7980, 8655 Fused Silica, Product Information Sheet, February 2014 (hosted by Edmund Optics)"
+    link: "https://www.edmundoptics.co.uk/ViewDocument/Corning%20Fused%20Silica%20Grades.pdf"
+    used_in: [fused-silica/corning_hpfs_2014, sio2-thermal-oxide/corning_hpfs_2014]
+    kind: datasheet
+    licence: "copyright Corning 2014, all rights reserved (notice on the sheet)"
+    checked: 2026-12-26
+  - citation: "Korth Kristalle GmbH, Silica glass (Infrasil, Suprasil; produced by Heraeus Quarzglas) material page, korth.de"
+    link: "https://www.korth.de/en/materials/detail/Silica%20Glass"
+    used_in: [fused-silica/korth_silica]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "T. Skauli, P. S. Kuo, K. L. Vodopyanov, T. J. Pinguet, O. Levi, L. A. Eyres, J. S. Harris, M. M. Fejer, B. Gerard, L. Becouarn, E. Lallier, Improved dispersion relations for GaAs and applications to nonlinear optics, J. Appl. Phys. 94, 6447-6455 (2003)"
+    link: "10.1063/1.1621740"
+    used_in: [gaas/skauli2003]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "C. Baker, W. Hease, D.-T. Nguyen, A. Andronico, S. Ducci, G. Leo, I. Favero, Photoelastic coupling in gallium arsenide optomechanical disk resonators, Opt. Express 22(12), 14072-14086 (2014); arXiv:1403.4269v1"
+    link: "10.1364/OE.22.014072"
+    used_in: [gaas/baker2014, silicon/baker2014]
+    kind: second_hand
+    licence: "not stated in our record (arXiv)"
+    checked: 2026-12-26
+  - citation: "H. H. Li, Refractive index of silicon and germanium and its wavelength and temperature derivatives, J. Phys. Chem. Ref. Data 9(3), 561-658 (1980)"
+    link: "10.1063/1.555624"
+    used_in: [germanium/li1980, silicon/li1980]
+    kind: compilation
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
+    checked: 2026-12-26
+  - citation: "C. J. Glassbrenner, G. A. Slack, Thermal conductivity of silicon and germanium from 3 K to the melting point, Phys. Rev. 134(4A), A1058-A1069 (1964)"
+    link: "10.1103/PhysRev.134.A1058"
+    used_in: [germanium/glassbrenner1964]
+    kind: original
+    licence: "not stated in the copy read"
+    checked: 2026-12-26
+  - citation: "P. B. Johnson, R. W. Christy, Optical constants of the noble metals, Phys. Rev. B 6(12), 4370-4379 (1972)"
+    link: "10.1103/PhysRevB.6.4370"
+    used_in: [gold/johnson1972]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "R. L. Olmon, B. Slovick, T. W. Johnson, D. Shelton, S.-H. Oh, G. D. Boreman, M. B. Raschke, Optical dielectric function of gold, Phys. Rev. B 86, 235147 (2012), Supplemental Material"
+    link: "10.1103/PhysRevB.86.235147"
+    used_in: [gold/olmon2012]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "G. D. Pettit, W. J. Turner, Refractive index of InP, J. Appl. Phys. 36, 2081 (1965); Sellmeier from Handbook of Optics, 2nd ed., Vol. 2 (McGraw-Hill, 1994), based on Pettit-Turner 1965 and A. N. Pikhtin, A. D. Yas'kov, Sov. Phys. Semicond. 12, 622-626 (1978)"
+    link: "10.1063/1.1714410"
+    used_in: [inp/pettit1965]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "A. Minenkov, S. Hollweger, J. Duchoslav, O. Erdene-Ochir, M. Weise, E. Ermilova, A. Hertwig, M. Schiek, Monitoring the electrochemical failure of indium tin oxide electrodes via operando ellipsometry complemented by electron microscopy and spectroscopy, ACS Appl. Mater. Interfaces 16, 9517-9531 (2024)"
+    link: "10.1021/acsami.3c17923"
+    used_in: [ito-xy15s/minenkov2024]
+    kind: original
+    licence: "article open access (PubMed Central), licence not stated in the record; optical table from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "D. E. Zelmon, D. L. Small, D. Jundt, Infrared corrected Sellmeier coefficients for congruently grown lithium niobate and 5 mol.% magnesium oxide-doped lithium niobate, J. Opt. Soc. Am. B 14, 3319-3322 (1997)"
+    link: "10.1364/JOSAB.14.003319"
+    used_in: [linbo3-congruent/zelmon1997]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "R. S. Weis, T. K. Gaylord, Lithium niobate: summary of physical properties and crystal structure, Appl. Phys. A 37, 191-203 (1985)"
+    link: "10.1007/BF00614817"
+    used_in: [linbo3-congruent/weis1985]
+    kind: compilation
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "H. Ogi, Y. Kawasaki, M. Hirao, H. Ledbetter, Acoustic spectroscopy of lithium niobate: elastic and piezoelectric coefficients, J. Appl. Phys. 92, 2451-2456 (2002)"
+    link: "10.1063/1.1497702"
+    used_in: [linbo3-congruent/ogi2002]
+    kind: original
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "L. Moretti, M. Iodice, F. G. Della Corte, I. Rendina, Temperature dependence of the thermo-optic coefficient of lithium niobate, from 300 to 515 K in the visible and infrared regions, J. Appl. Phys. 98, 036101 (2005)"
+    link: "10.1063/1.1988987"
+    used_in: [linbo3-congruent/moretti2005]
+    kind: original
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "U. Bashir, M. Ruesing, D. Klimm, R. Blukis, B. Koppitz, L. M. Eng, M. Bickermann, S. Ganschow, Thermal conductivity in solid solutions of lithium niobate tantalate single crystals from 300 K up to 1300 K, J. Alloys Compd. 1008, 176549 (2024)"
+    link: "10.1016/j.jallcom.2024.176549"
+    used_in: [linbo3-congruent/bashir2024, litao3/bashir2024]
+    kind: original
+    licence: "CC BY 4.0"
+    checked: 2026-12-26
+  - citation: "W. L. Bond, Measurement of the refractive indices of several crystals, J. Appl. Phys. 36, 1674-1677 (1965)"
+    link: "10.1063/1.1703106"
+    used_in: [litao3/bond1965]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "H. M. Ledbetter, R. P. Reed, Elastic properties of metals and alloys, I. Iron, nickel, and iron-nickel alloys, J. Phys. Chem. Ref. Data 2, 531-618 (1973)"
+    link: "10.1063/1.3253127"
+    used_in: [nickel/ledbetter_reed1973]
+    kind: compilation
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "HD MicroSystems (Hitachi Chemical DuPont MicroSystems), PI-2600 series Low Stress Polyimide, Technical Information, 06 February 2018, v1.0.18"
+    link: "https://www.epfl.ch/research/facilities/cmi/wp-content/uploads/2026/06/tds_PI2600_series.pdf"
+    used_in: [polyimide-pi2600/hdm_pi2600]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "J. Baker-Jarvis, M. D. Janezic, B. F. Riddle, R. T. Johnk, P. Kabos, C. L. Holloway, R. G. Geyer, C. A. Grosvenor, Measuring the permittivity and permeability of lossy materials: solids, liquids, metals, building materials, and negative-index materials, NIST Technical Note 1536 (February 2005)"
+    link: "https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1536.pdf"
+    used_in: [ptfe/nist_tn1536]
+    kind: report
+    licence: "not stated in the NIST report read"
+    checked: 2026-12-26
+  - citation: "NIST Cryogenic Technologies Group, Material properties: Teflon, trc.nist.gov"
+    link: "https://trc.nist.gov/cryogenics/materials/Teflon/Teflon_rev.htm"
+    used_in: [ptfe/nist_cryo_teflon]
+    kind: compilation
+    licence: "not stated on the NIST page read"
+    checked: 2026-12-26
+  - citation: "Ansys Mechanical APDL Verification Manual, Release 2025 R1, VM175 Input Listing 'Natural frequency of a piezoelectric transducer' (cites Boucher, Lagier, Maerfeld, IEEE Trans. Sonics Ultrason. SU-28(5), 318-330 (1981))"
+    link: "https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/ans_vm/Hlp_V_VM175TXT.html"
+    used_in: [pzt-4/vm175]
+    kind: second_hand
+    licence: "page marked proprietary to ANSYS, Inc."
+    checked: 2026-12-26
+  - citation: "Indium Corporation, Product Data Sheet Indalloy 256 (SAC305) for Preforms, Form No. 100346 R0 (c)2024"
+    link: "https://www.indium.com/wp-content/uploads/2025/03/Indalloy256-for-Preforms-PDS-100346-R0-1.pdf"
+    used_in: [sac305/indium_pds_100346]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "Board-level reliability of 100 x 100 mm large glass packages: warpage and thermomechanical reliability for AI/HPC applications, IEEE Trans. Compon. Packag. Manuf. Technol. 16(2) (2026)"
+    link: "10.1109/TCPMT.2025.3614186"
+    used_in: [sac305/tcpmt2025_3614186]
+    kind: second_hand
+    licence: "copyright IEEE (notice on the paper), all rights reserved"
+    checked: 2026-12-26
+  - citation: "AWS Palace documentation, examples/cpw.md 'Crosstalk Between Coplanar Waveguides' (Apache-2.0), github.com/awslabs/palace, branch main"
+    link: "https://github.com/awslabs/palace/blob/main/docs/src/examples/cpw.md"
+    used_in: [sapphire/palace_cpw]
+    kind: second_hand
+    licence: "Apache-2.0"
+    checked: 2026-12-26
+  - citation: "NIST Cryogenic Technologies Group, Material properties: Sapphire, trc.nist.gov"
+    link: "https://trc.nist.gov/cryogenics/materials/Sapphire/Sapphire_rev.htm"
+    used_in: [sapphire/nist_cryo_sapphire]
+    kind: compilation
+    licence: "not stated on the NIST page read"
+    checked: 2026-12-26
+  - citation: "K. Luke, Y. Okawachi, M. R. E. Lamont, A. L. Gaeta, M. Lipson, Broadband mid-infrared frequency comb generation in a Si3N4 microresonator, Opt. Lett. 40(21), 4823-4826 (2015)"
+    link: "10.1364/OL.40.004823"
+    used_in: [si3n4-lpcvd/luke2015]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "A. Arbabi, L. L. Goddard, Measurements of the refractive indices and thermo-optic coefficients of Si3N4 and SiOx using microring resonances, Opt. Lett. 38(19), 3878-3881 (2013)"
+    link: "10.1364/OL.38.003878"
+    used_in: [si3n4-lpcvd/arbabi2013]
+    kind: abstract
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "S. Wang, M. Zhan, G. Wang, H. Xuan, W. Zhang, C. Liu, C. Xu, Y. Liu, Z. Wei, X. Chen, 4H-SiC: a new nonlinear material for midinfrared lasers, Laser Photonics Rev. 7, 831-838 (2013)"
+    link: "10.1002/lpor.201300068"
+    used_in: [sic-4h/wang2013]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "J. J. Hall, Electronic effects in the elastic constants of n-type silicon, Phys. Rev. 161(3), 756-761 (1967)"
+    link: "10.1103/PhysRev.161.756"
+    used_in: [silicon/hall1967]
+    kind: original
+    licence: "not stated in the copy read"
+    checked: 2026-12-26
+  - citation: "M. W. Chase Jr., NIST-JANAF Thermochemical Tables, 4th ed., J. Phys. Chem. Ref. Data Monograph 9 (1998), p.1881, Silicon (Si) reference-state table"
+    link: "https://janaf.nist.gov/tables/Si-001.html"
+    used_in: [silicon/janaf1998]
+    kind: compilation
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
+    checked: 2026-12-26
+  - citation: "C. A. Swenson, Recommended values for the thermal expansivity of silicon from 0 to 1000 K, J. Phys. Chem. Ref. Data 12, 179-182 (1983)"
+    link: "10.1063/1.555681"
+    used_in: [silicon/swenson1983]
+    kind: compilation
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce"
+    checked: 2026-12-26
+  - citation: "J. Krupka et al., Measurements of permittivity, dielectric loss tangent, and resistivity of float-zone silicon at microwave frequencies, IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006)"
+    link: "10.1109/TMTT.2006.883655"
+    used_in: [silicon/krupka2006]
+    kind: original
+    licence: "copyright IEEE (notice on the paper)"
+    checked: 2026-12-26
+  - citation: "C. D. Salzberg, J. J. Villa, Infrared refractive indexes of silicon, germanium and modified selenium glass, J. Opt. Soc. Am. 47, 244-246 (1957); Sellmeier fit by B. Tatian, Appl. Opt. 23, 4477-4485 (1984)"
+    link: "10.1364/JOSA.47.000244"
+    used_in: [silicon/salzberg1957]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "J. Chan, A. H. Safavi-Naeini, J. Hill, S. Meenehan, O. Painter, Optimized optomechanical crystal cavity with acoustic radiation shield, Appl. Phys. Lett. 101, 081115 (2012); arXiv:1206.2099v1"
+    link: "10.1063/1.4747726"
+    used_in: [silicon/chan2012]
+    kind: second_hand
+    licence: "not stated in the copy read (arXiv)"
+    checked: 2026-12-26
+  - citation: "D. Zhu et al., Integrated photonics on thin-film lithium niobate, Adv. Opt. Photon. 13, 242 (2021); arXiv:2102.11956"
+    link: "https://arxiv.org/abs/2102.11956"
+    used_in: [sio2-thermal-oxide/zhu2021]
+    kind: second_hand
+    licence: "not stated in our record (arXiv)"
+    checked: 2026-12-26
+  - citation: "Double-layer-stacked silicon interposer for 2.5-D packaging of 32 x 32 micromirror array chip, IEEE Trans. Compon. Packag. Manuf. Technol. 15(4), 706-715 (2025)"
+    link: "10.1109/TCPMT.2025.3538554"
+    used_in: [sio2-thermal-oxide/tcpmt2025_3538554]
+    kind: second_hand
+    licence: "copyright IEEE (notice on the paper), all rights reserved"
+    checked: 2026-12-26
+  - citation: "W. E. Luecke, J. D. McColskey, C. N. McCowan, S. W. Banovic, R. J. Fields, T. Foecke, T. A. Siewert, F. W. Gayle, Mechanical Properties of Structural Steels, NIST NCSTAR 1-3D, Federal Building and Fire Safety Investigation of the World Trade Center Disaster (September 2005)"
+    link: "https://nvlpubs.nist.gov/nistpubs/Legacy/NCSTAR/ncstar1-3d.pdf"
+    used_in: [structural-steel/ncstar1_3d]
+    kind: report
+    licence: "not stated in the NIST report read"
+    checked: 2026-12-26
+  - citation: "FHWA, Steel Bridge Design Handbook: Bridge Steels and Their Mechanical Properties, Publication No. FHWA-IF-12-052, Vol. 1 (November 2012)"
+    link: "https://rosap.ntl.bts.gov/view/dot/49740"
+    used_in: [structural-steel/fhwa_sbdh_vol1]
+    kind: standard
+    licence: "no restrictions (distribution statement of the report)"
+    checked: 2026-12-26
+  - citation: "L. Gao, F. Lemarchand, M. Lequime, Exploitation of multiple incidences spectrometric measurements for thin film reverse engineering, Opt. Express 20(14), 15734-15751 (2012)"
+    link: "10.1364/OE.20.015734"
+    used_in: [ta2o5-film/gao2012]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "H. B. Nie, S. Y. Xu, S. J. Wang, L. P. You, Z. Yang, C. K. Ong, J. Li, T. Y. F. Liew, Structural and electrical properties of tantalum nitride thin films fabricated by using reactive radio-frequency magnetron sputtering, Appl. Phys. A 73(2), 229-236 (2001); arXiv:cond-mat/0305683v2"
+    link: "https://arxiv.org/abs/cond-mat/0305683"
+    used_in: [tan-film/nie2001, tantalum-film/nie2001]
+    kind: original
+    licence: "not stated in our record (arXiv)"
+    checked: 2026-12-26
+  - citation: "M. Zhang, T. Chen, A. Zeng, J. Tang, R. Guo, P. Jiang, Simultaneous measurement of thermal conductivity, heat capacity, and interfacial thermal conductance by leveraging negative delay-time data in time-domain thermoreflectance, Prog. Nat. Sci.: Mater. Int. 35, 375-384 (2025); arXiv:2411.15767"
+    link: "10.1016/j.pnsc.2025.02.001"
+    used_in: [tan-film/zhang2025]
+    kind: original
+    licence: "not stated in our record (arXiv)"
+    checked: 2026-12-26
+  - citation: "M. Singer, B. Schoof, H. Gupta, D. Zahn, J. Weber, M. Tornow, Tantalum thin films sputtered on silicon and on different seed layers: material characterization and coplanar waveguide resonator performance, IEEE International Conference on Quantum Computing and Engineering (QCE) 2024; arXiv:2409.06041v1"
+    link: "10.1109/QCE60285.2024.00141"
+    used_in: [tantalum-film/singer2024]
+    kind: original
+    licence: "not stated in our record (arXiv)"
+    checked: 2026-12-26
+  - citation: "Z. Deng, J. Ma, P. Jiang, Experimental assessment of the Wiedemann-Franz law in thin metal films using thermoreflectance and electrical measurements, J. Appl. Phys. 140, 115101 (2026); arXiv:2609.17990"
+    link: "10.1063/5.0341686"
+    used_in: [tantalum-film/deng2026]
+    kind: original
+    licence: "not stated in our record (arXiv)"
+    checked: 2026-12-26
+  - citation: "L. Yu. Beliaev, E. Shkondin, A. V. Lavrinenko, O. Takayama, Optical properties of plasmonic titanium nitride thin films from ultraviolet to mid-infrared wavelengths deposited by pulsed-DC sputtering, thermal and plasma-enhanced atomic layer deposition, Opt. Mater. 143, 114237 (2023)"
+    link: "10.1016/j.optmat.2023.114237"
+    used_in: [tin-film/beliaev2023]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "V. Moraes, Thermal conductivity of nitride based thin films, Diploma (MSc) thesis, Vienna University of Technology (TU Wien), Institute of Materials Science and Technology, 2015-03-31 (supervisor P. H. Mayrhofer); contains the manuscript 'Publication I'"
+    link: "10.34726/hss.2015.29230"
+    used_in: [tin-film/moraes2015]
+    kind: original
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "M. A. Ordal, R. J. Bell, R. W. Alexander, L. A. Newquist, M. R. Querry, Optical properties of Al, Fe, Ti, Ta, W, and Mo at submillimeter wavelengths, Appl. Opt. 27(6), 1203-1209 (1988)"
+    link: "10.1364/AO.27.001203"
+    used_in: [tungsten/ordal1988]
+    kind: database
+    licence: "numbers taken from the refractiveindex.info database: CC0 1.0"
+    checked: 2026-12-26
+  - citation: "Henkel, Technical Data Sheet LOCTITE ECCOBOND UF 8830S, January-2017 (PDF digitally signed by tdx.henkel.com 2025-11-28)"
+    link: "https://datasheets.tdx.henkel.com/LOCTITE-ECCOBOND-UF-8830S-en_GL.pdf"
+    used_in: [underfill-uf8830s/henkel_uf8830s]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "Henkel, LOCTITE ECCOBOND UF 8830S product information sheet 'Semiconductor-level underfill for fine-pitch flip-chip devices', 160826/LT-8234 (6/19) US, (c) 2019 Henkel Corporation"
+    link: "https://dm.henkel-dam.com/is/content/henkel/lt-8234-Product_information_sheet-loctite-eccobond-uf-8830s"
+    used_in: [underfill-uf8830s/henkel_lt8234]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "Krayden (distributor; former CAPLINQ product page, which redirects there), product page 'Loctite Eccobond UF8830S | Semiconductor capillary underfill that achieves MSL 3/2A', Technical Specifications section"
+    link: "https://www.krayden.com/products/eccobond-uf8830s"
+    used_in: [underfill-uf8830s/krayden_uf8830s]
+    kind: datasheet
+    licence: "not stated in our record"
+    checked: 2026-12-26
+  - citation: "NIST Chemistry WebBook, SRD 69, Thermophysical Properties of Fluid Systems: isobaric properties for water, 0.101325 MPa, 275-370 K step 5 K (author list of the fluid-properties section not recorded)"
+    link: "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=6&P=0.101325&THigh=370&TLow=275&TInc=5&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa*s&STUnit=N%2Fm"
+    used_in: [water/nist_webbook_water]
+    kind: database
+    licence: "NIST Standard Reference Data, copyright notice of the U.S. Secretary of Commerce, all rights reserved (notice on the page)"
+    checked: 2026-12-26
+  - citation: "W. Wagner, A. Pruss, The IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance for general and scientific use, J. Phys. Chem. Ref. Data 31(2), 387-535 (2002); IAPWS R6-95 (2016)"
+    link: "10.1063/1.1461829"
+    used_in: [water/iapws95]
+    kind: correlation
+    licence: "not stated (paper not read, named by the NIST WebBook)"
+    checked: 2026-12-26
+  - citation: "M. L. Huber et al., New international formulation for the viscosity of H2O, J. Phys. Chem. Ref. Data 38(2), 101-125 (2009); IAPWS release 2008"
+    link: "10.1063/1.3088050"
+    used_in: [water/iapws2008_visc]
+    kind: correlation
+    licence: "not stated (paper not read, named by the NIST WebBook)"
+    checked: 2026-12-26
+  - citation: "M. L. Huber et al., New international formulation for the thermal conductivity of H2O, J. Phys. Chem. Ref. Data 41(3), 033102 (2012); IAPWS release 2011"
+    link: "10.1063/1.4738955"
+    used_in: [water/iapws2011_tc]
+    kind: correlation
+    licence: "not stated (paper not read, named by the NIST WebBook)"
+    checked: 2026-12-26

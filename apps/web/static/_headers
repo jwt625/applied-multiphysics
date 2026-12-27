@@ -22,6 +22,12 @@
 /play/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/materials
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/materials/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /_app/*
   # scripts and workers (a worker's CSP comes from its own response)
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://api.anthropic.com https://api.deepseek.com; worker-src 'self'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'

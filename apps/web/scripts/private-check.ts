@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Last step of `pnpm build`: the finished site must hold nothing of the folders kept on this machine only
 // (materials-private/, eval-private/): neither their names, nor the ids of their values, nor runs of their curve points.
+// The Materials pages must also be free of internal wording (INTERNAL).
 // Where the folders do not exist (hosted build) only the names are searched.
 // Usage: node scripts/private-check.ts [buildDir]
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -39,11 +40,21 @@ export function scan(build: string, words: readonly string[]): Array<{ file: str
 	return hits;
 }
 
+/** Wording of the tables and notes that no reader should see: row ids, file and note names, internal decisions. */
+export const INTERNAL = /\w--\d{3}(?!\d)|\w--\w+--\d|\bDecided on\b|DUPLICATE|id retired|stored before|page image read|text layer read|page render|DevLog|materials\/[\w-]+\.yaml(?=[^"']* )|sims\/[\w-]+\.yaml|validation\/\w|-atlas\b|\/Users\//;
+/** The Materials pages and downloads that hold such wording. */
+export function internal(build: string): Array<{ file: string; text: string }> {
+	return files(build).filter((f) => /[/\\](materials(\.html|[/\\][^/\\]+\.(html|json|csv|yaml)))$/.test(f)).flatMap((f) => {
+		const t = readFileSync(f, 'utf8'), m = INTERNAL.exec(t);
+		return m ? [{ file: f.slice(build.length + 1), text: t.slice(Math.max(0, m.index - 40), m.index + 60) }] : [];
+	});
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
 	const build = resolve(process.argv[2] ?? 'build');
 	const words = needles(resolve(import.meta.dirname, '../../..')), n = files(build).length;
 	if (!n) { console.error(`private check: no build in ${build}`); process.exit(1); }
-	const hits = scan(build, words);
+	const hits = [...scan(build, words), ...internal(build)];
 	for (const h of hits.slice(0, 20)) console.error(`private check: ${h.file} holds ${h.text}`);
 	if (hits.length) process.exit(1);
 	console.log(`private check: ${n} files, ${words.length} texts, nothing found`);

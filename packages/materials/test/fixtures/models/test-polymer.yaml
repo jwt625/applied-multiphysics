@@ -1,0 +1,18 @@
+# TEST DATA ONLY. Not a material entry: synthetic relaxation data.
+schema: amp-material/0
+id: test-polymer
+name: test data
+class: polymer
+description: test data for the models block, not for use
+verified_on: 2026-12-26
+sources: {fix: {citation: "test fixture, not a source", access: open, read: "not applicable"}}
+properties: {}
+models:
+  viscoelastic:
+    {law: prony, modulus: E, form: relative_to_unrelaxed, M0: {value: 1, unit: GPa}, terms: [{tau: 1, g: 0.5}, {tau: 10, g: 0.3}], bulk: constant_nu,
+     shift: {law: wlf, T_ref: 300, C1: 10, C2: 100, log_base: 10, range_K: [280, 340]}, window: {time_s: [0.1, 1000], T_K: [290, 330]},
+     basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: [
+      {id: absolute, use: "same curve in the absolute form, with a relaxing K and a piecewise shift", law: prony, modulus: E, form: absolute, M_inf: {value: 200, unit: MPa}, terms: [{tau: 1, M: 500}, {tau: 10, M: 300}],
+       bulk: {form: relative_to_unrelaxed, M0: {value: 2, unit: GPa}, terms: [{tau: 5, g: 0.1}]},
+       shift: {law: piecewise, T_switch: 300, below: {law: arrhenius, T_ref: 300, Q_over_R: 20000, range_K: [280, 300]}, above: {law: table, T_ref: 300, T: [300, 320, 340], log_aT: [0, -2, -3], log_base: 10}},
+       window: {time_s: [0.1, 1000], T_K: [290, 330]}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data}]}

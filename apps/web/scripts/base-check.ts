@@ -26,6 +26,7 @@ const server = createPagesServer(build);
 await new Promise<void>((r) => server.listen(port, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${port}`;
 await mkdir(out, { recursive: true });
+await mkdir(logs, { recursive: true });
 
 const checks: Array<{ name: string; ok: boolean; detail?: unknown }> = [];
 const check = (name: string, ok: boolean, detail?: unknown) => { checks.push({ name, ok, detail }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail === undefined ? '' : ' ' + JSON.stringify(detail)}`); };
@@ -67,7 +68,8 @@ const get = async (p: string) => { const r = await fetch(origin + p, { redirect:
 		if (cs !== "connect-src 'self' https://api.anthropic.com https://api.deepseek.com") conn.push(`${f.slice(site.length)}: ${cs}`);
 		const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
 		const hashes = scripts.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`);
-		if (!meta || !scripts.length || hashes.some((h) => !meta.includes(h))) bad.push(f.slice(site.length));
+		// the attribution page and the not-found page are plain HTML without a script
+		if (!meta || (!scripts.length && !/\/materials\/(sources|404)\.html$/.test(f)) || hashes.some((h) => !meta.includes(h))) bad.push(f.slice(site.length));
 	}
 	check(`CSP meta hash matches the inline bootstrap (${pages.length} pages)`, pages.length >= 10 && bad.length === 0, bad);
 	check(`CSP meta connect-src = 'self' + anthropic + deepseek (${pages.length} pages)`, pages.length >= 10 && conn.length === 0, conn.slice(0, 3));
@@ -116,6 +118,8 @@ for (const v of views) {
 	check(`${v.tag}: crossOriginIsolated (first load, SW reload)`, first.coi === true && second.coi === true, { first: first.coi, second: second.coi });
 	check(`${v.tag}: SW scope ${BASE}/`, first.scope === `${origin}${BASE}/` && second.controller === `${origin}${BASE}/service-worker.js`, { scope: first.scope, controller: second.controller });
 	check(`${v.tag}: SW cache keys under the base`, first.keys.length > 0 && first.keys.every((k) => k.startsWith(`${origin}${BASE}/`)), { n: first.keys.length, outside: first.keys.filter((k) => !k.startsWith(`${origin}${BASE}/`)).slice(0, 3) });
+	const atlas = first.keys.filter((k) => /^(materials|data)(\/|$)/.test(k.slice(`${origin}${BASE}/`.length)));
+	check(`${v.tag}: first load keeps the Materials pages and data out of the cache`, atlas.length === 0, { n: atlas.length });
 	check(`${v.tag}: internal links under the base`, first.links.every((h) => h.startsWith(`${BASE}/`)), first.links.filter((h) => !h.startsWith(`${BASE}/`)));
 	if (v.hook === '__ampPlay') check(`${v.tag}: solve`, first.status === 'solved' && first.fresh === true && (first.dof ?? 0) > 0, { status: first.status, dof: first.dof, solver: first.solver, error: first.error });
 	else check(`${v.tag}: mesh`, (first.cells ?? 0) > 0, { status: first.status, cells: first.cells });

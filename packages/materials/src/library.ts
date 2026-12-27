@@ -7,6 +7,11 @@ import type { MaterialDoc, Leaf, AltLeaf, Table, Fit, Component, Uncertainty, Co
 import { PROPERTY_BY_NAME, tensorMatrix, type Symmetry } from './properties.ts';
 import { FORMULAS } from './formulas.ts';
 import { parseUnit, toSI, fromSI, parseQuantity } from './units.ts';
+import { MaterialNAError, MaterialRangeError, inRange } from './errors.ts';
+import { resolveModel, modelNA, type MaterialModel, type ModelOptions } from './models.ts';
+import type { ModelKind } from './laws.ts';
+
+export { MaterialNAError, MaterialRangeError } from './errors.ts';
 
 export interface EvalOptions {
   /** Temperature in K. */
@@ -58,19 +63,6 @@ export interface PropertyValue {
   airIndex?: number;
 }
 
-export class MaterialNAError extends Error {
-  readonly missing: string;
-  constructor(material: string, property: string, missing: string) {
-    super(`${material}.${property} is N/A: ${missing}`);
-    this.name = 'MaterialNAError';
-    this.missing = missing;
-  }
-}
-
-export class MaterialRangeError extends Error {
-  constructor(message: string) { super(message); this.name = 'MaterialRangeError'; }
-}
-
 const VAR_SI: Record<string, keyof EvalOptions> = { T: 'T', lambda: 'lambda', f: 'f' };
 
 interface Ctx { mat: string; prop: string; opts: EvalOptions; extrapolated: boolean }
@@ -80,12 +72,6 @@ function query(ctx: Ctx, v: string): number {
   if (typeof q !== 'number' || !Number.isFinite(q)) throw new Error(`${ctx.mat}.${ctx.prop} depends on ${v}: pass {${v}} in SI (${v === 'T' ? 'K' : v === 'lambda' ? 'm' : 'Hz'})`);
   return q;
 }
-
-/** Range test with a relative tolerance, so unit round trips (5e-6 m -> 5.000000000000001 um) do not fail. */
-const inRange = (x: number, lo: number, hi: number): boolean => {
-  const tol = 1e-9 * Math.max(Math.abs(lo), Math.abs(hi), 1e-300);
-  return x >= lo - tol && x <= hi + tol;
-};
 
 function checkValid(ctx: Ctx, v: Valid | undefined): void {
   if (!v) return;
@@ -159,6 +145,8 @@ export interface Library {
   ids(): string[];
   get(id: string): MaterialDoc | undefined;
   getProperty(materialId: string, prop: string, opts?: EvalOptions): PropertyValue;
+  /** Coefficient set of the `models` block with its evaluation (SI in, SI out); throws when it is absent or N/A. */
+  getModel(materialId: string, kind: ModelKind, opts?: ModelOptions): MaterialModel;
   /** Properties stored as N/A (and N/A tensor components), with their `missing` text. */
   listNA(): Array<{ material: string; property: string; missing: string }>;
 }
@@ -277,6 +265,11 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
       }
       return evalLeaf(d, prop, leaf, opts);
     },
+    getModel(materialId, kind, opts = {}) {
+      const d = byId.get(materialIdFromRef(materialId));
+      if (!d) throw new Error(`unknown material '${materialId}' (have ${[...byId.keys()].sort().join(', ')})`);
+      return resolveModel(d, kind, opts, (keys) => citation(d, keys));
+    },
     listNA() {
       const out: Array<{ material: string; property: string; missing: string }> = [];
       for (const d of [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : 1))) {
@@ -285,6 +278,7 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
           else if (l.tensor) for (const [k, c] of Object.entries(l.tensor.components)) if (c === 'N/A' || (typeof c === 'object' && c.value === 'N/A')) out.push({ material: d.id, property: `${p}.${k}`, missing: l.missing ?? '' });
         }
       }
+      for (const d of [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : 1))) for (const n of modelNA(d)) out.push({ material: d.id, ...n });
       return out;
     },
   };

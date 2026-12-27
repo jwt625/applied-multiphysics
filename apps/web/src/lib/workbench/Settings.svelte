@@ -17,6 +17,8 @@
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
 	import { loadMaterials, materialRows } from '../materials';
+	import { resolve as href } from '$app/paths';
+	import { pageOfLib } from '../atlas/pages';
 	import type { Library } from '@amp/materials';
 	import ParamSlider from '../ui/ParamSlider.svelte';
 	import { fmtMs } from '../gfx/ticks';
@@ -164,7 +166,7 @@
 				</div>
 			{/if}
 			{#if mat}
-				<div class="sub"><div class="subh dim">library: {mat.name || `${mat.id} not in materials/`}</div>
+				<div class="sub"><div class="subh dim">library: {mat.name || `${mat.id} not in materials/`}{#if mat.name}{' '}<a href={href('/materials/[id]', { id: pageOfLib(mat.id) })} target="_blank" rel="noopener" data-tip="Every published value of this material, with sources (new tab)">all values</a>{/if}</div>
 					{#each mat.rows as r}
 						<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span></div>
 					{/each}

@@ -1,0 +1,34 @@
+# TEST DATA ONLY. Not a material entry: coefficients copied from eo-modulator-atlas engine/src/semi/models.mjs to compare the ported equations with it; not re-read in the papers.
+schema: amp-material/0
+id: test-semi
+name: test data
+class: semiconductor
+description: test data for the models block, not for use
+verified_on: 2026-12-26
+sources: {fix: {citation: "test fixture, not a source", access: open, read: "not applicable"}}
+properties: {}
+models:
+  intrinsic_density: {law: ni-power-exp, vars: {T: {unit: K, range: [275, 375]}}, out: {n_i: 1/cm^3}, params: {A: 9.15e19, B: 2, Tb: 6880, T0: 300}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: []}
+  mobility_low_field:
+    {law: masetti, vars: {N: {unit: 1/cm^3, na: test data}, T: {unit: K, range: [300, 300]}}, out: {mu: cm^2/(V*s)}, sets: {
+      arsenic: {carrier: electron, params: {mu0: 52.2, mumax: 1417, mu1: 43.4, Cr: 9.68e16, Cs: 3.43e20, alpha: 0.68, beta: 2.0}},
+      phosphorus: {carrier: electron, params: {mu0: 68.5, mumax: 1414, mu1: 56.1, Cr: 9.2e16, Cs: 3.41e20, alpha: 0.711, beta: 1.98}},
+      boron: {carrier: hole, params: {mu0: 44.9, mumax: 470.5, mu1: 29.0, Cr: 2.23e17, Cs: 6.1e20, alpha: 0.719, beta: 2.0, pc: 9.23e16}}},
+     basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: [
+      {id: caughey, use: test, law: caughey-thomas-doping, vars: {N: {unit: 1/cm^3, na: test data}, T: {unit: K, range: [300, 300]}}, out: {mu: cm^2/(V*s)}, sets: {
+        electron: {carrier: electron, params: {mumax: 1330, mumin: 65, alpha: 0.72, Nref: 8.5e16}},
+        hole: {carrier: hole, params: {mumax: 495, mumin: 47.7, alpha: 0.76, Nref: 6.3e16}}}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data},
+      {id: caughey-si, use: "same set written in SI units", law: caughey-thomas-doping, vars: {N: {unit: 1/m^3, na: test data}, T: {unit: K, range: [300, 300]}}, out: {mu: m^2/(V*s)}, sets: {
+        electron: {carrier: electron, params: {mumax: 0.1330, mumin: 0.0065, alpha: 0.72, Nref: 8.5e22}}}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data}]}
+  mobility_field:
+    {law: caughey-thomas-field, vars: {mu0: {unit: cm^2/(V*s), na: test data}, F: {unit: V/cm, range: [0, 1.0e6]}, T: {unit: K, range: [300, 300]}}, out: {mu: cm^2/(V*s)}, sets: {
+      electron: {carrier: electron, params: {vsat: 1.1e7, beta: 2}}, hole: {carrier: hole, params: {vsat: 9.5e6, beta: 1}}}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: []}
+  srh:
+    {law: srh-lifetimes, vars: {n: {unit: 1/cm^3, na: x}, p: {unit: 1/cm^3, na: x}, n_i: {unit: 1/cm^3, na: x}, T: {unit: K, na: x}}, out: {U: 1/(cm^3*s)}, params: {tau_n: N/A, tau_p: N/A, Et_minus_Ei: N/A}, missing: "lifetime depends on wafer and process", alternatives: [
+      {id: test-process, use: test, law: srh-lifetimes, vars: {n: {unit: 1/cm^3, na: x}, p: {unit: 1/cm^3, na: x}, n_i: {unit: 1/cm^3, na: x}, T: {unit: K, na: x}}, out: {U: 1/(cm^3*s)}, params: {tau_n: 1.0e-6, tau_p: 2.0e-6, Et_minus_Ei: 0.1}, basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data}]}
+  plasma_dispersion:
+    {law: power-law-rows, vars: {Ne: {unit: 1/cm^3, na: x}, Nh: {unit: 1/cm^3, na: x}, lambda: {unit: um, rows: true}}, out: {d_alpha: 1/cm, d_n: "1"}, rows: {
+      1.3: {a: 3.48e-22, b: 1.229, c: 1.02e-19, d: 1.089, p: 2.98e-22, q: 1.016, r: 1.25e-18, s: 0.835},
+      1.55: {a: 8.88e-21, b: 1.167, c: 5.84e-20, d: 1.109, p: 5.40e-22, q: 1.011, r: 1.53e-18, s: 0.838},
+      12: {a: 1.13e-22, b: 1.325, c: 4.72e-18, d: 1.102, p: 3.04e-19, q: 0.953, r: 2.71e-14, s: 0.704}},
+     row_limits: [{lambda_min: 11, out: d_alpha, var: Nh, max: 1.2e19}, {lambda_min: 9, out: d_n, var: Ne, max: 1.0e19}, {lambda_min: 8, out: d_n, var: Nh, max: 1.2e19}], basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: []}

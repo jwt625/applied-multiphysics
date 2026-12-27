@@ -74,7 +74,7 @@ export default defineConfig({
 	],
 	// sims/*.yaml and the engine packages live outside the app
 	// deny replaces the vite defaults, so they are repeated; eval-private/ is the local-only evaluation set (DevLog-079)
-	server: { fs: { allow: [repo], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/eval-private/**'] }, headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } },
+	server: { fs: { allow: [repo], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/eval-private/**', '**/materials-private/**'] }, headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } },
 	preview: { headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } },
 	resolve: { alias: [{ find: /^@amp\/materials\/node$/, replacement: materialsShim }] },
 	worker: { format: 'es' },

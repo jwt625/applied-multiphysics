@@ -16,7 +16,9 @@ const CACHE = PREFIX + version;
 const SCOPE = new URL(sw.registration.scope).pathname;
 // landing previews (static/previews, DevLog-030) are not precached: stored in this deploy's cache on first view
 const preview = (path: string) => path.includes('/previews/');
-const PRECACHE = [...prerendered.map((f) => resolve(f.path as '/')), ...assets.map((f) => asset(f.path)).filter((p) => !p.endsWith('/_headers') && !preview(p))];
+// the Materials tab (pages and data files, several MB) stays out of the first load: fetched when opened
+const atlas = (path: string) => /^\/?(materials|data)(\/|$)/.test(path);
+const PRECACHE = [...prerendered.filter((f) => !atlas(f.path)).map((f) => resolve(f.path as '/')), ...assets.map((f) => asset(f.path)).filter((p) => !p.endsWith('/_headers') && !preview(p))];
 const hashed = (path: string) => path.includes('/_app/immutable/');
 // one key per page: trailing slash dropped, except the scope root (/ or base + '/'), so every key lies under the scope
 const pageKey = (url: URL) => url.origin + (url.pathname === SCOPE ? SCOPE : url.pathname.replace(/\/$/, '') || '/');

@@ -5,6 +5,8 @@ export * from './schema.ts';
 export * from './units.ts';
 export * from './properties.ts';
 export * from './formulas.ts';
+export * from './laws.ts';
+export * from './models.ts';
 export * from './validate.ts';
 export * from './library.ts';
 export * from './dispersion.ts';

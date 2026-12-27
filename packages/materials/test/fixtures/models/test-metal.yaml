@@ -1,0 +1,14 @@
+# TEST DATA ONLY. Not a material entry: synthetic hardening data.
+schema: amp-material/0
+id: test-metal
+name: test data
+class: metal
+description: test data for the models block, not for use
+verified_on: 2026-12-26
+sources: {fix: {citation: "test fixture, not a source", access: open, read: "not applicable"}}
+properties: {}
+models:
+  plasticity:
+    {law: bilinear, hardening: isotropic, measure: true_stress, yield_definition: "0.2 % offset", unit: MPa, strain: {range: [0, 0.1]}, sets: [{T: 300, sigma_y: 200, H: 1000}, {T: 400, sigma_y: 100, H: 500}], basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data, alternatives: [
+      {id: voce, use: test, law: voce, hardening: unstated, measure: true_stress, yield_definition: not given, unit: MPa, strain: {na: test data}, sets: [{T: 300, sigma_y: 100, Q: 200, b: 10}], basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data},
+      {id: table, use: test, law: table, hardening: kinematic, measure: engineering, yield_definition: proportional limit, unit: MPa, E: {value: 100, unit: GPa}, sets: [{T: 300, strain: [0, 0.01, 0.05], stress: [100, 150, 200]}], basis: derived, source: fix, locator: fixture, accessed: 2026-12-26, uncertainty: {na: test data}, conditions: {}, fitted_to: test data}]}

@@ -1,5 +1,5 @@
 # Lithium niobate (lane L10, DevLog-013). Optical dispersion of congruent LN (Zelmon 1997); RF permittivity and
-# Pockels tensor from Weis and Gaylord 1985 as read by eo-modulator-atlas DevLog-038 (rendered page images).
+# Pockels tensor from Weis and Gaylord 1985 (tables read on page images).
 schema: amp-material/0
 id: linbo3-congruent
 name: Lithium niobate, congruent (LiNbO3)
@@ -8,7 +8,7 @@ description: >-
   Trigonal 3m crystal, c axis = frame z. n_o / n_e from the Zelmon 1997 congruent-LN Sellmeier fits. The RF / EO rows
   of Weis and Gaylord 1985 do not state the sample composition (EO), so 'congruent' is established for the
   optical dispersion only.
-verified_on: 2026-11-06
+verified_on: 2026-12-26
 frame: "crystal axes: z = c (optic axis, extraordinary), y-z mirror plane, x = a"
 sources:
   zelmon1997:
@@ -16,20 +16,32 @@ sources:
     doi: 10.1364/JOSAB.14.003319
     url: https://github.com/polyanskiy/refractiveindex.info-database/blob/main/database/data/main/LiNbO3/nk/Zelmon-o.yml
     access: paywalled
-    read: "primary not read; coefficients from the refractiveindex.info entries (CC0) LiNbO3/nk/Zelmon-o.yml and Zelmon-e.yml, fetched 2026-11-06; identical to eo-modulator-atlas engine/data/materials.json"
+    read: "primary not read; coefficients from the refractiveindex.info entries (CC0) LiNbO3/nk/Zelmon-o.yml and Zelmon-e.yml, fetched 2026-11-06"
     licence: "refractiveindex.info database: CC0 1.0"
   weis1985:
     citation: "R. S. Weis, T. K. Gaylord, Lithium niobate: summary of physical properties and crystal structure, Appl. Phys. A 37, 191-203 (1985)"
     doi: 10.1007/BF00614817
-    access: local_cache
-    read: "not re-read; the eo-modulator-atlas project read Table 1 (p.197) and Table 4 (p.199) from 110 and 260 dpi page renders on 2026-10-15 (subscription copy, local only)"
-    via: "eo-modulator-atlas engine/data/materials.json at bc68738 (library.lithium_niobate_congruent) and its development log"
+    access: paywalled
+    read: "version of record read: Table 1 (p.197) and Table 4 (p.199) on page renders 2026-10-15, Table 6 (p.200) on a page render 2026-11-07"
   ogi2002:
     citation: "H. Ogi, Y. Kawasaki, M. Hirao, H. Ledbetter, Acoustic spectroscopy of lithium niobate: elastic and piezoelectric coefficients, J. Appl. Phys. 92, 2451-2456 (2002)"
     doi: 10.1063/1.1497702
     url: https://hdl.handle.net/11094/84216
     access: open
-    read: "Osaka University repository copy (version of record, personal use), p.2452 text and p.2455 Table III read from a page render 2026-11-07"
+    read: "open repository copy (version of record), p.2452 text and p.2455 Table III read from a page render 2026-11-07"
+  moretti2005:
+    citation: "L. Moretti, M. Iodice, F. G. Della Corte, I. Rendina, Temperature dependence of the thermo-optic coefficient of lithium niobate, from 300 to 515 K in the visible and infrared regions, J. Appl. Phys. 98, 036101 (2005)"
+    doi: 10.1063/1.1988987
+    url: https://doi.org/10.1063/1.1988987
+    access: paywalled
+    read: "version of record read, full text; eqs. (1)-(4) and Figs. 2-3 on p.036101-2 checked on a page render 2026-12-26"
+  bashir2024:
+    citation: "U. Bashir, M. Ruesing, D. Klimm, R. Blukis, B. Koppitz, L. M. Eng, M. Bickermann, S. Ganschow, Thermal conductivity in solid solutions of lithium niobate tantalate single crystals from 300 K up to 1300 K, J. Alloys Compd. 1008, 176549 (2024)"
+    doi: 10.1016/j.jallcom.2024.176549
+    url: https://doi.org/10.1016/j.jallcom.2024.176549
+    access: open
+    read: "version of record, pp.2-3: methods, Table 1, Fig. 1; Fig. 1 checked on a page render 2026-12-26; supplement not read"
+    licence: "CC BY 4.0"
 properties:
   n:
     tensor:
@@ -178,10 +190,75 @@ properties:
     valid: {T: {na: "not stated"}}
     alternatives: []
   dndT:
-    value: N/A
+    tensor:
+      symmetry: uniaxial
+      components:
+        perp:
+          fit:
+            formula: poly
+            vars: [{name: T, unit: K, range: [300, 515]}]
+            coeffs: {c: [-0.9e-5, 3.0e-8], x0: 0}
+          locator: "p.036101-2, second equation pair, 1523 nm: dn_o/dT = (-0.9 + 3.0e-3 T) 1e-5 /K"
+          uncertainty: {abs: 1.0e-7, unit: 1/K}
+        par:
+          fit:
+            formula: poly
+            vars: [{name: T, unit: K, range: [300, 515]}]
+            coeffs: {c: [-2.6e-5, 1.98e-7], x0: 0}
+          locator: "p.036101-2, eq. (4), 1523 nm: dn_e/dT = (-2.6 + 19.8e-3 T) 1e-5 /K"
+          uncertainty: {abs: 1.0e-6, unit: 1/K}
     unit: 1/K
-    missing: "no open primary source found (searched 2026-11-07): Moretti et al., J. Appl. Phys. 98, 036101 (2005), doi 10.1063/1.1988987 (n_o and n_e at 632 and 1523 nm, 320-515 K) is paywalled and its CNR IRIS record has no file; Weis-Gaylord 1985 p.197 (refractive-index paragraph) only points to refs [30]-[32] (temperature-dependent indices, no numbers in the review); Jundt 1997 (n_e only), Schlarb-Betzler 1993 and Edwards-Lawrence 1984 not reachable openly; Gayer et al. 2008 is MgO-doped LN, not undoped congruent"
+    basis: measured
+    source: moretti2005
+    locator: "p.036101-2: linear fits to the 1523 nm data of Fig. 3 (perp = n_o, par = n_e); 300 K: 0.0 and 3.34e-5 /K"
+    accessed: 2026-12-26
+    uncertainty: {na: "per component: the paper states about 1e-7 (n_o) and 1e-6 (n_e) /K for the data. The fit coefficients are printed to 0.1e-5 /K, and dn_o/dT near 300 K is a small difference between the fringe term and n_o times the thermal expansion taken from the literature, so its true uncertainty is probably larger than stated (our reading)"}
+    conditions: {lambda: "1523 nm", text: "x-cut single-domain etalon, 470 um thick, Crystal Technology; composition not stated in the paper; bulk crystal free to expand"}
     n_medium: unstated
+    n_medium_note: "the paper does not say whether n is relative to air or vacuum; the effect on dn/dT is not evaluated"
+    valid: {lambda: {unit: nm, range: [1500, 1600]}, note: "measured at 1523 nm only; 1500-1600 nm is our estimate: interpolating linearly in 1/lambda^2 to the paper's 632 nm fits changes either coefficient by at most about 2e-7 /K at 300 K. T: range stated by the paper; the 1523 nm points in Fig. 3 start near 340 K (figure reading), so 300-340 K relies on the authors' fit line"}
+    alternatives:
+      - id: moretti_632nm
+        use: "visible light"
+        tensor:
+          symmetry: uniaxial
+          components:
+            perp:
+              fit:
+                formula: poly
+                vars: [{name: T, unit: K, range: [300, 515]}]
+                coeffs: {c: [-1.7e-5, 6.9e-8], x0: 0}
+              locator: "p.036101-2, eq. (3) pair, 632 nm: dn_o/dT = (-1.7 + 6.9e-3 T) 1e-5 /K"
+              uncertainty: {abs: 1.0e-7, unit: 1/K}
+            par:
+              fit:
+                formula: poly
+                vars: [{name: T, unit: K, range: [300, 515]}]
+                coeffs: {c: [-2.6e-5, 2.24e-7], x0: 0}
+              locator: "p.036101-2, eq. (3) pair, 632 nm: dn_e/dT = (-2.6 + 22.4e-3 T) 1e-5 /K"
+              uncertainty: {abs: 1.0e-6, unit: 1/K}
+        unit: 1/K
+        basis: measured
+        source: moretti2005
+        locator: "p.036101-2: linear fits to the 632 nm data of Fig. 2"
+        accessed: 2026-12-26
+        uncertainty: {na: "per component, as the default"}
+        conditions: {lambda: "632 nm", text: "same specimen as the default"}
+        n_medium: unstated
+        n_medium_note: "the paper does not say whether n is relative to air or vacuum; the effect on dn/dT is not evaluated"
+        valid: {lambda: {unit: nm, range: [632, 633]}}
+  k:
+    tensor:
+      symmetry: uniaxial
+      components: {perp: 2.24, par: 2.68}
+    unit: W/(m*K)
+    basis: measured
+    source: bashir2024
+    locator: "p.2 Table 1, column k_RT: LiNbO3 a-axis 2.24, c-axis 2.68 W/(m K)"
+    accessed: 2026-12-26
+    uncertainty: {rel: 0.05}
+    conditions: {T: "300 K", text: "congruent Czochralski crystal; laser flash diffusivity times density and literature heat capacity. Uncertainty is the paper's 'approximately 5 %' for diffusivity under optimum conditions; heat capacity adds to it"}
+    valid: {T: {unit: K, range: [300, 300]}, note: "k falls by about 30 % to a minimum near 900-1025 K (Table 1: 1.50 at 1025 K a-axis, 1.82 at 900 K c-axis); k(T) of Fig. 1 is not digitized. Bulk crystal: thin films conduct less"}
     alternatives: []
   rho:
     value: 4.628
@@ -193,7 +270,7 @@ properties:
     uncertainty: {na: "not stated"}
     conditions: {text: "composition not stated at this point of the source"}
     valid: {T: {na: "temperature not stated"}}
-    note: "added 2026-11-07, was N/A; read from the text layer of the local subscription copy (p.194)"
+    note: "added 2026-11-07, was N/A; read in the version of record (p.194)"
     alternatives:
       - id: ogi2002_measured
         use: "sensitivity (measured on a congruent-grown crystal)"
@@ -208,5 +285,7 @@ properties:
         valid: {T: {na: "temperature not stated"}}
 missing:
   - {property: r_eo, what: "Pockels coefficients at 1550 nm / 1957 nm: none in Weis and Gaylord Table 4; the 633 nm clamped row is the default (EO)"}
-  - {property: n, what: "temperature dependence of n_o, n_e (Zelmon 1997 fits are at 21 C only)"}
+  - {property: n, what: "a single n(lambda, T) fit: Zelmon 1997 holds at 21 C only; use dndT (1500-1600 nm or 632 nm) for small temperature changes"}
+  - {property: k, what: "k(T) above 300 K as a table (Bashir 2024 Fig. 1, not digitized); thin-film k"}
+  - {what: "cp and alpha not authored"}
   - {what: "photoelastic tensor not authored"}

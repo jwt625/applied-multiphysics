@@ -38,8 +38,7 @@
       "maxLength": 4000
     },
     "verified_on": {
-      "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      "$ref": "#/$defs/__schema0"
     },
     "frame": {
       "type": "string",
@@ -112,1465 +111,70 @@
         "type": "object",
         "properties": {
           "value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string",
-                "const": "N/A"
-              }
-            ]
+            "$ref": "#/$defs/__schema1"
           },
           "table": {
-            "type": "object",
-            "properties": {
-              "x": {
-                "type": "string",
-                "enum": [
-                  "T",
-                  "lambda",
-                  "f"
-                ]
-              },
-              "x_unit": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 32
-              },
-              "xs": {
-                "minItems": 2,
-                "type": "array",
-                "items": {
-                  "type": "number"
-                }
-              },
-              "ys": {
-                "minItems": 2,
-                "type": "array",
-                "items": {
-                  "type": "number"
-                }
-              },
-              "interp": {
-                "type": "string",
-                "enum": [
-                  "linear",
-                  "loglog",
-                  "nodes"
-                ]
-              }
-            },
-            "required": [
-              "x",
-              "x_unit",
-              "xs",
-              "ys"
-            ],
-            "additionalProperties": false,
-            "description": "Tabulated y(x); x strictly increasing; valid range = table span; linear interpolation unless loglog; nodes = values only at the tabulated x (no interpolation, for scattered data)"
+            "$ref": "#/$defs/__schema4"
           },
           "fit": {
-            "type": "object",
-            "properties": {
-              "formula": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "vars": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "enum": [
-                        "T",
-                        "lambda",
-                        "f"
-                      ]
-                    },
-                    "unit": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 32
-                    },
-                    "range": {
-                      "type": "array",
-                      "prefixItems": [
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "number"
-                        }
-                      ],
-                      "items": false,
-                      "minItems": 2,
-                      "maxItems": 2
-                    }
-                  },
-                  "required": [
-                    "name",
-                    "unit",
-                    "range"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "coeffs": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "number"
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            "required": [
-              "formula",
-              "vars",
-              "coeffs"
-            ],
-            "additionalProperties": false,
-            "description": "Fit with a formula id implemented in @amp/materials/formulas; vars carry unit and validity range"
+            "$ref": "#/$defs/__schema10"
           },
           "tensor": {
-            "type": "object",
-            "properties": {
-              "symmetry": {
-                "type": "string",
-                "enum": [
-                  "cubic",
-                  "uniaxial",
-                  "trigonal-3m"
-                ]
-              },
-              "components": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string",
-                      "const": "N/A"
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "value": {
-                          "anyOf": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "string",
-                              "const": "N/A"
-                            }
-                          ]
-                        },
-                        "table": {
-                          "type": "object",
-                          "properties": {
-                            "x": {
-                              "type": "string",
-                              "enum": [
-                                "T",
-                                "lambda",
-                                "f"
-                              ]
-                            },
-                            "x_unit": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 32
-                            },
-                            "xs": {
-                              "minItems": 2,
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            },
-                            "ys": {
-                              "minItems": 2,
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            },
-                            "interp": {
-                              "type": "string",
-                              "enum": [
-                                "linear",
-                                "loglog",
-                                "nodes"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "x",
-                            "x_unit",
-                            "xs",
-                            "ys"
-                          ],
-                          "additionalProperties": false,
-                          "description": "Tabulated y(x); x strictly increasing; valid range = table span; linear interpolation unless loglog; nodes = values only at the tabulated x (no interpolation, for scattered data)"
-                        },
-                        "fit": {
-                          "type": "object",
-                          "properties": {
-                            "formula": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 64
-                            },
-                            "vars": {
-                              "minItems": 1,
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "name": {
-                                    "type": "string",
-                                    "enum": [
-                                      "T",
-                                      "lambda",
-                                      "f"
-                                    ]
-                                  },
-                                  "unit": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 32
-                                  },
-                                  "range": {
-                                    "type": "array",
-                                    "prefixItems": [
-                                      {
-                                        "type": "number"
-                                      },
-                                      {
-                                        "type": "number"
-                                      }
-                                    ],
-                                    "items": false,
-                                    "minItems": 2,
-                                    "maxItems": 2
-                                  }
-                                },
-                                "required": [
-                                  "name",
-                                  "unit",
-                                  "range"
-                                ],
-                                "additionalProperties": false
-                              }
-                            },
-                            "coeffs": {
-                              "type": "object",
-                              "propertyNames": {
-                                "type": "string"
-                              },
-                              "additionalProperties": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "number"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          "required": [
-                            "formula",
-                            "vars",
-                            "coeffs"
-                          ],
-                          "additionalProperties": false,
-                          "description": "Fit with a formula id implemented in @amp/materials/formulas; vars carry unit and validity range"
-                        },
-                        "locator": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4000
-                        },
-                        "uncertainty": {
-                          "anyOf": [
-                            {
-                              "type": "object",
-                              "properties": {
-                                "abs": {
-                                  "type": "number"
-                                },
-                                "rel": {
-                                  "type": "number"
-                                },
-                                "range": {
-                                  "type": "array",
-                                  "prefixItems": [
-                                    {
-                                      "type": "number"
-                                    },
-                                    {
-                                      "type": "number"
-                                    }
-                                  ],
-                                  "items": false,
-                                  "minItems": 2,
-                                  "maxItems": 2
-                                },
-                                "unit": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 64
-                                },
-                                "note": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 4000
-                                }
-                              },
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "na": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 4000
-                                }
-                              },
-                              "required": [
-                                "na"
-                              ],
-                              "additionalProperties": false
-                            }
-                          ],
-                          "description": "Uncertainty or range as stated by the source ({abs, unit} | {rel} | {range}); {na: reason} when the source states none"
-                        },
-                        "note": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4000
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                }
-              }
-            },
-            "required": [
-              "symmetry",
-              "components"
-            ],
-            "additionalProperties": false,
-            "description": "Tensor property: independent components for the symmetry (cubic C11 C12 C44; uniaxial perp par; trigonal-3m r13 r22 r33 r51)"
+            "$ref": "#/$defs/__schema15"
           },
           "unit": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "$ref": "#/$defs/__schema26"
           },
           "basis": {
-            "type": "string",
-            "enum": [
-              "measured",
-              "handbook",
-              "datasheet",
-              "paper_model_input",
-              "derived",
-              "standard",
-              "reference_correlation"
-            ]
+            "$ref": "#/$defs/__schema27"
           },
           "source": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                }
-              }
-            ]
+            "$ref": "#/$defs/__schema28"
           },
           "locator": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
+            "$ref": "#/$defs/__schema30"
           },
           "accessed": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            "$ref": "#/$defs/__schema31"
           },
           "uncertainty": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "abs": {
-                    "type": "number"
-                  },
-                  "rel": {
-                    "type": "number"
-                  },
-                  "range": {
-                    "type": "array",
-                    "prefixItems": [
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "number"
-                      }
-                    ],
-                    "items": false,
-                    "minItems": 2,
-                    "maxItems": 2
-                  },
-                  "unit": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "note": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4000
-                  }
-                },
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "na": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4000
-                  }
-                },
-                "required": [
-                  "na"
-                ],
-                "additionalProperties": false
-              }
-            ],
-            "description": "Uncertainty or range as stated by the source ({abs, unit} | {rel} | {range}); {na: reason} when the source states none"
+            "$ref": "#/$defs/__schema32"
           },
           "conditions": {
-            "type": "object",
-            "properties": {
-              "T": {
-                "type": "string",
-                "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-              },
-              "p": {
-                "type": "string",
-                "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-              },
-              "lambda": {
-                "type": "string",
-                "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-              },
-              "f": {
-                "type": "string",
-                "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-              },
-              "text": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 4000
-              }
-            },
-            "additionalProperties": false,
-            "description": "Conditions of the value (temperature, pressure, wavelength, frequency, free text)"
+            "$ref": "#/$defs/__schema33"
           },
           "cte_kind": {
-            "type": "string",
-            "enum": [
-              "instantaneous",
-              "secant",
-              "unstated"
-            ]
+            "$ref": "#/$defs/__schema40"
           },
           "valid": {
-            "type": "object",
-            "properties": {
-              "T": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 32
-                      },
-                      "range": {
-                        "type": "array",
-                        "prefixItems": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "number"
-                          }
-                        ],
-                        "items": false,
-                        "minItems": 2,
-                        "maxItems": 2
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "range"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "na": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 4000
-                      }
-                    },
-                    "required": [
-                      "na"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              },
-              "lambda": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 32
-                      },
-                      "range": {
-                        "type": "array",
-                        "prefixItems": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "number"
-                          }
-                        ],
-                        "items": false,
-                        "minItems": 2,
-                        "maxItems": 2
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "range"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "na": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 4000
-                      }
-                    },
-                    "required": [
-                      "na"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              },
-              "f": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "unit": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 32
-                      },
-                      "range": {
-                        "type": "array",
-                        "prefixItems": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "number"
-                          }
-                        ],
-                        "items": false,
-                        "minItems": 2,
-                        "maxItems": 2
-                      }
-                    },
-                    "required": [
-                      "unit",
-                      "range"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "na": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 4000
-                      }
-                    },
-                    "required": [
-                      "na"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              },
-              "note": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 4000
-              }
-            },
-            "additionalProperties": false,
-            "description": "Validity range per variable ({unit, range}; a point range [x, x] when only the measurement condition is known) or {na: reason} when the source states none; getProperty throws outside it unless extrapolate"
+            "$ref": "#/$defs/__schema41"
           },
           "n_medium": {
-            "type": "string",
-            "enum": [
-              "air",
-              "vacuum",
-              "unstated"
-            ]
+            "$ref": "#/$defs/__schema47"
           },
           "n_medium_note": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
+            "$ref": "#/$defs/__schema48"
           },
           "T_ref": {
-            "type": "string",
-            "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
+            "$ref": "#/$defs/__schema49"
           },
           "derivation": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
+            "$ref": "#/$defs/__schema50"
           },
           "analog_of": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
+            "$ref": "#/$defs/__schema51"
           },
           "note": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
+            "$ref": "#/$defs/__schema52"
           },
           "missing": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
+            "$ref": "#/$defs/__schema53"
           },
           "needed_for": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "geometry",
-                "mesh",
-                "solution",
-                "plots",
-                "eval"
-              ]
-            }
+            "$ref": "#/$defs/__schema54"
           },
           "alternatives": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
-                },
-                "use": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 400
-                },
-                "value": {
-                  "anyOf": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "string",
-                      "const": "N/A"
-                    }
-                  ]
-                },
-                "table": {
-                  "type": "object",
-                  "properties": {
-                    "x": {
-                      "type": "string",
-                      "enum": [
-                        "T",
-                        "lambda",
-                        "f"
-                      ]
-                    },
-                    "x_unit": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 32
-                    },
-                    "xs": {
-                      "minItems": 2,
-                      "type": "array",
-                      "items": {
-                        "type": "number"
-                      }
-                    },
-                    "ys": {
-                      "minItems": 2,
-                      "type": "array",
-                      "items": {
-                        "type": "number"
-                      }
-                    },
-                    "interp": {
-                      "type": "string",
-                      "enum": [
-                        "linear",
-                        "loglog",
-                        "nodes"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "x",
-                    "x_unit",
-                    "xs",
-                    "ys"
-                  ],
-                  "additionalProperties": false,
-                  "description": "Tabulated y(x); x strictly increasing; valid range = table span; linear interpolation unless loglog; nodes = values only at the tabulated x (no interpolation, for scattered data)"
-                },
-                "fit": {
-                  "type": "object",
-                  "properties": {
-                    "formula": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "vars": {
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string",
-                            "enum": [
-                              "T",
-                              "lambda",
-                              "f"
-                            ]
-                          },
-                          "unit": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 32
-                          },
-                          "range": {
-                            "type": "array",
-                            "prefixItems": [
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "number"
-                              }
-                            ],
-                            "items": false,
-                            "minItems": 2,
-                            "maxItems": 2
-                          }
-                        },
-                        "required": [
-                          "name",
-                          "unit",
-                          "range"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "coeffs": {
-                      "type": "object",
-                      "propertyNames": {
-                        "type": "string"
-                      },
-                      "additionalProperties": {
-                        "anyOf": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "array",
-                            "items": {
-                              "type": "number"
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "formula",
-                    "vars",
-                    "coeffs"
-                  ],
-                  "additionalProperties": false,
-                  "description": "Fit with a formula id implemented in @amp/materials/formulas; vars carry unit and validity range"
-                },
-                "tensor": {
-                  "type": "object",
-                  "properties": {
-                    "symmetry": {
-                      "type": "string",
-                      "enum": [
-                        "cubic",
-                        "uniaxial",
-                        "trigonal-3m"
-                      ]
-                    },
-                    "components": {
-                      "type": "object",
-                      "propertyNames": {
-                        "type": "string"
-                      },
-                      "additionalProperties": {
-                        "anyOf": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "string",
-                            "const": "N/A"
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "value": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "string",
-                                    "const": "N/A"
-                                  }
-                                ]
-                              },
-                              "table": {
-                                "type": "object",
-                                "properties": {
-                                  "x": {
-                                    "type": "string",
-                                    "enum": [
-                                      "T",
-                                      "lambda",
-                                      "f"
-                                    ]
-                                  },
-                                  "x_unit": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 32
-                                  },
-                                  "xs": {
-                                    "minItems": 2,
-                                    "type": "array",
-                                    "items": {
-                                      "type": "number"
-                                    }
-                                  },
-                                  "ys": {
-                                    "minItems": 2,
-                                    "type": "array",
-                                    "items": {
-                                      "type": "number"
-                                    }
-                                  },
-                                  "interp": {
-                                    "type": "string",
-                                    "enum": [
-                                      "linear",
-                                      "loglog",
-                                      "nodes"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "x",
-                                  "x_unit",
-                                  "xs",
-                                  "ys"
-                                ],
-                                "additionalProperties": false,
-                                "description": "Tabulated y(x); x strictly increasing; valid range = table span; linear interpolation unless loglog; nodes = values only at the tabulated x (no interpolation, for scattered data)"
-                              },
-                              "fit": {
-                                "type": "object",
-                                "properties": {
-                                  "formula": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 64
-                                  },
-                                  "vars": {
-                                    "minItems": 1,
-                                    "type": "array",
-                                    "items": {
-                                      "type": "object",
-                                      "properties": {
-                                        "name": {
-                                          "type": "string",
-                                          "enum": [
-                                            "T",
-                                            "lambda",
-                                            "f"
-                                          ]
-                                        },
-                                        "unit": {
-                                          "type": "string",
-                                          "minLength": 1,
-                                          "maxLength": 32
-                                        },
-                                        "range": {
-                                          "type": "array",
-                                          "prefixItems": [
-                                            {
-                                              "type": "number"
-                                            },
-                                            {
-                                              "type": "number"
-                                            }
-                                          ],
-                                          "items": false,
-                                          "minItems": 2,
-                                          "maxItems": 2
-                                        }
-                                      },
-                                      "required": [
-                                        "name",
-                                        "unit",
-                                        "range"
-                                      ],
-                                      "additionalProperties": false
-                                    }
-                                  },
-                                  "coeffs": {
-                                    "type": "object",
-                                    "propertyNames": {
-                                      "type": "string"
-                                    },
-                                    "additionalProperties": {
-                                      "anyOf": [
-                                        {
-                                          "type": "number"
-                                        },
-                                        {
-                                          "type": "array",
-                                          "items": {
-                                            "type": "number"
-                                          }
-                                        }
-                                      ]
-                                    }
-                                  }
-                                },
-                                "required": [
-                                  "formula",
-                                  "vars",
-                                  "coeffs"
-                                ],
-                                "additionalProperties": false,
-                                "description": "Fit with a formula id implemented in @amp/materials/formulas; vars carry unit and validity range"
-                              },
-                              "locator": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 4000
-                              },
-                              "uncertainty": {
-                                "anyOf": [
-                                  {
-                                    "type": "object",
-                                    "properties": {
-                                      "abs": {
-                                        "type": "number"
-                                      },
-                                      "rel": {
-                                        "type": "number"
-                                      },
-                                      "range": {
-                                        "type": "array",
-                                        "prefixItems": [
-                                          {
-                                            "type": "number"
-                                          },
-                                          {
-                                            "type": "number"
-                                          }
-                                        ],
-                                        "items": false,
-                                        "minItems": 2,
-                                        "maxItems": 2
-                                      },
-                                      "unit": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 64
-                                      },
-                                      "note": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 4000
-                                      }
-                                    },
-                                    "additionalProperties": false
-                                  },
-                                  {
-                                    "type": "object",
-                                    "properties": {
-                                      "na": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 4000
-                                      }
-                                    },
-                                    "required": [
-                                      "na"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                ],
-                                "description": "Uncertainty or range as stated by the source ({abs, unit} | {rel} | {range}); {na: reason} when the source states none"
-                              },
-                              "note": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 4000
-                              }
-                            },
-                            "additionalProperties": false
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "symmetry",
-                    "components"
-                  ],
-                  "additionalProperties": false,
-                  "description": "Tensor property: independent components for the symmetry (cubic C11 C12 C44; uniaxial perp par; trigonal-3m r13 r22 r33 r51)"
-                },
-                "unit": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "basis": {
-                  "type": "string",
-                  "enum": [
-                    "measured",
-                    "handbook",
-                    "datasheet",
-                    "paper_model_input",
-                    "derived",
-                    "standard",
-                    "reference_correlation"
-                  ]
-                },
-                "source": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    {
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    }
-                  ]
-                },
-                "locator": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4000
-                },
-                "accessed": {
-                  "type": "string",
-                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-                },
-                "uncertainty": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "abs": {
-                          "type": "number"
-                        },
-                        "rel": {
-                          "type": "number"
-                        },
-                        "range": {
-                          "type": "array",
-                          "prefixItems": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "number"
-                            }
-                          ],
-                          "items": false,
-                          "minItems": 2,
-                          "maxItems": 2
-                        },
-                        "unit": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "note": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4000
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "na": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4000
-                        }
-                      },
-                      "required": [
-                        "na"
-                      ],
-                      "additionalProperties": false
-                    }
-                  ],
-                  "description": "Uncertainty or range as stated by the source ({abs, unit} | {rel} | {range}); {na: reason} when the source states none"
-                },
-                "conditions": {
-                  "type": "object",
-                  "properties": {
-                    "T": {
-                      "type": "string",
-                      "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-                    },
-                    "p": {
-                      "type": "string",
-                      "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-                    },
-                    "lambda": {
-                      "type": "string",
-                      "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-                    },
-                    "f": {
-                      "type": "string",
-                      "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-                    },
-                    "text": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 4000
-                    }
-                  },
-                  "additionalProperties": false,
-                  "description": "Conditions of the value (temperature, pressure, wavelength, frequency, free text)"
-                },
-                "cte_kind": {
-                  "type": "string",
-                  "enum": [
-                    "instantaneous",
-                    "secant",
-                    "unstated"
-                  ]
-                },
-                "valid": {
-                  "type": "object",
-                  "properties": {
-                    "T": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "unit": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 32
-                            },
-                            "range": {
-                              "type": "array",
-                              "prefixItems": [
-                                {
-                                  "type": "number"
-                                },
-                                {
-                                  "type": "number"
-                                }
-                              ],
-                              "items": false,
-                              "minItems": 2,
-                              "maxItems": 2
-                            }
-                          },
-                          "required": [
-                            "unit",
-                            "range"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "na": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 4000
-                            }
-                          },
-                          "required": [
-                            "na"
-                          ],
-                          "additionalProperties": false
-                        }
-                      ]
-                    },
-                    "lambda": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "unit": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 32
-                            },
-                            "range": {
-                              "type": "array",
-                              "prefixItems": [
-                                {
-                                  "type": "number"
-                                },
-                                {
-                                  "type": "number"
-                                }
-                              ],
-                              "items": false,
-                              "minItems": 2,
-                              "maxItems": 2
-                            }
-                          },
-                          "required": [
-                            "unit",
-                            "range"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "na": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 4000
-                            }
-                          },
-                          "required": [
-                            "na"
-                          ],
-                          "additionalProperties": false
-                        }
-                      ]
-                    },
-                    "f": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "unit": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 32
-                            },
-                            "range": {
-                              "type": "array",
-                              "prefixItems": [
-                                {
-                                  "type": "number"
-                                },
-                                {
-                                  "type": "number"
-                                }
-                              ],
-                              "items": false,
-                              "minItems": 2,
-                              "maxItems": 2
-                            }
-                          },
-                          "required": [
-                            "unit",
-                            "range"
-                          ],
-                          "additionalProperties": false
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "na": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 4000
-                            }
-                          },
-                          "required": [
-                            "na"
-                          ],
-                          "additionalProperties": false
-                        }
-                      ]
-                    },
-                    "note": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 4000
-                    }
-                  },
-                  "additionalProperties": false,
-                  "description": "Validity range per variable ({unit, range}; a point range [x, x] when only the measurement condition is known) or {na: reason} when the source states none; getProperty throws outside it unless extrapolate"
-                },
-                "n_medium": {
-                  "type": "string",
-                  "enum": [
-                    "air",
-                    "vacuum",
-                    "unstated"
-                  ]
-                },
-                "n_medium_note": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4000
-                },
-                "T_ref": {
-                  "type": "string",
-                  "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
-                },
-                "derivation": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4000
-                },
-                "analog_of": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "note": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4000
-                },
-                "missing": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4000
-                },
-                "needed_for": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "geometry",
-                      "mesh",
-                      "solution",
-                      "plots",
-                      "eval"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "id",
-                "use",
-                "unit"
-              ],
-              "additionalProperties": false
-            }
+            "$ref": "#/$defs/__schema55"
           }
         },
         "required": [
@@ -1580,6 +184,37 @@
         "additionalProperties": false,
         "description": "Property leaf: exactly one of value | table | fit | tensor; value N/A needs missing"
       }
+    },
+    "models": {
+      "type": "object",
+      "properties": {
+        "intrinsic_density": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "mobility_low_field": {
+          "$ref": "#/$defs/__schema71"
+        },
+        "mobility_field": {
+          "$ref": "#/$defs/__schema72"
+        },
+        "srh": {
+          "$ref": "#/$defs/__schema73"
+        },
+        "plasma_dispersion": {
+          "$ref": "#/$defs/__schema74"
+        },
+        "viscoelastic": {
+          "$ref": "#/$defs/__schema75"
+        },
+        "creep": {
+          "$ref": "#/$defs/__schema94"
+        },
+        "plasticity": {
+          "$ref": "#/$defs/__schema95"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Coefficient sets with their law (laws.ts), units, ranges and source; value N/A needs missing"
     },
     "missing": {
       "type": "array",
@@ -1647,5 +282,1735 @@
     "sources",
     "properties"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "__schema1": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema2"
+        },
+        {
+          "$ref": "#/$defs/__schema3"
+        }
+      ]
+    },
+    "__schema2": {
+      "type": "number"
+    },
+    "__schema3": {
+      "type": "string",
+      "const": "N/A"
+    },
+    "__schema4": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/__schema5"
+        },
+        "x_unit": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "xs": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "ys": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "interp": {
+          "$ref": "#/$defs/__schema9"
+        }
+      },
+      "required": [
+        "x",
+        "x_unit",
+        "xs",
+        "ys"
+      ],
+      "additionalProperties": false,
+      "description": "Tabulated y(x); x strictly increasing; valid range = table span; linear interpolation unless loglog; nodes = values only at the tabulated x (no interpolation, for scattered data)"
+    },
+    "__schema5": {
+      "type": "string",
+      "enum": [
+        "T",
+        "lambda",
+        "f"
+      ]
+    },
+    "__schema6": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "__schema7": {
+      "minItems": 2,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      }
+    },
+    "__schema8": {
+      "minItems": 2,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      }
+    },
+    "__schema9": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "loglog",
+        "nodes"
+      ]
+    },
+    "__schema10": {
+      "type": "object",
+      "properties": {
+        "formula": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "vars": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "coeffs": {
+          "$ref": "#/$defs/__schema14"
+        }
+      },
+      "required": [
+        "formula",
+        "vars",
+        "coeffs"
+      ],
+      "additionalProperties": false,
+      "description": "Fit with a formula id implemented in @amp/materials/formulas; vars carry unit and validity range"
+    },
+    "__schema11": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "__schema12": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema13"
+      }
+    },
+    "__schema13": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "T",
+            "lambda",
+            "f"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/__schema2"
+            },
+            {
+              "$ref": "#/$defs/__schema2"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "name",
+        "unit",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "__schema14": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/__schema2"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema2"
+            }
+          }
+        ]
+      }
+    },
+    "__schema15": {
+      "type": "object",
+      "properties": {
+        "symmetry": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "components": {
+          "$ref": "#/$defs/__schema17"
+        }
+      },
+      "required": [
+        "symmetry",
+        "components"
+      ],
+      "additionalProperties": false,
+      "description": "Tensor property: independent components for the symmetry (cubic C11 C12 C44; uniaxial perp par; trigonal-3m r13 r22 r33 r51 for r_eo, C11 C12 C13 C14 C33 C44 for C, e15 e22 e31 e33 for e_piezo; hexagonal-6mm C11 C12 C13 C33 C44 for C, e15 e31 e33 for e_piezo; tetragonal-4mm as 6mm with C66)"
+    },
+    "__schema16": {
+      "type": "string",
+      "enum": [
+        "cubic",
+        "uniaxial",
+        "trigonal-3m",
+        "hexagonal-6mm",
+        "tetragonal-4mm"
+      ]
+    },
+    "__schema17": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/__schema2"
+          },
+          {
+            "$ref": "#/$defs/__schema3"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "table": {
+                "$ref": "#/$defs/__schema4"
+              },
+              "fit": {
+                "$ref": "#/$defs/__schema10"
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/__schema18"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "__schema18": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema19"
+        },
+        {
+          "$ref": "#/$defs/__schema25"
+        }
+      ],
+      "description": "Uncertainty or range as stated by the source ({abs, unit} | {rel} | {range}); {na: reason} when the source states none"
+    },
+    "__schema19": {
+      "type": "object",
+      "properties": {
+        "abs": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "rel": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "range": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "unit": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "note": {
+          "$ref": "#/$defs/__schema24"
+        }
+      },
+      "additionalProperties": false
+    },
+    "__schema20": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "__schema21": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "__schema22": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/__schema2"
+        },
+        {
+          "$ref": "#/$defs/__schema2"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "__schema23": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "__schema24": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema25": {
+      "type": "object",
+      "properties": {
+        "na": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "na"
+      ],
+      "additionalProperties": false
+    },
+    "__schema26": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "__schema27": {
+      "type": "string",
+      "enum": [
+        "measured",
+        "handbook",
+        "datasheet",
+        "paper_model_input",
+        "derived",
+        "standard",
+        "reference_correlation"
+      ]
+    },
+    "__schema28": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema29"
+          }
+        }
+      ]
+    },
+    "__schema29": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "__schema30": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema31": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "__schema32": {
+      "$ref": "#/$defs/__schema18"
+    },
+    "__schema33": {
+      "type": "object",
+      "properties": {
+        "T": {
+          "$ref": "#/$defs/__schema34"
+        },
+        "p": {
+          "$ref": "#/$defs/__schema36"
+        },
+        "lambda": {
+          "$ref": "#/$defs/__schema37"
+        },
+        "f": {
+          "$ref": "#/$defs/__schema38"
+        },
+        "text": {
+          "$ref": "#/$defs/__schema39"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Conditions of the value (temperature, pressure, wavelength, frequency, free text)"
+    },
+    "__schema34": {
+      "$ref": "#/$defs/__schema35"
+    },
+    "__schema35": {
+      "type": "string",
+      "pattern": "^(N\\/A|[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?\\s*\\S*.*)$"
+    },
+    "__schema36": {
+      "$ref": "#/$defs/__schema35"
+    },
+    "__schema37": {
+      "$ref": "#/$defs/__schema35"
+    },
+    "__schema38": {
+      "$ref": "#/$defs/__schema35"
+    },
+    "__schema39": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema40": {
+      "type": "string",
+      "enum": [
+        "instantaneous",
+        "secant",
+        "unstated"
+      ]
+    },
+    "__schema41": {
+      "type": "object",
+      "properties": {
+        "T": {
+          "$ref": "#/$defs/__schema42"
+        },
+        "lambda": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "f": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "note": {
+          "$ref": "#/$defs/__schema46"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Validity range per variable ({unit, range}; a point range [x, x] when only the measurement condition is known) or {na: reason} when the source states none; getProperty throws outside it unless extrapolate"
+    },
+    "__schema42": {
+      "$ref": "#/$defs/__schema43"
+    },
+    "__schema43": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "range": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema2"
+                },
+                {
+                  "$ref": "#/$defs/__schema2"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "unit",
+            "range"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "na": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema44": {
+      "$ref": "#/$defs/__schema43"
+    },
+    "__schema45": {
+      "$ref": "#/$defs/__schema43"
+    },
+    "__schema46": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema47": {
+      "type": "string",
+      "enum": [
+        "air",
+        "vacuum",
+        "unstated"
+      ]
+    },
+    "__schema48": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema49": {
+      "$ref": "#/$defs/__schema35"
+    },
+    "__schema50": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema51": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "__schema52": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema53": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema54": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "geometry",
+          "mesh",
+          "solution",
+          "plots",
+          "eval"
+        ]
+      }
+    },
+    "__schema55": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+          },
+          "use": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "value": {
+            "$ref": "#/$defs/__schema1"
+          },
+          "table": {
+            "$ref": "#/$defs/__schema4"
+          },
+          "fit": {
+            "$ref": "#/$defs/__schema10"
+          },
+          "tensor": {
+            "$ref": "#/$defs/__schema15"
+          },
+          "unit": {
+            "$ref": "#/$defs/__schema26"
+          },
+          "basis": {
+            "$ref": "#/$defs/__schema27"
+          },
+          "source": {
+            "$ref": "#/$defs/__schema28"
+          },
+          "locator": {
+            "$ref": "#/$defs/__schema30"
+          },
+          "accessed": {
+            "$ref": "#/$defs/__schema31"
+          },
+          "uncertainty": {
+            "$ref": "#/$defs/__schema32"
+          },
+          "conditions": {
+            "$ref": "#/$defs/__schema33"
+          },
+          "cte_kind": {
+            "$ref": "#/$defs/__schema40"
+          },
+          "valid": {
+            "$ref": "#/$defs/__schema41"
+          },
+          "n_medium": {
+            "$ref": "#/$defs/__schema47"
+          },
+          "n_medium_note": {
+            "$ref": "#/$defs/__schema48"
+          },
+          "T_ref": {
+            "$ref": "#/$defs/__schema49"
+          },
+          "derivation": {
+            "$ref": "#/$defs/__schema50"
+          },
+          "analog_of": {
+            "$ref": "#/$defs/__schema51"
+          },
+          "note": {
+            "$ref": "#/$defs/__schema52"
+          },
+          "missing": {
+            "$ref": "#/$defs/__schema53"
+          },
+          "needed_for": {
+            "$ref": "#/$defs/__schema54"
+          }
+        },
+        "required": [
+          "id",
+          "use",
+          "unit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema56": {
+      "$ref": "#/$defs/__schema57"
+    },
+    "__schema57": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "$ref": "#/$defs/__schema58"
+        },
+        "vars": {
+          "$ref": "#/$defs/__schema59"
+        },
+        "out": {
+          "$ref": "#/$defs/__schema63"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "sets": {
+          "$ref": "#/$defs/__schema66"
+        },
+        "rows": {
+          "$ref": "#/$defs/__schema67"
+        },
+        "row_limits": {
+          "$ref": "#/$defs/__schema68"
+        },
+        "value": {
+          "$ref": "#/$defs/__schema69"
+        },
+        "basis": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "source": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "locator": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "accessed": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "conditions": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "fitted_to": {
+          "$ref": "#/$defs/__schema70"
+        },
+        "derivation": {
+          "$ref": "#/$defs/__schema50"
+        },
+        "analog_of": {
+          "$ref": "#/$defs/__schema51"
+        },
+        "note": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "missing": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "needed_for": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+              },
+              "use": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "law": {
+                "$ref": "#/$defs/__schema58"
+              },
+              "vars": {
+                "$ref": "#/$defs/__schema59"
+              },
+              "out": {
+                "$ref": "#/$defs/__schema63"
+              },
+              "params": {
+                "$ref": "#/$defs/__schema64"
+              },
+              "sets": {
+                "$ref": "#/$defs/__schema66"
+              },
+              "rows": {
+                "$ref": "#/$defs/__schema67"
+              },
+              "row_limits": {
+                "$ref": "#/$defs/__schema68"
+              },
+              "value": {
+                "$ref": "#/$defs/__schema69"
+              },
+              "basis": {
+                "$ref": "#/$defs/__schema27"
+              },
+              "source": {
+                "$ref": "#/$defs/__schema28"
+              },
+              "locator": {
+                "$ref": "#/$defs/__schema30"
+              },
+              "accessed": {
+                "$ref": "#/$defs/__schema31"
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/__schema32"
+              },
+              "conditions": {
+                "$ref": "#/$defs/__schema33"
+              },
+              "fitted_to": {
+                "$ref": "#/$defs/__schema70"
+              },
+              "derivation": {
+                "$ref": "#/$defs/__schema50"
+              },
+              "analog_of": {
+                "$ref": "#/$defs/__schema51"
+              },
+              "note": {
+                "$ref": "#/$defs/__schema52"
+              },
+              "missing": {
+                "$ref": "#/$defs/__schema53"
+              },
+              "needed_for": {
+                "$ref": "#/$defs/__schema54"
+              }
+            },
+            "required": [
+              "id",
+              "use"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "alternatives"
+      ],
+      "additionalProperties": false
+    },
+    "__schema58": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "__schema59": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/__schema60"
+          },
+          {
+            "$ref": "#/$defs/__schema61"
+          },
+          {
+            "$ref": "#/$defs/__schema62"
+          }
+        ],
+        "description": "Input of a law: unit the coefficients assume, and its range; {na: reason} when the source states no range; rows = only the tabulated values"
+      }
+    },
+    "__schema60": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/__schema2"
+            },
+            {
+              "$ref": "#/$defs/__schema2"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "unit",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "__schema61": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "rows": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "unit",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "__schema62": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "na": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "unit",
+        "na"
+      ],
+      "additionalProperties": false
+    },
+    "__schema63": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      }
+    },
+    "__schema64": {
+      "$ref": "#/$defs/__schema65"
+    },
+    "__schema65": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/__schema2"
+          },
+          {
+            "$ref": "#/$defs/__schema3"
+          }
+        ]
+      }
+    },
+    "__schema66": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "carrier": {
+            "type": "string",
+            "enum": [
+              "electron",
+              "hole"
+            ]
+          },
+          "params": {
+            "$ref": "#/$defs/__schema65"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "carrier",
+          "params"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema67": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema65"
+      }
+    },
+    "__schema68": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lambda_min": {
+            "$ref": "#/$defs/__schema2"
+          },
+          "out": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "var": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "max": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "required": [
+          "lambda_min",
+          "out",
+          "var",
+          "max"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema69": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "__schema70": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "__schema71": {
+      "$ref": "#/$defs/__schema57"
+    },
+    "__schema72": {
+      "$ref": "#/$defs/__schema57"
+    },
+    "__schema73": {
+      "$ref": "#/$defs/__schema57"
+    },
+    "__schema74": {
+      "$ref": "#/$defs/__schema57"
+    },
+    "__schema75": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "$ref": "#/$defs/__schema76"
+        },
+        "modulus": {
+          "$ref": "#/$defs/__schema77"
+        },
+        "form": {
+          "$ref": "#/$defs/__schema78"
+        },
+        "M0": {
+          "$ref": "#/$defs/__schema79"
+        },
+        "M_inf": {
+          "$ref": "#/$defs/__schema81"
+        },
+        "terms": {
+          "$ref": "#/$defs/__schema82"
+        },
+        "bulk": {
+          "$ref": "#/$defs/__schema84"
+        },
+        "shift": {
+          "$ref": "#/$defs/__schema85"
+        },
+        "window": {
+          "$ref": "#/$defs/__schema93"
+        },
+        "value": {
+          "$ref": "#/$defs/__schema69"
+        },
+        "basis": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "source": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "locator": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "accessed": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "conditions": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "fitted_to": {
+          "$ref": "#/$defs/__schema70"
+        },
+        "derivation": {
+          "$ref": "#/$defs/__schema50"
+        },
+        "analog_of": {
+          "$ref": "#/$defs/__schema51"
+        },
+        "note": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "missing": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "needed_for": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+              },
+              "use": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "law": {
+                "$ref": "#/$defs/__schema76"
+              },
+              "modulus": {
+                "$ref": "#/$defs/__schema77"
+              },
+              "form": {
+                "$ref": "#/$defs/__schema78"
+              },
+              "M0": {
+                "$ref": "#/$defs/__schema79"
+              },
+              "M_inf": {
+                "$ref": "#/$defs/__schema81"
+              },
+              "terms": {
+                "$ref": "#/$defs/__schema82"
+              },
+              "bulk": {
+                "$ref": "#/$defs/__schema84"
+              },
+              "shift": {
+                "$ref": "#/$defs/__schema85"
+              },
+              "window": {
+                "$ref": "#/$defs/__schema93"
+              },
+              "value": {
+                "$ref": "#/$defs/__schema69"
+              },
+              "basis": {
+                "$ref": "#/$defs/__schema27"
+              },
+              "source": {
+                "$ref": "#/$defs/__schema28"
+              },
+              "locator": {
+                "$ref": "#/$defs/__schema30"
+              },
+              "accessed": {
+                "$ref": "#/$defs/__schema31"
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/__schema32"
+              },
+              "conditions": {
+                "$ref": "#/$defs/__schema33"
+              },
+              "fitted_to": {
+                "$ref": "#/$defs/__schema70"
+              },
+              "derivation": {
+                "$ref": "#/$defs/__schema50"
+              },
+              "analog_of": {
+                "$ref": "#/$defs/__schema51"
+              },
+              "note": {
+                "$ref": "#/$defs/__schema52"
+              },
+              "missing": {
+                "$ref": "#/$defs/__schema53"
+              },
+              "needed_for": {
+                "$ref": "#/$defs/__schema54"
+              }
+            },
+            "required": [
+              "id",
+              "use"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "alternatives"
+      ],
+      "additionalProperties": false
+    },
+    "__schema76": {
+      "type": "string",
+      "const": "prony"
+    },
+    "__schema77": {
+      "type": "string",
+      "enum": [
+        "E",
+        "G",
+        "K"
+      ]
+    },
+    "__schema78": {
+      "type": "string",
+      "enum": [
+        "relative_to_unrelaxed",
+        "absolute"
+      ]
+    },
+    "__schema79": {
+      "$ref": "#/$defs/__schema80"
+    },
+    "__schema80": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "__schema81": {
+      "$ref": "#/$defs/__schema80"
+    },
+    "__schema82": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema83"
+      }
+    },
+    "__schema83": {
+      "type": "object",
+      "properties": {
+        "tau": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "g": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "M": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "tau"
+      ],
+      "additionalProperties": false
+    },
+    "__schema84": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "constant_nu",
+            "constant_K"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "form": {
+              "$ref": "#/$defs/__schema78"
+            },
+            "M0": {
+              "$ref": "#/$defs/__schema79"
+            },
+            "M_inf": {
+              "$ref": "#/$defs/__schema81"
+            },
+            "terms": {
+              "$ref": "#/$defs/__schema82"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema85": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema86"
+        },
+        {
+          "$ref": "#/$defs/__schema89"
+        },
+        {
+          "$ref": "#/$defs/__schema90"
+        },
+        {
+          "$ref": "#/$defs/__schema91"
+        }
+      ],
+      "description": "Time-temperature shift: reduced time = t / a_T; temperatures in K; log_base states the logarithm of the printed law"
+    },
+    "__schema86": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "type": "string",
+          "const": "wlf"
+        },
+        "T_ref": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "C1": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "C2": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "log_base": {
+          "$ref": "#/$defs/__schema87"
+        },
+        "range_K": {
+          "$ref": "#/$defs/__schema88"
+        }
+      },
+      "required": [
+        "law",
+        "T_ref",
+        "C1",
+        "C2",
+        "log_base",
+        "range_K"
+      ],
+      "additionalProperties": false
+    },
+    "__schema87": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 10
+        },
+        {
+          "type": "string",
+          "const": "e"
+        }
+      ]
+    },
+    "__schema88": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/__schema2"
+        },
+        {
+          "$ref": "#/$defs/__schema2"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "__schema89": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "type": "string",
+          "const": "arrhenius"
+        },
+        "T_ref": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "Q_over_R": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "range_K": {
+          "$ref": "#/$defs/__schema88"
+        }
+      },
+      "required": [
+        "law",
+        "T_ref",
+        "Q_over_R",
+        "range_K"
+      ],
+      "additionalProperties": false
+    },
+    "__schema90": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "type": "string",
+          "const": "table"
+        },
+        "T_ref": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "T": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "log_aT": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "log_base": {
+          "$ref": "#/$defs/__schema87"
+        }
+      },
+      "required": [
+        "law",
+        "T_ref",
+        "T",
+        "log_aT",
+        "log_base"
+      ],
+      "additionalProperties": false
+    },
+    "__schema91": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "type": "string",
+          "const": "piecewise"
+        },
+        "T_switch": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "below": {
+          "$ref": "#/$defs/__schema92"
+        },
+        "above": {
+          "$ref": "#/$defs/__schema92"
+        }
+      },
+      "required": [
+        "law",
+        "T_switch",
+        "below",
+        "above"
+      ],
+      "additionalProperties": false
+    },
+    "__schema92": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema86"
+        },
+        {
+          "$ref": "#/$defs/__schema89"
+        },
+        {
+          "$ref": "#/$defs/__schema90"
+        }
+      ]
+    },
+    "__schema93": {
+      "type": "object",
+      "properties": {
+        "time_s": {
+          "$ref": "#/$defs/__schema88"
+        },
+        "T_K": {
+          "$ref": "#/$defs/__schema88"
+        }
+      },
+      "required": [
+        "time_s",
+        "T_K"
+      ],
+      "additionalProperties": false
+    },
+    "__schema94": {
+      "$ref": "#/$defs/__schema57"
+    },
+    "__schema95": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "$ref": "#/$defs/__schema96"
+        },
+        "hardening": {
+          "$ref": "#/$defs/__schema97"
+        },
+        "measure": {
+          "$ref": "#/$defs/__schema98"
+        },
+        "yield_definition": {
+          "$ref": "#/$defs/__schema99"
+        },
+        "unit": {
+          "$ref": "#/$defs/__schema100"
+        },
+        "E": {
+          "$ref": "#/$defs/__schema101"
+        },
+        "strain": {
+          "$ref": "#/$defs/__schema102"
+        },
+        "sets": {
+          "$ref": "#/$defs/__schema103"
+        },
+        "value": {
+          "$ref": "#/$defs/__schema69"
+        },
+        "basis": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "source": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "locator": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "accessed": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "conditions": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "fitted_to": {
+          "$ref": "#/$defs/__schema70"
+        },
+        "derivation": {
+          "$ref": "#/$defs/__schema50"
+        },
+        "analog_of": {
+          "$ref": "#/$defs/__schema51"
+        },
+        "note": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "missing": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "needed_for": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+              },
+              "use": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "law": {
+                "$ref": "#/$defs/__schema96"
+              },
+              "hardening": {
+                "$ref": "#/$defs/__schema97"
+              },
+              "measure": {
+                "$ref": "#/$defs/__schema98"
+              },
+              "yield_definition": {
+                "$ref": "#/$defs/__schema99"
+              },
+              "unit": {
+                "$ref": "#/$defs/__schema100"
+              },
+              "E": {
+                "$ref": "#/$defs/__schema101"
+              },
+              "strain": {
+                "$ref": "#/$defs/__schema102"
+              },
+              "sets": {
+                "$ref": "#/$defs/__schema103"
+              },
+              "value": {
+                "$ref": "#/$defs/__schema69"
+              },
+              "basis": {
+                "$ref": "#/$defs/__schema27"
+              },
+              "source": {
+                "$ref": "#/$defs/__schema28"
+              },
+              "locator": {
+                "$ref": "#/$defs/__schema30"
+              },
+              "accessed": {
+                "$ref": "#/$defs/__schema31"
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/__schema32"
+              },
+              "conditions": {
+                "$ref": "#/$defs/__schema33"
+              },
+              "fitted_to": {
+                "$ref": "#/$defs/__schema70"
+              },
+              "derivation": {
+                "$ref": "#/$defs/__schema50"
+              },
+              "analog_of": {
+                "$ref": "#/$defs/__schema51"
+              },
+              "note": {
+                "$ref": "#/$defs/__schema52"
+              },
+              "missing": {
+                "$ref": "#/$defs/__schema53"
+              },
+              "needed_for": {
+                "$ref": "#/$defs/__schema54"
+              }
+            },
+            "required": [
+              "id",
+              "use"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "alternatives"
+      ],
+      "additionalProperties": false
+    },
+    "__schema96": {
+      "type": "string",
+      "enum": [
+        "bilinear",
+        "table",
+        "voce"
+      ]
+    },
+    "__schema97": {
+      "type": "string",
+      "enum": [
+        "isotropic",
+        "kinematic",
+        "unstated"
+      ]
+    },
+    "__schema98": {
+      "type": "string",
+      "enum": [
+        "true_stress",
+        "engineering"
+      ]
+    },
+    "__schema99": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "__schema100": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "__schema101": {
+      "$ref": "#/$defs/__schema80"
+    },
+    "__schema102": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "range": {
+              "$ref": "#/$defs/__schema88"
+            }
+          },
+          "required": [
+            "range"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "na": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema103": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema104"
+      }
+    },
+    "__schema104": {
+      "type": "object",
+      "properties": {
+        "T": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "sigma_y": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "H": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "Q": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "b": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "strain": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        "stress": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        }
+      },
+      "required": [
+        "T"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

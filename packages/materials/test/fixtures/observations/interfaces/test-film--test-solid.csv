@@ -1,0 +1,2 @@
+obs_id,material_a,material_b,interlayer,interlayer_thickness_um,process,property,value,unit,curve,pressure_Pa,T_K,wavelength_um,frequency_Hz,conditions,method,basis,fitted_to,uncertainty,uncertainty_origin,source_id,locator,read_status,note
+test-film--test-solid--R_th_boundary--001,test-film,test-solid,N/A,N/A,test-film sputtered on test-solid,R_th_boundary,1e-8,m^2*K/W,,N/A,300,N/A,N/A,N/A,thermoreflectance,fitted,layer stack model,10%,stated,synth-a,Table 1,primary_read,synthetic

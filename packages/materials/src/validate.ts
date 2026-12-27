@@ -6,6 +6,7 @@ import { materialSchema, type MaterialDoc, type Leaf, type AltLeaf, type Table, 
 import { PROPERTY_BY_NAME, tensorComponents, type PropertyDef, type Symmetry } from './properties.ts';
 import { FORMULAS, checkFormulaCoeffs } from './formulas.ts';
 import { parseUnit, parseQuantity, sameDim } from './units.ts';
+import { checkModels } from './validate-models.ts';
 
 export interface Issue { path: string; message: string }
 
@@ -128,6 +129,7 @@ export function validateDoc(doc: unknown, fileStem?: string): { ok: boolean; doc
       checkLeaf(issues, `properties.${name}.alternatives.${a.id}`, a, def, d.sources);
     });
   }
+  if (d.models) checkModels(issues, d);
   for (const [i, m] of (d.missing ?? []).entries())
     if (m.property !== undefined && !PROPERTY_BY_NAME.has(m.property)) issues.push({ path: `missing.${i}.property`, message: `unknown property '${m.property}'` });
   return { ok: issues.length === 0, doc: d, issues };

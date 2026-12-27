@@ -4,13 +4,13 @@
 //   _headers    path pattern lines (`*` = any suffix) followed by indented `Name: value` lines; every matching block
 //               applies, a header set by several blocks is joined with ", " (Pages behaviour)
 //   lookup      /p -> p, p.html, p/index.html (p/index.html only: 308 to /p/); /p/ -> p/index.html (p.html only: 308 to
-//               /p); /p.html and /p/index.html -> 308 to the clean URL; anything else 404 (this build has no
-//               top-level index.html or 404.html, so no SPA fallback)
+//               /p); /p.html and /p/index.html -> 308 to the clean URL; anything else 404 with the nearest
+//               404.html above it (materials/404.html; no top-level index.html or 404.html, so no SPA fallback)
 // Usage: node deploy/serve.mjs <buildDir> <port>     (binds 127.0.0.1; the port must be free)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
-import { extname, join, normalize, resolve as resolvePath } from 'node:path';
+import { dirname, extname, join, normalize, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.txt': 'text/plain', '.yaml': 'text/yaml', '.png': 'image/png' };
@@ -79,7 +79,11 @@ export function createPagesServer(root) {
 		} else if (await isFile(fsPath)) hit = fsPath;
 		else if (await isFile(fsPath + '.html')) hit = fsPath + '.html';
 		else if (await isFile(join(fsPath, 'index.html'))) return redirect(url.pathname + '/');
-		if (!hit) return send(404, { 'Content-Type': 'text/plain' }, '404');
+		if (!hit) {
+			// Pages: the nearest 404.html of the folders above, with status 404
+			for (let d = dirname(fsPath); d.startsWith(dir); d = dirname(d)) if (await isFile(join(d, '404.html'))) return send(404, { 'Content-Type': 'text/html; charset=utf-8' }, await readFile(join(d, '404.html')));
+			return send(404, { 'Content-Type': 'text/plain' }, '404');
+		}
 		const type = /** @type {Record<string, string>} */ (TYPES)[extname(hit)] ?? 'application/octet-stream';
 		send(200, { 'Content-Type': type }, await readFile(hit));
 	});

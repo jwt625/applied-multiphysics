@@ -1,0 +1,10 @@
+obs_id,material_id,form,process,thickness_um,property,component,value,unit,curve,T_K,wavelength_um,frequency_Hz,conditions,method,basis,fitted_to,uncertainty,uncertainty_origin,source_id,locator,read_status,note
+test-solid--k--001,test-solid,bulk,N/A,N/A,k,N/A,100,W/(m*K),,298,N/A,N/A,N/A,"flash, laser",measured,N/A,5%,stated,synth-a,Table 1,primary_read,synthetic
+test-solid--k--002,test-solid,bulk,grown,N/A,k,N/A,110,W/(m*K),,300,N/A,N/A,N/A,steady,measured,N/A,N/A,N/A,synth-b,p.2,primary_read,synthetic
+test-solid--k--003,test-solid,bulk,N/A,N/A,k,N/A,60,W/(m*K),,500,N/A,N/A,N/A,steady,measured,N/A,2,stated,synth-b,p.2,primary_read,synthetic
+test-solid--k--004,test-solid,bulk,N/A,N/A,k,N/A,,W/(m*K),curves/test-solid--k--004.csv,200..400,N/A,N/A,N/A,steady,measured,N/A,3%,reading,synth-a,Fig. 2,primary_read,synthetic
+test-solid--k--005,test-solid,film,sputtered,0.5,k,N/A,20,W/(m*K),,300,N/A,N/A,N/A,3-omega,measured,N/A,N/A,N/A,synth-a,p.3,primary_read,synthetic
+test-solid--n--001,test-solid,bulk,N/A,N/A,n,N/A,2.0,1,,295,1.55,N/A,N/A,prism,measured,N/A,N/A,N/A,synth-a,p.4,primary_read,synthetic
+test-solid--n--002,test-solid,bulk,N/A,N/A,n,N/A,2.1,1,,295,0.633,N/A,N/A,prism,measured,N/A,N/A,N/A,synth-a,p.4,primary_read,synthetic
+test-solid--eps_r--001,test-solid,bulk,N/A,N/A,eps_r,N/A,10,1,,300,N/A,N/A,N/A,cavity,measured,N/A,N/A,N/A,synth-a,p.5,primary_read,synthetic
+test-solid--eps_r--002,test-solid,bulk,N/A,N/A,eps_r,N/A,12,1,,300,N/A,N/A,N/A,cavity,measured,N/A,N/A,N/A,synth-b,p.5,primary_read,synthetic
