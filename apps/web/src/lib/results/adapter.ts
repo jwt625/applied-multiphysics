@@ -359,6 +359,8 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 	// `<name>_<step>` give one row per step (DevLog-061 R2)
 	const multiFreq = steps?.kind === 'freq' && steps.values.length > 1;
 	const still = !!first && items.every((it) => itemSteps(ix, it, g) === undefined) && runs.every((r) => sameAtAllSteps(r.solution, items));
+	// step selection of an item; a frequency solution without any stepped field still has a value per frequency in its scalars
+	const rowsOf = (sol: Solution, sel: unknown): number[] => ((sel === undefined || sel === 'all') && multiFreq && sol.fields.every((f) => f.step === undefined) ? Array.from({ length: sol.steps?.values.length ?? 1 }, (_, i) => i) : stepIndices(sol, sel));
 	const withStep = !!steps && !still && (!onlyGlobal || multiFreq);
 	if (withStep) cols.push({ key: 'step', name: STEP_NAME[steps.kind] ?? 'step', unit: steps.unit === '1' ? '' : steps.unit, kind: 'step', tip: `${steps.kind} step value (solution step index in the row tooltip)` });
 	// eigenmode fields carry the solver's normalization (arbitrary scale): stated on every field-reading column
@@ -388,7 +390,7 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 		const ctx: ItemCtx = run === first && ctx0 ? ctx0 : { ix, run, ...(memo ? { memo: memo(run) } : {}) };
 		// rows: the union of the items' effective step selections (a group of global items: one row, the last step; per step on a multi-frequency solution)
 		const own = new Map<EvalItem, number[] | string>();
-		for (const it of items) { try { own.set(it, still || (onlyGlobal && !multiFreq) ? stepIndices(run.solution, 'last') : stepIndices(run.solution, itemSteps(ix, it, g))); } catch (e) { own.set(it, msg(e)); } }
+		for (const it of items) { try { own.set(it, still || (onlyGlobal && !multiFreq) ? stepIndices(run.solution, 'last') : rowsOf(run.solution, itemSteps(ix, it, g))); } catch (e) { own.set(it, msg(e)); } }
 		const rowSteps = [...new Set([...own.values()].flatMap((v) => (typeof v === 'string' ? [] : v)))].sort((a, b) => a - b);
 		if (!rowSteps.length) { errors.push(`${run.label || 'run'}: ${[...new Set([...own.values()].filter((v): v is string => typeof v === 'string'))].join('; ') || 'no steps'}`); continue; }
 		for (const step of rowSteps) {

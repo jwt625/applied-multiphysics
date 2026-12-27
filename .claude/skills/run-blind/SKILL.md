@@ -36,6 +36,7 @@ All commands from the repo root: `nice -n 10 node --max-old-space-size=1536 pack
 
 ## Hard rules
 - No tuning of inputs, limits, mesh or mode choice after a graded result is seen. A miss is a result; it says what the evidence shows, otherwise "cause open".
+- Never open `validation/paper-regression/`: it holds the measured answers of papers that were already compared.
 - Another attempt while the key is closed: `freeze --reason "..."`, attempt kept, still blind. After the key is open: marked not blind, the first result stays the published one.
 - Key places that are wrong or unclear: `compare --key-map <file.yaml>`; the setup stays. Which row belongs to which target follows from your frozen mode identification.
 - If a simple formula passes as well, say that the paper tests inputs more than the solver.

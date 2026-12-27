@@ -149,3 +149,15 @@ test('fields with one value for all steps: one row and no step column; stepped f
   assert.deepEqual(seen('solid.u.y*t'), [3, true]);
   assert.deepEqual(seen('solid.u.y', { steps: [0, 1] }), [2, true]);
 });
+
+test('a field without steps beside a value per frequency: every row of the value stays', () => {
+  const mesh = { dim: 2, hash: 'h' } as unknown as Mesh, steps = { kind: 'freq', values: [1, 2, 3], unit: 'Hz' };
+  const scalars = Object.fromEntries([10, 20, 30].map((value, i) => [`P_${i}`, { value, unit: '1' }]));
+  const run = { key: 'k', solution: { steps, fields: [{ name: 'u', physics: 'solid' }], scalars }, mesh, params: new Map(), studies: ['s'], label: '' } as unknown as AdapterRun;
+  const field = { id: 'x', type: 'max', expr: 'solid.u.y', over: ['dom:a'] }, value = { id: 'p', type: 'global', expr: 'solid.P' };
+  for (const items of [[field, value], [value, field]]) {
+    const t = evalTable({ studies: [{ id: 's', physics: ['solid'] }], results: { datasets: [{ id: 'd', type: 'solution', data: 's' }], evaluations: [{ id: 'g', data: 'd', items }] } }, 'g', [run]);
+    const at = (k: string) => t.columns.findIndex((c) => c.kind === k || c.key === k);
+    assert.deepEqual(t.rows.map((r) => [r.cells[at('step')], r.cells[at('p')]]), [[1, 10], [2, 20], [3, 30]]);
+  }
+});
