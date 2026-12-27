@@ -6,7 +6,8 @@
 	// points are gaps (state/sweep.ts). Drawn by the 1D line plot of the results view (read only). Absolute units.
 	import type { Session } from './session.svelte';
 	import LinePlot, { seriesColor, seriesDashed } from '../results/LinePlot.svelte';
-	import { sweepSeries } from '../state/sweep';
+	import SweepMap from '../results/SweepMap.svelte';
+	import { sweepMap, sweepSeries } from '../state/sweep';
 	import { evalCounts, evalGaps, quantityView, sweepQuantities } from './sweep-evals';
 	import { unitLabel } from '../gfx/units';
 
@@ -33,6 +34,8 @@
 	const optText = (x: { name: string; unit: string }) => `${x.name}${unitLabel(x.unit) ? ` (${unitLabel(x.unit)})` : ''}`;
 	let logX = $state(false);
 	let logY = $state(false);
+	let asMap = $state(false);
+	const m = $derived(sw && q && sw.axes.length === 2 ? sweepMap({ ...sw, points: quantityView(sw.points, q) }, q.key) : null);
 </script>
 
 {#if !sw}
@@ -53,11 +56,14 @@
 				{/if}
 				{#if !qs.length}<option value="">no value yet</option>{/if}
 			</select>
+			{#if m && typeof m !== 'string'}<label class="n0" data-tip="Colour map over both swept parameters instead of one curve per value of the second"><input type="checkbox" bind:checked={asMap} /> map</label>{/if}
 			{#if gaps.length}<span class="warn n0" data-tip={`Points without a value: ${gaps.join('; ')}`}>gaps</span>{/if}
 			<span class="dim n" data-tip={`parametric study ${sw.studyId}; points row-major over ${sw.axes.map((a) => a.param).join(' x ')}${evalNote ? `; ${evalNote}` : ''}`}>{d?.solved ?? 0} of {sw.points.length} points with a value</span>
 		</div>
 		<div class="pl">
-			{#if series.length && d}
+			{#if asMap && m && typeof m !== 'string' && m.solved && q}
+				<SweepMap map={{ ...m, unit: q.unit || m.unit }} name={q.name} tip={q.tip} bind:log={logY} />
+			{:else if series.length && d}
 				<LinePlot {series} xLabel={d.xLabel} {yLabel} bind:logX bind:logY ariaLabel={`${q?.name ?? ''} versus ${sw.axes[0]?.param ?? ''}`} />
 			{:else}<div class="m dim">{sw.done ? 'The solved points report no value.' : 'Waiting for the first point.'}</div>{/if}
 		</div>
@@ -71,5 +77,6 @@
 	.bar select { max-width: 300px; }
 	.n { font-size: 11px; margin-left: auto; }
 	.n0 { font-size: 11px; }
+	label.n0 { display: flex; align-items: center; gap: 4px; }
 	.pl { position: relative; flex: 1; min-height: 0; }
 </style>

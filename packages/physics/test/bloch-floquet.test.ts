@@ -3,7 +3,8 @@
 // deg from the normal, TM (E_z) and TE (H_z), one period of a strip (width 0.5 lambda) with periodic sides and PML
 // top / bottom; the Bloch phase comes from the incident wave. Complex r (front face) and tau (front to back face) from
 // the field vs the Airy film formula (validation/bloch/bloch_refs.py, two routes). Also: the scattering condition next
-// to a non-background cell is rejected (audit minor, s.1.7), and periodic + port is rejected.
+// to a non-background cell is rejected (audit minor, s.1.7), and periodic + port + PML is rejected
+// (ports in a periodic cell: bloch-ports.test.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareRun } from '../src/index.ts';
@@ -82,10 +83,10 @@ test('scattering condition next to a non-background cell under a plane wave is r
   await assert.rejects(() => emw2dModule.run(p), /scattering condition on .*'bnd:sl\.left' \(next to 'dom:sl'\) touch(es)? a medium other than the background/);
 });
 
-test('ports in a periodic cell are rejected by readiness', async () => {
+test('a port next to absorbing layers in a periodic cell is rejected by readiness', async () => {
   const spec = slabSpec({ pol: 'TM', theta: 30, h: 0.1, eps: 4 }) as { physics: Array<{ bcs: Array<Record<string, unknown>> }> };
   spec.physics[0]!.bcs.splice(1, 1, { id: 'p1', type: 'port', select: ['bnd:at.top'] });
   const r = emw2dModule.readiness(spec as never, 'w');
   assert.equal(r.ready, false);
-  assert.ok(r.reasons.some((x) => /ports in a periodic \(Floquet\) cell are not supported/.test(x)), r.reasons.join('; '));
+  assert.ok(r.reasons.some((x) => /'pml' together with ports in a periodic cell is not supported/.test(x)), r.reasons.join('; '));
 });

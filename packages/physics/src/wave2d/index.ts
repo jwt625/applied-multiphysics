@@ -22,6 +22,7 @@ import { media, type Kind, type Media } from './media.ts';
 import { PeriodicMap, type V2 } from './bloch.ts';
 import { solveEmwEigen, EIGEN_BC_TYPES } from './bands.ts';
 import { solveResonances, RESONANCE_BC_TYPES } from './resonance.ts';
+import { OrderPorts, orderKey } from './orders.ts';
 import type { FactorKind } from '@amp/core/la/ldlt-select';
 
 /** Speed of light in vacuum, m/s (SI defining constant, exact). */
@@ -76,10 +77,33 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind): stri
   if (bcs.filter((b) => b.type === 'plane-wave').length > 1) reasons.push('at most one plane-wave condition');
   if (bcs.some((b) => b.type === 'plane-wave') && bcs.some((b) => b.type === 'port')) reasons.push('plane-wave and port in one physics are not supported');
   if (bcs.filter((b) => b.type === 'port' && (b.settings as { excite?: boolean } | undefined)?.excite === true).length > 1) reasons.push('at most one port with excite: true');
-  if (bcs.some((b) => b.type === 'periodic') && bcs.some((b) => b.type === 'port')) reasons.push('ports in a periodic (Floquet) cell are not supported; use a plane wave with PML layers');
+  reasons.push(...cellPortProblems(bcs));
   if (kind === 'acoustics') reasons.push(...specReadiness(spec, physicsId, { props: ['c', 'rho'] }));
   else reasons.push(...specReadiness(spec, physicsId, { props: [] }));
   return reasons;
+}
+
+/** What the plane-wave ports of a periodic cell do not support, and settings that only they have. */
+function cellPortProblems(bcs: readonly BcLike[]): string[] {
+  const out: string[] = [];
+  const ports = bcs.filter((b) => b.type === 'port'), per = bcs.filter((b) => b.type === 'periodic');
+  const set = (b: BcLike) => (b.settings ?? {}) as { angle?: unknown; excite?: boolean; nModes?: number; power?: unknown; k?: unknown };
+  if (!ports.length) return out;
+  if (!per.length) {
+    for (const b of ports) if (set(b).angle !== undefined) out.push(`port '${b.id}': angle applies to a cell with periodic sides only; elsewhere the port excites its fundamental mode`);
+    return out;
+  }
+  if (per.length > 1) out.push('ports in a periodic cell: the cell must be periodic in one direction only (one periodic condition); the ports close the other one');
+  if (ports.length > 2) out.push(`ports in a periodic cell: at most two ports, one on each open end (got ${ports.length})`);
+  const excited = ports.find((b) => set(b).excite === true) ?? ports[0]!;
+  for (const b of ports) {
+    if (b !== excited && set(b).angle !== undefined) out.push(`port '${b.id}': only the excited port takes an angle; the other side follows from it`);
+    if (b !== excited && set(b).power !== undefined) out.push(`port '${b.id}': only the excited port takes a power`);
+    if (set(b).nModes !== undefined) out.push(`port '${b.id}': nModes does not apply in a periodic cell; every propagating diffraction order is reported`);
+  }
+  for (const b of per) if (set(b).k !== undefined) out.push(`periodic condition '${b.id}': k follows from the angle of the excited port; remove it`);
+  for (const b of bcs) if (b.type === 'pml' || b.type === 'scattering') out.push(`BC '${b.id}': type '${b.type}' together with ports in a periodic cell is not supported; the ports absorb every order themselves (put a port on each open end)`);
+  return out;
 }
 
 function coeffsAt(md: Media, kind: Kind, pol: Pol, omega: number): Coeffs {
@@ -118,6 +142,9 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const bcs = bcsOf(spec, ctx.physicsId);
   const unknown = bcs.filter((b) => !BC_TYPES[kind].includes(b.type));
   if (unknown.length) throw new Error(`unsupported BC types for the frequency-domain solver: ${unknown.map((b) => `${b.id} (${b.type})`).join(', ')}`);
+  const cellPorts = bcs.some((b) => b.type === 'periodic') && bcs.some((b) => b.type === 'port');
+  const portWhy = cellPortProblems(bcs);
+  if (portWhy.length) throw new Error(portWhy.join('; '));
   // PML cells
   const pmlCell = new Uint8Array(nc), R0 = new Float64Array(nc), ordArr = new Float64Array(nc);
   for (const b of bcs.filter((x) => x.type === 'pml')) {
@@ -168,6 +195,8 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   timer.stop('assemble');
   // pattern (cells + dense port blocks) and nested-dissection symbolic analysis, shared by all frequencies
   const solver = timer.time('analyze', () => new Wave2DSolver(mesh, md.mask, pml, portDefs, dirFacets, { factor: opts.factor ?? null, periodic, ...(opts.envelopeMaxBytes !== undefined ? { envelopeMaxBytes: opts.envelopeMaxBytes } : {}) }));
+  const orderPorts = cellPorts ? new OrderPorts(mesh, solver, portDefs, periodic!, bcs.filter((b) => b.type !== 'port' && b.type !== 'periodic').flatMap(facetsOf)) : null;
+  const portAngle = (() => { const a = (portBcs[exciteIdx]?.settings as { angle?: unknown } | undefined)?.angle; return a !== undefined ? q(spec, a, `${portBcs[exciteIdx]!.id}.angle`) : 0; })();
   const fields: FieldData[] = [];
   const scalars: Solution['scalars'] = {};
   const extra: Array<Record<string, unknown>> = [];
@@ -234,14 +263,18 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const powerC = kind === 'acoustics' ? 1 : pol === 'TM' ? MU0 : EPS0;
     // Bloch wave vector of a periodic cell: the incident plane wave's (tangential phase matching), else the conditions' k
     let bloch: { kRe: V2; kIm: V2 } | undefined;
-    if (periodic) {
+    const cell = orderPorts ? orderPorts.at(C, omega, powerC, portAngle, notes) : null;
+    if (cell) {
+      bloch = { kRe: cell.kRe, kIm: [0, 0] };
+      if (fi === 0) notes.push('periodic cell with ports: the wave vector along the period follows from the angle, the frequency and the index at the excited port; R + T + A = 1 holds on any mesh and is no measure of the discretisation error');
+    } else if (periodic) {
       if (planeWave) {
         const kb = csqrtOut(cdivC(planeWave.mB, planeWave.aB)), cd = Math.cos(pwDir), sd = Math.sin(pwDir);
         bloch = { kRe: [kb[0] * cd, kb[0] * sd], kIm: [kb[1] * cd, kb[1] * sd] };
       } else bloch = { kRe: periodic.kFromReduced(periodic.kSetting.map((v) => v ?? 0)), kIm: [0, 0] };
       if (fi === 0) notes.push(`periodic cell: Bloch wave vector (${bloch.kRe[0].toPrecision(6)}, ${bloch.kRe[1].toPrecision(6)}) 1/m at the first frequency${planeWave ? ' (from the plane wave)' : ''}; reduced system solved by an envelope LU`);
     }
-    const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: portDefs, ...(planeWave ? { planeWave } : {}), powerC, ...(bloch ? { bloch } : {}) });
+    const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: cell ? [] : portDefs, ...(cell ? { portBlocks: cell.blocks } : {}), ...(planeWave ? { planeWave } : {}), powerC, ...(bloch ? { bloch } : {}) });
     timer.add('assemble', r.timing.assemble); if (r.timing.ports > 0 && portDefs.length) timer.add('ports', r.timing.ports); timer.add('factor', r.timing.factor); timer.add('solve', r.timing.solve);
     for (const n of r.notes) if (!notes.includes(n)) notes.push(n);
     dofMax = Math.max(dofMax, nn); resMax = Math.max(resMax, r.relResidual);
@@ -261,6 +294,20 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
       scalars[`beta_${pi + 1}_${k}${sfx(fi)}`] = { value: m.beta[0], unit: '1/m' };
       if (kind === 'emw') scalars[`neff_${pi + 1}_${k}${sfx(fi)}`] = { value: m.beta[0] / (omega / C0), unit: '1' };
     }));
+    if (cell) {
+      const o = cell.read(r.uRe, r.uIm, r.lossForm!);
+      const put = (name: string, value: number, unit = '1') => { scalars[`${name}${sfx(fi)}`] = { value, unit }; };
+      put('R', o.R); if (o.T !== null) put('T', o.T); put('A', o.A);
+      put('kx', o.kt, '1/m'); put('P_in', o.Pin, 'W/m');
+      const shown = new Set([-1, 0, 1]);
+      for (const p of o.ports) for (const x of p.orders) if (x.propagating) shown.add(x.m);
+      for (const p of o.ports) {
+        const n = p.excited ? 'R' : 'T', zero = p.orders.find((x) => x.m === 0)!;
+        for (const x of p.orders) if (shown.has(x.m)) put(`${n}_${orderKey(x.m)}`, x.power);
+        put(`${n.toLowerCase()}_re`, zero.amp[0]); put(`${n.toLowerCase()}_im`, zero.amp[1]);
+      }
+      rec.orders = { ...o, ports: o.ports.map((p) => ({ ...p, orders: p.orders.filter((x) => shown.has(x.m)) })) };
+    }
     if (r.S) {
       const nk = r.S.keys.length;
       for (let i = 0; i < nk; i++) for (let j = 0; j < nk; j++) {

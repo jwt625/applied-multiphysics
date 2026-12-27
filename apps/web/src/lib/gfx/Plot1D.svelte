@@ -6,6 +6,7 @@
 	// Honesty: a stale solution is badged; items that cannot be evaluated list their reason; absolute units on the axes.
 	import type { Session } from '../workbench/session.svelte';
 	import LinePlot from '../results/LinePlot.svelte';
+	import SweepMap from '../results/SweepMap.svelte';
 	import { plot1dData, plotGroup, type Plot1DData } from '../results/plot-data';
 	import { resultsClient, runOf } from '../results/api';
 	import { fmtMs } from './ticks';
@@ -51,7 +52,9 @@
 </script>
 
 <div class="p1" class:stale>
-	{#if out && out.series.length}
+	{#if out?.map}
+		<div class="mp"><SweepMap map={out.map.map} name={out.map.name} tip={out.map.tip} bind:log={logY} /></div>
+	{:else if out && out.series.length}
 		<LinePlot series={out.series} xLabel={out.xLabel} yLabel={out.yLabel} bind:logX bind:logY ariaLabel={`1D plot group ${group}`} {note} />
 	{:else}
 		<div class="msg dim">{err || (busy ? 'evaluating...' : out?.errors.length ? '' : 'no enabled items: add a Line Graph, Point Graph, Global or Table Graph (+ on the group)')}</div>
@@ -67,6 +70,7 @@
 <style>
 	.p1 { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); padding: 2px 4px 4px; }
 	.p1.stale :global(canvas) { filter: saturate(0.2) brightness(0.65); }
+	.mp { flex: 1; min-height: 0; }
 	.msg { margin: auto; font-size: 11px; max-width: 80%; text-align: center; }
 	.errs { flex: none; font-size: 11px; max-height: 60px; overflow: auto; }
 	.need { flex: none; margin: 3px 0; }

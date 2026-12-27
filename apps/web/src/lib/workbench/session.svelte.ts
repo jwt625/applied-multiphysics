@@ -166,6 +166,8 @@ export class Session {
 		SWEEP_EVAL_PENDING,
 		{
 			skip: (d) => appLog.warn(`sweep point ${d.i + 1}: evaluation items skipped while ${SWEEP_EVAL_PENDING} points wait (evaluated when the point is shown)`),
+			// solving waits while the queue is full, so that no point of a fast sweep goes without its values
+			taken: () => this.engine.wakeSweep(),
 			error: (d, e) => appLog.warn(`sweep point ${d.i + 1}: evaluation failed: ${e instanceof Error ? e.message : String(e)}`)
 		}
 	);
@@ -588,7 +590,7 @@ export class Session {
 			last = o;
 		};
 		const workers = this.sweepWorkers ?? undefined;
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers) : [];
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, (ahead) => ahead + this.evalQueue.size < SWEEP_EVAL_PENDING) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };

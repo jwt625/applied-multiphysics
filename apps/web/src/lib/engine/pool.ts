@@ -74,6 +74,9 @@ export class WorkerPool {
 	readonly size: number;
 	/** each point gets a new worker (freshPerPoint) */
 	private readonly fresh: boolean;
+	/** false: no further point starts for now (the argument counts the points started and not yet handed over); the
+	 *  caller calls wake() when that may have changed. A sweep that solves faster than its points are read waits here. */
+	room: ((ahead: number) => boolean) | null = null;
 
 	constructor(factory: WorkerFactory, size: number, now: () => string = () => new Date().toISOString(), fresh = false) {
 		this.fresh = fresh;
@@ -133,6 +136,11 @@ export class WorkerPool {
 		this.idle = [];
 	}
 
+	/** Start points on the idle workers (as far as `room` allows). */
+	wake(): void {
+		for (const w of [...this.idle]) this.dispatch(w);
+	}
+
 	private spawn(): void {
 		const w = this.factory();
 		w.onmessage = (ev: MessageEvent) => this.onMessage(w, ev.data as FromRunner);
@@ -152,7 +160,7 @@ export class WorkerPool {
 
 	private dispatch(w: WorkerLike): void {
 		const b = this.batch;
-		if (!b || b.next >= b.jobs.length) return;
+		if (!b || b.next >= b.jobs.length || (this.room && !this.room(b.next - b.emitted))) return;
 		const job = b.next++;
 		const id = `p${++seq}`;
 		this.idle = this.idle.filter((x) => x !== w);
@@ -197,6 +205,7 @@ export class WorkerPool {
 		}
 		this.emit(b);
 		if (b.emitted === b.jobs.length) this.finish(b);
+		else if (this.room && this.batch === b) this.wake();
 	}
 
 	/** Deliver outcomes in job order up to the first missing one. */

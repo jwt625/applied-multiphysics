@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createOpLog, parseSpecText } from '@amp/spec';
 import { physicsRegistry } from '@amp/physics';
-import { newSweepDef, parseValueList, removeSweepPatch, setSweepPatch, splitQuantity, sweepCount, sweepDefOf, sweepScalars, sweepSeries, type SweepDef, type SweepLike } from '../src/lib/state/sweep.ts';
+import { cellEdges, newSweepDef, parseValueList, removeSweepPatch, setSweepPatch, splitQuantity, sweepCount, sweepDefOf, sweepMap, sweepScalars, sweepSeries, type SweepDef, type SweepLike } from '../src/lib/state/sweep.ts';
 import { modeTable } from '../src/lib/state/modes.ts';
 import { datasetStudy, headlineSplit, plotGroupForStudy } from '../src/lib/state/study-results.ts';
 import { paramValue, paramViews } from '../src/lib/state/params.ts';
@@ -97,6 +97,14 @@ test('sweep series: scalar vs the first axis in its unit; other axes as series; 
 	const one = sweepSeries({ ...sw, axes: [sw.axes[0]!], points: sw.points.filter((p) => p.values.b === 0) }, 'neff_0');
 	assert.deepEqual(one.series.map((x) => x.name), ['neff_0']);
 	assert.deepEqual(sweepScalars(null), []);
+	// map over both parameters: row by row in the second one, no value = NaN; axes in ascending order whatever the sweep's
+	const m = sweepMap({ ...sw, axes: [{ ...sw.axes[0]!, values: [3, 1, 2] }, sw.axes[1]!] }, 'P');
+	assert.ok(typeof m !== 'string');
+	assert.deepEqual([m.x, m.y, m.xName, m.yName, m.xUnit, m.yUnit, m.unit, m.solved], [[1, 2, 3], [0, 1], 'a', 'b', 'um', '', 'W', 4]);
+	assert.deepEqual(m.v.map((v) => (Number.isNaN(v) ? 'gap' : v)), [3, 'gap', 3.6, 3.2, 3.4, 'gap']);
+	assert.match(sweepMap({ ...sw, axes: [sw.axes[0]!] }, 'P') as string, /two parameters; sw sweeps 1/);
+	assert.match(sweepMap({ ...sw, axes: [sw.axes[0]!, { ...sw.axes[1]!, values: [0] }] }, 'P') as string, /at least two values/);
+	assert.deepEqual(cellEdges([1, 2, 4]), [0.5, 1.5, 3, 5]);
 });
 
 test('mode table: step value per mode, per-mode scalars as columns, pair scalars and repeats of the step left out', () => {

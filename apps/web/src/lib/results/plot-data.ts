@@ -10,7 +10,7 @@
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
 import { lengthUnit, unitLabel } from '../gfx/units.ts';
 import { datasetStudy, unsolvedStudy } from '../state/study-results.ts';
-import { sweepSeries, type SweepLike } from '../state/sweep.ts';
+import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/sweep.ts';
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
 import type { ResultsClient, ResultsRun } from './api';
@@ -53,6 +53,8 @@ export interface Plot1DData {
 	errors: Array<{ id: string; message: string }>;
 	/** facts shown in the status line (coverage of cut lines, step) */
 	notes: string[];
+	/** a table graph drawn as a map over two swept parameters (alone in its group) */
+	map?: { map: SweepMap; name: string; tip: string };
 	/** datasets drawn (for the 2D overlay of the split view) */
 	datasets: string[];
 	ms: number;
@@ -154,6 +156,15 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));
 				if (!qs.length) { fail('no sweep point evaluated yet'); continue; }
+				if (it.as === 'map') {
+					const q = qs[0]!;
+					if (qs.length > 1) { fail(`a map shows one column: name it in columns (${qs.map((x) => x.name).join(', ')})`); continue; }
+					if (out.map) { fail('one map per plot group'); continue; }
+					const m = sweepMap({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
+					if (typeof m === 'string') { fail(m); continue; }
+					out.map = { map: { ...m, unit: q.unit }, name: q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
+					continue;
+				}
 				for (const q of qs) {
 					const c = sweepSeries({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
 					for (const x of c.series) out.series.push({ name: x.name === q.key ? q.name : `${q.name}, ${x.name}`, x: Float64Array.from(x.x), y: Float64Array.from(x.y), markers: true, line: true, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` });
@@ -164,6 +175,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])
 					: await rc.table(spec, str(it.table), [run]);
 				if (t.errors.length) { fail(t.errors.join('; ')); continue; }
+				if (it.as === 'map') { fail('a map needs the solved sweep: compute the parametric study of its table'); continue; }
 				const xi = t.columns.findIndex((c) => c.kind === 'step');
 				const ii = t.columns.findIndex((c) => c.kind === 'index');
 				const cols = t.columns.map((c, k) => ({ c, k })).filter(({ c }) => c.kind === 'item' && (it.type === 'global' || !Array.isArray(it.columns) || it.columns.includes(c.item ?? '')));
@@ -180,6 +192,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 			} else fail(`${it.type}: not a 1D item`);
 		} catch (e) { fail(e instanceof Error ? e.message : String(e)); }
 	}
+	if (out.map && out.series.length) { out.series = []; out.errors.push({ id: g.id, message: 'the lines of this group are not drawn: a map stands alone in its plot group' }); }
 	// a curve drawn over another (e.g. a closed form over the FE values) is dashed, so both stay visible where they agree
 	out.series.forEach((s, k) => { if (k % 2 === 1 && !s.markers) s.dash = true; });
 	if (arcs.length) {
