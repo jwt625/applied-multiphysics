@@ -116,7 +116,7 @@
 				<tbody>
 					{#each ordered as r (r.id)}
 						{@const m = mark(r)}
-						<tr data-row={r.id} class:sel={open === r.id} class:sim={r.lib === 'default'} onpointerenter={() => (over = r.id)} onpointerleave={() => (over = null)} onclick={(e) => { if (!(e.target as Element).closest('a')) open = open === r.id ? null : r.id; }}>
+						<tr data-acts data-row={r.id} class:sel={open === r.id} class:sim={r.lib === 'default'} onpointerenter={() => (over = r.id)} onpointerleave={() => (over = null)} onclick={(e) => { if (!(e.target as Element).closest('a')) open = open === r.id ? null : r.id; }}>
 							<td data-tip="{r.status}: {STATUS_TIP[r.status]}"><Swatch color={m.color} shape={m.shape} status={r.status} /></td>
 							<td class="num"><button class="row" aria-expanded={open === r.id}>{valueText(p, r)}</button></td>
 							{#if hasUnc}<td class="num dim">{uncText(p, r)}</td>{/if}

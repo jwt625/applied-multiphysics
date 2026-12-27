@@ -1,9 +1,10 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// "i" icon with a popover that can hold links and longer text (Tip.svelte shows plain text and cannot be entered):
-	// opens on hover or focus, stays while the pointer is on it, a click pins it until Escape, a click outside or a
-	// second click. Fixed position, so a scrolling pane does not cut it.
+	// "i" icon with a popover that can hold links and longer text: opens under a mouse pointer and stays while the pointer
+	// is on either of them; a tap, a click or Enter pins it until the next one on the icon, a tap or click elsewhere, or
+	// Escape (popover.ts). Fixed position, so a scrolling pane does not cut it.
 	import type { Snippet } from 'svelte';
+	import { follow, keepOpen } from './popover.ts';
 	let { label, children }: { label: string; children: Snippet } = $props();
 	let open = $state(false);
 	let pinned = $state(false);
@@ -14,27 +15,22 @@
 
 	$effect(() => {
 		if (!open || !btn || !box) return;
-		const place = () => {
-			const r = btn!.getBoundingClientRect(), w = box!.offsetWidth, h = box!.offsetHeight;
-			const below = r.bottom + 4 + h <= innerHeight || r.top < innerHeight - r.bottom;
-			const top = below ? r.bottom + 4 : Math.max(4, r.top - 4 - h);
-			pos = `left: ${Math.max(4, Math.min(r.left, innerWidth - w - 4))}px; top: ${top}px; max-height: ${below ? innerHeight - top - 4 : r.top - 8}px`;
-		};
-		place();
-		const away = (e: PointerEvent) => { if (!btn!.contains(e.target as Node) && !box!.contains(e.target as Node)) close(); };
-		const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-		addEventListener('resize', place);
-		document.addEventListener('pointerdown', away, true);
-		document.addEventListener('keydown', key);
-		return () => { removeEventListener('resize', place); document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', key); };
+		const offPlace = follow(btn, box, (p) => (pos = p)), offKeep = keepOpen(() => [btn, box], close);
+		return () => { offPlace(); offKeep(); };
 	});
 	$effect(() => () => clearTimeout(timer));
 
 	function enter(e: PointerEvent) { if (e.pointerType === 'mouse') { clearTimeout(timer); open = true; } }
-	/** a short delay lets the pointer cross the gap to the popover */
-	function leave() { clearTimeout(timer); if (!pinned) timer = setTimeout(() => (open = false), 200); }
-	function close() { open = false; pinned = false; }
-	function click() { if (pinned) close(); else { pinned = true; open = true; } }
+	/** Mouse only: a finger leaves the icon at the end of every tap, just before the click that pins. The short delay lets
+	 *  the pointer cross the gap to the popover. */
+	function leave(e: PointerEvent) { if (e.pointerType !== 'mouse') return; clearTimeout(timer); timer = setTimeout(() => { if (!pinned) open = false; }, 200); }
+	function close() {
+		clearTimeout(timer);
+		// the focus does not get lost with the popover
+		if (box?.contains(document.activeElement)) btn?.focus({ preventScroll: true });
+		open = pinned = false;
+	}
+	function click() { clearTimeout(timer); if (pinned) close(); else pinned = open = true; }
 </script>
 
 <button class="i" class:on={pinned} bind:this={btn} onpointerenter={enter} onpointerleave={leave} onclick={click} aria-label={label} aria-expanded={open}>i</button>

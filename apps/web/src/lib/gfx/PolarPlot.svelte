@@ -4,6 +4,7 @@
 	// scattering width sigma_2D(phi) of a driven solve (DevLog-052 s.2 item 4). SVG; radial axis linear in an absolute
 	// unit with an engineering prefix, or dB relative to a reference with a floor; hover reads the nearest sample.
 	import { FRESH } from '@amp/spec/fresh';
+	import { keepOpen } from '../ui/popover.ts';
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { sigmaDb } from './driven';
 	import { unitLabel } from './units';
@@ -47,7 +48,13 @@
 	const rings = $derived(niceTicks(lim.lo, lim.hi, db ? Math.min(5, Math.round((lim.hi - lim.lo) / 10)) : 4).filter((t) => t > lim.lo));
 	const ringLabel = (t: number) => (db ? `${fmt(t)} dB` : (() => { const e = fmtEng(t, unit); return `${e.num} ${unitLabel(e.unit)}`; })());
 	let hover = $state<{ x: number; y: number; text: string } | null>(null);
+	let svg = $state<SVGSVGElement>();
+	/** the readout came from a finger: it stays after the finger is lifted, until a tap elsewhere or Escape (ui/popover.ts) */
+	let held = $state(false);
+	const leave = () => { hover = null; held = false; };
+	$effect(() => { if (held) return keepOpen(() => [svg], leave); });
 	function onMove(e: PointerEvent) {
+		held = e.pointerType === 'touch';
 		const b = (e.currentTarget as SVGElement).getBoundingClientRect();
 		const x = e.clientX - b.left - cxp, y = cyp - (e.clientY - b.top);
 		if (Math.hypot(x, y) > R + 12 || !phiDeg.length) { hover = null; return; }
@@ -61,7 +68,7 @@
 </script>
 
 <div class="pp" bind:clientWidth={W} bind:clientHeight={H}>
-	<svg width={W} height={H} role="img" aria-label={label} onpointermove={onMove} onpointerleave={() => (hover = null)}>
+	<svg bind:this={svg} width={W} height={H} role="img" aria-label={label} onpointermove={onMove} onpointerdown={onMove} onpointerleave={(e) => { if (e.pointerType !== 'touch') leave(); }}>
 		{#each rings as t}
 			<circle class="g" cx={cxp} cy={cyp} r={rad(t)} />
 			<text class="tl" x={cxp + 3} y={cyp - rad(t) - 2}>{ringLabel(t)}</text>

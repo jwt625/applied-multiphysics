@@ -79,6 +79,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { keepOpen } from '../ui/popover.ts';
 	import { FRESH } from '@amp/spec/fresh';
 
 	interface Props {
@@ -260,8 +261,13 @@
 		}
 	}
 
+	/** the readout came from a finger: it stays after the finger is lifted, until a tap elsewhere or Escape (ui/popover.ts) */
+	let held = $state(false);
+	const leave = () => { hover = null; held = false; };
+	$effect(() => { if (held) return keepOpen(() => [canvas], leave); });
 	function onMove(ev: PointerEvent) {
 		if (!frame) return;
+		held = ev.pointerType === 'touch';
 		const r = canvas.getBoundingClientRect();
 		const mx = ev.clientX - r.left, my = ev.clientY - r.top;
 		const f = frame;
@@ -316,7 +322,7 @@
 		</div>
 	{/if}
 	<div class="cv" bind:this={cv} role="img" aria-label={ariaLabel}>
-		<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px" onpointermove={onMove} onpointerleave={() => (hover = null)}></canvas>
+		<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px" onpointermove={onMove} onpointerdown={onMove} onpointerleave={(e) => { if (e.pointerType !== 'touch') leave(); }}></canvas>
 		{#if hover}
 			<div class="tip" style:left="{Math.max(0, Math.min(hover.px + 12, width - 190))}px" style:top="{Math.max(0, Math.min(hover.py - 10, height - 16 * hover.lines.length - 10))}px">
 				{#each hover.lines as l}<div>{l}</div>{/each}

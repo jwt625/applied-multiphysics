@@ -76,7 +76,7 @@
 		<tbody>
 			{#each shown as m (m.id)}
 				{@const href = resolve('/materials/[id]', { id: m.id })}
-				<tr onclick={(e) => { if (!(e.target as Element).closest('a') && !e.metaKey && !e.ctrlKey) void goto(href); }}>
+				<tr data-acts onclick={(e) => { if (!(e.target as Element).closest('a') && !e.metaKey && !e.ctrlKey) void goto(href); }}>
 					<td class="name"><a {href} data-tip={m.about}>{m.name}</a></td>
 					<td class="g dim">{m.group}</td>
 					<td class="k">{#each m.kinds as k (k)}<span class="tag">{k}</span>{/each}</td>
