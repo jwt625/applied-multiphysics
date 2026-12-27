@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { physicsRegistry, prepareRun, runStudy, studyReadiness } from '../src/index.ts';
-import { cellHeight, frontError, stepError } from '../src/moisture/front.ts';
+import { cellHeight, frontError, growthError, stepError } from '../src/moisture/front.ts';
 import { compileFieldExpr, evalIntegral, locatePoints } from '../../post/src/index.ts';
 import { validateSpec } from '@amp/spec';
 
@@ -262,12 +262,12 @@ test('inputs this solver cannot handle stop with a sentence', async () => {
 });
 
 /** Plate with one exposed face, stored once: relative error of the uptake or loss against the half-space solution, and the notes. */
-const front = async (o: { dim?: 3; x: number; n?: number; w0?: number; w?: unknown; biot?: number; method?: string; size?: number; late?: boolean }): Promise<{ error: number; notes: string[] }> => {
+const front = async (o: { dim?: 3; x: number; n?: number; w0?: number; w?: unknown; biot?: number; method?: string; size?: number; late?: boolean; growth?: number }): Promise<{ error: number; notes: string[] }> => {
   const h = L / (o.size ?? 6), top = o.dim ? 'bnd:e.top' : 'bnd:p.top', sel = o.dim ? 'dom:p.l' : 'dom:p', w0 = o.w0 ?? 0, w1 = (o.w ?? 1) as number;
   const spec = (t: number, H = h): Any => model({ dim: o.dim ?? 2, features: o.dim ? box(L / 3, L / 3, L) : [rect('p', [0, L / 2], [0, L])], select: [sel], h,
     physics: [{ id: 'mo', type: 'moisture', select: [sel], settings: { w0 }, bcs: [o.biot ? { id: 'air', type: 'surface-transfer', select: [top], settings: { h: `${(o.biot * D) / H} m/s`, w_ext: w1 } }
       : sat([top], o.late ? `if(t <= ${t}[s], ${w0}, ${w1})` : w1)] }],
-    studies: [{ id: 'st', type: 'time', physics: ['mo'], settings: { start: '0 s', stop: `${o.late ? 2 * t : t} s`, dt: `${t / (o.n ?? 20)} s`, method: o.method ?? 'bdf2', output: [`${t} s`, ...(o.late ? [`${2 * t} s`] : [])] } }] });
+    studies: [{ id: 'st', type: 'time', physics: ['mo'], settings: { start: '0 s', stop: `${o.late ? 2 * t : t} s`, dt: `${t / (o.n ?? 20)} s`, method: o.method ?? 'bdf2', ...(o.growth ? { growth: o.growth } : {}), output: [`${t} s`, ...(o.late ? [`${2 * t} s`] : [])] } }] });
   const msh = (await solve(spec(1e3))).mesh, k = msh.cells.conn.length / msh.cells.domain.length, kf = msh.facets.conn.length / msh.facets.boundary.length;
   let H = 0;   // height of the surface cells
   for (let f = 0; f < msh.facets.boundary.length; f++) if ([top, 'bnd:p.l.top'].includes(msh.entities.boundaries[msh.facets.boundary[f]].id)) {
@@ -294,7 +294,7 @@ test('a front the mesh does not resolve is said with its measured error, whichev
   for (const o of [{ w0: 1, w: 0 }, { w0: 0.3, w: 0.6 }, { w0: 0.6, w: 0.3 }, { w0: 0.3, w: 0.6, late: true }]) {   // drying, a partial step, and one at a later time: the same relative error
     const r = await front({ x: 0.1, ...o });
     near(`step from ${o.w0} to ${o.w}`, r.error, up.error, o.late ? 0.02 : 1e-6);
-    assert.ok(r.notes.some((n) => coarse(n) && n.includes(`w steps from ${o.w0} to ${o.w} at 'bnd:p.top' (condition 'wet')`) && /up to about 31 % too large/.test(n)), r.notes.join('\n'));
+    assert.ok(r.notes.some((n) => coarse(n) && n.includes(`w steps from ${o.w0} to ${o.w} at 'bnd:p.top' (condition 'wet')`) && /typically about 31 % too large/.test(n)), r.notes.join('\n'));
     assert.ok(r.notes.some(out), r.notes.join('\n'));
   }
   // surface transfer: a gentle one needs no fine mesh, a strong one behaves as saturation
@@ -311,6 +311,27 @@ test('too few time steps since the start are said with their measured error', as
     near(`${method}, ${n} steps`, r.error, -said, 0.005);
     assert.equal(r.notes.some(few), n < 5 || method !== 'bdf2', r.notes.join('\n'));
     assert.ok(!r.notes.some(coarse));
+  }
+});
+
+test('resolved runs say nothing: every step stored, growing steps, graded meshes', async () => {
+  const quiet = (what: string, s: Any): void => assert.deepEqual(s.notes ?? [], [], what);
+  const plate = (o: Any, settings: Any): Any => { const s = model({ features: [rect('p', [0, L / 8], [0, L])], select: ['dom:p'], bcs: [sat(['bnd:p.top', 'bnd:p.bottom'])], h: L / 16, dt: 1e-3, ...o }); s.studies = [{ id: 'st', type: 'time', physics: ['mo'], settings: { start: '0 s', stop: `${0.2 * UNIT} s`, method: 'bdf2', ...settings } }]; return s; };
+  for (const [what, settings] of [['200 steps, no list', { dt: `${1e-3 * UNIT} s` }], ['Crank-Nicolson, no list', { dt: `${2e-3 * UNIT} s`, method: 'crank-nicolson' }], ['growing steps', { dt: `${2e-3 * UNIT} s`, growth: 1.2 }]] as const) {
+    const s = await solve(plate({}, settings)); quiet(what, s); near(what, uptake(s).at(-1)!, REF.plate[3], 5e-3);
+  }
+  // two steps in all are too few even for the last time
+  assert.ok((await solve(plate({}, { dt: `${0.1 * UNIT} s` }))).notes.some((n: string) => few(n) && /the last time after w steps .* only 2 time steps have passed/.test(n)));
+  for (const [hs, grading] of [[2e-6, 2], [1e-5, 1.3], [1e-5, 2]] as const) {
+    const t = 1600, s = model({ features: [rect('p', [0, L / 2], [0, L])], select: ['dom:p'], bcs: [sat(['bnd:p.top'])], h: L / 3, studies: [timeStudy(t / 40, [t])] });
+    Object.assign(s.mesh, { size: { hmax: m(L / 3), grading }, refine: [{ select: ['bnd:p.top'], h: m(hs) }] });
+    const r = await solve(s); quiet(`graded, ${hs} m, ${grading}`, r); near(`graded, ${hs} m, ${grading}`, uptake(r)[0]!, (2 * Math.sqrt((D * t) / Math.PI)) / L, 1e-4);
+  }
+  // steps that grow from the step of w on have an error of their own
+  for (const [method, growth] of [['bdf2', 2], ['bdf1', 1.5], ['crank-nicolson', 2]] as const) {
+    const r = await front({ x: 1, n: 100, method, growth, size: 10 }), e = growthError(growth, method) / 100;
+    near(`${method}, growth ${growth}`, r.error, -e, 0.005);
+    assert.equal(r.notes.some((n) => /the time steps have grown by up to/.test(n)), method !== 'crank-nicolson', r.notes.join('\n')); assert.ok(!r.notes.some(few) || method !== 'crank-nicolson');
   }
 });
 

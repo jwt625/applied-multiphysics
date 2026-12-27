@@ -129,3 +129,18 @@ Number of time steps since the step, on a mesh that resolves the front, %:
 | crank-nicolson | -37.2 | -11.7 | -9.2 | -6.3 | -5.2 | -2.6 | -1.3 | -0.9 |
 
 D: sqrt(D dt) against h is not used as a criterion. With x = 0.41 the error is -0.4 % for 10 and for 50 steps, although sqrt(D dt) / h falls to 0.06, so it would warn about good results. The number of steps is checked instead. The notes state the larger value of the two element types and speak from 1 % on.
+
+## 7. Fix after the recheck (2026-12-27 00:21 PST)
+
+- The note on time steps came on every run without an output list, because the first stored time is then one step away. It now judges the first listed output time after a step of w, or the last time without a list. The note on the mesh still looks at the first stored time.
+- w may leave its range by 1 % of it before a note says so (was 0.1 %): resolved fronts on graded meshes reach -0.001 to -0.006 with 0.01 to 0.07 % error of the uptake.
+- The errors in the notes are worded as typical values: 59 % was measured where the note says 50 %.
+- Growing time steps (added on the main line meanwhile): the check uses the real times of the steps. Steps that grow from the step of w on, measured on a resolved mesh, first step 1/100 and 1/1000 of the run:
+
+| growth | bdf2, % | bdf1, % | crank-nicolson, % |
+|---|---|---|---|
+| 1.2 | 0.16, 0.14 | -1.21, -1.11 | -0.21, 0.01 |
+| 1.5 | 0.69, 0.65 | -2.42, -2.34 | 0.04, 0.15 |
+| 2 | 1.82, 1.77 | -3.83, -3.77 | 0.11, 0.48 |
+
+Not checked, stated in the description of the physics and in the contracts (values from the audit): a step that reaches a slow layer through a fast one (up to 58 % error of the uptake of the slow layer, about 1 % of the total); a jump inside `w0` (amount passed across it 15 to 73 % too low); a ramp of the surface value in steps below 5 % of the range of w on a coarse mesh (49 %). A note for the jump in `w0` was not added: the error depends on the cell across the jump, whose direction the present check does not know.
