@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Comparisons with published values and calculations (src/lib/library/compared.json): they agree with the evaluation
+// cases, every one has a plain name, the catalog says the same; and what the browser smoke makes of a miss.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { cardRows, COMPARED_IDS, comparedOf, judgeMiss, KIND, missesNotSeen, nameOf, REPEAT, shownRow, statusOf, type ComparedModel, type ComparedRow } from '../src/lib/library/compared.ts';
+import { check, FILE } from '../scripts/compared-models.ts';
+
+registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
+const { CATALOG } = await import('../src/lib/library/catalog.ts');
+
+test('reference, unit and limit are those of the case files', () => {
+	const all = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ComparedModel>;
+	assert.deepEqual(check(all), []);
+	const [id, m] = Object.entries(all)[0]!;
+	assert.equal(check({ [id]: { ...m, rows: [{ ...m.rows[0]!, limit: { rel: 0.5 } }] } }).length, 1);
+	assert.equal(check({ [id]: { ...m, rows: [{ ...m.rows[0]!, reference: 1.5 }] } }).length, 1);
+});
+
+test('every row has a name, a kind and no internal code in its texts', () => {
+	for (const id of COMPARED_IDS) for (const r of comparedOf(id)!.rows) {
+		assert.ok(nameOf(r), `${id}: name for ${r.case} ${r.metric} missing in compared.ts`);
+		assert.ok(KIND[r.form], `${id}: ${r.form}`);
+		const v = shownRow(r);
+		assert.notEqual(v.limit, '', `${id}: ${r.metric} without a limit`);
+		assert.doesNotMatch(Object.values(v).join(' '), /\b[A-Z]{2,4}-\d{2,3}\b|DevLog|atlas|_/);
+		if (Math.abs(r.computed - r.reference) > 1e-9 * Math.abs(r.reference)) assert.ok(v.reference !== v.computed || v.error === '0', `${id}: ${v.label} shows no difference`);
+	}
+});
+
+test('a value outside its limit and the result in the catalog agree, and the card shows its numbers', () => {
+	for (const e of CATALOG) {
+		if (e.measured !== undefined) continue;
+		const out = (comparedOf(e.id)?.rows ?? []).filter((r) => statusOf(r) === 'fail');
+		if (out.length) assert.equal(e.ref.status, 'fail', `${e.id}: ${out.map((r) => nameOf(r)).join(', ')} outside the limit, the catalog says ${e.ref.status}`);
+		if (e.ref.status === 'fail') assert.ok(cardRows(e.id, e.ref.status).length, `${e.id}: outside its limits, but no numbers to show`);
+	}
+});
+
+test('shownRow: one unit for both values, digits that show the difference', () => {
+	const row: ComparedRow = { case: 'x', metric: 'y', form: 'paper_sim', reference: 4, unit: 'V cm', limit: { rel: 0.1 }, gated: true, computed: 5 };
+	assert.deepEqual(shownRow(row), { label: '', reference: '4', computed: '5', unit: 'V cm', error: '+25', limit: '10 %' });
+	assert.deepEqual(shownRow({ ...row, reference: 2e-10, computed: 1.99e-10, unit: 'F/m', limit: { abs: 1e-12 } }), { label: '', reference: '200', computed: '199', unit: 'pF/m', error: '-0.5', limit: '1 pF/m' });
+	assert.equal(shownRow({ ...row, reference: -2, computed: -1, unit: '1' }).error, '+50');
+});
+
+test('browser smoke: only a recorded miss with the same value is known', () => {
+	const row: ComparedRow = { case: 'x', metric: 'y', form: 'paper_sim', reference: 4, unit: 'V cm', limit: { rel: 0.1 }, gated: true, computed: 5 };
+	const m: ComparedModel = { date: '2026-12-26', rows: [row] }, x = { case: 'x', metric: 'y', reference: 4, unit: 'V cm' };
+	const judge = (value: number, within: boolean, model: ComparedModel | null) => judgeMiss('s', { ...x, within, value }, model);
+	assert.equal(judge(5, false, m)?.known, true);
+	assert.equal(judge(5 * (1 + REPEAT / 2), false, m)?.known, true);
+	for (const [v, within, model, text] of [[5, false, null, /^new miss/], [5 * (1 + 3 * REPEAT), false, m, /^recorded miss has moved/], [6, false, m, /^recorded miss has moved/], [4.1, true, m, /^recorded miss now passes/]] as const) {
+		const j = judge(v, within, model);
+		assert.equal(j?.known, false); assert.match(j!.text, text);
+	}
+	assert.equal(judge(4.1, true, null), null);
+	// a miss of another limit or a value that is not graded is not a recorded one
+	for (const o of [{ gated: false }, { limit: { rel: 0.1, after: 'richardson' } }, { reference: 3 }]) assert.match(judge(5, false, { ...m, rows: [{ ...row, ...o }] })!.text, /^new miss/);
+	assert.deepEqual(missesNotSeen('s', [x], m), []);
+	assert.equal(missesNotSeen('s', [], m).length, 1);
+});

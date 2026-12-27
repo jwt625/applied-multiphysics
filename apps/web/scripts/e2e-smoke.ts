@@ -12,7 +12,8 @@
 //             survive Workbench > Play > Workbench > Back; Settings starts hidden below 1000 px unless the visitor chose
 //             otherwise; the keyboard way to the measured rows and the note before a click on one; the result row covers
 //             no axis text; the status text is whole and no button lies under the page links
-//             from 761 to 1200 px, also with wider letters; a sweep names its points with µm, says how many
+//             from 761 to 1200 px, also with wider letters; the numbers of a comparison with a calculation in card
+//             and workbench; a sweep names its points with µm, says how many
 //             have no result, and one that cannot start leaves no finished steps.
 //   strip     hidden panels share one strip in every mix; the model list folds and does not load the open model again
 //   menus     the panel stays as the visitor left it, sections of a page fold in place; the examples tree beside the cards: a click scrolls and stays on the page, the section in view is marked,
@@ -25,7 +26,8 @@
 //             references of the paired eval cases (scalar, eigen, result and 2D probe extracts) compared with the
 //             browser solution when the case's spec names this sims file.
 // Verdicts: fail = a hard check failed (load, errors, mesh, compute, canvas) or a gated reference is outside a tolerance
-// that is not `after: richardson` or `after: finest`; warn = a gated reference outside such a tolerance (one browser
+// that is not `after: richardson` or `after: finest`, unless compared.json records this miss with the same value: a new
+// miss, a recorded one that moves and a recorded one that passes now all fail; warn = a gated reference outside such a tolerance (one browser
 // level: no extrapolation, not necessarily the finest level) or of a case whose spec is still pending. A reference the solution does not provide (no
 // such scalar, item or field) is recorded as `pending`, as the harness does, without a warning. Canvas "not blank": at
 // least 0.05 % of the canvas pixels differ from its dominant colour (5-bit bins); strip models (aspect 200:1) draw on
@@ -50,6 +52,7 @@ import { parseArgs, promisify } from 'node:util';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { parseYaml, units } from '@amp/spec';
 import { inPart, parsePart, type Part } from './e2e-parts.ts';
+import { cardRows, comparedOf, judgeMiss, missesNotSeen, nameOf, shownRow } from '../src/lib/library/compared.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
 
 const WEB = new URL('..', import.meta.url).pathname;
@@ -622,6 +625,25 @@ async function checkPanels(b: Browser) {
 			need(gap <= 8, `status text at ${w}, ${id}: ${gap} px between the model name and the next control`);
 		}
 	});
+	// compared with something else than a measurement: every number in the workbench, those outside a limit in the card too
+	for (const w of [1440, 390]) await on(w, 'compared', async (p) => {
+		const id = 'tfln-mzm-eo', rows = comparedOf(id)!.rows;
+		await open(p, id);
+		if (w === 390) await p.locator('.mob button').filter({ hasText: 'Compared' }).click();
+		const text = async (sel: string) => (await p.locator(sel).first().innerText({ timeout: 10000 * TS })).replace(/\s+/g, ' ');
+		const tab = await text('table[aria-label="Reference and computed values"]');
+		for (const v of rows.map(shownRow)) for (const x of [v.label, v.reference, v.computed, v.error, v.limit]) need(tab.includes(x), `compared at ${w}: ${x} (${v.label}) is not in the table`);
+		const wide = await p.locator('table[aria-label="Reference and computed values"]').evaluate((e) => e.getBoundingClientRect().right - innerWidth);
+		need(wide <= 0.5, `compared at ${w}: the table is ${wide} px wider than the window`);
+		if (w !== 1440) return;
+		await p.goto(origin + '/', { waitUntil: 'load', timeout: 60000 * TS });
+		const card = p.locator(`#example-${id}`);
+		await card.scrollIntoViewIfNeeded();
+		await p.waitForSelector('.slot:not(.wait)', { state: 'attached', timeout: 60000 * TS });
+		await card.locator('[data-model]').first().hover();
+		const pop = await text('.hc');
+		for (const x of cardRows(id, 'fail')) { const v = shownRow(x); for (const t of [nameOf(x)!, `${v.reference} ${v.unit}`, `${v.computed} ${v.unit}`, `${v.error} %`, v.limit, 'outside limit']) need(pop.includes(t), `compared: ${t} is not in the card`); }
+	});
 	await on(1440, 'sweep', async (p) => {
 		await open(p, 'kirsch-plate');
 		const run = async (values: string[]) => {
@@ -1125,17 +1147,23 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			}, { pq: probes, rn: resultNodes });
 			info.headlines = bs.headlines;
 			if (bs.hlError) fails.push(`headlines: ${bs.hlError}`);
+			const misses: string[] = [];
 			const refs = plan.map((p) => compare(p, bs));
 			info.refs = refs;
 			for (const r of refs) {
-				if (!r.gate) continue;
+				if (!r.gate || r.status === 'skipped') continue;
 				const tag = `${r.case} ${r.metric}`;
-				if (r.status === 'outside') {
+				const oneMesh = r.tol?.after === 'richardson' || r.tol?.after === 'finest' || r.casePending;
+				if (!oneMesh && 'value' in r && (r.status === 'outside' || r.status === 'within')) {
+					const j = judgeMiss(id, { case: r.case, metric: r.metric, reference: r.ref, unit: r.unit, within: r.status === 'within', value: r.value });
+					if (j?.known) misses.push(j.text); else if (j) fails.push(j.text);
+				} else if (r.status === 'outside') {
 					const msg = `${tag}: ${'value' in r ? r.value : ''} vs ${r.ref} ${r.unit} (rel ${'relErr' in r ? r.relErr.toExponential(2) : ''}, tol ${JSON.stringify(r.tol)})`;
-					if (r.tol?.after === 'richardson' || r.tol?.after === 'finest' || r.casePending) warns.push(`${msg}; single browser level${r.casePending ? ', case spec pending' : ''}`);
-					else fails.push(msg);
+					warns.push(`${msg}; single browser level${r.casePending ? ', case spec pending' : ''}`);
 				}
 			}
+			fails.push(...missesNotSeen(id, refs.filter((r) => 'value' in r)));
+			if (misses.length) { info.recordedMisses = misses; say(`sim ${id}: recorded miss, not a failure: ${misses.join('; ')}`); }
 		} catch (err) {
 			fails.push(sampler.over !== null ? `browser RSS ${Math.round(sampler.over)} MB over the ${RSS_LIMIT} MB limit` : (err as Error).message.split('\n')[0]!);
 		}
@@ -1151,14 +1179,16 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 }
 
 // ---------------------------------------------------------------------------------------------------- main
+/** values outside their limit that agree with the recorded ones (src/lib/library/compared.json) */
+const recorded = () => results.reduce((n, r) => n + ((r.info.recordedMisses as string[] | undefined)?.length ?? 0), 0);
 function summary(meta: Record<string, unknown>) {
 	const n = (v: Verdict) => results.filter((r) => r.verdict === v).length;
-	const L: string[] = [`# e2e smoke ${stamp}`, '', `- origin ${origin}; browser ${meta.browser}; ${meta.ms} ms total`, `- checks ${results.length}: pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}`, `- JSONL: ${rel(JSONL)}`, ''];
+	const L: string[] = [`# e2e smoke ${stamp}`, '', `- origin ${origin}; browser ${meta.browser}; ${meta.ms} ms total`, `- checks ${results.length}: pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}; recorded misses ${recorded()}`, `- JSONL: ${rel(JSONL)}`, ''];
 	L.push('| kind | id | verdict | mesh cells | compute | canvas non-bg | refs (within / outside / skipped / pending) | RSS MB | notes |', '|---|---|---|---|---|---|---|---|---|');
 	for (const r of results) {
-		const i = r.info as { mesh?: { cells?: number }; compute?: { status?: string; ms?: number; stats?: { dof?: number }; solvedStudy?: string | null }; canvas?: { fracNonBg?: number }; refs?: Array<{ status: string }>; rss?: { browserMb: number }; hidden?: boolean; retriedAfter?: string; studies?: string[]; known?: Record<string, number>; cards?: number; expected?: number };
+		const i = r.info as { mesh?: { cells?: number }; compute?: { status?: string; ms?: number; stats?: { dof?: number }; solvedStudy?: string | null }; canvas?: { fracNonBg?: number }; refs?: Array<{ status: string }>; rss?: { browserMb: number }; hidden?: boolean; retriedAfter?: string; recordedMisses?: string[]; studies?: string[]; known?: Record<string, number>; cards?: number; expected?: number };
 		const rc = (s: string) => (i.refs ?? []).filter((x) => x.status === s).length;
-		const notes = [...r.failures, ...r.warns.map((w) => `warn: ${w}`), ...(i.hidden === true ? ['hidden analog'] : []), ...(i.known ? [`known: ${Object.entries(i.known).map(([k, v]) => `${k.split(' ')[0]} x${v}`).join(', ')}`] : []), ...(i.retriedAfter ? [`retried after: ${i.retriedAfter}`] : []), ...(i.studies && i.studies.length > 1 ? [`${i.studies.length} studies (${i.studies.join(', ')}); default computed${i.compute?.solvedStudy ? `: ${i.compute.solvedStudy}` : ''}`] : []), ...(r.kind === 'landing' ? [`${i.cards} cards / ${i.expected} expected`] : [])].join('; ').replace(/\|/g, '/').slice(0, 400);
+		const notes = [...r.failures, ...r.warns.map((w) => `warn: ${w}`), ...(i.recordedMisses ?? []).map((m) => `recorded miss: ${m}`), ...(i.hidden === true ? ['hidden analog'] : []), ...(i.known ? [`known: ${Object.entries(i.known).map(([k, v]) => `${k.split(' ')[0]} x${v}`).join(', ')}`] : []), ...(i.retriedAfter ? [`retried after: ${i.retriedAfter}`] : []), ...(i.studies && i.studies.length > 1 ? [`${i.studies.length} studies (${i.studies.join(', ')}); default computed${i.compute?.solvedStudy ? `: ${i.compute.solvedStudy}` : ''}`] : []), ...(r.kind === 'landing' ? [`${i.cards} cards / ${i.expected} expected`] : [])].join('; ').replace(/\|/g, '/').slice(0, 400);
 		L.push(`| ${r.kind} | ${r.id} | ${r.verdict} | ${i.mesh?.cells ?? ''} | ${i.compute ? `${i.compute.status} ${i.compute.ms} ms${i.compute.stats?.dof ? `, ${i.compute.stats.dof} DOF` : ''}` : ''} | ${i.canvas?.fracNonBg !== undefined ? `${(100 * i.canvas.fracNonBg).toFixed(1)} %` : ''} | ${i.refs ? `${rc('within')} / ${rc('outside')} / ${rc('skipped')} / ${rc('pending')}` : ''} | ${i.rss?.browserMb ?? ''} | ${notes} |`);
 	}
 	writeFileSync(`${base}-summary.md`, L.join('\n') + '\n');
@@ -1193,7 +1223,7 @@ try {
 	summary({ ...meta, ms: Date.now() - T0 });
 	code = results.some((r) => r.verdict === 'fail') ? 1 : 0;
 	const n = (v: Verdict) => results.filter((r) => r.verdict === v).length;
-	say(`e2e${A.part ? ` part ${PART.i} of ${PART.n}` : ''} done: ${results.length} checks, pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}; ${rel(base)}-summary.md`);
+	say(`e2e${A.part ? ` part ${PART.i} of ${PART.n}` : ''} done: ${results.length} checks, pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}; recorded misses ${recorded()}; ${rel(base)}-summary.md`);
 } catch (e) {
 	console.error(`e2e setup error: ${(e as Error).message}`);
 	emit({ kind: 'setup-error', message: (e as Error).message });

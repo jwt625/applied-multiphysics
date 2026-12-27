@@ -1,0 +1,164 @@
+{
+ "au-air-spp": {"date": "2026-12-26", "rows": [
+  {"case":"WO-80","metric":"neff_0","form":"closed_form","reference":1.0385307417985927,"unit":"1","limit":{"rel":0.000001},"gated":true,"computed":1.0385303274857423},
+  {"case":"WO-80","metric":"kappaEff_0","form":"closed_form","reference":0.0030945733342417465,"unit":"1","limit":{"rel":0.00002},"gated":true,"computed":0.003094548309282567},
+  {"case":"WO-80","metric":"Lprop_0","form":"closed_form","reference":0.000016959152948111287,"unit":"m","limit":{"rel":0.00002},"gated":true,"computed":0.000016959290093202533}
+ ]},
+ "coax-line": {"date": "2026-12-26", "rows": [
+  {"case":"EM-01","metric":"C_per_m","form":"closed_form","reference":9.325647296352574e-11,"unit":"F/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":9.326575360089758e-11},
+  {"case":"EM-01","metric":"L_per_m","form":"closed_form","reference":2.505525936659925e-7,"unit":"H/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":2.5052766181583804e-7},
+  {"case":"EM-01","metric":"Z0","form":"closed_form","reference":51.83343117009897,"unit":"Ohm","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":51.82827335747377}
+ ]},
+ "coplanar-rings": {"date": "2026-12-26", "rows": [
+  {"case":"EM-03","metric":"M_ab_filament_exact","form":"closed_form","reference":1.981369687046371e-12,"unit":"H","limit":{"rel":0.005,"after":"richardson"},"gated":true,"computed":1.9825928651892247e-12},
+  {"case":"EM-03","metric":"M_ab","form":"closed_form","reference":1.9739208799572496e-12,"unit":"H","limit":{"rel":0.02,"after":"richardson"},"gated":false,"computed":1.9825928651892247e-12},
+  {"case":"EM-03","metric":"L_aa","form":"closed_form","reference":4.1785366513873915e-11,"unit":"H","limit":{"rel":0.03,"after":"richardson"},"gated":true,"computed":4.1805966820523314e-11},
+  {"case":"EM-03","metric":"L_bb","form":"closed_form","reference":7.072050415971537e-10,"unit":"H","limit":{"rel":0.03,"after":"richardson"},"gated":true,"computed":7.071970918226053e-10}
+ ]},
+ "cpw-halfspace": {"date": "2026-12-26", "rows": [
+  {"case":"RF-62","metric":"C_per_length","form":"closed_form","reference":2.1372691933997188e-10,"unit":"F/m","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":2.1397163378034086e-10},
+  {"case":"RF-62","metric":"Z0","form":"closed_form","reference":39.32845936007282,"unit":"ohm","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":39.283029115138326}
+ ]},
+ "cpw-sapphire": {"date": "2026-12-26", "rows": [
+  {"case":"RF-03","metric":"Z0_anisotropic","form":"closed_form","reference":53.3518982011289,"unit":"ohm","limit":{"rel":0.005,"after":"richardson"},"gated":true,"computed":53.26022584420483}
+ ]},
+ "cpw-si-interposer": {"date": "2026-12-26", "rows": [
+  {"case":"PK-04","metric":"L_per_m","form":"closed_form","reference":4.018918756198372e-7,"unit":"H/m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":4.0061723151344947e-7},
+  {"case":"PK-04","metric":"C_per_m","form":"closed_form","reference":1.7424864125360854e-10,"unit":"F/m","limit":{"rel":0.002,"after":"richardson"},"gated":false,"computed":1.7489875422356508e-10},
+  {"case":"PK-04","metric":"Z0","form":"closed_form","reference":48.025280852647896,"unit":"Ohm","limit":{"rel":0.002,"after":"richardson"},"gated":false,"computed":47.85986339301425}
+ ]},
+ "cylinder-cavity-axisym": {"date": "2026-12-26", "rows": [
+  {"case":"RF-21","metric":"f_TM010","form":"closed_form","reference":2903636072.3343897,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":2903646292.9093084},
+  {"case":"RF-21","metric":"f_TE111","form":"closed_form","reference":2922197191.014636,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":2922392957.6659765},
+  {"case":"RF-21","metric":"f_TM011","form":"closed_form","reference":3468175212.9848056,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":3468173423.3063207},
+  {"case":"RF-21","metric":"f_TM110","form":"closed_form","reference":4626480967.847846,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":4626549403.295064},
+  {"case":"RF-21","metric":"f_TE211","form":"closed_form","reference":4146881712.463177,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":4147055781.6593695},
+  {"case":"RF-21","metric":"f_TE011","form":"closed_form","reference":5000146299.18556,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":5002059646.547783}
+ ]},
+ "hadley-square-core": {"date": "2026-12-26", "rows": [
+  {"case":"WO-41","metric":"n_eff_A","form":"paper_sim","reference":1.27627404,"unit":"1","limit":{"abs":1e-7,"after":"richardson"},"gated":true,"computed":1.2762799367761128}
+ ]},
+ "hadley-square-hole": {"date": "2026-12-26", "rows": [
+  {"case":"WO-41","metric":"n_eff_C","form":"paper_sim","reference":1.387926425,"unit":"1","limit":{"abs":1e-7,"after":"richardson"},"gated":true,"computed":1.3879368756312698}
+ ]},
+ "heated-wire": {"date": "2026-12-26", "rows": [
+  {"case":"CP-03","metric":"T_center","form":"closed_form","reference":488.6719453208466,"unit":"K","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":488.67194532090963},
+  {"case":"CP-03","metric":"T_surface","form":"closed_form","reference":487.5105902777777,"unit":"K","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":487.5105902777039}
+ ]},
+ "helmholtz-em04": {"date": "2026-12-26", "rows": [
+  {"case":"EM-04","metric":"B_center","form":"closed_form","reference":0.000008991762854544924,"unit":"T","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.000008991684762515104},
+  {"case":"EM-04","metric":"Bz_probe","form":"closed_form","reference":0.000008997411609377491,"unit":"T","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.000008997286572097838},
+  {"case":"EM-04","metric":"Br_probe","form":"closed_form","reference":-8.351160092130362e-9,"unit":"T","limit":{"abs":9e-10},"gated":true,"computed":-8.287794132570829e-9}
+ ]},
+ "kirsch-exact": {"date": "2026-12-26", "rows": [
+  {"case":"SM-01","metric":"syy_hole_side","form":"closed_form","reference":-100000000,"unit":"Pa","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":-100182773.84861265},
+  {"case":"SM-01","metric":"ux_at_L_0","form":"closed_form","reference":0.000025660875000000005,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00002566080466766976},
+  {"case":"SM-01","metric":"uy_at_0_L","form":"closed_form","reference":-0.000007835875,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":-0.00000783580580264786}
+ ]},
+ "lame-cylinder": {"date": "2026-12-26", "rows": [
+  {"case":"SM-21","metric":"DX_A","form":"closed_form","reference":0.000059000000000000004,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00005899987333129687},
+  {"case":"SM-21","metric":"DX_B","form":"closed_form","reference":0.00004,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.000040000760560186855},
+  {"case":"SM-21","metric":"DX_D","form":"closed_form","reference":0.00003695518130045147,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00003695334178323428},
+  {"case":"SM-21","metric":"DY_D","form":"closed_form","reference":0.00001530733729460359,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.0000153069093569767},
+  {"case":"SM-21","metric":"DX_F","form":"closed_form","reference":0.000028284271247461906,"unit":"m","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":0.00002828479804363612},
+  {"case":"SM-21","metric":"SIXX_A","form":"closed_form","reference":-59.999999999999986,"unit":"MPa","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":-60.00057480675508},
+  {"case":"SM-21","metric":"SIYY_A","form":"closed_form","reference":99.99999999999999,"unit":"MPa","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":99.9987412703923}
+ ]},
+ "leaky-si-wire": {"date": "2026-12-26", "rows": [
+  {"case":"WO-81","metric":"neff_0","form":"solver_ref","reference":2.412372039,"unit":"1","limit":{"abs":0.00015},"gated":true,"computed":2.412445796606479},
+  {"case":"WO-81","metric":"kappaEff_0","form":"solver_ref","reference":2.9134801e-8,"unit":"1","limit":{"rel":0.003},"gated":true,"computed":2.910299116133143e-8}
+ ]},
+ "microstrip-rdl": {"date": "2026-12-26", "rows": [
+  {"case":"PK-03","metric":"L_per_m","form":"closed_form","reference":4.217046220822712e-7,"unit":"H/m","limit":{"rel":0.0005,"after":"richardson"},"gated":true,"computed":4.2104184601385247e-7},
+  {"case":"PK-03","metric":"C_per_m","form":"closed_form","reference":5.850518060257958e-11,"unit":"F/m","limit":{"rel":0.003,"after":"richardson"},"gated":true,"computed":5.867078676032603e-11},
+  {"case":"PK-03","metric":"Z0","form":"closed_form","reference":84.89986866012278,"unit":"Ohm","limit":{"rel":0.002,"after":"richardson"},"gated":true,"computed":84.7133145457233}
+ ]},
+ "microstrip-thick": {"date": "2026-12-26", "rows": [
+  {"case":"PK-07","metric":"L_per_m","form":"solver_ref","reference":3.797679774286957e-7,"unit":"H/m","limit":{"rel":0.0005,"after":"richardson"},"gated":true,"computed":3.796821650101729e-7},
+  {"case":"PK-07","metric":"L_per_m_hj","form":"closed_form","reference":3.7943578805275754e-7,"unit":"H/m","limit":{"rel":0.003,"after":"richardson"},"gated":false,"computed":3.796821650101729e-7},
+  {"case":"PK-07","metric":"C_per_m","form":"closed_form","reference":6.229108951576161e-11,"unit":"F/m","limit":{"rel":0.003,"after":"richardson"},"gated":false,"computed":6.240797979429138e-11},
+  {"case":"PK-07","metric":"Z0","form":"closed_form","reference":78.04699419634427,"unit":"Ohm","limit":{"rel":0.003,"after":"richardson"},"gated":false,"computed":77.99917991048433}
+ ]},
+ "nafems-le1": {"date": "2026-12-26", "rows": [
+  {"case":"SM-02","metric":"sigma_yy_D","form":"benchmark","reference":92700000,"unit":"Pa","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":92666016.77104305}
+ ]},
+ "nafems-le11": {"date": "2026-12-26", "rows": [
+  {"case":"CP-02","metric":"sigma_zz_A","form":"benchmark","reference":-105000000,"unit":"Pa","limit":{"rel":0.01,"after":"richardson"},"gated":true,"computed":-105934854.77122103}
+ ]},
+ "nafems-t1-hotspot": {"date": "2026-12-26", "rows": [
+  {"case":"CP-21","metric":"sigma_yy_D","form":"benchmark","reference":50000000,"unit":"Pa","limit":{"rel":0.015,"after":"richardson"},"gated":true,"computed":50440337.16909076}
+ ]},
+ "nafems-t2": {"date": "2026-12-26", "rows": [
+  {"case":"HT-03","metric":"T_B.k55.6.sigma_codata","form":"closed_form","reference":927.0039504502631,"unit":"K","limit":{"rel":0.000001},"gated":true,"computed":927.0039504520328},
+  {"case":"HT-03","metric":"T_B_nafems","form":"benchmark","reference":927,"unit":"K","limit":{"abs":0.5},"gated":false,"computed":927.0039504520328}
+ ]},
+ "nafems-t3": {"date": "2026-12-26", "rows": [
+  {"case":"HT-02","metric":"T_x0.08_t32","form":"closed_form","reference":36.603115959084604,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":36.60362712540859},
+  {"case":"HT-02","metric":"T_C_nafems","form":"benchmark","reference":36.6,"unit":"degC","limit":{"abs":0.005},"gated":false,"computed":36.60362712540859}
+ ]},
+ "nafems-t4": {"date": "2026-12-26", "rows": [
+  {"case":"HT-01","metric":"T_E","form":"closed_form","reference":18.253756537134215,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":18.258742525781088},
+  {"case":"HT-01","metric":"T_E_nafems","form":"benchmark","reference":18.3,"unit":"degC","limit":{"abs":0.05},"gated":false,"computed":18.258742525781088}
+ ]},
+ "semi-infinite-convection": {"date": "2026-12-26", "rows": [
+  {"case":"HT-04","metric":"T_x0.0223_t2000","form":"closed_form","reference":140.41883083582596,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":140.4188270862398},
+  {"case":"HT-04","metric":"T_x0.0859_t2000","form":"closed_form","reference":98.85282526073547,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":98.85281817942774},
+  {"case":"HT-04","metric":"T_x0.1866_t2000","form":"closed_form","reference":51.76276977620825,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":51.76282159038129},
+  {"case":"HT-04","metric":"T_x0.3462_t2000","form":"closed_form","reference":14.454006575038287,"unit":"degC","limit":{"rel":0.001,"after":"richardson"},"gated":true,"computed":14.454197143849683}
+ ]},
+ "si-dc-supermodes": {"date": "2026-12-26", "rows": [
+  {"case":"WO-84","metric":"neff_0","form":"solver_ref","reference":2.459162628532339,"unit":"1","limit":{"abs":0.005},"gated":false,"computed":2.459713645365341},
+  {"case":"WO-84","metric":"neff_1","form":"solver_ref","reference":2.43821523251537,"unit":"1","limit":{"abs":0.005},"gated":false,"computed":2.439356597479018}
+ ]},
+ "si-slab-te0": {"date": "2026-12-26", "rows": [
+  {"case":"WO-01","metric":"neff_TE0","form":"closed_form","reference":2.8494894672390987,"unit":"1","limit":{"rel":0.000001,"after":"richardson"},"gated":true,"computed":2.849488278890971}
+ ]},
+ "si-slab-tm0": {"date": "2026-12-26", "rows": [
+  {"case":"WO-01","metric":"neff_TM0","form":"closed_form","reference":2.054618547456925,"unit":"1","limit":{"rel":0.000001,"after":"richardson"},"gated":true,"computed":2.0546163093288743}
+ ]},
+ "si-strip-te0": {"date": "2026-12-26", "rows": [
+  {"case":"WO-65","metric":"n_eff_TE0","form":"solver_ref","reference":2.44722338,"unit":"1","limit":{"abs":0.000002,"after":"richardson"},"gated":true,"computed":2.4472335054795806}
+ ]},
+ "si-strip-te0-ng": {"date": "2026-12-26", "rows": [
+  {"case":"WO-65","metric":"ng_energy","form":"solver_ref","reference":4.19616697,"unit":"1","limit":{"abs":0.000003},"gated":false,"computed":4.196132797611319}
+ ]},
+ "tfln-mzm-eo": {"date": "2026-12-26", "rows": [
+  {"case":"CP-43","metric":"VpiL_push_pull","form":"paper_sim","reference":4.06,"unit":"V cm","limit":{"rel":0.1},"gated":true,"computed":4.764037393704366},
+  {"case":"CP-43","metric":"n_g_optical","form":"paper_sim","reference":2.276,"unit":"1","limit":{"abs":0.05},"gated":true,"computed":2.2794263432655026},
+  {"case":"CP-43","metric":"Z0_real","form":"paper_sim","reference":50,"unit":"ohm","limit":{"abs":2},"gated":false,"computed":48.4802934911318},
+  {"case":"CP-43","metric":"VpiL_measured","form":"paper_measured","reference":3.67,"unit":"V cm","limit":{"rel":0.15},"gated":false,"computed":4.764037393704366}
+ ]},
+ "tfln-rib-air": {"date": "2026-12-26", "rows": [
+  {"case":"WO-82","metric":"neff_0","form":"solver_ref","reference":1.894167067063121,"unit":"1","limit":{"abs":0.000001},"gated":true,"computed":1.894167367928181},
+  {"case":"WO-82","metric":"ng_0","form":"solver_ref","reference":2.2908498810056908,"unit":"1","limit":{"abs":0.00001},"gated":true,"computed":2.2908449640305295},
+  {"case":"WO-82","metric":"teFraction_0","form":"solver_ref","reference":0.9906074384655582,"unit":"1","limit":{"abs":0.000002},"gated":false,"computed":0.9906072058235973},
+  {"case":"WO-82","metric":"neff_tidy3d","form":"solver_ref","reference":1.8942388017402074,"unit":"1","limit":{"abs":0.0042},"gated":true,"computed":1.894167367928181},
+  {"case":"WO-82","metric":"ng_tidy3d","form":"solver_ref","reference":2.2909194473393812,"unit":"1","limit":{"abs":0.00061},"gated":true,"computed":2.2908449640305295},
+  {"case":"WO-82","metric":"teFraction_tidy3d","form":"solver_ref","reference":0.9903931572178755,"unit":"1","limit":{"abs":0.00044},"gated":false,"computed":0.9906072058235973}
+ ]},
+ "tfln-rib-oxide": {"date": "2026-12-26", "rows": [
+  {"case":"WO-83","metric":"neff_0","form":"solver_ref","reference":1.9123754879347499,"unit":"1","limit":{"abs":0.000002},"gated":true,"computed":1.9123745571166917},
+  {"case":"WO-83","metric":"ng_0","form":"solver_ref","reference":2.265028607498945,"unit":"1","limit":{"abs":0.00001},"gated":true,"computed":2.265024731157489},
+  {"case":"WO-83","metric":"teFraction_0","form":"solver_ref","reference":0.9939895400133559,"unit":"1","limit":{"abs":0.000002},"gated":false,"computed":0.9939883385007886},
+  {"case":"WO-83","metric":"neff_tidy3d","form":"solver_ref","reference":1.9124811164073376,"unit":"1","limit":{"abs":0.0037},"gated":true,"computed":1.9123745571166917},
+  {"case":"WO-83","metric":"ng_tidy3d","form":"solver_ref","reference":2.2649815753266545,"unit":"1","limit":{"abs":0.00023},"gated":true,"computed":2.265024731157489},
+  {"case":"WO-83","metric":"teFraction_tidy3d","form":"solver_ref","reference":0.9939612903516719,"unit":"1","limit":{"abs":0.00017},"gated":false,"computed":0.9939883385007886}
+ ]},
+ "tsv-stress-axisym": {"date": "2026-12-26", "rows": [
+  {"case":"PK-01","metric":"cu_srr","form":"closed_form","reference":170491498.50047076,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":170516161.08863533},
+  {"case":"PK-01","metric":"cu_szz","form":"closed_form","reference":324122343.77828145,"unit":"Pa","limit":{"rel":0.001},"gated":true,"computed":324114339.5941933},
+  {"case":"PK-01","metric":"si_srr_2a","form":"closed_form","reference":37295015.29697798,"unit":"Pa","limit":{"rel":0.003},"gated":true,"computed":37325718.919042654},
+  {"case":"PK-01","metric":"si_sphi_2a","form":"closed_form","reference":-51502640.17201723,"unit":"Pa","limit":{"rel":0.003},"gated":true,"computed":-51514617.783943966},
+  {"case":"PK-01","metric":"rim_ur","form":"closed_form","reference":-9.918669830614547e-9,"unit":"m","limit":{"rel":0.001},"gated":true,"computed":-9.918704494084133e-9}
+ ]},
+ "two-spheres": {"date": "2026-12-26", "rows": [
+  {"case":"EM-02","metric":"C_aa","form":"closed_form","reference":1.2305175023308963e-12,"unit":"F","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":1.2305919890870234e-12},
+  {"case":"EM-02","metric":"C_bb","form":"closed_form","reference":2.431543115748378e-12,"unit":"F","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":2.4316378998766026e-12},
+  {"case":"EM-02","metric":"C_ab","form":"closed_form","reference":-4.945667565325716e-13,"unit":"F","limit":{"rel":0.0001,"after":"richardson"},"gated":true,"computed":-4.945845505711217e-13}
+ ]},
+ "wr90-te-cutoffs": {"date": "2026-12-26", "rows": [
+  {"case":"RF-02","metric":"fc_TE10","form":"closed_form","reference":6557140376.202975,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":6557151939.51308},
+  {"case":"RF-02","metric":"fc_TE20","form":"closed_form","reference":13114280752.40595,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":13114696471.402668},
+  {"case":"RF-02","metric":"fc_TE01","form":"closed_form","reference":14753565846.456692,"unit":"Hz","limit":{"rel":0.00001,"after":"richardson"},"gated":true,"computed":14754327584.28695}
+ ]}
+}

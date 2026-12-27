@@ -43,6 +43,7 @@
 	import { ProbeTable } from '../state/probes.svelte';
 	import { viewFor } from '../state/tree-view';
 	import { FOCUS, MIRROR } from '../play/heroes';
+	import { comparedOf } from '../library/compared';
 	import Tip from '../ui/Tip.svelte';
 	import LibraryPicker from '../library/LibraryPicker.svelte';
 	import { CATALOG, LISTED_ENTRIES, listedIds, withMeasured, libraryFor } from '../library/catalog';
@@ -208,6 +209,7 @@
 				// checked against measured data: the comparison is the first bottom tab, records load after the model shows
 				const cases = [...new Set([...pairedCases(text), ...(CATALOG.find((e) => e.id === simId)?.evalCases ?? [])])].filter(isMeasuredCase);
 				if (cases.length) { sess.study ??= openingStudy(sess.model.data); records = null; bottomTab = 'measured'; void Promise.all(cases.map(loadRecord)).then((r) => (records = r)); }
+				else if (comparedOf(simId)) bottomTab = 'compared';
 				s = sess;
 				void sess.buildMesh();
 			} catch (e) {
@@ -476,7 +478,7 @@
 			{#if highlight.length}<button onclick={() => (highlight = [])} data-tip={`Clear the highlight: ${highlight.join(' ')}`}>Clear highlight</button>{/if}
 			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'} data-tip={statusText}>{statusText}</span>
 			<div class="mob">
-				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records === undefined ? 'Messages' : 'Measured']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
+				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records !== undefined ? 'Measured' : comparedOf(simId) ? 'Compared' : 'Messages']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
 		</TopBar></div>
 		<div class="main" bind:clientWidth={mainW} style:--left="{stripW}px">

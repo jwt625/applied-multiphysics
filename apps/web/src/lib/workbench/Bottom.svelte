@@ -14,6 +14,8 @@
 	import SweepPlot from './SweepPlot.svelte';
 	import { navTrail } from '../state/nav.svelte';
 	import MeasuredTab from '../measured/MeasuredTab.svelte';
+	import ComparedTab from '../library/ComparedTab.svelte';
+	import { comparedOf } from '../library/compared';
 	import type { Loaded } from '../measured/files';
 	import type { MeasuredTarget } from '../measured/record';
 	import MemoryTab from '../agent/MemoryTab.svelte';
@@ -27,8 +29,10 @@
 	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
 
-	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured';
+	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured' | 'compared';
 	let { s, tab = $bindable('messages'), shut = false, ontoggle, onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** hidden: the tab row stays, a tab opens the panel again */ shut?: boolean; ontoggle?: (shut: boolean) => void; /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
+	/** compared with a published value or a calculation: numbers of the recorded run */
+	const compared = $derived(comparedOf(s.model.id));
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
 	const hasSweep = $derived(!!s.sweep);
 	const prow = $derived(probes?.rows ?? []);
@@ -127,7 +131,7 @@
 <div class="bp">
 	<div class="head">
 	<div class="tabs tabrow" role="tablist">
-		{#each [...(measured !== undefined ? [['measured', 'Measured']] : []), ['messages', `Messages${nMsg ? ` (${nMsg})` : ''}`], ['log', 'Log'], ['progress', 'Progress'], ['timeline', `Timeline (${s.model.ops.length})`], ['navigation', `Navigation (${navTrail.entries.length})`], ['memory', 'Memory'], ['table', `Table${prow.length ? ` (${prow.length})` : ''}`], ...(hasModes || tab === 'modes' ? [['modes', `Modes${s.solution?.steps ? ` (${s.solution.steps.values.length})` : ''}`]] : []), ...(hasSweep || tab === 'sweep' ? [['sweep', 'Sweep']] : [])] as [k, l]}
+		{#each [...(measured !== undefined ? [['measured', 'Measured']] : []), ...(compared ? [['compared', 'Compared']] : []), ['messages', `Messages${nMsg ? ` (${nMsg})` : ''}`], ['log', 'Log'], ['progress', 'Progress'], ['timeline', `Timeline (${s.model.ops.length})`], ['navigation', `Navigation (${navTrail.entries.length})`], ['memory', 'Memory'], ['table', `Table${prow.length ? ` (${prow.length})` : ''}`], ...(hasModes || tab === 'modes' ? [['modes', `Modes${s.solution?.steps ? ` (${s.solution.steps.values.length})` : ''}`]] : []), ...(hasSweep || tab === 'sweep' ? [['sweep', 'Sweep']] : [])] as [k, l]}
 			<button role="tab" aria-selected={tab === k} class:on={tab === k && !shut} onclick={() => { tab = k as BottomTab; if (shut) ontoggle?.(false); }}>{l}</button>
 		{/each}
 	</div>
@@ -235,6 +239,8 @@
 			<div class="scroll"><ModesTab {s} {step} {onstep} /></div>
 		{:else if tab === 'measured'}
 			<MeasuredTab {s} loaded={measured ?? null} {onrow} />
+		{:else if tab === 'compared' && compared}
+			<ComparedTab sim={s.model.id} model={compared} />
 		{:else if tab === 'sweep'}
 			<SweepPlot {s} />
 		{:else if tab === 'memory'}

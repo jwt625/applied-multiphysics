@@ -2,7 +2,7 @@
 // Which change of a model, a material or the engine marks a landing preview as out of date (scripts/preview-inputs.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { engineHash, materialsHash, simHash, staleReason } from '../scripts/preview-inputs.ts';
+import { engineHash, materialsHash, remake, simHash, staleNow, staleReason } from '../scripts/preview-inputs.ts';
 
 const sim = (alt = '') => `id: s\nmaterials:\n  - {id: a, ref: materials/x${alt}}\n  - {id: b, override: {k: 1}}\n`;
 const mat = (o: { v?: number; note?: string; alt?: number; order?: boolean } = {}) => {
@@ -24,4 +24,11 @@ test('a preview is out of date after a change of the model or of a material valu
 	assert.notEqual(materialsHash(named, read(mat())), materialsHash(named, read(mat({ alt: 4 }))));
 	assert.equal(materialsHash('id: s\nmaterials: [{id: b}]\n', read(mat())), '');
 	assert.equal(engineHash([['b', '1'], ['a', '2']]), engineHash([['a', '2'], ['b', '1']]));
+});
+
+test('no picture of the site is out of date', () => {
+	const old = staleNow();
+	assert.equal(old.length, 0, `${old.map((x) => `${x.id}: ${x.why}`).join('; ')}. ${remake(old.map((x) => x.id))}`);
+	assert.deepEqual(staleNow({ 'no-such-model': { hash: '' } }), [{ id: 'no-such-model', why: 'model file missing' }]);
+	assert.deepEqual(staleNow({ 'kirsch-plate': { hash: '' } }), [{ id: 'kirsch-plate', why: 'model file changed' }]);
 });

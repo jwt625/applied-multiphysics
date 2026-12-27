@@ -59,14 +59,21 @@ export function staleReason(p: PreviewInputs | undefined, simText: string, read 
 	return p.materials !== materialsHash(simText, read) ? 'material values changed' : null;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const sims = (JSON.parse(readFileSync(new URL('../src/lib/landing/previews.json', import.meta.url), 'utf8')) as { sims: Record<string, PreviewInputs> }).sims;
-	const now = engineNow(), stale: string[] = [];
-	for (const id of Object.keys(sims)) {
+export const MANIFEST = new URL('../src/lib/landing/previews.json', import.meta.url);
+/** Every picture of the manifest that is out of date, with the reason. */
+export function staleNow(sims = (JSON.parse(readFileSync(MANIFEST, 'utf8')) as { sims: Record<string, PreviewInputs> }).sims): Array<{ id: string; why: string }> {
+	return Object.keys(sims).flatMap((id) => {
 		const f = join(repo, 'sims', `${id}.yaml`), why = existsSync(f) ? staleReason(sims[id], readFileSync(f, 'utf8')) : 'model file missing';
-		if (why) { stale.push(id); console.log(`${id}: ${why}`); }
-	}
+		return why ? [{ id, why }] : [];
+	});
+}
+export const remake = (ids: readonly string[]): string => `make them again: node --max-old-space-size=1536 scripts/previews.ts --only ${ids.join(',')}`;
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	const sims = (JSON.parse(readFileSync(MANIFEST, 'utf8')) as { sims: Record<string, PreviewInputs> }).sims;
+	const now = engineNow(), list = staleNow(sims), stale = list.map((x) => x.id);
+	for (const x of list) console.log(`${x.id}: ${x.why}`);
 	console.log(`${Object.keys(sims).length} models with previews, ${stale.length} out of date, ${Object.values(sims).filter((s) => s.engine !== now).length} made with an earlier engine (information only)`);
-	if (stale.length) console.log(`make them again: node --max-old-space-size=1536 scripts/previews.ts --only ${stale.join(',')}`);
+	if (stale.length) console.log(remake(stale));
 	process.exitCode = stale.length ? 1 : 0;
 }

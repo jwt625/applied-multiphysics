@@ -37,7 +37,7 @@ export const CATALOG_MP: CatalogEntry[] = [
 		evalCases: [], evalClass: [], ref: { ...RUN, status: 'info', note: 'Ppi vs measured P_pi 8.5 mW (Wang 2020); out-of-plane heater current I = sqrt(P / R)' },
 		couplings: [{ type: 'joule-heating', from: 'currents', to: 'heat' }, { type: 'thermo-optic', from: 'heat', to: 'em-modes' }], tags: ['thermo-optic', 'Joule', 'silicon photonics', 'phase shifter', 'P_pi', '1550 nm'] },
 	{ id: 'tfln-mzm-eo', title: 'TFLN modulator VpiL', category: 'multiphysics', physics: ['electrostatics', 'em-modes'], dimension: '2D',
-		evalCases: ['CP-43'], evalClass: ['b'], caseStatus: 'unvalidated', ref: { status: 'fail', date: '2026-12-26', via: 'engine', targets: 'VpiL outside, group index within tolerance (single level)', note: 'push-pull VpiL 4.76 V cm vs 4.06 +- 10 % of the paper\'s own simulation (CP-43); the paper does not state its Pockels coefficients, the model uses values derived for 1957 nm' },
+		evalCases: ['CP-43'], evalClass: ['b'], caseStatus: 'unvalidated', ref: { status: 'fail', date: '2026-12-26', via: 'engine', targets: 'VpiL outside, group index within tolerance (single level)', note: 'against the paper\'s own simulation (CP-43), values in compared.json; the paper does not state its Pockels coefficients, the model uses values derived for 1957 nm' },
 		couplings: [{ type: 'electro-optic', from: 'electrostatics', to: 'em-modes' }], tags: ['Pockels', 'lithium niobate', 'MZM', 'VpiL', 'x-cut', '1957 nm'] },
 	// two-way (monolithic) couplings
 	{ id: 'pzt4-cube', title: 'PZT-4 cube breathing modes (piezo)', category: 'multiphysics', physics: ['elastic', 'electrostatics'], dimension: '3D',

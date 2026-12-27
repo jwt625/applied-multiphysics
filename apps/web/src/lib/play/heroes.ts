@@ -61,6 +61,10 @@ export const FOCUS: Record<string, (p: P) => [number, number, number, number]> =
 	// the rib in the electrode gap (lane LP, DevLog-030): the gap g wide (electrode edges at x = +-g/2), from mid box to
 	// two electrode thicknesses above the slab
 	'tfln-mzm-eo': (p) => { const g = si(p, 'g'); return [-g / 2, -si(p, 't_box') / 2, g / 2, si(p, 't_film') - si(p, 'h_rib') + 2 * si(p, 't_el')]; },
+	// the guide in the right gap, whose mode is solved: one gap width to each side, from the oxide to above the electrodes
+	'tfln-mzm-pushpull': (p) => { const g = si(p, 'g'), x = si(p, 'xa'); return [x - g, -0.6 * g, x + g, 0.5 * g]; },
+	// both loops and the axis, right half
+	'helmholtz-em04': (p) => { const R = si(p, 'R'), z = si(p, 'zc') + 0.55 * R; return [0, -z, 1.55 * R, z]; },
 	// LN film and both electrodes (lane LP, DevLog-030): out to the electrode outer edges, from one film thickness below
 	// the film to one electrode thickness above the electrodes
 	'ln-fbar-2d': (p) => { const x = si(p, 'w_gap') / 2 + si(p, 'w_metal'), t = si(p, 't_LN'); return [-x, -2 * t, x, si(p, 'g_metal') + 2 * si(p, 't_metal')]; },

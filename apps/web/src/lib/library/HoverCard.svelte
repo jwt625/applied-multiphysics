@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import Icon from '../icons/Icon.svelte';
 	import { DIMENSIONS, physicsSteps, STUDIES } from '../icons/map';
+	import { cardRows, shownRow, STATUS_TEXT, statusOf } from './compared';
 	import { referenceLines, resultTag, typesText, type CatalogEntry } from './catalog';
 
 	let { entries, cells, anchor = null }: {
@@ -23,6 +24,8 @@
 	const steps = $derived(e ? physicsSteps(e.physics, e.couplings) : []);
 	const result = $derived(e ? resultTag(e) : null);
 	const ref = $derived(e ? referenceLines(e) : null);
+	/** graded values outside their limit, with their numbers */
+	const rows = $derived(e && e.measured === undefined ? cardRows(e.id, e.ref.status) : []);
 	const n = $derived(e ? cells?.(e.id) : undefined);
 
 	$effect(() => { host = anchor; });
@@ -86,6 +89,16 @@
 			{#if ref.reference.length}<dt>Reference</dt><dd>{#each ref.reference as r (r)}<div>{r}</div>{/each}</dd>{/if}
 			<dt>Result</dt><dd><span class="tag {result.kind}">{result.text}</span>{#if e.ref.date && !e.measured}{' '}<span class="dim">{e.ref.date}</span>{/if}<div>{result.tip}</div></dd>
 		</dl>
+		{#each rows as r, i (i)}
+			{@const v = shownRow(r)}
+			{@const st = STATUS_TEXT[statusOf(r)]}
+			<dl class="cmp">
+				<dt class="q"><span>{v.label}</span><span class="tag {st.tag}">{st.text}</span></dt>
+				<dt>Reference</dt><dt>Computed</dt><dt>Error</dt><dt>Limit</dt>
+				<dd>{v.reference} {v.unit}</dd><dd>{v.computed} {v.unit}</dd><dd>{v.error} %</dd><dd>{v.limit}</dd>
+			</dl>
+		{/each}
+		{#if rows.some((r) => statusOf(r) === 'mesh')}<div class="nt">{STATUS_TEXT.mesh.tip}.</div>{/if}
 		{#each ref.notes as x (x)}<div class="nt">{x}</div>{/each}
 	</div>
 {/if}
@@ -100,5 +113,7 @@
 	dl { display: grid; grid-template-columns: 74px 1fr; gap: 2px 7px; margin: 5px 0 0; }
 	dt { color: var(--ink-3); }
 	dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+	.cmp { grid-template-columns: 1.3fr 1.3fr 1fr 1fr; padding-top: 5px; border-top: 1px solid var(--line); }
+	.q { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--ink); }
 	.nt { margin-top: 4px; color: var(--ink-2); }
 </style>

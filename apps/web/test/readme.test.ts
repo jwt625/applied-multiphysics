@@ -4,15 +4,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { pointsOf, type MeasuredRecord } from '../src/lib/measured/record.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
 const cat = await import('../src/lib/library/catalog.ts');
+const { loadFrom, readPublic } = await import('../src/lib/atlas/disk.server.ts');
+const { parseCsv } = await import('../../../packages/materials/src/observations.ts');
 
 const repo = new URL('../../../', import.meta.url);
 const readme = readFileSync(new URL('README.md', repo), 'utf8');
 const files = (dir: string, end: string) => readdirSync(new URL(dir, repo)).filter((f) => f.endsWith(end));
 const has = (line: string) => assert.ok(readme.includes(line), `README.md must say: ${line}`);
+
+test('README: materials and values, as the materials page counts them', () => {
+	const root = fileURLToPath(repo), all = loadFrom(root).materials.map((m) => m.summary);
+	const shown = all.reduce((n, m) => n + m.values, 0);
+	const inTables = [...readPublic(root).tables].filter(([f]) => !f.includes('curves/') && !f.endsWith('.sources.csv')).reduce((n, [, t]) => n + parseCsv(t).rows.length, 0);
+	const en = (n: number) => n.toLocaleString('en');
+	has(`| ${all.length} materials, ${en(shown)} values with conditions, sources and licences: ${en(inTables)} collected in tables and ${en(shown - inTables)} more that the simulations use, a curve counts once;`);
+});
 
 test('README: number of models, cases, papers and measured values', () => {
 	const records = files('eval/measured/', '.json').map((f) => JSON.parse(readFileSync(new URL(`eval/measured/${f}`, repo), 'utf8')) as MeasuredRecord);

@@ -713,7 +713,7 @@
   "helmholtz-em04": {
    "hash": "3a1828fbf00b27647ff61a1e06d268b41001ae641c0d2ef289570eebf661a1ec",
    "materials": "",
-   "engine": "3dfbc218f3a3",
+   "engine": "35eabf1d6969",
    "date": "2026-12-26",
    "files": {
     "geom": "helmholtz-em04-geom.webp",
@@ -722,7 +722,7 @@
    },
    "status": "solved",
    "cells": 5797,
-   "solveMs": 206,
+   "solveMs": 198,
    "resultView": "default result view of the workbench"
   },
   "hot-arm-actuator": {
@@ -983,8 +983,8 @@
   "membrane-air": {
    "hash": "f305580b65c518b338cff5afbc3ec22a9a9ed7de73e6f9c37a8514ce6c584669",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-26",
    "files": {
     "geom": "membrane-air-geom.webp",
     "mesh": "membrane-air-mesh.webp",
@@ -992,7 +992,7 @@
    },
    "status": "solved",
    "cells": 38892,
-   "solveMs": 1347,
+   "solveMs": 1126,
    "resultView": "default result view of the workbench"
   },
   "micro-coax-lgeom": {
@@ -1493,8 +1493,8 @@
   "si-grating-coupler-2d": {
    "hash": "62511dd57c2344ebc675714b88b88049542336b394ef0878da08b5a7baf06958",
    "materials": "",
-   "engine": "10f20812b7de",
-   "date": "2026-11-18",
+   "engine": "35eabf1d6969",
+   "date": "2026-12-26",
    "files": {
     "geom": "si-grating-coupler-2d-geom.webp",
     "mesh": "si-grating-coupler-2d-mesh.webp",
@@ -1502,7 +1502,7 @@
    },
    "status": "solved",
    "cells": 55195,
-   "solveMs": 7369,
+   "solveMs": 6752,
    "resultView": "1D plot spectrum (spec)"
   },
   "si-microheater-to": {
@@ -2003,7 +2003,7 @@
   "tfln-mzm-pushpull": {
    "hash": "a5c454de2ff7f1006d15356fc1e748868b2b0db8074b28eafdf48ad7a24dcbee",
    "materials": "430a845d7a1994f8e93c8707df62e29ab9f8165847a729323ca9209b18a51765",
-   "engine": "3dfbc218f3a3",
+   "engine": "35eabf1d6969",
    "date": "2026-12-26",
    "files": {
     "geom": "tfln-mzm-pushpull-geom.webp",
@@ -2012,7 +2012,7 @@
    },
    "status": "solved",
    "cells": 50852,
-   "solveMs": 7912,
+   "solveMs": 6908,
    "resultView": "plot E_map (last physics of the coupling chain: ewg)"
   },
   "tfln-rib-air": {
