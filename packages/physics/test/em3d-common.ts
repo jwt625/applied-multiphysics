@@ -18,14 +18,14 @@ export async function drive(o: Setup): Promise<Solution & { wave3d: Any; notes?:
   return Object.assign(sol, { v: (n: string) => { const x = sol.scalars[n]; if (!x) throw new Error(`no '${n}' in ${Object.keys(sol.scalars).join(' ')}`); return x.value; } }) as never;
 }
 
-export interface Stack { features: Any[]; layers: Any[]; hmax: number | Any; materials?: Any[]; bcs: Any[]; select?: string[]; f: number | number[]; settings?: Any; order?: 1 | 2; params?: Any }
+export interface Stack { features: Any[]; layers: Any[]; hmax: number; refine?: Array<[string[], number]>; materials?: Any[]; bcs: Any[]; select?: string[]; f: number | number[]; settings?: Any }
 /** The whole path of a model (geometry, mesh, materials, study) for a layer stack; lengths in mm, frequencies in Hz. */
 export function stackSpec(o: Stack): Any {
   return { schema: 'amp-spec/0', id: 'driven', title: 'driven', geometry: { dim: 3, features: [...o.features, { id: 'st', type: 'extrude', settings: { layers: o.layers.map(([id, t, sketch, nz]: Any) => ({ id, thickness: mm(t), sketch, ...(nz ? { nz } : {}) })) } }] },
     materials: o.materials ?? [{ id: 'air', select: ['dom:st'], override: { eps_r: { value: 1, unit: '1' } } }],
     physics: [{ id: 'em', type: 'emw', select: o.select ?? ['dom:st'], bcs: o.bcs, ...(o.settings ? { settings: o.settings } : {}) }],
     studies: [{ id: 'fd', type: 'frequency', physics: ['em'], settings: { values: [o.f].flat().map((f) => `${f} Hz`) } }],
-    mesh: { size: typeof o.hmax === 'number' ? { hmax: mm(o.hmax) } : o.hmax, ...(o.order ? { order: o.order } : {}) } };
+    mesh: { size: { hmax: mm(o.hmax), grading: { value: 0.6, unit: '1' } }, ...(o.refine ? { refine: o.refine.map(([select, h]) => ({ select, h: mm(h) })) } : {}) } };
 }
 export const mm = (v: number): string => `${v} mm`;
 export const rect = (id: string, x: [number, number], y: [number, number]): Any => ({ id, type: 'rect', settings: { size: { value: [x[1] - x[0], y[1] - y[0]], unit: 'mm' }, center: { value: [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2], unit: 'mm' } } });
