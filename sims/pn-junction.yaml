@@ -8,8 +8,8 @@ description: Potential, carrier densities and field of an abrupt p-n junction in
 params:
   L: {value: 1, unit: um, description: length of the strip with the junction in the middle}
   H: {value: 10, unit: nm, description: height of the strip; nothing varies across it}
-  Na: {value: 1.0e+18, unit: 1/cm^3, description: acceptor density of the p side}
-  Nd: {value: 1.0e+18, unit: 1/cm^3, description: donor density of the n side}
+  Na: {value: 1.0e+18, unit: 1/cm^3, description: acceptor density of the p side (example value)}
+  Nd: {value: 1.0e+18, unit: 1/cm^3, description: donor density of the n side (example value)}
   ni: {value: 1.0e+10, unit: 1/cm^3, description: intrinsic density}
   hm: {value: 20, unit: nm, description: mesh size away from the junction}
   hj: {value: 1, unit: nm, description: mesh size at the junction}

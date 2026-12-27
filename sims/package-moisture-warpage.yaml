@@ -3,17 +3,17 @@
 # swelling of the moulding compound: He and Kabiri 2021; diffusivity and saturated concentration of the BT core: Fan, Lee
 # and Han 2009; both at 60 % relative humidity, the compound at 60 C. Silicon takes no moisture: it is left out of the moisture
 # physics, which seals its surfaces. Reference: none for the package; the solver is checked on exact solutions (plate, bar,
-# cylinder, layered slab, free plate, bilayer) in packages/physics/test/moisture.test.ts.
+# cylinder, layered slab, free plate, bilayer).
 schema: amp-spec/0
 id: package-moisture-warpage
 title: Moulded package in humid air, uptake and warpage
-description: Moisture enters a moulded package at 60 C and 60 % relative humidity over 48 hours. The compound and the substrate swell, the silicon die does not, and the package bends.
+description: Moisture enters a moulded package at 60 C and 60 % relative humidity over 48 hours. The compound and the substrate swell, the silicon die does not, and the package bends. All dimensions are example values.
 params:
-  W: {value: 14, unit: mm, range: [10, 20], description: package width}
-  W_die: {value: 8, unit: mm, range: [2, 9], description: die width}
-  t_sub: {value: 0.3, unit: mm, range: [0.1, 0.8], description: substrate thickness}
-  t_die: {value: 0.15, unit: mm, range: [0.05, 0.3], description: die thickness}
-  t_mold: {value: 0.5, unit: mm, range: [0.4, 1.2], description: thickness of the moulding compound above the substrate}
+  W: {value: 14, unit: mm, range: [10, 20], description: package width (example value)}
+  W_die: {value: 8, unit: mm, range: [2, 9], description: die width (example value)}
+  t_sub: {value: 0.3, unit: mm, range: [0.1, 0.8], description: substrate thickness (example value)}
+  t_die: {value: 0.15, unit: mm, range: [0.05, 0.3], description: die thickness (example value)}
+  t_mold: {value: 0.5, unit: mm, range: [0.4, 1.2], description: thickness of the moulding compound above the substrate (example value)}
   w_air: {value: 1, unit: "1", range: [0, 1.4], description: "humidity of the air over the 60 % at which the material values hold"}
   t_show: {value: 172.8, unit: ks, range: [3.6, 172.8], description: "time at which the swelling stress is computed; 3.6 ks = 1 h, 172.8 ks = 48 h"}
 geometry:

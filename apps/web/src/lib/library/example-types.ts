@@ -129,7 +129,7 @@ export const EXAMPLE_NOTES: Readonly<Record<string, { see?: string; text?: strin
  *  the citation of the record). Needed for every model whose type is not 'none' (test/filters.test.ts). */
 export const REFERENCES: Readonly<Record<string, string>> = {
 	'nafems-t4': 'NAFEMS benchmark T4; series solution',
-	'pn-junction': 'Hu, built-in voltage; first integral of the Poisson-Boltzmann equation',
+	'pn-junction': 'Built-in voltage in closed form (Hu); peak field from the first integral of the Poisson-Boltzmann equation',
 	'devsim-diode-1d': 'DEVSIM, example diode_1d in extended precision',
 	'nafems-t3': 'NAFEMS benchmark T3; series solution',
 	'nafems-t2': 'NAFEMS benchmark T2; one-dimensional heat balance',

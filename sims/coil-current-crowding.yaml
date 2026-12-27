@@ -10,8 +10,8 @@ params:
   dw: {value: 1, unit: mm, description: wire diameter (example value)}
   p: {value: 1.2, unit: mm, description: distance between wire centres (example value)}
   ra: {value: 10, unit: mm, description: radius of the inner layer (example value)}
-  I: {value: 1, unit: A, description: peak current}
-  f: {value: 100, unit: kHz, description: frequency}
+  I: {value: 1, unit: A, description: peak current (example value)}
+  f: {value: 100, unit: kHz, description: frequency (example value)}
   Rb: {value: 150, unit: mm, description: distance to the outer boundary}
   hs: {value: 0.05, unit: mm, description: mesh size at the wire surface}
 geometry:

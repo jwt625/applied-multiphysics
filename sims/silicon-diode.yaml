@@ -6,7 +6,7 @@ id: silicon-diode
 title: Planar silicon diode, current and capacitance against bias
 description: An n well in a p substrate with contacts on the top and the bottom. Current and capacitance from -5 V reverse to 0.6 V forward bias, with example dimensions and doping.
 params:
-  Va: {value: 0.6, unit: V, description: voltage of the substrate against the well (positive = forward)}
+  Va: {value: 0.6, unit: V, description: voltage of the substrate against the well (positive = forward; example value)}
   wc: {value: 0.6, unit: um, description: half width of the top contact (example value)}
   ww: {value: 1, unit: um, description: half width of the n well (example value)}
   dw: {value: 0.4, unit: um, description: depth of the n well (example value)}

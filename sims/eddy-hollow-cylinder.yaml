@@ -1,6 +1,6 @@
 # Long hollow aluminium cylinder in a uniform 60 Hz field across its axis (eddy currents). Inputs of the verification case
 # Ansys VM166 (target: C. R. I. Emson, RAL-86-049, 1986, p. 39): radii 57.15 and 69.85 mm, conductivity 2.5380711e7 S/m, peak
-# field 0.1 T. Reference: exact Bessel solution (eval/expected/EM-05.json). The outer boundary is 100 outer radii away; its
+# field 0.1 T. Reference: exact Bessel solution. The outer boundary is 100 outer radii away; its
 # effect on the field inside is about 1e-4.
 schema: amp-spec/0
 id: eddy-hollow-cylinder

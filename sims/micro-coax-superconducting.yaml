@@ -1,7 +1,7 @@
 # Micro-coax with superconducting films on both conductors: inductance per metre with the field inside the films and the
 # moving carriers. Inputs of the Palace example docs/src/examples/coaxial.md (Apache-2.0): a = 0.81915 um, b = 2.7305 um
 # (RG-401/U diameters read in um), penetration depth 0.4 um, film thickness 0.1 um, section length 40 um. Each film is a sheet
-# with the inductance mu0 lambda coth(d / lambda) of a flat film, as in the reference (eval/expected/EM-61.json).
+# with the inductance mu0 lambda coth(d / lambda) of a flat film, as in the reference.
 schema: amp-spec/0
 id: micro-coax-superconducting
 title: Superconducting micro-coax, inductance
