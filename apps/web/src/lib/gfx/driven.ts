@@ -106,7 +106,7 @@ export function powerBalance(w: Wave2DExtras): Array<{ f: number; inp: string; s
 	return out;
 }
 
-export interface FarField { f: number; phiDeg: number[]; sigma: number[]; max: number }
+export interface FarField { f: number; /** propagation angle of the incident wave (rad), one of several solved */ direction?: number; phiDeg: number[]; sigma: number[]; max: number }
 /** Far fields per frequency (phi in degrees from +x, sigma_2D in m). */
 export function farFields(w: Wave2DExtras): FarField[] {
 	const out: FarField[] = [];
@@ -115,7 +115,7 @@ export function farFields(w: Wave2DExtras): FarField[] {
 		if (!ff || !Array.isArray(ff.phi) || !Array.isArray(ff.sigma2d) || !ff.phi.length) continue;
 		let mx = 0;
 		for (const v of ff.sigma2d) if (Number.isFinite(v) && v > mx) mx = v;
-		out.push({ f: p.f, phiDeg: ff.phi.map((v) => (v * 180) / Math.PI), sigma: ff.sigma2d.slice(), max: mx });
+		out.push({ f: p.f, ...(p.direction !== undefined ? { direction: p.direction } : {}), phiDeg: ff.phi.map((v) => (v * 180) / Math.PI), sigma: ff.sigma2d.slice(), max: mx });
 	}
 	return out;
 }
@@ -123,7 +123,7 @@ export function farFields(w: Wave2DExtras): FarField[] {
 /** The far field of a solution step (index of the frequency), or why there is none: never the one of another frequency. */
 export function farFieldAt(w: Wave2DExtras, step: number): { ff: FarField | null; missing: string } {
 	const p = w.perFrequency[step], ff = p ? (farFields({ ...w, perFrequency: [p] })[0] ?? null) : null;
-	return { ff, missing: ff ? '' : p ? 'no far field at this frequency' : `no step ${step} (the solve has ${w.perFrequency.length})` };
+	return { ff, missing: ff ? '' : p ? 'no far field at this step' : `no step ${step} (the solve has ${w.perFrequency.length})` };
 }
 
 /** dB of sigma_2D relative to 1 m (10 log10(sigma / 1 m)); values below `floorDb` under the maximum are clamped. */

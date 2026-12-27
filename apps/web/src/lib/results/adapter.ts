@@ -11,7 +11,7 @@
 import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
-	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, compileFieldExpr, solutionSteps, NODE_REF,
+	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, solutionSteps, NODE_REF,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
 } from '@amp/post';
@@ -386,12 +386,12 @@ export function evalTable(spec: unknown, id: string, runs: AdapterRun[], memo?: 
 	const steps = first?.solution.steps;
 	// a group of global items: one row (last step), except on a multi-frequency solution, whose per-frequency scalars
 	// `<name>_<step>` give one row per step (DevLog-061 R2)
-	const multiFreq = steps?.kind === 'freq' && steps.values.length > 1;
+	const multiFreq = !!first && scalarPerStep(first.solution);
 	const still = !!first && items.every((it) => itemSteps(ix, it, g) === undefined) && runs.every((r) => sameAtAllSteps(r.solution, items));
 	// step selection of an item; a frequency solution without any stepped field still has a value per frequency in its scalars
 	const rowsOf = (sol: Solution, sel: unknown): number[] => ((sel === undefined || sel === 'all') && multiFreq && sol.fields.every((f) => f.step === undefined) ? Array.from({ length: sol.steps?.values.length ?? 1 }, (_, i) => i) : stepIndices(sol, sel));
 	const withStep = !!steps && !still && (!onlyGlobal || multiFreq);
-	if (withStep) cols.push({ key: 'step', name: STEP_NAME[steps.kind] ?? 'step', unit: steps.unit === '1' ? '' : steps.unit, kind: 'step', tip: `${steps.kind} step value (solution step index in the row tooltip)` });
+	if (withStep) cols.push({ key: 'step', name: steps.name ?? STEP_NAME[steps.kind] ?? 'step', unit: steps.unit === '1' ? '' : steps.unit, kind: 'step', tip: `${steps.kind} step value (solution step index in the row tooltip)` });
 	// eigenmode fields carry the solver's normalization (arbitrary scale): stated on every field-reading column
 	const eigenNote = (it: EvalItem) => (first?.solution.steps?.kind === 'eigen' && it.type !== 'global' && it.type !== 'measure' ? '; eigenmode: field values in the solver normalization (arbitrary scale)' : '');
 	// item columns: point items get one column per point of their dataset (from the first run's params)

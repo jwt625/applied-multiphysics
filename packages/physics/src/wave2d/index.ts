@@ -17,7 +17,7 @@ import { gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { EPS0, MU0 } from '../electrostatics/index.ts';
 import { Wave2DSolver, csqrtOut, type Coeffs, type Cx, type FacetBc, type FreqResult, type PortDef } from './kernel.ts';
 import { buildPml, cellBox, type PmlModel } from './pml.ts';
-import { farField } from './farfield.ts';
+import { boxDistance, farField, shrink } from './farfield.ts';
 import { media, type Kind, type Media } from './media.ts';
 import { solvedStudy } from '../studies.ts';
 import { pathReasons } from '../common/bloch.ts';
@@ -83,18 +83,31 @@ export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind, study
   const bcs = (p.bcs ?? []) as BcLike[];
   if (bcs.filter((b) => b.type === 'plane-wave').length > 1) reasons.push('at most one plane-wave condition');
   if (bcs.some((b) => b.type === 'plane-wave') && bcs.some((b) => b.type === 'port')) reasons.push('plane-wave and port in one physics are not supported');
-  if (bcs.filter((b) => b.type === 'port' && (b.settings as { excite?: boolean } | undefined)?.excite === true).length > 1) reasons.push('at most one port with excite: true');
+  reasons.push(...driveProblems(bcs, st));
   reasons.push(...cellPortProblems(bcs));
   if (kind === 'acoustics') reasons.push(...specReadiness(spec, physicsId, { props: ['c', 'rho'] }));
   else reasons.push(...specReadiness(spec, physicsId, { props: [] }));
   return reasons;
 }
 
+type PortSettings = { angle?: unknown; excite?: boolean; nModes?: number; power?: unknown; phase?: unknown };
+/** Ports that drive the field output: those marked `excite`, or the first one. */
+const drivenPorts = (ports: readonly BcLike[]): BcLike[] => { const m = ports.filter((b) => (b.settings as PortSettings | undefined)?.excite === true); return m.length ? m : ports.slice(0, 1); };
+
+/** Settings of ports and plane waves that would have no effect, or two lists of steps at once. */
+function driveProblems(bcs: readonly BcLike[], studies: readonly StudyNode[]): string[] {
+  const out: string[] = [], ports = bcs.filter((b) => b.type === 'port'), driven = drivenPorts(ports);
+  for (const b of ports) if ((b.settings as PortSettings | undefined)?.phase !== undefined && !driven.includes(b)) out.push(`port '${b.id}': phase applies to an excited port; set excite: true`);
+  const n = (bcs.find((b) => b.type === 'plane-wave')?.settings as { directions?: unknown[] } | undefined)?.directions?.length ?? 1;
+  for (const s of studies) { const t = (s.settings ?? {}) as { values?: unknown[]; wavelengths?: unknown[] }; if (n > 1 && (t.values ?? t.wavelengths ?? []).length > 1) out.push(`study '${s.id}': several directions of the plane wave and several frequencies in one study are not supported; give one of the two lists`); }
+  return out;
+}
+
 /** What the plane-wave ports of a periodic cell do not support, and settings that only they have. */
 function cellPortProblems(bcs: readonly BcLike[]): string[] {
   const out: string[] = [];
   const ports = bcs.filter((b) => b.type === 'port'), per = bcs.filter((b) => b.type === 'periodic');
-  const set = (b: BcLike) => (b.settings ?? {}) as { angle?: unknown; excite?: boolean; nModes?: number; power?: unknown; k?: unknown };
+  const set = (b: BcLike) => (b.settings ?? {}) as PortSettings & { k?: unknown };
   if (!ports.length) return out;
   if (!per.length) {
     for (const b of ports) if (set(b).angle !== undefined) out.push(`port '${b.id}': angle applies to a cell with periodic sides only; elsewhere the port excites its fundamental mode`);
@@ -102,7 +115,9 @@ function cellPortProblems(bcs: readonly BcLike[]): string[] {
   }
   if (per.length > 1) out.push('ports in a periodic cell: the cell must be periodic in one direction only (one periodic condition); the ports close the other one');
   if (ports.length > 2) out.push(`ports in a periodic cell: at most two ports, one on each open end (got ${ports.length})`);
-  const excited = ports.find((b) => set(b).excite === true) ?? ports[0]!;
+  const excited = drivenPorts(ports)[0]!;
+  if (drivenPorts(ports).length > 1) out.push('ports in a periodic cell: at most one port with excite: true');
+  for (const b of ports) if (set(b).phase !== undefined) out.push(`port '${b.id}': phase does not apply in a periodic cell; one plane wave comes in`);
   for (const b of ports) {
     if (b !== excited && set(b).angle !== undefined) out.push(`port '${b.id}': only the excited port takes an angle; the other side follows from it`);
     if (b !== excited && set(b).power !== undefined) out.push(`port '${b.id}': only the excited port takes a power`);
@@ -150,7 +165,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const unknown = bcs.filter((b) => !BC_TYPES[kind].includes(b.type));
   if (unknown.length) throw new Error(`unsupported BC types for the frequency-domain solver: ${unknown.map((b) => `${b.id} (${b.type})`).join(', ')}`);
   const cellPorts = bcs.some((b) => b.type === 'periodic') && bcs.some((b) => b.type === 'port');
-  const portWhy = cellPortProblems(bcs);
+  const portWhy = [...driveProblems(bcs, [ctx.study]), ...cellPortProblems(bcs)];
   if (portWhy.length) throw new Error(portWhy.join('; '));
   // PML cells
   const pmlCell = new Uint8Array(nc), R0 = new Float64Array(nc), ordArr = new Float64Array(nc);
@@ -163,10 +178,10 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const pml: PmlModel | null = pmlCell.some((v) => v) ? buildPml(mesh, md.mask, pmlCell, R0, ordArr) : null;
   // plane wave
   const pwBc = bcs.find((b) => b.type === 'plane-wave');
-  let pwDir = 0, pwAmp = 0, bgCell = -1;
+  let pwDirs = [0], pwAmp = 0, bgCell = -1;
   if (pwBc) {
-    const s = pwBc.settings as { direction: unknown; amplitude: unknown };
-    pwDir = q(spec, s.direction, `${pwBc.id}.direction`);
+    const s = pwBc.settings as { direction?: unknown; directions?: unknown[]; amplitude: unknown };
+    pwDirs = s.directions ? s.directions.map((d, i) => q(spec, d, `${pwBc.id}.directions[${i}]`)) : [q(spec, s.direction, `${pwBc.id}.direction`)];
     const ampUnit = kind === 'acoustics' ? 'Pa' : pol === 'TM' ? 'V/m' : 'A/m';
     const ampQ = s.amplitude;
     const unitStr = typeof ampQ === 'object' && ampQ !== null && 'unit' in ampQ ? String((ampQ as { unit: string }).unit) : null;
@@ -194,10 +209,10 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   })) : null;
   if (periodic && pwBc && periodic.kSetting.some((v) => v !== undefined)) notes.push('periodic: the plane wave sets the Bloch wave vector; the k settings of the periodic conditions are not used');
   const portBcs = bcs.filter((b) => b.type === 'port');
-  const exciteIdx = Math.max(0, portBcs.findIndex((b) => (b.settings as { excite?: boolean } | undefined)?.excite === true));
-  const portDefs: PortDef[] = portBcs.map((b, i) => {
-    const s = (b.settings ?? {}) as { nModes?: number; power?: unknown; excite?: boolean };
-    return { id: b.id, facets: facetsOf(b), nModes: s.nModes ?? 1, power: s.power !== undefined ? q(spec, s.power, `${b.id}.power`) : 1, excite: i === exciteIdx };
+  const driven = drivenPorts(portBcs), exciteIdx = Math.max(0, portBcs.indexOf(driven[0]!));
+  const portDefs: PortDef[] = portBcs.map((b) => {
+    const s = (b.settings ?? {}) as PortSettings;
+    return { id: b.id, facets: facetsOf(b), nModes: s.nModes ?? 1, power: s.power !== undefined ? q(spec, s.power, `${b.id}.power`) : 1, excite: driven.includes(b), ...(s.phase !== undefined ? { phase: q(spec, s.phase, `${b.id}.phase`) } : {}) };
   });
   timer.stop('assemble');
   // pattern (cells + dense port blocks) and nested-dissection symbolic analysis, shared by all frequencies
@@ -210,15 +225,16 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
   const U = kind === 'acoustics' ? 'p' : pol === 'TM' ? 'Ez' : 'Hz';
   const uUnit = kind === 'acoustics' ? 'Pa' : pol === 'TM' ? 'V/m' : 'A/m';
   const space = mesh.cells.type === 'tri6' ? 'H1P2' : 'H1P1';
-  const multi = freqs.length > 1;
+  const multi = freqs.length > 1, turns = pwDirs.length > 1, nSteps = Math.max(freqs.length, pwDirs.length);
   if (kind === 'emw' && multi) notes.push(atLambda ? `materials: library values evaluated at lambda = c0 / f for each of the ${freqs.length} frequencies` : 'materials: one material evaluation for all frequencies (no per-wavelength evaluation available in this context)');
-  const sfx = (i: number) => (multi ? `_${i}` : '');
+  const sfx = (i: number) => (nSteps > 1 ? `_${i}` : '');
   let dofMax = 0, resMax = 0;
   const statsSolver = `complex supernodal LDL^T (${opts.factor ?? 'default'} front kernel, nested dissection, iterative refinement)`;
-  for (let fi = 0; fi < freqs.length; fi++) {
+  for (let fi = 0; fi < nSteps; fi++) {
     checkAbort(ctx.signal);
-    ctx.progress?.('solve', fi / freqs.length, `f = ${freqs[fi]!.toPrecision(6)} Hz`);
-    const f = freqs[fi]!, omega = 2 * Math.PI * f;
+    const pwDir = pwDirs[turns ? fi : 0]!, f = freqs[turns ? 0 : fi]!;
+    ctx.progress?.('solve', fi / nSteps, turns ? `direction ${((pwDir * 180) / Math.PI).toFixed(2)} deg` : `f = ${f.toPrecision(6)} Hz`);
+    const omega = 2 * Math.PI * f;
     // several frequencies: library material values (n, kappa) re-evaluated at lambda = c0 / f (prepareRun materialsAt);
     // a single frequency keeps ctx.materials (already bound at c0 / f by prepareRun)
     let mdF = md;
@@ -242,11 +258,17 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
           break;
         }
         case 'sound-hard': fbcs.push({ kind: 'wall', id: b.id, facets: fs() }); break;
-        case 'scattering': fbcs.push({ kind: 'robin', id: b.id, facets: fs(), wall: false, coef: (c) => {
-          // + j k a with k^2 = m / a of the adjacent cell (complex)
-          const kc = csqrtOut(cdivC([C.mRe[c]!, C.mIm[c]!], [C.aRe[c]!, C.aIm[c]!]));
-          return cmulC([0, 1], cmulC(kc, [C.aRe[c]!, C.aIm[c]!]));
-        } }); break;
+        case 'scattering': {
+          const o = (s.center as unknown[] | undefined)?.map((v, i) => q(spec, v, `${b.id}.center[${i}]`));
+          fbcs.push({ kind: 'robin', id: b.id, facets: fs(), wall: false, coef: (c, x, y) => {
+            // + j k a with k^2 = m / a of the adjacent cell (complex); waves that spread from a centre: + (j k + 1 / (2 r)) a
+            const a: Cx = [C.aRe[c]!, C.aIm[c]!], kc = csqrtOut(cdivC([C.mRe[c]!, C.mIm[c]!], a)), jka = cmulC([0, 1], cmulC(kc, a));
+            if (!o) return jka;
+            const h = 1 / (2 * Math.hypot(x - o[0]!, y - o[1]!));
+            return [jka[0] + h * a[0], jka[1] + h * a[1]];
+          } });
+          break;
+        }
         case 'impedance': {
           let coef: Cx;
           if (kind === 'acoustics') coef = [0, omega / q(spec, s.Z, `${b.id}.Z`)];
@@ -281,7 +303,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
       } else bloch = { kRe: periodic.kFromReduced(periodic.kSetting.map((v) => v ?? 0)), kIm: [0, 0] };
       if (fi === 0) notes.push(`periodic cell: Bloch wave vector (${bloch.kRe[0].toPrecision(6)}, ${bloch.kRe[1].toPrecision(6)}) 1/m at the first frequency${planeWave ? ' (from the plane wave)' : ''}; reduced system solved by an envelope LU`);
     }
-    const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: cell ? [] : portDefs, ...(cell ? { portBlocks: cell.blocks } : {}), ...(planeWave ? { planeWave } : {}), powerC, ...(bloch ? { bloch } : {}) });
+    const r = solver.solve({ omega, coeffs: C, bcs: fbcs, ports: cell ? [] : portDefs, ...(cell ? { portBlocks: cell.blocks } : {}), ...(planeWave ? { planeWave } : {}), powerC, ...(bloch ? { bloch } : {}), ...(turns && fi < nSteps - 1 ? { keepFactor: true } : {}) });
     timer.add('assemble', r.timing.assemble); if (r.timing.ports > 0 && portDefs.length) timer.add('ports', r.timing.ports); timer.add('factor', r.timing.factor); timer.add('solve', r.timing.solve);
     for (const n of r.notes) if (!notes.includes(n)) notes.push(n);
     dofMax = Math.max(dofMax, nn); resMax = Math.max(resMax, r.relResidual);
@@ -295,7 +317,8 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     const [Dn, Du] = kind === 'acoustics' ? ['v', 'm/s'] : pol === 'TM' ? ['H', 'A/m'] : ['E', 'V/m'];
     push(`${Dn}_re`, Du, der.re, 'DG0', 2); push(`${Dn}_im`, Du, der.im, 'DG0', 2); push(`norm${Dn === 'v' ? 'V' : Dn}`, Du, der.norm, 'DG0');
     scalars[`freq${sfx(fi)}`] = { value: f, unit: 'Hz' };
-    const rec: Record<string, unknown> = { f };
+    if (turns) scalars[`direction${sfx(fi)}`] = { value: (pwDir * 180) / Math.PI, unit: 'deg' };
+    const rec: Record<string, unknown> = { f, ...(turns ? { direction: pwDir } : {}) };
     // ports
     r.ports.forEach((pr, pi) => pr.modes.slice(0, portDefs[pi]!.nModes).forEach((m, k) => {
       scalars[`beta_${pi + 1}_${k}${sfx(fi)}`] = { value: m.beta[0], unit: '1/m' };
@@ -328,6 +351,10 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
         scalars[`${base}_phase${sfx(fi)}`] = { value: Math.atan2(im, re), unit: 'rad' };
       }
       if (r.Pin !== undefined) scalars[`P_in${sfx(fi)}`] = { value: r.Pin, unit: 'W/m' };
+      if (r.Pout) {
+        r.Pout.forEach((P, pi) => { scalars[`P_out_${pi + 1}${sfx(fi)}`] = { value: P, unit: 'W/m' }; });
+        scalars[`P_rest${sfx(fi)}`] = { value: r.Pin! - r.Pout.reduce((a, b) => a + b, 0), unit: 'W/m' };
+      }
       if (r.srcPower) r.srcPower.forEach((P, pi) => { scalars[`P_src_${pi + 1}${sfx(fi)}`] = { value: P, unit: 'W/m' }; });
       rec.S = { keys: r.S.keys.map((k) => ({ port: portDefs[k.port]!.id, mode: k.mode })), re: Array.from(r.S.re), im: Array.from(r.S.im) };
       rec.beta = r.ports.map((pr) => pr.modes.slice(0, 8).map((m) => m.beta));
@@ -343,7 +370,10 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
         const angles = new Float64Array(nAng + 2);
         for (let i = 0; i < nAng; i++) angles[i] = (2 * Math.PI * i) / nAng;
         angles[nAng] = pwDir; angles[nAng + 1] = pwDir + Math.PI;
-        const inner = pml ? pml.inner : cellBox(mesh, md.mask)!;
+        const box = pml ? pml.inner : cellBox(mesh, md.mask)!;
+        // an absorbing boundary that is not a box (a circle): the integration band must close inside it
+        const t = Math.min(1, ...fbcs.filter((b) => b.kind === 'robin' && !b.wall).flatMap((b) => b.facets).map((f) => { const kf = NPC[mesh.facets.type]; return Math.min(...Array.from({ length: kf }, (_, a) => { const n = mesh.facets.conn[kf * f + a]!; return boxDistance(box, mesh.nodes[2 * n]!, mesh.nodes[2 * n + 1]!); })); }));
+        const inner = t > 1 - 1e-6 ? box : shrink(box, t);
         const scat: number[] = [];
         const kk = NPC[mesh.cells.type];
         const differs = (c: number) => C.aRe[c] !== planeWave.aB[0] || C.aIm[c] !== planeWave.aB[1] || C.mRe[c] !== planeWave.mB[0] || C.mIm[c] !== planeWave.mB[1];
@@ -371,7 +401,7 @@ export async function solveWave2D(ctx: RunContext, kind: Kind, opts: { factor?: 
     timer.stop('post');
   }
   const sol = await makeSolution({
-    mesh, spec, fields, steps: { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
+    mesh, spec, fields, steps: turns ? { kind: 'param', name: 'direction', values: Float64Array.from(pwDirs, (d) => (d * 180) / Math.PI), unit: 'deg' } : { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
     stats: { dof: dofMax, nnz: solver.pat.nnz, residual: resMax, solver: statsSolver },
     timer,
   });

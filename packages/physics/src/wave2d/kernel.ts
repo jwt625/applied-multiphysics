@@ -33,14 +33,15 @@ export interface Coeffs {
 export type FacetBc =
   /** u = value (default 0); `wall`: a physical boundary (total-field condition under a plane wave) */
   | { kind: 'dirichlet'; id: string; facets: number[]; value?: (x: number, y: number) => Cx; wall: boolean }
-  /** -a dn u = c u  ->  + c int u v ds (c per adjacent cell) */
-  | { kind: 'robin'; id: string; facets: number[]; coef: (cell: number) => Cx; wall: boolean }
+  /** -a dn u = c u  ->  + c int u v ds (c per adjacent cell and position) */
+  | { kind: 'robin'; id: string; facets: number[]; coef: (cell: number, x: number, y: number) => Cx; wall: boolean }
   /** natural (a dn u = 0) physical wall: listed so that a plane wave sees it */
   | { kind: 'wall'; id: string; facets: number[] }
   /** inward flux a dn u = g (dn outward): RHS + int g v ds */
   | { kind: 'neumann'; id: string; facets: number[]; g: (x: number, y: number, cell: number) => Cx };
 
-export interface PortDef { id: string; facets: number[]; nModes: number; power: number; excite: boolean }
+/** excite: the port's fundamental mode is driven with `power` and the phase factor exp(j phase); several ports may be */
+export interface PortDef { id: string; facets: number[]; nModes: number; power: number; excite: boolean; phase?: number }
 
 export interface PlaneWave { dir: number; amp: number; aB: Cx; mB: Cx }
 
@@ -56,6 +57,8 @@ export interface FreqInput {
   bloch?: { kRe: V2; kIm: V2 };
   /** periodic cells with plane-wave ports (orders.ts): dense blocks of the port lines and the load of the incident wave */
   portBlocks?: PortBlock[];
+  /** keep the factor for the next call, which uses it when its matrix is the same (several plane-wave directions) */
+  keepFactor?: boolean;
 }
 
 export interface PortMode { beta: Cx; phiRe: Float64Array; phiIm: Float64Array; propagating: boolean }
@@ -73,8 +76,10 @@ export interface FreqResult {
   ports: PortResult[];
   /** S[i][j] for (port, mode) pairs listed in sKeys */
   S?: { keys: Array<{ port: number; mode: number }>; re: Float64Array; im: Float64Array };
-  /** incident power per unit depth of the excited port mode (W/m) */
+  /** incident power per unit depth of the driven port modes together (W/m) */
   Pin?: number;
+  /** without other sources: power per unit depth (W/m) that leaves through each port in its reported modes, all driven ports acting together */
+  Pout?: number[];
   /** ports with sources (Neumann sources, non-zero Dirichlet values): power per unit depth (W/m) that the sources
    *  alone send out through each port, summed over its propagating modes (S-parameters are computed with sources off) */
   srcPower?: number[];
@@ -147,6 +152,7 @@ export class Wave2DSolver {
   private edgeCells = new Map<number, number[]>();
   private facetInfo = new Map<number, FacetInfo>();
   private portNodes = new Map<string, Int32Array>();
+  private kept: { Are: Float64Array; Aim: Float64Array; fac: ReturnType<typeof makeFactor>; nPerturbed: number } | null = null;
   factorKind: FactorKind | null;
   readonly periodic: PeriodicMap | null;
   private bloch: { red: BlochReduction; lu: EnvelopeLU; key: string } | null = null;
@@ -318,7 +324,6 @@ export class Wave2DSolver {
       for (const f of bc.facets) {
         const inf = this.facet(f, `BC '${bc.id}'`, bc.kind !== 'robin');
         gatherX(mesh.nodes, 2, inf.nodes, 0, kf, Xf);
-        const coef: Cx = bc.kind === 'robin' ? bc.coef(inf.cell) : [0, 0];
         // physical boundaries (walls, wall-type Robin, Neumann sources) act on the total field under a plane wave
         const wallSrc = pw && (bc.kind === 'wall' || bc.kind === 'neumann' || (bc.kind === 'robin' && bc.wall)) && !touchesPml(inf.cell);
         for (let q = 0; q < ft.rule.n; q++) {
@@ -327,6 +332,7 @@ export class Wave2DSolver {
           const Nq = ft.N.subarray(q * kf, q * kf + kf);
           let xr = 0, yr = 0;
           for (let a = 0; a < kf; a++) { xr += Nq[a]! * Xf[2 * a]!; yr += Nq[a]! * Xf[2 * a + 1]!; }
+          const coef: Cx = bc.kind === 'robin' ? bc.coef(inf.cell, xr, yr) : [0, 0];
           let g: Cx = [0, 0];
           if (bc.kind === 'neumann') g = bc.g(xr, yr, inf.cell);
           if (wallSrc) {
@@ -435,9 +441,11 @@ export class Wave2DSolver {
         return { re: ur, im: ui };
       };
     } else {
-      const fac = makeFactor(this.factorKind, this.sym);
-      const fr = fac.factor(Are, Aim);
-      nPerturbed = fr.nPerturbed;
+      const old = this.kept, same = !!old && Are.every((v, i) => v === old.Are[i]) && Aim.every((v, i) => v === old.Aim[i]);
+      if (!same) this.kept = null;
+      const fac = same ? old.fac : makeFactor(this.factorKind, this.sym);
+      nPerturbed = same ? old.nPerturbed : fac.factor(Are, Aim).nPerturbed;
+      this.kept = fi.keepFactor ? { Are, Aim, fac, nPerturbed } : null;
       solveOne = (br, bi) => {
         const r = fac.solveRefined(pat, Are, Aim, br, bi, { maxSteps: 3, tol: 1e-13 });
         relResidual = Math.max(relResidual, r.relResidual);
@@ -470,12 +478,12 @@ export class Wave2DSolver {
     } else {
       if (pw) throw new Error('wave2d: a plane wave and ports in one run are not supported');
       // one RHS per reported propagating (port, mode), all sources off (S-parameters); the sources (Neumann data,
-      // non-zero Dirichlet values) get one RHS of their own. Field output = excited-port field + source field.
+      // non-zero Dirichlet values) get one RHS of their own. Field output = sum of the driven-port fields, each with its
+      // power and phase, + source field.
       const keys: Array<{ port: number; mode: number }> = [];
       ports.forEach((pr, pi) => { for (let q = 0; q < Math.min(fi.ports[pi]!.nModes, pr.modes.length); q++) if (pr.modes[q]!.propagating) keys.push({ port: pi, mode: q }); });
       const nk = keys.length;
       const Sre = new Float64Array(nk * nk), Sim = new Float64Array(nk * nk);
-      const exc = Math.max(0, fi.ports.findIndex((p) => p.excite));
       const amp = (pi: number, q: number): number => {
         const be = ports[pi]!.modes[q]!.beta[0];
         return Math.sqrt((2 * fi.omega * fi.powerC * fi.ports[pi]!.power) / be);
@@ -493,7 +501,6 @@ export class Wave2DSolver {
         const pr = ports[pj]!, md = pr.modes[qj]!;
         const A = amp(pj, qj);
         const br = new Float64Array(nn), bi = new Float64Array(nn);
-        const isExc = pj === exc && qj === 0;
         // 2 j beta A Ma phi
         const c2: Cx = cmul([0, 2 * A], md.beta);
         for (let i = 0; i < pr.nodes.length; i++) {
@@ -502,7 +509,6 @@ export class Wave2DSolver {
         }
         applyDir(br, bi, false);
         const r = solveOne(br, bi);
-        if (isExc) { res.uRe = r.re; res.uIm = r.im; res.Pin = fi.ports[pj]!.power; }
         for (let row = 0; row < nk; row++) {
           const { port: pi, mode: qi } = keys[row]!;
           const po = ports[pi]!;
@@ -512,11 +518,17 @@ export class Wave2DSolver {
           const f = Math.sqrt(po.modes[qi]!.beta[0] / md.beta[0]) / A;
           Sre[row * nk + col] = bR * f; Sim[row * nk + col] = bI * f;
         }
+        if (fi.ports[pj]!.excite && qj === 0) {
+          const ph = fi.ports[pj]!.phase ?? 0, c = Math.cos(ph), sn = Math.sin(ph);
+          if (ph !== 0) { r.re.forEach((v, i) => { const w = r.im[i]!; r.re[i] = c * v - sn * w; r.im[i] = c * w + sn * v; }); }
+          if (res.Pin === undefined) { res.uRe = r.re; res.uIm = r.im; } else for (let i = 0; i < nn; i++) { res.uRe[i]! += r.re[i]!; res.uIm[i]! += r.im[i]!; }
+          res.Pin = (res.Pin ?? 0) + fi.ports[pj]!.power;
+        }
       }
       let hasSrc = false;
       for (let i = 0; i < nn && !hasSrc; i++) if (bRe[i] !== 0 || bIm[i] !== 0) hasSrc = true;
       for (const g of dirVal.values()) if (g[0] !== 0 || g[1] !== 0) { hasSrc = true; break; }
-      const excProp = keys.some((kk) => kk.port === exc && kk.mode === 0);
+      const excProp = res.Pin !== undefined;
       if (hasSrc) {
         applyDir(bRe, bIm, true);
         const r = solveOne(bRe, bIm);
@@ -528,9 +540,24 @@ export class Wave2DSolver {
           po.modes.forEach((m, qi) => { if (m.propagating) { const b = project(po, qi, r.re, r.im); P += (m.beta[0] * (b[0] * b[0] + b[1] * b[1])) / (2 * fi.omega * fi.powerC); } });
           return P;
         });
-        notes.push('ports with sources: S-parameters with the sources off; P_src_<i> = power per unit depth the sources alone send out through port i (all propagating modes); fields = excited-port field + source field');
+        notes.push('ports with sources: S-parameters with the sources off; P_src_<i> = power per unit depth the sources alone send out through port i (all propagating modes); fields = field of the driven ports + source field');
       }
-      if (!excProp) notes.push(`excited port '${fi.ports[exc]!.id}': fundamental mode not propagating; ${hasSrc ? 'fields hold the source response only' : 'fields are zero'}`);
+      const driven = fi.ports.map((p, i) => (p.excite ? i : -1)).filter((i) => i >= 0), stuck = driven.filter((i) => !keys.some((kk) => kk.port === i && kk.mode === 0));
+      for (const i of stuck) notes.push(`excited port '${fi.ports[i]!.id}': fundamental mode not propagating; ${stuck.length < driven.length ? 'it adds nothing to the fields' : hasSrc ? 'fields hold the source response only' : 'fields are zero'}`);
+      if (excProp && !hasSrc) {
+        // waves leaving through each port: b_i = sum_j S_ij sqrt(P_j) exp(j phase_j)
+        res.Pout = ports.map(() => 0);
+        keys.forEach((ki, row) => {
+          let bR = 0, bI = 0;
+          keys.forEach((kj, col) => {
+            const p = fi.ports[kj.port]!;
+            if (!p.excite || kj.mode !== 0) return;
+            const a = cmul([Sre[row * nk + col]!, Sim[row * nk + col]!], [Math.sqrt(p.power) * Math.cos(p.phase ?? 0), Math.sqrt(p.power) * Math.sin(p.phase ?? 0)]);
+            bR += a[0]; bI += a[1];
+          });
+          res.Pout![ki.port]! += bR * bR + bI * bI;
+        });
+      }
       res.S = { keys, re: Sre, im: Sim };
     }
     res.relResidual = relResidual;
@@ -545,6 +572,8 @@ export class Wave2DSolver {
     const np = nodes.length;
     const loc = new Map<number, number>(); nodes.forEach((n, i) => loc.set(n, i));
     const KR = new Float64Array(np * np), KI = new Float64Array(np * np), MaR = new Float64Array(np * np), MaI = new Float64Array(np * np), MmR = new Float64Array(np * np), MmI = new Float64Array(np * np);
+    /** Re(a) weighted mass outside absorbing layers */
+    const Mf = new Float64Array(this.pml ? np * np : 0);
     const Xf = new Float64Array(2 * kf), nrm = new Float64Array(2), s = new Float64Array(4);
     // straightness: every port node on the line through the first facet
     let tx = 0, ty = 0, ox = 0, oy = 0, len = 0;
@@ -593,6 +622,7 @@ export class Wave2DSolver {
             const at = ia * np + ib;
             KR[at]! += aOverS[0] * DD; KI[at]! += aOverS[1] * DD;
             MaR[at]! += aS[0] * NN; MaI[at]! += aS[1] * NN;
+            if (this.pml && !this.pml.cell[c]) Mf[at]! += aC[0] * NN;
             MmR[at]! += mS[0] * NN; MmI[at]! += mS[1] * NN;
           }
         }
@@ -618,9 +648,20 @@ export class Wave2DSolver {
       const ord = Array.from({ length: np }, (_, i) => i).sort((a, b) => e.lr[b]! - e.lr[a]!);
       for (const kk of ord) {
         const pr = Float64Array.from({ length: np }, (_, i) => e.Xr[i * np + kk]!), pi = Float64Array.from({ length: np }, (_, i) => e.Xi[i * np + kk]!);
-        const beta = csqrtOut([e.lr[kk]!, e.li[kk]!]);
+        let beta = csqrtOut([e.lr[kk]!, e.li[kk]!]);
+        // a guided mode whose tail reaches the end of an absorbing layer: beta^2 has a small imaginary part of either sign,
+        // and the decaying root of a positive one is an incoming wave. A nearly real mode leaves in the direction of its
+        // power, Re(beta) int Re(a) |phi|^2 ds outside the layers
+        if (this.pml && beta[0] < 0 && -beta[1] < 0.1 * -beta[0]) {
+          let flow = 0;
+          for (let i = 0; i < np; i++) for (let j = 0; j < np; j++) flow += Mf[i * np + j]! * (pr[i]! * pr[j]! + pi[i]! * pi[j]!);
+          if (flow > 0) beta = [-beta[0], -beta[1]];
+        }
         modes.push({ beta, phiRe: pr, phiIm: pi, propagating: beta[0] > 10 * Math.abs(beta[1]) && e.lr[kk]! > 1e-10 * scale });
       }
+      // in an absorbing layer beside the guide the squared wavenumbers of the damped modes turn far into the complex plane,
+      // with a real part that can exceed the guided ones: modes that propagate come first (both parts keep their order)
+      modes.sort((x, y) => Number(y.propagating) - Number(x.propagating));
       if (modes.slice(0, p.nModes).some((m) => m.propagating && Math.abs(m.beta[1]) > 1e-6 * m.beta[0])) notes.push(`port '${p.id}': lossy or leaky reported mode (Im beta / Re beta > 1e-6); S-parameters use Re(beta) for the power normalisation`);
     }
     // sign convention: int a phi ds > 0, else the first moment along the global +x / +y axis of the port tangent
