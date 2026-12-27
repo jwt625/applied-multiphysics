@@ -9,6 +9,9 @@
 // (e from the material; e = 0 when the material has none). Electrodes (electrostatics BCs): ground (V = 0),
 // potential (V given; homogeneous in eigen), terminal = floating electrode (one shared DOF, net charge 0: open circuit),
 // zero-charge / free = natural D . n = 0. Short circuit = all electrodes grounded.
+// Lumped elements on a floating electrode (terminals.ts): a capacitor to ground adds -C to the diagonal of the electrode;
+// an inductor adds one unknown, the charge q that has flowed through it: V + q / C = omega^2 L q (C in series, optional).
+// Driven response over frequency: piezo-driven.ts, on the same assembly (assemblePiezo).
 // Eigen: shift-invert block Arnoldi (common/eigen.ts) on the LDL^T of K - sigma M (the singular M of the V block maps
 // to infinite eigenvalues, mu = 0, never selected). Stationary: LDL^T with iterative refinement.
 
@@ -18,7 +21,7 @@ import type { Mesh, Solution, FieldData } from '@amp/spec/types';
 import { analyze } from '@amp/core/la/sparse';
 import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { NPC, facetNodes, facetsOn, nCells, nNodes } from '../common/mesh.ts';
-import { cellOrder, restrict } from '../common/scalar.ts';
+import { cellOrder, restrict, type Csr } from '../common/scalar.ts';
 import { defaultRule, gatherX, physGrad, shapeTable } from '../common/lagrange.ts';
 import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/eigen.ts';
 import { freeMotions, hertz, lossNote, matrixError, rounding, strainless } from '../common/rigid.ts';
@@ -27,6 +30,7 @@ import { lineModeNotes, lineSupports, loadedLineNotes } from '../elastic/line-su
 import { dofPattern, scatterPair, solidConstraints, solidLoads, strainB, csrMv, jacobiScale, scaleSym, type SolidBc } from './assemble.ts';
 import { freeStrainAt, type StressFreeStrain } from '../elastic/strain.ts';
 import type { Mat } from './tensors.ts';
+import { addBranches, type Branch } from './terminals.ts';
 
 export const PIEZO_NORMALIZATION =
   'u per mode is M-orthonormal: int rho u . u dV = 1 (SI numbers, kg m^2; 2D per unit thickness); V scaled with u; arbitrary sign';
@@ -39,6 +43,9 @@ export interface PiezoCellMaterial {
   e?: Mat;
   /** model-frame absolute permittivity (3x3, F/m); required on dielectric cells */
   eps?: Mat;
+  /** mechanical loss factor eta, C (1 + i eta), and loss tangent, eps (1 - i tanD): frequency study only */
+  eta?: number;
+  tanD?: number;
 }
 
 export interface PiezoProblem {
@@ -53,24 +60,36 @@ export interface PiezoProblem {
   solidBcs: SolidBc[];
   ground: string[];
   potentials: Array<{ id: string; select: string[]; V: number }>;
-  floating: Array<{ id: string; select: string[] }>;
+  /** Q: given charge (C, per metre in 2D; stationary); branches: inductors and capacitors to ground (eigen) */
+  floating: Array<{ id: string; select: string[]; Q?: number; branches?: readonly Branch[] }>;
   /** stress-free strains (elastic/strain.ts): stationary only */
   strains?: readonly StressFreeStrain[];
-  study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' };
+  study: { kind: 'eigen'; nModes: number; shiftHz?: number | null } | { kind: 'stationary' } | { kind: 'frequency' };
   spec?: unknown;
   signal?: AbortSignal;
   /** physics ids for field tags (C11) */
   tags?: { u: string; V: string };
 }
 
-export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
-  const timer = new StageTimer();
+/** Matrices, loads and constraints of a problem on the unknowns `map` (node * (dim + 1) + component, V last; -1: none). */
+export interface PiezoSystem {
+  map: Int32Array; n: number; pat: Csr; K: Float64Array; M: Float64Array;
+  /** imaginary part of K from the losses (frequency study with losses), else null */
+  KI: Float64Array | null;
+  F: Float64Array; fixed: Uint8Array; val: Float64Array;
+  /** electrode of each node (index into `floating`, -1: none) and the shared unknown of each */
+  floatOf: Int32Array; floatDof: number[];
+  /** electrodes with a given potential and their unknowns */
+  elect: Array<{ id: string; dofs: number[] }>;
+  sc: { fixed: Uint8Array; value: Float64Array };
+}
+
+export function assemblePiezo(p: PiezoProblem): PiezoSystem {
   const m = p.mesh, dim = m.dim, k = NPC[m.cells.type], nn = nNodes(m), nc = nCells(m), nComp = dim + 1;
   if ((dim === 3) !== (p.model === '3d')) throw new Error(`piezo: model ${p.model} on a ${dim}D mesh`);
   if (m.axisym) throw new Error('piezo: axisymmetric meshes are not supported');
   const vi = dim === 3 ? [0, 1, 2, 3, 4, 5] : [0, 1, 5], ei = dim === 3 ? [0, 1, 2] : [0, 1];
   const nv = vi.length;
-  timer.start('assemble');
   // DOF map: u at nodes of solid cells, V at nodes of dielectric cells; floating electrodes share one DOF
   const hasU = new Uint8Array(nn), hasV = new Uint8Array(nn);
   for (let e = 0; e < nc; e++) for (let a = 0; a < k; a++) { const v = m.cells.conn[k * e + a]!; if (p.solid[e]) hasU[v] = 1; if (p.dielectric[e]) hasV[v] = 1; }
@@ -107,6 +126,9 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   };
   const N0 = new Float64Array(k), F = new Float64Array(n);
   if (p.strains && p.study.kind === 'eigen') throw new Error('piezo: a stress-free strain has no effect in an eigen study (no prestress)');
+  if (p.strains && p.study.kind === 'frequency') throw new Error('piezo: a stress-free strain is constant in time and has no part in a frequency study');
+  const lossy = p.study.kind === 'frequency' && p.mats.some((x) => (x.eta ?? 0) > 0 || (x.tanD ?? 0) > 0);
+  const KI = lossy ? new Float64Array(pat.nnz) : null, Ie = lossy ? new Float64Array(nd * nd) : null;
   for (let e = 0; e < nc; e++) {
     const S = !!p.solid[e], Dl = !!p.dielectric[e];
     if (!S && !Dl) continue;
@@ -190,6 +212,11 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
       dofs[ndU + a] = Dl ? map[nComp * v + dim]! : -1;
     }
     scatterPair(pat, K, S ? M : null, dofs, Ae, S ? Me : null, nd);
+    if (KI && Ie && ((mt.eta ?? 0) > 0 || (mt.tanD ?? 0) > 0)) {
+      // uu: + eta K_uu; VV: -K_VV (1 - i tanD) has the imaginary part + tanD K_VV; the coupling e is real
+      for (let a = 0; a < nd; a++) for (let b = 0; b < nd; b++) Ie[a * nd + b] = a < ndU && b < ndU ? (mt.eta ?? 0) * Ae[a * nd + b]! : a >= ndU && b >= ndU ? -(mt.tanD ?? 0) * Ae[a * nd + b]! : 0;
+      scatterPair(pat, KI, null, dofs, Ie, null, nd);
+    }
   }
   // loads and constraints
   const eigen = p.study.kind === 'eigen';
@@ -215,12 +242,23 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   if (p.ground.length) fixV(p.ground, 0, 'ground');
   for (const x of p.potentials) fixV(x.select, x.V, x.id);
   if (!elect.length) throw new Error('piezo: no ground or potential electrode (the potential is undetermined)');
-  if (!eigen) {
+  p.floating.forEach((f, j) => { if (!eigen && f.Q) F[floatDof[j]!]! -= f.Q; });
+  if (p.study.kind === 'stationary') {
     requireSupports(m, p.solid, sc.fixed, 'piezo');
     const held = new Uint8Array(nn);
     for (let v = 0; v < nn; v++) { const g = map[nComp * v + dim]!; if (g >= 0 && fixed[g]) held[v] = 1; }
     requireHeld(m, p.dielectric, held, (place) => `piezo: nothing fixes the potential${place}: no ground or potential touches it. A terminal carries no charge from outside and does not fix it`, p.floating.map((_, j) => { const at: number[] = []; for (let v = 0; v < nn; v++) if (floatOf[v] === j) at.push(v); return at; }));
   }
+  return { map, n, pat, K, M, KI, F, fixed, val, floatOf, floatDof, elect, sc };
+}
+
+export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: Record<string, unknown> }> {
+  if (p.study.kind === 'frequency') throw new Error('piezo: a frequency study is solved by solvePiezoDriven');
+  if (p.study.kind === 'stationary' && p.floating.some((f) => f.branches?.length)) throw new Error('piezo: lumped elements belong to eigen and frequency studies');
+  const timer = new StageTimer();
+  timer.start('assemble');
+  const m = p.mesh, dim = m.dim, nn = nNodes(m), nc = nCells(m), nComp = dim + 1, eigen = p.study.kind === 'eigen';
+  const { map, n, pat, K, M, F, fixed, val, floatDof, elect, sc } = assemblePiezo(p);
   const free = Uint8Array.from(fixed, (f) => (f ? 0 : 1));
   const R = restrict(pat, K, free);
   // Jacobi scaling of the restricted system (u and V blocks differ by ~20 orders of magnitude in SI)
@@ -247,7 +285,9 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
   const runNotes: string[] = eigen ? lineModeNotes(m, p.solidBcs) : [];
   if (eigen) {
     const st = p.study as { nModes: number; shiftHz?: number | null };
-    const Mr = scaleSym(R.pat, restrict(pat, M, free).val, dsc);
+    // lumped elements: further unknowns behind those of the mesh (none: the same arrays)
+    const B = addBranches({ pat: R.pat, K: Ks, M: scaleSym(R.pat, restrict(pat, M, free).val, dsc), scale: dsc }, p.floating.map((f, j) => ({ at: R.map[floatDof[j]!]!, branches: f.branches ?? [] })));
+    const Mr = B.M;
     // spectral scale: fastest wave speed max(C_ii / rho) over the bounding box
     let c2 = 0, diag2 = 0;
     for (let e = 0; e < nc; e++) if (p.solid[e]) { const mt = p.mats[p.matOf[e]!]!; for (let i = 0; i < 6; i++) c2 = Math.max(c2, mt.C![i]![i]! / mt.rho); }
@@ -255,26 +295,28 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     const lamScale = (Math.PI ** 2 * c2) / diag2;
     const sigma = st.shiftHz && st.shiftHz > 0 ? (2 * Math.PI * st.shiftHz) ** 2 : -0.01 * lamScale;
     timer.start('solve');
-    const eig = shiftInvertEigen({ pat: R.pat, K: Ks, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
+    const eig = shiftInvertEigen({ pat: B.pat, K: B.K, M: Mr, sigma, nWant: st.nModes, factor: 'ldlt', tol: 1e-10, ...(p.signal ? { signal: p.signal } : {}) });
     timer.stop('solve');
     timer.add('factor', eig.stats.factorMs);
     timer.timing.solve = (timer.timing.solve ?? 0) - eig.stats.factorMs;
     // 0 Hz for the motions that the supports leave free (they carry no potential)
-    const local = (u: Float64Array): Float64Array => { const x = new Float64Array(R.pat.n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0 && free[g]) x[R.map[g]!] = u[dim * v + d]! / dsc[R.map[g]!]!; } return x; };
-    const zero = strainless(R.pat, Mr, freeMotions(m, p.solid, sc.fixed).map(local), eig.vecs);
+    const local = (u: Float64Array): Float64Array => { const x = new Float64Array(B.pat.n); for (let v = 0; v < nn; v++) for (let d = 0; d < dim; d++) { const g = map[nComp * v + d]!; if (g >= 0 && free[g]) x[R.map[g]!] = u[dim * v + d]! / dsc[R.map[g]!]!; } return x; };
+    const zero = strainless(B.pat, Mr, freeMotions(m, p.solid, sc.fixed).map(local), eig.vecs);
     const freqs = Float64Array.from(eig.lambda, (l, i) => (zero[i] ? 0 : hertz(l)));
-    const lost = lossNote('piezo', eig.lambda, eig.vecs.map((x, i) => (zero[i] ? 0 : rounding(R.pat, Ks, Mr, x))), matrixError);
+    const lost = lossNote('piezo', eig.lambda, eig.vecs.map((x, i) => (zero[i] ? 0 : rounding(B.pat, B.K, Mr, x))), matrixError);
     eig.vecs.forEach((xs, i) => {
-      const x = Float64Array.from(xs, (v, j) => v * dsc[j]!);
+      const x = Float64Array.from(xs, (v, j) => v * B.scale[j]!);
       const { u, V, full } = unpack(x);
       fields.push({ name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u, step: i, ...tagU });
       fields.push({ name: 'V', unit: 'V', space, components: 1, data: V, step: i, ...tagV });
       scalars[`f_${i}`] = scalar(freqs[i]!, 'Hz');
       p.floating.forEach((f, j) => { scalars[`V_${f.id}_${i}`] = scalar(full[floatDof[j]!]!, 'V'); });
+      // the mode is scaled to x^T M x = 1, so L q^2 is the share of the inductor in the kinetic energy
+      B.inductors.forEach((l) => { const id = `share_L_${p.floating[l.electrode]!.id}_${i}`; scalars[id] = scalar((scalars[id]?.value ?? 0) + l.L * x[l.at]! ** 2, '1'); });
     });
     steps = { kind: 'eigen', values: freqs, unit: 'Hz' };
     const rr = rigidModeResiduals(freqs, eig.residual);
-    stats = { dof: R.pat.n, nnz: R.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
+    stats = { dof: B.pat.n, nnz: B.pat.nnz, iterations: eig.stats.opApplications, ...(rr.elastic !== null ? { residual: rr.elastic } : {}), solver: `shift-invert block Arnoldi, ${eig.stats.factor} (supernodal)` };
     for (const x of [eigenCheckNote(eig.stats.check), rr.note, lost]) if (x) runNotes.push(x);
     Object.assign(detail, { eigResidual: eig.residual, residualElastic: rr.elastic, rigidModes: rr.rigid, eig: { ...eig.stats, sigma, lamScale } });
   } else {

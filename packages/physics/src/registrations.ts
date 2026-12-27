@@ -23,6 +23,9 @@ const own = { owner: '@amp/physics' } as const;
 /** Permittivity source of the 3D and axisymmetric wave eigen solvers (prepareRun binds it; absent = eps_r as stored). */
 const PERMITTIVITY = z.enum(['low-frequency', 'optical']).optional().meta({ description: "Which value a library material gives: 'low-frequency' its permittivity eps_r, 'optical' the square of its refractive index at the wavelength of the search frequency. Default: 'optical' from 3 THz on, 'low-frequency' below. An eps_r override always wins" });
 
+/** Lumped elements of a terminal (coupled/terminals.ts). */
+const RLC = z.strictObject({ R: quantity('ohm', { gt: 0 }).optional(), L: quantity('H', { gt: 0 }).optional(), C: quantity('F', { gt: 0 }).optional() });
+
 const DIR = z.tuple([z.number(), z.number(), z.number()]).optional(), AXIS = z.enum(['x', 'y', 'z', '+x', '+y', '+z', '-x', '-y', '-z']).optional();
 /** Orientation of the stiffness tensor per material (elastic/crystal.ts). */
 const ORIENTATIONS = z.array(z.strictObject({ material: z.string().min(1), x: DIR, y: DIR, z: DIR, cut: AXIS, propagation: AXIS, rotation: quantity('1').optional() })
@@ -56,7 +59,16 @@ export const L4_REGISTRATIONS: Registration[] = [
   { kind: 'physics', type: 'emw-axisym', ...own, dims: ['2d-axisym'], description: 'Electromagnetic eigenmodes of a body of revolution, per azimuthal order m (meridional Nedelec + Lagrange); the 3D emw path stays available',
     settings: z.strictObject({ azimuthal: z.array(z.number().int().min(0).max(1000)).min(1), order: z.union([z.literal(1), z.literal(2)]).optional(), permittivity: PERMITTIVITY }) },
   { kind: 'bc', type: 'pec', ...own, for: ['emw-axisym'], select: ['bnd'], description: 'Perfect electric conductor, n x E = 0 (meridional boundary)' },
-  { kind: 'bc', type: 'terminal', ...own, for: ['electrostatics'], select: ['bnd'], description: 'Conductor surface; one row/column of the capacitance matrix' },
+  { kind: 'bc', type: 'terminal', ...own, for: ['electrostatics'], select: ['bnd'],
+    description: 'Conductor surface; one row/column of the capacitance matrix. The settings belong to an electrode of a piezoelectric body: a source (voltage V, charge Q or current I into the electrode, peak amplitudes; none = floating) and lumped elements, in series between the voltage source and the electrode, or in parallel from the electrode to ground',
+    settings: z.strictObject({ V: quantity('V').optional(), Q: quantity('C').optional(), I: quantity('A').optional(), series: RLC.optional(), parallel: RLC.optional() }),
+    check: (n) => {
+      const s = (n.settings ?? {}) as Record<string, unknown>, out: Array<{ path: string[]; message: string }> = [];
+      if (['V', 'Q', 'I'].filter((k) => s[k] !== undefined).length > 1) out.push({ path: ['settings'], message: 'terminal: give one of V, Q or I' });
+      if (s.series !== undefined && s.V === undefined) out.push({ path: ['settings', 'series'], message: 'elements in series lie between a voltage source and the terminal: give V (0 V for a connection to ground)' });
+      for (const k of ['series', 'parallel']) if (s[k] !== undefined && !Object.keys(s[k] as object).length) out.push({ path: ['settings', k], message: 'give at least one of R, L, C' });
+      return out;
+    } },
   { kind: 'bc', type: 'ground', ...own, for: ['electrostatics'], select: ['bnd'], description: 'V = 0' },
   { kind: 'bc', type: 'potential', ...own, for: ['electrostatics'], select: ['bnd'], settings: z.strictObject({ V: field('V', { vars: 'space' }) }) },
   { kind: 'bc', type: 'zero-charge', ...own, for: ['electrostatics'], select: ['bnd'], description: 'n . D = 0 (explicit)' },
@@ -98,7 +110,7 @@ export const RESULT_NAMES: Record<string, { fields: string[]; scalars: string[] 
   'emw-2d': RESULT_NAMES_WAVE2D['emw-2d']!,
   ...RESULT_NAMES_SEMI,
   // monolithic couplings (lane MT): fields keep their physics tags (u: elastic, V: electrostatics, p: acoustics)
-  piezoelectric: { fields: ['u', 'V'], scalars: ['f_<k>'] },
+  piezoelectric: { fields: ['u', 'V', 'u_re', 'u_im', 'normu', 'V_re', 'V_im', 'V_abs'], scalars: ['f_<k>', 'V_<t>_<k>', 'share_L_<t>_<k>', 'freq', 'u_max', ...['V_<t>', 'Q_<t>', 'I_<t>', 'Y_<t>', 'Y_<i>_<j>', 'Yin_<t>'].flatMap((x) => ['re', 'im', 'abs', 'phase'].map((k) => `${x}_${k}`))] },
   'acoustic-structure': { fields: ['u', 'p'], scalars: ['f_<k>'] },
   // optomechanical (lane MOM, DevLog-034): pair scalars per optical mode i and mechanical mode j, g/2pi in Hz and Hz/m;
   // merged keys <elastic id>.<name> plus the bare name; per-mode elastic f_/meff_/xzpf_<j>, emw-axisym f_/m_/ezFraction_<i>

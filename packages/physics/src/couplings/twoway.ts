@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Monolithic two-way couplings of lane MT (C11, DevLog-033):
-//   piezoelectric       elastic -> electrostatics   coupled u-V, eigen (short / open circuit) and stationary
+//   piezoelectric       elastic -> electrostatics   coupled u-V, eigen (short / open circuit), stationary and frequency
 //   acoustic-structure  elastic -> acoustics        coupled u-p eigenfrequencies (unsymmetric u-p form)
 // and their spec registrations (couplings; provisional tensor material properties C and e_piezo, uniaxial eps_r).
 // Material tensors are read from the spec materials (override tensor objects {symmetry, unit, components}) or from
@@ -23,7 +23,9 @@ import { EPS0 } from '../electrostatics/index.ts';
 import { electrostaticsCrystals } from '../electrostatics/aniso.ts';
 import { crystalsSchema } from './photonic.ts';
 import type { SolidBc, SolidModel } from '../coupled/assemble.ts';
-import { solvePiezo, PIEZO_NORMALIZATION, type PiezoCellMaterial } from '../coupled/piezo.ts';
+import { solvePiezo, PIEZO_NORMALIZATION, type PiezoCellMaterial, type PiezoProblem } from '../coupled/piezo.ts';
+import { solvePiezoDriven, type DrivenTerminal } from '../coupled/piezo-driven.ts';
+import { branchesOf, type Rlc } from '../coupled/terminals.ts';
 import { solveAcousticStructure, FSI_NORMALIZATION } from '../coupled/fsi.ts';
 import {
   materialTensor, stiffnessMatrix, piezoMatrix, permittivityMatrix, isotropicStiffness, eulerZXZ, rotateStiffness, rotatePiezo, rotate2,
@@ -99,6 +101,22 @@ function piezoContexts(a: { ctx: Record<string, RunContext>; node: CouplingNode 
   return { E, V };
 }
 
+/** Settings of the terminals: source, lumped elements, in SI; a 2D body is solved per metre, so its values are divided by the length. */
+function piezoTerminals(spec: Spec, node: CouplingNode, dim: number): { terminals: DrivenTerminal[]; length?: number } {
+  const len = (node.settings as { length?: unknown } | undefined)?.length;
+  if (len !== undefined && dim !== 2) throw new Error(`couplings.${node.id}: length is the out-of-plane length of a 2D model; remove it in 3D`);
+  const length = len === undefined ? undefined : q(spec, len, `couplings.${node.id}.settings.length`), d = length ?? 1;
+  const terminals = bcsOf(spec, node.to).filter((b) => b.type === 'terminal').map((b): DrivenTerminal => {
+    const s = b.settings ?? {}, num = (k: string): number => q(spec, s[k], `${b.id}.${k}`);
+    if (dim === 2 && length === undefined && ['Q', 'I', 'series', 'parallel'].some((k) => s[k] !== undefined)) throw new Error(`terminal '${b.id}': a charge, a current or a lumped element belongs to a device of a certain length; give the out-of-plane length of the 2D model as length in the settings of the coupling '${node.id}'`);
+    // per metre: R and L times the length, C divided by it
+    const rlc = (k: 'series' | 'parallel'): Rlc | undefined => { const e = s[k] as Record<string, unknown> | undefined; if (!e) return undefined; const v = (x: string): number => q(spec, e[x], `${b.id}.${k}.${x}`); return { ...(e.R !== undefined ? { R: v('R') * d } : {}), ...(e.L !== undefined ? { L: v('L') * d } : {}), ...(e.C !== undefined ? { C: v('C') / d } : {}) }; };
+    const series = rlc('series'), parallel = rlc('parallel');
+    return { id: b.id, select: b.select, ...(s.V !== undefined ? { V: num('V') } : {}), ...(s.Q !== undefined ? { Q: num('Q') / d } : {}), ...(s.I !== undefined ? { I: num('I') / d } : {}), ...(series ? { series } : {}), ...(parallel ? { parallel } : {}) };
+  });
+  return { terminals, ...(length !== undefined ? { length } : {}) };
+}
+
 export function piezoReadiness(spec: Spec, node: CouplingNode): string[] {
   const out: string[] = [];
   try {
@@ -110,6 +128,12 @@ export function piezoReadiness(spec: Spec, node: CouplingNode): string[] {
     out.push(...unreadElasticSettings(el, 'a piezoelectric run', 'give the orientation under crystals in the settings of the coupling'));
     if ((el as { settings?: { model?: string } }).settings?.model === 'plane-stress') out.push(`${node.from}: piezoelectric runs support plane-strain and 3d (not plane-stress)`);
     if ((spec.geometry as { axisym?: boolean }).axisym) out.push('piezoelectric: axisymmetric geometry is not supported');
+    const { terminals } = piezoTerminals(spec, node, (spec.geometry as { dim: number }).dim);
+    for (const st of spec.studies ?? []) if (st.physics?.includes(node.from) && st.physics.includes(node.to)) {
+      if (st.type === 'eigen') for (const t of terminals) try { branchesOf(t.id, t.series, t.parallel); } catch (e) { out.push((e as Error).message); }
+      if (st.type === 'stationary') for (const t of terminals) if (t.series || t.parallel || t.I !== undefined) out.push(`terminal '${t.id}': a current source and lumped elements belong to frequency and eigen studies, not to the stationary study '${st.id}'`);
+      if (st.type === 'frequency' && !(st.settings as { values?: unknown[] } | undefined)?.values?.length) out.push(`study '${st.id}': the piezoelectric response needs frequencies (settings.values)`);
+    }
   } catch (e) { out.push((e as Error).message); }
   return out;
 }
@@ -130,7 +154,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
     const specMats = spec.materials ?? [];
     const used = new Set<number>();
     for (let c = 0; c < nc; c++) if (solid[c] || dielectric[c]) { if (matIdx[c]! < 0) throw new Error(`piezoelectric: cell ${c} has no material`); used.add(matIdx[c]!); }
-    const eigen = cE.study.type === 'eigen';
+    const eigen = cE.study.type === 'eigen', driven = cE.study.type === 'frequency';
     const said: string[] = [];
     const mats: PiezoCellMaterial[] = specMats.map((mt, k) => {
       if (!used.has(k)) return { rho: NaN };
@@ -139,7 +163,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
       const out: PiezoCellMaterial = { rho: typeof rec.rho === 'number' ? rec.rho : NaN };
       const R = rotOf(mt.id);
       if (inSolid) {
-        if (eigen && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho`);
+        if ((eigen || driven) && !(out.rho > 0)) throw new Error(`piezoelectric: material '${mt.id}' has no density rho`);
         const Ct = stiffnessOf(spec, cE.materials, mt), none = Ct && unusedModuli(mt);
         if (none) said.push(none);
         let C: Mat;
@@ -149,6 +173,7 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
         out.C = R ? rotateStiffness(C, R) : C;
         const et = materialTensor(spec, cE.materials, mt.id, 'e_piezo', PIEZO_COMPONENTS);
         if (et) { const e = piezoMatrix(et.sym, et.c); out.e = R ? rotatePiezo(e, R) : e; }
+        if (driven && typeof rec.loss_factor === 'number') out.eta = rec.loss_factor;
       }
       if (inDiel) {
         const recV = cV.materials[mt.id] ?? rec;
@@ -160,22 +185,41 @@ const piezoelectric: CouplingImpl & { readiness(spec: Spec, node: CouplingNode):
         else throw new Error(`piezoelectric: material '${mt.id}' has no permittivity eps_r`);
         const eps = er.map((r) => r.map((v) => v * EPS0));
         out.eps = R ? rotate2(eps, R) : eps;
+        if (driven) {
+          const td = recV.tan_delta;
+          if (typeof td === 'number') {
+            out.tanD = td;
+            if (!('tan_delta' in ((mt as { override?: object }).override ?? {}))) said.push(`material '${mt.id}': the library loss tangent ${td} is used at every frequency of the study`);
+          } else if (Object.keys(recV).some((x) => x.startsWith('tan_delta.'))) throw new Error(`piezoelectric: the loss tangent of material '${mt.id}' depends on the direction, which is not solved; override tan_delta with one number`);
+        }
       }
       return out;
     });
-    const ground: string[] = [], potentials: Array<{ id: string; select: string[]; V: number }> = [], floating: Array<{ id: string; select: string[] }> = [];
+    const { terminals, length } = piezoTerminals(spec, a.node, m.dim);
+    const ground: string[] = [], potentials: Array<{ id: string; select: string[]; V: number }> = [], floating: PiezoProblem['floating'] = [];
     for (const b of bcsOf(spec, a.node.to)) {
       if (b.type === 'ground') ground.push(...b.select);
       else if (b.type === 'potential') potentials.push({ id: b.id, select: b.select, V: q(spec, (b.settings ?? {}).V, `${b.id}.V`) });
-      else if (b.type === 'terminal') floating.push({ id: b.id, select: b.select });
+      else if (b.type === 'terminal' && !driven) {
+        // a voltage source without a series element holds the voltage (0 V in an eigen study); anything else floats
+        const t = terminals.find((x) => x.id === b.id)!;
+        if (t.series && t.V === undefined) throw new Error(`terminal '${t.id}': elements in series lie between a voltage source and the terminal; give V (0 V for a connection to ground)`);
+        if (t.V !== undefined && !t.series) { potentials.push({ id: b.id, select: b.select, V: t.V }); if (eigen && t.parallel) said.push(`terminal '${t.id}': its voltage is given, so the parallel elements have no effect on the modes`); continue; }
+        const branches = eigen ? branchesOf(t.id, t.series, t.parallel) : [];
+        floating.push({ id: b.id, select: b.select, ...(t.Q !== undefined ? { Q: t.Q } : {}), ...(branches.length ? { branches } : {}) });
+      }
     }
     const study = eigen ? { kind: 'eigen' as const, ...eigenStudy(cE) } : { kind: 'stationary' as const };
     const st = strainInputs(cE, nCells(m), nNodes(m));
     const strains = [...(st.thermal ? [{ coef: Float64Array.from(st.thermal.alpha, (v) => (Number.isFinite(v) ? v : 0)), X: st.thermal.T, ref: st.thermal.Tref }] : []), ...st.strains];
-    const sol = await solvePiezo({
-      mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m),
-      ground, potentials, floating, study, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to }, ...(strains.length ? { strains } : {}),
-    });
+    const common = { mesh: m, model, solid, dielectric, matOf: Int32Array.from(matIdx, (v) => Math.max(v, 0)), mats, solidBcs: solidBcsOf(spec, a.node.from, m), ground, potentials, spec, signal: cE.signal, tags: { u: a.node.from, V: a.node.to } };
+    if (driven) {
+      if (strains.length) throw new Error('piezoelectric: thermal and moisture strains are constant in time and have no part in a frequency study');
+      const freqs = ((cE.study.settings as { values?: unknown[] }).values ?? []).map((v, i) => q(spec, v, `${cE.study.id}.values[${i}]`));
+      const r = await solvePiezoDriven({ ...common, terminals, freqs, ...(length !== undefined ? { length } : {}), progress: (st, f) => cE.progress?.(st, f) });
+      return withNotes(r as Solution, said);
+    }
+    const sol = await solvePiezo({ ...common, floating, study, ...(strains.length ? { strains } : {}) });
     return withNotes(sol as Solution, said);
   },
 };
@@ -226,10 +270,11 @@ export const TWOWAY_COUPLINGS: CouplingImpl[] = [piezoelectric, acousticStructur
 const own = { owner: '@amp/physics', provisional: true } as const;
 export const TWOWAY_REGISTRATIONS: Registration[] = [
   { kind: 'coupling', type: 'piezoelectric', owner: '@amp/physics', for: ['elastic', 'electrostatics'],
-    description: 'Monolithic piezoelectric u-V (stress-charge form); eigen with short circuit (grounded electrodes) or open circuit (terminal = floating electrode), and stationary; 3d and plane-strain',
+    description: 'Monolithic piezoelectric u-V (stress-charge form); eigen with short circuit (grounded electrodes) or open circuit (terminal = floating electrode), stationary, and driven over frequency with the admittance of the terminals; capacitors, inductors and resistors on a terminal; 3d and plane-strain',
     settings: z.strictObject({
       crystals: crystalsSchema.optional(),
       euler: vector('1', 3).optional().meta({ description: 'advanced alternative to crystals: ZXZ Euler angles (phi, theta, psi), R = Rz(phi) Rx(theta) Rz(psi) maps crystal-frame to model-frame components, applied to every material' }),
+      length: quantity('m', { gt: 0 }).optional().meta({ description: 'out-of-plane length of a 2D model: charges, currents, admittances and lumped elements belong to a device of this length (absent: results per metre)' }),
     }),
     check: (n) => { const st = (n.settings ?? {}) as { euler?: unknown; crystals?: unknown }; return st.euler !== undefined && st.crystals !== undefined ? [{ path: ['settings'], message: 'give crystals or euler, not both' }] : []; } },
   { kind: 'coupling', type: 'acoustic-structure', owner: '@amp/physics', for: ['elastic', 'acoustics'],
@@ -244,6 +289,7 @@ export const TWOWAY_REGISTRATIONS: Registration[] = [
   { kind: 'property', type: 'C', ...own, unit: 'Pa', scalar: false, tensor: STIFFNESS_COMPONENTS, description: 'Elastic stiffness tensor c^E (Voigt, crystal frame; z = c / poling axis)' },
   { kind: 'property', type: 'compliance', ...own, unit: '1/Pa', scalar: false, tensor: COMPLIANCE_COMPONENTS, description: 'Elastic compliance tensor s (Voigt), e.g. from engineering constants: S11 = 1/E1, S12 = -nu12/E1, S66 = 1/G12; instead of C' },
   { kind: 'property', type: 'e_piezo', ...own, unit: 'C/m^2', scalar: false, tensor: PIEZO_COMPONENTS, description: 'Piezoelectric stress constants e (3x6 Voigt, crystal frame)' },
+  { kind: 'property', type: 'loss_factor', ...own, unit: '1', bounds: { ge: 0 }, description: 'Mechanical loss factor eta of a piezoelectric frequency study: stiffness C (1 + i eta), eta = 1 / Q of the material' },
   // eps_r gains the uniaxial tensor form of @amp/materials (properties.ts: eps_r scalar | uniaxial); piezoelectric materials give the clamped eps^S
   { kind: 'property', type: 'eps_r', ...own, unit: '1', tensor: PERMITTIVITY_COMPONENTS, description: 'Relative permittivity (real part); scalar, or uniaxial perp / par in the crystal frame (piezoelectric: clamped eps^S)' },
 ];

@@ -1,0 +1,158 @@
+# Free lithium niobate block with two aluminium strips in air: piezoelectric eigenmodes and driven admittance, 3D.
+# Geometry, crystal rotation and electrical conditions are the author's own design. The air region is a box of half
+# width a_air = 1.5 um. Size of the box (own runs 2026-12-27, h_s = 200 nm, a_air 0.8 /
+# 1 / 1.5 / 2 / 3 um): low-frequency capacitance 0.3497 / 0.3522 / 0.3545 / 0.3552 / 0.3555 fF; coupled mode shorted
+# 2.1530 / 2.1539 / 2.1538 / 2.1538 / 2.1537 GHz, open 2.4163 / 2.4149 / 2.4123 / 2.4116 / 2.4112 GHz: at 1.5 um the
+# capacitance is 0.3 % and the open mode 0.05 % from the largest box. Mesh (a_air = 1.5 um, h_s 250 / 200 / 170 / 100 nm):
+# shorted 2.1555 / 2.1538 / 2.1517 / 2.1509 GHz, open 2.4145 / 2.4123 / 2.4100 / 2.4088 GHz.
+# Study open: no net charge on the signal strip. With no other conductor the ground strip then has no net charge either, so
+# this is also the block with both strips unconnected (each strip at one potential).
+schema: amp-spec/0
+id: ln-block-two-strips
+title: Lithium niobate block with two metal strips
+description: Free LiNbO3 block with a signal and a ground strip in air; eigenmodes with the strips shorted, open, and with a capacitor or an inductor between them, and the admittance over frequency.
+params:
+  w_x: {value: 1, unit: um, description: block width across the strips}
+  w_y: {value: 1, unit: um, description: block and strip length}
+  t_LN: {value: 300, unit: nm, description: block thickness}
+  w_metal: {value: 300, unit: nm, description: strip width}
+  g_metal: {value: 400, unit: nm, description: gap between the strips}
+  t_metal: {value: 100, unit: nm, description: strip thickness}
+  a_air: {value: 1.5, unit: um, description: half width of the air box}
+  h_s: {value: 250, unit: nm, description: cell size in the block and the strips}
+  eta: {value: 0.01, unit: "1", description: mechanical loss factor (driven study only)}
+  C_ext: {value: 0.0002, unit: pF, description: capacitor between the strips}
+  L_ext: {value: 10, unit: uH, description: inductor between the strips}
+  Y_1: {value: 1, unit: S, description: reference of the decibel scale}
+geometry:
+  dim: 3
+  features:
+    - {id: ln, type: box, settings: {size: ["w_x", "w_y", "t_LN"], center: ["0 um", "0 um", "-t_LN/2"]}}
+    - {id: strip_l, type: box, settings: {size: ["w_metal", "w_y", "t_metal"], center: ["-(g_metal + w_metal)/2", "0 um", "t_metal/2"]}}
+    - {id: strip_r, type: box, settings: {size: ["w_metal", "w_y", "t_metal"], center: ["(g_metal + w_metal)/2", "0 um", "t_metal/2"]}}
+    - {id: a_gap, type: box, settings: {size: ["g_metal", "w_y", "t_metal"], center: ["0 um", "0 um", "t_metal/2"]}}
+    - {id: a_below, type: box, settings: {size: ["2*a_air", "2*a_air", "a_air - t_LN"], center: ["0 um", "0 um", "-(a_air + t_LN)/2"]}}
+    - {id: a_above, type: box, settings: {size: ["2*a_air", "2*a_air", "a_air - t_metal"], center: ["0 um", "0 um", "(a_air + t_metal)/2"]}}
+    - {id: a_left, type: box, settings: {size: ["a_air - w_x/2", "2*a_air", "t_LN + t_metal"], center: ["-(a_air + w_x/2)/2", "0 um", "(t_metal - t_LN)/2"]}}
+    - {id: a_right, type: box, settings: {size: ["a_air - w_x/2", "2*a_air", "t_LN + t_metal"], center: ["(a_air + w_x/2)/2", "0 um", "(t_metal - t_LN)/2"]}}
+    - {id: a_front, type: box, settings: {size: ["w_x", "a_air - w_y/2", "t_LN + t_metal"], center: ["0 um", "-(a_air + w_y/2)/2", "(t_metal - t_LN)/2"]}}
+    - {id: a_back, type: box, settings: {size: ["w_x", "a_air - w_y/2", "t_LN + t_metal"], center: ["0 um", "(a_air + w_y/2)/2", "(t_metal - t_LN)/2"]}}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: "eta"}, select: ["dom:ln"]}
+  - {id: Al, ref: materials/aluminum, override: {loss_factor: "eta"}, select: ["dom:strip_l", "dom:strip_r"]}
+  - {id: Air, override: {eps_r: 1}, select: ["dom:a_gap", "dom:a_below", "dom:a_above", "dom:a_left", "dom:a_right", "dom:a_front", "dom:a_back"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:ln", "dom:strip_l", "dom:strip_r"]
+    settings: {model: 3d}
+  - id: es
+    type: electrostatics
+    select: ["dom:ln", "dom:a_gap", "dom:a_below", "dom:a_above", "dom:a_left", "dom:a_right", "dom:a_front", "dom:a_back"]
+    bcs:
+      - {id: gnd_sig, type: ground, select: ["bnd:strip_r.xmin", "bnd:strip_r.xmax", "bnd:strip_r.ymin", "bnd:strip_r.ymax", "bnd:strip_r.zmin", "bnd:strip_r.zmax"]}
+      - {id: sig, type: terminal, select: ["bnd:strip_l.xmin", "bnd:strip_l.xmax", "bnd:strip_l.ymin", "bnd:strip_l.ymax", "bnd:strip_l.zmin", "bnd:strip_l.zmax"], settings: {V: "1 V"}}
+  - id: es_open
+    type: electrostatics
+    select: ["dom:ln", "dom:a_gap", "dom:a_below", "dom:a_above", "dom:a_left", "dom:a_right", "dom:a_front", "dom:a_back"]
+    bcs:
+      - {id: gnd_sig_open, type: ground, select: ["bnd:strip_r.xmin", "bnd:strip_r.xmax", "bnd:strip_r.ymin", "bnd:strip_r.ymax", "bnd:strip_r.zmin", "bnd:strip_r.zmax"]}
+      - {id: sig_open, type: terminal, select: ["bnd:strip_l.xmin", "bnd:strip_l.xmax", "bnd:strip_l.ymin", "bnd:strip_l.ymax", "bnd:strip_l.zmin", "bnd:strip_l.zmax"]}
+  - id: es_cap
+    type: electrostatics
+    select: ["dom:ln", "dom:a_gap", "dom:a_below", "dom:a_above", "dom:a_left", "dom:a_right", "dom:a_front", "dom:a_back"]
+    bcs:
+      - {id: gnd_sig_cap, type: ground, select: ["bnd:strip_r.xmin", "bnd:strip_r.xmax", "bnd:strip_r.ymin", "bnd:strip_r.ymax", "bnd:strip_r.zmin", "bnd:strip_r.zmax"]}
+      - {id: sig_cap, type: terminal, select: ["bnd:strip_l.xmin", "bnd:strip_l.xmax", "bnd:strip_l.ymin", "bnd:strip_l.ymax", "bnd:strip_l.zmin", "bnd:strip_l.zmax"], settings: {parallel: {C: "C_ext"}}}
+  - id: es_ind
+    type: electrostatics
+    select: ["dom:ln", "dom:a_gap", "dom:a_below", "dom:a_above", "dom:a_left", "dom:a_right", "dom:a_front", "dom:a_back"]
+    bcs:
+      - {id: gnd_sig_ind, type: ground, select: ["bnd:strip_r.xmin", "bnd:strip_r.xmax", "bnd:strip_r.ymin", "bnd:strip_r.ymax", "bnd:strip_r.zmin", "bnd:strip_r.zmax"]}
+      - {id: sig_ind, type: terminal, select: ["bnd:strip_l.xmin", "bnd:strip_l.xmax", "bnd:strip_l.ymin", "bnd:strip_l.ymax", "bnd:strip_l.zmin", "bnd:strip_l.zmax"], settings: {parallel: {L: "L_ext"}}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: ["0 deg", "90 deg", "0 deg"]}}
+  - {id: pz_open, type: piezoelectric, from: solid, to: es_open, settings: {euler: ["0 deg", "90 deg", "0 deg"]}}
+  - {id: pz_cap, type: piezoelectric, from: solid, to: es_cap, settings: {euler: ["0 deg", "90 deg", "0 deg"]}}
+  - {id: pz_ind, type: piezoelectric, from: solid, to: es_ind, settings: {euler: ["0 deg", "90 deg", "0 deg"]}}
+mesh:
+  size: {hmax: "1 um"}
+  refine:
+    - {select: ["dom:ln", "dom:strip_l", "dom:strip_r"], h: "h_s"}
+studies:
+  - {id: shorted, type: eigen, physics: [solid, es], settings: {nModes: 12, shift: "2.3 GHz"}}
+  - {id: open, type: eigen, physics: [solid, es_open], settings: {nModes: 12, shift: "2.3 GHz"}}
+  - {id: with_capacitor, type: eigen, physics: [solid, es_cap], settings: {nModes: 12, shift: "2.3 GHz"}}
+  - {id: with_inductor, type: eigen, physics: [solid, es_ind], settings: {nModes: 12, shift: "2.3 GHz"}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: ["1 GHz", "1.5 GHz", "1.9 GHz", "2.05 GHz", "2.1 GHz", "2.13 GHz", "2.155 GHz", "2.18 GHz", "2.22 GHz", "2.3 GHz", "2.37 GHz", "2.4 GHz", "2.415 GHz", "2.43 GHz", "2.5 GHz", "2.8 GHz"]}}
+results:
+  datasets:
+    - {id: sol_short, type: solution, data: shorted}
+    - {id: sol_open, type: solution, data: open}
+    - {id: sol_cap, type: solution, data: with_capacitor}
+    - {id: sol_ind, type: solution, data: with_inductor}
+    - {id: sol_f, type: solution, data: driven}
+  evaluations:
+    - id: ev_Y
+      data: sol_f
+      items:
+        - {id: Y_abs, type: global, expr: solid.Y_sig_abs, unit: uS, label: magnitude of the admittance}
+        - {id: Y_deg, type: global, expr: solid.Y_sig_phase, unit: deg, label: phase of the admittance}
+        - {id: I_abs, type: global, expr: solid.I_sig_abs, unit: uA, label: current at 1 V}
+  tables:
+    - {id: tbl_Y, from: ev_Y}
+  plots:
+    - id: Y_magnitude
+      type: plot1d
+      data: sol_f
+      label: Admittance, magnitude in dB of 1 S
+      items:
+        - {id: Y_dB, type: global, expr: "20*log10(solid.Y_sig_abs/Y_1)", unit: "1", label: "|Y| (dB of 1 S)"}
+    - id: Y_phase
+      type: plot1d
+      data: sol_f
+      label: Admittance, phase
+      items:
+        - {id: Y_ph, type: global, expr: solid.Y_sig_phase, unit: deg, label: phase of Y}
+    - id: u_short
+      type: plot3d
+      data: sol_short
+      label: Mode shape, strips shorted
+      items:
+        - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
+        - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
+    - id: u_driven
+      type: plot3d
+      data: sol_f
+      steps: [6]
+      label: Displacement amplitude at resonance, driven at 1 V
+      items:
+        - {id: u_driven_surf, type: surface, expr: solid.normu, unit: pm}
+provenance:
+  values:
+    params.w_x: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.w_y: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.t_LN: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.w_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.g_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.t_metal: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.C_ext: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.L_ext: {basis: user, date: 2026-12-27, note: "design value of the author"}
+    params.a_air: {basis: user, date: 2026-12-27, note: "modelling choice; size of the box checked, see the head of this file"}
+    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; mesh study at the head of this file"}
+    params.eta: {basis: user, date: 2026-12-27, note: "example value, not measured: it makes the resonance peaks finite and about 1 % wide"}
+    params.Y_1: {basis: user, date: 2026-12-27, note: "unit of the decibel scale"}
+    couplings.pz.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by 90 degrees about model x: the c axis lies along the strips (model y), crystal x across them"}
+    couplings.pz_open.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by 90 degrees about model x: the c axis lies along the strips (model y), crystal x across them"}
+    couplings.pz_cap.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by 90 degrees about model x: the c axis lies along the strips (model y), crystal x across them"}
+    couplings.pz_ind.settings.euler: {basis: user, date: 2026-12-27, note: "crystal turned by 90 degrees about model x: the c axis lies along the strips (model y), crystal x across them"}
+    materials.Air.override.eps_r: {basis: user, date: 2026-12-27, note: "assumption: air as vacuum (materials/air.yaml eps_r is N/A)"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-27}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-27}
+assumptions:
+  - {text: "The strips are ideal conductors: their surfaces are the electrodes, their inside has mass and stiffness and no field", paths: [physics.es]}
+  - {text: "The outer faces of the air box carry no charge", paths: [physics.es.bcs]}
+  - {text: "Block and strips are free on all faces; the air has no mass", paths: [physics.solid]}
+  - {text: "The frequencies of the driven study are placed by hand around the resonance and antiresonance found by the shorted and the open study", paths: [studies]}
+missing:
+  - {what: "measured loss of the block and the strips (eta is an example value)", needed_for: [solution]}

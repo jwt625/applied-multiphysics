@@ -168,6 +168,10 @@ export async function solveElectrostatics(p: ElectrostaticsProblem): Promise<Sol
   return Object.assign(sol, { C, ...(C0 ? { C0 } : {}) });
 }
 
+/** Sources and lumped elements of a terminal are read by the piezoelectric coupling only; here each terminal gets one volt in turn. */
+const hasDrive = (b: { settings?: unknown }): boolean => Object.keys((b.settings ?? {}) as object).length > 0;
+const DRIVE_TEXT = (id: string): string => `terminal '${id}': a source or a lumped element is read only for an electrode of a piezoelectric body; this study puts 1 V on each terminal in turn. Remove the settings, or give the boundary a potential`;
+
 export function electrostaticsProblemFromContext(ctx: RunContext): ElectrostaticsProblem {
   const spec = ctx.spec as Spec;
   const an = cellPermittivity(ctx);
@@ -175,7 +179,7 @@ export function electrostaticsProblemFromContext(ctx: RunContext): Electrostatic
   const terminals: ElectrostaticsProblem['terminals'] = [], ground: string[] = [], potentials: NonNullable<ElectrostaticsProblem['potentials']> = [];
   let rho = false;
   for (const b of bcsOf(spec, ctx.physicsId)) {
-    if (b.type === 'terminal') terminals.push({ id: b.id, select: b.select });
+    if (b.type === 'terminal') { if (hasDrive(b)) throw new Error(DRIVE_TEXT(b.id)); terminals.push({ id: b.id, select: b.select }); }
     else if (b.type === 'ground') ground.push(...b.select);
     else if (b.type === 'potential') { const f = compileField(spec, (b.settings ?? {}).V, spaceOf(ctx.mesh), `${b.id}.V`, 'space'); potentials.push({ select: b.select, V: typeof f === 'number' ? f : (x) => f(x, 0) }); }
     else if (b.type === 'zero-charge') continue;
@@ -196,6 +200,7 @@ export const electrostaticsModule: PhysicsModule = {
       const ph = physicsNode(spec as Spec, physicsId);
       const ok = new Set(['terminal', 'ground', 'potential', 'zero-charge']);
       for (const b of ph.bcs ?? []) if (!ok.has(b.type)) reasons.push(`unsupported condition '${b.type}'`);
+      for (const b of ph.bcs ?? []) if (b.type === 'terminal' && hasDrive(b)) reasons.push(DRIVE_TEXT(b.id));
       if (!(ph.bcs ?? []).some((b) => b.type === 'terminal' || b.type === 'potential')) reasons.push('no terminal or potential condition');
     } catch (e) { reasons.push((e as Error).message); }
     return { ready: !reasons.length, reasons };

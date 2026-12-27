@@ -143,6 +143,7 @@ export { solveElasticModes, ELASTIC_MODAL_NORMALIZATION } from './elastic/modal.
 export { solveElasticAxisym } from './elastic/axisym.ts';
 export { freeStrainAt, strainInputs, type StressFreeStrain } from './elastic/strain.ts';
 export { solvePiezo, PIEZO_NORMALIZATION } from './coupled/piezo.ts';
+export { solvePiezoDriven, PIEZO_DRIVEN_NORMALIZATION, type PiezoDrivenProblem, type DrivenTerminal } from './coupled/piezo-driven.ts';
 export { solveAcousticStructure, FSI_NORMALIZATION } from './coupled/fsi.ts';
 export { solveCurrents, type CurrentsProblem, type CurrentsTerminal } from './currents/index.ts';
 export { solveWave2D, studyFrequencies, WAVE2D_REGISTRATIONS, RESULT_NAMES_WAVE2D, C0, WAVE2D_NORMALIZATION } from './wave2d/index.ts';
