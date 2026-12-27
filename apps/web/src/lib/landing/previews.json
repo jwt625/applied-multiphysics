@@ -1100,6 +1100,21 @@
    "solveMs": 1049,
    "resultView": "1D plot output (spec)"
   },
+  "meep-ring": {
+   "hash": "2125d822d9aab8bbde7b6d86329a180cb6dfae59cffc9a1165c5c6e0b3a65eaf",
+   "materials": "",
+   "engine": "d62d63e3c7a2",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "meep-ring-geom.webp",
+    "mesh": "meep-ring-mesh.webp",
+    "result": "meep-ring-result.webp"
+   },
+   "status": "solved",
+   "cells": 4431,
+   "solveMs": 2322,
+   "resultView": "default result view of the workbench"
+  },
   "membrane-air": {
    "hash": "f305580b65c518b338cff5afbc3ec22a9a9ed7de73e6f9c37a8514ce6c584669",
    "materials": "",
@@ -1383,6 +1398,21 @@
    "status": "solved",
    "cells": 6958,
    "solveMs": 266,
+   "resultView": "default result view of the workbench"
+  },
+  "open-ring-resonator": {
+   "hash": "7e0542f978170a3a2352322f00e1212af6bd52d48b1289a519af5dd7fa5d6a82",
+   "materials": "",
+   "engine": "d62d63e3c7a2",
+   "date": "2026-12-27",
+   "files": {
+    "geom": "open-ring-resonator-geom.webp",
+    "mesh": "open-ring-resonator-mesh.webp",
+    "result": "open-ring-resonator-result.webp"
+   },
+   "status": "solved",
+   "cells": 9451,
+   "solveMs": 2443,
    "resultView": "default result view of the workbench"
   },
   "package-moisture-warpage": {

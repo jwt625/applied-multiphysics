@@ -1,0 +1,85 @@
+# Open silicon ring in silicon dioxide, in-plane 2D model, TM (E_z out of plane): resonance frequency and quality factor
+# limited by radiation. Eigen study with an absorbing frame (complex eigenfrequency). Reference: exact complex roots of the
+# Bessel and Hankel matching condition of the ring (validation/optics/ring_roots.py). A round ring has every resonance
+# twice (two standing waves). A 2D model has no vertical confinement: bulk indices, not slab effective indices.
+schema: amp-spec/0
+id: open-ring-resonator
+title: Open ring resonator, resonance and Q (silicon, 2D in-plane model)
+description: Silicon ring in silicon dioxide without a waveguide next to it; resonance frequency and radiation-limited quality factor, checked against the exact solution of the ring. Dimensions are example values.
+params:
+  fs: {value: 189.5, unit: THz, description: "search frequency: the modes nearest to it are computed, the material index and the absorbing layer belong to it"}
+  nSi: {value: 3.4767, unit: "1", description: ring index}
+  nOx: {value: 1.4444, unit: "1", description: cladding index}
+  R: {value: 0.9, unit: um, description: "ring radius to the middle of the ring width (example value)"}
+  w: {value: 0.3, unit: um, description: ring width (example value)}
+  g: {value: 0.6, unit: um, description: distance from the ring to the absorbing layer}
+  Lp: {value: 0.6, unit: um, description: thickness of the absorbing layer}
+  hc: {value: 0.055, unit: um, description: mesh size in the ring}
+  hx: {value: 0.13, unit: um, description: mesh size in the cladding}
+geometry:
+  dim: 2
+  features:
+    - {id: outer, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(R + w/2 + g + Lp)", "2*(R + w/2 + g + Lp)"]}}
+    - {id: box, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(R + w/2 + g)", "2*(R + w/2 + g)"]}}
+    - {id: box2, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(R + w/2 + g)", "2*(R + w/2 + g)"]}}
+    - {id: ro, type: circle, settings: {center: ["0 um", "0 um"], radius: "R + w/2"}}
+    - {id: ri, type: circle, settings: {center: ["0 um", "0 um"], radius: "R - w/2"}}
+    - {id: ring, type: difference, settings: {base: ro, tools: [ri], keepTools: true}}
+    - {id: frame, type: difference, settings: {base: outer, tools: [box2]}}
+    - {id: clad, type: difference, settings: {base: box, tools: [ring, ri], keepTools: true}}
+materials:
+  - {id: sio2, override: {n: "nOx"}, select: ["dom:frame", "dom:clad", "dom:ri"]}
+  - {id: si, override: {n: "nSi"}, select: ["dom:ring"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:frame", "dom:clad", "dom:ri", "dom:ring"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:frame"]}
+mesh:
+  size: {hmax: "hx"}
+  refine:
+    - {select: ["dom:ring"], h: "hc"}
+studies:
+  - {id: s, type: eigen, physics: [w], settings: {nModes: 2, shift: "fs"}}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: f0, type: global, expr: "w.f_0", unit: THz, label: "resonance frequency, first standing wave"}
+        - {id: Q0, type: global, expr: "w.Q_0", unit: "1", label: "quality factor, first standing wave"}
+        - {id: f1, type: global, expr: "w.f_1", unit: THz, label: "resonance frequency, second standing wave"}
+        - {id: Q1, type: global, expr: "w.Q_1", unit: "1", label: "quality factor, second standing wave"}
+        - {id: dQ0, type: global, expr: "w.QSpread_0", unit: "1", label: "relative change of Q when the absorbing layer is changed"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+  plots:
+    - id: Ez_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+    - id: Ez_magnitude
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_abs_surf, type: surface, expr: w.Ez_abs, unit: V/m}
+provenance:
+  values:
+    params.nSi: {basis: derived, source: "materials/silicon.yaml n, alternative li1980_table1 (Li 1980) at 1.55 um: 3.476687, rounded to 4 decimals", date: 2026-12-27}
+    params.nOx: {basis: derived, source: "materials/sio2-thermal-oxide.yaml n (Malitson 1965) at 1.55 um: 1.444423, rounded to 4 decimals", date: 2026-12-27}
+    params.fs: {basis: user, date: 2026-12-27, note: "modelling input: near the exact resonance of angular order 11 (189.091 THz)"}
+    params.R: {basis: user, date: 2026-12-27, note: "example value"}
+    params.w: {basis: user, date: 2026-12-27, note: "example value"}
+    params.g: {basis: user, date: 2026-12-27, note: "modelling choice: more than half a wavelength in the cladding"}
+    params.Lp: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-27, note: "modelling choice; two levels checked"}
+    params.hx: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "2D in-plane model with bulk indices (not an effective-index reduction of a silicon-on-insulator ring); indices held at their values at 1.55 um", paths: [params.nSi, params.nOx]}
+  - {text: "No absorption and no sidewall scattering: Q is limited by radiation only", paths: [materials]}
+missing: []

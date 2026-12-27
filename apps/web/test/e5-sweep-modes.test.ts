@@ -110,6 +110,16 @@ test('mode table: step value per mode, per-mode scalars as columns, pair scalars
 	assert.equal(md.stepName, 'n_eff');
 	assert.deepEqual(md.columns.map((c) => [c.name, c.unit]), [['ng', ''], ['lossDbPerM', 'dB/m']]);
 	assert.deepEqual(md.rows[1]!.cells, [4.3, null]);
+	// open resonator with a library index: values with dispersion first, the others named as without
+	const two = Float64Array.from([246.6e12, 250e12]), open = (fd: number, qd: number) => modeTable({ steps: { kind: 'eigen', values: two, unit: 'Hz' }, scalars: { f_0: sc(two[0]!, 'Hz'), f_1: sc(two[1]!, 'Hz'), Q_0: sc(248, '1'), Q_1: sc(300, '1'), fDispersive_0: sc(two[0]! * fd, 'Hz'), QDispersive_0: sc(248 * qd, '1') } })!;
+	const far = open(0.999, 1.06);
+	assert.equal(far.stepName, 'f without dispersion');
+	assert.deepEqual(far.columns.map((c) => [c.key, c.name]), [['QDispersive', 'Q with dispersion'], ['fDispersive', 'f with dispersion'], ['Q', 'Q without dispersion']]);
+	assert.deepEqual(far.rows.map((r) => r.cells), [[248 * 1.06, two[0]! * 0.999, 248], [null, null, 300]]);
+	const at = open(1 + 1e-6, 1.06);
+	assert.equal(at.stepName, 'f');
+	assert.deepEqual(at.columns.map((c) => c.name), ['Q with dispersion', 'Q without dispersion']);
+	assert.deepEqual(open(1, 1).columns.map((c) => c.name), ['Q']);
 	assert.equal(modeTable({ steps: { kind: 'time', values: Float64Array.from([0, 1]), unit: 's' }, scalars: {} }), null);
 	assert.equal(modeTable(null), null);
 	assert.equal(modeTable({ scalars: {} }), null);

@@ -21,6 +21,7 @@ import { farField } from './farfield.ts';
 import { media, type Kind, type Media } from './media.ts';
 import { PeriodicMap, type V2 } from './bloch.ts';
 import { solveEmwEigen, EIGEN_BC_TYPES } from './bands.ts';
+import { solveResonances, RESONANCE_BC_TYPES } from './resonance.ts';
 import type { FactorKind } from '@amp/core/la/ldlt-select';
 
 /** Speed of light in vacuum, m/s (SI defining constant, exact). */
@@ -50,11 +51,20 @@ const BC_TYPES: Record<Kind, string[]> = {
   acoustics: ['pml', 'plane-wave', 'port', 'scattering', 'sound-hard', 'pressure', 'impedance', 'normal-velocity'],
 };
 
+const hasPml = (bcs: readonly { type: string }[] | undefined) => !!bcs?.some((b) => b.type === 'pml');
+
 export function wave2dReadiness(spec: Spec, physicsId: string, kind: Kind): string[] {
   const reasons: string[] = [];
   const p = physicsNode(spec, physicsId);
   const st = (spec.studies ?? []).filter((s) => !(s as { physics?: string[] }).physics || (s as { physics?: string[] }).physics!.includes(physicsId));
   if (kind === 'emw' && st.length && st.every((s) => s.type === 'eigen' || s.type === 'bands')) {
+    // open structure: complex resonances with an absorbing layer (DevLog-071)
+    if (hasPml(p.bcs as BcLike[] | undefined) && st.every((s) => s.type === 'eigen')) {
+      for (const b of (p.bcs ?? []) as BcLike[]) if (!RESONANCE_BC_TYPES.includes(b.type)) reasons.push(`BC '${b.id}': type '${b.type}' is not supported together with an absorbing layer in an eigen study (${RESONANCE_BC_TYPES.join(', ')})`);
+      for (const s of st) if ((s.settings as { shift?: unknown } | undefined)?.shift === undefined) reasons.push(`study '${s.id}': resonances of an open structure need settings.shift, a frequency near the expected resonance`);
+      reasons.push(...specReadiness(spec, physicsId, { props: [] }));
+      return reasons;
+    }
     // eigenproblems only (DevLog-050): lossless conditions
     for (const b of (p.bcs ?? []) as BcLike[]) if (!EIGEN_BC_TYPES.includes(b.type)) reasons.push(`BC '${b.id}': type '${b.type}' is not supported by the eigen and band studies (${EIGEN_BC_TYPES.join(', ')})`);
     if (st.some((s) => s.type === 'bands') && !((p.bcs ?? []) as BcLike[]).some((b) => b.type === 'periodic')) reasons.push('a bands study needs periodic conditions (one or two pairs of opposite cell sides)');
@@ -409,7 +419,7 @@ export const emw2dModule: PhysicsModule = {
     try { reasons = wave2dReadiness(spec as Spec, physicsId, 'emw'); } catch (e) { reasons = [(e as Error).message]; }
     return { ready: reasons.length === 0, reasons };
   },
-  async run(ctx: RunContext) { return ctx.study.type === 'eigen' || ctx.study.type === 'bands' ? solveEmwEigen(ctx) : solveWave2D(ctx, 'emw'); },
+  async run(ctx: RunContext) { return ctx.study.type === 'eigen' && hasPml(physicsNode(ctx.spec, ctx.physicsId).bcs as BcLike[] | undefined) ? solveResonances(ctx) : ctx.study.type === 'eigen' || ctx.study.type === 'bands' ? solveEmwEigen(ctx) : solveWave2D(ctx, 'emw'); },
 };
 
 /** Acoustics frequency study (dispatched from acoustics/index.ts). */

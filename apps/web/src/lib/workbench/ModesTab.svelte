@@ -21,7 +21,7 @@
 			<thead><tr>
 				<th data-tip="mode index (solution step)">#</th>
 				<th data-tip={`step value of each mode${t.stepUnit ? ` in ${t.stepUnit}` : ''}`}>{head(t.stepName, t.stepUnit)}</th>
-				{#each t.columns as c (c.key)}<th data-tip={`per-mode scalar ${c.key}_<k> reported by the physics module${c.unit ? `, ${c.unit}` : ''}`}>{head(c.name, c.unit)}</th>{/each}
+				{#each t.columns as c (c.key)}<th data-tip={`${c.tip ? `${c.tip}; ` : ''}per-mode scalar ${c.key}_<k> reported by the physics module${c.unit ? `, ${c.unit}` : ''}`}>{head(c.name, c.unit)}</th>{/each}
 			</tr></thead>
 			<tbody>
 				{#each t.rows as r (r.k)}

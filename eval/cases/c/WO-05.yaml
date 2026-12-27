@@ -31,6 +31,17 @@ references:
   expected: {file: eval/expected/WO-05.json, metric_id: f1}
   provenance: {citation: exact annulus TM resonance (this lane), locator: validation/c/gen_suites.py wo05, accessed: null,
     generator: validation/c/gen_suites.py}
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 35.4}
+    study: s
+  extract:
+    kind: expr
+    expr: f * a / c
+    terms:
+      f: {kind: scalar, name: f_0}
+      a: {value: 1, unit: um, source: 'sims/meep-ring.yaml params.r1 (length unit, scale choice)'}
+      c: {value: 299792458, unit: m/s, source: SI definition of the metre (exact)}
 - quantity: f2 exact (m = 4)
   metric_id: f2
   value: 0.14743103286733042
@@ -43,6 +54,17 @@ references:
   expected: {file: eval/expected/WO-05.json, metric_id: f2}
   provenance: {citation: exact annulus TM resonance (this lane), locator: validation/c/gen_suites.py wo05, accessed: null,
     generator: validation/c/gen_suites.py}
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 44.1}
+    study: s
+  extract:
+    kind: expr
+    expr: f * a / c
+    terms:
+      f: {kind: scalar, name: f_0}
+      a: {value: 1, unit: um, source: 'sims/meep-ring.yaml params.r1 (length unit, scale choice)'}
+      c: {value: 299792458, unit: m/s, source: SI definition of the metre (exact)}
 - quantity: f3 exact (m = 5)
   metric_id: f3
   value: 0.1757793737226367
@@ -55,6 +77,17 @@ references:
   expected: {file: eval/expected/WO-05.json, metric_id: f3}
   provenance: {citation: exact annulus TM resonance (this lane), locator: validation/c/gen_suites.py wo05, accessed: null,
     generator: validation/c/gen_suites.py}
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 52.6}
+    study: s
+  extract:
+    kind: expr
+    expr: f * a / c
+    terms:
+      f: {kind: scalar, name: f_0}
+      a: {value: 1, unit: um, source: 'sims/meep-ring.yaml params.r1 (length unit, scale choice)'}
+      c: {value: 299792458, unit: m/s, source: SI definition of the metre (exact)}
 - quantity: Q1 exact
   metric_id: Q1
   value: 77.25539747710403
@@ -67,6 +100,11 @@ references:
   expected: {file: eval/expected/WO-05.json, metric_id: Q1}
   provenance: {citation: exact annulus TM resonance (this lane), locator: validation/c/gen_suites.py wo05, accessed: null,
     generator: validation/c/gen_suites.py}
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 35.4}
+    study: s
+  extract: {kind: scalar, name: Q_0}
 - quantity: Q2 exact
   metric_id: Q2
   value: 343.9164578371421
@@ -79,6 +117,11 @@ references:
   expected: {file: eval/expected/WO-05.json, metric_id: Q2}
   provenance: {citation: exact annulus TM resonance (this lane), locator: validation/c/gen_suites.py wo05, accessed: null,
     generator: validation/c/gen_suites.py}
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 44.1}
+    study: s
+  extract: {kind: scalar, name: Q_0}
 - quantity: Q3 exact
   metric_id: Q3
   value: 1634.2055851261723
@@ -91,6 +134,11 @@ references:
   expected: {file: eval/expected/WO-05.json, metric_id: Q3}
   provenance: {citation: exact annulus TM resonance (this lane), locator: validation/c/gen_suites.py wo05, accessed: null,
     generator: validation/c/gen_suites.py}
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 52.6}
+    study: s
+  extract: {kind: scalar, name: Q_0}
 - quantity: f1
   metric_id: meep_f1
   value: 0.118101575043663
@@ -104,6 +152,17 @@ references:
     accessed: '2026-11-06'}
   extraction: text
   note: Meep resolution 10, informative
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 35.4}
+    study: s
+  extract:
+    kind: expr
+    expr: f * a / c
+    terms:
+      f: {kind: scalar, name: f_0}
+      a: {value: 1, unit: um, source: 'sims/meep-ring.yaml params.r1 (length unit, scale choice)'}
+      c: {value: 299792458, unit: m/s, source: SI definition of the metre (exact)}
 - quantity: f2
   metric_id: meep_f2
   value: 0.147162555528154
@@ -116,6 +175,17 @@ references:
   provenance: {citation: Meep tutorial, locator: meep doc/docs/Python_Tutorials/Basics.md L1118, accessed: '2026-11-06'}
   extraction: text
   note: Meep resolution 10, informative
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 44.1}
+    study: s
+  extract:
+    kind: expr
+    expr: f * a / c
+    terms:
+      f: {kind: scalar, name: f_0}
+      a: {value: 1, unit: um, source: 'sims/meep-ring.yaml params.r1 (length unit, scale choice)'}
+      c: {value: 299792458, unit: m/s, source: SI definition of the metre (exact)}
 - quantity: f3
   metric_id: meep_f3
   value: 0.175246750722663
@@ -128,6 +198,17 @@ references:
   provenance: {citation: Meep tutorial, locator: meep doc/docs/Python_Tutorials/Basics.md L1119, accessed: '2026-11-06'}
   extraction: text
   note: Meep resolution 10, informative
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 52.6}
+    study: s
+  extract:
+    kind: expr
+    expr: f * a / c
+    terms:
+      f: {kind: scalar, name: f_0}
+      a: {value: 1, unit: um, source: 'sims/meep-ring.yaml params.r1 (length unit, scale choice)'}
+      c: {value: 299792458, unit: m/s, source: SI definition of the metre (exact)}
 - quantity: Q1
   metric_id: meep_Q1
   value: 80.683059081382
@@ -139,6 +220,11 @@ references:
   gate: false
   provenance: {citation: Meep tutorial, locator: meep doc/docs/Python_Tutorials/Basics.md L1117, accessed: '2026-11-06'}
   note: Meep resolution 10, informative
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 35.4}
+    study: s
+  extract: {kind: scalar, name: Q_0}
 - quantity: Q2
   metric_id: meep_Q2
   value: 316.29272471914
@@ -150,6 +236,11 @@ references:
   gate: false
   provenance: {citation: Meep tutorial, locator: meep doc/docs/Python_Tutorials/Basics.md L1118, accessed: '2026-11-06'}
   note: Meep resolution 10, informative
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 44.1}
+    study: s
+  extract: {kind: scalar, name: Q_0}
 - quantity: Q3
   metric_id: meep_Q3
   value: 1677.48461212767
@@ -161,6 +252,11 @@ references:
   gate: false
   provenance: {citation: Meep tutorial, locator: meep doc/docs/Python_Tutorials/Basics.md L1119, accessed: '2026-11-06'}
   note: Meep resolution 10, informative
+  spec:
+    sim: sims/meep-ring.yaml
+    params: {fs: 52.6}
+    study: s
+  extract: {kind: scalar, name: Q_0}
 reference_results:
 - {solver: Meep v1.35.1 unit-test gold, f1: 0.118101315147, decay: -0.000731513241623, tolerance_in_test: 1e-3 relative, locator: meep
     python/tests/test_ring.py L67-68}
@@ -179,7 +275,7 @@ hero:
   suitable: true
   why: ring resonance build-up (R3 hero WO-05)
   visual: [Ez, spectrum]
-spec: {status: pending, reason: 'no sims/ model yet; capability gaps per case: DevLog-022 s.3.5 (2026-11-06)', proposed: sims/meep-ring.yaml}
+spec: {sim: sims/meep-ring.yaml, study: s}
 missing: []
 assumptions: []
 source_case: {suite: Meep tutorial + test, file: python/tests/test_ring.py, url: github.com/NanoComp/meep tag v1.35.1, accessed: '2026-11-06',

@@ -29,9 +29,11 @@ export const EM_MODES_SETTINGS = z.strictObject({
     x: z.tuple([quantity('m'), quantity('m')]).optional(),
     y: z.tuple([quantity('m'), quantity('m')]).optional(),
   })).optional(),
+  /** check of the pml layers (DevLog-071): sides that cannot radiate get a real stretch, and the run is repeated with the absorbing sides changed; adds lossErrorDbPerM_<k> */
+  pmlCheck: z.boolean().optional(),
   /** bend in the x-z plane about an axis parallel to y; centre of curvature at x = x0 - radius */
   bend: z.strictObject({ radius: quantity('m'), x0: quantity('m').optional(), model: z.enum(['metric', 'conformal']).optional() }).optional(),
 });
 
 /** Result scalars added by DevLog-043 (complex solves; bend). */
-export const RESULT_NAMES_MODES2 = ['kappaEff_<k>', 'Lprop_<k>', 'bendLossDbPer90_<k>', 'pmlFraction_<k>'] as const;
+export const RESULT_NAMES_MODES2 = ['kappaEff_<k>', 'Lprop_<k>', 'bendLossDbPer90_<k>', 'pmlFraction_<k>', 'lossErrorDbPerM_<k>'] as const;

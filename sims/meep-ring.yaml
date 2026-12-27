@@ -1,0 +1,81 @@
+# Dielectric ring n 3.4 in air, inner radius 1 um, outer radius 2 um, in-plane 2D model, TM (E_z out of plane): geometry of the
+# Meep tutorial "Modes of a Ring Resonator" (lengths there in units of a; here a = 1 um, scale choice). Eigen study with an
+# absorbing frame. Reference: exact complex roots of the ring for angular orders 3, 4, 5 (validation/c/gen_suites.py).
+schema: amp-spec/0
+id: meep-ring
+title: Dielectric ring in air, resonances and Q (Meep tutorial)
+description: Ring of index 3.4 in air with radii 1 and 2 um; resonance frequency and radiation-limited quality factor, checked against the exact solution of the ring.
+params:
+  fs: {value: 44.1, unit: THz, description: "search frequency: the resonance nearest to it is computed; 35.4, 44.1 and 52.6 THz give angular orders 3, 4 and 5"}
+  n: {value: 3.4, unit: "1", description: ring index}
+  r1: {value: 1, unit: um, description: inner radius}
+  r2: {value: 2, unit: um, description: outer radius}
+  g: {value: 3, unit: um, description: distance from the ring to the absorbing layer}
+  Lp: {value: 2, unit: um, description: thickness of the absorbing layer}
+  hc: {value: 0.2, unit: um, description: mesh size in the ring}
+  hx: {value: 0.6, unit: um, description: mesh size in the air}
+geometry:
+  dim: 2
+  features:
+    - {id: outer, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(r2 + g + Lp)", "2*(r2 + g + Lp)"]}}
+    - {id: box, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(r2 + g)", "2*(r2 + g)"]}}
+    - {id: box2, type: rect, settings: {center: ["0 um", "0 um"], size: ["2*(r2 + g)", "2*(r2 + g)"]}}
+    - {id: ro, type: circle, settings: {center: ["0 um", "0 um"], radius: "r2"}}
+    - {id: ri, type: circle, settings: {center: ["0 um", "0 um"], radius: "r1"}}
+    - {id: ring, type: difference, settings: {base: ro, tools: [ri], keepTools: true}}
+    - {id: frame, type: difference, settings: {base: outer, tools: [box2]}}
+    - {id: clad, type: difference, settings: {base: box, tools: [ring, ri], keepTools: true}}
+materials:
+  - {id: air, override: {n: 1}, select: ["dom:frame", "dom:clad", "dom:ri"]}
+  - {id: core, override: {n: "n"}, select: ["dom:ring"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:frame", "dom:clad", "dom:ri", "dom:ring"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:frame"]}
+mesh:
+  size: {hmax: "hx"}
+  refine:
+    - {select: ["dom:ring"], h: "hc"}
+studies:
+  - {id: s, type: eigen, physics: [w], settings: {nModes: 2, shift: "fs"}}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: f0, type: global, expr: "w.f_0", unit: THz, label: "resonance frequency, first standing wave"}
+        - {id: Q0, type: global, expr: "w.Q_0", unit: "1", label: "quality factor, first standing wave"}
+        - {id: f1, type: global, expr: "w.f_1", unit: THz, label: "resonance frequency, second standing wave"}
+        - {id: Q1, type: global, expr: "w.Q_1", unit: "1", label: "quality factor, second standing wave"}
+        - {id: dQ0, type: global, expr: "w.QSpread_0", unit: "1", label: "relative change of Q when the absorbing layer is changed"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+  plots:
+    - id: Ez_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+    - id: Ez_magnitude
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_abs_surf, type: surface, expr: w.Ez_abs, unit: V/m}
+provenance:
+  values:
+    params.n: {basis: user, source: "Meep v1.35.1 python/tests/test_ring.py L21", date: 2026-12-27}
+    params.r1: {basis: user, source: "Meep v1.35.1 python/tests/test_ring.py, inner radius 1 a", date: 2026-12-27, note: "a = 1 um is a scale choice"}
+    params.r2: {basis: user, source: "Meep v1.35.1 python/tests/test_ring.py, inner radius 1 a plus width 1 a", date: 2026-12-27}
+    params.fs: {basis: user, date: 2026-12-27, note: "modelling input: near the resonance of angular order 4"}
+    params.g: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.Lp: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.hx: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    materials.air: {basis: user, source: "air taken as vacuum, n = 1, as in the tutorial", date: 2026-12-27}
+assumptions: []
+missing: []

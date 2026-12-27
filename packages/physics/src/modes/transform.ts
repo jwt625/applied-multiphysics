@@ -28,6 +28,18 @@ export interface PmlRegion {
 
 export interface BendOptions { radius: number; x0?: number; model?: 'metric' | 'conformal' }
 
+/** The four sides of the window. */
+export type Side = 'left' | 'right' | 'bottom' | 'top';
+/** Changes of the layers for the layer check (layer-check.ts, DevLog-071); absent = the layers as given. */
+export interface LayerChange {
+  /** sides that carry no wave away: real stretch 1 + a xi^p (the tail decays faster, no imaginary part); no stretch at all on the side of the bend centre */
+  real?: ReadonlySet<Side>;
+  /** factor on the strength of the absorbing sides */
+  strength?: number;
+  /** inner edge of the absorbing sides moved outward by this share of the thickness */
+  start?: number;
+}
+
 export interface TransformOut {
   sx: Float64Array | null; sy: Float64Array | null; h: Float64Array | null; model: 'metric' | 'conformal';
   /** resolved stretch per PML domain (for notes) */
@@ -63,7 +75,7 @@ function bbox(mesh: Mesh, pick: (c: number) => boolean) {
  * Per-triangle transform factors. cellMask: cells of the physics (default all). Automatic PML direction: against the
  * bounding box of the live cells outside every PML domain (the interior). Throws when a direction cannot be inferred.
  */
-export function modeTransform(mesh: Mesh, o: { pml?: PmlRegion[]; bend?: BendOptions; cellMask?: Uint8Array; domainName?: (d: number) => string }): TransformOut {
+export function modeTransform(mesh: Mesh, o: { pml?: PmlRegion[]; bend?: BendOptions; cellMask?: Uint8Array; domainName?: (d: number) => string; change?: LayerChange }): TransformOut {
   const nc = nCells(mesh);
   const { cx, cy } = centroids(mesh);
   const live = (c: number) => !o.cellMask || o.cellMask[c] === 1;
@@ -108,11 +120,21 @@ export function modeTransform(mesh: Mesh, o: { pml?: PmlRegion[]; bend?: BendOpt
   const xt = new Float64Array(2 * nc); // complex stretched x (for the bend metric)
   for (let c = 0; c < nc; c++) {
     xt[2 * c] = cx[c]!;
-    const st = (v: number, a: number, b: number, out: Float64Array | null, cplx: boolean) => {
+    const st = (v: number, a0: number, b: number, out: Float64Array | null, cplx: boolean) => {
       if (!out) return;
-      if (Number.isNaN(a)) { out[2 * c] = 1; out[2 * c + 1] = 0; return; }
+      if (Number.isNaN(a0)) { out[2 * c] = 1; out[2 * c + 1] = 0; return; }
+      let a = a0, k = 1;
+      if (o.change) {
+        const side: Side = cplx ? (b > a0 ? 'right' : 'left') : b > a0 ? 'top' : 'bottom';
+        if (o.change.real?.has(side)) {
+          if (cplx && o.bend) { out[2 * c] = 1; out[2 * c + 1] = 0; return; }
+          out[2 * c] = 1 + strength[c]! * Math.min(1, Math.max(0, (v - a0) / (b - a0))) ** power[c]!; out[2 * c + 1] = 0; return;
+        }
+        a = a0 + (o.change.start ?? 0) * (b - a0); k = o.change.strength ?? 1;
+        if ((v - a) * (b - a) <= 0) { out[2 * c] = 1; out[2 * c + 1] = 0; return; }
+      }
       const xi = Math.min(1, Math.max(0, (v - a) / (b - a)));
-      const p = power[c]!, s = strength[c]!;
+      const p = power[c]!, s = strength[c]! * k;
       out[2 * c] = 1; out[2 * c + 1] = -s * xi ** p;
       // x~ = x - j a (x - inner) xi^p / (p + 1)
       if (cplx) xt[2 * c + 1] = -s * (v - a) * xi ** p / (p + 1);

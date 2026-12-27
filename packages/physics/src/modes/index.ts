@@ -32,7 +32,8 @@ import { buildVectorModel, solveVectorModes } from './vector-mode.mjs';
 import { NPC, nCells, nNodes, selectEntities } from '../common/mesh.ts';
 import { StageTimer, checkAbort, makeSolution, scalar, attachMesh } from '../common/solution.ts';
 import { runCoupledModes, photonicInputs, crystalsOf, materialOptics, kernelTensor, type Crystal } from './coupled.ts';
-import { modeTransform, type PmlRegion, type BendOptions } from './transform.ts';
+import { modeTransform, type LayerChange, type PmlRegion, type BendOptions } from './transform.ts';
+import { checkedModes } from './layer-check.ts';
 import type { ModeTransform } from './vector-mode.mjs';
 
 const UM = 1e6; // metres -> um
@@ -75,6 +76,10 @@ export interface ModesProblem {
   pmlDomains?: number[];
   /** coordinate transform (PML stretching, bend metric), per triangle complex factors (transform.ts modeTransform) */
   transform?: ModeTransform;
+  /** the same layers changed (settings.pmlCheck, layer-check.ts) */
+  relayer?: (change: LayerChange) => ModeTransform;
+  /** true when the caller measures the loss added by the layers: no general note about it */
+  layersChecked?: boolean;
   /** bend radius (m) of the transform, for bendLossDbPer90_<k> */
   bendRadius?: number;
   /** notes carried into the Solution */
@@ -216,11 +221,11 @@ export async function solveModes(p: ModesProblem, meta: { spec?: unknown; physic
   attachMesh(solution, p.mesh);
   const notes = [...(p.notes ?? []), ...(res.warnings as string[]).map((w) => `em-modes: ${w}`)];
   // DevLog-083, B8: an absorbing layer that is too close, too thin or too coarse adds loss of its own
-  if (p.pmlDomains?.length && res.modes.length) {
+  if (p.pmlDomains?.length && res.modes.length && !p.layersChecked) {
     const nPml = Math.sqrt(Math.max(...p.pmlDomains.flatMap((d) => tensorOf(p.eps[d]!))));
     const bound = p.bendRadius !== undefined ? [] : (res.modes as any[]).flatMap((m, k) => (m.lossy && m.neff > nPml ? [`mode ${k}: ${Number(Math.abs(m.lossDbPerCm).toPrecision(2))} dB/cm`] : []));
-    if (bound.length && !p.epsIm) notes.push(`em-modes: loss from the absorbing layer itself. These modes are guided (n_eff above the index ${Number(nPml.toPrecision(4))} of the layers) and no material absorbs, so their loss is an error of the layer and not of the guide: ${bound.join('; ')}. Move the layer outward, make it thicker or refine it`);
-    else notes.push('em-modes: the absorbing layer adds loss of its own, which this run does not measure. Before using a loss, solve again with the layer farther out and thicker; the change is the error');
+    if (bound.length && !p.epsIm) notes.push(`em-modes: loss from the absorbing layer itself. These modes are guided (n_eff above the index ${Number(nPml.toPrecision(4))} of the layers) and no material absorbs, so their loss is an error of the layer and not of the guide: ${bound.join('; ')}. Move the layer outward, make it thicker or refine it, or set settings.pmlCheck to true: it removes this part and measures the rest`);
+    else notes.push('em-modes: the absorbing layer adds loss of its own, which this run does not measure. Before using a loss, solve again with the layer farther out and thicker; the change is the error; settings.pmlCheck: true does this on the same mesh');
   }
   if (notes.length) (solution as Solution & { notes?: string[] }).notes = notes;
   p.progress?.('done', 1);
@@ -434,8 +439,10 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
   let transform: ModeTransform | undefined;
   let bendRadius: number | undefined;
   let pmlDomains: number[] = [];
+  let relayer: ModesProblem['relayer'];
   const pmlIn = set.pml as Array<AnyRec> | undefined;
   const bendIn = set.bend as AnyRec | undefined;
+  if (set.pmlCheck === true && !pmlIn?.length) throw new Error('em-modes: settings.pmlCheck needs absorbing layers (settings.pml)');
   if ((pmlIn && pmlIn.length) || bendIn) {
     const pml: PmlRegion[] = (pmlIn ?? []).map((r, i) => {
       const doms = selectEntities(mesh.entities, 'domains', (r.select ?? []) as string[]);
@@ -447,8 +454,10 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
       return { domains: doms, strength: r.strength !== undefined ? Number(r.strength) : PML_DEFAULT.strength, power: r.power !== undefined ? Number(r.power) : PML_DEFAULT.power, ...(x ? { x } : {}), ...(y ? { y } : {}) };
     });
     const bend: BendOptions | undefined = bendIn ? { radius: q(bendIn.radius, 'bend.radius'), x0: bendIn.x0 !== undefined ? q(bendIn.x0, 'bend.x0') : 0, model: (bendIn.model as 'metric' | 'conformal' | undefined) ?? 'metric' } : undefined;
-    const tr = modeTransform(mesh, { pml, ...(bend ? { bend } : {}), ...(active.size < nDom ? { cellMask } : {}), domainName: (d) => mesh.entities.domains[d]!.id });
+    const layersOf = (change?: LayerChange) => modeTransform(mesh, { pml, ...(bend ? { bend } : {}), ...(active.size < nDom ? { cellMask } : {}), domainName: (d) => mesh.entities.domains[d]!.id, ...(change ? { change } : {}) });
+    const tr = layersOf();
     transform = { sx: tr.sx, sy: tr.sy, h: tr.h, model: tr.model };
+    if (set.pmlCheck === true && pml.length) relayer = (change) => { const t = layersOf(change); return { sx: t.sx, sy: t.sy, h: t.h, model: t.model }; };
     pmlDomains = [...new Set(tr.layers.map((l) => l.domain))];
     if (bend) { bendRadius = bend.radius; notes.push(`em-modes bend: ${bend.model} model, radius ${bend.radius} m, centre of curvature at x = ${(bend.x0 ?? 0) - bend.radius} m (bend in the x-z plane, axis parallel to y); n_eff referenced to the radius |R| at x = ${bend.x0 ?? 0} m${bend.model === 'metric' ? '; field Ez is reported in bend coordinates (h Ez, h = 1 + (x - x0) / R)' : ''}${bend.model === 'conformal' ? '; conformal = Heiblum-Harris scalar equivalent index n (1 + (x - x0) / R), an approximation' : ''}`); }
     if (tr.layers.length) notes.push(`em-modes pml: ${tr.layers.map((l) => `${mesh.entities.domains[l.domain]!.id}${l.x ? ` x ${l.x[0]} -> ${l.x[1]} m` : ''}${l.y ? ` y ${l.y[0]} -> ${l.y[1]} m` : ''}`).join('; ')}; s = 1 - j a xi^p (a, p per entry; defaults a ${PML_DEFAULT.strength}, p ${PML_DEFAULT.power})`);
@@ -460,7 +469,7 @@ export function problemFromContext(ctx: RunContext, crystals?: Map<string, Cryst
   return {
     mesh, eps: eps.map((e) => e ?? 1), pec, wavelength, nModes, ...(neffShift !== undefined ? { neffShift } : {}),
     ...(order ? { order } : {}), ...(active.size < nDom ? { cellMask } : {}), signal: ctx.signal, progress: ctx.progress,
-    ...(epsIm ? { epsIm } : {}), ...(epsG ? { epsG } : {}), ...(epsGIm ? { epsGIm } : {}), ...(transform ? { transform } : {}), ...(bendRadius !== undefined ? { bendRadius } : {}), ...(pmlDomains.length ? { pmlDomains } : {}),
+    ...(epsIm ? { epsIm } : {}), ...(epsG ? { epsG } : {}), ...(epsGIm ? { epsGIm } : {}), ...(transform ? { transform } : {}), ...(bendRadius !== undefined ? { bendRadius } : {}), ...(pmlDomains.length ? { pmlDomains } : {}), ...(relayer ? { relayer } : {}),
     ...(notes.length ? { notes } : {}),
   };
 }
@@ -481,7 +490,8 @@ export const emModes: PhysicsModule = {
       if (base.notes?.length) { const x = sol as Solution & { notes?: string[] }; x.notes = [...new Set([...(x.notes ?? []), ...base.notes])]; }
       return sol;
     }
-    const out = await solveModes(problemFromContext(ctx), { spec: ctx.spec, physicsId: ctx.physicsId });
+    const p = problemFromContext(ctx), meta = { spec: ctx.spec, physicsId: ctx.physicsId };
+    const out = p.relayer ? await checkedModes(p, (x) => solveModes(x, meta)) : await solveModes(p, meta);
     return out.solution;
   },
 };

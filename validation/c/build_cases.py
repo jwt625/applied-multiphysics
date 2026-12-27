@@ -2579,6 +2579,15 @@ def t2_apply(cid: str, d: dict) -> None:
         d["convergence"] = {**d["convergence"], "h_factors": [1, 0.5, 0.25]}
         note("Own models use nested triangles (linear and quadratic), not squares: the rates are compared and gated, the "
              "errors on 16384 squares are informative only.")
+    if cid == "WO-05":  # DevLog-071: eigen study with an absorbing frame; one run per angular order, search frequency next to it
+        sim = "sims/meep-ring.yaml"
+        d["spec"] = {"sim": sim, "study": "s"}
+        for r in d["references"]:
+            q, i = r["metric_id"].removeprefix("meep_")[0], r["metric_id"][-1]
+            fs = {"1": 35.4, "2": 44.1, "3": 52.6}[i]  # THz, the unit of the parameter
+            r["spec"] = {"sim": sim, "params": {"fs": fs}, "study": "s"}
+            r["extract"] = {"kind": "scalar", "name": "Q_0"} if q == "Q" else {"kind": "expr", "expr": "f * a / c", "terms": {
+                "f": {"kind": "scalar", "name": "f_0"}, "a": _const(1, "um", f"{sim} params.r1 (length unit, scale choice)"), "c": C0_SI}}
     if cid == "CP-03":
         d["spec"] = "sims/heated-wire.yaml"
         R["T_center"]["extract"] = {"kind": "scalar", "name": "T_max"}

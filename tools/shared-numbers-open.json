@@ -630,6 +630,9 @@
    "T, ni | semiProblemFromContext | one record per run, not read after its run",
    "q, kB, eps0 | semiProblemFromContext | one record per run, not read after its run"
   ],
+  "packages/physics/src/wave2d/arnoldi-complex.ts": [
+   "length | cluster | options of a call"
+  ],
   "packages/physics/src/wave2d/bands.ts": [
    "pat.n, pat.nnz | embedding | integers",
    "stats.dof, stats.nnz, stats.residual | solveEmwEigen | options of a call"
