@@ -5,6 +5,7 @@ import type { FieldData, Mesh } from '@amp/spec/types';
 import { NPC, cellMask, nCells } from '@amp/physics/common/mesh';
 import { defaultRule, gatherX, physGrad, shapeTable } from '@amp/physics/common/lagrange';
 import { derivedValues, type DerivedMode } from './points.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** int f dV (weight r for axisym meshes when `axisym` is true: int f 2 pi r dr dz), per component. A field with element
  *  values (`elementNodal`, derived fields) is read per material group at interface nodes (`derived`, default 'recovered';
@@ -53,5 +54,5 @@ export function extrema(mesh: Mesh, f: FieldData, o: { select?: string[]; compon
   const argmax: number[] = [];
   if (arg >= 0) for (let d = 0; d < dim; d++) argmax.push(mesh.nodes[dim * arg + d]!);
   else if (argCell >= 0) for (let d = 0; d < dim; d++) { let s = 0; for (let a = 0; a < k; a++) s += mesh.nodes[dim * mesh.cells.conn[k * argCell + a]! + d]!; argmax.push(s / k); }
-  return { max, min, argmax };
+  return { ...FRESH, max, min, argmax };
 }

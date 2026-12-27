@@ -35,6 +35,7 @@ import {
   HBAR, toTri3, interfaceEdges, movingBoundaryIntegral, photoelasticIntegral, opticalEnergy, modalMass, solidModesAxisym, fixSign,
   evalU, type OpticalMode,
 } from '../optomech/axisym.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export const OPTOMECH_NORMALIZATION =
   'optical E per mode: arbitrary (g is a ratio); mechanical u per mode: max |u| over the solid nodes = 1 m after the overlap (alpha = max |Q|, Eichenfield 2009 app. D), sign: dominant component at the max node positive';
@@ -183,7 +184,7 @@ const optomechanical: CouplingImpl & { readiness(spec: Spec, node: CouplingNode)
       const Om = 2 * Math.PI * sm.freqs[j]!;
       const meff = mm.mass / (mm.umax * mm.umax);
       const xzpf = Om > 0 ? Math.sqrt(HBAR / (2 * meff * Om)) : NaN;
-      return { u, f: sm.freqs[j]!, meff, xzpf };
+      return { ...FRESH, u, f: sm.freqs[j]!, meff, xzpf };
     });
     optical.forEach((o, i) => {
       scalars[`${node.to}.f_${i}`] = { value: o.f, unit: 'Hz' };

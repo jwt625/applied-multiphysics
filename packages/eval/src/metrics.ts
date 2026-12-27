@@ -3,6 +3,7 @@
 // convergence-rate fit, observed order and Richardson extrapolation with GCI (Roache 1994; Celik et al. 2008,
 // J. Fluids Eng. 130:078001, eqs. 1-5), eigenvalue matching with multiplicity.
 // Idea sources (read-only): advanced-packaging-atlas validation/reference/apref/{convergence,compare}.py.
+import { FRESH } from '@amp/spec/fresh';
 
 export interface ToleranceSpec { rel?: number; abs?: number }
 
@@ -57,7 +58,7 @@ export function fieldError(a: ArrayLike<number>, b: ArrayLike<number>, offset = 
   }
   const tiny = 1e-300;
   return {
-    n, n_dropped: a.length - n,
+    ...FRESH, n, n_dropped: a.length - n,
     l2_rel: n ? Math.sqrt(s2) / Math.max(Math.sqrt(r2), tiny) : NaN,
     rms_abs: n ? Math.sqrt(s2 / n) : NaN,
     max_abs: n ? mx : NaN,
@@ -116,7 +117,7 @@ export function convergenceRateFit(h: number[], err: number[]): RateFit {
   for (let i = 0; i < n; i++) { sxx += (xs[i]! - mx) ** 2; sxy += (xs[i]! - mx) * (ys[i]! - my); syy += (ys[i]! - my) ** 2; }
   const rate = sxy / sxx;
   const r2 = syy > 0 ? (sxy * sxy) / (sxx * syy) : 1;
-  return { rate, log_c: my - rate * mx, r2, n, pairwise };
+  return { ...FRESH, rate, log_c: my - rate * mx, r2, n, pairwise };
 }
 
 export interface ObservedOrder { p: number | null; reason?: 'too_few_levels' | 'oscillatory' | 'no_change' | 'not_converged'; iterations?: number }

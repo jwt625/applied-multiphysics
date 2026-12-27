@@ -30,6 +30,7 @@ import { shiftInvertEigen, eigenCheckNote, rigidModeResiduals } from '../common/
 import { dofPattern, solidConstraints, type SolidBc } from '../coupled/assemble.ts';
 import { assembleSolid, solidDofMap, solidLambdaScale } from '../elastic/modal.ts';
 import { t4, type T4 } from './tensors.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Reduced Planck constant, J s (CODATA 2018; exact from the 2019 SI value of h). */
 export const HBAR = 1.054571817e-34;
@@ -252,7 +253,7 @@ export function modalMass(mech: Mesh, u: Float64Array, solid: Uint8Array, rho: F
     }
     for (let a = 0; a < k; a++) { const n = mech.cells.conn[k * t + a]!, v = Math.hypot(u[2 * n]!, u[2 * n + 1]!); if (v > umax) { umax = v; at = n; } }
   }
-  return { mass: 2 * Math.PI * s, umax, at };
+  return { ...FRESH, mass: 2 * Math.PI * s, umax, at };
 }
 
 // ------------------------------------------------------------------------------------------------ axisym solid modes

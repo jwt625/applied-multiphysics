@@ -18,6 +18,7 @@ import { quantity, vector, nodeId, resolveQuantity, POS, type Registration, type
 import { buildGeometry2D, type Feature, type Geometry2D } from './model.ts';
 import { buildStack, stackFromSolids, MIXED_STACK_ID, type Stack } from './stack.ts';
 import type { Vec2 } from './curves.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 const owner = '@amp/geom';
 /** 2D features: 2D and axisymmetric geometries, and sketches of an extrude feature in 3D (DevLog-044) */
@@ -176,7 +177,7 @@ export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike,
     };
     for (const x of L.sketch) walk(x);
     const sk = features.filter((f) => need.has(f.id)).map((f) => featureFromSpec(f, R));
-    const out: Parameters<typeof buildStack>[0]['layers'][number] = { thickness: R.q(L.thickness), features: sk };
+    const out: Parameters<typeof buildStack>[0]['layers'][number] = { ...FRESH, thickness: R.q(L.thickness), features: sk };
     if (L.id !== undefined) out.id = L.id;
     if (L.z0 !== undefined) out.z0 = R.q(L.z0);
     if (L.nz !== undefined) out.nz = L.nz;

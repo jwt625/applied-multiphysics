@@ -11,6 +11,7 @@ import { units, expressionRefs, evaluateExpression, FIELD_SYMBOLS, type ScopeVal
 import { parseEntityId, entityOverlaps, type EntityKind } from './ids.ts';
 import type { Registry, CheckContext, PathKey, SpaceDim, Registration } from './registry.ts';
 import { checkResults, type ResultDimResolver, type ResultsBlock } from './results.ts';
+import { FRESH } from './fresh.ts';
 
 export interface SpecIssue {
   /** 'notice': informational, does not make the spec invalid (absent = error). */
@@ -126,7 +127,7 @@ export function resolveParams(raw: unknown): { scope: Map<string, ScopeValue>; i
     if (ok && plan.expr !== undefined) {
       try {
         const v = evaluateExpression(plan.expr, scope);
-        plan.value = { si: v.si, dim: v.dim, unit: null };
+        plan.value = { ...FRESH, si: v.si, dim: v.dim, unit: null };
       } catch (e) {
         issues.push(issue(['params', name], 'param_invalid', (e as Error).message));
         ok = false;
@@ -137,8 +138,8 @@ export function resolveParams(raw: unknown): { scope: Map<string, ScopeValue>; i
       ok = false;
     }
     if (!ok || !plan.value) { if (state.get(name) !== 'failed') state.set(name, 'failed'); return false; }
-    scope.set(name, { si: plan.value.si, dim: plan.value.dim });
-    info.set(name, { name, si: plan.value.si, dim: plan.value.dim, unit: plan.value.unit, expr: plan.expr ?? null, refs: plan.refs });
+    scope.set(name, { ...FRESH, si: plan.value.si, dim: plan.value.dim });
+    info.set(name, { ...FRESH, name, si: plan.value.si, dim: plan.value.dim, unit: plan.value.unit, expr: plan.expr ?? null, refs: plan.refs });
     state.set(name, 'done');
     return true;
   };

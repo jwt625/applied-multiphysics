@@ -19,6 +19,7 @@ import { REPO_ROOT } from './node-io.ts';
 import { dimOf, type CaseObservation, type ObserveOptions, type Source, type SpeedRecord } from './source.ts';
 import { Worker } from 'node:worker_threads';
 import { importWorkspace } from './workspace.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** dtFactor (convergence.dt_with_h): time-step scale for this level, hFactor^(space_order / time_order); 1 otherwise. */
 export interface PrepareArgs { case: EvalCase; spec: Spec; physicsId: string; level: number; hFactor: number; dtFactor: number; signal: AbortSignal; studyId?: string; scaleSlices?: boolean; pockelsOutsideRange?: 'stop' | 'note' }
@@ -183,7 +184,7 @@ export function extractFromSolution(
     const ru = unitCore(r.unit);
     try { tu = unitsApi.parseUnit(DIMLESS.has(ru) ? '1' : ru); } catch (e) { return { error: `target unit '${r.unit}': ${(e as Error).message}` }; }
     if (!unitsApi.dimEq(t.dim, tu.dim)) return { error: `${ex.kind} result has dimension [${t.dim.join(',')}], target unit '${r.unit}' has [${tu.dim.join(',')}]` };
-    return { value: (t.si - tu.offset) / tu.factor };
+    return { ...FRESH, value: (t.si - tu.offset) / tu.factor };
   }
   // probe / field: values at points from @amp/post, with the level's mesh
   if (!o.sample) return { pending: `extract kind '${ex.kind}' needs @amp/post sample (not available)` };
@@ -207,7 +208,7 @@ export function extractFromSolution(
     const relField = ex.kind === 'field' && DIMLESS.has(unitCore(r.unit));
     for (const v of Array.from(vals)) { const c = Number.isFinite(v) && !relField ? conv(v, fd.unit) : v; if (typeof c !== 'number') return c; out.push(c); }
   }
-  return ex.kind === 'probe' ? { value: out[0]! } : { value: { values: out } };
+  return ex.kind === 'probe' ? { ...FRESH, value: out[0]! } : { value: { values: out } };
 }
 
 /** Constants an expr / combine extract may use without a term (as @amp/spec BUILTIN_SCOPE): pi. */
@@ -277,7 +278,7 @@ function termSI(sol: Solution, t: Extract | { value: number; unit: string }, o: 
       const c = compileExpr(t.expr, { resolve: (n: string) => { const v = scope.get(n) ?? BUILTIN_CONST.get(n); return v ? { kind: 'const', re: v.si, dim: v.dim } : null; } });
       if (!c.constant) return { error: `expr "${t.expr}" is not constant over its terms` };
       if (c.constant.im !== 0) return { error: `expr "${t.expr}" is complex` };
-      return { si: c.constant.re, dim: c.dim };
+      return { ...FRESH, si: c.constant.re, dim: c.dim };
     } catch (e) { return { error: `expr "${t.expr}": ${(e as Error).message}` }; }
   }
   return { error: `term kind '${t.kind}' not supported (scalar, probe, reduce, expr, result)` };

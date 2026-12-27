@@ -9,6 +9,7 @@ import { slug } from './licences.ts';
 import { labelOfValue, NO_RECORDS, type Records } from './records.ts';
 import { clean } from './words.ts';
 import type { Axis, Cond, Curve, MaterialData, MaterialSummary, ModelLink, PropMeta, Row, Source, Status } from './types.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface AtlasInput {
 	/** materials/*.yaml by id */
@@ -206,7 +207,7 @@ function libValues(lib: Library, id: string, prop: string, leaf: Leaf | AltLeaf,
 		const N = hi > lo ? 160 : 0, log = lo > 0 && hi / lo > 3;
 		vars.push({ v: f.name, lo, hi, pts: Array.from({ length: N + 1 }, (_, i) => (i === N ? hi : log ? lo * (hi / lo) ** (i / N) : lo + (hi - lo) * (i / Math.max(1, N)))) });
 	}
-	if (!vars.length) return [{ value: at({}), at: {} }];
+	if (!vars.length) return [{ ...FRESH, value: at({}), at: {} }];
 	return vars.flatMap((a): LibValue[] => {
 		const fixed: Partial<Record<Var, number>> = {};
 		for (const b of vars) if (b !== a) fixed[b.v] = Math.min(b.hi, Math.max(b.lo, READ_AT[b.v]));
@@ -218,7 +219,7 @@ function libValues(lib: Library, id: string, prop: string, leaf: Leaf | AltLeaf,
 		}
 		// a zero of the fit comes out as a rounding remainder
 		const top = Math.max(...y.map(Math.abs)) * 1e-12;
-		return x.length > 1 ? [{ curve: { axis: VAR_AXIS[a.v], x, y: y.map((v) => (Math.abs(v) < top ? 0 : v)) }, at: fixed }] : x.length ? [{ value: y[0]!, at: { ...fixed, [a.v]: a.pts[0]! } }] : [];
+		return x.length > 1 ? [{ curve: { axis: VAR_AXIS[a.v], x, y: y.map((v) => (Math.abs(v) < top ? 0 : v)) }, at: fixed }] : x.length ? [{ ...FRESH, value: y[0]!, at: { ...fixed, [a.v]: a.pts[0]! } }] : [];
 	});
 }
 

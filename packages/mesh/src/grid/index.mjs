@@ -10,6 +10,7 @@
 // License: GPL-3.0-or-later.
 
 import { snapClusters, gradedNodes, layeredNodes } from './spacing.mjs';
+import { FRESH } from '@amp/spec/fresh';
 
 export const SYMMETRIES = Object.freeze(['none', 'half_x', 'half_y', 'quarter']);
 export const FACE_DIRS = Object.freeze([
@@ -432,7 +433,7 @@ function selectionOf(grid, groups) {
     for (const c of g.cells) area += faceArea(grid, c, d);
     nf += g.cells.length;
   }
-  const s = { groups, area_m2: area, faces: nf };
+  const s = { ...FRESH, groups, area_m2: area, faces: nf };
   if (groups.length === 1) Object.assign(s, { axis: groups[0].axis, side: groups[0].side, cells: groups[0].cells });
   return s;
 }

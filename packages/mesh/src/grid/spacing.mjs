@@ -11,6 +11,7 @@
 // License: GPL-3.0-or-later.
 
 import { detmath } from '@amp/geom';
+import { FRESH } from '@amp/spec/fresh';
 
 /**
  * Sort and merge coordinates closer than tol (the first of a cluster is kept).
@@ -75,7 +76,7 @@ export function snapClusters(vals, tol, keep = []) {
     if (v < c.lo - tol * 1e-6 || v > c.hi + tol * 1e-6) throw new Error(`grid: internal: coordinate ${v} is not a breakpoint`);
     return c.rep;
   };
-  return { values: clusters.map((c) => c.rep), snap, maxShift, nSnapped };
+  return { ...FRESH, values: clusters.map((c) => c.rep), snap, maxShift, nSnapped };
 }
 
 /** Nodes of one interval [0, L] for the size field min(H, ca + s t, cb + s (L - t)); returns interior offsets. */

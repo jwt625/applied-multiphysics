@@ -12,6 +12,7 @@ import { meshDomain, createSizeField } from './cdt2d.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { triQuality } from './quality.ts';
 import { periodicSides, type PeriodicSides } from './periodic.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Default P1 vertex budget (audit S4), measured in Node v23.7 on an M4 Pro (logs/l3-budget-20261106T161945.jsonl):
  * 556,098 vertices 3.6 s / 437 MB peak RSS; 1,077,706 vertices 8.1 s / 648 MB. 5e5 keeps a Worker mesh near 3 s and
@@ -110,7 +111,7 @@ function discretize(g: Geometry2D, sizeAt: (x: number, y: number) => number, max
         segs.push({ a: last, b: id, tag: e.boundary, left: e.left, right: e.right, curve: -1, ta: lastT, tb: t, edge: k });
         last = id; lastT = t;
       }
-      segs.push({ a: last, b: e.v1, tag: e.boundary, left: e.left, right: e.right, curve: -1, ta: lastT, tb: 1, edge: k });
+      segs.push({ ...FRESH, a: last, b: e.v1, tag: e.boundary, left: e.left, right: e.right, curve: -1, ta: lastT, tb: 1, edge: k });
       return;
     }
     const ns = cv.kind === 'line' ? 32 : Math.max(64, 2 * finePieces(cv));
@@ -138,7 +139,7 @@ function discretize(g: Geometry2D, sizeAt: (x: number, y: number) => number, max
       segs.push({ a: last, b: id, tag: e.boundary, left: e.left, right: e.right, curve: cv.kind === 'line' ? -1 : k, ta: lastT, tb: t, edge: k });
       last = id; lastT = t;
     }
-    segs.push({ a: last, b: e.v1, tag: e.boundary, left: e.left, right: e.right, curve: cv.kind === 'line' ? -1 : k, ta: lastT, tb: 1, edge: k });
+    segs.push({ ...FRESH, a: last, b: e.v1, tag: e.boundary, left: e.left, right: e.right, curve: cv.kind === 'line' ? -1 : k, ta: lastT, tb: 1, edge: k });
   });
   return { verts: Float64Array.from(V), segs };
 }
@@ -307,7 +308,7 @@ export function mesh2d(g: Geometry2D, opts: MeshOptions2D = {}): Mesh {
   const m = toMesh2D(g, raw, opts.order ?? 1);
   const q = triQuality(raw.nodes, raw.tri);
   m.quality = {
-    minAngleDeg: q.minAngleDeg!, maxAngleDeg: q.maxAngleDeg!, maxRadiusEdge: q.maxRadiusEdge!, minShape: q.minShape,
+    ...FRESH, minAngleDeg: q.minAngleDeg!, maxAngleDeg: q.maxAngleDeg!, maxRadiusEdge: q.maxRadiusEdge!, minShape: q.minShape,
     meanShape: q.meanShape, nPoor: q.nPoor, nInverted: q.nInverted, area: q.measure, ...(m.quality ?? {}),
   };
   // warnings (audit S2): poor angles, and boundaries shorter than the resolvable size 2 hmin
@@ -477,6 +478,6 @@ function toMesh2D(g: Geometry2D, raw: ReturnType<typeof meshDomain>, order: 1 | 
     facetParam: Float64Array.from(raw.segs.flatMap((s: { ta: number; tb: number }) => [s.ta, s.tb])),
   };
   mesh.tagHash = tagHash(mesh.cells.domain, fconn, fb, [...g.entities.domains, ...g.entities.boundaries, ...(g.entities.points ?? [])].map((e) => e.id));
-  if (order === 2) mesh.quality = { minJacobianRatioP2: minJac };
+  if (order === 2) mesh.quality = { ...FRESH, minJacobianRatioP2: minJac };
   return mesh;
 }

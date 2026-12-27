@@ -22,6 +22,7 @@ import { locatePoints, mapToPhysical, NODE_REF, type PointSet } from './points.t
 import { boundaryQuad, cellsOfDomains, domainQuad, facetCell, facetsOfBoundaries, type CutPointsDataset, type EdgeDataset, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
 import { refinePattern } from './refine.mjs';
+import { FRESH } from '@amp/spec/fresh';
 
 export type Region =
   | { kind: 'domain'; ids?: readonly string[] }
@@ -99,7 +100,7 @@ export function evalMeasure(mesh: Mesh, region: Region, o: EvalOptions = {}): { 
   let s = 0, n = 0;
   for (let i = 0; i < w.length; i++) if (q.points.cell[i]! >= 0) { s += w[i]!; n++; }
   const d = mPow(q.rdim + (rev ? 1 : 0));
-  return { value: s, unit: formatUnit(d), dim: [...d], rdim: q.rdim, revolved: rev, n };
+  return { ...FRESH, value: s, unit: formatUnit(d), dim: [...d], rdim: q.rdim, revolved: rev, n };
 }
 
 /** Integral of an expression over a region (Gauss quadrature; Gauss 3 per element piece on cut lines). */
@@ -123,9 +124,9 @@ function integral(sol: Solution, expr: string, region: Region, o: EvalOptions): 
   return {
     c,
     r: {
-      value: s, unit: formatUnit(d), dim: d, method: `${rule}${rev ? '_2pi_r' : ''}${c.elementValued ? '_element_values' : ''}`,
-      n: w.length - out, continuous: c.continuous, measure: { value: meas, unit: formatUnit(md) }, ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
-      ...(region.kind === 'line' ? { coverage: { covered: region.covered, length: region.length } } : {}),
+      ...FRESH, value: s, unit: formatUnit(d), dim: d, method: `${rule}${rev ? '_2pi_r' : ''}${c.elementValued ? '_element_values' : ''}`,
+      n: w.length - out, continuous: c.continuous, measure: { ...FRESH, value: meas, unit: formatUnit(md) }, ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
+      ...(region.kind === 'line' ? { coverage: { ...FRESH, covered: region.covered, length: region.length } } : {}),
     },
   };
 }
@@ -209,7 +210,7 @@ function extreme(sol: Solution, expr: string, region: Region, o: EvalOptions & {
   }
   const dim = mesh.dim;
   return {
-    value: arg >= 0 ? best : NaN, unit: c.unit, dim: c.dim, method: method === 'lattice' ? `lattice_r${o.resolution ?? 3}` : method, n: ps.n - out - nan, continuous: c.continuous,
+    ...FRESH, value: arg >= 0 ? best : NaN, unit: c.unit, dim: c.dim, method: method === 'lattice' ? `lattice_r${o.resolution ?? 3}` : method, n: ps.n - out - nan, continuous: c.continuous,
     ...(arg >= 0 ? { at: Array.from(ps.x.subarray(dim * arg, dim * arg + dim)) } : {}), ...(out ? { nOutside: out } : {}), ...(nan ? { nNaN: nan } : {}),
   };
 }
@@ -249,7 +250,7 @@ export function evalGlobal(sol: Solution | null, expr: string, o: Pick<ExprOptio
         if (Object.hasOwn(scalars, k)) { const s = scalars[k]!, u = parseUnit(s.unit || '1'); return { kind: 'const', re: s.value * u.factor, dim: u.dim, global: true }; }
       }
       const p = pv(name);
-      return p ? { kind: 'const', re: p.si, dim: p.dim, global: true } : null;
+      return p ? { ...FRESH, kind: 'const', re: p.si, dim: p.dim, global: true } : null;
     },
     describe: () => ` (global evaluations take params and solution scalars: ${Object.keys(scalars).join(', ') || 'none'})`,
   });

@@ -12,6 +12,7 @@ import { SupernodalLDLT } from '@amp/core/la/ldlt';
 import { blockArnoldi } from '@amp/core/la/arnoldi';
 import type { Csr } from '../common/scalar.ts';
 import { csrMv, jacobiScale, scaleSym } from './assemble.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface NsEigenInput {
   pat: Csr;
@@ -104,7 +105,7 @@ export function shiftInvertEigenNs(o: NsEigenInput): NsEigenResult {
     for (let i = 0; i < n; i++) x[i]! /= nm;
     csrMv(pat, K, x, Kx); csrMv(pat, M, x, Mx);
     let rr = 0, kk = 0, mm = 0; for (let i = 0; i < n; i++) { rr += (Kx[i]! - lam * Mx[i]!) ** 2; kk += Kx[i]! ** 2; mm += Mx[i]! ** 2; }
-    return { lam, x, res: Math.sqrt(rr) / (Math.sqrt(kk) + Math.abs(lam) * Math.sqrt(mm) || 1) };
+    return { ...FRESH, lam, x, res: Math.sqrt(rr) / (Math.sqrt(kk) + Math.abs(lam) * Math.sqrt(mm) || 1) };
   }).sort((p, q) => p.lam - q.lam);
   const refineMs = performance.now() - t2;
   return {

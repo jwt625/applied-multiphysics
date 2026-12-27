@@ -37,6 +37,7 @@ import { SymbolicLDLT, LDLT, ComplexLDLT, SupernodalLDLT, ComplexSupernodalLDLT 
 import { blockArnoldi, dotv } from '@amp/core/la/arnoldi';
 import { triangleGeometry } from '@amp/core/fem/tri';
 import { TRI_Q4 } from '@amp/core/fem/quadrature';
+import { FRESH } from '@amp/spec/fresh';
 
 const Q4 = TRI_Q4;
 /** Labels carried by every vector result (element order label added per model). */
@@ -117,7 +118,7 @@ export function buildVectorModel(mesh, opts = {}) {
     mesh,
     geo,
     area,
-    bbox: { x0, x1, y0, y1 },
+    bbox: { ...FRESH, x0, x1, y0, y1 },
     regionNames: opts.regionNames ?? Array.from({ length: nReg }, (_, i) => `region${i}`),
     dead,
     edges,
@@ -753,7 +754,7 @@ function solveReal({ model, mt, k0, lambdaUm, nTarget, sigma, A, B, numModes, to
     const K = new Float64Array(pat.nnz);
     for (let q = 0; q < K.length; q++) K[q] = A[q] + sg * B[q];
     const f = model.factorization === 'supernodal' ? new SupernodalLDLT(model.sym) : new LDLT(model.sym);
-    return { f, r: f.factor(K), K, sigma: sg };
+    return { ...FRESH, f, r: f.factor(K), K, sigma: sg };
   };
   let cur = factorAt(sigma);
   let shiftFallback = false;
@@ -1233,7 +1234,7 @@ function postProcess(model, mt, k0, md, opts) {
   const ngc = mt.ngValid === false ? [NaN, NaN] : cdiv(k0 * ratio[0], k0 * ratio[1], beta[0], beta[1]);
   const alpha = -beta[1]; // 1/um, beta = beta_r - j alpha
   const mode = {
-    neff: beta[0] / k0,
+    ...FRESH, neff: beta[0] / k0,
     beta: beta[0],
     theta: theta[0],
     ng: ngc[0],
@@ -1244,14 +1245,14 @@ function postProcess(model, mt, k0, md, opts) {
     effectiveAreaUm2: (e2 * e2) / e4,
     confinement,
     powerIdentity: Math.hypot(pSr - md.xBx[0], pSi - md.xBx[1]) / Math.hypot(md.xBx[0], md.xBx[1]),
-    windowMargin: { marginUm, powerFraction: preal(edgePr, edgePi) / pTot },
+    windowMargin: { ...FRESH, marginUm, powerFraction: preal(edgePr, edgePi) / pTot },
     x: md.xr,
     xBx: md.xBx[0],
   };
   if (md.pmlFraction !== undefined) mode.pmlFraction = md.pmlFraction;
   if (lossy) {
     Object.assign(mode, {
-      lossy: true,
+      ...FRESH, lossy: true,
       betaIm: beta[1],
       thetaIm: theta[1],
       kappa: -beta[1] / k0,

@@ -14,6 +14,7 @@
 // Error: for an exact Lorentzian in x the fit is exact up to round-off; a Lorentzian in frequency read on a
 // wavelength axis (or the reverse) deviates by O(1 / Q) in the width; a background or a neighbouring line shows in
 // the fit residual and in the difference between the fit and half-maximum widths (both reported).
+import { FRESH } from '@amp/spec/fresh';
 
 export interface ResonanceDef {
   /** sample points of the coarse scan (>= 5) */
@@ -66,7 +67,7 @@ export function lorentzFit(xs: number[], ps: number[], xc: number, s: number): {
   if (!(invA > 0)) return { error: 'Lorentzian fit: negative peak height' };
   const t0 = -b / (2 * a), gt = Math.sqrt(invA / a);
   const residual = Math.max(...ts.map((t, i) => Math.abs((a * t * t + b * t + c) * ps[i]! - 1)));
-  return { x0: xc + s * t0, g: s * gt, A: 1 / invA, residual };
+  return { ...FRESH, x0: xc + s * t0, g: s * gt, A: 1 / invA, residual };
 }
 
 function solve3(A: number[][], b: number[]): [number, number, number] | null {
@@ -151,8 +152,8 @@ export async function findResonance(evalY: BatchEval, d: ResonanceDef): Promise<
     if (!(xl < x0 && xr > x0)) return { error: `half-maximum crossings ${xl.toPrecision(8)}, ${xr.toPrecision(8)} do not bracket the centre` };
     const fwhm = 2 * g, fw2 = xr - xl, c2 = (xl + xr) / 2;
     return {
-      center: x0, fwhm, q: x0 / fwhm, peak: yPk, center_halfmax: c2, fwhm_halfmax: fw2, q_halfmax: c2 / fw2,
-      diag: { solves, iterations: it, shift_over_fwhm: shift, fit_residual: residual, halfmax_iterations: hit, halfmax_step_over_g: last },
+      ...FRESH, center: x0, fwhm, q: x0 / fwhm, peak: yPk, center_halfmax: c2, fwhm_halfmax: fw2, q_halfmax: c2 / fw2,
+      diag: { ...FRESH, solves, iterations: it, shift_over_fwhm: shift, fit_residual: residual, halfmax_iterations: hit, halfmax_step_over_g: last },
     };
   } catch (e) { return { error: (e as Error).message }; }
 }

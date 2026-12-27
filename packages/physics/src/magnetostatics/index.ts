@@ -20,6 +20,7 @@ import { attachMesh } from '../common/solution.ts';
 import { bcsOf, cellProps, physicsNode, q as qty } from '../common/ctx.ts';
 import { MU0 } from '../electrostatics/index.ts';
 import { refNodes } from '../elastic/index.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface Coil { id: string; select: string[]; turns: number; current: number }
 export interface MagnetostaticsProblem {
@@ -78,7 +79,7 @@ function unitLoad(m: Mesh, cm: Uint8Array): { F: Float64Array; area: number } {
       for (let a = 0; a < k; a++) F[m.cells.conn[k * e + a]!]! += t.N[q * k + a]! * rr * w;
     }
   }
-  return { F, area };
+  return { ...FRESH, F, area };
 }
 
 const axisTolOf = (m: Mesh) => { let r = 0, lo = Infinity, hi = -Infinity; for (let i = 0; i < m.nodes.length / 2; i++) { r = Math.max(r, m.nodes[2 * i]!); lo = Math.min(lo, m.nodes[2 * i + 1]!); hi = Math.max(hi, m.nodes[2 * i + 1]!); } return 1e-12 * Math.max(r, hi - lo); };

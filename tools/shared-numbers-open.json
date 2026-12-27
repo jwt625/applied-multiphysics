@@ -1,0 +1,712 @@
+{
+ "about": "Records behind a loop that do not start with ...FRESH (see packages/spec/src/fresh.ts), per file: numbers | function | why it is left. \"integers\" and \"integers and times\" go by the names; \"options of a call\" are read before the function runs again; \"to read\" has not been reviewed one by one.",
+ "places": {
+  "apps/web/src/lib/atlas/AtlasPlot.svelte": [
+   "i, d | nearest | to read"
+  ],
+  "apps/web/src/lib/atlas/build.ts": [
+   "abs | function at line 249 | to read",
+   "rel | function at line 249 | to read",
+   "values, points, sources, pointers | function at line 319 | to read"
+  ],
+  "apps/web/src/lib/engine/runner.worker.ts": [
+   "parse | run | integers and times",
+   "spec, hFactor | run | options of a call",
+   "parse, mesh | run | to read"
+  ],
+  "apps/web/src/lib/gfx/Graphics.svelte": [
+   "a | function at line 411 | to read",
+   "complex.phase | function at line 615 | to read",
+   "range.min, range.max | function at line 615 | to read",
+   "opacity | function at line 615 | to read",
+   "length | function at line 615 | options of a call",
+   "range.min, range.max | function at line 615 | to read",
+   "lo, hi | pct | to read",
+   "lo, hi | function at line 840 | to read",
+   "range.max | function at line 840 | to read",
+   "d | function at line 911 | options of a call",
+   "length | function at line 911 | options of a call"
+  ],
+  "apps/web/src/lib/gfx/PolarPlot.svelte": [
+   "lo, hi | function at line 26 | to read",
+   "hi | function at line 26 | to read",
+   "x, y | onMove | to read"
+  ],
+  "apps/web/src/lib/gfx/complex.ts": [
+   "lo, hi, dataLo, dataHi | latticeStats | to read"
+  ],
+  "apps/web/src/lib/gfx/driven.ts": [
+   "nFreq | sParamSeries | integers",
+   "nFreq | sParamSeries | integers",
+   "f | bandSeries | to read",
+   "length | bandSeries | options of a call"
+  ],
+  "apps/web/src/lib/post/field2d.ts": [
+   "nT, npe | toMesh2D | integers",
+   "r, np, nSub | refinePattern | integers",
+   "r, np, nT | refinedDisplay | integers",
+   "nc | smoothCoefficients | integers",
+   "width, height, K | packCoef | to read",
+   "t | locate | to read"
+  ],
+  "apps/web/src/lib/post/flux2d.ts": [
+   "nLines | fluxLines | integers"
+  ],
+  "apps/web/src/lib/post/post.worker.ts": [
+   "req | function at line 62 | integers",
+   "req | function at line 62 | integers",
+   "req | function at line 62 | integers",
+   "req | function at line 62 | integers",
+   "req | function at line 62 | integers",
+   "req, nTri, ms | function at line 62 | integers and times",
+   "req | function at line 62 | integers",
+   "lo, hi, dataLo, dataHi | lattice | to read"
+  ],
+  "apps/web/src/lib/post/solid3d.ts": [
+   "diag | bbox3 | to read",
+   "nTri | marchingTets | integers"
+  ],
+  "apps/web/src/lib/results/adapter.ts": [
+   "points.n | boundaryNodes | integers",
+   "step | evalDataset | options of a call",
+   "n | nodePoints | integers"
+  ],
+  "apps/web/src/lib/results/eval-host.ts": [
+   "value.dim, value.n | agentResultsHost | integers",
+   "length | agentResultsHost | integers",
+   "covered | agentResultsHost | to read"
+  ],
+  "apps/web/src/lib/state/diff.ts": [
+   "value | diffPatch | to read"
+  ],
+  "apps/web/src/lib/state/modes.ts": [
+   "length | modeTable | options of a call"
+  ],
+  "apps/web/src/lib/state/sweep.ts": [
+   "solved | sweepSeries | to read"
+  ],
+  "apps/web/src/lib/workbench/session.svelte.ts": [
+   "hFactor, cells, nodes, roundTripMs, qmin, qmean | setMesh | to read",
+   "startedAt | computeSweep | integers and times",
+   "ms | computeSweep | integers and times",
+   "ms | computeSweep | integers and times",
+   "ms | computeSweep | integers and times",
+   "doneAt | refine | options of a call"
+  ],
+  "packages/agent/src/memory/frontmatter.ts": [
+   "name, updated | parseMemoryFile | to read"
+  ],
+  "packages/agent/src/provider/openai-compatible.ts": [
+   "inputTokens, outputTokens, cacheReadTokens | parse | to read"
+  ],
+  "packages/agent/src/session.ts": [
+   "reverted | revertTurn | to read",
+   "reverted | revertTurn | to read",
+   "seq, target | dispatch | options of a call",
+   "seq, target, issueCount | dispatch | options of a call",
+   "seq | dispatch | options of a call",
+   "seq, target | dispatch | options of a call",
+   "seq | dispatch | options of a call",
+   "seq, target | dispatch | options of a call",
+   "seq, target | dispatch | options of a call",
+   "total_lines, total_bytes | dispatch | options of a call",
+   "from_line, to_line, total_lines, total_bytes, next_from_line | dispatch | options of a call",
+   "total_bytes | dispatch | options of a call",
+   "total_bytes | dispatch | options of a call",
+   "total_bytes | dispatch | options of a call",
+   "data.schema | dispatch | options of a call",
+   "total_bytes | dispatch | options of a call",
+   "total, shown | dispatch | options of a call",
+   "total, shown | dispatch | options of a call",
+   "data | dispatch | options of a call",
+   "seq, turn, opSeq | dispatch | to read",
+   "data | dispatch | options of a call",
+   "step | dispatch | integers",
+   "n | dispatch | options of a call",
+   "step | dispatch | options of a call",
+   "step | dispatch | options of a call",
+   "rows, shown, notEvaluated | dispatch | options of a call",
+   "n | dispatch | integers",
+   "steps | dispatch | integers",
+   "rows, shown, notEvaluated | dispatch | options of a call",
+   "from, to | dispatch | options of a call",
+   "total_rows, from_row, to_row, next_from_row, notEvaluated | dispatch | options of a call",
+   "count | dispatch | options of a call",
+   "distance | dispatch | to read",
+   "index, total | dispatch | options of a call",
+   "total, done, shown | dispatch | options of a call",
+   "selected | dispatch | to read",
+   "n | dispatch | options of a call",
+   "count | dispatch | options of a call",
+   "width, height | dispatch | options of a call",
+   "seq | dispatch | options of a call",
+   "seq | dispatch | options of a call",
+   "n, step | datasetView | integers",
+   "stepValue | datasetView | to read",
+   "length_m | datasetView | integers",
+   "covered_m | datasetView | integers",
+   "min.value, max.value | datasetView | to read",
+   "s | datasetView | to read",
+   "s | datasetView | to read"
+  ],
+  "packages/core/src/expr.mjs": [
+   "pos | tokenize | integers",
+   "name, pos | primary | integers",
+   "name, pos | primary | integers"
+  ],
+  "packages/core/src/fem/hcurl.mjs": [
+   "nA, nB, nk | compileBilinear | integers",
+   "area | triTraceMass | to read"
+  ],
+  "packages/core/src/fem/nedelec1.mjs": [
+   "area | faceMass | to read"
+  ],
+  "packages/core/src/fem/space.mjs": [
+   "nFaces | buildFaces | integers",
+   "order, nDof, nEdges, nFaces | buildSpace | integers"
+  ],
+  "packages/core/src/fem/tri-fe.mjs": [
+   "nV, nDof, nEdges | p2Space | integers",
+   "pat.n, pat.nnz, nf | restrictPattern | integers"
+  ],
+  "packages/core/src/fem/tri.mjs": [
+   "nV, nDof, nEdges | p2Space | integers",
+   "pat.n, pat.nnz, nf | restrictMatrix | integers",
+   "sym | function at line 237 | integers",
+   "setup_ms, assemble_ms, restrict_ms, ordering_ms, nFree | function at line 237 | integers and times"
+  ],
+  "packages/core/src/la/amg-sa.mjs": [
+   "n, m | csrMatMatTyped | integers",
+   "n, m | csrTransposeTyped | integers",
+   "n | strongNodeGraph | integers",
+   "nAgg | aggregateNodes | integers",
+   "T.n, T.m, nc | tentative | integers",
+   "nNodes, nB | rigidBodyModes | integers",
+   "n, minPivotRatio, nSmall | buildAMGSA | to read",
+   "n | buildTwoLevel | options of a call",
+   "coarse | buildTwoLevel | to read",
+   "n, nnz | buildTwoLevel | integers"
+  ],
+  "packages/core/src/la/amg.mjs": [
+   "n, m | csrTranspose | integers",
+   "n, m | csrMatMat | integers",
+   "nAgg | aggregate | integers"
+  ],
+  "packages/core/src/la/ams-real.mjs": [
+   "n, m | auxOperator | integers",
+   "T | auxOperator | to read",
+   "pat.n, pat.nnz | leadingBlock | integers",
+   "relres | pcgCsr | to read",
+   "iterations, relres | pcgCsr | to read"
+  ],
+  "packages/core/src/la/arnoldi.mjs": [
+   "k | ritzBasis | integers"
+  ],
+  "packages/core/src/la/block.mjs": [
+   "pat.n, pat.nnz | blockToCSR | integers",
+   "n, nnzA, nnzL, csr_ordering_symbolic_ms, factor_ms | function at line 270 | integers and times",
+   "nu, setup_ms, stats.levels, stats.coarse_dofs, stats.coarse_nnzL, stats.operatorComplexity | buildBlockMG | to read"
+  ],
+  "packages/core/src/la/dense.mjs": [
+   "n, re, im | cluFactor | to read",
+   "residual, iterations | cmatEig | to read"
+  ],
+  "packages/core/src/la/gmres-real.mjs": [
+   "iterations, relres | gmres | to read"
+  ],
+  "packages/core/src/la/halfmg.mjs": [
+   "stats.levels, stats.coarse_dofs, stats.f32_saved_MB, stats.setup_ms | buildHalfBlockMG | to read",
+   "xs, ys, zs, fixed, NX, NY, NZ | buildHalfRediscMG | to read",
+   "nu | buildHalfRediscMG | integers",
+   "stats.levels, stats.f32_saved_MB, stats.element_cache, stats.setup_ms | buildHalfRediscMG | to read",
+   "length | enrichedCoarseElement | options of a call",
+   "coarseMax, nu, theta | buildHalfEnrichedMG | options of a call",
+   "stats.levels, stats.f32_saved_MB, stats.setup_ms | buildHalfEnrichedMG | integers and times"
+  ],
+  "packages/core/src/la/krylov.mjs": [
+   "Vr, Vi | gmres | to read",
+   "iterations, relres | gmres | to read"
+  ],
+  "packages/core/src/la/ldlt-blocked.mjs": [
+   "nPerturbed, ms | factor | integers and times"
+  ],
+  "packages/core/src/la/ldlt.mjs": [
+   "nNeg, nPerturbed, ms | factor | integers and times",
+   "x, relResidual, steps | solveRefined | to read",
+   "nPerturbed, ms | factor | integers and times",
+   "nNeg, nPerturbed, ms | factor | integers and times",
+   "nPerturbed, ms | factor | integers and times",
+   "re, im, relResidual, steps | complexSolveRefined | to read"
+  ],
+  "packages/core/src/la/mg.mjs": [
+   "nc | coarsen1D | integers",
+   "lo, hi | function at line 197 | to read",
+   "setup_ms, nu, smoother | buildMG | integers and times",
+   "levels, coarse_n, coarse_nnzL, operatorComplexity | buildMG | to read"
+  ],
+  "packages/core/src/la/order3d.mjs": [
+   "n, nnz | subPattern | integers"
+  ],
+  "packages/core/src/la/pcg.mjs": [
+   "relres, inconsistency | pcg | to read",
+   "iterations, relres, inconsistency | pcg | to read"
+  ],
+  "packages/core/src/la/pmg.mjs": [
+   "n, nnz | preparePMG | integers",
+   "n, m | preparePMG | integers",
+   "n, nnz | preparePMG | integers",
+   "nf, nc, csym, na, stats.fine, stats.coarse, stats.aux, stats.coarse_nnzL, stats.aux_nnz, stats.setup_ms | preparePMG | to read",
+   "stats.coarse_factor_ms, stats.setup_ms, stats.nU | buildPMG | integers and times"
+  ],
+  "packages/core/src/la/sparse.mjs": [
+   "n, nnz | buildPattern | integers",
+   "n, nnz | buildElementPattern | integers",
+   "value | elementSlots | options of a call",
+   "n, nnz | blockPattern | integers",
+   "value | blockElementSlots | options of a call",
+   "value | blockElementSlots | options of a call",
+   "value | triangleSlots | options of a call",
+   "n, nnzL, nnzA, fill, flops, nsuper, superStart, nnzLStored, maxFront, timing.ordering_ms, timing.symbolic_ms | symbolic | to read",
+   "n, nnzA, nnzL, fill, symbolic_ms | function at line 1394 | to read",
+   "length | jacobiEigen | options of a call"
+  ],
+  "packages/core/src/la/stencil.mjs": [
+   "pat.n, pat.nnz | stencilToCSR | integers"
+  ],
+  "packages/core/src/la/wasm/accel.mjs": [
+   "length | accelerateMG | options of a call",
+   "bytes | accelerateMG | integers and times",
+   "length | accelerateBlockMG | options of a call",
+   "bytes | accelerateBlockMG | integers and times"
+  ],
+  "packages/core/src/la/wasm/front-real.mjs": [
+   "mb, o0, o | prologue | to read"
+  ],
+  "packages/core/src/params.mjs": [
+   "pos | tokenize | integers",
+   "name | primary | integers",
+   "v, name | primary | to read",
+   "name | primary | integers",
+   "path, expression, value | visit | to read"
+  ],
+  "packages/core/src/sweep.mjs": [
+   "length | sweepAxis | options of a call",
+   "param, values | sweepAxis | to read",
+   "nPoints | parametricStudy | integers",
+   "nPoints, completed, errors, elapsed_ms | runSweep | to read"
+  ],
+  "packages/eval/src/adapters/python.ts": [
+   "dim | observe | integers"
+  ],
+  "packages/eval/src/cli.ts": [
+   "exit | main | options of a call"
+  ],
+  "packages/eval/src/loader.ts": [
+   "line, col | locate | integers",
+   "line, col | locateKey | integers"
+  ],
+  "packages/eval/src/metrics.ts": [
+   "rate, log_c, r2, n | convergenceRateFit | to read",
+   "length | matchEigen | options of a call",
+   "n_computed, n_dropped, n_nonfinite | matchEigen | integers"
+  ],
+  "packages/eval/src/registry.ts": [
+   "component | extractFromSolution | to read",
+   "caseWallColdMs | observeGroups | integers and times",
+   "informativeWallColdMs | observeGroups | integers and times",
+   "dim | observeGroups | integers",
+   "run | observeGroup | integers",
+   "informativeWallColdMs | observeGroup | integers and times",
+   "caseWallColdMs | observeGroup | integers and times",
+   "dim | observeGroup | integers"
+  ],
+  "packages/eval/src/regress/cli.ts": [
+   "jobs | main | to read",
+   "memory_mb | main | integers and times",
+   "allow | main | to read",
+   "minutes | main | to read"
+  ],
+  "packages/eval/src/regress/snapshot.ts": [
+   "papers, papers_compared, papers_open, papers_compared_setup, papers_compared_script, entries, entries_compared, entries_blind, input_files, inputs_from_repository, inputs_from_attempt_copies, inputs_from_earlier_working_copies, inputs_changed_since_freeze, inputs_not_recovered, engine_versions | snapshot | to read"
+  ],
+  "packages/eval/src/repro/attempt.ts": [
+   "n | freeze | integers"
+  ],
+  "packages/eval/src/repro/solve.ts": [
+   "at | peak | to read",
+   "at | peak | to read",
+   "unknowns, residual, seconds, peak_mb | solveJob | to read"
+  ],
+  "packages/eval/src/resonance.ts": [
+   "a, fa, b, fb | findResonance | to read",
+   "a, fa, b, fb | findResonance | to read"
+  ],
+  "packages/eval/src/runner.ts": [
+   "dim | function at line 81 | integers",
+   "expectedOrder | function at line 81 | integers",
+   "safetyFactor | function at line 81 | integers",
+   "orderBand | function at line 81 | to read",
+   "tt | tolTime | to read",
+   "case_wall_cold_ms | runCase | integers and times",
+   "budget_s | runCase | to read"
+  ],
+  "packages/eval/src/speed.ts": [
+   "summary.median_ms, summary.min_ms, summary.max_ms, summary.mad_ms, last | timeRuns | to read"
+  ],
+  "packages/geom/src/arrangement.ts": [
+   "length | arrange | options of a call",
+   "length | arrange | options of a call"
+  ],
+  "packages/geom/src/extrude.ts": [
+   "length | revolve | options of a call"
+  ],
+  "packages/geom/src/model.ts": [
+   "length | combine | options of a call",
+   "length | combine | options of a call",
+   "length | combine | options of a call",
+   "tol | toGeometry | to read"
+  ],
+  "packages/geom/src/polygon.mjs": [
+   "x0, y0, x1, y1 | polygonBBox | to read"
+  ],
+  "packages/geom/src/stack.ts": [
+   "z0 | stackFromSolids | options of a call"
+  ],
+  "packages/materials/src/rii.ts": [
+   "T_K | parseRii | to read"
+  ],
+  "packages/materials/src/spread.ts": [
+   "skippedSets.rows, skippedSets.sets | spreadReport | to read"
+  ],
+  "packages/mesh/src/boxgrid.ts": [
+   "max_xy_mm, max_z_mm, grading, min_cells_per_layer, max_nodes, snap_xy_um, snap_z_um | meshBoxes | options of a call",
+   "nodes, cells, facets, nx, ny, nz, total_ms | meshBoxes | integers"
+  ],
+  "packages/mesh/src/cdt2d.mjs": [
+   "tri | locate | to read",
+   "nNodes, nTris, stats.nSegSplits, stats.nInsert, stats.nRepair, stats.nProjected, stats.nClassify, stats.nUnlabeled, stats.nSizeAt, stats.ms, stats.insert_ms, stats.segments_ms, stats.refine_ms, stats.label_ms | meshDomain | integers and times"
+  ],
+  "packages/mesh/src/grid/index.mjs": [
+   "nx, ny, nz, priority, symFactor | buildGrid | to read",
+   "gradingX, gradingY | buildGrid | options of a call",
+   "x, y, z | buildGrid | to read",
+   "axis, side, cells | selectionOf | to read",
+   "nodes, activeNodes, cells, activeCells, nx, ny, nz, maxAspect, hmin_m, hmax_m, grading_x, grading_y | gridStats | to read"
+  ],
+  "packages/mesh/src/hcurl.ts": [
+   "nNodes, nTets, nEdges | toHcurlMesh | integers"
+  ],
+  "packages/mesh/src/mesh2d.ts": [
+   "maxEdge, grade | mesh2d | options of a call",
+   "nodes, cells, facets, pslgVerts, pslgSegs, segSplits, inserts, projected, discretize_ms, cdt_ms, total_ms | mesh2d | to read"
+  ],
+  "packages/mesh/src/refine.ts": [
+   "dim | refineUniform | integers",
+   "nodes, cells, facets, refine_ms | refineUniform | integers and times"
+  ],
+  "packages/mesh/src/solid3d.ts": [
+   "nodes, cells, facets, tris2d, planes, mesh2d_ms, total_ms | meshExtruded | integers and times",
+   "nodes, cells, facets, tris2d, sectors, droppedDegenerate, mesh2d_ms, total_ms | meshRevolved | to read"
+  ],
+  "packages/mesh/src/stack.ts": [
+   "nodes, cells, facets, tris2d, planes, layers, mesh2d_ms, total_ms | meshStack | integers and times"
+  ],
+  "packages/physics/src/acoustics/index.ts": [
+   "sigma, nWant | solveAcousticModes | options of a call",
+   "step | function at line 75 | integers",
+   "problemDigest.nModes, problemDigest.shiftHz | solveAcousticModes | to read",
+   "dof, nnz, iterations, residual | solveAcousticModes | to read"
+  ],
+  "packages/physics/src/common/determined.ts": [
+   "count | bodiesOf | integers",
+   "length | requireSupports | options of a call"
+  ],
+  "packages/physics/src/common/eigen.ts": [
+   "rigid, elastic | rigidModeResiduals | to read",
+   "nWant, blockSize, maxBasis, tol, maxRestarts, seed | search | options of a call",
+   "stats.n, stats.nnz, stats.nnzL, stats.nNegative, stats.nPerturbed, stats.factorMs, stats.arnoldiMs, stats.refineMs, stats.opApplications, stats.restarts | search | to read",
+   "lo, hi, count, found | verify | to read",
+   "lo, hi, count, found | verify | to read"
+  ],
+  "packages/physics/src/common/lagrange.ts": [
+   "nn, rd | shapeTable | to read"
+  ],
+  "packages/physics/src/common/quad.ts": [
+   "n | triRule | integers",
+   "n | tetRule | integers",
+   "dim, n | cubeRule | integers"
+  ],
+  "packages/physics/src/common/scalar.ts": [
+   "pat.n, pat.nnz | restrict | integers"
+  ],
+  "packages/physics/src/coupled/assemble.ts": [
+   "n, nnz | dofPattern | integers",
+   "nper | sharedFaces | integers"
+  ],
+  "packages/physics/src/coupled/eigen-ns.ts": [
+   "nWant, maxBasis, tol, maxRestarts, seed | shiftInvertEigenNs | options of a call",
+   "stats.n, stats.nnz, stats.nnzL, stats.nNegative, stats.nPerturbed, stats.asymmetry, stats.factorMs, stats.arnoldiMs, stats.refineMs, stats.opApplications, stats.restarts | shiftInvertEigenNs | to read"
+  ],
+  "packages/physics/src/coupled/fsi.ts": [
+   "nComp, n | solveAcousticStructure | options of a call",
+   "length | solveAcousticStructure | options of a call",
+   "detail.n | solveAcousticStructure | integers",
+   "sigma, nWant | solveAcousticStructure | options of a call",
+   "components, step | function at line 160 | integers",
+   "step | function at line 160 | integers",
+   "problemDigest.nModes, problemDigest.shiftHz | solveAcousticStructure | to read",
+   "dof, nnz, iterations, residual | solveAcousticStructure | to read",
+   "detail.interfaceFaces, detail.closedRegions, detail.wetMeasure | solveAcousticStructure | to read"
+  ],
+  "packages/physics/src/coupled/piezo.ts": [
+   "nComp, n | solvePiezo | options of a call",
+   "n, nFree | solvePiezo | integers",
+   "sigma, nWant | solvePiezo | options of a call",
+   "dof, nnz, iterations | solvePiezo | integers",
+   "residual | solvePiezo | to read",
+   "residualElastic, rigidModes | solvePiezo | to read",
+   "components | solvePiezo | integers",
+   "dof, nnz, residual | solvePiezo | to read",
+   "problemDigest.mats | solvePiezo | to read"
+  ],
+  "packages/physics/src/couplings/core.ts": [
+   "data.Tref | module at line 8 | to read"
+  ],
+  "packages/physics/src/couplings/optomech.ts": [
+   "nModes | module at line 22 | options of a call",
+   "nModes, shiftHz | module at line 22 | options of a call",
+   "stats.dof, stats.nnz, stats.residual | module at line 22 | options of a call",
+   "dof | module at line 22 | integers",
+   "dof, nnz | module at line 22 | integers"
+  ],
+  "packages/physics/src/couplings/photonic.ts": [
+   "Vt | module at line 10 | to read"
+  ],
+  "packages/physics/src/couplings/twoway.ts": [
+   "ref | module at line 11 | to read",
+   "nModes, shiftHz | module at line 11 | options of a call"
+  ],
+  "packages/physics/src/currents/index.ts": [
+   "length | solveCurrents | options of a call",
+   "length | solveCurrents | options of a call",
+   "components | solveCurrents | integers",
+   "components | solveCurrents | integers",
+   "problemDigest.n | solveCurrents | integers",
+   "dof, nnz | solveCurrents | integers"
+  ],
+  "packages/physics/src/driver.ts": [
+   "dof | mergeSolutions | integers",
+   "nnz | mergeSolutions | integers",
+   "iterations | mergeSolutions | integers"
+  ],
+  "packages/physics/src/elastic/axisym.ts": [
+   "problemDigest.nn | solveElasticAxisym | integers",
+   "dof, nnz | solveElasticAxisym | integers",
+   "iterations, residual | solveElasticAxisym | to read",
+   "detail.dof | solveElasticAxisym | integers"
+  ],
+  "packages/physics/src/elastic/index.ts": [
+   "n, nnz | blockPattern | integers",
+   "components | solveElastic | integers",
+   "problemDigest.nn | solveElastic | integers",
+   "dof, nnz | solveElastic | integers",
+   "iterations, residual | solveElastic | to read",
+   "detail.dof | solveElastic | integers",
+   "n, m | elasticPreconditioner | integers"
+  ],
+  "packages/physics/src/elastic/modal.ts": [
+   "dm.nComp, dm.n | solidDofMap | integers",
+   "sigma, nWant | solveElasticModes | options of a call",
+   "components, step | function at line 150 | integers",
+   "problemDigest.nModes, problemDigest.shiftHz | solveElasticModes | to read",
+   "dof, nnz, iterations | solveElasticModes | integers",
+   "residual | solveElasticModes | to read",
+   "detail.residualElastic, detail.rigidModes | solveElasticModes | to read"
+  ],
+  "packages/physics/src/elastic/strain.ts": [
+   "thermal.Tref | strainInputs | to read"
+  ],
+  "packages/physics/src/electrostatics/index.ts": [
+   "length | solveElectrostatics | options of a call",
+   "length | solveElectrostatics | options of a call",
+   "problemDigest.n | solveElectrostatics | integers",
+   "length | solveElectrostatics | options of a call",
+   "dof, nnz | solveElectrostatics | integers"
+  ],
+  "packages/physics/src/em-axisym/index.ts": [
+   "nV, nE, nT, nEt, nW, nDof, ndl | buildSpace | integers",
+   "length | solveAxisymModes | options of a call",
+   "n, m | solveAxisymModes | integers",
+   "n, m | solveAxisymModes | options of a call",
+   "n, nnz | solveAxisymModes | integers",
+   "n, nnz | project | options of a call",
+   "sigma, nWant, nullDim | solveAxisymModes | options of a call",
+   "step | function at line 254 | integers",
+   "value | solveAxisymModes | to read",
+   "problemDigest.m, problemDigest.order, problemDigest.nModes, problemDigest.shiftHz | solveAxisymModes | to read",
+   "dof, nnz, iterations, residual | solveAxisymModes | to read",
+   "detail.m | solveAxisymModes | integers"
+  ],
+  "packages/physics/src/em3d/index.ts": [
+   "nNodes, nTets, nEdges | toHcurlMesh | integers",
+   "nq, nb | refTables | integers",
+   "n, m | function at line 233 | integers",
+   "ezFraction, m | fieldCharacter | to read",
+   "n, m | solveCavity | integers",
+   "n, m | solveCavity | integers",
+   "n, nnz | solveCavity | integers",
+   "itMin | solveCavity | to read",
+   "n, m | function at line 528 | integers",
+   "nc | function at line 528 | options of a call",
+   "sigma, nWant | solveCavity | options of a call",
+   "nullDim | solveCavity | integers",
+   "step | function at line 592 | integers",
+   "step | function at line 592 | integers",
+   "problemDigest.order, problemDigest.nModes, problemDigest.shiftHz | solveCavity | to read",
+   "dof, nnz, iterations, residual | solveCavity | to read",
+   "rtol, iterations, residual | solveCavity | to read",
+   "detail.nNull, detail.nBelowShift | solveCavity | integers",
+   "amsSetupMs, amsSolves, amsIterations, amsIterMax, amsRelresMax, amsRtol, amsCoarse, amsAux | solveCavity | to read",
+   "solverRtol | module at line 14 | to read"
+  ],
+  "packages/physics/src/heat/index.ts": [
+   "length | build | options of a call",
+   "problemDigest.n | solveHeat | integers",
+   "dof, nnz, iterations | solveHeat | integers",
+   "t0, t1, dt, T0 | heatProblemFromContext | to read"
+  ],
+  "packages/physics/src/magnetostatics/index.ts": [
+   "problemDigest.n | solveMagnetostatics | integers",
+   "dof, nnz | solveMagnetostatics | integers"
+  ],
+  "packages/physics/src/modes/coupled.ts": [
+   "length | function at line 168 | options of a call",
+   "length | runCoupledModes | options of a call",
+   "model | runCoupledModes | to read"
+  ],
+  "packages/physics/src/modes/index.ts": [
+   "mesh.nNodes, mesh.nTris | kernelMesh | integers",
+   "problemDigest.wavelength, problemDigest.nModes, problemDigest.order, problemDigest.neffShift | solveModes | integers",
+   "dof, nnz, iterations, residual | solveModes | to read",
+   "result, model | solveModes | to read",
+   "radius, x0 | problemFromContext | to read",
+   "wavelength, nModes | problemFromContext | integers",
+   "neffShift | problemFromContext | integers",
+   "order | problemFromContext | integers",
+   "bendRadius | problemFromContext | to read"
+  ],
+  "packages/physics/src/modes/transform.ts": [
+   "x0, x1, y0, y1 | bbox | to read"
+  ],
+  "packages/physics/src/modes/vector-mode.mjs": [
+   "order, perm, sym, timing.topologyPatternMs, timing.orderingMs, timing.symbolicMs | buildVectorModel | integers and times",
+   "length | buildVectorModel | options of a call",
+   "nE | buildEdges | integers",
+   "order, n, nt, nz, nloc, nTDof, nZDof, nEdgeDof, nNodeDof, edgeDof2, faceDof, edgeNodeDof | buildDofMap | to read",
+   "n, nnz | buildPattern | integers",
+   "nSppMax | metalPairs | integers",
+   "nMax | materialTensors | integers",
+   "k0, lambdaUm, nTarget, sigma, numModes, tol, blockSize, t0, tAsm | solveVectorModes | options of a call",
+   "k0, lambdaUm, nTarget, sigma, Ai, Bi, numModes, tol, blockSize, t0, tAsm, nDefault | solveVectorModes | to read",
+   "hMax, hMaxPhys, model | transformTensors | to read",
+   "nCheck, nCheckUsed, eigenvaluesAbove, nPerturbed | solveReal | to read",
+   "model, k0, lambdaUm, nTarget, sigma, ar, solves, staticPivots, inertia.negativePivots, inertia.zDofs, inertia.eigenvaluesAboveShift, inertia.check, timing.assembleMs, timing.factorMs, timing.eigenMs, timing.postMs, timing.solveTotalMs, shift.nTarget, shift.adaptive, shift.factorizations, warm.n, warm.neffMax | solveReal | options of a call",
+   "re, im | cmv | to read",
+   "nWant, blockSize, maxBasis, tol, maxRestarts | solveComplex | options of a call",
+   "model, k0, lambdaUm, nTarget, sigma, solves, staticPivots, spp, timing.assembleMs, timing.factorMs, timing.eigenMs, timing.postMs, timing.solveTotalMs | solveComplex | options of a call",
+   "model, pml, bend, hMax | solveComplex | to read"
+  ],
+  "packages/physics/src/optomech/axisym.ts": [
+   "open | interfaceEdges | to read",
+   "sigma, nWant | solidModesAxisym | options of a call",
+   "dof, nnz, residual, ms.assemble, ms.solve | solidModesAxisym | to read"
+  ],
+  "packages/physics/src/prepare.ts": [
+   "g, m, p | levelMesh | options of a call",
+   "f | levelMesh | to read"
+  ],
+  "packages/physics/src/wave2d/bands.ts": [
+   "pat.n, pat.nnz | embedding | integers",
+   "stats.dof, stats.nnz, stats.residual | solveEmwEigen | options of a call"
+  ],
+  "packages/physics/src/wave2d/bloch.ts": [
+   "length | function at line 121 | options of a call",
+   "n, nnz | function at line 121 | integers"
+  ],
+  "packages/physics/src/wave2d/dense.ts": [
+   "length | symEig | options of a call"
+  ],
+  "packages/physics/src/wave2d/farfield.ts": [
+   "nBandCells | farField | integers"
+  ],
+  "packages/physics/src/wave2d/index.ts": [
+   "stats.dof, stats.nnz, stats.residual | solveWave2D | options of a call"
+  ],
+  "packages/physics/src/wave2d/kernel.ts": [
+   "n, nnz | mergePattern | integers",
+   "cell, outward | facet | to read",
+   "maxBytes | solve | integers and times",
+   "nPerturbed, timing.assemble, timing.factor, timing.ports | solve | to read",
+   "length | portModes | options of a call"
+  ],
+  "packages/physics/src/wave2d/lu.ts": [
+   "depth | levels | integers"
+  ],
+  "packages/post/src/datasets.ts": [
+   "snap | cutLine | to read",
+   "length | facetCell | options of a call",
+   "points.n, rdim | domainQuad | integers",
+   "n | edgeDataset | integers"
+  ],
+  "packages/post/src/evaluations.ts": [
+   "nOutside | integral | integers",
+   "nNaN | integral | integers",
+   "n | extremePoints | integers",
+   "n | extremePoints | integers",
+   "nOutside | extreme | integers",
+   "nNaN | extreme | integers"
+  ],
+  "packages/post/src/expr.ts": [
+   "axis | resolve | integers",
+   "axis | resolve | integers",
+   "axis | resolve | integers",
+   "comp | resolve | integers",
+   "n | evaluate | options of a call"
+  ],
+  "packages/post/src/points.ts": [
+   "n | locatePoints | integers"
+  ],
+  "packages/post/src/refine.mjs": [
+   "r, np, nSub | refinePattern | options of a call",
+   "nSlots | smoothingSlots | integers"
+  ],
+  "packages/rt/src/analysis.ts": [
+   "components, foregroundFrac, largestFrac, medianQ | patternClass | to read"
+  ],
+  "packages/rt/src/bench.ts": [
+   "nx, ny, cells, steps, seconds, stepsPerSec, MLUPS, gpuMiB | benchOne | to read"
+  ],
+  "packages/rt/src/gates.ts": [
+   "H, nx, tau, uMax, steps, station, L2, L2shape, dRho | channelPoiseuille | to read",
+   "nD, nx, ny, uMax, mach, tau, tEnd_s, steps, St, StPrevWindow, cDmax, cLmax | strouhal | to read",
+   "errSt, errCD, errCL | strouhal | to read",
+   "pml, m, reflection, dB, steps, ppwAtPeak | cpmlReflection | to read",
+   "steps, cells, ez_maxAbsDiff, ez_rel, pass | fdtdGpuVsCpu | to read"
+  ],
+  "packages/rt/src/kernels/lbm-common.ts": [
+   "count | lbmBoundary | integers"
+  ],
+  "packages/spec/src/oplog.ts": [
+   "at | textDelta | to read"
+  ],
+  "packages/spec/src/patch.ts": [
+   "node | containerAt | integers"
+  ],
+  "packages/spec/src/yaml-edit.mjs": [
+   "node, parent, pair, depth | locate | to read"
+  ],
+  "packages/spec/src/yaml.ts": [
+   "data | parseYaml | to read"
+  ]
+ }
+}

@@ -24,6 +24,7 @@ import { type Curve, type Vec2, point, deriv, reverse, project } from './curves.
 import { arrange, type Arrangement } from './arrangement.ts';
 import { hyp2 } from './detmath.ts';
 import type { EntityRef, EntityTable } from './types.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface DomainRec { id: string; parent?: string[]; anc?: string[] }
 export interface EdgeRec {
@@ -142,7 +143,7 @@ export function primitive(f: Feature): Obj {
     case 'arc': {
       if (![f.c[0], f.c[1], f.r, f.a0, f.a1].every(finite) || !(f.r > 0) || f.a0 === f.a1 || Math.abs(f.a1 - f.a0) >= 2 * Math.PI)
         fail(`${id}: arc needs r > 0 and 0 < |a1 - a0| < 2 pi`);
-      const curve: Curve = { kind: 'arc', c: f.c, r: f.r, a0: f.a0, a1: f.a1 };
+      const curve: Curve = { ...FRESH, kind: 'arc', c: f.c, r: f.r, a0: f.a0, a1: f.a1 };
       return {
         feature: id, curveOnly: true, domains: [],
         edges: [{ curve, id: `${id}.e0`, left: -1, right: -1, ord: 0, pos: 0, embedded: true }],

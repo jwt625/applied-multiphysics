@@ -10,6 +10,7 @@ import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, solidQuality } from './quality.ts';
 import { toP2, cylinderProjector, type Projector } from './refine.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface LayerMesh extends Layer {
   /** cell size along z in this layer (m); default options.dz */
@@ -46,7 +47,7 @@ function finish(
   if (f2) mesh.facets2 = { type: 'quad4', conn: Int32Array.from(f2.conn, (v) => map[v]!), boundary: Int32Array.from(f2.boundary) };
   mesh.tagHash = tagHash(D, FC, FB, [...ent.domains, ...ent.boundaries].map((e) => e.id));
   const q = cellType === 'tet4' ? tetQuality(nodes, C) : solidQuality(nodes, C, 'prism6');
-  mesh.quality = { minShape: q.minShape, meanShape: q.meanShape, nPoor: q.nPoor, nInverted: q.nInverted, volume: q.measure };
+  mesh.quality = { ...FRESH, minShape: q.minShape, meanShape: q.meanShape, nPoor: q.nPoor, nInverted: q.nInverted, volume: q.measure };
   if (q.minDihedralDeg !== undefined) { mesh.quality.minDihedralDeg = q.minDihedralDeg; mesh.quality.maxDihedralDeg = q.maxDihedralDeg!; }
   return mesh;
 }

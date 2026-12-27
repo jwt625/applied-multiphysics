@@ -9,6 +9,7 @@ import {
   RICHARDSON_ORDER_BAND, type RichardsonRuleResult,
   type EigenMatch, type FieldError, type RateFit, type Richardson, type RuleResult, type ScalarCheck,
 } from './metrics.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface FieldSamples { values: number[] }
 export type ObservedValue = number | number[] | FieldSamples;
@@ -343,7 +344,7 @@ function evaluateEigenArray(
   const els = ext.map((v, i) => checkScalar(v, ref[i]!, tol));
   const worst = els.reduce((a, b) => (b.abs_err - b.limit > a.abs_err - a.limit ? b : a));
   return verdict(ok && els.every((x) => x.pass), {
-    value: ext, ref, eigen: fine, elements: els, u_num: Math.max(...ris.map((x) => x.u_abs ?? 0)),
+    ...FRESH, value: ext, ref, eigen: fine, elements: els, u_num: Math.max(...ris.map((x) => x.u_abs ?? 0)),
     diff: worst.diff, err_abs: worst.abs_err, err_rel: worst.rel_err, limit: worst.limit, limit_basis: worst.limit_basis,
     ...(reasons.length ? { reason: reasons.slice(0, 3).join(' | ') } : {}),
   });

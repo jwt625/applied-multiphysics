@@ -21,6 +21,7 @@ export interface QualitySummary {
 }
 
 import { detmath } from '@amp/geom';
+import { FRESH } from '@amp/spec/fresh';
 
 const deg = 180 / Math.PI;
 /** acos via atan2 (deterministic across engines, DevLog-004 s.9) */
@@ -51,7 +52,7 @@ export function triQuality(nodes: Float64Array, conn: Int32Array, nv = 3): Quali
     if (q < 0.1) poor++;
     hist[Math.min(9, Math.max(0, Math.floor(q * 10)))]++;
   }
-  return { n, minAngleDeg: amin, maxAngleDeg: amax, maxRadiusEdge: re, minShape: qmin, meanShape: qsum / n, nPoor: poor, nInverted: inv, measure: meas, hist };
+  return { ...FRESH, n, minAngleDeg: amin, maxAngleDeg: amax, maxRadiusEdge: re, minShape: qmin, meanShape: qsum / n, nPoor: poor, nInverted: inv, measure: meas, hist };
 }
 
 const FACES = [[1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1]];
@@ -106,7 +107,7 @@ export function tetQuality(nodes: Float64Array, conn: Int32Array, nv = 4): Quali
     if (q < 0.1) poor++;
     hist[Math.min(9, Math.max(0, Math.floor(q * 10)))]++;
   }
-  return { n, minDihedralDeg: dmin, maxDihedralDeg: dmax, minShape: qmin, meanShape: qsum / n, nPoor: poor, nInverted: inv, measure: meas, hist };
+  return { ...FRESH, n, minDihedralDeg: dmin, maxDihedralDeg: dmax, minShape: qmin, meanShape: qsum / n, nPoor: poor, nInverted: inv, measure: meas, hist };
 }
 
 /** Min dihedral angle (deg) of one tet given by its 4 corner node indices (same formulas as tetQuality, no allocation
@@ -159,5 +160,5 @@ export function solidQuality(nodes: Float64Array, conn: Int32Array, type: 'hex8'
     if (q < 0.1) poor++;
     hist[Math.min(9, Math.max(0, Math.floor(q * 10)))]++;
   }
-  return { n, minShape: qmin, meanShape: qsum / n, nPoor: poor, nInverted: inv, measure: meas, hist };
+  return { ...FRESH, n, minShape: qmin, meanShape: qsum / n, nPoor: poor, nInverted: inv, measure: meas, hist };
 }

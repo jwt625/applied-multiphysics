@@ -15,6 +15,7 @@ import { shiftInvertEigen, eigenCheckNote } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { cellProps, bcSelections, bcTypes, eigenStudy, physicsNode, optionalCellProp, q } from '../common/ctx.ts';
 import { solveAcousticsFrequency, wave2dReadiness } from '../wave2d/index.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface AcousticProblem {
   mesh: Mesh;
@@ -75,7 +76,7 @@ export async function solveAcousticModes(p: AcousticProblem): Promise<Solution &
     const full = new Float64Array(nn);
     for (let r = 0; r < R.pat.n; r++) full[R.inv[r]!] = x[r]!;
     fields.push({ name: 'p', unit: 'Pa', space: ord === 2 ? 'H1P2' : 'H1P1', components: 1, data: full, step: i });
-    scalars[`f_${i}`] = { value: freqs[i]!, unit: 'Hz' };
+    scalars[`f_${i}`] = { ...FRESH, value: freqs[i]!, unit: 'Hz' };
   });
   timer.stop('post');
   const sol = await makeSolution({

@@ -21,6 +21,7 @@ import { compileExpression, ExpressionError, type CompiledExpression, type Scope
 import { parseUnit, DIMLESS, type Dim } from '@amp/core/units';
 import { fieldOf, meshOf } from './store.ts';
 import { elementNodalOf, interpolate, locatePoints, type DerivedMode, type PointSet } from './points.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 const M: Dim = [1, 0, 0, 0, 0];
 const S: Dim = [0, 0, 1, 0, 0];
@@ -183,7 +184,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         if (!c) { c = compileOn(mesh, sol, o.defs[name]!, o, defsDone, [...chain, name]); defsDone.set(name, c); }
         for (const f of c.fields) fieldsRead.add(f);
         if (c.elementValued) elementValued = true;
-        if (c.constant !== null) return { kind: 'const', re: c.constant, dim: c.dim };
+        if (c.constant !== null) return { ...FRESH, kind: 'const', re: c.constant, dim: c.dim };
         sources.set(name, { k: 'def', name });
         return { kind: 'field', key: name, dim: c.dim, complex: false, continuous: c.continuous };
       }
@@ -202,9 +203,9 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         return { kind: 'field', key: name, dim: fieldDim(fr.field), complex: false, continuous: fr.field.space === 'DG0' ? !!o.smooth : !byElement(fr.field) };
       }
       const sc = scalarRef(name);
-      if (sc) { clash('module scalar'); const u = parseUnit(sc.unit || '1'); return { kind: 'const', re: sc.value * u.factor, dim: u.dim, global: true }; }
+      if (sc) { clash('module scalar'); const u = parseUnit(sc.unit || '1'); return { ...FRESH, kind: 'const', re: sc.value * u.factor, dim: u.dim, global: true }; }
       const pv = paramLookup(o.params, name);
-      if (pv) return { kind: 'const', re: pv.si, dim: pv.dim, global: true };
+      if (pv) return { ...FRESH, kind: 'const', re: pv.si, dim: pv.dim, global: true };
       return null;
     },
     describe: (name: string) => {

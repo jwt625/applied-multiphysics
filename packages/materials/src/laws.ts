@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Equations of the `models` block (equations only: every coefficient comes from the material file). A law works in the
 // units its file declares in `vars` and `out`; models.ts converts from and to SI. Exact SI constants are allowed.
+import { FRESH } from '@amp/spec/fresh';
 
 /** k_B / q in V/K (exact, SI 2019 defining constants). */
 const KB_OVER_Q = 1.380649e-23 / 1.602176634e-19;
@@ -55,7 +56,7 @@ export function anandSteady(c: Coeffs1, stress: number, T: number): { rate: numb
   if (f(lo) > 0 || f(hi) < 0) throw new Error(`Anand steady state: stress ${stress} has no solution`);
   for (let i = 0; i < 200 && hi - lo > 1e-14 * Math.max(1, Math.abs(lo)); i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
   const z = (lo + hi) / 2;
-  return { rate: g(c, 'A') * Math.exp(z - g(c, 'Q_over_R') / T), s: anandSaturation(c, Math.exp(z)) };
+  return { ...FRESH, rate: g(c, 'A') * Math.exp(z - g(c, 'Q_over_R') / T), s: anandSaturation(c, Math.exp(z)) };
 }
 
 const LIST: Law[] = [

@@ -7,7 +7,7 @@
   "description": "applied-multiphysics workbench and Play views: SvelteKit static site for Cloudflare Pages (DevLog-011)",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/private-check.ts",
+    "build": "vite build && node scripts/private-check.ts && node scripts/fresh-check.ts",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error",
     "test": "node --max-old-space-size=1536 --test --test-concurrency=1 \"test/*.test.ts\"",

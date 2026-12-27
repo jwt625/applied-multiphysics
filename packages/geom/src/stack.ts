@@ -17,6 +17,7 @@
 import { buildGeometry2D, combine, mergeEdgePieces, toGeometry, type Feature, type Geometry2D, type Obj, type EdgeRec } from './model.ts';
 import type { EntityRef, EntityTable } from './types.ts';
 import { hyp2 } from './detmath.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface StackLayerInput {
   id?: string;
@@ -278,7 +279,7 @@ function stackPoints(layers: StackLayer[], overlay: Geometry2D, tol: number, poi
       const parent: string[] = [a.plain], anc: string[] = [a.plain, a.layer, ...a.anc];
       if (b) { put(parent, b.own); put(parent, b.plain); for (const x of [b.own, b.plain, b.layer, ...b.anc]) put(anc, x); }
       out.push({ id: a.own, label, parent, ancestors: anc.filter((x) => x !== a.own) });
-      pointAt.push({ plane: j, v });
+      pointAt.push({ ...FRESH, plane: j, v });
       done.add(v);
     };
     if (lo?.sketch) at[j - 1]!.forEach((v, i) => {

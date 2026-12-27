@@ -8,6 +8,7 @@
 
 import type { EntityRef, EntityTable } from './types.ts';
 import type { Geometry2D } from './model.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface Layer {
   id: string;
@@ -150,7 +151,7 @@ export function revolve(g: Geometry2D, id: string, angle = 2 * Math.PI): Revolve
       boundaries.push(lin({ id: `bnd:${d2[d]}.${id}.end`, parent: [`dom:${d2[d]}`] }, g.entities.domains[d]!));
     }
   return {
-    kind: 'revolve', base: g, id, angle, domainIndex: Int32Array.from({ length: nD }, (_, i) => i), sideIndex,
+    ...FRESH, kind: 'revolve', base: g, id, angle, domainIndex: Int32Array.from({ length: nD }, (_, i) => i), sideIndex,
     startIndex, endIndex, entities: { domains, boundaries },
   };
 }

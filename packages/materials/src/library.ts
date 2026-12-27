@@ -10,6 +10,7 @@ import { parseUnit, toSI, fromSI, parseQuantity } from './units.ts';
 import { MaterialNAError, MaterialRangeError, inRange } from './errors.ts';
 import { resolveModel, modelNA, type MaterialModel, type ModelOptions } from './models.ts';
 import type { ModelKind } from './laws.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export { MaterialNAError, MaterialRangeError } from './errors.ts';
 
@@ -222,7 +223,7 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
     const keys = l.source === undefined ? [] : ([] as string[]).concat(l.source);
     if (above && !keys.includes(l.above_T!.source)) keys.push(l.above_T!.source);
     const out: PropertyValue = {
-      material: d.id, property: prop, value, unit: def.unit,
+      ...FRESH, material: d.id, property: prop, value, unit: def.unit,
       source: citation(d, keys), sourceKeys: keys,
       basis: l.basis ?? 'N/A', locator: `${l.locator ?? 'N/A'}${above ? `; above ${vT!.range[1]} ${vT!.unit}: ${l.above_T!.locator}` : ''}`, accessed: l.accessed ?? 'N/A',
     };
@@ -231,7 +232,7 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
     if (l.conditions) out.conditions = l.conditions;
     const unc = above ? undefined : l.uncertainty;   // the stated uncertainty belongs to the leaf's own range
     if (unc) out.uncertainty = unc;
-    if (above) out.combined = { from: vT!.range[1], unit: vT!.unit, note: l.above_T!.note };
+    if (above) out.combined = { ...FRESH, from: vT!.range[1], unit: vT!.unit, note: l.above_T!.note };
     if (alt) out.alternative = alt;
     if (l.derivation) out.derived = l.derivation;
     if (l.analog_of) out.analogOf = l.analog_of;
@@ -268,7 +269,7 @@ export function createLibrary(docs: readonly MaterialDoc[]): Library {
           const out: PropertyValue = { ...r, property: 'sigma', unit: 'S/m', value: 1 / (r.value as number), basis: 'derived', derived: r.derived ? `${derived}; ${r.derived}` : derived };
           delete out.uncertainty;
           delete out.uncertaintySI;
-          if (r.uncertaintySI?.rel !== undefined) out.uncertaintySI = { rel: r.uncertaintySI.rel };
+          if (r.uncertaintySI?.rel !== undefined) out.uncertaintySI = { ...FRESH, rel: r.uncertaintySI.rel };
           return out;
         }
         throw new Error(`${id} has no property '${prop}' (have ${Object.keys(d.properties).join(', ')})`);

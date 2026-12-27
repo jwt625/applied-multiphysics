@@ -8,6 +8,7 @@ import type { Leaf } from './schema.ts';
 import { PROPERTY_BY_NAME } from './properties.ts';
 import { parseUnit, toSI, fromSI } from './units.ts';
 import { parseCsv, parseCondition, parseNumber, toRow, SET_COLUMN, type Row } from './observations.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 type Axis = 'T_K' | 'wavelength_um' | 'frequency_Hz';
 const AXES: readonly Axis[] = ['T_K', 'wavelength_um', 'frequency_Hz'];
@@ -148,7 +149,7 @@ function curatedDefault(lib: Library, material: string, prop: string, component:
     opts.component = component;
   } else if (component !== 'N/A' && component !== 'iso') notes.push('default is a scalar');
   try {
-    return { value: lib.getProperty(material, prop, opts).value as number, notes };
+    return { ...FRESH, value: lib.getProperty(material, prop, opts).value as number, notes };
   } catch (e) {
     return { value: null, notes: [`default not evaluated: ${(e as Error).message}`] };
   }

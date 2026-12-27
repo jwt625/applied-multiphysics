@@ -7,6 +7,7 @@
 
 import type { Mesh } from '@amp/spec/types';
 import { NPC, nCells } from '../common/mesh.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface Box { x0: number; x1: number; y0: number; y1: number }
 
@@ -22,9 +23,8 @@ export interface PmlModel {
 
 /**
  * Bounding box of the nodes of the cells with include[c] set and, when given, exclude[c] not set. Typed-array masks,
- * not a per-cell callback: with two closures over this loop, Chrome 151 (V8 optimized on-stack-replacement code)
- * intermittently returned the box of all physics cells for the non-PML box (correct inputs; not reproduced in Node 23,
- * gone with --no-use-osr or --no-concurrent-recompilation; DevLog-054, integration fix "pool worker state").
+ * not a per-cell callback: with callbacks, Chrome 151 returned the box of all physics cells for the non-PML box
+ * (DevLog-054 section 7). The cause is the record built behind the loop, see @amp/spec/fresh.
  */
 export function cellBox(mesh: Mesh, include: Uint8Array, exclude?: Uint8Array): Box | null {
   const k = NPC[mesh.cells.type], nc = nCells(mesh);
@@ -37,7 +37,7 @@ export function cellBox(mesh: Mesh, include: Uint8Array, exclude?: Uint8Array): 
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
   }
-  return x0 <= x1 ? { x0, x1, y0, y1 } : null;
+  return x0 <= x1 ? { ...FRESH, x0, x1, y0, y1 } : null;
 }
 
 /** Build the PML model; throws when a PML cell lies inside the inner box (non box-like layout). */

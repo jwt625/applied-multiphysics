@@ -16,6 +16,7 @@ import { eigenCheckNote, rigidModeResiduals, shiftInvertEigen } from '../common/
 import { StageTimer, makeSolution, attachMesh } from '../common/solution.ts';
 import { dofPattern, isoD, scatterPair, solidKernel, solidKernelWork, solidConstraints, strainB, voigtSize, type DofMap, type SolidModel } from '../coupled/assemble.ts';
 import type { ElasticProblem } from './index.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Eigenvector normalisation of the elastic eigen study (C5 `normalization`; MC merges it into NORMALIZATION). */
 export const ELASTIC_MODAL_NORMALIZATION =
@@ -150,7 +151,7 @@ export async function solveElasticModes(p: ModalProblem): Promise<Solution & { d
     const u = new Float64Array(nn * dim);
     for (let r = 0; r < R.pat.n; r++) u[R.inv[r]!] = x[r]!;
     fields.push({ name: 'u', unit: 'm', space, components: dim as 2 | 3, data: u, step: i });
-    scalars[`f_${i}`] = { value: freqs[i]!, unit: 'Hz' };
+    scalars[`f_${i}`] = { ...FRESH, value: freqs[i]!, unit: 'Hz' };
   });
   timer.stop('post');
   const rr = rigidModeResiduals(freqs, eig.residual);

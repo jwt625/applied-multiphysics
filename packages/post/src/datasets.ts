@@ -11,6 +11,7 @@ import { NPC, nCells, nFacets, selectEntities } from '@amp/physics/common/mesh';
 import { REF_DIM, defaultRule, shape } from '@amp/physics/common/lagrange';
 import { locatorFor } from './evaluate.ts';
 import { locatePoints, type PointSet } from './points.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Quadrature points of a region: point set, weights (measure element times rule weight, no 2 pi r), arc length. */
 export interface QuadSet {
@@ -309,7 +310,7 @@ export function cutLine(mesh: Mesh, p0: readonly number[], p1: readonly number[]
     const nm = normalOf(n); if (nm) points.normal = nm;
   }
   return {
-    kind: 'line', mesh, p0: [...p0], p1: [...p1], length, covered, mode: o.mode ?? 'uniform', points, s, pieces: Float64Array.from(pieces),
+    ...FRESH, kind: 'line', mesh, p0: [...p0], p1: [...p1], length, covered, mode: o.mode ?? 'uniform', points, s, pieces: Float64Array.from(pieces),
     quad: { points: mk(qx, qc, qr), w: Float64Array.from(qw), s: Float64Array.from(qs), rdim: 1 },
   };
 }
@@ -584,7 +585,7 @@ export function edgeDataset(mesh: Mesh, ids: readonly string[], o: { reverse?: b
   }
   quad.points.tangent = qt;
   const points: PointSet = { mesh, n: pc.length, x: Float64Array.from(px), cell: Int32Array.from(pc), ref: Float64Array.from(pr), normal: Float64Array.from(pn), tangent: Float64Array.from(pt) };
-  return { kind: 'edge', mesh, ids: [...ids], facets, flip, chains, chainPoints, length, points, s: Float64Array.from(ps), quad };
+  return { ...FRESH, kind: 'edge', mesh, ids: [...ids], facets, flip, chains, chainPoints, length, points, s: Float64Array.from(ps), quad };
 }
 
 /** Sign so that t = sign * (-ny, nx) points along the traversal of facet f (outward normal n). */

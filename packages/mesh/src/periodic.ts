@@ -6,6 +6,7 @@
 // including a tangential shift (parallelogram cells). Deterministic: no randomness, ties broken by coordinates.
 
 import type { Mesh } from '@amp/geom';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface PeriodicSides {
   /** unit normal of the sides (+x, or +y for horizontal sides) and unit tangent t = (-n_y, n_x) */
@@ -74,7 +75,7 @@ export function periodicSides(segs: ArrayLike<number>, what: string, tolRel = 1e
   }
   if (Math.abs((aMax - aMin) - (bMax - bMin)) > tol) throw new Error(`${what}: the two sides have different lengths (${fmt(aMax - aMin)} m and ${fmt(bMax - bMin)} m); periodic sides must be translates of each other`);
   const dn = offB - offA, dt = bMin - aMin;
-  return { n: [nx, ny], t: [tx, ty], offA, offB, d: [dn * nx + dt * tx, dn * ny + dt * ty], side, tol };
+  return { ...FRESH, n: [nx, ny], t: [tx, ty], offA, offB, d: [dn * nx + dt * tx, dn * ny + dt * ty], side, tol };
 }
 
 export interface PeriodicPairs {

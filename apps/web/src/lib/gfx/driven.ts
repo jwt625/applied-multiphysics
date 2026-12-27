@@ -4,6 +4,7 @@
 // Pure functions on plain data (Node tests: test/e6-driven.test.ts).
 import type { Wave2DExtras } from '../engine/protocol.ts';
 import { unwrap } from './complex.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 const PREFIX: Array<[number, string]> = [[1e12, 'T'], [1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, '']];
 /** Engineering prefix for an axis of values (largest magnitude), e.g. 1.9e14 Hz -> {f: 1e-12, unit: 'THz'}. */
@@ -11,7 +12,7 @@ export function axisPrefix(values: ArrayLike<number>, unit: string): { f: number
 	let m = 0;
 	for (let i = 0; i < values.length; i++) if (Number.isFinite(values[i]!)) m = Math.max(m, Math.abs(values[i]!));
 	const [k, p] = PREFIX.find(([v]) => m >= v * 0.9995) ?? PREFIX[PREFIX.length - 1]!;
-	return { f: 1 / k, unit: p + unit };
+	return { ...FRESH, f: 1 / k, unit: p + unit };
 }
 
 export interface SSeries {

@@ -79,6 +79,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { FRESH } from '@amp/spec/fresh';
 
 	interface Props {
 		series: Series[];
@@ -132,7 +133,7 @@
 		[x0, x1] = pad(x0, x1) as [number, number];
 		[y0, y1] = pad(y0, y1) as [number, number];
 		[z0, z1] = pad(z0, z1) as [number, number];
-		return { x0, x1, y0, y1, z0, z1 };
+		return { ...FRESH, x0, x1, y0, y1, z0, z1 };
 	}
 
 	function css(name: string) {
@@ -282,7 +283,7 @@
 				const px = X(tx(s.x[best]!)), py = (s.y2 ? Z : Y)(ty(s.y[best]!));
 				if (!lines.length) { lines.push(`${xLabel}: ${tickLabel(Number(s.x[best]!.toPrecision(6)))}`); snap = px; sy = py; }
 				lines.push(`${s.name}: ${tickLabel(Number(s.y[best]!.toPrecision(6)))}`);
-				marks.push({ x: px, y: py, c: colorOf(s, k) });
+				marks.push({ ...FRESH, x: px, y: py, c: colorOf(s, k) });
 			}
 		});
 		hover = lines.length ? { px: snap, py: sy, lines, marks } : null;

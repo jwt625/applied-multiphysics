@@ -12,6 +12,7 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import type { ParamInfo } from '@amp/spec';
 import { headlines } from './headline.ts';
 import type { PostClient } from './client';
+import { FRESH } from '@amp/spec/fresh';
 
 /** What the badge measures, per hero (apps/web/src/lib/play/heroes.ts ACCURACY). */
 export interface AccuracyDef {
@@ -107,7 +108,7 @@ export function series(a: AccState, displayH: number, i: number): Series {
 		if (best === null || Math.abs((best as number) - f) > MATCH_REL * Math.abs(f)) return { values: [], hs: [], reason: `no mode within ${MATCH_REL * 100} % of ${f.toPrecision(6)} ${unit} on level h ${l.h}`, target: f, unit };
 		values.push(best);
 	}
-	return { values, hs: L.map((l) => l.h), reason: '', target: f, unit };
+	return { ...FRESH, values, hs: L.map((l) => l.h), reason: '', target: f, unit };
 }
 
 /** Case reference that applies to the shown value: the configured metric (scalars) or the nearest Hz reference within 2 % (modes). */

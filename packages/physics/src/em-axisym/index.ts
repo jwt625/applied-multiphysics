@@ -21,6 +21,7 @@ import { restrict, type Csr } from '../common/scalar.ts';
 import { shiftInvertEigen, csrMatVec, eigenCheckNote } from '../common/eigen.ts';
 import { StageTimer, makeSolution, attachMesh, checkAbort } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from '../common/ctx.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Speed of light in vacuum, m/s (exact, SI). */
 export const C0 = 299792458;
@@ -258,15 +259,15 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
     if (Mlr) {
       csrMatVec(R.pat, Mlr, x, tmp); let loss = 0; for (let r = 0; r < nf; r++) loss += x[r]! * tmp[r]!;
       Q![k] = tot / loss;
-      scalars[`Q_${k}`] = { value: Q![k]!, unit: '1' };
+      scalars[`Q_${k}`] = { ...FRESH, value: Q![k]!, unit: '1' };
     }
     const full = new Float64Array(sp.nDof);
     for (let r = 0; r < nf; r++) full[R.inv[r]!] = x[r]!;
     xs.push(full);
     const nod = nodalFields(mesh, sp, order, full);
     fields.push({ name: 'E_rphiz', unit: 'V/m', space: 'H1P1', components: 3, data: nod, step: k });
-    scalars[`f_${k}`] = { value: freqs[k]!, unit: 'Hz' };
-    scalars[`ezFraction_${k}`] = { value: ezFraction[k]!, unit: '1' };
+    scalars[`f_${k}`] = { ...FRESH, value: freqs[k]!, unit: 'Hz' };
+    scalars[`ezFraction_${k}`] = { ...FRESH, value: ezFraction[k]!, unit: '1' };
   });
   scalars.m = { value: m, unit: '1' };
   timer.stop('post');

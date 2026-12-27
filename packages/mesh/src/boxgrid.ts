@@ -14,6 +14,7 @@ import type { EntityRef, Mesh } from '@amp/geom';
 import { buildGrid, type GridPart } from './grid/index.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { solidQuality } from './quality.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 export interface Box3 { id: string; x: [number, number]; y: [number, number]; z: [number, number]; priority?: number }
 export interface BoxGridOptions {
@@ -167,7 +168,7 @@ export function meshBoxes(boxes: Box3[], o: BoxGridOptions): Mesh {
   const mesh: Mesh = {
     dim: 3, nodes, cells: { type: 'hex8', conn, domain }, facets: { type: 'quad4', conn: fc, boundary: fbi },
     entities: { domains, boundaries }, hash: meshHash(nodes, conn),
-    quality: { minShape: qual.minShape, meanShape: qual.meanShape, nInverted: qual.nInverted, volume: qual.measure, maxAspect: Number(grid.stats.maxAspect) },
+    quality: { ...FRESH, minShape: qual.minShape, meanShape: qual.meanShape, nInverted: qual.nInverted, volume: qual.measure, maxAspect: Number(grid.stats.maxAspect) },
   };
   mesh.tagHash = tagHash(domain, fc, fbi, [...domains, ...boundaries].map((e) => e.id));
   mesh.stats = { nodes: nn, cells: nc, facets: fbi.length, nx, ny, nz, total_ms: performance.now() - t0 };

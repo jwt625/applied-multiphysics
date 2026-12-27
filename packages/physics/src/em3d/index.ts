@@ -24,6 +24,7 @@ import { restrict, type Csr } from '../common/scalar.ts';
 import { eigenCheckNote, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
 import { StageTimer, makeSolution, checkAbort, attachMesh } from '../common/solution.ts';
 import { cellProps, optionalCellProp, bcSelections, bcTypes, eigenStudy, physicsNode } from './ctx.ts';
+import { FRESH } from '@amp/spec/fresh';
 
 /** Speed of light in vacuum, exact by the SI definition of the metre (CODATA 2018). */
 export const C0 = 299792458;
@@ -599,12 +600,12 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
       const ch = fieldCharacter(cf.E, cf.C, cf.W, p.axis?.[0] ?? 0, p.axis?.[1] ?? 0);
       ezFraction[k] = ch.ezFraction; azimuthalOrder[k] = ch.m;
     }
-    scalars[`f_${k}`] = { value: freqs[k]!, unit: 'Hz' };
+    scalars[`f_${k}`] = { ...FRESH, value: freqs[k]!, unit: 'Hz' };
     if (Mtr) {
       csrMatVec(R.pat, Mtr, x, tmp);
       const lossW = dotVec(x, tmp);
       csrMatVec(R.pat, Mr, x, tmp);
-      scalars[`Q_${k}`] = { value: dotVec(x, tmp) / lossW, unit: '1' };
+      scalars[`Q_${k}`] = { ...FRESH, value: dotVec(x, tmp) / lossW, unit: '1' };
     }
   });
   timer.stop('post');
