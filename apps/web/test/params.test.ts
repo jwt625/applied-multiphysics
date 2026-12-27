@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { classifyString, parseYaml } from '@amp/spec';
 import { paramViews, paramValue, paramPatchSI } from '../src/lib/state/params.ts';
-import { fmtBox, fmtExact } from '../src/lib/gfx/ticks.ts';
+import { fmtBox, fmtExact, fmt, tickSig } from '../src/lib/gfx/ticks.ts';
 
 const PARAMS = {
 	n: 4,
@@ -104,4 +104,13 @@ test('no parameter of a shipped model is cut in its box (8 characters)', () => {
 		}
 	}
 	assert.ok(n > 1000);
+});
+
+test('labels of a colour scale: three figures, more only where neighbouring ticks would read the same', () => {
+	assert.equal(tickSig([0, 0.2, 0.4, 1]), 3);
+	const wire = [488.12, 488.2, 488.4, 488.6, 488.7], sig = tickSig(wire);
+	assert.equal(sig, 4); assert.deepEqual(wire.map((t) => fmt(t, sig)), ['488.1', '488.2', '488.4', '488.6', '488.7']);
+	assert.equal(tickSig([300, 300]), 3, 'a constant field');
+	assert.equal(tickSig([300, 300 + 1e-11]), 3, 'rounding noise');
+	assert.equal(tickSig([1e5, 1.0001e5, 1.0002e5]), 5);
 });

@@ -30,6 +30,12 @@ export function fmt(v: number, sig = 3): string {
 	return Number(v.toPrecision(sig)).toString();
 }
 
+/** Significant figures for the labels of a scale: 3, or as many more as neighbouring ticks need to read differently. */
+export function tickSig(ticks: readonly number[], max = 8): number {
+	for (let sig = 3; sig <= max; sig++) if (ticks.every((t, i) => !i || t === ticks[i - 1] || fmt(t, sig) !== fmt(ticks[i - 1]!, sig))) return sig;
+	return 3; // equal but for rounding noise
+}
+
 const noPlus = (s: string) => s.replace('e+', 'e');
 
 /** The exact value of a number in the shorter of its two forms: 1e17 instead of 100000000000000000, 0.15 as it is. */

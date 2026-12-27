@@ -1,10 +1,10 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Colorbar in absolute display units (s.6): nice ticks plus the end values (linear) or decades (log), 3 significant
-	// figures; the tooltip states the quantity, the range rule and any normalization. Vertical on the right; horizontal
+	// figures, more where neighbouring ticks would read the same; the tooltip states the quantity, the range rule and any normalization. Vertical on the right; horizontal
 	// along the bottom on phones (<= 760 px, audit M12).
 	import { cssGradient, type ColormapName } from './colormaps';
-	import { fmt, logTicks, niceTicks } from './ticks';
+	import { fmt, logTicks, niceTicks, tickSig } from './ticks';
 	import { scaleT, type ScaleMode } from './renderer2d';
 	import { unitLabel } from './units';
 
@@ -19,17 +19,18 @@
 		const inner = (scale === 'log' ? logTicks(min, max) : niceTicks(min, max, 5)).filter((t) => Math.abs(pos(t) - 0) > 7 && Math.abs(pos(t) - 100) > 7);
 		return [min, ...inner, max];
 	});
+	const sig = $derived(tickSig(ticks));
 	// the labels of the horizontal bar are centred on their ticks: an inner one that would touch an end label is left out
 	const CHAR = 6.1; // px per character of the 10 px mono font
 	let barWidth = $state(0);
 	const ticksH = $derived.by(() => {
 		if (!barWidth) return ticks;
-		const half = (t: number) => (fmt(t).length * CHAR) / 2;
+		const half = (t: number) => (fmt(t, sig).length * CHAR) / 2;
 		const apart = (a: number, b: number) => (Math.abs(pos(a) - pos(b)) / 100) * barWidth >= half(a) + half(b) + 4;
 		return ticks.filter((t, i) => i === 0 || i === ticks.length - 1 || (apart(t, min) && apart(t, max)));
 	});
 	const u = $derived(unitLabel(unit));
-	const tip = $derived(`${label}${u ? ` [${u}]` : ' (dimensionless)'}\nrange ${fmt(min)} to ${fmt(max)}${u ? ` ${u}` : ''}${scale === 'log' ? ', log scale' : ''}\nrule: ${rule === 'robust' ? 'area-weighted 1st-99th percentile (values outside saturate)' : rule === 'manual' ? 'manual min and max of the plot item (values outside saturate)' : 'full min to max'}${scoped ? ', over the view box' : ''}${levels.length ? `\ncontour lines at the ${levels.length} marks in the bar (step ${fmt(levels.length > 1 ? levels[1]! - levels[0]! : 0)}${u ? ` ${u}` : ''})` : ''}${note ? `\n${note}` : ''}`);
+	const tip = $derived(`${label}${u ? ` [${u}]` : ' (dimensionless)'}\nrange ${fmt(min, sig)} to ${fmt(max, sig)}${u ? ` ${u}` : ''}${scale === 'log' ? ', log scale' : ''}\nrule: ${rule === 'robust' ? 'area-weighted 1st-99th percentile (values outside saturate)' : rule === 'manual' ? 'manual min and max of the plot item (values outside saturate)' : 'full min to max'}${scoped ? ', over the view box' : ''}${levels.length ? `\ncontour lines at the ${levels.length} marks in the bar (step ${fmt(levels.length > 1 ? levels[1]! - levels[0]! : 0)}${u ? ` ${u}` : ''})` : ''}${note ? `\n${note}` : ''}`);
 </script>
 
 <div class="cb" data-tip={tip}>
@@ -37,11 +38,11 @@
 	<div class="lab mono">{u || (/^normalized/.test(note) ? 'norm.' : unit === '1' ? '1' : '')}{rule === 'robust' ? ' p1-99' : ''}</div>
 	<div class="bar v" style="background: {cssGradient(colormap, reverse)}">
 		{#each marks as m}<div class="lvl" style="bottom: {m}%"></div>{/each}
-		{#each ticks as t}<div class="tick" style="bottom: {pos(t)}%"><span class="mono">{fmt(t)}</span></div>{/each}
+		{#each ticks as t}<div class="tick" style="bottom: {pos(t)}%"><span class="mono">{fmt(t, sig)}</span></div>{/each}
 	</div>
 	<div class="bar h" bind:clientWidth={barWidth} style="background: {cssGradient(colormap, reverse, 'to right')}">
 		{#each marks as m}<div class="lvlh" style="left: {m}%"></div>{/each}
-		{#each ticksH as t}<div class="tickh" style="left: {pos(t)}%"><span class="mono">{fmt(t)}</span></div>{/each}
+		{#each ticksH as t}<div class="tickh" style="left: {pos(t)}%"><span class="mono">{fmt(t, sig)}</span></div>{/each}
 	</div>
 </div>
 
