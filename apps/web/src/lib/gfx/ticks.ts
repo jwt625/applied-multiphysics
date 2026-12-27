@@ -48,6 +48,11 @@ export function fmtExact(v: number): string {
 	return (a >= 1e5 || (a > 0 && a < 1e-3)) && exp.length < plain.length ? exp : plain;
 }
 
+/** Label of an axis tick: 4 figures in the shorter of the two forms (5e-4, not 5.000e-4). */
+export const axisLabel = (v: number): string => fmtExact(Number(v.toPrecision(4)));
+/** px left of the y axis that its labels need (10 px mono font: 6.1 px per character, tick and gap) */
+export const axisMargin = (labels: readonly string[]): number => Math.max(46, ...labels.map((t) => Math.ceil(6.1 * t.length) + 10));
+
 /** A number for a narrow box: the exact value where it fits in `max` characters, else rounded until it does (the box
  *  then shows the exact value on hover). */
 export function fmtBox(v: number, max = 8): string {
