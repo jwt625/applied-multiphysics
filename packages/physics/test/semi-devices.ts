@@ -21,6 +21,12 @@ export const acDiode = (V: number): Any => strip({ parts: [[0.2, 0, 5e17], [0.5,
   settings: { ni: cm3(1e10), mobility: { kind: 'constant', mu_n: '0.04 m^2/(V*s)', mu_p: '0.02 m^2/(V*s)' }, recombination: life(1e-8), constants: { q: '1.6e-19 C', kB: '1.3806503e-23 J/K', eps0: '8.85e-12 F/m' } },
   refine: [{ select: ['bnd:r0.right'], h: um(0.002) }] });
 
+/** Long diode under strong reverse bias: p 1e17 1 um, n 1e15 15 um, constants as above. */
+export const longDiode = (V: number, L = 15): Any => {
+  const { ni, mobility, constants } = acDiode(V).physics[0].settings;
+  return strip({ parts: [[1, 0, 1e17], [L, 1e15, 0]], h: 0.2, height: 0.04, V, override: { eps_r: 11.1 }, settings: { ni, mobility, constants, recombination: life(1e-6) }, refine: [{ select: ['bnd:r0.right'], h: um(0.02) }] });
+};
+
 const rect = (id: string, x: [number, number], y: [number, number]) => ({ id, type: 'rect', settings: { center: um([(x[0] + x[1]) / 2, (y[0] + y[1]) / 2]), size: um([x[1] - x[0], y[1] - y[0]]) } });
 /** Silicon rib 0.5 x 0.22 um on a 0.09 um slab with a lateral junction, without or with the oxide around it. */
 export function rib(V: number, oxide: boolean, h = 0.05, hj = 0.005): Any {

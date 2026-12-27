@@ -5,7 +5,10 @@ One-dimensional diode, p side 0.2 um with 5e17 cm^-3, n side 0.5 um with 2e16 cm
 constants of DEVSIM's own simple_physics module (Apache-2.0). C = Im(I) / (2 pi f) for 1 V at the p contact, at two
 frequencies to show that the low-frequency limit is reached. Prints JSON.
 
-Run from validation/:  uv run python semi/devsim_ac.py <refine>
+With `long`: a long, weakly doped diode under strong reverse bias, p side 1 um with 1e17 cm^-3, n side 15 um with
+1e15 cm^-3, lifetimes 1e-6 s (example values), down to -100 V.
+
+Run from validation/:  uv run python semi/devsim_ac.py <refine> [long]
 """
 
 from __future__ import annotations
@@ -20,9 +23,13 @@ from devsim.python_packages.model_create import CreateNodeModel, CreateSolution
 
 D, R = "dev", "reg"
 refine = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
-P, L = 0.2e-4, 0.7e-4  # cm
+LONG = "long" in sys.argv[2:]
+P, L = (1e-4, 16e-4) if LONG else (0.2e-4, 0.7e-4)  # cm
+NP, NN, TAU = ("1e17", "1e15", 1e-6) if LONG else ("5e17", "2e16", 1e-8)
+CELLS = (4e-6, 5e-7, 1e-5) if LONG else (5e-8, 2e-8, 2e-7)
+TARGETS = (0.0, -10.0, -40.0, -100.0) if LONG else (-1.0, 0.0, 0.4, 0.5, 0.6, 0.7, 0.75)
 ds.create_1d_mesh(mesh="m")
-for pos, ps, tag in ((0, 5e-8, "top"), (P, 2e-8, "mid"), (L, 2e-7, "bot")):
+for pos, ps, tag in zip((0, P, L), CELLS, ("top", "mid", "bot"), strict=True):
     ds.add_1d_mesh_line(mesh="m", pos=pos, ps=ps / refine, tag=tag)
 for c in ("top", "bot"):
     ds.add_1d_contact(mesh="m", name=c, tag=c, material="metal")
@@ -30,11 +37,11 @@ ds.add_1d_region(mesh="m", material="Si", region=R, tag1="top", tag2="bot")
 ds.finalize_mesh(mesh="m")
 ds.create_device(mesh="m", device=D)
 sp.SetSiliconParameters(D, R, 300)
-for n, v in (("taun", 1e-8), ("taup", 1e-8)):
+for n, v in (("taun", TAU), ("taup", TAU)):
     ds.set_parameter(device=D, region=R, name=n, value=v)
 # the junction node counts as n side, so the results converge with first order in the cell size there
-CreateNodeModel(D, R, "Acceptors", f"5e17*(1-step(x-{P}))")
-CreateNodeModel(D, R, "Donors", f"2e16*step(x-{P})")
+CreateNodeModel(D, R, "Acceptors", f"{NP}*(1-step(x-{P}))")
+CreateNodeModel(D, R, "Donors", f"{NN}*step(x-{P})")
 CreateNodeModel(D, R, "NetDoping", "Donors-Acceptors")
 ds.circuit_element(name="V1", n1=sp.GetContactBiasName("top"), n2=0, value=0.0, acreal=1.0, acimag=0.0)
 CreateSolution(D, R, "Potential")
@@ -62,14 +69,14 @@ def capacitance(f: float) -> float:
 
 rows = []
 v = 0.0
-for t in (-1.0, 0.0, 0.4, 0.5, 0.6, 0.7, 0.75):
-    v = t if t < v else v
+for t in TARGETS:
+    v = t if t < v and not LONG else v
     while True:
         ds.circuit_alter(name="V1", value=v)
         ds.solve(**OPT)
         if abs(v - t) < 1e-9:
             break
-        v = min(t, v + 0.05)
+        v = max(t, v - 0.5) if LONG else min(t, v + 0.05)
     rows.append({"V": t, "J_A_cm2": -ds.get_circuit_node_value(node="V1.I", solution="dcop"),
                  "C_F_cm2": capacitance(1e3), "C_1MHz_F_cm2": capacitance(1e6)})
 nodes = len(ds.get_node_model_values(device=D, region=R, name="x"))

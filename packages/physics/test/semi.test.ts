@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { getModel } from '@amp/materials/node';
 import { solveSemiconductor } from '../src/index.ts';
 import { rel, richardson, solve, strip, type Any } from './semi-common.ts';
-import { REF, acDiode, junction, mos, pin, rib } from './semi-devices.ts';
+import { FixedLU } from '../src/semi/lu.ts';
+import { REF, acDiode, junction, longDiode, mos, pin, rib } from './semi-devices.ts';
 
 const q = 1.602176634e-19, kB = 1.380649e-23, Vt = kB * 300 / q;
 const mu = { kind: 'constant', mu_n: '0.04 m^2/(V*s)', mu_p: '0.02 m^2/(V*s)' }, ni = '1e10 1/cm^3';
@@ -114,13 +115,40 @@ test('what the physics leaves out or takes over unchecked is said in the run', a
   assert.ok(rel(coarse, s(r, 'I_a')) > 0.02, 'the note is needed');
 });
 
-test('flat obtuse triangles stop the run; a bias that only creeps up stops too', async () => {
+test('flat obtuse triangles stop the run; a bias that only creeps up stops too, -200 V on the same mesh runs', async () => {
   const x = strip({ parts: [[1, 1e17, 0]], h: 0.06, height: 0.6, V: 0.1, settings: { ni, mobility: mu } }), m = (await solve(x)).mesh, nc = m.cells.domain.length;
   const bar = (f: number): Any => ({ mesh: { ...m, nodes: Float64Array.from(m.nodes as Float64Array, (v, i) => (i % 2 ? v * f : v)) }, mask: new Uint8Array(nc).fill(1), semi: new Uint8Array(nc).fill(1), epsR: new Float64Array(nc).fill(11.7), doping: () => [1e23, 0], T: 300, ni: 1e16,
     constants: { q, kB, eps0: 8.8541878128e-12 }, mobility: { low: () => [0.04, 0.02] }, contacts: [{ id: 'a', select: ['bnd:r0.left'], V: 0.1 }, { id: 'c', select: ['bnd:r0.right'], V: 0 }] });
   assert.ok((await solveSemiconductor(bar(1))).scalars.I_a);
   await assert.rejects(solveSemiconductor(bar(0.3)), /flat triangles with obtuse angles/);
-  await assert.rejects(solve(strip({ parts: [[0.5, 0, 1e17], [0.5, 1e17, 0]], h: 0.02, V: -200, settings: { ni, mobility: mu, recombination: srh('1e-7 s') } })), /volt.*per step.*too strong for this mesh/s);
+  const r = await solve(strip({ parts: [[0.5, 0, 1e17], [0.5, 1e17, 0]], h: 0.02, V: -200, settings: { ni, mobility: mu, recombination: srh('1e-7 s') } })), dd = r.device;
+  near(s(r, 'V_a'), -200, 1e-12, 'bias reached'); assert.ok(dd.stats.steps <= 210, `${dd.stats.steps} steps`);
+  // steps above 0.05 V refused by hand: the ramp must not go on for thousands of them
+  const shift = dd.shift.bind(dd); dd.shift = (a: Any, b: Any) => { if (Math.abs(b[0] - a[0]) > 0.05) throw new Error('no'); shift(a, b); };
+  assert.throws(() => dd.rampTo([-300, 0]), /rises by only .* V per step.*lower voltage/s);
+});
+
+test('strong reverse bias: both sides of the 26 V where the carrier blocks change their factorisation', async () => {
+  // capacitance against the depletion formula with the majority-carrier tails, 10 um diode of 1e15 1/cm^3
+  const { q: e, eps0 } = { q: 1.6e-19, eps0: 8.85e-12 }, V_t = 1.3806503e-23 * 300 / e, Na = 1e23, Nd = 1e21;
+  for (const V of [-20, -24, -25, -26, -27, -30, -40]) {
+    const r = await solve(longDiode(V, 10)), Vb = V_t * Math.log(Na * Nd / 1e32) - 2 * V_t - V;
+    near(s(r, 'C_a') / 0.04e-6, Math.sqrt(e * 11.1 * eps0 * Na * Nd / (Na + Nd) / 2 / Vb), 1e-3, `C at ${V} V`);
+    assert.ok(r.device.stats.steps <= 2 * Math.abs(V), `${r.device.stats.steps} steps to ${V} V`);
+  }
+  for (const V of [-40, -100]) {
+    const ref = REF.reverse.rows.find((x: Any) => x.V === V), r = await solve(longDiode(V), { hFactor: 0.5 });
+    near(s(r, 'C_a') / 0.04e-6 * 1e-4, ref.C_F_cm2, 1e-3, `DEVSIM C ${V} V`); near(s(r, 'I_a') / 0.04e-6 * 1e-4, ref.J_A_cm2, 5e-3, `DEVSIM J ${V} V`);
+  }
+});
+
+test('LU on a fixed pattern solves an unsymmetric system whose columns differ by 1e200', () => {
+  const n = 5, rowptr = [0], colidx: number[] = [], v: number[] = [], x = Float64Array.from({ length: n }, (_, i) => i + 1), b = new Float64Array(n);
+  for (let i = 0; i < n; i++) { for (const j of [(i + n - 1) % n, i, (i + 1) % n].sort((p, q) => p - q)) { const a = (i === j ? 3 : j > i ? -1.7 : -0.4) * (j === 2 ? 1e-200 : 1); colidx.push(j); v.push(a); x[2] = 3e200; b[i]! += a * x[j]!; } rowptr.push(colidx.length); }
+  const lu = new FixedLU({ n, nnz: v.length, rowptr: Int32Array.from(rowptr), colidx: Int32Array.from(colidx) } as Any, Int32Array.from([3, 0, 4, 1, 2])), out = new Float64Array(n);
+  assert.ok(lu.factor(Float64Array.from(v))); lu.solve(b, out);
+  for (let i = 0; i < n; i++) near(out[i]!, x[i]!, 1e-12, `x${i}`);
+  assert.ok(!lu.factor(new Float64Array(v.length)));
 });
 
 test('unsupported or missing input stops with a sentence', async () => {

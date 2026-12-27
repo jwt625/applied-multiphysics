@@ -79,7 +79,7 @@ export async function solveSemiconductor(p: SemiProblem, o: { spec?: unknown; no
     }));
     if (departs.length) notes.add(`semiconductor: the capacitance is the one seen at the contact at low frequency. The charge Q counts all stored carriers, and part of them leaves through the other contact; its slope is not the capacitance (${departs.join('; ')}). At strong injection the capacitance can be negative: the current lags the voltage`);
     if (q1.some((v) => v === null)) notes.add('semiconductor: no charge or capacitance is given for the contacts, because several contacts of one doping kind share the same stored carriers. A model with one n and one p contact gives both');
-    if (dev.fieldLaw) notes.add('semiconductor: the capacitance is taken at fixed mobility (its change with the field is left out)');
+    if (dev.fieldLaw) notes.add('semiconductor: the capacitance is taken at fixed mobility (its change with the field is left out). In one checked diode this is at most 0.6 % off up to 0.8 V, but 24 % at 0.9 V, close to the voltage where the capacitance changes sign');
     if (!p.srh && biased) notes.add('semiconductor: no recombination is stated, so carriers recombine at the contacts only');
   }
   if (biased && dd.forward(target) < 0) reverse = true;

@@ -9,6 +9,7 @@
 
 import { bernoulli, gmres, ScaledSpdBlock } from '@amp/core/la/gmres-real';
 import { MU_REF, type Device } from './device.ts';
+import { FixedLU } from './lu.ts';
 
 const EXP_LIMIT = 500;
 /** Largest quasi-Fermi update per node and Newton step, V_t. */
@@ -62,6 +63,8 @@ export class DriftDiffusion {
   private gN: Float64Array; private gP: Float64Array; private facN: Float64Array; private facP: Float64Array;
   private S: ScaledSpdBlock; private Hn: ScaledSpdBlock; private Hp: ScaledSpdBlock;
   private u: Float64Array; private v: Float64Array; private hbuf: Float64Array;
+  /** the carrier block is held by the plain LU instead of its symmetric form */
+  private wide = { n: false, p: false }; private lu: { n?: FixedLU; p?: FixedLU } = {};
   private haveFactors = false; private work: Record<string, unknown> = {};
 
   constructor(dev: Device) {
@@ -222,11 +225,16 @@ export class DriftDiffusion {
 
   // --------------------------------------------------------------------------------------------- linear algebra
 
-  /** Factorise one carrier block, made symmetric by exp(-phi_n) (electrons) or exp(phi_p) (holes). */
+  /**
+   * Factorise one carrier block, made symmetric by exp(-phi_n) (electrons) or exp(phi_p) (holes). Beyond a span of
+   * 2 EXP_LIMIT V_t (26 V at 300 K) these factors no longer fit, and the block is factorised as it is.
+   */
   private factorCarrier(c: 'n' | 'p'): void {
     const { dev } = this, sgn = c === 'n' ? -1 : 1, phi = c === 'n' ? this.phin : this.phip, w = c === 'n' ? this.u : this.v, A = c === 'n' ? this.J.nn : this.J.pp;
     let lo = Infinity, hi = -Infinity;
     for (const i of this.carNodes) { lo = Math.min(lo, phi[i]!); hi = Math.max(hi, phi[i]!); }
+    this.wide[c] = hi - lo > 2 * EXP_LIMIT;
+    if (this.wide[c]) return this.factorPlain(c, A, sgn);
     for (let i = 0; i < dev.nN; i++) w[i] = Math.exp(clamp(sgn * (phi[i]! - (lo + hi) / 2), EXP_LIMIT));
     const E = dev.edges, H = this.hbuf.fill(0);
     for (const i of this.carNodes) H[dev.diag[i]!] = sgn * w[i]! * A[dev.diag[i]!]!;
@@ -238,14 +246,28 @@ export class DriftDiffusion {
       M.factor(H);
     }
   }
+  private factorPlain(c: 'n' | 'p', A: Float64Array, sgn: number): void {
+    const { sub, chol } = this.Hn, lu = this.lu[c] ??= new FixedLU(sub.pat, chol.sym.perm), val = Float64Array.from(sub.src, (z) => sgn * A[z]!);
+    if (lu.factor(val)) return;
+    // cut off from the contacts, as above
+    for (let i = 0; i < sub.nf; i++) for (let z = sub.pat.rowptr[i]!; z < sub.pat.rowptr[i + 1]!; z++) if (sub.pat.colidx[z] === i) val[z]! *= 1 + 1e-10;
+    if (!lu.factor(val)) throw new Error('semiconductor: a carrier block could not be factorised');
+  }
+  /** Solve sgn * (carrier block) x = b with the present factors; b is overwritten. */
+  private solveCarrier(c: 'n' | 'p', b: Float64Array, x: Float64Array): void {
+    if (this.wide[c]) return this.lu[c]!.solve(b, x);
+    const w = c === 'n' ? this.u : this.v;
+    for (let k = 0; k < b.length; k++) b[k]! *= w[this.carNodes[k]!]!;
+    (c === 'n' ? this.Hn : this.Hp).solve(b, x);
+  }
   private factorAll(): void { this.haveFactors = true; this.S.factor(this.J.ss); this.factorCarrier('n'); this.factorCarrier('p'); this.stats.factor++; }
 
   private b1 = f64(0); private b2 = f64(0); private b3 = f64(0); private t1 = f64(0); private t2 = f64(0); private t3 = f64(0);
   private precond(r: Float64Array, z: Float64Array): void {
-    const { nPsi: a, nCar: c, carNodes: cn, J } = this;
+    const { nPsi: a, nCar: c, J } = this;
     if (this.b1.length !== c) { this.b1 = f64(c); this.b2 = f64(c); this.b3 = f64(a); this.t1 = f64(c); this.t2 = f64(c); this.t3 = f64(a); }
-    for (let k = 0; k < c; k++) { this.b1[k] = -this.u[cn[k]!]! * r[a + k]!; this.b2[k] = this.v[cn[k]!]! * r[a + c + k]!; }
-    this.Hn.solve(this.b1, this.t1); this.Hp.solve(this.b2, this.t2);
+    for (let k = 0; k < c; k++) { this.b1[k] = -r[a + k]!; this.b2[k] = r[a + c + k]!; }
+    this.solveCarrier('n', this.b1, this.t1); this.solveCarrier('p', this.b2, this.t2);
     for (let k = 0; k < a; k++) { const i = this.psiNodes[k]!, q = this.carIdx[i]!; this.b3[k] = r[k]! - (q >= 0 ? J.sn[i]! * this.t1[q]! + J.sp[i]! * this.t2[q]! : 0); }
     this.S.solve(this.b3, this.t3);
     z.set(this.t3); z.set(this.t1, a); z.set(this.t2, a + c);
@@ -335,9 +357,9 @@ export class DriftDiffusion {
       for (let i = 0; i < old.length; i++) mu = Math.max(mu, Math.abs(this.psi[i]! - old[i]!));
       for (const k of ['n', 'p'] as const) {
         this.assemble(true); this.factorCarrier(k);
-        const F = k === 'n' ? this.Fn : this.Fp, w = k === 'n' ? this.u : this.v, phi = k === 'n' ? this.phin : this.phip, s = k === 'n' ? -1 : 1;
-        this.carNodes.forEach((i, q) => { b[q] = -w[i]! * F[i]!; });
-        (k === 'n' ? this.Hn : this.Hp).solve(b, t);
+        const F = k === 'n' ? this.Fn : this.Fp, phi = k === 'n' ? this.phin : this.phip, s = k === 'n' ? -1 : 1;
+        this.carNodes.forEach((i, q) => { b[q] = -F[i]!; });
+        this.solveCarrier(k, b, t);
         this.carNodes.forEach((i, q) => { const d = clamp(Math.log(Math.max(1 + t[q]!, MIN_FACTOR)), PHI_STEP_CAP); phi[i]! += s * d; if (this.counts(i, k)) mu = Math.max(mu, Math.abs(d)); });
         this.carriers();
       }
@@ -433,7 +455,7 @@ export class DriftDiffusion {
       residual = r.residual; this.stats.steps++; this.onStep(this.bias);
       trail.push(far(this.bias, tgt));
       const now = trail.at(-1)!, pace = trail.length > CREEP_WINDOW ? (trail.at(-1 - CREEP_WINDOW)! - now) / CREEP_WINDOW : Infinity;
-      if (pace < CREEP_PACE && now > CREEP_LEFT * pace) throw new Error(`semiconductor: near ${dev.termIds.map((id, k) => `${id} ${this.bias[k]!.toPrecision(3)} V`).join(', ')} the voltage rises by only ${pace.toPrecision(2)} V per step, and ${now.toPrecision(3)} V are left (about ${Math.round(now / pace)} steps). The field is too strong for this mesh. Use smaller cells between the contacts, or a lower voltage; breakdown is not part of this physics`);
+      if (pace < CREEP_PACE && now > CREEP_LEFT * pace) throw new Error(`semiconductor: near ${dev.termIds.map((id, k) => `${id} ${this.bias[k]!.toPrecision(3)} V`).join(', ')} the voltage rises by only ${pace.toPrecision(2)} V per step, and ${now.toPrecision(3)} V are left (about ${Math.round(now / pace)} steps). The solver finds no longer steps in this state; use a lower voltage`);
       if (r.iterations <= 5) h = Math.min(MAX_STEP, h * 1.5);
     } while (far(this.bias, tgt) > 0);
     return residual;

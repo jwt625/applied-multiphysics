@@ -44,10 +44,10 @@ def mos(na: float, ni: float, tox: float, er_s: float, er_ox: float, temp: float
             "bulk_potential_V": -vt * math.asinh(na / (2 * ni)), "status": "example values", "rows": rows}
 
 
-def ac() -> dict:
+def ac(*mode: str) -> dict:
     runs = []
     for refine in (1, 2, 4):
-        p = subprocess.run([sys.executable, str(HERE / "devsim_ac.py"), str(refine)], capture_output=True, text=True, check=True)
+        p = subprocess.run([sys.executable, str(HERE / "devsim_ac.py"), str(refine), *mode], capture_output=True, text=True, check=True)
         runs.append(json.loads(next(x for x in p.stdout.splitlines() if x.startswith("RESULT "))[7:]))
     rows = []
     for a, b, c in zip(*(r["rows"] for r in runs), strict=True):
@@ -59,7 +59,7 @@ def ac() -> dict:
             row[k + "_finest"] = c[k]
         rows.append(row)
     return {"source": f"DEVSIM {runs[-1]['devsim']}, validation/semi/devsim_ac.py, meshes of {[r['nodes'] for r in runs]} nodes, 1 kHz",
-            "device": "p 0.2 um 5e17, n 0.5 um 2e16 1/cm^3 (example values)", "parameters": runs[-1]["parameters"], "rows": rows}
+            "device": "p 1 um 1e17, n 15 um 1e15 1/cm^3 (example values)" if mode else "p 0.2 um 5e17, n 0.5 um 2e16 1/cm^3 (example values)", "parameters": runs[-1]["parameters"], "rows": rows}
 
 
 def main() -> None:
@@ -68,6 +68,7 @@ def main() -> None:
     data["generator"] = "validation/semi/gen_references.py"
     data["mos"] = mos(1e23, 1e16, 5e-9, 11.7, 3.9, 300.0)
     data["ac"] = ac()
+    data["reverse"] = ac("long")
     if len(sys.argv) > 1:
         s = json.loads(Path(sys.argv[1]).read_text())
         data["devsim"] = {

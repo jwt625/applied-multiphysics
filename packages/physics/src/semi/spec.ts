@@ -8,7 +8,7 @@ const own = { owner: '@amp/physics' } as const;
 const alternative = z.string().min(1).optional().meta({ description: 'id of an alternative coefficient set of the material; absent = its default set' });
 
 export const SEMI_REGISTRATIONS: Registration[] = [
-  { kind: 'physics', type: 'semiconductor', ...own, dims: ['2d', '2d-axisym'], description: 'Potential, electrons and holes in a semiconductor (drift and diffusion, steady state). Boltzmann statistics, all dopants ionized, no band-gap narrowing: not for regions above a few 1e18 1/cm^3 where these matter. No Auger or radiative recombination, avalanche, tunnelling or self-heating. C_<contact> is the capacitance seen at the contact at low frequency, Q_<contact> the stored charge',
+  { kind: 'physics', type: 'semiconductor', ...own, dims: ['2d', '2d-axisym'], description: 'Potential, electrons and holes in a semiconductor (drift and diffusion, steady state). Boltzmann statistics, all dopants ionized, no band-gap narrowing: not for regions above a few 1e18 1/cm^3 where these matter. No Auger or radiative recombination, avalanche, tunnelling or self-heating: reverse bias runs on past the breakdown of a real diode (checked against DEVSIM down to -100 V). C_<contact> is the capacitance seen at the contact at low frequency, Q_<contact> the stored charge',
     settings: z.strictObject({
       doping: z.array(z.strictObject({ select: z.array(z.string()).min(1), type: z.enum(['donor', 'acceptor']), N: field('1/m^3', { bounds: { ge: 0 }, vars: 'space' }) })).optional()
         .meta({ description: 'Added up where entries overlap. Domains named here are semiconductor (N = 0 for undoped); the other domains of the physics are insulators' }),

@@ -110,5 +110,21 @@ No Auger, no radiative recombination, no band-gap narrowing, no incomplete ionis
 - **Squashed meshes** (a good mesh pressed flat; bar against its closed form, three cell sizes): largest removed coupling 0.05 to 0.07 of the strongest, current 0.5 to 1.1 % off; 0.087 to 0.103, 1.9 to 4.2 %; 0.135 to 0.142, 18 to 38 %. Runs stop above 0.08. No mesh of the models or tests has any such coupling.
 - **High doping:** a note from N / (sqrt(8) N_c) = 5 % on, N_c = 2 (2 pi m_e k T / h^2)^(3/2) = 2.51e19 1/cm^3 at 300 K for a band with the mass of the free electron (constants CODATA 2018), so from 3.5e18 1/cm^3. It is an estimate of size, not a value for silicon.
 - **Further notes:** stated intrinsic density away from 300 K or 20 % off the law of the material, material without a file taken as insulator, reverse bias with its peak field (no breakdown). The breakdown field itself is not stated: no source was read for one.
-- **Large bias:** the ramp stops when 30 steps made less than 0.2 V each and more than 300 such steps are left. -200 V on the junction stops after 0.6 s near -28 V with a message; -40 V still runs (250 steps, 4 s).
+- **Large bias:** the ramp stops when 30 steps made less than 0.2 V each and more than 300 such steps are left. -200 V on the junction stops after 0.6 s near -28 V with a message; -40 V still runs (250 steps, 4 s). Superseded by section 8: that stop also refused ordinary diodes, and its advice (smaller cells) was wrong.
 - The second linear solve is asked for a relative residual of 1e-8: rounding leaves 1e-10 to 4e-9 in reverse bias, and with 1e-11 the capacitance of the fine rib mesh was left out (found by the complete comparison, now a test). All 56 rows of that comparison pass.
+
+## 8. Strong reverse bias (2026-12-27 00:50 PST)
+- **Cause of the short steps beyond -26 V:** the matrix of each carrier was made symmetric with factors exp(phi), limited to exp(+-500). Once the quasi-Fermi levels span more than 1000 V_t (25.9 V at 300 K) the limit made these factors wrong, so the preconditioner and the Gummel warm start failed. It was not the field and not the mesh.
+- **Fix:** above that span the block is factorised as it is, by an LU without pivoting on the same ordering (`src/semi/lu.ts`; the block is diagonally dominant by columns). Below it the code path is the old one: the 56 earlier comparisons give the same numbers in all digits.
+- **Reference:** DEVSIM 2.11.2, 1D diode 1e17 (1 um) / 1e15 (15 um) cm^-3, three meshes. Limit 1e-3 after Richardson, as for section 7. The solver had already been run on similar diodes against the depletion formula when it was set.
+
+| Bias | C, off after Richardson | current, off |
+|---|---|---|
+| -10 V | 9.9e-7 | 3.9e-5 |
+| -40 V | 1.9e-8 | 4.0e-6 |
+| -100 V | 4.8e-6 | 3.3e-6 |
+
+- Against the depletion formula (V_bi - 2 V_t - V, abrupt junction): 1e15, 10 um, -40 V within 7e-5 on two meshes; 1e14, 50 um, -100 V within 1.1e-4; 1e15, 20 um, -200 V within 2.0e-4.
+- Steps are 1 V again: -40 V in 40 to 42 steps (0.3 to 0.6 s), -200 V on the 1 um junction in 200 steps (1 s). 150 um of 1e14 at -1000 V: 1013 steps, 66 s.
+- The stop for a ramp that only creeps stays as a safeguard, without the advice on cells. No model tried here reaches it; its test shortens the steps by hand.
+- The note on the capacitance at fixed mobility now gives the size found by the audit in one diode: at most 0.6 % up to 0.8 V, 24 % at 0.9 V near the zero crossing.

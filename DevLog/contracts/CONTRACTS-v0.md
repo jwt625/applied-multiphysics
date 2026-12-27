@@ -445,3 +445,4 @@ Rules:
 - 2026-12-27 00:09 PST, chunk 4 (DevLog-070): C3: magnetostatics return conductors balance the coils, three undefined setups stop, `Rdc` includes the return conductors, `Lkin` of a film is that of the carriers, new `Lfilm_per_m` / `L_film`.
 - 2026-12-27 00:28 PST, chunk 4 (DevLog-070): C3: symmetry plane that cuts a return conductor defined and checked; half models with coils run with a warning.
 - 2026-12-27 00:25 PST, chunk 4 lane 1 after the audit (DevLog-069 s.7): C_ of a semiconductor contact is the low-frequency terminal capacitance (was the slope of the stored charge); runs with flat obtuse triangles and bias ramps that only creep stop.
+- 2026-12-27 00:50 PST, chunk 4 (DevLog-069 s.8): `semiconductor` no longer shortens its steps beyond 26 V of reverse bias; no change of names or settings.
