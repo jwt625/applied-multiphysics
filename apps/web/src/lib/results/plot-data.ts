@@ -93,6 +93,17 @@ export function sweepGroupOf(spec: unknown, it: PlotItem, sweep: SweepValues | n
 	return ev && datasetStudy(spec, ev.data) === sweep.studyId ? ev.id : null;
 }
 
+const FAR_FIELD_NAMES: Record<string, string> = { directivity: 'directivity', gain: 'gain', realizedGain: 'realized gain', rcs: 'radar cross section' };
+/** Far field of a driven 3D wave (`sol.wave3d`, contracts C5) as a table of directions, or why there is none. */
+export function farFieldTable(sol: unknown, quantity: string, step: number | 'last' = 'last'): AngleTable | string {
+	const w = (sol as { wave3d?: { perFrequency: Array<{ farField?: { theta: number[]; phi: number[] } & Record<string, ArrayLike<number> | undefined> }> } }).wave3d;
+	if (!w) return 'a far field needs a solved frequency study of the 3D waves (emw)';
+	const ff = w.perFrequency[step === 'last' ? w.perFrequency.length - 1 : step]?.farField;
+	if (!ff) return 'this run has no far field: the model needs an open boundary (matched layer or absorbing boundary)';
+	const v = ff[quantity];
+	return v ? { theta: ff.theta, phi: ff.phi, v } : `${FAR_FIELD_NAMES[quantity] ?? quantity} is not in this far field; it has ${Object.keys(FAR_FIELD_NAMES).filter((k) => ff[k]).map((k) => FAR_FIELD_NAMES[k]).join(', ')}`;
+}
+
 /** Series of a 1D plot group on one run; a table over a parametric study is drawn over the swept parameter (`sweep`). */
 export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, sweep: SweepValues | null = null): Promise<Plot1DData> {
 	const t0 = performance.now();
@@ -171,6 +182,12 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (!pts) continue;
 				pts.forEach((y, j) => out.series.push({ name: pts!.length > 1 ? `${name} #${j + 1}` : name, x: xs, y, markers: true, tip: `${it.id}: ${it.expr} [${unitText(unit)}] at point ${j + 1} of ${ds}` }));
 				yUnits.add(unitText(unit)); xLabels.add(st ? `${st.kind} (${unitText(st.unit)})` : 'step');
+			} else if (it.type === 'farfield') {
+				if (out.pattern) { fail('one pattern per plot group'); continue; }
+				const picks = stepsOf(it) ?? ['last'], step = picks[picks.length - 1]!, t = farFieldTable(run.solution, str(it.quantity), step);
+				if (typeof t === 'string') { fail(t); continue; }
+				if (picks.length > 1) out.notes.push(`pattern at ${stepName(step)}, the last of ${picks.length} steps`);
+				out.pattern = { table: t, name: `${it.label ?? FAR_FIELD_NAMES[str(it.quantity)] ?? str(it.quantity)}, ${stepName(step)}`, unit: it.quantity === 'rcs' ? 'm^2' : '1', tip: `${it.id}: ${str(it.quantity)} at ${stepName(step)}, ${t.theta.length} x ${t.phi.length} directions` };
 			} else if (sweep && sweepGroupOf(spec, it, sweep)) {
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));

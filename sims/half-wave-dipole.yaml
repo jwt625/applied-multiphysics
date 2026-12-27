@@ -72,6 +72,12 @@ results:
       data: sol_s
       items:
         - {id: E, type: surface, expr: em.normE, unit: V/m}
+    - id: pattern
+      label: Realized gain
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: Gr_dir, type: farfield, quantity: realizedGain}
     - id: reflection
       label: Reflection and realized gain
       type: plot1d

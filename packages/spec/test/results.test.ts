@@ -67,6 +67,7 @@ const SAMPLES: Sample[] = [
   pi('1d', { id: 'n_lg', type: 'linegraph', data: 'n_cl', x: 'arc', expr: 'sigma_inf*(1 + (D/2)^2/(2*y^2) + 1.5*(D/2)^4/y^4)', unit: 'MPa', label: 'Kirsch exact' }, ['cl']),
   pi('1d', { id: 'n_pg', type: 'pointgraph', data: 'n_cp', expr: 'solid.mises', unit: 'MPa' }, ['cp']),
   pi('1d', { id: 'n_g1', type: 'global', data: 'sol_std1', expr: 'solid.mises_max', unit: 'MPa' }),
+  pi('1d', { id: 'n_ff', type: 'farfield', data: 'sol_std1', quantity: 'gain' }),
   pi('1d', { id: 'n_tg', type: 'tablegraph', table: 'n_tbl0', columns: ['kt'] }, ['tbl']),
   pi('2d', { id: 'n_surf', type: 'surface', expr: 'solid.mises', unit: 'MPa', range: { rule: 'manual', min: '0 MPa', max: '3 MPa' }, colormap: 'inferno', log: false }),
   pi('2d', { id: 'n_cont', type: 'contour', expr: 'solid.sxx', unit: 'MPa', levels: { count: 14 }, color: 'uniform' }),

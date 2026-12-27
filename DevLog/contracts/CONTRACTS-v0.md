@@ -291,6 +291,7 @@ results: {plots: [ {type: plot2d | plot3d, ..., view: <view>} ]}
 - Entities: `dom:`, `bnd:`, `pnt:` ids; an edge or point without a name = the faces that meet there, `edg bnd:a ^ bnd:b`, `pnt bnd:a ^ bnd:b ^ bnd:c`, `~k` = k-th piece. A hidden body takes its own faces with it, a face its edges, an edge its points; `show` brings one back on its own.
 - `elements.where`: x, y, z (m), fx, fy, fz (0 to 1 over the model box) at the centre of the element, and params; whole elements are kept or left out.
 - An id whose geometry feature is gone is a `notice`: the model stays valid. `validateSpec().ok` is false only for issues that are not notices.
+- Plot item `farfield` (plot1d, alone in its group): `quantity: directivity | gain | realizedGain | rcs` of `sol.wave3d` (C5) over all directions at the last of the chosen steps, drawn by the same pattern view.
 - `tablegraph` takes `as: pattern`: one column over two swept angles (theta from z, 0 to 180 deg; phi from x to y) as a surface in 3D. A far field from elsewhere is drawn with `apps/web/src/lib/results/PatternPlot.svelte` from `{theta, phi (rad), v[i * phi.length + j]}`.
 
 ## Changelog

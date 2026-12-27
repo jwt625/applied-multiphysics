@@ -30,7 +30,7 @@ export type EvalItemType = (typeof EVAL_ITEM_TYPES)[number];
 export const PLOT_GROUP_TYPES = ['plot1d', 'plot2d', 'plot3d'] as const;
 export type PlotGroupType = (typeof PLOT_GROUP_TYPES)[number];
 export const PLOT_ITEM_TYPES = {
-  plot1d: ['linegraph', 'pointgraph', 'global', 'tablegraph'],
+  plot1d: ['linegraph', 'pointgraph', 'global', 'tablegraph', 'farfield'],
   plot2d: ['surface', 'contour', 'arrow', 'streamline', 'line', 'maxmin', 'point', 'mesh', 'deformation', 'height'],
   plot3d: ['surface', 'slice', 'isosurface', 'volume', 'arrow', 'streamline', 'line', 'maxmin', 'mesh', 'deformation'],
 } as const;
@@ -164,6 +164,7 @@ export function buildResultsSchema(l: ResultLeaves) {
       pointgraph: node('Plot1d_pointgraph', 'pointgraph', { ...pBase, expr: expr(), unit: unitOpt }, 'Expression at cut points versus steps'),
       global: node('Plot1d_global', 'global', { ...pBase, expr: expr(), unit: unitOpt }, 'Global value versus steps'),
       tablegraph: node('Plot1d_tablegraph', 'tablegraph', { table: ref('table'), columns: z.array(ref('item')).min(1).optional().meta({ description: 'evaluation items of the table to draw (absent = all)' }), as: z.enum(['lines', 'map', 'pattern']).optional().meta({ description: 'lines (default); map: one column over the two parameters of a parametric study as coloured cells; pattern: one column over two swept angles (theta from z, phi from x) as a surface in 3D' }) }, 'Columns of a table versus its rows'),
+      farfield: node('Plot1d_farfield', 'farfield', { ...pBase, quantity: z.enum(['directivity', 'gain', 'realizedGain', 'rcs']).meta({ description: 'gain counts losses, realized gain also the reflection at the ports; rcs with an incident plane wave' }) }, 'Far field of driven 3D waves over all directions, drawn as a surface in 3D (alone in its group; the last of the chosen steps)'),
     },
     plot2d: {
       surface: node('Plot2d_surface', 'surface', surfaceLike, 'Colour map of an expression'),
@@ -623,6 +624,9 @@ export function checkResults(results: ResultsBlock, env: ResultsCheckEnv): RawIs
         if (t === 'linegraph') {
           need(s.dim === 1, dpath, `a line graph needs a line dataset (cutline, edge; '${dsName}' is ${desc(s)})`);
           if (it.x !== 'arc') checkExpr(it.x, it.xunit, s, [...P, 'x']);
+        } else if (t === 'farfield') {
+          need(s.type === 'solution', dpath, `a far field pattern needs a solution dataset ('${dsName}' is ${desc(s)})`);
+          return;
         } else if (t === 'pointgraph') need(s.type === 'cutpoint', dpath, `a point graph needs a cutpoint dataset ('${dsName}' is ${desc(s)})`);
         checkExpr(it.expr, it.unit, s, [...P, 'expr'], { global: t === 'global' });
         return;

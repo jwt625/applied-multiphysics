@@ -48,14 +48,14 @@ export const EVAL_LABEL: Record<string, string> = {
 };
 export const GROUP_LABEL: Record<string, string> = { plot1d: '1D Plot Group', plot2d: '2D Plot Group', plot3d: '3D Plot Group' };
 export const ITEM_LABEL: Record<string, string> = {
-	linegraph: 'Line Graph', pointgraph: 'Point Graph', global: 'Global', tablegraph: 'Table Graph',
+	linegraph: 'Line Graph', pointgraph: 'Point Graph', global: 'Global', tablegraph: 'Table Graph', farfield: 'Far Field Pattern',
 	surface: 'Surface', contour: 'Contour', arrow: 'Arrow Surface', streamline: 'Streamline', line: 'Line', maxmin: 'Max/Min Marker', point: 'Point', mesh: 'Mesh',
 	deformation: 'Deformation', height: 'Height', slice: 'Slice', isosurface: 'Isosurface', volume: 'Volume'
 };
 const ID_PREFIX: Record<string, string> = {
 	solution: 'sol', cutpoint: 'cpt', cutline: 'cln', edge: 'edg', cutplane: 'cpl', revolve: 'rev', mirror: 'mir', array: 'arr', join: 'join',
 	group: 'ev', table: 'tbl', plot1d: 'pg1d', plot2d: 'pg2d', plot3d: 'pg3d',
-	linegraph: 'lg', pointgraph: 'ptg', global: 'glb', tablegraph: 'tg', surface: 'surf', contour: 'cont', arrow: 'arr', streamline: 'strm', line: 'line',
+	linegraph: 'lg', pointgraph: 'ptg', global: 'glb', tablegraph: 'tg', farfield: 'ff', surface: 'surf', contour: 'cont', arrow: 'arr', streamline: 'strm', line: 'line',
 	maxmin: 'mm', point: 'pt', mesh: 'mesh', deformation: 'dfm', height: 'hgt', slice: 'slc', isosurface: 'iso', volume: 'vol',
 	integral: 'int', average: 'avg', max: 'max', min: 'min', measure: 'meas'
 };
@@ -268,6 +268,11 @@ function plotItemTemplate(ctx: PlotCtx, group: O, type: string, id: string): Bui
 		case 'tablegraph': {
 			const t = section(data, 'tables')[0];
 			return t ? { node: { id, type, table: t.id } } : { disabled: 'add a Table first' };
+		}
+		case 'farfield': {
+			const emw = ((data as { physics?: Array<{ type?: string; bcs?: Array<{ type?: string }> }> } | null)?.physics ?? []).find((p) => p.type === 'emw');
+			if (!emw) return { disabled: 'a far field needs the 3D waves (emw)' };
+			return { node: { id, type, data: firstSolution(ctx), quantity: emw.bcs?.some((b) => b.type === 'plane-wave') ? 'rcs' : 'realizedGain' } };
 		}
 		case 'surface': case 'volume': return needE() ?? { node: { id, type, expr: e, ...unit(e!) } };
 		case 'contour': return needE() ?? { node: { id, type, expr: e, ...unit(e!), levels: { count: 14 } } };
