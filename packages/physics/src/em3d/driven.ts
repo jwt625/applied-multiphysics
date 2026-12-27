@@ -12,7 +12,7 @@ import { media, type Media } from '../wave2d/media.ts';
 import { nodalFields } from './index.ts';
 import { C0 } from './base.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
-import { DrivenSolver, LowRank, axpy, cvec, type CVec, type Layer, type Sheet } from './solver.ts';
+import { DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, rectangularPort, type PortModel } from './ports.ts';
 import { FarField, incident, layerGeometry, layerTensors, pattern, planeWaveSource, transition, type Band, type LayerGeometry, type LayerSpec, type Mirror, type PlaneWaveSource } from './open.ts';
 
@@ -77,7 +77,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const note = (t: string): void => { if (!notes.includes(t)) notes.push(t); };
   const why = drivenReadiness(spec, ctx.physicsId);
   if (why.length) throw new Error(why.join('; '));
-  const phys = physicsNode(spec, ctx.physicsId), set = (phys.settings ?? {}) as { order?: 1 | 2; farField?: boolean }, order = set.order ?? 2;
+  const phys = physicsNode(spec, ctx.physicsId), set = (phys.settings ?? {}) as { order?: 1 | 2; farField?: boolean; solver?: 'auto' | 'direct' | 'iterative' }, order = set.order ?? 2;
   const freqs = frequencies(spec, ctx.study), multi = freqs.length > 1, bcs = bcsOf(spec, ctx.physicsId), nc = nCells(mesh);
   const atLambda = (ctx as RunContext & { materialsAt?: (lambda: number, notes?: string[]) => RunContext['materials'] }).materialsAt;
   const mediaAt = (f: number): Media => {
@@ -91,7 +91,11 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
 
   timer.start('assemble');
   const facetsOf = (b: BcLike): number[] => facetsOn(mesh, b.select), of = (type: string): BcLike[] => bcs.filter((b) => b.type === type);
-  const s = new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf));
+  // cells of the matched layer
+  const layerCell = new Uint8Array(nc), pmls = of('pml');
+  if (pmls.length > 1) throw new Error('emw: put all domains of the matched layer in one pml condition');
+  if (pmls[0]) { const doms = new Set(selectEntities(mesh.entities, 'domains', pmls[0].select)); for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1; }
+  const s = new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell);
   timer.stop('assemble');
   const { hm } = s;
   // condition of every facet, for what is left without one
@@ -108,13 +112,9 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const wall = (e: number): boolean => wallEdge[e] === 1;
 
   // matched layer
-  const layerCell = new Uint8Array(nc); let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
-  const pmls = of('pml');
-  if (pmls.length > 1) throw new Error('emw: put all domains of the matched layer in one pml condition');
+  let layerSpec: LayerSpec | null = null, layerGeo: LayerGeometry | null = null;
   if (pmls[0]) {
     const b = pmls[0], x = (b.settings ?? {}) as { R0?: unknown; order?: number; shape?: 'box' | 'sphere'; center?: unknown };
-    const doms = new Set(selectEntities(mesh.entities, 'domains', b.select));
-    for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1;
     layerSpec = { cell: layerCell, shape: x.shape ?? 'box', center: (x.center !== undefined ? qVec(spec, x.center, `${b.id}.center`) : [0, 0, 0]) as [number, number, number], R0: x.R0 !== undefined ? q(spec, x.R0, `${b.id}.R0`) : 1e-6, order: x.order ?? 2 };
     layerGeo = layerGeometry(mesh, s, layerSpec);
   }
@@ -128,7 +128,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
 
   const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, extra: Array<Record<string, unknown>> = [];
   const ports = of('port');
-  let residual = 0;
+  let residual = 0, iterations = 0;
   for (let fi = 0; fi < freqs.length; fi++) {
     checkAbort(ctx.signal);
     const f = freqs[fi]!, omega = 2 * Math.PI * f, k0 = omega / C0, wmu = omega * MU0, sfx = multi ? `_${fi}` : '';
@@ -187,7 +187,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       axpy(x, [1, 0], s.solve(planeWaveSource(s, region.band!, wave, 1 / md.mu[region.cell]!)));
     }
     timer.stop('solve');
-    residual = Math.max(residual, s.residual);
+    residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
 
     timer.start('post');
     put('freq', f, 'Hz');
@@ -209,9 +209,21 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     // power budget of the unknown: media and walls (their field is the total one), then what leaves through the open boundary
     const loss = s.cellPower(full, k0, wmu, md, layer, (t) => !layerCell[t]), walls = sheets.filter((z) => z.kind === 'wall').reduce((a, z) => a + s.sheetPower(full, wmu, z.sheet), 0);
     const open = sheets.filter((z) => z.kind === 'open').reduce((a, z) => a + s.sheetPower(full, wmu, z.sheet), 0) + (layer ? s.cellPower(full, k0, wmu, md, layer, (t) => layerCell[t] === 1) : 0);
+    // each port: what goes out through its faces apart from the reported waves. It is the power that the sheet of a lumped
+    // port loses to the uneven part of the field, or that leaves a wave port in modes that are not reported.
+    let rest = 0;
+    models.forEach((m, p) => {
+      const conj: CVec = { re: x.re, im: x.im.map((v) => -v) }, a = m.V.map((v) => dotT(v, x)), b = m.V.map((v) => dotT(v, conj));
+      let q = 2 * wmu * s.sheetPower(full, wmu, m.sheet);
+      m.K.forEach((row, i) => row.forEach((k, j) => { q += cmul(cmul(b[i]!, k), a[j]!)[1]; }));
+      let into = 0, back = 0;
+      chans.forEach((c, i) => { if (c.port !== p) return; const w = waves[i]!; q -= cmul(b[c.c.col]!, cmul(c.c.src, w))[1]; into += cabs(w) ** 2; const o = chans.reduce((z: Cx, _, j) => cadd(z, cmul(S[i]![j]!, waves[j]!)), [0, 0]); back += cabs(o) ** 2; });
+      const own = into - back + q / (2 * wmu); rest += own; put(`P_rest_${p + 1}`, own, 'W');
+    });
+    if (chans.length) put('P_accepted', pIn - pBack, 'W');
     put('P_loss', loss, 'W'); put('P_wall', walls, 'W');
     if (region.cell >= 0 || open) put('P_open', open, 'W');
-    if (chans.length) put('P_balance', (pIn - pBack - loss - walls - open) / pIn, '1');
+    if (chans.length) put('P_balance', (pIn - pBack - rest - loss - walls - open) / pIn, '1');
     if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls }, put, rec);
     else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
     // fields for drawing and probes
@@ -221,10 +233,10 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   }
   const bare = bareBoundaries(s, owner, layerCell);
   if (bare.length) note(`no condition on ${bare.slice(0, 6).map((b) => `'${b}'`).join(', ')}${bare.length > 6 ? ` and ${bare.length - 6} more` : ''}: these faces act as perfect magnetic conductors`);
-  if (ports.length) note('P_balance is the part of the incident power that the listed terms leave out: power in port modes that are not reported, and the field error of the mesh at the ports; it must shrink with the mesh');
+  if (ports.length) note('P_rest_<port> is power that leaves through the faces of a port outside its reported waves: other modes and the mesh error of a wave port, or, on the resistive sheet of a lumped port, the loss by the part of the field that is not even across the gap. It counts as accepted (P_accepted = P_in - P_ports), so gain = 4 pi U / P_accepted includes it as a loss; realized gain = 4 pi U / P_in');
   const sol = await makeSolution({ mesh, spec, fields, steps: { kind: 'freq', values: Float64Array.from(freqs), unit: 'Hz' }, scalars,
-    stats: { dof: s.pat.n, nnz: s.pat.nnz, residual, solver: 'complex supernodal LDL^T (nested dissection, iterative refinement), modal port terms by low-rank update' }, timer });
-  sol.run.solver = { kind: 'direct', rtol: null, iterations: null, residual: null };
+    stats: { dof: s.pat.n, nnz: s.pat.nnz, residual, solver: s.iterative ? `GMRES, at most ${iterations} steps; direct solve of order 1 between Gauss-Seidel sweeps` : 'complex supernodal LDL^T (nested dissection, iterative refinement), modal port terms by low-rank update' }, timer });
+  sol.run.solver = s.iterative ? { kind: 'gmres', rtol: 1e-6, iterations, residual } : { kind: 'direct', rtol: null, iterations: null, residual: null };
   attachMesh(sol, mesh);
   return Object.assign(sol, { wave3d: { freqs, perFrequency: extra }, normalization: DRIVEN_NORMALIZATION, ...(notes.length ? { notes } : {}) });
 }

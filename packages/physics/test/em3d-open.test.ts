@@ -66,3 +66,12 @@ test('half-wave dipole against an integral equation: impedance, directivity, gai
     assert.ok(Math.abs(g.v('D_max') / (2 * D) - 1) < 0.01 && H.directivity[at(F.theta.length - 1, 0)] === 0 && H.directivity[at(mid + 1, 0)] === 0);
   }
 });
+
+test('iterative solver: same S and power as the direct one, with a matched layer', async () => {
+  const f = 95e9, model = (solver: string) => stackSpec({ features: [rect('g', [0, 2.54], [0, 0.6]), rect('post', [1, 1.5], [0, 0.3]), { id: 'air', type: 'difference', settings: { base: 'g', tools: ['post'], keepTools: true } }], layers: [['a', 1, ['air']], ['m', 0.4, ['air']], ['b', 0.6, ['air']], ['p', 1, ['air']]], hmax: 0.45, f, settings: { solver },
+    materials: [{ id: 'vac', select: ['dom:air.a', 'dom:air.m', 'dom:air.b', 'dom:air.p', 'dom:post.a', 'dom:post.b', 'dom:post.p'], override: { eps_r: { value: 1, unit: '1' } } }, { id: 'glass', select: ['dom:post.m'], override: { eps_r: { value: 5, unit: '1' }, tan_delta: { value: 0.02, unit: '1' } } }],
+    bcs: [{ id: 'w', type: 'pec', select: ['a', 'm', 'b', 'p'].flatMap((l) => ['g.left', 'g.right', 'g.top', 'g.bottom', 'post.bottom'].map((e) => `bnd:${e}.${l}`)) }, { id: 'p1', type: 'port', select: ['bnd:air.a.bottom', 'bnd:post.a.bottom'], settings: {} }, { id: 'o', type: 'pml', select: ['dom:air.p', 'dom:post.p'], settings: {} }] });
+  const a = await runSpec(model('direct')), b = await runSpec(model('iterative'));
+  assert.equal(b.run.solver!.kind, 'gmres'); assert.ok(a.v('S11_abs') > 0.05);
+  assert.ok(c.abs(c.sub(S(a, 'S11'), S(b, 'S11'))) < 1e-5 && Math.abs(a.v('P_loss') / b.v('P_loss') - 1) < 1e-5 && Math.abs(a.v('P_balance')) < 1e-11);
+});

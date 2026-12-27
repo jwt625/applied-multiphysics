@@ -20,7 +20,7 @@ export const EM3D_REGISTRATIONS: Registration[] = [
     settings: z.strictObject({ direction: vector('1', 3), polarization: vector('1', 3).meta({ description: 'Direction of the incident electric field, normal to the direction of travel' }), amplitude: quantity('V/m', { gt: 0 }) }) },
   { kind: 'bc', type: 'port', ...own, select: ['bnd'], description: 'Port with S parameters. rectangular (default): modes of a rectangular guide, TE10 along the narrow side first; coaxial: TEM mode of a circular line; numeric: modes computed on the section (microstrip, dielectric guide, several materials); lumped: voltage across a gap with a reference impedance. The first listed port is port 1',
     settings: z.strictObject({
-      mode: z.enum(['rectangular', 'coaxial', 'numeric', 'lumped']).optional(),
+      mode: z.enum(['rectangular', 'coaxial', 'numeric', 'lumped']).optional().meta({ description: 'lumped: a resistive sheet of Z0 times width / height per square, driven evenly across the gap; S comes from the mean voltage. The sheet also takes power from the uneven part of the field: P_rest_<port>, part of the accepted power P_accepted = P_in - P_ports. Gain = 4 pi U / P_accepted counts it as a loss; realized gain = 4 pi U / P_in' }),
       nModes: z.number().int().min(1).max(16).optional().meta({ description: 'Modes reported in S (those that propagate), default 1' }),
       excite: z.boolean().optional().meta({ description: 'Drives the field output; several ports together with their power and phase. None: the first port' }),
       excitedMode: z.number().int().min(0).optional().meta({ description: 'Which of the nModes is driven, counted from 0' }),
@@ -33,6 +33,6 @@ export const EM3D_REGISTRATIONS: Registration[] = [
 ];
 
 const S = ['re', 'im', 'abs', 'dB', 'phase'].flatMap((x) => [`S<i><j>_${x}`, `S<i><j>_<p><q>_${x}`]);
-const SCALARS = ['freq', ...S, 'beta_<i>_<k>', 'neff_<i>_<k>', 'alpha_<i>_<k>', 'Z0_<i>', 'Zin_<i>_re', 'Zin_<i>_im', 'P_in', 'P_ports', 'P_loss', 'P_wall', 'P_open', 'P_balance', 'P_rad',
+const SCALARS = ['freq', ...S, 'beta_<i>_<k>', 'neff_<i>_<k>', 'alpha_<i>_<k>', 'Z0_<i>', 'Zin_<i>_re', 'Zin_<i>_im', 'P_in', 'P_ports', 'P_accepted', 'P_rest_<i>', 'P_loss', 'P_wall', 'P_open', 'P_balance', 'P_rad',
   'D_max', 'D_max_dBi', 'G_max', 'G_max_dBi', 'Gr_max', 'Gr_max_dBi', 'theta_max', 'phi_max', 'rcs_back', 'rcs_fwd', 'sigma_sca', 'sigma_abs', 'sigma_ext'];
 export const RESULT_NAMES_EM3D = { fields: ['E_re', 'E_im', 'normE', 'H_re', 'H_im', 'normH', 'E_sc_re', 'E_sc_im', 'normE_sc'], scalars: [...SCALARS, ...SCALARS.map((n) => `${n}_<s>`)] };
