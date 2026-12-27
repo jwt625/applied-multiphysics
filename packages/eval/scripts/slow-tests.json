@@ -90,6 +90,11 @@
    "seconds": 6.6
   },
   {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "thin nitride strip models: index and leakage loss against finite differences (validation/optics/thin_strip_fd.py)",
+   "seconds": 6.5
+  },
+  {
    "file": "packages/physics/test/bloch-bands.test.ts",
    "name": "G-B1 empty lattice TE: 8 bands at Gamma, X, M and generic points vs |k + G| c0 / (2 pi n)",
    "seconds": 6.3
@@ -585,6 +590,11 @@
    "seconds": 0.9
   },
   {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "strip: the film mode is no strip mode, a small window is found out, half a window with its mirror gives the same mode",
+   "seconds": 0.9
+  },
+  {
    "file": "packages/eval/test/repro.test.ts",
    "name": "every hashed file is copied into the attempt, also models of single targets and material files",
    "seconds": 0.8
@@ -1051,6 +1061,7 @@
   "apps/web/test/style.test.ts": 0.1,
   "apps/web/test/tree.test.ts": 0.1,
   "packages/eval/test/regress.test.ts": 0.4,
-  "packages/physics/test/wave2d-resonance.test.ts": 0.3
+  "packages/physics/test/wave2d-resonance.test.ts": 0.3,
+  "packages/physics/test/modes-guided.test.ts": 0.2
  }
 }

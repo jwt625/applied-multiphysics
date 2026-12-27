@@ -39,4 +39,10 @@ export const CATALOG_MODES: CatalogEntry[] = [
 	{ id: 'sin-strip', title: 'Silicon nitride strip waveguide group index', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: ['WO-89'], evalClass: ['c'], caseStatus: 'unvalidated',
 		ref: { status: 'info', date: '2026-11-18', via: 'harness', log: 'logs/G5-cli-final-20261118T190421.log', note: 'group index vs a measured value (Munoz et al. 2017; informative: measured guide type and film indices not stated)' },
 		tags: ['silicon nitride', 'LPCVD', 'strip', 'group index', 'dispersion', 'measured'] },
+	{ id: 'thin-nitride-strip-top-oxide', title: 'Thin nitride strip under a thin oxide', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: [], evalClass: [],
+		ref: { status: 'info', date: '2026-12-27', via: 'engine', note: 'index within 5e-6 of a finite-difference solver at three oxide thicknesses' },
+		tags: ['silicon nitride', 'LPCVD', 'strip', 'weakly guided', 'cutoff', 'sweep', '1550 nm'] },
+	{ id: 'thin-nitride-strip-substrate-leakage', title: 'Thin nitride strip, leakage into silicon', category: 'optics', physics: ['em-modes'], dimension: '2D', evalCases: [], evalClass: [],
+		ref: { status: 'info', date: '2026-12-27', via: 'engine', note: 'loss within 0.2 % of a finite-difference solver at three oxide thicknesses' },
+		tags: ['silicon nitride', 'strip', 'weakly guided', 'substrate leakage', 'leakage loss', 'PML', 'sweep', '1550 nm'] },
 ];

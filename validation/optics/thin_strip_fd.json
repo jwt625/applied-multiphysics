@@ -1,0 +1,95 @@
+{
+ "indices": {
+  "nitride": 1.9962797317,
+  "oxide": 1.4444232909,
+  "silicon": 3.4784333072,
+  "air": 1.0
+ },
+ "wavelength_um": 1.55,
+ "cases": [
+  {
+   "oxide_above_um": 5,
+   "oxide_below_um": 20,
+   "silicon_below": false,
+   "n_eff_grids": [
+    1.45200916,
+    1.45207884,
+    1.4520989
+   ],
+   "n_eff": 1.4521056
+  },
+  {
+   "oxide_above_um": 1,
+   "oxide_below_um": 20,
+   "silicon_below": false,
+   "n_eff_grids": [
+    1.44753913,
+    1.44761404,
+    1.44763271
+   ],
+   "n_eff": 1.4476389
+  },
+  {
+   "oxide_above_um": 0.75,
+   "oxide_below_um": 20,
+   "silicon_below": false,
+   "n_eff_grids": [
+    1.44515374,
+    1.44521412,
+    1.44522911
+   ],
+   "n_eff": 1.4452341
+  },
+  {
+   "oxide_above_um": 5,
+   "oxide_below_um": 3,
+   "silicon_below": true,
+   "n_eff_grids": [
+    1.45173062,
+    1.45180207,
+    1.45182306
+   ],
+   "n_eff": 1.4518301,
+   "loss_db_per_m_grids": [
+    1167.893,
+    1112.9794,
+    1099.2092
+   ],
+   "loss_db_per_m": 1094.619
+  },
+  {
+   "oxide_above_um": 5,
+   "oxide_below_um": 4,
+   "silicon_below": true,
+   "n_eff_grids": [
+    1.45194019,
+    1.45201136,
+    1.45203241
+   ],
+   "n_eff": 1.4520394,
+   "loss_db_per_m_grids": [
+    281.8317,
+    266.9833,
+    263.1787
+   ],
+   "loss_db_per_m": 261.91
+  },
+  {
+   "oxide_above_um": 5,
+   "oxide_below_um": 6,
+   "silicon_below": true,
+   "n_eff_grids": [
+    1.45200545,
+    1.45207728,
+    1.45209789
+   ],
+   "n_eff": 1.4521048,
+   "loss_db_per_m_grids": [
+    19.9255,
+    18.6137,
+    18.2846
+   ],
+   "loss_db_per_m": 18.175
+  }
+ ]
+}
