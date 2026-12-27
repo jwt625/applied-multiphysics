@@ -50,11 +50,15 @@ export function getAt(data: unknown, pointer: string): unknown {
 	return cur;
 }
 
-/** Set (add or replace) or remove (value undefined) at a pointer, as a one-op patch. */
+/** Set (add or replace) or remove (value undefined) at a pointer, as a one-op patch. Groups that do not exist yet are
+ *  added around the value. */
 export function setOp(data: unknown, pointer: string, value: unknown): JsonPatchOp[] {
 	const cur = getAt(data, pointer);
 	if (value === undefined) return cur === undefined ? [] : [{ op: 'remove', path: pointer }];
-	if (cur === undefined) return [{ op: 'add', path: pointer, value }];
+	if (cur === undefined) {
+		const up = pointer.slice(0, pointer.lastIndexOf('/'));
+		return up && getAt(data, up) === undefined ? setOp(data, up, { [pointer.slice(up.length + 1).replace(/~1/g, '/').replace(/~0/g, '~')]: value }) : [{ op: 'add', path: pointer, value }];
+	}
 	return jsonEq(cur, value) ? [] : [{ op: 'replace', path: pointer, value }];
 }
 

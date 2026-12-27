@@ -8,10 +8,11 @@
 	// their id field is a rename (references updated, state/edit-ops.ts); Geometry, Materials, Physics and physics
 	// nodes list their add entries; study nodes and the Studies folder show the parametric sweep editor.
 	import { resolveQuantity, units } from '@amp/spec';
+	import type { Snippet } from 'svelte';
 	import type { Session } from './session.svelte';
 	import { SchemaWalker, type Field } from '../schema/form';
 	import type { TreeNode } from '../state/tree';
-	import { getAt, setOp } from '../state/diff';
+	import { diffPatch, getAt, setOp } from '../state/diff';
 	import { paramValue, paramViews } from '../state/params';
 	import { scopeOf } from '../engine/spec-adapter';
 	import { fmt } from '../gfx/ticks';
@@ -27,9 +28,16 @@
 	import type { TreeAction } from './Tree.svelte';
 	import { ADD_PARENTS, EDIT_KINDS, type ModelMenuEntry } from '../state/edit-ops';
 	import SweepEditor from './SweepEditor.svelte';
+	import { tick, untrack } from 'svelte';
+	import { fieldsOf, findField, formItems, groupsOf, groupTip, issuesIn, isSet, pathTo, startsOpen, summary, valueText, type Group, type Item } from '../schema/groups';
+	import type { SettingFolds } from './setting-folds.svelte';
+	import FoldGroup from './FoldGroup.svelte';
+	import { loadPhysics } from '../engine/physics';
+	import { propsInUse } from '../engine/props-in-use';
+	import { materialIdFromRef } from '@amp/materials';
 
-	let { s, node, walker, menu, onadd, onaction, onrename, onshow, shown = '' }: {
-		s: Session; node: TreeNode | null; walker: SchemaWalker;
+	let { s, node, walker, folds, menu, onadd, onaction, onrename, onshow, shown = '' }: {
+		s: Session; node: TreeNode | null; walker: SchemaWalker; folds: SettingFolds;
 		menu?: (n: TreeNode) => Array<MenuEntry | ModelMenuEntry>; onadd?: (e: MenuEntry | ModelMenuEntry) => void; onaction?: (n: TreeNode, a: TreeAction) => void;
 		/** rename a model node (its id field) */
 		onrename?: (n: TreeNode, id: string) => void;
@@ -71,10 +79,17 @@
 	}
 	const issueAt = (p: string) => issues.filter((i) => i.pointer === p || i.pointer.startsWith(p + '/')).map((i) => i.message).join('\n');
 
+	/** what goes when a field is cleared: with the last value of an optional group the group itself */
+	function emptied(pointer: string): string {
+		const up = pointer.slice(0, pointer.lastIndexOf('/')), group = getAt(data, up);
+		if (!node || up.length <= node.pointer.length || !group || typeof group !== 'object' || Array.isArray(group) || Object.keys(group).length > 1) return pointer;
+		const over = up.slice(0, up.lastIndexOf('/')), f = walker.fields(data, over, getAt(data, over)).find((x) => x.pointer === up);
+		return f && !f.required ? emptied(up) : pointer;
+	}
 	async function set(pointer: string, v: unknown) {
 		// the id of a model node: a rename (references updated in the same op, or refused with the reason)
 		if (node && modelNode && onrename && pointer === `${node.pointer}/id` && typeof v === 'string') { if (v !== node.label) onrename(node, v.trim()); return; }
-		const patch = setOp(m.data, pointer, v);
+		const patch = setOp(m.data, v === undefined ? emptied(pointer) : pointer, v);
 		if (patch.length) await m.apply(patch, `set ${pointer}`);
 	}
 
@@ -82,6 +97,41 @@
 		if (!node || !data || node.kind === 'params') return [];
 		const value = getAt(data, node.pointer);
 		return walker.fields(data, node.pointer, value, new Set(node.childKeys ?? []));
+	});
+	// the form as a tree of groups (schema/groups.ts); which are open: setting-folds.svelte.ts
+	const items = $derived(node ? formItems(walker, data, node.pointer, fields, node.kind === 'material') : []);
+	/** fields above the first group */
+	const lead = $derived(items.findIndex((i) => i.group) < 0 ? items : items.slice(0, items.findIndex((i) => i.group)));
+	const issuePtrs = $derived(issues.map((i) => i.pointer));
+	const typeOf = (n: TreeNode) => { const v = getAt(data, n.pointer) as { type?: unknown } | undefined; return [n.kind, n.section, typeof v?.type === 'string' ? v.type : ''].filter(Boolean).join(':'); };
+	$effect.pre(() => folds.enter(node?.pointer ?? '', node ? typeOf(node) : ''));
+	$effect(() => { const ids = groupsOf(items).filter((g) => startsOpen(g, issuePtrs)).map((g) => g.id); untrack(() => folds.keep(ids)); });
+	$effect(() => { folds.groups = [...groupsOf(items).map((g) => g.id), ...(mat ? ['in-use', 'library'] : []), ...(addEntries.length ? ['add'] : []), ...(sweepAt ? ['sweep'] : []), ...(node?.kind === 'study' ? ['state'] : [])]; });
+	/** a change of this node that comes from elsewhere (undo, redo, agent) opens the groups around it */
+	let before: { at: string; value: unknown } | null = null;
+	$effect(() => {
+		const at = node?.pointer ?? '', value = getAt(data, at), was = before;
+		before = { at, value };
+		if (!at || !was || was.at !== at || was.value === undefined || value === undefined) return;
+		const leaves = (p: string, v: unknown): string[] => (v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v).flatMap(([k, x]) => leaves(`${p}/${k}`, x)) : [p]);
+		const changed = diffPatch(was.value, value).flatMap((o) => leaves(at + o.path, o.op === 'remove' ? getAt(was.value, o.path) : (o as { value?: unknown }).value));
+		untrack(() => { for (const p of changed) folds.lead(pathTo(items, p)); });
+	});
+	/** led to a field: by a message, a link or the agent */
+	$effect(() => {
+		const go = folds.target;
+		if (!go || go.node !== node?.pointer) return;
+		untrack(() => {
+			folds.target = null;
+			const at = go.pointer ?? (go.key ? findField(items, go.key) : null);
+			if (!at) return;
+			folds.lead(pathTo(items, at));
+			void tick().then(() => {
+				const f = fieldsOf(items).find((x) => at === x.pointer || at.startsWith(`${x.pointer}/`)), row = f && document.querySelector<HTMLElement>(`[data-pointer="${CSS.escape(f.pointer)}"]`);
+				row?.scrollIntoView({ block: 'nearest' });
+				if (go.key) row?.querySelector<HTMLElement>('input, select')?.focus();
+			});
+		});
 	});
 	const params = $derived(paramViews(data?.params as never, (m.originalData as { params?: never } | null)?.params));
 	const paramInfo = $derived(m.parsed?.params);
@@ -91,8 +141,40 @@
 	$effect(() => { if (node?.kind === 'material' && !matLib) void loadMaterials().then((r) => { matLib = r.lib; matIssues = r.issues; }); });
 	const mat = $derived.by(() => {
 		if (node?.kind !== 'material' || !matLib) return null;
-		const ref = (getAt(data, node.pointer) as { ref?: string } | undefined)?.ref;
-		return ref ? (materialRows(matLib, ref) ?? { id: ref, name: '', rows: [] }) : null;
+		const m0 = getAt(data, node.pointer) as { ref?: string; T?: unknown; alternative?: unknown } | undefined;
+		if (!m0?.ref) return null;
+		let T: number | undefined;
+		try { const r = m0.T === undefined ? null : resolveQuantity(m0.T, scope); if (r && !r.na) T = r.si; } catch { /* said at the field */ }
+		return materialRows(matLib, m0.ref, { ...(T !== undefined ? { T } : {}), alternative: m0.alternative }) ?? { id: m0.ref, name: '', rows: [] };
+	});
+	/** properties the physics on this material reads (engine/props-in-use.ts): undefined = being asked, null = not known */
+	let inUse = $state.raw<{ node: string; props: Set<string> | null } | undefined>(undefined);
+	$effect(() => {
+		const lib = matLib, d = data, mesh = s.mesh, at = node?.kind === 'material' ? node.pointer : null;
+		if (at === null || !lib || !d) return;
+		const m0 = getAt(d, at) as Record<string, unknown> | undefined;
+		if (typeof m0?.ref !== 'string') return;
+		let live = true;
+		const t = setTimeout(async () => {
+			const props = await propsInUse(await loadPhysics(), d, m0, mesh, (id) => lib.get(materialIdFromRef(id)));
+			if (live) inUse = { node: at, props };
+		}, untrack(() => inUse?.node === at) ? 100 : 0);
+		return () => { live = false; clearTimeout(t); };
+	});
+	/** rows of the library box: the values in use (an override in place of the library value), and the other library values */
+	const values = $derived.by(() => {
+		if (!mat || inUse?.node !== node?.pointer) return null;
+		const used = inUse!.props, ov = (getAt(data, `${node!.pointer}/override`) ?? {}) as Record<string, unknown>;
+		const lib = mat.rows.map((r) => ({ ...r, unit: unitLabel(r.unit), over: false }));
+		const row = (prop: string) => {
+			const r = lib.find((x) => x.prop === prop);
+			if (!Object.hasOwn(ov, prop)) return r;
+			const text = valueText(ov[prop]);
+			return { prop, text, unit: '', na: false, over: true, tip: `${prop} = ${text}\noverride in this model${r ? `\nin place of the library value ${r.text} ${r.unit}` : ''}` };
+		};
+		const names = [...new Set([...lib.map((r) => r.prop), ...Object.keys(ov)])];
+		const now = names.filter((p) => !used || used.has(p)).flatMap((p) => row(p) ?? []);
+		return { now, known: !!used, lib };
 	});
 	/** dataset selector: shown on the study and result nodes while the session holds a sweep (DevLog-020 s.1.3) */
 	const showDs = $derived(!!s.sweep && !!node && ['studies', 'study', 'results', 'result'].includes(node.kind));
@@ -118,17 +200,26 @@
 		{:else if listing !== null}
 			<pre class="lst mono">{JSON.stringify(listing, null, 1)}</pre>
 		{:else}
-			{#snippet group(fs: Field[], depth: number)}
-				{#each fs as f (f.pointer)}
-					{#if f.widget.kind === 'object' && depth < 4}
-						<div class="sub" style="margin-left: {depth * 8}px">
-							<div class="subh dim">{f.key}</div>
-							{@render group(walker.fields(data, f.pointer, f.value ?? {}), depth + 1)}
-						</div>
-					{:else if refKind(f)}
+			{#snippet box(id: string, title: string, start: boolean, sum: string, tip: string, body: Snippet)}
+				<FoldGroup {title} open={folds.isOpen(id, start)} {sum} {tip} ontoggle={(v) => folds.set([id], v)}>{@render body()}</FoldGroup>
+			{/snippet}
+			{#snippet tree(list: Item[], depth: number)}
+				{#each list as i ((i.field ?? i.group!).pointer + (i.group?.id ?? ''))}
+					{#if i.field}{@render field(i.field)}
+					{:else}
+						{@const g = i.group!}
+						<FoldGroup title={g.title} open={folds.isOpen(g.id, startsOpen(g, issuePtrs))} sum={summary(g)} tip={groupTip(g)} issues={issuesIn(g, issuePtrs)}
+							ontoggle={(v, deep) => folds.set([g.id, ...(deep ? groupsOf(g.items).map((x: Group) => x.id) : [])], v)}>
+							<div class="grp" style:--lab="{Math.max(72, 112 - 15 * depth)}px">{@render tree(g.items, depth + 1)}</div>
+						</FoldGroup>
+					{/if}
+				{/each}
+			{/snippet}
+			{#snippet field(f: Field)}
+					{#if refKind(f)}
 						{@const opts = refOptions(data, f.pointer, refKind(f)!)}
 						{@const cur = typeof f.value === 'string' ? f.value : ''}
-						<div class="ref" class:bad={!!issueAt(f.pointer)} style="margin-left: {depth * 8}px" data-key={f.key}>
+						<div class="ref" class:bad={!!issueAt(f.pointer)} data-key={f.key} data-pointer={f.pointer}>
 							<span class="k" data-tip={`${f.description ?? f.key}${f.required ? ' (required)' : ''}${issueAt(f.pointer) ? `\n${issueAt(f.pointer)}` : ''}`}>{f.key}{f.required ? '' : '?'}</span>
 							<select value={cur} data-tip={`id of a ${refKind(f)} (x-amp-ref); incompatible ids are disabled`} onchange={(e) => set(f.pointer, (e.currentTarget as HTMLSelectElement).value || undefined)}>
 								{#if !f.required || !cur}<option value="">{f.required ? '(choose)' : '(group default)'}</option>{/if}
@@ -137,11 +228,10 @@
 							</select>
 						</div>
 					{:else if f.widget.kind === 'snippet' && stringOnly(f) && (f.value === undefined || typeof f.value === 'string')}
-						<div style="margin-left: {depth * 8}px"><FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} /></div>
+						<FieldEditor f={{ ...f, widget: { kind: 'string', untrusted: false } }} onset={set} {resolve} issue={issueAt(f.pointer)} />
 					{:else}
-						<div style="margin-left: {depth * 8}px"><FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} /></div>
+						<FieldEditor {f} onset={set} {resolve} issue={issueAt(f.pointer)} />
 					{/if}
-				{/each}
 			{/snippet}
 			{#if node.kind === 'result' && onaction}
 				<div class="acts">
@@ -160,28 +250,38 @@
 					<span class="dim hint" data-tip="Editing the id renames the node: selections, studies, couplings and result expressions that use it are updated in the same operation (F2 or double-click in the tree also renames)">id edit = rename</span>
 				</div>
 			{/if}
-			<div class="grp">{@render group(fields, 0)}</div>
-			{#if addEntries.length}
-				<div class="sub"><div class="subh dim">add {node.kind === 'rfolder' || node.kind === 'geometry' || node.kind === 'materials' || node.kind === 'physics' ? `to ${node.label}` : node.kind === 'phys' ? 'condition' : 'item'}</div>
-					<div class="adds">{#each addEntries as e (e.type)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>
-				</div>
-			{/if}
-			{#if mat}
-				<div class="sub"><div class="subh dim">library: {mat.name || `${mat.id} not in materials/`}{#if mat.name}{' '}<a href={href('/materials/[id]', { id: pageOfLib(mat.id) })} target="_blank" rel="noopener" data-tip="Every published value of this material, with sources (new tab)">all values</a>{/if}</div>
-					{#each mat.rows as r}
-						<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{unitLabel(r.unit)}</span></div>
-					{/each}
-					{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
-				</div>
-			{/if}
+			<div class="grp">
+				{@render tree(lead, 1)}
+				{#if mat && values}
+					{#if values.known}{@render box('in-use', 'In use', true, values.now.map((r) => r.prop).join(', ') || 'none', 'Values that the physics on this material reads', inUseRows)}{/if}
+					{@render box('library', 'All library values', !values.known, String(values.lib.length), `${mat.name}: values of the material file`, libraryRows)}
+				{/if}
+				{@render tree(items.slice(lead.length), 1)}
+				{#if addEntries.length}{@render box('add', `Add ${['rfolder', 'geometry', 'materials', 'physics'].includes(node.kind) ? `to ${node.label}` : node.kind === 'phys' ? 'a condition' : 'an item'}`, true, '', '', adds)}{/if}
+				{#if sweepAt}{@render box('sweep', sweepAt.id ? 'Parametric sweep' : 'New parametric sweep', !!sweepAt.id || node.kind === 'studies', '', 'A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.', sweep)}{/if}
+			</div>
+			{#snippet adds()}<div class="adds">{#each addEntries as e (e.type)}<button disabled={!!e.disabled} data-tip={e.disabled ? `${e.tip}\nnot available: ${e.disabled}` : e.tip} onclick={() => onadd?.(e)}>{e.label}</button>{/each}</div>{/snippet}
+			{#snippet sweep()}{#if sweepAt}<SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} />{/if}{/snippet}
+			{#snippet valueRow(r: { prop: string; text: string; unit: string; na: boolean; tip: string; over?: boolean })}
+				<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span>{#if r.over}<span class="tag">override</span>{/if}</div>
+			{/snippet}
+			{#snippet inUseRows()}
+				{#each values!.now as r (r.prop)}{@render valueRow(r)}{/each}
+				{#if !values!.now.length}<div class="dim note">The physics on this material reads no value of it.</div>{/if}
+			{/snippet}
+			{#snippet libraryRows()}
+				{#each values!.lib as r (r.prop)}{@render valueRow(r)}{/each}
+				{#if mat?.name}<a class="note" href={href('/materials/[id]', { id: pageOfLib(mat.id) })} target="_blank" rel="noopener" data-tip="Every published value of this material, with sources (new tab)">{mat.name}: all published values</a>{:else}<div class="na note">{mat?.id} is not in the materials library</div>{/if}
+				{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
+			{/snippet}
 			{#if node.kind === 'study'}
-				<div class="sub"><div class="subh dim">readiness</div>
+				{@render box('state', 'Run state', true, s.status === 'solved' ? 'solved' : '', '', state)}
+				{#snippet state()}
 					{#if s.status === 'unavailable'}{#each s.reasons as r}<div class="na">{r}</div>{/each}
 					{:else if s.status === 'solved'}<div>solved{s.staleSolution ? ' (stale)' : ''}</div>
 					{:else}<div class="dim">not run (Compute)</div>{/if}
-				</div>
+				{/snippet}
 			{/if}
-			{#if sweepAt}<SweepEditor {s} id={sweepAt.id} inner={sweepAt.inner} />{/if}
 			{#if showDs && s.sweep}
 				{@const sw = s.sweep}
 				<div class="sub"><div class="subh dim" data-tip={`parametric study ${sw.studyId} over inner study ${sw.innerId}; axes row-major (first slowest)`}>dataset: {sw.studyId}, {sw.done}/{sw.points.length} points</div>
@@ -213,14 +313,15 @@
 	.sub { border-left: 1px solid var(--line); padding-left: 6px; margin: 2px 0; display: flex; flex-direction: column; gap: 2px; }
 	.subh { font-size: 11px; }
 	.iss { font-size: 11px; display: flex; flex-direction: column; gap: 2px; }
-	.mrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) 72px; gap: 6px; font-size: 11px; }
+	.mrow { display: grid; align-items: center; grid-template-columns: 90px minmax(0, 1fr) auto auto; gap: 6px; min-height: 17px; font-size: 11px; }
+	.note { font-size: 11px; }
 	.mrow span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.ds { max-width: 100%; border-color: var(--warn); }
 	.dsl { display: flex; flex-direction: column; font-size: 11px; }
 	.dsr { display: grid; grid-template-columns: 22px minmax(0, 1fr) 72px; gap: 6px; padding: 0 4px; cursor: default; }
 	.dsr:hover { background: var(--hover); }
 	.dsr.on { background: var(--sel); }
-	.ref { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
+	.ref { display: grid; grid-template-columns: var(--lab, 112px) minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
 	.ref .k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.ref.bad .k { color: var(--crit); }
 	.ref select { min-width: 0; }
