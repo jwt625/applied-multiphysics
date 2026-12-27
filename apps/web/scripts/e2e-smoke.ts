@@ -178,6 +178,8 @@ const BANNER = 'div[class^="fail"]';
 const failText = async (p: Page) => ((await p.locator(BANNER).count()) ? await p.locator(BANNER).first().textContent({ timeout: 2000 }) : null);
 /** the page has drawn what the last action changed */
 const drawn = (p: Page) => p.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+/** as `drawn`, and time for a move that begins later (an animation, a late layout): before a check that something stayed in place */
+const settled = async (p: Page) => { await drawn(p); await p.waitForTimeout(250); };
 /** scrolls of the page that came to their end so far (counted in newPage; those of the panels do not count) */
 const scrollEnds = (p: Page) => p.evaluate(() => (window as unknown as { __ends?: number }).__ends ?? 0);
 /** a scroll that began after `n` was read has come to its end. Two equal positions say nothing: where painting is slow,
@@ -591,6 +593,17 @@ async function checkPanels(b: Browser) {
 	const setD = (p: Page, value: string) => p.evaluate((v) => { const w = window as unknown as W; (w.__ampWorkbench ?? w.__ampPlay).session.model.apply([{ op: 'replace', path: '/params/D', value: v }], 'test'); }, value);
 	const settingsShut = (p: Page) => p.getByRole('button', { name: 'Show Settings' }).isVisible();
 	for (const w of [1440, 820, 390]) {
+		/** a click on the link of the open page: nothing loads, the changes and the address stay */
+		const same = async (p: Page, name: string, D0: string) => {
+			const url = p.url(), whole = await p.locator('header.top').evaluate((e) => e.getBoundingClientRect().height);
+			need(whole % 1 === 0, `edits at ${w}: the header of ${name} is ${whole} px high`);
+			await p.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; });
+			await p.locator('header nav a').filter({ hasText: name }).click();
+			await settled(p);
+			await p.waitForLoadState('load');
+			const kept = await p.evaluate(() => (window as unknown as { __same?: boolean }).__same === true);
+			need(kept && p.url() === url && (await D(p)) === D0, `edits at ${w}: a click on the open page ${name} ${kept ? `gives D = ${JSON.stringify(await D(p))} at ${p.url()}` : 'loads it again'}`);
+		};
 		await on(w, 'unknown model', async (p) => {
 			await p.goto(`${origin}/workbench?sim=no-such-model`, { waitUntil: 'load', timeout: 60000 * TS });
 			await p.getByRole('heading', { name: 'No model named "no-such-model"' }).waitFor({ timeout: 10000 * TS });
@@ -599,10 +612,12 @@ async function checkPanels(b: Browser) {
 		await on(w, 'edits', async (p) => {
 			await open(p, 'kirsch-plate');
 			await setD(p, '8 mm');
+			await same(p, 'Workbench', '8 mm');
 			await p.locator('header nav a').filter({ hasText: 'Play' }).click();
 			await ready(p, '__ampPlay');
 			need((await D(p)) === '8 mm', `edits at ${w}: Play has D = ${JSON.stringify(await D(p))}`);
 			await setD(p, '6 mm');
+			await same(p, 'Play', '6 mm');
 			await p.locator('header nav a').filter({ hasText: 'Workbench' }).click();
 			await ready(p);
 			need((await D(p)) === '6 mm', `edits at ${w}: the workbench has D = ${JSON.stringify(await D(p))}`);
@@ -777,12 +792,14 @@ async function checkStrip(b: Browser) {
 		await wave.scrollIntoViewIfNeeded();
 		const y0 = await top();
 		await wave.click();
+		await settled(p);
 		need((await wave.getAttribute('aria-expanded')) === 'true' && (await top()) === y0, `${at}: opening moves the row from ${y0} to ${await top()}`);
 		await list.evaluate((e) => { const g = [...document.querySelectorAll('.lib .gh')].find((x) => x.textContent!.includes('Wave optics'))!.parentElement!; e.scrollTop += g.getBoundingClientRect().top - e.getBoundingClientRect().top + 300; });
 		await drawn(p);
 		const y1 = await top();
 		need(Math.abs(y1 - (await list.evaluate((e) => Math.round(e.getBoundingClientRect().top)))) <= 1, `${at}: the category row does not stay at the top`);
 		await wave.click();
+		await settled(p);
 		need((await wave.getAttribute('aria-expanded')) === 'false' && Math.abs((await top()) - y1) <= 1, `${at}: folding moves the row from ${y1} to ${await top()}`);
 		need((await rows.count()) > 0 && p.url().includes('kirsch-plate'), `${at}: folding closed the list or left the model`);
 		// keyboard: Enter and Space on a category, arrows through the open categories only
@@ -877,7 +894,7 @@ async function checkMenus(b: Browser, w: number) {
 			await p.locator(name).focus();
 			await p.keyboard.press('Enter');
 			need(await until(p, name, 'true'), at('Enter does not open it again'));
-			await drawn(p);
+			await settled(p);
 			need((await top()) === t1, at('folding moved the page'));
 			// open and out of view: scrolls only
 			await p.locator('.view').evaluate((e) => { e.dispatchEvent(new WheelEvent('wheel')); e.scrollTop = 0; });
@@ -947,18 +964,18 @@ async function checkMenus(b: Browser, w: number) {
 			await drawn(p);
 			const y = await place();
 			await p.mouse.click(w - 60, y + 10);
-			await drawn(p);
+			await settled(p);
 			need(!(await visible(card)) && (await state(p, sec)) === 'false' && (await visible(sec)), at('a click on the title row does not fold the section'));
 			need(Math.abs((await place()) - y) <= 1, at(`the title moved from ${y} to ${await place()} on folding`));
 			await p.mouse.click(w - 60, y + 10);
-			await drawn(p);
+			await settled(p);
 			need(await visible(card) && Math.abs((await place()) - y) <= 1, at('the second click does not open the section in place'));
 			// the last sections: nothing below holds the title
 			const lastTitle = p.locator('main > section .ft').last();
 			await lastTitle.scrollIntoViewIfNeeded();
 			const y2 = (await lastTitle.boundingBox())!.y;
 			await lastTitle.click();
-			await drawn(p);
+			await settled(p);
 			need(Math.abs((await lastTitle.boundingBox())!.y - y2) <= 1, at('the last title moved on folding'));
 			await lastTitle.click();
 			// kept over a reload; a search shows the matches and gives the fold back; the tree opens it
@@ -1046,7 +1063,7 @@ async function checkMenus(b: Browser, w: number) {
 			await p.locator(ft).first().scrollIntoViewIfNeeded();
 			const id0 = await p.locator(prop).first().getAttribute('id'), size0 = await plot.boundingBox(), y4 = (await p.locator(ft).first().boundingBox())!.y;
 			await p.locator(ft).first().click();
-			await drawn(p);
+			await settled(p);
 			need(!(await plot.isVisible()) && Math.abs((await p.locator(ft).first().boundingBox())!.y - y4) <= 1, at('a property does not fold in place'));
 			await list();
 			await p.locator(`nav.tree a.leaf[href="#${id0}"]`).click();

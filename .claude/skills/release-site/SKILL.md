@@ -9,7 +9,7 @@ A push to `main` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudf
 
 Roles: the **builder** gives a file list and a lane log; an independent **auditor**, who built none of it, makes the clean tree and the final list; the **coordinator** commits, pushes and checks the live site. Only the coordinator runs git commands that write.
 
-Scripts here, in `scripts/`: `content-scan.sh`, `check-measured.py`, `sw-update.mts`, `stage-list.sh`, `live-check.mts`.
+Scripts here, in `scripts/`: `content-scan.sh`, `private-numbers.py`, `check-measured.py`, `sw-update.mts`, `stage-list.sh`, `live-check.mts`.
 
 ## 0. Before
 - The owner said to publish this. An explicit hold wins.
@@ -51,7 +51,7 @@ Use `nice -n 10` and `NODE_OPTIONS=--max-old-space-size=1536`. Move the plain bu
 ## 3. What gates do not see
 1. **Numbers:** measured cases against the frozen runs (values, limits, verdicts, number of misses) with `check-measured.py`. Solve a sample again, one case after the other: `node --max-old-space-size=1536 packages/eval/src/cli.ts --case MEAS-NNN --json > <folder>/MEAS-NNN.json` (exit 2 = a graded value misses, not a crash), then give the folder to the same script; for data pages a random draw with a stated seed, page and download against the table. When an engine package or a library value changed since the last release, repeat all of them against the stored records first: `node --no-warnings packages/eval/src/regress/cli.ts merge` (exit 2 = values moved). Records that move are made again with `measured-record.ts` in the commit that moves them, together with the sentences of the case file that name a pass or a miss.
 2. **Labels:** nothing called measured that is quoted or calculated; blind results are the published ones; later findings dated and marked not blind. Whatever `RESULT.md` says was remembered or seen before the run (the script prints it) must stand in the case's `known_issue`, which is always in the open; a row note or a later finding is only a tooltip.
-3. **Rights:** no sentences or figures of papers (compare runs of seven words with the local text), licences and attribution shown, no private value or name. Search private values by a script that prints yes or no, never the values.
+3. **Rights:** no sentences or figures of papers (compare runs of seven words with the local text), licences and attribution shown, no private value or name. Private values: `uv run --no-project python .claude/skills/release-site/scripts/private-numbers.py . --root "$T" --list "$A/files.txt"` from the repo root compares the release with the private tables in the git-ignored `materials-private/` and prints places, never values (exit 1: look at each place; exit 2: nothing was compared, which is not a pass). Run it on `apps/web/build/data/materials` of the clean tree as well.
 4. **Text a visitor sees:** no case numbers in prose, batch letters, file names, DevLog words, local paths, emoji.
 5. **Pages:** screenshots at 1440 and 390 px of everything that changed. Look at each at full size. Overlap, cut columns, sideways scroll, empty default views, filter counts that do not add up.
 6. **Side effects:** an engine or material change in the list: does any other result move? If so, it leaves the release or gets its own.
@@ -80,7 +80,7 @@ nice -n 10 node .claude/skills/release-site/scripts/live-check.mts https://outsi
 gh run list --limit 1 --json databaseId,headSha,status
 gh run watch <id> --interval 30 --exit-status; gh run view <id> --json jobs --jq '.jobs[]|"\(.name) \(.conclusion)"'
 ```
-Look at the screenshots. For new routes also fetch a direct address, a wrong name and a download with `curl -s -o /dev/null -w "%{http_code}"`. The `e2e` job does not block a merge, so read its result as well; `gh run view <id> --log-failed` shows why it failed. A site you broke is repaired first, before anything else.
+Look at the screenshots. For new routes also fetch a direct address, a wrong name and a download with `curl -s -o /dev/null -w "%{http_code}"`. Read the result of every CI job, not only that of the run: the `e2e` jobs do not block, so the run is green although one failed; `gh run view <id> --log-failed` shows why it failed. A site you broke is repaired first, before anything else.
 
 Then one dated line in the DevLog with the commit, what was checked live, and what waits for the next release. Tell the builders that their files are free again.
 
@@ -101,7 +101,7 @@ Then one dated line in the DevLog with the commit, what was checked live, and wh
 > Use the skill release-site, steps 1 to 3. You built none of this; do not trust the builder. Release: `<purpose>`. Builder's list: `<file>`; lane log: `<file>`. Not in this release: `<items>`: confirm that they are out. Points to look at closely: `<list>`. Own folder `<scratch>/audit-<name>/`. Fix nothing in the repo; corrections go into the tree and into your report. Rules: `.claude/skills/run-agents/brief-rules.md`. Report under 400 words: ready or not; blockers with file, line and fix; smaller faults; paths of tree, list and hashes; what you ran with counts; what you did not check.
 
 ## Done
-Audit says ready; the commit holds exactly the list; the live check prints `ok`; both CI jobs passed, or a failure is explained and logged.
+Audit says ready; the commit holds exactly the list; the live check prints `ok`; every CI job passed, or a failure is explained and logged.
 
 Time (2026-12-26, three releases of 154, 60 and 332 files): audit 12 to 36 min, commit to live a few minutes, CI under 10 min. Memory: the full test run peaked at 2.9 GB.
 

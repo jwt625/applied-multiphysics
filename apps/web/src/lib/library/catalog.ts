@@ -13,6 +13,7 @@ import { CATALOG_PKG } from './catalog-pkg';
 import { CATALOG_MEASURED } from './catalog-measured';
 import { EXAMPLE_NOTES, EXAMPLE_TYPE_INFO, EXAMPLE_TYPES, REFERENCES, type ExampleType } from './example-types';
 import { HELPER_OF } from './helpers';
+import { meshTip } from './compared';
 import { countLabel, countTip, outcome, type MeasuredSummary } from '../measured/record';
 
 export type Category = 'multiphysics' | 'packaging' | 'heat' | 'structural' | 'em-static' | 'rf' | 'optics' | 'acoustics' | 'fluids-rt';
@@ -185,7 +186,7 @@ export function resultTag(e: CatalogEntry): ResultTag {
 	const m = e.measured, r = RESULTS[e.ref.status];
 	// with values still to compute the tag says so: the filter counts the model as pending
 	if (m?.graded) return { text: outcome(m) === 'pending' ? countLabel(m) : `${m.pass}/${m.graded - m.pending} within limits`, kind: outcome(m), tip: countTip(m) };
-	return { text: r.word, kind: e.ref.status, tip: m ? countTip(m) : r.tip };
+	return { text: r.word, kind: e.ref.status, tip: m ? countTip(m) : (e.measured === undefined ? meshTip(e.id, e.ref.status) : null) ?? r.tip };
 }
 
 /** Case-insensitive match of every whitespace-separated word against id, title, physics, case ids, tags, category, example type. */

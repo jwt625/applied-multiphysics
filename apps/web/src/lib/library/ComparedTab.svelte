@@ -4,9 +4,9 @@
 	// (../measured/MeasuredTab.svelte), from compared.json.
 	import { CATALOG } from './catalog';
 	import { REFERENCES } from './example-types';
-	import { KIND, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
+	import { kindOf, shownRow, STATUS_TEXT, statusOf, type ComparedModel } from './compared';
 	let { sim, model }: { sim: string; model: ComparedModel } = $props();
-	const kinds = $derived([...new Set(model.rows.map((r) => KIND[r.form] ?? r.form))].map((k) => ({ head: k, rows: model.rows.filter((r) => (KIND[r.form] ?? r.form) === k) })));
+	const kinds = $derived([...new Set(model.rows.map(kindOf))].map((k) => ({ head: k, rows: model.rows.filter((r) => kindOf(r) === k) })));
 	const graded = $derived(model.rows.filter((r) => r.gated).map(statusOf));
 	const n = (s: string) => graded.filter((x) => x === s).length;
 	const kind = $derived(!graded.length ? 'info' : n('fail') ? 'fail' : n('mesh') ? 'warn' : 'pass');

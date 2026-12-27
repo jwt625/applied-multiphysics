@@ -24,13 +24,24 @@ function values(v: unknown, sets: boolean): unknown {
 	return Object.fromEntries(Object.entries(v as O).filter(([k]) => !TEXT.has(k) && (sets || k !== 'alternatives')).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, values(x, sets)]));
 }
 
+/** Materials (ids in the model) whose named sets the settings of physics, couplings or studies choose; a choice under no material id counts for every one. */
+function setsIn(node: unknown, ids: ReadonlySet<string>, at: string | null = null, out = new Set<string>()): Set<string> {
+	if (Array.isArray(node)) for (const x of node) setsIn(x, ids, at, out);
+	else if (node && typeof node === 'object') for (const [k, x] of Object.entries(node as O)) {
+		if (k === 'alternative' && x !== undefined && x !== null) for (const id of at ? [at] : ids) out.add(id);
+		setsIn(x, ids, ids.has(k) ? k : at, out);
+	}
+	return out;
+}
+
 export const simHash = (text: string): string => sha(`${GEN}\n${text}`);
 
 /** Hash of the values of every library material the model uses; '' when it uses none. `read` gives a material file. */
 export function materialsHash(simText: string, read: (id: string) => string | null): string {
-	const mats = ((parseYaml(simText).data as O).materials ?? []) as Array<{ ref?: string; alternative?: unknown }>;
+	const model = parseYaml(simText).data as O, mats = (model.materials ?? []) as Array<{ id: string; ref?: string; alternative?: unknown }>;
+	const named = setsIn([model.physics, model.couplings, model.studies], new Set(mats.map((m) => m.id)));
 	const used = new Map<string, boolean>();
-	for (const m of mats) if (m.ref) { const id = m.ref.replace(/^materials\//, ''); used.set(id, (used.get(id) ?? false) || m.alternative !== undefined); }
+	for (const m of mats) if (m.ref) { const id = m.ref.replace(/^materials\//, ''); used.set(id, (used.get(id) ?? false) || m.alternative !== undefined || named.has(m.id)); }
 	if (!used.size) return '';
 	return sha([...used].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, sets]) => {
 		const t = read(id), d = t === null ? null : (parseYaml(t).data as O);

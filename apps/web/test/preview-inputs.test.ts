@@ -22,6 +22,13 @@ test('a preview is out of date after a change of the model or of a material valu
 	// a named set counts only for a model that names one
 	const named = sim(', alternative: p');
 	assert.notEqual(materialsHash(named, read(mat())), materialsHash(named, read(mat({ alt: 4 }))));
+	// the same for a set chosen in the settings of a physics: for the material it names, or for all when it names none
+	const inPhysics = (settings: string) => `${sim()}physics:\n  - {id: p, type: em-modes, settings: ${settings}}\n`;
+	const moves = (s: string) => materialsHash(s, read(mat())) !== materialsHash(s, read(mat({ alt: 4 })));
+	assert.ok(moves(inPhysics('{dispersion: {library: {a: {alternative: p}}}}')));
+	assert.ok(moves(inPhysics('{mobility: {kind: x, alternative: p}}')));
+	assert.ok(!moves(inPhysics('{dispersion: {library: {b: {alternative: p}}}}')));
+	assert.ok(!moves(inPhysics('{dispersion: true}')));
 	assert.equal(materialsHash('id: s\nmaterials: [{id: b}]\n', read(mat())), '');
 	assert.equal(engineHash([['b', '1'], ['a', '2']]), engineHash([['a', '2'], ['b', '1']]));
 });

@@ -22,7 +22,7 @@ test('README: materials and values, as the materials page counts them', () => {
 	const shown = all.reduce((n, m) => n + m.values, 0);
 	const inTables = [...readPublic(root).tables].filter(([f]) => !f.includes('curves/') && !f.endsWith('.sources.csv')).reduce((n, [, t]) => n + parseCsv(t).rows.length, 0);
 	const en = (n: number) => n.toLocaleString('en');
-	has(`| ${all.length} materials, ${en(shown)} values with conditions, sources and licences: ${en(inTables)} collected in tables and ${en(shown - inTables)} more that the simulations use, a curve counts once;`);
+	has(`| ${all.length} materials, ${en(shown)} values with conditions, sources and licences: ${en(inTables)} collected in tables and ${en(shown - inTables)} more in the simulation library, a curve counts once;`);
 });
 
 test('README: number of models, cases, papers and measured values', () => {

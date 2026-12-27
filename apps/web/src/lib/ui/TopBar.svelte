@@ -17,6 +17,9 @@
 		{ id: 'play', label: 'Play', href: `${resolve('/play/[sim]', { sim: play.sim })}${play.query}`, tip: page === 'workbench' ? (same ? 'Open this model in Play, with sliders and handles' : `This model has no Play view: opens another one (${HEROES.length} have it)`) : 'Models with sliders and handles' },
 		{ id: 'materials', label: 'Materials', href: resolve('/materials'), tip: 'Published material properties with their sources' },
 	]);
+	/** the link of the open page does nothing on a plain click: a reload would drop the visitor's changes. Without an open
+	 *  model (a real-time panel, a page of the materials) it leads to another page and works as a link */
+	const here = (e: MouseEvent, id: string) => !!sim && id === page && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 	/** the address is set when the link is used: a share code per change of a slider would cost a comparison of the model each */
 	function take(e: Event, id: string, href: string) {
 		if (!edits) return;
@@ -31,7 +34,7 @@
 	<a class="brand" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} onclick={(e) => take(e, '', '')} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
 	{#if children}<div class="tools">{@render children()}</div>{:else}<span class="line dim">{line}</span>{/if}
 	<nav aria-label="Site">
-		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => take(e, l.id, l.href)} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
+		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => (here(e, l.id) ? e.preventDefault() : take(e, l.id, l.href))} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
 		<a class="btn" href="https://github.com/jwt625/applied-multiphysics" rel="noopener" aria-label="GitHub" data-tip="GitHub: source (GPL-3.0-or-later)"><GitHubMark /></a>
 	</nav>
 </header>
@@ -41,6 +44,8 @@
 	.top { flex: none; display: flex; align-items: center; gap: 4px 10px; min-height: 33px; padding: 4px 12px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; }
 	.brand { flex: none; font-weight: 600; color: var(--ink); }
 	.line { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	/* text rows of whole pixels: in a second row they set the height of the header */
+	.line, .tools > :global(span) { line-height: 16px; }
 	/* names give way first; what still does not fit goes to a second row, never under the page links */
 	.tools { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 	.tools > :global(.lib) { flex: 1000 1 100px; max-width: max-content; }

@@ -5,11 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { cardRows, COMPARED_IDS, comparedOf, judgeMiss, KIND, missesNotSeen, nameOf, REPEAT, shownRow, statusOf, type ComparedModel, type ComparedRow } from '../src/lib/library/compared.ts';
+import { cardRows, COMPARED_IDS, comparedOf, judgeMiss, KIND, kindOf, meshTip, missesNotSeen, nameOf, REPEAT, shownRow, statusOf, type ComparedModel, type ComparedRow } from '../src/lib/library/compared.ts';
 import { check, FILE } from '../scripts/compared-models.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
-const { CATALOG } = await import('../src/lib/library/catalog.ts');
+const { CATALOG, resultTag } = await import('../src/lib/library/catalog.ts');
 
 test('reference, unit and limit are those of the case files', () => {
 	const all = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ComparedModel>;
@@ -39,6 +39,26 @@ test('a value outside its limit and the result in the catalog agree, and the car
 	}
 });
 
+test('the card of a model says when its result needs refined meshes', () => {
+	const tips = new Map(CATALOG.filter((e) => e.measured === undefined).map((e) => [e.id, resultTag(e).tip]));
+	const outsideHere = CATALOG.filter((e) => e.measured === undefined && e.ref.status === 'pass' && (comparedOf(e.id)?.rows ?? []).some((r) => statusOf(r) === 'mesh')).map((e) => e.id).sort();
+	assert.deepEqual(outsideHere, ['cpw-si-interposer', 'cylinder-cavity-axisym', 'kirsch-exact', 'microstrip-rdl', 'si-slab-tm0', 'si-strip-te0', 'wr90-te-cutoffs']);
+	for (const id of outsideHere) assert.match(tips.get(id)!, /with refined meshes/, id);
+	assert.match(tips.get('cylinder-cavity-axisym')!, /opens with: 2 of 6$/);
+	assert.equal(tips.get('coax-line'), 'Every graded value is within its limit');
+	// outside on the finest mesh of the evaluation run too, although the extrapolated value is not
+	for (const id of ['cpw-halfspace', 'hadley-square-core', 'hadley-square-hole']) assert.match(tips.get(id)!, /outside its limit on the finest mesh/, id);
+	assert.equal(tips.get('tfln-mzm-eo'), 'At least one graded value is outside its limit');
+	assert.equal(meshTip('no-such-model', 'pass'), null);
+});
+
+test('a design target is not called a simulation', () => {
+	const heads = new Map(comparedOf('tfln-mzm-eo')!.rows.map((r) => [r.metric, kindOf(r)]));
+	assert.equal(heads.get('Z0_real'), 'Not measured: design target of the authors');
+	assert.equal(heads.get('VpiL_push_pull'), KIND.paper_sim);
+	assert.equal(heads.get('VpiL_measured'), KIND.paper_measured);
+});
+
 test('shownRow: one unit for both values, digits that show the difference', () => {
 	const row: ComparedRow = { case: 'x', metric: 'y', form: 'paper_sim', reference: 4, unit: 'V cm', limit: { rel: 0.1 }, gated: true, computed: 5 };
 	assert.deepEqual(shownRow(row), { label: '', reference: '4', computed: '5', unit: 'V cm', error: '+25', limit: '10 %' });
@@ -57,8 +77,13 @@ test('browser smoke: only a recorded miss with the same value is known', () => {
 		assert.equal(j?.known, false); assert.match(j!.text, text);
 	}
 	assert.equal(judge(4.1, true, null), null);
+	// no number is never a known miss, on either side
+	for (const v of [NaN, Infinity, -Infinity]) for (const model of [m, null]) assert.equal(judge(v, false, model)?.known, false);
+	assert.equal(judge(5, false, { ...m, rows: [{ ...row, computed: NaN }] })?.known, false);
 	// a miss of another limit or a value that is not graded is not a recorded one
 	for (const o of [{ gated: false }, { limit: { rel: 0.1, after: 'richardson' } }, { reference: 3 }]) assert.match(judge(5, false, { ...m, rows: [{ ...row, ...o }] })!.text, /^new miss/);
 	assert.deepEqual(missesNotSeen('s', [x], m), []);
 	assert.equal(missesNotSeen('s', [], m).length, 1);
+	assert.match(missesNotSeen('s', [{ ...x, casePending: true }], m)[0]!, /case is pending$/);
+	assert.deepEqual(missesNotSeen('s', [{ ...x, casePending: true }, x], m), []);
 });

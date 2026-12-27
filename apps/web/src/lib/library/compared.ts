@@ -45,6 +45,10 @@ export const KIND: Readonly<Record<string, string>> = {
 	benchmark: 'Not measured: published benchmark value', solver_ref: 'Not measured: calculated with another solver',
 };
 
+/** Rows whose reference is something else than `form` says; the case file states it in words. */
+const KIND_OF: Readonly<Record<string, Readonly<Record<string, string>>>> = { 'CP-43': { Z0_real: 'Not measured: design target of the authors' } };
+export const kindOf = (r: Pick<ComparedRow, 'case' | 'metric' | 'form'>): string => KIND_OF[r.case]?.[r.metric] ?? KIND[r.form] ?? r.form;
+
 const MODE = 'effective index', GROUP = 'group index';
 /** Names of the compared quantities in plain words, per case. Every row needs one (test/compared.test.ts). */
 const NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -94,6 +98,14 @@ export function shownRow(r: ComparedRow): { label: string; reference: string; co
 	return { label: nameOf(r) ?? '', reference: fmt(k * r.reference, n), computed: fmt(k * r.computed, n), unit, error: rel === null ? 'N/A' : `${rel > 0 ? '+' : ''}${fmt(100 * rel, 3)}`, limit };
 }
 
+/** What the card adds to the result word when the mesh the model opens with is outside a limit that is for refined meshes. */
+export function meshTip(sim: string, status: string): string | null {
+	const s = (comparedOf(sim)?.rows ?? []).filter((r) => r.gated).map(statusOf), n = (x: ComparedStatus) => s.filter((y) => y === x).length;
+	if (!n('mesh') || n('fail')) return null;
+	if (status === 'pass') return `Every graded value is within its limit with refined meshes. On the mesh the model opens with: ${n('pass')} of ${s.length}`;
+	return status === 'fail' ? 'At least one graded value is outside its limit on the finest mesh of the recorded run' : null;
+}
+
 /** Rows the hover card shows: the graded values outside their limit, of a model that is recorded as outside. */
 export const cardRows = (sim: string, status: string): ComparedRow[] => (status === 'fail' ? (comparedOf(sim)?.rows ?? []).filter((r) => ['fail', 'mesh'].includes(statusOf(r))) : []);
 
@@ -105,16 +117,22 @@ export const REPEAT = 1e-6;
 export type MissVerdict = { known: true; text: string } | { known: false; text: string } | null;
 /**
  * A graded value of the smoke against the recorded misses. null: nothing to say. known: outside the limit as recorded.
- * Otherwise a fault: a new miss, a recorded miss with another value, or one that is within its limit now.
+ * Otherwise a fault: a new miss, a recorded miss with another value, one that is within its limit now, or no number.
  */
 export function judgeMiss(sim: string, x: { case: string; metric: string; reference: number; unit: string; within: boolean; value: number }, model: ComparedModel | null = comparedOf(sim)): MissVerdict {
 	const rec = model?.rows.find((r) => r.case === x.case && r.metric === x.metric && r.reference === x.reference && statusOf(r) === 'fail');
 	const what = `${x.case} ${x.metric}`, now = `${x.value} against ${x.reference} ${x.unit}`, again = 'run scripts/compared-models.ts and correct the result in the catalog';
+	if (!Number.isFinite(x.value)) return { known: false, text: `${what} is not a number` };
+	if (rec && !Number.isFinite(rec.computed)) return { known: false, text: `recorded miss without a number: ${what}; ${again}` };
 	if (!rec) return x.within ? null : { known: false, text: `new miss: ${what} is ${now}, outside its limit` };
 	if (x.within) return { known: false, text: `recorded miss now passes: ${what} is ${now}, within its limit (recorded ${rec.computed}); ${again}` };
 	if (Math.abs(x.value - rec.computed) > REPEAT * Math.abs(rec.computed)) return { known: false, text: `recorded miss has moved: ${what} is ${now}, recorded ${rec.computed} (largest relative difference ${REPEAT}); find out why, then ${again}` };
 	return { known: true, text: `${what}: ${now}, as recorded` };
 }
-/** Recorded misses of a model that the smoke did not compare: they must not disappear without a word. */
-export const missesNotSeen = (sim: string, seen: ReadonlyArray<{ case: string; metric: string }>, model: ComparedModel | null = comparedOf(sim)): string[] =>
-	(model?.rows ?? []).filter((r) => statusOf(r) === 'fail' && !seen.some((x) => x.case === r.case && x.metric === r.metric)).map((r) => `recorded miss not compared: ${r.case} ${r.metric}`);
+/** Recorded misses of a model that the smoke did not compare: they must not disappear without a word. A value of a case
+ *  that is pending does not count as compared, because nothing judges it. */
+export const missesNotSeen = (sim: string, seen: ReadonlyArray<{ case: string; metric: string; casePending?: boolean }>, model: ComparedModel | null = comparedOf(sim)): string[] =>
+	(model?.rows ?? []).filter((r) => statusOf(r) === 'fail').flatMap((r) => {
+		const x = seen.filter((y) => y.case === r.case && y.metric === r.metric);
+		return x.some((y) => !y.casePending) ? [] : [`recorded miss not compared: ${r.case} ${r.metric}${x.length ? ', its case is pending' : ''}`];
+	});

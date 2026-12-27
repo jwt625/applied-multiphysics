@@ -17,6 +17,10 @@ look() { # name, pattern
 look "local path" "/Users/|/home/[a-z]|/private/tmp|/Volumes/|scratchpad"
 look "user name of this machine" "$(whoami)"
 look "secret or address" "(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@(gmail|outlook|icloud)\."
+# pictures drawn as emoji, also a plain sign with the emoji selector; ticks, arrows and other text signs are not meant
+command -v perl > /dev/null || { echo "perl is needed to look for emoji"; exit 2; }
+hits=$(tr '\n' '\0' < "$text" | xargs -0 perl -CSD -ne 'print "$ARGV:$.:$_" if /\p{Emoji_Presentation}|[\x{1F000}-\x{1FAFF}\x{FE0F}\x{2705}\x{2714}\x{274C}]/; close ARGV if eof' 2>/dev/null | sed "s#^$tree/##" | cut -c1-200)
+[ -n "$hits" ] && { echo "== emoji"; printf '%s\n' "$hits" | head -20; bad=1; }
 # names of private records: counted, never printed
 if [ -d "$repo/eval-private" ]; then
   ids=$(mktemp)
