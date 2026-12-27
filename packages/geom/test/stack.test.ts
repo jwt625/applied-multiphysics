@@ -191,3 +191,40 @@ ${f2}
   const list = parseSpecText(spec('    - {id: b2, type: box, settings: {size: {value: [1, 1, 1], unit: mm}, center: {value: [1, 0, 0], unit: mm}}}'), reg);
   assert.deepEqual(list.issues.map((i) => i.message), []);
 });
+
+// Pieces of one circle, or of one line, that come from different layers lie on each other up to rounding; they meet at
+// their ends only. False crossings in between stopped the overlay with "arrangement inconsistent".
+const mm = (p: number[][]) => p.map((q) => q.map((v) => v * 1e-3) as [number, number]);
+const rect3 = (id: string, x0: number, x1: number, y0: number, y1: number) => ({ id, type: 'rect' as const, x: [x0 * 1e-3, x1 * 1e-3] as [number, number], y: [y0 * 1e-3, y1 * 1e-3] as [number, number] });
+const count = (g: { edges: Array<{ curve: { kind: string } }> }, kind: string) => g.edges.filter((e) => e.curve.kind === kind).length;
+
+test('overlay: a disc cut by plates in two layers and whole in the next has one circle, not a comb of false crossings', () => {
+  const disc = { id: 'disc', type: 'circle' as const, c: [0, 0.15] as [number, number], r: 0.005 };
+  const low = (id: string, w: number) => ({ id, thickness: 1e-3, features: [rect3('arm', -w, w, 0, 150), disc, { id: 'u', type: 'union' as const, inputs: ['arm', 'disc'] }] });
+  const st = buildStack({ id: 'st', layers: [low('a', 3), low('b', 3), { id: 'high', thickness: 5e-3, features: [disc] }] });
+  // the disc and the arm below it; the circle is cut at the two sides of the arm, and at its own two ends
+  assert.equal(st.overlay.entities.domains.length, 2);
+  assert.equal(count(st.overlay, 'arc'), 4);
+});
+
+test('overlay: a line cut short in one layer and whole in the next is one line', () => {
+  // slanted sides: the points where the bar cuts them are rounded, so the two pieces differ by about 1e-19 m
+  const arm = { id: 'arm', type: 'polygon' as const, points: mm([[1, 0], [8, 150], [-8, 150], [-1, 0]]) }, disc = { id: 'disc', type: 'circle' as const, c: [0, 0.15] as [number, number], r: 0.008 };
+  const other = { id: 'other', type: 'polygon' as const, points: mm([[-1, 0], [-8, -150], [8, -150], [1, 0]]) };
+  const st = buildStack({ id: 'st', layers: [
+    { id: 'low', thickness: 1e-3, features: [arm, other, rect3('bar', -10, 10, -0.5, 0.5), disc, { id: 'u', type: 'union', inputs: ['arm', 'other', 'bar', 'disc'] }] },
+    { id: 'high', thickness: 2e-3, features: [arm, other, disc, { id: 'v', type: 'union', inputs: ['arm', 'other', 'disc'] }] }] });
+  // the arms with the disc, and the two ends of the bar
+  assert.equal(st.overlay.entities.domains.length, 3);
+  const g = st.overlay, slanted = g.edges.filter((e) => e.curve.kind === 'line' && Math.abs(g.vertices[2 * e.v0]! - g.vertices[2 * e.v1]!) > 1e-6 && Math.abs(g.vertices[2 * e.v0 + 1]! - g.vertices[2 * e.v1 + 1]!) > 1e-3);
+  assert.equal(slanted.length, 4);
+});
+
+test('overlay: pieces of one ellipse in three layers', () => {
+  const e = { id: 'e', type: 'ellipse' as const, c: [0, 0] as [number, number], rx: 0.004, ry: 0.002, rot: 0.3 };
+  const low = (id: string, h: number) => ({ id, thickness: 1e-3, features: [e, rect3('bar', -10, 10, -h, h), { id: 'u', type: 'union' as const, inputs: ['e', 'bar'] }] });
+  const st = buildStack({ id: 'st', layers: [low('a', 0.7), low('b', 0.5), { id: 'high', thickness: 1e-3, features: [e] }] });
+  // the ellipse; on each side the end of the thin bar and the two strips that the wide one adds
+  assert.equal(st.overlay.entities.domains.length, 7);
+  assert.equal(count(st.overlay, 'earc'), 9);
+});
