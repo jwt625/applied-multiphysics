@@ -12,8 +12,8 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
 	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, compileFieldExpr, solutionSteps, NODE_REF,
-	facetCell, facetsOfBoundaries,
-	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult,
+	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
+	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf,
 } from '@amp/post';
 import { NOT_SELECTED, type AdhocRequest, type CellMeta, type DatasetValues, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
@@ -34,6 +34,8 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 interface Study { id: string; type: string; physics: string[] }
 export interface SpecIndex {
+	/** the model the index was made from */
+	spec: unknown;
 	datasets: Map<string, DatasetNode>;
 	groups: Map<string, EvalGroup>;
 	tables: Map<string, TableNode>;
@@ -49,6 +51,7 @@ export function indexSpec(spec: unknown): SpecIndex {
 	const st = (isObj(spec) && Array.isArray(spec.studies) ? spec.studies : []) as Obj[];
 	const studies = new Map<string, Study>(st.filter((s) => typeof s.id === 'string').map((s) => [s.id as string, { id: s.id as string, type: String(s.type ?? ''), physics: Array.isArray(s.physics) ? (s.physics as unknown[]).filter((p): p is string => typeof p === 'string') : [] }]));
 	return {
+		spec,
 		datasets: new Map(r.datasets.filter((d) => typeof d.id === 'string').map((d) => [d.id, d])),
 		groups: new Map(r.evaluations.filter((g) => typeof g.id === 'string').map((g) => [g.id, g])),
 		tables: new Map(r.tables.filter((t) => typeof t.id === 'string').map((t) => [t.id, t])),
@@ -195,16 +198,19 @@ function regionOf(b: Built, over: string[] | undefined, mesh: Mesh, type: string
 /**
  * Facet nodes of boundaries as a cut-points region: each distinct node once, in the facet's adjacent cell at the
  * node's exact reference coordinates (NODE_REF), so H1 fields evaluate to their nodal coefficients exactly (a Newton
- * inverse map of the node position can differ in the last bits; DevLog-028 s.4).
+ * inverse map of the node position can differ in the last bits; DevLog-028 s.4). `sets`: the cells that the fields of the
+ * expression are solved in; a facet is read on its solved side.
  */
-export function boundaryNodes(mesh: Mesh, ids: readonly string[]): CutPointsDataset {
+export function boundaryNodes(mesh: Mesh, ids: readonly string[], sets: readonly Uint8Array[] = []): CutPointsDataset {
 	const type = mesh.cells.type, ref0 = NODE_REF[type];
 	if (!ref0) throw new Error(`nodal max / min: cell type ${type} not supported`);
 	const dim = mesh.dim, rd = type.startsWith('tet') || type === 'hex8' ? 3 : 2, npc = ref0.length / rd;
 	const fc = mesh.facets.conn, kf = fc.length / Math.max(1, mesh.facets.boundary.length), cc = mesh.cells.conn;
-	const seen = new Set<number>(), cell: number[] = [], ref: number[] = [], x: number[] = [];
-	for (const f of facetsOfBoundaries(mesh, ids)) {
-		const c = facetCell(mesh, f);
+	const seen = new Set<number>(), cell: number[] = [], ref: number[] = [], x: number[] = [], facets: number[] = [];
+	const fs = facetsOfBoundaries(mesh, ids), sides = facetSides(mesh, fs, sets);
+	for (const [i, f] of fs.entries()) {
+		const c = sides[i]!;
+		if (c < 0) continue;   // no side of this facet is solved
 		for (let a = 0; a < kf; a++) {
 			const n = fc[kf * f + a]!;
 			if (seen.has(n)) continue;
@@ -212,12 +218,12 @@ export function boundaryNodes(mesh: Mesh, ids: readonly string[]): CutPointsData
 			for (let j = 0; j < npc; j++) if (cc[npc * c + j] === n) { loc = j; break; }
 			if (loc < 0) continue;
 			seen.add(n);
-			cell.push(c);
+			cell.push(c); facets.push(f, -1);
 			for (let q = 0; q < 3; q++) ref.push(q < rd ? ref0[rd * loc + q]! : 0);
 			for (let q = 0; q < dim; q++) x.push(mesh.nodes[dim * n + q]!);
 		}
 	}
-	return { kind: 'points', mesh, points: { mesh, n: cell.length, x: Float64Array.from(x), cell: Int32Array.from(cell), ref: Float64Array.from(ref) }, outside: [] };
+	return { kind: 'points', mesh, points: { mesh, n: cell.length, x: Float64Array.from(x), cell: Int32Array.from(cell), ref: Float64Array.from(ref), facets: Int32Array.from(facets) }, outside: [] };
 }
 
 // ---- one item ------------------------------------------------------------------------------------------------------
@@ -226,6 +232,16 @@ export function boundaryNodes(mesh: Mesh, ids: readonly string[]): CutPointsData
 export type ItemValue = { si: number; siUnit: string; dim: number[]; meta: Omit<CellMeta, 'si' | 'siUnit'> } | { error: string };
 
 interface ItemCtx { ix: SpecIndex; run: AdapterRun; memo?: DatasetMemo }
+
+const solvedMemo = new WeakMap<Mesh, { spec: unknown; study: string; of: SolvedOf }>();
+/** The cells each field of a study is solved in, from the model (kept for the last model and study of a mesh). */
+function solvedOf(spec: unknown, mesh: Mesh, study: string): SolvedOf {
+	const hit = solvedMemo.get(mesh);
+	if (hit && hit.spec === spec && hit.study === study) return hit.of;
+	const of = solvedCells(spec, mesh, study);
+	solvedMemo.set(mesh, { spec, study, of });
+	return of;
+}
 
 /** Resolved inputs of an item: dataset chain, root study, physics prefix, step selection. */
 function itemSetup(ctx: ItemCtx, it: EvalItem, g: EvalGroup): { b: Built; d: DatasetNode; study: string; physicsId: string | undefined; steps: unknown } | { error: string } {
@@ -248,7 +264,7 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 	const s = itemSetup(ctx, it, g);
 	if ('error' in s) return [s];
 	const { solution: sol, mesh, params } = ctx.run;
-	const o = { mesh, params, step, ...(s.physicsId ? { physicsId: s.physicsId } : {}) };
+	const o = { mesh, params, step, solved: solvedOf(ctx.ix.spec, mesh, s.study), ...(s.physicsId ? { physicsId: s.physicsId } : {}) };
 	const expr = typeof it.expr === 'string' ? it.expr : '';
 	try {
 		if (it.type !== 'measure' && it.type !== 'global' && !expr) return [{ error: `${it.type} item without expr` }];
@@ -256,7 +272,7 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 			case 'point': {
 				if (s.b.kind !== 'points') return [{ error: `point items read a cutpoint dataset ('${s.d.id}' is ${s.d.type})` }];
 				const r = evalPoint(sol, expr, s.b, o);
-				return Array.from(r.values, (v, i) => (r.outside.includes(i) ? { error: `point ${i + 1} is outside the mesh` } : { si: v, siUnit: r.unit, dim: r.dim, meta: { method: 'fe_basis_at_point', n: 1, continuous: r.continuous } }));
+				return Array.from(r.values, (v, i) => (r.outside.includes(i) ? { error: `point ${i + 1} is outside the mesh` } : r.undefinedAt.includes(i) ? { error: `not defined here: ${r.notDefined}` } : { si: v, siUnit: r.unit, dim: r.dim, meta: { method: 'fe_basis_at_point', n: 1, continuous: r.continuous } }));
 			}
 			case 'global': {
 				if (!expr) return [{ error: 'global item without expr' }];
@@ -270,6 +286,7 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 			case 'integral': case 'average': {
 				const reg = regionOf(s.b, it.over, mesh, it.type);
 				const r = it.type === 'integral' ? evalIntegral(sol, expr, reg, o) : evalAverage(sol, expr, reg, o);
+				if (r.nNaN) return [{ error: `${it.type} of ${expr}: no value at ${r.nNaN} of ${r.n} points of the region` }];
 				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r) }];
 			}
 			case 'max': case 'min': {
@@ -278,8 +295,10 @@ export function evalItemAt(ctx: ItemCtx, it: EvalItem, g: EvalGroup, step: numbe
 				const f = it.type === 'max' ? evalMax : evalMin;
 				// nodal on a boundary: the facet nodes at their exact reference coordinates in the adjacent cell (the
 				// node values themselves, as the domain nodal path), reduced by the @amp/post kernel
-				const r = method === 'nodal' && reg.kind === 'boundary'
-					? { ...f(sol, expr, boundaryNodes(mesh, reg.ids), { ...o, method: 'points' }), method: 'nodal' }
+				const part = reg.kind === 'boundary' ? compileFieldExpr(sol, expr, o).partial : [], nodes = method === 'nodal' && reg.kind === 'boundary' ? boundaryNodes(mesh, reg.ids, part.map((x) => x.cells)) : null;
+				if (nodes && part.length && !nodes.points.n) return [{ error: `${expr}: no point of the region has a value: ${notDefinedText(part)}. Choose a region inside these domains` }];
+				const r = nodes
+					? { ...f(sol, expr, nodes, { ...o, method: 'points' }), method: 'nodal' }
 					: f(sol, expr, reg, { ...o, method, ...(method === 'lattice' ? { resolution: LATTICE_LEVEL } : {}) });
 				if (!Number.isFinite(r.value)) return [{ error: `${it.type} of ${expr}: no finite value (${r.nOutside ?? 0} points outside, ${r.nNaN ?? 0} NaN)` }];
 				return [{ si: r.value, siUnit: r.unit, dim: r.dim, meta: metaOf(r) }];
@@ -484,7 +503,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 		const pid = physicsIdOf(ix, c.study);
 		// line and point datasets: DG0 fields through the @amp/post corner recovery (smooth: no staircase along a cut line,
 		// jumps kept at domain interfaces; the 2D view's rule); max / min / integrals keep the exact cell values
-		const r = evalPoint(sol, expr, ps, { mesh, params: run.params, step, smooth: true, ...(pid ? { physicsId: pid } : {}) });
+		const r = evalPoint(sol, expr, ps, { mesh, params: run.params, step, smooth: true, solved: solvedOf(spec, mesh, c.study), ...(pid ? { physicsId: pid } : {}) });
 		const disp = displayOf(r.dim, r.unit, o.unit);
 		out.values = r.values.map(disp.conv);
 		out.unit = disp.unit; out.siUnit = r.unit; out.continuous = r.continuous;
@@ -526,7 +545,7 @@ export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { ste
 	try { step = stepFor(sol, o.step, rootSteps); } catch (e) { return fail(msg(e)); }
 	try {
 		const pid = study ? physicsIdOf(ix, study) : undefined;
-		const f = compileFieldExpr(sol, expr, { mesh, params: run.params, step, ...(pid ? { physicsId: pid } : {}) });
+		const f = compileFieldExpr(sol, expr, { mesh, params: run.params, step, ...(study ? { solved: solvedOf(spec, mesh, study) } : {}), ...(pid ? { physicsId: pid } : {}) });
 		const v = f.evaluate(nodePoints(mesh));
 		const disp = displayOf(f.dim, f.unit, o.unit);
 		return { values: v.map(disp.conv), space, unit: disp.unit, siUnit: f.unit, continuous: f.continuous, step, meshHash: mesh.hash };

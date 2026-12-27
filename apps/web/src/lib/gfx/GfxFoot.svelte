@@ -7,7 +7,7 @@
 	import { unitLabel } from './units';
 
 	let { s, probe, lu, label, unit, compact, frameMs }: {
-		s: Session; probe: { x: number; y: number; v: number | null; dom: string } | null; lu: { unit: string; f: number }; label: string; unit: string; compact: boolean; frameMs: number;
+		s: Session; probe: { x: number; y: number; v: number | null; dom: string; off?: boolean } | null; lu: { unit: string; f: number }; label: string; unit: string; compact: boolean; frameMs: number;
 	} = $props();
 </script>
 
@@ -15,7 +15,7 @@
 	{#if probe}
 		<span data-tip="exact evaluation of the FE field at the cursor (post worker)">x {fmt(probe.x * lu.f)} {unitLabel(lu.unit)}, y {fmt(probe.y * lu.f)} {unitLabel(lu.unit)}</span>
 		<span>{probe.dom}</span>
-		{#if probe.v !== null}<span>{label} = {fmt(probe.v)} {unitLabel(unit)}</span>{/if}
+		{#if probe.v !== null}<span>{label} = {fmt(probe.v)} {unitLabel(unit)}</span>{:else if probe.off}<span>{label} is not solved here</span>{/if}
 	{/if}
 	<span class="sp"></span>
 	{#if s.sweep && s.active >= 0}<span class="dst" data-tip={`displayed dataset: point ${s.active + 1} of ${s.sweep.points.length} of parametric study ${s.sweep.studyId}`}>{s.activeLabel}</span>{/if}

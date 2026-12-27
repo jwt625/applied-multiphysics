@@ -19,6 +19,9 @@ export interface PointSet {
   cell: Int32Array;
   /** reference coordinates, 3 per point (unused trailing entries 0) */
   ref: Float64Array;
+  /** the facets each point belongs to, 2 per point (-1: none), for points on boundaries and edges: a field solved on one
+   *  side only is read on the solved side of these facets, not in a cell that touches the point only */
+  facets?: Int32Array;
   /** unit normal per point (dim per point), where the set lies on a boundary or edge */
   normal?: Float64Array;
   /** unit tangent per point (dim per point), where the set lies on a line or a 2D edge */

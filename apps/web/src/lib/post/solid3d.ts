@@ -63,20 +63,22 @@ const TET10_MID: Record<string, number> = { '0,1': 4, '1,2': 5, '0,2': 6, '0,3':
 /**
  * Exterior faces (seen by one cell only), oriented outward (cell centroid test), triangulated. tet10 faces are split
  * into 4 triangles through their mid-edge nodes, so curved faces are drawn curved and P2 nodal values are exact at
- * all 6 face nodes (DevLog-015).
+ * all 6 face nodes (DevLog-015). `on` (1 per cell): the surface of these cells only.
  */
-export function exterior(m: Mesh): Surface {
+export function exterior(m: Mesh, on: Uint8Array | null = null): Surface {
 	const { npe, nC, faces } = cellInfo(m);
 	const C = m.cells.conn, N = m.nodes;
 	const quad = m.cells.type === 'tet10';
 	const seen = new Map<string, { cell: number; f: number[]; loc: number[] } | null>();
-	for (let e = 0; e < nC; e++)
+	for (let e = 0; e < nC; e++) {
+		if (on && !on[e]) continue;
 		for (const f of faces) {
 			const nodes = f.map((k) => C[npe * e + k]!);
 			const key = [...nodes].sort((a, b) => a - b).join(',');
 			if (seen.has(key)) seen.set(key, null);
 			else seen.set(key, { cell: e, f: nodes, loc: f });
 		}
+	}
 	const c0 = bbox3(N).c;
 	const P = (i: number, k: number) => N[3 * i + k]!;
 	const tri: number[] = [], triCell: number[] = [], triPair: number[] = [];
@@ -164,9 +166,9 @@ export interface Cut {
 
 /**
  * Marching tetrahedra of the scalar `s` (one value per node) at `level`; `carry` (per node) is interpolated to the cut
- * vertices, `disp` (3 per node) too.
+ * vertices, `disp` (3 per node) too. `on` (1 per cell): these cells only.
  */
-export function marchingTets(m: Mesh, s: ArrayLike<number>, level: number, carry: ArrayLike<number> | null, disp: ArrayLike<number> | null, c0: V3): Cut {
+export function marchingTets(m: Mesh, s: ArrayLike<number>, level: number, carry: ArrayLike<number> | null, disp: ArrayLike<number> | null, c0: V3, on: Uint8Array | null = null): Cut {
 	const { npe, nC, tets } = cellInfo(m);
 	const C = m.cells.conn, N = m.nodes;
 	const pos: number[] = [], val: number[] = [], dsp: number[] = [];
@@ -179,6 +181,7 @@ export function marchingTets(m: Mesh, s: ArrayLike<number>, level: number, carry
 		if (disp) for (let k = 0; k < 3; k++) dsp.push(disp[3 * a + k]! + f * (disp[3 * b + k]! - disp[3 * a + k]!));
 	};
 	for (let e = 0; e < nC; e++) {
+		if (on && !on[e]) continue;
 		let lo = Infinity, hi = -Infinity;
 		for (let k = 0; k < npe && k < 8; k++) { const v = s[C[npe * e + k]!]!; if (v < lo) lo = v; if (v > hi) hi = v; }
 		if (level < lo || level > hi) continue;
@@ -202,11 +205,11 @@ export function marchingTets(m: Mesh, s: ArrayLike<number>, level: number, carry
 }
 
 /** Plane slice n . x = d (n unit) with the nodal field `f` on it. */
-export function slice(m: Mesh, nrm: V3, d: number, f: ArrayLike<number> | null, disp: ArrayLike<number> | null, c0: V3): Cut {
+export function slice(m: Mesh, nrm: V3, d: number, f: ArrayLike<number> | null, disp: ArrayLike<number> | null, c0: V3, on: Uint8Array | null = null): Cut {
 	const N = m.nodes, nn = N.length / 3;
 	const sd = new Float64Array(nn);
 	for (let i = 0; i < nn; i++) sd[i] = nrm[0] * N[3 * i]! + nrm[1] * N[3 * i + 1]! + nrm[2] * N[3 * i + 2]! - d;
-	return marchingTets(m, sd, 0, f, disp, c0);
+	return marchingTets(m, sd, 0, f, disp, c0, on);
 }
 
 /** Total area of a cut (m^2), for tests and diagnostics. */

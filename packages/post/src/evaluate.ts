@@ -101,9 +101,16 @@ export class Locator {
     return true;
   }
 
+  private inBox(c: number, p: ArrayLike<number>): boolean {
+    const dim = this.dim, o = 2 * dim * c;
+    for (let d = 0; d < dim; d++) if (p[d]! < this.boxes[o + d]! || p[d]! > this.boxes[o + dim + d]!) return false;
+    return true;
+  }
+
   /** `snap` (reference-coordinate tolerance, e.g. 1e-3): also accept points just outside the isoparametric cells, as
-   *  for probes on curved walls (audit M5); the reference point is used as found (the map extrapolates slightly). */
-  locate(p: ArrayLike<number>, snap = 0): Located | null {
+   *  for probes on curved walls (audit M5); the reference point is used as found (the map extrapolates slightly).
+   *  `on` (1 per cell): only these cells. */
+  locate(p: ArrayLike<number>, snap = 0, on: Uint8Array | null = null): Located | null {
     const dim = this.dim, idx = [0, 0, 0];
     for (let d = 0; d < dim; d++) {
       const v = p[d]!;
@@ -114,12 +121,16 @@ export class Locator {
     const ref = new Float64Array(3);
     for (let q = this.bucketPtr[b]!; q < this.bucketPtr[b + 1]!; q++) {
       const c = this.bucketCells[q]!;
+      if (on && !on[c]) continue;
       let inside = true;
       for (let d = 0; d < dim; d++) if (p[d]! < this.boxes[2 * dim * c + d]! || p[d]! > this.boxes[2 * dim * c + dim + d]!) { inside = false; break; }
       if (inside && this.inCell(c, p, ref)) return { cell: c, ref: ref.slice() };
     }
     if (snap > 0) for (let q = this.bucketPtr[b]!; q < this.bucketPtr[b + 1]!; q++) {
       const c = this.bucketCells[q]!;
+      if (on && !on[c]) continue;
+      // a small tolerance stays inside the padded box; long buckets of a graded mesh are passed quickly
+      if (on && snap <= 1e-3 && !this.inBox(c, p)) continue;
       if (this.inCell(c, p, ref, snap)) return { cell: c, ref: ref.slice() };
     }
     return null;
@@ -152,7 +163,7 @@ export function locatorFor(mesh: Mesh): Locator {
  * `grad`: also return the gradient (components x dim per point) for H1 fields. `derived` (default 'recovered'): how a
  * field with element values (`elementNodal`) is read (points.ts `DerivedMode`).
  */
-export function evaluateField(mesh: Mesh, field: FieldData, points: ArrayLike<number>, o: { grad?: boolean; snap?: number; derived?: DerivedMode } = {}): { values: Float64Array; grad?: Float64Array } {
+export function evaluateField(mesh: Mesh, field: FieldData, points: ArrayLike<number>, o: { grad?: boolean; snap?: number; derived?: DerivedMode; /** only these cells (1 per cell) */ on?: Uint8Array | null } = {}): { values: Float64Array; grad?: Float64Array } {
   const dim = mesh.dim, np = points.length / dim, nc = field.components;
   const L = locatorFor(mesh);
   const values = new Float64Array(np * nc).fill(NaN);
@@ -168,7 +179,7 @@ export function evaluateField(mesh: Mesh, field: FieldData, points: ArrayLike<nu
   const dv = isH1 ? derivedValues(mesh, field, o.derived) : null, src = dv ?? field.data;
   for (let i = 0; i < np; i++) {
     for (let d = 0; d < dim; d++) p[d] = points[dim * i + d]!;
-    const loc = L.locate(p, o.snap ?? 0);
+    const loc = L.locate(p, o.snap ?? 0, o.on ?? null);
     if (!loc) continue;
     if (field.space === 'DG0') { for (let j = 0; j < nc; j++) values[i * nc + j] = field.data[loc.cell * nc + j]!; continue; }
     shape(mesh.cells.type, loc.ref, N, dN);

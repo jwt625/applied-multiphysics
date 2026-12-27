@@ -6,7 +6,8 @@
   "license": "GPL-3.0-or-later",
   "description": "Post-processing: solution store, derived values, field evaluation at points, sampling for plots, CSV export (DevLog-010)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./solved": "./src/solved.ts"
   },
   "scripts": {
     "test": "node --max-old-space-size=1536 --test --test-concurrency=1 \"test/*.test.ts\"",

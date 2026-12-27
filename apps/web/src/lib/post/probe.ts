@@ -17,7 +17,7 @@ export interface ProbeRow {
 	lu: { unit: string; f: number };
 	/** field label as drawn (name, component or magnitude) */
 	field: string;
-	/** value in `unit` (display unit of the colorbar), null outside the mesh */
+	/** value in `unit` (display unit of the colorbar), null outside the mesh and where the field is not solved */
 	value: number | null;
 	unit: string;
 	/** dataset (sweep point label) or '' for a single solution */
@@ -32,10 +32,10 @@ export interface ProbeRow {
 
 /** Field value at a 2D point (m): exact FE evaluation in the post worker; component -1 = magnitude. A derived field with
  *  element values (stresses) gives the value of the material domain of the clicked cell (per-domain recovery, as drawn;
- *  field2d.ts `withPerDomain`). 3D (`probe3d`): `sample` applies the same recovery. */
-export async function probe2d(post: PostClient, f: FieldData, comp: number, x: number, y: number): Promise<number | null> {
+ *  field2d.ts `withPerDomain`). 3D (`probe3d`): `sample` applies the same recovery. `on`: the cells the field is solved in. */
+export async function probe2d(post: PostClient, f: FieldData, comp: number, x: number, y: number, on: Uint8Array | null = null): Promise<number | null> {
 	const field = { space: f.space as Space, data: f.data, components: f.components, ...(f.elementNodal ? { elementNodal: f.elementNodal } : {}), ...(f.cellGroup ? { cellGroup: f.cellGroup } : {}) };
-	const r = await post.call<'evalAt'>({ type: 'evalAt', field, comp, points: [x, y] });
+	const r = await post.call<'evalAt'>({ type: 'evalAt', field, comp, points: [x, y], on });
 	const v = r.values[0];
 	return v === null || v === undefined || !Number.isFinite(v) ? null : v;
 }
@@ -44,11 +44,11 @@ export async function probe2d(post: PostClient, f: FieldData, comp: number, x: n
  *  The picked point comes from Float32 drawing positions, so it can sit up to ~1e-7 relative outside the mesh: when
  *  the point itself is not located, it is retried 1e-6 of the model size along -dir, +dir and toward the centre c.
  *  NaN everywhere -> null. @amp/post loads on the first 3D probe (not in the first-paint bundle). */
-export async function probe3d(sol: Solution, mesh: Mesh, f: FieldData, comp: number, p: [number, number, number], dir: [number, number, number], c: [number, number, number], size: number): Promise<number | null> {
+export async function probe3d(sol: Solution, mesh: Mesh, f: FieldData, comp: number, p: [number, number, number], dir: [number, number, number], c: [number, number, number], size: number, on: Uint8Array | null = null): Promise<number | null> {
 	const { sample } = await import('@amp/post');
 	const e = 1e-6 * size, dc = Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]) || 1;
 	const pts = [p, p.map((v, k) => v - e * dir[k]!), p.map((v, k) => v + e * dir[k]!), p.map((v, k) => v + (e * (c[k]! - v)) / dc)];
-	const vals = sample(sol, f.name, pts, { mesh, snap: 1e-3, component: comp < 0 ? 'norm' : comp, ...(f.step !== undefined ? { step: f.step } : {}) });
+	const vals = sample(sol, f.name, pts, { mesh, snap: 1e-3, component: comp < 0 ? 'norm' : comp, ...(f.step !== undefined ? { step: f.step } : {}), ...(on ? { solved: () => ({ cells: on, select: [] }) } : {}) });
 	for (const v of vals) if (Number.isFinite(v)) return v;
 	return null;
 }

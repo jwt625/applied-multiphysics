@@ -322,7 +322,8 @@ const LOCAL_FACETS: Partial<Record<CellType, number[][]>> = {
   tet4: [[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]], tet10: [[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]],
   hex8: [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
 };
-const FACET_CORNERS: Partial<Record<CellType, number>> = { line2: 2, line3: 2, tri3: 3, tri6: 3, quad4: 4 };
+/** Corner nodes per facet type (they come first). */
+export const FACET_CORNERS: Partial<Record<CellType, number>> = { line2: 2, line3: 2, tri3: 3, tri6: 3, quad4: 4 };
 
 const adjCache = new WeakMap<Mesh, Map<string, number>>();
 /** Cell adjacent to facet f (first cell found that has the facet's corner nodes). */
@@ -559,7 +560,7 @@ export function edgeDataset(mesh: Mesh, ids: readonly string[], o: { reverse?: b
   // tangent along the traversal at the quadrature points: normal rotated (outward n, t = (-ny, nx) or its reverse)
   // plot points: nodes at xi = 0 (, 0.5), 1 in traversal order
   const L = locatorFor(mesh);
-  const px: number[] = [], pc: number[] = [], pr: number[] = [], pn: number[] = [], pt: number[] = [], ps: number[] = [];
+  const px: number[] = [], pc: number[] = [], pr: number[] = [], pn: number[] = [], pt: number[] = [], ps: number[] = [], pf: number[] = [];
   const r = new Float64Array(3);
   const stops = kf === 3 ? [0, 0.5, 1] : [0, 1];
   const tsg = Array.from(facets, (f, i) => traversalSign(mesh, f, flip[i]!).t0);
@@ -574,6 +575,7 @@ export function edgeDataset(mesh: Mesh, ids: readonly string[], o: { reverse?: b
       px.push(xp[0]!, xp[1]!); pn.push(nr[0]!, nr[1]!);
       pt.push(-nr[1]! * tsg[i]!, nr[0]! * tsg[i]!);
       const ok = L.inCell(c, xp, r, 1e-7);
+      pf.push(f, j === 0 && i > a ? facets[i - 1]! : -1);
       pc.push(ok ? c : -1); pr.push(ok ? r[0]! : 0, ok ? r[1]! : 0, 0);
       ps.push(s0[i]! + (u === 0 ? 0 : u === 1 ? flen[i]! : (flip[i] ? flen[i]! - partial(f, c, xi) : partial(f, c, xi))));
     }
@@ -584,7 +586,7 @@ export function edgeDataset(mesh: Mesh, ids: readonly string[], o: { reverse?: b
     for (let q = 0; q < nq; q++) { const m = i * nq + q; qt[2 * m] = -quad.points.normal![2 * m + 1]! * tsg[i]!; qt[2 * m + 1] = quad.points.normal![2 * m]! * tsg[i]!; }
   }
   quad.points.tangent = qt;
-  const points: PointSet = { mesh, n: pc.length, x: Float64Array.from(px), cell: Int32Array.from(pc), ref: Float64Array.from(pr), normal: Float64Array.from(pn), tangent: Float64Array.from(pt) };
+  const points: PointSet = { mesh, n: pc.length, x: Float64Array.from(px), cell: Int32Array.from(pc), ref: Float64Array.from(pr), facets: Int32Array.from(pf), normal: Float64Array.from(pn), tangent: Float64Array.from(pt) };
   return { ...FRESH, kind: 'edge', mesh, ids: [...ids], facets, flip, chains, chainPoints, length, points, s: Float64Array.from(ps), quad };
 }
 

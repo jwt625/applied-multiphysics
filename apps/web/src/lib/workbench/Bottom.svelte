@@ -91,7 +91,7 @@
 			if (m.method) lines.push(`method ${m.method}${m.n !== undefined ? `, ${m.n} points` : ''}${m.continuous === false ? ', discontinuous across elements' : ''}`);
 			if (m.at) lines.push(`at (${m.at.map((x) => x.toPrecision(5)).join(', ')}) m`);
 			if (m.nOutside) lines.push(`${m.nOutside} points outside the mesh (skipped)`);
-			if (m.nNaN) lines.push(`${m.nNaN} NaN points`);
+			if (m.nNaN) lines.push(`${m.nNaN} points without a value`);
 			if (m.coverage) lines.push(`line inside the mesh: ${m.coverage.covered.toPrecision(6)} of ${m.coverage.length.toPrecision(6)} m`);
 			if (m.measure) lines.push(`measure ${m.measure.value.toPrecision(6)} ${m.measure.unit}`);
 		}

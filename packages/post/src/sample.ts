@@ -4,7 +4,9 @@
 import type { Mesh, Solution } from '@amp/spec/types';
 import { evaluateField } from './evaluate.ts';
 import { fieldOf, meshOf } from './store.ts';
-import { interpolate, locatePoints, type DerivedMode } from './points.ts';
+import { onSolvedSide } from './defined.ts';
+import type { SolvedOf } from './solved.ts';
+import { interpolate, locatePoints, type DerivedMode, type PointSet } from './points.ts';
 
 export interface SampleOptions {
   mesh?: Mesh; component?: number | 'norm'; step?: number; /** reference-coordinate tolerance for points on curved walls (e.g. 1e-3) */ snap?: number;
@@ -16,6 +18,8 @@ export interface SampleOptions {
   /** fields with element values (`elementNodal`, e.g. stresses): 'recovered' (default, per-material recovery: the value
    * of the material group of the cell that holds the point), 'element' or 'averaged' (points.ts `DerivedMode`) */
   derived?: DerivedMode;
+  /** cells each field is solved in (`solvedCells`): NaN outside them. Without it the solver's fill is read there */
+  solved?: SolvedOf;
 }
 
 /**
@@ -30,9 +34,11 @@ export function sample(sol: Solution, field: string, points: ArrayLike<number> |
   const f = fieldOf(sol, name, o.step, physics);
   const flat = Array.isArray(points) && Array.isArray(points[0]) ? Float64Array.from((points as number[][]).flat()) : (points as ArrayLike<number>);
   if (flat.length % mesh.dim) throw new Error(`sample: ${flat.length} coordinates is not a multiple of dim ${mesh.dim}`);
+  const on = o.solved?.(f)?.cells ?? null;
+  const at = (ps: PointSet) => (on ? onSolvedSide(ps, on) : ps);
   const { values } = o.smooth && f.space === 'DG0'
-    ? interpolate(f, locatePoints(mesh, flat, o.snap ? { snap: o.snap } : {}), { smooth: true })
-    : evaluateField(mesh, f, flat, { ...(o.snap ? { snap: o.snap } : {}), ...(o.derived ? { derived: o.derived } : {}) });
+    ? interpolate(f, at(locatePoints(mesh, flat, o.snap ? { snap: o.snap } : {})), { smooth: true })
+    : evaluateField(mesh, f, flat, { ...(o.snap ? { snap: o.snap } : {}), ...(o.derived ? { derived: o.derived } : {}), on });
   const nc = f.components, np = flat.length / mesh.dim, out = new Float64Array(np);
   for (let i = 0; i < np; i++) {
     if (o.component === 'norm') { let s = 0; for (let j = 0; j < nc; j++) s += values[i * nc + j]! ** 2; out[i] = Math.sqrt(s); }

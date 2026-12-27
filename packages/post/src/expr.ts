@@ -19,6 +19,8 @@
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import { compileExpression, ExpressionError, type CompiledExpression, type ScopeEntry } from '@amp/core/expr';
 import { parseUnit, DIMLESS, type Dim } from '@amp/core/units';
+import { onSolvedSide } from './defined.ts';
+import type { SolvedCells, SolvedOf } from './solved.ts';
 import { fieldOf, meshOf } from './store.ts';
 import { elementNodalOf, interpolate, locatePoints, type DerivedMode, type PointSet } from './points.ts';
 import { FRESH } from '@amp/spec/fresh';
@@ -48,6 +50,8 @@ export interface ExprOptions {
    * 'element' (each cell's own element values, discontinuous between cells) or 'averaged' (the producer's
    * nodal mean across interfaces). Points.ts `DerivedMode`; no effect on other fields. */
   derived?: DerivedMode;
+  /** cells each field is solved in (`solvedCells`): NaN outside them. Without it the solver's fill is read there */
+  solved?: SolvedOf;
 }
 
 export interface FieldExpr {
@@ -63,8 +67,12 @@ export interface FieldExpr {
   fields: string[];
   /** true when a field was read through its element values (`derived: 'element'` and the field has `elementNodal`) */
   elementValued: boolean;
-  /** values at the point set (NaN outside the mesh) */
+  /** values at the point set (NaN outside the mesh and outside the solved domains of a field) */
   evaluate(ps: PointSet): Float64Array;
+  /** fields that are solved in a part of the mesh only */
+  partial: Array<{ field: string } & SolvedCells>;
+  /** 1 per point that lies in the mesh, but outside the solved cells of a field; null when there is none */
+  unsolvedAt(ps: PointSet): Uint8Array | null;
 }
 
 type Source =
@@ -109,6 +117,12 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
   const sources = new Map<string, Source>();
   const fieldsRead = new Set<string>();
   let elementValued = false;
+  const partial = new Map<string, { field: string } & SolvedCells>();
+  const solvedIn = (f: FieldData): Uint8Array | null => {
+    const s = o.solved?.(f);
+    if (s) partial.set(`${f.physics ?? ''}.${f.name}`, { field: f.name, ...s });
+    return s?.cells ?? null;
+  };
   // a field read through its own element values: discontinuous between cells
   const byElement = (f: FieldData): boolean => { const e = o.derived === 'element' && f.space !== 'DG0' && !!elementNodalOf(mesh, f); if (e) elementValued = true; return e; };
   // d(f, v) -> synthetic name __d<k>
@@ -169,7 +183,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         const ax = coordAxis(v);
         if (ax === null) throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): '${v}' is not a coordinate (${axisym ? 'r, z on an axisymmetric mesh' : dim === 3 ? 'x, y, z, r' : 'x, y, r'})`);
         if (r.field.space === 'DG0') throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): '${r.field.name}' is DG0 (piecewise constant); its derivative is not defined`);
-        fieldsRead.add(r.field.name);
+        fieldsRead.add(r.field.name); solvedIn(r.field);
         byElement(r.field);
         sources.set(name, { k: 'grad', field: r.field, comp: r.comp, v: ax });
         return { kind: 'field', key: name, dim: PER_M(fieldDim(r.field)), complex: false, continuous: false };
@@ -184,6 +198,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         if (!c) { c = compileOn(mesh, sol, o.defs[name]!, o, defsDone, [...chain, name]); defsDone.set(name, c); }
         for (const f of c.fields) fieldsRead.add(f);
         if (c.elementValued) elementValued = true;
+        for (const x of c.partial) partial.set(`def ${name}.${x.field}`, x);
         if (c.constant !== null) return { ...FRESH, kind: 'const', re: c.constant, dim: c.dim };
         sources.set(name, { k: 'def', name });
         return { kind: 'field', key: name, dim: c.dim, complex: false, continuous: c.continuous };
@@ -198,7 +213,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
       const fr = fieldRef(name);
       if (fr) {
         clash('field');
-        fieldsRead.add(fr.field.name);
+        fieldsRead.add(fr.field.name); solvedIn(fr.field);
         sources.set(name, { k: 'field', field: fr.field, comp: fr.comp });
         return { kind: 'field', key: name, dim: fieldDim(fr.field), complex: false, continuous: fr.field.space === 'DG0' ? !!o.smooth : !byElement(fr.field) };
       }
@@ -229,10 +244,19 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     const n = ps.n;
     if (ce.constant) { const c = new Float64Array(n).fill(ce.constant.re); for (let i = 0; i < n; i++) if (ps.cell[i]! < 0) c[i] = NaN; return c; }
     const cache = new Map<FieldData, { values: Float64Array; grad?: Float64Array }>();
+    // one shifted point set per set of solved cells
+    const sides = new Map<Uint8Array, PointSet>();
+    const sideOf = (f: FieldData): PointSet => {
+      const on = solvedIn(f);
+      if (!on) return ps;
+      let q = sides.get(on);
+      if (!q) { q = onSolvedSide(ps, on); sides.set(on, q); }
+      return q;
+    };
     const interp = (f: FieldData, grad: boolean) => {
       const c = cache.get(f);
       if (c && (!grad || c.grad)) return c;
-      const r = interpolate(f, ps, { grad, ...(o.smooth ? { smooth: true } : {}), ...(o.derived ? { derived: o.derived } : {}) });
+      const r = interpolate(f, sideOf(f), { grad, ...(o.smooth ? { smooth: true } : {}), ...(o.derived ? { derived: o.derived } : {}) });
       cache.set(f, r);
       return r;
     };
@@ -298,7 +322,15 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
   };
   return {
     src: src0, unit: ce.unit, dim: ce.dim, continuous: ce.continuous,
-    constant: ce.constant ? ce.constant.re : null, fields: [...fieldsRead], elementValued, evaluate,
+    constant: ce.constant ? ce.constant.re : null, fields: [...fieldsRead], elementValued, evaluate, partial: [...partial.values()],
+    unsolvedAt: (ps) => {
+      let out: Uint8Array | null = null;
+      for (const on of new Set([...partial.values()].map((x) => x.cells))) {
+        const q = onSolvedSide(ps, on);
+        for (let i = 0; i < ps.n; i++) if (q.cell[i]! < 0 && ps.cell[i]! >= 0) (out ??= new Uint8Array(ps.n))[i] = 1;
+      }
+      return out;
+    },
   };
 }
 

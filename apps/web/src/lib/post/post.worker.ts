@@ -19,16 +19,16 @@ export type ToPost =
 	 *  move (`key` is echoed in the probe reply) */
 	| { type: 'pair'; key: number; pair: { re: Field2D; im: Field2D } | null }
 	| { type: 'probe'; req: number; x: number; y: number }
-	| { type: 'exterior'; req: number }
+	| { type: 'exterior'; req: number; /** per cell: 0 = the field is not solved there */ on?: Uint8Array | null }
 	| { type: 'display'; req: number; r: number }
-	| { type: 'evalAt'; req: number; field: Field2D; comp: number; points: number[] }
+	| { type: 'evalAt'; req: number; field: Field2D; comp: number; points: number[]; on?: Uint8Array | null }
 	/** smooth (default true, DevLog-019): element coefficients for per-fragment evaluation (DG0 recovered to corners per
 	 *  domain) and lattice values of that smooth field; false: the raw element field (DG0 flat, H1 on the lattice) */
 	| { type: 'lattice'; req: number; field: Field2D; comp: number; r: number; a: number; b: number; psi: boolean; rule: RangeRule; focus: [number, number, number, number] | null; smooth?: boolean; /** per domain index: 0 = the field is not solved there (no value, no part in the range) */ on?: Uint8Array | null }
 	| { type: 'flux'; req: number; field: Field2D; n: number }
 	| { type: 'revolve'; req: number; nPhi: number; cut: [number, number] | null }
-	| { type: 'iso'; req: number; nodal: Float64Array; levels: number[]; disp: Float64Array | null }
-	| { type: 'slice'; req: number; normal: [number, number, number]; d: number; nodal: Float64Array | null; disp: Float64Array | null }
+	| { type: 'iso'; req: number; nodal: Float64Array; levels: number[]; disp: Float64Array | null; on?: Uint8Array | null }
+	| { type: 'slice'; req: number; normal: [number, number, number]; d: number; nodal: Float64Array | null; disp: Float64Array | null; on?: Uint8Array | null }
 	| ResultsToWorker;
 
 /** Colour range rule (stated in the colorbar tooltip): full data range, or area-weighted 1st-99th percentile; both
@@ -95,7 +95,7 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 			const ef = withPerDomain(m2, m.field);
 			const values: Array<number | null> = [];
 			for (let i = 0; i < m.points.length; i += 2) {
-				const h = loc.locate(m.points[i]!, m.points[i + 1]!);
+				const h = loc.locate(m.points[i]!, m.points[i + 1]!, m.on);
 				values.push(h ? evalElement(m2, ef, h.t, h.L[0], h.L[1], h.L[2], m.comp) : null);
 			}
 			ctx.postMessage({ type: 'evalAt', req: m.req, values } satisfies FromPost);
@@ -117,12 +117,12 @@ ctx.onmessage = (ev: MessageEvent<ToPost>) => {
 			ctx.postMessage({ type: 'lattice', req: m.req, ...r, ms: performance.now() - t0 } satisfies FromPost, tr);
 		} else if (m.type === 'exterior') {
 			if (!mesh) throw new Error('no mesh');
-			const s = exterior(mesh);
+			const s = exterior(mesh, m.on);
 			ctx.postMessage({ type: 'exterior', req: m.req, ...s, ms: performance.now() - t0 } satisfies FromPost, [s.pos.buffer, s.node.buffer, s.pair.buffer, s.cell.buffer, s.nrm.buffer, s.edges.buffer, s.features.buffer]);
 		} else if (m.type === 'iso' || m.type === 'slice') {
 			if (!mesh) throw new Error('no mesh');
 			const c0 = bbox3(mesh.nodes).c;
-			const parts = m.type === 'iso' ? m.levels.map((L) => marchingTets(mesh!, m.nodal, L, null, m.disp, c0)) : [slice(mesh, m.normal, m.d, m.nodal, m.disp, c0)];
+			const parts = m.type === 'iso' ? m.levels.map((L) => marchingTets(mesh!, m.nodal, L, null, m.disp, c0, m.on)) : [slice(mesh, m.normal, m.d, m.nodal, m.disp, c0, m.on)];
 			const nTri = parts.reduce((a, p) => a + p.nTri, 0);
 			const pos = new Float32Array(9 * nTri), val = new Float32Array(3 * nTri), disp = m.disp ? new Float32Array(9 * nTri) : null;
 			let o = 0;

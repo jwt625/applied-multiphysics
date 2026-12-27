@@ -55,6 +55,7 @@
 	import GfxNotes from './GfxNotes.svelte';
 	import GfxFoot from './GfxFoot.svelte';
 	import { facetSegments } from './outline2d';
+	import { solvedCells } from '@amp/post/solved';
 	import { applyCamera, cameraPose, currentPreset, type CameraPreset } from './camera';
 	import { pickStep, stepsIn } from './step-pick';
 	import { boundComponent, componentProblem, decodeView, registerViewState, viewCodeOf, type AxesMode, type ViewState } from './view-link';
@@ -168,9 +169,9 @@
 	let frameMs = $state(0);
 	let fit = $state(0);
 	let now = $state(0);
-	let probe = $state<{ x: number; y: number; v: number | null; dom: string } | null>(null);
+	let probe = $state<{ x: number; y: number; v: number | null; dom: string; off?: boolean } | null>(null);
 	let Canvas3D = $state.raw<typeof import('./Canvas3D.svelte').default | null>(null);
-	let ext = $state.raw<{ mesh: unknown; pos: Float32Array; node: Int32Array; pair: Int32Array; nrm: Float32Array; cell: Int32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number] } | null>(null);
+	let ext = $state.raw<{ mesh: unknown; on: Uint8Array | null; pos: Float32Array; node: Int32Array; pair: Int32Array; nrm: Float32Array; cell: Int32Array; edges: Int32Array; features: Int32Array; c0: [number, number, number] } | null>(null);
 	/** revolved view: cut away a quarter and show the meridional section planes (DevLog-015) */
 	let cutaway = $state(true);
 	let cuts = $state.raw<Drawable[]>([]);
@@ -371,6 +372,26 @@
 	/** the shown field has steps, but not the asked one: said in words, and nothing is drawn */
 	const stepErr = $derived(sol && mode === 'results' && (!g2 || (gRef && gDsType === 'solution')) ? picked.missing : '');
 	const ownSteps = $derived(stepsIn(shownList));
+	/** physics of the shown values: of the field, of the names in a group's expression, or of a study of one physics */
+	const shownPhysics = $derived.by((): string[] => {
+		if (!field) return [];
+		if (field.physics) return [field.physics];
+		if (gBase) return physIds.filter((id) => typeof gBase.expr === 'string' && new RegExp(`(^|[^A-Za-z0-9_.])${id}\\.`).test(gBase.expr));
+		const all = (s.model.data as { studies?: Array<{ id?: unknown; physics?: unknown; settings?: { study?: unknown } }> } | null)?.studies ?? [], own = all.find((x) => x.id === s.solvedStudy);
+		// a sweep repeats another study
+		const st = (all.find((x) => x.id === own?.settings?.study) ?? own)?.physics;
+		return Array.isArray(st) && st.length === 1 ? st.map(String) : [];
+	});
+	let lastOn: Uint8Array | null = null;
+	/** cells with values of the shown field (null: all). The drawing leaves out more: metal at a known potential is plain */
+	const valueOn = $derived.by((): Uint8Array | null => {
+		if (!field || !mesh || mode !== 'results') return null;
+		const of = solvedCells(s.model.data, mesh, s.solvedStudy ?? undefined), sets = shownPhysics.flatMap((physics) => of({ ...field, physics })?.cells ?? []);
+		const on = sets.length > 1 ? sets[0]!.map((x, i) => (sets.every((q) => q[i]) ? x : 0)) : (sets[0] ?? null);
+		// the same cells keep their array: the 3D surface is built once, not for every step
+		if (on && lastOn && lastOn.length === on.length && lastOn.every((x, i) => x === on[i])) return lastOn;
+		return (lastOn = on);
+	});
 	const field = $derived.by((): FieldData | null => {
 		if (!fieldList.length) return null;
 		if (g2) {
@@ -479,15 +500,14 @@
 	const solvedOn = $derived.by(() => {
 		if (!m2 || !mesh || !field) return null;
 		const ph = (s.model.data as { physics?: Array<{ id?: unknown; select?: unknown }> } | null)?.physics ?? [];
-		const named = physIds.filter((id) => typeof gBase?.expr === 'string' && gBase.expr.includes(`${id}.`));
-		// quick view of a study of one physics: every field is of that physics
-		const st = ((s.model.data as { studies?: Array<{ id?: unknown; physics?: unknown }> } | null)?.studies ?? []).find((x) => x.id === s.solvedStudy)?.physics;
-		const ids = field.physics ? [field.physics] : gBase ? named : Array.isArray(st) ? st.map(String) : [];
-		if (ids.length !== 1) return null;
-		const sel = ph.find((p) => p.id === ids[0])?.select;
-		if (!Array.isArray(sel) || !sel.length || !sel.every((x) => typeof x === 'string')) return null;
-		const on = new Uint8Array(domains.length);
-		for (const i of resolveEntityIds(mesh.entities, 'domains', sel as string[]).indices) on[i] = 1;
+		// an expression of several physics: where all of them are solved
+		const on = new Uint8Array(domains.length).fill(1);
+		for (const id of shownPhysics) {
+			const sel = ph.find((p) => p.id === id)?.select;
+			if (!Array.isArray(sel) || !sel.length || !sel.every((x) => typeof x === 'string')) continue;
+			const has = new Set(resolveEntityIds(mesh.entities, 'domains', sel as string[]).indices);
+			for (let i = 0; i < on.length; i++) if (!has.has(i)) on[i] = 0;
+		}
 		return on.includes(0) && on.includes(1) ? on : null;
 	});
 	/** colour-range box: the region of interest unless the view frames the whole model */
@@ -699,14 +719,14 @@
 	/** probe-table rows of the shown dataset and field, marked on the 2D plot */
 	const probeMarks = $derived(mode !== 'results' || !probes ? [] : probes.rows.filter((r) => r.dim === 2 && r.key === s.datasetKey && r.field === fieldLabel).map((r) => ({
 		x: r.p[0], y: r.p[1], kind: 'probe' as const, label: `#${r.n}`,
-		tip: `probe #${r.n}: ${r.field} = ${r.value === null ? 'N/A (outside the mesh)' : `${fmt(r.value, 6)} ${unitLabel(r.unit)}`} at (${fmt(r.p[0] * r.lu.f, 5)}, ${fmt(r.p[1] * r.lu.f, 5)}) ${unitLabel(r.lu.unit)}${r.dataset ? `, ${r.dataset}` : ''}`
+		tip: `probe #${r.n}: ${r.field} = ${r.value === null ? 'N/A (outside the mesh, or the field is not solved here)' : `${fmt(r.value, 6)} ${unitLabel(r.unit)}`} at (${fmt(r.p[0] * r.lu.f, 5)}, ${fmt(r.p[1] * r.lu.f, 5)}) ${unitLabel(r.lu.unit)}${r.dataset ? `, ${r.dataset}` : ''}`
 	})));
 	const markers0 = $derived(mode !== 'results' || stale ? [] : probePts.length ? probePts : view2d.peak ? [{ x: view2d.peak.x, y: view2d.peak.y, label: eigen && !disp.unit ? `max |${field?.name}|` : `${fmt(view2d.peak.v)}${disp.unit ? ` ${unitLabel(disp.unit)}` : ''}`, tip: `largest |${field?.name}| ${rangeBox ? 'in the view box' : 'on the mesh'} (${view2d.peakCell ? 'cell value, at the cell centroid' : 'lattice point of the drawn field'})` }] : []);
 	const markers = $derived([...(g2 ? (mode === 'results' && !stale ? (gOver?.markers ?? []) : []) : markers0), ...probeMarks]);
 	/** probe rows of the shown dataset and field in the 3D view (viewer frame: relative to the mesh centre; undeformed) */
 	const probeMarks3 = $derived(mode !== 'results' || !probes || !ext || rev ? [] : probes.rows.filter((r) => r.dim === 3 && r.key === s.datasetKey && r.field === fieldLabel).map((r) => ({
 		p: [r.p[0] - ext!.c0[0], r.p[1] - ext!.c0[1], r.p[2] - ext!.c0[2]] as [number, number, number], label: `#${r.n}`,
-		tip: `probe #${r.n}: ${r.field} = ${r.value === null ? 'N/A (outside the mesh)' : `${fmt(r.value, 6)} ${unitLabel(r.unit)}`} at (${r.p.map((x) => fmt(x * r.lu.f, 5)).join(', ')}) ${unitLabel(r.lu.unit)}${r.dataset ? `, ${r.dataset}` : ''}`
+		tip: `probe #${r.n}: ${r.field} = ${r.value === null ? 'N/A (outside the mesh, or the field is not solved here)' : `${fmt(r.value, 6)} ${unitLabel(r.unit)}`} at (${r.p.map((x) => fmt(x * r.lu.f, 5)).join(', ')}) ${unitLabel(r.lu.unit)}${r.dataset ? `, ${r.dataset}` : ''}`
 	})));
 	// group overlays: max / min, points, boundary line colours, arrows (post worker through R3's ResultsClient)
 	let oTok = 0;
@@ -832,8 +852,9 @@
 	$effect(() => {
 		if (rev && !Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
 		if (!is3d || !mesh || mesh.dim !== 3) { ext = null; return; }
-		const m = mesh;
-		void s.post.call<'exterior'>({ type: 'exterior' }).then((r) => { if (s.mesh === m) ext = { mesh: m, pos: r.pos, node: r.node, pair: r.pair, nrm: r.nrm, cell: r.cell, edges: r.edges, features: r.features, c0: r.c0 }; });
+		// results: the surface of the solved cells, so that no fill value is drawn or sets the colour range
+		const m = mesh, on = valueOn;
+		void s.post.call<'exterior'>({ type: 'exterior', on }).then((r) => { if (s.mesh === m && valueOn === on) ext = { mesh: m, on, pos: r.pos, node: r.node, pair: r.pair, nrm: r.nrm, cell: r.cell, edges: r.edges, features: r.features, c0: r.c0 }; });
 		if (!Canvas3D) void import('./Canvas3D.svelte').then((mod) => (Canvas3D = mod.default));
 	});
 	const half = $derived.by((): [number, number, number] => {
@@ -872,7 +893,7 @@
 			return { surface: { pos: revSurf.pos, val, disp: null, nrm: revSurf.nrm } as Drawable, region: false, map: mp, range: mp.range, edges: revSurf.rings, ed: null, cb: { ...mp.range, label, unit: '', cm: mp.cm, scale: mp.scale, note } };
 		}
 		// the exterior must belong to the current mesh (a remesh may be in flight)
-		if (!ext || !mesh || ext.mesh !== mesh) return null;
+		if (!ext || !mesh || ext.mesh !== mesh || ext.on !== valueOn) return null;
 		const nv = ext.node.length;
 		const val = new Float32Array(nv);
 		let lo = Infinity, hi = -Infinity, region = false, label = '', unit = '', note = '';
@@ -928,7 +949,7 @@
 		return { n, d: b.lo[clipAxis]! + clipFrac * (b.hi[clipAxis]! - b.lo[clipAxis]!) - b.c[clipAxis]! };
 	});
 	$effect(() => {
-		const f = nodal3, m = mesh;
+		const f = nodal3, m = mesh, on = valueOn;
 		if (!f || !m || (!sliceOn && !isoOn) || mode !== 'results') { cuts = []; return; }
 		const nn = m.nodes.length / 3, c = f.components > 1 ? comp : 0;
 		const nodal = new Float64Array(nn);
@@ -939,12 +960,12 @@
 		if (sliceOn) {
 			const n: [number, number, number] = [0, 0, 0];
 			n[sliceAxis] = 1;
-			jobs.push(s.post.call<'cut'>({ type: 'slice', normal: n, d: b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!), nodal, disp: dsp }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
+			jobs.push(s.post.call<'cut'>({ type: 'slice', normal: n, d: b.lo[sliceAxis]! + sliceFrac * (b.hi[sliceAxis]! - b.lo[sliceAxis]!), nodal, disp: dsp, on }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
 		}
 		if (isoOn && view3d?.cb) {
 			const { min, max } = view3d.cb;
 			const levels = Array.from({ length: isoN }, (_, i) => min + ((i + 1) * (max - min)) / (isoN + 1));
-			jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
+			jobs.push(s.post.call<'cut'>({ type: 'iso', nodal, levels, disp: dsp, on }).then((r) => ({ pos: r.pos, val: r.val, disp: r.disp })));
 		}
 		void Promise.all(jobs).then((d) => { if (s.mesh === m) cuts = d; });
 	});
@@ -1099,6 +1120,8 @@
 		}
 		const P = cxLat ? pair : null, pt = part, ph = phase, c = field && field.components > 1 ? comp : 0, pk = pairKey;
 		s.post.probe(x, y, (h) => {
+			// the solver's fill in a domain where the field is not solved is no value
+			if (h.hit && valueOn && !valueOn[h.hit.t]) { hoverTok++; probe = { x: p.x, y: p.y, v: null, dom: domains[h.hit.domain]?.id ?? String(h.hit.domain), off: true }; return; }
 			if (!h.hit || !P) { hoverTok++; probe = h.hit ? { x: p.x, y: p.y, v: h.hit.value === null ? null : sg * (a * h.hit.value) + b, dom: domains[h.hit.domain]?.id ?? String(h.hit.domain) } : null; return; }
 			// |u|, phase, Re(u e^(j phi)): exact Re and Im of every component at the point from the pair resident in the
 			// post worker (set once per pair and step), combined as the renderer does
@@ -1115,7 +1138,7 @@
 	async function complexAt(P: { re: FieldData; im: FieldData }, c: number, x: number, y: number): Promise<[Array<number | null>, Array<number | null>]> {
 		const nc = P.re.components, ks = c >= 0 ? [c] : Array.from({ length: nc }, (_, k) => k);
 		const re: Array<number | null> = Array.from({ length: nc }, () => null), im = re.slice();
-		const v = await Promise.all(ks.flatMap((k) => [probe2d(s.post, P.re, k, x, y), probe2d(s.post, P.im, k, x, y)]));
+		const v = await Promise.all(ks.flatMap((k) => [probe2d(s.post, P.re, k, x, y, valueOn), probe2d(s.post, P.im, k, x, y, valueOn)]));
 		ks.forEach((k, j) => { re[k] = v[2 * j]!; im[k] = v[2 * j + 1]!; });
 		return [re, im];
 	}
@@ -1143,7 +1166,7 @@
 		const P = cxLat ? pair : null, c = f.components > 1 ? comp : 0, pt0 = part, ph0 = phase;
 		// complex |u|, phase, Re(u e^(j phi)): exact Re and Im at the point, combined
 		const value = P ? complexVectorValue(...(await complexAt(P, c, x, y)), c, pt0, ph0, sg, a, b)
-			: await probe2d(s.post, f, c, x, y).then((v) => (v === null ? null : sg * (a * v) + b));
+			: await probe2d(s.post, f, c, x, y, valueOn).then((v) => (v === null ? null : sg * (a * v) + b));
 		if (s.solution !== so) return;
 		onprobe?.(probes.add({ dim: 2, p: [p.x, p.y, 0], lu: L, field: label, value, unit, dataset: ds, point: pt, run: so.run.startedAt, key }));
 	}
@@ -1159,7 +1182,7 @@
 		// probing a dataset pins it: a running sweep no longer switches the display (audit m8)
 		s.pinView();
 		const bb = bbox3(me.nodes);
-		const v = await probe3d(so, me, f, f.components > 1 ? comp : 0, P, dir, [bb.c[0]!, bb.c[1]!, bb.c[2]!], bb.diag);
+		const v = await probe3d(so, me, f, f.components > 1 ? comp : 0, P, dir, [bb.c[0]!, bb.c[1]!, bb.c[2]!], bb.diag, valueOn);
 		if (s.solution !== so) return;
 		onprobe?.(probes.add({ dim: 3, p: P, lu: L, field: label, value: v === null ? null : a * v + b, unit, dataset: ds, point: pt, run: so.run.startedAt, key }));
 	}

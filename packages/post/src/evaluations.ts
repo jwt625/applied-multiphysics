@@ -19,9 +19,10 @@ import { formatUnit, parseUnit, dimMul, type Dim } from '@amp/core/units';
 import { meshOf } from './store.ts';
 import { compileFieldExpr, isPointSet, paramLookup, type ExprOptions, type FieldExpr } from './expr.ts';
 import { locatePoints, mapToPhysical, NODE_REF, type PointSet } from './points.ts';
-import { boundaryQuad, cellsOfDomains, domainQuad, facetCell, facetsOfBoundaries, type CutPointsDataset, type EdgeDataset, type LineDataset, type QuadSet } from './datasets.ts';
+import { boundaryQuad, cellsOfDomains, domainQuad, facetsOfBoundaries, type CutPointsDataset, type EdgeDataset, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
 import { refinePattern } from './refine.mjs';
+import { facetSides, notDefinedText } from './defined.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 export type Region =
@@ -113,11 +114,18 @@ function integral(sol: Solution, expr: string, region: Region, o: EvalOptions): 
   const c = compileFieldExpr(sol, expr, { ...o, mesh });
   const q = quadOf(mesh, region, o), rev = revolveOf(mesh, o), w = weights(q, rev);
   const v = c.evaluate(q.points);
-  let s = 0, meas = 0, out = 0, nan = 0;
+  let s = 0, meas = 0, out = 0, nan = 0, off = 0;
+  const un = c.unsolvedAt(q.points);
   for (let i = 0; i < w.length; i++) {
     if (q.points.cell[i]! < 0) { out++; continue; }
     if (Number.isNaN(v[i]!)) nan++;
+    if (un?.[i]) off += Math.abs(w[i]!);
     s += v[i]! * w[i]!; meas += w[i]!;
+  }
+  // over places where a field is not solved there is no integral and no mean: said, never the sum of the rest
+  if (un) {
+    const all = off >= (1 - 1e-9) * Math.abs(meas), pct = (100 * off) / Math.abs(meas);
+    throw new Error(`${expr}: the region is ${all ? 'outside' : `partly (${pct < 0.1 ? 'less than 0.1' : pct >= 99.5 ? 'more than 99' : pct.toPrecision(2)} %) outside`} the domains with values: ${notDefinedText(c.partial)}. Choose a region inside them`);
   }
   const md = mPow(q.rdim + (rev ? 1 : 0)), d = dimMul(c.dim, md);
   const rule = region.kind === 'line' ? 'gauss3_per_element_piece' : `quad_degree_${o.degree ?? (mesh.cells.type === 'tri6' || mesh.cells.type === 'tet10' ? 5 : 3)}`;
@@ -140,7 +148,7 @@ export function evalAverage(sol: Solution, expr: string, region: Region, o: Eval
 export type ExtremeMethod = 'nodal' | 'lattice' | 'quad' | 'points';
 
 /** Points at which max / min are taken, for a region and method. */
-function extremePoints(mesh: Mesh, region: Region, method: ExtremeMethod, o: EvalOptions & { resolution?: number }): PointSet {
+function extremePoints(mesh: Mesh, region: Region, method: ExtremeMethod, o: EvalOptions & { resolution?: number }, sets: readonly Uint8Array[] = []): PointSet {
   if (method === 'quad') return quadOf(mesh, region, o).points;
   if (region.kind === 'line' || region.kind === 'edge' || region.kind === 'points') {
     if (method !== 'points') throw new Error(`max / min over a ${region.kind} dataset: method 'points' or 'quad' (not '${method}')`);
@@ -181,26 +189,40 @@ function extremePoints(mesh: Mesh, region: Region, method: ExtremeMethod, o: Eva
   }
   // boundary: facet nodes in the adjacent cell
   if (method !== 'nodal') throw new Error(`max / min over a boundary: method 'nodal' or 'quad' (not '${method}')`);
-  const fs = facetsOfBoundaries(mesh, region.ids), kf = NPC[mesh.facets.type], L = locatorFor(mesh);
-  const n = fs.length * kf, x = new Float64Array(dim * n), cell = new Int32Array(n).fill(-1), ref = new Float64Array(3 * n);
+  const all = facetsOfBoundaries(mesh, region.ids), side = facetSides(mesh, all, sets), fs = all.filter((_, i) => side[i]! >= 0), cs = side.filter((c) => c >= 0), kf = NPC[mesh.facets.type], L = locatorFor(mesh);
+  const n = fs.length * kf, x = new Float64Array(dim * n), cell = new Int32Array(n).fill(-1), ref = new Float64Array(3 * n), facets = new Int32Array(2 * n).fill(-1);
   const p = new Float64Array(dim), r = new Float64Array(3);
   let i = 0;
-  for (const f of fs) {
-    const c = facetCell(mesh, f);
+  for (const [j, f] of fs.entries()) {
+    const c = cs[j]!;
     for (let a = 0; a < kf; a++, i++) {
-      const nd = mesh.facets.conn[kf * f + a]!;
+      const nd = mesh.facets.conn[kf * f + a]!; facets[2 * i] = f;
       for (let q = 0; q < dim; q++) { p[q] = X[dim * nd + q]!; x[dim * i + q] = p[q]!; }
       if (L.inCell(c, p, r, 1e-7)) { cell[i] = c; ref.set(r, 3 * i); }
     }
   }
-  return { mesh, n, x, cell, ref };
+  return { mesh, n, x, cell, ref, facets };
+}
+
+/** Points of solved cells: over domains the value that a neighbour has on the shared border does not count. */
+function ownPoints(ps: PointSet, sets: readonly Uint8Array[]): PointSet {
+  const dim = ps.mesh.dim, keep: number[] = [];
+  for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0 || sets.every((on) => on[ps.cell[i]!])) keep.push(i);
+  const n = keep.length, out: PointSet = { ...FRESH, mesh: ps.mesh, n, x: new Float64Array(dim * n), cell: new Int32Array(n), ref: new Float64Array(3 * n) };
+  keep.forEach((i, j) => { out.cell[j] = ps.cell[i]!; for (let d = 0; d < dim; d++) out.x[dim * j + d] = ps.x[dim * i + d]!; for (let d = 0; d < 3; d++) out.ref[3 * j + d] = ps.ref[3 * i + d]!; });
+  return out;
 }
 
 function extreme(sol: Solution, expr: string, region: Region, o: EvalOptions & { method?: ExtremeMethod; resolution?: number }, max: boolean): EvalResult {
   const mesh = regionMesh(sol, region, o);
   const method: ExtremeMethod = o.method ?? (region.kind === 'domain' || region.kind === 'boundary' ? 'nodal' : 'points');
   const c = compileFieldExpr(sol, expr, { ...o, mesh });
-  const ps = extremePoints(mesh, region, method, o);
+  const sets = c.partial.map((x) => x.cells);
+  let ps = extremePoints(mesh, region, method, o, sets);
+  if (sets.length && (region.kind === 'domain' || region.kind === 'boundary')) {
+    if (region.kind === 'domain') ps = ownPoints(ps, sets);
+    if (!ps.n) throw new Error(`${expr}: no point of the region has a value: ${notDefinedText(c.partial)}. Choose a region inside these domains`);
+  }
   const v = c.evaluate(ps);
   let best = max ? -Infinity : Infinity, arg = -1, out = 0, nan = 0;
   for (let i = 0; i < ps.n; i++) {
@@ -208,6 +230,7 @@ function extreme(sol: Solution, expr: string, region: Region, o: EvalOptions & {
     if (Number.isNaN(v[i]!)) { nan++; continue; }
     if (max ? v[i]! > best : v[i]! < best) { best = v[i]!; arg = i; }
   }
+  if (arg < 0 && nan && c.unsolvedAt(ps)) throw new Error(`${expr}: no point of the region has a value: ${notDefinedText(c.partial)}. Choose a region inside these domains`);
   const dim = mesh.dim;
   return {
     ...FRESH, value: arg >= 0 ? best : NaN, unit: c.unit, dim: c.dim, method: method === 'lattice' ? `lattice_r${o.resolution ?? 3}` : method, n: ps.n - out - nan, continuous: c.continuous,
@@ -220,15 +243,15 @@ export function evalMin(sol: Solution, expr: string, region: Region, o: EvalOpti
 
 /** Values of an expression at the points of a dataset (cut points, cut line, edge: its `points`), a point set, or
  *  coordinates. NaN outside the mesh. */
-export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | LineDataset | EdgeDataset | PointSet | ArrayLike<number> | readonly (readonly number[])[], o: EvalOptions & { snap?: number } = {}): { values: Float64Array; unit: string; dim: number[]; continuous: boolean; outside: number[] } {
+export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | LineDataset | EdgeDataset | PointSet | ArrayLike<number> | readonly (readonly number[])[], o: EvalOptions & { snap?: number } = {}): { values: Float64Array; unit: string; dim: number[]; continuous: boolean; outside: number[]; /** why points inside the mesh have no value ('' = none) */ notDefined: string; undefinedAt: number[] } {
   const mesh = meshOf(sol, o.mesh);
   const isDataset = (x: unknown): x is CutPointsDataset | LineDataset | EdgeDataset => !!x && typeof x === 'object' && 'kind' in x && 'points' in x && isPointSet((x as { points: unknown }).points);
   const ps = isPointSet(at) ? at : isDataset(at) ? at.points : locatePoints(mesh, at as ArrayLike<number>, o.snap ? { snap: o.snap } : {});
   if (ps.mesh.hash !== sol.meshHash) throw new Error('evalPoint: the points are located on another mesh than the solution');
   const c = compileFieldExpr(sol, expr, { ...o, mesh });
-  const values = c.evaluate(ps), outside: number[] = [];
-  for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) outside.push(i);
-  return { values, unit: c.unit, dim: c.dim, continuous: c.continuous, outside };
+  const values = c.evaluate(ps), un = c.unsolvedAt(ps), outside: number[] = [], undefinedAt: number[] = [];
+  for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) outside.push(i); else if (un?.[i]) undefinedAt.push(i);
+  return { values, unit: c.unit, dim: c.dim, continuous: c.continuous, outside, notDefined: undefinedAt.length ? notDefinedText(c.partial) : '', undefinedAt };
 }
 
 /**

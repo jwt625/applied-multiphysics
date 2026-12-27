@@ -489,8 +489,8 @@ export class Locator {
 	private cx(x: number) { return Math.min(this.nx - 1, Math.max(0, Math.floor((x - this.x0) / this.hx))); }
 	private cy(y: number) { return Math.min(this.ny - 1, Math.max(0, Math.floor((y - this.y0) / this.hy))); }
 
-	/** Element and barycentrics of a point (exact inverse of the element map; Newton for tri6), or null outside. */
-	locate(x: number, y: number): { t: number; L: [number, number, number] } | null {
+	/** Element and barycentrics of a point (exact inverse of the element map; Newton for tri6), or null outside. `on` (1 per element): only these. */
+	locate(x: number, y: number, on: Uint8Array | null = null): { t: number; L: [number, number, number] } | null {
 		const [bx0, by0, bx1, by1] = this.m.bbox;
 		if (x < bx0 || x > bx1 || y < by0 || y > by1) return null;
 		const b = this.cy(y) * this.nx + this.cx(x);
@@ -498,6 +498,7 @@ export class Locator {
 		let best: { t: number; L: [number, number, number]; out: number } | null = null;
 		for (let k = this.start[b]!; k < this.start[b + 1]!; k++) {
 			const t = this.items[k]!, o = m.npe * t;
+			if (on && !on[t]) continue;
 			const a = c[o]!, bb = c[o + 1]!, d = c[o + 2]!;
 			const ax = N[2 * a]!, ay = N[2 * a + 1]!;
 			let e1x = N[2 * bb]! - ax, e1y = N[2 * bb + 1]! - ay, e2x = N[2 * d]! - ax, e2y = N[2 * d + 1]! - ay;
