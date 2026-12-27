@@ -3,6 +3,11 @@
 One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: new physics, models or features. Third number: corrections only. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.0 - 2026-12-27
+
+- Waveguide mode studies can keep guided modes only, and stop with a clear message when the guide has none.
+- Two models of a thin silicon nitride strip in oxide, one with the thickness of the top oxide as a parameter.
+
 ## 0.2.0 - 2026-12-27
 
 - Models driven at a frequency: temperature under a periodic heat source, and piezoelectric solids with voltage, charge, current and admittance per electrode, resistors, capacitors and inductors attached.
