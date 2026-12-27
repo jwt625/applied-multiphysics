@@ -2,8 +2,8 @@
 // Two-level preconditioner of the driven 3D waves with elements of order 2, for meshes whose direct factor does not fit:
 // a direct solve on the unknowns of order 1 (exact Galerkin block, the basis is hierarchical) between symmetric
 // Gauss-Seidel sweeps on all unknowns and on their gradients (R. Hiptmair, SIAM J. Numer. Anal. 36, 204 (1998); structure as
-// in @amp/core la/pmg.mjs). Unlike there, any further unknowns can join the direct block: inside a matched layer the
-// sweeps hardly reduce the error, so all unknowns of the layer do. The modal port terms V K V^T are in the operator, not
+// in @amp/core la/pmg.mjs). Unlike there, any further unknowns can join the direct block: inside a matched layer and
+// in very flat cells the sweeps hardly reduce the error, so all unknowns there do. The modal port terms V K V^T are in the operator, not
 // in the preconditioner.
 
 import { analyze } from '@amp/core/la/sparse';

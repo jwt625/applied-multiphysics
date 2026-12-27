@@ -24,6 +24,8 @@ import { CellEval, Faces, cmul, tensorMatrices, type Cx, type Tensor } from './e
 const DIRECT_MAX_UNKNOWNS = 150000;
 /** Largest direct factor taken without being asked for, bytes; above it the iterative solver needs less memory and is no slower (dipole antenna and guide transition, 40 000 to 60 000 unknowns, 2026-12-27). */
 const DIRECT_MAX_BYTES = 0.75 * 2 ** 30;
+/** Cells flatter than this go into the direct block of the iterative solver: the sweeps do not reduce the error in them (microstrip on a thin board, 143 730 unknowns: no convergence in 400 steps without this, 69 steps with it). */
+const FLAT = 0.1;
 /** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. */
 export const DRIVEN_MAX_FACTOR_BYTES = 2 * 2 ** 30;
 
@@ -103,7 +105,7 @@ export class DrivenSolver {
       if (order !== 2) throw new Error('emw: the iterative solver needs elements of order 2');
       const nE = hm.nEdges, nV = hm.nNodes, direct = new Uint8Array(n);
       for (let e = 0; e < nE; e++) if (R.map[e]! >= 0) direct[R.map[e]!] = 1;
-      for (const t of cells) if (layer?.[t]) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
+      for (const t of cells) if (layer?.[t] || this.flatness(t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
       const coarse: number[] = [], at = new Int32Array(n).fill(-1); direct.forEach((v, i) => { if (v) { at[i] = coarse.length; coarse.push(i); } });
       const cd = dofs.map((d, i) => (mask[Math.floor(i / ndt)] && d >= 0 ? at[d]! : -1));
       // scalar functions: vertices off the conductors, one bubble per free edge; edge function a-b = grad with -1 at a, +1 at b
@@ -200,6 +202,14 @@ export class DrivenSolver {
     return { re: r.re, im: r.im };
   }
 
+  /** Smallest height of a cell over its longest edge (0.82 for a regular tetrahedron). */
+  private flatness(t: number): number {
+    const P = new Float64Array(12), g = new Float64Array(12); let h = 0, m = 0;
+    for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) P[3 * i + d] = this.mesh.nodes[3 * this.hm.tets[4 * t + i]! + d]!;
+    tetGrads(P, g);
+    for (let i = 0; i < 4; i++) { m = Math.max(m, Math.hypot(g[3 * i]!, g[3 * i + 1]!, g[3 * i + 2]!)); for (let j = 0; j < i; j++) h = Math.max(h, Math.hypot(P[3 * i]! - P[3 * j]!, P[3 * i + 1]! - P[3 * j + 1]!, P[3 * i + 2]! - P[3 * j + 2]!)); }
+    return 1 / (m * h);
+  }
   /** Iterative solution of (A0 + V K V^T) x = b. */
   iterate(b: CVec, V: readonly CVec[], K: readonly Cx[][]): CVec {
     const two = this.two!, sparse = V.map((v) => { const at: number[] = []; for (let i = 0; i < v.re.length; i++) if (v.re[i] !== 0 || v.im[i] !== 0) at.push(i); return at; });
