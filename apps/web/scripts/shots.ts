@@ -145,14 +145,14 @@ for (const v of VIEWS) for (const sim of ONLY ? [] : ['kirsch-plate', 'box-acous
 	wbShots.push(f);
 	if (v.w === 390 && sim === 'kirsch-plate') {
 		// B2: after opening the log pane every pane-switcher button is still the element under its own centre
-		await p.locator('.mob button', { hasText: 'log' }).click();
+		await p.locator('.mob button', { hasText: 'Messages' }).click();
 		await p.waitForTimeout(200);
 		result.mobileSwitcher = await p.evaluate(() => [...document.querySelectorAll('.mob button')].map((b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; }));
 		await p.screenshot({ path: `${out}/L5-workbench-${sim}-log-${v.tag}-${ts}.png` });
 	}
 	if (v.w === 1440) {
 		// Compute (materials from the paired eval case), then the Results view
-		await p.locator('.tb button', { hasText: 'Compute' }).click();
+		await p.locator('header .tools button', { hasText: 'Compute' }).click();
 		await settled(p, '__ampWorkbench');
 		(result.compute ??= {} as Record<string, unknown>);
 		(result.compute as Record<string, unknown>)[sim] = await status(p, '__ampWorkbench');
@@ -199,15 +199,15 @@ for (const v of VIEWS) for (const sim of ONLY ? [] : ['kirsch-plate', 'box-acous
 		const field = p.locator('.ps', { hasText: 'D' }).first().locator('input:not([type=range])');
 		for (let i = 0; i < 20; i++) { await field.click(); await field.fill(String(2 + 0.3 * i)); await field.press('Enter'); await p.waitForTimeout(30); }
 		const nOps = await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { ops: unknown[] } } } }).__ampWorkbench.session.model.ops.length);
-		const undo = p.locator('.tb button', { hasText: 'Undo' });
+		const undo = p.locator('header .tools button', { hasText: 'Undo' });
 		for (let i = 0; i < 20; i++) { await undo.click(); await p.waitForTimeout(20); }
 		const t1 = await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { text: string; ops: unknown[] } } } }).__ampWorkbench.session.model.text);
 		result.oplogRoundTrip = { edits: nOps, identical: t0 === t1, bytes: t0.length };
 		// Pass 2: the workbench agent column mounts (no key entered; nothing captured: no screenshot while it is open)
-		await p.locator('.tb button', { hasText: 'Agent' }).click();
+		await p.locator('header .tools button', { hasText: 'Agent' }).click();
 		await p.locator('[data-agent-panel] input[type=password]').waitFor({ timeout: 20000 });
 		result.agentWorkbench = await p.evaluate(() => ({ keyFieldIsPassword: !!document.querySelector('[data-agent-panel] input[type=password]'), storageKeys: Object.keys(localStorage) }));
-		await p.locator('.tb button', { hasText: 'Agent' }).click();
+		await p.locator('header .tools button', { hasText: 'Agent' }).click();
 		// one agent operation through the bound agent path (S11 rendering)
 		await p.evaluate(() => (window as unknown as { __ampWorkbench: { session: { model: { applyAgent(sess: string, patch: unknown[], reason: string): Promise<unknown> } } } }).__ampWorkbench.session.model.applyAgent('demo', [{ op: 'replace', path: '/params/D/value', value: 8 }], 'verification: agent row rendering (shots.ts)'));
 		await p.evaluate(() => (window as unknown as { __ampWorkbench: { setTab(t: string): void } }).__ampWorkbench.setTab('timeline'));

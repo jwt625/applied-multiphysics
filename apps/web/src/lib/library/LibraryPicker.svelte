@@ -137,10 +137,10 @@
 <HoverCard entries={lib.entries} anchor={isOpen ? keyRow : null} />
 
 <style>
-	.lib { position: relative; display: inline-block; font-size: 12px; }
+	/* in a full toolbar the title gives way before anything else is cut */
+	.lib { position: relative; display: flex; flex: 0 1 auto; min-width: 90px; }
 	.lib.inline { display: block; height: 100%; }
-	button { font: inherit; color: inherit; border-radius: 0; }
-	.trig { display: inline-flex; align-items: center; gap: 6px; height: 22px; max-width: 340px; padding: 0 6px; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
+	.trig { display: inline-flex; align-items: center; gap: 6px; max-width: 340px; min-width: 0; padding: 0 6px; background: var(--surface-2); }
 	.trig:hover, .trig.on { background: var(--surface-3); }
 	.tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	/* only the title gives way when the button is narrow */
@@ -150,10 +150,9 @@
 	.panel { position: fixed; z-index: 60; width: min(720px, calc(100vw - 16px)); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); outline: none; }
 	.inline .panel { position: static; width: 100%; max-height: none; height: 100%; box-shadow: none; }
 	.row1, .row2 { display: flex; align-items: center; gap: 4px; padding: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-	.row1 input { flex: 1 1 200px; min-width: 0; height: 22px; padding: 0 6px; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 0; font: inherit; }
-	.row1 input:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+	.row1 input { flex: 1 1 200px; min-width: 0; padding: 0 6px; }
 	.list { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
-	.gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--line); }
+	.gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 600; border-bottom: 1px solid var(--line); }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
 	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 126px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
@@ -166,13 +165,9 @@
 	.ph, .dm { color: var(--ink-3); font-size: 11px; }
 	.cs { color: var(--ink-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.fl { display: flex; gap: 2px; }
-	.fl i { font-style: normal; font-size: 9px; line-height: 12px; padding: 0 2px; border: 1px solid var(--line); color: var(--ink-3); }
+	.fl i { font-style: normal; font-size: 10px; line-height: 12px; padding: 0 2px; border: 1px solid var(--line); color: var(--ink-3); }
 	.none { padding: 8px; }
-	.tag { font: 10px/14px var(--mono); padding: 0 4px; display: inline-block; background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
-	.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
-	.tag.fail, .tag.error { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
 	@media (max-width: 640px) {
 		.it { grid-template-columns: minmax(0, 1fr) 84px 40px 126px; }
-		.it .ti, .it .fl { display: none; }
 	}
 </style>

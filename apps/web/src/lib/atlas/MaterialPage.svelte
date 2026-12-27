@@ -72,10 +72,10 @@
 				<!-- targets of the links in the tree until the values are here -->
 				{#each [...m.props.map((x) => `p-${x.id}`), ...m.families.map((x) => x.id), 'sources'] as id (id)}<div {id}></div>{/each}
 			{:else}
-				<div class="opts">
+				<div class="opts compact">
 					<span class="dim">Colour</span>
 					<span class="seg"><button class:on={colorBy === 'source'} onclick={() => (colorBy = 'source')}>Source</button><button class:on={colorBy === 'process'} onclick={() => (colorBy = 'process')}>Process</button></span>
-					{#if allKinds.length > 1}<span class="seg">{#each allKinds as k (k)}<button class:on={kinds.includes(k)} aria-pressed={kinds.includes(k)} onclick={() => toggleKind(k)}>{k}</button>{/each}</span>{/if}
+					{#if allKinds.length > 1}<span class="seg wrap">{#each allKinds as k (k)}<button class:on={kinds.includes(k)} aria-pressed={kinds.includes(k)} onclick={() => toggleKind(k)}>{k}</button>{/each}</span>{/if}
 					<span class="gap"></span>
 					{#each STATUSES as s (s)}<span class="st" data-tip={STATUS_TIP[s]}><Swatch color="#c3c2b7" status={s} line />{s}</span>{/each}
 				</div>
@@ -119,18 +119,15 @@
 	ul { margin: 0; padding-left: 14px; }
 	.cnt { font-size: 11px; white-space: nowrap; }
 	.cnt2 { font-size: 11px; color: var(--ink-2); margin-right: -4px; }
-	.btn { height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border: 1px solid var(--border); background: var(--surface-3); color: var(--ink); }
-	.btn:hover { background: #30302d; }
 	.gap { flex: 1; }
 	.n { font: 10px var(--mono); color: var(--ink-3); }
 	.content { position: relative; flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; }
 	.msg { padding: 16px 12px; }
 	.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 12px; font-size: 11px; }
-	.seg { display: flex; flex-wrap: wrap; gap: 2px; }
-	.seg button { height: 18px; padding: 0 6px; font-size: 11px; }
+	.opts button { font-size: 11px; padding: 0 6px; }
 	.st { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); }
 	section { padding: 0 12px 14px; }
-	h2 { margin: 0 0 6px; padding: 4px 0; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--line); }
+	h2 { margin: 0 0 6px; padding: 4px 0; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
 	.u, .all { font-size: 11px; font-weight: normal; color: var(--ink-3); margin-left: 8px; }
 	.all { color: var(--accent); }
 	details { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
@@ -147,7 +144,6 @@
 	.nw { white-space: nowrap; }
 	.scroll { overflow-x: auto; }
 	.lines td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-	.tag { font: 10px/14px var(--mono); padding: 0 4px; background: rgba(143, 140, 134, 0.18); color: var(--ink-2); white-space: nowrap; }
 	.miss { font-size: 11px; margin: 8px 0 0; }
 	@media (max-width: 760px) {
 		.bar { padding: 5px 8px; }
@@ -156,7 +152,7 @@
 		.bar::before { content: ''; order: -1; flex: 1 1 100%; height: 0; }
 		.cnt { display: none; }
 		.opts, section { padding-left: 8px; padding-right: 8px; }
-		.seg button { height: 26px; padding: 0 8px; }
+		.content :global(.seg button) { height: 26px; padding: 0 8px; }
 		.lines td:nth-child(2) { min-width: 240px; }
 	}
 </style>

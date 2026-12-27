@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # CI (DevLog-038, lane T1): type checks, unit tests of every package and the web app, and a fast class-a eval subset
 # through the harness CLI. The e2e smoke (apps/web/scripts/e2e-smoke.ts) runs in a separate, non-blocking job with the
-# Playwright headless shell installed on the runner only and software GL (SwiftShader flags are in the launch).
+# Playwright headless shell installed on the runner only and software GL (SwiftShader flags are in the launch). It is
+# split into 3 parts (--part i/3, scripts/e2e-parts.ts), since all models in one job take longer than its 15 minutes.
 # Action majors run on Node 24 (runs.using: node24; runner >= 2.327.1), per the release notes: actions/checkout v5.0.0
 # (2025-08-11), actions/setup-node v5.0.0 (2025-09-04; its automatic package-manager cache is the same pnpm cache as the
 # explicit `cache: pnpm` below), actions/upload-artifact v6.0.0 (2025-12-12), pnpm/action-setup v5.0.0 (2026-03-17).
@@ -69,6 +70,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
@@ -80,14 +85,14 @@ jobs:
       - name: install the Playwright headless shell (runner only) and its system libraries
         working-directory: apps/web
         run: pnpm exec playwright-core install --with-deps chromium-headless-shell
-      - name: e2e smoke (landing, Play views, every 2D and axisymmetric sims file)
+      - name: e2e smoke (landing, Play views, every 2D and axisymmetric sims file; part ${{ matrix.part }} of 3)
         working-directory: apps/web
-        run: pnpm e2e --skip-3d --timeout-scale 3 --tag ci
+        run: pnpm e2e --skip-3d --timeout-scale 3 --part ${{ matrix.part }}/3 --tag ci-part${{ matrix.part }}
       - name: upload e2e logs
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: e2e-logs
-          path: logs/ci-e2e-*
+          name: e2e-logs-part${{ matrix.part }}
+          path: logs/ci-part${{ matrix.part }}-e2e-*
           if-no-files-found: ignore
           retention-days: 14

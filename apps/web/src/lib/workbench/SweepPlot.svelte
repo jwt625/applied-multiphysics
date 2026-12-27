@@ -39,7 +39,7 @@
 	<div class="m dim">No sweep yet. Add a parametric sweep (Studies in the Model Builder) and Compute it.</div>
 {:else}
 	<div class="sp">
-		<div class="bar">
+		<div class="bar compact">
 			<select class="mono" value={q?.key ?? ''} onchange={(e) => (pick = e.currentTarget.value)} data-tip={q ? `${q.tip}\nPlotted against the swept parameter. Evaluation items are evaluated on each point when it is solved; scalars are reported by the physics module` : 'Quantity plotted against the swept parameter'}>
 				{#each groups as [gid, glabel] (gid)}
 					<optgroup label={`evaluation group ${glabel}`}>
@@ -68,9 +68,8 @@
 	.m { padding: 1px 8px; font-size: 11px; }
 	.sp { position: absolute; inset: 0; display: flex; flex-direction: column; }
 	.bar { display: flex; gap: 6px; align-items: center; padding: 3px 6px; border-bottom: 1px solid var(--line); flex: none; }
-	.bar select { height: 20px; font-size: 11px; max-width: 300px; }
+	.bar select { max-width: 300px; }
 	.n { font-size: 11px; margin-left: auto; }
 	.n0 { font-size: 11px; }
-	.warn { color: #e0a526; }
 	.pl { position: relative; flex: 1; min-height: 0; }
 </style>

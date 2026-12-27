@@ -5,6 +5,7 @@
 	import { onMount, type Component } from 'svelte';
 	import { loadWorkbench } from '../../lib/shell/lazy';
 	import Preload from '../../lib/shell/Preload.svelte';
+	import TopBar from '../../lib/ui/TopBar.svelte';
 	import { DEFAULT_SIM, SIM_IDS } from '../../lib/sims';
 	import type { MeasuredSummary } from '../../lib/measured/record';
 
@@ -29,9 +30,9 @@
 {:else if failed}
 	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => location.reload()}>Reload</button></div>
 {:else}
-	<div class="shell" inert aria-hidden="true">
-		<div class="tb"><span class="sel"></span><span class="b"></span><span class="b"></span><span class="b"></span></div>
-		<div class="main"><div class="p"><div class="ph">Model Builder</div></div><div class="sp"></div><div class="p"><div class="ph">Settings</div></div><div class="sp"></div><div class="g"><span class="spin"></span></div></div>
+	<div class="shell">
+		<TopBar page="workbench" sim={simId}><span class="tb"></span></TopBar>
+		<div class="main" aria-hidden="true"><div class="p"><div class="ph">Model Builder</div></div><div class="sp"></div><div class="p"><div class="ph">Settings</div></div><div class="sp"></div><div class="g"><span class="spin"></span></div></div>
 		<div class="sp h"></div>
 		<div class="p bot"></div>
 	</div>
@@ -39,19 +40,19 @@
 
 <style>
 	.msg { padding: 20px; color: var(--ink-3); }
-	.shell { height: 100%; display: grid; grid-template-rows: 30px minmax(0, 1fr) 3px 170px; background: var(--bg); }
-	.tb { display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--surface); border-bottom: 1px solid var(--line); }
-	.sel { width: 150px; height: 22px; border: 1px solid var(--border); }
-	.b { width: 60px; height: 22px; border: 1px solid var(--border); background: var(--surface-3); }
+	.shell { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) 3px 170px; background: var(--bg); }
+	/* room of the toolbar, so the page does not shift when it arrives */
+	.tb { height: var(--ctl); }
 	.main { display: grid; grid-template-columns: 220px 3px 340px 3px minmax(0, 1fr); min-height: 0; }
 	.p { background: var(--surface); min-height: 0; }
-	.ph { height: 24px; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+	.ph { height: 24px; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
 	.sp { background: var(--line); }
 	.g { background: #0d0d0d; display: flex; align-items: center; justify-content: center; }
 	.spin { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; }
 	@keyframes r { to { transform: rotate(360deg); } }
 	@media (max-width: 760px) {
-		.shell { grid-template-rows: 84px minmax(0, 1fr) 0 0; }
+		.shell { grid-template-rows: auto minmax(0, 1fr) 0 0; }
+		.tb { height: 84px; }
 		.main { grid-template-columns: minmax(0, 1fr); }
 		.main > .p, .main > .sp { display: none; }
 	}

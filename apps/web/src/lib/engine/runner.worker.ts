@@ -15,6 +15,7 @@ import { toMesh2D, triShapeQuality } from '../post/field2d';
 import { cellQuality } from '../post/solid3d';
 import { findModule, loadPhysics, type PhysicsExports } from './physics';
 import { appRegistry } from './registry';
+import { orderMsg } from '../state/steps.ts';
 import { nowIso, type FromRunner, type RunOptions, type ToRunner } from './protocol';
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
@@ -23,6 +24,7 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 interface StudyDriver {
 	runStudy?: (prep: RunContext, o?: { progress?: RunContext['progress']; signal?: AbortSignal }) => Promise<Solution>;
 	studyReadiness?: (spec: Spec, studyId?: string) => { ready: boolean; reasons: string[]; order: string[] };
+	planStudy?: (spec: Spec, studyId?: string) => { groups: Array<{ ids: string[] }> };
 }
 const runs = new Map<string, AbortController>();
 
@@ -112,6 +114,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		stage = 'solve';
 		for (const n of prep.notes ?? []) progress('prepare', 1, n);
 		const { mod, pid } = ready[0]!;
+		progress('order', 0, orderMsg(drv?.planStudy ? drv.planStudy(parsed.spec, study!.id).groups.map((g) => g.ids) : ready.map((r) => [r.pid])));
 		let sol;
 		try {
 			// all physics of the study in coupling order (one physics without couplings = the plain module run)

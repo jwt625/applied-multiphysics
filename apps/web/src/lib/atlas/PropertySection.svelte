@@ -72,7 +72,7 @@
 </script>
 
 <section id="p-{p.id}">
-	<div class="hd">
+	<div class="hd compact">
 		<h2>{p.name}{#if u}<span class="u">{u}</span>{/if}</h2>
 		<span class="n">{rows.filter((r) => !r.twin).length}</span>
 		{#if comps.length > 1}
@@ -82,14 +82,14 @@
 			</span>
 		{/if}
 		<span class="gap"></span>
-		<button class="dl" onclick={() => save('csv')} data-tip="This property as CSV, with sources and licences">CSV</button>
-		<button class="dl" onclick={() => save('yaml')} data-tip="This property as YAML, with sources and licences">YAML</button>
+		<button onclick={() => save('csv')} data-tip="This property as CSV, with sources and licences">CSV</button>
+		<button onclick={() => save('yaml')} data-tip="This property as YAML, with sources and licences">YAML</button>
 	</div>
 	<div class="body" class:two={!!axis}>
 		{#if axis}
 			{@const a = AXES.find((x) => x.id === axis)!}
 			<div class="left">
-				<div class="ctl">
+				<div class="ctl compact">
 					{#if axes.length > 1}<span class="seg">{#each axes as x (x)}<button class:on={x === axis} onclick={() => { pickedAxis = x; userX = null; }}>{AXES.find((y) => y.id === x)!.name}</button>{/each}</span>{/if}
 					<label><input type="checkbox" checked={logX} onchange={(e) => (userX = e.currentTarget.checked)} /> log x</label>
 					<label><input type="checkbox" checked={logY} onchange={(e) => (userY = e.currentTarget.checked)} /> log y</label>
@@ -134,13 +134,11 @@
 <style>
 	section { padding: 0 12px 14px; }
 	.hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
-	h2 { margin: 0; font-size: 13px; font-weight: 600; }
+	h2 { margin: 0; font-size: 12px; font-weight: 600; }
 	.u { font: 11px var(--mono); color: var(--ink-3); margin-left: 6px; }
 	.n { font: 10px var(--mono); color: var(--ink-3); }
 	.gap { flex: 1; }
-	.dl { height: 18px; padding: 0 6px; font-size: 10px; }
-	.seg { display: flex; flex-wrap: wrap; gap: 2px; }
-	.seg button { height: 18px; padding: 0 6px; font-size: 11px; }
+	.hd button, .ctl button { font-size: 11px; padding: 0 6px; }
 	.body { display: grid; gap: 10px; min-width: 0; }
 	.body.two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 	.left { min-width: 0; }
@@ -148,7 +146,7 @@
 	.ctl label { display: flex; align-items: center; gap: 4px; }
 	.cv { height: 300px; }
 	.legend { display: flex; flex-wrap: wrap; gap: 0 4px; padding-top: 2px; max-height: 84px; overflow-y: auto; }
-	.key { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 4px; font-size: 11px; color: var(--ink-2); background: transparent; border: 0; white-space: nowrap; }
+	.key { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 4px; font-size: 11px; color: var(--ink-2); background: transparent; border: 0; white-space: nowrap; }
 	button.key:hover:not(:disabled) { background: var(--hover); }
 	.key.sel { background: var(--sel); }
 	.key.sim { color: var(--ink); }
@@ -159,7 +157,6 @@
 	.num { text-align: right; white-space: nowrap; }
 	td.num { font-family: var(--mono); }
 	.row { all: unset; cursor: pointer; }
-	.row:focus-visible { outline: 1px solid var(--accent); }
 	tbody tr { cursor: pointer; }
 	tr.sim td { background: rgba(255, 255, 255, 0.05); }
 	tbody tr:not(.more):hover td { background: var(--hover); }
@@ -173,8 +170,6 @@
 	td.s, th.s { width: 100%; min-width: 96px; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.s b { font-weight: normal; margin-right: 4px; }
 	.src { white-space: nowrap; }
-	.tag { font: 10px/14px var(--mono); padding: 0 4px; background: rgba(143, 140, 134, 0.18); color: var(--ink-2); }
-	.tag.used { background: rgba(242, 241, 236, 0.2); color: var(--ink); }
 	@media (max-width: 1100px) { .body.two { grid-template-columns: minmax(0, 1fr); } }
-	@media (max-width: 760px) { section { padding: 0 8px 14px; } .cv { height: 260px; } .legend { max-height: none; } .dl, .seg button { height: 26px; padding: 0 8px; } .key { height: 24px; } td { height: 26px; } }
+	@media (max-width: 760px) { section { padding: 0 8px 14px; } .cv { height: 260px; } .legend { max-height: none; } .hd button { height: 26px; padding: 0 8px; } .key { height: 24px; } td { height: 26px; } }
 </style>

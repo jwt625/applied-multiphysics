@@ -27,7 +27,7 @@
 	const otherTip = $derived(split.other.map((o) => `${o.id}: needs study ${o.study}`).join('\n'));
 	const otherStudies = $derived([...new Set(split.other.map((o) => o.study))]);
 	const mark = $derived(s.staleSolution ? 'stale' : s.solutionCoarse ? 'coarse' : '');
-	const caseNote = $derived(s.caseFilled.length && s.caseInfo ? `uses eval case ${s.caseInfo.id} inputs: ${s.caseFilled.join(', ')}` : '');
+	const caseNote = $derived(s.caseFilled.length && s.caseInfo ? `uses values from the reference case: ${s.caseFilled.join(', ')}` : '');
 </script>
 
 {#if list.length}
@@ -37,8 +37,8 @@
 				<span class="k">{h.label}</span>
 				{#if h.value === null}<span class="na">not evaluated</span>
 				{:else}<span class="v mono">{fmt(h.value, 4)}</span><span class="u mono">{unitLabel(h.unit)}</span>{/if}
-				{#if mark}<span class="m warn">{mark}</span>{/if}
-				{#if caseNote}<span class="m" data-tip={caseNote}>case</span>{/if}
+				{#if mark}<span class="tag warn">{mark}</span>{/if}
+				{#if caseNote}<span class="tag" data-tip={caseNote}>reference inputs</span>{/if}
 			</div>
 		{/each}
 		{#if split.other.length}<div class="oth" data-tip={`Headline items of other studies (select the study and Compute):\n${otherTip}`}>{split.other.length} more for {otherStudies.join(', ')}</div>{/if}
@@ -50,12 +50,11 @@
 	.boxed { position: absolute; left: 6px; bottom: 26px; background: rgba(13, 13, 13, 0.85); border: 1px solid var(--line); padding: 4px 8px; }
 	.row { display: flex; align-items: baseline; gap: 6px; }
 	.k { color: var(--ink-2); font-size: 11px; min-width: 64px; }
-	.v { font-size: 13px; color: var(--ink); }
+	.v { font-size: 14px; color: var(--ink); }
 	.u { font-size: 11px; color: var(--ink-2); }
 	.big .v { font-size: 22px; }
 	.big .k { font-size: 12px; }
 	.dim .v { color: var(--ink-3); }
-	.m { font-size: 10px; border: 1px solid currentColor; padding: 0 3px; color: var(--ink-2); }
 	.na { font-size: 11px; color: var(--ink-3); }
 	.oth { font-size: 10px; color: var(--ink-3); }
 	/* bottom-left above the mesh line: the graphics toolbar wraps at the top (audit S5); phones: above the colorbar strip */

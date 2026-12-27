@@ -53,10 +53,10 @@
 			if (m) timer = window.setTimeout(() => (host = m), 250);
 		};
 		const focus = (ev: FocusEvent) => { const m = at(ev); if (m?.matches(':focus-visible')) { clearTimeout(timer); host = m; } };
-		const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape') hide(); };
+		const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') hide(); };
 		const press = () => hide();
 		// a focused element leaves the page while it is being updated: the state changes after that
-		const blur = (ev: FocusEvent) => { const m = at(ev); queueMicrotask(() => { if (m && host === m) hide(); }); };
+		const blur = (ev: FocusEvent) => { queueMicrotask(() => { if (host?.contains(ev.target as Node)) hide(); }); };
 		// focus can scroll its element into view: the card moves along
 		const scroll = () => { if (host && host === document.activeElement) moved++; else hide(); };
 		document.addEventListener('pointerover', over);
@@ -91,7 +91,7 @@
 {/if}
 
 <style>
-	.hc { position: fixed; z-index: 1000; width: 336px; max-width: calc(100vw - 8px); padding: 7px 9px 8px; background: #22221f; color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+	.hc { position: fixed; z-index: 1000; width: 336px; max-width: calc(100vw - 8px); padding: 7px 9px 8px; background: var(--pop); color: var(--ink); border: 1px solid var(--border); font-size: 11px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
 	.t { font-weight: 600; font-size: 12px; margin-bottom: 5px; }
 	.ph { display: grid; grid-template-columns: 16px 1fr; column-gap: 7px; row-gap: 2px; align-items: center; }
 	.k { display: flex; justify-content: center; height: 12px; align-items: center; color: var(--ink-3); transform: rotate(90deg); }
@@ -101,7 +101,4 @@
 	dt { color: var(--ink-3); }
 	dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 	.nt { margin-top: 4px; color: var(--ink-2); }
-	.tag { display: inline-block; font: 10px/14px var(--mono); padding: 0 4px; background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
-	.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
-	.tag.fail, .tag.error { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
 </style>

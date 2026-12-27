@@ -89,7 +89,7 @@
 
 <style>
 	.bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
-	.bar input { flex: 0 1 280px; min-width: 60px; height: 24px; }
+	.bar input { flex: 0 1 280px; min-width: 60px; }
 	.gap { flex: 1; }
 	/* the property list is long */
 	.bar :global(.fb .menu) { max-height: min(480px, 70vh); overflow-y: auto; }
@@ -100,7 +100,7 @@
 	th button { background: transparent; border: 0; padding: 0; color: var(--ink-2); font-size: 11px; }
 	th button:hover:not(:disabled) { background: transparent; color: var(--ink); }
 	th button.sel { color: var(--ink); font-weight: 600; }
-	td { padding: 2px 8px; border-bottom: 1px solid var(--line); height: 22px; }
+	td { padding: 2px 8px; border-bottom: 1px solid var(--line); height: 20px; }
 	tbody tr { cursor: pointer; }
 	tbody tr:hover td { background: var(--hover); }
 	.name { min-width: 200px; }
@@ -109,7 +109,7 @@
 	.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
 	th.num { font-family: var(--sans); }
 	.zero { color: var(--ink-3); }
-	.tag { display: inline-block; font: 10px/14px var(--mono); padding: 0 4px; margin: 1px 3px 1px 0; background: rgba(143, 140, 134, 0.18); color: var(--ink-2); white-space: nowrap; }
+	td .tag { margin: 1px 3px 1px 0; }
 	.none { padding: 16px; }
 	@media (max-width: 1000px) { .points, .g { display: none; } }
 	@media (max-width: 760px) {

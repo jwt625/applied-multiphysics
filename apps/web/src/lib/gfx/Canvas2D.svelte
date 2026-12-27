@@ -42,6 +42,7 @@
 		markers = [],
 		padRight = 0,
 		padTop = 0,
+		toolbar = 24,
 		flow = null,
 		frameKey = '',
 		draw = null,
@@ -78,6 +79,8 @@
 		flow?: { segs: Float64Array; arrows: Float64Array } | null;
 		/** extra px kept free at the top on phones (an overlay such as the Play headline) when fitting */
 		padTop?: number;
+		/** height of the toolbar over the top of the canvas (it wraps in narrow windows), px */
+		toolbar?: number;
 		/** a change re-frames the view to `bbox` with an eased camera move (ROI / All, ROI after a drag) */
 		frameKey?: string;
 		/** labelled point markers (e.g. the peak of the drawn field), world coordinates */
@@ -110,6 +113,8 @@
 	let fittedKey = -1;
 	/** the user panned or zoomed since the last fit: a container resize then keeps the view (else it re-fits) */
 	let userMoved = false;
+	/** the drawing starts here: toolbar (6 px from the top), gap, one line for the name of the y axis */
+	const roof = $derived(toolbar + 28);
 	let raf = 0;
 
 	// eased camera (DevLog-015): log-scale zoom and linear pan over EASE_MS; any pan or wheel stops it
@@ -130,9 +135,10 @@
 		if (!bbox) return;
 		userMoved = false;
 		const [x0, y0, x1, y1] = bbox;
+		// room for the axis names above and below the model (the same in every view, so a change of view does not move it);
 		// desktop: colorbar on the right; phones (<= 760 px): horizontal colorbar at the bottom
 		const narrow = typeof window !== 'undefined' && window.innerWidth <= 760;
-		const pr = !narrow && w > 2 * padRight ? padRight : 0, pt = narrow ? 64 + padTop : 34, pb = narrow ? 22 : 20;
+		const pr = !narrow && w > 2 * padRight ? padRight : 0, pt = Math.min(0.4 * h, narrow ? Math.max(64 + padTop, roof) : roof), pb = 62;
 		const aw = Math.max(1, w - pr - 8), ah = Math.max(1, h - pt - pb);
 		const scale = Math.min((0.94 * aw) / Math.max(1e-30, x1 - x0), (0.94 * ah) / Math.max(1e-30, y1 - y0));
 		// centre of the free area (left of the colorbar, below the toolbar)
@@ -222,6 +228,8 @@
 			untrack(() => fit(!first));
 		}
 	});
+	// the toolbar got another row (or lost one): keep the model clear of it, unless the user has moved the view
+	$effect(() => { void roof; untrack(() => { if (framed !== null && !userMoved) fit(true); }); });
 	$effect(() => {
 		if (bbox && w > 1 && framed !== null && frameKey !== framed) {
 			framed = frameKey;
@@ -255,12 +263,30 @@
 		const right = px + 6 + tw <= w - 4;
 		return { x: right ? px + 6 : px - 6, y: Math.max(12, Math.min(h - 6, py - 4)), anchor: right ? 'start' : 'end' };
 	}
+	/** label of each cut line and cut point; one that would cover a marker label or an earlier one moves above it */
+	const guideLabels = $derived.by(() => {
+		const out: Array<{ x: number; y: number; anchor: 'start' | 'end' }> = [], used: Array<[number, number, number, number]> = [];
+		for (const mk of markers) { const p = toPx(mk.x, mk.y), b = labelBox(Math.round(p.px) + 0.5, Math.round(p.py) + 0.5, mk.label); used.push([b.lx, b.lx + b.tw, b.ly, b.ly + b.th]); }
+		for (const g of guides) {
+			const q = g.seg ? toPx(g.seg[2], g.seg[3]) : g.pt ? toPx(g.pt[0], g.pt[1]) : null;
+			const t = q ? sideLabel(q.px, q.py, g.label) : { x: 0, y: 0, anchor: 'start' as const };
+			const tw = 6.1 * g.label.length, x0 = t.anchor === 'start' ? t.x : t.x - tw;
+			for (let k = 0; q && k <= used.length; k++) {
+				const hit = used.find(([a, b, y0, y1]) => x0 < b && x0 + tw > a && t.y - 8 < y1 && t.y + 2 > y0);
+				if (!hit) break;
+				t.y = hit[2] - 3;
+			}
+			if (q) used.push([x0, x0 + tw, t.y - 8, t.y + 2]);
+			out.push(t);
+		}
+		return out;
+	});
 	/** frame axes: an x axis under and a y axis left of the model box, clamped into the visible area, nice ticks */
 	const axisDraw = $derived.by(() => {
 		if (axes !== 'axes' || !axesBox || w < 80 || h < 80) return null;
 		const [x0, y0, x1, y1] = axesBox;
 		const a = toPx(x0, y0), b = toPx(x1, y1);
-		const top = 34, bot = h - 40, lft = 46, rgt = w - 10;
+		const top = Math.min(0.4 * h, roof), bot = h - 56, lft = 46, rgt = w - 10;
 		const ya = Math.min(bot, Math.max(top + 20, a.py + 6)), xa = Math.max(lft, Math.min(rgt - 20, a.px - 6));
 		const px0 = Math.max(xa, a.px), px1 = Math.min(rgt, b.px), py0 = Math.min(ya, a.py), py1 = Math.max(top, b.py);
 		if (px1 - px0 < 20 || py0 - py1 < 20) return null;
@@ -364,23 +390,22 @@
 				<path d="M{A.px0} {A.ya + 0.5}H{A.px1}M{A.xa + 0.5} {A.py0}V{A.py1}" />
 				{#each A.tx as t}<path d="M{t.p} {A.ya}v4" /><text x={t.p} y={A.ya + 14} text-anchor="middle">{fmt(t.v, 4)}</text>{/each}
 				{#each A.ty as t}<path d="M{A.xa} {t.p}h-4" /><text x={A.xa - 6} y={t.p + 3} text-anchor="end">{fmt(t.v, 4)}</text>{/each}
-				<text class="an" x={A.px1} y={A.ya - 4} text-anchor="end">{axisNames[0]} ({unitLabel(lu.unit)})</text>
-				<text class="an" x={A.xa + 4} y={A.py1 + 9}>{axisNames[1]} ({unitLabel(lu.unit)})</text>
+				<text class="an" x={(A.px0 + A.px1) / 2} y={A.ya + 30} text-anchor="middle">{axisNames[0]} ({unitLabel(lu.unit)})</text>
+				<text class="an" x={A.xa} y={A.py1 - 13} text-anchor="middle">{axisNames[1]} ({unitLabel(lu.unit)})</text>
 			</g>
 		{/if}
 		{#if scaleBar}
 			{@const B = scaleBar}
 			<g class="sb"><path d="M{B.x0} {B.y - 4}V{B.y}H{B.x1}V{B.y - 4}" /><text x={(B.x0 + B.x1) / 2} y={B.y - 6} text-anchor="middle">{B.label}</text></g>
 		{/if}
-		{#each guides as g (g.id)}
+		{#each guides as g, gi (g.id)}
+			{@const t = guideLabels[gi]!}
 			{#if g.seg}
 				{@const a = toPx(g.seg[0], g.seg[1])}
 				{@const b = toPx(g.seg[2], g.seg[3])}
-				{@const t = sideLabel(b.px, b.py, g.label)}
 				<g class="gd" class:on={g.on} data-tip={g.tip}><line x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><line class="hit" x1={a.px} y1={a.py} x2={b.px} y2={b.py} /><text x={t.x} y={t.y} text-anchor={t.anchor}>{g.label}</text></g>
 			{:else if g.pt}
 				{@const a = toPx(g.pt[0], g.pt[1])}
-				{@const t = sideLabel(a.px, a.py, g.label)}
 				<g class="gd" class:on={g.on} data-tip={g.tip}><path d="M{a.px - 4} {a.py - 4}L{a.px + 4} {a.py + 4}M{a.px - 4} {a.py + 4}L{a.px + 4} {a.py - 4}" /><text x={t.x} y={t.y} text-anchor={t.anchor}>{g.label}</text></g>
 			{/if}
 		{/each}

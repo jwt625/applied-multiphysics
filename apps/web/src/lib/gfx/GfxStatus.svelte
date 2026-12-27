@@ -16,11 +16,11 @@
 </script>
 
 <div class="badges" style:top="{top}px">
-	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge co" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</div>{/if}
-	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge co" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</div>{/if}
-	{#if invalid.length}<div class="badge st" data-tip="The model does not validate; the drawing is the last valid geometry{hasSol ? ' and result' : ''}">model invalid: earlier geometry</div>
-	{:else if stale}<div class="badge st" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier spec</div>
-	{:else if coarse}<div class="badge co" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</div>{/if}
+	{#if showGroupBadges && grp && (grp.type === 'plot2d' || grp.type === 'plot3d') && grp.enabled === false}<div class="badge"><span class="tag" data-tip="enabled: false: the group is not computed (Enable in the tree)">{grp.id}: disabled</span></div>{/if}
+	{#if showGroupBadges && grp && grp.type === 'plot1d'}<div class="badge"><span class="tag" data-tip="1D plot groups are drawn in the 1D pane">{grp.id}: {grp.type} not drawn here</span></div>{/if}
+	{#if invalid.length}<div class="badge"><span class="tag warn" data-tip="The model does not validate; the drawing is the last valid geometry{hasSol ? ' and result' : ''}">model invalid: earlier geometry</span></div>
+	{:else if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
+	{:else if coarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
 </div>
 
 {#if invalid.length}
@@ -40,7 +40,7 @@
 			<div class="na">Results unavailable</div>
 			{#each s.reasons as r}<div class="dim">{r}</div>{/each}
 			{#if s.caseInfo && !s.useCase && s.reasons.some((r) => /N\/A|no value/.test(r))}
-				<button onclick={() => { s.useCase = true; s.requestCompute(); }} data-tip={`Fill N/A material properties with the sourced inputs of eval case ${s.caseInfo.id}:\n${s.caseInfo.materials}`}>use eval case {s.caseInfo.id} values</button>
+				<button onclick={() => { s.useCase = true; s.requestCompute(); }} data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}`}>Fill missing values</button>
 			{/if}
 		{:else if s.status === 'error'}
 			<div class="crit">Run failed</div>
@@ -59,9 +59,7 @@
 
 <style>
 	.badges { position: absolute; right: 90px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; }
-	.badge { font-size: 11px; padding: 1px 6px; border: 1px solid; background: rgba(13, 13, 13, 0.85); pointer-events: auto; }
-	.badge.st { color: var(--warn); border-color: var(--warn); }
-	.badge.co { color: var(--ink-2); border-color: var(--border); }
+	.badge { display: flex; background: var(--bg); pointer-events: auto; }
 	.unav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(13, 13, 13, 0.88); border: 1px solid var(--border); padding: 8px 12px; max-width: 70%; font-size: 11px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 	.unav .na { font-size: 12px; }
 	.unav.err { border-color: var(--crit); }

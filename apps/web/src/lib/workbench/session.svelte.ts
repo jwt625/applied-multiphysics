@@ -13,6 +13,8 @@ import { PostClient } from '../post/client';
 import { toMesh2D, type Mesh2D } from '../post/field2d';
 import { ModelState } from '../state/model.svelte';
 import { appLog } from '../state/log.svelte';
+import { RunSteps, SweepSteps } from '../state/steps.ts';
+import { physicsInfo } from '../icons/map.ts';
 import { fmtMs } from '../gfx/ticks';
 import { loadCaseFor, type CaseInfo } from '../cases';
 import { caseConvergence, levelValues, type AccState, type AccuracyDef, type LevelRecord } from '../post/accuracy';
@@ -114,9 +116,9 @@ export class Session {
 	reasons = $state<string[]>([]);
 	error = $state('');
 	lastOutcomeMs = $state(0);
-	/** live progress of the current run */
+	/** live progress of the current run; frac null = not known */
 	runStart = $state(0);
-	progress = $state<{ stage: string; frac: number; msg?: string } | null>(null);
+	progress = $state<{ stage: string; frac: number | null; msg?: string } | null>(null);
 	/** prepareRun notes of the last run (material sources, mesh notes) */
 	notes = $state<string[]>([]);
 	/** physics modules exist: geometry and parameter edits re-solve (Play) */
@@ -327,12 +329,22 @@ export class Session {
 		return o;
 	}
 
-	private handlers(t0: number, spec: string, tag: string) {
+	/** plain name of a physics of the model; its id is added when the model has several of that type */
+	private physName = (pid: string): string => {
+		const all = (this.model.data as { physics?: Array<{ id?: string; type?: string }> } | null)?.physics;
+		const p = Array.isArray(all) ? all.find((x) => x?.id === pid) : undefined;
+		if (!p?.type) return pid;
+		const full = physicsInfo(p.type).full;
+		return (all as Array<{ type?: string }>).filter((x) => x?.type === p.type).length > 1 ? `${full} (${pid})` : full;
+	};
+
+	private handlers(t0: number, spec: string, steps: RunSteps | null) {
 		return {
 			mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => this.setMesh(m, q, ms, src, t0, spec),
 			progress: (st: string, f: number, msg: string | undefined, ts: string) => {
-				appLog.stage(tag, st, f, msg, ts);
-				this.progress = { stage: st, frac: f, ...(msg ? { msg } : {}) };
+				steps?.event(st, f, msg, ts);
+				const c = steps?.current;
+				this.progress = c ? { stage: c.label, frac: c.frac, ...(c.note ? { msg: c.note } : {}) } : null;
 				if (st === 'prepare' && msg) { this.notes = [...this.notes, msg]; appLog.info(`prepare: ${msg}`); }
 			}
 		};
@@ -360,7 +372,10 @@ export class Session {
 		if (sw && this.active >= 0) { this.active = -1; this.solution = null; }
 		this.status = this.solution ? this.status : 'meshing';
 		const t0 = performance.now();
-		const o = await this.engine.run(this.model.text, { meshOnly: true, meshScale }, this.handlers(t0, spec, 'mesh'));
+		if (meshScale === 1) appLog.newRun();
+		const steps = meshScale === 1 ? new RunSteps(appLog.show, this.physName, false) : null;
+		const o = await this.engine.run(this.model.text, { meshOnly: true, meshScale }, this.handlers(t0, spec, steps));
+		steps?.finish(o);
 		if (o.kind !== 'cancelled' && meshScale === 1) appLog.info(`mesh: ${this.meshInfo?.cells ?? 0} ${this.meshInfo?.type ?? ''} cells in ${fmtMs(o.ms)} (worker round trip)`);
 		return this.handle(o, 'mesh', spec, meshScale);
 	}
@@ -391,9 +406,11 @@ export class Session {
 		this.runStart = performance.now();
 		this.progress = null;
 		this.notes = [];
-		if (meshScale === 1) appLog.clearProgress();
+		if (meshScale === 1) appLog.newRun();
+		const steps = meshScale === 1 ? new RunSteps(appLog.show, this.physName) : null;
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
-		const o = await this.engine.run(text, { meshScale, ...kase, ...(studyId !== undefined ? { studyId } : {}) }, this.handlers(this.runStart, spec, 'run'));
+		const o = await this.engine.run(text, { meshScale, ...kase, ...(studyId !== undefined ? { studyId } : {}) }, this.handlers(this.runStart, spec, steps));
+		steps?.finish(o);
 		if (o.kind === 'result') this.solvedStudy = choice;
 		return this.handle(o, 'compute', spec, meshScale);
 	}
@@ -501,7 +518,8 @@ export class Session {
 		this.runStart = t0;
 		this.progress = null;
 		this.notes = [];
-		appLog.clearProgress();
+		appLog.newRun();
+		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label));
 		appLog.info(`sweep ${par.id}: ${total} points over ${axes.map((a) => `${a.param} (${a.values.length})`).join(' x ')}`);
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		let solved = 0, last = { kind: 'cancelled', ms: 0 } as RunOutcome;
@@ -510,36 +528,36 @@ export class Session {
 		const texts: Array<string | null> = [];
 		for (const p of points) {
 			try { texts.push(await this.runText(par, p.values, base)); }
-			catch (e) { texts.push(null); p.status = 'error'; p.message = (e as Error).message; last = { kind: 'error', message: p.message, ms: 0 }; }
-			if (tok !== this.sweepToken) return { kind: 'cancelled', ms: performance.now() - t0 };
+			catch (e) { texts.push(null); p.status = 'error'; p.message = (e as Error).message; steps.point(p.index, { kind: 'error', message: p.message }); last = { kind: 'error', message: p.message, ms: 0 }; }
+			if (tok !== this.sweepToken) { steps.finish(true); return { kind: 'cancelled', ms: performance.now() - t0 }; }
 		}
 		put();
 		// 2. all runnable points on the worker pool (DevLog-054 R3): outcomes come back in sweep order, so the
 		// per-point block below sees the same sequence as the serial loop; engine.cancel() (Session.cancel) stops it
 		const idx = points.filter((_, i) => texts[i] !== null).map((p) => p.index);
 		const lms: Array<{ m: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null> = points.map(() => null);
-		let finished = 0;
 		const start = (p: SweepPoint) => { if (p.status === 'pending') { p.status = 'solving'; put(); } };
 		const jobs = idx.map((i) => {
-			const p = points[i]!, tag = `sweep ${i + 1}/${total}`;
+			const p = points[i]!;
 			return {
 				specText: texts[i]!, options: { meshScale: 1, ...kase },
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
 					progress: (st: string, f: number, msg: string | undefined, ts: string) => {
-						appLog.stage(tag, st, f, msg, ts);
+						steps.event(i, st, f, msg, ts);
 						if (tok !== this.sweepToken) return;
 						start(p);
-						this.progress = { stage: `${tag} ${st}`, frac: Math.min(1, (finished + (st === 'solve' ? f : 0)) / total), ...(msg ? { msg } : {}) };
+						const c = steps.steps[i + 1]!;
+						this.progress = { stage: c.label, frac: steps.steps[0]!.frac, ...(c.note ? { msg: c.note } : {}) };
 						if (st === 'prepare' && msg && i === idx[0]) this.notes = [...this.notes, msg];
-					}
+					},
+					done: (o: RunOutcome) => steps.point(i, o)
 				}
 			};
 		});
 		const onPoint = (k: number, o: RunOutcome) => {
 			const p = points[idx[k]!]!, tag = `sweep ${p.index + 1}/${total}`;
 			if (tok !== this.sweepToken || o.kind === 'cancelled') { if (p.status === 'pending' || p.status === 'solving') p.status = 'cancelled'; put(); return; }
-			finished++;
 			p.ms = o.ms;
 			const L = lms[p.index];
 			if (L) { p.mesh = L.m; p.quality = L.q; p.meshMs = L.ms; p.meshSource = L.src; p.held = true; }
@@ -558,7 +576,9 @@ export class Session {
 		};
 		const workers = this.sweepWorkers ?? undefined;
 		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers) : [];
-		if (tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled')) return { kind: 'cancelled', ms: performance.now() - t0 };
+		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
+		steps.finish(stopped);
+		if (stopped) return { kind: 'cancelled', ms: performance.now() - t0 };
 		appLog.info(`sweep ${par.id}: ${idx.length} points run on ${workers ?? poolSize(idx.length)} worker(s)`);
 		const ms = performance.now() - t0;
 		this.lastOutcomeMs = ms;

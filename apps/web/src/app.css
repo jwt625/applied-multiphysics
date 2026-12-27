@@ -7,9 +7,12 @@
 	--surface-2: #1e1e1c;
 	--surface-3: #262624;
 	--hover: rgba(255, 255, 255, 0.06);
+	/* hovered button, open popover */
+	--hover-solid: #30302d;
+	--pop: #22221f;
 	--ink: #f2f1ec;
 	--ink-2: #c3c2b7;
-	--ink-3: #898781;
+	--ink-3: #9d9b94;
 	--line: #34342f;
 	--border: rgba(255, 255, 255, 0.12);
 	--accent: #3987e5;
@@ -18,10 +21,14 @@
 	--warn: #e0a526;
 	--crit: #d84a4a;
 	--na: #8f8c86;
+	/* selected row or tab; pressed or chosen button (white text 6.0:1) */
 	--sel: rgba(57, 135, 229, 0.22);
+	--active: #2462b5;
 	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--row: 20px;
+	/* control height: 24 px in headers and toolbars; panels set 20 px (.compact), table rows use 16 px */
+	--ctl: 24px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,19 +47,49 @@ html, body {
 
 a { color: var(--accent); text-decoration: none; }
 
-button {
+/* panels and forms: compact controls */
+.compact { --ctl: 20px; }
+
+button, .btn {
 	font: inherit;
 	color: var(--ink);
 	background: var(--surface-3);
 	border: 1px solid var(--border);
-	padding: 2px 8px;
-	height: 22px;
+	padding: 0 8px;
+	height: var(--ctl);
 	cursor: pointer;
 }
-button:hover:not(:disabled) { background: #30302d; }
+/* a link that acts like a button */
+.btn { display: inline-flex; align-items: center; white-space: nowrap; }
+button:hover:not(:disabled), .btn:hover { background: var(--hover-solid); }
 button:disabled { color: var(--ink-3); cursor: default; opacity: 0.6; }
-/* active state: white on #2462b5 is 5.3:1 (audit M2) */
-button.on { background: #2462b5; color: #ffffff; border-color: #2462b5; }
+button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); color: var(--accent-ink); border-color: var(--active); }
+/* one choice out of a few, or related buttons, side by side */
+.seg { display: inline-flex; flex: none; }
+.seg > button + button, .seg > .btn + .btn { border-left: 0; }
+.seg.wrap { flex-wrap: wrap; gap: 2px; flex: 0 1 auto; }
+.seg.wrap > button { border-left: 1px solid var(--border); }
+/* tabs in the 24 px head of a panel */
+.tabrow > button { border: 0; border-right: 1px solid var(--line); background: transparent; height: 23px; color: var(--ink-2); flex: none; white-space: nowrap; }
+.tabrow > button:hover:not(:disabled) { background: var(--hover); }
+.tabrow > button.on, .tabrow > button.on:hover:not(:disabled) { background: var(--sel); color: var(--ink); }
+
+/* a panel beside the view: 24 px head (PaneHead.svelte), then its content; hidden, a 24 px strip with the head upright */
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+.pane > .pb { position: relative; flex: 1; min-height: 0; overflow: auto; }
+.phead { display: flex; align-items: center; flex: none; height: 24px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.phead .nm { padding: 0 8px; white-space: nowrap; }
+.phead .nm.alt { display: none; }
+@media (min-width: 761px) {
+	.pane.pane.shut { flex: 0 0 24px; width: 24px; }
+	.pane.shut > :not(.phead) { display: none; }
+	.phead.up { flex: 1; flex-direction: column; border-bottom: 0; }
+	.phead.up > button { order: -1; margin: 0; }
+	.phead.up > button:not(.hide) { display: none; }
+	.phead.up .nm, .phead.up .nm.alt { display: block; padding: 8px 0; writing-mode: vertical-rl; }
+}
+/* heading of a group in a panel */
+.ghead { margin: 8px 0 0; font-size: 11px; font-weight: 600; color: var(--ink-2); }
 
 input, select, textarea {
 	font: inherit;
@@ -60,12 +97,14 @@ input, select, textarea {
 	background: var(--bg);
 	border: 1px solid var(--border);
 	padding: 1px 4px;
-	height: 22px;
+	height: var(--ctl);
 	min-width: 0;
 }
 textarea { height: auto; font-family: var(--mono); }
-input:focus, select:focus, textarea:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
-input[type='range'] { padding: 0; height: 16px; accent-color: var(--accent); background: transparent; border: 0; }
+/* one focus outline for everything the keyboard reaches; splitters fill instead (PaneSplitter.svelte) */
+input:focus, select:focus, textarea:focus, a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+input[type='range']:focus-visible, input[type='checkbox']:focus-visible { outline-offset: 1px; }
+input[type='range']:focus:not(:focus-visible), input[type='checkbox']:focus:not(:focus-visible) { outline: none; }
 input[type='checkbox'] { height: auto; accent-color: var(--accent); }
 
 .mono { font-family: var(--mono); }
@@ -74,3 +113,19 @@ input[type='checkbox'] { height: auto; accent-color: var(--accent); }
 .warn { color: var(--warn); }
 .crit { color: var(--crit); }
 kbd { font: 10px var(--mono); border: 1px solid var(--border); padding: 0 3px; color: var(--ink-2); }
+
+/* tables of the panels: grey head, 20 px rows, numbers right */
+.pt { border-collapse: collapse; font-size: 11px; }
+.pt th { position: sticky; top: 0; background: var(--surface-3); color: var(--ink-2); font-weight: normal; text-align: left; padding: 1px 10px 1px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.pt td { padding: 0 10px 0 8px; white-space: nowrap; height: 20px; }
+.pt td.num { text-align: right; }
+.pt td.na { color: var(--ink-3); }
+.pt tbody tr:hover td { background: var(--hover); }
+.pt tbody tr.on td { background: var(--sel); }
+
+/* status and category tags: light fill, no border */
+.tag { display: inline-block; flex: none; font: 10px/14px var(--mono); padding: 0 4px; background: rgba(143, 140, 134, 0.22); color: var(--ink-2); white-space: nowrap; }
+.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
+.tag.fail, .tag.error { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
+.tag.used { background: rgba(242, 241, 236, 0.2); color: var(--ink); }
+.tag.warn { background: rgba(192, 138, 42, 0.24); color: #f0c76a; }

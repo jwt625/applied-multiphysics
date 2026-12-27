@@ -146,12 +146,12 @@
 {/if}
 
 <style>
-	.tree { padding: 2px 0; outline: none; }
+	.tree { padding: 2px 0; }
 	.row { display: flex; align-items: center; gap: 4px; height: var(--row); cursor: default; white-space: nowrap; overflow: hidden; user-select: none; }
 	.row:hover { background: var(--hover); }
 	.sel, .sel:hover { background: var(--sel); }
-	.act .lab { background: #2462b5; color: #ffffff; padding: 0 4px; }
-	.tw { width: 14px; height: 14px; padding: 0; line-height: 12px; font-size: 11px; border: 0; background: transparent; color: var(--ink-3); flex: none; text-align: center; }
+	.act .lab { background: var(--active); color: var(--accent-ink); padding: 0 4px; }
+	.tw { width: 14px; height: 16px; padding: 0; line-height: 14px; font-size: 11px; border: 0; background: transparent; color: var(--ink-3); flex: none; text-align: center; }
 	.ic { flex: none; display: inline-flex; color: var(--ink-2); }
 	.ic :global(svg) { display: block; height: 14px; width: auto; }
 	.lab { overflow: hidden; text-overflow: ellipsis; }
@@ -161,8 +161,8 @@
 	.add { flex: none; width: 16px; height: 16px; padding: 0; margin-right: 4px; font-size: 12px; line-height: 14px; border: 1px solid var(--border); background: var(--surface-3); color: var(--ink-2); }
 	.add.solo { margin-left: auto; }
 	.add:hover { color: var(--ink); border-color: var(--accent); }
-	.ren { flex: 1; min-width: 60px; height: 18px; padding: 0 3px; font-size: 12px; }
-	.pop { position: fixed; z-index: 50; min-width: 150px; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); padding: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+	.ren { flex: 1; min-width: 60px; height: 20px; padding: 0 3px; }
+	.pop { position: fixed; z-index: 50; min-width: 150px; display: flex; flex-direction: column; background: var(--pop); border: 1px solid var(--border); padding: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
 	.pop button { height: 20px; text-align: left; border: 0; background: transparent; padding: 0 8px; font-size: 12px; color: var(--ink); }
 	.pop button:hover:not(:disabled) { background: var(--hover); }
 	.pop button:disabled { color: var(--ink-3); }

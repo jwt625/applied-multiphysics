@@ -39,7 +39,7 @@
 		<div class="dim pad">The agent panel is not mounted (Agent button in the toolbar). Memory files and their log appear here once it is.</div>
 	{:else}
 		<div class="files">
-			<div class="bar"><button onclick={refresh} data-tip="Record files changed outside the app as `external` memory ops">Refresh</button></div>
+			<div class="bar compact"><button onclick={refresh} data-tip="Record files changed outside the app as `external` memory ops">Refresh</button></div>
 			{#each list?.entries ?? [] as e (e.file)}
 				<button class="f" class:sel={e.file === sel} onclick={() => open(e.file)} data-tip={`${e.description}\ntype ${e.type}, updated ${e.updated}, last writer ${mem.lastWriter(e.file) ?? 'n/a'}`}>{e.file}</button>
 			{/each}
@@ -48,7 +48,7 @@
 		</div>
 		<div class="ed">
 			{#if draft !== null}
-				<div class="bar"><span class="mono">{sel}</span><button onclick={save} disabled={!cur && !sel}>Save</button><span class="dim">{msg}</span></div>
+				<div class="bar compact"><span class="mono">{sel}</span><button onclick={save} disabled={!cur && !sel}>Save</button><span class="dim">{msg}</span></div>
 				<textarea spellcheck="false" bind:value={draft}></textarea>
 			{:else}<div class="dim pad">{msg || 'select a file'}</div>{/if}
 		</div>

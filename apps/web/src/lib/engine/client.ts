@@ -16,6 +16,8 @@ export const POOL_IDLE_MS = 10_000;
 export interface RunHandlers {
 	progress?: (stage: string, frac: number, msg: string | undefined, ts: string) => void;
 	mesh?: (mesh: Mesh, quality: Float64Array, ms: { parse: number; geometry: number; mesh: number }, source: string) => void;
+	/** a sweep point ended (at once; the sweep hands its outcomes over in point order) */
+	done?: (o: RunOutcome) => void;
 }
 
 export type RunOutcome =

@@ -2,7 +2,7 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Attribution: every source of the collected values with its licence, by licence group.
 	import { resolve } from '$app/paths';
-	import AtlasHeader from '../../../lib/atlas/AtlasHeader.svelte';
+	import TopBar from '../../../lib/ui/TopBar.svelte';
 	import { slug } from '../../../lib/atlas/licences';
 	let { data } = $props();
 	const parts = (s: string) => s.split(/(https?:\/\/[^\s,)]+[^\s,).])/);
@@ -12,7 +12,7 @@
 <svelte:head><title>Sources and licences | Materials | applied-multiphysics</title></svelte:head>
 {#snippet text(s: string)}{#each parts(s) as p, i (i)}{#if i % 2}<a href={p}>{p.replace('https://', '')}</a>{:else}{p}{/if}{/each}{/snippet}
 <div class="page">
-	<AtlasHeader />
+	<TopBar page="materials" />
 	<main>
 		<h1>Sources and licences</h1>
 		{#if data.licences}
@@ -39,8 +39,8 @@
 <style>
 	.page { height: 100%; overflow-y: auto; }
 	main { padding: 8px 12px 32px; max-width: 1280px; }
-	h1 { font-size: 15px; margin: 6px 0; }
-	h2 { font-size: 13px; margin: 20px 0 4px; }
+	h1 { font-size: 14px; margin: 6px 0; }
+	h2 { font-size: 12px; margin: 20px 0 4px; }
 	p { margin: 4px 0; color: var(--ink-2); max-width: 900px; }
 	.scroll { overflow-x: auto; }
 	table { border-collapse: collapse; margin-top: 6px; }

@@ -46,7 +46,7 @@
 	const modeTip: Record<Mode, string> = { geometry: 'Geometry: domains by colour (G)', mesh: 'Mesh: element quality and wireframe (M)', results: 'Results: solution fields (R)' };
 </script>
 
-	<div class="modes" role="tablist">
+	<div class="seg" role="tablist">
 		{#each ['geometry', 'mesh', 'results'] as const as k}
 			<button role="tab" aria-selected={mode === k} class:on={mode === k} data-tip={modeTip[k]} onclick={() => (mode = k)}>{k[0]!.toUpperCase() + k.slice(1)}</button>
 		{/each}
@@ -60,7 +60,7 @@
 		</select>
 	{/if}
 	{#if m2 && !rev && focus && fullBox && (focus[2] - focus[0] < 0.9 * (fullBox[2] - fullBox[0]) || focus[3] - focus[1] < 0.9 * (fullBox[3] - fullBox[1]))}
-		<div class="modes">
+		<div class="seg">
 			<button class:on={!frameAll} data-tip="Frame the region of interest (the colour range is taken over it)" onclick={() => (frameAll = false)}>ROI</button>
 			<button class:on={frameAll} data-tip="Frame the whole model (the colour range is taken over all of it)" onclick={() => (frameAll = true)}>All</button>
 		</div>
@@ -76,7 +76,7 @@
 				<option value="auto">auto ({map?.cm ?? 'viridis'})</option>
 				{#each COLORMAPS as c}<option value={c}>{c}{CYCLIC.has(c) ? ' (cyclic)' : ''}</option>{/each}
 			</select>
-			<button class:on={cmRev} data-tip="Reverse the colormap" onclick={() => (cmRev = !cmRev)}>rev</button>
+			<button class:on={cmRev} data-tip="Reverse the colormap" onclick={() => (cmRev = !cmRev)}>Reverse</button>
 		{/if}
 		{#if m2 && !rev}
 			<select bind:value={axes} data-tip="Axes: ticks along the model box in the length unit; scale bar; none">
@@ -95,7 +95,7 @@
 		{/if}
 	{/if}
 		{#if tools && m2 && !rev && (mode === 'results' || mode === 'geometry')}
-			<div class="modes">
+			<div class="seg">
 				<button class:on={tool === 'line'} data-tip="Cut line: press, drag and release on the canvas. Creates a Cut Line dataset{shownExpr ? ` and a 1D plot group with a line graph of ${shownExpr}` : ''} (one operation)" onclick={() => (tool = tool === 'line' ? 'none' : 'line')}>Cut line</button>
 				<button class:on={tool === 'point'} data-tip="Cut point: click on the canvas. Creates a Cut Point dataset (one operation)" onclick={() => (tool = tool === 'point' ? 'none' : 'point')}>Cut point</button>
 			</div>
@@ -125,12 +125,12 @@
 				<option value="full">range: full</option>
 				<option value="robust">range: p1-99</option>
 			</select>
-			{#if map?.logOk}<button class:on={scaleUser === 'log'} data-tip="Logarithmic colour scale (the data span more than two decades)"onclick={() => (scalePick = scalePick === 'log' ? 'linear' : 'log')}>log</button>{/if}
+			{#if map?.logOk}<button class:on={scaleUser === 'log'} data-tip="Logarithmic colour scale (the data span more than two decades)"onclick={() => (scalePick = scalePick === 'log' ? 'linear' : 'log')}>Log</button>{/if}
 			{#if canAnimate}<button class:on={playing} data-tip={eigen ? 'Animate the mode: Re(u e^(i phase)) (Space)' : pair ? 'Animate the phase: Re(u e^(jφ)), φ from 0 to 360° (Space)' : 'Play the steps (Space)'} onclick={() => { if (pair && part !== 'inst') part = 'inst'; playing = !playing; }}>{playing ? 'Pause' : 'Animate'}</button>{/if}
 			{#if m2 && !rev}
 				{#if field?.space !== 'DG0' || !rawField}<button class:on={contours} data-tip="Contour lines at the colorbar ticks" onclick={() => (contoursUser = !contoursUser)}>Contours</button>{/if}
 				<button class:on={rawField} data-tip={`Raw element field: per-cell values flat, nodal values linear between the lattice points. Off: the element basis is evaluated per pixel${field?.space === 'DG0' ? '; per-cell values recovered to the element corners (area-weighted mean within each domain)' : ''}. The probe always shows the exact FE value`} onclick={() => (rawField = !rawField)}>Raw</button>
-				{#if band && field?.name === band.field && probePts.some((q) => q.id === band.probe)}<button class="amb" class:on={bandOn} data-tip={band.tip} onclick={() => (bandOn = !bandOn)}>±{band.rel * 100} %</button>{/if}
+				{#if band && field?.name === band.field && probePts.some((q) => q.id === band.probe)}<button class:on={bandOn} data-tip={band.tip} onclick={() => (bandOn = !bandOn)}>±{band.rel * 100} %</button>{/if}
 				{#if fluxField}<button class:on={fieldLines} data-tip={`Heat flux lines: tangent to q = -k grad T, traced from the boundary where heat enters, seeded at equal inflow so each line carries the same heat (line density follows |q|); arrows point downstream${flux ? `. ${flux.n} lines` : ''}`} onclick={() => (fieldLines = !fieldLines)}>Flux lines</button>{/if}
 				{#if aphi}<button class:on={fieldLines} data-tip="Magnetic field lines: contours of the flux function r A_phi at equal flux steps (line density follows |B|)" onclick={() => (fieldLines = !fieldLines)}>Field lines</button>{/if}
 				{#if !compact}
@@ -142,7 +142,7 @@
 		{/if}
 	{/if}
 		{#if mode === 'results' && wave && sol}
-			<div class="modes">
+			<div class="seg">
 				{#if hasS}<button class:on={inset === 'sparams'} data-tip="S-parameters of the ports vs frequency (|S| in dB, phase)" onclick={() => (inset = inset === 'sparams' ? 'none' : 'sparams')}>S-params</button>{/if}
 				{#if hasBands}<button class:on={inset === 'bands'} data-tip="Band diagram: eigenfrequencies along the wave-vector path" onclick={() => (inset = inset === 'bands' ? 'none' : 'bands')}>Bands</button>{/if}
 				{#if hasFF}<button class:on={inset === 'farfield'} data-tip="Far field: 2D scattering width σ2D(φ) at the shown frequency (polar)" onclick={() => (inset = inset === 'farfield' ? 'none' : 'farfield')}>Far field</button>{/if}
@@ -157,9 +157,6 @@
 	{/if}
 
 <style>
-	.modes { display: flex; }
-	.modes button + button { border-left: 0; }
-	.ds { max-width: 260px; border-color: #e0a526; }
-	.pg { font: 11px var(--mono); color: var(--ink); background: rgba(57, 135, 229, 0.25); border: 1px solid var(--accent); padding: 0 5px; height: 22px; display: inline-flex; align-items: center; }
-	.amb.on { background: #6b4e12; border-color: #e0a526; color: #fff; }
+	.ds { max-width: 260px; border-color: var(--warn); }
+	.pg { font: 11px var(--mono); color: var(--ink); background: var(--sel); padding: 0 6px; height: var(--ctl); display: inline-flex; align-items: center; }
 </style>

@@ -10,7 +10,11 @@
 	import { fmt, niceTicks } from '../gfx/ticks';
 	import { cssGradient } from '../gfx/colormaps';
 	import Tip from '../ui/Tip.svelte';
-	import Brand from '../ui/Brand.svelte';
+	import TopBar from '../ui/TopBar.svelte';
+	import PaneHead from '../ui/PaneHead.svelte';
+	import PaneSplitter from '../ui/PaneSplitter.svelte';
+	import Slider from '../ui/Slider.svelte';
+	import { playPanes, PLAY_MIN } from './panes';
 
 	let { kernel }: { kernel: string } = $props();
 	// the kernel is fixed for the life of the panel (links between kernels reload the page)
@@ -89,7 +93,14 @@
 		if (m > 0) { if (spec?.map === 'balance') { lo = -m; hi = m; } else { lo = 0; hi = m; } }
 	}
 
+	const panes = playPanes();
+	let mainW = $state(0);
+	/** the view keeps 240 px */
+	const maxW = $derived(Math.max(PLAY_MIN.controls, (mainW || 1440) - 240));
+	const controlsW = $derived(Math.min(panes.size.controls, maxW));
+
 	onMount(() => {
+		panes.restore();
 		let raf = 0, alive = true;
 		void (async () => {
 			const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
@@ -160,13 +171,13 @@
 
 <Tip />
 <div class="rt">
-	<header>
-		<a href={resolve('/workbench')} class="home" data-tip="Workbench"><Brand name="applied-multiphysics" compact /></a>
+	<TopBar page="play">
 		<span class="t">{def.title}</span>
-		<span class="badge" data-tip={def.caveat}>realtime fidelity</span>
-		<span class="sp"></span>
-		{#each RT_KERNELS as kid}<a class="btn" class:on={kid === id} href={resolve('/play/rt/[kernel]', { kernel: kid })} data-sveltekit-reload>{kid}</a>{/each}
-	</header>
+		<span class="tag warn" data-tip={def.caveat}>realtime fidelity</span>
+		<span class="gap"></span>
+		<div class="seg">{#each RT_KERNELS as kid}<a class="btn" class:on={kid === id} href={resolve('/play/rt/[kernel]', { kernel: kid })} aria-current={kid === id ? 'page' : undefined} data-sveltekit-reload>{kid}</a>{/each}</div>
+	</TopBar>
+	<div class="main" bind:clientWidth={mainW}>
 	<div class="cv" bind:this={box}>
 		<canvas bind:this={canvas} class:hide={(!!unavailable && !k) || !sized} class:abs={!sized}
 			onpointerdown={(e) => { if (!k) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag = cell(e); paint(drag, drag); running = true; }}
@@ -187,42 +198,43 @@
 		{/if}
 		<div class="foot mono"><span>{hover}</span><span class="sp"></span>{#if k}<span>{stats.fps.toFixed(0)} fps, {fmt(stats.sps)} steps/s, {k.grid.nx} x {k.grid.ny}</span>{/if}</div>
 	</div>
-	<aside>
+	{#if !panes.shut.controls}<PaneSplitter dir="col" label="Resize Parameters" sign={-1} size={controlsW} min={PLAY_MIN.controls} max={maxW} onsize={(px) => panes.set('controls', px, maxW)} onreset={() => panes.reset('controls')} onend={panes.save} />{/if}
+	<aside class="pane" class:shut={panes.shut.controls} style:--w="{controlsW}px" aria-label="Parameters">
+		<PaneHead name="Parameters" at="right" shut={panes.shut.controls} ontoggle={() => panes.toggle('controls')} />
+		<div class="pb ctl compact">
 		<div class="row"><button class:on={running} onclick={() => (running = !running)}>{running ? 'Pause' : 'Run'}</button><button onclick={() => void rebuild()} data-tip="Re-initialise the kernel">Reset</button></div>
-		<div class="h">view</div>
+		<h2 class="ghead">View</h2>
 		<select bind:value={viewId}>{#each views as v}<option value={v.id}>{v.label} [{v.unit}]</option>{/each}</select>
-		<div class="row"><label data-tip="Colour range from the 99th percentile of |value|"><input type="checkbox" bind:checked={auto} /> auto range</label></div>
-		<div class="h">parameters</div>
+		<div class="row"><label data-tip="Colour range from the 99th percentile of |value|"><input type="checkbox" bind:checked={auto} /> Auto range</label></div>
+		<h2 class="ghead">Parameters</h2>
 		{#each def.params as p}
 			<div class="pr">
 				<span class="mono" data-tip={p.tip}>{p.label}</span>
-				<input type="range" min={p.min} max={p.max} step={p.step} value={P[p.id]} data-tip={p.tip} oninput={(e) => setP(p, Number((e.currentTarget as HTMLInputElement).value), true)} onchange={(e) => setP(p, Number((e.currentTarget as HTMLInputElement).value))} />
+				<Slider min={p.min} max={p.max} step={p.step} value={P[p.id] ?? p.min} label={p.label} tip={p.tip} oninput={(v) => setP(p, v, true)} onchange={(v) => setP(p, v)} />
 				<input class="mono" type="number" min={p.min} max={p.max} step={p.step} value={P[p.id]} onchange={(e) => setP(p, Number((e.currentTarget as HTMLInputElement).value))} />
 				<span class="dim mono u">{p.unit === '1' ? '' : p.unit}</span>
 			</div>
 		{/each}
-		<div class="h">draw</div>
-		<div class="row">{#each def.tools as [t, l, tip]}<button class:on={tool === t} data-tip={tip} onclick={() => (tool = t)}>{l}</button>{/each}</div>
+		<h2 class="ghead">Draw</h2>
+		<div class="seg wrap">{#each def.tools as [t, l, tip]}<button class:on={tool === t} data-tip={tip} onclick={() => (tool = t)}>{l}</button>{/each}</div>
 		{#if presets.length}
-			<div class="h">presets</div>
+			<h2 class="ghead">Presets</h2>
 			<div class="row wrap">{#each presets as [n, pp, tip]}<button data-tip={tip} onclick={() => { Object.assign(P, pp); void rebuild(); }}>{n}</button>{/each}</div>
 		{/if}
-		<div class="h">fidelity</div>
+		<h2 class="ghead">Fidelity</h2>
 		<div class="dim cav">{def.caveat}</div>
+		</div>
 	</aside>
+	</div>
 </div>
 
 <style>
-	.rt { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: 34px minmax(0, 1fr); background: var(--bg); }
-	header { grid-column: 1 / 3; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; overflow: hidden; white-space: nowrap; }
-	.t { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-	.badge { flex: none; }
-	.badge { border: 1px solid var(--warn); color: var(--warn); font-size: 10px; padding: 0 4px; }
-	.home { flex: none; color: var(--ink); font-weight: 600; }
-	.sp { flex: 1; }
-	.btn { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--border); color: var(--ink-2); font-size: 11px; }
-	.btn.on { border-color: var(--accent); color: var(--ink); }
-	.cv { position: relative; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding-right: 84px; background: #0d0d0d; overflow: hidden; }
+	.rt { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+	.main { flex: 1; min-height: 0; display: flex; }
+	.t { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.gap { width: 8px; flex: none; }
+	.foot .sp { flex: 1; }
+	.cv { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding-right: 84px; background: #0d0d0d; overflow: hidden; }
 	canvas { display: block; touch-action: none; cursor: crosshair; }
 	.hide { visibility: hidden; }
 	.abs { position: absolute; }
@@ -238,8 +250,9 @@
 	.tkh { position: absolute; top: 12px; width: 0; height: 4px; border-left: 1px solid var(--ink-3); }
 	.tkh span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
 	.foot { position: absolute; left: 6px; right: 90px; bottom: 4px; display: flex; gap: 12px; font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
-	aside { background: var(--surface); border-left: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; }
-	.h { margin-top: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+	aside { flex: 0 0 var(--w); }
+	aside.shut { border-left: 1px solid var(--line); }
+	.ctl { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 	.row { display: flex; gap: 4px; align-items: center; }
 	.wrap { flex-wrap: wrap; }
 	.pr { display: grid; grid-template-columns: 84px minmax(0, 1fr) 60px 40px; gap: 4px; align-items: center; }
@@ -248,10 +261,9 @@
 	.u { font-size: 10px; }
 	.cav { font-size: 11px; }
 	@media (max-width: 760px) {
-		.rt { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px minmax(0, 1fr) 240px; }
-		header { grid-column: 1; }
-		header .btn { display: none; }
-		aside { border-left: 0; border-top: 1px solid var(--line); }
+		.main { flex-direction: column; }
+		.main > :global(.sp) { display: none; }
+		aside, aside.shut { flex: 0 0 240px; border-left: 0; border-top: 1px solid var(--line); }
 		.cv { padding-right: 0; padding-bottom: 56px; }
 		.cb { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 52px; flex-direction: row; gap: 10px; padding: 8px 22px 4px 8px; border-left: 0; border-top: 1px solid var(--line); }
 		.cb .un { margin: 0; }

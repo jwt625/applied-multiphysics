@@ -3,12 +3,12 @@
 	// Served by the host for every unknown address under /materials (404.html of the folder). No script: the address in
 	// the browser is not one of a page.
 	import { resolve } from '$app/paths';
-	import AtlasHeader from '../../../lib/atlas/AtlasHeader.svelte';
+	import TopBar from '../../../lib/ui/TopBar.svelte';
 </script>
 
 <svelte:head><title>Not found | Materials | applied-multiphysics</title><meta name="robots" content="noindex" /></svelte:head>
 <div class="page">
-	<AtlasHeader />
+	<TopBar page="materials" />
 	<main>
 		<h1>No material at this address</h1>
 		<p><a href={resolve('/materials')}>All materials</a></p>

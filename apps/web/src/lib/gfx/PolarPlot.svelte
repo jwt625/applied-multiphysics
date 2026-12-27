@@ -5,6 +5,7 @@
 	// unit with an engineering prefix, or dB relative to a reference with a floor; hover reads the nearest sample.
 	import { niceTicks, fmt, fmtEng } from './ticks';
 	import { sigmaDb } from './driven';
+	import { unitLabel } from './units';
 
 	let { phiDeg, r, unit, db = false, floorDb = 40, label, color = '#3987e5' }: {
 		phiDeg: number[];
@@ -43,7 +44,7 @@
 		return d ? `${d}Z` : '';
 	});
 	const rings = $derived(niceTicks(lim.lo, lim.hi, db ? Math.min(5, Math.round((lim.hi - lim.lo) / 10)) : 4).filter((t) => t > lim.lo));
-	const ringLabel = (t: number) => (db ? `${fmt(t)} dB` : (() => { const e = fmtEng(t, unit); return `${e.num} ${e.unit}`; })());
+	const ringLabel = (t: number) => (db ? `${fmt(t)} dB` : (() => { const e = fmtEng(t, unit); return `${e.num} ${unitLabel(e.unit)}`; })());
 	let hover = $state<{ x: number; y: number; text: string } | null>(null);
 	function onMove(e: PointerEvent) {
 		const b = (e.currentTarget as SVGElement).getBoundingClientRect();
@@ -54,7 +55,7 @@
 		for (let i = 0; i < phiDeg.length; i++) { const d = Math.abs(((phiDeg[i]! - a + 540) % 360) - 180); if (d < best) { best = d; k = i; } }
 		const p = xy(phiDeg[k]!, rad(vals[k]!));
 		const e0 = fmtEng(r[k]!, unit);
-		hover = { x: p.x, y: p.y, text: `φ ${fmt(phiDeg[k]!, 4)}°  ${e0.num} ${e0.unit}${db ? ` (${fmt(vals[k]!, 3)} dB)` : ''}` };
+		hover = { x: p.x, y: p.y, text: `φ ${fmt(phiDeg[k]!, 4)}°  ${e0.num} ${unitLabel(e0.unit)}${db ? ` (${fmt(vals[k]!, 3)} dB)` : ''}` };
 	}
 </script>
 
@@ -83,8 +84,8 @@
 	.g { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
 	.g.o { stroke: rgba(255, 255, 255, 0.22); }
 	.c { fill: rgba(57, 135, 229, 0.12); stroke-width: 1.5; }
-	.tl { font: 9px var(--mono); fill: var(--ink-3); }
-	.al { font: 9px var(--mono); fill: var(--ink-3); text-anchor: middle; }
+	.tl { font: 10px var(--mono); fill: var(--ink-3); }
+	.al { font: 10px var(--mono); fill: var(--ink-3); text-anchor: middle; }
 	.h { fill: none; stroke: #f2f1ec; stroke-width: 1; }
 	.tip { position: absolute; left: 4px; top: 2px; font-size: 10px; color: var(--ink); background: rgba(13, 13, 13, 0.85); padding: 0 4px; pointer-events: none; }
 </style>

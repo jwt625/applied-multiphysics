@@ -19,14 +19,15 @@
 	import MemoryTab from '../agent/MemoryTab.svelte';
 	import type { ProbeTable } from '../state/probes.svelte';
 	import { columns, toTsv } from '../post/probe';
-	import { fmt } from '../gfx/ticks';
+	import { fmt, fmtMs } from '../gfx/ticks';
 	import { unitLabel } from '../gfx/units';
+	import HideButton from '../ui/HideButton.svelte';
 	import { resultsOf } from '@amp/spec';
 	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
 
 	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured';
-	let { s, tab = $bindable('messages'), onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
+	let { s, tab = $bindable('messages'), shut = false, ontoggle, onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** hidden: the tab row stays, a tab opens the panel again */ shut?: boolean; ontoggle?: (shut: boolean) => void; /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
 	const hasModes = $derived(s.solution?.steps?.kind === 'eigen');
 	const hasSweep = $derived(!!s.sweep);
 	const prow = $derived(probes?.rows ?? []);
@@ -123,12 +124,15 @@
 </script>
 
 <div class="bp">
-	<div class="tabs" role="tablist">
+	<div class="head">
+	<div class="tabs tabrow" role="tablist">
 		{#each [...(measured !== undefined ? [['measured', 'Measured']] : []), ['messages', `Messages${nMsg ? ` (${nMsg})` : ''}`], ['log', 'Log'], ['progress', 'Progress'], ['timeline', `Timeline (${s.model.ops.length})`], ['navigation', `Navigation (${navTrail.entries.length})`], ['memory', 'Memory'], ['table', `Table${prow.length ? ` (${prow.length})` : ''}`], ...(hasModes || tab === 'modes' ? [['modes', `Modes${s.solution?.steps ? ` (${s.solution.steps.values.length})` : ''}`]] : []), ...(hasSweep || tab === 'sweep' ? [['sweep', 'Sweep']] : [])] as [k, l]}
-			<button role="tab" aria-selected={tab === k} class:on={tab === k} onclick={() => (tab = k as BottomTab)}>{l}</button>
+			<button role="tab" aria-selected={tab === k} class:on={tab === k && !shut} onclick={() => { tab = k as BottomTab; if (shut) ontoggle?.(false); }}>{l}</button>
 		{/each}
 	</div>
-	<div class="body">
+	{#if ontoggle}<HideButton name="bottom panel" at="bottom" {shut} ontoggle={() => ontoggle(!shut)} />{/if}
+	</div>
+	<div class="body" class:shut>
 		{#if tab === 'messages'}
 			<div class="scroll">
 				{#if s.status === 'error'}<div class="m crit">{s.error}</div>{/if}
@@ -139,7 +143,7 @@
 					{#each s.reasons as r}<div class="m"><span class="na">unavailable</span> {r}</div>{/each}
 				{/if}
 				{#each missing as mi}
-					<div class="m"><span class="warn">missing</span> {typeof mi === 'string' ? mi : `${mi.path ?? ''}: ${mi.what ?? ''}`}</div>
+					<div class="m"><span class="warn">missing</span> {typeof mi === 'string' ? mi : [mi.path, mi.what].filter(Boolean).join(': ')}</div>
 				{/each}
 				{#if !nMsg && !missing.length}<div class="m dim">No messages.</div>{/if}
 			</div>
@@ -151,18 +155,18 @@
 			</div>
 		{:else if tab === 'progress'}
 			<div class="scroll">
-				{#each appLog.progress as p}
-					<div class="pg"><span class="ts mono" data-tip={p.ts}>{tsShort(p.ts)}</span><span class="mono">{p.run}/{p.stage}</span><span class="pb"><span style="width: {Math.round(100 * p.frac)}%"></span></span><span class="dim">{p.msg ?? ''}</span></div>
+				{#each appLog.steps as p (p.key)}
+					<div class="pg {p.state}"><span class="ts mono" data-tip={p.ts || undefined}>{p.ts ? tsShort(p.ts) : ''}</span><span class="nm" data-tip={p.tip || undefined}>{p.label}</span><span class="tag" class:pass={p.state === 'done'} class:fail={p.state === 'failed'} class:used={p.state === 'running'}>{p.state}</span><span class="dim">{#if p.frac !== null}<span class="pb" role="progressbar" aria-label={p.label} aria-valuenow={Math.round(100 * p.frac)}><span style="width: {Math.round(100 * p.frac)}%"></span></span>{/if}{p.note}</span></div>
 				{/each}
 				{#if s.status === 'error'}<div class="m crit" role="alert">{s.error}</div>
 				{:else if s.status === 'unavailable'}{#each s.reasons as r}<div class="m" role="alert"><span class="na">unavailable</span> {r}</div>{/each}
-				{:else if !appLog.progress.length}<div class="m dim">{s.status === 'solving' ? 'Starting' : 'No run yet.'}</div>
-				{:else if s.status === 'solved' && s.fresh}<div class="m">Solved</div>{/if}
+				{:else if !appLog.steps.length}<div class="m dim">{s.status === 'solving' ? 'Starting' : 'No run yet.'}</div>
+				{:else if s.status === 'solved' && s.fresh && !s.sweep}<div class="m">Solved in {fmtMs(s.lastOutcomeMs)}</div>{/if}
 			</div>
 		{:else if tab === 'table'}
 			<div class="tl">
-				<div class="bar">
-					<div class="subs" role="tablist">
+				<div class="bar compact">
+					<div class="subs seg" role="tablist">
 						<button role="tab" aria-selected={sub === 'probes'} class:on={sub === 'probes'} onclick={() => (sub = 'probes')} data-tip="Probe points clicked in the Results view (UI state, not in the model)">Probes{prow.length ? ` (${prow.length})` : ''}</button>
 						{#each tableList as t (t.id)}<button role="tab" aria-selected={sub === t.id} class:on={sub === t.id} onclick={() => (sub = t.id)} data-tip={t.tip}>{t.label}</button>{/each}
 					</div>
@@ -249,9 +253,9 @@
 
 <style>
 	.bp { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
-	.tabs { display: flex; flex: none; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
-	.tabs button { flex: none; white-space: nowrap; border: 0; border-right: 1px solid var(--line); background: transparent; height: 24px; color: var(--ink-2); }
-	.tabs button.on { background: var(--sel); color: var(--ink); }
+	.head { display: flex; flex: none; height: 24px; border-bottom: 1px solid var(--line); }
+	.tabs { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+	@media (min-width: 761px) { .body.shut { display: none; } }
 	.body { position: relative; flex: 1; min-height: 0; }
 	.scroll { position: absolute; inset: 0; overflow: auto; padding: 2px 0; }
 	.m { padding: 1px 8px; font-size: 11px; }
@@ -264,25 +268,19 @@
 	.tl { position: absolute; inset: 0; display: flex; flex-direction: column; }
 	.bar { display: flex; gap: 4px; align-items: center; padding: 3px 6px; border-bottom: 1px solid var(--line); flex: none; }
 	.n { margin-left: auto; font-size: 11px; }
-	.subs { display: flex; gap: 0; margin-right: 6px; overflow-x: auto; }
-	.subs button { height: 20px; border: 1px solid var(--line); border-right-width: 0; background: transparent; color: var(--ink-2); font-size: 11px; padding: 0 8px; white-space: nowrap; }
-	.subs button:last-child { border-right-width: 1px; }
-	.subs button.on { background: var(--sel); color: var(--ink); }
 	.pt tbody th { position: sticky; left: 0; background: var(--surface-3); color: var(--ink-2); font-weight: normal; text-align: left; padding: 0 10px 0 8px; white-space: nowrap; }
-	.pt td.na { color: var(--ink-3); }
 	.list { flex: 1; min-height: 0; overflow: auto; }
-	.pt { border-collapse: collapse; font-size: 11px; }
-	.pt th { position: sticky; top: 0; background: var(--surface-3); color: var(--ink-2); font-weight: normal; text-align: left; padding: 1px 10px 1px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
-	.pt td { padding: 0 10px 0 8px; white-space: nowrap; height: 18px; }
-	.pt tr:hover td { background: var(--hover); }
-	.pt td.num { text-align: right; }
+	.subs { flex: 0 1 auto; margin-right: 6px; overflow-x: auto; }
 	.x { height: 16px; padding: 0 5px; font-size: 10px; }
-	.pg { display: grid; grid-template-columns: 84px 120px 160px minmax(0, 1fr); gap: 8px; align-items: center; padding: 1px 8px; font-size: 11px; }
-	.pb { height: 6px; background: var(--surface-3); position: relative; }
+	.pg { display: grid; grid-template-columns: 84px minmax(120px, 300px) 64px minmax(0, 1fr); gap: 8px; align-items: center; padding: 1px 8px; font-size: 11px; }
+	.pg .tag { justify-self: start; }
+	.pg.waiting .nm, .pg.skipped .nm { color: var(--ink-3); }
+	.pb { display: inline-block; vertical-align: middle; width: 120px; height: 6px; margin-right: 8px; background: var(--surface-3); position: relative; }
 	.pb span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
-	/* phones: the message of a stage on its own line under its bar */
+	/* phones: the note of a step on its own line under its name */
 	@media (max-width: 760px) {
-		.pg { grid-template-columns: auto minmax(0, 1fr) 80px; row-gap: 0; }
-		.pg .dim { grid-column: 1 / -1; }
+		.pg { grid-template-columns: 84px minmax(0, 1fr) auto; row-gap: 0; }
+		.pg .dim { grid-column: 2 / -1; }
+		.pg .dim:empty { display: none; }
 	}
 </style>

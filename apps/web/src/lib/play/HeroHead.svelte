@@ -13,7 +13,7 @@
 	import { unitLabel } from '../gfx/units';
 	import { SYMBOL } from './heroes';
 
-	let { s, step = 0, asModel = true, accNote = '' }: { s: Session; step?: number; asModel?: boolean; accNote?: string } = $props();
+	let { s, step = 0, asModel = true, accNote = '', top = 38 }: { /** px, below the toolbar */ top?: number; s: Session; step?: number; asModel?: boolean; accNote?: string } = $props();
 	let list = $state.raw<Headline[]>([]);
 	let hTok = 0;
 	$effect(() => {
@@ -50,6 +50,8 @@
 		if (k && lastKey && k !== lastKey) { flash = true; setTimeout(() => (flash = false), 450); }
 		lastKey = k;
 	});
+	/** verdict -> colour of the tag */
+	const CLS: Record<string, string> = { within: 'pass', above: 'warn', na: '' };
 	const mark = $derived(s.staleSolution ? 'stale' : s.solutionCoarse ? 'coarse' : '');
 	const acc = $derived(s.acc);
 	const idx = $derived(eig ? step : 0);
@@ -60,6 +62,9 @@
 	// mesh error against the tolerance of the case metric that matches this quantity (scalars: the configured metric)
 	const tol = $derived(ref?.tol ?? (acc && !('eigen' in acc.def.quantity) ? acc.conv.tol : null));
 	const v = $derived(acc ? verdict(acc, idx, s.solutionLevel, tol) : null);
+	const SIU = $derived.by(() => { try { return ref ? units.formatUnit(units.parseUnit(ref.unit || '1').dim) : ''; } catch { return ''; } });
+	const pct = (x: number) => { const p = Number((100 * x).toPrecision(2)); return `${p !== 0 && p < 1e-3 ? p.toExponential() : p} %`; };
+	const amount = (d: number, rel: boolean, u: string) => (rel ? pct(d) : `${fmt(d, 2)} ${unitLabel(u)}`.trim());
 	/** comparison with the case reference value: only while the model's parameters are the original ones */
 	const refCmp = $derived.by(() => {
 		if (!ref || !ser || ser.target === null) return null;
@@ -73,61 +78,55 @@
 		if (!acc || !v) return '';
 		const L = acc.levels.map((l, k) => `h ${l.h}: ${l.dof} DOF, ${fmtMs(l.ms)}, ${v.s.values[k] !== undefined ? `${fmt(v.s.values[k]!, 7)} ${unitLabel(v.s.unit)}` : 'N/A'}`).join('\n');
 		const r = v.rich;
-		const t = tol ? (tol.rel !== undefined ? `rel ${tol.rel}` : `abs ${tol.abs}`) : 'N/A';
+		const t = tol ? (tol.rel !== undefined ? pct(tol.rel) : `${tol.abs}`) : 'N/A';
 		return `Mesh error estimate: the same model on nested meshes (${acc.conv.hNote}), solved after the full run; this ${eig ? `mode (solver mode ${idx}, matched by frequency${v.s.values.length ? '' : ''} across levels)` : 'quantity'}:\n${L}\n` +
-			(r ? `observed order ${r.p_obs === null ? 'N/A' : r.p_obs.toPrecision(3)}${acc.conv.order ? ` (expected ${acc.conv.order})` : ''}; extrapolated ${r.f_ext === null ? 'N/A' : fmt(r.f_ext, 7)}; GCI of the finest level ${r.gci_fine === null ? 'N/A' : r.gci_fine.toExponential(2)} (Celik et al. 2008, eval harness rule)\n` : '') +
+			(r ? `observed order ${r.p_obs === null ? 'N/A' : r.p_obs.toPrecision(3)}${acc.conv.order ? ` (expected ${acc.conv.order})` : ''}; extrapolated ${r.f_ext === null ? 'N/A' : fmt(r.f_ext, 7)}; GCI of the finest level ${r.gci_fine === null ? 'N/A' : r.gci_fine.toExponential(2)} (Celik et al. 2008)\n` : '') +
 			(v.text ? `${v.text}\n` : '') +
-			`tolerance: ${t}${ref ? ` (${acc.conv.caseId} ${ref.metric})` : ''}.\nThe mesh error says how well this model is solved, not whether it matches the case: the case reference comparison is the second line, shown only while the parameters are the model's own; this model may differ from the case's spec (domain truncation, finite sections, finite plate).` +
+			`limit: ${t}.\nThe mesh error says how well this model is solved, not whether it matches the reference: that is the second line, shown only while the parameters are the model's own; this model may differ from the reference case (domain truncation, finite sections, finite plate).` +
 			(acc.reason ? `\n${acc.reason}` : '') + (acc.doneAt ? `\nsequence ${fmtMs(acc.doneAt - acc.startedAt)}; page load to gated accuracy ${fmtMs(acc.doneAt)}` : '');
 	});
 </script>
 
 {#if rows.length}
-	<div class="hh" class:flash class:dim={!!mark}>
+	<div class="hh" class:flash class:dim={!!mark} style:top="{top}px">
 		{#each rows as r (r.id)}
 			<div class="row" data-tip={r.tip}>
 				<span class="k">{r.sym[0]}{#if r.sym[1]}<sub>{r.sym[1]}</sub>{/if}</span>
 				<span class="v mono">{r.num}</span>{#if r.unit}<span class="u">{r.unit}</span>{/if}
 			</div>
 		{/each}
-		{#if mark}<div class="mk warn">{mark}</div>
-		{:else if !acc && accNote}<div class="acc na" data-tip={accNote}>mesh err N/A</div>
+		{#if mark}<div class="tag warn">{mark}</div>
+		{:else if !acc && accNote}<div class="tag" data-tip={accNote}>mesh error N/A</div>
 		{:else if acc && v}
-			<div class="acc {acc.status === 'done' ? v.kind : 'na'}" class:run={acc.status === 'running'} data-tip={accTip}>
-				{#if acc.status === 'running'}refining h {acc.next} ({acc.levels.length}/{acc.conv.hFactors.length})
-				{:else if acc.status === 'unavailable'}mesh err N/A
-				{:else if v.err !== null}mesh err est. {v.err.toExponential(1)}{v.errBasis === 'rel' ? '' : ` ${unitLabel(v.s.unit)}`}{#if v.limit !== null}{' '}(vs tol {v.limit.toExponential(0)}){/if}
-				{:else if v.lastChange !== null && !v.s.reason}mesh err N/A, last change {v.lastChange.toExponential(1)}
-				{:else}mesh err N/A{v.s.reason.startsWith('0 Hz') ? ' (0 Hz mode)' : ''}{/if}
+			<div class="tag {acc.status === 'done' ? CLS[v.kind] : ''}" data-tip={accTip}>
+				{#if acc.status === 'running'}refining the mesh ({acc.levels.length}/{acc.conv.hFactors.length})
+				{:else if acc.status === 'unavailable'}mesh error N/A
+				{:else if v.err !== null}mesh error about {amount(v.err, v.errBasis === 'rel', v.s.unit)}{#if v.limit !== null}{' '}(limit {amount(v.limit, v.errBasis === 'rel', v.s.unit)}){/if}
+				{:else if v.lastChange !== null && !v.s.reason}mesh error N/A, last change {amount(v.lastChange, v.errBasis === 'rel', v.s.unit)}
+				{:else}mesh error N/A{v.s.reason.startsWith('0 Hz') ? ' (0 Hz mode)' : ''}{/if}
 			</div>
 			{#if ref && refCmp && acc.status !== 'running'}
-				{#if asModel}<div class="acc {refCmp.kind}" data-tip={`Case reference ${acc.conv.caseId} ${ref.metric} = ${fmt(ref.value, 7)} ${unitLabel(ref.unit)}; difference of the shown value ${refCmp.rel ? 'relative' : 'absolute'}${refCmp.lim !== undefined ? `, case tolerance ${refCmp.lim}` : ''}. This model may differ from the case's spec, so a converged value can still be off`}>vs {acc.conv.caseId} ref: {refCmp.d.toExponential(1)}{refCmp.rel ? ' rel' : ''}{#if refCmp.lim !== undefined}{' '}(tol {refCmp.lim.toExponential(0)}){/if}</div>
-				{:else}<div class="acc na" data-tip="The case reference holds for the model's original parameters only">vs {acc.conv.caseId} ref: N/A (parameters changed)</div>{/if}
+				{#if asModel}<div class="tag {CLS[refCmp.kind]}" data-tip={`Reference value = ${fmt(ref.value, 7)} ${unitLabel(ref.unit)}; difference of the shown value ${refCmp.rel ? 'relative' : 'absolute'}${refCmp.lim !== undefined ? `, limit ${refCmp.rel ? pct(refCmp.lim) : refCmp.lim}` : ''}. This model may differ from the reference case, so a converged value can still be off`}>reference differs by {amount(refCmp.d, refCmp.rel, SIU)}{#if refCmp.lim !== undefined}{' '}(limit {amount(refCmp.lim, refCmp.rel, SIU)}){/if}</div>
+				{:else}<div class="tag" data-tip="The reference holds for the model's original parameters only">reference N/A (parameters changed)</div>{/if}
 			{/if}
-			{#if acc.status !== 'running' && s.solutionLevel < 1}<div class="lvl dim">h {s.solutionLevel} mesh, {acc.levels.at(-1)?.dof ?? ''} DOF</div>{/if}
+			{#if acc.status !== 'running' && s.solutionLevel < 1}<div class="lvl dim">{s.solutionLevel} x mesh size, {acc.levels.at(-1)?.dof ?? ''} DOF</div>{/if}
 		{/if}
 	</div>
 {/if}
 
 <style>
-	.hh { position: absolute; left: 8px; top: 38px; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px 6px 8px; background: rgba(13, 13, 13, 0.9); border-left: 2px solid var(--accent); pointer-events: auto; transition: background-color 0.45s; max-width: calc(100% - 110px); }
+	.hh { position: absolute; left: 8px; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; background: rgba(13, 13, 13, 0.9); pointer-events: auto; transition: background-color 0.45s; max-width: calc(100% - 110px); }
 	.hh.flash { background: rgba(57, 135, 229, 0.28); transition: none; }
 	.row { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-	.k { font: italic 15px/1 Georgia, 'Times New Roman', serif; color: var(--ink-2); min-width: 28px; }
+	.k { font: italic 14px/1 Georgia, 'Times New Roman', serif; color: var(--ink-2); min-width: 28px; }
 	.k sub { font-size: 10px; font-style: normal; font-family: var(--sans); }
-	.v { font-size: 28px; line-height: 1.05; color: var(--ink); font-weight: 500; letter-spacing: -0.01em; }
-	.row + .row .v { font-size: 15px; }
-	.u { font-size: 13px; color: var(--ink-2); }
+	.v { font-size: 22px; line-height: 1.05; color: var(--ink); font-weight: 500; }
+	.row + .row .v { font-size: 14px; }
+	.u { font-size: 12px; color: var(--ink-2); }
 	.dim .v { color: var(--ink-3); }
-	.mk { font-size: 10px; border: 1px solid currentColor; padding: 0 4px; align-self: flex-start; }
-	.acc { font: 10px var(--mono); padding: 1px 5px; border: 1px solid var(--border); color: var(--ink-2); align-self: flex-start; margin-top: 3px; white-space: nowrap; }
-	.acc.within { border-color: var(--good); color: #7fd394; }
-	.acc.above { border-color: var(--warn); color: var(--warn); }
-	.acc.na { color: var(--na); }
-	.acc.run { border-style: dashed; color: var(--ink-2); }
+	.hh > .tag { align-self: flex-start; margin-top: 2px; }
 	.lvl { font: 10px var(--mono); }
 	@media (max-width: 760px) {
-		.hh { top: 66px; left: 6px; padding: 4px 8px 4px 6px; }
-		.v { font-size: 22px; }
+		.hh { left: 6px; padding: 4px 8px; }
 	}
 </style>

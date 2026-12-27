@@ -10,6 +10,7 @@
 	import { newSweepDef, parametricStudies, parseValueList, removeSweepPatch, setSweepPatch, sweepCount, sweepDefOf, sweepProblem, type SweepDef } from '../state/sweep';
 	import { appLog } from '../state/log.svelte';
 	import { fmt } from '../gfx/ticks';
+	import { unitLabel } from '../gfx/units';
 	import { poolSize } from '../engine/pool';
 
 	let { s, id = null, inner = null }: { s: Session; /** existing parametric study */ id?: string | null; /** a new sweep of this study */ inner?: string | null } = $props();
@@ -50,7 +51,7 @@
 	const unitOf = (name: string) => { const p = params.find((x) => x.name === name); return p && p.unit !== '1' ? p.unit : ''; };
 	function edit(f: () => void) { f(); dirty = true; msg = null; }
 	function preview(a: Axis): string {
-		const u = a.unit ? ` ${a.unit}` : '';
+		const u = a.unit ? ` ${unitLabel(a.unit)}` : '';
 		if (a.mode === 'values') { const v = parseValueList(a.text); return v.length ? `${v.join(', ')}${u}` : ''; }
 		const x0 = Number(a.start), x1 = Number(a.stop);
 		if (!Number.isFinite(x0) || !Number.isFinite(x1) || !(a.n >= 2)) return `${a.start} .. ${a.stop}${u}, ${a.n} points`;
@@ -97,8 +98,8 @@
 					{#each params as p (p.name)}<option value={p.name}>{p.name}</option>{/each}
 				</select>
 				<span class="seg">
-					<button class:on={a.mode === 'values'} onclick={() => edit(() => (a.mode = 'values'))} data-tip="Explicit value list">list</button>
-					<button class:on={a.mode === 'range'} onclick={() => edit(() => (a.mode = 'range'))} data-tip="n points from start to stop, inclusive">range</button>
+					<button class:on={a.mode === 'values'} onclick={() => edit(() => (a.mode = 'values'))} data-tip="Explicit value list">List</button>
+					<button class:on={a.mode === 'range'} onclick={() => edit(() => (a.mode = 'range'))} data-tip="n points from start to stop, inclusive">Range</button>
 				</span>
 				<input class="mono unit" value={a.unit} oninput={(e) => edit(() => (a.unit = e.currentTarget.value.trim()))} placeholder="unit" data-tip={`Unit of the values (the param's unit: ${unitOf(a.param) || 'none'}); empty for unitless values or values with their own units`} />
 				<button class="x" onclick={() => edit(() => draft.axes.splice(i, 1))} data-tip="Remove this axis" aria-label="remove axis">x</button>
@@ -116,14 +117,14 @@
 		</div>
 	{/each}
 	<div class="r acts">
-		<button disabled={draft.axes.length >= 4} onclick={() => edit(() => draft.axes.push({ param: '', mode: 'values', values: [], start: '', stop: '', n: 5, unit: '', text: '' }))} data-tip="Add a swept parameter (at most 4)">+ axis</button>
+		<button disabled={draft.axes.length >= 4} onclick={() => edit(() => draft.axes.push({ param: '', mode: 'values', values: [], start: '', stop: '', n: 5, unit: '', text: '' }))} data-tip="Add a swept parameter (at most 4)">+ Axis</button>
 		<span class="cnt" class:warn={count > 50} data-tip={count > 50 ? 'Each point is one full solve; large sweeps take long' : 'Points (product of the axes)'}>{problem ? '' : `${count} point${count === 1 ? '' : 's'}`}</span>
 		<span class="gap"></span>
 		<select class="wk" value={s.sweepWorkers === null ? 'auto' : String(s.sweepWorkers)} onchange={(e) => { const v = e.currentTarget.value; s.sweepWorkers = v === 'auto' ? null : Number(v); }} data-tip={`Points solved at once in parallel workers (auto: min(points, 4, cores - 1, memory GB / 2) = ${poolSize(Math.max(1, count))} here; 1 = one after another). Each worker holds its own mesh and solver memory. Not stored in the model.`}>
 			<option value="auto">auto</option>{#each [1, 2, 3, 4] as n (n)}<option value={String(n)}>{n} worker{n === 1 ? '' : 's'}</option>{/each}
 		</select>
 		{#if !isNew}<button onclick={remove} data-tip="Delete this parametric study (one operation; Undo restores it)">Remove</button>{/if}
-		<button class="pri" disabled={!!problem || (!dirty && !isNew)} onclick={apply} data-tip={problem || 'Write the sweep into the model (one operation) and make it the study Compute runs'}>{isNew ? 'Add sweep' : 'Apply'}</button>
+		<button disabled={!!problem || (!dirty && !isNew)} onclick={apply} data-tip={problem || 'Write the sweep into the model (one operation) and make it the study Compute runs'}>{isNew ? 'Add sweep' : 'Apply'}</button>
 	</div>
 	{#if problem && dirty}<div class="m na">{problem}</div>{/if}
 	{#if msg}<div class="m" class:crit={msg.bad}>{msg.text}</div>{/if}
@@ -134,21 +135,18 @@
 	.subh { font-size: 11px; }
 	.r { display: flex; align-items: center; gap: 4px; min-width: 0; }
 	.k { width: 40px; color: var(--ink-2); font-size: 11px; flex: none; }
-	.r input, .r select { min-width: 0; flex: 1; height: 20px; font-size: 11px; }
-	.ax > input { width: 100%; height: 20px; font-size: 11px; }
+	.r input, .r select { min-width: 0; flex: 1; font-size: 11px; }
+	.ax > input { width: 100%; font-size: 11px; }
 	.ax { display: flex; flex-direction: column; gap: 2px; padding: 3px 0; border-top: 1px solid var(--line); }
 	.unit { max-width: 56px; }
 	.n { max-width: 48px; }
-	.seg { display: inline-flex; flex: none; }
-	.seg button { height: 20px; font-size: 11px; padding: 0 5px; }
-	.seg button.on { border-color: var(--accent); color: var(--ink); }
-	.x { height: 20px; width: 20px; padding: 0; font-size: 11px; flex: none; }
+	.seg button { font-size: 11px; padding: 0 5px; }
+	.x { width: 20px; padding: 0; font-size: 11px; flex: none; }
 	.pv { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.acts button { height: 20px; font-size: 11px; padding: 0 6px; }
-	.pri { border-color: var(--accent); }
+	.acts button { font-size: 11px; padding: 0 6px; }
 	.cnt { font-size: 11px; color: var(--ink-2); }
 	.cnt.warn { color: var(--warn); }
 	.gap { flex: 1; }
-	.wk { height: 20px; font-size: 11px; }
+	.wk { font-size: 11px; }
 	.m { font-size: 11px; }
 </style>

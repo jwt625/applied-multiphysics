@@ -8,6 +8,7 @@
 	import PolarPlot from './PolarPlot.svelte';
 	import { bandSeries, latticeConstant, farFields, powerBalance, sParamSeries } from './driven';
 	import { fmt, fmtEng } from './ticks';
+	import { unitLabel } from './units';
 
 	let { w, view, step = 0, top = 34, onclose }: { w: Wave2DExtras; view: 'sparams' | 'farfield' | 'bands'; step?: number; /** px from the top of the graphics panel (below the toolbar) */ top?: number; onclose: () => void } = $props();
 
@@ -37,17 +38,17 @@
 	let bandNorm = $state(false);
 	const aLat = $derived(latticeConstant(w));
 	const bs = $derived(view === 'bands' ? bandSeries(w, { normalized: bandNorm }) : null);
-	const fLabel = (f: number) => { const e = fmtEng(f, 'Hz', 4); return `${e.num} ${e.unit}`; };
+	const fLabel = (f: number) => { const e = fmtEng(f, 'Hz', 4); return `${e.num} ${unitLabel(e.unit)}`; };
 </script>
 
 <div class="inset" style:top="{top}px" role="region" aria-label={view === 'sparams' ? 'S-parameters' : view === 'bands' ? 'Band diagram' : 'Far field'}>
-	<div class="hd">
+	<div class="hd compact">
 		{#if view === 'bands'}
 			<span class="t" data-tip={`Band diagram: eigenfrequencies of the periodic cell along the wave-vector path (${bs?.series.length ?? 0} bands, ${w.bands?.distance.length ?? 0} path points); x = cumulative path length |Δk| in 1/m, labelled at the named points`}>Bands</span>
-			{#if aLat}<button class:on={bandNorm} data-tip={`Normalized frequency f a / c0 with the lattice constant a = |a1| = ${fmtEng(aLat, 'm').num} ${fmtEng(aLat, 'm').unit}; off: f in Hz`} onclick={() => (bandNorm = !bandNorm)}>f a/c0</button>{/if}
+			{#if aLat}<button class:on={bandNorm} data-tip={`Normalized frequency f a / c0 with the lattice constant a = |a1| = ${fmtEng(aLat, 'm').num} ${unitLabel(fmtEng(aLat, 'm').unit)}; off: f in Hz`} onclick={() => (bandNorm = !bandNorm)}>f a/c0</button>{/if}
 		{:else if view === 'sparams'}
 			<span class="t" data-tip={`Power-normalised scattering parameters of the port modes (out, in); ${sp.nFreq} frequenc${sp.nFreq === 1 ? 'y' : 'ies'}. ${balTip}`}>S-parameters</span>
-			<div class="modes">
+			<div class="seg">
 				<button class:on={quantity === 'dB'} data-tip="|S| in dB (20 log10 |S|)" onclick={() => (quantity = 'dB')}>|S| dB</button>
 				<button class:on={quantity === 'phase'} data-tip="arg S in degrees" onclick={() => (quantity = 'phase')}>phase</button>
 			</div>
@@ -58,8 +59,8 @@
 				</select>
 			{/if}
 		{:else}
-			<span class="t" data-tip={ff ? `2D scattering width σ2D(φ) at ${fLabel(ff.f)} (far field of the scattered field, per unit length); max ${fmtEng(ff.max, 'm').num} ${fmtEng(ff.max, 'm').unit}` : 'no far field at this frequency'}>Far field{ff && ffs.length > 1 ? ` ${fLabel(ff.f)}` : ''}</span>
-			<div class="modes">
+			<span class="t" data-tip={ff ? `2D scattering width σ2D(φ) at ${fLabel(ff.f)} (far field of the scattered field, per unit length); max ${fmtEng(ff.max, 'm').num} ${unitLabel(fmtEng(ff.max, 'm').unit)}` : 'no far field at this frequency'}>Far field{ff && ffs.length > 1 ? ` ${fLabel(ff.f)}` : ''}</span>
+			<div class="seg">
 				<button class:on={polar} data-tip="Polar plot" onclick={() => (polar = true)}>polar</button>
 				<button class:on={!polar} data-tip="σ2D over φ (degrees)" onclick={() => (polar = false)}>φ axis</button>
 			</div>
@@ -87,10 +88,8 @@
 	.inset { position: absolute; right: 90px; top: 34px; width: min(48%, 520px); height: min(52%, 320px); min-width: 260px; min-height: 200px; background: #0d0d0d; border: 1px solid var(--border); display: flex; flex-direction: column; z-index: 2; }
 	.hd { display: flex; gap: 3px; align-items: center; padding: 2px 4px; border-bottom: 1px solid var(--line); font-size: 11px; flex-wrap: wrap; }
 	.t { color: var(--ink); margin-right: 4px; }
-	.modes { display: flex; }
-	.modes button + button { border-left: 0; }
 	.sp { flex: 1; }
-	.x { min-width: 22px; }
+	.x { min-width: 20px; }
 	.bd { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 	.msg { margin: auto; font-size: 11px; padding: 8px; text-align: center; }
 	@media (max-width: 760px) { .inset { left: 6px; right: 6px; width: auto; top: 64px; height: 45%; } }

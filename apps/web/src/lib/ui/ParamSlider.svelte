@@ -4,21 +4,23 @@
 	// log as one coalesced gesture (onpreview per step, ondragend on release); the exact field commits one op.
 	import type { ParamView } from '../state/params';
 	import { fmt } from '../gfx/ticks';
+	import { unitLabel } from '../gfx/units';
+	import Slider from './Slider.svelte';
 	import TextCommit from './TextCommit.svelte';
 
 	let { p, onpreview, ondragend, oncommit, resolved = '' }: { p: ParamView; onpreview?: (v: number) => void; ondragend?: () => void; oncommit: (v: number) => void; resolved?: string } = $props();
 	let live = $state<number | null>(null);
 	const shown = $derived(live ?? p.value);
 	const step = $derived(p.span ? (p.span[1] - p.span[0]) / 200 : 1);
-	const tip = $derived(`${p.name}${p.description ? `: ${p.description}` : ''}\n${resolved}${p.span ? `\nslider ${fmt(p.span[0])} to ${fmt(p.span[1])} ${p.unit}${p.spanFromSpec ? ' (spec range)' : ' (UI span 0.5x-2x of the model value; the spec gives no range)'}` : ''}`);
+	const tip = $derived(`${p.name}${p.description ? `: ${p.description}` : ''}\n${resolved}${p.span ? `\nslider ${fmt(p.span[0])} to ${fmt(p.span[1])} ${unitLabel(p.unit)}${p.spanFromSpec ? ' (range of the model)' : ' (half to twice the model value; the model gives no range)'}` : ''}`);
 </script>
 
 <div class="ps">
 	<span class="n mono" data-tip={tip}>{p.name}</span>
 	{#if p.value !== null && p.span}
-		<input type="range" min={p.span[0]} max={p.span[1]} {step} value={shown ?? 0} data-tip={tip}
-			oninput={(e) => { live = Number((e.currentTarget as HTMLInputElement).value); onpreview?.(live); }}
-			onchange={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value); live = null; if (onpreview) { onpreview(v); ondragend?.(); } else oncommit(v); }} />
+		<Slider min={p.span[0]} max={p.span[1]} {step} value={shown ?? 0} label={p.name} {tip}
+			oninput={(v) => { live = v; onpreview?.(v); }}
+			onchange={(v) => { live = null; if (onpreview) { onpreview(v); ondragend?.(); } else oncommit(v); }} />
 	{:else}
 		<span class="dim expr mono" data-tip={tip}>{p.expr ?? ''}</span>
 	{/if}
@@ -27,13 +29,12 @@
 	{:else}
 		<span></span>
 	{/if}
-	<span class="u mono dim">{p.unit}</span>
+	<span class="u mono dim">{unitLabel(p.unit)}</span>
 </div>
 
 <style>
-	.ps { display: grid; grid-template-columns: 72px minmax(60px, 1fr) 68px 36px; gap: 6px; align-items: center; min-height: 24px; }
+	.ps { display: grid; grid-template-columns: 72px minmax(40px, 1fr) 68px 60px; gap: 6px; align-items: center; min-height: 24px; }
 	.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 	.expr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.u { font-size: 11px; }
-	input[type='range'] { width: 100%; }
+	.u { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

@@ -11,7 +11,7 @@ const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => 
 
 test('links to the repository show the GitHub mark with an accessible name', () => {
 	const links = files.flatMap(({ f, text }) => [...text.matchAll(/<a [^>]*href="https:\/\/github\.com\/jwt625\/applied-multiphysics"[^>]*>.*?<\/a>/gs)].map((m) => ({ f, a: m[0] })));
-	assert.deepEqual(links.map((l) => l.f).sort(), ['lib/atlas/AtlasHeader.svelte', 'lib/landing/Landing.svelte']);
+	assert.deepEqual(links.map((l) => l.f).sort(), ['lib/ui/TopBar.svelte']);
 	for (const { f, a } of links) { assert.match(a, /aria-label="GitHub"/, f); assert.match(a, /<GitHubMark \/><\/a>$/, f); }
 	const mark = readFileSync(new URL('lib/ui/github.svg', src), 'utf8');
 	assert.match(mark, /viewBox="0 0 16 16" fill="currentColor"/);

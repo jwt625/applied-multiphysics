@@ -94,7 +94,7 @@
 	const money = (v: number | null | undefined) => (v === null || v === undefined ? 'N/A' : `USD ${v.toFixed(2)}`);
 </script>
 
-<div class="ap" data-agent-panel>
+<div class="ap compact" data-agent-panel>
 	{#if failed}<div class="crit msg">{failed}</div>{/if}
 	{#if !chat}
 		{#if !provider}<div class="key">{@render providerRow()}</div>{/if}
@@ -177,13 +177,13 @@
 	.msg { padding: 8px; }
 	.key { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px; border-bottom: 1px solid var(--line); }
 	.key input[type='password'] { flex: 1; min-width: 120px; }
-	.key select { height: 20px; font-size: 11px; }
+	.key select { font-size: 11px; }
 	.key .url { flex: 1; min-width: 110px; }
 	.key .mid { width: 90px; }
 	.key label { display: flex; gap: 3px; align-items: center; color: var(--ink-2); }
 	.budget { padding: 4px 6px; border-bottom: 1px solid var(--line); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 10px; }
 	.caps { margin-left: auto; display: flex; gap: 3px; align-items: center; }
-	.caps input { width: 44px; height: 18px; font-size: 10px; }
+	.caps input { width: 44px; height: 16px; font-size: 10px; }
 	.rows { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px; display: flex; flex-direction: column; gap: 4px; }
 	.r { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 6px; align-items: start; white-space: pre-wrap; overflow-wrap: anywhere; }
 	.who { color: var(--ink-3); }
@@ -192,7 +192,7 @@
 	.tool .t { color: var(--ink-2); font-size: 10px; }
 	.err .t, .err .who { color: var(--crit); }
 	.stop .t { color: var(--ink-3); }
-	.rv { height: 18px; font-size: 10px; padding: 0 4px; }
+	.rv { height: 16px; font-size: 10px; padding: 0 4px; }
 	.insp { color: var(--ink-2); }
 	.small { font-size: 10px; }
 	.sw { padding: 4px 6px; border-top: 1px solid var(--warn); }

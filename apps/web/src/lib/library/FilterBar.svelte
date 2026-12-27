@@ -86,8 +86,7 @@
 <style>
 	.fb { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
 	.dd { position: relative; }
-	button { font: inherit; border-radius: 0; }
-	.f { height: 24px; padding: 0 7px; display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink-2); font-size: 11px; white-space: nowrap; cursor: pointer; }
+	.f { padding: 0 7px; display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink-2); font-size: 11px; white-space: nowrap; cursor: pointer; }
 	.f:hover:not(:disabled), .f.open { background: var(--surface-3); color: var(--ink); }
 	.f.on { background: var(--sel); color: var(--ink); }
 	.f:disabled { opacity: 0.45; cursor: default; }

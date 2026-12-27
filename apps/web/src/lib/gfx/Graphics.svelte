@@ -80,6 +80,7 @@
 		mirror = null,
 		band = null,
 		padTop = 0,
+		topH = $bindable(24),
 		probes = null,
 		onprobe,
 		plot = null,
@@ -109,6 +110,8 @@
 		onprobe?: (row: ProbeRow) => void;
 		/** px kept free above the field on phones (Play headline overlay) */
 		padTop?: number;
+		/** height of the toolbar (it wraps), px */
+		topH?: number;
 		/** contour pair at a probe value times (1 -/+ rel), e.g. the 1 % uniformity region of a coil (play/heroes.ts BAND) */
 		band?: { probe: string; field: string; rel: number; tip: string } | null;
 		/** symmetry mirroring of a 2D view (play/heroes.ts MIRROR): planes and field parity; display only */
@@ -140,7 +143,6 @@
 	/** preset the 3D camera looks along (null after a free orbit), read from the pose on every rendered frame */
 	let camNow = $state<CameraPreset | null>('iso');
 	/** height of the (wrapping) toolbar: the inset opens below it */
-	let topH = $state(28);
 	let level = $state(3);
 	let contoursUser = $state(untrack(() => contoursDefault));
 	/** raw element view (DevLog-019, lane W1): no per-pixel basis evaluation, DG0 flat per cell */
@@ -1170,7 +1172,7 @@
 	<!-- the stage excludes the colorbar strip: nothing is drawn under the colorbar -->
 	<div class="stage" class:bg3={is3d}>
 	{#if m2 && !rev}
-			<Canvas2D layers={view2d.layers} bbox={frameBox} {frameKey} {padTop} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={boundaryLines} {hiLines} {markers} flow={flux && !stale && !g2 ? flux : null}
+			<Canvas2D layers={view2d.layers} bbox={frameBox} {frameKey} {padTop} toolbar={topH} fitKey={fitKey + fit} handles={[...handles, ...lineHandles]} onhandle={handle} onhover={hover} onpick={probes ? pick2d : undefined} onframe={(ms) => (frameMs = ms)} lines={boundaryLines} {hiLines} {markers} flow={flux && !stale && !g2 ? flux : null}
 				draw={tool === 'none' ? null : tool} ondraw={drawn} colorLines={g2 && !stale ? (gOver?.lines ?? []) : []} arrows={g2 && !stale ? arrowsShown : null} {guides}
 				axes={mode === 'mesh' && axes === 'axes' ? 'scale' : axes} axesBox={fullBox} axisNames={mesh?.axisym ? ['r', 'z'] : ['x', 'y']} {lu} boxes={pmlBoxes} />
 	{:else if is3d && Canvas3D && shown3d}
@@ -1180,7 +1182,7 @@
 		<div class="empty dim">{s.status === 'meshing' ? 'Meshing...' : s.status === 'error' ? 'No mesh: see Messages' : 'No mesh yet'}</div>
 	{/if}
 	</div>
-	{#if longRun}<div class="prog" data-tip={`${s.progress?.stage ?? 'run'} ${s.progress?.msg ?? ''}`}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress || s.progress.frac <= 0 || s.progress.frac >= 1}></span></div>{/if}
+	{#if longRun}<div class="prog" data-tip={[s.progress?.stage ?? 'Computing', s.progress?.msg].filter(Boolean).join(': ')}><span style="width: {Math.round(100 * (s.progress?.frac ?? 0))}%" class:ind={!s.progress?.frac}></span></div>{/if}
 
 	<div class="top" bind:clientHeight={topH}>
 		<GfxToolbar {s} {m2} {rev} {focus} {fullBox} {mirror} {mirrored} {field} {compact} {wire} {cb} {g2} {cmUser} {map} {is3d} has3d={!!Canvas3D} {camNow} {tools} {shownExpr}

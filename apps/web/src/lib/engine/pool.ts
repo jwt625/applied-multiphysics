@@ -163,6 +163,7 @@ export class WorkerPool {
 		this.slots = this.slots.filter((x) => x !== s);
 		if (!b) return;
 		b.out[s.job] = o;
+		b.jobs[s.job]!.handlers?.done?.(o);
 		if (this.live.includes(s.w)) { this.idle.push(s.w); this.dispatch(s.w); }
 		this.emit(b);
 		if (b.emitted === b.jobs.length) this.finish(b);

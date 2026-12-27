@@ -55,8 +55,8 @@
 	{#if out?.errors.length}
 		<div class="errs">{#each out.errors as e (e.id)}<div class="na" data-tip={e.message}>{e.id}: {e.message}</div>{/each}</div>
 	{/if}
-	{#if stale}<div class="badge" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier spec</div>
-	{:else if s.solutionCoarse}<div class="badge co" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</div>{/if}
+	{#if stale}<div class="badge"><span class="tag warn" data-tip="This result was computed for an earlier version of the model; recompute for the current one">stale: earlier version of the model</span></div>
+	{:else if s.solutionCoarse}<div class="badge"><span class="tag" data-tip="Coarse preview while dragging (mesh sizes x2); the full-resolution run follows on release">coarse preview</span></div>{/if}
 </div>
 
 <style>
@@ -65,6 +65,5 @@
 	.msg { margin: auto; font-size: 11px; max-width: 80%; text-align: center; }
 	.errs { flex: none; font-size: 11px; max-height: 60px; overflow: auto; }
 	.errs div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.badge.co { border-color: var(--border); color: var(--ink-2); }
-	.badge { position: absolute; right: 6px; top: 26px; font-size: 11px; padding: 1px 6px; border: 1px solid var(--warn); color: var(--warn); background: rgba(13, 13, 13, 0.85); }
+	.badge { position: absolute; right: 6px; top: 26px; display: flex; background: var(--bg); }
 </style>

@@ -1,10 +1,11 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// Text input that commits on Enter or blur (one operation per commit), Escape restores.
-	let { value, oncommit, mono = false, width = '', tip = '', placeholder = '', invalid = false, readonly = false }: { value: string; oncommit: (v: string) => void; mono?: boolean; width?: string; tip?: string; placeholder?: string; invalid?: boolean; readonly?: boolean } = $props();
+	// Text input that commits on Enter or blur (one operation per commit), Escape restores. `show`: how the value reads
+	// while it is not edited (a unit in display form); editing always starts from the value itself.
+	let { value, show, oncommit, mono = false, width = '', tip = '', placeholder = '', invalid = false, readonly = false }: { value: string; show?: string; oncommit: (v: string) => void; mono?: boolean; width?: string; tip?: string; placeholder?: string; invalid?: boolean; readonly?: boolean } = $props();
 	let draft = $state('');
 	let editing = $state(false);
-	const shown = $derived(editing ? draft : value);
+	const shown = $derived(editing ? draft : (show ?? value));
 	function commit() {
 		if (!editing) return;
 		editing = false;

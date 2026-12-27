@@ -5,7 +5,8 @@
 //   landing   card count = the library count of the app's own catalog.ts and sims.ts modules (hidden analogs left out);
 //             a search narrows the cards to the catalog matches; no console errors.
 //   controls  the GitHub link of the landing and Materials headers is the mark with its name; Compute opens the Progress
-//             tab at once (on a phone the panel too), a tab picked while it runs stays, and nothing switches at the end.
+//             tab at once (on a phone the panel too, on a wide screen also a hidden one), a tab picked or a panel hidden
+//             while it runs stays so, nothing switches at the end, and every step then reads done.
 //   play      every HEROES route loads and settles; the graphics canvas is not blank; no console errors.
 //   sims      every sims file (SIM_IDS, sorted; hidden analogs through /workbench?sim=<id>): page loads, no console
 //             errors or uncaught exceptions, the mesh builds, Compute ends `solved` within the per-sim timeout, the
@@ -21,6 +22,9 @@
 // Output: logs/<tag>-e2e-<ts>.jsonl (one line per check), logs/<tag>-e2e-<ts>-summary.md, logs/<tag>-e2e-<ts>-vite.log.
 // Usage: node --max-old-space-size=1536 scripts/e2e-smoke.ts [--port 41731] [--only id,id] [--skip-landing]
 //        [--skip-play] [--skip-sims] [--skip-3d] [--timeout-scale 1] [--rss-limit-mb 2048] [--reuse] [--tag T1]
+//        [--part 2/3]
+// --part i/n runs one of n parts (e2e-parts.ts): the sims files left by --only and --skip-3d are dealt out in turn; the
+// landing, controls and Play checks run in part 1. The n parts together are the full run.
 // --skip-3d leaves out the sims files and Play routes whose catalog dimension is 3D (CI e2e job).
 // Browser: AMP_CHROME, else the newest chromium_headless_shell-* under PLAYWRIGHT_BROWSERS_PATH or the ms-playwright
 // cache in HOME, else playwright-core's own default. Exit code: 0 no fail, 1 at least one fail, 2 setup error.
@@ -32,6 +36,7 @@ import { join } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { parseYaml, units } from '@amp/spec';
+import { inPart, parsePart, type Part } from './e2e-parts.ts';
 import { selectEigen } from '../../../packages/eval/src/metrics.ts';
 
 const WEB = new URL('..', import.meta.url).pathname;
@@ -39,16 +44,18 @@ const REPO = new URL('../../..', import.meta.url).pathname;
 const { values: A } = parseArgs({
 	options: {
 		port: { type: 'string', default: '41731' }, only: { type: 'string' }, 'skip-landing': { type: 'boolean' }, 'skip-play': { type: 'boolean' }, 'skip-sims': { type: 'boolean' }, 'skip-3d': { type: 'boolean' },
-		'timeout-scale': { type: 'string', default: '1' }, 'rss-limit-mb': { type: 'string', default: '2048' }, reuse: { type: 'boolean' }, tag: { type: 'string', default: 'T1' }
+		'timeout-scale': { type: 'string', default: '1' }, 'rss-limit-mb': { type: 'string', default: '2048' }, reuse: { type: 'boolean' }, part: { type: 'string' }, tag: { type: 'string', default: 'T1' }
 	}
 });
+let PART: Part;
+try { PART = parsePart(A.part); } catch (e) { console.error(`e2e setup error: ${(e as Error).message}`); process.exit(2); }
 const PORT = Number(A.port), TS = Number(A['timeout-scale']), RSS_LIMIT = Number(A['rss-limit-mb']);
 const ONLY = A.only ? A.only.split(',').map((x) => x.trim()).filter(Boolean) : null;
 const origin = `http://127.0.0.1:${PORT}`;
 const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);
 const LOGS = join(REPO, 'logs');
 mkdirSync(LOGS, { recursive: true });
-const base = join(LOGS, `${A.tag}-e2e-${stamp}`);
+const base = join(LOGS, `${A.tag}-e2e${A.part ? `-part${PART.i}of${PART.n}` : ''}-${stamp}`);
 const JSONL = `${base}.jsonl`;
 const rel = (p: string) => p.slice(REPO.length);
 const say = (m: string) => console.log(`${new Date().toISOString()} ${m}`);
@@ -392,7 +399,7 @@ async function checkControls(b: Browser) {
 	const fails: string[] = [], info: Record<string, unknown> = {};
 	const tab = () => page.locator('.bottom [role=tab][aria-selected=true]').first().textContent({ timeout: 5000 });
 	const solved = () => page.waitForFunction(() => { const s = (window as unknown as W).__ampWorkbench.session; return s.status === 'solved' && s.fresh; }, null, { timeout: 60000 * TS });
-	const compute = () => page.locator('.tb button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
+	const compute = () => page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
 	try {
 		for (const w of [1440, 390, 360]) for (const route of ['/', '/materials']) {
 			await page.setViewportSize({ width: w, height: 900 });
@@ -412,6 +419,22 @@ async function checkControls(b: Browser) {
 			await solved();
 			await page.waitForTimeout(500);
 			if ((await tab()) !== 'Progress') fails.push(`${w}: '${await tab()}' at the end of the run, not Progress`);
+			const steps = await page.locator('.bottom .pg .tag').allTextContents();
+			if (steps.length < 3 || steps.some((x) => x !== 'done')) fails.push(`${w}: steps after a solve: ${steps.join(', ')}`);
+			if (w === 1440) {
+				const h = () => page.locator('.bottom').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+				const open = await h();
+				await page.getByRole('button', { name: 'Hide bottom panel' }).click();
+				if ((await h()) >= open) fails.push('the bottom panel did not hide');
+				await compute();
+				await page.waitForTimeout(100);
+				if ((await h()) !== open || (await tab()) !== 'Progress') fails.push(`Compute with a hidden panel: ${await h()} px, '${await tab()}'; before ${open} px`);
+				await page.getByRole('button', { name: 'Hide bottom panel' }).click();
+				if ((await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.status)) !== 'solving') fails.push('the run ended before the panel was hidden');
+				await solved();
+				await page.waitForTimeout(500);
+				if ((await h()) >= open) fails.push('the panel hidden during the run came back');
+			}
 			await compute();
 			await page.waitForTimeout(100);
 			await page.locator('.bottom [role=tab]').filter({ hasText: /^Log$/ }).click();
@@ -501,7 +524,7 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			info.studies = await page.evaluate(() => { const d = (window as unknown as W).__ampWorkbench.session.model.data; return ((d?.studies ?? []) as Array<{ id?: string; type?: string }>).map((x) => `${x.id}:${x.type}`); });
 			const seq = await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.solvedSeq as number);
 			const t1 = Date.now();
-			await page.locator('.tb button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
+			await page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
 			await page.waitForFunction((q) => {
 				const s = (window as unknown as W).__ampWorkbench.session;
 				return ['unavailable', 'error'].includes(s.status) || (s.status === 'solved' && s.fresh && s.solvedSeq > q);
@@ -612,25 +635,27 @@ try {
 	await startServer();
 	const exe = findShell();
 	browser = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-	const meta = { origin, browser: `${exe ? 'headless shell' : 'playwright default'} ${browser.version()}`, node: process.version, only: ONLY, skip3d: !!A['skip-3d'], timeoutScale: TS, rssLimitMb: RSS_LIMIT };
+	const meta = { origin, browser: `${exe ? 'headless shell' : 'playwright default'} ${browser.version()}`, node: process.version, only: ONLY, skip3d: !!A['skip-3d'], timeoutScale: TS, rssLimitMb: RSS_LIMIT, part: A.part ?? null };
 	emit({ kind: 'meta', ...meta });
-	say(`e2e: ${meta.browser} at ${origin}; log ${rel(JSONL)}`);
+	say(`e2e: ${meta.browser} at ${origin}${A.part ? `, part ${PART.i} of ${PART.n}` : ''}; log ${rel(JSONL)}`);
 	const mods = await appModules(browser);
 	emit({ kind: 'library', sims: mods.simIds.length, heroes: mods.heroes, hidden: mods.hidden, hiddenSource: mods.hiddenSource, uncatalogued: mods.simIds.filter((id) => !mods.catalog.some((e) => e.id === id)) });
 	const sampler = new Sampler();
-	if (!A['skip-landing'] && !ONLY) { await checkLanding(browser, mods); await checkControls(browser); }
+	const first = PART.i === 1;
+	if (first && !A['skip-landing'] && !ONLY) { await checkLanding(browser, mods); await checkControls(browser); }
 	const is3d = (id: string) => mods.catalog.find((e) => e.id === id)?.dimension === '3D';
 	const keep = (id: string) => (!ONLY || ONLY.includes(id)) && !(A['skip-3d'] && is3d(id));
-	if (!A['skip-play']) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
+	if (first && !A['skip-play']) for (const id of [...mods.heroes].sort()) if (keep(id)) await checkPlay(browser, id, sampler);
 	if (!A['skip-sims']) {
-		const ids = [...mods.simIds].sort().filter(keep);
-		for (const x of ONLY ?? []) if (!mods.simIds.includes(x)) record('sim', x, [`--only names '${x}', which is not a sims file`], [], {});
+		const ids = inPart([...mods.simIds].sort().filter(keep), PART);
+		emit({ kind: 'part', part: PART, sims: ids });
+		if (first) for (const x of ONLY ?? []) if (!mods.simIds.includes(x)) record('sim', x, [`--only names '${x}', which is not a sims file`], [], {});
 		for (const id of ids) await checkSim(browser, id, mods, sampler);
 	}
 	summary({ ...meta, ms: Date.now() - T0 });
 	code = results.some((r) => r.verdict === 'fail') ? 1 : 0;
 	const n = (v: Verdict) => results.filter((r) => r.verdict === v).length;
-	say(`e2e done: ${results.length} checks, pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}; ${rel(base)}-summary.md`);
+	say(`e2e${A.part ? ` part ${PART.i} of ${PART.n}` : ''} done: ${results.length} checks, pass ${n('pass')}, warn ${n('warn')}, fail ${n('fail')}; ${rel(base)}-summary.md`);
 } catch (e) {
 	console.error(`e2e setup error: ${(e as Error).message}`);
 	emit({ kind: 'setup-error', message: (e as Error).message });

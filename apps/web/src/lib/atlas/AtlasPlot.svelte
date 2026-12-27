@@ -192,6 +192,6 @@
 	.plot { position: relative; width: 100%; height: 100%; min-width: 0; }
 	canvas { display: block; position: absolute; left: 0; top: 0; touch-action: pan-y; }
 	canvas.hit { cursor: pointer; }
-	.tip { position: absolute; z-index: 20; pointer-events: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; padding: 5px 7px; background: #22221f; border: 1px solid var(--border); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
+	.tip { position: absolute; z-index: 20; pointer-events: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; padding: 5px 7px; background: var(--pop); border: 1px solid var(--border); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }
 	.k { color: var(--ink-3); white-space: nowrap; }
 </style>

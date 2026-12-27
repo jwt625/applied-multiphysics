@@ -11,6 +11,8 @@ export const ICONS = [
 	'passed', 'missed', 'not-graded', 'pending', 'run-error', 'not-compared',
 	// property groups of the Materials pages (atlas/labels.ts)
 	'optical', 'semiconductor', 'process',
+	// hide buttons of the panels (ui/HideButton.svelte)
+	'panel-left', 'panel-bottom',
 	// model tree (treeIcons below)
 	'rect', 'circle', 'ellipse', 'polyline', 'polygon', 'box', 'cylinder', 'extrude', 'union', 'difference', 'intersection', 'fragment',
 	'fixed', 'roller', 'displacement', 'free', 'boundary-load', 'pressure', 'temperature', 'heat-flux', 'heat-source', 'convection', 'surface-radiation', 'no-flux',

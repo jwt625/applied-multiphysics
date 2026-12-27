@@ -125,16 +125,11 @@
 	.num { text-align: right; }
 	.c { font-family: var(--sans); }
 	td.na { color: var(--ink-3); }
-	tr { outline: none; }
 	tbody tr { cursor: pointer; }
 	tbody tr.no, tbody tr.sec { cursor: default; }
 	tr.sec td { font-family: var(--sans); color: var(--ink-2); background: var(--surface-2); }
 	tbody tr:not(.sec):hover td, tbody tr:focus-visible td { background: var(--hover); }
 	tbody tr.on td { background: var(--sel); }
-	.tag { display: inline-block; font: 10px/14px var(--mono); padding: 0 4px; white-space: nowrap; flex: 0 0 auto; }
-	.tag.pass { background: rgba(47, 168, 79, 0.2); color: #6fd38a; }
-	.tag.fail { background: rgba(216, 74, 74, 0.24); color: #f08a8a; }
-	.tag.pending, .tag.info { background: rgba(143, 140, 134, 0.22); color: var(--ink-2); }
 	.pu { display: none; }
 	/* phones: the condition on its own line above its values, so every column (the result included) is seen without scrolling */
 	@media (max-width: 760px) {

@@ -38,14 +38,8 @@
 {/if}
 
 <style>
+	.pt th { text-align: right; }
+	.pt tr { cursor: pointer; }
 	.m { padding: 1px 8px; font-size: 11px; }
 	.list { position: absolute; inset: 0; overflow: auto; }
-	.pt { border-collapse: collapse; font-size: 11px; }
-	.pt th { position: sticky; top: 0; background: var(--surface-3); color: var(--ink-2); font-weight: normal; text-align: right; padding: 1px 10px 1px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
-	.pt td { padding: 0 10px 0 8px; white-space: nowrap; height: 18px; }
-	.pt td.num { text-align: right; }
-	.pt td.na { color: var(--ink-3); }
-	.pt tr { cursor: default; outline: none; }
-	.pt tr:hover td, .pt tr:focus td { background: var(--hover); }
-	.pt tr.on td { background: var(--sel); }
 </style>

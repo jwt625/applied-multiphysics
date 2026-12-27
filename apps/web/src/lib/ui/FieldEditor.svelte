@@ -3,6 +3,7 @@
 	// One schema-generated settings field (widgets from schema/form.ts). Every commit calls onset(pointer, value) once;
 	// the caller turns it into one operation. Values keep their spec form ({value, unit}, "5 mm", expression, "N/A").
 	import type { Field } from '../schema/form';
+	import { quantityLabel, unitLabel } from '../gfx/units';
 	import TextCommit from './TextCommit.svelte';
 
 	let { f, onset, resolve, issue = '' }: { f: Field; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
@@ -31,22 +32,22 @@
 			{#if isObj(f.value) && typeof f.value.value === 'number'}
 				{@const q = f.value as { value: number; unit: string }}
 				<TextCommit mono value={String(q.value)} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => onset(f.pointer, quantityFromText(s, q))} />
-				<TextCommit mono width="64px" value={q.unit} tip="unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
+				<TextCommit mono width="64px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
 			{:else}
-				<TextCommit mono value={str(f.value)} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value))} />
+				<TextCommit mono value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value))} />
 				<span class="dim u">[{f.widget.dim === '*' ? 'any' : f.widget.dim}]</span>
 			{/if}
 		{:else if f.widget.kind === 'vector'}
 			{#if Array.isArray(f.value)}
 				{#each f.value as c, i}
-					<TextCommit mono value={str(c)} tip={tipOf(c)} oncommit={(s) => { const a = [...(f.value as unknown[])]; a[i] = quantityFromText(s, c); onset(f.pointer, a); }} />
+					<TextCommit mono value={str(c)} show={quantityLabel(str(c))} tip={tipOf(c)} oncommit={(s) => { const a = [...(f.value as unknown[])]; a[i] = quantityFromText(s, c); onset(f.pointer, a); }} />
 				{/each}
 			{:else if isObj(f.value) && Array.isArray(f.value.value)}
 				{@const q = f.value as { value: number[]; unit: string }}
 				{#each q.value as c, i}
 					<TextCommit mono value={String(c)} tip={tipOf(q)} oncommit={(s) => { const a = [...q.value]; a[i] = Number(s); onset(f.pointer, { value: a, unit: q.unit }); }} />
 				{/each}
-				<TextCommit mono width="52px" value={q.unit} tip="unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
+				<TextCommit mono width="52px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
 			{:else}
 				<TextCommit mono value={str(f.value)} tip={tipOf(f.value)} placeholder="[x, y] with units" oncommit={(s) => onset(f.pointer, jsonOrUndefined(s))} />
 			{/if}

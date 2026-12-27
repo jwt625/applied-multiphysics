@@ -18,7 +18,11 @@
 	import type { Handle } from '../gfx/Canvas2D.svelte';
 	import ParamSlider from '../ui/ParamSlider.svelte';
 	import Tip from '../ui/Tip.svelte';
-	import Brand from '../ui/Brand.svelte';
+	import ShareButton from '../ui/ShareButton.svelte';
+	import TopBar from '../ui/TopBar.svelte';
+	import PaneHead from '../ui/PaneHead.svelte';
+	import PaneSplitter from '../ui/PaneSplitter.svelte';
+	import { playPanes, PLAY_MIN } from './panes';
 	import { ACCURACY, BAND, FOCUS, HANDLES, MIRROR, presetsFor } from './heroes';
 	import HeroHead from './HeroHead.svelte';
 	import { friendlyIssues } from '../state/issues';
@@ -36,6 +40,13 @@
 	const specId = $derived(!solver3d && AXISYM[simId] ? AXISYM[simId]! : simId);
 	let agentOpen = $state(false);
 	let agentMounted = $state(false);
+	const panes = playPanes();
+	let mainW = $state(0);
+	let topH = $state(24);
+	/** the view keeps 240 px */
+	const maxOf = (k: 'controls' | 'agent') => Math.max(PLAY_MIN[k], (mainW || 1440) - 240 - (k === 'agent' ? (panes.shut.controls ? 24 : PLAY_MIN.controls) : agentOpen ? PLAY_MIN.agent : 0));
+	const agentW = $derived(Math.min(panes.size.agent, maxOf('agent')));
+	const controlsW = $derived(Math.min(panes.size.controls, Math.max(PLAY_MIN.controls, (mainW || 1440) - 240 - (agentOpen ? agentW : 0))));
 	let mock = $state.raw<ProviderAdapter | null>(null);
 	$effect(() => { if (agentOpen) agentMounted = true; });
 
@@ -48,12 +59,12 @@
 	let s = $state.raw<Session | null>(null);
 	let failed = $state('');
 	let mode = $state<Mode>('geometry');
-	let shareMsg = $state('');
 	/** phones: the aside is a bottom sheet (peek / open) */
 	let sheetOpen = $state(false);
 	let hasPhysics = $state(false);
 
 	onMount(() => {
+		panes.restore();
 		let alive = true;
 		void (async () => {
 			try {
@@ -164,13 +175,7 @@
 		reframe();
 	}
 
-	async function copyShare() {
-		if (!s) return;
-		const code = s.model.sharePatch().length ? `#d=${s.model.shareCode()}` : '';
-		const url = `${location.origin}${resolve('/play/[sim]', { sim: simId })}${solver3d ? '?solver=3d' : ''}${code}`;
-		history.replaceState(null, '', url);
-		try { await navigator.clipboard.writeText(url); shareMsg = `copied (${url.length} chars)`; } catch { shareMsg = url; }
-	}
+	const shareLink = () => `${location.origin}${resolve('/play/[sim]', { sim: simId })}${solver3d ? '?solver=3d' : ''}${s?.model.sharePatch().length ? `#d=${s.model.shareCode()}` : ''}`;
 
 	// module scalars except the per-mode lists (shown as the mode list); SI with display symbols; dimensionless without "1"
 	// per-mode scalars (`<name>_<k>`) are listed for the selected mode only; frequencies are the mode buttons
@@ -189,109 +194,104 @@
 {#if failed}
 	<div class="fail">Failed to open {simId}: {failed}</div>
 {:else}
-	<div class="play" class:withagent={agentOpen}>
-		<header>
-			<a class="home" href={resolve('/')} data-sveltekit-reload data-tip="Example library (landing page)"><Brand name="amp" compact /></a>
-			<a href="{resolve('/workbench')}?sim={simId}" data-sveltekit-reload class="dim" data-tip="Open this model in the workbench (same op log format)">workbench</a>
+	<div class="play">
+		<TopBar page="play" sim={simId}>
 			<span class="t">{title}</span>
-			<span class="sp"></span>
 			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip="Compute at full resolution">Compute</button>
+			<span class="gap"></span>
 			<button disabled={!s?.model.canUndo} onclick={() => s?.model.undo()} data-tip="Undo">Undo</button>
 			<button disabled={!s?.model.canRedo} onclick={() => s?.model.redo()} data-tip="Redo">Redo</button>
-			<button disabled={!s} onclick={copyShare} data-tip="Copy a link holding the spec diff from the original model">Share</button>
+			<ShareButton disabled={!s} link={shareLink} />
 			<button class:on={agentOpen} onclick={() => (agentOpen = !agentOpen)} data-tip="Agent panel (bring your own key)">Agent</button>
-			{#if shareMsg}<span class="dim msg">{shareMsg}</span>{/if}
-		</header>
+		</TopBar>
+		<div class="main" bind:clientWidth={mainW}>
 		<div class="cv">
-			{#if s}<Graphics {s} bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact revolve={specId !== simId} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={MIRROR[simId] ?? null} band={BAND[simId] ?? null} padTop={72} />{/if}
-			{#if s && mode === 'results'}<HeroHead {s} {step} asModel={JSON.stringify(data?.params ?? null) === JSON.stringify(original?.params ?? null)} accNote={solver3d ? 'No mesh error estimate for the 3D Nedelec solve (no nested sequence); the axisymmetric solver has one' : ''} />{/if}
+			{#if s}<Graphics {s} bind:topH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact revolve={specId !== simId} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={MIRROR[simId] ?? null} band={BAND[simId] ?? null} padTop={72} />{/if}
+			{#if s && mode === 'results'}<HeroHead {s} {step} top={topH + 12} asModel={JSON.stringify(data?.params ?? null) === JSON.stringify(original?.params ?? null)} accNote={solver3d ? 'No mesh error estimate for the 3D Nedelec solve (no nested sequence); the axisymmetric solver has one' : ''} />{/if}
 		</div>
-		{#if s && agentMounted}<section class="agent" class:hidden={!agentOpen}><AgentPanel {s} nav={navHost} provider={mock} /></section>{/if}
-		<aside class:open={sheetOpen}>
+		{#if !panes.shut.controls}<PaneSplitter dir="col" label="Resize Parameters" sign={-1} size={controlsW} min={PLAY_MIN.controls} max={maxOf('controls')} onsize={(px) => panes.set('controls', px, maxOf('controls'))} onreset={() => panes.reset('controls')} onend={panes.save} />{/if}
+		<aside class="pane" class:shut={panes.shut.controls} class:open={sheetOpen} style:--w="{controlsW}px" aria-label="Parameters">
+			<PaneHead name="Parameters" at="right" shut={panes.shut.controls} ontoggle={() => panes.toggle('controls')} />
 			<button class="grab" onclick={() => (sheetOpen = !sheetOpen)} aria-expanded={sheetOpen} data-tip="Parameters, presets and results">{sheetOpen ? 'Hide parameters' : 'Parameters'}</button>
-			<div class="h">parameters</div>
+			<div class="pb ctl compact">
 			{#each params as p (p.name)}
 				{@const pi = info?.get(p.name)}
 				<ParamSlider {p} resolved={pi ? `= ${fmt(pi.si, 6)} ${units.formatUnit(pi.dim)} (SI)` : ''} onpreview={(v) => stepParam(p, v)} ondragend={() => void endDrag()} oncommit={(v) => void commitParam(p, v)} />
 			{/each}
 			{#if presets.length}
-				<div class="h">presets</div>
+				<h2 class="ghead">Presets</h2>
 				<div class="pre">{#each presets as pr}<button data-tip={pr.tip} onclick={() => preset(pr.values, pr.name)}>{pr.name}</button>{/each}</div>
 			{/if}
-			<div class="h">results{#if solState}<span class="warn"> {solState}</span>{/if}</div>
+			<h2 class="ghead">Results{#if solState}<span class="warn"> {solState}</span>{/if}</h2>
 			{#if modes.length}
-				<div class="modes">
+				<div class="seg wrap">
 					{#each modes as f, i}{@const mm = s?.solution?.scalars[`m_${i}`]?.value}{@const e = fmtEng(f, modeUnit, 4)}<button class:on={i === step} data-tip={`mode ${i}: ${fmt(f, 6)} ${unitLabel(modeUnit)}${mm !== undefined ? `, azimuthal order m = ${mm}` : ''}; click to show`} onclick={() => { step = i; playing = true; mode = 'results'; }}>{e.num} {unitLabel(e.unit)}{mm !== undefined ? ` m${mm}` : ''}</button>{/each}
 				</div>
 			{/if}
 			{#if scalars.length}
 				<div class="sc" class:dimv={!!solState}>
-					{#each scalars as [k, q]}{@const e = q.unit === 'K' && degC ? { num: fmt(q.value - 273.15, 4), unit: 'degC' } : fmtEng(q.value, q.unit)}<div class="kv mono" data-tip={`${fmt(q.value, 6)} ${q.unit === '1' ? '' : q.unit} (SI)`}><span>{k}</span><span>{e.num} {unitLabel(e.unit)}</span></div>{/each}
+					{#each scalars as [k, q]}{@const e = q.unit === 'K' && degC ? { num: fmt(q.value - 273.15, 4), unit: 'degC' } : fmtEng(q.value, q.unit)}<div class="kv mono" data-tip={`${fmt(q.value, 6)} ${unitLabel(q.unit)} (SI)`}><span>{k}</span><span>{e.num} {unitLabel(e.unit)}</span></div>{/each}
 				</div>
 			{:else if !modes.length}
 				<div class="na" class:crit={s?.status === 'error'}>{s?.status === 'solving' ? 'computing...' : s?.status === 'error' ? (s.model.parsed && !s.model.parsed.ok ? `model invalid: ${friendlyIssues(s.model.parsed.issues, data?.params as never).join('; ')}` : `run failed: ${s.error.split('\n').filter(Boolean).slice(-1)[0] ?? ''}`) : s?.status === 'unavailable' ? `unavailable: ${s.reasons[0] ?? ''}` : hasPhysics ? 'not computed' : 'unavailable: no @amp/physics module registered'}</div>
 			{/if}
 			{#if s?.caseInfo}
-				<label class="case" data-tip={`Fill properties that are N/A in the model with the sourced inputs of eval case ${s.caseInfo.id}:\n${s.caseInfo.materials}`}><input type="checkbox" checked={s.useCase} onchange={(e) => { if (s) { s.useCase = (e.currentTarget as HTMLInputElement).checked; s.requestCompute(); } }} /> N/A inputs from eval case {s.caseInfo.id}</label>
-				<div class="dim small">{s.caseFilled.length ? `case values used: ${s.caseFilled.join(', ')}` : 'materials: from the model'}</div>
+				<label class="case" data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}`}><input type="checkbox" checked={s.useCase} onchange={(e) => { if (s) { s.useCase = (e.currentTarget as HTMLInputElement).checked; s.requestCompute(); } }} /> Fill missing values</label>
+				<div class="dim small">{s.caseFilled.length ? `values used from the reference case: ${s.caseFilled.join(', ')}` : 'materials from the model'}</div>
 			{/if}
 			{#if AXISYM[simId]}
-				<div class="h">solver</div>
-				<div class="pre">
-					<a class="btn" class:on={!solver3d} href={resolve('/play/[sim]', { sim: simId })} data-sveltekit-reload data-tip="Meridional (r, z) section, azimuthal orders m = 0, 1, 2 (emw-axisym); modes drawn revolved in 3D">axisymmetric</a>
+				<h2 class="ghead">Solver</h2>
+				<div class="seg">
+					<a class="btn" class:on={!solver3d} href={resolve('/play/[sim]', { sim: simId })} data-sveltekit-reload data-tip="Meridional (r, z) section, azimuthal orders m = 0, 1, 2 (emw-axisym); modes drawn revolved in 3D">Axisymmetric</a>
 					<a class="btn" class:on={solver3d} href="{resolve('/play/[sim]', { sim: simId })}?solver=3d" data-sveltekit-reload data-tip="Full 3D Nedelec eigen solve (emw, tet10)">3D</a>
 				</div>
 			{/if}
-			<div class="h">timing</div>
-			<div class="kv mono" data-tip="input to result arrival of the last drag step (coarse mesh, sizes x2), before the next frame"><span>drag preview</span><span>{s?.dragMs ? fmtMs(s.dragMs) : '-'}</span></div>
-			<div class="kv mono" data-tip="worker round trip of the last full mesh"><span>mesh</span><span>{s?.meshInfo ? `${fmtMs(s.meshInfo.roundTripMs)}, ${s.meshInfo.cells} cells` : '-'}</span></div>
-			<div class="kv mono"><span>ops</span><span>{s?.model.ops.length ?? 0}</span></div>
+			<h2 class="ghead">Timing</h2>
+			<div class="kv mono" data-tip="input to result arrival of the last drag step (coarse mesh, sizes x2), before the next frame"><span>Drag preview</span><span>{s?.dragMs ? fmtMs(s.dragMs) : '-'}</span></div>
+			<div class="kv mono" data-tip="worker round trip of the last full mesh"><span>Mesh</span><span>{s?.meshInfo ? `${fmtMs(s.meshInfo.roundTripMs)}, ${s.meshInfo.cells} cells` : '-'}</span></div>
+			<div class="kv mono"><span>Edits</span><span>{s?.model.ops.length ?? 0}</span></div>
+			</div>
 		</aside>
+		{#if s && agentMounted}
+			{#if agentOpen}<PaneSplitter dir="col" label="Resize Agent panel" sign={-1} size={agentW} min={PLAY_MIN.agent} max={maxOf('agent')} onsize={(px) => panes.set('agent', px, maxOf('agent'))} onreset={() => panes.reset('agent')} onend={panes.save} />{/if}
+			<section class="pane agent" class:hidden={!agentOpen} style:--w="{agentW}px" aria-label="Agent"><PaneHead name="Agent" at="right" ontoggle={() => (agentOpen = false)} /><div class="pb"><AgentPanel {s} nav={navHost} provider={mock} /></div></section>
+		{/if}
+		</div>
 	</div>
 {/if}
 
 <style>
 	.fail { padding: 20px; color: var(--crit); }
-	.play { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: 34px minmax(0, 1fr); background: var(--bg); }
-	.play.withagent { grid-template-columns: minmax(0, 1fr) 300px 320px; }
-	.play.withagent header { grid-column: 1 / 4; }
-	.agent { position: relative; grid-column: 3; grid-row: 2; border-left: 1px solid var(--line); min-height: 0; }
-	.hidden { display: none; }
-	header { grid-column: 1 / 3; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--surface); min-width: 0; overflow: hidden; white-space: nowrap; }
-	.t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-	.home { flex: none; color: var(--ink); font-weight: 600; }
-	.sp { flex: 1; }
-	.msg { font-size: 11px; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-	.cv { position: relative; min-width: 0; min-height: 0; }
-	aside { background: var(--surface); border-left: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; }
-	.h { margin-top: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+	.play { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+	.main { position: relative; flex: 1; min-height: 0; display: flex; }
+	.t { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; }
+	.gap { width: 8px; flex: none; }
+	.agent { flex: 0 0 var(--w); }
+	.agent.hidden { display: none; }
+	.cv { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; }
+	aside { flex: 0 0 var(--w); }
+	aside.shut { border-left: 1px solid var(--line); }
+	.ctl { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 	.pre { display: flex; flex-wrap: wrap; gap: 3px; }
 	.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
 	.na { font-size: 11px; color: var(--ink-2); }
 	.small { font-size: 10px; }
-	.btn { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--border); color: var(--ink-2); font-size: 11px; }
-	.btn.on { background: #2462b5; border-color: #2462b5; color: #fff; }
-	.modes { display: flex; flex-wrap: wrap; gap: 3px; }
-	.modes button { font-size: 11px; }
 	.dimv { opacity: 0.55; }
 	.case { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-2); }
 	.grab { display: none; }
 	@media (max-width: 760px) {
-		.play { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px minmax(0, 1fr) 46px; position: relative; }
-		header { grid-column: 1; }
+		.main > :global(.sp), aside > :global(.phead) { display: none; }
+		.cv { margin-bottom: 46px; }
 		/* bottom sheet: a 46 px peek row with the grab bar; open, it covers the lower 62 % of the canvas */
-		aside { grid-row: 3; grid-column: 1; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; overflow: hidden; z-index: 4; border-left: 0; border-top: 1px solid var(--line); transition: height 0.22s ease-out; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); }
-		aside.open { height: 62%; overflow: auto; }
+		aside, aside.shut { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; overflow: hidden; z-index: 4; padding: 4px 8px 0; border-left: 0; border-top: 1px solid var(--line); transition: height 0.22s ease-out; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); }
+		aside.open { height: 62%; }
+		.ctl { padding: 0 0 8px; }
 		.grab { display: block; flex: none; width: 100%; min-height: 36px; text-align: center; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 4px; }
 		.grab::before { content: ''; display: block; width: 36px; height: 3px; margin: 0 auto 3px; background: var(--ink-3); }
-		.play.withagent { grid-template-columns: minmax(0, 1fr); }
-		.play.withagent header { grid-column: 1; }
-		.agent { grid-column: 1; grid-row: 2; z-index: 3; border-left: 0; }
+		.agent { position: absolute; inset: 0 0 46px; z-index: 3; }
 		/* touch-sized controls on phones (audit M3, top-10 #9) */
-		aside :global(button), aside :global(input:not([type='checkbox'])), header button { min-height: 36px; }
+		aside :global(button), aside :global(input:not([type='checkbox'])), .play > :global(header .tools button) { min-height: 36px; }
 		aside :global(input[type='range']) { height: 36px; }
-		header > a.dim { display: none; }
+		.t { flex-basis: 100%; }
 	}
-	/* the title needs the room more than the mark */
-	@media (max-width: 370px) { header > .home { display: none; } }
 </style>

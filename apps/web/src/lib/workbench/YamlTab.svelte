@@ -18,7 +18,7 @@
 </script>
 
 <div class="y">
-	<div class="bar">
+	<div class="bar compact">
 		<button disabled={!dirty} onclick={apply} data-tip="Apply the edit as one operation (Ctrl/Cmd+Enter)">Apply</button>
 		<button disabled={draft === null} onclick={() => { draft = null; msg = ''; }} data-tip="Discard the draft">Revert draft</button>
 		<span class="msg" class:crit={msg && !msg.startsWith('op') && msg !== 'no change'}>{msg}</span>

@@ -17,6 +17,7 @@
 	import { fmt } from '../gfx/ticks';
 	import FieldEditor from '../ui/FieldEditor.svelte';
 	import { loadMaterials, materialRows } from '../materials';
+	import { unitLabel } from '../gfx/units';
 	import { resolve as href } from '$app/paths';
 	import { pageOfLib } from '../atlas/pages';
 	import type { Library } from '@amp/materials';
@@ -98,7 +99,7 @@
 	const nodeIssues = $derived(node ? issues.filter((i) => i.pointer === node.pointer || i.pointer.startsWith(node.pointer + '/')) : []);
 </script>
 
-<div class="set">
+<div class="set compact">
 	{#if !node}
 		<div class="dim pad">Select a node in the Model Builder.</div>
 	{:else}
@@ -168,7 +169,7 @@
 			{#if mat}
 				<div class="sub"><div class="subh dim">library: {mat.name || `${mat.id} not in materials/`}{#if mat.name}{' '}<a href={href('/materials/[id]', { id: pageOfLib(mat.id) })} target="_blank" rel="noopener" data-tip="Every published value of this material, with sources (new tab)">all values</a>{/if}</div>
 					{#each mat.rows as r}
-						<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{r.unit}</span></div>
+						<div class="mrow" data-tip={r.tip}><span class="mono">{r.prop}</span><span class="mono" class:na={r.na}>{r.text}</span><span class="dim mono">{unitLabel(r.unit)}</span></div>
 					{/each}
 					{#each matIssues as mi}<div class="crit">{mi}</div>{/each}
 				</div>
@@ -214,7 +215,7 @@
 	.iss { font-size: 11px; display: flex; flex-direction: column; gap: 2px; }
 	.mrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) 72px; gap: 6px; font-size: 11px; }
 	.mrow span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.ds { max-width: 100%; border-color: #e0a526; }
+	.ds { max-width: 100%; border-color: var(--warn); }
 	.dsl { display: flex; flex-direction: column; font-size: 11px; }
 	.dsr { display: grid; grid-template-columns: 22px minmax(0, 1fr) 72px; gap: 6px; padding: 0 4px; cursor: default; }
 	.dsr:hover { background: var(--hover); }
@@ -224,8 +225,7 @@
 	.ref.bad .k { color: var(--crit); }
 	.ref select { min-width: 0; }
 	.acts, .adds { display: flex; flex-wrap: wrap; gap: 3px; }
-	.acts button, .adds button { height: 20px; padding: 0 6px; font-size: 11px; }
-	.acts button.on { border-color: var(--accent); }
+	.acts button, .adds button { padding: 0 6px; font-size: 11px; }
 	.hint { font-size: 10px; align-self: center; margin-left: 4px; }
 	.lst { margin: 0; font-size: 11px; white-space: pre-wrap; color: var(--ink-2); }
 </style>

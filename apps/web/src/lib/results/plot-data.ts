@@ -8,7 +8,7 @@
 // in crossing mode and separate chains of an edge are separate polylines (NaN between them), so the jumps of
 // discontinuous expressions (d(), DG0) stay visible.
 import { resultsOf, units, type PlotGroup, type PlotItem } from '@amp/spec';
-import { lengthUnit } from '../gfx/units.ts';
+import { lengthUnit, unitLabel } from '../gfx/units.ts';
 import { datasetStudy } from '../state/study-results.ts';
 import { sweepSeries, type SweepLike } from '../state/sweep.ts';
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
@@ -43,7 +43,7 @@ function lengthConv(unit: string | undefined, mesh: Mesh | null | undefined): { 
 	if (!unit) return lengthDisplay(mesh);
 	try { const u = units.parseUnit(unit); return { unit, f: 1 / u.factor }; } catch { return lengthDisplay(mesh); }
 }
-const unitText = (u: string) => (u && u !== '1' ? u : '1');
+const unitText = (u: string) => unitLabel(u) || '1';
 
 export interface Plot1DData {
 	series: Series[];
@@ -108,14 +108,14 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				if (!it.x || it.x === 'arc') {
 					const L = lengthConv(typeof it.xunit === 'string' ? it.xunit : undefined, run.mesh);
 					x = (y.s ?? new Float64Array(0)).map((v) => v * L.f);
-					xl = `arc length (${L.unit})`;
+					xl = `arc length (${unitLabel(L.unit)})`;
 				} else {
 					const xv = await rc.datasetValues(spec, ds, str(it.x), run, { ...(step !== undefined ? { step } : {}), ...(typeof it.xunit === 'string' ? { unit: it.xunit } : {}) });
 					if (xv.error || !xv.values) { fail(`x: ${xv.error ?? 'no values'}`); continue; }
 					// a coordinate without a unit of its own is read in the length unit of the view, like the arc length
 					const L = xv.unit === 'm' && typeof it.xunit !== 'string' ? lengthUnit(xv.values.reduce((m, v) => (Math.abs(v) > m ? Math.abs(v) : m), 0)) : null;
 					x = L ? xv.values.map((v) => v * L.f) : xv.values;
-					xl = `${it.x} (${L ? L.unit : unitText(xv.unit)})`;
+					xl = `${it.x} (${L ? unitLabel(L.unit) : unitText(xv.unit)})`;
 				}
 				// the displacement of an eigenmode has no amplitude: normalized to its largest value on the line, as in the field view
 				if (run.solution.steps?.kind === 'eigen' && y.siUnit === 'm') {

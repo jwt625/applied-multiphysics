@@ -44,7 +44,7 @@ for (const view of list.split(',')) {
 			await p.waitForFunction((h) => !!(window as unknown as Record<string, { session?: unknown }>)[h]?.session, hook, { timeout: 60000 });
 			await settle(p, hook, flags.has('--acc') && kind === 'play');
 			if (kind === 'wb' && !flags.has('--wb-initial')) {
-				await p.locator('.tb button', { hasText: 'Compute' }).click();
+				await p.locator('header .tools button', { hasText: 'Compute' }).click();
 				await p.waitForTimeout(300);
 				await settle(p, hook, false);
 				await p.evaluate(() => (window as unknown as { __ampWorkbench: { setMode(m: string): void } }).__ampWorkbench.setMode('results'));

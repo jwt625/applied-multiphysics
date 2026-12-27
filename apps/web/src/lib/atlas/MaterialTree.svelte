@@ -81,10 +81,10 @@
 </nav>
 
 <style>
-	.tree { flex: 1; min-width: 0; overflow: auto; background: var(--surface); padding: 4px; display: flex; flex-direction: column; gap: 1px; }
+	.tree { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: 4px; display: flex; flex-direction: column; gap: 1px; }
 	.fam { display: flex; align-items: center; min-width: 0; flex: none; }
-	.tw { width: 14px; height: 22px; padding: 0; border: none; background: transparent; color: var(--ink-3); flex: none; }
-	.node { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 22px; gap: 6px; padding: 0 8px; min-width: 0; color: var(--ink); }
+	.tw { width: 14px; height: 20px; padding: 0; border: none; background: transparent; color: var(--ink-3); flex: none; }
+	.node { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 20px; gap: 6px; padding: 0 8px; min-width: 0; color: var(--ink); }
 	.node:hover, .tw:hover:not(:disabled) { background: var(--hover); text-decoration: none; }
 	.top { flex: none; padding-left: 22px; }
 	.node.on { background: var(--sel); }

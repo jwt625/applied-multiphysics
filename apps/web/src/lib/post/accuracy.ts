@@ -55,7 +55,7 @@ export function caseConvergence(caseId: string, data: Record<string, unknown> | 
 	const hf = Array.isArray(c.h_factors) && c.h_factors.length >= 2 ? [...c.h_factors].sort((a, b) => b - a) : null;
 	return {
 		hFactors: hf ?? [1, 0.5, 0.25],
-		hNote: hf ? `h_factors of ${caseId}` : `${caseId} lists no h_factors: nested ratio-2 sequence [1, 0.5, 0.25]`,
+		hNote: hf ? 'mesh sizes of the reference case' : 'the reference case lists no mesh sizes: 1, 0.5 and 0.25 of the model mesh size',
 		order: typeof c.expected_order === 'number' ? c.expected_order : undefined,
 		fs: typeof c.safety_factor === 'number' ? c.safety_factor : undefined,
 		tol: tolOf(ref?.tolerance),
@@ -137,6 +137,6 @@ export function verdict(a: AccState, i: number, displayH: number, tol: { rel?: n
 	if (!rich.available || rich.gci_fine === null || rich.u_abs === null) return na(`Richardson unavailable (${rich.reason ?? 'n/a'})`, rich);
 	const err = basis === 'rel' ? rich.gci_fine : rich.u_abs;
 	const limit = tol ? (basis === 'rel' ? tol.rel! : tol.abs!) : null;
-	if (limit === null) return { kind: 'na', err, errBasis: basis, limit, text: 'no case tolerance for this quantity', rich, s, lastChange };
+	if (limit === null) return { kind: 'na', err, errBasis: basis, limit, text: 'the reference case has no limit for this quantity', rich, s, lastChange };
 	return { kind: err <= limit ? 'within' : 'above', err, errBasis: basis, limit, text: '', rich, s, lastChange };
 }

@@ -32,14 +32,14 @@
 </script>
 
 <div class="tl">
-	<div class="bar">
+	<div class="bar compact">
 		<button disabled={!m.canUndo} onclick={() => m.undo()} data-tip="Undo (Ctrl/Cmd+Z): appends the inverse of the newest operation">Undo</button>
 		<button disabled={!m.canRedo} onclick={() => m.redo()} data-tip="Redo (Shift+Ctrl/Cmd+Z)">Redo</button>
-		<button onclick={download} data-tip="Download the hash-chained log (amp-oplog/1 JSONL)">JSONL</button>
+		<button onclick={download} data-tip="Download the list of edits (JSON lines, each with the hash of the one before)">JSONL</button>
 		<select bind:value={filter} data-tip="Filter by actor">
 			<option value="all">all actors</option><option value="user">user</option><option value="agent">agent ({nAgent})</option>
 		</select>
-		<span class="dim n">{m.ops.length} ops</span>
+		<span class="dim n">{m.ops.length} edits</span>
 	</div>
 	<div class="list">
 		{#if !rows.length}<div class="dim pad">No operations yet. Every edit from forms, sliders, drags or the YAML tab appears here.</div>{/if}
@@ -49,11 +49,11 @@
 					<span class="ts mono" data-tip={op.ts}>{tsShort(op.ts)}</span>
 					<span class="seq mono">#{op.seq}</span>
 					<span class="kind k-{op.kind}">{op.kind}{op.target ? ` #${op.target}` : ''}</span>
-					<span class="actor mono" data-tip={op.actor.startsWith('agent:') ? `agent operation (${op.actor}); reason required` : 'user operation'}>{#if op.actor.startsWith('agent:')}<span class="ag">agent</span> {op.actor.slice(6)}{:else}{op.actor}{/if}</span>
+					<span class="actor mono" data-tip={op.actor.startsWith('agent:') ? `agent operation (${op.actor}); reason required` : 'user operation'}>{#if op.actor.startsWith('agent:')}<span class="tag warn">agent</span> {op.actor.slice(6)}{:else}{op.actor}{/if}</span>
 					<span class="why">{op.reason ?? op.patch.filter((p) => p.op !== 'test').map((p) => p.path).join(', ')}</span>
 					<span class="inv dim" data-tip="invalidated artifacts">{op.invalidates.join(' ')}</span>
 					<span class="eff eff-{effects[op.seq]}" data-tip={`effect: ${effects[op.seq] ?? 'n/a (redo record)'}${op.coalesced ? `; ${op.coalesced} drag steps merged` : ''}`}>{effects[op.seq] ?? ''}{op.coalesced ? ` x${op.coalesced}` : ''}</span>
-					{#if op.kind === 'redo'}<span class="dim rv0" data-tip="redo records are not revertible (amp-oplog/1); undo instead">-</span>
+					{#if op.kind === 'redo'}<span class="dim rv0" data-tip="A redo cannot be reverted; undo instead">-</span>
 					{:else}
 						<button class="rv" onclick={(e) => { e.stopPropagation(); void revert(op); }} data-tip="Revert: append the inverse of this operation (refused, with the reason, when a later edit conflicts)">revert</button>
 					{/if}
@@ -87,13 +87,12 @@
 	.inv { font-size: 10px; white-space: nowrap; }
 	.k-undo, .k-redo, .k-revert { color: var(--warn); }
 	.invalid .why { color: var(--crit); }
-	.agent { box-shadow: inset 3px 0 0 #c08a2a; background: rgba(192, 138, 42, 0.06); }
-	.ag { color: #e0b05a; border: 1px solid #c08a2a; padding: 0 3px; font-size: 10px; }
+	.agent { background: rgba(192, 138, 42, 0.14); }
 	.rv0 { width: 46px; text-align: center; }
 	.eff { font-size: 10px; color: var(--ink-3); white-space: nowrap; }
 	.eff-undone, .eff-reverted { color: var(--warn); }
 	.ref { padding: 0 8px 2px 132px; font-size: 11px; overflow-wrap: anywhere; }
-	.rv { height: 18px; padding: 0 6px; font-size: 11px; }
+	.rv { height: 16px; padding: 0 5px; font-size: 10px; }
 	.det { padding: 2px 8px 6px 132px; font-size: 11px; display: flex; flex-direction: column; gap: 1px; overflow-wrap: anywhere; }
 	.po { color: var(--accent); }
 	.old { color: var(--crit); }
