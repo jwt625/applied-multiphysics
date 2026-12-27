@@ -27,6 +27,7 @@ export const SECTION_STAGE: Record<string, Artifact | null> = {
   couplings: 'solution',
   studies: 'solution',
   results: 'plots',
+  views: 'plots',
   id: null, title: null, description: null, provenance: null, assumptions: null, missing: null,
 };
 

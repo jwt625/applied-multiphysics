@@ -14,6 +14,7 @@ import { sweepMap, sweepSeries, type SweepLike, type SweepMap } from '../state/s
 import { quantityView, sweepQuantities, type EvalSweepLike } from '../workbench/sweep-evals.ts';
 import type { Mesh } from '@amp/spec/types';
 import { fmtEng } from '../gfx/ticks.ts';
+import { angleTable, type AngleTable } from '../gfx/pattern3d.ts';
 import { plotSteps } from './adapter.ts';
 import type { ResultsClient, ResultsRun } from './api';
 import type { Series } from './LinePlot.svelte';
@@ -57,6 +58,8 @@ export interface Plot1DData {
 	notes: string[];
 	/** a table graph drawn as a map over two swept parameters (alone in its group) */
 	map?: { map: SweepMap; name: string; tip: string };
+	/** a table graph over two swept angles, drawn as a 3D pattern (alone in its group) */
+	pattern?: { table: AngleTable; name: string; unit: string; tip: string };
 	/** datasets drawn (for the 2D overlay of the split view) */
 	datasets: string[];
 	ms: number;
@@ -172,12 +175,13 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 				const group = sweepGroupOf(spec, it, sweep)!;
 				const qs = sweepQuantities(sweep).filter((q) => q.kind === 'eval' && q.group === group && (!Array.isArray(it.columns) || it.columns.includes(q.name)));
 				if (!qs.length) { fail('no sweep point evaluated yet'); continue; }
-				if (it.as === 'map') {
+				if (it.as === 'map' || it.as === 'pattern') {
 					const q = qs[0]!;
-					if (qs.length > 1) { fail(`a map shows one column: name it in columns (${qs.map((x) => x.name).join(', ')})`); continue; }
-					if (out.map) { fail('one map per plot group'); continue; }
+					if (qs.length > 1) { fail(`a ${it.as} shows one column: name it in columns (${qs.map((x) => x.name).join(', ')})`); continue; }
+					if (out.map || out.pattern) { fail('one map or pattern per plot group'); continue; }
 					const m = sweepMap({ ...sweep, points: quantityView(sweep.points, q) }, q.key);
 					if (typeof m === 'string') { fail(m); continue; }
+					if (it.as === 'pattern') { const t = angleTable({ ...m, unit: q.unit }); if (typeof t === 'string') fail(t); else out.pattern = { table: t, name: q.name, unit: q.unit, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` }; continue; }
 					out.map = { map: { ...m, unit: q.unit }, name: q.name, tip: `${it.id}: ${q.tip}; over ${sweep.studyId}` };
 					continue;
 				}
@@ -191,7 +195,7 @@ export async function plot1dData(rc: ResultsClient, spec: unknown, g: PlotGroup,
 					? await rc.evaluate(spec, { data: str(it.data ?? g.data), kind: 'global', expr: str(it.expr), ...(it.unit ? { unit: it.unit } : {}) }, [run])
 					: await rc.table(spec, str(it.table), [run]);
 				if (whole.errors.length) { fail(whole.errors.join('; ')); continue; }
-				if (it.as === 'map') { fail('a map needs the solved sweep: compute the parametric study of its table'); continue; }
+				if (it.as === 'map' || it.as === 'pattern') { fail(`a ${it.as} needs the solved sweep: compute the parametric study of its table`); continue; }
 				// the steps the plot names; a table keeps its own selection when the plot names none
 				const only = it.steps ?? g.steps, keep = only === undefined ? null : new Set(plotSteps(only, run.solution)!.map((k) => (k === 'last' ? (run.solution.steps?.values.length ?? 1) - 1 : k)));
 				const t = keep ? { ...whole, rows: whole.rows.filter((r) => keep.has(r.step)) } : whole;
@@ -239,6 +243,8 @@ export interface Overlay2D {
 	/** arrows: x y vx vy per arrow (m; v already scaled to a world length) */
 	arrows: Float64Array | null;
 	/** mesh node of each arrow (a deformed view moves the arrow with its node) */
+	/** length of the longest arrow (m) */
+	arrowMax: number;
 	arrowNodes: Int32Array | null;
 	arrowNote: string;
 	errors: Array<{ id: string; message: string }>;
@@ -251,7 +257,7 @@ const allDomains = (mesh: Mesh) => mesh.entities.domains.map((d) => d.id);
 export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, run: ResultsRun, cmap: (t: number) => string, lu: { unit: string; f: number }, o: { step?: number | 'last'; eigen?: boolean } = {}): Promise<Overlay2D> {
 	// one step for every item (the step the colour field shows); eigenmodes have no absolute amplitude: no numbers
 	const so = o.step !== undefined ? { step: o.step } : {};
-	const out: Overlay2D = { markers: [], lines: [], lineRange: null, arrows: null, arrowNodes: null, arrowNote: '', errors: [] };
+	const out: Overlay2D = { markers: [], lines: [], lineRange: null, arrows: null, arrowMax: 0, arrowNodes: null, arrowNote: '', errors: [] };
 	const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(2) : String(Number(v.toPrecision(4))));
 	for (const it of enabledItems(g)) {
 		const fail = (message: string) => out.errors.push({ id: it.id, message });
@@ -318,6 +324,7 @@ export async function overlay2d(rc: ResultsClient, spec: unknown, g: PlotGroup, 
 				const sc = vmax > 0 ? (0.8 * h) / vmax : 0, A: number[] = [], nodes: number[] = [];
 				for (const i of best) if (i >= 0 && Number.isFinite(vx!.values[i]!) && Number.isFinite(vy!.values[i]!)) { A.push(N[2 * i]!, N[2 * i + 1]!, sc * vx!.values[i]!, sc * vy!.values[i]!); nodes.push(i); }
 				out.arrows = Float64Array.from(A);
+				out.arrowMax = 0.8 * h;
 				out.arrowNodes = Int32Array.from(nodes);
 				out.arrowNote = `${it.id}: arrows of ${it.expr} at the mesh node nearest each cell of a ${nx} x ${ny} grid; length proportional to |v|, longest = 0.8 cell (max |v| = ${fmt(vmax)} ${vx!.siUnit})`;
 			}

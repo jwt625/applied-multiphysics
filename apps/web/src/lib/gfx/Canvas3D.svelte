@@ -4,11 +4,13 @@
 	// Click pick (DevLog-020): a press released within 4 px (not an orbit) reports the camera ray through the cursor in
 	// the viewer frame (relative to the mesh centre); the owner intersects it with what it drew (post/probe.ts rayHit).
 	import { onMount, untrack } from 'svelte';
-	import { Vector3, type PerspectiveCamera } from 'three';
-	import { Viewer3D, type Drawable } from './viewer3d';
+	import { Viewer3D, type Drawable, type Instant3D, type Repeat3D } from './viewer3d';
 	import { registerCapture } from './capture';
 	import { registerCameraTarget } from './camera';
 	import type { ColormapName } from './colormaps';
+	import type { Layers3D } from './layers3d';
+	import { grid3d, wallSides, type Grid3D } from './grid3d';
+	import type { Pointer3D } from './view-ops';
 
 	let {
 		surface,
@@ -23,6 +25,8 @@
 		deform = 0,
 		clip = null,
 		cuts = [],
+		repeat = null,
+		instant = null,
 		phase = null,
 		animValue = false,
 		animAbs = false,
@@ -35,8 +39,29 @@
 		smooth = true,
 		reverse = false,
 		origin = [0, 0, 0],
-		triad = true
+		triad = true,
+		layers = null,
+		parallel = false,
+		darkWire = false,
+		grid = null,
+		dots = [],
+		pointer,
+		boxing = false,
+		onbox
 	}: {
+		/** what a view adds: faint bodies, highlights, outlines, arrows (gfx/layers3d.ts) */
+		layers?: Layers3D | null;
+		parallel?: boolean;
+		darkWire?: boolean;
+		/** length grid behind the model: display length unit */
+		grid?: { unit: string; f: number } | null;
+		/** highlighted, selected and hovered points (viewer frame) */
+		dots?: Array<{ p: [number, number, number]; color: string; tip?: string }>;
+		/** the cursor over the picture, and clicks (a press released within 4 px) */
+		pointer?: (e: Pointer3D) => void;
+		/** a drag draws a selection box instead of turning the view */
+		boxing?: boolean;
+		onbox?: (e: { rect: [number, number, number, number]; shift: boolean; project: (P: Float32Array) => Float32Array }) => void;
 		/** reversed colormap */
 		reverse?: boolean;
 		/** model coordinates (m) of the viewer frame origin (the mesh centre): camera presets take model coordinates */
@@ -60,6 +85,10 @@
 		deform?: number;
 		clip?: { n: [number, number, number]; d: number } | null;
 		cuts?: Drawable[];
+		/** copies of a periodic cell, or a complex field that moves: drawn instead of the surface and the cuts */
+		repeat?: Repeat3D | null;
+		/** the instant of a complex field */
+		instant?: Instant3D | null;
 		phase?: number | null;
 		animValue?: boolean;
 		/** the drawn value is a magnitude: animate |cos(phase)| */
@@ -75,30 +104,64 @@
 	let v = $state.raw<Viewer3D | null>(null);
 	let failed = $state('');
 	let fitted = -1;
+	let layered = false, toned = false;
 	let press: { x: number; y: number } | null = null;
 	let shown = $state.raw<Array<{ x: number; y: number; label: string; tip: string }>>([]);
 	let axesDirs = $state.raw<Array<[number, number, number]>>([]);
+	/** numbers of the grid, highlighted points, on the canvas */
+	let gridText = $state.raw<Array<{ x: number; y: number; text: string }>>([]);
+	let dotAt = $state.raw<Array<{ x: number; y: number; color: string; tip?: string | undefined }>>([]);
+	let walls = $state('');
+	const gridOf = $derived.by((): Grid3D | null => (grid && walls ? grid3d(half, origin, walls, grid) : null));
+	const flat = (L: ReadonlyArray<readonly [number, number, number]>) => { const o = new Float32Array(3 * L.length); L.forEach((p, i) => o.set(p, 3 * i)); return o; };
 	function project() {
-		if (v && triad) axesDirs = v.triad();
-		const cam = v ? (v as unknown as { camera?: PerspectiveCamera }).camera : undefined;
-		if (!cam || !marks.length) { if (shown.length) shown = []; return; }
-		const r = canvas.getBoundingClientRect();
-		shown = marks.map((m) => { const q = new Vector3(...m.p).project(cam); return { x: ((q.x + 1) / 2) * r.width, y: ((1 - q.y) / 2) * r.height, label: m.label, tip: m.tip, z: q.z }; })
-			.filter((m) => m.z > -1 && m.z < 1);
+		if (!v) return;
+		if (triad) axesDirs = v.triad();
+		if (grid) { const p = v.pose(), k = wallSides(p.pos.map((x, i) => x - p.target[i]!)); if (k !== walls) walls = k; }
+		const V = v, on = (P: Float32Array, i: number) => P[3 * i + 2]! > 0;
+		if (marks.length) { const P = V.project(flat(marks.map((m) => m.p))); shown = marks.map((m, i) => ({ x: P[3 * i]!, y: P[3 * i + 1]!, label: m.label, tip: m.tip })).filter((_, i) => on(P, i)); }
+		else if (shown.length) shown = [];
+		if (dots.length) { const P = V.project(flat(dots.map((m) => m.p))); dotAt = dots.map((m, i) => ({ x: P[3 * i]!, y: P[3 * i + 1]!, color: m.color, tip: m.tip })).filter((_, i) => on(P, i)); }
+		else if (dotAt.length) dotAt = [];
+		const G = gridOf;
+		if (G) {
+			// numbers stand off the box, away from its middle on the screen, and never over each other
+			const P = V.project(flat([[0, 0, 0], ...G.labels.map((l) => l.p)])), out: typeof gridText = [];
+			G.labels.forEach((l, i) => {
+				const j = i + 1, dx = P[3 * j]! - P[0]!, dy = P[3 * j + 1]! - P[1]!, n = Math.hypot(dx, dy) || 1, x = P[3 * j]! + (14 * dx) / n, y = P[3 * j + 1]! + (10 * dy) / n, w = 6.4 * l.text.length;
+				if (on(P, j) && out.every((o) => Math.abs(o.x - x) > (w + 6.4 * o.text.length) / 2 + 4 || Math.abs(o.y - y) > 12)) out.push({ x, y, text: l.text });
+			});
+			gridText = out;
+		} else if (gridText.length) gridText = [];
 	}
-	$effect(() => { void marks; untrack(project); });
-	function pdown(e: PointerEvent) { press = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; }
+	$effect(() => { void marks; void dots; void gridOf; untrack(project); });
+	const at = (e: { clientX: number; clientY: number }) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+	let box = $state.raw<[number, number, number, number] | null>(null);
+	function tell(e: PointerEvent, kind: 'move' | 'click') {
+		const V = v!, q = at(e), r = V.ray(q.x / q.w, q.y / q.h);
+		pointer!({ kind, ...r, x: q.x, y: q.y, shift: e.shiftKey, touch: e.pointerType === 'touch', project: (P) => V.project(P) });
+	}
+	function pdown(e: PointerEvent) {
+		press = e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+		if (press && boxing) { const q = at(e); box = [q.x, q.y, q.x, q.y]; host.setPointerCapture(e.pointerId); e.stopPropagation(); }
+	}
+	function pmove(e: PointerEvent) {
+		if (box) { const q = at(e); box = [box[0], box[1], q.x, q.y]; return; }
+		if (v && pointer && !e.buttons && e.pointerType !== 'touch') tell(e, 'move');
+	}
+	function pout() { if (pointer && v && !box) pointer({ kind: 'out', o: [0, 0, 0], d: [0, 0, 1], x: 0, y: 0, shift: false, touch: false, project: (P) => P }); }
 	function pup(e: PointerEvent) {
-		const p0 = press;
-		press = null;
-		if (!p0 || !onpick || !v || Math.hypot(e.clientX - p0.x, e.clientY - p0.y) >= 4) return;
-		// Viewer3D keeps its camera private (W1 file): read it here; cross-lane request for a public ray() in DevLog-020
-		const cam = (v as unknown as { camera?: PerspectiveCamera }).camera;
-		if (!cam) return;
-		const r = canvas.getBoundingClientRect();
-		const q = new Vector3(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, 0.5).unproject(cam);
-		const d = q.sub(cam.position).normalize();
-		onpick([cam.position.x, cam.position.y, cam.position.z], [d.x, d.y, d.z]);
+		const p0 = press, b = box;
+		press = null; box = null;
+		if (!p0 || !v) return;
+		if (Math.hypot(e.clientX - p0.x, e.clientY - p0.y) >= (e.pointerType === 'touch' ? 8 : 4)) {
+			if (b) { const V = v; onbox?.({ rect: [Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])], shift: e.shiftKey, project: (P) => V.project(P) }); }
+			return;
+		}
+		if (pointer) { tell(e, 'click'); return; }
+		if (!onpick) return;
+		const q = at(e), r = v.ray(q.x / q.w, q.y / q.h);
+		onpick(r.o, r.d);
 	}
 
 	onMount(() => {
@@ -115,7 +178,7 @@
 			v?.resize(b.width, b.height, devicePixelRatio || 1);
 		});
 		ro.observe(host);
-		const unreg = registerCapture(() => v?.grab() ?? null);
+		const unreg = registerCapture(() => v?.grab() ?? null, (use) => { if (!v) return false; v.redraw(); use(canvas); return true; });
 		return () => {
 			unreg();
 			ro.disconnect();
@@ -133,13 +196,18 @@
 	$effect(() => { if (v) v.setDeform(deform); });
 	$effect(() => { if (v) { if (clip) v.setClip(true, clip.n, clip.d); else v.setClip(false); } });
 	$effect(() => { if (v) v.setCuts(cuts); });
+	$effect(() => { if (v && (layers || gridOf || layered)) { layered = true; v.setLayers({ ...layers, grid: gridOf ? { pos: gridOf.lines } : null }); } });
+	$effect(() => { if (v && (darkWire || toned)) { toned = true; v.setWireTone(darkWire); } });
+	$effect(() => { if (v) v.setParallel(parallel); });
+	$effect(() => { if (v) v.setRepeat(repeat); });
+	$effect(() => { if (v && instant) { void repeat; v.setInstant(instant); } });
 	$effect(() => { if (v) { if (phase === null) v.resetPhase(); else v.setPhase(phase, animValue, animAbs); } });
 	// refit on request, and when the model size changes by more than 5 % (a parameter drag), not on every new mesh
 	let fittedHalf: [number, number, number] | null = null;
 	$effect(() => {
 		if (!v) return;
 		const moved = !fittedHalf || half.some((x, i) => Math.abs(x - fittedHalf![i]!) > 0.05 * Math.max(...fittedHalf!));
-		if (fitted !== fitKey || moved) { fitted = fitKey; fittedHalf = [...half]; v.fit(half); }
+		if (fitted !== fitKey || moved) { const fitKey0 = fitted; fitted = fitKey; fittedHalf = [...half]; v.fit(half, fitKey0 === fitKey); }
 		// camera presets (gfx/camera.ts) after the first fit, so a queued link pose is not overwritten by it
 		if (!unregCam) {
 			const V = v;
@@ -148,6 +216,8 @@
 				preset: (dir, lookAt) => { const c = o(); V.look(dir, lookAt ? [lookAt[0] - c[0], lookAt[1] - c[1], lookAt[2] - c[2]] : [0, 0, 0]); },
 				pose: () => { const c = o(), p = V.pose(); return { pos: [p.pos[0] + c[0], p.pos[1] + c[1], p.pos[2] + c[2]], target: [p.target[0] + c[0], p.target[1] + c[1], p.target[2] + c[2]] }; },
 				setPose: (p) => { const c = o(); V.setPose([p.pos[0] - c[0], p.pos[1] - c[1], p.pos[2] - c[2]], [p.target[0] - c[0], p.target[1] - c[1], p.target[2] - c[2]]); },
+				look: (l) => { const c = o(); V.lookAt({ dir: l.dir, zoom: l.zoom, target: [l.at[0] - c[0], l.at[1] - c[1], l.at[2] - c[2]] }); },
+				zoom: () => V.zoom(),
 				centre: () => { const c = o(); return [c[0], c[1], c[2]]; }
 			});
 		}
@@ -159,8 +229,15 @@
 	const TRIAD_ARM = 32;
 </script>
 
-<div class="host" bind:this={host} role="presentation" onpointerdown={pdown} onpointerup={pup}>
+<div class="host" bind:this={host} role="presentation" class:boxing onpointerdowncapture={pdown} onpointermove={pmove} onpointerup={pup} onpointerleave={pout}>
 	<canvas bind:this={canvas}></canvas>
+	{#if gridText.length || dotAt.length || box}
+		<svg class="ov">
+			{#each gridText as t}<text class="gt" x={t.x} y={t.y + 3.5}>{t.text}</text>{/each}
+			{#each dotAt as d}<rect class="dot" x={d.x - 3.5} y={d.y - 3.5} width="7" height="7" style:fill={d.color} data-tip={d.tip} />{/each}
+			{#if box}<rect class="box" x={Math.min(box[0], box[2])} y={Math.min(box[1], box[3])} width={Math.abs(box[2] - box[0])} height={Math.abs(box[3] - box[1])} />{/if}
+		</svg>
+	{/if}
 	{#if shown.length}
 		<svg class="ov">
 			{#each shown as m}
@@ -191,6 +268,10 @@
 	.host { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 	canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 	.ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+	.gt { fill: #b9bdc4; font: 11px var(--mono); text-anchor: middle; paint-order: stroke; stroke: rgba(13, 13, 13, 0.8); stroke-width: 3px; }
+	.dot { stroke: #0d0d0d; stroke-width: 1; pointer-events: all; }
+	.box { fill: rgba(57, 135, 229, 0.14); stroke: var(--accent); stroke-width: 1; shape-rendering: crispEdges; }
+	.boxing { cursor: crosshair; }
 	.mk { pointer-events: all; shape-rendering: crispEdges; }
 	.mk path, .mk rect { fill: none; stroke: #e0a526; stroke-width: 1; }
 	.mk rect.b { fill: rgba(13, 13, 13, 0.82); stroke: rgba(224, 165, 38, 0.6); }

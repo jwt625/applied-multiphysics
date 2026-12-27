@@ -100,6 +100,11 @@
    "seconds": 6.5
   },
   {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "thin nitride strip models: index and leakage loss against finite differences (validation/optics/thin_strip_fd.py)",
+   "seconds": 6.5
+  },
+  {
    "file": "packages/physics/test/bloch-bands.test.ts",
    "name": "G-B1 empty lattice TE: 8 bands at Gamma, X, M and generic points vs |k + G| c0 / (2 pi n)",
    "seconds": 6.3
@@ -277,6 +282,11 @@
   {
    "file": "packages/eval/test/repro.test.ts",
    "name": "a wrong place in the key is corrected beside the frozen setup",
+   "seconds": 2.7
+  },
+  {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "what guided cannot do is said by readiness and by the run",
    "seconds": 2.7
   },
   {
@@ -510,6 +520,11 @@
    "seconds": 1.2
   },
   {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "equal cores: modes of equal index in any mixture are confirmed, for every number of modes asked for",
+   "seconds": 1.2
+  },
+  {
    "file": "packages/physics/test/geom3d.test.ts",
    "name": "geom3d (a4): box as extrude, cantilever bending: paths agree to discretization error",
    "seconds": 1.1
@@ -605,6 +620,11 @@
    "seconds": 0.9
   },
   {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "strip: the film mode is no strip mode, a small window is found out, half a window with its mirror gives the same mode",
+   "seconds": 0.9
+  },
+  {
    "file": "packages/eval/test/repro.test.ts",
    "name": "every hashed file is copied into the attempt, also models of single targets and material files",
    "seconds": 0.8
@@ -662,6 +682,11 @@
   {
    "file": "apps/web/test/preview-inputs.test.ts",
    "name": "no picture of the site is out of date",
+   "seconds": 0.8
+  },
+  {
+   "file": "packages/physics/test/modes-guided.test.ts",
+   "name": "physics on part of the mesh: edges towards cells that are not solved are walls",
    "seconds": 0.8
   },
   {
@@ -1080,6 +1105,7 @@
   "packages/physics/test/em3d-open.test.ts": 1.2,
   "packages/physics/test/em3d-mie.test.ts": 0.5,
   "packages/physics/test/em3d-driven.test.ts": 0.9,
-  "packages/physics/test/em3d-ports.test.ts": 1.0
+  "packages/physics/test/em3d-ports.test.ts": 1.0,
+  "packages/physics/test/modes-guided.test.ts": 0.4
  }
 }

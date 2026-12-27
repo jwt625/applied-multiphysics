@@ -1,0 +1,65 @@
+<script lang="ts">
+	// SPDX-License-Identifier: GPL-3.0-or-later
+	// Bodies with their faces, faces with their edges: show, hide, select. A filter goes over all of them by name.
+	import PaneHead from '../ui/PaneHead.svelte';
+	import type { ViewState } from './view-state.svelte';
+	import { rows } from './view-ops';
+	import type { Level } from '../post/entities';
+
+	let { v }: { v: ViewState } = $props();
+	let open = $state.raw<ReadonlySet<string>>(new Set());
+	let q = $state('');
+	const list = $derived(v.ents && v.shown ? rows(v.ents, v.shown, open, q) : []);
+	const flip = (k: string) => { const s = new Set(open); if (!s.delete(k)) s.add(k); open = s; };
+	const bodies = $derived(v.ents?.dom.map((d) => d.id) ?? []);
+	const unfolded = $derived(bodies.some((b) => open.has(b)));
+	const KIND: Record<Level, string> = { dom: 'body', bnd: 'face', edg: 'edge', pnt: 'point' };
+	const kind = (l: Level) => (v.ents?.dim === 2 && l === 'bnd' ? 'edge' : KIND[l]);
+	const chosen = $derived(new Set(v.selected));
+	function pick(id: string, l: Level, e: MouseEvent) {
+		if (v.level !== 'off') v.level = l;
+		v.select(e.shiftKey || e.metaKey || e.ctrlKey ? (chosen.has(id) ? v.selected.filter((x) => x !== id) : [...v.selected, id]) : [id]);
+	}
+	const H = 20;
+	let top = $state(0), h = $state(400);
+	const from = $derived(Math.max(0, Math.floor(top / H) - 5)), shown = $derived(list.slice(from, from + Math.ceil(h / H) + 10));
+</script>
+
+<div class="pane list" aria-label="Bodies, faces and edges">
+	<PaneHead name="Entities" at="right" ontoggle={() => (v.list = false)} />
+	<div class="tools compact">
+		<input type="search" bind:value={q} placeholder="Filter" aria-label="Filter by name" />
+		<button data-tip={unfolded ? 'Fold all' : 'Unfold all bodies'} onclick={() => (open = new Set(unfolded ? [] : bodies))}>{unfolded ? 'Fold' : 'Unfold'}</button>
+	</div>
+	<div class="pb" bind:clientHeight={h} onscroll={(e) => (top = (e.currentTarget as HTMLElement).scrollTop)} role="tree" tabindex="-1">
+		<div style:height="{list.length * H}px">
+			<div style:transform="translateY({from * H}px)">
+				{#each shown as r (r.key)}
+					<div class="row" class:sel={chosen.has(r.id)} class:off={!r.on} role="treeitem" aria-selected={chosen.has(r.id)} aria-expanded={r.kids ? r.open : undefined} tabindex="-1" style:padding-left="{2 + 12 * r.depth}px"
+						onpointerenter={() => (v.hover = r.id)} onpointerleave={() => (v.hover = null)} onclick={(e) => pick(r.id, r.level, e)} onkeydown={(e) => { if (e.key === 'Enter') v.select([r.id]); }}>
+						{#if r.kids}<button class="tw" tabindex="-1" aria-label={r.open ? 'fold' : 'unfold'} onclick={(e) => { e.stopPropagation(); flip(r.key); }}>{r.open ? '-' : '+'}</button>{:else}<span class="tw"></span>{/if}
+						<input type="checkbox" checked={r.on} aria-label={`Show ${r.label}`} data-tip={r.on ? 'Hide' : 'Show'} onclick={(e) => { e.stopPropagation(); if (r.on) v.hide([r.id]); else v.show([r.id]); }} />
+						<span class="lab" data-tip={`${kind(r.level)} ${r.label}`}>{r.label}</span>
+						<span class="k dim">{kind(r.level)}</span>
+					</div>
+				{/each}
+				{#if !list.length}<div class="none dim">{q ? 'No match' : 'No entities'}</div>{/if}
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.list { position: absolute; inset: 0; }
+	.tools { display: flex; gap: 3px; padding: 3px; border-bottom: 1px solid var(--line); }
+	.tools input { flex: 1; min-width: 0; }
+	.row { display: flex; align-items: center; gap: 4px; height: 20px; white-space: nowrap; cursor: default; user-select: none; }
+	.row:hover { background: var(--hover); }
+	.sel, .sel:hover { background: var(--sel); }
+	.off .lab { color: var(--ink-3); }
+	.tw { width: 14px; height: 16px; padding: 0; line-height: 14px; font-size: 11px; border: 0; background: transparent; color: var(--ink-3); flex: none; text-align: center; }
+	.row input { margin: 0; flex: none; }
+	.lab { overflow: hidden; text-overflow: ellipsis; }
+	.k { margin-left: auto; padding: 0 6px; font-size: 10px; }
+	.none { padding: 6px; }
+</style>

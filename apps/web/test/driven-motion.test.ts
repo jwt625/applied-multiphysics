@@ -6,7 +6,7 @@ import type { FieldData, Solution } from '@amp/spec/types';
 import { readFileSync } from 'node:fs';
 import { parseYaml, resolveParams, surfaceItems } from '@amp/spec';
 import { prepareRun, runStudy } from '@amp/physics';
-import { displacement, largestPhase } from '../src/lib/gfx/motion.ts';
+import { displacement, largestPhase, realModeAt } from '../src/lib/gfx/motion.ts';
 import { plotStep } from '../src/lib/gfx/step-pick.ts';
 import { stepIndices, type AdapterRun } from '../src/lib/results/adapter.ts';
 import { plot1dData } from '../src/lib/results/plot-data.ts';
@@ -54,4 +54,16 @@ test('the plot check finds a line graph that names a step and draws another one'
 	assert.deepEqual(steps, [3]); assert.deepEqual(lineFaults(spec, g, await draw(g), run), []);
 	assert.match(lineFaults(spec, g, await draw(last), run)[0]!.message, /not that of step 3/);
 	assert.equal((await draw({ ...g, steps: [1, 3] })).series.length, 2); assert.match(lineFaults(spec, { ...g, steps: [1, 3] }, await draw(last), run)[0]!.message, /2 steps named, 1 curves drawn/);
+});
+
+test('a real mode swings to both sides, also when its magnitude is drawn', () => {
+	for (const magnitude of [false, true]) {
+		for (const phi of [0, 0.4, 1.2, 2.5]) {
+			const a = realModeAt(phi, magnitude), b = realModeAt(phi + Math.PI, magnitude);
+			assert.ok(Math.abs(a.shape + b.shape) < 1e-12, 'half a period later the shape is the opposite one');
+			assert.ok(Math.abs(a.value - (magnitude ? b.value : -b.value)) < 1e-12);
+		}
+	}
+	assert.equal(realModeAt(Math.PI, true).value, 1);
+	assert.equal(realModeAt(Math.PI, true).shape, -1);
 });

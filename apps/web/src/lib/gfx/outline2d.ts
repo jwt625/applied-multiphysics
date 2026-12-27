@@ -24,3 +24,13 @@ export function facetSegments(mesh: Mesh, o: { keep?: ((boundary: number) => boo
 	}
 	return Float64Array.from(seg);
 }
+
+/** Node pairs of the outline segments of `facetSegments` (one cell, no mirror), for outlines moved in the shader. */
+export function facetNodePairs(mesh: Mesh): Int32Array {
+	const f = mesh.facets, npf = f.type === 'line3' ? 3 : 2, n = f.conn.length / npf, out: number[] = [];
+	for (let i = 0; i < n; i++) {
+		const ids = npf === 3 ? [f.conn[3 * i]!, f.conn[3 * i + 2]!, f.conn[3 * i + 1]!] : [f.conn[2 * i]!, f.conn[2 * i + 1]!];
+		for (let k = 0; k + 1 < ids.length; k++) out.push(ids[k]!, ids[k + 1]!);
+	}
+	return Int32Array.from(out);
+}

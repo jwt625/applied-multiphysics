@@ -48,6 +48,7 @@ results:
   datasets:
     - {id: sol_s, type: solution, data: s}
     - {id: sol_sweep, type: solution, data: sweep}
+    - {id: cells, type: array, data: sol_s, copies: [5]}
   evaluations:
     - id: ev_s
       data: sol_s
@@ -77,7 +78,7 @@ results:
     - id: Ez_field
       label: Field
       type: plot2d
-      data: sol_s
+      data: cells
       items:
         - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
 provenance:

@@ -64,6 +64,11 @@ export interface SweepPoint {
 }
 /** sweep points whose mesh and solution stay in memory: the displayed one plus the most recently used (LRU) */
 export const SWEEP_HELD = 3;
+/** memory for the points an animation over a sweep keeps; beyond it points are solved again when shown */
+export const KEEP_BYTES = 400 * 2 ** 20;
+const bytesOf = (x: unknown): number => (ArrayBuffer.isView(x) ? x.byteLength : 0);
+const heldBytes = (p: { mesh: Mesh | null; solution: Solution | null }): number =>
+	(p.solution?.fields.reduce((n, f) => n + bytesOf(f.data) + bytesOf(f.elementNodal), 0) ?? 0) + (p.mesh ? bytesOf(p.mesh.nodes) + bytesOf(p.mesh.cells.conn) + bytesOf(p.mesh.facets.conn) : 0);
 /** solutions waiting for their evaluation (queued in order); beyond this the oldest waiting point is skipped and is
  *  evaluated when it is shown. Memory bound (design limit): the queue references at most SWEEP_EVAL_PENDING waiting
  *  solutions and meshes plus the one being evaluated, on top of the SWEEP_HELD points (a held point's entries are the
@@ -670,14 +675,27 @@ export class Session {
 	private touch(i: number) {
 		this.lru = [...this.lru.filter((x) => x !== i), i];
 		let held = this.pts.filter((p) => p.held).length;
+		let kept = 0;
+		for (const j of this.keep) { const q = this.pts[j]; if (q?.held) kept += heldBytes(q); }
 		for (const j of [...this.lru]) {
 			if (held <= SWEEP_HELD) break;
 			const p = this.pts[j];
 			if (!p || !p.held || j === this.active || j === i) continue;
+			// an animation over the sweep keeps its points while they fit in the budget
+			if (this.keep.has(j) && kept <= KEEP_BYTES) continue;
+			if (this.keep.has(j)) kept -= heldBytes(p);
 			Object.assign(p, { mesh: null, quality: null, solution: null, held: false });
 			this.lru = this.lru.filter((x) => x !== j);
 			held--;
 		}
+	}
+
+	/** points an animation runs over: held in memory up to KEEP_BYTES (null: the usual limit again) */
+	private keep = new Set<number>();
+	keepPoints(list: readonly number[] | null) {
+		const had = this.keep.size > 0;
+		this.keep = new Set(list ?? []);
+		if (had && !list && this.sweep && this.active >= 0) { this.touch(this.active); this.publish(); }
 	}
 
 	private showPoint(i: number) {

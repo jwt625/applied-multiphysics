@@ -6,6 +6,13 @@ import type { FieldData } from '@amp/spec/types';
 import { complexPart } from './complex.ts';
 import { pickStep } from './step-pick.ts';
 
+/** Amplitudes of a real mode at the phase phi: its shape swings to both sides with cos phi; a component goes with it, a
+ *  magnitude (a length, von Mises) has no sign and goes with |cos phi|. */
+export function realModeAt(phase: number, magnitude: boolean): { shape: number; value: number } {
+	const shape = Math.cos(phase);
+	return { shape, value: magnitude ? Math.abs(shape) : shape };
+}
+
 /** Phase in (-pi/2, pi/2] at which the sum over the nodes of |Re(u e^(j phi))|^2 is largest: minus half the argument of the sum of u . u. */
 export function largestPhase(re: ArrayLike<number>, im: ArrayLike<number>): number {
 	let a = 0, b = 0;
@@ -18,15 +25,15 @@ export function largestPhase(re: ArrayLike<number>, im: ArrayLike<number>): numb
  * The displacement at a step, and the phase it is drawn at (null: a real field). `shown`: name of the drawn field; a plot
  * of the real or the imaginary part of the displacement deforms by that part. `inst`: phase of the shown Re(u e^(j phi)).
  */
-export function displacement(fields: readonly FieldData[], step: number, shown?: string, inst?: number): { field: FieldData; phase: number | null } | null {
+export function displacement(fields: readonly FieldData[], step: number, shown?: string, inst?: number): { field: FieldData; phase: number | null; /** the stored parts (im null: a real field) */ re: FieldData; im: FieldData | null } | null {
 	const f = pickStep(fields.filter((x) => x.components === 3 && x.unit === 'm' && (x.space === 'H1P1' || x.space === 'H1P2')), step).field;
 	if (!f) return null;
 	const base = f.name.replace(/_(re|im)$/, ''), of = (part: string) => fields.find((x) => x.name === `${base}_${part}` && x.physics === f.physics && x.step === f.step && x.components === 3);
 	const re = of('re'), im = of('im');
-	if (base === f.name || !re || !im) return { field: f, phase: null };
-	if (shown === re.name) return { field: re, phase: 0 };
-	if (shown === im.name) return { field: im, phase: -Math.PI / 2 };
+	if (base === f.name || !re || !im) return { field: f, phase: null, re: f, im: null };
+	if (shown === re.name) return { field: re, phase: 0, re, im };
+	if (shown === im.name) return { field: im, phase: -Math.PI / 2, re, im };
 	const phase = shown === base && inst !== undefined ? inst : largestPhase(re.data, im.data);
 	const { elementNodal: _el, ...rest } = re;
-	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase };
+	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase, re, im };
 }

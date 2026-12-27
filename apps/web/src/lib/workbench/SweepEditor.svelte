@@ -80,7 +80,6 @@
 </script>
 
 <div class="sw">
-	<div class="subh dim" data-tip="A parametric study runs its inner study once per point; axes combine row-major (first slowest). Each point is a full solve.">{isNew ? 'new parametric sweep' : `parametric sweep ${id}`}</div>
 	{#if isNew}
 		<label class="r"><span class="k">id</span><input class="mono" value={draft.id} oninput={(e) => edit(() => (draft.id = e.currentTarget.value))} data-tip="Id of the new parametric study" /></label>
 	{/if}
@@ -131,8 +130,7 @@
 </div>
 
 <style>
-	.sw { display: flex; flex-direction: column; gap: 3px; border-left: 1px solid var(--line); padding-left: 6px; margin: 2px 0; }
-	.subh { font-size: 11px; }
+	.sw { display: flex; flex-direction: column; gap: 3px; }
 	.r { display: flex; align-items: center; gap: 4px; min-width: 0; }
 	.k { width: 40px; color: var(--ink-2); font-size: 11px; flex: none; }
 	.r input, .r select { min-width: 0; flex: 1; font-size: 11px; }

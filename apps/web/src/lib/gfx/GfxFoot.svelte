@@ -6,12 +6,13 @@
 	import { fmt, fmtMs } from './ticks';
 	import { unitLabel } from './units';
 
-	let { s, probe, lu, label, unit, compact, frameMs }: {
-		s: Session; probe: { x: number; y: number; v: number | null; dom: string; off?: boolean } | null; lu: { unit: string; f: number }; label: string; unit: string; compact: boolean; frameMs: number;
+	let { s, over = '', probe, lu, label, unit, compact, frameMs }: {
+		s: Session; /** entity under the cursor, else the selection */ over?: string; probe: { x: number; y: number; v: number | null; dom: string; off?: boolean } | null; lu: { unit: string; f: number }; label: string; unit: string; compact: boolean; frameMs: number;
 	} = $props();
 </script>
 
 <div class="foot mono">
+	{#if over}<span class="over" data-tip="Under the cursor, else what is selected">{over}</span>{/if}
 	{#if probe}
 		<span data-tip="exact evaluation of the FE field at the cursor (post worker)">x {fmt(probe.x * lu.f)} {unitLabel(lu.unit)}, y {fmt(probe.y * lu.f)} {unitLabel(lu.unit)}</span>
 		<span>{probe.dom}</span>
@@ -27,6 +28,7 @@
 	.foot { position: absolute; left: 6px; right: 90px; bottom: 4px; display: flex; gap: 12px; font-size: 11px; color: var(--ink-2); pointer-events: none; white-space: nowrap; overflow: hidden; }
 	.foot > span:not(.sp) { pointer-events: auto; background: rgba(13, 13, 13, 0.75); padding: 0 3px; }
 	.foot > span.dst { color: #f0c76a; }
+	.foot > span.over { color: var(--ink); max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
 	.sp { flex: 1; }
 	@media (max-width: 760px) { .foot { right: 6px; bottom: 54px; } }
 </style>

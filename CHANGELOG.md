@@ -1,0 +1,52 @@
+# Changelog
+
+One entry per release of the site, newest first. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
+Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
+
+## 0.2.5 - 2026-12-27
+
+- Viewer: select bodies, faces, edges and points, one by one or with a box; hide them, show only them, or keep the rest as an outline; a list of all entities.
+- Meshes can be cut open by whole elements, along an axis or by a condition.
+- Views are saved with a picture of the model and travel with a shared link. Five library models open with such a view.
+- 3D plots draw slices, isosurfaces and arrows, also on copies of a periodic cell, and the outline of the undeformed shape.
+- Radiation patterns in 3D from a table over two angles.
+- Grid, parallel projection, section and saved camera of 3D views are in one menu.
+- Fixed: animated vibration modes in 3D, coloured by magnitude, bent to one side only; they now swing to both sides.
+
+## 0.2.4 - 2026-12-27
+
+- Periodic results can be drawn as several cells side by side, in 2D and 3D, each with the phase of the wave that was solved.
+- Animation: oscillation of any field driven at a frequency, solved steps, wave vectors of a band, points of a sweep, and a load raised from zero.
+- Axisymmetric results can be revolved with a quarter cut out, also while they move.
+- One loop of an animation can be saved as a GIF.
+
+## 0.2.3 - 2026-12-27
+
+- Models compared with another solver are now found under the example type "Another solver".
+
+## 0.2.2 - 2026-12-27
+
+- The Settings panel is a tree: named groups that fold with one click or the keyboard, closed groups say what is set, and the panel remembers what was open.
+- Material settings start with the values the model uses; overrides are grouped by kind.
+- Library values are shown at the temperature of the material, not always at 293.15 K.
+- Fixed: a value typed into an empty group was lost, and optional switches could not be set to off.
+
+## 0.2.1 - 2026-12-27
+
+- Waveguide mode studies can keep guided modes only, and stop with a clear message when the guide has none.
+- Two models of a thin silicon nitride strip in oxide, one with the thickness of the top oxide as a parameter.
+
+## 0.2.0 - 2026-12-27
+
+- Models driven at a frequency: temperature under a periodic heat source, and piezoelectric solids with voltage, charge, current and admittance per electrode, resistors, capacitors and inductors attached.
+- Periodic faces and band diagrams for elastic solids, in 2D and 3D.
+- Plane-wave ports on periodic 2D cells: reflection and transmission by diffraction order, at any angle.
+- Colour map of a result over two swept parameters.
+- Seven models: periodic heating of an egg, two anti-reflection layers, a surface wave cell, a slow strip that guides sound, a beam with blocks, a lithium niobate block with two strips.
+- Egg white and egg yolk in the materials library.
+- A study type that a physics does not solve is refused; before, some returned the static result.
+- Releases have version numbers, this changelog and tags.
+
+## 0.1.0 - 2026-11-06
+
+- First version; changes up to 2026-12-27 were released without a new number.

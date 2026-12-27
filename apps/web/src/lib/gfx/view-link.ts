@@ -13,6 +13,8 @@ export type AxesMode = 'axes' | 'scale' | 'none';
 
 export interface ViewState {
 	mode?: GfxMode;
+	/** plot group in view */
+	plot?: string;
 	/** field key (`<physics>.<name>` on multiphysics solutions) or complex group key */
 	field?: string;
 	part?: ComplexPart;
@@ -27,9 +29,13 @@ export interface ViewState {
 	log?: boolean;
 	axes?: AxesMode;
 	cam?: CameraPose | CameraPreset;
+	/** copies of the periodic cell per direction ([] = none, where the model has an array) and their phase */
+	cells?: { counts: number[]; phase: 'floquet' | 'off' | 'stated' };
 }
 
 const MODES: GfxMode[] = ['geometry', 'mesh', 'results'];
+/** id of a plot group */
+const PLOT = /^[A-Za-z_][\w-]{0,63}$/;
 const AXES: AxesMode[] = ['axes', 'scale', 'none'];
 /** a finite number written plainly (1e999 = Infinity and NaN are rejected) */
 const num = (s: string): number | null => {
@@ -61,6 +67,7 @@ export function encodeView(v: ViewState): string {
 	const p: string[] = [];
 	const put = (k: string, x: string | number | boolean | undefined) => { if (x !== undefined && x !== '') p.push(`${k}:${typeof x === 'boolean' ? (x ? 1 : 0) : x}`); };
 	put('m', v.mode);
+	if (v.plot && PLOT.test(v.plot)) put('g', v.plot);
 	if (v.field && /^[A-Za-z_][\w.]*$/.test(v.field)) put('f', v.field);
 	put('p', v.part);
 	if (v.comp !== undefined && Number.isInteger(v.comp)) put('c', v.comp);
@@ -71,6 +78,7 @@ export function encodeView(v: ViewState): string {
 	put('r', v.rule);
 	put('lg', v.log);
 	put('ax', v.axes);
+	if (v.cells && v.cells.counts.length <= 3 && v.cells.counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 100)) put('ar', [...v.cells.counts, v.cells.phase].join('_'));
 	if (typeof v.cam === 'string') put('cam', v.cam);
 	else if (v.cam && [...v.cam.pos, ...v.cam.target].every(Number.isFinite) && Math.hypot(v.cam.pos[0] - v.cam.target[0], v.cam.pos[1] - v.cam.target[1], v.cam.pos[2] - v.cam.target[2]) > 0) put('cam', [...v.cam.pos, ...v.cam.target].map(g6).join('_'));
 	return encodeURIComponent(p.join('~'));
@@ -87,6 +95,7 @@ export function decodeView(code: string): ViewState {
 		const n = num(x);
 		switch (k) {
 			case 'm': if ((MODES as string[]).includes(x)) v.mode = x as GfxMode; break;
+			case 'g': if (PLOT.test(x)) v.plot = x; break;
 			case 'f': if (/^[A-Za-z_][\w.]*$/.test(x)) v.field = x; break;
 			case 'p': if ((COMPLEX_PARTS as string[]).includes(x)) v.part = x as ComplexPart; break;
 			case 'c': if (n !== null && Number.isInteger(n) && n >= -1 && n <= COMP_MAX) v.comp = n; break;
@@ -97,6 +106,11 @@ export function decodeView(code: string): ViewState {
 			case 'r': if (x === 'full' || x === 'robust') v.rule = x; break;
 			case 'lg': if (x === '0' || x === '1') v.log = x === '1'; break;
 			case 'ax': if ((AXES as string[]).includes(x)) v.axes = x as AxesMode; break;
+			case 'ar': {
+				const a = x.split('_'), ph = a.pop(), n = a.map(num);
+				if ((ph === 'floquet' || ph === 'off' || ph === 'stated') && n.length <= 3 && n.every((q) => q !== null && Number.isInteger(q) && q >= 1 && q <= 100)) v.cells = { counts: n as number[], phase: ph };
+				break;
+			}
 			case 'cam': {
 				if (isPreset(x)) { v.cam = x; break; }
 				const a = x.split('_').map(num);

@@ -79,7 +79,7 @@ spec: {sim: sims/si-slot-slab.yaml, study: modes}
 missing: []
 assumptions: []
 notes: ['The slot dimensions and indices come from the patent''s 2D slot waveguide; the case uses the 1D (slab) form, for
-    which the dispersion relation is exact.', No published slot effective index from a non-COMSOL solver was found (DevLog-062
+    which the dispersion relation is exact.', No published slot effective index from another solver was found (DevLog-062
     s.1.1); the analytic slab is the reference.]
 lane: G5
 created: '2026-11-18'

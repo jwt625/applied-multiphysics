@@ -8,29 +8,10 @@
 //   linear interpolant of corner values on each tet. A slice is the zero level set of the signed distance to the plane,
 //   with the field interpolated at the cut points.
 import type { Mesh } from '@amp/spec/types';
+import { cellInfo } from './cell-tables.ts';
+import { faceTopology, shownFaces, type FaceTopology } from './entities.ts';
 
 type V3 = [number, number, number];
-
-const TETS: Record<string, number[][]> = {
-	tet4: [[0, 1, 2, 3]],
-	tet10: [[0, 1, 2, 3]],
-	hex8: [[0, 1, 2, 6], [0, 2, 3, 6], [0, 3, 7, 6], [0, 7, 4, 6], [0, 4, 5, 6], [0, 5, 1, 6]],
-	prism6: [[0, 1, 2, 3], [1, 2, 3, 4], [2, 3, 4, 5]]
-};
-const FACES: Record<string, number[][]> = {
-	tet4: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]],
-	tet10: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]],
-	hex8: [[0, 4, 7, 3], [1, 2, 6, 5], [0, 1, 5, 4], [3, 7, 6, 2], [0, 3, 2, 1], [4, 5, 6, 7]],
-	prism6: [[0, 2, 1], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]]
-};
-const NPE: Record<string, number> = { tet4: 4, tet10: 10, hex8: 8, prism6: 6 };
-
-export function cellInfo(m: Mesh) {
-	const t = m.cells.type;
-	const npe = NPE[t];
-	if (!npe || m.dim !== 3) throw new Error(`3D post: cell type ${t} not supported`);
-	return { npe, nC: m.cells.conn.length / npe, tets: TETS[t]!, faces: FACES[t]! };
-}
 
 export function bbox3(N: ArrayLike<number>): { lo: V3; hi: V3; c: V3; diag: number } {
 	const lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
@@ -38,6 +19,8 @@ export function bbox3(N: ArrayLike<number>): { lo: V3; hi: V3; c: V3; diag: numb
 	const c: V3 = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
 	return { lo, hi, c, diag: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) };
 }
+
+export { cellInfo };
 
 export interface Surface {
 	/** triangle soup: 9 floats per triangle, metres relative to `c0` */
@@ -48,6 +31,8 @@ export interface Surface {
 	pair: Int32Array;
 	/** cell index per vertex (DG0 fields) */
 	cell: Int32Array;
+	/** boundary index per triangle (-1: inside a body, where the view cut elements away) */
+	face: Int32Array;
 	/** smooth outward unit normal per vertex (area-weighted over the faces at the node within a 35 deg crease) */
 	nrm: Float32Array;
 	/** wireframe segments: pairs of node indices (corner edges) */
@@ -66,44 +51,42 @@ const TET10_MID: Record<string, number> = { '0,1': 4, '1,2': 5, '0,2': 6, '0,3':
  * all 6 face nodes (DevLog-015). `on` (1 per cell): the surface of these cells only.
  */
 export function exterior(m: Mesh, on: Uint8Array | null = null): Surface {
-	const { npe, nC, faces } = cellInfo(m);
-	const C = m.cells.conn, N = m.nodes;
+	const t = faceTopology(m);
+	return surfaceOf(m, t, shownFaces(t, on));
+}
+
+/** The surface made of the given faces, as pairs (face of the topology, cell it is seen from; the normal points away from it). */
+export function surfaceOf(m: Mesh, topo: FaceTopology, list: Int32Array): Surface {
+	const { npe, faces } = cellInfo(m);
+	const C = m.cells.conn, N = m.nodes, nn = N.length / 3;
 	const quad = m.cells.type === 'tet10';
-	const seen = new Map<string, { cell: number; f: number[]; loc: number[] } | null>();
-	for (let e = 0; e < nC; e++) {
-		if (on && !on[e]) continue;
-		for (const f of faces) {
-			const nodes = f.map((k) => C[npe * e + k]!);
-			const key = [...nodes].sort((a, b) => a - b).join(',');
-			if (seen.has(key)) seen.set(key, null);
-			else seen.set(key, { cell: e, f: nodes, loc: f });
-		}
-	}
 	const c0 = bbox3(N).c;
 	const P = (i: number, k: number) => N[3 * i + k]!;
-	const tri: number[] = [], triCell: number[] = [], triPair: number[] = [];
-	const edges: number[] = [];
-	const enorm = new Map<string, { a: number; b: number; n: number[][] }>();
+	const tri: number[] = [], triCell: number[] = [], triPair: number[] = [], triFace: number[] = [];
+	// element edges of the drawn faces: end nodes, number of faces, normals of the first two
+	const edges: number[] = [], en: number[] = [], ec: number[] = [];
+	const at = new Map<number, number>();
 	const fnormal = (a: number, b: number, c: number): number[] => {
 		const u = [P(b, 0) - P(a, 0), P(b, 1) - P(a, 1), P(b, 2) - P(a, 2)], w = [P(c, 0) - P(a, 0), P(c, 1) - P(a, 1), P(c, 2) - P(a, 2)];
 		return [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!];
 	};
 	const unit = (v: number[]) => { const l = Math.hypot(v[0]!, v[1]!, v[2]!) || 1; return [v[0]! / l, v[1]! / l, v[2]! / l]; };
-	for (const v of seen.values()) {
-		if (!v) continue;
-		let f = v.f, loc = v.loc;
+	for (let q = 0; q < list.length; q += 2) {
+		const face = list[q]!, cell = list[q + 1]!, bn = topo.bnd[face]!;
+		let loc = faces[topo.a[face] === cell ? topo.fa[face]! : topo.fb[face]!]!;
+		let f = loc.map((k) => C[npe * cell + k]!);
 		// outward: the face normal points away from the cell centroid
 		const nc = Math.min(npe, quad ? 4 : npe);
 		const cc = [0, 0, 0];
-		for (let k = 0; k < nc; k++) for (let d = 0; d < 3; d++) cc[d]! += P(C[npe * v.cell + k]!, d) / nc;
+		for (let k = 0; k < nc; k++) for (let d = 0; d < 3; d++) cc[d]! += P(C[npe * cell + k]!, d) / nc;
 		const fc = [0, 0, 0];
 		for (const n of f) for (let d = 0; d < 3; d++) fc[d]! += P(n, d) / f.length;
 		const n0 = fnormal(f[0]!, f[1]!, f[2]!);
 		if (n0[0]! * (fc[0]! - cc[0]!) + n0[1]! * (fc[1]! - cc[1]!) + n0[2]! * (fc[2]! - cc[2]!) < 0) { f = [...f].reverse(); loc = [...loc].reverse(); }
 		const fn = unit(fnormal(f[0]!, f[1]!, f[2]!));
-		const push = (a: number, b: number, c: number, pa: [number, number], pb: [number, number], pc: [number, number]) => { tri.push(a, b, c); triCell.push(v.cell); triPair.push(...pa, ...pb, ...pc); };
+		const push = (a: number, b: number, c: number, pa: [number, number], pb: [number, number], pc: [number, number]) => { tri.push(a, b, c); triCell.push(cell); triFace.push(bn); triPair.push(...pa, ...pb, ...pc); };
 		if (quad && f.length === 3) {
-			const mid = (i: number, j: number) => { const a = loc[i]!, b = loc[j]!; return C[npe * v.cell + TET10_MID[a < b ? `${a},${b}` : `${b},${a}`]!]!; };
+			const mid = (i: number, j: number) => { const a = loc[i]!, b = loc[j]!; return C[npe * cell + TET10_MID[a < b ? `${a},${b}` : `${b},${a}`]!]!; };
 			const [A, B, Cc] = f as [number, number, number];
 			const ab = mid(0, 1), bc = mid(1, 2), ca = mid(2, 0);
 			push(A, ab, ca, [A, A], [A, B], [Cc, A]);
@@ -112,19 +95,23 @@ export function exterior(m: Mesh, on: Uint8Array | null = null): Surface {
 			push(ab, bc, ca, [A, B], [B, Cc], [Cc, A]);
 		} else for (let k = 1; k + 1 < f.length; k++) push(f[0]!, f[k]!, f[k + 1]!, [f[0]!, f[0]!], [f[k]!, f[k]!], [f[k + 1]!, f[k + 1]!]);
 		for (let k = 0; k < f.length; k++) {
-			const a = f[k]!, b = f[(k + 1) % f.length]!, key = a < b ? `${a},${b}` : `${b},${a}`;
-			const e = enorm.get(key);
-			if (!e) { enorm.set(key, { a, b, n: [fn] }); edges.push(a, b); } else e.n.push(fn);
+			const a = f[k]!, b = f[(k + 1) % f.length]!, key = a < b ? a * nn + b : b * nn + a;
+			const e = at.get(key);
+			if (e === undefined) { at.set(key, ec.length); edges.push(a, b); ec.push(1); en.push(fn[0]!, fn[1]!, fn[2]!, 0, 0, 0); }
+			else { if (ec[e] === 1) for (let d = 0; d < 3; d++) en[6 * e + 3 + d] = fn[d]!; ec[e]!++; }
 		}
 	}
 	// smooth normals: per node, area-weighted triangle normals; each vertex takes those within 35 deg of its own face
 	const nT = tri.length / 3;
 	const tn = new Float64Array(3 * nT);
-	const at = new Map<number, number[]>();
+	const start = new Int32Array(nn + 1);
+	for (let i = 0; i < tri.length; i++) start[tri[i]! + 1]!++;
+	for (let i = 0; i < nn; i++) start[i + 1]! += start[i]!;
+	const fill = start.slice(0, nn), of = new Int32Array(tri.length);
 	for (let t = 0; t < nT; t++) {
 		const n = fnormal(tri[3 * t]!, tri[3 * t + 1]!, tri[3 * t + 2]!);
 		tn.set(n, 3 * t);
-		for (let k = 0; k < 3; k++) { const id = tri[3 * t + k]!; const l = at.get(id); if (l) l.push(t); else at.set(id, [t]); }
+		for (let k = 0; k < 3; k++) of[fill[tri[3 * t + k]!]!++] = t;
 	}
 	const cosC = Math.cos((35 * Math.PI) / 180);
 	const pos = new Float32Array(9 * nT), nrm = new Float32Array(9 * nT), node = new Int32Array(3 * nT), cell = new Int32Array(3 * nT), pair = new Int32Array(6 * nT);
@@ -133,8 +120,8 @@ export function exterior(m: Mesh, on: Uint8Array | null = null): Surface {
 		for (let k = 0; k < 3; k++) {
 			const id = tri[3 * t + k]!, o = 3 * (3 * t + k);
 			let sx = 0, sy = 0, sz = 0;
-			for (const q of at.get(id)!) {
-				const qx = tn[3 * q]!, qy = tn[3 * q + 1]!, qz = tn[3 * q + 2]!, l = Math.hypot(qx, qy, qz) || 1;
+			for (let r = start[id]!; r < start[id + 1]!; r++) {
+				const q = of[r]!, qx = tn[3 * q]!, qy = tn[3 * q + 1]!, qz = tn[3 * q + 2]!, l = Math.hypot(qx, qy, qz) || 1;
 				if ((qx * own[0]! + qy * own[1]! + qz * own[2]!) / l >= cosC) { sx += qx; sy += qy; sz += qz; }
 			}
 			const n = unit([sx, sy, sz]);
@@ -147,11 +134,8 @@ export function exterior(m: Mesh, on: Uint8Array | null = null): Surface {
 	}
 	const feat: number[] = [];
 	const cos30 = Math.cos(Math.PI / 6);
-	for (const e of enorm.values()) {
-		const [n0, n1] = e.n;
-		if (!n1 || n0![0]! * n1[0]! + n0![1]! * n1[1]! + n0![2]! * n1[2]! < cos30) feat.push(e.a, e.b);
-	}
-	return { pos, node, pair, cell, nrm, edges: Int32Array.from(edges), features: Int32Array.from(feat), c0 };
+	for (let e = 0; e < ec.length; e++) if (ec[e] === 1 || en[6 * e]! * en[6 * e + 3]! + en[6 * e + 1]! * en[6 * e + 4]! + en[6 * e + 2]! * en[6 * e + 5]! < cos30) feat.push(edges[2 * e]!, edges[2 * e + 1]!);
+	return { pos, node, pair, cell, face: Int32Array.from(triFace), nrm, edges: Int32Array.from(edges), features: Int32Array.from(feat), c0 };
 }
 
 export interface Cut {

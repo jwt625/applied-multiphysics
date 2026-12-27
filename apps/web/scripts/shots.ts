@@ -168,7 +168,9 @@ for (const v of VIEWS) for (const sim of ONLY ? [] : ['kirsch-plate', 'box-acous
 			await p.screenshot({ path: `${out}/L5-workbench-${sim}-slice-iso-${v.tag}-${ts}.png` });
 			await top.locator('button', { hasText: 'Slice' }).click();
 			await top.locator('button', { hasText: 'Iso' }).click();
-			await top.locator('button', { hasText: 'Section' }).click();
+			await top.locator('button', { hasText: 'More' }).click();
+			await p.locator('.menu button', { hasText: 'Section' }).click();
+			await p.keyboard.press('Escape');
 			await top.locator('button', { hasText: 'Animate' }).click();
 			await p.waitForTimeout(700);
 			await p.screenshot({ path: `${out}/L5-workbench-${sim}-section-anim-${v.tag}-${ts}.png` });

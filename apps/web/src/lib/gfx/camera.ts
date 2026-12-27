@@ -41,7 +41,12 @@ export function isPreset(p: unknown): p is CameraPreset {
 /** Exact camera (model frame, m): position and look-at point. */
 export interface CameraPose { pos: [number, number, number]; target: [number, number, number] }
 
+/** View of a picture: direction from the looked-at point (model frame, m) to the camera, size relative to the fitted view. */
+export interface CameraLook { dir: [number, number, number]; at: [number, number, number]; zoom: number }
+
 export interface CameraTarget {
+	look?(l: CameraLook): void;
+	zoom?(): number;
 	/** move the camera along `dir` from `lookAt` (model frame, m; null = the model centre) at the fit distance */
 	preset(dir: [number, number, number], lookAt: [number, number, number] | null): void;
 	pose(): CameraPose | null;
@@ -54,7 +59,9 @@ let target: CameraTarget | null = null;
 let last: CameraPreset | null = null;
 /** look-at point of the last preset applied with an explicit lookAt (model frame); null = the view centre */
 let lastLook: [number, number, number] | null = null;
-let pending: CameraPose | CameraPreset | null = null;
+let pending: CameraPose | CameraPreset | CameraLook | null = null;
+/** a view may come before the 3D view is there */
+const isLook = (p: object): p is CameraLook => 'dir' in p;
 
 /** Canvas3D registers the mounted view; returns the unregister function. A pose queued before the mount is applied. */
 export function registerCameraTarget(t: CameraTarget): () => void {
@@ -63,6 +70,7 @@ export function registerCameraTarget(t: CameraTarget): () => void {
 		const p = pending;
 		pending = null;
 		if (typeof p === 'string') { t.preset(presetDirection(p), null); lastLook = null; }
+		else if (isLook(p)) t.look?.(p);
 		else t.setPose(p);
 	}
 	return () => { if (target === t) target = null; };
@@ -126,10 +134,19 @@ export function cameraPose(): CameraPose | null {
 	return target?.pose() ?? null;
 }
 
+/** The mounted view as it can be saved with a picture. */
+export function cameraLook(): CameraLook | null {
+	const p = cameraPose(), z = target?.zoom?.() ?? 1;
+	if (!p) return null;
+	const d = p.pos.map((x, k) => x - p.target[k]!), n = Math.hypot(...d);
+	return n > 0 ? { dir: d.map((x) => x / n) as CameraLook['dir'], at: p.target, zoom: z } : null;
+}
+
 /** Apply a pose or preset now, or when the next 3D view mounts (link restore). */
-export function applyCamera(p: CameraPose | CameraPreset): void {
+export function applyCamera(p: CameraPose | CameraPreset | CameraLook): void {
 	if (target) {
 		if (typeof p === 'string') { target.preset(presetDirection(p), null); lastLook = null; }
+		else if (isLook(p)) target.look?.(p);
 		else target.setPose(p);
 	} else pending = p;
 }

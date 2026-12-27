@@ -90,6 +90,9 @@ studies:
   - {id: with_capacitor, type: eigen, physics: [solid, es_cap], settings: {nModes: 12, shift: "2.3 GHz"}}
   - {id: with_inductor, type: eigen, physics: [solid, es_ind], settings: {nModes: 12, shift: "2.3 GHz"}}
   - {id: driven, type: frequency, physics: [solid, es], settings: {values: ["1 GHz", "1.5 GHz", "1.9 GHz", "2.05 GHz", "2.1 GHz", "2.13 GHz", "2.155 GHz", "2.18 GHz", "2.22 GHz", "2.3 GHz", "2.37 GHz", "2.4 GHz", "2.415 GHz", "2.43 GHz", "2.5 GHz", "2.8 GHz"]}}
+views:
+  geometry: {base: none, show: ["dom:ln", "dom:strip_l", "dom:strip_r"], rest: outline}
+  mesh: {elements: {where: "fy > 0.5"}, color: domain}
 results:
   datasets:
     - {id: sol_short, type: solution, data: shorted}
@@ -124,6 +127,7 @@ results:
       data: sol_short
       steps: {values: [2.155], unit: GHz}
       label: Coupled mode, strips shorted
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
       items:
         - {id: u_short_surf, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", unit: m}
         - {id: u_short_def, type: deformation, expr: solid.u, scale: auto}
@@ -132,6 +136,7 @@ results:
       data: sol_f
       steps: {values: [2.155], unit: GHz}
       label: Displacement amplitude at resonance, driven at 1 V
+      view: {camera: {from: [-0.9, -0.92, 1], zoom: 2}}
       items:
         - {id: u_driven_surf, type: surface, expr: solid.normu, unit: pm}
 provenance:
