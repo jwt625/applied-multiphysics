@@ -1,0 +1,40 @@
+id: romerogarcia2013-visible-grating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["fibre-mode overlap must be written as a custom line integral; no built-in overlap with a tilted Gaussian, and the custom form has not been run; the decay length does not need it"], closest_sim: sims/si-grating-coupler-2d.yaml}
+paper: {citation: "S. Romero-Garcia, F. Merget, F. Zhong, H. Finkelstein, J. Witzens, Silicon nitride CMOS-compatible platform for integrated photonics applications at visible wavelengths, Opt. Express 21(12), 14036 (2013)", doi: 10.1364/OE.21.014036, access: open, licence: unknown, pdf: local, pages_read: "3-11 (text); page images p.14044-14045"}
+summary: Radiation decay length, loop efficiency and angular acceptance of a fully etched thin nitride grating at 660 nm.
+physics: [electromagnetic waves (frequency domain)]
+couplings: []
+dimension: 2D
+study: parametric (launch angle, oxide thicknesses)
+geometry:
+  - {name: nitride thickness, value: 100, unit: nm, kind: designed, locator: "Section 2.1, p.14038"}
+  - {name: grating period, value: 420, unit: nm, kind: designed, locator: "Section 2.2, p.14039; Section 3, p.14044"}
+  - {name: duty cycle, value: 0.5, unit: "1", kind: designed, locator: "Section 3, p.14044"}
+  - {name: etch, value: "complete (100 nm)", unit: null, kind: designed, locator: "Section 2.2, p.14040"}
+  - {name: number of periods, value: 88, unit: "1", kind: designed, locator: "Section 3, p.14044"}
+  - {name: "lower oxide, upper oxide", value: [1.88, 1.23], unit: um, kind: designed, locator: "Section 2.2, p.14041"}
+materials:
+  - {part: teeth, material: PECVD SiN, properties_given: {n: "about 1.87, ellipsometry (Section 2.1, p.14038)"}, properties_needed: [], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {n: "about 1.45 (Section 2.1, p.14038)"}, properties_needed: [], in_repo: true}
+  - {part: substrate, material: silicon, properties_given: {}, properties_needed: ["n, k at 660 nm"], in_repo: true}
+boundary_conditions:
+  - {where: input waveguide, type: "port, fundamental TE slab mode, 660 nm", value: 1, unit: W/m, source: paper, locator: "reciprocal problem, Section 2.2, p.14039"}
+  - {where: line above the grating, type: "Gaussian beam, FWHM 11.5 um, near -5 deg in air", value: 11.5, unit: um, source: paper, locator: "Section 3, p.14043"}
+  - {where: "air above, silicon below", type: PML, value: null, unit: null, source: assumed, locator: open half-spaces}
+targets:
+  - {quantity: decay length, definition: "1/e length of the field amplitude along the grating", value: 17.4, unit: um, basis: measured, uncertainty: "not stated; the camera profile is modulated, estimate +/-3 um", conditions: "660 nm, output grating", locator: "p.14045 text, Fig. 8(c)", suggested_tolerance: "context only until the upper oxide thickness is known", tolerance_reason: "the paper's own model spans 17 to 25 um for its uncontrolled upper oxide (p.14041) and reads about 23 um at nominal oxides (Fig. 3(a)), so a 14 to 25 um gate accepts nearly any correct setup"}
+  - {quantity: loop transmission, definition: "power leaving the second grating over incident power, overlap counted once", value: 0.26, unit: "1", basis: measured, uncertainty: about +/-0.02, conditions: "best angle, waveguide loss not removed", locator: "p.14044 text, Fig. 7(b)", suggested_tolerance: "0.17 to 0.36", tolerance_reason: "directionality range 0.51-0.68 enters squared; tests directionality only, because the beam overlap stays at 0.78 to 0.80 for any decay length of 14 to 25 um (independent check's estimate); taper and guide loss are included in the measurement"}
+  - {quantity: angular acceptance, definition: half width at 3 dB, value: 0.4, unit: deg, basis: measured, uncertainty: about +/-0.05 deg, conditions: "11.5 um beam", locator: "p.14044 text, Fig. 7(b)", suggested_tolerance: "context only; angle convention unresolved", tolerance_reason: "overlap of the 11.5 um beam with an exponential field gives a half width near 1.0 deg (0.98 for 17.4 um, 0.91 to 1.05 for 25 to 14 um, independent check's estimate); the same formula gives 1.21 deg where the paper's Table 1 lists 0.64 deg, so the paper's angle differs by about a factor 2"}
+fitted_by_authors: ["exponential fit of the camera profile (Fig. 8(c))"]
+missing:
+  - {input: "upper oxide thickness on the measured die (the missing input that sets grade C); lower oxide", assumption: nominal, range: "lower +/-40 nm, upper uncontrolled (stated)", effect_on_target: "decay length 17-25 um, directionality 0.51-0.68 (paper's model); sweep and report the band; not in the paper, ask the authors"}
+  - {input: measured emission angle, assumption: "design -5 deg in air", range: N/A, effect_on_target: "not a target"}
+  - {input: "nitride index and thickness", assumption: "nominal", range: "index +/-0.04, thickness +/-10 nm (the paper's own deviation range, Table 2, p.14043)", effect_on_target: "decay length by tens of per cent, emission angle by about 0.6 deg each (independent check's estimate)"}
+sanity_check: "A 100 nm film (1.87 in 1.45) has slab TE index 1.555; averaged with bare oxide at half duty 1.502. Then sin(angle) = 1.502 - 660/420 = -0.069, or -4.0 deg in air against the -5 deg design."
+risks: ["wide model band from uncontrolled top oxide makes this a consistency test", "silicon absorbs at 660 nm; a real index is a small error"]
+value: Visible wavelength, fully etched weak film grating where decay length is the measured quantity; other gratings in this set test efficiency or angle.
+effort: medium
+notes:
+  - "2026-12-26: grade B to C: the uncontrolled upper oxide sets the decay length by itself. Decay length and angular acceptance are context only; the 0.4 +/-0.15 deg angular gate would have failed a correct model. Index and thickness range added."

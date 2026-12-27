@@ -1,0 +1,65 @@
+id: hund1925-single-layer-coils
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/single-layer-solenoid.yaml
+paper: {cache_id: hund1925-radio-frequency, citation: 'A. Hund, H. B. De Groot, Radio-frequency resistance and inductance of coils used in broadcast reception,
+    Technologic Papers of the Bureau of Standards, No. 298 (1925)', doi: 10.6028/nbst.8267, access: open (NIST), licence: N/A in the file; report of a United
+    States government laboratory, pdf: 'local copy only, not redistributed', pages_read: text and coil table}
+summary: Four single-layer coils of different shape were wound to the same inductance.
+physics: [magnetostatics]
+couplings: []
+dimension: axisymmetric
+study: static
+geometry_paragraph: Each coil is one layer of wire wound on a thin form of no magnetic effect, in air, with no core or shield. Diameter and length are those
+  of the winding.
+geometry:
+- {name: 'diameter, length, turns', value: the first three columns of the target; turns are given as about, unit: 'mm, mm, N/A', kind: measured, locator: coil
+    table}
+materials:
+- part: winding
+  material: copper wire
+  properties_given: {}
+  properties_needed: []
+  in_repo: copper; a current sheet is enough
+boundary_conditions:
+- {where: winding, type: current, value: N/A, unit: N/A, source: ours, locator: inductance does not depend on it}
+- {where: far away, type: zero field, value: N/A, unit: N/A, source: ours, locator: open air}
+targets:
+- quantity: inductance
+  definition: 'at 1 kHz; read at: whole coil'
+  points:
+  - [81, 31.5, 55, 291]
+  - [82, 45, 60, 291]
+  - [163, 67, 40, 291]
+  - [81, 59, 65, 291]
+  input_columns: 3
+  unit: '[diameter mm, length mm, turns, uH]'
+  basis: measured
+  how_known_measured: bridge measurement at 1 kHz
+  coordinate_origin: whole coil
+  uncertainty: the coils were adjusted to this value; turns are approximate
+  conditions: 1 kHz
+  locator: coil table and text
+  suggested_tolerance: 5 %
+  tolerance_reason: one turn of 40 to 65 is 3 to 5 % in inductance
+fitted_by_authors: []
+missing:
+- {input: turns, assumption: as printed, range: 1 turn, effect_on_target: 3 to 5 %}
+simple_formula: {formula: formula of Wheeler, result: '288, 292, 299 and 287 uH', would_pass: 'yes', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: All four within 3 % by formula.
+risks: [turns approximate]
+value: Only a check of the magnetostatic path; a formula does as well.
+effort: small
+filter_stage: 'hand formula: simple case'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'input check: a hand formula reproduces every graded value; not for blind runs'
+  changed: []
+  reread: 'coil table: right; turns are printed as about'
+  hand_estimate: 'formula of Wheeler: within 3 %'
+  judgement_calls: ['One turn more or less moves the result by 3 to 5 %, as much as the limit.']

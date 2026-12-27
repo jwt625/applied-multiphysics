@@ -1,0 +1,100 @@
+id: arreolalucas2016-plate-in-plane
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+paper: {cache_id: arreolalucas2016-plane-vibrations, citation: 'A. Arreola-Lucas, J. A. Franco-Villafane, G. Baez, R. A. Mendez-Sanchez, In-plane vibrations
+    of a rectangular plate: plane wave expansion modelling and experiment, J. Sound Vib., arXiv:1602.06224', doi: 10.1016/j.jsv.2014.12.043, access: open
+    (arXiv), licence: N/A; no open licence stated on the copy read, pdf: 'local copy only, not redistributed', pages_read: all; pages 6 to 17 as page images}
+summary: Free aluminium plate; 95 measured in-plane resonances up to 18.2 kHz.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress
+study: eigenfrequency
+geometry_paragraph: One flat rectangular aluminium plate of uniform thickness, with nothing bonded to it and all edges free. Coils and magnets close to
+  the corners of a long side, without contact, drive and sense motion in the plane of the plate. The quantity is the frequency of each in-plane mode, counted
+  from the lowest.
+geometry:
+- {name: length, value: 1474, unit: mm, kind: measured, locator: 'section 4, pp.10-11'}
+- {name: width, value: 355, unit: mm, kind: measured, locator: 'section 4, pp.10-11'}
+- {name: thickness, value: 6.35, unit: mm, kind: measured, locator: 'section 4, pp.10-11'}
+materials:
+- part: plate
+  material: aluminium
+  properties_given: {density: '2708 kg/m3, measured'}
+  properties_needed: [E, nu]
+  in_repo: aluminium, for a first guess
+boundary_conditions:
+- {where: all edges, type: free, value: N/A, unit: N/A, source: paper, locator: 'section 4, pp.10-11'}
+targets:
+- quantity: in-plane mode frequencies
+  definition: mode number in order of rising frequency, rigid motions not counted; the six lowest modes are the calibration input and are not listed
+  points:
+  - [7, 4434]
+  - [8, 4598]
+  - [9, 5017]
+  - [10, 5435]
+  - [12, 6167]
+  - [15, 6435]
+  - [18, 7352]
+  - [25, 8138]
+  - [30, 9328]
+  unit: '[mode, Hz]'
+  basis: measured
+  uncertainty: not stated
+  conditions: temperature not stated
+  locator: Table 3, p.13
+  suggested_tolerance: 2 %
+  tolerance_reason: the authors' own best fit is off by up to 1.33 % (mode 12); the rest is for the calibration of two constants on six modes
+- quantity: in-plane mode frequency, high mode
+  definition: mode number in order of rising frequency, rigid motions not counted; the six lowest modes are the calibration input and are not listed
+  points:
+  - [95, 18171]
+  unit: '[mode, Hz]'
+  basis: measured
+  uncertainty: not stated
+  conditions: temperature not stated
+  locator: Table 3, p.13
+  suggested_tolerance: report only
+  tolerance_reason: a missed or doubled mode shifts the count
+fitted_by_authors: ['E = 71.1 GPa and nu = 0.36, from the same spectrum']
+missing:
+- {input: E and nu, assumption: calibrated on the six lowest modes, range: N/A, effect_on_target: those modes are not graded}
+- {input: plate size tolerance, assumption: none, range: 0.5 mm (ours), effect_on_target: '0.03 % on length modes, 0.15 % on width modes'}
+calibration_input:
+  what: measured frequencies of the six lowest in-plane modes, in order; inputs, not targets
+  value: [731, 1632, 1740, 2634, 3445, 3580]
+  unit: Hz
+  locator: Table 3, p.13
+main_run: ['2D plane stress, whole plate or quarter plates with all four symmetry combinations; all edges free', 'one pair E and nu for the whole run: least
+    sum of squares of the relative frequency errors of the six calibration modes, nu searched from 0.25 to 0.49, the physical range (second reader; 0.40
+    until 2026-12-26, widened by the coordinator before any run, as logged in the answer key). Freeze this rule, find
+    the pair, then solve the higher modes once', density 2708 kg/m3]
+identification: count all modes above 0 Hz in rising order; when two modes lie within 0.5 % of each other, say so
+report_only: ['E and nu found, with the misfit of the six modes', mode 95, size of the plate changed by 0.5 mm in each direction]
+simple_formula: {formula: 'length mode of a bar, f = sqrt(E/rho)/(2 L)', result: 1738 Hz against 1740 with the fitted E, would_pass: 'only for the lowest
+    length mode, which is a calibration point; the others need the plate', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, E and nu found by the authors]
+sanity_check: Bar formula reproduces mode 3.
+risks: ['a missed or doubled mode shifts the numbering: compare by symmetry and frequency']
+value: Long list of 2D modes in one model.
+effort: 'small: one 2D model'
+filter_stage: passes; the abstract stage should ask whether E and nu are fitted
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after corrections; the calibration rule must be decided first
+  changed: ['locators of size, thickness and support (section 4, pp.10-11, was section 3)']
+  reread: all 16 values agree with Table 3
+  hand_estimate: bar formula gives 1738 Hz for mode 3 with the fitted modulus of the authors
+  judgement_calls: ['Calibration on modes 1 and 3 is badly conditioned: mode 1 depends little on nu (about -0.08 relative, our beam estimate), so 0.2 %
+      in mode 1 moves nu by about 0.025 and shear-type modes by nearly 1 %. Use more modes, or constants from an independent source.', 'The limit 1.0 %
+      is tighter than the misfit of the best fit of the authors: mode 12 is 1.33 % off, modes 8 and 9 0.91 %.', The frequencies of the calibration modes
+      must be given to the runner by hand., 'fitted_by_authors holds the fitted E and nu and is kept in the blind copy: remove it there, or treat E and
+      nu as given.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes', calibration: E and nu from
+    modes 1 to 6; these are not graded, why_six: 'modes 1 and 3 alone do not fix nu: our beam estimate gives a relative change per unit nu of -0.04 (mode
+    1), -0.12 (mode 2), -0.17 (mode 4), -0.22 (mode 6), and none for the length modes 3 and 5', limit: '2 %, was 1.0 %: the best fit of the authors is off
+    by up to 1.33 %', hidden: the constants fitted by the authors stay in the key}

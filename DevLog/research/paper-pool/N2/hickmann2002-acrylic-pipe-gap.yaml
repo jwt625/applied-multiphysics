@@ -1,0 +1,125 @@
+id: hickmann2002-acrylic-pipe-gap
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/phc-triangular-rods-bands.yaml
+paper: {cache_id: hickmann2002-microwave-photonic, citation: 'J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, Microwave measurements
+    of the photonic bandgap in a two-dimensional photonic crystal slab, arXiv physics/0209059 (2002)', doi: 10.1063/1.1518162, access: open (arXiv), licence: N/A;
+    no open licence stated on the copy read, pdf: 'local copy only, not redistributed', pages_read: 'all; the plots are missing from the copy read, so targets
+    come from the text'}
+summary: A stack of glued plastic pipes blocks microwaves near 11 GHz. Centre, width and depth of the stop band are measured for both polarisations.
+physics: [electromagnetics]
+couplings: []
+dimension: 2D
+study: band structure and scattering
+geometry_paragraph: Plastic pipes of equal size lie parallel, touching, in a close-packed hexagonal pattern and are glued together. Each pipe is hollow;
+  air also fills the small gaps between pipes. Waves cross the stack at right angles to the pipes; we take the direction at right angles to the rows of
+  touching pipes. The horn is far away and an opening in absorber limits the beam.
+geometry:
+- {name: pipe outer diameter, value: 0.5, unit: in, kind: measured, locator: text}
+- {name: pipe inner diameter, value: 0.375, unit: in, kind: measured, locator: text}
+- {name: pipe length, value: 23, unit: cm, kind: measured, locator: text}
+- name: opening
+  value: [14, 17]
+  unit: cm
+  kind: measured
+  locator: text
+- {name: distance of the horn, value: 1.6, unit: m, kind: measured, locator: text}
+materials:
+- part: pipes
+  material: acrylic
+  properties_given: {relative permittivity: 2.59 at 10 GHz}
+  properties_needed: []
+  in_repo: use the value given
+boundary_conditions:
+- {where: sides of the model, type: 'periodic, or symmetry', value: N/A, unit: N/A, source: ours, locator: many pipes wide}
+- {where: front and back, type: open, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- quantity: centre of the stop band
+  definition: by polarisation
+  points:
+  - [field across the pipes, 11.0]
+  - [field along the pipes, 10.5]
+  input_columns: 1
+  unit: '[polarisation, GHz]'
+  basis: measured
+  how_known_measured: the text gives these as results of the transmission measurement
+  coordinate_origin: 'N/A: a frequency'
+  uncertainty: not stated
+  conditions: room temperature
+  locator: text
+  suggested_tolerance: report only
+  tolerance_reason: a mean index gives it, the wave direction was chosen by it, and the averaging bands of the third target show it
+- quantity: width of the stop band
+  definition: by polarisation
+  points:
+  - [field across the pipes, 1.5]
+  - [field along the pipes, 1.0]
+  input_columns: 1
+  unit: '[polarisation, GHz]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: 'N/A: a frequency'
+  uncertainty: about 0.25
+  conditions: as above
+  locator: text
+  suggested_tolerance: report only
+  tolerance_reason: the edge is not defined
+- quantity: layers for a fall of the power to 1/e
+  definition: average the transmitted power over the band given with each row, for every stack; then fit an exponential fall against the number of layers;
+    one layer is one row of pipes across the beam
+  points:
+  - ['field across the pipes, 10.5 to 11.5 GHz', 5.2]
+  - ['field along the pipes, 10.25 to 10.75 GHz', 8.1]
+  input_columns: 1
+  unit: '[polarisation, layers]'
+  basis: measured
+  how_known_measured: fitted by the authors to measured transmission against the number of layers
+  coordinate_origin: one layer is one row of pipes along the beam
+  uncertainty: not stated
+  conditions: as above
+  locator: text
+  suggested_tolerance: 25 %
+  tolerance_reason: small beam and few layers
+fitted_by_authors: []
+missing:
+- {input: direction of the wave, assumption: at right angles to the rows of touching pipes, range: 'the other main direction, along the rows', effect_on_target: changes
+    the centre by about 15 %; the stated centre fits the assumed direction}
+- {input: glue and contact of the pipes, assumption: 'outer diameter 12.6 mm on a grid of 12.7 mm, so that no point contacts arise', range: 12.5 to 12.65
+    mm, effect_on_target: small}
+main_run: ['2D, one period of 12.7 mm across the beam with periodic sides, plane wave, absorbing layers in front and behind', 'rows 0.866 times 12.7 mm
+    apart along the beam, each shifted by half a period; outer diameter 12.6 mm, inner 9.525 mm', 'stacks of 6, 9, 12 and 15 rows; slope of the logarithm
+    of the transmitted power against the number of rows', 'permittivity 2.59, no loss', 'field along the pipes: E out of the plane; field across the pipes:
+    H out of the plane', frequency step at most 0.05 GHz from 7 to 16 GHz]
+identification: 'stop band: the range where the transmitted power falls steadily with every added row'
+report_only: [centre and width of the band, 'loss tangent of the plastic, if one can be sourced', the other main direction]
+simple_formula: {formula: mean index and layer spacing, result: 10.7 GHz for the centre, would_pass: 'centre yes, depth no', note: Leave this field out
+    of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Air share from the sizes is 0.60, as the paper states.
+risks: [direction confirmed only by our estimate]
+value: Low-contrast crystal with ring-shaped rods; the depth is the real test.
+effort: small
+filter_stage: passes every stage
+decisions_round_5:
+  date: '2026-12-26'
+  decided_by: second reader, before any run
+  usable: 'yes, but a weak case: two graded numbers'
+  limit: 25 % on the decay kept; the centre is no longer graded
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'usable, weak: only the decay per layer is a test'
+  changed: [centre changed to report only, 'wave direction: the reason for the choice moved to a field that a blind copy leaves out', contact points of
+      the pipes replaced by small gaps]
+  reread: all numbers in the text right; the plots are missing from the copy we hold
+  hand_estimate: mean index and row spacing give 10.7 GHz for the centre
+  judgement_calls: ['The paper does not state the direction. We chose it because it fits the centre, so the centre cannot be graded.', The averaging bands
+      are part of the definition and show the centre., The paper does not say whether it averages the power or its decibel value; power is used.]
+  after_leak_check:
+    date: '2026-12-26'
+    by: second reader, each item checked again on the page image
+    changed: ['decay per layer: the paper averages the transmission over the band for every stack and then fits an exponential; the old definition averaged
+        slopes']

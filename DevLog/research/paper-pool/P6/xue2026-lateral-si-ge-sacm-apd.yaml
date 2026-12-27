@@ -1,0 +1,48 @@
+id: xue2026-lateral-si-ge-sacm-apd
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [impact ionisation, optical generation source, heterojunction band offsets]
+  closest_sim: null
+paper: {citation: 'J. Xue et al., High-speed Si-Ge avalanche photodiode with a gain-bandwidth product of 7564 GHz, Nat. Commun. 17, 3730 (2026)', doi: 10.1038/s41467-026-70461-9, access: open, licence: CC BY-NC-ND 4.0, pdf: local, pages_read: pp. 1-5 and methods}
+summary: Breakdown voltage of a lateral Si-Ge avalanche diode with every implant level stated. Grade B covers the breakdown voltage only; the simulated fields are report only.
+physics: [electrostatics, drift-diffusion, impact ionisation]
+couplings: [bias -> field in the silicon charge region and Ge -> ionisation -> gain]
+dimension: 2D
+study: parametric (reverse bias 0 to 13 V)
+geometry:
+- {name: 'Ge length, width, height', value: '9.1, 0.5, 0.26', unit: um, kind: designed, locator: p.2}
+- {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: methods}
+- {name: silicon etch depth, value: 70, unit: nm, kind: designed, locator: methods; slab 150 nm}
+- {name: p charge region width, value: 225, unit: nm, kind: designed, locator: p.3}
+- {name: p+ overlap into the rib, value: 110, unit: nm, kind: designed, locator: p.3}
+- {name: junction and region edges along the cut, value: 'n+/p at -0.51, p/i at -0.285, i/p+ at 0.25', unit: um, kind: figure_read, locator: 'Fig. 1(c),
+    p.2, +/- 0.02'}
+materials:
+- {part: p charge region, material: silicon, properties_given: {N_A: 2.1e17 cm^-3 (p.3), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [eps_r, n_i, mobility, ionisation coefficients], in_repo: false}
+- {part: p+ and p++, material: silicon, properties_given: {p+: 5.3e18 cm^-3, p++: 7.1e19 cm^-3 (p.3), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+- {part: n+ and n++, material: silicon, properties_given: {n+: 1.0e19 cm^-3, n++: 1.0e20 cm^-3 (p.3), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+- {part: absorber, material: germanium, properties_given: {doping: undoped}, properties_needed: [eps_r, n_i, field-dependent velocity, absorption at 1550 nm], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 0 to 13, unit: V, source: paper, locator: 'Fig. 3, p.4'}
+- {where: input, type: 'light, 1310 nm', value: -26 to -12, unit: dBm, source: paper, locator: p.4}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: breakdown voltage, definition: dark current reaches 100 uA, value: 13, unit: V, basis: measured, uncertainty: N/A; +/- 0.3 (our estimate), conditions: room temperature, locator: p.4, suggested_tolerance: 15 %, tolerance_reason: 'a 13 % error in charge dose moves breakdown by about 1 V (8 %), plus the ionisation set (about 5 %)'}
+- {quantity: peak field in silicon, definition: 'at the n+/p junction, 12.5 V', value: 680000.0, unit: V/cm, basis: paper_sim, uncertainty: figure_read +/- 0.2e5, conditions: 12.5 V, locator: 'Fig. 1(c), p.2', suggested_tolerance: report only, tolerance_reason: 'stated doping with drawn abrupt edges gives about 8.0e5 V/cm by hand estimate, 18 % higher; edges of the authors profile are not given'}
+- {quantity: field plateau in the intrinsic region, definition: 12.5 V, value: 80000.0, unit: V/cm, basis: paper_sim, uncertainty: figure_read +/- 0.2e5, conditions: 12.5 V, locator: 'Fig. 1(c), p.2', suggested_tolerance: report only, tolerance_reason: small difference of large numbers; same unknown edges}
+- {quantity: peak field against charge region width, definition: 'at the n+/p junction, 12.5 V', points: [[150, 5.45], [175, 5.95], [200, 6.4], [225, 6.8], [250, 7.2]], unit: 'nm, 1e5 V/cm', basis: paper_sim, uncertainty: figure_read +/- 0.1e5, conditions: 12.5 V, locator: 'Fig. 1(c), p.2', suggested_tolerance: report only, tolerance_reason: compare the trend; the level depends on the doping edges}
+fitted_by_authors: []
+missing:
+- {input: actual implant edges, assumption: 'drawn edges, abrupt', range: +/- 30 nm, effect_on_target: changes the charge dose by about 13 % and breakdown
+    by an estimated 1 V}
+- {input: Ge background doping, assumption: 1e16 cm^-3, range: 1e15 to 5e16, effect_on_target: redistributes field in Ge}
+- {input: trap-assisted tunnelling, assumption: not included, range: N/A, effect_on_target: 'affects dark current, hence the 100 uA criterion'}
+sanity_check: 'One-dimensional model at 12.5 V plus 0.9 V built-in: peak field 8.0e5 and plateau 0.7e5 V/cm against 6.8e5 and 0.8e5 in the paper; the 2D
+  rib and doping gradients lower the peak.'
+risks: [Stated doping values are design values., Record gain figures near breakdown are not a target.]
+value: Field profile checks electrostatics now, breakdown checks ionisation later, in the lateral layout most used by foundries.
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Field gate changed to report only instead of being widened, and the trend over five charge region widths added (Fig. 1(c), read by eye). Breakdown tolerance unchanged. Doping labelled design. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade B for breakdown only."

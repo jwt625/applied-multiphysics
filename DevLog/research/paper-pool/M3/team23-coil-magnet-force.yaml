@@ -1,0 +1,56 @@
+id: team23-coil-magnet-force
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now by a workaround: magnet as a thin coil with the current Hc x length, force from the change of mutual inductance between two positions", "remanence source and force output are gaps", "side force needs 3D magnetostatics (gap)"]
+  closest_sim: sims/helmholtz-coil.yaml
+runs_now: axial force through the workaround
+formula_check: "Closed-form ring-current sum with catalogue remanence already covers all physics: SmCo large 0 to 12 percent high, SmCo small 19 to 23 percent high, NdFeB large 18 to 37 percent high, NdFeB small 69 to 132 percent high. A finite-element run would repeat these numbers."
+unlock: "remanence source and force output would make it direct, but will not lift the grade"
+important_input_missing: "remanence of the tested magnets and outer diameter of the winding; the problem gives maker's curves only. Likely with the authors (N. Ida, University of Akron); not in the problem text"
+paper:
+  citation: "N. Ida, J. P. A. Bastos, Forces in Permanent Magnets, TEAM Workshop Problem 23 (year not stated)"
+  doi: N/A
+  access: International Compumag Society web page
+  licence: N/A
+  pdf: local
+  pages_read: "all 8; 1 and 8 on page images"
+summary: Axial and side force between a small cylindrical magnet and a 280-turn coil against current and distance, for two magnet types and two sizes.
+physics: [magnetostatics]
+couplings: []
+dimension: 2D axisymmetric (axial), 3D (side force)
+study: stationary, sweep of the distance
+geometry:
+  - {name: "large coil: inner diameter, form diameter, length", value: "3.048, 3.9624, 1.524", unit: mm, kind: designed, locator: p.1 Table 1 and Fig. 1}
+  - {name: "large magnet: diameter, length", value: "2.9972, 1.6", unit: mm, kind: designed, locator: p.1 Table 1}
+  - {name: "small coil: inner diameter, form diameter, length", value: "1.524, 3.175, 1.524", unit: mm, kind: designed, locator: p.1 Table 1 and Fig. 1}
+  - {name: "small magnet: diameter, length", value: "1.6, 0.8128", unit: mm, kind: designed, locator: p.1 Table 1}
+  - {name: flange between winding and gap, value: 0.127, unit: mm, kind: designed, locator: p.1 Fig. 1}
+  - {name: turns, value: 280, unit: "1", kind: designed, locator: p.1}
+  - {name: winding outer diameter, value: "3.77 (large), 2.30 (small)", unit: mm, kind: derived, locator: "from wire length 3 m and 1.68 m, p.1 Table 1; not stated"}
+materials:
+  - {part: magnet, material: SmCo, properties_given: "Br 1.02 T, Hc 720 kA/m, maker's curve", properties_needed: [Br of the sample], in_repo: false}
+  - {part: magnet, material: NdFeB, properties_given: "Br 1.22 T, Hc 820 kA/m, maker's curve", properties_needed: [Br of the sample], in_repo: false}
+boundary_conditions:
+  - {where: winding, type: current, value: 50, unit: mA, source: paper, locator: p.3}
+  - {where: outer boundary, type: magnetic insulation far away, value: 0, unit: Wb/m, source: assumed, locator: N/A}
+targets:
+  - {quantity: "axial force, SmCo, large size", definition: repulsion against distance at 50 mA, points: [[0, 1.4617], [0.134, 1.273], [0.254, 1.129], [0.394, 0.986], [0.508, 0.8898]], unit: "mm, 9.81e-3 N", basis: measured, uncertainty: N/A, conditions: coaxial, locator: p.3 Table 3, suggested_tolerance: report only, tolerance_reason: "force is proportional to the unknown remanence"}
+  - {quantity: "axial force, SmCo, small size", definition: as above, points: [[0, 0.3758], [0.134, 0.292], [0.254, 0.236], [0.394, 0.185], [0.508, 0.1525]], unit: "mm, 9.81e-3 N", basis: measured, uncertainty: N/A, conditions: coaxial, locator: p.3 Table 3, suggested_tolerance: report only, tolerance_reason: as above}
+  - {quantity: "axial force, NdFeB, large size", definition: as above, points: [[0, 1.4239], [0.254, 1.133], [0.508, 0.9041]], unit: "mm, 9.81e-3 N", basis: measured, uncertainty: N/A, conditions: coaxial, locator: p.6, suggested_tolerance: report only, tolerance_reason: as above}
+fitted_by_authors: []
+missing:
+  - {input: remanence of the tested magnets, assumption: maker's values, range: "0 to 57 percent lower would be needed to match (derived)", effect_on_target: proportional}
+  - {input: winding outer diameter and layer build, assumption: from wire length, range: N/A, effect_on_target: "about 5 percent in force and 4 percent in its fall with distance for 0.25 mm in mean diameter; result range: hide in blind copies"}
+  - {input: what the distance is measured from, assumption: outer face of the 0.127 mm flange, range: 0 or 0.127 mm, effect_on_target: "12 to 22 percent; result range: hide in blind copies"}
+sanity_check: "Closed form, SmCo large, 0 / 0.134 / 0.254 / 0.394 / 0.508 mm: 1.63, 1.37, 1.19, 1.01, 0.89 against 1.46, 1.27, 1.13, 0.99, 0.89 measured."
+risks:
+  - "the stronger NdFeB grade gives less force than SmCo in the small size, against the maker's curves: the samples are not at catalogue strength"
+  - "small NdFeB falls to 0.30 of its contact value at 0.508 mm where the closed form gives 0.39: remanence alone cannot explain it"
+  - "Table 1 labels A as SmCo and large and B as NdFeB and small, but both magnet types were measured in both sizes"
+value: Low as a gate. Usable as a code-to-formula check, for which no measurement is needed.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

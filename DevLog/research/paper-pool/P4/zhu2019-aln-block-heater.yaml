@@ -1,0 +1,232 @@
+id: zhu2019-aln-block-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["for the transient only: conversion of T(t) to interferometer transmission is a post-processing step outside the engine (the thermo-optic coupling uses only the last heat step)"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: S. Zhu, T. Hu, Z. Xu, Y. Dong, Q. Zhong, Y. Li, N. Singh, An improved thermo-optic phase shifter with AlN block for silicon
+    photonics, OFC 2019, paper M1C.5
+  doi: 10.1364/OFC.2019.M1C.5
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: all 3 pages; Figs. 1-3 viewed as images
+summary: Effect of a high-conductivity block between heater and waveguide, and of side trenches, on switching power and speed, compared
+  with averages over about six devices.
+physics:
+- heat
+- em-modes
+couplings:
+- joule power -> heat -> optical mode
+dimension: 2D
+study: stationary, transient, parametric (block present, trench present)
+geometry:
+- name: core
+  value: 500 x 220
+  unit: nm
+  kind: designed
+  locator: p.1
+- name: heater
+  value: 1 um x 120 nm
+  unit: '-'
+  kind: designed
+  locator: p.2
+- name: oxide between core and heater
+  value: 1.0
+  unit: um
+  kind: designed
+  locator: p.2
+- name: buried oxide
+  value: 2.0
+  unit: um
+  kind: designed
+  locator: p.2
+- name: oxide above heater
+  value: 1.0
+  unit: um
+  kind: designed
+  locator: p.2
+- name: AlN block
+  value: 1 x 1
+  unit: um
+  kind: designed
+  locator: p.2
+- name: trench
+  value: "two trenches, one on each side, each 5 wide, 3 from the waveguide, down to silicon"
+  unit: um
+  kind: designed
+  locator: p.3
+- name: heights on the micrograph
+  value: "block 0.78 high at the centre, oxide below it 0.09, so heater 0.87 above the core; heater about 0.8 wide"
+  unit: um
+  kind: figure_read
+  locator: "Fig. 3a, read with its 0.5 um scale bar, +-0.03 (own estimate); amorphous-silicon device with block. Design is 1.0"
+- name: AlN sidewall and shape
+  value: "trapezoid, base about 1.3, top about 0.8; heater is dished"
+  unit: "um"
+  kind: figure_read
+  locator: "Fig. 3a, read with its 0.5 um scale bar; the image labels an amorphous-silicon core"
+materials:
+- part: core, substrate
+  material: silicon
+  properties_given:
+    n: 3.47
+    dndT: 1.84e-4 1/K
+    k: 148 W/m/K
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    locator: Fig. 1c
+  properties_needed: []
+  in_repo: true
+- part: oxide
+  material: SiO2
+  properties_given:
+    n: 1.45
+    dndT: 1.0e-5 1/K
+    k: 1.38 W/m/K
+    rho: 2203 kg/m3
+    cp: 709 J/kg/K
+    locator: Fig. 1c
+  properties_needed: []
+  in_repo: true
+- part: block
+  material: AlN
+  properties_given:
+    n: 2.0
+    dndT: 3.56e-5 1/K
+    k: 285 W/m/K (single-crystal level)
+    rho: 3230 kg/m3
+    cp: 748 J/kg/K
+    locator: Fig. 1c
+  properties_needed:
+  - k of the sputtered film
+  in_repo: "n only; k N/A"
+- part: heater
+  material: TiN
+  properties_given:
+    k: 28.84 W/m/K
+    rho: 5430 kg/m3
+    cp: 629 J/kg/K
+    locator: Fig. 1c
+  properties_needed: []
+  in_repo: "n and kappa only; k N/A, one k value as an alternative"
+boundary_conditions:
+- where: heater
+  type: volume heat source
+  value: P/L over 1 um x 120 nm
+  unit: W/m3
+  source: paper
+  locator: p.2
+- where: substrate
+  type: temperature
+  value: 300
+  unit: K
+  source: paper
+  locator: Fig. 2c (silicon at 300 K)
+- where: top surface
+  type: air layer, conduction
+  value: 0.0263
+  unit: W/m/K
+  source: paper
+  locator: Fig. 1
+- where: sides
+  type: thermal insulation
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: not stated
+targets:
+- quantity: P_pi, silicon core
+  definition: power for pi
+  value: no block 15.1; block 13.7; trench 12.8; trench and block 11.5
+  unit: mW
+  basis: measured
+  uncertainty: average of about 6 devices, spread not given
+  conditions: 1550 nm, TE
+  locator: Table 1
+  suggested_tolerance: 20 %
+  tolerance_reason: paper model gives 18.0 and 14.5 without trench
+- quantity: relative change from the block
+  definition: quotient minus 1
+  value: -9.3 % (no trench), -10 % (trench)
+  unit: '1'
+  basis: derived
+  uncertainty: N/A
+  conditions: as above
+  locator: Table 1
+  suggested_tolerance: "sign only; report the magnitude against block k, gap and shape"
+  tolerance_reason: "the effect is only 9 to 10 %; film k, block shape and the oxide gap under the block are not known,
+    and the paper model gives -19 %"
+- quantity: speed
+  definition: "0.35/max(rise, fall); extracted from interferometer transmission, not temperature: compute T(t),
+    convert to phase, then to transmission over the stated drive swing, and take the time from that
+    curve"
+  value: 32, 40, 24, 29 (same order)
+  unit: kHz
+  basis: measured
+  uncertainty: N/A
+  conditions: "10 kHz square wave; drive swing not stated"
+  locator: Table 1
+  suggested_tolerance: "context only until the drive swing is known"
+  tolerance_reason: "without the swing the 10-90 % time lies between 1.36 and 2.20 time constants (independent check's
+    estimate), a spread larger than the old 25 %"
+- quantity: "authors' simulated P_pi"
+  definition: "power for pi"
+  value: "no block 18.0; block 1 um 14.5; 2 um 16.9; 5 um 24.2"
+  unit: "mW"
+  basis: "paper_sim"
+  uncertainty: "last digit"
+  conditions: "no trench, 1550 nm"
+  locator: "p.2"
+  suggested_tolerance: "10 %"
+  tolerance_reason: "code-to-code check with Fig. 1c; designed geometry"
+- quantity: "authors' simulated rise plus fall"
+  definition: "sum of rise and fall"
+  value: "no block 11.7; block 1 um 11.1; 2 um 11.6; 5 um 13.1"
+  unit: "us"
+  basis: "paper_sim"
+  uncertainty: "last digit"
+  conditions: "no trench"
+  locator: "p.2"
+  suggested_tolerance: "context only"
+  tolerance_reason: "temperature or transmission basis not stated"
+fitted_by_authors:
+- none stated
+missing:
+- input: AlN film k
+  assumption: sweep
+  range: 20 to 285 W/m/K
+  effect_on_target: even 20 is 15 times the oxide, so the block saturates; bounded, to be swept
+- input: TiN-AlN and AlN-oxide interface resistance
+  assumption: '0'
+  range: N/A
+  effect_on_target: lowers the block benefit
+- input: heater length
+  assumption: not needed for P_pi in 2D
+  range: N/A
+  effect_on_target: none
+- input: "oxide between block and core"
+  assumption: "0.11 um (figure read, Fig. 3a, amorphous-silicon device)"
+  range: "0 to 0.15 um"
+  effect_on_target: "lowers the block benefit; the designed 1 um block in a 1 um spacing has none, but oxide is
+    deposited over the core and planarized before the AlN"
+- input: "aluminium wiring"
+  assumption: "neglected"
+  range: "N/A"
+  effect_on_target: "not described in the paper"
+sanity_check: 'No block: line source with an insulating top 1.06 um above the heater gives (1.53 + 0.83)/(2 pi x 1.38) = 0.27 K m/W
+  at the core; P_pi = 1.55e-6/(2 x 1.84e-4 x 0.27) = 15.5 mW against 15.1 measured.'
+risks:
+- The amorphous-silicon data need its own k and thermo-optic coefficient, which the paper does not give; not used
+- "The AlN film is columnar, so its k depends on direction while the solver takes one value per cell;
+  small effect because the block conducts far better than the oxide"
+value: Two-by-two design (block, trench) with nearly all inputs in one table; high contrast in k next to the core.
+effort: small
+notes:
+- "2026-12-26: block effect limited to its sign, because film k, shape and the oxide gap under the
+  block are open; speed defined in transmission and made context only (drive swing not stated); block
+  shape and gap read from Fig. 3a; simulated values added. Grade unchanged, resting on P_pi."
+
+- "2026-12-26 (geometry recheck, not blind): heights read from Fig. 3a added beside the design values."

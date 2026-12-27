@@ -1,0 +1,47 @@
+id: sabatier2024-spiral-inductors-65nm
+grade: B
+publication: {set: public, reason: "Single values and dimensions in our own words, no figure and no table copied.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["for resistance and quality factor: metal thickness and conductivity (not published), then 2D/axisymmetric eddy currents (chunk 4)"]
+  closest_sim: sims/coplanar-rings.yaml
+  note: "By code reading, not run. Replace each turn by a concentric ring by the rule in model_note, take the inductance matrix from the axisymmetric magnetostatic solver and sum it (turns in series)."
+paper: {citation: "Sabatier, Topological optimization of integrated inductors in FD-SOI technology for RF and qubit control applications: use of magnetic and superconducting material, PhD thesis, Univ. Grenoble Alpes and Univ. de Sherbrooke (2024)", doi: 10.70675/dd496556za397z40f3z9866zcb5b7da001dd, access: open, licence: HAL authorisation, pdf: local, pages_read: "chapters 3, 4 and 5 in full, front matter, start of chapter 6 and p. 153; chapters 1-2, French summary and references not read; pp. 104, 105, 113, 122, 126, 143-146 as images"}
+summary: Low-frequency inductance of two octagonal spiral inductors in the top metals of a 65 nm silicon-on-insulator process, from one-port probe measurements at 300 K.
+physics: [magnetostatics]
+couplings: []
+dimension: 2D axisymmetric
+model_note: "Each octagonal turn becomes a ring of equal area. With the mean width across flats d = inner diameter + track width + 2 (n - 1)(width + spacing), n = 1 to 4, the ring diameter is 1.027 d. Feed line, underpass and pads left out. PDF page = printed page + 1."
+ring_rule: {chosen: "equal area, factor 1.027 on the diameter across flats", why: "for one thin turn the ring of equal area comes within about 1 % of the inductance of the octagon; equal perimeter (1.055) is about 3 % high and equal diameter (1.000) about 4 % low (own formula check)", effect: "at 3 um thickness, against equal area: equal diameter -3 %, equal perimeter +3 %, for LA and LB alike", evidence_for_across_flats: "Fig. 4.8, p. 104: outline about 293 um by the 100 um pad pitch, 282 um from the table if the diameter is across flats"}
+already_modelled: "Same class as sims/coplanar-rings.yaml (two rings, reference is another code); no measured spiral found in the repo."
+study: stationary, one unit-current solve per ring
+geometry:
+  - {name: "inductor LA (515-1): turns, track width, spacing, inner diameter", value: [4, 8.5, 8.5, 163], unit: "1, um, um, um", kind: designed, locator: "Table 4.2, p. 104"}
+  - {name: "inductor LB (718-1): turns, track width, spacing, inner diameter", value: [4, 12, 12, 63], unit: "1, um, um, um", kind: designed, locator: "Table 4.2, p. 104"}
+  - {name: "inductor 501-3: turns, track width, spacing, inner diameter", value: [2, N/A, N/A, 163], unit: "1, um, um, um", kind: "designed; not used", locator: "p. 144 gives 5 um, p. 153 gives 12 um"}
+  - {name: outline, value: octagonal, unit: N/A, kind: read from photograph, locator: "Fig. 4.8, p. 104 and Fig. 5.1, p. 126"}
+  - {name: "track stack: one aluminium layer on two copper layers, thickness", value: N/A, unit: um, kind: not given, locator: "p. 126, no thickness"}
+materials:
+  - {part: tracks, material: aluminium and copper, properties_given: {}, properties_needed: ["none for inductance", "sigma for resistance"], in_repo: true}
+  - {part: surroundings, material: "oxide, nitride, silicon", properties_given: {}, properties_needed: ["mu_r = 1"], in_repo: true}
+boundary_conditions:
+  - {where: each ring, type: total current, value: 1, unit: A, source: assumed, locator: N/A}
+  - {where: far boundary, type: open or far wall, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "inductance of LA at 300 K", definition: "Im(Z)/omega from one-port S11", value: 4.85, unit: nH, basis: measured, uncertainty: "figure_read +/-0.05; authors give none", conditions: "0.1 to 1 GHz, flat", locator: "Fig. 4.9 left, p. 105; same curve in Fig. 5.29, p. 143", suggested_tolerance: "10 %", tolerance_reason: "metal thickness not stated, feed line left out, ring rule"}
+  - {quantity: "inductance of LB at 300 K", definition: "Im(Z)/omega from one-port S11", value: 1.94, unit: nH, basis: measured, uncertainty: "figure_read +/-0.02; authors give none", conditions: "low-frequency end, below 0.1 GHz; falls to 1.77 at 2.5 GHz", locator: "Fig. 4.9 right, p. 105", suggested_tolerance: "15 %", tolerance_reason: "as above; the curve has no flat part, so the low-frequency limit is less certain"}
+withdrawn_targets:
+  - {quantity: "inductance of 501-3 at 300 K", date: 2026-12-26, reason: "the thesis gives two widths and spacings for this coil: 5 um in the text on p. 144, 12 um on p. 153 for the two-turn coil with quality factor 3.4, which is this coil (Fig. 5.34, p. 146). The photograph of a two-turn coil (Fig. 5.1, p. 126) scales to about 12 um with the 100 um pad pitch. The measured value does not settle it: the formula gives 1.55 nH for 5 um and 1.37 for 12 um."}
+fitted_by_authors: []
+missing:
+  - {input: "metal thickness of the three layers", assumption: "3 um in total", range: "2.7 to 5 um; the lower end is bulk copper with the measured 2.2 ohm of LA (Fig. 5.31, p. 144), so 5 um is a high value", effect_on_target: "-2 % from 3 to 5 um for LA and LB (estimate); result range: hide in blind copies"}
+  - {input: "ring that replaces each octagon", assumption: "equal area", range: "equal diameter to equal perimeter", effect_on_target: "-3 to +3 % (estimate)"}
+  - {input: "feed line, underpass and what the calibration removed", assumption: none, range: "a few tens of um of line", effect_on_target: "not computed; adds inductance, largest share for the smallest coils"}
+  - {input: "metal fill and plate inside and around the coil", assumption: ignored, range: N/A, effect_on_target: "none at low frequency, lowers the value at GHz"}
+sanity_check: "Own sum over filaments with equal-area rings: LA 5.12, 4.96 and 4.86 nH, LB 2.34, 2.26 and 2.21 nH at 0, 3 and 5 um thickness. At 3 um that is +2 % (LA) and +17 % (LB). Modified Wheeler formula for octagons (zero thickness): 5.16 and 2.20 nH, +6 and +13 %. The formula passes both limits; the ring sum passes for LA and misses the 15 % of LB unless the metal is about 5 um thick."
+risks: ["LB is the weaker target: its curve has no flat part, and its resistance per square is about 4.6 mohm against 6.3 for LA, unexplained", "one device each, no repeat and no error bar", "text gives a quality-factor gain of 3 (LB) and 5 (LA) at 4 K; the plots give about 2.3 and 3.4", "the 4 K curves are lower by about 5 to 8 % and are not a target: the reason is not separated", "the HFSS chapter is for another process and is not a reference"]
+value: "Measured coil inductance with full plan dimensions; tests the axisymmetric inductance path against hardware, mostly an input test because a formula passes."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Figs. 4.9 and 5.29', 'changes']
+changes:
+- '2026-12-26: coil 501-3 withdrawn as a target: its width is printed as 5 and as 12 um. Rule for turning octagons into rings stated (equal area) with its effect. Thickness assumption 5 to 3 um from the measured resistance. LB marked as the weaker target. The limits 10 and 15 % are unchanged: widening the one for LB would have rested on estimates. Runnable now for LA and LB. List of what a blind copy must leave out added.'

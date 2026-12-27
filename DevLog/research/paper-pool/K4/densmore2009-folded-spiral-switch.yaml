@@ -1,0 +1,53 @@
+id: densmore2009-folded-spiral-switch
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "A. Densmore, S. Janz, R. Ma, J. H. Schmid, D.-X. Xu, A. Delage, J. Lapointe, M. Vachon, P. Cheben, Compact and low power thermo-optic switch using folded silicon waveguides, Opt. Express 17(13), 10457 (2009)"
+  doi: 10.1364/OE.17.010457
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "10457-10464 (text), 10463 page image"
+summary: Fifty-nine parallel silicon wires share one patterned heater; switching power is compared with a single straight wire over a range of lengths, both measured.
+physics: [heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: 2D
+study: stationary (transient optional)
+geometry:
+  - {name: silicon wire, value: "0.45 wide x 0.26 thick", unit: um, kind: designed, locator: p.10459}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.10459}
+  - {name: upper cladding, value: 1.5, unit: um, kind: designed, locator: p.10459}
+  - {name: straight-device heater width, value: 10, unit: um, kind: designed, locator: p.10459}
+  - {name: spiral heater, value: "stripe 10 um, pitch 12 um, total length 1.355 mm", unit: N/A, kind: designed, locator: p.10459}
+  - {name: spiral wire pitch and count, value: "2 um, 59 wires in the cross-section", unit: N/A, kind: designed, locator: p.10460}
+  - {name: spiral radius, value: 65, unit: um, kind: designed, locator: Fig. 5 caption p.10463}
+  - {name: active waveguide length, value: "6.3 for the densest spiral", unit: mm, kind: designed, locator: p.10459}
+materials:
+  - {part: wires and substrate, material: silicon, properties_given: "d(neff)/dT about 1.82e-4 1/K for the TM mode (simulated)", properties_needed: [k, n, dn/dT], in_repo: true}
+  - {part: claddings, material: silicon dioxide, properties_given: N/A, properties_needed: [k, n], in_repo: true}
+  - {part: heater, material: "Cr/Au 20/60 nm", properties_given: "about 80 ohm", properties_needed: [], in_repo: "gold yes, chromium no; not needed if the heater is a plain source"}
+boundary_conditions:
+  - {where: heater stripes, type: heat flux, value: "total power split over 12 stripes", unit: mW, source: paper, locator: p.10460}
+  - {where: "bottom of the real silicon substrate, at least 300 um thick (assumed)", type: temperature, value: 0 rise, unit: K, source: assumed, locator: "N/A; the authors put a perfect sink 20 um below the oxide (p.10460), which leaves out most of the spreading in the wafer"}
+  - {where: top, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: "switching power, straight wire", definition: power for a pi phase change at 1550 nm TM, points: [[1.5, 38.5], [2.0, 37.0], [2.5, 38.0], [3.6, 34.0], [4.6, 34.0], [5.6, 35.5], [6.6, 34.0], [7.6, 35.5]], unit: "mm, mW", basis: measured, uncertainty: "figure_read, +-0.4 mW; scatter about +-2 mW", conditions: 10 um heater, locator: Fig. 4 p.10463, suggested_tolerance: 20 percent, tolerance_reason: "probe contact loss; authors' model gives 31 against a mean of 36"}
+  - {quantity: "switching power, spiral", definition: as above, points: [[2.1, 20.2], [3.0, 15.5], [4.0, 11.5], [4.9, 8.9], [6.3, 6.5]], unit: "mm, mW", basis: measured, uncertainty: "figure_read, +-0.3 mW; last value in text", conditions: same heater for all, locator: Fig. 4 p.10463, suggested_tolerance: "-25 to +10 percent of the measured power; report the bias", tolerance_reason: "10 percent both ways for reading (5), buried-oxide k (5) and index sensitivity and the straight-stripe cut (5, assumed), summed as squares and rounded up; plus 15 on the low side only, because contact loss (0-15 percent) can only raise the measured power"}
+  - {quantity: ratio straight to spiral at 6.3 mm, definition: 36 over 6.5, value: 5.5, unit: "1", basis: derived, uncertainty: about 7 percent, conditions: as above, locator: p.10462, suggested_tolerance: 15 percent, tolerance_reason: contact loss partly cancels}
+  - {quantity: rise time, definition: 10-90 percent of the optical signal over a pi swing, value: "14 spiral, 12 straight", unit: us, basis: measured, uncertainty: not stated, conditions: square wave, locator: p.10464, suggested_tolerance: 50 percent, tolerance_reason: optical response is not linear in temperature}
+fitted_by_authors: []
+missing:
+  - {input: power lost at the probe contacts, assumption: none, range: "0-15 percent (paper blames it for under 10 percent)", effect_on_target: raises measured power by the same share}
+  - {input: substrate thickness and mount, assumption: "at least 300 um of silicon on a perfect sink; or add the disc spreading resistance 1/(4 k a) = 26 K/W for a = 65 um and k = 148 W/(m K)", range: N/A in the paper, effect_on_target: "about 16 K/W more than a sink at 20 um, on about 110 K/W: lowers the predicted spiral power by about 13 percent"}
+  - {input: cladding k, assumption: 1.3 W/(m K), range: "1.0-1.4 (assumed)", effect_on_target: "under 5 percent for the upper cladding; the same change in the buried oxide moves the spiral power nearly in proportion"}
+  - {input: wire count of the shorter spirals, assumption: same area with larger pitch, range: N/A, effect_on_target: none if the mean plane temperature is used}
+sanity_check: "Needed rise is 0.675 K for 6.3 mm. Spiral: 6.5 mW through 2 um of oxide over a 65 um disc gives 0.70 K, plus about 0.17 K in the substrate. The authors' own model with a sink at 20 um needs 6.1 mW (p.10460); with the wafer added this falls to about 5.3 mW (estimate), 18 percent under 6.5. Straight: 36 mW over 6.3 mm with a 13 um effective width gives 0.63 K."
+risks:
+  - a 2D cut with 12 equal stripes stands in for a circular heater, as in the paper
+value: Differential test of heat sharing between many waveguides, with an almost parameter-free estimate that already closes.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): the real silicon substrate replaces the perfect sink 20 um below the oxide, which is only the authors' model; spiral tolerance is one-sided, -25/+10 %, with its budget. The 30 % proposed in the check is not used: its estimate took a disc radius of 32.5 um, the paper states a radius of 65 um (p.10463), and the authors' own model gives 6.1 mW, not 5.0 to 5.3.

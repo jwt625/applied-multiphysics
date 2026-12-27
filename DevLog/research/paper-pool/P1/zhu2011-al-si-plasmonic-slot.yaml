@@ -1,0 +1,42 @@
+id: zhu2011-al-si-plasmonic-slot
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/au-air-spp.yaml}
+paper: {citation: "S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, Silicon-based horizontal nanoplasmonic slot waveguides for on-chip integration, Opt. Express 19(9), 8888-8902 (2011)", doi: 10.1364/oe.19.008888, access: open, licence: unknown, pdf: local, pages_read: "main text; figure pages viewed"}
+summary: Attenuation of a metal, insulator, silicon, insulator, metal guide against silicon width for 12 nm oxide, 7 nm oxide and 7 nm hafnia, compared with cutback data.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (silicon width 21-139 nm; insulator)
+geometry:
+  - {name: silicon height, value: 340, unit: nm, kind: measured, locator: "Fig. 4 and text; about 278 nm for the narrowest Cu sample"}
+  - {name: "silicon width at mid height, 12 nm oxide", value: [134, 80, 50, 21], unit: nm, kind: derived, locator: "Table 1; imaged on the copper samples (Fig. 4), carried over to aluminium"}
+  - {name: "silicon width, 7 nm oxide", value: [136, 82, 52, 23], unit: nm, kind: derived, locator: "Table 1; only 82 nm is imaged (Fig. 7 inset), the others follow from oxidation consumption (p. 8894)"}
+  - {name: "silicon width, 7 nm hafnia", value: [139, 85, 55, 26], unit: nm, kind: derived, locator: "Table 1; only 85 nm is imaged (Fig. 7 inset)"}
+  - {name: "top insulator, 12 nm oxide samples only", value: 10, unit: nm, kind: measured, locator: "Fig. 4 and text, approximate"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: "fabrication section"}
+materials:
+  - {part: metal, material: aluminum, properties_given: {eps_1550nm: "-232 + 47 i"}, properties_needed: [], in_repo: true}
+  - {part: metal (informative case), material: copper, properties_given: {eps_1550nm: "-109 + 9.8 i"}, properties_needed: ["optical constants of the deposited film"], in_repo: false}
+  - {part: core, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: insulator, material: SiO2, properties_given: {n: "about 1.44"}, properties_needed: [], in_repo: true}
+  - {part: insulator, material: HfO2, properties_given: {n: "about 1.9"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: outer metal, type: pec beyond several skin depths, value: N/A, unit: N/A, source: assumed, locator: N/A}
+  - {where: buried oxide side, type: pec or PML far away, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "loss, Al, 12 nm oxide", definition: "slope of transmission against length", value: [[134, 0.95], [80, 1.29], [50, 1.42], [21, 1.72]], unit: "[nm, dB/um]", basis: measured, uncertainty: "0.01, 0.02, 0.05, 0.07", conditions: "1550 nm, TE", locator: "Table 1", suggested_tolerance: "15 %; 21 nm context only", tolerance_reason: "insulator +/-1 nm 5 %, Al constants 1-4 %, fit error 1-4 % and a core that is not rectangular (the authors' 3D model misses by about 10 % at 134 nm) combine to about 12 %; the narrowest core has a non-rectangular profile"}
+  - {quantity: "loss, Al, 7 nm oxide", definition: as above, value: [[136, 1.04], [82, 1.53], [52, 1.68], [23, 1.90]], unit: "[nm, dB/um]", basis: measured, uncertainty: "0.03, 0.03, 0.04, 0.08", conditions: as above, locator: "Table 1", suggested_tolerance: "15 %; 23 nm context only", tolerance_reason: "as above"}
+  - {quantity: "loss, Al, 7 nm hafnia", definition: as above, value: [[139, 1.37], [85, 1.90], [55, 2.23], [26, 3.11]], unit: "[nm, dB/um]", basis: measured, uncertainty: "0.04, 0.05, 0.02, 0.06", conditions: as above, locator: "Table 1", suggested_tolerance: "15 %; 26 nm context only", tolerance_reason: "as above; its agreement is no reason to keep it as a gate"}
+  - {quantity: "loss, Cu, 12 nm oxide", definition: as above, value: [[134, 0.37], [80, 0.48], [50, 0.57], [21, 0.63]], unit: "[nm, dB/um]", basis: measured, uncertainty: "0.02, 0.02, 0.03, 0.01", conditions: as above, locator: "Table 1", suggested_tolerance: "not a gate", tolerance_reason: "the authors' own simulation gives 0.99 at 50 nm with handbook Cu"}
+  - {quantity: "index and loss, 50 nm core, 12 nm oxide", definition: "3D time-domain simulation", value: {Al: [2.24, 1.53], Cu: [2.46, 0.99]}, unit: "[1, dB/um]", basis: paper_sim, uncertainty: "N/A", conditions: "1550 nm", locator: "simulation section", suggested_tolerance: "5 %", tolerance_reason: "same inputs"}
+fitted_by_authors: []
+missing:
+  - {input: core taper profile, assumption: "rectangle with mid-height width", range: "N/A; shown in micrographs", effect_on_target: "strong only for widths below 30 nm"}
+  - {input: insulator thickness error, assumption: nominal, range: "+/-1 nm (our assumption)", effect_on_target: "about 5 % per nm for Al (from 12 to 7 nm oxide the planar estimate rises 22-28 % at 134-50 nm)"}
+  - {input: top insulator of the 7 nm oxide and hafnia samples, assumption: "7 nm, as the side walls", range: "N/A; not stated", effect_on_target: "expected small for a 340 nm tall core; not evaluated"}
+sanity_check: "Planar three-layer dispersion equation solved by us (infinite height, silicon index 3.48, permittivities above): 0.81, 1.15, 1.43, 1.83 dB/um for Al with 12 nm oxide and 1.18, 1.68, 2.20, 3.15 for hafnia at 134, 80, 50, 21 nm; measured 0.95, 1.29, 1.42, 1.72 and 1.37, 1.90, 2.23, 3.11."
+risks: ["Al data depend on handbook permittivity: compare the paper value with the library value first"]
+value: Complex-permittivity modes with nanometre insulators, 12 aluminium points on two axes with small error bars.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): the narrowest core is now excluded as a gate in all three series, not only at 23 nm; widths labelled derived except the two imaged ones; top insulator limited to the 12 nm oxide samples. Not applied: tolerance 15 to 20 %, because the listed input errors combine to about 12 % and the only argument for 20 % was that the authors' model misses by 10-17 %.

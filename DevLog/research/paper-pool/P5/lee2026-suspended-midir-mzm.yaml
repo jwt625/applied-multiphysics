@@ -1,0 +1,100 @@
+id: lee2026-suspended-midir-mzm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: [line loss before and after release needs chunk4 plus a 3D periodic cell]
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'C.-H. Lee et al., Suspended thin-film lithium niobate modulator for broadband mid-infrared light modulation and frequency comb generation,
+    Nat. Commun. (2026)', doi: 10.1038/s41467-026-77674-y, access: open, licence: 'preprint 2601.17385 (version read): arXiv non-exclusive; journal licence
+    not checked', pdf: local, pages_read: 'eo-modulator-atlas copy; preprint p.2-5, 8-9; p.4, 5, 9 viewed'}
+summary: Half-wave voltage of one air-suspended x-cut LN Mach-Zehnder modulator at eleven wavelengths from 2.4 to 3.6 um.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. Paper states push-pull and a 2 cm active length; VpiL is printed as Vpi x 2 cm'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: stationary, wavelength sweep
+geometry:
+- {name: LN film thickness, value: 800, unit: nm, kind: designed, locator: 'p.2, Fig. 1f'}
+- {name: etch depth, value: 500, unit: nm, kind: designed, locator: p.2}
+- {name: slab thickness, value: 300 (p.2 text); 250 (Fig. 1f caption), unit: nm, kind: designed, locator: p.2; p.4}
+- {name: waveguide top width, value: 4, unit: um, kind: designed, locator: 'p.2, Fig. 1f'}
+- {name: 'electrode gap, tip to tip', value: 6.5, unit: um, kind: designed, locator: 'p.2, Fig. 1f'}
+- {name: gold thickness, value: 800, unit: nm, kind: designed, locator: 'p.2-3, Fig. 1f'}
+- {name: air gap below the film, value: 4.7, unit: um, kind: designed, locator: Fig. 1f; equals the removed buried oxide}
+- {name: tip rail width s, value: 0.5, unit: um, kind: designed, locator: Fig. 1f}
+- {name: lateral offset t between tip rail and main electrode, value: 6.5, unit: um, kind: designed, locator: Fig. 1f}
+- {name: stem width r, value: 0.5, unit: um, kind: designed, locator: Fig. 1f}
+- {name: segment length l, value: 45, unit: um, kind: designed, locator: Fig. 1f}
+- {name: active length, value: 20, unit: mm, kind: designed, locator: p.2}
+materials:
+- part: suspended film
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: above and below the guide
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor]
+  in_repo: true
+- part: substrate, 4.7 um away
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: oxide pedestals under the outer metal
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 100 kHz sawtooth, p.2,
+    Fig. 2'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: 'p.2, Fig. 2'}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+- {where: electrodes in the 2D section, type: '0.5 um rails at the 6.5 um tip gap, main metal set back by 6.5 um, same potential as the parent electrode',
+  value: null, unit: '1', source: paper, locator: Fig. 1f}
+targets:
+- {quantity: Vpi against wavelength, definition: 'adjacent transmission extremes, L = 2 cm', value: '2.4 um: 2.31; 2.5: 2.47; 2.6: 2.65; 2.7: 2.69; 2.8:
+    2.83; 3.1: 3.39; 3.2: 3.61; 3.3: 3.70; 3.4: 3.87; 3.5: 4.02; 3.6: 4.26', unit: V, basis: measured, uncertainty: reading +-0.02; scatter about 0.1, conditions: 'near
+    DC, TE0', locator: 'p.9, Extended Fig. 1a; labels in Fig. 2b p.5', suggested_tolerance: 12 %, tolerance_reason: 'r set, slab conflict; paper model is
+    itself 10 % high at 2.4 um'}
+- {quantity: ratio Vpi(3.6 um)/Vpi(2.4 um), definition: from the row above, value: 1.84, unit: '1', basis: derived, uncertainty: +-0.04, conditions: same
+    device, locator: p.9, suggested_tolerance: 8 %, tolerance_reason: r33 cancels only if it has no dispersion between 2.4 and 3.6 um; tests mode growth
+    and index dispersion}
+- {quantity: VpiL, definition: Vpi x 2 cm, value: '2.4 um: 4.6; 3.6 um: 8.6', unit: V cm, basis: measured, uncertainty: as above, conditions: near DC, locator: 'p.2,
+    Fig. 2 caption', suggested_tolerance: 12 %, tolerance_reason: same data}
+- {quantity: simulated Vpi, definition: author model with sidewall trenching, value: '2.4 um: 2.55; 3.0: 3.33; 3.6: 4.25', unit: V, basis: paper_sim, uncertainty: reading
+    +-0.03, conditions: same, locator: 'p.9, Extended Fig. 1a', suggested_tolerance: 6 %, tolerance_reason: unknown trench shape}
+- {quantity: 'mode overlap ratio, 3.6 um to 2.4 um', definition: normalised overlap factor, value: 0.86, unit: '1', basis: paper_sim, uncertainty: reading
+    +-0.01, conditions: same, locator: 'p.9, Extended Fig. 1b', suggested_tolerance: 4 %, tolerance_reason: independent of r33}
+fitted_by_authors: [none stated]
+missing:
+- {input: slab thickness conflict, assumption: 300 nm, range: 250-300 nm, effect_on_target: a few % on VpiL (estimate); run both}
+- {input: sidewall angle and trench at the rib foot, assumption: '70 deg, no trench', range: 60-80 deg; trench 0-50 nm, effect_on_target: few %}
+- {input: gap between segments, assumption: N/A; not printed, range: N/A, effect_on_target: unknown until sourced; a gap raises VpiL}
+- {input: LN Pockels and permittivity set, assumption: '100 kHz drive on a released film: unclamped as the nearest case, and the clamped 3390 nm set because
+    the light is at 2.4-3.6 um', range: 'unclamped r33 32.2 pm/V, eps 85.2/28.7; clamped 3390 nm r33 28 pm/V (materials/linbo3-congruent); always r and
+    eps together', effect_on_target: 'the 3390 nm set gives about +10 % on VpiL against r33 30.8 pm/V, unclamped about -5 to -6 % (hand estimates); report
+    the bracket, and give a verdict only if both ends agree'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: 'not evaluated for this section; gap enters about in proportion, 0.2 um of 6.5 um is about
+    3 %'}
+sanity_check: With r33 30.8 pm/V, n_e 2.10 and 2.05 (approximate) and g 6.5 um the measured VpiL needs an overlap of 0.60 at 2.4 um and 0.51 at 3.6 um;
+  ratio 0.85, against 0.86 in the author model.
+risks: ['The 1.55 um point (1.8 V) lies above the trend (about 1.5 V by proportional scaling): the guide is multimode there; do not gate it', Fig. 1b sign
+    of the overlap factor is a convention only, 'sims/tfln-mzm-pushpull.yaml overrides the library constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V,
+    eps 44/28), which is neither library set: remove the override when building this record']
+value: 'Only air-suspended guide and only wavelength sweep at fixed geometry: separates optical confinement from the material constant. Needs no upper or
+  lower dielectric data.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): electrode symbols corrected from Fig. 1f (s rail width, t lateral offset, r stem width, l segment length); the gap between segments is not printed and the assumed fill factor is removed; r33 range now includes the 3390 nm set; index-range item deleted, the library index is valid to 5 um; eleven wavelengths. Source repository named in pages_read.

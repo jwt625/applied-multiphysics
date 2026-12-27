@@ -1,0 +1,58 @@
+id: chen2019-inp-mqw-utc-diameter-sweep
+grade: C
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Table 1 for the rest. Left out: the fitted circuit values at 10 and 40 um; bandwidth is graded at 20 um only.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [optical generation source, small-signal AC or transient carrier response, heterojunction band offsets]
+  closest_sim: null
+paper: {citation: 'Y. Chen et al., High-speed uni-traveling carrier photodiode for 2 um wavelength application, Optica 6(7), 884-889 (2019)', doi: 10.1364/optica.6.000884,
+  access: open, licence: unknown, pdf: local, pages_read: 884-888}
+summary: Capacitance and bandwidth of an InP-collector photodiode for three diameters, with a separately fitted circuit.
+physics: [electrostatics, drift-diffusion, circuit]
+couplings: [photogeneration -> electron transport through absorber and collector -> photocurrent, junction capacitance with load -> RC roll-off]
+dimension: 1D plus circuit
+study: frequency (parametric in diameter)
+geometry:
+- {name: diameters, value: '10, 20, 40', unit: um, kind: designed, locator: p.885}
+- {name: InP collector thickness, value: 400, unit: nm, kind: designed, locator: 'Fig. 1(a), p.885'}
+- {name: absorber thickness, value: 180 (30 periods of 3 nm + 3 nm), unit: nm, kind: designed, locator: 'Fig. 1(a), p.885'}
+- {name: blocking layer, value: 30, unit: nm, kind: designed, locator: 'Fig. 1(a), p.885'}
+- {name: p contact layer, value: 50, unit: nm, kind: designed, locator: 'Fig. 1(a), p.885'}
+- {name: n layer next to the collector (1.0e18 cm^-3), value: 100, unit: nm, kind: designed, locator: 'Fig. 1(a), p.885'}
+- {name: n contact layers, value: '900 InP, 20 InGaAs, 200 InP', unit: nm, kind: designed, locator: 'Fig. 1(a), p.885'}
+materials:
+- {part: absorber, material: In0.53Ga0.47As/GaAs0.5Sb0.5 superlattice, properties_given: {N_A: graded 2e18 to 5e17 cm^-3 (Fig. 1(a)), doping_basis: 'nominal: epitaxy design (Fig. 1(a))'}, properties_needed: [eps_r, electron mobility and diffusion length], in_repo: false}
+- {part: collector, material: InP, properties_given: {doping: undoped}, properties_needed: [eps_r, electron velocity], in_repo: false}
+- {part: n contact, material: InP, properties_given: {N_D: 1e19 cm^-3, N_D_next_to_collector: '1.0e18 cm^-3, text and Fig. 1(a), p.885', doping_basis: 'nominal: epitaxy design (Fig. 1(a))'}, properties_needed: [eps_r], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 3, unit: V, source: paper, locator: pp.885-886}
+- {where: input, type: 'light at 2004 nm, set by photocurrent', value: 1, unit: mA, source: paper, locator: 'Fig. 8, p.887'}
+- {where: load, type: resistance, value: 50, unit: ohm, source: assumed, locator: standard RF load}
+targets:
+- quantity: capacitance
+  definition: total at 3 V against diameter
+  points:
+  - [10, 60.6]
+  - [20, 154.0]
+  - [40, 432.6]
+  unit: um, fF
+  basis: measured
+  uncertainty: N/A
+  conditions: 3 V
+  locator: p.885
+  suggested_tolerance: 15 % on the slope with area
+  tolerance_reason: parasitic part must be removed
+- {quantity: bandwidth, definition: 3 dB against diameter, points: [[10, 25], [20, 15], [40, 5]], unit: 'um, GHz', basis: measured, uncertainty: +/- 1 (our reading of Fig. 8), conditions: '3 V, 1 mA', locator: p.887, suggested_tolerance: 25 % at 20 um; report only at 10 and 40 um, tolerance_reason: 'the 31 GHz transit limit was derived from the 10 um point (p.887), and the RC limit of the authors gives 7.7 GHz at 40 um against 5 measured'}
+- {quantity: circuit elements, definition: 'fit to S11: Rs, Cj, Ls for the 20 um device, the only graded bandwidth; the others are in Table 1', value: '12.2 ohm; 149.2 fF; 53.6 pH', unit: mixed, basis: derived, uncertainty: N/A, conditions: 3 V, locator: 'Table 1, p.887', suggested_tolerance: input, tolerance_reason: 'use as
+    circuit input, not as a target'}
+fitted_by_authors: [Parasitic capacitance 49.6 fF from the linear fit against area; circuit elements from S11., 'Transit limit of 31 GHz from the measured 10 um bandwidth and the RC limits (7.7, 18.9, 41.4 GHz), p.887.']
+missing:
+- {input: superlattice electron transport, assumption: diffusion constant of InGaAs times 0.3, range: 0.1 to 1, effect_on_target: 'moves the transit limit of the 10 um device; little effect at 40 um. Not given, hence grade C; time-of-flight or mobility data for the superlattice would close it'}
+- {input: cause of the low 40 um bandwidth, assumption: none, range: N/A, effect_on_target: RC of the authors misses it by about 50 %}
+sanity_check: Slope of capacitance with area is 0.316 fF/um^2 from the three points against 0.277 for a 400 nm collector (eps_r 12.5). RC limit from Table
+  1 without inductance gives 37, 17 and 7.2 GHz against 41, 19 and 7.7 quoted with it.
+risks: [Material files for the antimonide alloy do not exist., Only the 20 um bandwidth is a prediction (about 16 against 15 GHz by hand estimate).]
+value: Crosses from transit-limited to RC-limited with diameter while the epitaxy stays fixed.
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: superlattice transport is unknown and only one bandwidth point is independent. The 100 nm layer is 1.0e18 cm^-3 in both text and Fig. 1(a) (viewed at high magnification), so the reported conflict was a misreading and was removed. InP permittivity is not held (inp.yaml has an index only). Doping labelled nominal. Tolerance at 20 um unchanged."

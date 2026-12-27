@@ -1,0 +1,64 @@
+id: azam2020-copper-clad-cantilever
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/steel-bar-rectangular.yaml
+paper: {cache_id: azam2020-numerical-simulation, citation: 'S. A. Azam, A. Fragoso, Experimental and numerical simulation study of the vibration properties
+    of thin copper films bonded to FR4 composite, Appl. Sci. 10, 5197 (2020)', doi: 10.3390/app10155197, access: open, licence: CC BY 4.0, pdf: 'local copy
+    only, not redistributed', pages_read: 'all; pages 3, 4 and 9 as page images'}
+summary: Strips of circuit board of seven widths, clamped at one end; four bending resonances from hammer tests.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D or beam
+study: eigenfrequency
+geometry_paragraph: A strip of glass-epoxy laminate is covered on one whole face by a bonded copper film. One end sits 20 mm deep in a steel clamp; the
+  drawing gives a total length of 150 mm, so 130 mm should be free. An accelerometer is waxed to the lower face 20 mm from the free end. Its mass is not
+  mentioned and the authors' models leave it out. Some strips have a round hole in the middle of the total length.
+geometry:
+- {name: total length, value: 150, unit: mm, kind: designed, locator: Fig. 1}
+- {name: clamped length, value: 20, unit: mm, kind: designed, locator: Fig. 1}
+- {name: laminate thickness, value: 1.6, unit: mm, kind: designed, locator: section 2.1 (1.5 in the conclusions)}
+- {name: copper thickness, value: 35, unit: um, kind: designed, locator: section 2.1}
+- {name: widths, value: '12, 18, 24, 30, 36, 42, 48', unit: mm, kind: designed, locator: Table 2}
+- {name: accelerometer position, value: 20, unit: mm from the free end, kind: designed, locator: Fig. 1}
+materials:
+- part: board
+  material: FR4 with copper
+  properties_given: {E: '21.59 GPa, own tension test of the clad strip'}
+  properties_needed: [density of the laminate, accelerometer mass]
+  in_repo: copper only
+boundary_conditions:
+- {where: clamped part, type: fixed, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+- {where: elsewhere, type: free, value: N/A, unit: N/A, source: paper, locator: section 2.2}
+targets:
+- quantity: bending resonances, no hole
+  definition: width and modes 1 to 4
+  points:
+  - [12, 27.3, 241.5, 676.5, 1229.0]
+  - [24, 31.9, 244.6, 688.0, 1275.7]
+  - [48, 35.0, 246.8, 697.8, 1295.0]
+  unit: '[mm, Hz, Hz, Hz, Hz]'
+  basis: measured
+  uncertainty: scatter of 1 to 3 % between neighbouring widths
+  conditions: room temperature
+  locator: Fig. 10 and Tables 5 and 6
+  suggested_tolerance: report only
+  tolerance_reason: free length and added mass are uncertain
+fitted_by_authors: []
+one_missing_item: true free length (drawing and formula say 130 mm, frequencies point to about 148 mm); the accelerometer mass is also absent but is in
+  the maker's data sheet
+missing:
+- {input: accelerometer mass, assumption: N/A, range: 0 to 3 g (ours), effect_on_target: 35 % on the first mode of the narrow strip}
+- {input: free length, assumption: 130 mm by the drawing, range: 130 to 150 mm, effect_on_target: 33 % on every mode}
+- {input: laminate density, assumption: '1850 kg/m3 (ours, typical)', range: 1800 to 1950, effect_on_target: 2 %}
+simple_formula: {formula: 'cantilever beam, E = 21.59 GPa, density 1850, 130 mm free', result: '51, 322, 900, 1765 Hz without the sensor, 31 to 61 % above
+    the data; 148 mm fits modes 2 to 4 within about 8 %', would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors, remark that the free length is doubtful]
+sanity_check: Without added mass a uniform strip has the same frequency at every width; the first mode rises from 27 to 35 Hz with width, which is the mark
+  of a fixed added mass.
+risks: [authors' beam constants are not consistent in units]
+value: Good teaching case for added mass if the data are clarified.
+effort: small
+filter_stage: only a hand formula at extraction catches it

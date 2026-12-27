@@ -1,0 +1,60 @@
+id: oria2013-quartz-fork
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/steel-bar-rectangular.yaml
+paper: {cache_id: oria2013-finite-element, citation: 'R. Oria, J. Otero, L. Gonzalez, L. Botaya, M. Carmona, M. Puig-Vidal, Finite element analysis of electrically
+    excited quartz tuning fork devices, Sensors 13, 7156 (2013)', doi: 10.3390/s130607156, access: open, licence: CC BY 3.0, pdf: 'local copy only, not
+    redistributed', pages_read: all; Fig. 1 and Table 1 as page images}
+summary: A small quartz fork with two arms, sized under a microscope, and its measured resonance.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress or 3D
+study: eigenfrequency
+geometry_paragraph: 'One flat piece of quartz: a base with two equal parallel arms and a slot between them. The arms are free all around. The base is held
+  at its lower edge. Thin metal electrodes on the arms are left out. The arms move against each other in the plane of the plate.'
+geometry:
+- {name: arm length, value: 3588, unit: um, kind: measured, locator: Fig. 1 and text}
+- {name: arm width in the plane of motion, value: 585, unit: um, kind: measured, locator: Fig. 1 and text}
+- {name: thickness, value: 248, unit: um, kind: measured, locator: Fig. 1 and text}
+- {name: total length, value: 5740, unit: um, kind: measured, locator: Fig. 1 and text}
+- {name: base width, value: 1374, unit: um, kind: measured, locator: Fig. 1 and text; the slot is then 204 um}
+materials:
+- part: fork
+  material: quartz
+  properties_given: {'stiffness, printed in the paper after Ogi et al. 2006': 'c11 86.76, c12 6.86, c13 11.85, c14 -18.02, c33 105.46, c44 58.14, c66 39.95
+      GPa', in the plane of the plate (derived): 'E 78.30 GPa, nu 0.139, the same in every direction'}
+  properties_needed: [density]
+  in_repo: false
+boundary_conditions:
+- {where: lower edge of the base, type: fixed, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: all other faces, type: free, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- {quantity: resonance with the arms moving against each other, definition: 'lowest such mode; read at: whole fork', points: 32768, unit: Hz, basis: measured,
+  how_known_measured: the row is labelled experimental; model rows are apart, coordinate_origin: whole fork, uncertainty: 'not stated; the device is a watch
+    crystal of nominal 32,768 Hz', conditions: room temperature, locator: 'Table 1, row of experimental results', suggested_tolerance: 4 %, tolerance_reason: 'width
+    and length by microscope, and quartz constants'}
+fitted_by_authors: []
+missing:
+- {input: density, assumption: 'N/A: not in the paper and not in our library', range: N/A, effect_on_target: half of its relative error}
+- {input: slot end, assumption: 'round, as in the photograph', range: rounded, effect_on_target: about 1 %}
+simple_formula: {formula: single clamped beam, result: '39.9 kHz, 22 % high', would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: The base must give way a good deal to bring 39.9 kHz to 32.8 kHz; a model has to show this.
+risks: ['the frequency is a well-known one, so a blind runner who sees that this is a common commercial fork can guess it', 'if a 2D run stays far above,
+    the drawn slot depth is wrong', trimming metal at the arm ends lowers the frequency]
+value: Common part, few sizes, formula fails by a fifth.
+effort: 'small: quartz constants to add'
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'not for blind runs: the answer is the nominal value of every watch crystal; usable as an open check of the input'
+  changed: ['stiffness is printed in the paper and is now in the record; the plate is isotropic in its own plane, so 2D plane stress with E and nu is exact',
+    slot end is round in the photograph]
+  reread: 'Fig. 1, Table 1, stiffness matrix: sizes right; the arm measures 580 to 585 um; two signs in the printed matrix are misprints'
+  hand_estimate: 'single clamped arm: 39.9 kHz, 22 % high; the base gives way'
+  judgement_calls: ['The measured value is the nominal one of the maker, and the model of the authors gives exactly the same number.', 'Density needs a
+      source: a search in our cached papers and material files found none.']

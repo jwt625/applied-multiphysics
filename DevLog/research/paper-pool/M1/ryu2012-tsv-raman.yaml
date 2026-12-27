@@ -1,0 +1,71 @@
+id: ryu2012-tsv-raman
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['cubic elasticity of silicon is a gap; readiness now holds for the isotropic values that the authors also print', 'no freely expanding periodic cell: use expansion relative to silicon with rollers on the side faces']
+  closest_sim: sims/tsv-stress-3d.yaml
+paper: {citation: 'S.-K. Ryu, Q. Zhao, M. Hecker, H.-Y. Son, K.-Y. Byun, J. Im, P. S. Ho, R. Huang, "Micro-Raman spectroscopy and analysis of near-surface stresses in silicon around through-silicon vias for three-dimensional interconnects", J. Appl. Phys. 111, 063513 (2012); reference temperature from the companion T. Jiang et al., Microelectron. Reliab. 53, 53-62 (2013), 10.1016/j.microrel.2012.05.008', doi: 10.1063/1.3696980, access: author-hosted copy, licence: 'N/A; publisher copyright (AIP; Elsevier for the companion), numbers only', pdf: local, pages_read: 1-9 (companion 2-6)}
+summary: Raman stress sum in silicon between copper vias after a 300 C anneal, with the stress-free temperature taken from separate wafer-curvature tests.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> stress -> Raman shift]
+dimension: 3D
+study: stationary
+geometry:
+- {name: via diameter, value: 10, unit: um, kind: designed, locator: 'Ryu Sec. III, p.063513-2'}
+- {name: via depth (blind), value: 55, unit: um, kind: designed, locator: 'Ryu Sec. III, p.063513-2'}
+- {name: 'via pitch along the scan and across', value: [50, 40], unit: um, kind: designed, locator: 'Ryu Fig. 6, p.063513-6: via edges at 20/30, 70/80 and 120/130 um. The text (Sec. III, p.063513-2) gives 40 along [110] and 50 across, so the scan of the annealed sample follows the 50 um pitch'}
+- {name: sidewall oxide, value: 0.4, unit: um, kind: designed, locator: Ryu Sec. III (the 0.1 um Ta barrier is neglected by the authors)}
+- {name: silicon thickness, value: 700, unit: um, kind: designed, locator: Ryu Sec. III (the authors model 100 um)}
+materials:
+- {part: via, material: copper, properties_given: {E: 110 GPa, nu: 0.35, CTE: '17 ppm/K (single CTE values only in the companion, p.56; Ryu p.063513-3 prints the difference, 14.7 ppm/K)'}, properties_needed: [], in_repo: true}
+- {part: liner, material: silicon oxide, properties_given: {E: 70 GPa, nu: 0.16, CTE: 0.55 ppm/K}, properties_needed: [], in_repo: true}
+- {part: wafer, material: silicon (001), properties_given: {E: 130 GPa, nu: 0.28, CTE: 2.3 ppm/K}, properties_needed: [cubic constants for the anisotropic version], in_repo: true}
+boundary_conditions:
+- {where: whole body, type: uniform temperature change, value: -270, unit: K, source: paper, locator: 'Jiang p.54, sample B: 300 C from wafer curvature, 30 C room temperature'}
+- {where: side faces of the periodic cell, type: roller with all CTE values taken relative to silicon, value: 0, unit: m, source: derived, locator: 'rollers with the full CTE would add about 112 MPa of false tension'}
+- {where: bottom, type: normal displacement zero, value: 0, unit: m, source: paper, locator: Ryu Sec. V}
+- {where: top, type: free (surface oxide polished off), value: 0, unit: Pa, source: paper, locator: Ryu Fig. 6}
+targets:
+- quantity: 'sigma_r + sigma_theta in silicon, first full span between two vias along the 50 um pitch (30 to 70 um in the plot)'
+  definition: mean over the plateau away from the via edges, 0.2 um below the surface
+  value: 70
+  unit: MPa
+  basis: figure_read
+  uncertainty: 'scatter 60 to 85 MPa; stress resolution about 10 MPa'
+  conditions: 'annealed 1 h at 300 C; from the Raman shift with -470 MPa per 1/cm; 442 nm laser, 0.8 um spot'
+  locator: Ryu Fig. 6 (same data in Jiang Fig. 8)
+  suggested_tolerance: 15 MPa
+  tolerance_reason: '10 MPa resolution and 5 to 10 MPa reading error and scatter'
+- quantity: 'same, second span (80 to 120 um in the plot)'
+  definition: as above
+  value: 63
+  unit: MPa
+  basis: figure_read
+  uncertainty: scatter 52 to 75 MPa
+  conditions: as above
+  locator: Ryu Fig. 6
+  suggested_tolerance: 15 MPa
+  tolerance_reason: as above
+- quantity: sign change at the via
+  definition: the sum turns strongly negative within the last micrometres before the via edge
+  value: below -50
+  unit: MPa
+  basis: figure_read
+  uncertainty: the laser spot averages over the steep part
+  conditions: as above
+  locator: Ryu Fig. 6
+  suggested_tolerance: sign only
+  tolerance_reason: spot averaging
+fitted_by_authors: ['none for the annealed sample; the stress-free temperature comes from wafer curvature', 'the as-received sample (Ryu Fig. 7) uses an assumed 100 K and is left out']
+missing:
+- {input: number and layout of vias beyond the scanned row, assumption: infinite array, range: N/A, effect_on_target: 'spans near the array edge read lower: 50 to 60 MPa outside the last via; result range: hide in blind copies'}
+- {input: cubic elastic constants used by the authors, assumption: isotropic, range: N/A, effect_on_target: not calculated}
+- {input: copper plasticity, assumption: elastic, range: 'yield 100 to 250 MPa (cited in this paper, p.063513-6); 300 MPa in the companion', effect_on_target: 'the authors'' own model (Fig. 9, p.063513-7, 300 K cooling, 20 um from the via axis; figure_read) falls from 96 MPa elastic to about 94, 77 and 29 MPa at yield 300, 200 and 100 MPa: more than the 15 MPa limit at the low end; result range: hide in blind copies'}
+sanity_check: 'Constrained-array estimate 2*f*E/(1 - nu)*(CTE difference)*(temperature change) with f = 3.93 % copper area: 56 MPa against 70 measured (15 MPa for the 70 K case against about 20). A single via in an infinite wafer gives a sum of zero or below, so the plateau tests the array. The authors compute 61 MPa at mid-span.'
+risks: ['The scan direction matters most once cubic constants are used.', 'The one-line array estimate passes the first span narrowly (14 MPa off, limit 15 MPa); the solver adds the near-via shape and depth dependence.', 'Laser depth about 0.2 um: refine the surface.', 'The case at 200 C is close to the noise (20 against 10 MPa) and is left out.']
+value: Measured stress in silicon with an independently measured reference temperature, on a structure the engine already has.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Figs. 6 and 9 and the values the authors compute (61 MPa at mid-span)', 'changes']
+changes:
+- '2026-12-26: scan follows the 50 um pitch, not the 40 um one; copper yield range 100 to 250 MPa and its effect from Fig. 9 added; CTE locators added. An engine value was seen during the check: no longer blind. Also: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

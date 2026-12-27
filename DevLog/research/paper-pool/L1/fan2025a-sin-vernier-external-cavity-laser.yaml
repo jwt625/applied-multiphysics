@@ -1,0 +1,48 @@
+id: fan2025a-sin-vernier-external-cavity-laser
+grade: rejected
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["laser gain and carrier rate model (for threshold, power and linewidth)"], closest_sim: sims/si-dc-supermodes.yaml}
+paper: {citation: "Z. Fan et al., Wavelength and reflectivity tunable hybrid integrated external cavity laser using cascaded micro-rings with wide-bandwidth adjustable Sagnac-loop reflectors, Chin. Opt. Lett. 23(8), 081301 (2025)", doi: 10.3788/COL202523.081301, access: open, licence: "unknown (copyright notice only)", pdf: local, pages_read: "1-6 (text); p.2-5 as images"}
+rejection_reason: "The one part with near-complete dimensions, the bent coupler, has only simulated results. The measured ring values need the ring circumference, which is not printed. The laser values need the layer stack of two commercial gain chips."
+summary: Tunable laser made of a commercial gain chip and a silicon nitride chip with two rings and an adjustable loop mirror.
+physics: [electromagnetic waves (mode analysis), laser gain]
+couplings: []
+dimension: 2D
+study: parametric (wavelength)
+one_line_formula: "Yes for what is left: ring spacing 2.335 and 2.400 nm combine to 86 nm against about 85 nm measured, which only repeats the design values."
+geometry:
+  - {name: nitride thickness, value: 800, unit: nm, kind: designed, locator: p.2}
+  - {name: single-mode width, value: 1.0, unit: um, kind: designed, locator: p.2}
+  - {name: width of the straight ring sections, value: 1.8, unit: um, kind: designed, locator: p.3}
+  - {name: "bent coupler radii, inner and outer", value: "155 and 156.35", unit: um, kind: designed, locator: p.3}
+  - {name: bent coupler angle, value: 12.6, unit: deg, kind: designed, locator: p.3}
+  - {name: bent coupler gap, value: 0.35, unit: um, kind: "derived: radius difference minus the 1.0 um width", locator: p.3}
+  - {name: ring circumference, value: N/A, unit: um, kind: designed, locator: not stated}
+  - {name: gain chip length, value: 1, unit: mm, kind: designed, locator: p.2}
+materials:
+  - {part: waveguides, material: Si3N4, properties_given: {propagation_loss: "below 0.2 dB/cm (p.2)"}, properties_needed: [n], in_repo: true}
+  - {part: cladding, material: not stated, properties_given: {}, properties_needed: [n], in_repo: "true if SiO2"}
+  - {part: gain chips, material: commercial quantum-well chips, properties_given: {group_index: "3.6 (p.2)", facet_reflectivity: "95 % and below 0.01 % (p.2)"}, properties_needed: [stack, gain, recombination], in_repo: false}
+boundary_conditions:
+  - {where: chips, type: temperature, value: 25, unit: degC, source: paper, locator: "Fig. 2 caption (nitride chip)"}
+  - {where: gain chip, type: current, value: "50 and 60", unit: mA, source: paper, locator: "p.4-5"}
+targets:
+  - {quantity: ring mode spacing, definition: second ring, value: 2.407, unit: nm, basis: measured, uncertainty: N/A, conditions: near 1568 nm, locator: p.4, suggested_tolerance: not usable, tolerance_reason: circumference not printed; the design value is 2.4}
+  - {quantity: joint resonance width, definition: "3 dB, both rings aligned, output port", value: 18.5, unit: pm, basis: measured, uncertainty: "0.5 pm source resolution", conditions: 1568.26 nm, locator: "p.4; Fig. 2d", suggested_tolerance: not usable, tolerance_reason: "the coupling (0.075) is a design input, and its meaning is unclear: two 0.075 power couplers per ring give 38 pm for two rings in series, 0.0375 gives 18.8 pm"}
+  - {quantity: combined tuning period, definition: both rings, value: 85, unit: nm, basis: measured, uncertainty: printed as roughly, conditions: N/A, locator: p.4, suggested_tolerance: not usable, tolerance_reason: follows from the design spacings}
+  - {quantity: bent coupler power split, definition: cross port, value: "45 to 50 % over 1475 to 1631 nm", unit: "%", basis: paper_sim, uncertainty: N/A, conditions: "authors' 3D FDTD", locator: "p.3; Fig. 1e", suggested_tolerance: code comparison only, tolerance_reason: no measurement of the coupler is shown}
+  - {quantity: threshold current, definition: "between two spectra", value: "20 to 30", unit: mA, basis: measured, uncertainty: the range itself, conditions: gain chip 1, locator: "p.4; Fig. 4a", suggested_tolerance: not usable, tolerance_reason: gain chip unknown}
+  - {quantity: ring thermal tuning, definition: second ring, value: 0.252, unit: nm/mW, basis: measured, uncertainty: N/A, conditions: N/A, locator: p.4, suggested_tolerance: not usable, tolerance_reason: "heater and oxide geometry not given; the value counts jumps of the combined filter, not the shift of one ring"}
+fitted_by_authors: []
+missing:
+  - {input: ring circumference (main missing input), assumption: N/A, range: "N/A; about 490 um if the group index were 2.1 (our estimate)", effect_on_target: "mode spacing is inversely proportional to it"}
+  - {input: gain chip layer stack and gain, assumption: N/A, range: N/A, effect_on_target: sets threshold and power}
+  - {input: measured coupler response, assumption: N/A, range: N/A, effect_on_target: "without it the coupler has no measured target"}
+  - {input: cladding material and heater geometry, assumption: SiO2, range: N/A, effect_on_target: coupler split and thermal tuning}
+sanity_check: "1568.26 nm / 18.5 pm = 8.48e4 against the printed loaded quality factor of 8.47e4 (p.4). 2.335 x 2.400 / 0.065 = 86 nm."
+risks: ["Text and Fig. 4b caption give different wavelengths for one spectrum (1568.52 and 1578.56 nm)."]
+value: "None as a measured case. The bent coupler could serve as a code-to-code comparison."
+effort: small
+notes:
+  - "2026-12-26: random draw, checked by a second reader (L1/AUDIT.md). No notice on text and data mining found in the held copy."
+  - "2026-12-26: after L1/AUDIT.md: printed quality factor corrected to 8.47e4. Still rejected."

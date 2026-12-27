@@ -1,0 +1,46 @@
+id: dong2010-ring-pn-with-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ['drift-diffusion and carrier-to-index coupling (J1, J9)'], closest_sim: sims/waveguide-heater-to.yaml}
+paper: {citation: "P. Dong et al., Wavelength-tunable silicon microring modulator, Opt. Express 18(11), 10941-10946 (2010)", doi: 10.1364/oe.18.010941, access: open, licence: unknown, pdf: local, pages_read: "10941-10945"}
+summary: Resonance shift of a silicon ring against reverse bias of its PN junction. Grade B covers the junction tuning only; the titanium heater is report only.
+physics: [drift-diffusion, optical mode, heat, electric currents]
+couplings: ["bias -> carrier depletion -> index -> resonance", "heater power -> temperature -> index -> resonance"]
+dimension: 2D
+study: parametric (reverse bias; heater power)
+geometry:
+  - {name: ring radius, value: 5, unit: um, kind: designed, locator: "p.10942"}
+  - {name: rib width, value: 0.5, unit: um, kind: designed, locator: "p.10942"}
+  - {name: silicon thickness, value: 0.25, unit: um, kind: designed, locator: "p.10942"}
+  - {name: slab thickness, value: 0.05, unit: um, kind: designed, locator: "p.10942"}
+  - {name: rib edge to contact region, value: 1.5, unit: um, kind: designed, locator: "dimension label in Fig. 1(a), p.10943"}
+  - {name: bus gap, value: 0.15, unit: um, kind: designed, locator: "p.10942"}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: "p.10942"}
+  - {name: top oxide, value: 1.2, unit: um, kind: designed, locator: "p.10943"}
+  - {name: Ti heater thickness, value: 0.1, unit: um, kind: designed, locator: "p.10943"}
+  - {name: Ti heater width, value: 1, unit: um, kind: designed, locator: "p.10943"}
+materials:
+  - {part: ring junction, material: silicon, properties_given: {N_A: 5e17 cm^-3, N_D: 1e18 cm^-3 (p.10942), dn_dT: 1.86e-4 1/K (p.10943), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [mobility, n_i, eps_r, thermal conductivity], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [thermal conductivity, n at 1550 nm], in_repo: true}
+  - {part: heater, material: Ti, properties_given: {temperature_coefficient: "0.4 %/K (p.10944)"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: junction contacts, type: reverse bias, value: 0 to 5, unit: V, source: paper, locator: 'Fig. 3, p.10944 (steps 0, 1, 2, 3, 4, 5 V)'}
+  - {where: heater, type: dissipated power, value: 0 to 14.7, unit: mW, source: paper, locator: 'Fig. 2(b), p.10943, end point read from the figure'}
+  - {where: substrate bottom, type: fixed temperature, value: 293, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: resonance shift against bias, definition: shift of the transmission dip from 0 V, points: [[1, 18], [2, 35], [3, 53], [4, 65], [5, 83]], unit: 'V reverse, pm', basis: measured, uncertainty: figure_read +/- 4 pm, conditions: near 1550 nm, locator: 'Fig. 3, p.10944', suggested_tolerance: 30 %, tolerance_reason: 'doped share of the ring read from the micrograph (+/- 13 %), junction offset (about as large) and reading (5 to 20 %)'}
+  - {quantity: tuning by the junction, definition: resonance shift per volt, value: 16.5, unit: pm/V, basis: measured, uncertainty: N/A in paper; +/- 1 (our estimate), conditions: 'reverse bias, near 1550 nm', locator: p.10943, suggested_tolerance: report only, tolerance_reason: same data as the shift curve}
+  - {quantity: heater power per shift, definition: linear fit, value: 2.4, unit: mW/nm, basis: measured, uncertainty: N/A in paper, conditions: 0 to about 14.7 mW in Fig. 2(b); 18 mW belongs to the eye-diagram test, locator: 'p.10943, Fig. 2(b)', suggested_tolerance: report only, tolerance_reason: 'metal contacts also remove heat (p.10943); a passive ring of the same group needs 1.42 mW/nm (doi 10.1364/oe.18.009852, p.9856) against 2.4 here'}
+  - {quantity: junction capacitance, definition: measured on the device, value: 17, unit: fF, basis: measured, uncertainty: stated as approximate, conditions: bias not stated, locator: "p.10943", suggested_tolerance: report only, tolerance_reason: may include fringe and pad terms}
+fitted_by_authors: []
+missing:
+  - {input: share of the ring that carries the junction, assumption: "0.75, from the opening in the contacts, Fig. 1(b)", range: "0.65 to 0.85", effect_on_target: "tuning scales with it, +/- 13 %"}
+  - {input: junction offset, assumption: "0.1 um towards the n side, as in the authors' earlier paper from the same process (doi 10.1364/oe.18.007994)", range: "0.05 to 0.15 um", effect_on_target: about as large as the previous item}
+  - {input: extent of the heater around the ring, assumption: "same arc as the junction", range: "0.7 to 0.9", effect_on_target: "changes local temperature but little the mean shift per milliwatt"}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: "Abrupt depletion averaged over 0 to 3 V gives 24 pm/V for a fully doped ring, 18 pm/V at 0.75 coverage; measured 16.5. Plate capacitance of the full ring is 13.5 fF at 0 V without fringe; 17 fF measured. The heater was not estimated by hand."
+risks: ["Same process as the Feng 2010 record, so junction data are not independent of it.", "Three-dimensional heat paths through the contacts."]
+value: Carrier tuning of a ring over five bias steps, with the same junction process as Feng et al. 2010.
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. Bias steps of Fig. 3 read by eye and the shift curve added as main target; heater changed from gate to report only. Junction tolerance unchanged. Doping labelled design. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade B for junction tuning only. The heater paper in K4 (doi 10.1364/oe.18.009852) is a different paper and its record id differs, so no id was changed and both stay. The paper states approval for public release. Source folder in photonics-atlas/references is dong2010e."

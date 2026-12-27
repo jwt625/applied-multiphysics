@@ -1,0 +1,260 @@
+{
+ "A and B": {
+  "excess_basis_pct": {
+   "papers": 29,
+   "rows": 41,
+   "min": -27.0,
+   "max": 63.1,
+   "median": 17.6,
+   "quartiles": [
+    2.6,
+    23.7
+   ],
+   "median_95pct": [
+    6.6,
+    21.0
+   ],
+   "sd": 21.0,
+   "positive": 23
+  },
+  "excess_r33_30p8_pct": {
+   "papers": 29,
+   "rows": 41,
+   "min": -32.7,
+   "max": 49.8,
+   "median": 8.4,
+   "quartiles": [
+    -4.2,
+    13.9
+   ],
+   "median_95pct": [
+    -1.0,
+    13.2
+   ],
+   "sd": 19.6,
+   "positive": 19
+  },
+  "excess_r33_of_wavelength_pct": {
+   "papers": 29,
+   "rows": 41,
+   "min": -27.0,
+   "max": 63.1,
+   "median": 14.7,
+   "quartiles": [
+    2.7,
+    21.0
+   ],
+   "median_95pct": [
+    6.6,
+    20.9
+   ],
+   "sd": 20.5,
+   "positive": 23
+  }
+ },
+ "A": {
+  "excess_basis_pct": {
+   "papers": 16,
+   "rows": 28,
+   "min": -27.0,
+   "max": 53.9,
+   "median": 15.4,
+   "quartiles": [
+    -0.1,
+    21.7
+   ],
+   "median_95pct": [
+    -1.0,
+    21.9
+   ],
+   "sd": 22.2,
+   "positive": 12
+  },
+  "excess_r33_30p8_pct": {
+   "papers": 16,
+   "rows": 28,
+   "min": -32.7,
+   "max": 45.1,
+   "median": 7.6,
+   "quartiles": [
+    -6.6,
+    13.4
+   ],
+   "median_95pct": [
+    -4.5,
+    13.2
+   ],
+   "sd": 21.2,
+   "positive": 10
+  },
+  "excess_r33_of_wavelength_pct": {
+   "papers": 16,
+   "rows": 28,
+   "min": -27.0,
+   "max": 53.8,
+   "median": 13.2,
+   "quartiles": [
+    -0.1,
+    21.7
+   ],
+   "median_95pct": [
+    2.1,
+    21.4
+   ],
+   "sd": 21.2,
+   "positive": 12
+  }
+ },
+ "A, infrared": {
+  "excess_basis_pct": {
+   "papers": 13,
+   "rows": 16,
+   "min": -27.0,
+   "max": 53.8,
+   "median": 11.8,
+   "quartiles": [
+    2.1,
+    21.0
+   ],
+   "median_95pct": [
+    2.1,
+    21.0
+   ],
+   "sd": 20.2,
+   "positive": 10
+  },
+  "excess_r33_30p8_pct": {
+   "papers": 13,
+   "rows": 16,
+   "min": -32.7,
+   "max": 45.1,
+   "median": 4.4,
+   "quartiles": [
+    -4.5,
+    13.2
+   ],
+   "median_95pct": [
+    -4.5,
+    13.2
+   ],
+   "sd": 19.2,
+   "positive": 8
+  },
+  "excess_r33_of_wavelength_pct": {
+   "papers": 13,
+   "rows": 16,
+   "min": -27.0,
+   "max": 53.8,
+   "median": 11.8,
+   "quartiles": [
+    2.1,
+    21.0
+   ],
+   "median_95pct": [
+    2.1,
+    21.0
+   ],
+   "sd": 20.2,
+   "positive": 10
+  }
+ },
+ "rank correlation of excess (A, one point per paper)": {
+  "gap_um": {
+   "papers": 16,
+   "rho": 0.34,
+   "p": 0.2
+  },
+  "drive_Hz": {
+   "papers": 15,
+   "rho": 0.06,
+   "p": 0.84
+  },
+  "wavelength_nm": {
+   "papers": 16,
+   "rho": 0.0,
+   "p": 1.0
+  },
+  "film_nm": {
+   "papers": 16,
+   "rho": 0.15,
+   "p": 0.56
+  },
+  "overlap_simulated": {
+   "papers": 16,
+   "rho": 0.2,
+   "p": 0.46
+  }
+ },
+ "by cover (A)": {
+  "air": {
+   "papers": 7,
+   "rows": 11,
+   "min": -27.0,
+   "max": 53.9,
+   "median": 20.9,
+   "quartiles": [
+    7.0,
+    22.6
+   ],
+   "median_95pct": [
+    2.1,
+    24.3
+   ],
+   "sd": 24.5,
+   "positive": 6
+  },
+  "oxide": {
+   "papers": 9,
+   "rows": 17,
+   "min": -13.7,
+   "max": 53.8,
+   "median": 11.8,
+   "quartiles": [
+    -6.8,
+    19.9
+   ],
+   "median_95pct": [
+    -12.4,
+    23.9
+   ],
+   "sd": 21.5,
+   "positive": 6
+  }
+ },
+ "by electrodes (A)": {
+  "on film": {
+   "papers": 13,
+   "rows": 24,
+   "min": -12.4,
+   "max": 53.9,
+   "median": 19.0,
+   "quartiles": [
+    2.6,
+    21.0
+   ],
+   "median_95pct": [
+    2.6,
+    21.0
+   ],
+   "sd": 19.8,
+   "positive": 11
+  },
+  "on oxide": {
+   "papers": 3,
+   "rows": 4,
+   "min": -27.0,
+   "max": 23.9,
+   "median": -13.7,
+   "quartiles": [
+    -20.4,
+    5.1
+   ],
+   "median_95pct": [
+    -27.0,
+    23.9
+   ],
+   "sd": 26.4,
+   "positive": 1
+  }
+ }
+}

@@ -1,0 +1,68 @@
+id: fernandes2019-dcb-bondline-compliance
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for the elastic slope only', 'peak load and crack growth need fracture and epoxy plasticity (gap)']
+  closest_sim: none; plane elasticity with an end load
+paper: {citation: 'R. Lopes Fernandes, S. Teixeira de Freitas, M. K. Budzik, J. A. Poulis, R. Benedictus, "From thin to extra-thick adhesive layer thicknesses: Fracture of bonded joints under mode I loading conditions", Eng. Fract. Mech. 218, 106607 (2019)', doi: 10.1016/j.engfracmech.2019.106607, access: open repository copy (publisher version), licence: 'publisher copyright, no open licence; cite numbers only', pdf: local, pages_read: 'all text; pp. 4 and 9 (PDF 6 and 11) as page images'}
+summary: Steel double cantilever beams with epoxy bond lines from 0.4 to 10.1 mm; elastic slope and load at measured crack lengths.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress or plane strain
+study: parametric (bond line thickness, crack length)
+geometry:
+- {name: specimen length, value: 200, unit: mm, kind: designed, locator: Fig. 1 (PDF p.6)}
+- {name: width, value: 25, unit: mm, kind: designed, locator: Fig. 1 (PDF p.6)}
+- {name: steel arm thickness, value: 3.0, unit: mm, kind: designed, locator: Fig. 1 (PDF p.6)}
+- {name: bond line thickness, value: [0.4, 1.1, 2.6, 4.1, 10.1], unit: mm, kind: designed, locator: 'PDF p.7, spacer thickness, approximate'}
+- {name: initial crack length, value: 40, unit: mm, kind: designed, locator: 'Fig. 1, stated as about 40 mm; at mid thickness'}
+- {name: crack length per specimen at the first reading, value: [42.5, 40.0, 40.6, 41.2, 43.1], unit: mm, kind: figure_read, locator: 'Fig. 5, our digitising, +/-1 mm; bond lines 0.4 to 10.1 mm in order. Taken at an opening of 1.4 to 2.3 mm, near the peak load, so the crack may already have grown a little'}
+materials:
+- {part: arms, material: S690 steel, properties_given: {E: 210 GPa (Table 1), nu: 0.3 (Table 1)}, properties_needed: [], in_repo: true}
+- {part: bond, material: Araldite 2015 epoxy, properties_given: {E: 2.0 +- 0.3 GPa (Table 1), nu: 0.33 (Table 1), yield_stress: 16.1 +- 1.9 MPa (Table 1)}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: end blocks, type: opposite vertical loads, value: 'P; opening measured between the arms', unit: N, source: paper, locator: Figs. 1 and 3}
+- {where: far end, type: free, value: N/A, unit: '-', source: paper, locator: Figs. 1 and 3}
+targets:
+- quantity: elastic slope
+  definition: load divided by opening, secant between 100 and 250 N
+  value:
+  - [0.4, 208]
+  - [1.1, 246]
+  - [2.6, 211]
+  - [4.1, 208]
+  - [10.1, 196]
+  unit: mm bond line, N/mm
+  basis: measured
+  uncertainty: 'about 3 % from reading; one curve per thickness; at least four specimens per thickness, whose initial stiffness the authors call consistent (PDF p.10)'
+  conditions: before crack growth, crack about 40 mm
+  locator: Fig. 5 (black curves traced from the page image)
+  suggested_tolerance: shown, not graded
+  tolerance_reason: 'crack length known to 1 mm (7 to 8 % in slope) but only near the peak load, not on the elastic part; modulus of the epoxy +- 15 % gives a few percent'
+- quantity: load over opening at a measured crack length
+  definition: rows of bond line (mm), crack length (mm), load over opening (N/mm)
+  value:
+  - [0.4, 46.11, 120.5]
+  - [1.1, 47.77, 121.6]
+  - [2.6, 42.84, 138.1]
+  - [4.1, 45.46, 160.0]
+  - [10.1, 43.91, 141.3]
+  unit: mm, mm, N/mm
+  basis: derived
+  uncertainty: visual crack length, error not stated
+  conditions: first of the two points per thickness, crack growing
+  locator: Table 7
+  suggested_tolerance: 25 %, shown and not gated
+  tolerance_reason: the crack front is damaged and leaves the middle of thick bond lines
+fitted_by_authors: [none for the elastic slope]
+missing:
+- {input: initial crack length per specimen, assumption: 40 mm, range: '40.0 to 43.1 mm per specimen (Fig. 5, first reading, +/-1 mm)', effect_on_target: 'slope goes as the crack length to the power -3 at most: up to 20 % between 40 and 43 mm; result range: hide in blind copies'}
+- {input: size and stiffness of the end blocks, assumption: point load, range: N/A, effect_on_target: small stiffening}
+sanity_check: 'Slope of two cantilevers, 3EI/(2 a^3): 277 N/mm for all, that is +33, +13, +31, +33, +41 %, outside 25 % for four of five thicknesses. Beam on an elastic foundation: 212, 197, 183, 174, 157 N/mm (+2, -20, -13, -16, -20 %). At the measured crack lengths the foundation estimate is +19, 0, +11, -22, -12 %.'
+risks: ['The formula error is comparable with the tolerance, so a pass is weak evidence.', 'The measured slope is not monotonic in bond line thickness: the cause is not given; the authors call the initial stiffness consistent within a series.', 'The data archive listed for this paper is empty in the local copy.']
+value: Scan of bond line thickness over a factor of 25 with crack length read during the test; ready for a fracture extension.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: crack length per specimen read from Fig. 5; both targets shown, not graded. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

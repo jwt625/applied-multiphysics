@@ -1,0 +1,39 @@
+id: shoemaker2023-gan-tlm-self-heating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["anisotropic k (a scaled-coordinate workaround exists)", "k against temperature", "thermal boundary resistance condition (a thin layer works)"], closest_sim: sims/interposer-thermal-3d.yaml, note: "3D steady conduction with a scalar k runs today; by code reading, not run."}
+paper: {citation: "D. C. Shoemaker, Y. Song, K. Kang, M. L. Schuette, J. S. Tweedie, S. T. Sheppard, N. S. McIlwaine, J.-P. Maria, S. Choi, Implications of interfacial thermal transport on the self-heating of GaN-on-SiC high electron mobility transistors, IEEE Trans. Electron Devices 70(10), 5036-5043 (2023)", doi: 10.1109/TED.2023.3303125, access: open, licence: "IEEE copyright, personal use only line; public-access repository copy", pdf: local, pages_read: "all text (8 pp.); p.5037 and p.5040 as images"}
+summary: Surface temperature rise of an ungated GaN-on-SiC resistor against power.
+physics: [heat transfer]
+couplings: []
+dimension: 3D
+study: stationary, parametric (power)
+geometry:
+  - {name: "heated area, width by length", value: [100, 20], unit: um, kind: designed, locator: "Fig. 2(a), p.5037"}
+  - {name: GaN thickness, value: 1314, unit: nm, kind: measured, locator: "Sec. II-A, p.5037; p.5041 says 1369 nm"}
+  - {name: AlN layer thickness, value: 30, unit: nm, kind: designed, locator: "Sec. II-A; inside the boundary conductance"}
+  - {name: SiC thickness, value: 100, unit: um, kind: designed, locator: "Sec. II-A"}
+  - {name: die size, value: N/A, unit: mm, kind: designed, locator: "not printed; no effect above about 1 mm with an ideal sink"}
+materials:
+  - {part: GaN, material: GaN film, properties_given: {k: "166.4 +/- 65.5 W/(m K), measured on this wafer, p.5039"}, properties_needed: [], in_repo: false}
+  - {part: substrate, material: 4H-SiC, properties_given: {k: "470 in plane, 325 through plane, their literature source, p.5039; 381 +/- 60 measured isotropic"}, properties_needed: ["k against temperature"], in_repo: "no thermal data"}
+  - {part: GaN to SiC interface, material: AlN, properties_given: {conductance: "300 MW/(m^2 K), lower bound, p.5039"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: channel, type: heat flux, value: [1.25e8, 2.5e8, 3.75e8, 5.0e8], unit: W/m^2, source: paper, locator: "Fig. 6, p.5040"}
+  - {where: SiC bottom, type: temperature, value: "room temperature", unit: null, source: "paper (model assumption)", locator: "Sec. II-D, p.5038"}
+  - {where: other surfaces, type: convection, value: 5, unit: W/(m^2 K), source: paper, locator: "pp.5038 and 5041"}
+targets:
+  - {quantity: temperature rise at the channel surface, definition: "nanoparticle Raman thermometry", points: [[2.5, 7.0], [5.0, 14.5], [7.5, 22.5], [10, 30.6]], unit: "W/mm, K", basis: measured, uncertainty: "+/-0.7 K at 10 W/mm (stated); others figure_read +/-0.3 K", conditions: "1 W at 10 W/mm", locator: "Fig. 6 and text, p.5040", suggested_tolerance: "none while the mounting is unknown", tolerance_reason: "see missing"}
+fitted_by_authors: ["GaN k and boundary conductance come from a separate optical measurement, not from this target"]
+missing:
+  - {input: "thermal contact between die or wafer and stage", assumption: "ideal, as the authors", range: "1e6 to 3e4 W/(m^2 K), from solder-like to poor grease (estimate)", effect_on_target: "+2.6 to +12.8 K on 29.2 K; larger than any useful tolerance. Ask the authors or see their Ref. 12 and 14; result range: hide in blind copies"}
+  - {input: GaN k, assumption: 166, range: "100 to 232", effect_on_target: "+2.9 to -1.4 K; result range: hide in blind copies"}
+  - {input: SiC k at temperature, assumption: constant, range: "7 % lower on average (estimate)", effect_on_target: "+1.7 K; result range: hide in blind copies"}
+sanity_check: "Fourier solution of the layered stack with an ideal sink: 29.2 K at 1 W against 30.6 K (-4.4 %); half space plus film formula: 32.5 K (+6 %)."
+formula_already_passes: "yes at 10 %, so also a weak solver test"
+risks: ["the boundary conductance contributes only 1.5 K of 30, so this does not test it"]
+value: "would become a good heat-spreading case with anisotropic k once the mounting is known"
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: second printed GaN thickness noted. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

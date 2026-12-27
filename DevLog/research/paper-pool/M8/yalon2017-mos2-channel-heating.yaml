@@ -1,0 +1,59 @@
+id: yalon2017-mos2-channel-heating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['a thermal boundary resistance has to be entered as a thin layer; check the closest sim'], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'E. Yalon, C. J. McClellan, K. K. H. Smithe, M. Munoz Rojo, R. Xu, S. V. Suryavanshi, A. J. Gabourie, C. M. Neumann, F. Xiong, A. B. Farimani, E. Pop, Energy Dissipation in Monolayer MoS2 Electronics, Nano Letters 17 (2017); read as arXiv 1704.08270 with its supporting information', doi: 10.1021/acs.nanolett.7b00252, access: open, licence: 'no licence statement on the copy held; cite numbers only', pdf: local, pages_read: 'text of 1-10 and 14-25 (supporting information S1 to S8); 6 as page image'}
+summary: Steady self-heating of a monolayer MoS2 transistor on oxidised silicon; the temperatures of the channel and of the silicon just below it are both measured by Raman shift against electrical power.
+physics: [heat conduction]
+couplings: [Joule heat -> temperature]
+dimension: 3D
+study: stationary, parametric in power density
+geometry:
+- {name: channel width W, value: 4.5 to 5, unit: um, kind: designed, locator: 'p.9; range over all devices'}
+- {name: channel length L, value: 4 to 6.8, unit: um, kind: designed, locator: 'p.9 gives 2.5 to 6.8 for all devices; only those above 4 enter the analysis (supporting information S1)'}
+- {name: simulated example device W x L, value: 5 x 4, unit: um, kind: designed, locator: 'supporting information S8, Fig. S8'}
+- {name: oxide thickness, value: 90, unit: nm, kind: designed, locator: p.9}
+- {name: silicon thickness, value: 500, unit: um, kind: designed, locator: supporting information S5}
+- {name: AlOx cap, value: 'about 15 nm on an oxidised 1.5 nm Al seed', unit: nm, kind: designed, locator: p.9}
+- {name: gold contacts, value: 40, unit: nm, kind: designed, locator: p.9}
+materials:
+- {part: substrate, material: 'silicon, p+, 1 to 5 mohm cm', properties_given: {k: '95 +/- 8 W/(m K), but derived by the authors from the measured silicon temperature (Fig. 3 caption)'}, properties_needed: [k of heavily boron-doped silicon from an independent source], in_repo: 'undoped only in materials/silicon.yaml; doped values in materials/observations/silicon.csv (asheghi2002: 76 W/(m K) at 1e20 cm^-3 bulk, 114 at 1e19 cm^-3 in a 3 um film, both 300 K)'}
+- {part: gate oxide, material: thermal SiO2, properties_given: {k: '1.4 W/(m K), literature value used by the paper (S8)'}, properties_needed: [], in_repo: true}
+- {part: MoS2 to SiO2 interface, material: boundary, properties_given: {conductance: '14 +/- 4 MW/(m2 K), derived by the authors from the measured channel temperature (p.5-6, Fig. S9)'}, properties_needed: [independent boundary conductance], in_repo: false}
+- {part: SiO2 to Si interface, material: boundary, properties_given: {conductance: 'above 125 MW/(m2 K), literature value; under 5 % of the total (p.5)'}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: channel area, type: uniform heat flux, value: '0.13 to 1.05 mW/um2', unit: W/m2, source: paper, locator: 'Fig. 3a; contact power 2 I^2 Rc already subtracted (S1); uniform heating stated in S8'}
+- {where: bottom of the silicon, type: temperature, value: 293, unit: K, source: assumed, locator: 'ambient about 20 C, p.9; the mounting of the chip is not described'}
+- {where: top and sides, type: insulated, value: 0, unit: W/m2, source: assumed, locator: 'measured in air (p.9)'}
+targets:
+- quantity: silicon temperature rise against power density
+  definition: rise at the silicon surface under the channel, averaged over the channel
+  points: [[0.70, 22], [0.73, 25], [0.80, 22], [0.82, 30], [0.91, 27], [1.03, 31]]
+  unit: '[mW/um2, K]'
+  basis: measured
+  uncertainty: 'error bars of about +/- 7 K in the figure; our reading +/- 1 K and +/- 0.01 mW/um2'
+  conditions: 'points of several devices of different size, not identified; lower power points left out because the error bar exceeds half the value'
+  locator: Fig. 3a, p.6
+  suggested_tolerance: report only
+  tolerance_reason: 'device size of a point and the conductivity of this silicon are not given; each moves the result by 15 to 20 %'
+- quantity: channel temperature rise against power density
+  definition: Raman temperature rise of the MoS2, averaged over the channel
+  points: [[1.05, 150], [1.03, 140]]
+  unit: '[mW/um2, K]'
+  basis: measured
+  uncertainty: 5 to 10 K stated (S5)
+  conditions: first point grown film, second exfoliated film
+  locator: Fig. 3a, p.6
+  suggested_tolerance: report only
+  tolerance_reason: about half of the rise is the boundary conductance, which was obtained from these same data
+fitted_by_authors:
+- boundary conductance of MoS2 on SiO2, from the measured channel and silicon temperatures
+- silicon conductivity, from the measured silicon temperature
+missing:
+- {input: conductivity of the p+ silicon independent of this experiment, assumption: 'between the 1e19 and 1e20 cm^-3 values of asheghi2002; the doping that belongs to 1 to 5 mohm cm is our estimate', range: 76 to 114 W/(m K), effect_on_target: about +/- 20 % on the silicon rise}
+- {input: size of the device behind each point, assumption: W x L between 4.5 x 4 and 5 x 6.8 um, range: 'square root of the area 4.2 to 5.8 um', effect_on_target: about +/- 16 % on the silicon rise}
+- {input: independent MoS2 to SiO2 conductance, assumption: 'the molecular dynamics value of the same paper, about 15 MW/(m2 K) (p.6)', range: N/A, effect_on_target: the interface is roughly half of the channel rise}
+sanity_check: 'Disc on a half space (formula of the paper): square root of the area 4.5 to 5.8 um over 2 x 95 W/(m K) gives 24 to 31 K at 1 mW/um2; the line in Fig. 3a gives about 27. One layer plus one interface: 90 nm / 1.4 W/(m K) = 64 K and 1/14 MW/(m2 K) = 71 K at 1 mW/um2, about 162 K with the silicon.'
+risks: ['The authors say the disc formula is within 5 % of a full solution, so the case tests inputs and not the solver.', 'The simulations in Figs S10 to S12 were made with COMSOL and are not used here.', 'Lateral spreading reaches only about 0.1 um (S8), too short to be seen by the 0.3 um laser spot.']
+value: Channel and substrate temperature measured at the same time, so the substrate part can be checked alone. Upgrade to B needs the size of one named device with its power and temperatures, and the doping of the wafer.
+effort: small

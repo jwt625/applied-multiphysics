@@ -1,0 +1,77 @@
+id: holzgrafe2023-eo-relaxation
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [frequency-domain conductive-dielectric electrostatics (complex eps + sigma/(i omega eps0)), thin conducting sheet boundary, complex field into
+      the electro-optic coupling]
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'J. Holzgrafe et al., Relaxation of the electro-optic response in thin-film lithium niobate modulators, Opt. Express 32(3), 3619 (2024)',
+  doi: 10.1364/oe.507536, access: open, licence: unknown (Optica open access), pdf: local, pages_read: photonics-atlas copy; p.2-10; p.3-5 viewed}
+summary: Low-frequency (0.2 Hz to 200 kHz) amplitude and phase of the electro-optic response of an oxide-clad x-cut LN modulator with charge migration.
+convention: x-cut (Fig. 1b axes), TE, interferometer with opposite fields in the two arms. The target is a RATIO to the 100 kHz-1 MHz response, so VpiL,
+  length and push-pull convention cancel
+physics: [electric currents + displacement (electro-quasistatic), em-modes]
+couplings: [conductivity contrast -> field screening -> Pockels response]
+dimension: 2D
+study: frequency (0.2 Hz to 200 kHz)
+geometry:
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: p.2}
+- {name: etch depth, value: 300, unit: nm, kind: designed, locator: p.2}
+- {name: rib width, value: 1.5, unit: um, kind: designed, locator: p.2; top or foot not stated}
+- {name: oxide cladding under the electrodes, value: 1.2, unit: um, kind: designed, locator: 'p.3, Fig. 1a'}
+- {name: Ti/Au electrodes, value: 15/800, unit: nm, kind: designed, locator: p.3}
+- {name: electrode width, value: 100, unit: um, kind: designed, locator: p.3}
+- {name: electrode gap, value: 5.5, unit: um, kind: designed, locator: p.3}
+- {name: buried oxide, value: 4.7, unit: um, kind: designed, locator: p.2}
+- {name: 'silicon, > 10 kohm cm', value: 525, unit: um, kind: designed, locator: p.3}
+materials:
+- part: film
+  material: linbo3-congruent
+  properties_given: {sigma (bulk model): '6e-6 S/m, p.6 (fitted)', sheet conductance (surface model): '1e-11 S, p.6 (fitted)'}
+  properties_needed: [eps_r unclamped, r_eo unclamped]
+  in_repo: true
+- part: cladding
+  material: PECVD SiO2
+  properties_given: {sigma: '2e-10 S/m bulk model, 4e-10 S/m surface model, p.6 (fitted)'}
+  properties_needed: [eps_r]
+  in_repo: false
+- part: substrate
+  material: silicon
+  properties_given: {resistivity: '> 10 kohm cm, p.3'}
+  properties_needed: [eps_r]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode, type: 'harmonic voltage, amplitude < 0.1 Vpi', value: null, unit: V, source: paper, locator: p.3}
+- {where: grounds, type: ground, value: 0, unit: V, source: paper, locator: Fig. 1b}
+- {where: top surface of the LN, type: conducting sheet (surface model only), value: 1.0e-11, unit: S, source: paper, locator: p.5-6}
+- {where: outer box, type: insulation, value: 0, unit: A/m^2, source: assumed, locator: far truncation}
+targets:
+- {quantity: response amplitude, definition: 20 log10 of G(f)/G(high f), value: '0.2 Hz: -31; 1: -30.5; 5: -25; 10: -20; 20: -14.5; 50: -9; 100: -5; 500:
+    -0.5; 5000: +2.5; 20000: +0.7', unit: dB, basis: measured, uncertainty: reading +-0.7 dB, conditions: 'room temperature, fully clad device', locator: Fig.
+    2a top; 2.5 dB also p.4 text, suggested_tolerance: 3 dB, tolerance_reason: the author surface model itself misses points by up to about 4 dB}
+- {quantity: response phase, definition: argument of G, value: peak about 66 deg near 20 Hz; about -10 deg near 20 kHz, unit: deg, basis: measured, uncertainty: reading
+    +-3 deg, conditions: same, locator: Fig. 2a bottom, suggested_tolerance: 20 deg, tolerance_reason: the author model peaks at 58 deg near 7 Hz}
+- {quantity: model separation, definition: sign of the mid-frequency enhancement, value: 'surface model: enhancement near 5 kHz; bulk model: none', unit: '1',
+  basis: paper_sim, uncertainty: N/A, conditions: same, locator: 'p.6, Fig. 2a', suggested_tolerance: qualitative pass or fail, tolerance_reason: robust
+    to the fitted values}
+fitted_by_authors: [sigma of LN and of the cladding (bulk model), sheet conductance and sigma of the cladding (surface model)]
+missing:
+- {input: permittivities used by the authors, assumption: 3.9 oxide; LN unclamped, range: oxide 3.9-5.5, effect_on_target: shifts corner frequencies}
+- {input: conductivity of the buried oxide, assumption: 0 (p.10 expects a near-ideal dielectric), range: '0 to the cladding value, which is the other bound',
+  effect_on_target: sets the low-frequency plateau}
+- {input: sidewall angle, assumption: 60 deg, range: 50-75 deg, effect_on_target: small}
+- {input: LN Pockels and permittivity set, assumption: '0.2 Hz to 200 kHz: unclamped', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2
+    pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together', effect_on_target: largely cancels in the ratio to the high-frequency response}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 to 0.5 um (electrode lithography not established),
+    film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)', effect_on_target: largely cancels in the ratio; not evaluated for this
+    section}
+sanity_check: Cladding corner sigma / (2 pi eps0 3.9) is 0.9 Hz (bulk) and 1.8 Hz (surface), where the measured plateau ends; the bulk LN corner is 3.9
+  kHz with eps 28.
+risks: ['Two conductivities were fitted to this same curve: use as a semi-prediction (shape, phase and enhancement), never as proof of the values', Other
+    etch and anneal conditions in the paper change the curve strongly and have no stated conductivities, 'sims/tfln-mzm-pushpull.yaml overrides the library
+    constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building this record']
+value: 'Only conductive-dielectric relaxation case in the topic. The 2.5 dB excess applies to about 1-20 kHz, the response is flat from 100 kHz to 1 MHz
+  (p.4): it bears on qi2024 only, while the low-frequency loss bears on DC data (wang2018, tan2024, zhang2022 at DC).'
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): buried oxide taken as non-conducting, cladding value as the other bound; band of the 2.5 dB excess stated; grade stays C. Source repository named in pages_read.

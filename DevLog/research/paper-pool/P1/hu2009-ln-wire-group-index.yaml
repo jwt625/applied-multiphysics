@@ -1,0 +1,36 @@
+id: hu2009-ln-wire-group-index
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/tfln-rib-air.yaml}
+paper: {citation: "H. Hu, R. Ricken, W. Sohler, Lithium niobate photonic wires, Opt. Express 17(26), 24261-24268 (2009)", doi: 10.1364/oe.17.024261, access: open, licence: unknown, pdf: local, pages_read: "main text; figure pages viewed"}
+summary: Group index of quasi-TE and quasi-TM modes of z-cut lithium niobate ribs 2 and 1 um wide, compared with Fabry-Perot fringe spacing.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1.50-1.63 um; width; polarisation)
+geometry:
+  - {name: LN film, value: 730, unit: nm, kind: designed, locator: "abstract; fabrication section; stated without a measurement method"}
+  - {name: etch depth, value: 460, unit: nm, kind: designed, locator: "fabrication section (270 nm slab left); stated without a measurement method"}
+  - {name: top width, value: [2, 1], unit: um, kind: designed, locator: "Figs. 3 and 4"}
+  - {name: sidewall angle from vertical, value: 27, unit: deg, kind: measured, locator: "fabrication section, approximate"}
+  - {name: buried oxide, value: 1.3, unit: um, kind: designed, locator: "fabrication section; 1.2 um is stated elsewhere in the paper"}
+materials:
+  - {part: film, material: linbo3-congruent, properties_given: {n: "Sellmeier of Zelmon 1997 (cited)"}, properties_needed: ["n_o(lambda)", "n_e(lambda)", dn/dlambda], in_repo: true}
+  - {part: buried oxide, material: "PECVD SiO2", properties_given: {}, properties_needed: ["n(lambda)"], in_repo: false}
+  - {part: top cladding, material: air, properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: outer window, type: pec far from the rib, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "n_g quasi-TE, 2 um", definition: "from cavity fringe spacing, 3 mm chip", value: 2.36, unit: "1", basis: measured, uncertainty: "0.04 (error bar and reading)", conditions: "near 1.50, 1.55, 1.63 um", locator: "Fig. 7", suggested_tolerance: "2 %", tolerance_reason: "error bar"}
+  - {quantity: "n_g quasi-TM, 1 um", definition: as above, value: 2.38, unit: "1", basis: measured, uncertainty: "0.04 (error bar and reading)", conditions: "near 1.50, 1.55, 1.63 um", locator: "Fig. 7", suggested_tolerance: "2 %", tolerance_reason: "error bar"}
+  - {quantity: "mode size quasi-TM, 1 um", definition: "product of horizontal and vertical FWHM of the calculated intensity", value: 0.4, unit: um^2, basis: paper_sim, uncertainty: "one digit", conditions: "1.55 um", locator: "text above Fig. 4", suggested_tolerance: "15 %", tolerance_reason: "rounding"}
+fitted_by_authors: []
+missing:
+  - {input: trench shape at the ridge foot, assumption: flat slab, range: "N/A; visible in the micrographs, not dimensioned", effect_on_target: "not evaluated"}
+  - {input: PECVD oxide index, assumption: thermal oxide value, range: "+0.00 to +0.03 (our assumption)", effect_on_target: "expected below the 0.04 error bar; check"}
+  - {input: buried oxide thickness, assumption: "1.3 um (Sec. 2)", range: "1.2-1.3 um; Sec. 3.3 on losses says 1.2 um", effect_on_target: "not evaluated; the paper puts substrate leakage below 0.05 dB/cm at 1.2 um, so expected negligible on n_g"}
+sanity_check: "Bulk n_g from the Zelmon fit at 1.55 um: 2.264 (ordinary), 2.182 (extraordinary). Measured 2.36 and 2.38 lie 4-9 % above bulk, as confinement requires."
+risks: ["Error bar is almost half of the waveguide contribution to n_g: a weak gate"]
+value: Measured n_g of both polarisations in a z-cut uniaxial film.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): film and etch depth are stated without a measurement method, so no longer labelled measured; the 1.3 against 1.2 um oxide conflict is now in missing.

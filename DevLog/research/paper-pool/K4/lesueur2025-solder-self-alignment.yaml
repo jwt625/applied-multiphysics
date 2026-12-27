@@ -1,0 +1,56 @@
+id: lesueur2025-solder-self-alignment
+grade: C
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Table II for the rest. Left out: the counts at 2, 10 and 50 um; the graded capture limit lies between 20 and 30 um.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["liquid surface energy minimisation with pinned contact lines and fixed volume (or two-phase flow with surface tension)", rigid-body die motion under capillary force and weight]
+  closest_sim: null
+paper:
+  citation: "T. Lesueur et al., Self-alignment of active Si bridge using solder joints capillary forces, ECTC 2025 (IEEE), 8 pages"
+  doi: 10.1109/ECTC51687.2025.00049
+  access: paywalled
+  licence: "restricted-use mark on the copy held; cite numbers only, do not redistribute"
+  pdf: local
+  pages_read: "full text; pages 257-260 images"
+summary: Molten solder pulls a misplaced silicon bridge back to its pads; simulated capture range and final offset are compared with counts of aligned parts.
+physics: [capillarity, rigid-body mechanics]
+couplings: [surface tension to rigid body]
+dimension: 3D
+study: stationary, parametric over initial offset
+geometry:
+  - {name: pillar diameter and pitch (offset test), value: "80 and 150", unit: um, kind: designed, locator: "p.258, p.260"}
+  - {name: pillar width (force study), value: "100, 75, 50, 25, 15", unit: um, kind: designed, locator: Table I p.259}
+  - {name: solder thickness bridge side and substrate side, value: "15 and 2", unit: um, kind: designed, locator: p.257}
+  - {name: target gap, value: 25, unit: um, kind: designed, locator: p.257}
+  - {name: bridge top above substrate, value: 225, unit: um, kind: measured, locator: "Fig. 13 p.260, figure_read +-2"}
+materials:
+  - {part: solder, material: "Sn plated, SAC305 in the authors' model", properties_given: N/A, properties_needed: [liquid surface tension, density, contact angle], in_repo: true}
+  - {part: bridge, material: silicon, properties_given: N/A, properties_needed: [density], in_repo: true}
+boundary_conditions:
+  - {where: pads, type: pinned contact line, value: pad edge, unit: N/A, source: assumed, locator: N/A}
+  - {where: bridge, type: gravity load, value: N/A, unit: N, source: paper, locator: "stated as considered, weight not given"}
+  - {where: bridge, type: initial lateral offset in x and y, value: "20, 30", unit: um, source: paper, locator: "Table II p.260, which has further offsets"}
+targets:
+  - quantity: parts aligned within 2 um, out of 20
+    definition: count after reflow for each intentional offset
+    points: [[20, 14], [30, 4]]
+    unit: "um, count"
+    basis: measured
+    uncertainty: "counting error, about +-2 of 20; placement error not stated"
+    conditions: 80 um pillars, 150 um pitch, formic acid reflow
+    locator: Table II p.260
+    suggested_tolerance: capture limit between 20 and 40 um
+    tolerance_reason: statistical outcome, a deterministic model gives a threshold only
+  - {quantity: final misalignment and tilt, definition: lateral offset by cross-section; height difference of edges, value: "under 2 and under 1", unit: um, basis: measured, uncertainty: upper bounds, conditions: 1 to 4 pillars per corner, locator: p.260, suggested_tolerance: bound, tolerance_reason: upper bounds}
+  - {quantity: vertical force per pad, definition: capillary force in the authors' Surface Evolver model, value: "27.01, 19.59, 12.58, 6.03, 4.61 for 100, 75, 50, 25, 15 um", unit: uN, basis: paper_sim, uncertainty: N/A, conditions: SAC305, locator: Table I p.259, suggested_tolerance: 10 percent, tolerance_reason: code-to-code once surface tension is known}
+fitted_by_authors: [none]
+missing:
+  - {input: bridge weight, assumption: "derived from Table I p.259: 15 um pads need two per corner and 25 um pads one, so the weight lies between 4 x 4.61 = 18.4 and 4 x 6.03 = 24.1 uN (about 1.9 to 2.5 mg)", range: "18.4-24.1 uN, if that table used the weight of the assembled bridge (not stated)", effect_on_target: "decides collapse and capture; ask the authors for bridge length and width"}
+  - {input: surface tension and wetting angle, assumption: literature for Sn alloys, range: to be sourced, effect_on_target: force proportional to surface tension}
+  - {input: oxide or friction retention, assumption: zero, range: N/A, effect_on_target: explains partial yield at 10-20 um; not modelled}
+sanity_check: null
+sanity_check_reason: bridge weight is only bounded and surface tension is not given, so no force balance can be closed
+risks: [target is a yield count and not a force or position curve, "surface tension and friction act together"]
+value: Only surface-tension case found with a measured capture range; keep as a lead, since the target is a yield count and friction is not modelled.
+effort: large
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade C kept (gap); bridge weight is now bounded from Table I instead of called undefinable; restricted-use mark recorded.

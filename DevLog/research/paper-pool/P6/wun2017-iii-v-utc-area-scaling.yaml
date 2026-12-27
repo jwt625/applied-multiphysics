@@ -1,0 +1,41 @@
+id: wun2017-iii-v-utc-area-scaling
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["III-V heterojunction band offsets", "optical generation source and small-signal AC carrier response", "the capacitance part is a layered dielectric and runs with electrostatics"], closest_sim: null}
+paper: {citation: "J.-M. Wun et al., Ultrafast Uni-Traveling Carrier Photodiodes With GaAs0.5Sb0.5/In0.53Ga0.47As Type-II Hybrid Absorbers for High-Power Operation at THz Frequencies, IEEE J. Sel. Top. Quantum Electron. 24(2), 8500207 (2018)", doi: 10.1109/jstqe.2017.2741106, access: paywalled, licence: unknown, pdf: local, pages_read: "article pp. 1-5"}
+summary: Junction capacitance and optical bandwidth of III-V photodiodes with 3, 5 and 8 um diameter on one stated layer stack.
+physics: [electrostatics, drift-diffusion, optical absorption]
+couplings: ["depleted layers -> junction capacitance -> RC bandwidth", "photogeneration in two absorbers -> electron and hole transit -> bandwidth"]
+dimension: axisymmetric
+study: frequency (parametric in diameter)
+geometry:
+  - {name: p absorber, value: 90, unit: nm, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: undoped InGaAs absorber, value: 70, unit: nm, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: graded n layer, value: 20, unit: nm, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: undoped InP collector, value: 100, unit: nm, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: n+ InP contact, value: 700, unit: nm, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: active diameter, value: "3, 5, 8", unit: um, kind: designed, locator: "p.2"}
+materials:
+  - {part: p absorber, material: GaAs0.5Sb0.5, properties_given: {N_A: graded 5e19 to 1e17 cm^-3 (p.2), doping_basis: 'nominal: epitaxy design (Fig. 1)'}, properties_needed: [electron mobility, band offset, absorption], in_repo: false}
+  - {part: undoped absorber, material: In0.53Ga0.47As, properties_given: {}, properties_needed: [eps_r, mobility, absorption], in_repo: false}
+  - {part: graded layer, material: InAlGaAs, properties_given: {N_D: '1.6e17 cm^-3 (Fig. 1, p.2)', doping_basis: 'nominal: epitaxy design (Fig. 1)'}, properties_needed: [eps_r, band offset], in_repo: false}
+  - {part: collector and contact, material: InP, properties_given: {N_contact: 'above 1e19 cm^-3 (Fig. 1, p.2)', doping_basis: 'nominal: epitaxy design (Fig. 1)'}, properties_needed: [eps_r, electron velocity], in_repo: false}
+boundary_conditions:
+  - {where: diode contacts, type: reverse bias, value: 1, unit: V, source: paper, locator: "Fig. 7 caption, p.4"}
+  - {where: external circuit, type: "load 50 ohm plus contact resistance 109, 92, 40 ohm for 3, 5, 8 um", value: 50, unit: ohm, source: paper, locator: "Fig. 7(b), p.4"}
+  - {where: "circuit parasitics, 3, 5, 8 um", type: parallel capacitance, value: "7.9, 16.4, 16.4", unit: fF, source: paper, locator: "Fig. 7(b), p.4"}
+targets:
+  - {quantity: junction capacitance, definition: '3, 5 and 8 um diameter', points: [[3, 4.4], [5, 14.8], [8, 25.5]], unit: 'um, fF', basis: derived, uncertainty: +/- 15 % (our estimate; circuit fit), conditions: '-1 V, fit to reflection up to 65 GHz', locator: 'Fig. 7(b), p.4', suggested_tolerance: report only, tolerance_reason: 'fitted values are 0.62, 0.75 and 0.51 fF/um2 for 3, 5 and 8 um; one layer stack gives one value (about 0.58), so no model can match all three'}
+  - {quantity: 'bandwidth, 8 um', definition: 3 dB optical response, value: 60, unit: GHz, basis: measured, uncertainty: +/- 5 GHz (figure_read), conditions: '3 and 5 mA, -1 to -2 V', locator: 'p.3 and Fig. 6, p.4', suggested_tolerance: report only, tolerance_reason: 'contact resistance and parasitics were fitted to the reflection of the same device, so 60 GHz is RC arithmetic'}
+  - {quantity: "bandwidth, 3 um", definition: 3 dB optical response, value: 330, unit: GHz, basis: measured, uncertainty: "+/- 30 GHz (our estimate; dips to -3.7 dB at 115 and 160 GHz)", conditions: "5 mA, -0.5 V", locator: "p.3", suggested_tolerance: report only, tolerance_reason: velocity overshoot and pad resonance}
+fitted_by_authors: ["All circuit elements were fitted to the reflection.", "Transit-limited bandwidth of 470 GHz and drift velocities were extracted from the same bandwidth data; they are not targets."]
+missing:
+  - {input: relative permittivity of the depleted layers, assumption: "about 12.5 for InP and 13.9 for InGaAs, to be sourced", range: "+/- 5 %", effect_on_target: same fraction in capacitance}
+  - {input: pad network, assumption: "ignored for 8 um", range: "the pad response is given only as a curve, Fig. 8", effect_on_target: "small for 8 um, decisive for 3 um, which is therefore report only"}
+  - {input: reason why the fitted capacitance does not scale with area, assumption: N/A, range: N/A, effect_on_target: 'up to 45 % between sizes, hence grade C; true mesa diameters or raw reflection data from the authors would close it'}
+sanity_check: "190 nm of depleted layers at eps_r 12.5 gives 4.1, 11.4 and 29.3 fF for 3, 5 and 8 um against 4.4, 14.8 and 25.5 fitted. With 50 + 40 ohm the 29 fF of the 8 um device gives about 60 GHz against 60 measured; adding the 16 fF parasitic behind the load lowers it."
+risks: ["Drift-diffusion with saturated velocity cannot give the 3 um result; the authors infer non-equilibrium transport.", "Antimonide transport data are scarce.", "Paper is paywalled."]
+value: III-V uni-traveling-carrier stack with three sizes; the 3 um device marks where the drift-diffusion model stops being valid.
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: the fitted capacitances do not scale with area and all circuit values come from the same reflection data, so capacitance and bandwidth are report only. InP permittivity is not held (inp.yaml has an index only). Doping labelled nominal. Local PDF carries an IEEE Xplore licence stamp; do not redistribute."

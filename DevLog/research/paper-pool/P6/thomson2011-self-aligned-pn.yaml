@@ -1,0 +1,44 @@
+id: thomson2011-self-aligned-pn
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["drift-diffusion and carrier-to-index coupling (J1, J9)"], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: "D. J. Thomson et al., High contrast 40Gbit/s optical modulation in silicon, Opt. Express 19(12), 11507-11516 (2011)", doi: 10.1364/oe.19.011507, access: open, licence: unknown, pdf: local, pages_read: "11507-11515"}
+summary: Phase shift, change of loss and series conductance of a silicon rib whose PN junction is self-aligned to the rib edge.
+physics: [drift-diffusion, optical mode]
+couplings: ["bias -> carrier depletion -> complex index -> mode phase and loss"]
+dimension: 2D
+study: parametric (reverse bias 0 to 7 V)
+geometry:
+  - {name: rib width, value: 400, unit: nm, kind: designed, locator: "p.11510"}
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "p.11510"}
+  - {name: slab thickness, value: 100, unit: nm, kind: designed, locator: "p.11510"}
+  - {name: junction position, value: "rib edge, within 50", unit: nm, kind: designed, locator: "pp.11509-11510 (self-aligned implant plus diffusion)"}
+  - {name: heavy doping to rib edge, value: "450 (p+), 500 (n+)", unit: nm, kind: designed, locator: "pp.11510-11511"}
+  - {name: phase shifter length, value: "1 and 3.5", unit: mm, kind: designed, locator: "p.11512"}
+materials:
+  - {part: rib and one slab, material: silicon, properties_given: {N_A: 3e17 cm^-3 (p.11511), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [mobility, n_i, eps_r, n at 1550 nm], in_repo: false}
+  - {part: other slab, material: silicon, properties_given: {N_D: 1.5e18 cm^-3 (p.11511), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: contact regions, material: silicon, properties_given: {N: 1e20 cm^-3 (p.11510), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [n at 1550 nm], in_repo: true}
+boundary_conditions:
+  - {where: junction contacts, type: reverse bias, value: "0 to 7", unit: V, source: paper, locator: "Fig. 6, p.11513"}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: phase of the 3.5 mm shifter, definition: relative to 0 V, points: [[1, 0.46], [2, 0.84], [3, 1.21], [4, 1.58], [5, 1.95], [6, 2.32], [7, 2.83]], unit: "V, rad", basis: measured, uncertainty: "figure_read +/- 0.04 rad", conditions: "near 1536 nm", locator: "Fig. 6, p.11513", suggested_tolerance: "20 %", tolerance_reason: junction position uncertain by 50 nm}
+  - {quantity: phase of the 1 mm shifter, definition: relative to 0 V, points: [[1, 0.14], [2, 0.26], [3, 0.37], [4, 0.49], [5, 0.60], [6, 0.71], [7, 0.82]], unit: "V, rad", basis: measured, uncertainty: "figure_read +/- 0.03 rad", conditions: "near 1536 nm", locator: "Fig. 6, p.11513", suggested_tolerance: "20 %", tolerance_reason: same}
+  - {quantity: change of loss, definition: loss at 0 V minus loss at 6 V, value: 0.4, unit: dB/mm, basis: measured, uncertainty: "stated as approximate", conditions: "3.5 and 1 mm devices", locator: "p.11513", suggested_tolerance: "35 %", tolerance_reason: "authors' own model differs by 25 %"}
+  - {quantity: series conductance, definition: from forward current-voltage curves, value: 160, unit: S/m, basis: measured, uncertainty: N/A, conditions: forward bias, locator: p.11514, suggested_tolerance: report only, tolerance_reason: 'the authors read 160 against 154 S/m as heavy doping closer to the rib than intended (p.11514), so it is not a clean mobility test'}
+  - {quantity: depletion width in the authors' model, definition: "at the 1e17 cm^-3 level", points: [[0, 60], [6, 200]], unit: "V, nm", basis: paper_sim, uncertainty: N/A, conditions: design doping, locator: "p.11511", suggested_tolerance: "10 %", tolerance_reason: code to code}
+  - {quantity: junction capacitance in the authors' model, definition: per length, value: 200, unit: pF/m, basis: paper_sim, uncertainty: N/A, conditions: 'design doping, theoretical value', locator: p.11511, suggested_tolerance: report only, tolerance_reason: bias of the value to be read together with the depletion widths}
+fitted_by_authors: []
+missing:
+  - {input: junction position after diffusion, assumption: rib edge, range: "0 to 50 nm into the rib", effect_on_target: "raises the phase because the mode is stronger there; main uncertainty"}
+  - {input: buried and top oxide thickness, assumption: "2 um and thick SiO2", range: N/A, effect_on_target: negligible on phase}
+  - {input: implant damage, assumption: none, range: N/A, effect_on_target: "absolute loss is 4 dB/mm, about three times the model, so absolute loss is not a target"}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: "Abrupt depletion with the mode weight at the rib edge gives 0.36, 0.66 and 0.75 rad/mm at 3, 6 and 7 V (cosine-squared mode of 0.6 um effective width and a 0.45 share of the n side below the rib height, both assumed) against 0.35, 0.66 and 0.81 measured on 3.5 mm. The authors' model gives 2.2 to 2.5 V cm against 2.7 measured."
+risks: [Two lengths agree within about 8 % per length., 'The junction lies in the slab at the rib edge, so a one-dimensional model is not enough. The authors'' model matches phase within about 8 % and loss change within 25 % (p.11513).']
+value: Junction position is set by the process and not by alignment, which removes the usual unknown. Loss change tests the absorption law.
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Series conductance changed to report only; authors capacitance of 200 pF/m added as paper_sim (p.11511). Phase and loss tolerances unchanged. Doping labelled nominal. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged. Source folder in photonics-atlas/references is thomson2011a."

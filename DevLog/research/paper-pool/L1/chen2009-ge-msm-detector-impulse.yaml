@@ -1,0 +1,55 @@
+id: chen2009-ge-msm-detector-impulse
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["optical generation source for carriers", "transient or small-signal carrier transport", "metal-semiconductor (Schottky) contacts"], closest_sim: null}
+paper: {citation: "L. Chen, M. Lipson, Ultra-low capacitance and high speed germanium photodetectors on silicon, Opt. Express 17(10), 7901-7906 (2009)", doi: 10.1364/OE.17.007901, access: open, licence: "unknown (copyright notice only)", pdf: local, pages_read: "7901-7906 (text); p.7902, 7904, 7906 as images"}
+summary: Pulse response of a germanium detector with two metal electrodes on top of the germanium, set by carrier drift across a 0.6 um gap.
+physics: [electromagnetic waves (mode analysis), electrostatics, drift-diffusion]
+couplings: ["optical mode -> carrier generation -> drift in the electrode field -> current pulse"]
+dimension: 2D
+study: transient (one bias)
+one_line_formula: "Yes: gap / saturated velocity = 10 ps for a full crossing and an average of about 5 to 7 ps, which with the instrument response lands within 25 % of 8.8 ps. An infinitely fast detector would also come within 15 % if the instruments had only their stated minimum bandwidth."
+geometry:
+  - {name: germanium cross-section, value: "1.5 x 0.26", unit: um, kind: designed, locator: "p.7903; drawn with sloped sides (Fig. 1a, p.7902), top or base width not said"}
+  - {name: silicon below the germanium, value: "1.8 x 0.26", unit: um, kind: designed, locator: "p.7903; sloped sides as above"}
+  - {name: oxide between silicon and germanium, value: 80, unit: nm, kind: designed, locator: p.7903}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: p.7903}
+  - {name: electrode width, value: 0.35, unit: um, kind: designed, locator: p.7903}
+  - {name: electrode spacing, value: 0.6, unit: um, kind: designed, locator: p.7903}
+  - {name: detector length, value: 30, unit: um, kind: designed, locator: p.7903}
+  - {name: "electrode height above the Ge, and top oxide thickness", value: "about 250 and 150", unit: nm, kind: figure_read, locator: "Fig. 1a, p.7902, 500 nm scale bar; +/- 30 nm; not stated in words"}
+  - {name: filter ring radius, value: about 10, unit: um, kind: designed, locator: p.7905}
+  - {name: filter ring cross-section, value: "0.45 x 0.26", unit: um, kind: designed, locator: p.7905}
+  - {name: "filter gaps, input and drop side, to 0.4 um wide guides", value: "100 and 110", unit: nm, kind: designed, locator: p.7905}
+materials:
+  - {part: absorber, material: "crystalline Ge, transferred from a bulk wafer", properties_given: {resistivity: "above 40 ohm cm (p.7903, wafer specification)", saturated_velocity: "6e4 m/s, cited by the authors from a handbook (ref. 17)"}, properties_needed: [eps_r, field-dependent mobility, absorption at 1550 nm], in_repo: false}
+  - {part: electrodes, material: Ti/Au, properties_given: {}, properties_needed: [barrier height on Ge], in_repo: false}
+  - {part: claddings, material: SiO2, properties_given: {}, properties_needed: [n, eps_r], in_repo: true}
+  - {part: filter and lower waveguide, material: Si, properties_given: {}, properties_needed: [n, eps_r], in_repo: true}
+boundary_conditions:
+  - {where: electrodes, type: bias, value: 5, unit: V, source: paper, locator: "p.7904; Fig. 2a"}
+  - {where: detector input, type: "light pulse, about 1 ps, 1550 nm, TE", value: N/A, unit: J, source: paper, locator: "p.7904; energy not stated"}
+  - {where: electrodes, type: "50 ohm instrument load through bias tee and probes", value: 50, unit: ohm, source: assumed, locator: not stated}
+targets:
+  - {quantity: pulse width, definition: "full width at half maximum of the recorded response, instruments included", value: 8.8, unit: ps, basis: measured, uncertainty: "about +/- 0.3 (figure_read of Fig. 2a); instrument response not removed", conditions: "5 V, 1550 nm, 25 averages", locator: "p.7904; Fig. 2a", suggested_tolerance: "none until the instrument response is known", tolerance_reason: "the stated instrument figures (60 GHz minimum; rise times of 3 and 3.4 ps) correspond to 4.2 to 7.5 ps of width, so the detector alone took anywhere from about 4.5 to 7.7 ps"}
+  - {quantity: pulse width at low bias, definition: same, value: "below 10", unit: ps, basis: measured, uncertainty: upper bound only, conditions: 1 V, locator: p.7905, suggested_tolerance: report only, tolerance_reason: a bound}
+  - {quantity: capacitance, definition: 30 um long detector, value: 2.4, unit: fF, basis: paper_sim, uncertainty: N/A, conditions: "authors' finite-element electrostatics; not measured, although the abstract does not say so", locator: p.7903, suggested_tolerance: 20 % as a code comparison, tolerance_reason: "metal and top oxide thickness not stated. Runs on the present electrostatics once the Ge permittivity is sourced"}
+  - {quantity: filter channel width, definition: "3 dB, ring drop port", value: 0.15, unit: nm, basis: measured, uncertainty: printed as approximately, conditions: "1534.5 to 1539 nm", locator: "p.7905; Fig. 3c, p.7906", suggested_tolerance: report only, tolerance_reason: "coupling changes by about 18 % per 10 nm of gap; built gaps, waveguide cladding and ring loss are not given"}
+  - {quantity: dark current, definition: N/A, value: 4, unit: uA, basis: measured, uncertainty: N/A, conditions: 5 V, locator: p.7903, suggested_tolerance: do not use, tolerance_reason: the authors attribute it to etch damage}
+  - {quantity: photocurrent saturation voltage, definition: bias beyond which the photocurrent is flat, value: 0.6, unit: V, basis: measured, uncertainty: N/A, conditions: N/A, locator: p.7903, suggested_tolerance: report only, tolerance_reason: needs carrier transport}
+  - {quantity: quantum efficiency, definition: "authors' estimate, below 1540 nm", value: above 90, unit: "%", basis: derived, uncertainty: N/A, conditions: N/A, locator: p.7903, suggested_tolerance: report only, tolerance_reason: an estimate and a bound}
+  - {quantity: average transit time, definition: "authors' estimate", value: 7, unit: ps, basis: derived, uncertainty: N/A, conditions: N/A, locator: p.7903, suggested_tolerance: report only, tolerance_reason: not a measurement}
+fitted_by_authors: []
+missing:
+  - {input: "impulse response of the scope, bias tee and probes (main missing input)", assumption: "Gaussian, 4.2 to 7.5 ps wide", range: "4.2 ps (quoted rise times combined, taking width equal to 0.92 of rise time) to 7.5 ps (0.45 / 60 GHz)", effect_on_target: "a 5 ps detector would read 6.6 to 9.1 ps"}
+  - {input: barrier height and surface charge at the electrodes, assumption: ideal blocking contacts, range: N/A, effect_on_target: small at 5 V if the gap is fully depleted}
+  - {input: electrode and oxide thickness, assumption: read from Fig. 1a, range: "+/- 30 nm on 250 and 150 nm", effect_on_target: small on the pulse; about 10 % on the capacitance (our estimate)}
+sanity_check: "0.6 um / 6e4 m/s = 10 ps. Capacitance: a 0.26 um thick, 30 um long Ge slab across a 0.6 um gap is 1.8 fF with a relative permittivity of 16, plus roughly 1 fF of fringe field through the oxides: right size against 2.4."
+risks:
+  - "The 40 and 50 GHz bandwidths in the paper are both derived from this one pulse by different rules."
+  - "The capacitance that the title refers to is calculated, not measured."
+value: "Short, fully dimensioned drift problem with no doping to guess; becomes useful if the instrument response is found."
+effort: medium
+notes:
+  - "2026-12-26: random draw, checked by a second reader (L1/AUDIT.md). The place to look is the authors' earlier detector paper, Opt. Express 16, 11513 (2008), not held. No notice on text and data mining found in the held copy."
+  - "2026-12-26: after L1/AUDIT.md: metal and oxide thickness read from Fig. 1a, sloped sides noted, locator of Fig. 3c corrected, three context values added. Grade unchanged."

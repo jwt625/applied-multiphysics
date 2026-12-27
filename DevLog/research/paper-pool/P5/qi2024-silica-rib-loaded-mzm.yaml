@@ -1,0 +1,112 @@
+id: qi2024-silica-rib-loaded-mzm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['EO bandwidth: line loss is chunk4, the travelling-wave EO response step is a gap']
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'Y. Qi et al., 110-GHz bandwidth integrated lithium niobate modulator without direct lithium niobate etching, arXiv 2308.03073v4 (version
+    read); related: CLEO 2024, AM4J.4 (the DOI is that of the conference abstract)', doi: 10.1364/cleo_at.2024.am4j.4, access: open, licence: 'preprint
+    2308.03073 (version read): CC-BY-4.0', pdf: local, pages_read: eo-modulator-atlas copy; preprint p.2-7; p.4-6 viewed}
+summary: VpiL of a modulator guided by a low-index silica rib on an unetched x-cut LN film, with a plain coplanar line.
+convention: 'x-cut film, TE, E along the horizontal crystal axis (r33). Push-pull is NOT printed: inferred from the cross-section (one rib in each gap of
+  a G-S-G line, Fig. 2A). VpiL = Vpi x electrode length of one arm'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode, 'electrostatics -> line C, L, Z0, RF index']
+dimension: 2D
+study: stationary
+geometry:
+- {name: LN film thickness (unetched), value: 300, unit: nm, kind: designed, locator: 'p.4, p.5'}
+- {name: silica rib width, value: 2, unit: um, kind: designed, locator: p.4}
+- {name: silica rib height, value: 400, unit: nm, kind: designed, locator: p.4}
+- {name: buried oxide, value: 3, unit: um, kind: designed, locator: 'p.4, p.5'}
+- {name: silicon, value: 525, unit: um, kind: designed, locator: p.5}
+- {name: Ti/Au on the LN, value: 100/700, unit: nm, kind: designed, locator: p.4}
+- {name: electrode gap, value: 7, unit: um, kind: designed, locator: p.4}
+- {name: signal width, value: 20, unit: um, kind: designed, locator: p.4}
+- {name: ground width, value: 150, unit: um, kind: designed, locator: p.4}
+- {name: electrode length for Vpi, value: 12.917, unit: mm, kind: designed, locator: 'p.5, p.6'}
+- name: other lengths
+  value: [3, 5, 8]
+  unit: mm
+  kind: designed
+  locator: p.5
+materials:
+- part: film
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: rib
+  material: PECVD SiO2 (use sio2-thermal-oxide)
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: false
+- part: buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor; sigma for loss]
+  in_repo: true
+- part: adhesion layer
+  material: titanium
+  properties_given: {}
+  properties_needed: [sigma]
+  in_repo: false
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: cover
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 5 kHz, p.6'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: p.6}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+- {where: line end (EO S21 only), type: load resistor, value: 50, unit: ohm, source: paper, locator: p.5}
+targets:
+- {quantity: VpiL, definition: Vpi 1.96 V x 12.917 mm, value: 2.53, unit: V cm, basis: measured, uncertainty: '-0/+3 %: the arrow labelled 1.96 V spans
+    1.47 to 3.48 V, 2.01 V (2.60 V cm); one device', conditions: 'near 1550 nm, TE, 5 kHz', locator: 'p.6, Fig. 4E', suggested_tolerance: 15 %, tolerance_reason: 'mode
+    and field overlap of a loaded slab, gap and constant set; a result above the measurement by more than 15 % is inconclusive because of the 5 kHz enhancement,
+    see missing'}
+- {quantity: impedance and RF index, definition: against frequency, value: 'at 100 GHz: 48.2 ohm; 2.10', unit: ohm; 1, basis: paper_sim, uncertainty: reading
+    +-0.2; +-0.01, conditions: design line, locator: 'p.5, Fig. 3B-C', suggested_tolerance: 4 %, tolerance_reason: method difference; no measured line value
+    is printed}
+- {quantity: power share in the LN film, definition: slab power / total at the design point, value: 66, unit: '%', basis: paper_sim, uncertainty: reading
+    +-2, conditions: 'rib 2 um x 0.4 um, film 300 nm', locator: 'p.4, Fig. 2D-F', suggested_tolerance: 5 %, tolerance_reason: definition as printed}
+- {quantity: EO 3 dB bandwidth, definition: against 1 GHz, value: '3 mm: > 110; 5 mm: 94.171; 8 mm: 80.661', unit: GHz, basis: measured, uncertainty: ripple
+    about +-0.5 dB, conditions: 50 ohm load, locator: 'p.5, Fig. 4C', suggested_tolerance: 20 %, tolerance_reason: flat curves; ripple}
+fitted_by_authors: [none stated]
+missing:
+- {input: drive arrangement, assumption: 'single-ended G-S-G, both arms used', range: N/A, effect_on_target: 'a one-arm reading would double VpiL and exclude
+    agreement, so the inference is safe'}
+- {input: PECVD oxide index and permittivity, assumption: 1.444; 3.9, range: 1.44-1.47; 3.9-5.5, effect_on_target: few % on overlap (estimate)}
+- {input: rib sidewall angle, assumption: 90 deg, range: 75-90 deg, effect_on_target: 'small: weak guiding'}
+- {input: LN Pockels and permittivity set, assumption: '5 kHz drive: unclamped as lead, clamped as the other bound; line index, impedance and loss with
+    the clamped set', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps
+    together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: charge-relaxation enhancement at 5 kHz, assumption: none, range: '0 to +2.5 dB of response (holzgrafe2023, another clad device, 1-20 kHz)', effect_on_target: 'could
+    lower the measured Vpi by up to 25 % (estimate), so a miss on the high side is inconclusive'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: 'not evaluated for this section; gap enters about in proportion, 0.2 um of 7 um is about
+    3 %; no etch of the film'}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: 'VpiL 2.53 V cm at g 7 um needs an overlap of 0.71 with r33 30.8 pm/V. With 66 % power share this is near the upper limit, so expect the simulation
+  to land above 2.53: a sibling-repository run with clamped constants gave 2.85 (+13 %).'
+risks: ['Extinction is about 8.4 dB in the Vpi trace (the best device has 10.73 dB printed), so the fringe extremes are less sharp', 'The printed mean field
+    1.115e5 V/m has no stated voltage and the colour bar of Fig. 3A uses another scale: not a target', 'Unclamped constants move the result toward the measurement,
+    but choose them from the drive frequency, not from the fit', 'sims/tfln-mzm-pushpull.yaml overrides the library constants (r33 30.9, r51 32.6, r13 9.6,
+    r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building this record']
+value: 'Weakly guided loaded-slab mode in an unetched film: overlap is set by lateral leakage of the mode, not by an etched rib. Complete printed geometry.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): 5 kHz lies in the band where another clad device showed up to 2.5 dB of enhancement, added to missing; VpiL uncertainty from the trace; extinction corrected; the text read is the arXiv version; titanium conductivity is not in the repository; tolerance unchanged. Source repository named in pages_read.

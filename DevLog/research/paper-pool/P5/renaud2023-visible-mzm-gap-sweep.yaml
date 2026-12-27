@@ -1,0 +1,96 @@
+id: renaud2023-visible-mzm-gap-sweep
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'D. Renaud et al., Sub-1 Volt and high-bandwidth visible to near-infrared electro-optic modulators, Nat. Commun. 14, 1496 (2023)', doi: 10.1038/s41467-023-36870-w,
+  access: open, licence: CC-BY-4.0, pdf: local, pages_read: eo-modulator-atlas copy; text p.1-5; figures p.2-3 viewed}
+summary: VpiL of a 1 cm x-cut thin-film LN push-pull modulator against electrode gap (2.5-5 um at 738 nm) and wavelength (532-938 nm at 3 um gap).
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: parametric (electrode gap; wavelength)
+geometry:
+- {name: LN film thickness, value: 300, unit: nm, kind: designed, locator: 'p.2 text, Fig. 1c'}
+- {name: etch depth, value: 180, unit: nm, kind: designed, locator: 'p.5 Methods, Fig. 1c'}
+- {name: slab thickness, value: 120, unit: nm, kind: designed, locator: Fig. 1c}
+- {name: 'rib top width, electrode region', value: 600, unit: nm, kind: designed, locator: 'p.2 text, Fig. 1c'}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: 'p.2 text, Fig. 1c'}
+- {name: SiO2 top cladding, value: 1, unit: um, kind: designed, locator: p.5 Methods (about 1 um PECVD)}
+- {name: electrode stack Ti/Au, value: 10/800, unit: nm, kind: designed, locator: p.5 Methods}
+- name: electrode gap
+  value: [2.5, 3, 4, 5]
+  unit: um
+  kind: designed
+  locator: Fig. 2b abscissa
+- {name: electrode length L, value: 10, unit: mm, kind: designed, locator: 'p.2 text, Fig. 2 caption'}
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: buried oxide and cladding
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [n at 532-938 nm, eps_r]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor is enough]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 1 MHz triangle, p.5 Methods,
+    Fig. 2 caption'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: 'p.5 Methods, Fig. 2 caption'}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+targets:
+- {quantity: Vpi against gap, definition: 'extremum-to-extremum voltage, L = 1 cm, so VpiL in V cm has the same number', value: '2.5 um: 0.47; 3 um: 0.535;
+    4 um: 0.79; 5 um: 0.925', unit: V, basis: measured, uncertainty: 'reading +-0.01 V; at 3 um the trace in Fig. 1b is labelled 0.55 V but its marked extrema
+    (0.245 and 0.743 V) span 0.50 V, so 0.50-0.55 V', conditions: '738 nm, TE0, 1 MHz', locator: Fig. 2b, suggested_tolerance: 12 %, tolerance_reason: 'trace
+    against label 5 %, etch 4 %, gap 7 %, constant set 3 %, wall angle 3.5 % (estimates) combine to about 10-11 %, and device spread is not given'}
+- {quantity: Vpi against wavelength, definition: same, value: '532 nm: 0.42; 638 nm: 0.45; 738 nm: 0.55; 838 nm: 0.85; 938 nm: 0.80 (last is a figure reading
+    +-0.02)', unit: V, basis: measured, uncertainty: 0.50-0.55 V at 738 nm (trace against label); Fig. 2a reads 0.47 at 638 nm and 0.56 at 738 nm; the 838
+    nm point is out of order and is drawn near 0.81 V against 0.85 V in the text, conditions: 'gap 3 um, 1 MHz', locator: 'p.2 text, Fig. 2a', suggested_tolerance: 12
+    % at 532-738 nm; do not gate 838 and 938 nm, tolerance_reason: as for the gap sweep; the 838 nm point breaks the monotonic trend of the paper theory}
+- {quantity: RF phase index, definition: quasi-static or full-wave index of the CPW, value: 2.22, unit: '1', basis: paper_sim, uncertainty: N/A, conditions: 50
+    GHz, locator: p.2 text, suggested_tolerance: informative, tolerance_reason: electrode widths are not given}
+fitted_by_authors: [none stated for Vpi]
+missing:
+- {input: sidewall angle, assumption: 60 deg from the film plane, range: 55-75 deg, effect_on_target: a few % on VpiL}
+- {input: signal and ground widths, assumption: '20 um signal, 100 um grounds', range: 10-50 um signal, effect_on_target: 'small on VpiL; controls index
+    and Z0, so those are not gated'}
+- {input: electrode seat (slab or oxide), assumption: 'on the slab, as drawn in Fig. 1c', range: slab only, effect_on_target: VpiL would rise strongly on
+    oxide}
+- {input: electrode taper near the pads, assumption: ignored, range: up to about 0.8 mm per end widened (estimated from Fig. 1d), effect_on_target: effective
+    length uncertain by 3-8 % (estimate)}
+- {input: r_eo dispersion to 532 nm, assumption: constant 633 nm values, range: N/A, effect_on_target: r33 rises toward the blue; sign lowers VpiL at 532
+    nm}
+- {input: LN Pockels and permittivity set, assumption: '1 MHz drive, among the acoustic resonances of a chip: run both sets and report the bracket, no lead',
+  range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together', effect_on_target: 'unclamped
+    lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: gap about 11 % per 0.3 um at 3 um; etch 0.16/0.20 um gives -7.4/+8.8 % (sibling-repository
+    runs)}
+sanity_check: 'VpiL = lambda g / (2 n_e^3 r33 Gamma) with n_e 2.177, r33 30.8 pm/V, g 3 um, 738 nm: the measured 0.55 V cm needs Gamma 0.63; the 5 um point
+  needs the same 0.63. Plausible and consistent across the sweep.'
+risks: ['A sibling-repository run gave +14 to +16 % at the 3 um gap with clamped constants. The +2 to +4 % once quoted for unclamped constants and a 60
+    deg wall is not reproduced by the library sets (hand estimate about +5 %): report both sets, do not pick by result', 'The two theory curves of the paper
+    differ by about 6 % at their shared point (738 nm, 3 um)', 'sims/tfln-mzm-pushpull.yaml overrides the library constants (r33 30.9, r51 32.6, r13 9.6,
+    r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building this record']
+value: Only record with a measured gap sweep in the visible; tests short-wavelength index data and field overlap scaling with one geometry.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): measured value at 3 um and 738 nm is 0.50-0.55 V (Fig. 1b trace against its label); tolerance 10 to 12 % with its budget; set follows the 1 MHz drive. Source repository named in pages_read.
+# Note 2026-12-26 (geometry recheck, not blind): the figures and the text differ at 638 and 738 nm: Fig. 2a reads 0.47 and 0.56 V, the text gives 0.45 and 0.55 V. Each gap is its own 1 cm device. Targets unchanged.

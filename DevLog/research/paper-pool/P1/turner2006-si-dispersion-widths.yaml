@@ -1,0 +1,38 @@
+id: turner2006-si-dispersion-widths
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-strip-te0-ng.yaml}
+paper: {citation: "A. C. Turner, C. Manolatou, B. S. Schmidt, M. Lipson, M. A. Foster, J. E. Sharping, A. L. Gaeta, Tailored anomalous group-velocity dispersion in silicon channel waveguides, Opt. Express 14(10), 4357-4362 (2006)", doi: 10.1364/oe.14.004357, access: open, licence: unknown, pdf: local, pages_read: "pp. 4357-4362; Fig. 3 image viewed"}
+summary: Group-velocity dispersion of four oxide-clad silicon strips of different width from 1.35 to 1.55 um, including the sign change, compared with pulse interferometry.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (width 500-650 nm; wavelength 1.345-1.555 um)
+geometry:
+  - {name: core height, value: 300, unit: nm, kind: designed, locator: "Sec. 3"}
+  - {name: core width, value: [500, 550, 600, 650], unit: nm, kind: designed, locator: "Fig. 3 legend"}
+  - {name: buried oxide, value: 1, unit: um, kind: designed, locator: "Sec. 3"}
+  - {name: length, value: 6.4, unit: mm, kind: designed, locator: "Sec. 3"}
+materials:
+  - {part: core, material: silicon, properties_given: {n: "Sellmeier (cited)"}, properties_needed: ["n(lambda) with second derivative: select the li1980_eq22 fit; the default table is linearly interpolated and the other fit starts at 1.357 um"], in_repo: true}
+  - {part: lower cladding, material: sio2-thermal-oxide, properties_given: {n: "Sellmeier (cited)"}, properties_needed: ["n(lambda)"], in_repo: true}
+  - {part: upper cladding, material: PECVD SiO2, properties_given: {n: "ellipsometry fit used by the authors, coefficients not printed"}, properties_needed: ["n(lambda)"], in_repo: false}
+boundary_conditions:
+  - {where: outer window, type: pec far from the core, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "D, 500 nm", definition: "derivative of a cubic fit to n_g", value: [[1.345, 440], [1.40, 660], [1.45, 820], [1.50, 960], [1.555, 1080]], unit: "[um, ps/nm/km]", basis: measured, uncertainty: "20 (figure_read); fit is unreliable at the band edges (authors)", conditions: TE-like, locator: "Fig. 3(b)", suggested_tolerance: "200 ps/nm/km inside 1.40-1.52 um", tolerance_reason: "the authors' own curves differ from the data by up to about 200 there"}
+  - {quantity: "D, 550 nm", definition: as above, value: [[1.345, 150], [1.40, 460], [1.45, 600], [1.50, 660], [1.555, 620]], unit: "[um, ps/nm/km]", basis: measured, uncertainty: "20 (figure_read)", conditions: TE-like, locator: "Fig. 3(b)", suggested_tolerance: "250 ps/nm/km inside 1.40-1.52 um", tolerance_reason: as above}
+  - {quantity: "D, 600 nm", definition: as above, value: [[1.345, -90], [1.40, 60], [1.45, 190], [1.50, 290], [1.555, 370]], unit: "[um, ps/nm/km]", basis: measured, uncertainty: "20 (figure_read)", conditions: TE-like, locator: "Fig. 3(b)", suggested_tolerance: "200 ps/nm/km inside 1.40-1.52 um", tolerance_reason: as above}
+  - {quantity: "D, 650 nm", definition: as above, value: [[1.345, -320], [1.40, -120], [1.45, 30], [1.50, 120], [1.555, 170]], unit: "[um, ps/nm/km]", basis: measured, uncertainty: "20 (figure_read)", conditions: TE-like, locator: "Fig. 3(b)", suggested_tolerance: "200 ps/nm/km inside 1.40-1.52 um", tolerance_reason: as above}
+  - {quantity: zero-dispersion wavelength, definition: "D = 0 crossing", value: {w600: 1.38, w650: 1.435}, unit: um, basis: measured, uncertainty: "0.01 (figure_read)", conditions: TE-like, locator: "Fig. 3(b)", suggested_tolerance: "0.03 um", tolerance_reason: "about 0.011 um per 10 nm of width (from the 600 and 650 nm samples) and 0.01 um reading give 0.015 um; doubled because height and upper-cladding dispersion are not evaluated"}
+  - {quantity: n_g at 1.50 um, definition: "delay difference with and without the chip", value: {w500: 4.325, w550: 4.13, w600: 4.062, w650: 4.024}, unit: "1", basis: measured, uncertainty: "0.1 % repeatability; constant offset up to 4 % (authors)", conditions: TE-like, locator: "Fig. 3(a)", suggested_tolerance: "context only for all four widths; compare n_g differences with wavelength", tolerance_reason: "the authors allow a constant offset, 4 % observed, from length and focus; dropping only the sample that misses would select by agreement"}
+fitted_by_authors: ["none for D; the n_g offset is explained, not fitted"]
+missing:
+  - {input: upper cladding dispersion, assumption: thermal oxide fit, range: N/A, effect_on_target: "not evaluated; run fused silica and thermal oxide"}
+  - {input: fabricated dimensions, assumption: nominal, range: "+/-10 nm (our assumption)", effect_on_target: "10 nm in width moves D by about 35-75 ps/nm/km near 1.5 um (from the measured 50 nm steps)"}
+  - {input: core height, assumption: 300 nm, range: "+/-5 nm (our assumption)", effect_on_target: "not evaluated"}
+sanity_check: "Slope of n_g for 500 nm between 1.50 and 1.555 um: (4.343 - 4.326) / 55 nm / c = 1030 ps/nm/km, against 960-1080 read from the D plot."
+risks: ["D is a second derivative: use a consistent n(lambda) model and finite wavelength steps, not interpolated tables", "Similar to dulkeith2006, but here D is the reliable quantity and there n_g is"]
+value: Sign and size of dispersion against width; four samples from one process.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): absolute group index is no longer a gate for any width; silicon index must be the li1980_eq22 fit; height error added; zero-dispersion tolerance 0.02 to 0.03 um with its budget.

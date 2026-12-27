@@ -1,0 +1,77 @@
+id: coffy2021-anchored-cantilever
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/steel-bar-rectangular.yaml
+paper: {cache_id: coffy2021-evidence-high, citation: 'E. Coffy, S. Euphrasie, P. Vairac, A. Khelif, Experimental evidence of high spatial confinement of
+    elastic energy in a phononic cantilever, Appl. Phys. Lett. 119 (20) (2021)', doi: N/A in our notes; see HAL, access: open (HAL), licence: HAL authorisation;
+    no open licence stated, pdf: 'local copy only, not redistributed', pages_read: all; drawings as page images}
+summary: A short silicon beam vibrates in its sixth bending mode, once fixed to the wafer directly and once through a strip with pillars that keeps the
+  motion in.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry_paragraph: The beam is the 100 um device layer of a bonded wafer, free on both faces, joined at one end. In the reference it joins the wafer directly.
+  In the second sample it joins a strip that carries round pillars of handle silicon under it, with 1 um oxide between, and notches in its sides.
+geometry:
+- name: beam length, width, thickness
+  value: [2000, 600, 100]
+  unit: um
+  kind: designed
+  locator: text
+  uncertainty: thickness 5 um
+- name: strip period, strip width, notch diameter, pillar diameter, pillar height
+  value: [1000, 100, 400, 900, 625]
+  unit: um
+  kind: designed
+  locator: text
+- {name: oxide, value: 1, unit: um, kind: designed, locator: text}
+materials:
+- part: beam and pillars
+  material: (100) silicon
+  properties_given: {}
+  properties_needed: [direction of the beam in the wafer plane]
+  in_repo: silicon
+boundary_conditions:
+- {where: root of the reference beam, type: fixed to the wafer, value: N/A, unit: N/A, source: paper, locator: drawing}
+- {where: other faces, type: free, value: N/A, unit: N/A, source: paper, locator: drawing}
+targets:
+- quantity: sixth bending resonance
+  definition: 'two samples; read at: free end of the beam'
+  points:
+  - [reference, 2.215]
+  - [with strip, 2.021]
+  input_columns: 1
+  unit: '[sample, MHz]'
+  basis: measured
+  how_known_measured: read on the measured spectrum; the calculated values are given apart and not recorded
+  coordinate_origin: free end of the beam
+  uncertainty: not stated
+  conditions: room temperature
+  locator: text and spectrum
+  suggested_tolerance: report only until the direction is known
+  tolerance_reason: direction moves the result by 12 %
+fitted_by_authors: []
+one_missing_item: direction of the beam in the wafer plane (text, drawings and captions looked at; ask the authors or see earlier papers of the group)
+missing:
+- {input: beam direction, assumption: 'along <110>, usual for such wafers', range: <100> to <110>, effect_on_target: 2.35 to 2.64 MHz by beam formula}
+simple_formula: {formula: 'beam with shear, sixth mode', result: '2.35 MHz along <100>, 2.64 MHz along <110>, against 2.215 MHz', would_pass: 'no', note: Leave
+    this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: 'Both formula values are high: the root is not rigid.'
+risks: [cubic stiffness is used by the solver only together with a piezoelectric material]
+value: Would test support loss of stiffness; one word is missing.
+effort: medium
+filter_stage: full-text stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: grade C confirmed
+  changed: []
+  reread: 'text and spectrum: 2.215 and 2.021 MHz right'
+  hand_estimate: 'beam with shear: 2.35 or 2.64 MHz by direction'
+  judgement_calls: [Without the direction of the beam in the wafer the result is open by 12 %., The engine does not take a cubic stiffness without a piezoelectric
+      material.]

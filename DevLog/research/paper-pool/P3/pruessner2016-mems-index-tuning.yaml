@@ -1,0 +1,52 @@
+id: pruessner2016-mems-index-tuning
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["gap for the mechanical half: electrostatic force on a deforming beam, film pre-stress and pull-in are not available"]
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: "M. W. Pruessner, D. Park, T. H. Stievater, D. A. Kozak, W. S. Rabinovich, Broadband opto-electro-mechanical effective refractive index tuning on a chip, Optics Express 24(13), 13917 (2016)"
+  doi: 10.1364/oe.24.013917
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "PDF pp. 1-12 of 14"
+summary: "DUPLICATE of P4/pruessner2016-microbridge-index-tuner.yaml, which is the main record; do not count or run this one. Effective index of a thin silicon nitride rib as a suspended dielectric bridge approaches its evanescent field, compared with index change measured by interferometer against air gap."
+physics: [optical waveguide modes]
+couplings: ["(future) electrostatic force -> beam deflection -> mode index"]
+dimension: 2D
+study: parametric (air gap 140 to 190 nm)
+geometry:
+  - {name: core thickness, value: 175, unit: nm, kind: designed, locator: "Fig. 1 caption, p.4"}
+  - {name: rib width, value: 2.5, unit: um, kind: designed, locator: "Fig. 1 caption, p.4"}
+  - {name: rib etch depth, value: 55, unit: nm, kind: designed, locator: "Fig. 1 caption, p.4"}
+  - {name: bridge thickness, value: 300, unit: nm, kind: designed, locator: "p.4; 310 nm as deposited, p.11"}
+  - {name: "bridge width across the waveguide", value: 3, unit: um, kind: designed, locator: "p.5, p.11"}
+  - {name: bridge metal Ti/Au, value: "5/35", unit: nm, kind: designed, locator: "p.4"}
+  - {name: resting air gap, value: 190, unit: nm, kind: designed, locator: "p.4"}
+  - {name: lower oxide, value: 5, unit: um, kind: designed, locator: "p.11"}
+  - {name: "bridge length along the light path", value: 120, unit: "um", kind: "designed", locator: "Fig. 4b, p.6"}
+materials:
+  - {part: core, material: LPCVD Si3N4, properties_given: {}, properties_needed: [n at 1550 nm], in_repo: true}
+  - {part: bridge, material: tensile PECVD SiNx, properties_given: {stress: "about 100 MPa before metal (p.11)"}, properties_needed: [n at 1550 nm], in_repo: false}
+  - {part: lower cladding, material: SiO2, properties_given: {n: "1.444"}, properties_needed: [], in_repo: true}
+  - {part: bridge coating, material: Ti/Au, properties_given: {}, properties_needed: [complex index at 1550 nm], in_repo: "Au yes, Ti optical index no"}
+boundary_conditions:
+  - {where: cross-section window, type: open or distant wall, value: N/A, unit: N/A, source: assumed, locator: guided mode}
+  - {where: mode, type: "quasi-TE mode that starts as the waveguide mode at the resting gap (index 1.47) and rises toward 1.62 (Fig. 1c); the bridge guides too, so track it by overlap", value: 1550, unit: nm, source: paper, locator: "p.4"}
+targets:
+  - {quantity: effective-index change versus average gap, definition: change from the resting gap, points: [[143, 0.0155], [148, 0.016], [153, 0.0083], [157, 0.007], [157, 0.0045], [163, 0.006], [169, 0.0045], [173, 0.004], [176, 0.0025], [179, 0.0018], [184, 0.0012], [187, 0.0005]], unit: "[nm, 1]", basis: measured, uncertainty: "+/- 0.0005 and +/- 1 nm reading (figure_read); point scatter up to about 0.0025", conditions: "120 um long bridge, 1550 nm", locator: "Fig. 4b, p.6", suggested_tolerance: "context only", tolerance_reason: "bridge index not given; the authors' own curve reads about 0.010 at 157 nm and 0.006 at 169 nm against 0.0045 to 0.007 and 0.0045 measured, and other bridges differ several-fold (Fig. 4c)"}
+  - {quantity: effective-index range, definition: bridge far away to bridge in contact, points: [1.47, 1.62], unit: "1", basis: paper_sim, uncertainty: "+/- 0.005 (rounded)", conditions: "300 nm bridge", locator: "p.4 and Fig. 1c", suggested_tolerance: "context only", tolerance_reason: bridge index not stated}
+  - {quantity: mechanical resonance, definition: small-signal peak, value: 2.3, unit: MHz, basis: measured, uncertainty: "+/- 0.05 (last digit)", conditions: "75 um bridge, 4.5 V bias, in air, Q about 103", locator: "p.9", suggested_tolerance: not to be gated yet, tolerance_reason: net stress of the metal-coated bridge is unknown}
+fitted_by_authors: ["No optical parameter reported as fitted. Voltage is converted to gap with separately measured deflection profiles."]
+missing:
+  - {input: SiNx bridge index, assumption: 2.0, range: "1.90 to 2.05", effect_on_target: "not bounded; near the condition where the followed mode changes character (appendix, p.13-14)"}
+  - {input: gap variation along the bridge, assumption: average gap as defined by the authors, range: "+/- 5 nm", effect_on_target: "about 20 %; convex dependence makes the true average slightly larger"}
+  - {input: net film stress with metal, assumption: none made, range: N/A, effect_on_target: blocks the mechanical targets only}
+sanity_check: "Order of magnitude: the simulated range 0.15 over the full approach, decaying over roughly 100 nm, leaves 0.15 exp(-1.9) = 0.022 at 190 nm and 0.15 exp(-1.45) = 0.035 at 145 nm, a change of 0.013 against 0.0155 measured. The 100 nm decay length is our rough estimate."
+risks: ["Two repeated points at 157 nm differ by 0.0025.", "Metal loss makes the mode complex; compare the real part only."]
+value: "Large index change from a moving dielectric in the near field. Optics can be gated now and the same device later tests electrostatic actuation."
+effort: small
+notes:
+  - "2026-12-26: duplicate of P4/pruessner2016-microbridge-index-tuner.yaml. Grade B to C as in that record; bridge orientation, bridge-index effect and metal availability corrected; targets context only. Content held only here was copied to the main record."

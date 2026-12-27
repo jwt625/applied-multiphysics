@@ -1,0 +1,43 @@
+id: piels2014-ge-si-utc
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["Si/Ge heterojunction band offsets", "optical generation source", "small-signal AC carrier response", "C and RC part only: chunk 4 (J1)"], closest_sim: null}
+paper: {citation: "M. Piels, J. E. Bowers, 40 GHz Si/Ge Uni-Traveling Carrier Waveguide Photodiode, J. Lightwave Technol. 32(20), 3502-3508 (2014)", doi: 10.1109/jlt.2014.2310780, access: paywalled, licence: unknown, pdf: local, pages_read: "3502-3508 (all)"}
+summary: Capacitance and RC limit of a photodiode with a graded p-type Ge absorber and an undoped Si collector. Grade B covers the capacitance and the RC part only; the transit-limited bandwidth is report only.
+physics: [drift-diffusion, optical absorption]
+couplings: ["guided mode -> photogeneration in p-Ge -> electron drift and diffusion -> photocurrent bandwidth", "junction capacitance and contact resistance -> RC limit"]
+dimension: 2D
+study: frequency (parametric in device area and bias)
+geometry:
+  - {name: Ge absorber thickness, value: 175, unit: nm, kind: designed, locator: "Fig. 1(c), p.3502; p.3504"}
+  - {name: Si collector thickness, value: 400, unit: nm, kind: designed, locator: "Fig. 1(c), p.3502"}
+  - {name: n-well thickness, value: 400, unit: nm, kind: designed, locator: "p.3504, stated as approximate"}
+  - {name: device area, value: "3 x 90 and 4 x 13", unit: um, kind: designed, locator: "pp.3505-3507"}
+  - {name: mesa widths and lengths for the area series, value: "3, 4, 6 wide; 10 to 90 long", unit: um, kind: designed, locator: "Figs. 9 and 10, p.3506"}
+materials:
+  - {part: absorber, material: Ge, properties_given: {N_A: 'graded, about 1e18 at the collector side to 2e19 to 3e19 cm^-3 at the contact (p.3503)', mu_n: 2000 cm^2/Vs, D_n: 52 cm^2/s, lifetime: 10 ns, absorption_1550nm: '3000 cm^-1 (Table I, p.3503)', doping_basis: nominal design grading}, properties_needed: [band offset to Si], in_repo: false}
+  - {part: collector, material: Si, properties_given: {v_n: '1.2e7 cm/s (Table I, p.3503)'}, properties_needed: [background doping], in_repo: false}
+  - {part: n-well, material: Si, properties_given: {N_D: 1e18 cm^-3, sheet_resistance: 1.2 kohm/sq measured (p.3504), doping_basis: nominal; the measured sheet resistance points to about half of it active}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+  - {part: p contact, material: metal on Ge, properties_given: {contact_resistivity: "1e-5 ohm cm^2, Kelvin structure (p.3506)"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: junction, type: reverse bias, value: "2 to 5", unit: V, source: paper, locator: "Figs. 9 and 10, p.3506"}
+  - {where: external circuit, type: resistive load, value: 50, unit: ohm, source: paper, locator: "eq. 8, pp.3506-3507"}
+  - {where: pads, type: parallel capacitance, value: 16, unit: fF, source: paper, locator: "p.3506"}
+targets:
+  - {quantity: capacitance per area, definition: slope of capacitance against area above 200 um^2, value: 231, unit: aF/um2, basis: measured, uncertainty: 'about 10 to 20 % scatter: in Fig. 9 the 3 x 90 um devices read 47 to 56 fF against 62 fF on the common line', conditions: -2 to -5 V, locator: 'p.3506, Fig. 9', suggested_tolerance: 15 %, tolerance_reason: 'n-well doping: 1e18 cm^-3 depletes about 8 nm at -5 V and gives about 250 aF/um2, 8 % above the measurement; plus device scatter'}
+  - {quantity: 'bandwidth, 3 x 90 um', definition: 3 dB electrical bandwidth of the photoresponse, value: 33, unit: GHz, basis: measured, uncertainty: +/- 2 GHz (our estimate), conditions: '-5 V, 1550 nm', locator: 'pp.3502, 3506', suggested_tolerance: 15 % for the RC part only; transit report only, tolerance_reason: RC from the solved capacitance with the measured resistance and pads; the transit part depends on the band offset}
+  - {quantity: 'bandwidth, 4 x 13 um', definition: 3 dB electrical bandwidth of the photoresponse, value: 40, unit: GHz, basis: measured, uncertainty: +/- 2 GHz (our estimate), conditions: '-5 V, 1550 nm', locator: 'pp.3502, 3506', suggested_tolerance: report only, tolerance_reason: set by transit across the heterojunction; the band offset is not given}
+  - {quantity: "series resistance, 3 um mesa", definition: from microwave reflection, points: [[10, 95], [20, 65], [30, 50], [40, 37], [50, 27], [70, 20], [90, 15]], unit: "um, ohm", basis: measured, uncertainty: "figure_read +/- 4 ohm", conditions: "-2 to -5 V", locator: "Fig. 10, p.3506", suggested_tolerance: report only, tolerance_reason: contact terms dominate}
+  - {quantity: 'bandwidth at -2 V, 3 x 90 um', definition: 3 dB electrical bandwidth, value: 22, unit: GHz, basis: measured, uncertainty: figure_read +/- 2 GHz, conditions: '-2 V, 1550 nm', locator: 'Fig. 11, p.3507', suggested_tolerance: report only, tolerance_reason: the authors link the strong bias dependence to the heterojunction (p.3507)}
+fitted_by_authors: [Capacitance and resistance were fitted to the electrical reflection., 'The simulated responsivity was scaled to the data, so absolute responsivity is not a valid target.', 'The 50 nm of depleted n-well was inferred from the capacitance itself, so it is not an input.']
+missing:
+  - {input: collector background doping, assumption: "1e15 cm^-3", range: "1e14 to 1e16", effect_on_target: "small once depleted; decides the bias at which that happens"}
+  - {input: exact doping grading in the Ge, assumption: "exponential from 2.5e19 to 1e18", range: "2e19 to 3e19 at the contact", effect_on_target: "weak, since the built-in field depends on the logarithm of the ratio"}
+  - {input: active n-well doping, assumption: 1e18 cm^-3, range: 0.5e18 to 1e18 (1.2 kohm/sq over 400 nm suggests about half), effect_on_target: about 1 % on capacitance by hand estimate (8 to 11 nm depleted at -5 V); it does not explain the 50 nm inferred by the authors}
+  - {effect_on_target: sets the transit bandwidth and its bias dependence; not quantified, input: Si/Ge band offsets, assumption: to be sourced, range: N/A in the paper}
+sanity_check: "Plate capacitance is 259 aF/um^2 for 400 nm and 230 with 50 nm of the n-well depleted (measured 231). RC with 50 + 27 ohm and 62 fF gives 33 GHz for 3 x 90 um (measured 33). RC for 4 x 13 um is about 100 GHz, so its 40 GHz is set by carrier transit."
+risks: ["The paper uses 27 ohm for the 3 x 90 um device in eq. 8 while Fig. 10 reads about 15 ohm.", "Paper is paywalled."]
+value: "The two devices separate the RC limit from the transit limit on the same layer stack, with drift and diffusion of minority carriers in a doped absorber."
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. Capacitance tolerance 10 to 15 %: measured devices scatter by 10 to 20 % about the line (Fig. 9) and the stated n-well doping gives a value 8 % above it. Transit-limited bandwidth is report only; -2 V bandwidth, band offset and n-well doping added. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade B for capacitance and RC only. Local PDF carries an IEEE Xplore licence stamp; do not redistribute."

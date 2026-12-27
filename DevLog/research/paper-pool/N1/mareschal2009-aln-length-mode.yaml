@@ -1,0 +1,64 @@
+id: mareschal2009-aln-length-mode
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-stack-overtones.yaml
+paper: {cache_id: mareschal2009-modeling-fabrication, citation: 'O. Mareschal et al., Modeling and fabrication of piezoelectric aluminium nitride resonator
+    and its application in oscillators, Transducers 2009, 565-568, hal-00989687', doi: 10.1109/sensor.2009.5285387, access: open (HAL), licence: HAL authorisation;
+    no open licence, pdf: 'local copy only, not redistributed', pages_read: all; page 4 of the file as page image}
+summary: Aluminium nitride beams between aluminium electrodes, vibrating along their length at 10 to 50 MHz.
+physics: [piezoelectricity, linear elasticity]
+couplings: [electric field <-> strain]
+dimension: 3D
+study: eigenfrequency
+geometry_paragraph: A flat beam of aluminium nitride has an aluminium layer on its whole upper and its whole lower face. It hangs over a pit in the silicon,
+  held by a narrow neck at the middle (one neck for the T shape, two for the X shape). The motion is along the length of the beam. Some wafers have an oxide
+  layer under the lower metal, and its thickness is not given. The drawing marks a length L, but the neck size and which edge L starts from are not given.
+geometry:
+- {name: aluminium nitride thickness, value: 1, unit: um, kind: designed, locator: p.565}
+- {name: each aluminium layer, value: 0.2, unit: um, kind: designed, locator: p.565}
+- {name: lengths, value: 75 to 350, unit: um, kind: designed, locator: p.565}
+- {name: widths, value: 20 or 50, unit: um, kind: designed, locator: p.565}
+materials:
+- part: film
+  material: AlN
+  properties_given: {}
+  properties_needed: [tensors]
+  in_repo: true
+- part: electrodes
+  material: Al with 1 % Si
+  properties_given: {}
+  properties_needed: [E, nu, density]
+  in_repo: aluminium
+boundary_conditions:
+- {where: neck, type: fixed at the silicon, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+targets:
+- quantity: length-mode frequency
+  definition: wafer 1, against 1/L; and one separate device of 350 um
+  points:
+  - [0.00285, 11.0]
+  - [0.00395, 15.3]
+  - [0.0065, 25]
+  - [0.01265, 49]
+  unit: '[1/um, MHz]'
+  basis: measured
+  uncertainty: reading 0.3 MHz
+  conditions: air
+  locator: Fig. 6, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: a 350 um device is listed at 14.3505 MHz (Table 1) while the plot gives 11 MHz at the same length
+fitted_by_authors: []
+one_missing_item: the vibrating length and the neck layout (drawing, micrograph, table and plot checked; the authors' 2008 frequency control paper may have
+  it)
+missing:
+- {input: vibrating length and neck, assumption: N/A, range: 30 % spread between table and plot, effect_on_target: proportional}
+simple_formula: {formula: 'bar with free ends, f = sqrt(E/rho)/(2 L)', result: 'about 12.6 MHz for 350 um with 310 and 70 GPa (typical values, ours); lies
+    between 11.0 (plot) and 14.35 (table)', would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: The table and the plot differ by 30 % for the same nominal length.
+risks: [second wafer is about 7 % higher than the first]
+value: Medium if the layout is found.
+effort: small
+filter_stage: full-text stage has the numbers; only comparing table and plot exposes it

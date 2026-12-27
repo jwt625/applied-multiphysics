@@ -1,0 +1,44 @@
+id: krupka2006-silicon-dielectric-resonator
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["Q, loss tangent and energy fraction per domain in the axisymmetric eigen solver", "conductor-wall Q in both eigen solvers"], closest_sim: sims/cylinder-cavity-axisym.yaml, note: "Runnable now, by code reading (not run): only the frequencies, with emw-axisym at azimuthal orders 0 and 1; the HE111 frequency is the one real test, once a sourced quartz permittivity is entered. emw-axisym returns frequency, axial field fraction and field, no Q and no energy fraction. The slower 3D emw solver returns a dielectric Q by perturbation: with loss in the silicon only, 1/(Q tan delta) is the silicon energy fraction, and combining that Q with the given parasitic Q gives the unloaded Q. This 3D route has not been tried on this geometry, so energy fractions and Q are not counted as runnable."}
+paper: {citation: "J. Krupka et al., Measurements of Permittivity, Dielectric Loss Tangent, and Resistivity of Float-Zone Silicon at Microwave Frequencies, IEEE Trans. Microw. Theory Tech. 54(11), 3995-4001 (2006)", doi: 10.1109/TMTT.2006.883655, access: paywalled, licence: unknown, pdf: local, pages_read: "pp. 3995-3999, Table I and Figs. 1-3 as images"}
+summary: Resonant frequencies, energy filling and Q of a silicon disk inside a metal cavity, for two mode families and a composite ring resonator.
+physics: [electromagnetic waves]
+couplings: []
+dimension: 2D-axisym (3D optional)
+model_note: "Axisymmetric eigenmodes of a closed cavity: azimuthal order 0 for TE011 and 1 for HE111. The 3D eigen solver is a cross-check. No driven EM. Changed 2026-12-26 after an independent check: parasitic Q, upper rod and cavity metal added, readiness limited to frequencies, HE111 tolerance tied to the support diameter. The check called the support height unknown; Table I gives it (4.26 mm), the unknown is the diameter."
+already_modelled: "Not simulated in the atlas or this repo. The repo silicon file takes its microwave permittivity from this paper."
+study: eigen
+geometry:
+  - {name: cavity inner diameter, value: 24.0, unit: mm, kind: measured, locator: "Table I caption, p. 3997"}
+  - {name: cavity inner length, value: 16.12, unit: mm, kind: measured, locator: "Table I caption"}
+  - {name: silicon disk diameter, value: 15.455, unit: mm, kind: measured, locator: "Table I caption"}
+  - {name: silicon disk height, value: 6.0, unit: mm, kind: measured, locator: "Table I caption"}
+  - {name: support height, value: 4.26, unit: mm, kind: measured, locator: "Table I caption, Fig. 1"}
+  - {name: "composite case: silicon core diameter", value: 7.97, unit: mm, kind: measured, locator: "p. 3998"}
+  - {name: "composite case: ceramic ring outer, inner diameter, height", value: [16.14, 8.00, 6.0], unit: mm, kind: measured, locator: "p. 3998"}
+  - {name: "quartz support diameter", value: 4.8, unit: mm, kind: figure_read, locator: "Fig. 1a, p. 3996, scaled by the disk diameter; the figure is a sketch, so weak evidence"}
+  - {name: "upper dielectric rod through the lid, diameter", value: 0.9, unit: mm, kind: figure_read, locator: "Fig. 1a, same scaling and same caution; spring loaded, touches the top of the disk"}
+materials:
+  - {part: disk, material: "float-zone silicon", properties_given: {eps_r: "11.65 near 295 K (Fig. 2, figure_read +/-0.01)", tan_delta: "0.001866 (TE011), 0.001901 (HE111), 0.002101 (composite) (Table I)"}, properties_needed: ["none; the repo permittivity is taken from this same paper, so it is not independent"], in_repo: true}
+  - {part: ring, material: "Ba(Zn,Ta)O3 ceramic", properties_given: {eps_r: "29.86 (p. 3998)", tan_delta: "5.9e-5 at 10 GHz (p. 3998)"}, properties_needed: [], in_repo: false}
+  - {part: support, material: single-crystal quartz, properties_given: {}, properties_needed: [eps_r, diameter], in_repo: false}
+  - {part: cavity, material: "silver-plated copper", properties_given: {parasitic_Q: "38950 (TE011), 18030 (HE111), 16200 (composite) (Table I)"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: cavity walls, type: perfect electric conductor, value: 0, unit: "V/m", source: paper, locator: "Fig. 1; walls are silver-plated copper (pp. 3997, 3999); their loss is inside the given parasitic Q"}
+targets:
+  - {quantity: "HE111 frequency", definition: "silicon disk in the cavity", value: 6.797, unit: GHz, basis: measured, uncertainty: "0.1 % in permittivity terms, from disk dimensions", conditions: room temperature, locator: "Table I", suggested_tolerance: "2 %, provisional", tolerance_reason: "the measurement is good to about 0.05 % in frequency, but the unknown quartz support diameter (3 to 8 mm) shifts this mode by about 0.05 to 3 % (closed-form estimate of the check). Run 3, 4.8 and 8 mm first and replace 2 % by the spread found; if it exceeds 2 %, this becomes context"}
+  - {quantity: "TE011 frequency", definition: same, value: 6.685, unit: GHz, basis: measured, uncertainty: same, conditions: room temperature, locator: "Table I", suggested_tolerance: "0.3 %, consistency only", tolerance_reason: "context for validation: the authors extracted the permittivity from this mode, so it only shows that two solvers agree"}
+  - {quantity: "electric energy fraction in silicon, TE011 / HE111", definition: "sample energy over total", value: [0.9605, 0.4346], unit: "1", basis: paper_sim, uncertainty: N/A, conditions: N/A, locator: "Table I", suggested_tolerance: "1 %", tolerance_reason: "mode-matching solution against finite elements; needs an output the axisymmetric solver does not have"}
+  - {quantity: "unloaded Q, TE011 / HE111", definition: "1/Q = 1/Qp + p tan delta, with the given parasitic Qp and tan delta taken from the other mode", value: [550, 1134], unit: "1", basis: measured, uncertainty: "1-2 %", conditions: room temperature, locator: "Table I", suggested_tolerance: "5 %", tolerance_reason: "loss tangents from the two modes differ by 1.9 % and Q is good to 1-2 %. Table values close at 550 and 1134; leaving out Qp gives 1210 for HE111, 6.7 % high. Needs the energy fraction as an output"}
+  - {quantity: "composite resonator TE011 frequency, Q and energy fraction", definition: "silicon core in ceramic ring", value: [4.824, 4036, 0.0885], unit: "GHz, 1, 1", basis: measured, uncertainty: "the text and figures quote about 4.98 GHz for the same mode", conditions: room temperature, locator: "Table I; p. 3999", suggested_tolerance: report only, tolerance_reason: "3 % internal conflict"}
+fitted_by_authors: ["silicon permittivity, from the TE0 modes of the same disk; HE111 is the independent prediction"]
+missing:
+  - {input: "quartz support permittivity and diameter", assumption: "permittivity 4.435 +-0.007 in all directions (measured across the crystal axis at 36 GHz on a Z-cut crystal; Naftaly and Gregory, Appl. Sci. 11(15), 6733, 2021, sec. 3.1, doi 10.3390/app11156733), diameter 4.8 mm (Fig. 1 sketch); the height 4.26 mm is given", range: "diameter 3-8 mm; permittivity to 4.7 (assumed, no source, for the unknown value along the axis)", effect_on_target: "small for TE011; about 0.05 to 3 % for HE111, which has axial field (estimate)"}
+  - {input: "coupling holes, spring and upper dielectric rod", assumption: ignored, range: N/A, effect_on_target: "holes and spring expected below 0.1 %; rod not estimated, repeat HE111 with and without it"}
+sanity_check: "The isolated-disk formula f = 34/(a sqrt(eps)) (a/h + 3.45) gives 6.1 GHz for TE011; the metal cavity raises it, consistent with 6.685."
+risks: ["TE011 and HE111 are only 1.7 % apart: identify modes by symmetry, not order", "6.62 GHz in Figs. 2 and 3 is the TE011 mode in a second cavity whose size is not given; do not mix it with 6.685 GHz"]
+value: "tightest measured frequencies in this set; hybrid and TE modes, energy fractions and loss on one simple body"
+effort: small
+# Note 2026-12-26 (after the run, brought in line with its input): quartz permittivity 4.5 (unsourced) to 4.435, source confirmed online by the coordinator; that it is the value across the axis is inferred from the Z cut. Fit to this experiment: measured at 36 GHz, used here near 6.7 GHz. The paper does not state the crystal orientation of the support. If its axis is the cylinder axis, the value fits TE011 (no axial electric field) but only partly HE111, which also has an axial field. In the run 4.7 instead of 4.435 moved HE111 by -0.01 % and TE011 by -0.0036 %. Targets unchanged.

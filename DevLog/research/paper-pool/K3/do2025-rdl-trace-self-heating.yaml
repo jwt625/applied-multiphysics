@@ -1,0 +1,41 @@
+id: do2025-rdl-trace-self-heating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["resistivity that follows the computed temperature (Joule coupling is one way)"], closest_sim: sims/joule-wire.yaml, note: "The coupled solve runs now if the copper conductivity is entered at the measured trace temperature of 170 C; the missing input is the layer stack, not the solver."}
+paper: {citation: "W. Do, S. Jin, I. Choi, J. Jeong, Single-Mask Embedded Trace Redistribution Layer Technology Using Grayscale Lithography, IEEE Trans. Compon. Packag. Manuf. Technol. 15(10), 2269-2278 (2025)", doi: 10.1109/TCPMT.2025.3599484, access: paywalled, licence: "IEEE, all rights reserved, including text and data mining and AI training (first-page notice); local only", pdf: local, pages_read: "pp. 2274-2277 in full, Figs. 10-12 as images; remainder as text search"}
+summary: Self-heating of two fine copper redistribution traces of different shape at the same current density, compared with resistance thermometry.
+physics: [electric currents, heat conduction]
+couplings: ["temperature-dependent resistivity -> Joule heat -> conduction through polymer into silicon -> resistance"]
+dimension: 2D
+model_note: "A 2D cross-section suffices: the trace is 1 mm long and a few um wide. DC, so no driven EM. Changed 2026-12-26 after an independent check: grade B to C, because the layer stack round the trace is not dimensioned; both targets are report only; conflicts in the section and the seed layers added."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: stationary (two trace shapes)
+geometry:
+  - {name: "trace width, plated-up / embedded", value: [1.5, 3.2], unit: um, kind: measured, locator: "p. 2276"}
+  - {name: "copper cross-section area, plated-up / embedded", value: [4.6, 6.1], unit: um2, kind: measured, locator: "p. 2276"}
+  - {name: "polymer thickness, plated-up / embedded", value: [4.7, 3.9], unit: um, kind: measured, locator: "p. 2276; not stated whether under the trace or total. The failure image of the embedded trace shows only about 1.3 um below it (Fig. 12c, figure_read, scaled by the trace height)"}
+  - {name: trace length, value: 1, unit: mm, kind: designed, locator: "p. 2276"}
+  - {name: "section shape", value: "near-rectangular; flat top with rounded bottom", unit: N/A, kind: figure_read, locator: "Fig. 12c (initial), Fig. 11"}
+  - {name: "layers round the tested trace", value: "dielectric above it and further copper layers below it, none dimensioned", unit: N/A, kind: figure_read, locator: "Fig. 12c, right-hand images, p. 2277"}
+  - {name: "height implied by area over width, plated-up; aspect ratio implied, seen", value: [3.1, 2.0, 1.5], unit: "um, 1, 1", kind: figure_read, locator: "4.6 um2 over 1.5 um (p. 2276) against Fig. 12c; the values conflict"}
+  - {name: "seed: Ti, Cu", value: [50, 150], unit: nm, kind: designed, locator: "p. 2275, embedded trace"}
+materials:
+  - {part: trace, material: electroplated Cu, properties_given: {}, properties_needed: ["resistivity and its temperature coefficient"], in_repo: true}
+  - {part: dielectric, material: "photosensitive polymer (not named)", properties_given: {}, properties_needed: [thermal conductivity], in_repo: false}
+  - {part: wafer, material: silicon, properties_given: {}, properties_needed: [thermal conductivity], in_repo: true}
+boundary_conditions:
+  - {where: "trace, plated-up / embedded", type: total current, value: [69.0, 91.5], unit: mA, source: paper, locator: "p. 2276"}
+  - {where: "oven / wafer back, plated-up / embedded", type: temperature, value: [129, 126], unit: C, source: paper, locator: "p. 2276; applied to the wafer back by assumption"}
+  - {where: top surface, type: insulated, value: 0, unit: "W/m2", source: assumed, locator: "air convection is negligible at this scale"}
+targets:
+  - {quantity: "temperature rise, plated-up / embedded", definition: "mean trace rise over the oven, from resistance", value: [41, 44], unit: K, basis: measured, uncertainty: "not stated", conditions: "1.5e6 A/cm2, trace at 170 C", locator: "p. 2276", suggested_tolerance: "report as an implied polymer conductivity", tolerance_reason: "absolute rise scales with the unnamed polymer"}
+  - {quantity: "ratio of thermal resistance per length, plated-up / embedded", definition: "(rise / I2R) ratio", value: 1.23, unit: "1", basis: derived, uncertainty: "about 5 % (assuming 1 K on each rise)", conditions: same, locator: "from the values on p. 2276", suggested_tolerance: "report only until the authors give the stack", tolerance_reason: "reading the quoted polymer thickness as under the trace or as the total gives 1.17 or 1.31, and 10 % passes both, so the test cannot tell them apart; a mixed reading gives about 1.9 (estimates of the check)"}
+fitted_by_authors: []
+missing:
+  - {input: polymer thermal conductivity, assumption: "0.25 W/(m K), same for both", range: "0.15-0.35 (typical-polymer estimate, unsourced)", effect_on_target: "nearly inverse on the rise, none on the ratio"}
+  - {input: "whether the quoted polymer thickness is under the trace, and any cover layer", assumption: "under the trace, no cover", range: "thickness under the trace or total; cover and buried copper not dimensioned", effect_on_target: "ratio 1.17 to 1.31, up to about 1.9 for a mixed reading; sets grade C. Ask the authors for the dimensioned section"}
+  - {input: copper resistivity, assumption: bulk with its temperature coefficient, range: "+0 to +15 %", effect_on_target: "proportional on the rise, cancels in the ratio"}
+sanity_check: "I2R per length at 170 C with bulk copper: 28 and 37 W/m, so 1.45 and 1.18 m K/W. A buried-wire formula with 0.25 W/(m K) gives about 1.35 and 1.14, ratio 1.18 against 1.23 measured."
+risks: ["one reported value per shape", "lifetime data (64 h and 2203 h) reflect oxidation and must not be a target"]
+value: "coupled Joule heating in a real package line with a target that does not depend on the polymer conductivity, once the layer stack is known"
+effort: small

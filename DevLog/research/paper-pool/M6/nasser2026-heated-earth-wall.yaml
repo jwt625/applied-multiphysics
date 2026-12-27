@@ -1,0 +1,46 @@
+id: nasser2026-heated-earth-wall
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'H. Nasser, G. Perrin, R. Chakir, S. Demeyer, J. Waeytens, "Sequential Bayesian identification using multi-fidelity Gaussian process surrogates: Application to an inverse transient thermal problem", preprint submitted to Computers & Mathematics with Applications, dated 2026-07-01', doi: 10.1016/j.camwa.2026.08.026, access: open repository copy, licence: CC BY 4.0 (manifest), pdf: local, pages_read: 'all; 14, 22, 23, 28 and 29 as page images. Page numbers are the printed ones, PDF page minus 1'}
+summary: Outer surface temperature of a 0.3 m raw-earth wall while a disc on the inner surface is heated for 22 hours.
+physics: [heat conduction]
+couplings: []
+dimension: axisymmetric
+study: transient
+geometry:
+- {name: wall thickness, value: 0.3, unit: m, kind: designed, locator: p.19}
+- {name: heated disc radius, value: N/A, unit: m, kind: designed, locator: 'symbol h_c in Appendix A.1, p.28, no value'}
+- {name: model radius, value: 4, unit: disc radii, kind: designed, locator: p.28}
+materials:
+- {part: wall, material: compressed raw earth brick, properties_given: {k: '0.86 +/- 0.09 W/(m K), separate steady test on the same wall (p.19)', heat_capacity: '1760 +/- 440 kJ/(m3 K), laboratory samples plus water content (p.20)'}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: heated disc, type: measured heat flux into the wall, value: 'step at 1.7 h to 300, then 237 at 7.5 h, 222 at 12 h, 190 at 24 h (change from the start)', unit: W/m2, source: paper, locator: 'Fig. 7b, p.22, figure_read +/- 5'}
+- {where: outer surface, type: convection, value: '12.1 +/- 2.4', unit: W/(m2 K), source: 'paper, separate steady test', locator: p.19}
+- {where: inner surface outside the disc, type: convection, value: 5 to 9.3, unit: W/(m2 K), source: 'paper, prior range', locator: p.14}
+- {where: air, type: 'constant, 20 inside and 10 outside, no sun', value: '20 / 10', unit: C, source: paper, locator: p.20}
+targets:
+- quantity: change of the outer surface temperature opposite the disc centre
+  definition: rows of time (h) and change from the start (K)
+  value:
+  - [8, 0.45]
+  - [12, 1.65]
+  - [16, 2.4]
+  - [20, 3.2]
+  - [24, 3.6]
+  unit: h, K
+  basis: measured
+  uncertainty: '0.5 K assumed by the authors for the sensor; reading and noise about 0.1 K'
+  conditions: 24 h test, 2025-03-21
+  locator: Fig. 7a, p.22
+  suggested_tolerance: N/A
+  tolerance_reason: the disc radius is missing
+fitted_by_authors: ['conductivity, heat capacity and both transfer coefficients, fitted to these same two curves (Fig. 8): do not use the fitted values as inputs']
+missing:
+- {input: heated disc radius, assumption: none, range: '0.2 to 0.3 m shown for scale, our guess from the photograph', effect_on_target: '2.5, 3.6, 4.5 K at 24 h for 0.20, 0.25, 0.30 m; 7.6 K for a fully heated wall'}
+- {input: heat capacity, assumption: 1760, range: 1320 to 2200, effect_on_target: '4.0 to 3.1 K at 24 h; 2.7 to 1.3 K at 12 h'}
+- {input: outer transfer coefficient, assumption: 12.1, range: 9.7 to 14.5, effect_on_target: 4.1 to 3.2 K at 24 h}
+sanity_check: 'Own axisymmetric finite-volume script with the measured flux and the separately measured properties: 0.73, 1.89, 2.74, 3.27, 3.57 K at 8 to 24 h for a radius of 0.25 m. That radius was picked by us after seeing the target, so this is no evidence. A one-dimensional wall gives twice the measured value.'
+risks: ['The flux is measured at one point and assumed uniform over the disc.', 'Moisture movement in raw earth is ignored.', 'The dates of the steady test (February 2026) and of the heating test (March 2025) contradict the statement that the steady test came first.']
+value: Would be a real solver test with separately measured properties; best candidate of this draw to rise to B. The radius should be in ref. 57 of the paper (heating prototype, Energy and Buildings 268, 112166, 2022) and raw data in ref. 62 (Data in Brief 59, 111405, 2025); neither is held.
+effort: low

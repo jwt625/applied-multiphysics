@@ -1,0 +1,98 @@
+id: goepfert2023-plate-in-oil
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-stack-overtones.yaml
+paper: {cache_id: goepfert2023-modeling-fluid, citation: 'V. Goepfert, A. Boulme, F. Levassort, T. Merrien, R. Rouffaud, D. Certon, Modeling a fluid-coupled
+    single piezoelectric micromachined ultrasonic transducer using the finite difference method, Micromachines 14, 2089 (2023)', doi: 10.3390/mi14112089,
+  access: open, licence: CC BY 4.0, pdf: 'local copy only, not redistributed', pages_read: all; section drawing and Figs. 10 and 11 as page images}
+summary: Small round clamped plates of silicon with an aluminium nitride layer resonate in air and in oil. The drop of the first resonance in oil is the
+  test.
+physics: [linear elasticity, pressure acoustics]
+couplings: [plate <-> fluid]
+dimension: axisymmetric
+study: eigenfrequency
+geometry_paragraph: A silicon layer spans a round cavity etched from below and is held all around by the thick wafer. On it lie, bonded over the whole area,
+  aluminium nitride; a round top electrode of aluminium on a thin chromium film covers only the centre. The cavity below holds no oil. The
+  top face touches air or a deep bath of oil. A narrow metal track leads to a pad and is not round-symmetric.
+geometry:
+- name: cavity diameter, large and small device
+  value: [340, 275]
+  unit: um
+  kind: designed
+  locator: Table 2
+- name: top electrode diameter
+  value: [211, 173]
+  unit: um
+  kind: designed
+  locator: Table 2
+- {name: silicon, value: 10, unit: um, kind: designed, locator: section drawing}
+- {name: aluminium nitride, value: 0.5, unit: um, kind: designed, locator: section drawing}
+- {name: 'chromium, under the top electrode only', value: 0.2, unit: um, kind: designed, locator: section drawing, uncertainty: '20 nm in the process text,
+    0.2 um in Table 2'}
+- {name: aluminium, value: 1.0, unit: um, kind: designed, locator: section drawing}
+materials:
+- part: plate
+  material: silicon
+  properties_given: {E: 143 GPa, nu: 0.28, density: 2330}
+  properties_needed: []
+  in_repo: silicon; use the values given
+- part: film
+  material: AlN
+  properties_given: {E: 348 GPa, nu: 0.24, density: 3600}
+  properties_needed: []
+  in_repo: aln; use the values given
+- part: electrode
+  material: Cr and Al
+  properties_given: {Cr: '279 GPa, 0.21, 7190', Al: '69 GPa, 0.35, 2700'}
+  properties_needed: []
+  in_repo: aluminum yes, chromium no
+- part: bath
+  material: oil
+  properties_given: {speed of sound: 1450 m/s, density: 920}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: rim of the plate, type: clamped, value: N/A, unit: N/A, source: assumption, locator: thick wafer around}
+- {where: top face, type: air or half space of oil, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: bottom face, type: free, value: N/A, unit: N/A, source: paper, locator: cavity}
+targets:
+- quantity: first resonance
+  definition: 'peak of the measured impedance; read at: top face of the plate'
+  points:
+  - ['small device, air', 2.3]
+  - ['small device, oil', 1.15]
+  - ['large device, air', 1.5]
+  - ['large device, oil', 0.69]
+  input_columns: 1
+  unit: '[device and fluid, MHz]'
+  basis: measured
+  how_known_measured: curve labelled as experiment; model curves have other colours
+  coordinate_origin: top face of the plate
+  uncertainty: reading 0.02 MHz in oil; the peak in oil is wide
+  conditions: room temperature
+  locator: Figs. 10 and 11, and text
+  suggested_tolerance: 5 % in air, 8 % in oil
+  tolerance_reason: silicon thickness not measured; frequency is about proportional to it
+fitted_by_authors: [loss factor]
+missing:
+- {input: rim, assumption: clamped at the cavity edge, range: elastic support lowers the frequency, effect_on_target: up to 5 % (ours)}
+simple_formula: {formula: layered clamped plate with the Lamb added mass, result: air 2.27 to 2.31 and 1.48 to 1.51 MHz; oil 1.10 to 1.18 and 0.66 to 0.71
+    MHz, would_pass: 'yes', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Oil halves the frequency, as the added mass predicts.
+risks: [film stress not stated]
+value: Plate loaded by a fluid; new for the pool, though a formula passes.
+effort: small
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'input check: a hand formula reproduces every graded value; not for blind runs'
+  changed: ['chromium lies under the top electrode only, not under the whole nitride', thickness of the chromium differs between text and table (20 nm and
+      0.2 um)]
+  reread: 'Figs. 10 and 11 and Table 2: targets right'
+  hand_estimate: 'clamped layered plate with added mass of the fluid: all four within the limits'
+  judgement_calls: [The 0.2 um oxide lies outside the cavity and is left out.]

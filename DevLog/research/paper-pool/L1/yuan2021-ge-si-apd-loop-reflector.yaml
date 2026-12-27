@@ -1,0 +1,49 @@
+id: yuan2021-ge-si-apd-loop-reflector
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["Ge/Si band offsets", "impact ionisation", "optical generation source for carriers", "transient or small-signal carrier transport", "3D driven optics (for the absorption)"], closest_sim: null}
+paper: {citation: "Y. Yuan et al., High Responsivity Si-Ge Waveguide Avalanche Photodiodes Enhanced by Loop Reflector, IEEE J. Sel. Top. Quantum Electron. 28(2), 3800508 (2022, online 2021)", doi: 10.1109/JSTQE.2021.3087416, access: paywalled, licence: IEEE copyright, pdf: local, pages_read: "1-8 (text); p.2, 3 and 5 as images; inset of Fig. 1a enlarged"}
+summary: Breakdown, gain, responsivity and bandwidth of a germanium-on-silicon avalanche photodiode, with and without a mirror that sends the light through a second time.
+physics: [drift-diffusion, impact ionisation, electromagnetic waves]
+couplings: ["doping -> field -> avalanche gain", "optical absorption -> photocurrent"]
+dimension: "2D (junction), 3D (absorption)"
+study: parametric (bias)
+one_line_formula: "Partly: two passes with 60 % absorption each and an 85.5 % mirror give a ratio of 1.34 against the measured 1.49, so a 15 % limit would be met without any simulation."
+geometry:
+  - {name: Ge absorber thickness, value: 400, unit: nm, kind: designed, locator: "p.1; Fig. 1a inset"}
+  - {name: Si charge layer thickness, value: 50, unit: nm, kind: designed, locator: "p.1; Fig. 1a inset"}
+  - {name: Si multiplication layer thickness, value: 100, unit: nm, kind: designed, locator: "p.1; Fig. 1a inset"}
+  - {name: Si contact layer thickness, value: 220, unit: nm, kind: designed, locator: "p.1; Fig. 1a inset"}
+  - {name: Ge mesa, value: "4 x 10", unit: um, kind: designed, locator: p.1}
+  - {name: loop radius and waveguide width, value: "10 and 0.5", unit: um, kind: designed, locator: p.2}
+  - {name: "splitter dimensions W and D", value: "0.5 and 1", unit: um, kind: designed, locator: "p.2; Fig. 1b"}
+materials:
+  - {part: Ge absorber, material: Ge, properties_given: {doping: "p type, 1e18 cm^-3 (Fig. 1a inset)", doping_basis: "nominal, one digit"}, properties_needed: [eps_r, mobility, absorption at 1550 nm], in_repo: false}
+  - {part: charge layer, material: Si, properties_given: {doping: "p type, 2e18 cm^-3 (Fig. 1a inset)", doping_basis: "nominal, one digit"}, properties_needed: [ionisation coefficients, mobility], in_repo: false}
+  - {part: multiplication layer, material: Si, properties_given: {doping: "below 1e16 cm^-3 (Fig. 1a inset)", ionisation_ratio: "about 0.02, used by the authors (p.1, p.5)"}, properties_needed: [ionisation coefficients], in_repo: false}
+  - {part: contact layer, material: Si, properties_given: {doping: "n type, above 1e20 cm^-3 (Fig. 1a inset)"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: contacts, type: reverse bias, value: "0 to 10", unit: V, source: paper, locator: "Figs. 3a and 4a"}
+  - {where: input waveguide, type: "light, 1550 nm, TM", value: "-14.1, -19.1, -24.1 and -29.1", unit: dBm, source: paper, locator: "p.2-3, power in the waveguide"}
+  - {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: not stated}
+targets:
+  - {quantity: breakdown voltage, definition: bias at the gain peak, value: 9.9, unit: V reverse, basis: measured, uncertainty: figure_read +/- 0.1, conditions: "-29.1 dBm", locator: Fig. 4a, suggested_tolerance: none until the charge dose is known, tolerance_reason: "the printed doping gives about 7 V by hand, 30 % low; this rests on the assumed 0.7 MV/cm as much as on the dose"}
+  - {quantity: responsivity at unity gain, definition: "without and with mirror, at 3.0 and 3.6 V", value: "0.75 and 1.12", unit: A/W, basis: measured, uncertainty: "line through three powers; unity-gain bias chosen by overlaying gain curves", conditions: "1550 nm, TM", locator: "p.2; Fig. 3b", suggested_tolerance: none, tolerance_reason: "Ge absorption and the taper into the mesa are not given; the grating-coupler loss of about 15 dB enters directly"}
+  - {quantity: responsivity ratio, definition: with over without mirror, value: 1.49, unit: "1", basis: measured, uncertainty: "N/A; two different devices whose doping and Ge quality differ (p.2)", conditions: 1550 nm, locator: "p.2-3", suggested_tolerance: report only, tolerance_reason: a formula comes within 10 %}
+  - {quantity: bandwidth, definition: "3 dB, from the pulse response", value: 25, unit: GHz, basis: derived, uncertainty: "scatter about +/- 2 (figure_read)", conditions: gain 6 to 12, locator: "p.3; Fig. 4c", suggested_tolerance: none, tolerance_reason: "pulse of 14.4 ps includes the instruments and pad parasitics"}
+  - {quantity: gain-bandwidth product, definition: "falling part of the curve; highest point", value: "296 and 497", unit: GHz, basis: derived, uncertainty: N/A, conditions: N/A, locator: "p.3-4", suggested_tolerance: report only, tolerance_reason: same}
+  - {quantity: mirror reflectivity, definition: "1550 nm, TM", value: 85.5, unit: "%", basis: paper_sim, uncertainty: N/A, conditions: "authors' FDTD", locator: "p.2; Fig. 2b", suggested_tolerance: code comparison only, tolerance_reason: not measured}
+fitted_by_authors: ["Unity-gain bias, set by matching the gain curves of two devices.", "The compact model of the pulse uses the measured gain-bandwidth product and circuit values from another paper."]
+missing:
+  - {input: "actual boron dose of the charge layer (main missing input)", assumption: "printed 2e18 cm^-3 over 50 nm", range: "4e17 to 2.9e18 cm^-3. Its ref. 20 (p.4859) measured about 0.8 fF/um^2 at -10 V on this layer design: about 130 nm of depletion, so about 2e18 (1.5e18 to 2.9e18 for the rounding, estimate). The lower value, 4e17, is what lets the field reach the Ge near 3 V, where the photocurrent levels off", effect_on_target: "moves breakdown by volts and decides whether the Ge depletes at all"}
+  - {input: Ge absorption at 1550 nm for this film, assumption: N/A, range: N/A (no source read), effect_on_target: sets the responsivity}
+  - {input: taper and mode content at the mesa entrance, assumption: N/A, range: N/A, effect_on_target: "sets absorption per pass; the authors invoke interference to explain the ratio"}
+  - {input: instrument response and pad parasitics, assumption: "values of its ref. 26 (p.3230-3231) for this layer design: series resistance 10 ohm, pad capacitance 9.5 fF, 20.9 ohm, 40 pH", range: "measuring system of that work about 25 GHz, the same as the 25 GHz target; not stated for this paper", effect_on_target: same order as the measured pulse}
+sanity_check: "The printed charge layer holds 1e13 cm^-2, a field step of 1.5 MV/cm. At 0.7 MV/cm (our estimate of the breakdown field for 100 nm) it is depleted for only 23 nm, so the junction holds 7.8 V, about 7 V applied, and the Ge never depletes. Measured: 9.9 V, with a photocurrent shoulder near 3 V."
+risks:
+  - "Sources disagree on the same device family: Huang 2016 (10.1364/optica.3.000793) reports full Ge depletion near 6 V from capacitance; Yuan 2020 (10.1109/jlt.2020.2996561) says the Ge is not depleted at 10 V."
+value: "Would pair with the avalanche diode cases already in the pool; adds the double-pass optics."
+effort: large
+notes:
+  - "2026-12-26: random draw, checked by a second reader (L1/AUDIT.md). Look first at Huang 2016, held locally: it reports a measured boron profile and a capacitance curve for this layer design; the curve is in its supplement, not held. The held copy carries an IEEE Xplore licence line; do not redistribute. No notice on text and data mining found in it."
+  - "2026-12-26: after L1/AUDIT.md: parasitics and instrument bandwidth from ref. 26 and a charge dose from ref. 20 added. The 3 V shoulder and ref. 19 still disagree with that dose, so grade C stays."

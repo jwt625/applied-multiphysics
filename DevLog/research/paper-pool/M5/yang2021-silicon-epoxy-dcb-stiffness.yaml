@@ -1,0 +1,69 @@
+id: yang2021-silicon-epoxy-dcb-stiffness
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for the elastic response before crack growth only', 'crack initiation and growth need a J-integral or cohesive zone (gap)', 'rate dependence of the fracture energy (gap)']
+  closest_sim: none; plane elasticity with prescribed displacements
+paper: {citation: 'T. Yang, V. Gandhi, R. Huang, K. M. Liechti, "Rate dependent fracture along a silicon/epoxy interface under mixed-mode loading conditions", Int. J. Solids Struct. 257, 111129 (2022)', doi: 10.1016/j.ijsolstr.2021.111129, access: author web copy, licence: 'Elsevier, all rights reserved; cite numbers only', pdf: local, pages_read: 'all text; pp. 4, 5, 8, 9, 11, 12 as page images'}
+summary: Silicon/epoxy/silicon double cantilever beam with a crack on the upper interface; opening and shear stiffness before the crack moves.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress or plane strain
+study: stationary (linear in the end displacements)
+geometry:
+- {name: width, value: 5.0, unit: mm, kind: measured, locator: Table 2}
+- {name: load point to clamp, value: 38.0, unit: mm, kind: designed, locator: Table 2 and Fig. 2}
+- {name: initial crack length, value: 12.0, unit: mm, kind: measured, locator: 'Table 2; text says about 12 mm'}
+- {name: silicon beam thickness, value: 1.0, unit: mm, kind: designed, locator: Table 2}
+- {name: epoxy thickness, value: 0.04, unit: mm, kind: designed, locator: Table 2}
+- {name: crack position, value: upper silicon/epoxy interface, unit: '-', kind: designed, locator: 'Fig. 2; 15 nm Au/Pd release layer'}
+materials:
+- {part: beams, material: silicon, properties_given: {E: 130 GPa (Table 2), nu: 0.22 (Table 2)}, properties_needed: [crystal direction along the beam], in_repo: true}
+- {part: bond, material: EP30 epoxy, properties_given: {E: 2.4 GPa (Table 2), nu: 0.33 (Table 2), G: '0.9 GPa, measured (p.4)'}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: far end, type: clamped, value: 0, unit: mm, source: paper, locator: Fig. 2}
+- {where: end of each beam, type: prescribed vertical displacement, value: 'D1 = 0.375, D2 = 0.30 for the worked point (ratio 0.8)', unit: mm, source: paper, locator: Fig. 5}
+targets:
+- quantity: shear-mode stiffness
+  definition: (P1 + P2) divided by the relative axial end displacement -(U1 - U2) of the two inner faces, as in the beam formula of the paper (eq. B19); at mid-thickness of the beams the value is about 2.3 times larger and of opposite sign (estimate). The displacements were measured on the loading tabs (p.4) and the paper does not explain the conversion
+  value: 1330
+  unit: N/mm
+  basis: measured
+  uncertainty: '0.0016 mm in displacement (Table C1, p.17), 27 % of the 0.006 mm read; force 0.0001 N, length 0.001 mm; about 5 % from reading'
+  conditions: before crack growth
+  locator: Fig. 6b (about 8 N at 0.006 mm)
+  suggested_tolerance: 30 %
+  tolerance_reason: 'stated displacement error 27 % at the point used, slope reading 5 %, crack length 1 % gives 2 %, plane stress or strain 5 %'
+- quantity: opening-mode stiffness
+  definition: (P1 - P2) divided by (D1 - D2)
+  value: 70
+  unit: N/mm
+  basis: measured
+  uncertainty: '0.0016 mm in displacement (Table C1, p.17), 2 % of the 0.08 mm read; about 5 % from reading'
+  conditions: before crack growth; one line for all displacement ratios
+  locator: Fig. 6a (about 5.6 N at 0.08 mm) and Fig. 11a
+  suggested_tolerance: '20 %; expect a stiff result'
+  tolerance_reason: 'the cube of crack length and beam thickness: 0.5 mm in crack length is 12 %'
+- quantity: loads and rotations at one time
+  definition: P1, P2 (N), end rotations 1 and 2 (rad) at D1 = 0.375 mm, D2 = 0.30 mm
+  value: [6.4, 1.1, 0.0202, 0.0118]
+  unit: N, N, rad, rad
+  basis: measured
+  uncertainty: about 5 % from reading
+  conditions: ratio 0.8, 0.6 s after start
+  locator: Fig. 5
+  suggested_tolerance: shown, not gated
+  tolerance_reason: a small load is a difference of two large terms
+fitted_by_authors: ['interface stiffness 5e12 N/m3 normal and 16e12 N/m3 shear, fitted to these same slopes: must not be used as input']
+missing:
+- {input: exact crack length, assumption: 12.0 mm, range: 11.5 to 12.5 mm (our estimate), effect_on_target: '12 % opening, 8 % shear; result range: hide in blind copies'}
+- {input: silicon direction, assumption: E = 130 GPa as the paper, range: 130 to 169 GPa, effect_on_target: 'up to +30 % on both; result range: hide in blind copies'}
+- {input: plane stress or strain, assumption: between the two (width is 5 times the beam thickness), range: 5 %, effect_on_target: '5 %; result range: hide in blind copies'}
+sanity_check: 'Beam formulas. Rigid bond: 98.8 N/mm opening (+41 %), 1581 N/mm shear (+19 %). With the bulk epoxy as an elastic foundation: 82.2 (+17 %) and 1368 (+3 %). With the stiffness fitted by the authors: 70.0 and 1332. So a simple formula fails and the compliance of the bond line matters.'
+risks: ['The authors needed a foundation 14 times softer than bulk epoxy in opening; if the solver also comes out 15 to 17 % stiff, the cause (crack length, clamp) cannot be separated; the authors state that machine compliance was not an issue.', 'The place where the axial displacement is taken decides the shear value; the inner faces are our choice and stay open until the authors confirm.', 'Raw curves are in a supplement that is not held.']
+value: The only bonded silicon beam test in this batch; gives a base for a later cohesive-zone case with the same specimen.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'interface stiffness fitted by the authors', 'changes']
+changes:
+- '2026-12-26: shear displacement defined at the inner faces, open point stated; stated errors of Table C1 added and shear limit 10 to 30 % because of them; epoxy G added; machine compliance removed from the risks. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

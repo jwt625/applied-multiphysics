@@ -1,0 +1,55 @@
+id: pintus2017-ceyig-ring-electromagnet
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["magneto-optic (gyrotropic) permittivity or a first-order nonreciprocal phase-shift integral over the TM mode", "Ce:YIG and SGGG materials", "present already: axisymmetric magnetostatics, currents, heat, waveguide modes"]
+  closest_sim: sims/helmholtz-coil.yaml
+paper:
+  citation: "P. Pintus, D. Huang, C. Zhang, Y. Shoji, T. Mizumoto, J. E. Bowers, Microring-based optical isolator and circulator with integrated electromagnet for silicon photonics, Journal of Lightwave Technology 35(8), 1429 (2017)"
+  doi: 10.1109/jlt.2016.2644626
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: "PDF pp. 1-7 of 9"
+summary: A gold coil above a garnet-bonded silicon ring sets both a radial magnetic field and a temperature rise; simulated direction-dependent split and common red shift are compared with measurements against current.
+physics: [magnetostatics, electric currents, heat conduction, optical waveguide modes, magneto-optics]
+couplings: ["coil current -> magnetic field -> Faraday rotation -> direction-dependent mode index", "coil current -> Joule heat -> temperature -> mode index and Faraday rotation"]
+dimension: axisymmetric
+study: parametric (coil current 20 to 200 mA; two ring radii)
+geometry:
+  - {name: silicon waveguide width, value: 600, unit: nm, kind: designed, locator: "p.3"}
+  - {name: silicon waveguide height, value: 230, unit: nm, kind: designed, locator: "p.3"}
+  - {name: bonding oxide between Si and garnet, value: 10, unit: nm, kind: designed, locator: "p.3"}
+  - {name: Ce:YIG thickness, value: 400, unit: nm, kind: designed, locator: "p.3 text; Fig. 2 caption says 230 nm"}
+  - {name: ring radius and SGGG thickness, value: [[35, 5], [20, 8]], unit: "[um, um]", kind: designed, locator: "Fig. 7, p.4"}
+  - {name: gold coil section, value: "3 x 1.5", unit: um, kind: designed, locator: "p.3; one loop aligned with the ring"}
+materials:
+  - {part: ring, material: "Si", properties_given: {n: "3.48 (p.2)"}, properties_needed: [dn/dT, k], in_repo: true}
+  - {part: magneto-optic layer, material: Ce:YIG, properties_given: {n: 2.22, loss: "60 dB/cm", faraday_rotation: "-4500 deg/cm at saturation", saturation_law: "tanh(H/24 Oe)", temperature_coefficient: "+44 (deg/cm)/K, units from context", locator: "p.2"}, properties_needed: [k, dn/dT], in_repo: false}
+  - {part: garnet substrate, material: SGGG, properties_given: {n: "1.97 (p.2)"}, properties_needed: [k, dn/dT], in_repo: false}
+  - {part: oxide, material: SiO2, properties_given: {n: "1.46 (p.2)"}, properties_needed: [k, dn/dT], in_repo: true}
+  - {part: coil, material: Au, properties_given: {}, properties_needed: [electrical resistivity of the film, k], in_repo: true}
+boundary_conditions:
+  - {where: coil, type: total current, value: "20 to 200", unit: mA, source: paper, locator: "Fig. 7, p.4"}
+  - {where: ambient, type: temperature, value: 20, unit: degC, source: paper, locator: "p.2"}
+  - {where: silicon substrate base, type: fixed temperature, value: 20, unit: degC, source: assumed, locator: chip on a stage}
+  - {where: top surfaces, type: adiabatic or weak air convection, value: N/A, unit: W/(m2 K), source: assumed, locator: not stated}
+targets:
+  - {quantity: direction-dependent resonance split, definition: difference between clockwise and counter-clockwise resonance wavelength, points: [[20, 0.04], [40, 0.075], [60, 0.12], [80, 0.165], [100, 0.22], [120, 0.28], [140, 0.32], [160, 0.35], [180, 0.36], [200, 0.365]], unit: "[mA, nm]", basis: measured, uncertainty: "+/- 0.015 nm (figure_read)", conditions: "35 um ring, 5 um SGGG, TM, near 1550 nm", locator: "Fig. 7, p.4; 0.32 nm at 140 mA in the text", suggested_tolerance: "25 % above 100 mA", tolerance_reason: "10 nm bonding oxide error alone gives roughly 15 to 20 % (Fig. 2, p.3)"}
+  - {quantity: split for the second ring, definition: as above, points: [[20, 0.03], [40, 0.05], [60, 0.09], [80, 0.125], [100, 0.17], [120, 0.22], [140, 0.255], [160, 0.295], [180, 0.32], [200, 0.345]], unit: "[mA, nm]", basis: measured, uncertainty: "+/- 0.015 nm (figure_read)", conditions: "20 um ring, 8 um SGGG", locator: "Fig. 7, p.4", suggested_tolerance: "25 % above 100 mA", tolerance_reason: as above}
+  - {quantity: thermal red shift, definition: average shift of both resonances from zero current, points: [[35, 100, 0.15], [35, 120, 0.22], [35, 140, 0.33], [35, 160, 0.46], [35, 180, 0.62], [35, 200, 0.83], [20, 100, 0.20], [20, 120, 0.28], [20, 140, 0.39], [20, 160, 0.53], [20, 180, 0.69], [20, 200, 0.89]], unit: "[um radius, mA, nm]", basis: measured, uncertainty: "+/- 0.02 nm (figure_read); 0.33 at 140 mA is supported by the spectra in Fig. 6 (dips near 1552.235, 1552.425 and 1552.73 nm, mean shift about 0.34, split about 0.305); the 0.4 nm in the text is rounded", conditions: as above, locator: "Fig. 7, p.4", suggested_tolerance: "25 %", tolerance_reason: film resistivity and garnet conductivity are not given}
+  - {quantity: authors' field and temperature, definition: "radial field at the Si/Ce:YIG interface and mean ring temperature rise, one loop", points: [[140, 19, 5.5], [200, 26, 12]], unit: "[mA, Oe, K]", basis: paper_sim, uncertainty: "+/- 1.5 Oe, +/- 0.7 K (figure_read)", conditions: "35 um ring, 5 um SGGG", locator: "Fig. 3 and 5, p.3", suggested_tolerance: see risks, tolerance_reason: hand estimate disagrees by about 2x}
+fitted_by_authors: ["Saturated rotation and the 24 Oe law come from earlier work by the same groups. Not stated that either was fitted to this device."]
+missing:
+  - {input: explanation of the field level, assumption: compute it from the stated coil, range: "19 Oe (paper model) to 45 Oe (hand estimate) at 140 mA", effect_on_target: "split at 140 mA changes by about 40 %; this is why the grade is C. Source to check: the authors' earlier electromagnet paper, cited there as ref. 25"}
+  - {input: buried-oxide thickness and substrate, assumption: "silicon substrate; oxide 1 to 3 um", range: "1 to 3 um", effect_on_target: "large on the red shift, perhaps tens of percent; not on the field"}
+  - {input: thermal conductivity of SGGG and Ce:YIG, assumption: published garnet values to be sourced, range: N/A, effect_on_target: moderate on the red shift}
+  - {input: gold film resistivity, assumption: "bulk, and 1.5 x bulk", range: "1 to 1.5 x", effect_on_target: "red shift proportional to it"}
+  - {input: "Ce:YIG thickness", assumption: "400 nm (text, p.3)", range: "230 nm (caption of Fig. 2) to 400 nm", effect_on_target: "enters the overlap with the optical mode; the paper says a small thickness change matters less than the oxide thickness"}
+sanity_check: "Heat: 0.33 nm / 71.6 pm/K = 4.6 K at 140 mA, close to the authors' 5.5 K. Field: wide strip I/(pi w) atan(w/(2d)) with 0.14 A, w = 3 um, d = 6.15 um gives 3.55 kA/m = 45 Oe, not the 19 to 20 Oe they report. Split with their 19 Oe: 0.545 nm x tanh(19/24) x (1 - 5.5 x 44/4500) = 0.34 nm against 0.32 measured; with 45 Oe it would be 0.49 nm."
+risks: ["Field stated in the paper is about 0.42 of what the stated coil should give. Resolve before use.", "Figure 7 curves are read from a small plot."]
+value: "Four physics driven by one current, with two separable measured outputs that scale differently (saturating and quadratic)."
+effort: large
+notes:
+  - "2026-12-26: red shift at 140 mA settled at 0.33 +/- 0.02 nm from Fig. 6; conflicting Ce:YIG thickness listed as missing. Grade C confirmed (field discrepancy)."

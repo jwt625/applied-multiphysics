@@ -1,0 +1,40 @@
+id: fretwurst2017-mosfet-body-effect
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["gate contact on an oxide in the semiconductor physics: the plan lists insulators but its interface names only ohmic contacts", "inversion-layer mobility against normal field (not needed for this target)"], closest_sim: null, note: "Gap until the planned interface has a gate contact on oxide; chunk4 after that. A one-dimensional electrostatic solution with Boltzmann carriers is enough for the target."}
+paper: {citation: "E. Fretwurst, E. Garutti, R. Klanner, I. Kopsalis, J. Schwandt, M. Weberpals, Determination of the p-spray profile for n+p silicon sensors using a MOSFET, Nucl. Instrum. Methods A (2017); read as arXiv:1704.01829v1", doi: 10.1016/j.nima.2017.05.046, access: open, licence: "unknown (no licence statement on the arXiv copy)", pdf: local, pages_read: "all text (17 pp.); p.3 as image"}
+summary: Threshold voltage of a circular transistor on nearly intrinsic p-type silicon against back-side voltage.
+physics: [semiconductor carrier transport]
+couplings: []
+dimension: "axisymmetric (1D under the gate as a first step)"
+study: stationary, parametric (back-side voltage)
+geometry:
+  - {name: "source outer radius; drain inner radius", value: [99, 351], unit: um, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: gate radii, value: [93.5, 356.5], unit: um, kind: designed, locator: "Fig. 1(a), p.2"}
+  - {name: silicon thickness, value: 200, unit: um, kind: designed, locator: "Sec. 2, p.1, approximate"}
+  - {name: oxide thickness, value: 700, unit: nm, kind: measured, locator: "Sec. 2, p.1, +/-5 nm"}
+  - {name: junction depth, value: 2, unit: um, kind: designed, locator: "Sec. 2, p.1, approximate"}
+materials:
+  - {part: bulk, material: "silicon, p type", properties_given: {Na: "3.3e12 +/- 0.3e12 cm^-3 from capacitance of separate pad diodes, p.1", ni: "about 1e10 cm^-3, p.5"}, properties_needed: [eps_r], in_repo: true}
+  - {part: source and drain, material: "silicon, n+", properties_given: {Nd: "about 1e19 cm^-3, p.1"}, properties_needed: [], in_repo: true}
+  - {part: gate oxide, material: SiO2, properties_given: {capacitance: "4.933 nF/cm^2, p.3"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: source, type: ohmic, value: 0, unit: V, source: paper, locator: "p.1"}
+  - {where: drain, type: ohmic, value: 0.05, unit: V, source: paper, locator: "p.1"}
+  - {where: back side, type: ohmic, value: "0 to -30", unit: V, source: paper, locator: "p.1"}
+  - {where: gate, type: contact on oxide, value: "-6 to 16", unit: V, source: paper, locator: "p.1"}
+targets:
+  - {quantity: threshold voltage shift, definition: "threshold at the given back voltage minus threshold at zero, device without p-spray", points: [[-5, 0.43], [-10, 0.64], [-20, 0.94], [-30, 1.19]], unit: "V, V", basis: measured, uncertainty: "+/-0.05 V reading; fit error 3.5 mV", conditions: "about 20 C, 50 mV drain voltage", locator: "Fig. 3, p.3 (figure_read)", suggested_tolerance: "15 %", tolerance_reason: "bulk doping +/-9 % gives +/-4.5 %, surface potential at zero bias 0.33 to 0.45 V about 3 %, reading 4 to 12 %"}
+fitted_by_authors: ["oxide charge about 5e10 cm^-2 comes from the same threshold data: absolute threshold is therefore not a target", "the p-spray profile (Table 4) is extracted from the second device's curves, so that device cannot test a solver", "bulk doping 3.81e12 cm^-3 from these curves must not replace the 3.3e12 input"]
+missing:
+  - {input: work function of the gate and oxide charge, assumption: "cancel in the shift", range: N/A, effect_on_target: none}
+  - {input: "threshold definition in the simulation", assumption: "linear extrapolation of the drain current as the authors, Eqs. 1 and 2", range: "or fixed inversion charge", effect_on_target: "small on the shift; the authors find parallel curves for three inversion charges"}
+sanity_check: "One-line body-effect formula with the pad-diode doping: 0.37, 0.56, 0.84 and 1.05 V, 11 to 14 % below the readings. With 3.6e12, the upper end of the doping, 1.09 V at 30 V (-8 %)."
+formula_already_passes: "yes, but only just inside 15 %"
+risks: ["one number (the doping) controls the whole curve", "very fine mesh needed at the oxide for the current: the authors use 0.2 nm and 356000 points; a charge-based threshold avoids this"]
+value: "measured bias dependence of a depletion region with doping known from another device; also the only measured gate-on-oxide case in this group"
+effort: medium
+notes: "Usable data: electron mobility in the inversion layer against normal field, 1267 cm^2/(V s) with half-field 190 kV/cm, and 1063 with 240 for the p-spray device (Table 1, p.4)."
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: readiness chunk4 to gap: the plan (DevLog-068, section 6) names ohmic contacts only. Also: list of what a blind copy must leave out added.'

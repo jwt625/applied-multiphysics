@@ -1,0 +1,55 @@
+id: lin2022-spiral-and-straight-switch
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "D. Lin, W. Cheng, S. Shi, P. Liu, M. Lu, T. Lin, G. Hu, B. Yun, Y. Cui, Improving Performance of Silicon Thermo-Optic Switch by Combing Spiral Phase Shifter and Optimized Pulse Driving, IEEE Photonics J. 14(3), 6623607 (2022)"
+  doi: 10.1109/JPHOT.2022.3166167
+  access: open
+  licence: CC BY 4.0
+  pdf: local
+  pages_read: "1-5 (text); 2 and 4 as page images"
+summary: "RESERVE: one wide heater over three waveguide passes against one narrow heater over a single pass, on the same chip; measured switching power for both."
+physics: [heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: 2D
+study: stationary
+geometry:
+  - {name: silicon waveguide, value: "450 x 220", unit: nm, kind: designed, locator: p.2}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.2}
+  - {name: cladding between waveguide and heater, value: 1, unit: um, kind: designed, locator: p.2}
+  - {name: oxide over heater, value: 1, unit: um, kind: designed, locator: p.2}
+  - {name: heater width, value: "10 (spiral), 2 (straight)", unit: um, kind: designed, locator: p.2}
+  - {name: "spacing of the spiral passes, centre to centre", value: 4, unit: um, kind: designed, locator: "p.2 text calls it the gap; Fig. 1c, p.2 gives radii of 24, 28 and 32 um"}
+  - {name: heated lengths of the three passes, value: "150.72, 175.84, 200.96", unit: um, kind: designed, locator: "p.3; full turns at radii 24, 28 and 32 um"}
+  - {name: heater arc, value: "about 3/4 of a turn", unit: null, kind: figure_read, locator: "Fig. 1c, p.2 (Fig. 1a shows the same open ring). The heater then covers 3/4 of the printed lengths and is about 132 um long on the middle pass"}
+materials:
+  - {part: waveguide and substrate, material: silicon, properties_given: "n 3.476, dn/dT 1.86e-4 1/K", properties_needed: [k], in_repo: true}
+  - {part: claddings, material: silicon dioxide, properties_given: N/A, properties_needed: [k, n], in_repo: true}
+  - {part: heater, material: titanium nitride, properties_given: "235 ohm spiral, 870 ohm straight", properties_needed: [k], in_repo: "index only"}
+boundary_conditions:
+  - {where: heater, type: heat source, value: 0-50, unit: mW, source: paper, locator: p.2}
+  - {where: silicon substrate, type: temperature, value: 293.15, unit: K, source: paper, locator: "p.2, initial temperature"}
+  - {where: top, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: "switching power, spiral", definition: "difference of V squared between on and off states over resistance, pi phase", value: 8.73, unit: mW, basis: measured, uncertainty: "about 11 percent from rounding of 2.0 V (+-0.05) and 2.46 V (+-0.005) at 235 ohm", conditions: 1550 nm TE, locator: p.4, suggested_tolerance: 25 percent, tolerance_reason: cladding k and pad losses}
+  - {quantity: "switching power, straight", definition: as above, value: 21.5, unit: mW, basis: measured, uncertainty: "about 6 percent from rounding of 4.3 and 6.1 V at 870 ohm", conditions: as above, locator: p.4, suggested_tolerance: 20 percent, tolerance_reason: as above}
+  - {quantity: ratio spiral to straight, definition: 8.73 over 21.5, value: 0.41, unit: "1", basis: derived, uncertainty: "about 17 percent at worst from voltage rounding", conditions: as above, locator: p.4, suggested_tolerance: 20 percent, tolerance_reason: "voltage rounding 17 percent at worst, plus a small rest from cladding k that does not cancel"}
+  - {quantity: "switching power, authors' 2D model", definition: pi phase shift, value: "about 9.0 spiral, 22 straight", unit: mW, basis: paper_sim, uncertainty: N/A, conditions: 1550 nm TE, locator: "p.3, Fig. 2c", suggested_tolerance: context only, tolerance_reason: simulated}
+fitted_by_authors: []
+missing:
+  - {input: cladding k, assumption: "1.38 W/(m K), bulk fused silica at 25 C (Corning HPFS data sheet 2014, p.3)", range: "1.1-1.4 (assumed)", effect_on_target: "about +-12 percent on each power, little on the ratio"}
+  - {input: heater length of the straight device, assumption: "200 um (Fig. 1d); not needed", range: N/A, effect_on_target: none in 2D}
+  - {input: power in leads and pads, assumption: none, range: "0-10 percent (assumed)", effect_on_target: raises measured power}
+sanity_check: "Straight: a line source 3.3 um above the sink with the guide at 2.1 um gives 22 mW. Spiral: 50 W/m over an effective 12.5 um width gives 6.2 K, or 3.3e-3 K m over 527 um against 4.1e-3 needed, so 20 percent low."
+risks:
+  - "measured times (27 and 22 us) are several times the oxide diffusion time and unexplained; not a target"
+  - close in kind to densmore2009; use it as an independent repeat with TE light and a different stack
+value: Fully stated cross-sections and a ratio target from one chip.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): RESERVE; grade B kept: repeats densmore2009 with TE light. Uncertainty from the printed voltages added; ratio tolerance 15 to 20 % on that basis (the 25 % in the check assumes +-0.05 V on 2.46 V, which is printed to 0.01 V); authors' simulated powers added.
+# Note 2026-12-26 (geometry recheck, not blind): the printed lengths are full turns, the drawn heater is 3/4 of a turn. In a 2D section the power does not change as long as heater and passes are shortened together. The authors' temperatures (Fig. 2a) fit a 3/4-turn heater while their phase uses full turns; done consistently their 9.0 mW becomes about 12 mW.
+# Note 2026-12-26 (after the run, brought in line with its input): the 4 um are centre to centre, checked on the page image of Fig. 1c; oxide conductivity 1.35 to 1.38 W/(m K), checked in the data sheet. The run used both. Targets unchanged.

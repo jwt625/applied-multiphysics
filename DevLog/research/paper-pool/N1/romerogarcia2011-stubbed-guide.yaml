@@ -1,0 +1,133 @@
+id: romerogarcia2011-stubbed-guide
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/pec-post-scattering.yaml (absorbing layers and holes, electromagnetic)
+paper: {cache_id: romerogarcia2011-theoretical-evidence, citation: 'V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical
+    and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012); arXiv:1107.4525',
+  doi: 10.1088/1367-2630/14/2/023049, access: open, licence: N/A; no open licence stated on the copy read (arXiv); journal licence not checked, pdf: 'local
+    copy only, not redistributed', pages_read: 1 to 19; 11 and 13 as page images}
+summary: Square array of hard cylinders with the middle row taken out; sound level inside and behind the channel, with and without a side pocket.
+physics: [acoustics]
+couplings: []
+dimension: 2D
+study: frequency response with open boundary
+geometry_paragraph: Hard cylinders hang in air on a square grid, seven by seven, and touch nothing. The middle row is removed, which leaves a straight channel
+  between three rows on each side. In the second set-up one more cylinder is removed from the row next to the channel, at the middle of its length, which
+  makes a pocket open to the channel. The loudspeaker stands 1 m in front of the channel mouth. The microphone moves along the centre line of the channel;
+  its distance x is counted from the centre of the first cylinders, half a grid spacing inside the edge of the array, and divided by the grid spacing. Attenuation
+  is the level at the end of the channel without the array minus the level with it.
+geometry:
+- {name: cylinder radius, value: 9, unit: cm, kind: designed, locator: p.5; the stated filling 0.717 would need 9.08 cm}
+- {name: grid spacing, value: 19, unit: cm, kind: designed, locator: p.5}
+- {name: array, value: 7 x 7 with the middle row removed, unit: N/A, kind: designed, locator: p.4-5}
+- {name: pocket, value: 'one cylinder removed, row next to the channel, fourth position', unit: N/A, kind: figure_read, locator: Fig. 6 insets, uncertainty: position
+    not stated in the text}
+- {name: 'source distance, from the front of the array', value: 1, unit: m, kind: designed, locator: p.5}
+- {name: measuring point of the attenuation, value: on the channel axis at the end of the channel; exact place not stated, unit: N/A, kind: stated, locator: 'Fig.
+    6 caption, p.13'}
+materials:
+- part: gas
+  material: air
+  properties_given: {c: 340 m/s, density: 1.29 kg/m3}
+  properties_needed: [temperature of the run]
+  in_repo: true
+boundary_conditions:
+- {where: cylinders, type: hard wall, value: N/A, unit: N/A, source: paper, locator: p.5}
+- {where: source, type: loudspeaker at 1 m; model as a line source or plane wave, value: N/A, unit: N/A, source: paper, locator: p.5}
+- {where: outer region, type: open, value: N/A, unit: N/A, source: paper, locator: 'echo-free room, p.4'}
+targets:
+- quantity: extra attenuation peaks of the channel with pocket
+  definition: reduced frequency f a/c of the sharp attenuation peaks that the pocket adds; numbered as under identification
+  points:
+  - [extra peak 1, 0.398]
+  - [extra peak 3, 0.539]
+  - [extra peak 4, 0.598]
+  unit: '[peak, 1]'
+  basis: measured
+  uncertainty: reading 0.003
+  conditions: c = 340 m/s
+  locator: Fig. 6a left panel, read by eye
+  suggested_tolerance: 5.3 %
+  tolerance_reason: 'relative reading error plus the relative deviation of the calculated first pocket resonance of the authors (0.3812, p.14) from the
+    measured peak (0.399): 4.5 %; reading 0.003/0.398 = 0.8 %; sum 5.3 %'
+- quantity: extra attenuation peak 2 of the channel with pocket
+  definition: reduced frequency f a/c of the sharp attenuation peaks that the pocket adds; numbered as under identification
+  points:
+  - [extra peak 2, 0.441]
+  unit: '[peak, 1]'
+  basis: measured
+  uncertainty: weak peak, reading 0.005
+  conditions: c = 340 m/s
+  locator: Fig. 6a left panel, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: only about 4 dB above the straight channel
+- quantity: centre of the two stop bands of the straight channel
+  definition: reduced frequency of largest attenuation of the straight channel, first stop band searched from 0.40 to 0.60, second from 0.66 to 0.79
+  points:
+  - [first stop band, 0.485]
+  - [second stop band, 0.72]
+  unit: '[band, 1]'
+  basis: measured
+  uncertainty: reading 0.01; peaks are broad
+  conditions: as above
+  locator: Fig. 6a left panel, read by eye
+  suggested_tolerance: 6.6 % for the first, 5.9 % for the second
+  tolerance_reason: 'relative reading error plus the relative deviation of the calculated first pocket resonance of the authors (0.3812, p.14) from the
+    measured peak (0.399): 4.5 %; reading 0.01/0.485 = 2.1 % and 0.01/0.72 = 1.4 %; sums 6.6 % and 5.9 %'
+- quantity: pressure peaks along the straight channel at reduced frequency 0.484
+  definition: 'maxima of the pressure amplitude on the channel axis for x/a above 0, numbered from the source side; x = 0 at the centre of the first cylinders.
+    Value: place x/a, and amplitude over the amplitude of peak 2'
+  points:
+  - [peak 2, 1.7, 1.0]
+  - [peak 3, 2.75, 0.65]
+  - [peak 4, 3.8, 0.5]
+  - [peak 5, 4.76, 0.34]
+  unit: '[peak, x/a, 1]'
+  basis: measured
+  uncertainty: amplitude reading 0.05 on a scale where peak 2 is 1.3
+  conditions: as above
+  locator: Fig. 5a, circles, read by eye
+  suggested_tolerance: 15 % on the amplitude ratios; places are reported only
+  tolerance_reason: reading and repeatability; the absolute scale is arbitrary
+  input_columns: 1
+fitted_by_authors: ['decay constants are fitted to the authors'' own calculation, not to the measured points']
+missing:
+- {input: source shape, assumption: line source at 1 m, range: to plane wave, effect_on_target: to be run}
+- {input: speed of sound, assumption: 340 m/s, range: 340 to 346, effect_on_target: 2 % in frequency}
+- {input: cylinder radius, assumption: 9.00 cm, range: 9.00 to 9.08 cm, effect_on_target: gap changes from 1.0 to 0.84 cm}
+- {input: measuring point of the attenuation, assumption: 'x = 6.5 a, half a spacing behind the centres of the last cylinders', range: 6.0 a to 7.0 a, effect_on_target: height
+    of the peaks more than their place}
+main_run: ['2D, cylinders as holes with sound-hard walls, radius 9.00 cm; absorbing layers on all sides; c = 340 m/s, density 1.29 kg/m3', 'line source
+    on the channel axis 1 m before the front edge of the array (x = -109.5 cm from the centre of the first cylinders; edge = half a spacing before them), for example a small circle with a given normal velocity', 'three runs over frequency: no
+    array, straight channel, channel with pocket; attenuation = 20 log10(|p without|/|p with|) at x = 6.5 a on the axis', 'reduced frequency 0.35 to 0.79,
+    step 0.002 or finer, 0.0005 around each sharp peak; at least four elements across the 1 cm gaps', 'pressure along the axis at reduced frequency 0.484,
+    straight channel']
+identification: 'extra peaks: local maxima of the attenuation with pocket that lie at least 2 dB above the straight channel, between reduced frequency 0.35 and 0.66, numbered in rising order. If the count differs from what the names ask for, keep the order and say so; do not pair by nearest value'
+report_only: [places of the pressure peaks, extra peak 2, plane wave instead of the line source, measuring point at 6.0 a and 7.0 a, c = 346 m/s]
+simple_formula: {formula: 'Bragg condition gives only the lowest stop band of the full array, f a/c = 0.5', result: close to 0.485 for the first stop band;
+    nothing for the pocket, would_pass: first stop band only, note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, calculated peak positions of
+    the authors]
+sanity_check: The four pressure peaks fall by about 0.33 per spacing, the same as the decay quoted by the authors.
+risks: [narrow peaks need a fine frequency step, losses in the 1 cm gaps are ignored]
+value: Channel, pocket and stop bands in one 2D model.
+effort: medium
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the listed corrections
+  changed: ['origin of x: centre of the first cylinders (Fig. 5a), was the channel mouth', 'last pressure peak re-read as 4.76 and 0.44, was 4.85 and 0.47']
+  reread: pocket peaks 0.399, 0.540, 0.598; stop bands 0.475 and 0.722 (record 0.485 and 0.72); pressure peaks 1.69/1.30, 2.73/0.87, 3.75/0.67; a first
+    measured peak at 0.74/1.56 is not in the record; one more pocket feature at about 0.441 is not listed
+  hand_estimate: decay 2 pi x 0.053 = 0.333 per spacing agrees with the fall of the pressure peaks
+  judgement_calls: ['The limit 4 % is tight for the first pocket peak: the calculation of the authors (0.381 to 0.386) is itself 3.3 to 4.5 % off.', With
+      c = 346 m/s all reduced frequencies drop by 1.7 %., 'Positions of the pressure peaks are answers too, but the blind copy keeps them as evaluation
+      points.', Add the first pressure peak at x/a 0.74 or not., 'Calculated curves of the authors are for longer arrays (10 or 11 cylinders) than the 7
+      x 7 experiment: do not compare with them.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes', limit: 'pocket peaks 5.3
+    %, stop bands 6.6 % and 5.9 %, were 4 %: reading error plus the 4.5 % by which the first pocket resonance calculated by the authors (0.3812) misses
+    their measured peak (0.399)', changed: 'pressure peaks given as ratios to peak 2, their places reported only; weak extra peak 2 added, reported only'}

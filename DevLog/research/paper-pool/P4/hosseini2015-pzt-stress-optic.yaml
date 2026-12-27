@@ -1,0 +1,202 @@
+id: hosseini2015-pzt-stress-optic
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+  - stress-optic coupling elastic -> em-modes
+  - field-dependent effective piezoelectric coefficient (a table per voltage is enough)
+  closest_sim: sims/pzt4-cube.yaml
+paper:
+  citation: N. Hosseini, R. Dekker, M. Hoekman, M. Dekkers, J. Bos, A. Leinse, R. Heideman, Stress-optic modulator in TriPleX platform
+    using a piezoelectric lead zirconate titanate (PZT) thin film, Opt. Express 23(11), 14018 (2015)
+  doi: 10.1364/OE.23.014018
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: all 9 pages; Figs. 2, 4 and 6 viewed as images
+summary: Effective-index change per field in a thin nitride waveguide stressed by a piezoelectric film, against electrode width, compared
+  with interferometer measurements.
+physics:
+- elastic
+- electrostatics
+- em-modes
+couplings:
+- voltage -> piezoelectric stress -> stress-optic index -> optical mode
+dimension: 2D
+study: stationary, parametric (top electrode width, field)
+geometry:
+- name: core
+  value: 4.4 um x 25 nm
+  unit: '-'
+  kind: designed
+  locator: p.14020
+- name: oxide below and above
+  value: 8 each
+  unit: um
+  kind: designed
+  locator: p.14020
+- name: PZT thickness
+  value: 2
+  unit: um
+  kind: measured
+  locator: p.14020 (variation below 2 %)
+- name: bottom electrode Ti/Pt, continuous
+  value: 10/100
+  unit: nm
+  kind: designed
+  locator: p.14020
+- name: top electrode Pt/Au
+  value: 100/500
+  unit: nm
+  kind: designed
+  locator: p.14020
+- name: top electrode width
+  value: 10, 20, 30, 40
+  unit: um
+  kind: designed
+  locator: p.14022
+- name: electrode length
+  value: 10
+  unit: mm
+  kind: designed
+  locator: p.14022
+- name: substrate thickness
+  value: N/A
+  unit: um
+  kind: designed
+  locator: silicon, thickness not stated; Fig. 2 suggests about 525
+materials:
+- part: actuator
+  material: PZT film
+  properties_given:
+    E: 95 GPa
+    e31f: measured vs field on a separate 1 um film; about 20.5 above 6 V/um (paper prints C/N, taken as C/m2)
+    locator: p.14021, Fig. 4
+  properties_needed:
+  - nu
+  in_repo: false
+- part: core
+  material: Si3N4
+  properties_given:
+    E: 160 GPa
+    locator: p.14021
+  properties_needed:
+  - nu
+  - n at 640 nm
+  - strain-optic p
+  in_repo: "n and dndT only; E and nu N/A"
+- part: cladding
+  material: SiO2
+  properties_given:
+    E: 70 GPa
+    locator: p.14021
+  properties_needed:
+  - nu
+  - n
+  - strain-optic p
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given:
+    E: 130 GPa
+    locator: p.14021
+  properties_needed:
+  - nu
+  in_repo: true
+- part: electrodes
+  material: Pt, Au
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  in_repo: false
+boundary_conditions:
+- where: PZT under the top electrode
+  type: potential difference
+  value: field 0 to 10
+  unit: V/um
+  source: paper
+  locator: p.14021-14022
+- where: silicon bottom
+  type: roller with one fixed point
+  value: '0'
+  unit: m
+  source: assumed
+  locator: not stated
+- where: sides
+  type: free or symmetry, plane strain along the guide
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: not stated
+targets:
+- quantity: index change per field vs electrode width
+  definition: slope above 2.5 V/um
+  value: '10 um: 2.90e-6; 20: 4.92e-6; 30: 5.17e-6; 40: 4.94e-6'
+  unit: 1 per V/um
+  basis: measured
+  uncertainty: reading error 0.04e-6; no device statistics
+  conditions: "640 nm, TM, one device per width, fit over about 2.5 to 9.2 V/um (Fig. 5)"
+  locator: Fig. 6 (figure read)
+  suggested_tolerance: 25 % absolute; 10 % on ratios to the 30 um device
+  tolerance_reason: strain-optic constants and Poisson ratios assumed; the ratios remove most of that
+- quantity: voltage-length product
+  definition: derived from the slope
+  value: '10 um: 22; 20: 13; 30: 12.2; 40: 12.9'
+  unit: V cm
+  basis: "derived"
+  uncertainty: reading error 0.2
+  conditions: "640 nm, TM, one device per width, fit over about 2.5 to 9.2 V/um (Fig. 5)"
+  locator: Fig. 6 (figure read)
+  suggested_tolerance: 25 %
+  tolerance_reason: "same data as above, other unit; count once with the slope"
+fitted_by_authors:
+- 'none: the piezoelectric coefficient was measured on a separate wafer; the simulated slopes (2.760, 4.813, 5.259, 4.962e-6) use it
+  directly'
+missing:
+- input: strain-optic constants of the oxide
+  assumption: fused-silica literature values
+  range: about +/- 10 %
+  effect_on_target: proportional, since nearly all the light is in the oxide
+- input: strain-optic constants of the nitride
+  assumption: oxide values
+  range: 0 to twice
+  effect_on_target: 'small: the 25 nm core holds little of the TM mode'
+- input: Poisson ratios
+  assumption: 0.17 oxide, 0.25 nitride, 0.3 PZT
+  range: +/- 0.05
+  effect_on_target: about 10 % on the slope, less on ratios
+- input: unit of e31f
+  assumption: C/m2
+  range: N/A
+  effect_on_target: the printed C/N cannot be a stress coefficient; magnitude fits PZT films
+- input: e31f of 2 um vs 1 um film
+  assumption: equal
+  range: +/- 10 %
+  effect_on_target: proportional
+- input: "index of nitride and oxide at 640 nm"
+  assumption: "literature values"
+  range: "N/A"
+  effect_on_target: "enters the mode shape and the slope; not quantified"
+- input: "E and Poisson ratio of Pt and Au"
+  assumption: "handbook values"
+  range: "+/- 20 %"
+  effect_on_target: "the top electrode is 600 nm on 2 um of PZT, so it is not negligible; to be swept"
+- input: "mapping from e31f to a full piezoelectric tensor"
+  assumption: "equivalent in-plane film stress e31f x E"
+  range: "N/A"
+  effect_on_target: "e31f is an effective clamped-film coefficient; a solver that needs e31, e33, c13 and c33 must state
+    the mapping"
+sanity_check: 'Consistency: V L = 640e-9 x 2e-6/(2 x 5.17e-12) = 0.124 V m = 12.4 V cm against 12.2 read. A hand estimate of the slope
+  itself is not offered because it comes from edge stress under the electrode.'
+risks:
+- 'Refit is tempting: keep e31f as measured'
+- Plane strain ignores wafer bending along the 10 mm electrode
+value: 'Independent measured actuator coefficient and an optimum width: a real test of elastic edge stress coupled to a mode.'
+effort: medium
+notes:
+- "2026-12-26: voltage-length product marked as derived from the slope; fit range, electrode
+  stiffness, 640 nm indices and the e31f mapping added. Combined input uncertainty about 17 to 20 %
+  (independent check's estimate) supports the 25 % tolerance. Grade unchanged. Substrate thickness of
+  about 525 um remains unconfirmed."

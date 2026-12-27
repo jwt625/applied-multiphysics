@@ -1,0 +1,72 @@
+id: kim2020-polymer-phase-shifter-transient
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["time constants are read from core temperature: the thermo-optic coupling uses only the last time step", "only for the slow drift after the first 50 ms: linear viscoelastic (generalised Maxwell) relaxation with a stress or density to index coupling"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "S.-M. Kim et al., Temporal response of polymer waveguide beam scanner with thermo-optic phase-modulator array, Opt. Express 28(3), 3768 (2020)"
+  doi: 10.1364/OE.383514
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "3768-3778 (text), 3770-3774 page images"
+summary: A metal strip heats a polymer waveguide on silicon; with the polymer diffusivity set from one measured point, the amplitude and phase roll-off at the other frequencies are compared with interferometer measurements.
+physics: [transient heat conduction, waveguide modes]
+couplings: [thermo-optic, "thermo-viscoelastic (slow part, not attempted first)"]
+dimension: 2D
+study: transient (step) and harmonic response by fitting sinusoidal steps; stationary for drive power
+geometry:
+  - {name: polymer film total thickness, value: 18, unit: um, kind: designed, locator: "p.3769 text; Fig. 2 p.3770"}
+  - {name: core width x height, value: "4.0 x 3.0", unit: um, kind: designed, locator: p.3769-3770}
+  - {name: core centre height above silicon, value: 11.5, unit: um, kind: figure_read, locator: "Fig. 2 p.3770, reading error +-0.7 um"}
+  - {name: heater width, value: 10, unit: um, kind: designed, locator: p.3771}
+  - {name: heater length, value: 2, unit: mm, kind: designed, locator: p.3771}
+  - {name: heater thickness, value: "10-100 (range stated)", unit: nm, kind: designed, locator: p.3770}
+materials:
+  - {part: core and cladding, material: UV-cured low-loss polymer from ChemOptics (grade not named), properties_given: "k 0.2 W/(m K) and dn/dT -2.5e-4 1/K, called typical; n 1.397 and 1.372", properties_needed: [density, heat capacity], in_repo: false}
+  - {part: substrate, material: silicon, properties_given: N/A, properties_needed: [k, rho, cp], in_repo: true}
+  - {part: heater, material: Cr-Au, properties_given: "resistance 45 ohm", properties_needed: [], in_repo: "gold only, no chromium"}
+boundary_conditions:
+  - {where: heater strip, type: heat flux or source, value: "2.5 for a pi shift; step or sinusoid", unit: mW, source: paper, locator: p.3771}
+  - {where: silicon bottom, type: temperature, value: "25 (repeated at 50 with no change)", unit: degC, source: paper, locator: "p.3773, Fig. 7"}
+  - {where: polymer top, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: power for a pi phase shift, definition: heater power for a pi phase change at 1550 nm TE, value: 2.5, unit: mW, basis: measured, uncertainty: not stated, conditions: quasi-static (0.2 s period), locator: p.3771, suggested_tolerance: "report only (authors' own simulation 2.1 mW, p.3769)", tolerance_reason: "k and dn/dT are typical values; their spread moves it by -35 to +55 percent"}
+  - quantity: magnitude of phase response
+    definition: phase amplitude per watt, relative to its value at 10 Hz (which is 0.9 dB below the 0.01 Hz level)
+    points: [[100, -2.8], [200, -6.1], [500, -12.1], [1000, -18.1], [2000, -26.1]]
+    unit: "Hz, dB"
+    basis: measured
+    uncertainty: "figure_read, +-1 dB"
+    conditions: small (lambda/20) and large (5 lambda) drive agree
+    locator: Fig. 7a p.3773
+    suggested_tolerance: "+-2 dB at 100 Hz and above"
+    tolerance_reason: "reading error of the point and of the 10 Hz reference (1.4 dB together), plus error of the calibrated diffusivity and core height"
+  - quantity: phase lag of phase response
+    definition: lag of optical phase behind drive power
+    points: [[100, -40], [200, -62], [1000, -120], [2000, -153]]
+    unit: "Hz, deg"
+    basis: measured
+    uncertainty: "figure_read, +-6 deg"
+    conditions: as above; the 500 Hz point (-90 deg) is used for calibration and is not a target
+    locator: Fig. 7b p.3773
+    suggested_tolerance: "+-15 deg"
+    tolerance_reason: "reading error of the point and of the calibration point (8 deg together), plus core height"
+  - {quantity: dominant pole, definition: corner of the authors' asymptote, value: 116, unit: Hz, basis: derived, uncertainty: not stated, conditions: N/A, locator: Fig. 7 caption, suggested_tolerance: context only, tolerance_reason: not independent of the calibrated point}
+  - {quantity: step rise and fall time, definition: 10-90 percent, value: "12.7 and 13.4", unit: ms, basis: measured, uncertainty: not stated, conditions: 1000 s square wave, locator: p.3771, suggested_tolerance: not a target for a heat-only model, tolerance_reason: the last 10 percent is the slow polymer relaxation}
+fitted_by_authors: ["1, 3, 5 and 7-pole transfer functions (Table 1) are fits to the same Bode data", "not by the authors, in this case: polymer diffusivity calibrated on the phase lag of -90 deg at 500 Hz (Fig. 7b p.3773); that point is excluded from the targets"]
+missing:
+  - {input: polymer volumetric heat capacity, assumption: 1.8e6 J/(m3 K), range: 1.4e6-2.2e6, effect_on_target: "corner frequency inversely proportional; no effect on drive power; replaced by the calibrated diffusivity"}
+  - {input: polymer k and dn/dT of this grade, assumption: values in the paper, range: "k 0.15-0.25, dn/dT -2.0e-4 to -3.0e-4 (assumed range)", effect_on_target: "corner frequency proportional to k; drive power proportional to k/dn/dT, combined about -35 to +55 percent at the extremes"}
+  - {input: core depth, assumption: from Fig. 2, range: "+-0.7 um", effect_on_target: "about +-7 percent on drive power"}
+sanity_check: "A pi shift needs 1.55 K at the core. Strip-on-slab resistance 1/(0.2 x 1.44 x 2 mm) = 1740 K/W gives 4.3 K at the heater for 2.5 mW, so the core must see about a third of it: plausible at 6.5 um depth of 18 um. With nominal inputs (k 0.2, 1.8e6 J/(m3 K)) a strip-on-slab estimate gives -1.1, -3.1, -7.6, -12.3, -18.1 dB and 27 to 117 deg lag at 100, 200, 500, 1000, 2000 Hz: too fast by more than the tolerance, hence the calibration (estimate from AUDIT.md, not a result)."
+risks:
+  - "the calibrated diffusivity may absorb a wrong core height or a slow polymer response; report its value against 0.2/1.8e6 = 1.1e-7 m2/s"
+  - "text gives a 3 dB bandwidth of 37.9 Hz (4.2 ms) but the plotted points are only -3.7 dB at 100 Hz; use the points, not the quoted bandwidth"
+  - paper swaps core and cladding index in one sentence; guiding requires 1.397 in the core
+  - heat-only model must not be tuned to hide the relaxation part
+value: Phase lag beyond 90 degrees tests distributed heat diffusion, not a single time constant; the leftover slow drift is a ready target for viscoelasticity later.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): the polymer diffusivity is now calibrated on one measured point, the 500 Hz phase lag, which is excluded from the targets; the other points stay at +-2 dB and +-15 deg, normalised at 10 Hz (Fig. 7a re-read: -0.9 dB there); drive power and dominant pole are context only; effect of k on the corner added.

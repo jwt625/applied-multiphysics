@@ -1,0 +1,51 @@
+id: dong2010-trenched-ring-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["em-modes rejects axisymmetric meshes: use axisymmetric heat for the mean core temperature, d(neff)/dT from a separate planar mode run, and take the product outside the engine"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "P. Dong, W. Qian, H. Liang, R. Shafiiha, N.-N. Feng, D. Feng, X. Zheng, A. V. Krishnamoorthy, M. Asghari, Low power and compact reconfigurable multiplexing devices based on silicon microring resonators, Opt. Express 18(10), 9852 (2010)"
+  doi: 10.1364/OE.18.009852
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "9852-9858 (text), Fig. 5 page image"
+summary: "RESERVE: titanium heaters on small silicon racetracks, with and without air trenches; tuning power is compared with measured resonance shifts."
+physics: [heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: axisymmetric ring, 2D cross-section as a check (3D for the trenched device)
+study: stationary
+geometry:
+  - {name: silicon waveguide, value: "450 x 250", unit: nm, kind: designed, locator: p.9854}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: p.9854}
+  - {name: cladding between waveguide and heater, value: 1.2, unit: um, kind: designed, locator: p.9854}
+  - {name: heater, value: "1 um x 100 nm", unit: N/A, kind: designed, locator: p.9854}
+  - {name: oxide over heater, value: 0.5, unit: um, kind: designed, locator: p.9854}
+  - {name: racetrack, value: "bend radius 4, straight 2", unit: um, kind: designed, locator: p.9854}
+  - {name: trench, value: "2 um from waveguide edge, 2 um into substrate", unit: N/A, kind: designed, locator: p.9854}
+materials:
+  - {part: waveguide and substrate, material: silicon, properties_given: N/A, properties_needed: [k, n, dn/dT], in_repo: true}
+  - {part: claddings, material: thermal and PECVD silicon dioxide, properties_given: N/A, properties_needed: [k, n, dn/dT], in_repo: "thermal oxide only (n, dn/dT, k)"}
+  - {part: heater, material: titanium, properties_given: N/A, properties_needed: [k], in_repo: true}
+boundary_conditions:
+  - {where: heater, type: heat source, value: 0-7 , unit: mW, source: paper, locator: Fig. 5}
+  - {where: substrate, type: temperature, value: 293, unit: K, source: assumed, locator: N/A}
+  - {where: exposed surfaces and trench walls, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: tuning power without trenches, definition: heater power per resonance shift, value: 1.42, unit: mW/nm, basis: measured, uncertainty: not stated, conditions: near 1550 nm, locator: "Fig. 5, p.9856", suggested_tolerance: 25 percent, tolerance_reason: cladding k and heater coverage of the ring}
+  - {quantity: shift versus power without trenches, definition: as plotted, points: [[0.67, 0.6], [1.8, 1.25], [3.5, 2.45], [4.5, 3.3], [5.6, 4.1], [6.8, 4.8]], unit: "mW, nm", basis: measured, uncertainty: "figure_read, +-0.1 nm", conditions: as above, locator: "Fig. 5, p.9856", suggested_tolerance: 25 percent, tolerance_reason: as above}
+  - {quantity: power ratio with to without trenches, definition: "1.10 over 1.42", value: 0.77, unit: "1", basis: derived, uncertainty: not stated, conditions: as above, locator: "Fig. 5, p.9856", suggested_tolerance: report only, tolerance_reason: "the authors' own 2D model gives 0.56; trenches are interrupted at the metal leads"}
+  - {quantity: "time constant with trenches, rise and fall", definition: exponential fit to the drop-port output, value: "9 and 6", unit: us, basis: measured, uncertainty: not stated, conditions: "20 kHz square wave, trenched device", locator: p.9857, suggested_tolerance: report only, tolerance_reason: trench extent at the leads unknown and optical readout nonlinear}
+fitted_by_authors: []
+missing:
+  - {input: PECVD oxide k, assumption: 1.2, range: "1.0-1.4 W/(m K) (assumed)", effect_on_target: "about +-12 percent"}
+  - {input: heater coverage and lead losses, assumption: full racetrack, range: "80-100 percent (assumed)", effect_on_target: up to 20 percent}
+  - {input: trench extent at the leads, assumption: N/A, range: N/A, effect_on_target: "large on the trenched device, which alone would be grade C"}
+sanity_check: "19 nm spacing gives a group index near 4.3. The heater rises about 24 K/mW; 0.70 nm/mW needs about 40 percent of that in the core, plausible at 1.2 um depth in a 4.2 um oxide stack. The authors' 2D model gave 25 mW per spacing against 27 measured."
+risks:
+  - the bend radius is comparable to the oxide thickness, so a straight 2D cut is approximate; use the axisymmetric ring; the authors warn that 2D may fail below about 6 um ring diameter (p.9855), against 8 um here
+value: Same ring with and without lateral isolation; well-defined first device.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): RESERVE; grade B kept: near duplicate of trenched heaters in P4. Trenched ratio is report only (almost any trench passes); measured times with trenches added. The paper asks for 3D only below about 6 um ring diameter (p.9855); this ring has 8 um, so 2D is approximate rather than ruled out.

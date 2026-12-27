@@ -1,0 +1,100 @@
+id: mohan1999-square-spirals
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [magnetostatics in 3D (only the axisymmetric form exists)]
+  closest_sim: sims/helmholtz-coil.yaml
+paper: {cache_id: mohan1999-planar-spiral, citation: 'S. S. Mohan, M. del Mar Hershenson, S. P. Boyd, T. H. Lee, Simple accurate expressions for planar
+    spiral inductances, IEEE J. Solid-State Circuits 34(10), 1419-1424 (1999)', doi: 10.1109/4.792620, access: local copy obtained by the owner, licence: 'N/A;
+    copyright IEEE, no redistribution', pdf: 'local copy only, not redistributed', pages_read: all; pages 1420 and 1422 as page images}
+summary: Flat square metal spirals on a chip; measured inductance of the authors' own coils, with a table of coils from earlier papers.
+physics: [magnetostatics]
+couplings: []
+dimension: 3D
+study: static inductance
+geometry_paragraph: Each coil is one flat metal strip wound as a square spiral in the top metal layer of a chip, with oxide around it and silicon below.
+  The outer size is measured from outer edge to outer edge of the strip; the width is that of the strip and the spacing is the clear gap between neighbouring
+  turns. The turn count may end on a quarter or half turn. The return lead from the centre is not described. The inductance is that between the two ends
+  of the spiral.
+geometry:
+- {name: metal thickness, value: 0.9, unit: um, kind: designed, locator: 'p.1423, coils 1 to 15'}
+- name: coils by row of Table IV
+  value: ['row 1, 2.75 turns, outer size 344, width 29.7, gap 1.9', 'row 2, 3.75 turns, outer size 292, width 13.0, gap 1.9', 'row 3, 6.5 turns, outer size
+      217, width 5.4, gap 1.9', 'row 7, 9.5 turns, outer size 153, width 1.8, gap 1.9', 'row 9, 2.75 turns, outer size 307, width 18.3, gap 18.0', 'row
+      11, 7.75 turns, outer size 225, width 4.4, gap 1.9', 'row 14, 3.25 turns, outer size 400, width 31.6, gap 1.9', 'row 15, 5.75 turns, outer size 339,
+      width 10.0, gap 1.9']
+  unit: um
+  kind: designed
+  locator: Table IV; symbols in Fig. 1
+materials:
+- part: strip
+  material: top metal of a 0.35 um CMOS process
+  properties_given: {}
+  properties_needed: []
+  in_repo: aluminium; not needed for the inductance
+- part: surroundings
+  material: oxide and silicon
+  properties_given: {mu_r: 1 (ours)}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: strip, type: 'current, uniform over the section', value: 1, unit: A, source: ours, locator: low-frequency limit}
+targets:
+- quantity: inductance of square spirals made by the authors
+  definition: row of Table IV and inductance; coil sizes are in the geometry
+  points:
+  - [1, 3.2]
+  - [2, 6.0]
+  - [3, 12.5]
+  - [7, 18.2]
+  - [9, 2.9]
+  - [11, 18.1]
+  - [14, 4.9]
+  - [15, 16.2]
+  unit: '[row, nH]'
+  basis: measured
+  uncertainty: not stated; the authors say that lead inductance gives large relative errors for small values
+  conditions: test frequency not stated
+  locator: Table IV, p.1422 (8 of the 15 own coils)
+  suggested_tolerance: 6 % for rows 2, 3, 7, 11 and 15; 10 % for rows 1 and 14; row 9 report only
+  tolerance_reason: a field solver differs from the 15 own coils by 0 to 7.5 %, and by 10.3 % for row 9 (Table IV)
+fitted_by_authors: []
+missing:
+- {input: return lead and pads, assumption: left out, range: 0.05 to 0.3 nH (ours), effect_on_target: 'up to 10 % for 3 nH, below 3 % above 12 nH'}
+- {input: frequency, assumption: low, range: N/A, effect_on_target: skin effect small for 0.9 um metal; eddy currents in the silicon not described}
+simple_formula: {formula: modified Wheeler formula with the paper's square-coil constants 2.34 and 2.75, result: 'we get 3.03, 6.06, 12.31, 18.02, 2.50,
+    18.24, 4.54, 15.85 nH for the eight rows', would_pass: yes for all but row 9, note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, the authors' error columns]
+sanity_check: Our use of the formula reproduces the printed error column within 0.2 points for the eight rows.
+risks: ['a formula already passes, so the case tests the solver, not the physics']
+value: Needed once 3D magnetostatics exists.
+effort: medium
+filter_stage: owner's download, no filter; the formula question lowers its rank
+row_sources:
+- {rows: 1-15, measured_by: own, cite: this paper, shape: square}
+- {rows: 16-17, measured_by: unclear, cite: 'marked like the own coils in the source column, but the text counts only the first fifteen as own', shape: square}
+- {rows: 18-20, measured_by: earlier paper, cite: 'C. P. Yue et al., IEDM 1996', shape: square}
+- {rows: 21-22, measured_by: earlier paper, cite: 'J. N. Burghartz et al., IEEE Electron Device Lett. 17, 428 (1996)', shape: square}
+- {rows: 23-35, measured_by: earlier paper, cite: 'K. B. Ashby et al., IEEE J. Solid-State Circuits 31, 4 (1996)', shape: square}
+- {rows: 36-37, measured_by: earlier paper, cite: 'A. M. Niknejad, R. G. Meyer, CICC 1997', shape: square}
+- {rows: 38-42, measured_by: earlier paper, cite: 'J. R. Long, M. A. Copeland, IEEE J. Solid-State Circuits 32, 357 (1997)', shape: square}
+- {rows: '43', measured_by: earlier paper, cite: 'H. Ronkainen et al., IEE Proc. Circuits Devices Syst. 144, 29 (1997)', shape: square}
+- {rows: 44-46, measured_by: earlier paper, cite: 'S. S. Mohan et al., IEDM 1998 (same group, earlier paper)', shape: square}
+- {rows: 47-51, measured_by: earlier paper, cite: 'P. Basedau, Q. Huang, ESSCIRC 1994', shape: square}
+- {rows: 52-54, measured_by: earlier paper, cite: 'D. Eggert et al., IEEE Trans. Electron Devices 44, 1981 (1997)', shape: square}
+- {rows: 55-58, measured_by: earlier paper, cite: 'U. Normak, KTH Kista (1998)', shape: 8 sides}
+- {rows: 59-61, measured_by: earlier paper, cite: 'A. M. Niknejad, R. G. Meyer, IEEE J. Solid-State Circuits 33, 1470 (1998)', shape: 12 sides}
+row_sources_note: Row numbers of Table IV. Rows 18 to 61 must be cited to the paper named and checked there before use; none was opened.
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable as written; needs 3D magnetostatics
+  changed: ['coil sizes moved from the target rows to the geometry: a blind copy withheld them, so the runner had no coils', limit written by row instead
+      of by inductance; the limits are the same]
+  reread: all eight rows agree with Table IV
+  hand_estimate: 'formula of the paper: 3.03, 6.06, 12.31, 18.02, 2.50, 18.24, 4.54, 15.85 nH'
+  judgement_calls: [The limit rests on the misfit of another field solver; no measurement error is stated., 'The formula passes all graded rows, so this
+      tests the solver.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'later: not in round 4, needs 3D
+    magnetostatics', rows: 'only rows 1 to 15, the coils of the authors, can be graded; eight of them are listed'}

@@ -1,0 +1,104 @@
+id: chen2023a-high-permittivity-cladding
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['glycerol material entry (n, eps_r)', 'evaporated Si3N4 entry (n, eps_r)', 'MgF2, MgO entries if those points are used']
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'N. Chen et al., High-Efficiency Electro-Optic Modulator on Thin-Film Lithium Niobate with High-Permittivity Cladding, Laser Photonics
+    Rev. 17(11), 2200927 (2023)', doi: 10.1002/lpor.202200927, access: open, licence: 'arXiv non-exclusive licence (preprint 2304.06946, the version read)',
+  pdf: local, pages_read: 'eo-modulator-atlas copy; preprint p.2-9; p.3, 6, 8 viewed'}
+summary: Change of push-pull VpiL when the space between a narrow oxide strip and the electrodes is filled with air, solids or glycerol.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. Push-pull and light along y are inferred, not printed'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: parametric (upper-cladding permittivity; oxide strip width)
+geometry:
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: p.3}
+- {name: etch depth d, value: 200, unit: nm, kind: designed, locator: p.5}
+- {name: 'rib top width w, as printed', value: 4, unit: um, kind: designed, locator: 'p.5; contradicts the paper definition of P, see risks'}
+- {name: 'rib top width w, implied by P', value: 1.4, unit: um, kind: figure_read, locator: 'derived, not printed: P = (gap - wSiO2)/(gap - w): Fig. 4a
+    (wSiO2 3.2 um) equals Fig. 4b at P = 50 %, so gap - w = 3.6 um'}
+- {name: electrode gap, value: 5, unit: um, kind: designed, locator: p.5}
+- {name: oxide strip width wSiO2, value: 3.2, unit: um, kind: designed, locator: p.5 and p.7 (Fig. 6d devices)}
+- {name: oxide strip thickness, value: 800, unit: nm, kind: designed, locator: 'p.7, p.9'}
+- {name: upper cladding thickness (solids), value: 500, unit: nm, kind: designed, locator: 'p.7, p.9'}
+- {name: buried oxide, value: 4.7, unit: um, kind: designed, locator: p.3}
+- {name: Ti/Au electrode thickness, value: 600, unit: nm, kind: designed, locator: p.9}
+- {name: electrode length L, value: 4, unit: mm, kind: designed, locator: p.7}
+- {name: 'rib top width w, imaged', value: 1.2-1.3, unit: um, kind: figure_read, locator: 'Fig. 5b (SEM); supports 1.4 um, rules out 4 um'}
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: strip and buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {eps_r: 'about 3.9, p.4'}
+  properties_needed: [n at 1550 nm]
+  in_repo: true
+- part: upper cladding
+  material: glycerol
+  properties_given: {eps_r: 'about 44, p.4', n: 'about 1.48, p.5'}
+  properties_needed: [eps_r at 1 MHz and temperature]
+  in_repo: false
+- part: upper cladding
+  material: Si3N4 (evaporated)
+  properties_given: {n: 'about 1.97, p.5'}
+  properties_needed: [eps_r]
+  in_repo: false
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 1 MHz triangle, p.9'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: p.9}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+targets:
+- {quantity: VpiL against upper-cladding permittivity, definition: Vpi x 4 mm, value: 'air: 2.22; MgF2: 2.16; MgO: 2.145; Si3N4: 2.14; glycerol: 1.92',
+  unit: V cm, basis: measured, uncertainty: reading +-0.01; no error bars, conditions: '1550 nm, TE0, wSiO2 3.2 um', locator: Fig. 6d, suggested_tolerance: 10
+    % absolute; gate only the sign of the glycerol/air change (ratio 0.865 is context), tolerance_reason: 'the author model itself gives a ratio of 0.80,
+    and no measured uncertainty is printed that would justify a window on the ratio'}
+- {quantity: 'VpiL against cover fraction P, glycerol', definition: same, value: '14 %: 2.01; 28 %: 2.01; 50 %: 1.92; 61 %: 1.82; 69.5 %: 1.70; 83.5 %:
+    1.42 (text: 1.41, Vpi 3.52 V)', unit: V cm, basis: measured, uncertainty: reading +-0.02 V cm and +-1 % in P, conditions: 1550 nm, locator: Fig. 6e;
+    p.7 text for the last point, suggested_tolerance: 10 %, tolerance_reason: overlay error is named by the authors for one point}
+- {quantity: 'VpiL against cover fraction P, air', definition: same, value: '14 %: 2.10; 28 %: 2.15; 50 %: 2.22; 61 %: 2.26; 69.5 %: 2.30; 83.5 %: 2.32',
+  unit: V cm, basis: measured, uncertainty: reading +-0.02 V cm, conditions: 1550 nm, locator: Fig. 6e, suggested_tolerance: 10 %, tolerance_reason: 'sign
+    of the trend is opposite to glycerol: gate the sign'}
+- {quantity: 'VpiL, author simulation', definition: same, value: 'air 1.95, glycerol 1.56 at P 50 %; glycerol 1.37 at P about 83 %', unit: V cm, basis: paper_sim,
+  uncertainty: N/A, conditions: 1550 nm, locator: 'p.5-6, Fig. 4', suggested_tolerance: informative, tolerance_reason: secondary target}
+fitted_by_authors: [none stated]
+missing:
+- {input: rib top width, assumption: 1.4 um (consistent with P), range: 1.2-1.4 um, effect_on_target: changes overlap and P mapping}
+- {input: glycerol layer thickness, assumption: 'thick drop, 0.5 mm', range: 500 nm to 1 mm, effect_on_target: more fill lowers VpiL; run both ends}
+- {input: signal and ground widths, assumption: 20 and 100 um, range: 10-50 um signal, effect_on_target: small on VpiL}
+- {input: sidewall angles of rib and strip, assumption: 60 and 90 deg, range: 60-90 deg, effect_on_target: few %}
+- {input: LN Pockels and permittivity set, assumption: '1 MHz drive in the text, 2 MHz from the 500 ns period in Fig. 6c, among the acoustic resonances
+    of a chip: run both sets and report the bracket, no lead', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent);
+    always r and eps together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 to 0.5 um (stepper: between the e-beam and photolithography
+    estimates), film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)', effect_on_target: 'not evaluated for this section; gap enters
+    about in proportion, 0.5 um of 5 um is about 10 %'}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: 'Same formula with g 5 um, n_e 2.138, r33 30.8 pm/V: measured 2.22 V cm (air) needs Gamma 0.58, normal; 1.41 V cm (glycerol) needs 0.91, close
+  to the uniform-field limit, which is the claimed effect.'
+risks: [Printed w = 4 um cannot be right with wSiO2 = 3.2 um and P < 100 %, 'Glycerol VpiL is measured 14 to 23 % above the author simulation at P 50 %
+    but only 3 % above at P 83 %: the measured curve shape is not reproduced by the paper model', 'Glycerol absorbs water, which raises eps_r', 'sims/tfln-mzm-pushpull.yaml
+    overrides the library constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building
+    this record']
+value: 'Field shaping by a high-permittivity liquid: dielectric contrast and thin-gap electrostatics, with a trend in sign that does not depend on r33.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): glycerol/air ratio gate of 5 points replaced by the sign of the change; the +-10 points proposed there was not adopted because no measured uncertainty supports it; rib width confirmed near 1.3 um from the SEM, 4 um run dropped; evaporated nitride listed as missing; drive frequency conflict stated. Source repository named in pages_read.

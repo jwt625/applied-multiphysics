@@ -1,0 +1,238 @@
+id: pruessner2016-microbridge-index-tuner
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+  - 'for the voltage part only: electrostatic (Maxwell-stress) force on a solid with a moving gap, pull-in, film pre-stress'
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: M. W. Pruessner, D. Park, T. H. Stievater, D. A. Kozak, W. S. Rabinovich, Broadband opto-electro-mechanical effective refractive
+    index tuning on a chip, Opt. Express 24(13), 13917 (2016)
+  doi: 10.1364/OE.24.013917
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: p.13917-13928; Figs. 1, 2 and 4 viewed as images
+summary: Effective-index change of a nitride rib as a metal-coated bridge approaches it, compared with interferometer data; bridge deflection
+  and pull-in against voltage are a second stage.
+physics:
+- em-modes
+- electrostatics
+- elastic
+couplings:
+- electrostatic force -> bridge deflection -> optical mode
+dimension: 2D
+study: eigen, parametric (air gap); second stage 3D stationary (voltage)
+geometry:
+- name: rib width
+  value: 2.5
+  unit: um
+  kind: designed
+  locator: p.13920
+- name: Si3N4 thickness
+  value: 175
+  unit: nm
+  kind: designed
+  locator: p.13920
+- name: etch depth
+  value: 55
+  unit: nm
+  kind: designed
+  locator: p.13920
+- name: thermal oxide
+  value: 5
+  unit: um
+  kind: designed
+  locator: p.13927
+- name: bridge film
+  value: 300
+  unit: nm
+  kind: designed
+  locator: "p.13920 (310 as deposited, p.13927); 254 +/- 12 nm measured on uncoated devices after release,
+    p.13924"
+- name: bridge metal Ti/Au
+  value: 5/35
+  unit: nm
+  kind: designed
+  locator: p.13920
+- name: "bridge width across the waveguide"
+  value: 3.0
+  unit: um
+  kind: designed
+  locator: "p.13927, p.13921"
+- name: zero-bias gap
+  value: 190
+  unit: nm
+  kind: designed
+  locator: p.13920
+- name: "bridge length along the light path"
+  value: 40 to 120
+  unit: um
+  kind: designed
+  locator: "Fig. 2d; 120 for the index target (Fig. 4b)"
+- name: side electrode lateral gap
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.13928; the electrode drops toward the oxide after release
+materials:
+- part: waveguide
+  material: LPCVD Si3N4
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+- part: bridge
+  material: PECVD tensile SiNx
+  properties_given:
+    stress: about 100 MPa, from separate wafer-curvature tests
+    locator: p.13927
+  properties_needed:
+  - n
+  - E
+  - nu
+  in_repo: false
+- part: undercladding
+  material: thermal SiO2
+  properties_given:
+    n: 1.444
+    locator: p.13920
+  properties_needed: []
+  in_repo: true
+- part: bridge metal
+  material: gold on titanium
+  properties_given: {}
+  properties_needed:
+  - complex n
+  - E
+  in_repo: "gold yes; titanium has no optical index"
+boundary_conditions:
+- where: optical window
+  type: PML or distant wall
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: "numerical choice. Follow the quasi-TE mode that starts as the waveguide mode (index 1.47 at large
+    gap) and rises toward 1.62 (Fig. 1c); track by overlap, because the bridge can guide too"
+- where: bridge ends
+  type: fixed
+  value: '0'
+  unit: m
+  source: paper
+  locator: p.13921
+- where: bridge / side electrode
+  type: potential
+  value: 0 / 0 to 16
+  unit: V
+  source: paper
+  locator: p.13921
+targets:
+- quantity: effective-index change vs gap
+  definition: "neff(gap) - neff(190 nm), 120 um bridge; gap = average along the bridge, with a cosine profile and
+    the smallest gap at mid-span (appendix, p.13927-13928, Fig. 8)"
+  value: "gap 187: 0.0005; 184: 0.0012; 179: 0.0018; 176: 0.0025; 173: 0.0038; 169: 0.0045; 163: 0.0057; 157:
+    0.0045 and 0.007; 153: 0.0083; 148: 0.016; 143.5: 0.0155"
+  unit: '1'
+  basis: measured
+  uncertainty: "reading error 0.0004 and 1 nm; repeated points differ by up to 0.0025; 120 um bridge only, other
+    bridges in Fig. 4c lie several times above the same curve (a 90 um bridge reads about 0.02 to 0.025
+    at 150 to 180 nm)"
+  conditions: 1490-1550 nm band, TE
+  locator: Fig. 4b (figure read)
+  suggested_tolerance: "context only: trend and order of magnitude"
+  tolerance_reason: "zero-bias gap of 170 to 230 nm moves the index change by up to about 1.5 times and the bridge index
+    by about 20 % (independent check's estimate); the paper model misses points by 30 to 60 %, and by 47
+    % and 130 % at 157 nm"
+- quantity: neff without bridge
+  definition: fundamental TE mode
+  value: 1.465
+  unit: '1'
+  basis: paper_sim
+  uncertainty: N/A
+  conditions: 1500 nm
+  locator: p.13920
+  suggested_tolerance: '0.004'
+  tolerance_reason: index of the nitride film
+- quantity: phase vs bias, 120 um bridge
+  definition: interferometer phase
+  value: "2.0 V: 21; 3.0: 48; 3.6: 127; 4.0: 200; 4.1: 238; 4.2: 455; 4.3 V: 440"
+  unit: deg
+  basis: measured
+  uncertainty: reading error 8 deg, 0.03 V
+  conditions: side electrode bias
+  locator: Fig. 4a (figure read)
+  suggested_tolerance: report only (gap)
+  tolerance_reason: steep near pull-in
+- quantity: mid-span deflection vs bias, 50 um bridge
+  definition: profilometer line
+  value: '12 V: -51; 13: -75; 14: -100; 15: -187'
+  unit: nm
+  basis: measured
+  uncertainty: reading error 4 nm
+  conditions: side electrode bias
+  locator: Fig. 2c (figure read)
+  suggested_tolerance: 30 % below 14 V (gap)
+  tolerance_reason: bridge stress with metal is not known
+- quantity: pull-in voltage vs length
+  definition: bridge touches waveguide
+  value: '120 um: about 4.6; 40 um: about 16; proportional to 1/length'
+  unit: V
+  basis: measured
+  uncertainty: perspective plot, about 0.5 V
+  conditions: as above
+  locator: Fig. 2d (figure read)
+  suggested_tolerance: "scaling exponent -1.2 +/- 0.2 (gap)"
+  tolerance_reason: "stress-dominated stiffness; raw readings give -1.1 to -1.35"
+- quantity: "effective-index range"
+  definition: "bridge far away to bridge in contact"
+  value: "1.47 to 1.62"
+  unit: "1"
+  basis: "paper_sim"
+  uncertainty: "+/- 0.005 (rounded)"
+  conditions: "300 nm bridge"
+  locator: "p.13920, Fig. 1c"
+  suggested_tolerance: "context only"
+  tolerance_reason: "bridge index not stated"
+- quantity: "mechanical resonance"
+  definition: "small-signal peak"
+  value: 2.3
+  unit: "MHz"
+  basis: "measured"
+  uncertainty: "+/- 0.05 (last digit)"
+  conditions: "75 um bridge, 4.5 V bias, in air, Q about 103"
+  locator: "p.13925"
+  suggested_tolerance: "context only"
+  tolerance_reason: "net stress of the metal-coated bridge is unknown"
+fitted_by_authors:
+- none stated for the index; bias-to-gap conversion uses their own deflection measurement
+missing:
+- input: index of the PECVD bridge film
+  assumption: same as stoichiometric nitride, about 2.0
+  range: 1.85 to 2.05
+  effect_on_target: "not bounded, sets grade C together with the zero-bias gap: a 300 nm bridge without metal behaves as
+    a directional coupler and the waveguide mode is lost below about 300 nm gap (appendix, Fig. 10b,
+    p.13929-13930). Look in earlier papers of the same group on this film, or ask the authors"
+- input: zero-bias gap
+  assumption: 190 nm
+  range: 170 to 230 nm
+  effect_on_target: the paper film is 230 nm but simulation uses 190; shifts the whole curve
+- input: E and net stress of the metal-coated bridge
+  assumption: E N/A, stress 100 MPa for nitride alone
+  range: N/A
+  effect_on_target: sets deflection and pull-in fully; second stage only
+sanity_check: "Unit consistency only, not an independent check, because the index change was derived from the same
+  phase. Phase from the optical data: 360 deg x 120 um x 0.0155/1.52 um = 440 deg, matching the 455
+  deg read at 4.2 V, so the two plots agree with a single uniform gap. Stress-dominated pull-in gives
+  1/length: 4.6 x 120/40 = 14 V against about 16."
+risks:
+- 'Mode crossing with the bridge mode at small gap: track the TE mode'
+- Metal loss needs a complex-index solve
+- "Compare the real part of the index only"
+value: Moving-boundary optics with measured gap; becomes a full electrostatic-mechanical-optical chain once the force coupling exists.
+effort: medium
+notes:
+- "2026-12-26: grade B to C: bridge index and zero-bias gap are not bounded and the authors' own model
+  misses the data by up to 130 %. Main record for this paper; the points, mechanical resonance, index
+  range and mode-tracking advice held only in P3/pruessner2016-mems-index-tuning.yaml were copied
+  here, and that file is now marked as a duplicate."

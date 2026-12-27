@@ -1,0 +1,39 @@
+id: chaisakul2014-ge-sige-qcse
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["quantum-well states under field (effective mass or k.p)", "strained SiGe band alignment", "excitonic absorption"], closest_sim: null}
+paper: {citation: "P. Chaisakul et al., Integrated germanium optical interconnects on silicon substrates, Nat. Photonics 8, 482-488 (2014)", doi: 10.1038/nphoton.2014.73, access: open, licence: unknown, pdf: local, pages_read: "482-488 (all)"}
+summary: Zero-field transition energy and field-induced red shift of the absorption edge of Ge/SiGe quantum wells in a pin diode.
+physics: [electrostatics, quantum-well states, optical absorption]
+couplings: ["bias -> field in the wells -> transition energy -> absorption edge"]
+dimension: 2D
+study: eigen (parametric in bias 0 to 5 V)
+geometry:
+  - {name: well thickness, value: 12, unit: nm, kind: measured, locator: "PDF p.2 (28 nm period from X-ray diffraction)"}
+  - {name: barrier thickness, value: 16, unit: nm, kind: measured, locator: "PDF p.2"}
+  - {name: number of periods, value: 10, unit: "1", kind: designed, locator: "PDF p.6"}
+  - {name: spacers, value: 30, unit: nm, kind: designed, locator: "Fig. 1(a), PDF p.2"}
+  - {name: intrinsic region, value: 350, unit: nm, kind: designed, locator: "PDF p.4"}
+  - {name: p and n contact layers, value: "200 and 100", unit: nm, kind: designed, locator: "Fig. 1(a), PDF p.2"}
+  - {name: device area, value: "4 x 100", unit: um, kind: designed, locator: "PDF p.4"}
+materials:
+  - {part: wells, material: Ge under compressive strain, properties_given: {}, properties_needed: [effective masses, deformation potentials, direct gap, exciton binding], in_repo: false}
+  - {part: barriers, material: Si0.16Ge0.84, properties_given: {}, properties_needed: [band offsets, masses], in_repo: false}
+  - {part: contacts, material: Si0.09Ge0.91, properties_given: {N: about 1e19 cm^-3 (PDF p.6), doping_basis: 'nominal: approximate stated level'}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: diode, type: reverse bias, value: "0 to 5", unit: V, source: paper, locator: "Fig. 4, PDF p.5"}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: "room temperature stated, PDF p.3"}
+targets:
+  - {quantity: exciton peak energy, definition: first heavy-hole to first conduction state at zero bias, value: 0.888, unit: eV, basis: measured, uncertainty: "stated as approximate; +/- 0.003 (our estimate)", conditions: room temperature, locator: "PDF p.3", suggested_tolerance: "0.015 eV", tolerance_reason: "composition, strain and exciton binding"}
+  - {quantity: absorption edge, definition: wavelength at half of the short-wavelength photocurrent, points: [[0, 1408], [1, 1418], [2, 1436], [3, 1447]], unit: "V, nm", basis: measured, uncertainty: "figure_read +/- 5 nm at 0 to 2 V, +/- 12 nm at 3 V where the edge is broad", conditions: "4 x 100 um device", locator: "Fig. 4(a), PDF p.5", suggested_tolerance: report only, tolerance_reason: edge broadening is not modelled}
+  - {quantity: field at 5 V, definition: mean field in the intrinsic region, value: "1.42e5", unit: V/cm, basis: derived, uncertainty: N/A, conditions: "5 V reverse", locator: "PDF p.4", suggested_tolerance: "10 %", tolerance_reason: depends on built-in voltage and intrinsic width}
+fitted_by_authors: []
+missing:
+  - {input: residual strain and exact composition, assumption: "wells lattice matched to a relaxed buffer near 91 % Ge", range: "+/- 1 % Ge", effect_on_target: "not quantified here; expected to be of the order of the energy tolerance, hence grade C. The growth papers cited there may give it."}
+  - {input: background doping of the intrinsic region, assumption: "0", range: "0 to 1e16 cm^-3", effect_on_target: non-uniform field broadens the edge}
+sanity_check: Second-order Stark shift of an infinite 12 nm well with assumed masses 0.041 and 0.2 is about 16 meV, or 25 nm, at 3 V (field 1.06e5 V/cm); the figure reads about 39 nm. Order of magnitude only. Capacitance with eps_r 16 is 162 fF against about 200 fF estimated in the paper. The authors' 8-band k.p calculation agrees with 0.888 eV; its inputs are not given.
+risks: ["No engine path today; keep as a reference for a future quantum-well lane.", "The edge is hard to define above 3 V."]
+value: "Only electro-absorption candidate with a stated layer stack; its X-ray period removes the usual well-width doubt."
+effort: large
+notes:
+  - "2026-12-26: Independent check applied: record confirmed. Agreement of the authors band calculation noted; contact doping labelled nominal. Grade unchanged."

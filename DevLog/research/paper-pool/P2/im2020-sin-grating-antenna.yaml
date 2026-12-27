@@ -1,0 +1,50 @@
+id: im2020-sin-grating-antenna
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-grating-coupler-2d.yaml}
+paper: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020)", doi: 10.1364/OE.383304, access: open, licence: unknown, pdf: local, pages_read: "1-10 (text); page images p.3273-3277"}
+summary: Emission angle and upward efficiency of a shallow-etched silicon nitride grating between 1530 and 1630 nm, for two chips that differ mainly in buried-oxide thickness.
+physics: [electromagnetic waves (frequency domain)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1530-1630 nm, two layer stacks)
+geometry:
+  - {name: grating period, value: 1.0, unit: um, kind: measured, locator: "Fig. 3(b) FIB section, p.3274; design in Fig. 2(a)"}
+  - {name: etch depth, value: 87, unit: nm, kind: measured, locator: "Fig. 3(b) inset, p.3274 (design 90 nm, Fig. 2(a))"}
+  - {name: "SiN thickness, device A / B", value: [630, 610], unit: nm, kind: measured, locator: "Section 3, p.3273 (design 600 nm)"}
+  - {name: "buried oxide thickness, device A / B", value: [5.3, 15.0], unit: um, kind: measured, locator: "Section 3, p.3273 (design 5.0 / 14.5 um)"}
+  - {name: upper oxide thickness, value: 2.5, unit: um, kind: measured, locator: "Fig. 3(b), p.3274"}
+  - {name: grating length, value: 500, unit: um, kind: designed, locator: "Fig. 2(a), p.3273"}
+  - {name: antenna pitch across channels, value: 4.0, unit: um, kind: measured, locator: "Fig. 3(c), p.3274"}
+  - {name: antenna waveguide width, value: 2.0, unit: um, kind: figure_read, locator: "Fig. 3(c), p.3274, scaled by the marked 4.0 um pitch; +/- 0.15 um; no width in the text"}
+  - {name: number of antenna channels, value: 32, unit: "1", kind: designed, locator: "p.3271-3272"}
+  - {name: unetched fraction of the period, value: 0.5, unit: "1", kind: figure_read, locator: "drawing in Fig. 2(a), p.3273, +/- 0.05; not stated for the device"}
+  - {name: etch side, value: "grooves in the top face of the core, filled by the upper oxide", unit: N/A, kind: designed, locator: "Fig. 2(a), p.3273"}
+  - {name: upper oxide surface, value: "flat in the paper model; a ridge above each guide in the image", unit: N/A, kind: figure_read, locator: "Fig. 2(a), p.3273; Fig. 3(c), p.3274"}
+materials:
+  - {part: guiding layer, material: LPCVD SiN, properties_given: {n: "1.97 for SiN; the authors replace it by 1.94, the effective index of the slab, in their 2D model (p.3272; Fig. 7, p.3276)", propagation_loss: "about 1.5 dB/cm at 1550 nm, straight guides (Appendix, p.3278)"}, properties_needed: [n(wavelength)], in_repo: true}
+  - {part: buried and upper oxide, material: SiO2, properties_given: {n: "1.44 (p.3272; Fig. 7, p.3276)"}, properties_needed: [], in_repo: true}
+  - {part: substrate, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: left end of the guiding layer, type: "port, fundamental TE slab mode", value: 1, unit: W/m, source: paper, locator: "Fig. 2(a) and Section 4 (TE), p.3273, p.3276"}
+  - {where: air above and silicon below, type: PML, value: null, unit: null, source: assumed, locator: "open half-spaces in Fig. 7"}
+  - {where: far end of the grating, type: port or PML, value: null, unit: null, source: assumed, locator: "not described"}
+targets:
+  - {quantity: emission angle at 1550 nm, definition: "main-lobe angle from the chip normal in air, from the beam displacement at 8, 10 and 12 cm", value: 12.5, unit: deg, basis: measured, uncertainty: "not stated; beam FWHM 0.2 deg along this axis", conditions: "device A (assumed; the text and Fig. 4(c) do not name the device)", locator: "p.3275 text, Fig. 4(c)", suggested_tolerance: 1.0 deg, tolerance_reason: "0.01 in effective index is 0.6 deg; index and duty cycle are not tighter than that"}
+  - {quantity: steering range, definition: "angle change between 1530 and 1630 nm, beam position at 13 cm", value: 7.4, unit: deg, basis: measured, uncertainty: "about +/-0.2 deg (figure_read scale of Fig. 5)", conditions: both devices, locator: "p.3275 text, Fig. 5", suggested_tolerance: "1.0 deg in 2D", tolerance_reason: "reading +/-0.2 deg; the group index depends on the antenna guide width, which is only read from an image, and the 2D slab reduction with index 1.94 gives 6.55 deg (independent check's estimate), a model-form error of about 0.85 deg"}
+  - {quantity: efficiency peak-to-dip wavelength distance, definition: "distance between adjacent maximum and minimum of the fitted main-lobe power, measured from the input fibre, so fibre coupling, converter and splitters are included", value: {device_A: 65, device_B: 28}, unit: nm, basis: measured, uncertainty: "samples every 10 nm, so about +/-5 nm", conditions: "fit through 11 points per device", locator: "Fig. 6, p.3276", suggested_tolerance: 7 nm, tolerance_reason: sampling step}
+  - {quantity: wavelength of the efficiency maximum (device A), definition: "after removal of the authors' taper, splitter and propagation losses", value: 1535, unit: nm, basis: derived, uncertainty: "about +/-5 nm; 1540 nm in Fig. 6 before that removal, and only 5 to 10 nm from the end of the scan", conditions: device A, locator: "p.3277 text, Fig. 8(a)", suggested_tolerance: "20 nm", tolerance_reason: "1 % in cavity optical thickness is 15 nm, combined with +/-5 nm sampling and the authors' loss removal; still well below the 65 nm peak-to-dip distance"}
+fitted_by_authors: ["smooth curve through the measured efficiency points (Fig. 6)"]
+missing:
+  - {input: duty cycle, assumption: 0.5 as drawn, range: "0.4 to 0.6", effect_on_target: "about 0.003 in mean effective index per 0.1, 0.2 deg; little effect on fringe spacing"}
+  - {input: antenna waveguide width, assumption: "2.0 um from Fig. 3(c); in 2D the slab with index 1.94, as the authors do", range: "1.85 to 2.15 um (reading)", effect_on_target: "enters through the effective index, up to about 1 deg in angle, and through the group index, about 1 deg in steering range"}
+  - {input: absolute input coupling loss, assumption: compare shape only, range: N/A, effect_on_target: absolute efficiency is not a target}
+  - {input: chip tilt in the angle measurement, assumption: none, range: not stated, effect_on_target: "adds directly to the 12.5 deg; the steering range is free of it"}
+  - {input: dispersion of nitride and oxide, assumption: library dispersion shifted to 1.97 and 1.44 at 1550 nm, range: not stated, effect_on_target: "on the steering range, not evaluated"}
+sanity_check: "Phase match sin(theta) = neff - lambda/period gives neff = 1.766 from 12.5 deg at 1550 nm; a 630 nm slab of index 1.94 in 1.44 oxide has TE0 index 1.790 unetched and 1.761 at the etched thickness, mean 1.775 (13.0 deg). Fringe half-period lambda^2/(4 sum(n t)) at 1570 nm is 70 nm (A) and 27 nm (B) against measured 65 and 28 nm. All four targets pass by these formulas (with 1.97 in place of 1.94 the angle is 14.7 deg and fails), so the case tests inputs more than the solver."
+risks: ["500 periods make the full domain long; the angle and fringe need only a shorter section, but the beam divergence then differs", "lateral array effects are outside the 2D model", "The authors use 2D finite-difference time-domain and n_o sin(theta) = neff - lambda/period (p.3272)"]
+value: Two chips with the substrate reflection as the only main change; tests radiation angle, PML in a high-index substrate and layered interference against measured dimensions.
+effort: medium
+notes:
+  - "2026-12-26: steering tolerance 0.4 to 1.0 deg (guide width unknown, 2D reduction) and efficiency-maximum tolerance 10 to 20 nm (15 nm per 1 % of cavity thickness); device for 12.5 deg noted as not named. Grade unchanged."
+  - "2026-12-26: antenna width read from Fig. 3(c) (it was listed as not given); groove side, duty cycle, loss, role of the two indices and measurement definitions added; chip tilt and dispersion listed as missing. Grade and tolerances unchanged."

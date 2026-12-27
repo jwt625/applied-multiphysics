@@ -1,0 +1,45 @@
+id: kirincic2025-plate-fin-natural-convection
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["natural convection flow with heat transfer (no flow solver)"]
+  closest_sim: sims/heat-plate-fin.yaml
+runs_now: "conduction in the fins with a convection coefficient from a correlation; that tests the input, because the fins are almost isothermal"
+formula_check: "Yes: vertical-plate correlation 5.11 W/(m2 K) (-6.4 percent) and fin-channel correlation 5.28 (-3.3 percent) against 5.46 measured."
+unlock: "a buoyant laminar flow solver; not worth it for this record alone"
+important_input_missing: "heat lost through the foam of the water vessel: vessel size and foam conductivity are not given and the loss is not subtracted. The authors would have to supply it"
+paper:
+  citation: "M. Kirincic, T. Fadiga, B. Delac, Experimental-Numerical Investigation of Natural Convection from a Plate Fin Heat Sink with Correlation Assessment, Thermo 5, 57 (2025)"
+  doi: 10.3390/thermo5040057
+  access: open
+  licence: CC BY 4.0
+  pdf: local
+  pages_read: "1-19; 4 and 5 on page images"
+summary: Heat given off by an 11-fin vertical aluminium heat sink on the wall of a warm-water vessel, from the cooling of the water.
+physics: [heat conduction, laminar natural convection]
+couplings: [conjugate heat transfer]
+dimension: 3D
+study: stationary
+geometry:
+  - {name: "width, height, base", value: "123, 100, 6", unit: mm, kind: designed, locator: p.4 Fig. 1}
+  - {name: "fins: number, thickness, height, spacing", value: "11, 3, 30, 9", unit: "1, mm, mm, mm", kind: designed, locator: p.4 Fig. 1}
+materials:
+  - {part: heat sink, material: aluminium, properties_given: "k 202.4 W/(m K)", properties_needed: [emissivity], in_repo: true}
+  - {part: air, material: air, properties_given: "at 40 degC: 1.13 kg/m3, 0.0267 W/(m K), 1007 J/(kg K), 1.872e-5 Pa s, expansion 0.0032 1/K", properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: base, type: temperature, value: 50, unit: degC, source: paper, locator: p.6 Fig. 4}
+  - {where: ambient, type: temperature, value: 29.02, unit: degC, source: paper, locator: p.7 Table 1}
+targets:
+  - {quantity: mean heat transfer coefficient, definition: "heat over 0.082 m2 and the base-to-ambient difference", value: 5.46, unit: W/(m2 K), basis: derived, uncertainty: "3.3 percent stated, without the vessel loss", conditions: steady over 960 s, locator: "p.7, p.9 Table 4", suggested_tolerance: report only, tolerance_reason: "the unsubtracted vessel loss may reach 30 percent (estimate)"}
+fitted_by_authors: []
+missing:
+  - {input: heat loss of the insulated vessel, assumption: "about 0.1 m2 of 25 mm foam with 0.036 W/(m K)", range: "0 to 3 W of 9.22 W (estimate)", effect_on_target: 'up to 30 percent; result range: hide in blind copies'}
+  - {input: emissivity, assumption: bare aluminium, range: N/A, effect_on_target: "5 percent or less according to the authors, p.7; result range: hide in blind copies"}
+sanity_check: "3.467 kg x 4184 J/(kg K) x 0.61 K / 960 s = 9.2 W; 9.22/(0.082 x 20.6) = 5.46."
+risks: ["agreement of simulation and correlations within 0.4 to 6 percent hides the vessel loss, because all share the same assumption of zero loss"]
+value: None beyond existing correlations.
+effort: high
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

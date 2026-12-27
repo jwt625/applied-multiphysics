@@ -1,0 +1,59 @@
+id: kittlaus2020-aln-soi-saw-transducer
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+    - "AlN stiffness, piezoelectric and permittivity rows in materials/ (inputs can be overrides)"
+    - "periodic or absorbing elastic boundaries: use a half-wavelength cell with symmetry sides and a deep substrate instead"
+    - "gap for S11 depth and acousto-optic efficiency: no frequency-domain piezoelectric response, no photoelastic overlap for a 2D guided mode"
+  closest_sim: sims/ln-fbar-2d.yaml
+paper:
+  citation: "E. A. Kittlaus, W. M. Jones, P. T. Rakich, N. T. Otterstrom, R. E. Muller, M. Rais-Zadeh, Electrically driven acousto-optics and broadband non-reciprocity in silicon photonics, Nature Photonics (published online 2020-11-02); read as arXiv 2004.01270 with its supplement"
+  doi: 10.1038/s41566-020-00711-9
+  access: open
+  licence: arXiv non-exclusive distribution licence (preprint held)
+  pdf: local
+  pages_read: "PDF pp. 2-9 and 13-20"
+summary: Surface-acoustic-wave frequencies of a layered AlN/oxide/silicon stack for six electrode pitches, and the optical wavelength at which such a wave couples two waveguide modes, both compared with measurement.
+physics: [linear elasticity, electrostatics, optical waveguide modes]
+couplings: ["piezoelectric (AlN) -> surface acoustic wave", "acoustic wavevector -> phase matching between two optical modes"]
+dimension: 2D
+study: eigen (electrode pitch 500 to 1500 nm); parametric (optical wavelength)
+geometry:
+  - {name: AlN thickness, value: 600, unit: nm, kind: designed, locator: "p.2; supplement p.7 (PDF p.19)"}
+  - {name: upper oxide thickness, value: 700, unit: nm, kind: designed, locator: "p.2"}
+  - {name: silicon layer thickness, value: 220, unit: nm, kind: designed, locator: "p.2"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: "p.2"}
+  - {name: aluminium finger thickness, value: 50, unit: nm, kind: designed, locator: "p.2"}
+  - {name: finger width, value: "half the pitch", unit: "1", kind: designed, locator: "supplement p.3-4 (375 nm for 750 nm pitch)"}
+  - {name: electrode pitch, value: [500, 750, 900, 1000, 1250, 1500], unit: nm, kind: designed, locator: "Fig. 2c, p.4; acoustic wavelength is twice the pitch"}
+  - {name: ridge etch depth, value: 90, unit: nm, kind: designed, locator: "p.2"}
+  - {name: ridge width for mode conversion, value: 1500, unit: nm, kind: designed, locator: "p.7"}
+materials:
+  - {part: piezoelectric film, material: "AlN, polycrystalline, c-axis normal", properties_given: {}, properties_needed: [C, e_piezo, eps_r, rho], in_repo: "optical index only"}
+  - {part: claddings, material: SiO2, properties_given: {}, properties_needed: [E, nu, rho, n], in_repo: "yes, but density only in fused-silica (N/A in sio2-thermal-oxide)"}
+  - {part: device layer and substrate, material: "Si", properties_given: {n: "3.48 (p.2)"}, properties_needed: [C, rho, n], in_repo: true}
+  - {part: fingers, material: Al, properties_given: {}, properties_needed: [E, nu, rho], in_repo: true}
+boundary_conditions:
+  - {where: vertical planes through neighbouring finger centres, type: symmetry (zero normal displacement), value: 0, unit: m, source: assumed, locator: standing wave of an unweighted uniform transducer}
+  - {where: top surface, type: traction free, value: 0, unit: Pa, source: paper, locator: "Fig. 1a, p.3"}
+  - {where: fingers, type: "alternate electrodes; all grounded for the short-circuit eigenproblem", value: 0, unit: V, source: paper, locator: "Fig. 1a, p.3"}
+  - {where: substrate bottom, type: "fixed, at least five acoustic wavelengths deep", value: 0, unit: m, source: assumed, locator: check insensitivity to depth}
+targets:
+  - {quantity: acoustic resonance frequencies versus pitch, definition: dips of the electrical reflection, points: [[1500, 1.30], [1500, 1.49], [1250, 1.61], [1250, 1.75], [1000, 2.01], [1000, 2.19], [1000, 2.37], [900, 2.44], [900, 2.60], [750, 2.87], [750, 3.11], [750, 3.26], [500, 4.67], [500, 4.93], [500, 5.11]], unit: "[nm, GHz]", basis: measured, uncertainty: "+/- 0.02 GHz (figure_read); 3.11 is from the text", conditions: room temperature assumed, locator: "Fig. 2c, p.4; Fig. 3e, p.5", suggested_tolerance: "4 %", tolerance_reason: published AlN film constants and thickness error of a few percent}
+  - {quantity: phase-matched optical wavelength versus transducer angle, definition: centre of the mode-conversion band, points: [[6.02, 1488], [6.15, 1525], [6.30, 1553], [6.36, 1569], [6.49, 1604]], unit: "[deg, nm]", basis: measured, uncertainty: "+/- 3 nm (figure_read); 1604 nm is from the text", conditions: "1500 nm wide ridge, pitch 747.5 nm", locator: "supplement Fig. 4d (PDF p.20); p.7", suggested_tolerance: "context only; report the index difference at each point and its slope with wavelength", tolerance_reason: "the required index difference only runs from 0.104 to 0.121, so a 10 % band nearly accepts a constant; a useful gate would be 4 % per point and 25 % on the slope, but the authors' own line is about 64 nm off at 6.02 deg and has a slope of about 135 against about 247 nm/deg measured (supplement Fig. 4d, PDF p.20)"}
+  - {quantity: electromechanical coupling of the strongest mode, definition: K squared from the fitted radiation conductance, value: 0.22, unit: "%", basis: derived, uncertainty: not stated, conditions: "750 nm pitch, 3.11 GHz", locator: "supplement p.4 (PDF p.16)", suggested_tolerance: "40 %", tolerance_reason: secondary; circuit-model extraction}
+fitted_by_authors: ["Circuit elements of the transducer (series resistance, inductance, capacitance). Acoustic frequencies and phase-matching wavelengths are not fitted."]
+missing:
+  - {input: AlN film constants, assumption: published wurtzite AlN set, range: "stiffness +/- 5 %", effect_on_target: "under +/- 2.5 %, since only part of the wave is in AlN"}
+  - {input: in-plane silicon direction, assumption: "propagation along <110>", range: "<100> or <110>", effect_on_target: "small: silicon is a 220 nm film plus a substrate below 3.3 um of film; largest at 1500 nm pitch"}
+  - {input: annealed PECVD oxide stiffness, assumption: thermal oxide, range: "+/- 5 %", effect_on_target: "up to about +/- 2.5 %"}
+  - {input: "AlN and oxide thickness errors", assumption: "nominal", range: "not stated", effect_on_target: "N/A until computed; covered only in part by the 4 % frequency tolerance"}
+sanity_check: "Wave speed = 2 x pitch x frequency for the main dip: 750 nm gives 1.5 um x 3.11 GHz = 4665 m/s, 500 nm gives 4930 m/s, 1000 nm gives 4380 m/s. These lie between the shear speeds of silica (about 3.7 km/s) and AlN (about 6 km/s), and rise as the wave concentrates in AlN. Optics: sin(6.49 deg) x 1604 nm / (2 x 747.5 nm) = 0.121 index difference, close to the 0.10 to 0.12 separation plotted by the authors."
+risks: ["Several modes per pitch: match by order and by coupling strength, not by nearest frequency.", "Supplement labels the two mode-index curves in the opposite order from the mode picture; use the magnitude.", "the supplement's velocity relation is not consistent with an acoustic wavelength of twice the pitch; use the main text", "the half-wavelength cell returns only standing waves symmetric about the finger centres"]
+value: "Fifteen measured frequencies over a factor of four in pitch on one fully dimensioned four-layer stack, plus an independent optical target on the same chip."
+effort: medium
+notes:
+  - "2026-12-26: optical phase-matching target made context only: the old 10 % band could hardly fail and the authors' own model misses a useful one. Material availability corrected. Grade B rests on the acoustic frequencies."
+  - "2026-12-26: source folder in photonics-atlas/references is kittlaus2020a; the plain name may point to another paper."

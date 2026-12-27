@@ -1,0 +1,105 @@
+id: pijolat2009-x-cut-membrane
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/ln-fbar-2d.yaml
+paper: {cache_id: pijolat2009-large-electromechanical, citation: 'M. Pijolat et al., Large electromechanical coupling factor film bulk acoustic resonator
+    with X-cut LiNbO3 layer transfer, Appl. Phys. Lett. 95, 182106 (2009)', doi: 10.1063/1.3258496, access: open (HAL), licence: 'HAL authorisation, copyright
+    AIP', pdf: 'local copy only, not redistributed', pages_read: all; figures 1 and 2 as page images}
+summary: Free lithium niobate membrane with metal on both faces; electrical series and parallel resonance of the thickness shear mode.
+physics: [piezoelectricity, linear elasticity]
+couplings: [electric field <-> strain]
+dimension: 1D or 2D
+study: eigenfrequency (short and open circuit)
+geometry_paragraph: 'Over a hole etched through the silicon wafer hangs a stack that is bonded through all its layers. From the top: aluminium electrode,
+  X-cut lithium niobate, aluminium-copper electrode, silicon oxide. The oxide lies under the lower electrode, not between electrodes and niobate. The top
+  electrode is a local patch; the niobate, the lower electrode and the oxide run on across the hole and over the silicon. Top and bottom faces are free
+  over the hole. The voltage is applied between the two metal layers, through the thickness. The quantities are the frequencies of the impedance minimum
+  and maximum of that capacitor.'
+geometry:
+- {name: 'top aluminium, local patch on the continuous niobate', value: 100, unit: nm, kind: designed, locator: p.182106-2 (PDF p.3); patch from Fig. 1
+    insets}
+- {name: 'lithium niobate, continuous over the hole and the silicon', value: 6.6, unit: um, kind: 'stated, method not given', locator: p.2, uncertainty: 0.05
+    (varies by 100 nm over the active width)}
+- {name: 'aluminium-copper, continuous', value: 100, unit: nm, kind: designed, locator: p.182106-2 (PDF p.3)}
+- {name: 'silicon oxide, continuous', value: 400, unit: nm, kind: designed, locator: p.182106-2 (PDF p.3)}
+- {name: active width, value: 150, unit: um, kind: designed, locator: p.2}
+materials:
+- part: film
+  material: LiNbO3, X-cut
+  properties_given: {}
+  properties_needed: ['elastic, piezoelectric and dielectric tensors']
+  in_repo: linbo3-congruent
+- part: electrodes
+  material: aluminium, aluminium-copper
+  properties_given: {}
+  properties_needed: [E, nu, density]
+  in_repo: aluminium
+- part: lower layer
+  material: silicon oxide
+  properties_given: {}
+  properties_needed: [E, nu, density]
+  in_repo: silica
+boundary_conditions:
+- {where: top and bottom faces, type: free, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+- {where: two metal layers, type: 'equipotential: shorted for the series, open for the parallel resonance', value: N/A, unit: N/A, source: paper, locator: Fig.
+    2}
+targets:
+- quantity: series resonance
+  definition: impedance minimum of the main thickness shear mode; the peak is split over 248 to 255 MHz
+  points: [250]
+  unit: MHz
+  basis: measured
+  uncertainty: reading and splitting 4 MHz
+  conditions: room temperature
+  locator: Fig. 2, read by eye
+  suggested_tolerance: 4 %
+  tolerance_reason: 0.75 % film thickness, 1.6 % splitting, 2 to 3 % constants and thin layers
+- quantity: parallel resonance
+  definition: impedance maximum of the same mode
+  points: [330]
+  unit: MHz
+  basis: measured
+  uncertainty: reading 2 MHz
+  conditions: room temperature
+  locator: Fig. 2, read by eye
+  suggested_tolerance: 3 %
+  tolerance_reason: 0.75 % film thickness, 1 % reading, 2 % constants and thin layers
+- quantity: electromechanical coupling
+  definition: as stated, for the membrane
+  points: [43]
+  unit: '%'
+  basis: measured
+  uncertainty: not stated
+  conditions: N/A
+  locator: p.2
+  suggested_tolerance: report only
+  tolerance_reason: the two frequencies above give 47 to 48 % with the stated formula, so the definition used is unclear
+fitted_by_authors: []
+missing:
+- {input: metal and oxide constants, assumption: bulk values, range: E +/- 10 %, effect_on_target: about 1 %}
+- {input: thickness of the niobate, assumption: uniform 6.6 um, range: 6.55 to 6.65 um, effect_on_target: 0.75 %}
+simple_formula: {formula: 'half-wave plate, f = v/(2 t), with mass of the thin layers added', result: 'about 346 MHz against 330 for the parallel resonance,
+    with v = 4795 m/s taken from memory, not from a source', would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, the stated coupling]
+sanity_check: Order of magnitude agrees; coupling computed from the two readings is 4 to 5 points above the stated one.
+risks: [split peak from thickness variation, a second shear mode near 280 to 285 MHz lies between the two]
+value: Strongly coupled anisotropic piezoelectric mode with measured electrical data.
+effort: 'small: 2D strip'
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'hold; grade C proposed (grade not changed): the stated stack does not give the measured frequencies'
+  changed: ['geometry: top electrode is a local patch, the other layers are continuous (Fig. 1 insets)', '6.6 um was marked measured; the paper states it
+      without a method, only its variation was profiled', 'locators of the thin layers (p.182106-2, was p.1)']
+  reread: series about 250 MHz (split 248 to 258), parallel 329 to 330 MHz, second shear mode about 281 MHz
+  hand_estimate: 'exact 1D layered plate with the repo LiNbO3 constants and the stated stack: series 260, second shear 297 to 299, parallel 348.6 MHz, that
+    is 4.0, 5.3 and 5.6 % high; a 6.95 um film would give 247.6, 282 to 284.5 and 331.8 MHz'
+  judgement_calls: [A correct model is expected to fail both limits (4 and 3 %). Find the film thickness and layer constants used by the authors before
+      running., 'Do not adopt 6.95 um: it is fitted to the target.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'no: grade C (was B), not run',
+  reason: the stated stack gives frequencies 4 to 6 % above the measured ones by an exact layered-plate estimate; film thickness and layer constants of
+    the authors are needed}

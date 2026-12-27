@@ -1,0 +1,46 @@
+id: feng2010-offset-pn-phase-shifter
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["drift-diffusion and carrier-to-index coupling (lanes J1 and J9)", "bandwidth of the two lengths needs small-signal AC and electrode data"], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: "N.-N. Feng et al., High speed carrier-depletion modulators with 1.4V-cm VpiL integrated on 0.25um silicon-on-insulator waveguides, Opt. Express 18(8), 7994-7999 (2010)", doi: 10.1364/oe.18.007994, access: open, licence: unknown, pdf: local, pages_read: "7994-7999 (all)"}
+summary: Reverse-bias phase shift and carrier loss of a silicon rib with an offset lateral PN junction, compared with Mach-Zehnder measurements at two lengths.
+physics: [drift-diffusion, optical mode]
+couplings: ["bias -> carrier depletion -> complex index -> mode phase and loss"]
+dimension: 2D
+study: parametric (reverse bias 0 to 8 V)
+geometry:
+  - {name: rib width, value: 0.5, unit: um, kind: designed, locator: "p.7996"}
+  - {name: silicon thickness, value: 0.25, unit: um, kind: designed, locator: "p.7996"}
+  - {name: etch depth, value: 0.2, unit: um, kind: designed, locator: "p.7996"}
+  - {name: slab thickness, value: 0.05, unit: um, kind: designed, locator: "p.7996, stated as approximate"}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: "p.7996"}
+  - {name: junction offset from rib centre, value: 0.1, unit: um, kind: designed, locator: "p.7997 (optimum from the authors' simulation); direction towards the n side read from Fig. 1(a), p.7996"}
+  - {name: phase shifter length, value: "1 and 5", unit: mm, kind: designed, locator: "Fig. 2, p.7997"}
+  - {name: rib edge to 1e20 cm^-3 regions, value: 0.5, unit: um, kind: designed, locator: p.7997}
+materials:
+  - {part: rib p side, material: silicon, properties_given: {N_A: 5e17 cm^-3 (p.7997), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n at 1550 nm, eps_r, mobility, n_i], in_repo: false}
+  - {part: rib n side, material: silicon, properties_given: {N_D: 1e18 cm^-3 (p.7997), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n at 1550 nm, eps_r, mobility, n_i], in_repo: false}
+  - {part: contact regions, material: silicon, properties_given: {N: 1e20 cm^-3 (p.7997), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: index law, material: silicon, properties_given: {dn: "-8.8e-22 dNe - 8.5e-18 dNh^0.8, densities in cm^-3 (p.7997)"}, properties_needed: ["absorption law; not given, use Nedeljkovic 2011"], in_repo: false}
+  - {part: buried oxide, material: SiO2, properties_given: {}, properties_needed: [n at 1550 nm], in_repo: true}
+boundary_conditions:
+  - {where: p contact, type: ohmic contact, value: 0, unit: V, source: assumed, locator: reference electrode}
+  - {where: n contact, type: ohmic contact, value: "0 to 8 reverse", unit: V, source: paper, locator: "Fig. 2, p.7997"}
+  - {where: silicon to oxide surfaces, type: insulating and charge free, value: 0, unit: A/m2, source: assumed, locator: N/A}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: phase shift of the 1 mm device, definition: phase relative to 0 V in units of pi, points: [[1, 0.08], [2, 0.16], [3, 0.21], [4, 0.28], [5, 0.36], [6, 0.42], [7, 0.47], [8, 0.51]], unit: 'V, pi rad', basis: measured, uncertainty: figure_read +/- 0.02 pi; about 10 % per length between the 1 and 5 mm devices; 0.42 pi at 6 V is also stated in the text, conditions: near 1550 nm, locator: 'Fig. 2(b), p.7997; text p.7998', suggested_tolerance: 20 %, tolerance_reason: 'junction position is known only to about 50 nm, plus about 10 % between devices'}
+  - {quantity: phase shift of the 5 mm device, definition: phase relative to 0 V in units of pi, points: [[0.5, 0.31], [1, 0.51], [1.5, 0.7], [2, 0.89], [2.5, 1.0], [3, 1.13], [3.5, 1.28], [4, 1.46], [4.5, 1.63], [5, 1.76], [5.5, 1.84], [6, 1.93]], unit: 'V, pi rad', basis: measured, uncertainty: figure_read +/- 0.03 pi; about 10 % per length between the 1 and 5 mm devices, conditions: near 1550 nm, locator: 'Fig. 2(b), p.7997', suggested_tolerance: 20 %, tolerance_reason: same as above}
+  - {quantity: doping loss, definition: added propagation loss from the implants at 0 V, value: 19, unit: dB/cm, basis: measured, uncertainty: "stated as approximate; +/- 3 (our estimate)", conditions: "1 mm device", locator: "p.7997", suggested_tolerance: "30 %", tolerance_reason: depends on implant extent in the slab and on the absorption law}
+fitted_by_authors: ["Phase was extracted by fitting the interferometer spectrum. Doping was not fitted to the phase."]
+missing:
+  - {input: junction position as made, assumption: "0.1 um towards the n side", range: "0.05 to 0.15 um", effect_on_target: "main sensitivity of the phase; run the range and report the band"}
+  - {input: implant profile through the depth and lateral grading, assumption: abrupt and uniform, range: "abrupt to 50 nm linear grading", effect_on_target: "lowers the phase, most at low bias; not quantified in the paper"}
+  - {input: top cladding material and thickness, assumption: thick SiO2, range: SiO2 or air, effect_on_target: small change of confinement}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both; the paper uses a Soref-type law}
+sanity_check: "One-dimensional abrupt depletion widens from 60 to 164 nm for 0 to 6 V. With a peak lateral mode weight of about 2.7 per um and an index sensitivity factor of 1.1 (both assumed) this gives 0.39 pi per mm; measured 0.42 pi. The weighted doping absorption is about 16 dB/cm; measured 19 dB/cm."
+risks: ["The 5 mm curve is not exactly five times the 1 mm curve (1.93 pi against 2.1 pi at 6 V), so device-to-device spread is about 10 %.", "Index law of the paper differs from Nedeljkovic 2011; report both."]
+value: Clean depletion phase curve against bias with stated doping on both sides and two lengths.
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. The 0.5 um distance to the heavy doping is stated on p.7997, so it moved from missing to geometry; about 10 % difference between the two devices added as uncertainty. Tolerances unchanged. Doping labelled nominal. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged. The paper states approval for public release. Source folder in photonics-atlas/references is feng2010a."

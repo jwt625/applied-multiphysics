@@ -1,0 +1,40 @@
+id: takano2024-glass-cpw-tgv-loss
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["conductor loss per length from 2D eddy currents (DevLog-068 J2; this part only is planned)", "dielectric loss of a quasi-TEM line (not planned)", "3D driven EM for the via excess loss (not planned)"], closest_sim: sims/cpw-halfspace.yaml}
+paper: {citation: "T. Takano, S. Kuramochi, M. Tanaka, Ultra-High density RDL on Glass Core Substrate for Heterogenous Integration, IMAPS Symposium 2024, pp. 00196-00201", doi: 10.4071/001c.129747, access: unknown, licence: unknown, pdf: local, pages_read: "pp. 3-7, Figs. 8, 18-24 and Table 1 as images"}
+summary: Insertion loss of a 10 mm coplanar line on glass to 40 GHz, and the extra loss of two through-glass vias with three fill types.
+physics: [electrostatics, eddy currents, electromagnetic waves]
+couplings: [skin-effect loss plus dielectric loss]
+dimension: 2D
+model_note: "2D cross-section suffices for the plain line, the primary target. The via excess loss needs 3D driven EM. Changed 2026-12-26 after an independent check: grade B to C, because the glass data and the layer under the line are missing; planned engine work covers conductor loss only; all targets report only."
+already_modelled: "Not simulated in the atlas or this repo; the atlas uses its loss values only as support for empirical bands."
+study: frequency (up to 40 GHz)
+geometry:
+  - {name: "signal width, gap", value: [30, 15], unit: um, kind: designed, locator: "p. 5 (00200)"}
+  - {name: line length, value: 10, unit: mm, kind: designed, locator: "p. 5"}
+  - {name: copper thickness, value: 5, unit: um, kind: designed, locator: "p. 4 (00199), interposer process; assumed for the test line"}
+  - {name: glass thickness, value: 400, unit: um, kind: designed, locator: "p. 4, Figs. 19-20"}
+  - {name: "via diameter: filled, conformal, partly filled", value: [80, 80, 40], unit: um, kind: designed, locator: "Figs. 19-20"}
+materials:
+  - {part: substrate, material: alkali-free glass, properties_given: {}, properties_needed: [eps_r, tan_delta], in_repo: false}
+  - {part: "polymer layer", material: "not named", properties_given: {}, properties_needed: [eps_r, tan_delta, thickness], in_repo: false}
+  - {part: line, material: "copper on Ti/Cu seed", properties_given: {}, properties_needed: [conductivity], in_repo: true}
+boundary_conditions:
+  - {where: both line ends, type: matched line, value: 50, unit: ohm, source: paper, locator: "p. 5 (50 ohm design, SOLT calibration)"}
+  - {where: glass back, type: open, value: N/A, unit: N/A, source: assumed, locator: "no back ground mentioned for the plain line"}
+targets:
+  - {quantity: plain-line insertion loss at 30 GHz, definition: "three vehicles", value: [1.75, 1.7, 1.7], unit: dB per 10 mm, basis: measured, uncertainty: "figure_read +/-0.1 dB", conditions: "30 GHz", locator: "Figs. 19a, 19b, 21", suggested_tolerance: "report only while grade C", tolerance_reason: "glass permittivity and loss, line thickness, ground width and pads are all unknown; the hand sum is 21 % low at 30 GHz. The curves start at about 0.3 / 0.15 / 0.15 dB against 0.1 dB from DC resistance and look smoothed, so a calibration offset is possible"}
+  - {quantity: plain-line insertion loss at 40 GHz, definition: same, value: [2.15, 1.95, 2.0], unit: dB per 10 mm, basis: measured, uncertainty: "figure_read +/-0.1 dB", conditions: "40 GHz", locator: same, suggested_tolerance: "report only while grade C", tolerance_reason: "glass permittivity and loss, line thickness, ground width and pads are all unknown; the hand sum is 21 % low at 30 GHz. The curves start at about 0.3 / 0.15 / 0.15 dB against 0.1 dB from DC resistance and look smoothed, so a calibration offset is possible"}
+  - {quantity: "excess loss with vias: filled, partly filled, conformal", definition: "S21 difference at 30 GHz", value: [0.23, 0.34, 0.48], unit: dB, basis: measured, uncertainty: "about 0.05 dB from vehicle spread", conditions: "30 GHz", locator: "Table 1, p. 6", suggested_tolerance: "report only", tolerance_reason: "the steps between via types are 0.11 and 0.14 dB, below the 0.15 dB once claimed, and the return-via layout is not given"}
+fitted_by_authors: []
+missing:
+  - {input: glass permittivity and loss tangent, assumption: "eps_r 5.3, tan delta 0.006", range: "5.0-5.6; 0.003-0.010 (estimates, need a source)", effect_on_target: "about 0.12 to 0.4 dB of the 1.7 dB; neither the paper nor the repo has the values, sets grade C with the pads"}
+  - {input: copper roughness, assumption: "smooth on glass side", range: "loss factor 1.0-1.2", effect_on_target: "up to 0.2 dB; small only if the metal is sputter-seeded on glass"}
+  - {input: "ground width, probe pads, polymer cover", assumption: "wide grounds, no pads, no cover", range: N/A, effect_on_target: "about 0.1-0.2 dB (estimate)"}
+  - {input: "layer under the line", assumption: "metal directly on glass, as drawn in Fig. 19", range: "Fig. 14 forms a polymer layer before the lines", effect_on_target: "changes permittivity, loss and roughness together; not estimated"}
+  - {input: "copper thickness of the test line", assumption: "5 um, from the interposer process", range: N/A, effect_on_target: "acts on low-frequency loss mostly; not estimated"}
+sanity_check: "At 30 GHz conductor loss is about 1.1 dB and dielectric loss 0.24 dB per 10 mm, 1.35 dB in total against 1.7 measured. The measured trace starts near 0.3 dB at low frequency against 0.1 dB from signal-line DC resistance, so ground resistance, contacts or pads explain part of the gap."
+risks: ["the fine-line set in Fig. 8 (1.5-3 um lines) has no copper thickness, so it is not a target"]
+value: "smooth-metal coplanar loss on glass, where roughness is not the controlling unknown"
+effort: medium

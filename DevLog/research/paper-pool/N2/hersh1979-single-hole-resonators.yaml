@@ -1,0 +1,110 @@
+id: hersh1979-single-hole-resonators
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/cylinder-cavity-axisym.yaml
+paper: {cache_id: hersh1978-grazing-flow, citation: 'A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting
+    of single and clustered orifices, NASA CR-3177 (1979)', doi: N/A, access: open (NASA), licence: N/A in the file; NASA contractor report, pdf: 'local
+    copy only, not redistributed', pages_read: 'method, Tables I and IV, Appendix A'}
+summary: Round cavities behind a plate with one central hole, flush in a wall. The frequency at which the reactance is zero is measured without flow for
+  many hole and cavity sizes.
+physics: [pressure acoustics]
+couplings: []
+dimension: axisymmetric
+study: eigenfrequency
+geometry_paragraph: Each resonator is a round, rigid cavity with a flat back; a thin plate with one round hole at the centre closes its front. The plate
+  lies flush in the hard wall of a wind tunnel, so outside there is a half space of air. All air parts connect only through the hole. One microphone sits
+  in the back of the cavity and one in the wall beside the resonator; frequency is tuned until the reactance is zero.
+geometry:
+- {name: sizes of each resonator, value: 'hole diameter, plate thickness, cavity diameter and cavity depth are the first four columns of the targets', unit: mm,
+  kind: measured, locator: Table I and Appendix A}
+materials:
+- part: air
+  material: air
+  properties_given: {temperature: 62 to 83 F over the test days}
+  properties_needed: [density and speed of sound at 20 to 25 C]
+  in_repo: air
+boundary_conditions:
+- {where: cavity and plate, type: sound-hard, value: N/A, unit: N/A, source: paper, locator: metal parts}
+- {where: outside, type: half space; closed far away at zero pressure, value: N/A, unit: N/A, source: assumption, locator: flush mounting in the text}
+targets:
+- quantity: frequency of zero reactance, large holes
+  definition: '70 dB, no flow; read at: reactance at the plate, from microphones in the cavity back and the wall'
+  points:
+  - [2.67, 0.81, 31.75, 38.1, 422]
+  - [3.61, 0.81, 31.75, 38.1, 503]
+  - [7.11, 1.02, 50.8, 38.1, 484]
+  - [7.11, 2.03, 31.75, 25.4, 892]
+  - [3.56, 0.25, 19.05, 38.1, 937]
+  input_columns: 4
+  unit: '[hole diameter, plate thickness, cavity diameter, cavity depth in mm, Hz]'
+  basis: measured
+  how_known_measured: found by tuning the source; calculated impedances are plotted separately
+  coordinate_origin: reactance at the plate, from microphones in the cavity back and the wall
+  uncertainty: a repeat of one case agrees within 0.4 %
+  conditions: no flow, 62 to 83 F
+  locator: Table I
+  suggested_tolerance: 6 %, model expected high
+  tolerance_reason: air temperature 1 %; the layer of slow air on the hole wall lowers the frequency by several percent and is not in a loss-free model
+- quantity: the same, small holes
+  definition: '70 dB, no flow; read at: as above'
+  points:
+  - [1.02, 0.81, 19.05, 12.7, 590]
+  - [1.32, 0.81, 31.75, 12.7, 428]
+  - [1.32, 0.81, 19.05, 25.4, 493]
+  - [1.61, 0.81, 31.75, 12.7, 485]
+  - [1.78, 0.51, 31.75, 25.4, 385]
+  - [1.78, 0.51, 19.05, 25.4, 653]
+  - [1.85, 0.81, 31.75, 25.4, 390]
+  - [2.21, 0.81, 31.75, 25.4, 436]
+  input_columns: 4
+  unit: '[hole diameter, plate thickness, cavity diameter, cavity depth in mm, Hz]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: as above
+  uncertainty: as above
+  conditions: as above
+  locator: Table I
+  suggested_tolerance: report only
+  tolerance_reason: air friction in the hole is not small
+- quantity: effect of plate thickness
+  definition: 'hole 1.78 mm, cavity 31.75 mm wide and 12.7 mm deep; read at: as above'
+  points:
+  - [0.51, 552]
+  - [1.015, 530]
+  - [2.032, 414]
+  - [4.065, 333]
+  - [8.127, 255]
+  - [15.875, 197]
+  input_columns: 1
+  unit: '[plate thickness mm, Hz]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: as above
+  uncertainty: as above
+  conditions: as above
+  locator: Appendix A
+  suggested_tolerance: report only
+  tolerance_reason: small hole, as above
+fitted_by_authors: []
+missing:
+- {input: air temperature, assumption: 72 F, range: 62 to 83 F, effect_on_target: 1 % on frequency}
+simple_formula: {formula: lumped mass and spring with an end correction 0.85 d (1 - 1.25 d/D), result: 'measured over formula 0.93 to 0.96 for the four
+    large holes, 0.88 to 0.93 for the small ones', would_pass: 'at the edge of the limit: within 7 %, all on the high side', note: Leave this field out
+    of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Formula within 4 to 12 % for all cases, always high, as friction in the hole requires.
+risks: [row 1 of the table (500 Hz) and Appendix A (600 Hz) disagree; row 4 has two plate thicknesses; both left out]
+value: Simple first check before the clustered holes.
+effort: small
+filter_stage: 'hand formula: simple case'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'input check: a hand formula reproduces the graded values; not for blind runs'
+  changed: [the resonator with a 3.56 mm hole in a 0.25 mm plate was left out without a reason; added]
+  reread: 'Table I and Appendix A: values right'
+  hand_estimate: 'end correction plus a cavity wave: large holes within 3 %, small holes measured over formula 0.89 to 0.95'
+  judgement_calls: ['Rows 1 and 4 of the table stay out: the paper contradicts itself there.']

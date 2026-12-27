@@ -1,0 +1,76 @@
+id: wendel2019-niobium-line-on-rutile
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['penetration of the field into the superconductor is not included; the frequency corrected by the authors avoids it'], closest_sim: sims/cpw-sapphire.yaml, note: 'By code reading, not run. The electrostatic cross-section accepts a uniaxial permittivity with a crystal direction. One section per line direction gives capacitance and inductance per length; the line formula along the path gives the frequency.'}
+paper: {citation: 'L. Wendel, V. T. Engl, G. Untereiner, N. G. Ebensperger, M. Dressel, A. Farag, M. Ubl, H. Giessen, M. Scheffler, "Microwave probing of bulk dielectrics using superconducting coplanar resonators in distant-flip-chip geometry" (2019)', doi: 10.1063/1.5139986, access: 'open preprint, arXiv:1911.10518v1', licence: 'N/A in the manifest; numbers only', pdf: local, pages_read: 'all 5; 1, 3 and 4 also as page images, Fig. 1c at its full resolution'}
+summary: Fundamental resonance frequency of a quarter-wave niobium coplanar line on a rutile (TiO2) crystal at 1.4 K.
+physics: [electrostatics, transmission line]
+couplings: []
+dimension: 2D cross-sections joined by a line formula
+model_note: 'Local transverse permittivity in the plane is 250 where the line runs along a and 130 where it runs along c; in a bend at angle t from a it is 250 cos2(t) + 130 sin2(t). The permittivity normal to the surface is 130. Conductors perfect and thin.'
+study: stationary sections, then the first resonance of the path
+geometry:
+- {name: resonator length, value: 11533, unit: um, kind: designed, locator: 'Figs. 3 and 4; also written on the chip in Fig. 1c, where only the last digits are legible'}
+- {name: centre conductor width, value: 120, unit: um, kind: designed, locator: p.3}
+- {name: gap, value: 50, unit: um, kind: designed, locator: p.3}
+- {name: crystal thickness, value: 300 to 500, unit: um, kind: designed, locator: 'p.5, all samples together'}
+- {name: distance to the feed line chip, value: 40, unit: um, kind: designed, locator: Fig. 4}
+- {name: coupling length, value: 800, unit: um, kind: designed, locator: Fig. 4}
+- {name: 'path from the end far from the feed line: straight 1', value: 3.29, unit: mm, kind: figure_read, locator: 'Fig. 1c, +/- 0.05'}
+- {name: 'half circle, centre-line radius', value: 0.30, unit: mm, kind: figure_read, locator: 'Fig. 1c, +/- 0.01; all four bends agree'}
+- {name: straight 2 (back), value: 3.28, unit: mm, kind: figure_read, locator: 'Fig. 1c, +/- 0.05'}
+- {name: 'half circle, then straight 3', value: 1.03, unit: mm, kind: figure_read, locator: 'Fig. 1c, +/- 0.05'}
+- {name: 'quarter circle, then straight across', value: 0.62, unit: mm, kind: figure_read, locator: 'Fig. 1c, +/- 0.05'}
+- {name: 'quarter circle, then coupling straight to the strip end', value: 0.50, unit: mm, kind: figure_read, locator: 'Fig. 1c, +/- 0.05'}
+- {name: 'share of length: along the long straights, across, in bends', value: [0.70, 0.05, 0.24], unit: '1', kind: figure_read, locator: 'Fig. 1c, +/- 0.01'}
+geometry_note: 'Traced from the photograph by the centres of the two slots. By the 1 mm scale bar (64 pixels, +/- 1) the path is 11.15 +/- 0.2 mm; by the 170 um slot pitch 11.28 +/- 0.2 mm. The lengths above are scaled by 1.034 so that the path is the stated 11.533 mm; the distance from the strip end to the middle of the crossing straight is then 0.80 mm, the stated coupling length, which was not used for the scaling.'
+materials:
+- {part: crystal, material: rutile TiO2, properties_given: {eps_r: '130 along a, 250 along c, literature values quoted on p.4'}, properties_needed: [], in_repo: false}
+- {part: conductor, material: niobium, properties_given: {penetration_depth: '718.63 +/- 137.71 nm, critical temperature 7.50 K (Table I, fitted)'}, properties_needed: [], in_repo: false}
+orientation:
+  long_straights: 'Along a. Fig. 4 shows mode 17; in Fig. 5 only the two resonators marked parallel to a have a point at mode 17, the one parallel to c ends at 15.'
+  surface_normal: 'Along a: inferred, not stated. The third resonator runs parallel to c, so c lies in the surface of that chip; the niobium was sputtered before the crystal was cut (p.4), so the three chips very probably come from one plate; a plate with c in its surface has a normal at right angles to c, taken as a.'
+boundary_conditions:
+- {where: strip end at the feed line, type: open, value: N/A, unit: '-', source: 'Fig. 1a and 1c: a slot closes round the strip end', locator: p.1}
+- {where: far end of straight 1, type: shorted, value: N/A, unit: '-', source: 'Fig. 1c: both slots stop and the strip joins the ground', locator: p.1}
+targets:
+- quantity: fundamental resonance frequency
+  definition: 'measured value, then the value corrected by the authors to a perfect conductor; compare the perfect-conductor model with the second'
+  value: [0.747, 0.754]
+  unit: GHz
+  basis: measured, second value corrected by a fitted model
+  uncertainty: 'reading about 0.0005 GHz; the correction is 1 %'
+  conditions: 1.4 K
+  locator: 'Fig. 4a, p.3'
+  suggested_tolerance: 10 %
+  tolerance_reason: 'sum of the ranges under missing; not set from the agreement of any calculation'
+- quantity: frequency of mode 17
+  definition: same
+  value: [12.57, 12.68]
+  unit: GHz
+  basis: measured, second value corrected by a fitted model
+  uncertainty: reading about 0.01 GHz
+  conditions: 1.4 K
+  locator: 'Fig. 4a, p.3; 12.68 printed in Fig. 4b'
+  suggested_tolerance: report only
+  tolerance_reason: 'nearly 17 times mode 1, so not an independent check; more sensitive to the feed line chip'
+fitted_by_authors: ['penetration depth and critical temperature, from the temperature curves of the same resonators', 'permittivity 148.4 and 151.7 (Fig. 4b) and all values of Fig. 5, calculated back from these frequencies: circular as inputs']
+missing:
+- {input: surface normal of the crystal, assumption: a, range: a or c, effect_on_target: '-3 % if c (estimate); result range: hide in blind copies'}
+- {input: permittivity of rutile at 1.4 K, assumption: '130 and 250 as quoted', range: '120 to 130 along a, 240 to 250 along c (estimate)', effect_on_target: '+2.4 % and +0.8 % (estimate); result range: hide in blind copies'}
+- {input: which end is shorted, assumption: 'as in the photograph', range: 'the text (p.2) calls the coupling end closed and the far end open', effect_on_target: '-2.6 % if exchanged (estimate); result range: hide in blind copies'}
+- {input: metal of the feed line chip 40 um from the coupling end, assumption: ignored, range: 'over 0.8 to 1.4 mm of the path', effect_on_target: 'under 0.1 % with the open end there; +3 to +5 % if that end were the shorted one (estimate); result range: hide in blind copies'}
+- {input: crystal thickness, assumption: 400 um, range: 300 to 500 um, effect_on_target: '+/-0.3 % (estimate)'}
+- {input: path read from the photograph, assumption: as listed, range: '+/- 0.05 mm per straight', effect_on_target: 'under 0.2 % (estimate), the total length being stated'}
+sanity_check: 'Own line calculation along the traced path with the conformal formula, 400 um crystal: 0.711 GHz, 6 % below 0.754; with the ends exchanged 0.693, 8 % below. A formula therefore passes at 10 %.'
+risks:
+- 'Weak test of anisotropy: a line wholly along a (0.685) or wholly along c, equal to an isotropic 130 (0.808 GHz), also passes at 10 %; an isotropic 250 (0.584) fails.'
+- 'That the photograph shows the rutile chip of Fig. 4 is inferred from the length mark on the chip and from both stated lengths.'
+- 'The text and the figures disagree about which end is closed.'
+- 'For MgO and LaAlO3 only the calculated permittivity is given, no length and no frequency.'
+- 'The literature permittivities were not checked at the source or for 1.4 K.'
+value: Superconducting coplanar line on a strongly anisotropic crystal, with a frequency read to 0.1 % and a layout traceable from the paper.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'permittivity values of Figs. 4b and 5 and the text on p.4 (about 120 and 150)', 'Figs. 3 and 4', 'changes']
+changes:
+- '2026-12-26: C to B. Meander traced again from Fig. 1c, line direction from Figs. 4 and 5, crystal cut inferred: these inputs were wrongly called missing. Tolerance 10 % from the input ranges; mode 17 report only. Conflict about the closed end added. List of what a blind copy must leave out added.'

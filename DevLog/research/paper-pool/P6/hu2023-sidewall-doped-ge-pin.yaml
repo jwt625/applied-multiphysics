@@ -1,0 +1,46 @@
+id: hu2023-sidewall-doped-ge-pin
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [optical generation source, small-signal AC or transient carrier response, heterojunction band offsets]
+  closest_sim: null
+paper: {citation: 'X. Hu et al., 408 Gbit/s PAM-8 sidewall-doped germanium-silicon photodetector, Photonics Res. 11(6), 961-967 (2023)', doi: 10.1364/prj.488166,
+  access: open, licence: unknown, pdf: local, pages_read: 961-964}
+summary: Wafer distribution of bandwidth of a lateral Ge pin whose sloped sidewalls and silicon base are doped.
+physics: [drift-diffusion, optical mode absorption]
+couplings: [absorbed light -> photogeneration -> drift between doped sidewalls -> photocurrent bandwidth]
+dimension: 2D
+study: frequency
+geometry:
+- {name: Ge bottom width, value: '1.0 designed, 1.1 made', unit: um, kind: measured, locator: pp.962-963}
+- {name: Ge thickness, value: 0.4, unit: um, kind: designed, locator: 'p.962, stated as approximate'}
+- {name: Ge length, value: 50, unit: um, kind: designed, locator: p.962}
+- {name: sidewall doping depth, value: 0.11, unit: um, kind: designed, locator: p.962}
+- {name: gap between doped regions at the top, value: 0.15, unit: um, kind: designed, locator: p.962}
+- {name: silicon thickness, value: 0.22, unit: um, kind: designed, locator: p.962}
+materials:
+- {part: sidewalls, material: germanium, properties_given: {doping: about 1e18 cm^-3 p and n (p.962), doping_basis: 'nominal: described as designed and optimised, approximate'}, properties_needed: [eps_r, n_i, field-dependent velocity, absorption at 1550 nm], in_repo: false}
+- {part: base, material: silicon, properties_given: {doping: about 2e18 cm^-3 p and n (p.962), doping_basis: 'nominal: described as designed and optimised, approximate'}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+- {part: core, material: germanium, properties_given: {doping: undoped}, properties_needed: [eps_r, n_i, field-dependent velocity, absorption at 1550 nm], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 3, unit: V, source: paper, locator: p.963}
+- {where: input, type: 'light, 1550 nm', value: N/A, unit: mW, source: paper, locator: p.963; power not stated}
+- {where: load, type: resistance, value: 50, unit: ohm, source: assumed, locator: standard for the lightwave analyser}
+- {where: circuit of the selected 55 GHz device, type: 'junction capacitance, series resistance, parasitic capacitance (fit to S11)', value: '16.6, 22, 11', unit: 'fF, ohm, fF', source: paper, locator: p.964}
+targets:
+- {quantity: bandwidth, definition: '3 dB, mean of 26 reticles', value: 53.3, unit: GHz, basis: measured, uncertainty: 'range 49 to 57 GHz, figure_read +/- 0.5', conditions: 3 V, locator: 'Fig. 3(b), p.963', suggested_tolerance: report only, tolerance_reason: 'one bias and one number against three unknowns of about 15 % each (sidewall angle, doping tails, corner implants)'}
+- {quantity: intrinsic width in the authors model, definition: maximum depleted Ge width at 3 V, value: 0.45, unit: um, basis: paper_sim, uncertainty: stated
+    as approximate, conditions: 3 V, locator: p.962, suggested_tolerance: 20 %, tolerance_reason: definition of the depletion edge}
+fitted_by_authors: ['Junction capacitance 16.6 fF, series resistance 22 ohm and parasitic capacitance 11 fF come from a fit to the reflection of one device (p.964): inputs, not targets.']
+missing:
+- {input: sidewall angle, assumption: 'from the top gap, sidewall depth and bottom width', range: 25 to 55 deg, effect_on_target: 'moves the light-weighted transit distance by an estimated 15 %; with the next two items this exceeds any useful tolerance, hence grade C. A cross-section micrograph from the authors would close it'}
+- {input: extra corner implants, assumption: 'as drawn in Fig. 1(b), 1e18 cm^-3', range: present or absent, effect_on_target: changes the lower intrinsic
+    width}
+- {input: doping tails, assumption: abrupt at 0.11 um, range: 0.08 to 0.15 um, effect_on_target: changes the intrinsic width by about 15 %}
+sanity_check: 0.45 v / W with 6e6 cm/s and W = 0.45 um gives 60 GHz against a mean of 53. RC with the printed circuit is about 80 GHz; combined with 60 GHz transit this gives about 48 GHz.
+risks: [One bias point only.]
+value: Good statistics (26 sites) and a genuinely two-dimensional junction with sloped, doped walls.
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: one bias, one number and three unknown inputs. Printed circuit values added as inputs (p.964). Doping labelled nominal. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Source folder in photonics-atlas/references is hu2023a."

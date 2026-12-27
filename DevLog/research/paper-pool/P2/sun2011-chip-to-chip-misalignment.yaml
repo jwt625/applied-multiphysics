@@ -1,0 +1,40 @@
+id: sun2011-chip-to-chip-misalignment
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["overlap of two mode fields displaced in x, y and separated by a free-space gap (plane-wave propagation of an exported mode); the mode solve itself runs now"], closest_sim: sims/si-strip-te0-ng.yaml}
+paper: {citation: "P. Sun, R. M. Reano, Vertical chip-to-chip coupling between silicon photonic integrated circuits using cantilever couplers, Opt. Express 19(5), 4722 (2011)", doi: 10.1364/OE.19.004722, access: open, licence: unknown, pdf: local, pages_read: "1-6 (text); page images p.4724, p.4727"}
+summary: Extra loss between two facing oxide cantilever couplers with silicon taper tips when they are offset sideways or pulled apart.
+physics: [electromagnetic waves (mode analysis), free-space propagation and overlap]
+couplings: []
+dimension: 2D
+study: parametric (lateral offset in two directions, axial gap, polarization)
+geometry:
+  - {name: oxide beam cross-section (width x height), value: [4, 2.1], unit: um, kind: designed, locator: "Section 2-3, p.4724; Fig. 1"}
+  - {name: buried oxide and PECVD oxide thickness, value: [1.0, 1.1], unit: um, kind: designed, locator: "Section 3, p.4724"}
+  - {name: silicon guide (width x thickness), value: [450, 250], unit: nm, kind: designed, locator: "Section 2, p.4724"}
+  - {name: silicon tip width, value: 60, unit: nm, kind: designed, locator: "Section 2, p.4724"}
+  - {name: taper length, value: 40, unit: um, kind: designed, locator: "Section 2, p.4724"}
+  - {name: distance from tip to oxide end face, value: 1, unit: um, kind: designed, locator: "Section 3, p.4724"}
+materials:
+  - {part: tip, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: lower beam half, material: thermal SiO2, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: upper beam half, material: "PECVD SiO2, 200 degC, annealed", properties_given: {}, properties_needed: [n], in_repo: false}
+boundary_conditions:
+  - {where: around the oxide beam, type: air, value: 1, unit: "1", source: paper, locator: "released cantilever, Fig. 1, p.4724"}
+  - {where: receiving coupler, type: projection on the same mode, value: null, unit: null, source: paper, locator: "identical couplers, Fig. 1"}
+targets:
+  - {quantity: extra loss at 1 um offset along X (beam thickness), definition: loss minus loss at zero offset, value: {TE: 6.5, TM: 5.5}, unit: dB, basis: measured, uncertainty: "about +/-0.5 dB (left-right asymmetry of the curves)", conditions: "axial gap 1.2 um, 1550 nm", locator: "p.4727 text, Fig. 6(b)", suggested_tolerance: 1.5 dB, tolerance_reason: "loss grows as 1/w^2; 10 % in mode size is 1.3 dB"}
+  - {quantity: extra loss at 1 um offset along Y (beam width), definition: as above, value: {TE: 3.3, TM: 2.8}, unit: dB, basis: measured, uncertainty: about +/-0.3 dB, conditions: as above, locator: "p.4727 text, Fig. 6(b)", suggested_tolerance: 1.0 dB, tolerance_reason: as above}
+  - {quantity: extra loss for a 5 um axial gap, definition: loss minus butt-coupled loss, value: {TE: 5.1, TM: 5.1}, unit: dB, basis: measured, uncertainty: about +/-0.3 dB, conditions: "1550 nm, zero offset", locator: "p.4727 text, Fig. 6(a)", suggested_tolerance: 1.5 dB, tolerance_reason: "facet reflections are absent at butt contact and present with a gap, so they do not cancel; tilt not known"}
+fitted_by_authors: []
+missing:
+  - {input: PECVD oxide index after annealing, assumption: 1.45, range: "1.44 to 1.47", effect_on_target: "expected small, the beam is bounded by air; annealing also thins the film by roughly 25 to 30 nm (Fig. 3(a) reading), negligible"}
+  - {input: propagation over the last 1 um without silicon, assumption: "compute the expansion of the tip mode over 1 um of oxide; do not use the tip mode or the beam mode alone", range: "0 to 1 um", effect_on_target: "not small, because the tip sets the mode size: the oxide-beam mode without silicon gives 4.5, 1.8 and 3.1 dB against 6.5, 3.3 and 5.1 dB measured (TE, independent check's estimate)"}
+  - {input: relative tilt of the two beams, assumption: none, range: N/A, effect_on_target: "adds loss at zero offset; partly cancels in the differences"}
+  - {input: "fabricated tip width", assumption: "60 nm (design)", range: "40 to 80 nm", effect_on_target: "strong on all three targets, may exceed the gates: TE field decay length in oxide 1.90, 1.25 and 0.92 um for 40, 60 and 80 nm (independent check's estimate). Run this sweep first; if the spread exceeds the gates the grade is C"}
+sanity_check: "Two equal Gaussians: loss = 4.34 (d/w)^2 dB. Field radii 0.85 um (X) and 1.35 um (Y), assumed from the beam size and not given in the paper, give 6.0 and 2.4 dB at 1 um; the same radii give 3.8 dB for a 5 um gap. Measured TE: 6.5, 3.3, 5.1 dB."
+risks: ["absolute butt loss (2.5 dB TE, 1.1 dB TM) includes taper and bend loss; use differences only"]
+value: Measured misalignment curves on three axes and two polarizations; checks mode shape, not only its index, and defines a useful overlap evaluator.
+effort: medium
+notes:
+  - "2026-12-26: tip width added as the dominant missing input, with a rule that the 40 to 80 nm sweep runs first; last 1 um of propagation corrected from a small to a required step. Grade B, borderline C."

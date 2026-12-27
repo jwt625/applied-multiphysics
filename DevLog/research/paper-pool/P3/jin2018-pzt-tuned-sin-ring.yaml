@@ -1,0 +1,54 @@
+id: jin2018-pzt-tuned-sin-ring
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["axisymmetric piezoelectric coupling (module supports 2D plane strain and 3D)", "photoelastic and moving-boundary shift of a guided mode from a static strain field", "PZT-film and Pt materials"]
+  closest_sim: sims/gaas-microdisk-om.yaml
+paper:
+  citation: "W. Jin, R. G. Polcawich, P. A. Morton, J. E. Bowers, Piezoelectrically tuned silicon nitride ring resonator, Optics Express 26(3), 3174 (2018)"
+  doi: 10.1364/oe.26.003174
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "PDF pp. 1-12 of 14"
+summary: A piezoelectric film bends an undercut oxide membrane that carries a silicon nitride ring; the simulated resonance shift against voltage is compared with the measured one.
+physics: [linear elasticity, electrostatics, optical ring modes, photoelasticity]
+couplings: ["voltage -> piezoelectric stress -> membrane bending -> ring radius and stress-optic index -> resonance"]
+dimension: axisymmetric
+study: stationary (voltage 0 to 20 V)
+geometry:
+  - {name: ring radius, value: 580, unit: um, kind: designed, locator: "Fig. 1a, p.5"}
+  - {name: core, value: "2.2 um x 175 nm", unit: mixed, kind: designed, locator: "Fig. 1b, p.5"}
+  - {name: lower oxide, value: 4, unit: um, kind: designed, locator: "Fig. 1b, p.5"}
+  - {name: upper oxide, value: 1.5, unit: um, kind: designed, locator: "Fig. 1b, p.5"}
+  - {name: actuator Pt/PZT/Pt, value: "100 nm / 1 um / 100 nm", unit: mixed, kind: designed, locator: "Fig. 1b, p.5"}
+  - {name: actuator edge to core centre, value: 8, unit: um, kind: designed, locator: "Fig. 1b, p.5"}
+  - {name: core centre to membrane edge, value: 6, unit: um, kind: designed, locator: "Fig. 1b, p.5"}
+  - {name: undercut, value: 100, unit: um, kind: designed, locator: "Fig. 1b, p.5; measured about 86 um, and over 200 um beside the couplers, p.9"}
+materials:
+  - {part: actuator film, material: "PZT film; the authors simulate with PZT-5H literature values (p.6). PZT-5H is not in materials/ (PZT-4 is)", properties_given: {e31f: "-8 to -12 C/m2 (p.6)"}, properties_needed: [elastic constants, permittivity, e31f of this film], in_repo: false}
+  - {part: electrodes, material: Pt, properties_given: {}, properties_needed: [E, nu], in_repo: false}
+  - {part: membrane, material: SiO2, properties_given: {p11: 0.121, p12: 0.270, p44: -0.075}, properties_needed: [E, nu, n], in_repo: true}
+  - {part: core, material: Si3N4, properties_given: {photoelastic: assumed equal to SiO2 by the authors}, properties_needed: [E, nu, n], in_repo: "optics only; E and nu N/A"}
+boundary_conditions:
+  - {where: oxide on silicon beyond the undercut, type: fixed, value: 0, unit: m, source: assumed, locator: "Fig. 1b, p.5"}
+  - {where: released membrane, type: traction free, value: 0, unit: Pa, source: paper, locator: "Fig. 1b, p.5"}
+  - {where: PZT electrodes, type: potential difference, value: "0 to 20", unit: V, source: paper, locator: "Fig. 5, p.9"}
+targets:
+  - {quantity: TM resonance shift, definition: change from 0 V, points: [[5, -0.065], [10, -0.24], [15, -0.40], [20, -0.455]], unit: "[V, nm]", basis: measured, uncertainty: "+/- 0.01 nm (figure_read) plus PZT hysteresis", conditions: "near 1550 nm", locator: "Fig. 5b, p.9", suggested_tolerance: "50 % at 15 V", tolerance_reason: film constant and undercut are both uncertain}
+  - {quantity: voltage for one free spectral range, definition: "shift of 0.412 nm", value: 16, unit: V, basis: measured, uncertainty: "about +/- 1 V", conditions: same device, locator: "p.1 and Fig. 5, p.9", suggested_tolerance: "50 %", tolerance_reason: as above}
+  - {quantity: fundamental vibration, definition: radially symmetric mode at 100 um undercut, value: 550, unit: kHz, basis: paper_sim, uncertainty: N/A, conditions: "0 V", locator: "p.7", suggested_tolerance: "10 %", tolerance_reason: secondary}
+  - {quantity: "simulated TM shift at 15 V against undercut", definition: "change from 0 V", points: [[55, -0.12], [70, -0.19], [85, -0.28], [100, -0.38], [115, -0.5]], unit: "[um, nm]", basis: "paper_sim", uncertainty: "+/- 0.01 nm (figure_read)", conditions: "15 V", locator: "Fig. 5b, p.9", suggested_tolerance: "context only", tolerance_reason: "the film constant used is not stated; the measured -0.40 nm lies near the 100 um line, and 86 um gives about 30 % less"}
+  - {quantity: "reduction of the tuning range by the photoelastic term", definition: "with against without the term, simulated", points: [15, 30], unit: "%", basis: "paper_sim", uncertainty: "stated as a range", conditions: "three waveguide designs", locator: "p.6-8, Fig. 3", suggested_tolerance: "must fall between 10 and 35 %", tolerance_reason: "stated range plus 5 % for rounding (our estimate); separates geometry from stress-optics"}
+fitted_by_authors: ["Not stated which e31f was used in the plotted simulation.", "The 100 um undercut line is the one said to agree; the measured value is about 86 um with larger local undercut, so undercut acts as a chosen parameter (p.9)."]
+missing:
+  - {input: e31f of the deposited film at operating field, assumption: "-10 C/m2", range: "-8 to -12", effect_on_target: "+/- 20 %, proportional"}
+  - {input: undercut around the ring, assumption: uniform 86 um, range: "86 to over 200 um locally", effect_on_target: "large; edge deflection grows about as undercut squared. Needs the authors' profile map"}
+  - {input: residual film stress, assumption: none, range: "oxide -260 to -320 MPa (paper discussion)", effect_on_target: moderate stiffening or buckling}
+sanity_check: "One free spectral range needs a radius change of L/(2 pi neff) = 1.55/(2 pi x 1.5) = 0.16 um if index change is ignored (neff 1.5 is our estimate); the authors' displacement map at 16 V spans about +/- 0.2 um. Group index from 0.412 nm: 1.55^2/(2 pi x 580 x 0.000412) = 1.60, reasonable."
+risks: ["PZT response is nonlinear and hysteretic; a linear model can only match a mean slope.", "Azimuthally non-uniform undercut breaks the axisymmetric assumption."]
+value: "Full chain from voltage to optical resonance through structural bending; a target for a future piezo plus stress-optic coupling, not a precision gate."
+effort: large
+notes:
+  - "2026-12-26: PZT-5H source of the authors' simulation, five simulated undercut lines and the photoelastic share added; nitride marked optics only. Grade C confirmed."

@@ -1,0 +1,53 @@
+id: jiang2020-ln-nanobender
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["gap for cavity wavelength tuning: no 3D open optical eigenmodes and no 3D moving-boundary shift", "contact after gap closure is not modelled"]
+  closest_sim: sims/pzt4-cube.yaml
+paper:
+  citation: "W. Jiang, F. M. Mayor, R. N. Patel, T. P. McKenna, C. J. Sarabalis, A. H. Safavi-Naeini, Nanobenders as efficient piezoelectric actuators for widely tunable nanophotonics at CMOS-level voltages, Communications Physics 3 (2020); read as arXiv 1911.10973v1"
+  doi: 10.1038/s42005-020-00412-3
+  access: open
+  licence: arXiv non-exclusive distribution licence (preprint held)
+  pdf: local
+  pages_read: "PDF pp. 1-18 of 24"
+summary: In-plane bending of a lithium niobate beam under the fringing field of two surface electrodes, compared with the displacement per volt inferred from gap closure of a tunable photonic-crystal cavity.
+physics: [linear elasticity, electrostatics]
+couplings: ["non-uniform electric field -> transverse piezoelectric strain -> bending"]
+dimension: 3D
+study: stationary (beam length)
+geometry:
+  - {name: beam width, value: 450, unit: nm, kind: designed, locator: "p.2"}
+  - {name: LiNbO3 thickness, value: 300, unit: nm, kind: designed, locator: "p.2"}
+  - {name: electrode width, value: 150, unit: nm, kind: designed, locator: "p.2"}
+  - {name: electrode spacing, value: 150, unit: nm, kind: designed, locator: "p.2"}
+  - {name: aluminium thickness, value: 50, unit: nm, kind: designed, locator: "p.2"}
+  - {name: beam length, value: 22, unit: um, kind: designed, locator: "p.5 and Fig. 4 caption, p.7; 0 to 30 um simulated in Fig. 1d, p.3"}
+  - {name: initial cavity gap, value: 210, unit: nm, kind: measured, locator: "Fig. 4 caption, p.7 (electron micrograph before release)"}
+materials:
+  - {part: beam, material: "LiNbO3, Y-cut, beam along crystal X", properties_given: {}, properties_needed: [C, e_piezo, eps_r, rho], in_repo: true}
+  - {part: electrodes, material: Al, properties_given: {}, properties_needed: [E, nu], in_repo: true}
+boundary_conditions:
+  - {where: beam root, type: fixed, value: 0, unit: m, source: paper, locator: "Fig. 1b, p.3"}
+  - {where: beam tip and surfaces, type: traction free, value: 0, unit: Pa, source: paper, locator: "Fig. 1b, p.3"}
+  - {where: two electrodes, type: potential difference, value: 1, unit: V, source: paper, locator: "Fig. 1d, p.3"}
+  - {where: surrounding air, type: zero normal flux at a distant box, value: 0, unit: C/m2, source: assumed, locator: vacuum or air around the released beam}
+targets:
+  - {quantity: displacement per volt of one bender pair, definition: in-plane tip motion from gap closure, value: 25, unit: nm/V, basis: derived, uncertainty: "stated as approximate; +/- 3 from initial gap and contact voltage (our estimate)", conditions: "22 um beams with tethers to the cavity", locator: "p.5", suggested_tolerance: "context only", tolerance_reason: "tether load unknown and sidewall slope worth about 20 %; same datum as the contact voltage, count once"}
+  - {quantity: contact voltage, definition: voltage at which cavity halves touch, value: 4.5, unit: V, basis: measured, uncertainty: "+/- 0.17 V (voltage step)", conditions: "initial gap 210 nm; sweep starts at -1 V, not 0 (Fig. 4 caption, p.7)", locator: "p.5; Fig. 4a, p.7", suggested_tolerance: "context only", tolerance_reason: "same datum as the displacement per volt, count once"}
+  - {quantity: curvature per volt, definition: "C in displacement = C L^2 / 2", value: 95.2, unit: 1/(m V), basis: paper_sim, uncertainty: N/A, conditions: single straight beam, locator: "p.16", suggested_tolerance: "10 %", tolerance_reason: "different LiNbO3 constant sets; the only well-posed target, and a simulation, not a measurement"}
+fitted_by_authors: ["None for the bender. Literature LiNbO3 constants were used."]
+missing:
+  - {input: LiNbO3 constant set used, assumption: repo set, range: published sets, effect_on_target: about proportional to the transverse piezoelectric constant; order of 10 %}
+  - {input: static deformation after release and gap change, assumption: gap equals the pre-release 210 nm, range: "+/- 20 nm", effect_on_target: "+/- 10 % on displacement per volt"}
+  - {input: stiffness of tethers and cavity beam, assumption: neglected, range: "N/A; the paper finds less tuning with tethers, only partly supported by its simulations (p.4)", effect_on_target: "lowers the displacement; unknown, because the tether dimensions are not given, so it cannot be bounded. This is the input that sets grade C; look in the published version's supplement or ask the authors"}
+  - {input: "electrode placement error", assumption: "symmetric", range: "+/- 30 nm", effect_on_target: "N/A until computed; an offset adds a linear stretch term"}
+  - {input: "sidewall slope of the beam", assumption: "vertical", range: "0 to 11 deg from vertical (measured near 11 deg outer, 22 deg inner on a zipper structure, PDF p.18); 450 nm may be top or mean width", effect_on_target: "about -20 % per +50 nm of mean width (Fig. 8a, PDF p.15: 4.35, 3.5 and 2.9 nm at 400, 450 and 500 nm)"}
+  - {input: "undercut of the beam root by the release etch, and electrostatic attraction near contact", assumption: "neglected", range: "N/A", effect_on_target: "longer effective beam and lower contact voltage; not quantified"}
+sanity_check: "Displacement = 95.2 x (22 um)^2 / 2 = 23.0 nm/V. Gap closure: 210 nm / (2 halves x 4.5 V) = 23.3 nm/V. Paper quotes about 25."
+risks: ["The measured value is indirect.", "Beam aspect ratio near 50 with 50 nm films needs a swept or strongly graded 3D mesh."]
+value: "Piezoelectric bending from a field that changes sign across the section. A wrong rotation is visible: for a bender turned by 90 deg the authors simulate 4.5 times less in-plane motion (PDF p.21), and the measured cavity tuning for the perpendicular direction is about two orders of magnitude lower (PDF p.3)."
+effort: medium
+notes:
+  - "2026-12-26: grade B to C: tether load on the measured device is not given and cannot be bounded; sidewall slope added with its measured range. The two measured values are context only; the simulated curvature stays as a code check."

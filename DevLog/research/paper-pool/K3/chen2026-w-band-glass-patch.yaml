@@ -1,0 +1,44 @@
+id: chen2026-w-band-glass-patch
+grade: B
+publication: {set: public, reason: 'Not shortened: every value taken from Table I sets the model or a target.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D driven EM with a port and an open radiation boundary"], closest_sim: null, note: "No target is runnable today. A closed 3D eigenmode box with magnetic side walls can give a rough patch resonance as a set-up check, but it has no port and no radiation, so it cannot give the return loss, bandwidth or gain. 3D driven EM is not in the chunk 4 plan; the 2D driven solver with PML does not represent a square patch."}
+paper: {citation: "B. Chen et al., A Stacked Glass Wafer-Level Antenna for W-Band Scalable Phased Arrays, IEEE Trans. Compon. Packag. Manuf. Technol. (2026), accepted version read; the check found the final version, titled A Stacked-Glass Wafer-Level Antenna for W-Band Scalable Phased Arrays, vol. 16, no. 10, pp. 2382-2389 (not confirmed in the held file)", doi: 10.1109/TCPMT.2026.3717381, access: paywalled, licence: "IEEE, all rights reserved, including text and data mining and AI training (first-page notice); local only", pdf: local, pages_read: "pp. 2-3 as images, pp. 4-7 as text"}
+summary: Resonance, bandwidth and gain of a via-fed patch antenna on two stacked glass wafers near 90 GHz.
+physics: [electromagnetic waves]
+couplings: []
+dimension: 3D
+model_note: "3D driven EM with radiation is required. The feed line alone is a 2D cross-section, but its loss is only simulated in the paper. Changed 2026-12-26 after an independent check: frame, spacings, array model curves and missing inputs added; values not compared with the final published version."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: frequency (80-100 GHz)
+geometry:
+  - {name: patch length and width, value: [716, 716], unit: um, kind: designed, locator: "Table I, p. 3"}
+  - {name: "glass wafers, upper and lower", value: [150, 150], unit: um, kind: designed, locator: "Table I"}
+  - {name: vacuum gap, value: 30, unit: um, kind: designed, locator: "Table I"}
+  - {name: feed via offset, value: 150, unit: um, kind: designed, locator: "Table I, Fig. 4"}
+  - {name: "feed via, pad and ground slot diameter", value: [50, 100, 300], unit: um, kind: designed, locator: "Table I, Fig. 4"}
+  - {name: feed line width, value: 80, unit: um, kind: designed, locator: "p. 3"}
+  - {name: array size, value: [8.6, 8.6], unit: mm, kind: designed, locator: "Section IV"}
+  - {name: "grounded frame on the patch layer", value: "metal with one square opening round each patch, fenced by through-glass vias; opening size not dimensioned", unit: N/A, kind: figure_read, locator: "Fig. 13, p. 5"}
+  - {name: "element spacing: horizontal, vertical outer pair, vertical inner pair", value: [2.2, 2.13, 2.34], unit: mm, kind: designed, locator: "p. 5, Fig. 13"}
+materials:
+  - {part: wafers, material: glass, properties_given: {eps_r: "4.48 at 77 GHz (p. 3)", tan_delta: "0.012 at 77 GHz (p. 3)"}, properties_needed: [], in_repo: false}
+  - {part: metal, material: "copper, gold finish", properties_given: {}, properties_needed: [conductivity], in_repo: true}
+boundary_conditions:
+  - {where: enclosed feed line, type: port, value: 50, unit: ohm, source: paper, locator: "p. 3, Fig. 4"}
+  - {where: "metal frame round the patch", type: "ground, joined by the through-glass via fence", value: 0, unit: V, source: paper, locator: "p. 5, Fig. 13"}
+  - {where: above and around the array, type: radiation, value: N/A, unit: N/A, source: assumed, locator: "holder is near elements 1-3, so use element 4"}
+targets:
+  - {quantity: element 4 centre frequency, definition: "return-loss minimum", value: 90.5, unit: GHz, basis: measured, uncertainty: "elements 1-3 give 90.1, 92, 91.5", conditions: "holder on array edge", locator: "Section IV, Fig. 17", suggested_tolerance: "2 %", tolerance_reason: "spread of the four elements"}
+  - {quantity: "10 dB bandwidth", definition: "all elements", value: 4.5, unit: "GHz or more", basis: measured, uncertainty: lower bound, conditions: same, locator: "Section IV", suggested_tolerance: "model 4-6 GHz", tolerance_reason: bound statement}
+  - {quantity: element 4 peak gain, definition: against a standard horn, value: 5, unit: "dBi or more", basis: measured, uncertainty: lower bound, conditions: same, locator: "Section IV, Fig. 19", suggested_tolerance: "1.5 dB", tolerance_reason: "probe-station scattering"}
+  - {quantity: isolated element centre frequency and bandwidth, definition: HFSS, value: [89.9, 4.9], unit: GHz, basis: paper_sim, uncertainty: N/A, conditions: isolated element, locator: "p. 3, Fig. 7", suggested_tolerance: "1 % and 10 %", tolerance_reason: code-to-code}
+  - {quantity: "array model, return-loss minimum of elements 1 / 2 / 3 / 4", definition: "HFSS, dashed curves", value: [90.8, 90.6, 90.9, 90.8], unit: GHz, basis: paper_sim, uncertainty: "figure_read +/-0.3 GHz", conditions: "element in the array", locator: "Fig. 17, p. 6", suggested_tolerance: "1 %", tolerance_reason: code-to-code}
+fitted_by_authors: []
+missing:
+  - {input: "neighbour elements, metal frame, extra routing and holder", assumption: "isolated element first, as a simplification and not the measured object; then the framed element with neighbours", range: "measured spread 90.1-92 GHz", effect_on_target: "up to 2 %; the authors attribute the difference from the isolated element to coupling and extra routing"}
+  - {input: shielding via positions around the feed, assumption: "ring as drawn in Fig. 4", range: N/A, effect_on_target: "mostly match depth, little on frequency (estimate)"}
+  - {input: "metal thickness, feed route length, frame opening", assumption: "opening scaled from Fig. 13", range: N/A, effect_on_target: "route length acts on gain and match; opening on frequency; not estimated"}
+sanity_check: "Standard patch formula with 716 um, 150 um glass and eps_r 4.48 gives 92.6 GHz against 90.5 measured; the slot and probe lower it."
+risks: ["accepted manuscript: check page numbers and values against the final version"]
+value: "the only open radiating structure in this topic, with stated material data at frequency"
+effort: large

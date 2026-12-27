@@ -1,0 +1,53 @@
+id: verdier2017-c-l-band-external-cavity-laser
+grade: rejected
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["quantum-well levels and optical gain", "laser rate or travelling-wave model", "heterojunction band offsets"], closest_sim: null}
+paper: {citation: "A. Verdier et al., Ultrawideband Wavelength-Tunable Hybrid External-Cavity Lasers, J. Lightwave Technol. 36(1), 37-43 (2018)", doi: 10.1109/JLT.2017.2757603, access: paywalled, licence: IEEE copyright, pdf: local, pages_read: "37-43 (text); p.38-42 as images"}
+rejection_reason: "Neither the gain chip (layer stack, active thickness, composition) nor the filter chips (ring lengths, waveguide cross-sections) are described well enough to predict any measured value."
+summary: One wide-band gain chip butt-coupled to a silicon chip or a silica chip; light-current curves, tuning ranges and linewidths are measured.
+physics: [laser gain, electromagnetic waves (mode analysis)]
+couplings: ["current -> carrier density -> gain -> light output"]
+dimension: 2D
+study: parametric (current, wavelength)
+one_line_formula: "N/A: no target can be set up."
+geometry:
+  - {name: gain chip length, value: 3, unit: mm, kind: designed, locator: p.39}
+  - {name: active stripe width, value: 5, unit: um, kind: designed, locator: p.39}
+  - {name: active thickness and layer stack, value: N/A, unit: nm, kind: designed, locator: not stated}
+  - {name: silicon film, value: 220, unit: nm, kind: designed, locator: p.38}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: p.38}
+  - {name: "silicon taper, length and tip width", value: "150 and 0.18", unit: um, kind: designed, locator: p.38}
+  - {name: silica waveguide width, value: 4.5, unit: um, kind: designed, locator: "p.39; height not stated"}
+  - {name: ring lengths on both chips, value: N/A, unit: um, kind: designed, locator: not stated}
+  - {name: ring coupling, value: 0.4, unit: "1", kind: designed, locator: p.39}
+materials:
+  - {part: active region, material: InGaAsP quantum wells with a bulk layer below, properties_given: {optical_confinement: "about 4 % (p.39)"}, properties_needed: [composition, thicknesses, strain, doping, gain, recombination], in_repo: false}
+  - {part: silicon waveguides, material: Si, properties_given: {propagation_loss: "about 2.5 dB/cm, measured (p.38)"}, properties_needed: [n], in_repo: true}
+  - {part: silica waveguides, material: doped silica, properties_given: {}, properties_needed: [core and cladding index], in_repo: false}
+boundary_conditions:
+  - {where: stage, type: temperature, value: 20, unit: degC, source: paper, locator: "p.39-40"}
+  - {where: gain chip facets, type: reflectivity, value: "30 % rear; front coated and tilted by 7 deg", unit: "%", source: paper, locator: p.39}
+  - {where: gain chip, type: current, value: "0 to 800", unit: mA, source: paper, locator: Fig. 7b}
+targets:
+  - {quantity: threshold current, definition: laser with silicon chip, value: 95, unit: mA, basis: measured, uncertainty: N/A, conditions: 20 degC, locator: "p.40; Fig. 7b", suggested_tolerance: not usable, tolerance_reason: gain and stack unknown}
+  - {quantity: slope, definition: "power in fibre per current", value: 0.05, unit: W/A, basis: measured, uncertainty: N/A, conditions: 20 degC, locator: p.40, suggested_tolerance: not usable, tolerance_reason: same}
+  - {quantity: gain chip gain, definition: fibre to fibre at 400 mA, value: 27, unit: dB, basis: measured, uncertainty: N/A, conditions: near 1590 nm, locator: "p.39; Fig. 7a", suggested_tolerance: not usable, tolerance_reason: same}
+  - {quantity: far-field width of the gain chip, definition: "full width at half maximum, horizontal and vertical", value: "16 and 19", unit: deg, basis: measured, uncertainty: N/A, conditions: N/A, locator: "p.39; Fig. 5b", suggested_tolerance: not usable now, tolerance_reason: "would be a plain mode-solver test if the layer stack were known"}
+  - {quantity: tuning range, definition: silicon and silica versions, value: "95 and 66", unit: nm, basis: measured, uncertainty: N/A, conditions: N/A, locator: p.40, suggested_tolerance: not usable, tolerance_reason: filter lengths not given}
+  - {quantity: silica filter period and width, definition: "not said whether measured or calculated", value: "62 nm and 13 pm", unit: "nm, pm", basis: paper_sim, uncertainty: N/A, conditions: N/A, locator: "p.39; Fig. 4", suggested_tolerance: not usable, tolerance_reason: ring lengths not given}
+  - {quantity: silicon filter period, definition: as above, value: above 22, unit: nm, basis: paper_sim, uncertainty: N/A, conditions: N/A, locator: p.38, suggested_tolerance: not usable, tolerance_reason: ring lengths not given}
+  - {quantity: coupling loss to the silica chip, definition: gain chip to silica chip, value: 2, unit: dB, basis: measured, uncertainty: N/A, conditions: N/A, locator: p.39, suggested_tolerance: not usable, tolerance_reason: mode of the gain chip not given}
+  - {quantity: butt-coupling loss against offset, definition: gain chip to silicon taper, value: "1.9 dB at zero offset, 3.5 to 4.6 dB at 1.5 um", unit: dB, basis: paper_sim, uncertainty: figure_read +/- 0.1 dB, conditions: N/A, locator: Fig. 6, suggested_tolerance: not usable, tolerance_reason: "simulated only, gain-chip mode not given"}
+fitted_by_authors: ["Linewidths come from a Lorentzian fit to the beat signal."]
+missing:
+  - {input: gain chip layer stack (main missing input), assumption: N/A, range: "N/A; not in the paper, ask the authors", effect_on_target: "sets the far field, gain, threshold and power"}
+  - {input: gain and recombination parameters, assumption: N/A, range: N/A, effect_on_target: sets threshold and slope}
+  - {input: ring and interferometer lengths, assumption: N/A, range: N/A, effect_on_target: sets tuning range and filter width}
+  - {input: heater geometry, assumption: N/A, range: N/A, effect_on_target: tuning power}
+sanity_check: "The 24.4 cm round trip printed for the silica cavity gives a mode spacing of 6.8 pm at 1.55 um with an index of 1.45, not the printed 10 pm; the length or its definition is unclear."
+risks: ["It is not stated whether the filter spectra (Figs. 2 and 4) are measured or calculated; the text calls the filter period simulated."]
+value: "None as a case. The far field would become a cheap optical-mode test if the layer stack were found."
+effort: large
+notes:
+  - "2026-12-26: random draw, checked by a second reader (L1/AUDIT.md). The held copy carries an IEEE Xplore licence line; do not redistribute. No notice on text and data mining found in it."
+  - "2026-12-26: after L1/AUDIT.md: ring coupling, filter periods and width, and measured coupling loss to the silica chip added. Still rejected."

@@ -1,0 +1,42 @@
+id: woo2022-microstrip-insertion-loss
+grade: C
+publication: {set: public, reason: "CC BY; single values.", moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ["2D conductor loss (eddy currents, loss per length)"]
+  closest_sim: sims/microstrip-thick.yaml
+  note: "By code reading, not run. Capacitance, effective permittivity and dielectric loss can run now; conductor loss needs the planned solver."
+paper: {citation: "Woo and co-authors, Analysis of microstrip line with asymmetric arch type cross-sectional structure using micro pattern transfer printing method, Sensors 22 (2022) 5613", doi: 10.3390/s22155613, access: open, licence: CC BY, pdf: local, pages_read: "all 11 pp.; pp. 6, 9, 10 as images"}
+summary: Insertion loss up to 20 GHz of a 30 cm flexible microstrip line with a transfer-printed copper strip on an adhesive and polyester stack.
+physics: [electrostatics, eddy currents]
+couplings: []
+dimension: 2D
+model_note: "Strip with rounded lower corners. The conventional line is not graded: its stack is ambiguous and its copper roughness is 3-7 um."
+already_modelled: "sims/microstrip-rdl.yaml and sims/microstrip-thick.yaml are the same class without a measurement."
+study: "stationary section, then loss at 10 and 20 GHz"
+geometry:
+  - {name: strip width, value: 217, unit: um, kind: read by the authors on a micrograph, locator: "Fig. 12b, p. 9"}
+  - {name: line length, value: 30, unit: cm, kind: designed, locator: "Fig. 12, p. 9"}
+  - {name: "top copper / adhesive / PCT film / adhesive / bottom copper", value: [18, 25, 50, 5, 18], unit: um, kind: designed, locator: "Table 3, p. 9"}
+  - {name: "ratio of bottom to top strip width of the made line", value: N/A, unit: "1", kind: not given, locator: "simulated for 1, 0.83, 0.54, 0.26 (p. 6)"}
+materials:
+  - {part: adhesive, material: N/A, properties_given: {eps_r: 2.51, tan_delta: "0.0226 at 2 GHz"}, properties_needed: ["tan_delta at 10 GHz"], in_repo: false}
+  - {part: film, material: PCT polyester, properties_given: {eps_r: 2.29, tan_delta: "0.0068 at 2 GHz"}, properties_needed: ["tan_delta at 10 GHz"], in_repo: false}
+  - {part: strip and ground, material: copper foil, properties_given: {}, properties_needed: [sigma, roughness], in_repo: true}
+boundary_conditions:
+  - {where: strip and ground, type: potential, value: [1, 0], unit: V, source: assumed, locator: N/A}
+targets:
+  - {quantity: "insertion loss per length, transfer-printed line, 10 GHz", definition: "S21 of the 30 cm sample divided by its length, connectors included", value: 0.37, unit: dB/cm, basis: measured, uncertainty: "N/A; not de-embedded", conditions: "10 GHz", locator: "text p. 9 and Fig. 14b, p. 10", suggested_tolerance: "20 %", tolerance_reason: "connector loss and loss tangent at 10 GHz are not stated"}
+  - {quantity: "insertion loss per length, transfer-printed line, 20 GHz", definition: same, value: 0.70, unit: dB/cm, basis: measured, uncertainty: "figure_read +/-0.02", conditions: "20 GHz", locator: "Fig. 14b, p. 10", suggested_tolerance: "20 %", tolerance_reason: same}
+fitted_by_authors: []
+missing:
+  - {input: "loss tangents at 10 GHz", assumption: "the 2 GHz values", range: "1 to 2 times (estimate)", effect_on_target: "0 to +0.135 dB/cm, that is up to 36 % of the target; result range: hide in blind copies"}
+  - {input: "loss of the two connectors and launches", assumption: none, range: "0.1 to 0.5 dB each at 10 GHz (estimate)", effect_on_target: "+0.007 to +0.033 dB/cm; as important as the loss tangent; result range: hide in blind copies"}
+  - {input: "copper conductivity, roughness and strip edge shape", assumption: "bulk, smooth, rectangular", range: "shape alone changes the authors' simulation from 0.266 to 0.235", effect_on_target: "about 0.03 dB/cm for the shape; roughness not computed and as important as the loss tangent; result range: hide in blind copies"}
+sanity_check: "Our hand estimate: dielectric 0.135 plus smooth-copper conductor 0.098 dB/cm = 0.23, near the authors' simulation (about 0.245) and 37 % below the measurement. The formula does not pass, and neither does the authors' own model."
+risks: ["the loss tangent above 2 GHz does not explain the whole gap: at 2 and 3 GHz the measured loss is 0.113 and 0.153 dB/cm (figure_read, Fig. 14b), our estimate with the stated 2 GHz loss tangents 0.071 and 0.094, so more than a third is unexplained where the loss tangent is known", "loss tangent, connector loss and roughness are all open, so agreement would prove little", "text says the two lines differ by 0.28 dB/cm, the stated values differ by 0.29", "the simulated values are HFSS and are not a reference"]
+value: "Measured loss of a flexible printed line; useful after the dielectric is measured at 10 GHz and the connector loss and foil roughness are known."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Fig. 14', 'changes']
+changes:
+- '2026-12-26: connector loss and roughness named as equally important missing inputs; low-frequency comparison added. Grade unchanged. List of what a blind copy must leave out added.'

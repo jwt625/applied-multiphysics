@@ -1,0 +1,50 @@
+id: ruffieux2019-squid-coupling-inductance-temperature
+grade: B
+publication: {set: public, reason: "Few values read from one plot, one table and the text, in our own words. The arXiv licence is not recorded in the manifest.", moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["3D magnetostatics with a thin, perfectly screening sheet that forms a closed loop in a uniform applied field"]
+  closest_sim: sims/coplanar-rings.yaml
+  note: "By code reading, not run. The magnetostatic solver is axisymmetric, with prescribed coil currents and no applied field. For the secondary targets: London term for a thin strip (chunk 4)."
+paper: {citation: "S. Ruffieux and co-authors, The role of kinetic inductance on the performance of YBCO SQUID magnetometers, arXiv:1910.03991 (2019)", doi: 10.1088/1361-6668/ab6014, access: open, licence: N/A, pdf: local, pages_read: "all 20 pp.; pp. 4, 5, 10, 11, 16 as images"}
+summary: Effective area of a square superconducting pickup loop divided by the measured inductance that couples it to the sensor, near 78 K.
+physics: [magnetostatics, thin superconductors]
+couplings: []
+dimension: 3D
+model_note: "Main target: a closed film loop in a uniform normal field with zero total flux through its opening. The circulating current divided by the applied field is the target; 1 A/T equals 1 m2/H. The sensor itself is left out."
+already_modelled: "Not found in the repo."
+study: "stationary; the secondary targets add a cross-section at three temperatures"
+geometry:
+  - {name: "pickup loop, outer size", value: [8.6, 9.2], unit: mm, kind: designed, locator: "Fig. 1b, p. 4; text p. 14"}
+  - {name: "pickup loop, linewidth", value: 1, unit: mm, kind: designed, locator: "Fig. 1b, p. 4; text p. 14"}
+  - {name: "arm with the sensor", value: "about 1 mm wide at the corners, narrowing to the sensor at mid height", unit: "-", kind: figure_read, locator: "Fig. 1b, p. 4, drawn to scale"}
+  - {name: "corners", value: "cut at 45 degrees by about 0.4", unit: mm, kind: figure_read, locator: "Fig. 1b, p. 4, +/-0.1"}
+  - {name: "second loop: outer size", value: 9.2, unit: mm, kind: designed, locator: "p. 15"}
+  - {name: "second loop: linewidth", value: "one third of the outer size", unit: "-", kind: designed, locator: "p. 15, no drawing"}
+  - {name: film thickness, value: 140, unit: nm, kind: nominal, locator: "p. 4"}
+  - {name: "sensor strips: width, as made", value: 4.5, unit: um, kind: measured, locator: "Fig. 2b, p. 5 (4 um designed); secondary targets only"}
+  - {name: "sensor strips: gap, as made", value: 2.5, unit: um, kind: "derived, 3 um designed minus 0.5", locator: "Fig. 2, p. 5; secondary targets only"}
+  - {name: "sensor strips: length", value: 50, unit: um, kind: designed, locator: "p. 15; secondary targets only"}
+materials:
+  - {part: loop and strips, material: YBCO film, properties_given: {critical_temperature: "89.0 K for the film of sample B; the magnetometers were made the same way, their own value is not given", penetration_depth_squared_over_thickness: "0.7 to 3.0 um near 78 K (Table 2, p. 10, fitted)"}, properties_needed: ["none for the main target", "London penetration depth measured independently, for the secondary targets"], in_repo: false}
+boundary_conditions:
+  - {where: far field, type: uniform magnetic field normal to the film, value: 1, unit: mT, source: "assumed, linear problem; the paper uses a calibrated Helmholtz coil", locator: "p. 15"}
+  - {where: pickup loop, type: "perfect screening, no flux through the opening", value: N/A, unit: "-", source: "paper, eq. 2", locator: "p. 3"}
+targets:
+  - {quantity: "effective area over coupling inductance, loop with 1 mm linewidth", definition: "effective area from the response to a known field, divided by the inductance from the period against injected current; both measured on the same device", value: 3.89, unit: "mm2/nH", basis: "measured (ratio of two measured values)", uncertainty: "authors give none; other values in the paper for this loop design are 3.97 (79 K), 4.12 (72 K) and 4.2 (from Fig. 9c and 30 kohm)", conditions: "about 78 K", locator: "0.292 mm2 and 75 pH, p. 14; others p. 15 and Fig. 9, p. 16", suggested_tolerance: "10 %", tolerance_reason: "the values in the paper spread over 8 %"}
+  - {quantity: "the same, loop with a linewidth of one third of the outer size", definition: same, value: 5.36, unit: "mm2/nH", basis: measured, uncertainty: "authors give none; the two measured parts are not printed", conditions: "about 78 K", locator: "p. 15", suggested_tolerance: "report only", tolerance_reason: "no drawing of this loop; whether it is square is not stated"}
+  - {quantity: "coupling inductance at 72 K divided by that at 79 K", definition: "from the period of the voltage against injected current", value: 0.758, unit: "1", basis: derived, uncertainty: "about +/-0.01 from the printed digits; authors give none", conditions: "69 pH at 72 K, 91 pH at 79 K", locator: "text p. 15 and Fig. 9a, p. 16", suggested_tolerance: "5 %, secondary", tolerance_reason: "critical temperature of this device unknown (87.7 to 89.5 K moves the ratio from 0.73 to 0.77)"}
+  - {quantity: "coupling inductance at 75 K after setting 79 K", definition: same, value: 76, unit: pH, basis: measured, uncertainty: "figure_read +/-0.5", conditions: "75 K", locator: "Fig. 9a, p. 16", suggested_tolerance: "5 %, secondary", tolerance_reason: same}
+fitted_by_authors: ["penetration depth of every device, from the same inductance (Table 2, p. 10), so the absolute inductances of Table 2 are not targets", "loop inductance and geometric inductances are COMSOL results of the authors: not to be used"]
+missing:
+  - {input: "penetration of the field into the film of the pickup loop", assumption: "perfect screening", range: "length of 0.7 to 3 um against a 1 mm line", effect_on_target: "small; the response per field varies by less than 0.4 % (authors) from 72 to 79 K"}
+  - {input: "exact shape of the narrowing arm", assumption: "read from Fig. 1b", range: "+/-0.1 mm", effect_on_target: "not computed"}
+  - {input: "injected current lost into the pickup loop", assumption: ignored, range: "below 1 % (authors, p. 14)", effect_on_target: "raises the true value by less than 1 %"}
+  - {input: "penetration depth and critical temperature, secondary targets only", assumption: "set from the 79 K point; 89.0 K", range: "a factor of 4 between devices; 87.7-89.5 K", effect_on_target: "ratio 0.73 to 0.77; result range: hide in blind copies"}
+sanity_check: "Round washer of equal outer and inner area, zero flux, own ring sum: 3.86 mm2/nH for the first loop and 4.92 to 5.06 for the second, that is -1 % and -6 to -8 %. A simple model passes the main target. Secondary: coplanar-strip formula 32 pH plus a kinetic part proportional to 1/(1 - (T/89 K)^2), set at 79 K, gives 68.2 pH at 72 K and 75.2 at 75 K."
+risks: ["the 75 pH device and the device of Fig. 9 have the same loop design but may be two devices", "the secondary targets check the temperature law, not the field solution", "the temperature scale was calibrated in a separate cool-down"]
+value: "Measured flux focusing of a superconducting loop with stated dimensions and no fitted input; a first check for a 3D superconducting sheet."
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Table 2, Fig. 9 and pp. 14 to 15', 'changes']
+changes:
+- '2026-12-26: C to B, readiness chunk4 to gap. New main target: effective area over measured coupling inductance of the pickup loop, which needs no penetration depth. Tolerance 10 % from the spread of the values in the paper. The two temperature targets stay as secondary. The second loop is report only because it is not drawn. List of what a blind copy must leave out added.'

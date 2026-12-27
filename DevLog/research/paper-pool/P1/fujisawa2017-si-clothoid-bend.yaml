@@ -1,0 +1,38 @@
+id: fujisawa2017-si-clothoid-bend
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D driven electromagnetic waves with modal ports (radiation of constant-radius bends alone runs now with the bent mode solver)"], closest_sim: sims/si-wire-bend.yaml}
+paper: {citation: "T. Fujisawa, S. Makino, T. Sato, K. Saitoh, Low-loss, compact, and fabrication-tolerant Si-wire 90 degree waveguide bend using clothoid and normal curves for large scale photonic integrated circuits, Opt. Express 25(8), 9150-9159 (2017)", doi: 10.1364/oe.25.009150, access: open, licence: unknown, pdf: local, pages_read: "all 10; figure pages viewed"}
+summary: Loss per 90 degree bend of a silicon wire at 4 um effective radius for four clothoid fractions, compared with measurements on chained bends.
+physics: [3D frequency-domain electromagnetics]
+couplings: []
+dimension: 3D
+study: parametric (clothoid parameter; wavelength 1520-1620 nm)
+geometry:
+  - {name: core width, value: 400, unit: nm, kind: designed, locator: "Sec. 2"}
+  - {name: core height, value: 210, unit: nm, kind: designed, locator: "Sec. 2"}
+  - {name: effective bend radius, value: 4, unit: um, kind: designed, locator: "Sec. 2"}
+  - {name: clothoid parameter A, value: [0, 1.3, 2.4, 2.68], unit: um, kind: designed, locator: "Sec. 4; radius x length = A^2"}
+  - {name: clothoid fraction, value: [0, 14, 58, 98], unit: "%", kind: designed, locator: "Sec. 4"}
+  - {name: bends in series, value: "98-398", unit: "1", kind: designed, locator: "Sec. 4"}
+materials:
+  - {part: core, material: silicon, properties_given: {n: 3.476}, properties_needed: [], in_repo: true}
+  - {part: cladding, material: SiO2, properties_given: {n: 1.444}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: input and output straight guides, type: modal port quasi-TE, value: 1, unit: W, source: assumed, locator: N/A}
+  - {where: outer faces, type: PML, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: loss per bend, definition: "slope against number of bends", value: [[0, 0.019], [1.3, 0.016], [2.4, 0.002], [2.68, 0.006]], unit: "[um, dB]", basis: measured, uncertainty: "ranges over 10 chips: 0.0165-0.0215, 0.0135-0.0225, 0-0.005, 0.003-0.0105", conditions: "1550 nm, quasi-TE", locator: "Fig. 8; ranges figure_read", suggested_tolerance: "context only; gate the difference below", tolerance_reason: "for A = 2.4 the chip range already includes zero loss, so a solver that returns no loss would pass"}
+  - {quantity: loss reduction by the clothoid, definition: "circular bend minus the A = 2.4 bend, per 90 degrees", value: 0.017, unit: dB, basis: derived, uncertainty: "0.004 (chip ranges +/-0.0025 and -0.002/+0.003 in quadrature)", conditions: "1550 nm, quasi-TE; the paper model gives 0.0195 in Fig. 8 and in Fig. 12", locator: "Fig. 8; p. 9156", suggested_tolerance: "0.004 dB", tolerance_reason: "chip spread; +/-10 nm of width moves both bends the same way by about 0.001 dB (Fig. 12). A zero-loss answer gives 0 and fails"}
+  - {quantity: simulated loss per bend, definition: "3D finite element", value: [[0, 0.0243], [1.3, 0.021], [2.4, 0.0048], [2.68, 0.0095]], unit: "[um, dB]", basis: paper_sim, uncertainty: "0.001 (figure_read)", conditions: "1550 nm", locator: "Figs. 3 and 8", suggested_tolerance: "context only", tolerance_reason: "the paper disagrees with itself at nominal width: 0.0243 and 0.0048 dB here against about 0.021 and 0.0016 dB in Fig. 12 (figure_read)"}
+  - {quantity: simulated loss of a circular bend, definition: as above, value: [[2, 0.127], [3, 0.047], [5, 0.016]], unit: "[um radius, dB]", basis: paper_sim, uncertainty: "N/A", conditions: "1550 nm", locator: "Figs. 3 and 4, zero clothoid ratio", suggested_tolerance: "0.004 dB at 2 and 3 um; 5 um context only", tolerance_reason: "two paper simulations of the 4 um circular bend differ by 0.003 dB (Figs. 8 and 12) and the reading error is 0.001 dB"}
+fitted_by_authors: []
+missing:
+  - {input: fabricated width and sidewall angle, assumption: nominal and vertical, range: "+/-10 nm (our assumption)", effect_on_target: "about 0.001 dB per bend for +/-10 nm of width (Fig. 12, figure_read); sidewall angle not evaluated"}
+  - {input: roughness loss in the bends, assumption: removed by the reference guide, range: N/A, effect_on_target: "could bias all four by the same small amount"}
+  - {input: "oxide thicknesses, substrate and sidewall angle", assumption: "thick oxide on both sides, vertical walls", range: "N/A; not stated in the paper", effect_on_target: "not evaluated"}
+sanity_check: null (loss is dominated by straight-to-bend mismatch, needs mode overlaps). The paper model overestimates by 0.003-0.005 dB for every shape; for the circular bend its 0.0243 dB lies outside the chip range (maximum 0.0215), 28 % above the mean.
+risks: ["Losses of 0.002-0.02 dB need numerical reflection and PML error below 1e-4 in power"]
+value: Design-dependent bend loss with chip statistics; a strict accuracy test for a 3D wave solver.
+effort: large
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A to B; the absolute-loss gate accepted a zero-loss answer and is now context only, replaced by the measured difference between circular and A = 2.4 bends (0.017 +/-0.004 dB); disagreement between the paper simulations stated (Figs. 8 and 12); oxide, substrate and sidewall added to missing; width effect quoted.

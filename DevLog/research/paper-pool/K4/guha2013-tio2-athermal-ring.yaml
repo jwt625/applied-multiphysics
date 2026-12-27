@@ -1,0 +1,45 @@
+id: guha2013-tio2-athermal-ring
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "B. Guha, J. Cardenas, M. Lipson, Athermal silicon microring resonators with titanium oxide cladding, Opt. Express 21(22), 26557 (2013)"
+  doi: 10.1364/OE.21.026557
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "26557-26563 (text), 26561 page image"
+summary: Titanium oxide has a negative thermo-optic coefficient, so narrow silicon waveguides coated with it change sign in their resonance drift; nine width and polarization cases are measured.
+physics: [waveguide modes]
+couplings: [thermo-optic]
+dimension: 2D
+study: mode analysis at two temperatures, swept over width and polarization
+geometry:
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: p.26560}
+  - {name: silicon width, value: "150, 200, 250, 350, 450", unit: nm, kind: designed, locator: Fig. 3a p.26561}
+  - {name: titanium oxide thickness, value: 200, unit: nm, kind: designed, locator: "p.26560, Fig. 3 caption"}
+materials:
+  - {part: core, material: silicon, properties_given: "dn/dT 1.8e-4 1/K", properties_needed: [n], in_repo: true}
+  - {part: cladding, material: sputtered amorphous titanium oxide, properties_given: "n 2.35 (measured), dn/dT about -1e-4 1/K (literature)", properties_needed: [], in_repo: false}
+  - {part: lower cladding, material: silicon dioxide, properties_given: "dn/dT about 1e-5 1/K", properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: whole cross-section, type: uniform temperature change, value: "20 to 30", unit: degC, source: paper, locator: p.26561}
+  - {where: above the oxide coating, type: air, value: 1.0, unit: n, source: paper, locator: Fig. 2a inset}
+targets:
+  - {quantity: resonance drift TE, definition: "(wavelength / group index) x d(neff)/dT", points: [[150, -0.028], [200, 0.021], [250, 0.046], [450, 0.088]], unit: "nm, nm/K", basis: measured, uncertainty: "plotted bars +-0.003, 0.007, 0.010, 0.006; figure_read +-0.002", conditions: "model at 1550 nm; spectra of Fig. 3b are near 1608 and 1544 nm", locator: Fig. 3a p.26561, suggested_tolerance: "+-0.02 nm/K at 450 nm; +-0.03 at 150-250 nm; drift must change sign between 150 and 250 nm", tolerance_reason: "narrow widths: coating dn/dT spread 0.02, width error 0.01 and plotted bar up to 0.01, about 0.025 as squares and 0.04 as a sum"}
+  - {quantity: resonance drift TM, definition: as above, points: [[150, -0.001], [200, 0.018], [250, 0.026], [350, 0.044], [450, 0.045]], unit: "nm, nm/K", basis: measured, uncertainty: "plotted bars +-0.006, 0.004, 0.006, 0.018, 0.003; figure_read +-0.002", conditions: as above, locator: Fig. 3a p.26561, suggested_tolerance: "+-0.01 nm/K at 450 nm; other widths report only", tolerance_reason: "bar 0.003 and coating effect under 0.005 at 450 nm; at 150-350 nm the coating spread and bars are comparable to the whole TM range, so a gate could hardly fail"}
+fitted_by_authors: []
+missing:
+  - {input: coating dn/dT, assumption: -1e-4 1/K, range: "-0.7e-4 to -1.5e-4 (assumed)", effect_on_target: "about +-0.02 nm/K at 150-200 nm width, under 0.005 at 450 nm"}
+  - {input: actual widths and coating shape over the step, assumption: nominal and conformal, range: "+-10 nm (assumed)", effect_on_target: "about +-0.01 nm/K for narrow TE"}
+  - {input: coating profile over the ridge, assumption: "N/A in the paper; conformal", range: N/A, effect_on_target: "included in the narrow-width tolerance"}
+  - {input: buried oxide thickness, assumption: "N/A in the paper; 2 um or more", range: N/A, effect_on_target: "small, except leakage of the narrowest guides"}
+sanity_check: "Fully confined silicon gives 1550/4.2 x 1.8e-4 x about 1.1, or 0.07-0.08 nm/K, near 0.088 at 450 nm. A sign change needs the coating share of the index sensitivity to exceed that of silicon, plausible at 150 nm width."
+risks:
+  - overlaps in kind with the polymer-clad athermal record of another scout; the coating here is high-index and solid
+value: Nine measured points with a sign change test mode overlap and group index for both polarizations.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): only the 450 nm points and the sign change with width stay as tight gates; narrow TE widened to +-0.03 nm/K with its budget, other TM points report only; oxide thickness and coating profile listed as N/A; measurement wavelengths stated.

@@ -1,0 +1,99 @@
+id: tan2024-si-ln-racetrack
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['resonator tuning post-expression (coverage, n_g)']
+  closest_sim: sims/tfln-mzm-eo.yaml
+paper: {citation: 'Y. Tan et al., Micro-transfer Printed Thin Film Lithium Niobate (TFLN)-on-Silicon Ring Modulator, ACS Photonics 11(5), 1920-1927 (2024)',
+  doi: 10.1021/acsphotonics.3c01869, access: open, licence: preprint 2311.15387 (version read) CC-BY-NC-ND-4.0, pdf: local, pages_read: 'eo-modulator-atlas
+    copy; preprint p.2-8; p.3, 6 viewed'}
+summary: DC tuning in pm/V of a silicon racetrack with an unetched x-cut LN film printed on top.
+convention: 'x-cut film, field along crystal z over the straights, TE. Single phase shifter per straight, both adding. The paper VpiL (7 V cm) is SINGLE-ARM:
+  lambda / (2 dn/dV); a push-pull value would be half'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: stationary
+geometry:
+- {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: p.3-4}
+- {name: silicon width, value: 370, unit: nm, kind: designed, locator: 'p.4, simulation design; the measured device may be 440 nm, see missing'}
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: p.3}
+- {name: electrode spacing, value: 3.7, unit: um, kind: designed, locator: 'p.4, Fig. 2 (gap between electrodes)'}
+- {name: bottom electrode Ti/Au, value: 10/700, unit: nm, kind: designed, locator: p.5}
+- {name: oxide on top, value: 1, unit: um, kind: designed, locator: 'p.3, p.5'}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: Fig. 1b label}
+- {name: straight length, value: 400, unit: um, kind: designed, locator: p.4}
+- {name: bend radius, value: 15, unit: um, kind: designed, locator: p.4}
+- {name: phase-shifter coverage f, value: 0.894, unit: '1', kind: designed, locator: p.4 (Eq. 2 uses 0.895)}
+- {name: trench beside the silicon core, value: air, unit: null, kind: figure_read, locator: Fig. 1b label}
+- {name: 'silicon width, pictured section', value: 0.41-0.47, unit: um, kind: figure_read, locator: 'Fig. 5e, from its scale bar, blurred edges; p.5 says
+    the pictured device (label W = 440 nm) is the measured one'}
+- {name: trench width each side, value: 2.9, unit: um, kind: figure_read, locator: Fig. 5e}
+- {name: electrode gap at the film surface, value: 3.5-3.7, unit: um, kind: figure_read, locator: Fig. 5e}
+materials:
+- part: film
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: core
+  material: silicon
+  properties_given: {}
+  properties_needed: [n at 1566 nm]
+  in_repo: true
+- part: buried and top oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: true
+- part: trench
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is DC, -10 to 10 V, p.5-6'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: p.5-6}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+- {where: silicon core, type: floating dielectric (default) or floating conductor, value: null, unit: '1', source: assumed, locator: doping not stated}
+targets:
+- {quantity: tuning efficiency, definition: '|d lambda_res / dV|', value: 3.89, unit: pm/V, basis: measured, uncertainty: linear over 20 V; five points,
+  conditions: resonance at 1565.98 nm, locator: 'p.5-6, Fig. 6c', suggested_tolerance: context only until the silicon width is resolved, tolerance_reason: 370
+    nm predicts about 3.9 pm/V and 440 nm about 1.9 pm/V (Fig. 2a gives about twice the VpiL)}
+- {quantity: index change per volt, definition: one straight, value: 1.1e-05, unit: 1/V, basis: paper_sim, uncertainty: two digits, conditions: '1550 nm,
+    370 nm silicon width', locator: 'p.4, Eq. 2', suggested_tolerance: 10 %, tolerance_reason: code-to-code}
+- {quantity: 'VpiL, single arm', definition: lambda / (2 dn/dV), value: 7, unit: V cm, basis: paper_sim, uncertainty: N/A, conditions: '1550 nm, 370 nm
+    silicon width', locator: 'p.4, Fig. 2a', suggested_tolerance: 10 %, tolerance_reason: same information as the row above}
+- {quantity: group index, definition: resonance spacing and 894 um perimeter, value: 3.88, unit: '1', basis: measured, uncertainty: +-0.05, conditions: '37
+    spacings, 1541.6-1567.4 nm', locator: 'Fig. 6a, figure_read', suggested_tolerance: context only until the silicon width is resolved, tolerance_reason: depends
+    on the same width}
+fitted_by_authors: [none stated]
+missing:
+- {input: silicon width of the measured ring, assumption: N/A; not chosen by agreement, range: 370 and 440 nm, effect_on_target: 'factor of about two on
+    tuning; resolve from the journal version, the supplement or the authors'}
+- {input: trench width, assumption: 2.9 um each side (Fig. 5e), range: 2-5 um, effect_on_target: small}
+- {input: conductivity of the silicon core at DC, assumption: treat as dielectric; second run as floating conductor, range: both, effect_on_target: a conducting
+    core screens the field near the mode}
+- {input: charge screening at DC, assumption: none, range: N/A, effect_on_target: static drive with oxide over the film can lower the response (see holzgrafe2023
+    record); not evaluated}
+- {input: LN Pockels and permittivity set, assumption: 'static drive: unclamped; charge screening unknown, clamped as the other bound', range: 'clamped
+    r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together', effect_on_target: 'unclamped
+    lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: not evaluated for this section; smaller than the silicon-width ambiguity}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: 1.1e-5 per volt x 1566 nm x 0.895 / 3.88 = 3.97 pm/V against 3.89 measured; this uses the 370 nm design, so it does not settle the width.
+  VpiL 7 V cm single-arm at 3.7 um needs an LN overlap of 0.27, reasonable for a hybrid mode.
+risks: ['p.5 states that the device labelled W = 440 nm in Fig. 5b is the measured one, against the 370 nm design width: unresolved, hence grade C', At
+    DC intrinsic silicon can act as a conductor]
+value: 'Hybrid high-index core under an unetched Pockels film, single-arm convention, pm/V target: different mode physics from the rib cases.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B to C: the silicon width of the measured ring (370 or 440 nm) changes the tuning by a factor of two; measured tuning is context only, the 370 nm simulated rows stay as a code-to-code check; measured group index 3.88 replaces the assumed 4.0; section readings added. Source repository named in pages_read.

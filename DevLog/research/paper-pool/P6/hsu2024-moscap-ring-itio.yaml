@@ -1,0 +1,41 @@
+id: hsu2024-moscap-ring-itio
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["degenerate electron statistics for the conductive oxide gate", "carrier-to-index law for ITiO (Drude)", "Si, insulator and first C-V run: chunk 4 (J1, J9)"], closest_sim: sims/si-wire-bend.yaml}
+paper: {citation: 'W.-C. Hsu et al., Sub-Volt High-Speed Silicon MOSCAP Microring Modulator Driven by High Mobility Conductive Oxide, Nat. Commun. 15, 826 (2024); read as arXiv 2308.16255v1 with supplement', doi: 10.1038/s41467-024-45130-4, access: open, licence: CC BY 4.0 (journal version); CC-BY-NC-ND-4.0 (local preprint), pdf: local, pages_read: PDF pp. 1-21 (all)}
+summary: Resonance shift, quality factor and capacitance of a silicon ring whose carriers are accumulated across a hafnium oxide gate by a conductive oxide.
+physics: [drift-diffusion, electrostatics, optical mode]
+couplings: ["gate voltage -> accumulation at both oxide faces -> complex index -> bent mode resonance and loss"]
+dimension: axisymmetric
+study: parametric (gate voltage 0 to -3.5 V)
+geometry:
+  - {name: silicon thickness, value: 300, unit: nm, kind: designed, locator: "PDF p.3"}
+  - {name: ring width, value: 300, unit: nm, kind: designed, locator: "Fig. 1, PDF p.4; 290 nm measured, PDF p.6"}
+  - {name: slab thickness, value: 100, unit: nm, kind: designed, locator: "PDF p.3"}
+  - {name: ring radius, value: 8, unit: um, kind: designed, locator: "PDF p.3"}
+  - {name: active length, value: 31.4, unit: um, kind: designed, locator: "PDF p.3 (62.5 % of the ring)"}
+  - {name: HfO2 thickness, value: 10, unit: nm, kind: designed, locator: "PDF p.3"}
+  - {name: ITiO thickness, value: 14, unit: nm, kind: measured, locator: "supplementary table, PDF p.19"}
+materials:
+  - {part: ring core, material: silicon, properties_given: {N_A: '1e17 cm^-3 core, 3e18 rib top and slab, 1e20 at 600 nm from the ring (PDF p.3)', doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n at 1310 nm, mobility, n_i], in_repo: false}
+  - {part: gate insulator, material: HfO2, properties_given: {eps_r: "12 (PDF pp.4, 19; fitted, see fitted_by_authors)"}, properties_needed: [n at 1310 nm], in_repo: false}
+  - {part: gate, material: ITiO, properties_given: {n: 1.23e20 cm^-3, mobility: '62.6 cm^2/Vs (Hall, PDF p.19)', doping_basis: measured (Hall)}, properties_needed: [effective mass, high-frequency permittivity, work function], in_repo: false}
+boundary_conditions:
+  - {where: ITiO gate against silicon contact, type: applied voltage, value: "0 to -3.5 (C-V from -4 to 4)", unit: V, source: paper, locator: "Fig. 4(b); Fig. S2(b), PDF p.19"}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: resonance shift, definition: blue shift from 0 V, points: [[-0.5, 40], [-1, 87], [-1.5, 130], [-2, 192], [-2.5, 247], [-3, 308], [-3.5, 366]], unit: 'V, pm', basis: measured, uncertainty: figure_read +/- 5 pm; text gives 87 and 117 pm/V below and above 1.5 V, conditions: near 1317.5 nm, locator: Fig. 4(b); text PDF p.7, suggested_tolerance: report only, tolerance_reason: 'permittivity was calculated from the 500 fF of the same device, and the ITiO effective mass that sets the gate share is not given'}
+  - {quantity: quality factor, definition: loaded, points: [[0, 4580], [-1, 4330], [-2, 3990], [-3, 3770], [-3.5, 3640]], unit: 'V, 1', basis: measured, uncertainty: figure_read +/- 60, conditions: same, locator: Fig. 4(b), suggested_tolerance: report only, tolerance_reason: same missing inputs; zero-bias value also contains scattering loss}
+  - {quantity: capacitance curve shape, definition: "capacitance divided by its value at -2 V (500 fF)", points: [[-4, 1.08], [-3, 1.06], [-2, 1.0], [-1, 0.85], [0, 0.754], [1, 0.716], [2, 0.71]], unit: "V, 1", basis: measured, uncertainty: "figure_read +/- 0.02", conditions: whole device including slab, locator: "Fig. S2(b), PDF p.19", suggested_tolerance: "10 %", tolerance_reason: flat-band voltage must be shifted}
+  - {quantity: efficiency in the authors' model, definition: shift per volt, value: 125, unit: pm/V, basis: paper_sim, uncertainty: N/A, conditions: 1 nm uniform accumulation layers, locator: "PDF p.7", suggested_tolerance: "10 %", tolerance_reason: the simplified model is easy to repeat}
+fitted_by_authors: [HfO2 permittivity 12 was calculated from the measured 500 fF of the same device. Absolute capacitance is therefore not a target., The authors' model uses a uniform 1 nm accumulation layer on each side.]
+missing:
+  - {input: flat-band voltage, assumption: free offset set from the C-V knee, range: "-1.5 to 0 V", effect_on_target: "shifts the curves sideways; the slope in accumulation is unaffected"}
+  - {input: HfO2 thickness on the sidewalls, assumption: "10 nm conformal", range: "8 to 10 nm", effect_on_target: up to 25 % on sidewall charge}
+  - {input: ITiO effective mass and permittivity, assumption: literature values to be sourced, range: N/A, effect_on_target: 'gate share of the index change scales as 1 / effective mass; not given, hence grade C. Reflectance or Hall data on the same film, or the authors, would close it'}
+sanity_check: "Gate perimeter of 1.2 to 1.4 um times 31.4 um at eps_r 12 and 10 nm is 400 to 467 fF. The paper states 500 fF in total and 333 fF without the slab part. No hand estimate was made for the shift; it needs the modal field at the surface."
+risks: ['The gate share needs a material model the repo does not have, plus degenerate statistics; neither is planned in DevLog-068.', 'Coupling between a fitted permittivity and the shift: report shift per unit charge as well.']
+value: "Only insulated-gate, accumulation-mode case: tests interface charge, thin layers and bend-shifted modes."
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: the ITiO effective mass is missing and the permittivity comes from the capacitance of the same device; shift and quality factor are report only. Citation and licence updated from the locally held metadata; article number from AUDIT.md. Ring doping labelled design, ITiO density measured by Hall. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false."

@@ -1,0 +1,111 @@
+id: zhang2022-cpw-to-300ghz
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: [conductor loss (eddy currents); index and impedance run now, dielectric loss from complex eps in the line post-step, travelling-wave EO response
+      step (gap)]
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'Y. Zhang et al., Systematic investigation of millimeter-wave optic modulation performance in thin-film lithium niobate, Photonics Res.
+    10(10), 2380 (2022)', doi: 10.1364/prj.468518, access: paywalled, licence: publisher copyright; preprint 2206.13835 is CC-BY-4.0, pdf: local, pages_read: eo-modulator-atlas
+    copy; p.1-7; p.4-5 viewed}
+summary: RF index, impedance, loss and EO response of a copper coplanar modulator on x-cut LN up to 300 GHz.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. Push-pull is inferred from the G-S-G interferometer, not printed for this device'
+physics: ['electrostatics (C, C0 -> L, Z0, RF index)', eddy currents (line loss), em-modes]
+couplings: ['line loss, impedance and index -> EO response', electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: frequency (up to 300 GHz)
+geometry:
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: p.4}
+- {name: etch depth, value: 300, unit: nm, kind: designed, locator: p.4}
+- {name: slab thickness, value: 300, unit: nm, kind: designed, locator: p.4}
+- {name: rib top width, value: 1.2, unit: um, kind: designed, locator: p.4}
+- {name: copper + gold cap, value: 800 + 30, unit: nm, kind: designed, locator: p.4}
+- {name: signal width, value: 20, unit: um, kind: designed, locator: p.4}
+- {name: electrode gap, value: 5, unit: um, kind: designed, locator: p.4}
+- {name: PECVD oxide cladding, value: 0.6, unit: um, kind: designed, locator: p.4}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.4}
+- {name: silicon, value: 500, unit: um, kind: designed, locator: p.4}
+- name: electrode lengths
+  value: [5.8, 10.8]
+  unit: mm
+  kind: designed
+  locator: p.4-5
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {loss tangent: '0.008, p.5 (cited)'}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: cladding
+  material: PECVD SiO2
+  properties_given: {eps_r: '5.5, p.3 (inferred by the authors from their measurement)', loss tangent: '0.006, p.5 (cited)'}
+  properties_needed: []
+  in_repo: false
+- part: buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {loss tangent: '0.013, p.5 (cited)'}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: electrodes
+  material: copper
+  properties_given: {}
+  properties_needed: [film resistivity]
+  in_repo: true
+boundary_conditions:
+- {where: signal conductor, type: terminal, value: 1, unit: V, source: assumed, locator: linear problem}
+- {where: ground conductors, type: ground, value: 0, unit: V, source: paper, locator: Fig. 4a}
+- {where: outer box, type: zero-charge / magnetic insulation, value: 0, unit: C/m^2, source: assumed, locator: far truncation; no backside metal stated}
+- {where: line end, type: load resistor, value: 50, unit: ohm, source: paper, locator: Fig. 4a}
+targets:
+- {quantity: RF phase index, definition: beta c / omega from S-parameters, value: '100 GHz: 2.28; 150 GHz: 2.28; 250 GHz: 2.30', unit: '1', basis: measured,
+  uncertainty: reading +-0.01; band-edge jumps +-0.03, conditions: 0.6 um cladding, locator: Fig. 2a, suggested_tolerance: context only; report at cladding
+    eps 3.9 and 5.5, tolerance_reason: 'circular if eps 5.5 is used, because the authors inferred it from this measurement'}
+- {quantity: characteristic impedance, definition: from S11 and S21, value: 'below 90 GHz: 41-42; 250 GHz: 41.5 (text), about 43.4 (Fig. 2b)', unit: ohm,
+  basis: measured, uncertainty: +-2 ohm ripple in Fig. 2b, conditions: gate below 90 GHz only, locator: 'p.5, Fig. 2b', suggested_tolerance: 5 %, tolerance_reason: ripple}
+- {quantity: line loss, definition: 'difference of S21 between the 10.8 and 5.8 mm lines over 5 mm, which cancels any length-independent term', value: '50
+    GHz: 7.2; 110: 10.1; 200: 14.5', unit: dB/cm, basis: derived, uncertainty: '+-0.6 (figure_read); the text fit without its 2.6 dB intercept gives 4.2,
+    7.2 and 10.9 and is lower', conditions: 5.8 and 10.8 mm lines, locator: Fig. 3a; the measured curve in Fig. 3b agrees, suggested_tolerance: 15 %; not
+    gated above 220 GHz, tolerance_reason: 'reading 4-8 %, copper resistivity +-10 %, loss tangents cited and not measured'}
+- {quantity: VpiL, definition: Vpi x L, value: 'DC: 2.3; 1 GHz: 2.67', unit: V cm, basis: measured, uncertainty: no error bars, conditions: '1500-1630 nm
+    laser, TE0', locator: p.3, suggested_tolerance: 10 % on 1 GHz (2.67) with the clamped set; DC context only, tolerance_reason: 'kept from the first version:
+    a gap error of 0.5 um alone would use all of it, so a miss below about 15 % needs the gap checked first; the DC to 1 GHz step (16 %) is larger than
+    the clamped/unclamped difference'}
+- {quantity: 'EO bandwidth, 5.8 mm', definition: roll-off against 1 GHz, value: '3 dB: 170; 6 dB: 295', unit: GHz, basis: measured, uncertainty: page 2
+    prints 175 for 3 dB, conditions: 50 ohm load, locator: 'p.6, p.2', suggested_tolerance: 20 % on the 6 dB value; do not gate the 3 dB value, tolerance_reason: 'a
+    sibling-repository run met 6 dB (287.5) but not 3 dB (65.7), which depends on the 1 GHz reference'}
+- {quantity: 'EO bandwidth, 10.8 mm', definition: roll-off against 1 GHz, value: '3 dB: 100; 6 dB: 175', unit: GHz, basis: measured, uncertainty: N/A, conditions: 50
+    ohm load, locator: p.6, suggested_tolerance: 20 % on the 6 dB value; do not gate the 3 dB value, tolerance_reason: as for the 5.8 mm device}
+- {quantity: RF Vpi at 250 GHz, definition: from the EO response, value: '10.8 mm: 7.3; 5.8 mm: 8.3', unit: V, basis: measured, uncertainty: N/A, conditions: 250
+    GHz, locator: p.6, suggested_tolerance: context only, tolerance_reason: 'needs loss, index and termination together'}
+fitted_by_authors: [PECVD oxide permittivity 5.5 (index is therefore not a free prediction), conductor and dielectric loss coefficients, line average loss
+    tangent 0.012]
+missing:
+- {input: copper film resistivity, assumption: '2.04 uOhm cm (lin2025, plated film)', range: 1.7-2.5 uOhm cm, effect_on_target: 'loss scales as its square
+    root: +-10 %'}
+- {input: ground width, assumption: 100 um, range: 50-300 um, effect_on_target: small}
+- {input: sidewall angle, assumption: 60 deg, range: 50-75 deg, effect_on_target: few % on VpiL}
+- {input: wavelength of the Vpi value, assumption: 1550 nm, range: 1500-1630 nm, effect_on_target: +-4 %}
+- {input: LN Pockels and permittivity set, assumption: '1 GHz drive: clamped, for VpiL and for all line targets; the DC value would need unclamped and is
+    not gated', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together',
+  effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.5 um (photolithography), film and etch +-10 nm,
+    offset 0-0.3 um (estimates of the independent check)', effect_on_target: 'not evaluated for this section; the gap enters VpiL about in proportion, so
+    0.5 um of 5 um is about 10 %'}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: A line average loss tangent of 0.012 with index 2.28 gives 0.0249 dB/cm/GHz, equal to the printed 0.025. A 41.5 ohm line in 50 ohm loses only
+  about 0.04 dB per interface, so mismatch cannot supply the 2.6 dB intercept. VpiL 2.3 V cm needs Gamma 0.56, normal for a 5 um gap.
+risks: ['The text fit has a 2.6 dB intercept that mismatch cannot explain (about 0.04 dB per interface): do not drop it, use the two-length difference',
+  'Run eps 3.9 and 5.5 for the cladding: the paper shows index 2.25-2.28 for 0.5-0.8 um cladding', 'sims/tfln-mzm-pushpull.yaml overrides the library constants
+    (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building this record']
+value: 'Only line data above 110 GHz: separates conductor (f^0.5) from dielectric (f) loss.'
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): line loss replaced: 4.2/6.7/12.9 dB/cm (fit with its intercept dropped) by the two-length difference 7.2/10.1/14.5 dB/cm at 50/110/200 GHz, re-read from Fig. 3a (the check read 14.6 at 200 GHz); RF index is circular and context only; impedance gated below 90 GHz; VpiL gated at 1 GHz with clamped constants; 10.8 mm bandwidth and 250 GHz Vpi added. Source repository named in pages_read.

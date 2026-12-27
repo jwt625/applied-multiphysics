@@ -1,0 +1,43 @@
+id: avula2025-dual-core-spiral
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["AC resistance needs eddy currents and magnetic loss (DevLog-068 J2 covers a planar 2D form, not this axisymmetric one)"], closest_sim: sims/helmholtz-coil.yaml}
+paper: {citation: "V. Avula, P. Murali, M. Swaminathan, Design and Demonstration of Dual-Core Spiral Package-Embedded Inductors for Integrated Voltage Regulators, IEEE Trans. Compon. Packag. Manuf. Technol. 15(6), 1275-1283 (2025)", doi: 10.1109/TCPMT.2025.3557745, access: paywalled, licence: "IEEE, all rights reserved, including text and data mining and AI training (first-page notice); local only", pdf: local, pages_read: "all (9 pp.), Tables II-III and Figs. 5-7 as images"}
+summary: Inductance and DC resistance of three spiral inductors between two magnetic sheets, compared with impedance measurements.
+physics: [magnetostatics, electric currents]
+couplings: []
+dimension: "axisymmetric for the round samples 2 and 3; 3D for sample 1"
+model_note: "Low frequency (0.1-2 MHz): no driven EM needed. Changed 2026-12-26 after an independent check: sample 3 layers and via openings added; the core-size assumption is labelled as a lower bound."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: stationary (three samples)
+geometry:
+  - {name: "copper width, samples 1 / 2 / 3", value: [0.375, 0.175, 0.175], unit: mm, kind: measured, locator: "Table II"}
+  - {name: "turn spacing, 1 / 2 / 3", value: [0.05, 0.025, 0.025], unit: mm, kind: measured, locator: "Table II"}
+  - {name: "copper thickness, 1 / 2 / 3", value: [40, 18, 17], unit: um, kind: measured, locator: "Table II"}
+  - {name: "turns, 1 / 2 / 3", value: [3.25, 3.5, 3.5], unit: "1", kind: designed, locator: "Table II"}
+  - {name: "inner diameter, 1 / 2 / 3", value: [0.85, 2, 2], unit: mm, kind: designed, locator: "Table II"}
+  - {name: "gap between cores, 1 / 2 / 3", value: [0.12, 0.11, 0.15], unit: mm, kind: measured, locator: "Table II"}
+  - {name: "core thickness, 1 / 2 / 3", value: [0.2, 0.245, 0.2], unit: mm, kind: measured, locator: "Table II"}
+  - {name: "windings in parallel, 1 / 2 / 3", value: [1, 2, 2], unit: "1", kind: designed, locator: "Section IV"}
+  - {name: "layers in the gap, sample 2", value: [28.5, 26.6, 21.5, 9.95], unit: um, kind: measured, locator: "Fig. 6b"}
+  - {name: "layers in the gap, sample 3, core to core", value: [60.9, 14.9, 26.4, 18.7, 26.9], unit: um, kind: measured, locator: "Fig. 6c; dielectric, copper, dielectric, copper, dielectric; sum 147.8"}
+  - {name: "clearance openings in one core for the vias", value: "present, not dimensioned", unit: N/A, kind: figure_read, locator: "Figs. 5b and 6b"}
+materials:
+  - {part: "cores, samples 1 and 2", material: Panasonic HPE2, properties_given: {mu_r: "90 (Table II)"}, properties_needed: [], in_repo: false}
+  - {part: "cores, sample 3", material: Panasonic HPE1, properties_given: {mu_r: "180 (Table II)"}, properties_needed: [], in_repo: false}
+  - {part: winding, material: copper, properties_given: {conductivity: "58e6 S/m (model value)"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: winding, type: total current split between two parallel layers, value: 1, unit: A, source: assumed, locator: linear problem}
+  - {where: far air boundary, type: magnetic insulation, value: 0, unit: "Wb/m", source: assumed, locator: N/A}
+targets:
+  - {quantity: "inductance, 1 / 2 / 3", definition: low-frequency, value: [115, 280, 330], unit: nH, basis: measured, uncertainty: "not stated; the sample 3 curve reads about 306 nH at 0.1 MHz against 330 in the table", conditions: small signal, locator: "Table II, Fig. 7", suggested_tolerance: "20 %", tolerance_reason: "core lateral size is not given and table and plot differ by 8 %"}
+  - {quantity: "DC resistance, 1 / 2 / 3", definition: winding, value: [30, 85, 85], unit: mohm, basis: measured, uncertainty: not stated, conditions: room temperature, locator: "Table II", suggested_tolerance: "20 %", tolerance_reason: "leads and the joining vias are not dimensioned"}
+  - {quantity: "authors' physical and regression model inductance, 1 / 2 / 3", definition: "two closed-form values per sample", value: [[100, 109], [298, 280], [362, 327]], unit: nH, basis: paper_sim, uncertainty: N/A, conditions: N/A, locator: "Table II", suggested_tolerance: report only, tolerance_reason: "the regression was trained on finite-element runs"}
+fitted_by_authors: ["an empirical effective-permeability formula in the closed-form model; not an input here"]
+missing:
+  - {input: core lateral size, assumption: "equal to the 9 mm2 footprint, as an equal-area disk", range: "from the winding outer diameter (about 3.4 mm, whose disk area is the same 9 mm2) to several mm; the assumption is therefore the lower bound", effect_on_target: "20-30 % in inductance (estimate); this sets grade C. Ask the authors or look for the layout in their earlier conference papers."}
+  - {input: "small-signal permeability tolerance", assumption: nominal, range: "+/-10 % (estimate)", effect_on_target: "smaller than proportional because the gap stores most of the energy"}
+sanity_check: "Closed-form models in the paper, using the same gap, turns and permeability, land within 13 % of all three measured inductances; DC resistance formula gives 25, 78 and 85 mohm against 30, 85 and 85. The 9 mm2 footprint equals the area of the 3.4 mm winding disk, so a core of that size is the smallest possible one, not a middle value."
+risks: ["fractional turns are averaged in an axisymmetric model", "saturation data (3.5 and 5 A) cannot be used: no B-H curve given"]
+value: "gapped magnetic circuit with high-permeability sheets in the existing axisymmetric solver, three measured samples"
+effort: small

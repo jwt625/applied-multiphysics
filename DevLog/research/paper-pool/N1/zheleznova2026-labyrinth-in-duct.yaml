@@ -1,0 +1,62 @@
+id: zheleznova2026-labyrinth-in-duct
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [frequency-driven acoustics in 3D, wall losses in narrow channels]
+  closest_sim: sims/box-acoustics.yaml
+paper: {cache_id: zheleznova2026-acoustic-bound, citation: 'A. S. Zheleznova et al., Acoustic bound states in the continuum in a labyrinthine meta-atom,
+    arXiv:2611.29091 (2026)', doi: 10.48550/arXiv.2611.29091, access: open (arXiv), licence: N/A; no open licence stated on the copy read, pdf: 'local copy
+    only, not redistributed', pages_read: 1 to 7; 2 and 5 as page images}
+summary: Printed block with folded channels in a square duct; the transmission dip moves and fades as the block nears the centre.
+physics: [acoustics]
+couplings: []
+dimension: 3D
+study: frequency response or eigenfrequency
+geometry_paragraph: A square duct with hard walls holds a square printed frame, open in the middle, whose four sides contain folded channels that run from
+  the front to the back face. The frame is thinner than the duct is wide and is held by thin rods, with air on all sides. It is shifted sideways by dx from
+  the duct axis. The drawing gives the outer size, the depth and two channel widths; the thickness of the inner walls and the number of folds are not printed.
+geometry:
+- {name: duct side, value: 102, unit: mm, kind: designed, locator: p.2}
+- {name: frame outer side, value: 67, unit: mm, kind: designed, locator: Fig. 1b}
+- {name: frame depth, value: 35, unit: mm, kind: designed, locator: Fig. 1b}
+- {name: two channel sizes, value: 10 and 10, unit: mm, kind: designed, locator: Fig. 1b}
+- {name: inner wall thickness, value: N/A, unit: mm, kind: N/A, locator: not printed; the main text refers to a supplement}
+materials:
+- part: gas
+  material: air
+  properties_given: {c: 343.79 m/s}
+  properties_needed: []
+  in_repo: true
+- part: block
+  material: printed PLA, taken as hard
+  properties_given: {}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: duct and block, type: hard wall, value: N/A, unit: N/A, source: paper, locator: p.2}
+targets:
+- quantity: frequency of the transmission dip
+  definition: against sideways shift
+  points:
+  - [0, 1437]
+  - [12, 1430]
+  unit: '[mm, Hz]'
+  basis: measured
+  uncertainty: reading 2 Hz
+  conditions: room temperature
+  locator: Fig. 3d, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: channel layout incomplete
+fitted_by_authors: []
+one_missing_item: inner wall thickness and fold layout of the block (text, Fig. 1b and Fig. 3 checked; the supplement is not in our copy)
+missing:
+- {input: inner walls and folds, assumption: N/A, range: N/A, effect_on_target: sets the frequency}
+simple_formula: {formula: none, result: N/A, would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors, 'mode frequencies computed by the authors with a commercial package:
+    not recorded here']
+sanity_check: N/A
+risks: [value at zero shift is an extrapolation]
+value: 'High once the layout is known: a mode that fades by symmetry.'
+effort: medium
+filter_stage: abstract stage only was used; the full-text stage would have shown the missing layout

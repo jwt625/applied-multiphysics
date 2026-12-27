@@ -1,0 +1,77 @@
+id: sia2022-pin-mzm-wafer-median
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ['drift-diffusion and carrier-to-index coupling (J1, J9)']
+  closest_sim: sims/si-rib-waveguide.yaml
+paper: {citation: 'J. X. B. Sia et al., Wafer-scale demonstration of low-loss (0.43 dB/cm), high-bandwidth (>38 GHz) silicon photonics platform operating at the C-band, IEEE Photonics J. 14(3), 6628609 (2022)', doi: 10.1109/jphot.2022.3170366, access: open, licence: CC BY 4.0, pdf: local, pages_read: 2-6}
+summary: 'Wafer-median modulation efficiency of two lateral junction phase shifters in 220 nm silicon: a Mach-Zehnder arm with an offset, narrow intrinsic
+  gap and a ring with a centred junction.'
+physics: [drift-diffusion, optical mode]
+couplings: [bias -> carrier depletion -> index -> mode phase]
+dimension: 2D
+study: parametric (reverse bias 0 to 4 V, two junction layouts)
+geometry:
+- {name: 'rib width, ring', value: 0.45, unit: um, kind: designed, locator: 'p.6 and Fig. 1, p.2'}
+- {name: 'rib width, Mach-Zehnder arm', value: '0.41 (text), 0.45 (drawing)', unit: um, kind: designed, locator: 'p.4 text; Fig. 1(c), p.2'}
+- {name: silicon thickness, value: 0.22, unit: um, kind: designed, locator: 'Fig. 1, p.2'}
+- {name: slab thickness, value: 0.09, unit: um, kind: designed, locator: 'Fig. 1, p.2'}
+- {name: intrinsic region of the Mach-Zehnder arm, value: from 0.035 to 0.065, unit: 'um from rib centre, towards the n side', kind: designed, locator: 'Fig.
+    1(c) inset, p.2; text p.4 says 45 nm offset and 30 nm width'}
+- {name: ring junction position, value: 0, unit: um from rib centre, kind: designed, locator: 'Fig. 1(d), p.2; p.6'}
+- {name: start of p+ and n+, value: '0.505 (text), 0.525 (drawing)', unit: um from rib centre, kind: designed, locator: 'p.4 text; Fig. 1(c), p.2; each is 0.3 um from the rib edge of the same source'}
+- {name: start of p++ and n++, value: '0.83 (Mach-Zehnder), 0.925 (ring)', unit: um from rib centre, kind: designed, locator: 'Fig. 1(c)-(d), p.2'}
+- {name: phase shifter length, value: 2, unit: mm, kind: designed, locator: p.4}
+- {name: ring radius, value: 10, unit: um, kind: designed, locator: p.6}
+- {name: ring fraction with junction, value: 33.3, unit: '%', kind: designed, locator: p.6}
+- {name: buried oxide, value: 3, unit: um, kind: designed, locator: p.3}
+- {name: 'free spectral range, Mach-Zehnder and ring', value: 5.69 and 9.69, unit: nm, kind: measured, locator: p.4 and p.6}
+materials:
+- {part: p and n core, material: silicon, properties_given: {doping: about 5e17 cm^-3 (p.3), doping_basis: 'nominal: stated level, one digit'}, properties_needed: [eps_r, n_i, mobility, n at 1550 nm], in_repo: false}
+- {part: 'p+, n+, p++, n++', material: silicon, properties_given: {doping_basis: not stated}, properties_needed: [doping (not stated)], in_repo: false}
+- part: substrate
+  material: silicon
+  properties_given: {resistivity: 'above 750 ohm cm (Fig. 2, p.3)'}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 0 to 4, unit: V, source: paper, locator: 'Fig. 5(b), p.5'}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: 'voltage-length product for pi, Mach-Zehnder', definition: 'bias times length for pi at 4 V, wafer median', value: 1.6, unit: V cm, basis: measured,
+  uncertainty: wafer standard deviation 0.06, conditions: '4 V, C-band', locator: 'Table II, p.6', suggested_tolerance: 20 %, tolerance_reason: core doping
+    is given to one digit}
+- {quantity: 'voltage-length product for pi, ring', definition: 'from resonance shift, wafer median', value: 1.85, unit: V cm, basis: measured, uncertainty: wafer
+    standard deviation 0.13; mean 1.80, conditions: 4 V, locator: 'Table III, p.6', suggested_tolerance: 20 %, tolerance_reason: core doping is given to
+    one digit}
+- quantity: relative phase against bias
+  definition: interference dip shift divided by the shift at 4 V
+  points:
+  - [1, 0.29]
+  - [2, 0.52]
+  - [3, 0.73]
+  unit: V, 1
+  basis: measured
+  uncertainty: figure_read +/- 0.03
+  conditions: one die
+  locator: Fig. 5(b), p.5
+  suggested_tolerance: 15 %
+  tolerance_reason: reading error
+- {quantity: electro-optic bandwidth, definition: '-3 dB, wafer median', value: '38.5 (Mach-Zehnder), 43 (ring)', unit: GHz, basis: measured, uncertainty: wafer
+    standard deviation 4.7 and 4.5, conditions: 4 V, locator: 'Tables II and III, p.6', suggested_tolerance: report only, tolerance_reason: line geometry
+    and access doping not stated}
+fitted_by_authors: []
+missing:
+- {input: core doping, assumption: 5e17 cm^-3 on both sides, range: 4e17 to 6e17, effect_on_target: changes the efficiency by an estimated 10 %}
+- {input: lateral doping transition, assumption: abrupt, range: 0 to 50 nm per side, effect_on_target: lowers the phase by an estimated 10 to 20 %}
+- {input: access doping, assumption: 2e18 and 1e20 cm^-3, range: 1e18 to 5e18 for p+ and n+, effect_on_target: no effect on DC phase; controls bandwidth}
+- {input: rib width of the Mach-Zehnder arm and start of p+ and n+, assumption: '0.41 um and 0.505 um, as in the text', range: 0.41/0.505 or 0.45/0.525 um, effect_on_target: about 4 % on efficiency (1.74 or 1.81 V cm by hand estimate); fix before the first run}
+- {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: Abrupt junction hand model gives 1.80 V cm for the arm and 1.73 V cm for the centred junction at 4 V, against 1.60 and 1.85 measured. Relative
+  phase 0.34, 0.60, 0.82 against 0.29, 0.52, 0.73.
+risks: ['The tabulated efficiency is right: the printed free spectral range of 5.69 nm (p.4) and the dip shift of 1.33 nm at 4 V (1549.02 to 1550.35 nm, Fig. 5(b)) give 1.71 V cm for that die, against a median of 1.60. The printed arm difference of 45 um does not fit that range (about 108 um would); do not use it.', The caption of Fig. 1 swaps panels (c) and (d).]
+value: Wafer statistics give a real measurement spread, which the other PN cases lack, and two junction layouts share one process.
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Arm rib width added with both printed values (0.41 um on p.4, 0.45 um in Fig. 1(c)); free spectral ranges added; risk text on the efficiency corrected. Tolerances unchanged. Core doping labelled nominal, access doping not stated. Licence CC BY 4.0. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged."

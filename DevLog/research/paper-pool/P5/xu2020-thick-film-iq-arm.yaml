@@ -1,0 +1,103 @@
+id: xu2020-thick-film-iq-arm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['EO bandwidth: line loss is chunk4, the travelling-wave EO response step is a gap']
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'M. Xu et al., High-performance coherent optical modulators based on thin-film lithium niobate platform, Nat. Commun. 11, 3911 (2020)',
+  doi: 10.1038/s41467-020-17806-0, access: open, licence: CC-BY-4.0 (journal); arXiv version read, pdf: local, pages_read: 'eo-modulator-atlas copy; preprint
+    p.2-5, 7-8; p.3-4 viewed'}
+summary: Vpi of two lengths of a wide-rib x-cut LN modulator with a measured sidewall angle.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. Single-drive push-pull is stated on p.2; each of the I and Q branches is one such modulator'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: stationary
+geometry:
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: annotated on the section in Fig. 1d; repeats the nominal value}
+- {name: slab thickness; rib height, value: 300; 300, unit: nm, kind: designed, locator: p.3}
+- {name: rib top width, value: 4, unit: um, kind: designed, locator: p.3}
+- {name: sidewall angle, value: 64, unit: deg, kind: measured, locator: 'p.3, Fig. 1d'}
+- {name: electrode gap, value: 7, unit: um, kind: designed, locator: p.3}
+- {name: 'electrode opening on the micrograph', value: '5.5 to 6.2', unit: um, kind: figure_read, locator: 'Fig. 1e, p.3, own profile against its 10 um bar: 5.5 um between the metal edges at half brightness, 6.2 um with the bright rims counted as opening; signal metal 21.2 um; pitch 26.75 um against 26.5 um designed. Device and place on the line not stated'}
+- {name: signal width; ground width, value: 19.5; 80, unit: um, kind: designed, locator: p.3}
+- {name: distance from rib to each electrode, value: 1.5, unit: um, kind: designed, locator: 'p.3; with the 4 um top width it adds up to the 7 um gap, so the rib is centred'}
+- {name: electrode layout, value: 'ground, signal, ground, signal, ground; the middle ground is shared by I and Q', unit: '-', kind: designed, locator: 'Fig. 1a, p.3; probe p.8'}
+- {name: level of the electrode bottom, value: on the LN slab, unit: '-', kind: figure_read, locator: 'Fig. 1e, p.3; not stated in words'}
+- {name: gold thickness, value: 900, unit: nm, kind: designed, locator: 'p.3, p.8'}
+- name: electrode lengths
+  value: [7.5, 13]
+  unit: mm
+  kind: designed
+  locator: p.3
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {cut: 'X-cut wafer, NANOLN (p.7)', propagation_loss: '0.15 dB/cm for the 4 um wide guide (p.3)'}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: buried layer
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: cover
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 100 kHz triangle, p.5'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: p.5}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+targets:
+- {quantity: Vpi and VpiL, definition: adjacent transmission extremes, value: '7.5 mm: 3.1 V, 2.3; 13 mm: 1.9 V, 2.4', unit: V; V cm, basis: measured, uncertainty: 'two
+    lengths differ by 6 % (2.33 and 2.47); I and Q branches overlap in Fig. 3a-b; the arrow in Fig. 3a does not start at the curve maximum, the curve gives
+    about 1.9 V. At 7.5 mm the paper prints 3.1 V in the text, the caption and the arrow of Fig. 3b, but the plotted
+    curve gives 3.2 +/- 0.05 V (figure_read, sinusoid fit; extremes near -3.15, 0.08 and 3.30 V), that is 2.4 V cm:
+    compare with 3.2 V and quote 3.1 V as printed', conditions: 'TE0, 100 kHz triangular sweep, bias by separate thermo-optic shifters; the discussion rounds VpiL to about
+    2.5 V cm', locator: 'p.5, Fig. 3a-b', suggested_tolerance: 10 %, tolerance_reason: device scatter 6 % plus r set}
+- {quantity: EO 3 dB bandwidth, definition: against 1.5 GHz, value: '13 mm: > 48; 7.5 mm: > 67', unit: GHz, basis: measured, uncertainty: lower bounds,
+  conditions: 50 ohm termination (p.8), locator: 'p.5, Fig. 4a', suggested_tolerance: not gated, tolerance_reason: 'bounds only, and no printed line loss'}
+fitted_by_authors: [none stated]
+missing:
+- {input: supplement of the paper, assumption: not held, range: N/A, effect_on_target: 'may give buried oxide, cover and substrate'}
+- {input: silicon substrate resistivity, assumption: high, range: N/A, effect_on_target: none on Vpi at 100 kHz in the static model; matters for the line}
+- {input: buried oxide thickness and substrate, assumption: 4.7 um on silicon, range: 2-4.7 um; silicon or quartz, effect_on_target: < 2 % on VpiL (estimate);
+    large on RF index}
+- {input: cover material in the gap, assumption: 'air, none mentioned and none visible in Fig. 1e; removal of the HSQ etch resist (p.7) is not mentioned', range: air or 0.8 um oxide, effect_on_target: oxide
+    lowers VpiL by several %}
+- {input: wavelength for Fig. 3a-b, assumption: 1550 nm, range: 1530-1570 nm, effect_on_target: 'Fig. 3c shows curves nearly equal; the wavelength of Fig. 3a-b is not named'}
+- {input: LN Pockels and permittivity set, assumption: '100 kHz drive: unclamped as lead, clamped as the other bound; line index, impedance and loss with
+    the clamped set', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps
+    together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap 5.5 to 7 um: the micrograph of Fig. 1e reads narrower than the design; film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: 'not evaluated for this section; gap enters about in proportion, 0.2 um of 7 um is about
+    3 %'}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: '0 to +10 % on VpiL (estimate); acts against the unclamped set. The library r33 are visible-wavelength
+    values, so the 10 % limit does not cover the full spread of r33'}
+sanity_check: 'VpiL 2.4 V cm at g 7 um needs an overlap of 0.75 with r33 30.8 pm/V: high but plausible for a 4 um wide rib that keeps nearly all light in
+  LN.'
+risks: ['Metal is only 1.5 um from the rib top edge and about 1.35 um from its foot: keep metal out of the optical solve or treat it as a conductor', 'sims/tfln-mzm-pushpull.yaml
+    overrides the library constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building
+    this record']
+value: 'Same physics as the thin-rib case, different regime: wide multimode rib, measured 64 deg wall, two lengths. Low novelty, high reliability.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): film thickness is a design value; reading of Fig. 3a added; set follows the 100 kHz drive; grade and tolerance unchanged. Source repository named in pages_read.
+# Note 2026-12-26 (corrections): reading of the 7.5 mm curve (3.2 V) added beside the printed 3.1 V, from the page image; rib-to-electrode distance, electrode layout, wafer, guide loss and measurement conditions added; supplement and substrate resistivity listed as missing. Grade and tolerance unchanged.
+# Note 2026-12-26 (geometry recheck, not blind): opening of 5.5 to 6.2 um read from Fig. 1e added beside the designed 7 um; VpiL is roughly proportional to the gap. Model input unchanged: 7 um is what the paper states.

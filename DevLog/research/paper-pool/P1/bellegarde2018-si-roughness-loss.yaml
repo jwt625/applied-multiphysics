@@ -1,0 +1,38 @@
+id: bellegarde2018-si-roughness-loss
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["roughness scattering post-process from the mode field and wall statistics (substrate leakage of the narrow guides runs now)"], closest_sim: sims/leaky-si-wire.yaml}
+paper: {citation: "C. Bellegarde, E. Pargon, C. Sciancalepore, C. Petit-Etienne, V. Hugues, D. Robin-Brosse, J.-M. Hartmann, P. Lyan, Improvement of sidewall roughness of submicron SOI waveguides by hydrogen plasma and annealing, IEEE Photon. Technol. Lett. 30(7), 591-594 (2018)", doi: 10.1109/lpt.2018.2791631, access: open, licence: cc-by, pdf: local, pages_read: "all 4; figure pages viewed"}
+summary: Loss of silicon strips against width for three processes with measured wall roughness, compared with cutback data at 1310 and 1550 nm.
+physics: [em-modes, roughness scattering]
+couplings: [wall statistics and mode field to radiation loss]
+dimension: 2D
+study: parametric (width 200-800 nm; roughness; wavelength)
+geometry:
+  - {name: silicon thickness, value: 310, unit: nm, kind: designed, locator: "p.591-592; 317 x 436 nm imaged after anneal"}
+  - {name: buried oxide, value: 800, unit: nm, kind: designed, locator: "p.591-592"}
+  - {name: top oxide, value: 1.1, unit: um, kind: designed, locator: "p.591-592"}
+  - {name: "roughness, three standard deviations", value: {baseline: 4.3, hydrogen_plasma: 2.35, plasma_and_anneal: 0.75}, unit: nm, kind: measured, locator: "p.592, on 400 nm lines"}
+  - {name: correlation length, value: {baseline: 27, hydrogen_plasma: 67, plasma_and_anneal: 250}, unit: nm, kind: measured, locator: "p.592; the annealed value is uncertain (above 150)"}
+materials:
+  - {part: core, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: claddings, material: sio2-thermal-oxide, properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: below buried oxide, type: PML in silicon, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "loss, baseline, 1310 nm", definition: cutback, value: [[280, 20.2], [380, 6.6], [480, 5.6], [580, 2.35], [680, 2.6], [780, 1.6]], unit: "[nm, dB/cm]", basis: measured, uncertainty: "1.4, 1.2, 0.45, 0.3 for 380-680 nm (error bars, figure_read)", conditions: TE, locator: "Fig. 2(a)", suggested_tolerance: "factor of 2", tolerance_reason: "correlation length and spectrum shape"}
+  - {quantity: "loss, hydrogen plasma, 1310 nm", definition: cutback, value: [[265, 14.5], [365, 3.55], [465, 3.95], [565, 1.7], [665, 1.2], [765, 0.86]], unit: "[nm, dB/cm]", basis: measured, uncertainty: "10 % (figure_read)", conditions: TE, locator: "Fig. 2(a)", suggested_tolerance: "factor of 2", tolerance_reason: as above}
+  - {quantity: "loss, annealed, 1310 nm", definition: cutback, value: [[220, 4.4], [325, 1.3], [415, 0.8], [515, 0.45], [615, 0.35], [715, 0.37]], unit: "[nm, dB/cm]", basis: measured, uncertainty: "1.6 and 0.8 for the first two", conditions: TE, locator: "Fig. 2(a)", suggested_tolerance: "upper bound only", tolerance_reason: "likely limited by other losses"}
+  - {quantity: "loss, annealed, 1550 nm", definition: cutback, value: [[325, 3.41], [415, 0.75], [515, 0.45], [615, 0.38], [715, 0.34]], unit: "[nm, dB/cm]", basis: measured, uncertainty: "0.05 dB/cm probe accuracy", conditions: TE, locator: "Fig. 3", suggested_tolerance: "leakage at 325 nm: factor of 2 after subtracting 0.8-1.3 dB/cm", tolerance_reason: "width error on an exponential"}
+  - {quantity: "loss, baseline, 1550 nm", definition: cutback, value: [[380, 4.69], [480, 3.2], [580, 3.25], [680, 1.9], [780, 1.89]], unit: "[nm, dB/cm]", basis: measured, uncertainty: "0.1 (figure_read; 4.69 and 1.89 are printed); error bars about 0.4-0.6", conditions: TE, locator: "Fig. 3", suggested_tolerance: "context only", tolerance_reason: "scattering prefactor unresolved, see sanity_check"}
+fitted_by_authors: []
+missing:
+  - {input: "loss floor not caused by wall roughness (top surface, absorption)", assumption: "at most 0.35 dB/cm, the wide annealed guides", range: "0-0.35 dB/cm", effect_on_target: "dominates the annealed series; may be found in a related thesis or by asking the authors"}
+  - {input: correlation length of annealed walls, assumption: 250 nm, range: "150-250 nm or more", effect_on_target: "not evaluated"}
+  - {input: standard deviation used in the paper model, assumption: "1.3 nm, as printed in Fig. 4(a)", range: "1.3-1.43 nm (4.3 / 3)", effect_on_target: "loss scales with the square: 21 %"}
+  - {input: scattering prefactor of the roughness model, assumption: "N/A until the theory curve of Fig. 4(a) is reproduced", range: "factor of 3 to 7 between two hand evaluations and that curve", effect_on_target: "proportional on every roughness-limited loss; blocks an absolute gate"}
+sanity_check: "Unresolved conflict. Our Payne-Lacey slab evaluation (slab index 3.0 assumed, cladding 1.45, 1310 nm) gives 2.8, 1.7, 1.1, 0.5 dB/cm for the baseline at 380, 480, 580, 780 nm; an independent one in AUDIT.md (core 3.5, 1.3 nm, 27 nm) gives 3.3, 2.0, 1.3, 0.6. The curve the paper itself plots from the same theory (Fig. 4(a)) reads about 10.5, 7.5, 5.8, 3.8 dB/cm, 3 to 7 times higher, and lies above the baseline data for widths over 380 nm. Do not use this formula as a reference until the published curve is reproduced."
+risks: ["Line styles in the caption and legend of Fig. 3 conflict; the legend was used", "Roughness was measured on 400 nm lines only"]
+value: The only case here where roughness is measured, so loss is testable at factor-of-2 level.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): stays C, for two reasons: the scattering prefactor is unresolved by a factor of 3 to 7, and the loss floor of the annealed guides is unknown; sanity check rewritten against the paper theory curve (Fig. 4(a)); baseline series at 1550 nm added (Fig. 3).

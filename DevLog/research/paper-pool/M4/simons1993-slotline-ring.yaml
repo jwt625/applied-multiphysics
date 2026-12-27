@@ -1,0 +1,44 @@
+id: simons1993-slotline-ring
+grade: B
+publication: {set: public, reason: "NASA technical memorandum, public use permitted; about a third of the plotted points are used.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["loss only: conductor and radiation loss of a hybrid mode at GHz"]
+  closest_sim: sims/si-slot-slab.yaml
+  note: "By code reading, not run: em-modes takes eps_r and perfect-conductor lines, also inside the domain. It has not been used at GHz with sheet metal; the box must be several free-space decay lengths wide (about 6 mm at 5 GHz)."
+paper: {citation: "R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, Microwave characterization of slotline on high resistivity silicon for antenna feed network, NASA TM-106058, 1993 (IEEE AP-S Symposium)", doi: N/A, access: open, licence: "public use permitted (NASA notice)", pdf: local, pages_read: "all; figure page as image"}
+summary: Dispersion of a slotline on high-resistivity silicon, measured from the resonances of a slot ring between 4.6 and 38.5 GHz.
+physics: [electromagnetic modes]
+couplings: []
+dimension: 2D
+model_note: "Straight-line cross-section; ring curvature ignored (radius about 100 slot widths). The mode is hybrid and strongly dispersive, so an electrostatic model does not apply."
+already_modelled: "Not found in this repo."
+study: "mode, frequency sweep"
+geometry:
+  - {name: slot width, value: 101.6, unit: um, kind: designed, locator: "ring dimensions in the figure captions and text (0.004 in)"}
+  - {name: silicon thickness, value: 381, unit: um, kind: designed, locator: "same (0.015 in)"}
+  - {name: gold thickness, value: 2.5, unit: um, kind: designed, locator: "fabrication paragraph"}
+  - {name: "oxide / chromium thickness", value: [0.07, 0.02], unit: um, kind: designed, locator: "fabrication paragraph"}
+  - {name: ring radius, value: 10.0584, unit: mm, kind: designed, locator: "Fig. 1, drawn to the inner edge of the slot; the text uses the mean circumference. Mean radius then 10.109 mm"}
+  - {name: "feed: microstrip width on the back / length past the slot", value: [101.6, 927.1], unit: um, kind: designed, locator: "Fig. 1; not part of the line model"}
+materials:
+  - {part: substrate, material: silicon, properties_given: {eps_r: 11.7, resistivity: "5000-10000 ohm cm"}, properties_needed: [], in_repo: true}
+  - {part: metal, material: gold, properties_given: {}, properties_needed: ["none for permittivity (perfect conductor)"], in_repo: true}
+boundary_conditions:
+  - {where: metal sheets, type: perfect conductor, value: 0, unit: "V/m", source: assumed, locator: N/A}
+  - {where: outer box, type: "perfect conductor or magnetic wall, size checked", value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: effective permittivity, definition: "(30 n / (f l))^2 with f in GHz, l the mean circumference in cm, n the resonance order", value: [4.07, 4.55, 4.86, 5.34, 6.09], unit: "1", basis: measured, uncertainty: "figure_read +/-0.05, after correcting a tilt of the printed frequency axis; point-to-point scatter about 5 to 8 %", conditions: "4.6, 9.0, 19.6, 30.8, 38.5 GHz", locator: "Fig. 2", suggested_tolerance: "8 % per point, 4 % on the mean of all points", tolerance_reason: "scatter of the data and 1 % from the radius definition"}
+  - {quantity: "authors' computed effective permittivity", definition: "closed-form or spectral curve of the cited reference", value: [3.75, 4.39, 4.9, 5.38, 5.68], unit: "1", basis: paper_sim, uncertainty: "figure_read +/-0.05", conditions: "5, 10, 20, 30, 40 GHz", locator: "Fig. 2", suggested_tolerance: "3 %", tolerance_reason: reading error}
+  - {quantity: attenuation, definition: "from ring quality factor", value: 0.25, unit: "dB/cm", basis: measured, uncertainty: "scatter about 25 % between neighbouring points", conditions: "10 GHz", locator: "Table 1", suggested_tolerance: "report only", tolerance_reason: "radiation, coupling and metal loss are not separated"}
+fitted_by_authors: []
+missing:
+  - {input: "radius used by the authors in the evaluation", assumption: "10.0584 mm as printed", range: "mean radius 10.109 mm if Fig. 1 is taken literally", effect_on_target: "measured permittivity 1.0 % lower with the mean radius; result range: hide in blind copies"}
+  - {input: "coupling to the feed line", assumption: none, range: "geometry in Fig. 1", effect_on_target: "may cause the scatter; not quantified by the authors"}
+sanity_check: "First plotted point: n = 2 at 4.6 GHz with l = 6.32 cm gives 4.26 against 4.07 read. The higher points fit orders 9, 15 and 20: 4.78, 5.36, 6.09 against 4.86, 5.34, 6.09 read. The low-frequency limit of a slot on a half-space, (eps_r + 1)/2 = 6.35, misses by 55 % at 4.6 GHz, so no quasi-static formula passes; the published dispersion fit does within about 8 %."
+risks: ["the figure and the text cite different references for the computed curve", "scatter hides errors below about 4 %"]
+value: "A dispersive hybrid line mode: tests the full-vector mode solver outside optics with a trend of 50 %."
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'authors'' computed curve and the resonance orders with the ring length', 'changes']
+changes:
+- '2026-12-26: five measured points and the computed curve read again with the axis tilt removed (38.5 GHz: 6.2 to 6.09; the check proposed 6.04); radius locator and feed added. Tolerance kept as it was. An engine value was seen during the check, so this case is no longer blind. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

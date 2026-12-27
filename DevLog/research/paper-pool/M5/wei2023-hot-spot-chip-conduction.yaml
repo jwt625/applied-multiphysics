@@ -1,0 +1,53 @@
+id: wei2023-hot-spot-chip-conduction
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['flow is replaced by one heat transfer coefficient taken from another test of the same cooler'], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'T. Wei, "High efficiency polymer based direct multi-jet impingement cooling solution for high power devices", PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023)', doi: 10.48550/arXiv.2310.11663, access: open, licence: arXiv licence not checked; cite numbers only, pdf: local, pages_read: 'contents; text of 43-52, 109-121, 135-141, 186-189, 209-226, 243-257, 265; 137, 138, 210, 217, 218, 221 as page images'}
+summary: Sixteen 0.48 mm hot spots on an 8 mm thermal test chip under a 4 by 4 jet cooler; temperature read by 1024 on-chip diodes.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: stationary
+geometry:
+- {name: chip size, value: [8, 8, 0.2], unit: mm, kind: designed, locator: Table 2.5}
+- {name: hot spot size, value: 0.48, unit: mm, kind: designed, locator: p.138 (2 by 2 heater cells)}
+- {name: hot spot array, value: [1.2, 2.9, 4.85, 6.8], unit: mm, kind: figure_read, locator: 'Fig. 5.18a, centres along each side from the chip edge, 4 by 4 spots; cells 5, 12, 20, 28 of a 33-cell grid whose row and column 17 are dead, +/-0.12 mm'}
+- {name: sensor pitch, value: 0.24, unit: mm, kind: designed, locator: p.46}
+materials:
+- {part: chip, material: silicon, properties_given: {k: '149 W/(m K) in the text (p.51), 150 in Table 2.5'}, properties_needed: [], in_repo: true}
+boundary_conditions:
+- {where: sixteen hot spots on the active face, type: heat flux, value: '3.3 in total, 0.206 each', unit: W, source: paper, locator: p.138}
+- {where: chip back face, type: convection to the coolant inlet temperature, value: 6.8e4, unit: W/(m^2 K), source: 'derived by us from the separate uniform-power test: 0.25 K/W at 600 mL/min (p.136) times 64 mm2, minus the silicon', locator: p.136}
+- {where: other faces, type: insulated, value: N/A, unit: '-', source: 'assumed; the path through the board is 16.8 K/W (p.50), under 2 % of the heat', locator: p.50}
+targets:
+- quantity: hot spot temperature rise
+  definition: highest diode reading in each of the four spots crossed by the line, above the coolant inlet
+  value: [2.12, 2.20, 1.90, 1.95]
+  unit: K
+  basis: measured
+  uncertainty: '1.5 % stated for the sensor sensitivity (Table 2.6); 2.61 % for the heat transfer coefficient (Table 2.7); 2 to 5 % of the power leaves through the package (p.187); about 0.04 K from reading'
+  conditions: 3.3 W, 600 mL/min
+  locator: Fig. 5.18c
+  suggested_tolerance: 15 % on the mean of the four (2.04 K)
+  tolerance_reason: 'spread between spots 15 %; uniform instead of local heat transfer'
+- quantity: temperature rise between hot spots
+  definition: lowest reading between neighbouring spots on the same line
+  value: 0.8 to 1.0
+  unit: K
+  basis: measured
+  uncertainty: about 0.04 K from reading
+  conditions: as above
+  locator: Fig. 5.18c
+  suggested_tolerance: 'shown, not gated'
+  tolerance_reason: 'a uniform coefficient misses it: it is high under the jets and low between them'
+fitted_by_authors: [none for this figure; the flow model of the authors is within 10 % at the peaks]
+missing:
+- {input: local heat transfer coefficient, assumption: uniform 6.8e4, range: 5.0e4 to 8.0e4, effect_on_target: '2.47 to 2.04 K at the peak; result range: hide in blind copies'}
+- {input: heater metal layout inside a cell, assumption: uniform flux over 0.48 mm, range: 'two 0.2 by 0.1 mm meanders per cell (p.46)', effect_on_target: a few percent at the diode (our estimate)}
+sanity_check: 'Fourier series for the slab with 6.8e4 W/(m2 K): 2.17 K at the diode nearest the spot centre (+6 % on the mean), 0.64 K between spots (-20 to -36 %), chip mean 0.83 K. The one-dimensional formula gives 15 K at the spot: it fails by a factor of 7, so lateral spreading is really tested. A series solution passes the peak.'
+risks: ['Two more maps on the same chip, with a stated coefficient, are in chapter 7: see wei2023-hot-spot-maps-array-cooler.', 'The coefficient comes from the same cooler and flow rate but another power map.', 'The horizontal axis of Fig. 5.18c is labelled mm but counts sensors 1 to 32.', 'The chip has a dead cross in row and column 17.']
+value: Three-dimensional spreading in a real thermal test chip, with an input measured separately; no flow solver needed.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Figs. 5.18, 7.8 and 7.9', 'flow results of the author', 'changes']
+changes:
+- '2026-12-26: spot centres 1.2, 2.9, 4.85, 6.8 mm instead of an even 2 mm pitch; uncertainty of the coefficient and package loss added. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

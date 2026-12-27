@@ -1,0 +1,47 @@
+id: ingerly2019-foveros-tsv-rc
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["MOS depletion only if the full C-V is wanted (DevLog-068 J1)"], closest_sim: sims/coax-line.yaml, note: "Runnable now, by code reading (not run): DC resistance of the copper cylinder with axisymmetric currents, and coaxial liner capacitance with axisymmetric electrostatics, at all four diameters. Not available: a contact-resistance condition, silicon depletion. Plated copper is entered as bulk copper."}
+paper: {citation: "D. B. Ingerly et al., Foveros: 3D Integration and the use of Face-to-Face Chip Stacking for Logic Devices, IEEE IEDM 2019, paper 19.6, pp. 466-469", doi: 10.1109/IEDM19573.2019.8993637, access: paywalled, licence: unknown, pdf: local, pages_read: "all (4 pp.), Figs. 6, 7, 11-13 as images"}
+summary: Resistance and capacitance of copper through-silicon vias at four diameters. One liner thickness, set from the capacitance at 9 um, does not explain all capacitances.
+physics: [electric currents, electrostatics]
+couplings: ["shared geometry only: the liner thickness links R and C"]
+dimension: axisymmetric
+model_note: "DC and low frequency; no driven EM needed. Changed 2026-12-26 after an independent check: hand estimates recomputed, barrier, via length and liner variation added, resistance tolerance set from the input spread, ratio target added. The capacitance tolerance stays at 8 % because no measured uncertainty supports 10 %."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: "parametric in diameter (7, 9, 11, 13 um)"
+geometry:
+  - {name: via diameter, value: [7, 9, 11, 13], unit: um, kind: designed, locator: "p. 467"}
+  - {name: wafer thickness (via length), value: 75, unit: um, kind: designed, locator: "p. 467 (approximate)"}
+  - {name: "liner thickness near the top of one via", value: 0.63, unit: um, kind: figure_read, locator: "Fig. 8, p. 469; no scale bar, scaled by assuming a 9 um hole; +/-0.05 um"}
+  - {name: "barrier thickness near the top of one via", value: 0.11, unit: um, kind: figure_read, locator: "Fig. 8, same scaling; bright layer, +/-0.03 um"}
+  - {name: "copper diameter in the 9 um via", value: 8, unit: um, kind: designed, locator: "p. 467, stated as over 8 um"}
+materials:
+  - {part: fill, material: copper, properties_given: {}, properties_needed: ["resistivity; the repo value is annealed bulk copper, plated copper is an assumption"], in_repo: true}
+  - {part: liner, material: oxide, properties_given: {}, properties_needed: ["eps_r", "thickness"], in_repo: true}
+  - {part: barrier, material: Ta, properties_given: {}, properties_needed: ["thickness (not stated; about 0.11 um figure_read)"], in_repo: true}
+boundary_conditions:
+  - {where: via ends, type: potential difference, value: 1, unit: V, source: assumed, locator: linear problem}
+  - {where: silicon side of the liner, type: ground, value: 0, unit: V, source: assumed, locator: "low-frequency capacitance, p. 467"}
+targets:
+  - {quantity: via resistance, definition: "median versus diameter", points: [[7, 58], [9, 28], [11, 19], [13, 12]], unit: "um, mohm", basis: measured, uncertainty: "figure_read +/-2 mohm at 7 um, +/-1 mohm at the others; text mean at 9 um is 30", conditions: room temperature, locator: "Fig. 11, p. 469", suggested_tolerance: "15 % at 9, 11 and 13 um; 18 % at 7 um", tolerance_reason: "linear sum of a barrier of 0 to 0.11 um (7.8 / 5.8 / 4.6 / 3.8 % at 7 / 9 / 11 / 13 um), a liner 0.1 um thicker (7.0 / 5.2 / 4.1 / 3.4 %) and the reading error (3.4 / 3.6 / 5.3 / 8.3 %)"}
+  - {quantity: via capacitance, definition: "median, low frequency", points: [[7, 100], [9, 136], [11, 175], [13, 217]], unit: "um, fF", basis: measured, uncertainty: "figure_read +/-4 fF; text gives 135 at 9 um", conditions: low frequency, locator: "Fig. 13, p. 469", suggested_tolerance: "8 % at 7, 11 and 13 um", tolerance_reason: "reading error 2 to 4 %; the 9 um point sets the liner, so it is not a target. Weak test: capacitance proportional to diameter gives 105 / 165 / 195 fF, within about 10 % of all three"}
+  - {quantity: "capacitance ratio, 13 um over 7 um", definition: "C(13)/C(7) from the medians", value: 2.17, unit: "1", basis: derived, uncertainty: "about 6 % from reading", conditions: low frequency, locator: "Fig. 13, p. 469", suggested_tolerance: "6 %", tolerance_reason: "reading error only; one constant liner thickness gives 1.93, 11 % low, so a miss is expected and points to a liner that changes with diameter"}
+fitted_by_authors: []
+missing:
+  - {input: liner thickness, assumption: "calibrate to C at 9 um only: 0.51 um for eps_r 3.9", range: "copper diameter over 8 um implies less than 0.5 um, slightly in tension", effect_on_target: "inverse on C; about 5 % on R per 0.1 um at 9 um"}
+  - {input: bias state of the silicon, assumption: accumulation, range: "depletion would lower C", effect_on_target: "would be absorbed in the calibrated thickness"}
+  - {input: "end contacts in the resistance structure", assumption: none, range: "0-3 mohm (estimate)", effect_on_target: "small: resistance is a four-point Kelvin value and capacitance is a regression over comb arrays (p. 467), so pads and routing are largely removed; spreading at the via ends remains"}
+  - {input: "barrier thickness", assumption: "0.11 um from Fig. 8", range: "0-0.11 um", effect_on_target: "raises R by up to 7.8 / 5.8 / 4.6 / 3.8 % at 7 / 9 / 11 / 13 um"}
+  - {input: "via length", assumption: "75 um", range: "stated as approximate, no spread given", effect_on_target: "proportional on R and C; largely absorbed in the calibrated liner for C, not for R"}
+  - {input: "liner thickness versus depth and diameter", assumption: "constant", range: "0.51 um calibrated against 0.63 um seen near the top", effect_on_target: "sets the capacitance trend with diameter"}
+  - {input: "liner permittivity", assumption: "3.9 (thermal oxide)", range: "the paper says only conformal oxide (p. 466)", effect_on_target: "none on C once the liner is set from the 9 um value; it shifts that thickness, and so R"}
+  - {input: "measured hole diameter and taper", assumption: "design diameter, straight wall", range: "not stated", effect_on_target: "about 2 dD/D on R; largest at 7 um"}
+  - {input: "barrier resistivity", assumption: "library tantalum film", range: "not stated", effect_on_target: "small on R, copper carries nearly all the current"}
+  - {input: "test temperature", assumption: "300 K", range: "stated only as room temperature, no number", effect_on_target: "about 0.4 % on R per K"}
+sanity_check: "Closed form, 75 um length, 1.725e-8 ohm m, liner 0.51 um (calibrated to 135 fF at 9 um with eps_r 3.9). R without barrier = 46.1, 25.9, 16.5, 11.5 mohm, that is -21 / -8 / -13 / -4 % against 58, 28, 19, 12; with a 0.11 um barrier 49.6, 27.4, 17.3, 11.9 mohm, -14 / -2 / -9 / -1 %. C at 7, 11, 13 um = 103, 167, 199 fF, +3 / -4 / -8 %: the constant-liner trend is too weak, and 13 um is expected to miss 8 % narrowly."
+risks: ["liner thickness is calibrated, so C at 9 um is not a target", "whether the quoted diameter is the hole or the copper is not stated; hole assumed", "copper over 8 um (p. 467) conflicts with the layers assumed here: they leave 7.76 um of copper in a 9 um hole. Taking 8 um of copper and the 0.11 um barrier leaves a 0.39 um liner, about 180 fF at eps_r 3.9 (hand estimate) against 135 fF stated", "the result at 7 um rests on a barrier thickness read from an image without a scale bar"]
+value: "seven predictions from one calibrated length, linking electrostatic and DC solutions on the same geometry"
+effort: small
+notes:
+  - "2026-12-26: conflict between the stated copper diameter and the assumed layers noted; liner permittivity, hole diameter and taper, barrier resistivity and temperature listed as missing; summary reworded. Grade, targets and tolerances unchanged."

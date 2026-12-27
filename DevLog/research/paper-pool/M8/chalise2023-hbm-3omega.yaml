@@ -1,0 +1,62 @@
+id: chalise2023-hbm-3omega
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['no harmonic heat study: run periodic heating in time, or a step and a Fourier transform, outside the engine'], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'D. Chalise, D. G. Cahill, Anisotropic thermal conductivity of high bandwidth memory, arXiv:2303.06785 (2023)', doi: 10.48550/arXiv.2303.06785, access: open, licence: 'CC BY according to the download list; not printed on the copy held', pdf: local, pages_read: '1-17; 15 as page image'}
+summary: Periodic heating of a stacked memory chip by a narrow and by a wide metal heater; the third-harmonic voltage of the heater gives its temperature swing against frequency.
+physics: [transient heat conduction]
+couplings: [Joule heat -> temperature -> heater resistance]
+dimension: 2D (line heater), 1D (wide heater)
+study: harmonic heating, 10 to 1000 Hz (line heater) and 0.1 to 60 Hz (wide heater), current frequency; the heat has twice this frequency
+geometry:
+- {name: top memory die, value: 120, unit: um, kind: measured, locator: 'p.5, tomography, +/- 5'}
+- {name: three middle memory dies, value: 80, unit: um, kind: measured, locator: 'Fig. 1 caption, p.8 and p.11, +/- 5; the text on p.5 says about 75'}
+- {name: base die, value: 150, unit: um, kind: measured, locator: 'p.5, +/- 5'}
+- {name: four layers with polymer and solder bumps, value: 65, unit: um, kind: measured, locator: 'p.5-6, +/- 5'}
+- {name: total thickness, value: 700, unit: um, kind: measured, locator: 'p.4, caliper with 0.1 mm precision; the layers above add up to 770'}
+- {name: die outline, value: '6 x 10 (memory), 7 x 11 (base)', unit: mm, kind: measured, locator: 'p.4, precision 0.1'}
+- {name: line heater, value: 'width 250 um, length 5 mm, 100 nm silver on 10 nm chromium', unit: N/A, kind: designed, locator: p.8}
+- {name: wide heater, value: 'area 5 x 9 mm, 70 nm silver; the authors model it as 6 x 10 mm', unit: N/A, kind: designed, locator: p.8 and p.14}
+- {name: alumina under the heater, value: '0.7 (line heater), 6 (wide heater)', unit: um, kind: measured, locator: p.8-9}
+materials:
+- {part: memory and base dies, material: silicon with copper vias, properties_given: {k: '140 +/- 13 W/(m K), fitted to the line-heater data (p.16)', heat_capacity: '2.6 J/(cm3 K), fitted to the wide-heater data (p.15; the unit is misprinted as W/m-K)'}, properties_needed: [k, volumetric heat capacity], in_repo: silicon only}
+- {part: bump layers, material: polymer with solder bumps, properties_given: {k_through: '2 +/- 0.2 W/(m K), fitted to the wide-heater data (p.15)', k_in_plane: '0.1 W/(m K), assumed by the authors (p.13)', bump_area: about 20 % (p.16)}, properties_needed: [], in_repo: false}
+- {part: alumina, material: sputtered Al2O3, properties_given: {k: '1.7 W/(m K), literature value (p.13)', heat_capacity: '3.1 J/(cm3 K) (Fig. 3 caption, unit misprinted)'}, properties_needed: [], in_repo: false}
+- {part: holder on both sides, material: polymer foam, properties_given: {k: 0.05 W/(m K), heat_capacity: '100 kJ/(m3 K)', locator: p.11}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: line heater, type: 'heat, current 70 mA into 4.17 ohm', value: 'about 20 mW mean (derived)', unit: W, source: paper, locator: p.9-10}
+- {where: wide heater, type: 'heat, current 10 mA into 214 ohm', value: 'about 21 mW mean (derived)', unit: W, source: paper, locator: p.9-10}
+- {where: both faces, type: contact with foam, value: N/A, unit: N/A, source: paper, locator: p.11}
+targets:
+- quantity: third-harmonic voltage of the line heater, in phase
+  definition: part of the 3 omega voltage in phase with the current
+  points: [[12.8, 17.6], [38, 10.7], [113, 6.2], [337, 4.2], [1000, 3.3]]
+  unit: '[Hz, uV]'
+  basis: measured
+  uncertainty: 'reading +/- 0.2 uV and 2 % in frequency; scatter not stated'
+  conditions: temperature coefficient of resistance 2.4e-3 +/- 0.1e-3 per K (p.9)
+  locator: Fig. 4a, p.15 (5 of 13 points)
+  suggested_tolerance: report only
+  tolerance_reason: drive current of the plotted run not stated precisely; die conductivity fitted to this curve
+- quantity: third-harmonic voltage of the wide heater, out of phase
+  definition: part of the 3 omega voltage a quarter period behind
+  points: [[0.1, -233], [0.2, -120], [0.38, -65], [1.05, -30]]
+  unit: '[Hz, uV]'
+  basis: measured
+  uncertainty: 'reading +/- 3 uV; scatter not stated'
+  conditions: temperature coefficient of resistance 2.3e-3 +/- 0.1e-3 per K (p.9)
+  locator: Fig. 4b, p.15 (4 of 20 points)
+  suggested_tolerance: report only
+  tolerance_reason: heat capacity fitted to this curve; drive current not stated precisely
+fitted_by_authors:
+- heat capacity of the dies and bump layers (one common value), from the wide heater
+- through-plane conductivity of the bump layer, from the wide heater
+- in-plane conductivity of the memory die, from the line heater
+missing:
+- {input: heater current in the plotted runs, assumption: 70 and 10 mA (largest currents available), range: N/A, effect_on_target: 'the voltage goes with the third power of the current; our estimate with 10 mA is 40 to 50 % above the first measured point of the wide heater and 25 to 33 % above the fitted curve there'}
+- {input: bump size, pitch and contact area, assumption: homogeneous layer, range: N/A, effect_on_target: 'a prediction from solder and polymer alone gives about 10 W/(m K) against the fitted 2 (p.16)'}
+- {input: total thickness, assumption: sum of the layers, range: 700 to 770 um, effect_on_target: up to 9 % on the low-frequency out-of-phase voltage}
+sanity_check: 'Wide heater at 0.1 Hz as one lump: 21.4 mW over (2 x 2 pi x 0.1 Hz x 2.6 J/(cm3 K) x 0.046 to 0.049 cm3) = 0.14 K, times half of 2.14 V x 2.3e-3 per K = 330 to 350 uV, against 233 measured and about 262 on the fitted curve. Not explained by the stated inputs; a current near 9 mA would do it.'
+risks: ['Every property the experiment is about is fitted to the same curves.', 'Conclusions on the whole stack (100 and 7 W/(m K)) are averages calculated from the fits, not measurements.', 'The common heat capacity is about 30 % above what the authors expect (p.15).']
+value: Would test layered periodic heat flow in two geometries on one real stack. Upgrade needs the drive currents and the raw data (ask the authors).
+effort: small

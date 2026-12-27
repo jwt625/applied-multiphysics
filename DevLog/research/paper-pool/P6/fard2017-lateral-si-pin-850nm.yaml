@@ -1,0 +1,35 @@
+id: fard2017-lateral-si-pin-850nm
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["optical generation source", "small-signal AC or transient carrier response"], closest_sim: sims/si-grating-coupler-2d.yaml}
+paper: {citation: "M. Moayedi Pour Fard et al., High-speed grating-assisted all-silicon photodetectors for 850 nm applications, Opt. Express 25(5), 5107-5118 (2017)", doi: 10.1364/oe.25.005107, access: open, licence: unknown, pdf: local, pages_read: "5107-5118 (all)"}
+summary: Bandwidth of lateral silicon pin detectors with 5 um and 2 um intrinsic widths under reverse bias.
+physics: [drift-diffusion, optical absorption]
+couplings: ["grating-coupled light -> photogeneration -> carrier transport -> photocurrent bandwidth"]
+dimension: 2D
+study: transient or frequency (parametric in intrinsic width)
+geometry:
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "p.5111"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: "pp.5110-5111"}
+  - {name: "intrinsic width, detectors 1 and 2", value: "5 and 2", unit: um, kind: designed, locator: "p.5111; Fig. 4(a), p.5112"}
+  - {name: "p+ and n+ width, detectors 1 and 2", value: "1.5 and 0.5", unit: um, kind: designed, locator: "Fig. 2, p.5110; Fig. 4(a), p.5112"}
+  - {name: detector length, value: 60, unit: um, kind: designed, locator: "Fig. 4, p.5112"}
+materials:
+  - {part: diode, material: silicon, properties_given: {p: '1.2e20, 1.8e18, 4e17 cm^-3 for p++, p+, p', n: '3.3e20, 3e18, 3.2e17 cm^-3 for n++, n+, n (p.5111, process simulation)', doping_basis: 'simulated by the authors (process simulation), not measured'}, properties_needed: [absorption at 850 nm, field-dependent mobility, lifetime], in_repo: false}
+boundary_conditions:
+  - {where: diode contacts, type: reverse bias, value: "20 (detector 1), 12 (detector 2)", unit: V, source: paper, locator: "p.5114"}
+  - {where: grating, type: "incident light, 848.2 nm", value: 1, unit: mW, source: paper, locator: "p.5112 (0 dBm)"}
+targets:
+  - {quantity: bandwidth of detector 1, definition: "3 dB, normalised at 100 MHz", value: 4.7, unit: GHz, basis: measured, uncertainty: "+/- 0.5 GHz (our estimate)", conditions: "20 V", locator: "p.5114, Fig. 6", suggested_tolerance: report only, tolerance_reason: light distribution unknown}
+  - {quantity: bandwidth of detector 2, definition: same, value: 15, unit: GHz, basis: measured, uncertainty: "+/- 1 GHz (our estimate)", conditions: "12 V", locator: "p.5114, Fig. 6", suggested_tolerance: report only, tolerance_reason: same}
+  - {quantity: responsivity of detector 1, definition: photocurrent over received power, value: 0.32, unit: A/W, basis: measured, uncertainty: N/A, conditions: "20 V", locator: "p.5109", suggested_tolerance: report only, tolerance_reason: depends on grating coupling}
+fitted_by_authors: []
+missing:
+  - {input: light distribution across the diode, assumption: uniform over the intrinsic region, range: "uniform to Gaussian that spills into the doped regions", effect_on_target: "light absorbed in the p+ and n+ regions adds a slow diffusion tail; could explain the factor 1.5, hence grade C. The coupled mode profile or the author's thesis would close it."}
+  - {input: background doping, assumption: "1e15 cm^-3 p type", range: "1e14 to 5e15", effect_on_target: "sets whether 5 um is fully depleted"}
+sanity_check: "0.45 v / W with v = 8e6 cm/s gives 7.2 GHz for 5 um (measured 4.7) and 18 GHz for 2 um (measured 15)."
+risks: ["Resistance and capacitance in the paper are estimates, not measurements.", "The 0.3 um design works in avalanche and is excluded."]
+value: "All-silicon, so it tests optical generation and AC transport without heterojunctions; width scaling is the useful signal."
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied: record confirmed. Doping labelled as process simulation; resistance and capacitance are estimates of the authors. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged."

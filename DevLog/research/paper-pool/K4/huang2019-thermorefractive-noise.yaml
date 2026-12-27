@@ -1,0 +1,59 @@
+id: huang2019-thermorefractive-noise
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now, with post-processing: axisymmetric step run, Fourier transform and fluctuation formula outside the engine", "em-modes rejects axisymmetric meshes, so a sim file needs a Gaussian or uniform heat source; a script that calls the packages directly can pass a mode-weighted one", "a harmonic (frequency-domain) heat study would do this directly; today it needs a transient step response and a Fourier transform outside the solver"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "G. Huang, E. Lucas, J. Liu, A. S. Raja, G. Lihachev, M. L. Gorodetsky, N. J. Engelsen, T. J. Kippenberg, Thermorefractive noise in silicon-nitride microresonators, Phys. Rev. A 99, 061801 (2019)"
+  doi: 10.1103/PhysRevA.99.061801
+  access: arXiv 1901.07112
+  licence: arxiv-nonexclusive-distrib-1.0
+  pdf: local
+  pages_read: "all 5 (text), 4 page image"
+summary: Thermal fluctuations of a nitride ring make its resonance frequency jitter; the noise spectrum follows from the ring's thermal impedance and is compared with the measured spectrum of the 1 THz ring; larger rings are context.
+physics: [transient heat conduction, waveguide modes]
+couplings: [thermo-optic, fluctuation-dissipation (post-processing)]
+dimension: 2D axisymmetric
+study: transient step with mode-weighted heat source, then Fourier transform
+geometry:
+  - {name: core width x thickness, value: "2.0 x 0.8", unit: um, kind: figure_read, locator: "Fig. 4b p.4; top width; which ring is shown is not stated"}
+  - {name: free spectral range of rings, value: "20, 88, 99, 1000", unit: GHz, kind: measured, locator: "p.3; Fig. 4 p.4"}
+  - {name: "ring radius, 1 THz and 20 GHz rings", value: "about 23 and 1200", unit: um, kind: designed, locator: p.3}
+  - {name: "ring radius, 99 GHz and 88 GHz rings", value: "about 230 to 245 and 260 to 275", unit: um, kind: derived, locator: scaled with the free spectral range from the two stated radii}
+  - {name: core side wall, value: "about 80 deg, narrower at the bottom; top flush with the oxide", unit: N/A, kind: figure_read, locator: "Fig. 4b p.4, +/- 5 deg"}
+  - {name: cladding, value: "oxide below and at the sides, air on top", unit: N/A, kind: figure_read, locator: Fig. 4b p.4}
+materials:
+  - {part: core, material: silicon nitride, properties_given: "rho 3290 kg/m3, n 1.996, dn/dT 2.45e-5 1/K, k 30 W/(m K), C 800 J/(kg K); described as median literature values, Table I p.2, which covers the nitride only", properties_needed: [], in_repo: "n and dn/dT yes; rho, k, cp no (take them from the paper)"}
+  - {part: cladding, material: silicon dioxide, properties_given: N/A, properties_needed: [k, rho, cp, dn/dT], in_repo: "n, dn/dT and k yes; rho and cp no (fused-silica is a stand-in)"}
+  - {part: substrate, material: silicon, properties_given: N/A, properties_needed: [k, rho, cp], in_repo: true}
+boundary_conditions:
+  - {where: core, type: heat source, value: 1 W total weighted by the mode intensity, unit: W, source: derived, locator: N/A}
+  - {where: substrate bottom, type: temperature, value: 300, unit: K, source: assumed, locator: N/A}
+  - {where: top surface, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: "frequency noise, 1 THz ring", definition: square root of the one-sided spectral density, points: [[1.0e5, 112], [1.0e6, 45], [3.0e6, 23], [1.0e7, 12]], unit: "Hz, Hz/sqrt(Hz)", basis: measured, uncertainty: "figure_read, +-7 percent; more at 1e7 Hz, where Fig. 3 spans about 12 to 19 against 12 in Fig. 4", conditions: "1550 nm; cavity linewidth and bias-tee response divided out by the authors; 30-point moving average; calibration tone at 50 kHz with spikes at 100 and 150 kHz, so read 1e5 Hz beside the spike", locator: Fig. 4 p.4, suggested_tolerance: 30 percent, tolerance_reason: "reading 7 percent, scatter with probe power about 10 percent (Fig. 3: 0.91 to 1.09 of the mean between 1 and 120 uW), oxide thickness, ring width and film properties for the rest"}
+  - {quantity: "frequency noise, 88 GHz ring", definition: as above, points: [[1.0e5, 26.5], [1.0e6, 9.9]], unit: "Hz, Hz/sqrt(Hz)", basis: measured, uncertainty: "figure_read, +-7 percent", conditions: as above, locator: Fig. 4 p.4, suggested_tolerance: report only, tolerance_reason: width of this ring not stated}
+  - {quantity: "frequency noise, 99 GHz ring", definition: as above, points: [[1.0e5, 38], [1.0e6, 11.3]], unit: "Hz, Hz/sqrt(Hz)", basis: measured, uncertainty: "figure_read, +-7 percent", conditions: as above, locator: Fig. 4 p.4, suggested_tolerance: report only, tolerance_reason: "width of this ring not stated, and the measured part below 2e5 Hz exceeds the authors' own model"}
+  - {quantity: "frequency noise, 20 GHz ring", definition: as above, points: [[1.0e5, 12.9], [1.0e6, 5.7]], unit: "Hz, Hz/sqrt(Hz)", basis: measured, uncertainty: "figure_read, +-7 percent; the 1e6 Hz point contains the measurement background of about 3.6 (about 4.4 after subtraction of squares)", conditions: as above, locator: "Fig. 4c p.4; 1e5 Hz interpolated beside the spike", suggested_tolerance: report only, tolerance_reason: width of this ring not stated}
+fitted_by_authors: []
+missing:
+  - {input: oxide thickness under the core and beside it, assumption: "N/A in the paper; vary", range: "2-4 um (assumed)", effect_on_target: "mainly below 1e5 Hz"}
+  - {input: oxide dn/dT, assumption: about 1e-5 1/K, range: "0.8e-5 to 1.2e-5 (assumed)", effect_on_target: small because most light is in the core}
+  - {input: nitride film k, assumption: 30 W/(m K) as in the paper, range: "2-30 (literature spread)", effect_on_target: "small below 1 MHz where oxide limits; larger at 10 MHz"}
+  - {input: bath temperature, assumption: 300 K, range: "not stated", effect_on_target: "in proportion to T on the amplitude"}
+  - {input: "one-sided or two-sided density in Fig. 4", assumption: one-sided, range: "the paper says single-sided for its temperature formula only (p.2)", effect_on_target: "1.41 in amplitude if wrong"}
+  - {input: "polarisation, and definition of the mode half-widths", assumption: "TE; not defined in the paper", range: N/A, effect_on_target: "matters for the closed formula of the paper"}
+  - {input: chip thickness and mount, assumption: "N/A in the paper; silicon on a fixed-temperature base", range: N/A, effect_on_target: "low-frequency end, mainly below 1e5 Hz"}
+  - {input: waveguide width of each ring, assumption: "N/A per ring in the paper; 2.0 um for the 1 THz ring", range: N/A, effect_on_target: "noise scales with mode volume to the power -1/2 at high frequency; the 88 and 99 GHz rings differ by 1.4 in amplitude at 1e5 Hz where radius alone gives 1.06"}
+sanity_check: "S_f = (f0 dn/dT / n)^2 x 4 kB T^2 Re Zth, with a lumped core inside an oxide half cylinder: 127, 39 and 8.4 Hz/sqrt(Hz) at 1e5, 1e6 and 1e7 Hz for the 1 THz ring against 112, 45 and 12 measured; 38 and 11.6 against 26.5 and 9.9 for 88 GHz."
+risks:
+  - "the paper states a 1/radius scaling (p.4), but the points here give (112/26.5)^2 = 17.9 and (45/9.9)^2 = 20.7 for a radius ratio of 11.4, an exponent of -1.19 to -1.25: not a target"
+  - low-frequency noise depends on chip size and mounting
+  - keep one-sided and two-sided spectral density conventions straight (factor 2)
+  - "the closed formula of the paper lies about 15 to 30 percent above its own data (by eye), so the 30 percent limit does not separate a solver from that formula"
+value: Tests transient heat over three decades with no fitted parameter and an unusual, very sensitive observable.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): the target of -1 for the radius exponent is removed because the record's own points give -1.19 to -1.25; oxide thickness, chip mount and width of each ring listed as not stated; only the 1 THz ring is a gate, the 88 and 99 GHz rings report only; readiness is now with post-processing. The 1 THz tolerance stays at 30 %: the check gave no uncertainty that supports 35.
+# Note 2026-12-26 (corrections): the 20 GHz ring of Fig. 4c added as report only (the record had only the other three); stated radii, corrections made by the authors to the spectrum, background and missing conventions added; engine note updated. Grade and tolerances unchanged.

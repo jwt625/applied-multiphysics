@@ -1,0 +1,53 @@
+id: sun2016-emc-silicon-strip-cooling-rate
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ['linear viscoelasticity with time-temperature shift (the target is the difference between two cooling rates)']
+  closest_sim: sims/bimetal-strip.yaml
+paper: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', doi: N/A, access: open repository copy, licence: 'copyright of the author; cite numbers only', pdf: local, pages_read: 'PDF 43-123 text in part, 82 and 90-108 as page images'}
+summary: Same compound on a thicker chip, cooled from 175 to 25 C at 20 and at 1 C/min; warpage by Twyman-Green interferometry.
+physics: [linear viscoelasticity, thermal strain]
+couplings: [temperature -> thermal strain -> bending, temperature -> relaxation rate]
+dimension: 2D plane stress
+study: transient
+geometry:
+- {name: strip length, value: 20, unit: mm, kind: designed, locator: PDF p.104}
+- {name: strip width, value: 2, unit: mm, kind: designed, locator: PDF p.104}
+- {name: molding compound thickness, value: 0.2, unit: mm, kind: designed, locator: PDF p.104}
+- {name: silicon thickness, value: 0.6, unit: mm, kind: designed, locator: PDF p.104}
+materials:
+- {part: mold, material: epoxy molding compound (grade not found in the parts read), properties_given: {viscoelastic: 'Table 2 (column headed G is E, see the heating record)', shift: 'Fig. 4.21, read: -6.1 at 25 C, -3.4 at 65, -1.0 at 105, 0 at 115, 1.9 at 125, 4.4 at 135, 7.4 at 145, 9.4 at 175 (decades, positive is faster)', CTE: '8 and 40 ppm/C, Tg 128 C (PDF p.103)'}, properties_needed: [], in_repo: false}
+- {part: chip, material: silicon, properties_given: {E: 112 GPa (PDF p.103), nu: 0.28 (PDF p.103), CTE: 2.6 ppm/C (PDF p.103)}, properties_needed: [crystal direction], in_repo: true}
+boundary_conditions:
+- {where: whole strip, type: uniform temperature ramp, value: '175 to 25 at 20 and at 1 C/min', unit: C, source: paper, locator: PDF p.105-107}
+- {where: strip, type: free; remove rigid-body motion only, value: N/A, unit: '-', source: paper, locator: PDF p.105}
+targets:
+- quantity: warpage while cooling
+  definition: centre-to-end height; rows of temperature (C), 20 C/min (um), 1 C/min (um)
+  value:
+  - [175, 0, 0]
+  - [135, 6.6, 5.9]
+  - [115, 11.3, 9.9]
+  - [55, 21, 19.5]
+  - [25, 26, 24.6]
+  unit: C, um, um
+  basis: measured
+  uncertainty: 'fringe step 0.316 um; about 0.3 um from reading'
+  conditions: zero at 175 C
+  locator: Fig. 4.42
+  suggested_tolerance: '12 % at 25 and 55 C for 20 C/min; the sign and order of the rate effect (1 to 2 um)'
+  tolerance_reason: silicon modulus and shift factors
+fitted_by_authors: [none; properties come from separate creep tests]
+missing:
+- {input: reference temperature of the relaxation data, assumption: 'Table 2 is at 25 C (text p.91), the plotted shift factor (Fig. 4.21, p.92) is zero at 115 C: add 6.1 decades when the two are combined', range: N/A, effect_on_target: 'without the 6.1 decades the strip result is wrong by about a factor 2 (estimate); result range: hide in blind copies'}
+- {input: 'bulk modulus against temperature, Poisson ratio, cure shrinkage', assumption: 'Poisson ratio 0.21 below 100 C and 0.43 above 170 C (p.89); chemical shrinkage 0.20 % (p.69)', range: 'given in the thesis, not yet used here', effect_on_target: 'not calculated'}
+- {input: silicon direction, assumption: 112 GPa as the thesis, range: 112 to 169 GPa, effect_on_target: '0 to -28 % at 25 C; result range: hide in blind copies'}
+- {input: shift factors between plotted points, assumption: linear in decades, range: about 0.3 decade, effect_on_target: 'about 1 um near 125 C (our estimate); result range: hide in blind copies'}
+sanity_check: 'Our viscoelastic beam script gives 26.4, 20.6, 9.9, 5.6 um at 25, 55, 115, 135 C for 20 C/min (+2 to -15 %) and 22.9, 17.2, 7.6, 4.8 um for 1 C/min (-7 to -23 %): the rate effect is overstated, 3.5 um against 1.4 measured at 25 C. An elastic two-layer formula from 115 to 55 C gives 11.7 um against 9.7 (+21 %).'
+risks: ['Same table and shift-function errors as in the heating record.', 'Only the relaxation of E is used in our check; bulk relaxation is ignored.', 'The rate effect is 5 % of the signal.']
+value: Separates viscoelastic from elastic behaviour in one specimen; a target for the viscoelastic extension.
+effort: high
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: reference temperature of the relaxation data (6.1 decades), Poisson ratios and cure shrinkage added. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

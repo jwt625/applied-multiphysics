@@ -1,0 +1,56 @@
+id: zaoui2009-ge-si-apd-space-charge-gain
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [impact ionisation, optical generation source, heterojunction band offsets, small-signal AC or transient carrier response]
+  closest_sim: null
+paper: {citation: 'W. S. Zaoui et al., Frequency response and bandwidth enhancement in Ge/Si avalanche photodiodes with over 840 GHz gain-bandwidth-product,
+    Opt. Express 17(15), 12641 (2009)', doi: 10.1364/oe.17.012641, access: open, licence: unknown, pdf: local, pages_read: 12641-12647}
+summary: Gain against bias at three optical powers for a Ge/Si avalanche diode, where space charge makes the gain fall above 26 V.
+physics: [drift-diffusion, impact ionisation, optical absorption]
+couplings: [optical power -> carrier density -> field in the multiplication layer -> gain]
+dimension: 1D
+study: parametric (bias 23 to 28 V, three powers)
+geometry:
+- {name: p+ Ge, value: 0.1, unit: um, kind: designed, locator: 'Fig. 1, p.12643'}
+- {name: intrinsic Ge, value: 1, unit: um, kind: designed, locator: 'Fig. 1, p.12643'}
+- {name: Si charge layer, value: 0.1, unit: um, kind: designed, locator: 'Fig. 1, p.12643'}
+- {name: intrinsic Si, value: 0.5, unit: um, kind: designed, locator: 'Fig. 1, p.12643'}
+- {name: n+ Si, value: 1, unit: um, kind: designed, locator: 'Fig. 1, p.12643'}
+- {name: device diameter, value: 30, unit: um, kind: designed, locator: p.12643}
+materials:
+- {part: charge layer, material: silicon, properties_given: {N_A: '1.52e17 cm^-3 device, 2e17 cm^-3 authors model (Fig. 1)', doping_basis: 1.52e17 from the device drawing (nominal); 2e17 is the value in the authors simulation}, properties_needed: [eps_r, n_i, mobility, ionisation coefficients], in_repo: false}
+- {part: intrinsic layers, material: Si and Ge, properties_given: {background: 'below 5e16 cm^-3 device, 5e15 cm^-3 authors model (Fig. 1)', doping_basis: upper limit from the device drawing; 5e15 is the value in the authors simulation}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+- {part: ionisation set, material: silicon, properties_given: {coefficients: electron and hole values listed on p.12644}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 0 to 28, unit: V, source: paper, locator: 'Figs. 2-3, pp.12643-12644'}
+- {where: top surface, type: light at 1310 nm, value: '-30, -26, -20', unit: dBm, source: paper, locator: 'Fig. 3, p.12644'}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: breakdown voltage, definition: dark current reaches 10 uA, value: 24, unit: V, basis: measured, uncertainty: N/A; the authors model gives 26.4
+    V, conditions: dark, locator: p.12643, suggested_tolerance: report only, tolerance_reason: charge layer doping}
+- quantity: peak gain against power
+  definition: relative to a reference pin diode
+  points:
+  - [-30, 88]
+  - [-26, 59]
+  - [-20, 33]
+  unit: dBm, 1
+  basis: measured
+  uncertainty: figure_read +/- 2; text gives 90 and 33
+  conditions: 26 V
+  locator: Fig. 3(a), p.12644
+  suggested_tolerance: report only
+  tolerance_reason: authors model is about 2 times higher
+fitted_by_authors: []
+missing:
+- {input: charge layer doping, assumption: 2e17 cm^-3, range: 1.52e17 to 2e17, effect_on_target: moves breakdown by about 6 V}
+- {input: heterojunction offsets and interface traps, assumption: none, range: N/A, effect_on_target: dark current and gain peak}
+sanity_check: One-dimensional ionisation integral gives 26.6 V with 2e17 cm^-3, matching the authors model (26.4 V), and 32 V with 1.52e17 cm^-3, against
+  24 V measured.
+risks: [Same device family as Kang et al. 2008., The authors own model misses the gain by a factor of 2.]
+value: Useful as a code-to-code check with fully stated coefficients, and for space charge at high gain.
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied: record confirmed. Doping status stated for each value. The ionisation coefficients are printed in the paper (p.12644) but are not in silicon.yaml. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade unchanged."

@@ -1,0 +1,41 @@
+id: tolpygo2021-ground-slot-inductance
+grade: B
+publication: {set: public, reason: "Four values are used, one stated and three read from a plot.", moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ["planar 2D London magnetics; each ground plane cut into two parts with a shared net current"]
+  closest_sim: sims/microstrip-thick.yaml
+  note: "The ratio to the unslotted line depends little on penetration depth. A perfect-conductor electrostatic estimate runs now as a first look, but is not the test."
+paper: {citation: "S. K. Tolpygo, E. B. Golden, T. J. Weir, V. Bolkhovsky, Inductance of superconductor integrated circuit features with sizes down to 120 nm, Supercond. Sci. Technol. (2021)", doi: 10.1088/1361-6668/ac04b9, access: open, licence: "N/A (arXiv 2101.07457)", pdf: local, pages_read: "all; p. 11 as image"}
+summary: Rise of the inductance of a 0.25 um niobium line when a long slot of 1 to 4 um is opened in the ground planes above and below it.
+physics: [magnetostatics, London superconductor]
+couplings: []
+dimension: 2D
+model_note: "Slots are 30 um long, so the section model is the long-slot limit; the slot ends are left out."
+already_modelled: "Not found in this repo."
+study: "stationary, slot width 0, 1, 2, 4 um"
+geometry:
+  - {name: "line width / thickness", value: [250, 200], unit: nm, kind: designed, locator: "Fig. 14 and text"}
+  - {name: "dielectric to lower / upper ground", value: [615, 200], unit: nm, kind: designed, locator: "process stack"}
+  - {name: ground thickness, value: 200, unit: nm, kind: designed, locator: "process stack"}
+  - {name: slot width, value: [1, 2, 4], unit: um, kind: designed, locator: "Fig. 14"}
+  - {name: slot length, value: 30, unit: um, kind: designed, locator: "text at Fig. 14"}
+materials:
+  - {part: all metals, material: niobium, properties_given: {penetration_depth: "90 nm at 4.2 K, from earlier measurements of the group, not fitted to these data"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: line, type: net current, value: 1, unit: A, source: assumed, locator: linear problem}
+  - {where: "all ground parts together", type: net current, value: -1, unit: A, source: assumed, locator: "parts joined around the slot ends"}
+targets:
+  - {quantity: "stripline inductance with slot over inductance without", definition: "aligned slots in both planes", value: [1.155, 1.33, 1.565], unit: "1", basis: measured, uncertainty: "2 um value stated in the text; others figure_read +/-0.01", conditions: "slot 1, 2, 4 um", locator: "Fig. 14 and text", suggested_tolerance: "4 % on the ratio, that is 12 to 25 % on the rise", tolerance_reason: "method accuracy about 1.4 % per value, slot width and alignment"}
+  - {quantity: "microstrip inductance with slot over inductance without", definition: "slot in the lower plane only", value: 1.035, unit: "1", basis: measured, uncertainty: "figure_read +/-0.01", conditions: "slot 1 um", locator: "Fig. 14", suggested_tolerance: "report only", tolerance_reason: "the effect is of the size of the error"}
+fitted_by_authors: ["a straight-line dependence on slot width with a fitted slope, not used"]
+missing:
+  - {input: "real slot width and offset", assumption: "design, centred", range: "N/A", effect_on_target: "not computed"}
+  - {input: "slot end effect", assumption: none, range: "ends at 30 um", effect_on_target: "small for a 1 um slot; at 4 um a few percent of the rise (estimate); result range: hide in blind copies"}
+sanity_check: "The rise is close to linear in slot width, about 0.15 per um (measured). No closed formula was found for it."
+risks: ["how the measured section with slot is separated from the unslotted leads is described only briefly"]
+value: "Return current forced around an opening: a ratio test that does not lean on the assumed penetration depth."
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: values confirmed by the check, none changed. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

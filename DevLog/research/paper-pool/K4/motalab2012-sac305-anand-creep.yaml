@@ -1,0 +1,47 @@
+id: motalab2012-sac305-anand-creep
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [Anand viscoplastic material with an implicit local update, quasi-static time stepping in the elastic physics]
+  closest_sim: sims/lame-cylinder.yaml
+paper:
+  citation: "M. Motalab, Z. Cai, J. C. Suhling, P. Lall, Determination of Anand constants for SAC Solders using Stress-Strain or Creep Data, ITherm 2012 (IEEE)"
+  doi: 10.1109/ITHERM.2012.6231522
+  access: paywalled
+  licence: "restricted-use mark on the copy held; cite numbers only, do not redistribute"
+  pdf: local
+  pages_read: "all 13 (text), pdf pages 9-13 images"
+summary: Solder creep under constant stress is predicted with constants taken only from tensile tests and compared with separately measured creep curves at five temperatures.
+physics: [rate-dependent plasticity]
+couplings: [temperature-dependent material]
+dimension: 2D
+study: transient, parametric over temperature and stress
+geometry:
+  - {name: test section, value: uniform uniaxial stress (one element is enough), unit: N/A, kind: designed, locator: test method section}
+materials:
+  - {part: specimen, material: "SAC305, reflowed, no aging", properties_given: "Anand constants from tensile tests (Fig. 12): s0 21.00 MPa, Q/R 9320 K, A 3501 1/s, xi 4.0, m 0.25, h0 180000 MPa, s-hat 30.2 MPa, n 0.01, a 1.78; E about 45 GPa at 25 degC to 30 GPa at 125 degC for 1e-3 1/s (Fig. 11, figure_read +-1)", properties_needed: [], in_repo: "elastic data only, no viscoplastic constants"}
+boundary_conditions:
+  - {where: specimen end, type: constant axial stress, value: "10, 12, 15", unit: MPa, source: paper, locator: Fig. 14}
+  - {where: whole specimen, type: temperature, value: "25, 50, 75, 100, 125", unit: degC, source: paper, locator: Fig. 14}
+targets:
+  - quantity: late creep rate
+    definition: slope of strain against time in the straight part of the creep curve
+    points: [[125, 10, 2.2e-6], [100, 10, 4.8e-7], [125, 12, 1.5e-5], [100, 15, 1.35e-5], [75, 15, 3.4e-6]]
+    unit: "degC, MPa, 1/s"
+    basis: derived
+    uncertainty: "figure_read slopes, about +-15 percent; curves are a smooth fit to 6 specimens (text beside Fig. 14) or 5 (methods section); the paper gives both"
+    conditions: as reflowed
+    locator: "Fig. 14 (pdf p.10)"
+    suggested_tolerance: "factor 2 at 10 MPa (125 and 100 degC); 12 and 15 MPa points report only"
+    tolerance_reason: "specimen scatter taken as a factor 2 (assumed, not given in the paper) plus 15 percent slope reading; the prediction falls further below the data as stress rises"
+fitted_by_authors: ["tensile-set constants fitted to stress-strain curves only: valid prediction for creep", "creep-set constants fitted to these creep curves: not a prediction"]
+missing:
+  - {input: specimen scatter in creep, assumption: factor 2, range: "N/A in the paper; ask the authors for single-specimen rates", effect_on_target: "sets the tolerance; main reason for grade C"}
+sanity_check: "Steady state of the Anand law with the tensile set: 1.96e-6 (125 degC, 10 MPa), 4.1e-7 (100, 10), 5.8e-6 (125, 12), 5.6e-6 (100, 15), 9.3e-7 (75, 15) 1/s: 0.89, 0.85, 0.39, 0.41 and 0.27 of the measured slopes."
+risks:
+  - "the printed creep-set constants give 1.5e-5 1/s at 125 degC and 10 MPa, about 7 times the measured slope (4 to 8 times over the five points), although the paper's Fig. 16 shows a good match; possible misprint, do not use that set"
+  - constitutive test only, no geometry; may overlap the warpage scout (K3)
+value: Creep predicted from tensile data is a true cross-check of a viscoplastic law, needed before any solder fatigue case.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B to C (gap): the factor-4 band had been drawn around a known miss of a factor 3.7; now factor 2 at 10 MPa from the specimen scatter, other stresses report only; both specimen counts stated; solder held for elastic data only.

@@ -1,0 +1,118 @@
+id: miserentino1972-ring-stiffened-cone
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ['the model file has no revolved 3D solid (packages/geom/src/spec.ts: box, cylinder, extrude only), although the mesher can sweep a section (packages/mesh/src/solid3d.ts,
+      meshRevolved, first-order elements only)', 'axisymmetric elasticity has no waves around the axis (packages/physics/src/elastic/modal.ts: order 0 only)']
+  closest_sim: sims/steel-shell-resonator.yaml
+paper: {cache_id: miserentino1972-vibration-aerodynamic, citation: 'R. Miserentino, S. C. Dixon, Vibration and aerodynamic buckling experiments for blunt
+    truncated conical shells with ring-supported edges, NASA TN D-6864 (1972)', doi: N/A, access: open (NTRS), licence: GOV_PUBLIC_USE_PERMITTED, pdf: 'local
+    copy only, not redistributed', pages_read: all; figure 1 and table II as page images}
+summary: Wide aluminium cones, held at the small end and stiffened by a ring at the large end; frequencies against the number of waves around.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry_paragraph: A thin aluminium cone with a total opening angle of 140 degrees runs from a small to a large radius. At the small end it lies on the
+  outside of a solid nose cap and is screwed to it. The outer edge of the cap is at 9.525 cm radius; the shell is not cut there but runs on inward over
+  the cap. There are two screw circles, the outer one at 8.89 cm. The cap is fixed to a stiff support. At the large end a flat-sided ring is riveted to
+  the inner, rear face of the shell; its outer edge is flush with the shell edge and it extends 1.58 cm inward along the shell. Its depth, normal to the
+  shell, is what changes between models. The outer face is bare. Radii are measured from the cone axis. The quantity is the lowest frequency for each number
+  n of full waves around the edge.
+geometry:
+- {name: total cone angle, value: 140, unit: degree, kind: designed, locator: p.3 and Fig. 1}
+- {name: large radius, value: 25.4, unit: cm, kind: designed, locator: Fig. 1}
+- {name: 'outer edge of the solid cap, behind the shell; the shell runs on inward over it', value: 9.525, unit: cm, kind: designed, locator: Fig. 1}
+- {name: outer of two screw circles, value: 8.89, unit: cm, kind: designed, locator: Fig. 1}
+- {name: wall thickness, value: 0.152 or 0.203, unit: cm, kind: measured, locator: text, uncertainty: '0.008'}
+- {name: 'ring width, along the shell, inward from the shell edge; ring on the rear face', value: 1.58, unit: cm, kind: designed, locator: Fig. 1}
+- {name: 'ring depth, normal to the shell', value: '0, 0.318, 0.635, 0.953, 1.27, 1.91, 2.54', unit: cm, kind: designed, locator: Table II}
+materials:
+- part: shell
+  material: aluminium 2024-T3
+  properties_given: {E: 71.85 GPa, nu: 0.32, density: 2768 kg/m3}
+  properties_needed: []
+  in_repo: aluminium
+- part: ring
+  material: aluminium 6061-T6
+  properties_given: {E: 68.26 GPa, nu: 0.32, density: 2768 kg/m3}
+  properties_needed: []
+  in_repo: aluminium
+boundary_conditions:
+- {where: shell at 9.525 cm radius, type: fixed; simple support at 8.89 cm is the other bound, value: N/A, unit: N/A, source: 'paper, by the authors'' two
+    models', locator: text}
+- {where: ring to shell, type: bonded; really rivets every 5 degrees, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+- {where: other faces, type: free, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- quantity: frequency, wall 0.152 cm
+  definition: "columns after the ring depth: three, four, five and six waves around"
+  points:
+  - [0, 179, 184, 236, 316]
+  - [0.635, 220, 394, 600, 746]
+  - [1.27, 373, 655, 693, 745]
+  - [2.54, 703, 734, 714, 777]
+  unit: '[ring depth cm, Hz ...]'
+  basis: measured
+  uncertainty: not stated
+  conditions: air, no flow
+  locator: Table II, p.15
+  suggested_tolerance: 10 % for n = 3 and above
+  tolerance_reason: 'theory misfit: the shell theory of the authors is off by about 7 % on average; no measurement error is stated. Wall thickness 4 to
+    5 % and the bond in place of rivets come on top'
+  input_columns: 1
+- quantity: frequency, wall 0.203 cm
+  definition: "columns after the ring depth: three, four, five and six waves around"
+  points:
+  - [0, 212, 241, 328, 446]
+  - [0.635, 243, 425, 625, 866]
+  - [1.27, 384, 684, 839, 931]
+  - [2.54, 702, 822, 860, 985]
+  unit: '[ring depth cm, Hz ...]'
+  basis: measured
+  uncertainty: not stated
+  conditions: air, no flow
+  locator: Table II, p.15
+  suggested_tolerance: 10 %
+  tolerance_reason: 'theory misfit: the shell theory of the authors is off by about 7 % on average; no measurement error is stated. Wall thickness 4 to
+    5 % and the bond in place of rivets come on top'
+  input_columns: 1
+- quantity: frequency for n = 2, wall 0.203 cm
+  definition: depth against frequency
+  points:
+  - [0, 267]
+  - [0.635, 198]
+  - [1.27, 198]
+  - [2.54, 249]
+  unit: '[ring depth cm, Hz]'
+  basis: measured
+  uncertainty: not stated
+  conditions: as above
+  locator: Table II, p.15
+  suggested_tolerance: report only
+  tolerance_reason: depends on the stiffness of the cap joint
+fitted_by_authors: []
+missing:
+- {input: small-end support, assumption: fixed at 9.525 cm, range: to simple support at 8.89 cm, effect_on_target: below n = 3 large; same result for n
+    = 8 and above (authors)}
+- {input: air around the shell, assumption: left out, range: N/A, effect_on_target: about 1 to 2.5 % lower for the thin wall at low n (our estimate)}
+- {input: rivets, assumption: continuous bond, range: N/A, effect_on_target: part of the 10 %}
+simple_formula: {formula: none known to us for a ring-stiffened cone, result: N/A, would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, which end condition fits better]
+sanity_check: Frequencies rise with ring depth for n >= 3, as they should.
+risks: [missing modes at high n in the table, thin wall needs a careful mesh]
+value: First stiffened shell with measured modes; tests shape, ring offset and mode ordering.
+effort: 'large: thin 3D mesh, several models'
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the listed clarifications
+  changed: ['geometry: shell runs over the cap and is not cut at it; ring flush with the shell edge, extends inward, depth normal to the shell; two screw
+      circles', 'ring depths of the graded rows written in the definition, because the blind copy withholds the rows', air loading added as a missing input]
+  reread: all values agree with Table II, inputs with Table I and Fig. 1
+  hand_estimate: 'flat free disk, order of size only: 195 Hz (n = 5) and 646 Hz (n = 10) against 236 and 777 Hz measured without ring, 0.152 cm wall'
+  judgement_calls: ['The 10 % limit rests on the 7 % average difference of the shell theory of the authors, not on a stated measurement error.', 'Measured
+      scatter: 0.203 cm wall, n = 5 gives 839, 790, 860 Hz for ring depths 1.27, 1.91, 2.54 cm, about 6 % out of order.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes, but not in round 4: the engine
+    cannot build the cone from a model file', limit: '10 %, reason stated as theory misfit'}

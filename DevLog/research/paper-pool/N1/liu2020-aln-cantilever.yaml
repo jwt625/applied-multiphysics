@@ -1,0 +1,117 @@
+id: liu2020-aln-cantilever
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-stack-overtones.yaml
+paper: {cache_id: liu2020-modeling-piezoelectric, citation: 'Z. Liu, J. Chen, X. Zou, Modeling the piezoelectric cantilever resonator with different width
+    layers, Sensors 21, 87 (2021)', doi: 10.3390/s21010087, access: open, licence: CC BY 4.0, pdf: 'local copy only, not redistributed', pages_read: 'all;
+    figures 4, 5 and table 2 as page images'}
+summary: Silicon cantilever with oxide, aluminium nitride and aluminium strips of different width; first three bending resonances in vacuum.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D or layered section
+study: eigenfrequency
+geometry_paragraph: A silicon beam is anchored at one end and free elsewhere. On its upper face lie, from the bottom up, an oxide, an aluminium nitride
+  and an aluminium layer, each bonded to the one below, each centred and narrower than the one below. The text gives the full length for all layers, but
+  the photograph (Fig. 4b) shows a bare silicon plate at the free end, wider than the beam, about 90 x 90 um, where the three layers stop. The plate is
+  not mentioned in the text. The metal is really a set of narrow loops in the photograph; its 30 um is a total width. No layer lies under the silicon. The
+  quantity is the frequency of the first three out-of-plane bending modes in vacuum.
+geometry:
+- {name: length, value: 1100, unit: um, kind: designed, locator: Table 2}
+- {name: 'bare silicon plate at the free end, length x width; the upper layers stop at its edge; included in the length', value: about 90 x 90, unit: um,
+  kind: figure_read, locator: 'Fig. 4b, scaled on the length; not in the text or Table 2', uncertainty: about 10}
+- {name: 'silicon, thickness x width', value: 10 x 70, unit: um, kind: designed, locator: Table 2}
+- {name: 'oxide, thickness x width', value: 0.2 x 60, unit: um, kind: designed, locator: Table 2}
+- {name: 'aluminium nitride, thickness x width', value: 0.5 x 50, unit: um, kind: designed, locator: Table 2}
+- {name: 'aluminium, thickness x width', value: 1.0 x 30 (plus 20 nm chromium), unit: um, kind: designed, locator: Table 2 and Fig. 4; true layout is several
+    strips}
+materials:
+- part: beam
+  material: silicon
+  properties_given: {E: 160 GPa, nu: 0.22, density: 2320}
+  properties_needed: []
+  in_repo: true
+- part: oxide
+  material: SiO2
+  properties_given: {E: 70 GPa, nu: 0.17, density: 2700}
+  properties_needed: []
+  in_repo: true
+- part: film
+  material: AlN
+  properties_given: {E: 345 GPa, nu: 0.32, density: 3300}
+  properties_needed: []
+  in_repo: true
+- part: metal
+  material: Al
+  properties_given: {E: 70 GPa, nu: 0.33, density: 2700}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: one end, type: fixed, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+- {where: all other faces, type: 'free, vacuum', value: N/A, unit: N/A, source: paper, locator: 'section 4.1, p.8'}
+targets:
+- quantity: ratio of the second and third to the first bending resonance
+  definition: ratios of the three measured frequencies
+  points:
+  - [f2/f1, 6.299]
+  - [f3/f1, 17.68]
+  unit: '[name, 1]'
+  basis: measured
+  uncertainty: below 0.1 % from the printed digits
+  conditions: vacuum
+  locator: computed from the measured frequencies in section 4.1, p.8
+  suggested_tolerance: 1.5 %
+  tolerance_reason: anchor compliance and strip layout are not described; thickness cancels
+- quantity: bending resonances
+  definition: out-of-plane modes 1 to 3
+  points:
+  - [mode 1, 11.463]
+  - [mode 2, 72.208]
+  - [mode 3, 202.701]
+  unit: '[mode, kHz]'
+  basis: measured
+  uncertainty: printed digits; quality factor 1411
+  conditions: vacuum
+  locator: section 4.1, p.8
+  suggested_tolerance: report only
+  tolerance_reason: 'silicon thickness is the nominal 10 um without a tolerance; 5 % moves the frequency by about 5 %. Hand value with the end plate: 11.91,
+    75.09, 211.08 kHz (layered beam, ours)'
+fitted_by_authors: []
+missing:
+- {input: silicon thickness, assumption: 10 um, range: +/- 0.5 um (ours; no tolerance in the paper), effect_on_target: 'about 5 % on all three, none on
+    the ratios'}
+- {input: plate at the free end, assumption: 'bare silicon, 90 x 90 um, 10 um thick; size read from a photograph (Fig. 4b), not stated in the paper', range: none
+    (as in the text) to 90 x 90 um, effect_on_target: 'about 2 % on the first frequency, 1 % on the ratios (layered beam, ours)'}
+- {input: undercut at the anchor, assumption: none, range: 0 to 10 um (ours), effect_on_target: up to 2 % on frequency}
+main_run: ['3D, with the end plate: silicon 1100 um long in all, of which the last 90 um are 90 um wide; oxide, nitride and metal stop where the plate begins,
+    1010 um from the root', 'the size of the plate is read from a photograph, about 10 um uncertain', metal as one centred strip 30 um wide and 1.0 um thick;
+    the 20 nm chromium left out, 'constants as printed, isotropic, no piezoelectric effect, no initial stress; one end fixed, no undercut; no air']
+identification: 'out-of-plane bending: motion normal to the layers, even across the width, with 0, 1 and 2 zero crossings between root and tip. Twisting
+  and sideways bending are not counted'
+report_only: [the three frequencies, the same without the end plate, silicon 9.5 and 10.5 um thick]
+simple_formula: {formula: 'layered beam theory, uniform clamped beam', result: 'printed by the authors: 11.654, 73.071, 201.66 kHz. Ours from Table 2: 12.164,
+    76.229, 213.445 kHz (6.1, 5.6 and 5.3 % high), ratios 6.267 and 17.55; with the end plate 11.91, 75.09, 211.08 kHz (3.9, 4.0 and 4.1 % high), ratios
+    6.304 and 17.72', would_pass: 'ratios yes; frequencies yes with the end plate, the first one just fails without it', note: Leave this field out of a
+    blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Beam theory agrees within 4 % with the end plate; the ratios support the plate.
+risks: ['the paper also prints values computed with a commercial package: not recorded here']
+value: Low as a test of physics; a layered beam with an end plate under an open licence.
+effort: small
+filter_stage: passes; a formula question at the abstract stage would lower its rank
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the listed corrections
+  changed: ['geometry: a bare, wider silicon plate at the free end (Fig. 4b) added; the record said that all layers run over the full length', 'simple_formula:
+      exact layered-beam result added, it does not reproduce the values printed by the authors', 'locators of the measured frequencies (section 4.1, p.8,
+      was section 3)']
+  reread: Table 2 and the three measured frequencies agree
+  hand_estimate: see simple_formula
+  judgement_calls: ['Which geometry to grade: with the end plate is suggested, with the ratios as main target. The plate size is read from a photograph.',
+    Thickness tolerance is our estimate; the PiezoMUMPs design handbook should state one.]
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes', geometry: 'graded with the
+    end plate, whose size is read from a photograph', main_target: ratios of the frequencies; the frequencies themselves are reported next to the hand value
+    of the second reading}

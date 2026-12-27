@@ -1,0 +1,70 @@
+id: tian2020-hbar-sin-photonics
+grade: B
+publication: {set: public, reason: 'Not shortened: every value taken from Table 1 sets the model or a target.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+    - "Mo and AlN mechanical/piezoelectric rows in materials/ (inputs can be given as overrides)"
+    - "frequency-domain piezoelectric response (S11 envelope and linewidth): coupled piezo module offers eigen and stationary only"
+  closest_sim: sims/ln-fbar-2d.yaml
+paper:
+  citation: "H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, Hybrid integrated photonics using bulk acoustic resonators, Nature Communications 11 (2020); read as arXiv 1907.10177v1"
+  doi: 10.1038/s41467-020-16812-6
+  access: open
+  licence: arXiv non-exclusive distribution licence (preprint held); journal version licence unknown
+  pdf: local
+  pages_read: "PDF pp. 1-13, 21-28, 33-37 of 41"
+summary: Thickness-extension eigenfrequencies of an Al/AlN/Mo/SiO2/Si stack from 1 to 5 GHz, compared with the measured mode-by-mode spacing of an overtone bulk acoustic resonator.
+physics: [linear elasticity (thickness-extension waves), electrostatics]
+couplings: ["piezoelectric (AlN) -> elastic modes of a five-layer stack"]
+dimension: 2D
+study: eigen (mode number, about 57 to 285)
+geometry:
+  - {name: Al top electrode thickness, value: 0.1, unit: um, kind: designed, locator: "p.5; Fig. 1b, p.4; same in supplement Table 1, p.23"}
+  - {name: AlN thickness, value: 1.0, unit: um, kind: designed, locator: "p.5; Fig. 1b, p.4 (nominal); second set 0.92 in supplement Table 1, p.23"}
+  - {name: Mo bottom electrode thickness, value: 0.1, unit: um, kind: designed, locator: "p.5; Fig. 1b, p.4; same in supplement Table 1, p.23"}
+  - {name: SiO2 cladding thickness, value: 5.4, unit: um, kind: designed, locator: "p.5; Fig. 1b, p.4 (nominal); second set 5.44 in supplement Table 1, p.23"}
+  - {name: Si substrate thickness, value: 230, unit: um, kind: designed, locator: "p.5; Fig. 1b, p.4 (nominal); second set 231.5 in supplement Table 1, p.23"}
+  - {name: lateral size of the model strip, value: N/A, unit: um, kind: designed, locator: "free choice: a narrow strip with zero lateral displacement on both sides gives the 1D problem"}
+  - {name: "nitride waveguide in the oxide, height x width", value: "0.8 x 1.8", unit: um, kind: designed, locator: "p.5; a ring near the actuator edge, not a full layer"}
+  - {name: oxide between Mo and waveguide, value: 2.4, unit: um, kind: designed, locator: p.5}
+  - {name: "ring radius, and distance from the ring to the actuator edge", value: "118 and 3", unit: um, kind: designed, locator: "p.5"}
+  - {name: substrate bottom face, value: "polished, free", unit: N/A, kind: designed, locator: "p.5 (smooth and flat); p.15"}
+materials:
+  - {part: top electrode, material: Al, properties_given: {rho: "2700 kg/m3", v_longitudinal: "6300 m/s", locator: "Table 1, p.23"}, properties_needed: [C33 = rho v^2], in_repo: true}
+  - {part: transducer, material: AlN, properties_given: {rho: "3300 kg/m3", v_longitudinal: "11050 m/s", kt2: "6.5 % (p.22)", e33: "about 1.55 C/m2 (p.5)", orientation: "c axis along the film normal, polycrystalline (p.4-5)", locator: "Table 1, p.23"}, properties_needed: ["stiffened C33 = 403 GPa (rho v^2 with v as used in the authors' model)", "constant-field C33 = 403 x (1 - 0.065) = 377 GPa for the engine", "eps33 = e33^2/(kt2 x 403 GPa), about 10.4 eps0", "e33"], in_repo: "optical index only"}
+  - {part: bottom electrode, material: Mo, properties_given: {rho: "10200 kg/m3", v_longitudinal: "6636 m/s", locator: "Table 1, p.23"}, properties_needed: [C33], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {rho: "2200 kg/m3", v_longitudinal: "5640 m/s", locator: "Table 1, p.23"}, properties_needed: [C33], in_repo: true}
+  - {part: substrate, material: "Si", properties_given: {rho: "2329 kg/m3", v_longitudinal: "8430 m/s", locator: "Table 1, p.23"}, properties_needed: [C33], in_repo: true}
+boundary_conditions:
+  - {where: top of Al and bottom of Si, type: traction free, value: 0, unit: Pa, source: paper, locator: "supplement model, p.21"}
+  - {where: strip sides, type: zero lateral displacement (1D motion), value: 0, unit: m, source: assumed, locator: "paper model is one-dimensional"}
+  - {where: AlN faces, type: "electrodes; Mo grounded (p.31), Al floating for the parallel resonances (paper eq. 20) or grounded for the series ones", value: 0, unit: V, source: paper, locator: "p.21-22; measured modes are dips of the reflection S11 against 50 ohm"}
+targets:
+  - {quantity: mean mode spacing, definition: average difference between adjacent substrate overtones, value: 17.515, unit: MHz, basis: measured, uncertainty: "not stated; last digit from the reference grid used by the authors", conditions: "1 to 5 GHz, room temperature assumed", locator: "Fig. 3d caption, p.9", suggested_tolerance: "context only", tolerance_reason: "layer thicknesses in Table 1 may have been adjusted to this number and the paper does not say; nominal 230 um and tabulated 231.5 um differ by 0.6 %"}
+  - {quantity: positions of the maxima of the local mode spacing, definition: frequencies at which adjacent-mode spacing peaks, points: [1.35, 1.85, 2.35, 2.85, 3.35, 3.8, 4.2, 4.58], unit: GHz, basis: measured, uncertainty: "+/- 0.05 GHz (figure_read)", conditions: "same device", locator: "Fig. 3c, p.9", suggested_tolerance: "+/- 0.07 GHz", tolerance_reason: reading error plus the 1 % oxide thickness spread}
+  - {quantity: range of the local mode spacing, definition: minimum and maximum of adjacent-mode spacing over "one oscillation below 3.5 GHz; the paper does not say which, so state the one used", points: [17.1, 17.8], unit: MHz, basis: measured, uncertainty: "+/- 0.1 MHz (figure_read)", conditions: "same device", locator: "Fig. 3c, p.9", suggested_tolerance: "+/- 0.15 MHz on the peak-to-peak value", tolerance_reason: "reading error and point scatter; single points near 2.6 and 4 GHz lie up to about 0.3 MHz off the trend, leave them out"}
+  - {quantity: accumulated deviation from the 17.515 MHz grid, definition: "f_mu - (f_0 + mu x 17.515 MHz) with f_0 = 3.0145 GHz", points: [[1.2, -5.5], [3.0145, 0], [4.9, -9.5]], unit: "[GHz, MHz]", basis: measured, uncertainty: "+/- 0.7 MHz (figure_read)", conditions: "same device", locator: "Fig. 3d, p.9", suggested_tolerance: "+/- 2 MHz after re-referencing to the model's own mean spacing", tolerance_reason: "a small error in mean spacing accumulates over about 100 modes. The grid step of 17.515 MHz is not the end-to-end mean of these points, which fall by 4 MHz from 1.2 to 4.9 GHz"}
+  - {quantity: height of the deviation curve, definition: "value at 3.0145 GHz above the straight line from 1.2 to 4.9 GHz; does not depend on the grid step", value: 7.5, unit: MHz, basis: derived, uncertainty: "about +/- 1 MHz (from the three points above)", conditions: "same device", locator: "Fig. 3d, p.9", suggested_tolerance: report only, tolerance_reason: "added after the first run, so not a gate"}
+  - {quantity: envelope period, definition: spacing of the oxide-layer resonances in S11, value: 490, unit: MHz, basis: measured, uncertainty: "stated as approximate", conditions: "1 to 6 GHz", locator: "p.6", suggested_tolerance: "5 %", tolerance_reason: approximate value in the text}
+  - {quantity: calculated S11 and mode spacing curves, definition: authors' 1D electromechanical model, value: N/A, unit: dB and MHz, basis: paper_sim, uncertainty: N/A, conditions: "Table 1 inputs", locator: "Fig. 3a and 3c-d, p.9; Fig. 8, p.23", suggested_tolerance: secondary only, tolerance_reason: not a measurement}
+fitted_by_authors:
+  - "Not stated. Table 1 thicknesses (0.92, 5.44, 231.5 um) differ from the nominal ones (1, 5.4, 230 um), so they may have been adjusted to the measured spectrum. The mean spacing is then not an independent prediction; the oscillation, its phase and its decay with frequency are stronger tests."
+missing:
+  - {input: whether layer thicknesses were measured or adjusted, assumption: "nominal set for the prediction; Table 1 as a second, not independent run", range: "Si 230 to 231.5 um, AlN 0.92 to 1.0 um", effect_on_target: "mean spacing 17.52 to 17.63 MHz (0.6 %); moves the AlN band, and so the region of largest dispersion near 4 to 4.4 GHz, by up to about 8 %"}
+  - {input: AlN permittivity eps33, assumption: value consistent with kt2 6.5 % and e33 1.55 C/m2, range: "kt2 5.5 to 6.5 %", effect_on_target: "shifts the AlN layer resonance by about 1 % or less; negligible for the mean spacing"}
+  - {input: PECVD or thermal origin and acoustic velocity spread of the oxide, assumption: "5640 m/s (Table 1)", range: "+/- 2 %; the fused-silica value in materials/ gives 5944 m/s, 5.4 % higher, so -2 to +5.4 %", effect_on_target: "in proportion on the envelope period; under 0.2 % on the mean spacing"}
+  - {input: "AlN stiffness definition", assumption: "tabulated velocity is the stiffened one, so use 377 GPa at constant field", range: "377 or 403 GPa", effect_on_target: "403 GPa used directly raises the AlN velocity by about 3.4 %"}
+  - {input: "800 nm nitride waveguide layer inside the oxide (p.5)", assumption: "left out, as in the authors' 1D model", range: "present or absent", effect_on_target: "N/A until computed; it covers only a narrow ring of the actuator"}
+  - {input: crystal orientation of the silicon wafer, assumption: "velocity of Table 1 used directly", range: "not stated", effect_on_target: "none with the tabulated velocity; decisive if elastic constants are used"}
+  - {input: "acoustic damping, probe and pad parasitics", assumption: none, range: "the authors name parasitics as a cause of level differences (p.22)", effect_on_target: "none on mode frequencies. The measured S11 baseline is about -3.5 dB against about 0 calculated (Fig. 3a-b), so dip depths cannot be compared"}
+sanity_check: "With the Table 1 thicknesses: one-way transit times d/v sum to 28.54 ns (Si 27.46, SiO2 0.965, AlN 0.083, Al 0.016, Mo 0.015), so the mean spacing is 1/(2 x 28.54 ns) = 17.52 MHz against 17.515 measured. Bare Si would give 18.21 MHz. Oxide alone: 5640/(2 x 5.44 um) = 518 MHz against about 490 MHz observed (AlN and Mo loading lowers it)."
+risks:
+  - "Mean-spacing agreement may be built in through the thickness table; gate the oscillation, not only the mean."
+  - "Mode numbers up to 285 need about 8 quadratic elements per wavelength through 231.5 um, many eigenpairs by shift-invert, and tracking of adjacent modes."
+  - "The measured device is 3D; lateral modes and diffraction are not in the 1D model."
+value: "About 230 measured eigenfrequencies in one device test layered-media elasticity, piezoelectric stiffening and eigenvalue accuracy at high mode number; a wrong impedance ratio shows up as a wrong oscillation amplitude."
+effort: small
+notes:
+  - "2026-12-26: AlN constant-field stiffness set to 377 GPa (403 GPa is the stiffened value); mean spacing made context only and the oscillation kept as the test; omitted nitride layer listed. Grade unchanged."
+  - "2026-12-26: nominal thicknesses are now the lead set and Table 1 the second, because Table 1 may be fitted to the spectrum; waveguide, ring and electrode details added; silicon orientation, damping and parasitics listed as missing; a form of the deviation that does not depend on the grid step added as report only. Grade and existing tolerances unchanged."

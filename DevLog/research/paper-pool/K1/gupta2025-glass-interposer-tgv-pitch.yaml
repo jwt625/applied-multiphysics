@@ -1,0 +1,75 @@
+id: gupta2025-glass-interposer-tgv-pitch
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["orthotropic k for homogenised via and board layers"], closest_sim: sims/bump-array-thermal.yaml}
+paper:
+  citation: "P. Gupta et al., Thermal and Electrical Study of Glass Interposers in Co-Packaged Electronic-Photonic Systems, IEEE Trans. Compon. Packag. Manuf. Technol. 15(8), 1625 (2025)"
+  doi: 10.1109/tcpmt.2025.3533388
+  access: paywalled
+  licence: "IEEE copyright, all rights reserved, text and data mining and AI training named; cite numbers only"
+  pdf: local
+  pages_read: "1-6 read, 7-11 text searched"
+summary: Peak temperature of a heated silicon chip on a glass interposer against copper via pitch, compared with infrared measurements at three powers.
+physics: [heat conduction, surface convection, radiation]
+couplings: []
+dimension: 3D
+study: stationary, parametric in via pitch (100 to 400 um) and power (130, 298, 500 mW)
+geometry:
+  - {name: chip, value: "5 x 5 x 0.5", unit: mm, kind: designed, locator: "test vehicle section"}
+  - {name: chip solder balls, value: "50 balls, 50 diameter", unit: um, kind: designed, locator: "test vehicle section"}
+  - {name: interposer, value: "13 x 7", unit: mm, kind: designed, locator: "test vehicle section"}
+  - {name: glass core thickness, value: 460, unit: um, kind: designed, locator: "test vehicle section"}
+  - {name: via diameter, value: 50, unit: um, kind: designed, locator: "text; hourglass shape"}
+  - {name: via count at pitch 100 / 200 / 300 / 400 um, value: "2250 / 575 / 255 / 156", unit: "1", kind: designed, locator: "Table I"}
+  - {name: via copper volume at pitch 100 / 200 / 300 / 400 um, value: "4.741e-9 / 1.211e-9 / 0.537e-9 / 0.328e-9", unit: m3, kind: designed, locator: "Table I"}
+  - {name: metal pads on the interposer, value: "4.5 x 5", unit: mm, kind: designed, locator: "test vehicle section"}
+  - {name: polyimide layers with microvias, value: "one below and two above the glass core; thickness N/A", unit: um, kind: designed, locator: "Fig 2a and p.2; dimensions only in the paper supplement, Table I"}
+  - {name: board balls, value: "250 diameter, 500 pitch, 25 x 14", unit: um, kind: designed, locator: "test vehicle section"}
+  - {name: board thickness, value: 1.6, unit: mm, kind: designed, locator: "text; tolerance 10 percent, 4 routing layers"}
+materials:
+  - {part: chip, material: silicon, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: core, material: Borofloat 33, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: vias, material: copper, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: chip balls, material: SAC305, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: board balls, material: BiSn, properties_given: {}, properties_needed: [k], in_repo: false}
+  - {part: build-up layers, material: polyimide with copper microvias, properties_given: {}, properties_needed: [k of the film, microvia copper fraction], in_repo: false}
+  - {part: underfill, material: EPO-TEK 301-2, properties_given: {}, properties_needed: [k], in_repo: false}
+  - {part: board, material: FR4 with copper layers, properties_given: {}, properties_needed: [k in plane, k through thickness], in_repo: false}
+boundary_conditions:
+  - {where: heater at one chip corner, type: heat source, value: "130 / 298 / 500", unit: mW, source: paper, locator: "test section"}
+  - {where: board underside, type: temperature, value: 20, unit: C, source: paper, locator: "copper block on a thermoelectric cooler; contact assumed ideal"}
+  - {where: exposed surfaces, type: convection and radiation, value: N/A, unit: W/m2/K, source: assumed, locator: "still air"}
+targets:
+  - quantity: peak chip temperature at 500 mW
+    definition: infrared maximum
+    points: [[100, 41.0], [200, 41.3], [300, 43.6], [400, 43.9]]
+    unit: "um pitch, C"
+    basis: measured
+    uncertainty: "not stated; the 100 um value is figure_read within 0.3"
+    conditions: "authors' model about 41.4, 42.1, 42.9, 43.6; about 47 with no vias"
+    locator: "200, 300 and 400 um: printed in Fig 5; 100 um: Fig 6a; sweep: Fig 7b; authors' model: Figs 7a and 9"
+    suggested_tolerance: "1.5 C on the 2.9 C rise from 100 to 400 um pitch"
+    tolerance_reason: "points pair up (100 with 200, 300 with 400) unlike the smooth model, which suggests assembly scatter near 1 C"
+  - quantity: peak chip temperature at lower power
+    definition: infrared maximum at 100 / 400 um pitch
+    value: {"298_mW": [32.0, 33.5], "130_mW": [25.6, 26.3]}
+    unit: C
+    basis: measured
+    uncertainty: "figure_read, 0.3"
+    conditions: "linearity check"
+    locator: "Figs 6 and 7b"
+    suggested_tolerance: "report only"
+    tolerance_reason: "follows from linearity once 500 mW is matched"
+fitted_by_authors: ["none stated"]
+missing:
+  - {input: board copper layout, assumption: "uniform effective k", range: "plain FR4 to continuous copper layers", effect_on_target: "dominant: with a copper heat sink in the board the authors' model gives about 22.5 to 25 C (Fig 9). The text says about 15 C lower, the figure shows about 19 C lower; the conflict is not resolved"}
+  - {input: heater shape and size, assumption: "corner patch read from the infrared image", range: "not bounded", effect_on_target: "sets the local peak; look in the supplement at the paper DOI (Tables I and III) and in the authors' earlier work, their reference 26"}
+  - {input: "polyimide thickness and microvia matrix", assumption: N/A, range: "not bounded by the main text; paper supplement, Table I", effect_on_target: "in series between chip pads, vias and balls; not computed"}
+  - {input: actual via copper profile, assumption: "match the tabulated volume", range: "50 to 76 um mean diameter", effect_on_target: "the tabulated volume is 2.3 times that of a 50 um cylinder"}
+  - {input: "underfill k", assumption: "0.2 W/m/K (estimate; supplier value not held)", range: "not bounded", effect_on_target: "first order: a 50 um gap over 25 mm2 is about 10 K/W, or 5 C at 0.5 W, against 5.8 K/W for the whole pitch trend; much higher if the gap held air. The 50 balls sit only along two chip edges"}
+  - {input: "emissivity, air film coefficient", assumption: "0.9; 5 to 15 W/m2/K (estimates)", range: "as listed", effect_on_target: "second order against the board"}
+sanity_check: "Total resistance is 42 to 48 K/W. Plain FR4 (0.3 W/m/K) under the whole 13 x 7 mm interposer alone gives 59 K/W, so board copper must contribute and controls the absolute value. The uniform via field changes by only 1.4 K/W (0.7 C at 0.5 W) from 100 to 400 um pitch, so most of the 2.9 C must come from spreading around the corner heater."
+risks: ["Absolute temperature cannot be predicted without the board layout.", "The trend is close to the likely assembly scatter."]
+value: Through-glass via pitch sweep with measured temperatures; tests homogenised against explicit vias near a local source.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays C. Polyimide layers with microvias added to geometry, materials and missing; underfill is a first-order input, not second order; heat-sink range widened to 22.5 to 25 C with the text-figure conflict; figure locators corrected.

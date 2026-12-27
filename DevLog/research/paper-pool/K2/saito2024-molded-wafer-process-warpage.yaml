@@ -1,0 +1,115 @@
+id: saito2024-molded-wafer-process-warpage
+grade: C
+publication: {set: public, reason: 'Not shortened: every value taken from Table III sets the model or a target.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [large-deflection (geometrically nonlinear) plates, viscoelastic mold compound, layer addition and removal between process steps]
+  closest_sim: sims/chip-warpage-2d.yaml
+paper: {citation: 'T. Saito, K. Ueno, D. Kang, T. Iseki, S. H. Tsai, S. Katoh (JOINT2 / Resonac), "Development of two different molding methods in 2.5D package with
+    20 um or less fine bump pitch CoW structure", IEEE ECTC 2024, pp. 1905-1910', doi: 10.1109/ECTC51529.2024.00322, access: paywalled, licence: 'IEEE copyright, no open licence seen; cite numbers only', pdf: local,
+  pages_read: 1-6}
+summary: Bow of a molded 300 mm chip-on-wafer stack after each of seven process steps for three die layouts, compared with moire.
+physics: [elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> wafer bending]
+dimension: 3D
+study: parametric (die area fraction; process step)
+geometry:
+- {name: silicon wafer, value: '300 mm diameter, 775 um, later ground to 100 um', unit: um, kind: designed, locator: 'Table III and Fig. 3, p.3'}
+- {name: dies, value: 'die A 20 x 25 mm, die B 15 x 15 mm, 775 um thick', unit: mm, kind: designed, locator: p.3}
+- {name: die counts, value: 'Structure-A: 52 die A; Structure-B: 68 die A + 20 die B; Structure-C: 92 die A + 8 die B', unit: '-', kind: designed, locator: 'Table III, p.3'}
+- name: die volume fraction in the molded layer
+  value: [33, 49, 61]
+  unit: '%'
+  kind: designed
+  locator: 'Table III, p.3; volume ratios for the 895 um mold, before grinding'
+- name: die area fraction, for use after mold grinding
+  value: [37, 54, 68]
+  unit: '%'
+  kind: designed
+  locator: derived from the die counts and sizes in Table III and the 300 mm wafer
+- {name: die attach film, value: 20, unit: um, kind: designed, locator: p.3}
+- {name: mold thickness, value: '895 um, ground to 775 um', unit: um, kind: designed, locator: p.3}
+- {name: die gaps, value: 'Structure-A: 5 and 10 mm; Structure-B: 5 mm; Structure-C: 2.5 mm', unit: mm, kind: designed, locator: 'printed in Fig. 3, p.3'}
+materials:
+- part: mold
+  material: epoxy mold compound B, 85 wt% filler
+  properties_given: {Tg: 185 C, CTE: 9 ppm/K below Tg, E: 16 GPa below Tg (all Table VI)}
+  properties_needed: [relaxation spectrum, CTE and modulus above Tg, cure shrinkage, nu]
+  in_repo: false
+- part: wafer and dies
+  material: silicon
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: true
+- part: die attach film
+  material: not named
+  properties_given: {}
+  properties_needed: [E, CTE]
+  in_repo: false
+- part: carrier
+  material: glass
+  properties_given: {CTE: 3.7 ppm/K (Fig. 12)}
+  properties_needed: [E, thickness]
+  in_repo: false
+boundary_conditions:
+- {where: mold, type: molding then post-mold cure, value: 130 for 900 s; 150 for 5 h, unit: C, source: paper, locator: p.3}
+- {where: whole body, type: stress-free temperature, value: 130, unit: C, source: assumed, locator: not stated}
+- {where: wafer, type: free; measured at room temperature, value: N/A, unit: C, source: assumed, locator: 'moire instrument stated, temperature not'}
+targets:
+- quantity: bow after post-mold cure
+  definition: 'Structure-A, B, C; negative means the edges bend towards the mold side (Fig. 10, Fig. 12)'
+  value: [-1170, -890, -600]
+  unit: um
+  basis: measured
+  uncertainty: 40 um reading error (figure_read)
+  conditions: blanket-molded wafer
+  locator: Fig. 11
+  suggested_tolerance: 30 %; ratio between layouts 15 %
+  tolerance_reason: stress-free temperature 130 to 150 C moves it by 19 %
+- quantity: bow after mold grinding
+  definition: Structure-A, B, C
+  value: [-990, -750, -440]
+  unit: um
+  basis: measured
+  uncertainty: 40 um reading error (figure_read)
+  conditions: mold 775 um
+  locator: Fig. 11
+  suggested_tolerance: 30 %; ratio 15 %
+  tolerance_reason: as above
+- quantity: bow after glass carrier removal
+  definition: Structure-A, B, C
+  value: [-2290, -1750, -1090]
+  unit: um
+  basis: measured
+  uncertainty: 40 um reading error (figure_read)
+  conditions: silicon 100 um
+  locator: Fig. 11
+  suggested_tolerance: trend only
+  tolerance_reason: large deflection and film stresses unknown
+- quantity: bow after post-mold cure, authors model
+  definition: Structure-A, B, C
+  value: [-990, -700, -450]
+  unit: um
+  basis: paper_sim
+  uncertainty: 40 um reading error (figure_read)
+  conditions: viscoelastic mold
+  locator: Fig. 11
+  suggested_tolerance: 20 %
+  tolerance_reason: secondary
+fitted_by_authors: ['none stated; the authors attribute the mismatch after silicon grinding (measured -700, -630, -580 against model -1290, -1230, -1160 um) to grinding
+    stress they did not model']
+missing:
+- {input: mold relaxation data and properties above Tg, assumption: glassy elastic; process stays below Tg, range: N/A, effect_on_target: authors own viscoelastic
+    model is 15 to 25 % low after cure}
+- {input: stress-free temperature, assumption: 130 C, range: 130 to 150 C, effect_on_target: +19 %}
+- {input: die-attach cure temperature, assumption: N/A, range: N/A, effect_on_target: not estimated}
+- {input: die-attach film stiffness, assumption: N/A, range: N/A, effect_on_target: not estimated}
+- {input: cure shrinkage, assumption: zero, range: N/A, effect_on_target: would add to the bow; see scout K4}
+- {input: passivation and metal film stress, assumption: leave those steps out, range: N/A, effect_on_target: those steps are not used as targets}
+sanity_check: 'Small-deflection two-layer laminate, 130 to 25 C, 150 mm radius. Wafer 775 um silicon (E 130 GPa, nu 0.28, 2.6 ppm/K, assumed); molded layer as one film with biaxial modulus mixed by silicon fraction and CTE weighted with that modulus (mold 16 GPa, 9 ppm/K, nu 0.25 assumed). After cure (895 um, volume fractions 33, 49, 61 %): -1284, -739, -476 um against -1170, -890, -600 measured. After grinding (775 um, area fractions 37, 54, 68 %): -1174, -658, -383 um against -990, -750, -440. Right order, within about 20 %; another mixing rule or silicon data moves it by tens of percent (the check found -1535, -998, -733 and -1172, -675, -435). The film die attach is left out.'
+risks: ['Stress-free temperature: not stated; bounded by mold and post-cure temperatures.', 'Temperature dependence: only values below Tg.', 'Viscoelasticity: used
+    by the authors for the mold, but the data are not printed. This is the missing input; ask the authors or find the compound data sheet.', 'Prior work: not modelled
+    in the packaging atlas (no entry in its validation results).']
+value: 'Three area fractions by seven steps with both measured and modelled bow: the best process-sequence target for large-deflection and layer-activation work.'
+effort: large
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays C, readiness gap agreed. The former hand estimate could not be reproduced and is replaced by one with stated rule and inputs; area fractions, sign convention and structure names as in the paper; die gaps are printed dimensions; die-attach cure and stiffness added as missing.

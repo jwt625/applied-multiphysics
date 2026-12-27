@@ -1,0 +1,68 @@
+id: moleron2015-slit-block
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/folded-channel-acoustic-cell.yaml
+paper: {cache_id: moleron2015-visco-thermal, citation: 'M. Moleron, M. Serra-Garcia, C. Daraio, Visco-thermal effects in acoustic metamaterials: from total
+    transmission to total reflection and high absorption, arXiv 1511.05594 (2015)', doi: 10.1088/1367-2630/18/3/033003, access: open (arXiv), licence: N/A;
+    no open licence stated on the copy read, pdf: 'local copy only, not redistributed', pages_read: all; Fig. 2 as page image}
+summary: A block with a narrow slit fills a square duct. The slit passes sound at its resonance, but friction on its walls takes a good part of it.
+physics: [pressure acoustics]
+couplings: []
+dimension: 2D
+study: frequency response; loss-free part now
+geometry_paragraph: A rigid block fills a square duct except for one straight slit that runs through it along the duct and spans the full height. Air is
+  in front, in the slit and behind. Four other blocks fold the slit into a zigzag; their inner layout is only in a photograph.
+geometry:
+- {name: duct side, value: 34, unit: mm, kind: measured, locator: text}
+- {name: block length, value: 52, unit: mm, kind: measured, locator: text}
+- {name: slit width, value: 2.7, unit: mm, kind: measured, locator: text}
+materials:
+- part: air
+  material: air
+  properties_given: {}
+  properties_needed: ['density, speed of sound, viscosity, heat conductivity']
+  in_repo: air
+boundary_conditions:
+- {where: walls, type: sound-hard; friction needed for the height, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: duct ends, type: 'plane wave in, no reflection out', value: N/A, unit: N/A, source: paper, locator: method}
+targets:
+- {quantity: 'first transmission peak, straight slit', definition: 'frequency; read at: block faces', points: 3045, unit: Hz, basis: measured, how_known_measured: the
+    legend separates experiment from theory, coordinate_origin: block faces, uncertainty: reading 20 Hz, conditions: room temperature, locator: 'Fig. 2,
+    measured line', suggested_tolerance: 2 %, tolerance_reason: 'reading, temperature, slit width'}
+- quantity: height at that peak, straight slit
+  definition: 'shares of the arriving energy; read at: as above'
+  points:
+  - [transmitted, 0.6]
+  - [absorbed, 0.33]
+  input_columns: 1
+  unit: '[share, N/A]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: as above
+  uncertainty: reading 0.03
+  conditions: as above
+  locator: Fig. 2, measured line
+  suggested_tolerance: report only until wall friction can be modelled
+  tolerance_reason: a loss-free model gives 1 and 0
+fitted_by_authors: []
+missing:
+- {input: air temperature, assumption: 20 C, range: 18 to 25 C, effect_on_target: 1 %}
+simple_formula: {formula: half wave in the slit with an end correction, result: 3050 Hz, would_pass: frequency yes; height no, note: Leave this field out
+    of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Frequency within 0.2 % of the formula.
+risks: [only the frequency can run now]
+value: Good target for wall friction in narrow channels.
+effort: small
+filter_stage: engine check
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'input check: a hand formula reproduces the graded frequency; not for blind runs'
+  changed: []
+  reread: 'Fig. 2a and 2f: 3045 Hz, 0.6 and 0.33 right'
+  hand_estimate: 'half wave in the slit with end correction: 3050 Hz'
+  judgement_calls: ['The heights need wall friction, which the engine does not have.']

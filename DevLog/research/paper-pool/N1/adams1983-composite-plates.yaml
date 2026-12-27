@@ -1,0 +1,41 @@
+id: adams1983-composite-plates
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [orthotropic elasticity]
+  closest_sim: sims/steel-bar-rectangular.yaml
+paper: {cache_id: adams1983-prediction-natural, citation: 'R. D. Adams, D. X. Lin, R. G. Ni, Prediction and measurement of the natural frequencies and damping
+    capacity of carbon fibre-reinforced plastics plates, J. Phys. Colloq. 44, C9-525 (1983)', doi: '10.1051/jphyscol:1983977', access: open (HAL), licence: HAL
+    authorisation; no open licence, pdf: 'local copy only, not redistributed', pages_read: all; tables 1 to 4 as page images}
+summary: Four laminated plates with free edges; six measured resonances each, with lay-up and moduli.
+physics: ['linear elasticity, layered']
+couplings: []
+dimension: 3D or shell
+study: eigenfrequency
+geometry_paragraph: Flat laminates made of many bonded fibre layers at listed angles, with all edges free and nothing attached. The paper lists the lay-up,
+  density, fibre fraction and moduli, but not the length, width or thickness of any plate.
+geometry:
+- {name: 'length, width, thickness', value: N/A, unit: N/A, kind: N/A, locator: not printed on any page}
+materials:
+- part: laminates
+  material: carbon or glass fibre in epoxy
+  properties_given: {moduli: Table 1, lay-up: text}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: all edges, type: free, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- {quantity: six plate resonances, definition: measured values are in the tables; not copied because no model can use them yet, points: N/A, unit: N/A,
+  basis: measured, uncertainty: N/A, conditions: N/A, locator: Tables 2 to 4, suggested_tolerance: N/A, tolerance_reason: no geometry}
+fitted_by_authors: []
+one_missing_item: length, width and thickness of the plates (tables, captions and text checked; likely in the authors' longer journal paper)
+missing:
+- {input: plate size, assumption: N/A, range: N/A, effect_on_target: frequency scales with thickness over length squared}
+simple_formula: {formula: none without size, result: N/A, would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: N/A
+risks: []
+value: 'Good if the size is found: anisotropic plate modes.'
+effort: medium
+filter_stage: 'full-text stage should have dropped it: no dimension is printed'

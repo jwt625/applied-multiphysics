@@ -1,0 +1,89 @@
+id: zou2026-deep-tsv-copper-protrusion
+grade: rejected  # not a validation case: yield, hardening, creep and grain growth of the copper are all missing. Kept as calibration data for a copper anneal model
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [copper elastoplasticity over a thermal cycle, creep and grain growth (the authors name grain growth as the main cause)]
+  closest_sim: sims/tsv-stress-axisym.yaml
+paper: {citation: 'J. Zou, L. Liu, W. Xie, X. Li, X. Luo, T. Gong, C. Ma, J. Li, "Stress Analysis and Reliability Investigation of Ultradeep Cu-Filled TSVs for System-in-Package
+    Applications", IEEE Trans. Compon. Packag. Manuf. Technol. 16(8), 1729, 2026', doi: 10.1109/TCPMT.2026.3708099, access: paywalled, licence: 'IEEE copyright, all rights reserved, text and data mining and AI training named; cite numbers only', pdf: local,
+  pages_read: 1-9}
+summary: Residual copper protrusion of 300 um deep vias after a 200 or 300 C anneal, for blind and thinned wafers and for solid and voided fills, compared with profile
+  measurements.
+physics: [elastoplasticity, thermal strain]
+couplings: [temperature cycle -> thermal strain -> plastic flow -> protrusion]
+dimension: axisymmetric
+study: transient (anneal cycle; peak temperature, blind or through via)
+geometry:
+- {name: via diameter, value: 70, unit: um, kind: designed, locator: p.2-3}
+- {name: via depth, value: 300, unit: um, kind: designed, locator: p.2-3 (tolerance 10 um)}
+- {name: via pitch, value: 210, unit: um, kind: designed, locator: p.2-3}
+- {name: wafer, value: '500 um, 4 inch; thinned to 300 um for through vias', unit: um, kind: designed, locator: p.2-3}
+- {name: liner, value: '1 um thermal oxide, 1 um Ti, 2 um Cu seed', unit: um, kind: designed, locator: 'p.2; the seed value is the nominal thickness on the wafer surface, not on the via wall'}
+- {name: V-shaped void in the low-current fill, value: '185 um deep, 26 um opening', unit: um, kind: measured, locator: p.3-4}
+materials:
+- part: fill
+  material: electroplated copper
+  properties_given: {CTE: 17.5 ppm/K (text)}
+  properties_needed: [E, nu, yield stress against temperature, hardening, creep]
+  in_repo: false  # only elastic data and CTE of bulk copper are held
+- part: substrate
+  material: silicon
+  properties_given: {CTE: 2.5 ppm/K (text)}
+  properties_needed: [E, nu]
+  in_repo: true
+- part: liner
+  material: thermal oxide, titanium
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: false  # held for the oxide, not for titanium
+boundary_conditions:
+- {where: whole body, type: uniform temperature cycle, value: '23 to 200 or 300, 1 K/min, 3 h hold, back to room temperature', unit: C, source: paper, locator: p.3}
+- {where: whole body, type: stress-free at plating, value: 23, unit: C, source: assumed, locator: 'the paper gives 23 C only as the plating bath temperature (p.2)'}
+- {where: copper ends, type: free, value: N/A, unit: '-', source: paper, locator: 'overburden removed; one end free when blind, two when thinned'}
+targets:
+- quantity: residual protrusion, solid fill
+  definition: 200 C blind; 300 C blind
+  value: [0.226, 1.154]
+  unit: um
+  basis: measured
+  uncertainty: 'not stated; assume 0.05 to 0.1 um for profilometry. One via per condition, at the same wafer position (p.3); solid vias already bulge before the anneal (Fig. 3)'
+  conditions: after cooling
+  locator: Fig. 4
+  suggested_tolerance: none, record rejected
+  tolerance_reason: yield curve of the copper unknown
+- quantity: residual protrusion, solid fill, thinned
+  definition: 200 C total; 300 C total, both ends
+  value: [0.393, 2.188]
+  unit: um
+  basis: measured
+  uncertainty: as above
+  conditions: after cooling; ends 0.11 + 0.283 and 0.94 + 1.248
+  locator: Fig. 4
+  suggested_tolerance: none, record rejected
+  tolerance_reason: the ratio (1.7 to 1.9) is less dependent on yield data
+- quantity: residual protrusion, voided fill
+  definition: 200 C blind; 300 C blind; 200 C total thinned; 300 C total thinned
+  value: [0.114, 0.333, 0.282, 1.462]
+  unit: um
+  basis: measured
+  uncertainty: as above
+  conditions: after cooling
+  locator: Fig. 4
+  suggested_tolerance: none, record rejected
+  tolerance_reason: void shape varies between vias
+fitted_by_authors: [none identified for the measured values]
+missing:
+- {input: copper yield and hardening against temperature, assumption: 'literature elastoplastic data for annealed plated copper, to be sourced', range: yield 50 to
+    250 MPa, effect_on_target: 'dominant: from near zero to the full free expansion'}
+- {input: grain growth and creep in the 3 h hold, assumption: none possible, range: N/A, effect_on_target: 'main cause of the protrusion according to the authors; at 300 C the driving force is grain-boundary energy (abstract, p.4-6)'}
+- {input: array extent and measured via position, assumption: periodic cell, range: N/A, effect_on_target: small at pitch of three diameters}
+sanity_check: Free differential expansion 15 ppm/K x 277 K x 300 um = 1.25 um, up to 2.5 um if the via is laterally confined; measured residual at 300 C is 1.15 um
+  blind and 2.19 um through. A purely elastic model returns zero after cooling, so the target depends on inelastic copper, that is plastic flow and, according to the authors, mainly grain growth. Any yield curve chosen to match it would be a fit.
+risks: ['Stress-free temperature: not stated; 23 C is the plating bath temperature.', 'Temperature dependence: not given for copper, and it decides the result.', 'Viscoelasticity:
+    none; copper creep takes that role.', 'The Raman stress values in the paper use a fixed reference line, so their absolute level is doubtful; not used as targets.',
+  The paper simulation comes from a tool whose values this repo does not use; none is quoted here., 'Prior work: not modelled in the packaging atlas (no entry in
+    its validation results).']
+value: 'Copper pumping with blind against through vias and two temperatures: a lead for calibrating a copper anneal model, not a validation target.'
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): rejected. The authors name grain growth as the main cause of protrusion, which contradicts the earlier claim that the target tests plasticity alone, and no copper flow data are given. Stress-free temperature relabelled as assumed; single via per condition and pre-anneal bulge added; titanium mechanics and copper yield are not in the material library.

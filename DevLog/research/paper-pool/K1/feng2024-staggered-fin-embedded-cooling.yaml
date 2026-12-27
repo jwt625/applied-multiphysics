@@ -1,0 +1,93 @@
+id: feng2024-staggered-fin-embedded-cooling
+grade: B  # mean temperature targets only; the pressure-drop target is of grade C quality
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: [3D laminar flow, conjugate heat transfer], closest_sim: null}
+paper:
+  citation: "J. Feng et al., Embedded cooling to meet the 2kW thermal design power of HPC chips in the future, IEEE ITherm (2024)"
+  doi: 10.1109/itherm55375.2024.10709474
+  access: paywalled
+  licence: "IEEE copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "1-5"
+summary: Mean chip temperature rise of a staggered strip fin cooler etched in a silicon chip, compared with infrared measurements at 0.5 and 1 L/min; the measured pressure drop is recorded for information only.
+physics: [laminar flow, heat conduction, heat advection]
+couplings: [conjugate heat transfer]
+dimension: 3D
+study: stationary, parametric in flow rate (0.5 and 1 L/min)
+geometry:
+  - {name: chip thickness, value: 750, unit: um, kind: designed, locator: "design section"}
+  - {name: fin depth, value: 400, unit: um, kind: designed, locator: "design section; leaves 350 um of silicon"}
+  - {name: fin pitch parameter Lp, value: 0.2, unit: mm, kind: designed, locator: "fin parameter table and figure"}
+  - {name: fin length Lf, value: 0.4, unit: mm, kind: designed, locator: "fin parameter table and figure"}
+  - {name: fin width Wf, value: 0.1, unit: mm, kind: designed, locator: "fin parameter table and figure"}
+  - {name: channel width Wc, value: 0.1, unit: mm, kind: designed, locator: "fin parameter table and figure"}
+  - {name: fin gap g, value: 0, unit: mm, kind: designed, locator: "fin parameter table and figure"}
+  - {name: fin tip full angle, value: 60, unit: deg, kind: designed, locator: "fin parameter table and figure"}
+  - {name: finned area, value: "22.8 x 24", unit: mm, kind: designed, locator: "design section"}
+  - {name: heater area, value: "18 x 20", unit: mm, kind: designed, locator: "test vehicle section"}
+  - {name: slit wafer thickness, value: 300, unit: um, kind: designed, locator: "design section"}
+  - {name: manifold, value: "4 inlets, 3 outlets, 3.8 pitch", unit: mm, kind: designed, locator: "manifold figure"}
+  - {name: slit width, value: "0.6 to 0.8 (derived)", unit: mm, kind: figure_read, locator: "not dimensioned; derived from the unit inlet velocity 0.29 m/s at 1 L/min (p.2), about 57 mm2 of inlet area, over 3 to 4 slits of 24 mm; irregular outline in Fig 2c"}
+materials:
+  - {part: chip and slit wafer, material: silicon, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: coolant, material: deionised water, properties_given: {}, properties_needed: [density, viscosity, heat capacity, k], in_repo: true}
+  - {part: wafer bond, material: Cu-Sn, properties_given: {}, properties_needed: [k], in_repo: false}
+boundary_conditions:
+  - {where: heater, type: heat flux, value: "320 at 1 L/min (1150 W); 333 at 0.5 L/min (1200 W)", unit: W/cm2, source: paper, locator: "results section"}
+  - {where: inlet, type: flow rate and temperature, value: "0.5 and 1 L/min; 29.1 C stated only for 1 L/min and 1150 W, assumed the same at 0.5 L/min", unit: "L/min, C", source: paper, locator: "p.4 and Fig 8; the authors' model uses 40 C"}
+  - {where: outer surfaces, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - quantity: mean heater temperature rise above inlet
+    definition: infrared surface average minus inlet temperature
+    value: {"1_L_min": 34.6, "0.5_L_min": 51.5}
+    unit: C
+    basis: measured
+    uncertainty: "infrared 2 percent of reading (1.3 C at the 63.8 C average); thermocouple 1.1 K; together about 1.7 C, 5 percent of the rise at 1 L/min"
+    conditions: "1150 W and 1200 W"
+    locator: "results section and Fig 9; Fig 8 for the 63.8 C average"
+    suggested_tolerance: "15 percent, only with the full 22.8 x 24 mm finned footprint in the model"
+    tolerance_reason: "measurement 5 percent; flow that passes outside the heater moves the result by 12 to 17 percent if it is ignored, so it must be modelled; silicon k near 60 C and the fixture heat loss make up the rest. The authors' own model is 14 percent high at 1 L/min and 8 percent high at 0.5 L/min, so 15 percent is tight, and it is not widened. Compare the mean only: the thermogram has strong bands (scale 27.5 to 90 C)"
+  - quantity: mean heater temperature rise against heat flux
+    definition: infrared surface average minus inlet temperature, all measured points
+    value: {"1_L_min": [[22, 3], [33, 4.5], [85, 10], [140, 15.5], [227, 25.5], [320, 34.6]], "0.5_L_min": [[22, 4], [33, 6], [85, 14], [137, 22], [205, 32], [333, 51.5]]}
+    unit: "W/cm2, C"
+    basis: measured
+    uncertainty: "figure_read, 3 W/cm2 and 0.7 C; the last point of each series is printed in the text"
+    conditions: "inlet temperature stated only for the last 1 L/min point"
+    locator: "Fig 9, solid lines"
+    suggested_tolerance: "15 percent above 100 W/cm2; report only below"
+    tolerance_reason: "as above; at low flux the 1.1 K thermocouple error alone is over 10 percent. The points are nearly proportional, so they add little beyond the two main values"
+  - quantity: area thermal resistance
+    definition: mean rise divided by heater flux
+    value: {"1_L_min": 10.8, "0.5_L_min": 15.5}
+    unit: mm2 K/W
+    basis: measured
+    uncertainty: "as above; same data as the rise, not independent"
+    conditions: "authors' model gives 12.3 and 16.8"
+    locator: "results section"
+    suggested_tolerance: "15 percent, not counted separately"
+    tolerance_reason: "as above; the same data as the rise"
+  - quantity: pressure drop
+    definition: inlet to outlet of the assembled cooler; grade C, not usable as a pass or fail test
+    value: {"1_L_min": 13.5, "0.5_L_min": 3}
+    unit: kPa
+    basis: measured
+    uncertainty: "instrument 0.1 percent; the paper gives 3 in one place and 3.5 in another at 0.5 L/min"
+    conditions: "includes slits and manifold"
+    locator: "results and conclusion"
+    suggested_tolerance: "report only, no pass or fail"
+    tolerance_reason: "the fins explain about 2.3 of 13.5 kPa; the rest is in parts that are not described"
+fitted_by_authors: []
+missing:
+  - {input: "coolant bypass outside the heater footprint (finned area 22.8 x 24 mm, heater 18 x 20 mm)", assumption: "model the full footprint, or state the flow per period", range: "about two thirds of the flow area lies under the heater", effect_on_target: "a one-period model with all coolant under the heater understates half the caloric rise, 2.6 instead of about 3.9 mm2 K/W at 1 L/min and 5.2 instead of about 7.9 at 0.5 L/min: up to 12 and 17 percent of the target (estimate before lateral spreading)"}
+  - {input: "slit widths and shapes", assumption: "0.6 to 0.8 mm (derived), outline from the layout figure", range: "0.6 to 0.8 mm", effect_on_target: "moderate on temperature, not computed; dynamic pressure in the slits only about 0.04 kPa"}
+  - {input: "manifold channel depth", assumption: "exclude the manifold and model one 3.8 mm period", range: N/A, effect_on_target: "large on pressure drop, small on temperature"}
+  - {input: "heat lost to fixture and air", assumption: zero, range: "not stated", effect_on_target: "lowers the measured resistance if present"}
+  - {input: "temperature at which water and silicon properties are taken", assumption: "mean of inlet and outlet", range: "29 to 46 C at 1 L/min", effect_on_target: "changes viscosity, small on temperature"}
+sanity_check: "At 1 L/min: 350 um silicon 2.5 + half caloric rise 2.6 + developing laminar channel correlation 7.0 = 12.1 mm2 K/W against 10.8 measured and 12.3 in the authors' model. At 0.5 L/min: 2.5 + 5.2 + 8.3 = 16.0 against 15.5. These sums put all coolant under the heater; with the bypass the caloric part rises to about 3.9 and 7.9, giving at most 13.4 and 18.7 before lateral spreading. The same estimate gives only 2.3 kPa in the fins at 1 L/min against 13.5 kPa measured; the source of most of the pressure drop is not identified (likely manifold, ports and fixture)."
+risks:
+  - "The authors ran a turbulence model although the channel Reynolds number is of order 100; do not copy that setup."
+  - "Chip silicon conductivity near 60 C differs from the 20 C value by more than 10 percent."
+value: Compact embedded cooler with a full fin geometry and two flow rates; a first measured temperature target for a laminar conjugate solver.
+effort: large
+# Note 2026-12-26 (after the independent check in AUDIT.md): B now covers temperature only, pressure drop is information of grade C quality; coolant bypass outside the heater added as a missing input; slit width derived; all measured points of Fig 9 added; 29.1 C inlet is stated for 1 L/min only; tolerance stays 15 percent with its budget.

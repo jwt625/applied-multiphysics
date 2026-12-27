@@ -1,0 +1,42 @@
+id: watanabe2025-tsv-cavity-suppression
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["driven 3D EM only if S11 and S21 curves are wanted"], closest_sim: sims/cylinder-cavity.yaml, note: "Eigenfrequencies: 3D emw eigen with natural magnetic side walls, or the 2D scalar equivalent with conducting posts."}
+paper: {citation: "N. Watanabe et al., Simplification of Via-first TSV and Backside Interconnect Process for Large-Scale Superconducting Quantum Annealing Circuits, IMAPS Symposium 2025, pp. 0044-0048", doi: 10.4071/001c.147098, access: unknown, licence: unknown, pdf: local, pages_read: "all (5 pp.), Figs. 4, 6, 7 as images"}
+summary: Substrate cavity modes of a metallised 10 mm silicon chip at 4 K, and their removal by grounded through-silicon via arrays of three pitches.
+physics: [electromagnetic waves]
+couplings: []
+dimension: "3D eigen (2D parallel-plate equivalent is adequate: 0.395 mm thickness is far below half a wavelength)"
+model_note: "Mode frequencies need no driven EM. Transmission depth and coupling do. Changed 2026-12-26 after an independent check: grade B to C, because the unknown edge condition moves the modes by more than the agreement claimed; two missing modes added to the list; no frequency target is pass or fail."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: "eigen, parametric in via pitch (none, 350, 700, 1400 um)"
+geometry:
+  - {name: chip, value: [10, 10, 0.395], unit: mm, kind: designed, locator: "p. 0047"}
+  - {name: via backside diameter, value: 60, unit: um, kind: measured, locator: "p. 0047 (profile is tapered)"}
+  - {name: via frontside diameter, value: 42, unit: um, kind: figure_read, locator: "Fig. 5a, p. 0047, +/-3 um"}
+  - {name: "TiN barrier thickness", value: 100, unit: nm, kind: designed, locator: "p. 0046 (approximate)"}
+  - {name: via depth, value: 395, unit: um, kind: measured, locator: "p. 0047"}
+  - {name: via pitch, value: [350, 700, 1400], unit: um, kind: designed, locator: "p. 0047, Fig. 6"}
+  - {name: through-line length, value: 3600, unit: um, kind: designed, locator: "Fig. 6"}
+materials:
+  - {part: chip, material: "high-resistivity Si, > 20000 ohm cm", properties_given: {resistivity: "p. 0046"}, properties_needed: ["eps_r at 4 K (the repo table starts at 150 K)"], in_repo: false}
+  - {part: front and back metal, material: "Nb; Ti/Nb/Ti 30/200/30 nm", properties_given: {}, properties_needed: ["treat as perfect conductor"], in_repo: false}
+  - {part: vias, material: "Cu with TiN barrier", properties_given: {}, properties_needed: ["treat as perfect conductor for frequency"], in_repo: true}
+boundary_conditions:
+  - {where: front and back faces and via walls, type: perfect electric conductor, value: 0, unit: "V/m", source: assumed, locator: "metallised faces, p. 0047"}
+  - {where: diced side faces, type: perfect magnetic conductor, value: 0, unit: "A/m", source: assumed, locator: "open high-permittivity edge; fringing lowers f by an amount to be bounded with an air margin"}
+targets:
+  - {quantity: "large resonances, no vias", definition: features in S11 and S21, value: [14.4, 18.6], unit: GHz, basis: measured, uncertainty: "about 0.1 GHz", conditions: "4 K", locator: "text p. 0047, Fig. 7a (p. 0048)", suggested_tolerance: "context only, unless the full ordered mode list is matched", tolerance_reason: "model modes are about 5 % apart here, so a 4 % window nearly always contains one"}
+  - {quantity: "lowest resonance, no vias", definition: "first feature in Fig. 7a", value: 4.25, unit: GHz, basis: measured, uncertainty: "figure_read +/-0.1 GHz", conditions: "4 K", locator: "Fig. 7a", suggested_tolerance: "report only while grade C", tolerance_reason: "smallest feature of the curve, about 1.5 dB in S11; the side-wall condition is unknown by more than 5 %"}
+  - {quantity: "further features, no vias", definition: same, value: [6.75, 8.15, 10.2, 13.6, 16.1, 18.0, 20.6], unit: GHz, basis: measured, uncertainty: "figure_read +/-0.1 GHz", conditions: "4 K", locator: "Fig. 7a", suggested_tolerance: report only, tolerance_reason: "magnetic walls give 6.26 / 8.86 / 14.0 GHz against 6.75 / 8.15 / 14.4 read, -7 / +9 / -3 %; fringing can only lower the model, so the wall condition or the mode labels are wrong. Broad dips near 5-7 and 19 GHz also occur with vias: they are line reflections, not cavity modes"}
+  - {quantity: "resonances with vias", definition: "absence of large resonances in the measured band", value: "none reported at 350, 700 and 1400 um pitch", unit: "1", basis: measured, uncertainty: "1400 um curve has ripples near 18-25 GHz (figure_read)", conditions: "4 K", locator: "Figs. 7b-7d", suggested_tolerance: "1400 um: report the lowest mode (closed form about 16 GHz); 350 and 700 um: context only", tolerance_reason: "at 350 and 700 um the cut-off is far above 20 GHz (about 37 GHz at 700 um), so that check cannot fail"}
+fitted_by_authors: []
+missing:
+  - {input: "Si eps_r at 4 K", assumption: "11.45", range: "11.4-11.7", effect_on_target: "about 1 % in frequency"}
+  - {input: "side-wall fringing, package and lid", assumption: "magnetic wall; repeat with air margin", range: "N/A in the paper; the chip holder is not described", effect_on_target: "more than the 4 to 5 % once claimed; sets grade C. Ask the authors for the holder and the grounding of the chip edge"}
+  - {input: "exact front metal openings and via positions near the lines", assumption: "full front metal, uniform via grid", range: "N/A", effect_on_target: "small for frequency, large for coupling strength"}
+  - {input: "front diameter of the tapered via", assumption: "straight taper, 42 to 60 um", range: "+/-3 um at the front", effect_on_target: "weak (logarithmic) on the via-array cutoff"}
+sanity_check: "f = 4.43 GHz x sqrt(m2 + n2) with eps_r 11.45 gives 4.43, 6.26, 8.86, 9.9, 12.5, 13.3, 14.0, 16.0, 17.7, 18.3, 18.8 GHz; the measured lowest feature is 4.25 (4 % lower, as fringing would do). A wire-array estimate gives a cutoff near 37 GHz at 700 um pitch but only about 16 GHz at 1400 um."
+risks: ["at 1400 um pitch theory allows modes above about 16 GHz while the paper reports no large resonance; a disagreement there may be coupling, not an error", "high mode density above 12 GHz"]
+value: "only measured cavity-mode suppression by a via fence; superconducting packaging; parametric in pitch"
+effort: small

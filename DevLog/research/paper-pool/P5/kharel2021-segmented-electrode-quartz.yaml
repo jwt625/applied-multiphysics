@@ -1,0 +1,92 @@
+id: kharel2021-segmented-electrode-quartz
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [3D periodic-cell line solve with anisotropic LN (3D permittivity tensor is not supported; 3D driven EM not planned in chunk4), plain-line loss
+      on silicon is chunk4]
+  closest_sim: sims/cpw-si-interposer.yaml
+paper: {citation: 'P. Kharel et al., Breaking voltage-bandwidth limits in integrated lithium niobate modulators using micro-structured electrodes, Optica
+    8(3), 357 (2021)', doi: 10.1364/optica.416155, access: open, licence: journal OA licence; preprint 2011.13422 (version read) CC-BY-NC-ND-4.0, pdf: local,
+  pages_read: 'eo-modulator-atlas copy; preprint p.1-5; p.2, 4 viewed'}
+summary: Slow-wave index and loss of a segmented (T-rail) electrode on LN-on-quartz against a plain coplanar line on LN-on-silicon.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. Rib width is not given, so VpiL is not a target'
+physics: ['electromagnetic waves, 3D periodic line', eddy currents]
+couplings: ['periodic capacitive loading -> line index, impedance, loss -> EO roll-off']
+dimension: 3D
+study: frequency (1-50 GHz); substrate and electrode shape
+geometry:
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: p.3}
+- {name: etch depth, value: 350, unit: nm, kind: designed, locator: p.3}
+- {name: tip-to-tip gap g, value: 5, unit: um, kind: designed, locator: Fig. 1 caption}
+- {name: rail offset h, value: 6, unit: um, kind: designed, locator: Fig. 1 caption}
+- {name: tip rail width s, value: 2, unit: um, kind: designed, locator: Fig. 1 caption}
+- {name: stem width t, value: 6, unit: um, kind: designed, locator: Fig. 1 caption}
+- {name: segment length r, value: 45, unit: um, kind: designed, locator: Fig. 1 caption}
+- {name: segment spacing c, value: 5, unit: um, kind: designed, locator: Fig. 1 caption}
+- {name: gold thickness, value: 800, unit: nm, kind: designed, locator: p.3-4}
+- {name: 'signal width, segmented on quartz', value: 100, unit: um, kind: designed, locator: Table 1 (simulation)}
+- {name: 'signal width, plain on silicon', value: 30, unit: um, kind: designed, locator: Table 1 (simulation)}
+- {name: oxide cladding, value: 1, unit: um, kind: designed, locator: p.3-4}
+- {name: quartz handle, value: 500, unit: um, kind: designed, locator: p.3}
+- {name: 'silicon stack: buried oxide / silicon', value: 2 / 500, unit: um, kind: designed, locator: p.3}
+- {name: 'signal width, imaged device', value: about 105, unit: um, kind: figure_read, locator: Fig. 1b}
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {eps_r: 'about 30, p.3', loss tangent: '0.004, p.4 (cited)'}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: handle
+  material: quartz
+  properties_given: {eps_r: 'about 4.5, p.3', loss tangent: '< 1e-4, p.3'}
+  properties_needed: []
+  in_repo: false
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [film resistivity]
+  in_repo: true
+- part: cladding, buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+boundary_conditions:
+- {where: two cell faces normal to propagation, type: Floquet phase, value: null, unit: rad, source: assumed, locator: period r + c = 50 um; check against
+    Fig. 1a}
+- {where: conductors, type: finite conductivity (surface impedance), value: null, unit: S/m, source: assumed, locator: gold film}
+- {where: ports, type: VNA reference, value: 50, unit: ohm, source: paper, locator: p.4}
+targets:
+- {quantity: 'RF phase index, segmented on quartz', definition: from S-parameters, value: 2.23, unit: '1', basis: measured, uncertainty: no error bar, conditions: up
+    to 50 GHz, locator: p.4, suggested_tolerance: 3 %, tolerance_reason: 'plain line on quartz is about 1.8 (simulation, p.3): the case is a 24 % slow-wave
+    shift'}
+- {quantity: 'loss, segmented on quartz', definition: slope of loss against f^0.5; value at 50 GHz, value: 0.26 dB/cm/GHz^0.5; 2 dB/cm, unit: mixed, basis: measured,
+  uncertainty: reading +-0.1 dB/cm, conditions: '10 mm line, de-embedded', locator: 'p.4, Fig. 2', suggested_tolerance: 15 %, tolerance_reason: film resistivity
+    unknown}
+- {quantity: 'loss, plain on silicon', definition: slope; value at 50 GHz, value: 0.69 dB/cm/GHz^0.5; 7 dB/cm, unit: mixed, basis: measured, uncertainty: fit
+    has an intercept of about 2.2 dB/cm, conditions: 10 mm line, locator: 'p.4, Fig. 2', suggested_tolerance: 20 %, tolerance_reason: signal width of the
+    measured line not stated}
+- {quantity: EO roll-off, definition: 'against 1 GHz, at 50 GHz', value: '20 mm: 1.8; 10 mm: 0.8', unit: dB, basis: measured, uncertainty: N/A, conditions: 1560
+    nm, locator: p.4, suggested_tolerance: 0.4 dB, tolerance_reason: small number}
+- {quantity: impedance, definition: table values, value: segmented/quartz 42; plain/quartz 41; plain/silicon 39, unit: ohm, basis: paper_sim, uncertainty: N/A,
+  conditions: gap 5 um, locator: Table 1, suggested_tolerance: 5 %, tolerance_reason: code-to-code}
+fitted_by_authors: [square-root loss coefficients]
+missing:
+- {input: fabricated signal widths, assumption: as in Table 1, range: 30 um; 100 um, effect_on_target: loss and impedance}
+- {input: gold film resistivity, assumption: '2.56 uOhm cm (lin2025, thin film)', range: 2.2-2.8 uOhm cm, effect_on_target: loss +-6 %}
+- {input: ground width, assumption: 100 um, range: 50-300 um, effect_on_target: small}
+- {input: rib top width, assumption: N/A, range: 0.8-1.5 um, effect_on_target: none on the RF targets}
+- {input: LN Pockels and permittivity set, assumption: 'line targets: clamped. VpiL (not a target) was measured at 1 MHz (1.35 V, Fig. 3a), which would
+    need both sets as a bracket, and at 1 GHz (clamped)', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent);
+    always r and eps together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: not evaluated for this section; affects index and impedance through the gap}
+sanity_check: 'Pure loss roll-off with 2 dB/cm: 20 mm gives 1.9 dB and 10 mm gives 1.0 dB at 50 GHz against 1.8 and 0.8 measured. Capacitive loading needed
+  for 1.8 to 2.23 is (2.23/1.8)^2 = 1.53 in C at constant L.'
+risks: ['Measured plain-line loss does not pass through zero in f^0.5: low-frequency loss or mismatch remains']
+value: Reference case for a periodic loaded line; also the only silicon against quartz contrast with all segment dimensions printed.
+effort: large
+# Note 2026-12-26 (after the independent check in AUDIT.md): signal width read from Fig. 1b added; drive frequencies and sets stated; readiness gap and grade unchanged. Source repository named in pages_read.

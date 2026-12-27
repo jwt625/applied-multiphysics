@@ -1,0 +1,48 @@
+id: wyatt2015-aluminum-epoxy-strip
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['thermal expansion as a function of temperature enters as one effective value per material', 'viscoelasticity near Tg (gap)', 'cure shrinkage (gap)', 'large deflection, tip rise is 15 % of the length']
+  closest_sim: sims/bimetal-strip.yaml
+paper: {citation: 'N. B. Wyatt, R. S. Chambers, "Materials analysis and modeling of underfill materials", SAND2015-7070 (2015)', doi: 10.2172/1213488, access: open report copy, licence: approved for public release, pdf: local, pages_read: 'all text; 21, 22, 25, 40, 44-47 as page images'}
+summary: Aluminum strip coated with a filled epoxy, clamped at one end; tip height during cooling from the 80 C cure.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> bending]
+dimension: 2D
+study: stationary
+geometry:
+- {name: aluminum thickness, value: 0.127, unit: mm, kind: designed, locator: 'p.44; printed 0.005 in'}
+- {name: strip width, value: 7, unit: mm, kind: designed, locator: p.44}
+- {name: free length, value: 50, unit: mm, kind: designed, locator: 'p.44; approximate'}
+- {name: coating thickness, value: 0.25, unit: mm, kind: designed, locator: 'label in Fig. 29, p.46; not given for the other runs'}
+materials:
+- {part: strip, material: aluminum (alloy not stated), properties_given: {}, properties_needed: ['E, nu, CTE'], in_repo: true}
+- {part: coating, material: EPON 828 / D-230 with 30 vol% alumina, properties_given: {CTE: '30-40 ppm/C below Tg, 135 above; Tg 85 to 95 C', E: about 5.4 GPa at 30 C}, properties_needed: [CTE curve from 25 to 80 C as numbers], in_repo: false}
+boundary_conditions:
+- {where: one end, type: clamped, value: N/A, unit: '-', source: paper, locator: 'Fig. 27, p.43; the strip rests on a silicone pad'}
+- {where: whole strip, type: uniform temperature, value: 80 to 25, unit: C, source: paper, locator: Fig. 29}
+targets:
+- quantity: tip rise on cooling
+  definition: tip height at 25 C minus tip height at the end of the 80 C cure
+  value: 7.7
+  unit: mm
+  basis: measured
+  uncertainty: 'not stated; a second run gives 6.3 mm with a coating thickness that is not stated'
+  conditions: after cure
+  locator: Fig. 29 (about 1.75 to 9.5 mm)
+  suggested_tolerance: N/A
+  tolerance_reason: the authors call the test qualitative
+fitted_by_authors: [none for the strip]
+missing:
+- {input: moduli and expansion of the coating, assumption: 'model parameters printed on p.57: bulk modulus 7 GPa glassy and 4 GPa rubbery, shear modulus 2.032 GPa glassy, volumetric expansion 105 and 400 ppm/C (35 and 133 linear), reference 90 C, WLF 16 and 57', range: 'the rubbery shear modulus, 29.1, is printed in GPa and must be MPa', effect_on_target: 'not calculated; these are parameters of the authors'' own model'}
+- {input: coating thickness per run, assumption: 0.25 mm, range: N/A, effect_on_target: direct}
+- {input: free length, assumption: 50 mm, range: 45 to 55 mm (our estimate), effect_on_target: '20 %; result range: hide in blind copies'}
+- {input: thermal strain of the coating from 25 to 80 C, assumption: '0.265 % read from Fig. 14', range: '0.19 % if the value below Tg is used', effect_on_target: '6.0 or 2.9 mm; result range: hide in blind copies'}
+sanity_check: 'Two-layer beam formula: 6.0 to 6.2 mm with the thermal strain read from Fig. 14 (-20 %), 2.9 mm with the stated value below Tg (-62 %).'
+risks: ['Cure ends close to Tg, so the thermal strain is steep there.', 'The printed rubbery shear modulus in Appendix A (29.1 GPa) must be MPa.']
+value: Demonstration only; the property data of the report are worth more.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: model parameters of p.57 added to the missing inputs; grade unchanged. Also: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

@@ -1,0 +1,55 @@
+id: soltani2007-si-microdisk-mode-families
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["index updated per azimuthal order (re-solve at each resonance wavelength): the axisymmetric optical module takes a fixed permittivity; for silicon a single index gives a spacing about 3 to 4 % too large, against a 1.5 % tolerance"]
+  closest_sim: sims/gaas-microdisk-om.yaml
+paper:
+  citation: "M. Soltani, S. Yegnanarayanan, A. Adibi, Ultra-high Q planar silicon microdisk resonators for chip-scale silicon photonics, Optics Express 15(8), 4694 (2007)"
+  doi: 10.1364/oe.15.004694
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "PDF pp. 1-9"
+summary: Whispering-gallery wavelengths of the first radial mode families of a 20 um silicon disk on oxide, compared with the measured transmission spectrum.
+physics: [optical whispering-gallery modes]
+couplings: []
+dimension: axisymmetric
+study: eigen (azimuthal order; radial family)
+geometry:
+  - {name: disk radius, value: 20, unit: um, kind: designed, locator: "p.4 and p.5; top or bottom edge not stated"}
+  - {name: disk thickness, value: 225, unit: nm, kind: measured, locator: "p.5"}
+  - {name: sidewall angle, value: 85, unit: deg, kind: measured, locator: "p.5 (lower bound)"}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: "p.4"}
+  - {name: residual top oxide, value: N/A, unit: nm, kind: designed, locator: "p.5 says thin; 60 nm was grown before etching, p.4"}
+  - {name: silicon layer before processing, value: 250, unit: nm, kind: designed, locator: "p.4"}
+  - {name: etch, value: "silicon fully removed around the disk down to the buried oxide", unit: N/A, kind: designed, locator: "Fig. 1a and p.3"}
+  - {name: bus waveguide width and gap to the disk, value: "550 and 220", unit: nm, kind: designed, locator: "p.5; Fig. 2 caption, p.4; not in the axisymmetric model"}
+materials:
+  - {part: disk, material: "Si", properties_given: {}, properties_needed: [n versus wavelength], in_repo: true}
+  - {part: substrate and residual cap, material: SiO2, properties_given: {}, properties_needed: [n versus wavelength], in_repo: true}
+boundary_conditions:
+  - {where: above and beside the disk, type: air, value: 1, unit: index, source: paper, locator: "Fig. 1a and 2, p.4"}
+  - {where: outer window, type: closed wall, value: N/A, unit: N/A, source: assumed, locator: "radiation Q above 1e9 by the paper's simulation, p.3, so walls do not matter; the authors use finite elements with an absorbing layer, p.3"}
+  - {where: polarisation, type: TE-like, value: N/A, unit: N/A, source: paper, locator: "p.5"}
+targets:
+  - {quantity: resonance spacing of a first measured family, definition: "mean spacing over four intervals, 1520.2 to 1540.5 nm; radial order unknown", value: 5.08, unit: nm, basis: measured, uncertainty: "+/- 0.05 nm (figure_read, dips near 1520.2, 1525.2, 1530.3, 1535.3, 1540.5)", conditions: "room temperature assumed", locator: "Fig. 3a, p.5", suggested_tolerance: "context only until its radial order is known; then 1.5 %", tolerance_reason: "reading error and 5 nm thickness error. The dip near 1520.2 nm in Fig. 3a is about 18 dB deep, the assigned mode at 1520.188 nm (Fig. 3b) only about 12 % (0.6 dB), which would be hidden in the noise band of about 4 dB of Fig. 3a. So this family is probably not the assigned one"}
+  - {quantity: resonance spacing of a second family, definition: mean spacing over four intervals, value: 5.25, unit: nm, basis: measured, uncertainty: "+/- 0.05 nm (figure_read, dips near 1523.2, 1528.4, 1533.6, 1538.9, 1544.2); family grouping is ours", conditions: as above, locator: "Fig. 3a, p.5", suggested_tolerance: "context only until its radial order is fixed; then 1.5 %", tolerance_reason: "matching any one of four radial families can hardly fail. Anchor for fixing the order: the doublet at 1533.642 nm (Fig. 4, p.6), shown in a passage about the fundamental radial mode; the label is implied, not stated. The anchor is weak: that doublet dips by about 36 %, the dip near 1533.6 nm in Fig. 3a by about 14 dB. A third series is visible near 1518, 1522.8, 1528.0, 1533.2 and 1538.3 nm"}
+  - {quantity: resonance wavelength of the assigned mode, definition: "second radial order, azimuthal order 218", value: 1520.188, unit: nm, basis: measured, uncertainty: "+/- 0.001 on wavelength; the mode label comes from the authors' simulation", conditions: as above, locator: "Fig. 3b, p.5", suggested_tolerance: "context only; expected within 0.16 % (half a spacing) at order 218, second radial family", tolerance_reason: "the authors chose the label to match, and 1 % would be three spacings; thickness and cap errors (a few tenths of a percent) are as large as half a spacing"}
+  - {quantity: spacing of the assigned family, definition: authors' simulation, value: 5.1, unit: nm, basis: paper_sim, uncertainty: "+/- 0.05 (rounding)", conditions: as above, locator: "p.5", suggested_tolerance: "context only", tolerance_reason: "simulation of the second radial order; not a check of the measured 5.08 nm, whose order is unknown"}
+fitted_by_authors: ["Azimuthal and radial labels were chosen by matching simulation to the spectrum, so the 1520.188 nm target tests consistency within one spacing, not an independent absolute prediction."]
+missing:
+  - {input: "radial order of the measured families (main missing input)", assumption: none, range: "the paper labels only the mode at 1520.188 nm; it says that several higher orders reach critical coupling and the first few do not (p.8)", effect_on_target: "the spacing depends on the order, so no spacing can be graded; matching any one of several orders is a weak test"}
+  - {input: edge to which the radius refers, assumption: top edge, range: "top or bottom; under 20 nm apart at 85 deg", effect_on_target: "under 0.1 %"}
+  - {input: "silicon and oxide index, temperature", assumption: "library dispersion at room temperature", range: "not stated", effect_on_target: "sets the group index and so the spacing"}
+  - {input: top oxide thickness, assumption: 30 nm, range: "0 to 60 nm", effect_on_target: "small on spacing; up to a few tenths of a percent on wavelength"}
+  - {input: radius error, assumption: none, range: "+/- 20 nm", effect_on_target: "+/- 0.1 % on wavelength and spacing"}
+  - {input: "disk thickness error", assumption: "none", range: "+/- 5 nm", effect_on_target: "a few tenths of a percent on wavelength; part of the 1.5 % on spacing"}
+sanity_check: "Mode index at the rim = 218 x 1.5202 um/(2 pi x 20 um) = 2.64, a plausible value below the 225 nm slab index for a second radial mode. Group index from 5.08 nm (order unknown): 1.5202^2/(2 pi x 20 x 0.00508) = 3.62."
+risks: ["Dip positions are read from a small plot; higher-resolution digitising would tighten the test.", "Doublets from backscattering are below the reading resolution."]
+value: "High azimuthal order (218) in a large thin disk with several radial families: tests mode identification and numerical dispersion where the closed form does not apply."
+effort: small
+notes:
+  - "2026-12-26: absolute wavelength and second-family targets made context only because they could not fail; silicon dispersion added as an engine gap; thickness error listed. Grade B for the 5.08 nm spacing."
+  - "2026-12-26: grade B to C. The measured spacing of 5.08 nm was tied to the assigned mode at 1520.188 nm, but the two dips differ too much in depth to be the same resonance. Every target is context only until the radial order of the measured families is known. Layer, etch, bus and authors' model details added."

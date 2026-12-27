@@ -1,0 +1,42 @@
+id: bauters2013-thin-sin-birefringence-leakage
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/sin-strip.yaml}
+paper: {citation: "J. F. Bauters, M. J. R. Heck, D. Dai, J. S. Barton, D. J. Blumenthal, J. E. Bowers, Ultralow-loss planar Si3N4 waveguide polarizers, IEEE Photon. J. 5(1), 6600207 (2013)", doi: 10.1109/jphot.2012.2234095, access: open, licence: unknown, pdf: local, pages_read: "all 8; Figs. 1 and 6 images viewed"}
+summary: Group birefringence of 40 and 100 nm thick nitride strips against width, and TM leakage when the upper cladding is thinned, compared with reflectometry and transmission data.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (width 2-15 um; thickness; wavelength 1500-1620 nm; bend radius)
+geometry:
+  - {name: nitride thickness, value: [40, 100], unit: nm, kind: designed, locator: "Sec. 2.1"}
+  - {name: core width, value: "6-15 (40 nm); 4 and 6 (100 nm); 2.8 (polarizer)", unit: um, kind: designed, locator: "Fig. 1; Sec. 3.3"}
+  - {name: lower cladding, value: 15, unit: um, kind: designed, locator: "Sec. 2.1"}
+  - {name: upper cladding, value: "15 um bonded, or 560 nm", unit: N/A, kind: designed, locator: "Fig. 6 insets"}
+  - {name: chip length, value: 1.58, unit: cm, kind: designed, locator: "Fig. 6"}
+  - {name: S-bend radius, value: 1, unit: mm, kind: designed, locator: "Fig. 6(a)"}
+materials:
+  - {part: core, material: si3n4-lpcvd, properties_given: {}, properties_needed: ["n(lambda)"], in_repo: true}
+  - {part: claddings, material: sio2-thermal-oxide, properties_given: {}, properties_needed: ["n(lambda)"], in_repo: true}
+  - {part: substrate, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: silicon substrate and sides (leakage run), type: PML, value: N/A, unit: N/A, source: assumed, locator: N/A}
+  - {where: top (leakage run), type: air, value: 1, unit: "1", source: paper, locator: "Fig. 6(c)"}
+targets:
+  - {quantity: "group birefringence, 40 nm", definition: "n_g(TE) - n_g(TM) from backscatter reflectometry", value: [[6, 0.0138], [7.5, 0.0138], [8, 0.0131], [10, 0.0133], [15, 0.0130]], unit: "[um, 1]", basis: measured, uncertainty: "0.0002 (figure_read); scatter about 0.0004", conditions: "near 1550 nm", locator: "Fig. 1(c)", suggested_tolerance: "15 %", tolerance_reason: "quadrature of nitride index (library values 0.019 apart, 9 %), film thickness 1-2 nm (5-10 %) and measured scatter (3 %) gives 11-14 %"}
+  - {quantity: "group birefringence, 100 nm", definition: as above, value: [[4, 0.0765], [6, 0.0755]], unit: "[um, 1]", basis: measured, uncertainty: "0.001 (figure_read)", conditions: "near 1550 nm", locator: "Fig. 1(b)", suggested_tolerance: "10 %", tolerance_reason: "quadrature of nitride index (9 %), film thickness 1-2 nm (1.5-3 %) and reading (1.3 %) gives 9 %"}
+  - {quantity: "TM transmission, straight, 560 nm upper cladding", definition: "on-chip, 1.58 cm", value: [[1500, -17], [1540, -25], [1580, -33], [1620, -41]], unit: "[nm, dB]", basis: measured, uncertainty: "1 dB (figure_read)", conditions: "100 nm core; guide width not stated, see missing", locator: "Fig. 6(b)", suggested_tolerance: "context only", tolerance_reason: "the TM field in Fig. 6(c) fills the oxide, so one weakly leaky guided mode with a single exponential in length is doubtful; mode identification is part of the case, and the width is inferred"}
+  - {quantity: "TM loss, S-bend at 1 mm radius", definition: "relative to straight guides", value: [[1500, 38], [1540, 54], [1560, 59], [1600, 62]], unit: "[nm, dB]", basis: measured, uncertainty: "1 dB (figure_read); flattens near the detection floor", conditions: "100 nm core, 2.8 um wide, 15 um claddings", locator: "Fig. 6(a)", suggested_tolerance: "30 % in dB below 1550 nm", tolerance_reason: "bend angle total is read from the drawing"}
+  - {quantity: simulated confinement difference, definition: "TE minus TM core confinement", value: {t100nm: 8.8, t40nm: 2.5}, unit: "%", basis: paper_sim, uncertainty: "0.1", conditions: "1550 nm", locator: "Sec. 2.1", suggested_tolerance: "10 %", tolerance_reason: "definition of confinement not stated"}
+  - {quantity: "birefringence ratio, 100 nm to 40 nm", definition: "ratio of the two rows above at the same 6 um width", value: 5.47, unit: "1", basis: derived, uncertainty: "0.2 (reading and scatter)", conditions: "near 1550 nm, 6 um wide", locator: "Fig. 1(b) and (c)", suggested_tolerance: "10 %", tolerance_reason: "the index error largely cancels; thickness 1-2 nm, partly common to both films, 3-10 %, and scatter 3 % remain"}
+fitted_by_authors: []
+missing:
+  - {input: nitride index, assumption: library LPCVD fit, range: "1.977-1.996 at 1550 nm (the two values in materials/si3n4-lpcvd.yaml)", effect_on_target: "about 5 % per 0.01 of index on birefringence (AUDIT.md hand estimate); the two library values differ by 8-9 %"}
+  - {input: total bend angle of the S-bend, assumption: "two 180 degree turns as drawn", range: N/A, effect_on_target: "proportional; affects only the bend target"}
+  - {input: film thickness, assumption: nominal 40 and 100 nm, range: "+/-1-2 nm (our assumption; no error is stated)", effect_on_target: "5-10 % at 40 nm, 1.5-3 % at 100 nm (AUDIT.md hand estimate)"}
+  - {input: width of the straight guide with 560 nm upper cladding, assumption: "2.8 um, as the bent guide of the same section", range: N/A, effect_on_target: "not evaluated; affects only the thin-clad TM target, which is context only"}
+sanity_check: "S-bend: the simulated TM extinction per 90 degree bend in Fig. 2(a) reads about 9 dB at 1500 nm and 14 dB at 1550 nm; times four (360 degrees in total) this gives 36 and 56 dB against about 38 and 57 dB measured, which supports the assumed total angle. Birefringence has no closed form here; the measured points lie on the authors' simulated curves within the scatter in Fig. 1."
+risks: ["Modes extend many micrometres: large window needed, and the TM leakage run must include 15 um of oxide"]
+value: Measured birefringence from 40 to 100 nm thickness (factor of 6) plus polarisation-selective leakage, all in one 2D model family.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A to B; film thickness and guide width added to missing; index sensitivity corrected; birefringence tolerances 8 to 15 % (40 nm) and 5 to 10 % (100 nm, the inputs do not justify the 15 % proposed there); thickness-ratio gate added; thin-clad TM leakage is context only; S-bend loss at 1540 nm 52 to 54 dB (Fig. 6(a) re-read); sanity check added.

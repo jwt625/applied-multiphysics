@@ -1,0 +1,72 @@
+id: yoo2022-pn-segment-cv-vpil
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ['drift-diffusion and carrier-to-index coupling (J1, J9)']
+  closest_sim: sims/si-rib-waveguide.yaml
+paper: {citation: 'S. Yoo et al., 53 GBd PAM-4 fully-integrated silicon photonics transmitter with a hybrid flip-chip bonded laser, Opt. Express 30(23),
+    41980 (2022)', doi: 10.1364/oe.474256, access: open, licence: unknown, pdf: local, pages_read: 41987-41990 (stand-alone modulator section); rest skimmed}
+summary: Modulation efficiency, junction capacitance, series resistance and absorption of a lateral PN rib near 1300 nm at four biases, from one fully dimensioned
+  cross-section.
+physics: [drift-diffusion, optical mode]
+couplings: [bias -> carrier depletion -> complex index -> mode phase and loss]
+dimension: 2D
+study: parametric (reverse bias 0 to 3 V)
+geometry:
+- {name: rib width, value: 0.4, unit: um, kind: designed, locator: p.41987 text and Fig. 6(b)}
+- {name: silicon thickness, value: 0.22, unit: um, kind: designed, locator: 'Fig. 6(b), p.41987'}
+- {name: slab thickness, value: 0.09, unit: um, kind: designed, locator: p.41987}
+- {name: junction position, value: 0, unit: um from rib centre, kind: designed, locator: p.41987}
+- {name: N and P region widths, value: 0.39 and 0.37, unit: um, kind: designed, locator: 'Fig. 6(b), p.41987'}
+- {name: N+ and P+ region widths, value: 0.81 and 0.83, unit: um, kind: designed, locator: 'Fig. 6(b), p.41987'}
+- {name: N++ and P++ region width, value: 18.8, unit: um, kind: designed, locator: 'Fig. 6(b), p.41987'}
+- {name: junction length per segment and total, value: 0.21 and 2.1, unit: mm, kind: designed, locator: p.41987}
+- {name: buried oxide, value: 3, unit: um, kind: designed, locator: stated for the transmitter die}
+materials:
+- {part: P and N, material: silicon, properties_given: {P: 6e17 cm^-3, N: 5e17 cm^-3 (p.41987), doping_basis: 'nominal: stated as approximate values, no profile'}, properties_needed: [eps_r, n_i, mobility, n at 1300 nm], in_repo: false}
+- {part: P+ and N+, material: silicon, properties_given: {doping: 2e18 cm^-3, doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [mobility], in_repo: false}
+- {part: P++ and N++, material: silicon, properties_given: {doping: above 1e20 cm^-3, doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+- part: cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed: [n at 1300 nm]
+  in_repo: true
+boundary_conditions:
+- {where: N++ and P++ contacts, type: ohmic contacts with reverse bias, value: 0 to 3, unit: V, source: paper, locator: pp.41987-41988}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: voltage-length product for pi, definition: 'DC, one arm, bias times length for pi; read as secant from 0 V (see missing)', points: [[1, 1.63], [2, 1.74], [3, 1.77]], unit: 'V, V cm', basis: measured, uncertainty: N/A; about 5 % (our estimate), conditions: near 1300 nm, locator: p.41987, suggested_tolerance: 20 %, tolerance_reason: 'nominal doping without lateral straggle; the abrupt hand estimate is already about 20 % low at 1 V, so a graded profile must be tried within its stated range rather than the gate widened'}
+- quantity: junction capacitance
+  definition: per length, from a circuit fit to measured S-parameters
+  points:
+  - [0, 0.37]
+  - [1, 0.29]
+  - [2, 0.26]
+  - [3, 0.23]
+  unit: V, fF/um
+  basis: derived
+  uncertainty: N/A; about 10 % (our estimate)
+  conditions: up to 40 GHz
+  locator: p.41989
+  suggested_tolerance: 20 %
+  tolerance_reason: fit is not unique; fringe field needs 2D
+- {quantity: series resistance, definition: 'length times resistance, same circuit fit', value: 1.2, unit: ohm cm, basis: derived, uncertainty: N/A, conditions: 0
+    to 3 V, locator: p.41989, suggested_tolerance: 25 %, tolerance_reason: contact resistance not stated}
+- {quantity: junction absorption, definition: extra loss of the doped section, points: [[0, 8.1], [1, 7.29], [2, 6.9], [3, 6.52]], unit: 'V, dB/cm', basis: derived, uncertainty: 'about 1 dB/cm (difference of insertion losses, our estimate)', conditions: near 1300 nm, locator: pp.41987-41988, suggested_tolerance: 30 % on the change from 0 to 3 V (1.58 dB/cm); absolute level report only, tolerance_reason: 'the absolute level contains routing loss, which cancels in the change with bias'}
+fitted_by_authors: [Capacitance and resistance were adjusted by the authors until the line model matched the measured S-parameters; they are not independent
+    measurements.]
+missing:
+- {input: lateral doping transition, assumption: abrupt, range: 0 to 50 nm straggle per side, effect_on_target: lowers phase and capacitance near 0 V by
+    an estimated 10 to 20 %}
+- {input: junction offset, assumption: 0 nm, range: +/- 50 nm, effect_on_target: changes phase by an estimated 10 %}
+- {input: contact resistance, assumption: '0', range: up to 1e-6 ohm cm^2, effect_on_target: raises series resistance; small for 18.8 um wide contacts}
+- {input: definition of the voltage-length product (secant from 0 V or tangent), assumption: secant from 0 V; phase divided by the integral of the printed capacitance is then constant within about 7 %, range: secant or tangent, effect_on_target: changes how the target is converted to phase; compare phase as well}
+- {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: 'Hand model (abrupt junction, cosine-squared mode, no fringe): 1.21, 1.41, 1.58 V cm at 1, 2, 3 V against 1.63, 1.74, 1.77 measured; capacitance
+  0.345, 0.239, 0.194, 0.167 fF/um against 0.37, 0.29, 0.26, 0.23. Same trend; fringe field accounts for part of the capacitance gap.'
+risks: [Doping values carry an approximate sign in the paper.]
+value: 'Four electrical and optical quantities versus bias from one dimensioned section: the most compact check of the whole PN phase-shifter chain.'
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Convention of the voltage-length product added as a missing input; loss gate moved to the change with bias (8.10 to 6.52 dB/cm, p.41988). Tolerances unchanged. Doping labelled nominal. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged."

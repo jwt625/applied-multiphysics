@@ -1,0 +1,64 @@
+id: lewis1997-copper-clad-boards
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/dielectric-disk-cavity.yaml
+paper: {cache_id: unknown1997-relative-permittivity, citation: 'R. L. Lewis, Relative permittivity measurement of square copper-laminated substrates using
+    the full-sheet resonance technique, NISTIR 5053 (1997)', doi: 10.6028/nist.ir.5053, access: open (NIST), licence: N/A in the file; report of a United
+    States government laboratory, pdf: 'local copy only, not redistributed', pages_read: all; figures 2 to 4 as page images}
+summary: Square boards clad with copper on both faces are used as resonators; the permittivity is found from the resonances and compared with a cavity method.
+physics: [electromagnetic resonance]
+couplings: []
+dimension: 2D (thin board)
+study: eigenfrequency
+geometry_paragraph: A square dielectric sheet carries a full copper sheet on each face. The four edges are open to air. A coaxial probe touches one corner.
+  The fields do not change through the sheet, so the resonance depends on the side length and the permittivity. The paper reports permittivity against frequency,
+  not the resonance frequencies themselves.
+geometry:
+- {name: board 1 side, value: 25.4, unit: cm, kind: designed, locator: text}
+- {name: board 1 dielectric thickness, value: 0.38, unit: mm, kind: designed, locator: text}
+- {name: board 2 side, value: 27.9, unit: cm, kind: designed, locator: text}
+- {name: board 2 dielectric thickness, value: 0.41, unit: mm, kind: designed, locator: text}
+materials:
+- part: board 1
+  material: laminate, nominal permittivity 2.5
+  properties_given: {eps_r_other_method: '2.48 +/- 3 % near 0.45 GHz, re-entrant cavity, figure reading'}
+  properties_needed: []
+  in_repo: false
+- part: board 2
+  material: laminate, nominal permittivity 3.8
+  properties_given: {eps_r_other_method: '3.92 +/- 3 % near 0.39 GHz, re-entrant cavity, figure reading'}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: copper faces, type: perfect conductor, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: edges, type: open, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- quantity: permittivity from the board resonances
+  definition: found with the ideal-edge formula
+  points:
+  - [board 1, 0.37, 2.49]
+  - [board 1, 2.2, 2.48]
+  - [board 2, 0.3, 3.74]
+  - [board 2, 1.6, 3.66]
+  unit: '[board, GHz, 1]'
+  basis: measured
+  uncertainty: +7 / -3 % (Table 2), reading 0.01
+  conditions: room temperature
+  locator: Figs. 2 and 3
+  suggested_tolerance: report only
+  tolerance_reason: derived with a formula, so a model would only repeat the formula
+fitted_by_authors: ['permittivity, from the same resonances']
+one_missing_item: measured resonance frequencies with mode numbers (tables, figures and appendices checked)
+missing:
+- {input: resonance frequencies with mode numbers, assumption: N/A, range: N/A, effect_on_target: no direct target without them}
+simple_formula: {formula: f = c sqrt(m^2 + n^2)/(2 a sqrt(eps)), result: identical with the method of the paper; board 2 differs from the cavity value by
+    5 to 7 % in permittivity, would_pass: yes for board 1, note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: 'N/A: no raw frequency to check.'
+risks: [edge fringing is the only effect a model would add]
+value: Low; useful only with raw frequencies.
+effort: small
+filter_stage: 'full-text stage: ask for a table of the raw measured quantity'

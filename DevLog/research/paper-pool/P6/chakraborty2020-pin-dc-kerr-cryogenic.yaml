@@ -1,0 +1,70 @@
+id: chakraborty2020-pin-dc-kerr-cryogenic
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: [quadratic field-to-index coupling, 'drift-diffusion for the plasma part (J1, J9)', incomplete ionisation for the 5 K data], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: 'U. Chakraborty et al., Cryogenic operation of silicon photonic modulators based on the DC Kerr effect, Optica 7(10), 1385 (2020)', doi: 10.1364/optica.403178, access: open (arXiv 2007.03395 version read), licence: arXiv non-exclusive, pdf: local, pages_read: arXiv pages 1-9}
+summary: Index change against bias of silicon p-i-n ribs with two intrinsic widths, at room temperature and 5 K.
+physics: [electrostatics, drift-diffusion, optical mode]
+couplings: [bias -> static field -> index, bias -> depletion -> index]
+dimension: 2D
+study: parametric (0 to 17 V, two widths, two temperatures)
+geometry:
+- {name: rib width, value: 500, unit: nm, kind: designed, locator: arXiv p.2}
+- {name: rib height, value: 220, unit: nm, kind: designed, locator: arXiv p.2}
+- {name: intrinsic width, value: 300 and 400, unit: nm, kind: designed, locator: arXiv p.2}
+- {name: length, value: 4.5, unit: mm, kind: designed, locator: arXiv p.2}
+- {name: slab height, value: N/A, unit: nm, kind: N/A, locator: see missing}
+materials:
+- {part: p and n, material: silicon, properties_given: {doping: 1e18 cm^-3 target (arXiv p.2), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [eps_r, n_i, mobility, n at 1550 nm], in_repo: false}
+- {part: p+ and n+, material: silicon, properties_given: {doping: 1e20 cm^-3 target, doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+- part: core
+  material: silicon
+  properties_given: {chi3: '2.45e-19 m^2/V^2, from literature (arXiv p.8)'}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: p+ and n+ contacts, type: reverse bias, value: 0 to 12 and 0 to 17, unit: V, source: paper, locator: arXiv p.3}
+- {where: device, type: uniform temperature, value: 300 and 5, unit: K, source: paper, locator: arXiv p.3; room temperature taken as 300 K}
+targets:
+- quantity: index change, 300 nm width
+  definition: relative to 0 V, room temperature
+  points:
+  - [2, 0.55]
+  - [4, 1.02]
+  - [6, 1.48]
+  - [8, 1.9]
+  - [10, 2.33]
+  - [12, 2.75]
+  unit: V, 1e-4
+  basis: measured
+  uncertainty: stated bars, about +/- 0.35 at 12 V; figure_read +/- 0.03
+  conditions: 1525 to 1575 nm mean
+  locator: Fig. 3(c), arXiv p.4
+  suggested_tolerance: report only
+  tolerance_reason: implant profile unknown
+- quantity: index change, 400 nm width
+  definition: relative to 0 V, room temperature
+  points:
+  - [5, 0.95]
+  - [10, 1.75]
+  - [17, 2.5]
+  unit: V, 1e-4
+  basis: measured
+  uncertainty: stated bars, about +/- 0.35 at 17 V; figure_read +/- 0.05
+  conditions: 1525 to 1575 nm mean
+  locator: Fig. A.1(b), arXiv p.7
+  suggested_tolerance: report only
+  tolerance_reason: implant profile unknown
+fitted_by_authors: []
+missing:
+- {input: implant profile, assumption: abrupt at 1e18 cm^-3, range: abrupt to strongly graded, effect_on_target: factor of about 2 at 12 V; the authors
+    state that the result is highly sensitive to it}
+- {input: slab height, assumption: '100 nm, from Timurdogan et al. 2017 (same process family)', range: 90 to 110 nm, effect_on_target: small}
+- {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both for the plasma part}
+sanity_check: Abrupt profile gives 5.7e-4 at 12 V for 300 nm against 2.75e-4 measured; the authors get about half to two thirds of the measurement with
+  assumed graded profiles.
+risks: ['The missing implant profile alone exceeds any useful tolerance: grade C.']
+value: 'Use as a trend companion to Timurdogan et al. 2017: two drawn widths.'
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Readiness chunk4 to gap: quadratic field-to-index coupling is not in DevLog-068. Volume and page taken from AUDIT.md; the local arXiv copy does not show them and Crossref was not used. Doping labelled target. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged."

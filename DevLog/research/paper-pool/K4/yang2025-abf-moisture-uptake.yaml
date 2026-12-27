@@ -1,0 +1,48 @@
+id: yang2025-abf-moisture-uptake
+grade: rejected
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["two-species diffusion with trapping and release (Langmuir model): dn/dt = D lap n - gamma n + beta N, dN/dt = gamma n - beta N", "plain Fick uptake can run now through the heat equation (k = D, rho cp = 1)"]
+  closest_sim: sims/nafems-t3.yaml
+paper:
+  citation: "Yang Yang et al., Study of Moisture Analysis Technology Based on Embedded Silicon Bridge Substrates, ITherm 2025 (IEEE)"
+  doi: 10.1109/ITherm55376.2025.11235616
+  access: paywalled
+  licence: "restricted-use mark on the copy held; cite numbers only, do not redistribute"
+  pdf: local
+  pages_read: "full text; pdf pages 4-5 images"
+summary: "REJECTED 2026-12-26 (every parameter fitted to the tested curve): weight gain of a build-up film in humid air is compared with a diffusion model that includes water trapped in the polymer."
+physics: [moisture diffusion, trapping reaction]
+couplings: [free and bound water exchange]
+dimension: 2D
+study: transient, parametric over humidity
+geometry:
+  - {name: film, value: "6 x 6 x 0.078", unit: mm, kind: measured, locator: sample description before section III.C}
+materials:
+  - {part: film, material: Ajinomoto GX92 build-up film, properties_given: "at 47 degC and 40, 60, 85 percent RH: D 77.2, 85.1, 69.1 um2 per (see risks); Csat 7.476e-15, 1.087e-14, 1.792e-14 g/um3; beta 1.89e-3, 3.55e-3, 3.752e-4 1/min; gamma 7.413e-4, 1.37e-3, 1.774e-4 1/min (Table IV)", properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: both faces, type: concentration, value: Csat of the free water at each humidity, unit: g/um3, source: paper, locator: Table IV}
+  - {where: initial, type: concentration, value: 0, unit: g/um3, source: paper, locator: Figs. 6-7 start at zero}
+targets:
+  - quantity: relative weight gain
+    definition: absorbed mass over dry mass
+    points: {RH40: [[25, 0.30], [450, 0.375]], RH60: [[25, 0.45], [480, 0.59]], RH85: [[25, 0.66], [480, 0.755]]}
+    unit: "min, percent"
+    basis: measured
+    uncertainty: "figure_read +-0.01 percent and +-4 min"
+    conditions: 47 degC
+    locator: Figs. 6 and 7
+    suggested_tolerance: "0.03 percent absolute, as a verification of the trapping model only"
+    tolerance_reason: parameters were fitted to these same curves
+fitted_by_authors: ["D, Csat, beta and gamma fitted to the same uptake curve at each humidity, so there is no independent prediction"]
+missing:
+  - {input: independent uptake at another thickness or temperature, assumption: none, range: N/A, effect_on_target: would turn this into a prediction (grade B)}
+sanity_check: "Half-uptake time 0.049 h^2/D with h = 78 um and D = 77: 3.9 in the time unit of D. The plotted rise takes minutes, so D must be per minute."
+risks:
+  - "D is printed in um2/s in Tables II-IV but um2/min in Table V; the time scale supports um2/min"
+  - fitted beta and gamma are not monotonic in humidity
+  - the bridge-substrate comparison is a yes or no heavy-water detection after 6 h, not a number
+value: Only moisture case with a real uptake curve; exercises a reaction-diffusion pair and a unit trap.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): REJECTED, file kept as a lead. Diffusivity, saturation and both trapping rates are fitted at each humidity to the curve they would be tested on; the bridge test is a yes or no detection. Restricted-use mark recorded. The grade line is the scout's and no longer applies.

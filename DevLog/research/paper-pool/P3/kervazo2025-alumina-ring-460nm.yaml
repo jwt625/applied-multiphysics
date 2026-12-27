@@ -1,0 +1,46 @@
+id: kervazo2025-alumina-ring-460nm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["Al2O3 film material (sapphire in the repo is not the same; index can be an override)"]
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: "R. Kervazo, G. Perin, L. Bodiou, S. Trebaol, J. Charrier, High-Q aluminum oxide microring resonators operating at 460 nm, Optics Express 33(21), 44157 (2025)"
+  doi: 10.1364/oe.573449
+  access: open
+  licence: "Optica Open Access Publishing Agreement"
+  pdf: local
+  pages_read: "PDF pp. 1-6 and 8-9"
+summary: Mode index and resonance spacing of a weakly confining 100 nm alumina ring in blue light, compared with the measured spectrum.
+physics: [optical waveguide modes]
+couplings: []
+dimension: 2D
+study: parametric (wavelength near 460 nm; width for the single-mode limit)
+geometry:
+  - {name: core width, value: 550, unit: nm, kind: designed, locator: "Table 1, p.4"}
+  - {name: core height, value: 100, unit: nm, kind: designed, locator: "Table 1, p.4"}
+  - {name: ring radius, value: 100, unit: um, kind: designed, locator: "Table 1, p.4"}
+  - {name: oxide above and below, value: 8, unit: um, kind: designed, locator: "p.2"}
+materials:
+  - {part: core, material: Al2O3 film, properties_given: {n: "1.731 at 460 nm (p.2)"}, properties_needed: [dn/dlambda near 460 nm], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {n: "1.470 at 460 nm (p.2)"}, properties_needed: [dn/dlambda near 460 nm], in_repo: "false for this film; override with 1.470 (the repo fit gives 1.4649 at 459.5 nm, a difference larger than the 0.002 index tolerance)"}
+boundary_conditions:
+  - {where: outer window, type: closed wall in oxide at least 2 um away, value: N/A, unit: N/A, source: assumed, locator: weakly guided mode needs a wide window}
+  - {where: mode, type: fundamental TE, value: N/A, unit: N/A, source: paper, locator: "p.2"}
+targets:
+  - {quantity: free spectral range, definition: mean spacing of ring resonances, value: 200.7, unit: pm, basis: measured, uncertainty: "+/- 2.3", conditions: "around 459.51 nm", locator: "p.5", suggested_tolerance: "2.5 %", tolerance_reason: "measured error 1.1 % plus a material slope worth 0.7 to 2.8 % before weighting by core confinement; tighten once the weighted value is computed"}
+  - {quantity: group index, definition: from the spacing and circumference, value: 1.674, unit: "1", basis: derived, uncertainty: "+/- 0.019 (from the spacing error)", conditions: as above, locator: "p.5", suggested_tolerance: "context only", tolerance_reason: "same datum as the free spectral range, count once"}
+  - {quantity: effective and group index of the fundamental mode, definition: authors' mode solver, points: [1.514, 1.677], unit: "1", basis: paper_sim, uncertainty: "+/- 0.0005 (rounding)", conditions: "460 nm", locator: "Table 1, p.4", suggested_tolerance: "0.002 on effective index", tolerance_reason: "all inputs for it are given; needs the cladding override of 1.470"}
+  - {quantity: single-mode width limit, definition: width where a second mode appears, value: 650, unit: nm, basis: paper_sim, uncertainty: "+/- 10 (reading)", conditions: "460 nm, 100 nm height", locator: "p.2 and Fig. 1", suggested_tolerance: "5 %", tolerance_reason: cut-off is sensitive to index}
+fitted_by_authors: ["None for spacing. Coupling and loss are fitted and are not targets."]
+missing:
+  - {input: index slope of the alumina film, assumption: slope of a published Al2O3 film fit, range: "about -0.05 to -0.15 per um (our estimate, to be sourced)", effect_on_target: "0.01 to 0.05 on group index, 0.7 to 2.8 % before weighting by core confinement; confinement in a 100 nm core reduces it"}
+  - {input: radius reference, assumption: waveguide centre, range: "+/- 0.3 um", effect_on_target: "+/- 0.3 %"}
+  - {input: "fabricated core thickness, width and sidewall", assumption: "nominal 100 x 550 nm, vertical", range: "not stated in the paper", effect_on_target: "N/A until computed; the 100 nm core makes the group index sensitive to thickness"}
+sanity_check: "459.51 nm squared/(2 pi x 100 um x 1.677) = 200.4 pm against 200.7 +/- 2.3 measured."
+risks: ["The material slope is a real contributor and the paper does not tabulate it; report its share.", "Measured spacing error of 1.1 % makes this a modest test.", "mode-solver details are in Supplement 1, which is not held"]
+value: "Shortest wavelength and weakest confinement in this set; a complete index and geometry table makes it a clean first check, including mode cut-off."
+effort: small
+notes:
+  - "2026-12-26: cladding index must be overridden with 1.470; spacing tolerance 1.5 to 2.5 % (measured 1.1 % plus unlisted material slope); group index counted with the spacing; fabrication errors listed as missing. Grade unchanged."

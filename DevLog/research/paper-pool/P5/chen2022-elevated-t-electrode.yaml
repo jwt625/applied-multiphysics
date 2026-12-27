@@ -1,0 +1,104 @@
+id: chen2022-elevated-t-electrode
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['loaded line index, impedance and loss need a 3D periodic cell with anisotropic LN (gap); VpiL runs now in 2D']
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'G. Chen et al., High performance thin-film lithium niobate modulator on a silicon substrate using periodic capacitively loaded traveling-wave
+    electrode, APL Photonics 7, 026103 (2022)', doi: 10.1063/5.0077232, access: open, licence: CC-BY-4.0, pdf: local, pages_read: 'eo-modulator-atlas copy;
+    p.2-6 (026103-2 to -6); -2, -3, -5 viewed'}
+summary: VpiL of three modulator lengths with electrode tips above the waveguide on 0.9 um of oxide and only 1.8 um apart.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. The paper does not print "push-pull"; Fig. 1 shows one arm in each gap with a common signal electrode'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: stationary
+geometry:
+- {name: LN film thickness, value: 400, unit: nm, kind: designed, locator: '026103-4, -5'}
+- {name: rib height, value: 200, unit: nm, kind: designed, locator: 026103-4}
+- {name: rib width, value: 1.5, unit: um, kind: designed, locator: 026103-4; Fig. 2a (026103-3) shows it is the top width}
+- {name: rib sidewall angle, value: 65, unit: deg, kind: figure_read, locator: 'Fig. 2a, author model, +-4'}
+- {name: oxide over-cladding, value: 900, unit: nm, kind: designed, locator: '026103-4, -5'}
+- {name: LN slab top to metal bottom, value: 0.88, unit: um, kind: figure_read, locator: 'Fig. 2a, +-0.04; planar top surface, so 0.68 um above the rib'}
+- {name: gap between T tips, value: 1.8, unit: um, kind: designed, locator: 026103-4}
+- {name: T metal thickness, value: 200, unit: nm, kind: designed, locator: 026103-4}
+- {name: main electrode thickness; signal width, value: 1.1; 75, unit: um, kind: designed, locator: 026103-4}
+- {name: 'r, c, s, t, h, hw, hl', value: '47, 3, 2, 5, 15, 9, 39', unit: um, kind: designed, locator: 026103-4; symbols in Fig. 1d (026103-2)}
+- {name: silicon undercut (optimum), value: 35, unit: um, kind: designed, locator: 026103-4}
+- {name: buried oxide, value: 3, unit: um, kind: designed, locator: 026103-4}
+- name: electrode lengths
+  value: [5, 7, 10]
+  unit: mm
+  kind: designed
+  locator: 026103-6
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: over-cladding
+  material: PECVD SiO2 (use sio2-thermal-oxide)
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: false
+- part: buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor]
+  in_repo: true
+- part: undercut
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 100 kHz triangle, 026103-6'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: 026103-6}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+- {where: tip strips in the 2D section, type: 'finite width s = 2 um beside each gap edge, same potential as the parent electrode', value: 2, unit: um,
+  source: paper, locator: 026103-4; Fig. 1d on 026103-2}
+targets:
+- {quantity: Vpi and VpiL, definition: adjacent transmission extremes, value: '5 mm: 4.45 V, 2.22; 7 mm: 3.22 V, 2.25; 10 mm: 2.20 V, 2.20', unit: V; V
+    cm, basis: measured, uncertainty: spread of VpiL over three lengths +-1.2 %, conditions: 'TE0, 100 kHz', locator: 026103-6 text; Fig. 4 on 026103-5,
+  suggested_tolerance: 20 %, tolerance_reason: oxide permittivity 3.9-5.5 alone moves VpiL by 10-20 % (estimate); segment breaks 6 % and constant set 5-6
+    % add; measured scatter is only 1.2 %. Bounding the permittivity would allow a tighter gate}
+- {quantity: 'VpiL, author model', definition: same, value: 2.1, unit: V cm, basis: paper_sim, uncertainty: N/A, conditions: static, locator: 026103-4;
+    Fig. 2a on 026103-3, suggested_tolerance: 8 %, tolerance_reason: constants not printed; unclear whether the 3 um breaks are included}
+- {quantity: loaded-line values, definition: deduced from S-parameters, value: impedance 50-51 ohm; index 2.35; loss 0.36 dB/cm/GHz^0.5, unit: ohm; 1; dB/cm/GHz^0.5,
+  basis: measured, uncertainty: ripple +-2 ohm; +-0.02; N/A, conditions: 10-67 GHz, locator: 'Fig. 5d-f on 026103-5; loss coefficient in the text, 026103-6',
+  suggested_tolerance: not gated, tolerance_reason: needs a 3D cell; fabricated undercut depth is not stated}
+fitted_by_authors: [none for VpiL; the EO response curve uses fitted line data]
+missing:
+- {input: wavelength of the Vpi test, assumption: 1550 nm, range: 1530-1565 nm, effect_on_target: +-1.5 %}
+- {input: PECVD oxide permittivity, assumption: '3.9', range: 3.9-5.5, effect_on_target: 'VpiL falls as it rises: strongest unknown, estimate 10-20 % at
+    5.5'}
+- {input: break between T segments, assumption: divide the 2D field effect by 47/50, range: 0.94-1.0, effect_on_target: +6 % on VpiL without fringing}
+- {input: metal in the optical window, assumption: ignored, range: absent or conductor, effect_on_target: 'index only: author loss is about 0.04 dB/cm'}
+- {input: shape of the oxide top surface, assumption: 'flat, as in the author model (Fig. 2a)', range: 'flat, or following the 200 nm rib', effect_on_target: not
+    evaluated; the 900 nm PECVD layer may follow the rib}
+- {input: LN Pockels and permittivity set, assumption: '100 kHz drive: unclamped as lead, clamped as the other bound; line index, impedance and loss with
+    the clamped set', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps
+    together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 to 0.5 um (electrode lithography not established),
+    film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)', effect_on_target: not evaluated for this section; the 1.8 um tip gap makes
+    gap and oxide height errors large}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: 'VpiL 2.22 V cm at g 1.8 um needs an overlap of 0.21 (r33 30.8 pm/V), about a third of a coplanar design. Expected: the film sees only the
+  fringing field through about 0.7 um of eps 3.9 oxide while its own eps is 28.'
+risks: ['Fringing field makes the answer sensitive to the oxide height: report the slope with the result', 'sims/tfln-mzm-pushpull.yaml overrides the library
+    constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building this record']
+value: 'Field delivered through oxide from above, not between coplanar electrodes: tests fringing and dielectric screening. Three lengths give a real scatter
+  estimate.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): VpiL tolerance 12 to 20 %, because the record itself puts 10-20 % on the unknown oxide permittivity; page locators shifted by one; oxide top shape added to missing; set follows the 100 kHz drive. Source repository named in pages_read.

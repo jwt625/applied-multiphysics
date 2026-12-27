@@ -1,0 +1,52 @@
+id: atabaki2010-microheater-frequency-response
+grade: rejected
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Tables 1 and 2 for the rest. Left out: all material values of Table 2 and the model heater thickness of Table 1; the record is rejected, so no test uses them.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["bandwidth needs a step response transformed outside the solver, or a harmonic heat study"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "A. H. Atabaki, E. Shah Hosseini, A. A. Eftekhar, S. Yegnanarayanan, A. Adibi, Optimization of metallic microheaters for high-speed reconfigurable silicon photonics, Opt. Express 18(17), 18312 (2010)"
+  doi: 10.1364/OE.18.018312
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "18312-18323 (text), figure pages viewed"
+summary: "REJECTED 2026-12-26 (claddings fitted to the same response, rise time and bandwidth inconsistent): nickel strip heaters of three widths above a silicon ring; switching times, thermal bandwidth and heater temperature rise are compared with measurements."
+physics: [transient heat conduction]
+couplings: [thermo-optic, "resistance thermometry (post-processing)"]
+dimension: 2D
+study: transient step and impulse; stationary for heater temperature
+geometry:
+  - {name: silicon waveguide, value: "480 x 220", unit: nm, kind: designed, locator: p.18315}
+  - {name: buried oxide, value: 1, unit: um, kind: designed, locator: p.18315}
+  - {name: cladding thickness, value: 1, unit: um, kind: designed, locator: p.18315}
+  - {name: heater width, value: "0.5, 1, 2", unit: um, kind: designed, locator: p.18317-18319}
+  - {name: heater thickness, value: 75, unit: nm, kind: designed, locator: "p.18317; the model table uses another value"}
+  - {name: ring diameter, value: 20, unit: um, kind: designed, locator: p.18317}
+materials:
+  - {part: waveguide and substrate, material: silicon, properties_given: "in Table 2", properties_needed: [], in_repo: true}
+  - {part: buried oxide, material: thermal silicon dioxide, properties_given: "in Table 2", properties_needed: [], in_repo: "k only of these; rho and cp no"}
+  - {part: cladding, material: PECVD oxide or LPCVD nitride, properties_given: "in Table 2; k and c fitted by the authors to these devices", properties_needed: [independent k and cp], in_repo: "no: PECVD oxide absent, LPCVD nitride has no k, rho or cp"}
+  - {part: heater, material: nickel, properties_given: "in Table 2, where the density is misprinted", properties_needed: [rho, cp, k], in_repo: true}
+boundary_conditions:
+  - {where: heater, type: heat source, value: step or short pulse, unit: mW, source: paper, locator: p.18317-18320}
+  - {where: substrate 20 um below, type: temperature, value: ambient, unit: K, source: paper, locator: p.18315}
+  - {where: top surface, type: convection, value: natural air convection (coefficient N/A), unit: W/(m2 K), source: paper, locator: p.18315}
+targets:
+  - {quantity: rise and fall time, definition: 10-90 percent, points: [[0.5, 4.27, 4.65], [1, 4.38, 4.49], [2, 4.84, 5.07]], unit: "um, us, us", basis: measured, uncertainty: "figure_read, +-0.05 us", conditions: oxide cladding, locator: Fig. 5b, suggested_tolerance: 25 percent, tolerance_reason: cladding diffusivity not independently known}
+  - {quantity: thermal 3 dB bandwidth, definition: from the measured impulse response, points: [[0.5, 139], [1, 132], [2, 109]], unit: "um, kHz", basis: measured, uncertainty: not stated, conditions: oxide cladding, locator: p.18319, suggested_tolerance: "25 percent; ratio 2 um to 0.5 um within 10 percent", tolerance_reason: as above}
+  - {quantity: "bandwidth, nitride cladding", definition: as above, value: 162, unit: kHz, basis: measured, uncertainty: not stated, conditions: 1 um heater, locator: p.18320, suggested_tolerance: 30 percent, tolerance_reason: nitride k spread}
+  - {quantity: heater temperature rise, definition: "34 ohm/mW times 0.36 K/ohm", value: 12, unit: K/mW, basis: derived, uncertainty: not stated, conditions: 0.5 um heater, locator: p.18318, suggested_tolerance: 25 percent, tolerance_reason: cladding k}
+fitted_by_authors: ["k and specific heat of both claddings were adjusted to these measurements; using them turns the case into a consistency check"]
+missing:
+  - {input: independent PECVD oxide properties, assumption: "k 1.0-1.38, cp 700-1000 (assumed)", range: as given, effect_on_target: "about +-20 percent on times, +-15 percent on heater rise"}
+  - {input: convection coefficient, assumption: 10 W/(m2 K), range: 5-25, effect_on_target: negligible}
+  - {input: metal lead cooling, assumption: none, range: N/A, effect_on_target: a few percent}
+sanity_check: "Strip on 2 um of oxide around a 20 um ring gives 12.1 K/mW for the 0.5 um heater, equal to the resistance-based 12."
+risks:
+  - "static tuning is excluded: about 0.9 nm/mW from Fig. 4a conflicts with 34 GHz/mW in Fig. 5a"
+  - rise and fall are not equal, which a linear model cannot give; compare with their mean
+value: Width dependence of bandwidth is a differential test that cancels much of the material uncertainty.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): REJECTED, file kept. Cladding k and heat capacity were fitted to the same time response (p.18316); 4.4 us rise and 132 kHz bandwidth do not fit one single-pole response (about 80 kHz); the width trend in rise time (about 11 %) is no larger than the rise/fall asymmetry (9 %); the 0.36 K/ohm has no stated origin. The grade line is the scout's and no longer applies.

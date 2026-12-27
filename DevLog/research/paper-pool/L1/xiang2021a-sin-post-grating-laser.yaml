@@ -1,0 +1,53 @@
+id: xiang2021a-sin-post-grating-laser
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/sin-strip.yaml}
+paper: {citation: "C. Xiang et al., High-performance lasers for fully integrated silicon nitride photonics, Nat. Commun. 12, 6650 (2021)", doi: 10.1038/s41467-021-26804-9, access: open, licence: "CC BY 4.0 (printed, p.8)", pdf: local, pages_read: "1-8 (text); p.3, 4 and 6 as images; supplement not held"}
+summary: Lasing wavelength of an InP/Si laser that is locked to a weak silicon nitride post grating, against twice the grating period times the computed effective index of the nitride waveguide. The laser itself (threshold, output power) is not modelled.
+physics: [electromagnetic waves (mode analysis)]
+couplings: []
+dimension: 2D
+study: eigen
+one_line_formula: "Passes. The effective-index method (two slab equations) gives 1547.5 nm against about 1548 nm, so this is a test of inputs, not of the solver. The rounded index printed in the paper (about 1.46) gives 1535.9 nm and fails."
+geometry:
+  - {name: nitride thickness, value: 90, unit: nm, kind: designed, locator: "p.2 and Methods, p.6"}
+  - {name: nitride waveguide width, value: 2.8, unit: um, kind: designed, locator: "p.2; Fig. 1c"}
+  - {name: grating period, value: 526, unit: nm, kind: designed, locator: p.4}
+  - {name: grating length, value: 20, unit: mm, kind: designed, locator: "p.2; Fig. 1b,c"}
+  - {name: grating post diameter, value: 263, unit: nm, kind: designed, locator: "p.3; Fig. 1c prints 264"}
+  - {name: gap between waveguide and posts, value: "1.783, 1.338, 1.276", unit: um, kind: designed, locator: "p.3, for the three lasers of Fig. 2a"}
+  - {name: oxide below, value: 8, unit: um, kind: designed, locator: "Methods, p.6"}
+  - {name: oxide above, value: "about 0.6 plus 0.9", unit: um, kind: designed, locator: "Methods, p.6; first layer 0.9 um before polishing"}
+  - {name: gain section length, value: "1.5 or 2.5", unit: mm, kind: designed, locator: p.2}
+materials:
+  - {part: waveguide and posts, material: "stoichiometric Si3N4, LPCVD", properties_given: {}, properties_needed: [n at 1548 nm], in_repo: true}
+  - {part: lower cladding, material: thermal SiO2, properties_given: {}, properties_needed: [n at 1548 nm], in_repo: true}
+  - {part: upper cladding, material: deuterated SiO2, properties_given: {}, properties_needed: [n at 1548 nm], in_repo: false}
+  - {part: gain section, material: "InAlGaAs quantum wells, InP, InGaAs", properties_given: {}, properties_needed: [layer thicknesses, composition, doping, gain, recombination], in_repo: false}
+boundary_conditions:
+  - {where: above the upper oxide, type: "air, starting about 1.5 um above the nitride; must be in the model", value: 1, unit: index, source: paper, locator: "0.6 plus 0.9 um oxide, Methods, p.6; Fig. 1a, p.3"}
+  - {where: "window edges, below and beside the core and in the air", type: electric wall or absorbing layer at least 4 um from the core, value: N/A, unit: N/A, source: assumed, locator: numerical truncation}
+  - {where: whole section, type: uniform temperature, value: 20, unit: degC, source: paper, locator: "p.3 and p.5, stage temperature"}
+targets:
+  - {quantity: lasing wavelength, definition: "2 x period x effective index of the fundamental TE mode", value: 1548, unit: nm, basis: measured, uncertainty: "about +/- 1 nm (printed as around 1548; the peak in Fig. 2c is near 1548.5, figure_read +/- 0.5)", conditions: "20 degC stage; all three grating designs share the period", locator: "p.4; Fig. 2c", suggested_tolerance: "8 nm (0.5 %)", tolerance_reason: "upper-cladding index (up to about +7 nm), nitride thickness +/- 3 nm (+/- 2.1 nm) and nitride index +/- 0.015 (+/- 2 nm). The waveguide adds only about 29 nm over plain oxide (1519 nm), so 8 nm is 28 % of the part that is predicted"}
+  - {quantity: effective index, definition: same measurement expressed as an index, value: 1.4715, unit: "1", basis: derived, uncertainty: +/- 0.001, conditions: 1548 nm, locator: "from p.4 values", suggested_tolerance: "0.0075, not a second independent target", tolerance_reason: same as above}
+  - {quantity: effective mode area, definition: not defined in the paper, value: 5.3, unit: um^2, basis: paper_sim, uncertainty: N/A, conditions: about 1550 nm, locator: p.2, suggested_tolerance: report only, tolerance_reason: "definition not given; the squared-intensity definition with the effective-index method gives 4.6"}
+  - {quantity: grating coupling coefficient, definition: "design label of the three gratings", points: [[1.783, 0.25], [1.338, 0.75], [1.276, 0.875]], unit: "um gap, 1/cm", basis: paper_sim, uncertainty: "N/A; the paper does not say how the values were obtained", conditions: 1548 nm, locator: p.3, suggested_tolerance: "ratio only, report only", tolerance_reason: "our overlap estimate gives the ratio 3.2 against 3.5, but absolute values 0.68, 1.87 and 2.15, about 2.5 times the printed ones"}
+  - {quantity: "grating reflection width, 3 dB", definition: normalised reflection against detuning, points: [[0.25, 28], [0.75, 38], [0.875, 38]], unit: "1/cm, pm", basis: measured, uncertainty: "figure_read +/- 3 pm", conditions: 20 mm gratings, locator: Fig. 2b, suggested_tolerance: do not use, tolerance_reason: "a uniform 20 mm grating gives 39, 60 and 66 pm for the printed coupling, and no uniform 20 mm grating can be narrower than about 36 pm; the authors name post-size variation along the grating"}
+  - {quantity: threshold current, definition: "gain length and coupling: 2.5 mm, 0.25; 2.5 mm, 0.75; 1.5 mm, 0.875", value: "about 68, 58, 42 (the last is printed)", unit: mA, basis: measured, uncertainty: "figure_read +/- 3 for the first two; the printed threshold densities 680, 580 and 700 A/cm^2 (p.3) give 68, 58 and 42 with one 4 um wide channel, a width inferred from the printed 42 mA", conditions: "continuous wave, 20 degC", locator: "p.3; Fig. 2a", suggested_tolerance: do not use, tolerance_reason: "no layer stack, gain or loss is given; the paper refers to an earlier paper for the gain section"}
+fitted_by_authors: ["None stated for the wavelength."]
+missing:
+  - {input: index of the deuterated oxide above the waveguide, assumption: same as thermal oxide, range: "0 to +0.015 above thermal oxide (our estimate, no source read)", effect_on_target: "+0.005 in both claddings moves the wavelength by +4.7 nm; in the upper cladding alone roughly half of that"}
+  - {input: measured nitride thickness and index, assumption: "90 nm and the library index", range: "+/- 3 nm (our estimate); index -0.019 to +0.015 (the lower end is the alternative 1.977 in materials/si3n4-lpcvd.yaml, the upper end our estimate)", effect_on_target: "+/- 2.1 nm; -2.5 to +2 nm. By the slab formula 1.977 with 87 nm gives 1543.1 nm, 4.4 nm lower; L1/AUDIT.md expects up to about 8 nm low in a full section, equal to the tolerance"}
+  - {input: measured waveguide width, assumption: 2.8 um, range: +/- 0.1 um, effect_on_target: +/- 0.5 nm}
+  - {input: gain section layer stack and gain, assumption: N/A, range: "Table I of its ref. 44 has a full layer table with doping; whether this laser uses it is not stated, and no gain data are given", effect_on_target: "none on the wavelength; rules out threshold and power targets"}
+sanity_check: "Slab index of 90 nm nitride (1.996) in oxide (1.444) is 1.4820; the lateral step with 2.8 um width gives 1.4710, so 2 x 526 nm x 1.4710 = 1547.5 nm. The formula ignores the air above the 1.5 um oxide, so its 0.5 nm agreement is partly luck."
+risks:
+  - "The paper prints an effective index of around 1.46, which conflicts with its own period and wavelength (1.4715). Do not use 1.46 as input or target."
+  - "Weak evidence: one number, passed by a formula."
+  - "The plotted data are stated to be on Zenodo (10.5281/zenodo.5565401); not held."
+value: "A measured wavelength for a very weakly guiding nitride waveguide; says nothing about laser physics."
+effort: small
+notes:
+  - "2026-12-26: random draw, checked by a second reader (L1/AUDIT.md). No notice on text and data mining found in the held copy."
+  - "2026-12-26: after L1/AUDIT.md: air above the oxide added as a boundary; nitride index range widened to the library alternative; threshold densities added. Grade B is at its limit; do not count this record as a laser case. Tolerance unchanged."

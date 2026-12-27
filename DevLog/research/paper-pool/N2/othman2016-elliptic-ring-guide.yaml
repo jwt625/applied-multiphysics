@@ -1,0 +1,93 @@
+id: othman2016-elliptic-ring-guide
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/cylinder-cavity.yaml
+paper: {cache_id: othman2016-demonstration-degenerate, citation: 'M. A. K. Othman, X. Pan, G. Atmatzakis, C. Christodoulou, F. Capolino, Experimental demonstration
+    of degenerate band edge in metallic periodically-loaded circular waveguide, arXiv 1611 (2016)', doi: 10.1109/tmtt.2017.2706271, access: open (arXiv),
+  licence: N/A; no open licence stated on the copy read, pdf: 'local copy only, not redistributed', pages_read: all; drawings and Table I as page images}
+summary: A round copper guide holds pairs of elliptical copper rings turned against each other. The resonances of a closed length of four cells are measured.
+physics: [electromagnetics]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry_paragraph: 'A copper tube of 35 mm inner radius is closed by flat copper plates. Each 35 mm period holds two copper rings, 9 mm thick along the
+  axis, whose outer edge and opening are ellipses; the second ring is turned by 60 degrees. The rings do not touch the tube: foam strips hold them. A coaxial
+  probe enters through an end plate, off the axis.'
+geometry:
+- {name: tube inner radius, value: 35, unit: mm, kind: designed, locator: text}
+- {name: period, value: 35, unit: mm, kind: designed, locator: text}
+- {name: ring thickness along the axis, value: 9, unit: mm, kind: designed, locator: text}
+- name: ring outer and inner major radius
+  value: [30, 25]
+  unit: mm
+  kind: designed
+  locator: text
+- {name: axis ratio of the ellipses, value: 2, unit: N/A, kind: designed, locator: text}
+- {name: turn between the two rings, value: 60, unit: degree, kind: designed, locator: text}
+- {name: number of cells, value: 4, unit: N/A, kind: designed, locator: text}
+- name: gaps between the rings along the axis
+  value: [8.0, 8.5]
+  unit: mm
+  kind: figure_read
+  locator: 'drawing measured at 1200 dpi: rings evenly spaced; the 4 mm of the text is the thickness of the foam strips (section III)'
+  uncertainty: 0.3 mm
+- name: probe distance from axis, length, radius
+  value: [20, 20, 2]
+  unit: mm
+  kind: designed
+  locator: text
+materials:
+- part: tube and rings
+  material: copper
+  properties_given: {}
+  properties_needed: []
+  in_repo: copper, or a perfect conductor
+- part: holders
+  material: foam
+  properties_given: {relative permittivity: 1.05}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: all metal faces, type: perfect conductor, value: N/A, unit: N/A, source: assumption, locator: frequency shift by loss is small}
+targets:
+- quantity: resonances of the closed four-cell length
+  definition: 'in rising order; read at: end plates close the four cells'
+  points:
+  - [1, 1.649]
+  - [2, 1.913]
+  - [3, 1.985]
+  - [4, 2.09]
+  - [5, 2.15]
+  input_columns: 1
+  unit: '[order, GHz]'
+  basis: measured
+  how_known_measured: row headed Measurements; calculated rows are separate
+  coordinate_origin: end plates close the four cells
+  uncertainty: not stated
+  conditions: air
+  locator: Table I
+  suggested_tolerance: report only until the place of the first ring is known
+  tolerance_reason: layout not settled
+fitted_by_authors: []
+one_missing_item: distance of the first ring from the end plate (text, drawing and table looked at)
+missing:
+- {input: first ring to end plate, assumption: 'half a gap, about 4.2 mm', range: 0 to 8.5 mm, effect_on_target: to be run}
+simple_formula: {formula: cutoff of the empty tube, result: 2.51 GHz for the lowest mode; all measured resonances lie below it, would_pass: 'no', note: Leave
+    this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: All five resonances lie below the cutoff of the empty tube, so the rings make them.
+risks: [probe loading]
+value: Hard 3D test of an electromagnetic resonator that no formula gives.
+effort: medium
+filter_stage: full-text stage, comparing text and drawing
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: grade C confirmed, with another missing item
+  changed: ['the gap between the rings is settled: 8 to 8.5 mm; 4 mm is the foam', 'missing now: distance of the first ring from the end plate']
+  reread: 'Table I: five measured resonances right'
+  hand_estimate: none exists
+  judgement_calls: []

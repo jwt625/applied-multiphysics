@@ -1,0 +1,132 @@
+id: okazaki2025-abf-package-warpage-temperature
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for linear elastic end states only: no plasticity, creep, viscoelasticity, layer activation or large deflection', temperature-dependent modulus within one study (separate runs per temperature work)]
+  closest_sim: sims/die-warpage-3d.yaml
+paper: {citation: 'D. Okazaki, E. Baba, Y. Inoue, D. Hironiwa, I. Sawa, Y. Han et al. (Ajinomoto Fine-Techno, Fukuoka University), "Effective Build-Up Substrate Design
+    for Warpage Reduction and Reliability Enhancement in Advanced Semiconductor Packages", IEEE ECTC 2025, pp. 847-851', doi: 10.1109/ECTC51687.2025.00148, access: paywalled,
+  licence: 'IEEE copyright, no open licence seen; cite numbers only', pdf: local, pages_read: 1-5}
+summary: Warpage of a 60 mm flip-chip package from 50 to 250 C for three build-up film sets, before and after a copper frame is attached, compared with measurement.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> plate bending with a bonded frame]
+dimension: 3D
+study: parametric (temperature 50 to 250 C; film set; frame)
+geometry:
+- name: substrate
+  value: [60, 60]
+  unit: mm
+  kind: designed
+  locator: p.2
+- {name: core, value: 1.2, unit: mm, kind: designed, locator: p.2}
+- {name: build-up, value: '4-2-4, copper residual 93 %', unit: '-', kind: designed, locator: p.2}
+- {name: build-up film thickness, value: 40, unit: um, kind: designed, locator: 'printed in Fig. 2, p.2'}
+- {name: copper line thickness, value: 15, unit: um, kind: designed, locator: 'printed in Fig. 2, p.2 (line and space 30/50 um)'}
+- name: chip
+  value: [27, 15, 0.55]
+  unit: mm
+  kind: designed
+  locator: p.2
+- {name: bump, value: '25 um Cu + 20 um SnAg, 100 um diameter, 300 um pitch', unit: um, kind: designed, locator: p.2}
+- {name: copper frame, value: '59 mm outer, 43 mm opening, 2.5 mm thick', unit: mm, kind: designed, locator: p.2}
+materials:
+- part: film GX
+  material: build-up film
+  properties_given: {CTE: 39 / 117 ppm/K (25-150 / 150-240 C), Tg: 168 C, E: 5.0 GPa (Table I)}
+  properties_needed: [nu]
+  in_repo: false
+- part: film GL
+  material: build-up film
+  properties_given: {CTE: 20 / 49 ppm/K, Tg: 171 C, E: 13 GPa (Table I)}
+  properties_needed: [nu]
+  in_repo: true
+- part: film GCP
+  material: glass-cloth build-up film
+  properties_given: {CTE: '15 / 12 ppm/K (25-150 / 150-240 C)', Tg: 176 C, E: 17 GPa (Table I)}
+  properties_needed: [nu]
+  in_repo: false
+- part: core
+  material: MCL-E-795G laminate
+  properties_given: {}
+  properties_needed: [E, nu, 'CTE, all against temperature']
+  in_repo: false
+- part: underfill, solder mask, frame adhesive
+  material: 'underfill UF8410-302 (Fig. 1); solder mask and frame adhesive not given'
+  properties_given: {}
+  properties_needed: [E, CTE, Tg]
+  in_repo: false
+- part: frame
+  material: copper
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: true
+boundary_conditions:
+- where: whole body
+  type: uniform temperature
+  value: [50, 100, 150, 200, 250]
+  unit: C
+  source: paper
+  locator: Fig. 4, p.3
+- {where: whole body, type: stress-free temperature, value: 165, unit: C, source: assumed, locator: 'underfill cure temperature, p.3'}
+- {where: package, type: free plate, value: N/A, unit: '-', source: assumed, locator: support not described}
+targets:
+- quantity: warpage after underfill
+  definition: at 50, 100, 150, 200, 250 C, all-GL film set; negative is dome-shaped
+  value: [-107, -60, -45, 50, 88]
+  unit: um
+  basis: measured
+  uncertainty: 8 um reading error (figure_read); signed maximum minus minimum, so it jumps across zero
+  conditions: no frame
+  locator: Fig. 4, p.3
+  suggested_tolerance: 40 % at 50 and 250 C; sign change between 150 and 200 C
+  tolerance_reason: core and underfill properties assumed
+- quantity: warpage after underfill
+  definition: same, GCP outer layers with GL inside
+  value: [-125, -78, -45, 47, 62]
+  unit: um
+  basis: measured
+  uncertainty: 8 um (figure_read)
+  conditions: no frame
+  locator: Fig. 4, p.3
+  suggested_tolerance: as above
+  tolerance_reason: as above
+- quantity: warpage after underfill
+  definition: same, all-GX
+  value: [-115, -70, -55, 55, 68]
+  unit: um
+  basis: measured
+  uncertainty: 8 um (figure_read)
+  conditions: no frame
+  locator: Fig. 4, p.3
+  suggested_tolerance: as above
+  tolerance_reason: as above
+- quantity: warpage with frame
+  definition: at the same temperatures, all-GL
+  value: [80, 68, -60, -72, -88]
+  unit: um
+  basis: measured
+  uncertainty: 8 um (figure_read)
+  conditions: copper frame attached
+  locator: Fig. 4, p.3
+  suggested_tolerance: sign reversal against the bare package
+  tolerance_reason: frame adhesive unknown
+fitted_by_authors: [none]
+missing:
+- {input: core laminate properties, assumption: a bounded laminate until the product data sheet is obtained, range: 'CTE 5 to 9 ppm/K, E 25 to 35 GPa', effect_on_target: factor
+    of about 1.5 to 2; this is the input that sets the grade}
+- {input: build-up and copper layer thickness, assumption: 'film 40 um and copper 15 um as printed in Fig. 2', range: 'tolerance not stated; whether 40 um is measured over or between copper is not stated', effect_on_target: '10 to 20 % (estimate made for 25 to 35 um film, not redone); also controls the film-set differences'}
+- {input: moire reference state, assumption: flat at zero, range: not stated, effect_on_target: adds an unknown offset}
+- {input: heating or cooling direction of the temperature sweep, assumption: 'heating', range: not stated, effect_on_target: not estimated}
+- {input: warpage of the bare substrate, assumption: 'flat, symmetric substrate', range: 'called minimal in the paper (p.3, Fig. 3)', effect_on_target: small}
+- {input: underfill modulus above Tg, assumption: soft, range: 0.05 to 0.5 GPa, effect_on_target: explains part of the lower slope above 165 C}
+- {input: frame adhesive, assumption: silicone, range: 1 to 100 MPa, effect_on_target: controls the framed values}
+sanity_check: 'Two-layer laminate from 165 C with substrate CTE 7 to 9 ppm/K and E 30 to 35 GPa: 200 to 290 um at 50 C and 150 to 215 um at 250 C, against 107-125
+  and 62-88 um. Sign change and the cold-to-hot ratio (1.35 against 1.2 to 2.0) agree; magnitude is about twice too large, so a lower laminate CTE or a compliant
+  joint is needed.'
+risks: ['Stress-free temperature: not stated, but the measured sign change near 170 C supports the 165 C underfill cure independently.', 'Temperature dependence:
+    two CTE values per film. The engine takes one reference temperature per elastic physics (a second thermal-expansion coupling is refused). For a linear elastic end state, several stress-free temperatures or a CTE step are exact with a per-material override alpha_eff = (free strain from the stress-free temperature of that layer to T_use) / (T_use - Tref), as in sims/hybrid-bond-pad.yaml.', 'Viscoelasticity: not discussed; every polymer crosses its transition inside the sweep.', Film-set differences
+    (about 10 to 20 um) are close to the reading error., 'Prior work: not modelled in the packaging atlas (no entry in its validation results).']
+value: The only accepted case with a full warpage-temperature curve through zero, with and without a frame.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays C. Cure temperature is on p.3; the 12 ppm/K of the glass-cloth film is printed clearly; moire reference, sweep direction and bare-substrate warpage added; pages added. Re-reading Figs. 1 and 2 also gave the film (40 um) and copper (15 um) thickness and the underfill name, which the record had as missing.

@@ -1,0 +1,47 @@
+id: koyaz2026-ln-backward-phase-matching
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["gap for conversion efficiency only: no nonlinear overlap integral"]
+  closest_sim: sims/tfln-rib-oxide.yaml
+paper:
+  citation: "Y. Koyaz, O. Yakar, F. Ayhan, V. Brasch, L. G. Villanueva, C.-S. Bres, Backward-wave difference-frequency generation in thin-film lithium niobate, arXiv 2606.15675v1 (2026)"
+  doi: N/A
+  access: open
+  licence: CC-BY-4.0
+  pdf: local
+  pages_read: "PDF pp. 1-7 of 8"
+summary: Pump wavelength at which a counter-propagating second-harmonic process is phase matched by a fixed 1425 nm poling period, compared with measurements on waveguides 1.06 to 1.82 um wide.
+physics: [anisotropic optical waveguide modes]
+couplings: ["mode index -> quasi-phase matching"]
+dimension: 2D
+study: parametric (waveguide width and wavelength)
+geometry:
+  - {name: LiNbO3 thickness, value: 800, unit: nm, kind: designed, locator: "p.2, fully etched"}
+  - {name: "waveguide top width", value: "1.06 to 1.82", unit: um, kind: designed, locator: "Fig. 5c, p.5; drawn across the top edge in the inset of Fig. 1a, p.2"}
+  - {name: sidewall angle, value: 75, unit: deg, kind: designed, locator: "Fig. 1a inset, p.2"}
+  - {name: poling period, value: 1425, unit: nm, kind: designed, locator: "p.4; used in third order, effective period 475 nm"}
+  - {name: poled length, value: 4.5, unit: mm, kind: designed, locator: "p.3"}
+materials:
+  - {part: core, material: "LiNbO3, X-cut", properties_given: {}, properties_needed: [no and ne from 775 to 2000 nm], in_repo: true}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [n from 775 to 2000 nm], in_repo: true}
+boundary_conditions:
+  - {where: around the core, type: silica on all sides, value: N/A, unit: N/A, source: paper, locator: "p.4 (silica cladding deposited)"}
+  - {where: modes, type: "fundamental TE at every wavelength; pump waves enter from both ends", value: N/A, unit: N/A, source: paper, locator: "p.2"}
+  - {where: chip, type: uniform temperature, value: 25, unit: degC, source: assumed, locator: "stage swept 25 to 45 C for another test, p.6-7"}
+targets:
+  - {quantity: phase-matched pump wavelength versus width, definition: "pump wavelength L with L / (2 n(L/2)) = 475 nm", points: [[1.06, 1975.3], [1.14, 1977.7], [1.18, 1978.8], [1.22, 1979.7], [1.26, 1980.4], [1.30, 1981.6], [1.34, 1982.1], [1.46, 1984.2], [1.62, 1986.2], [1.66, 1986.7], [1.70, 1987.1], [1.74, 1987.3], [1.78, 1987.8], [1.82, 1988.1]], unit: "[um, nm]", basis: measured, uncertainty: "+/- 0.3 nm (figure_read); 1.26 and 1.30 um from Fig. 5b; the 1.30 um point reads 1981.57 nm in Fig. 5b and about 1981.3 nm in Fig. 5c", conditions: "25 C assumed; 1.42 um outlier excluded by the authors as a different process", locator: "Fig. 5b-c, p.5", suggested_tolerance: "+/- 12 nm absolute (0.6 %); +/- 4 nm on the 12.8 nm rise with width", tolerance_reason: "absolute: index-formula choice, 0.005 in index is about 5 nm, and the authors' offset is 4.7 nm. Rise: reading +/- 0.3 nm; index data and true dimensions are not measured on the device, and the offset they cause changes by about 2.5 nm over the width range (5.6 to 3.1 nm in Fig. 5c, unfitted model rising about 15.3 nm); film thickness adds about 1 nm"}
+  - {quantity: phase-matched signal wavelength of the difference-frequency process, definition: "signal for a 775 nm pump, 1.26 um width", value: 1983.4, unit: nm, basis: measured, uncertainty: "+/- 0.1 nm", conditions: "idler near 1271.8 nm", locator: "p.6; Fig. 6b", suggested_tolerance: "+/- 12 nm absolute; +/- 1.5 nm relative to the harmonic process at 1980.4 nm", tolerance_reason: same material offset enters both}
+  - {quantity: authors' simulated offset, definition: measured minus simulated, points: [4.7, 4.9], unit: nm, basis: paper_sim, uncertainty: "+/- 0.2", conditions: "harmonic and difference-frequency processes, nominal dimensions", locator: "Fig. 5c, p.5; Fig. 6b, p.6", suggested_tolerance: secondary, tolerance_reason: not a measurement}
+fitted_by_authors: ["None. Simulations use nominal dimensions and literature index data; the offset is reported, not removed."]
+missing:
+  - {input: film doping (congruent or MgO-doped) and index formula, assumption: congruent fit in the repo, range: congruent and 5 % MgO-doped fits, effect_on_target: "about 1980 nm x dn/n: an index change of 0.005 moves it by about 5 nm; not exactly the same for all widths"}
+  - {input: temperature, assumption: 25 C, range: "20 to 45 C", effect_on_target: "about 1 nm or less for the harmonic process (our estimate)"}
+  - {input: true film thickness, assumption: 800 nm, range: "+/- 5 nm", effect_on_target: "about 1 nm (paper p.3, for the difference-frequency process)"}
+sanity_check: "Index needed at 990 nm: 1980.4/(2 x 475) = 2.085, below the bulk extraordinary index of about 2.16 as expected for a confined mode. Peak position scales one to one with mode index, so a 0.25 % offset (4.7 nm) is a 0.005 index error. Correction: dispersion reduces the one-to-one scaling by the ratio of mode index to group index, about 0.9 (independent check's estimate)."
+risks: ["Preprint of 2026-06-14, not peer reviewed at the version read.", "Mode crossing of fundamental TE with TM10 near 993 nm at 1.26 um width (p.3, Fig. 2a), about 3 nm from the harmonic: hybridisation shifts the index and can swap mode labels; track by polarisation and overlap."]
+value: "An almost direct measurement of mode index at 990 nm with 0.01 % resolution, over 14 widths, with predictions left unfitted. Counter-propagation makes it insensitive to the geometry errors that limit ordinary phase matching."
+effort: small
+notes:
+  - "2026-12-26: rise-with-width tolerance 2 to 4 nm, justified by the width-dependent offset that unmeasured index and dimensions leave; width plane resolved as the top edge; mode crossing added as a risk. Grade unchanged."

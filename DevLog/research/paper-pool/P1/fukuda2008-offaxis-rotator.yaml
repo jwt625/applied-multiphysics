@@ -1,0 +1,37 @@
+id: fukuda2008-offaxis-rotator
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["rotation angle from two hybrid modes is a hand post-process; tapers would need 3D driven waves"], closest_sim: sims/si-strip-te0.yaml}
+paper: {citation: "H. Fukuda, K. Yamada, T. Tsuchizawa, T. Watanabe, H. Shinojima, S. Itabashi, Polarization rotator based on silicon wire waveguides, Opt. Express 16(4), 2628-2635 (2008)", doi: 10.1364/oe.16.002628, access: open, licence: unknown, pdf: local, pages_read: "all 8; pages 5-7 text, page 7 image viewed"}
+summary: Beat length and axis tilt of the two hybrid modes of a silicon core in the corner of an oxynitride core, compared with measured rotation against length.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (rotator length 30-60 um; core offset 0-30 nm; wavelength)
+geometry:
+  - {name: silicon core, value: [200, 200], unit: nm, kind: designed, locator: "Secs. 2 and 3.1"}
+  - {name: oxynitride core, value: [840, 840], unit: nm, kind: designed, locator: "Secs. 2 and 3.1; lower and one side edge aligned with silicon"}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: "Sec. 3.1"}
+  - {name: taper at each end, value: 10, unit: um, kind: designed, locator: "Fig. 5; width 400 to 200 nm"}
+materials:
+  - {part: core, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: second core, material: SiON, properties_given: {n: 1.60}, properties_needed: [], in_repo: false}
+  - {part: undercladding, material: sio2-thermal-oxide, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: overcladding, material: N/A, properties_given: {}, properties_needed: [material and n], in_repo: false}
+boundary_conditions:
+  - {where: outer window, type: pec far from the core, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "rotation angle, 1550-1560 nm", definition: "from the Poincare map, TM input", value: [[30, 72], [35, 73], [40, 67], [45, 54], [50, 51], [55, 40], [60, 21]], unit: "[um, deg]", basis: measured, uncertainty: "2 deg (figure_read)", conditions: "lengths exclude tapers", locator: "Fig. 8 left; 72 deg at 35 um in text", suggested_tolerance: "position of the maximum, 35-48 um", tolerance_reason: "taper contribution unknown"}
+  - {quantity: "rotation angle, 1590-1600 nm", definition: as above, value: [[30, 59], [35, 65], [40, 66], [45, 67], [50, 69], [55, 59], [60, 44]], unit: "[um, deg]", basis: measured, uncertainty: "2 deg (figure_read)", conditions: as above, locator: "Fig. 8 right", suggested_tolerance: "maximum at longer length than at 1555 nm", tolerance_reason: as above}
+  - {quantity: effective indices of the two modes, definition: "mode solver", value: [1.542, 1.525], unit: "1", basis: paper_sim, uncertainty: "0.0005 (rounding)", conditions: "1552.52 nm", locator: "Sec. 2, Fig. 2(b)", suggested_tolerance: "0.003 each, 10 % on the difference", tolerance_reason: "rounding and material index"}
+  - {quantity: length for 90 deg, definition: "expansion method and 3D time domain", value: 48, unit: um, basis: paper_sim, uncertainty: "1", conditions: as above, locator: "Sec. 2, Fig. 3", suggested_tolerance: "10 %", tolerance_reason: as above}
+  - {quantity: insertion loss against core offset, definition: "estimated by the authors from the measured rotation angle, 10 log10(sin^2(angle))", value: {offset_0nm: [[30, -0.2], [35, -0.35], [40, -0.4], [45, -0.4], [50, -1.6], [55, -2.8], [60, -7.7]], offset_30nm: [[30, -0.6], [35, -0.8], [40, -0.6], [45, -0.6], [50, -1.0], [55, -1.7], [60, -4.3]]}, unit: "[um, dB]", basis: derived, uncertainty: "0.15 dB (figure_read)", conditions: "wavelength not stated; 10 and 20 nm offsets are also plotted", locator: "Fig. 9(b)", suggested_tolerance: "context only", tolerance_reason: "depends on the same unknown overcladding and taper rotation"}
+fitted_by_authors: ["the 10 um gap between measured and simulated optimum is explained afterwards by taper rotation"]
+missing:
+  - {input: overcladding material, assumption: "SiO2; an overcladding is drawn and labelled without a material in Figs. 1(b) and 2(b), so air is unlikely", range: "n 1.44 up to below the 1.60 second core (our assumption); air only as an outer bound", effect_on_target: "large: the modes are weakly guided, so it can change the beat length by more than the tolerance; may be found in companion papers by the same group"}
+  - {input: rotation in the tapers, assumption: "adds 10 um equivalent length in total (authors)", range: "0-20 um", effect_on_target: "shifts the optimum by the same amount"}
+sanity_check: "lambda / (2 dn) = 1.5525 / (2 x 0.017) = 45.7 um against 48 um quoted. The measured angle falls from 73 to 21 deg between 35 and 60 um, faster than a 48 um model (about 45 deg over 25 um), so the measured decay is not explained by the ideal model."
+risks: ["Use the simulated indices as the gate and the measured maximum as a loose check"]
+value: Tilted-axis hybrid modes; the only polarisation rotator found with every core dimension stated.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): overcladding is drawn in the paper, so air is now only an outer bound; measured offset series of Fig. 9(b) added as context; grade stays C.

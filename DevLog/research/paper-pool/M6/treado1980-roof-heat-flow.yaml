@@ -1,0 +1,51 @@
+id: treado1980-roof-heat-flow
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'S. J. Treado, "Thermal resistance measurements of a built-up roof system", NBSIR 80-2100, National Bureau of Standards (1980)', doi: N/A, access: open, licence: 'work of the US government; no licence line in the manifest', pdf: local, pages_read: 'all; report pages 7 to 9 and 18 to 21 as page images'}
+summary: Heat flow through a flat concrete roof with glass-fibre insulation, measured for nine winter days.
+physics: [heat conduction]
+couplings: []
+dimension: 1D (2D strip)
+study: stationary mean, then transient over four days
+geometry:
+- {name: concrete deck, value: 127, unit: mm, kind: designed, locator: 'Table 1, p.7'}
+- {name: glass-fibre insulation, value: 27, unit: mm, kind: designed, locator: 'Table 1; the core sample was damaged, about 1 inch (p.9)'}
+- {name: roofing membrane, value: '4 plies of felt, 3 layers of asphalt, flood coat, slag', unit: '-', kind: designed, locator: Table 1}
+materials:
+- {part: insulation, material: glass fibre, properties_given: {conductance: 'at most 0.24 Btu/(h ft2 F), that is 1.36 W/(m2 K), a purchase limit and not a measurement'}, properties_needed: [k, density, cp], in_repo: false}
+- {part: deck, material: concrete, properties_given: {resistance: '0.07 m2 K/W, handbook'}, properties_needed: [density, cp], in_repo: false}
+- {part: membrane, material: bitumen and felt, properties_given: {resistance: '0.06 m2 K/W, handbook'}, properties_needed: [density, cp], in_repo: false}
+boundary_conditions:
+- {where: inside to outside surface, type: temperature difference against time, value: 'curve, 3 to 46 F over the four days', unit: F, source: paper, locator: 'Fig. 7, p.20'}
+- {where: inside air and each surface alone, type: temperature against time, value: N/A, unit: C, source: 'used by the author as input (p.11), not printed', locator: p.11}
+targets:
+- quantity: mean thermal resistance
+  definition: mean of the hourly ratios of temperature difference to heat flow over nine days
+  value: 0.89
+  unit: m2 K/W
+  basis: measured
+  uncertainty: 'not stated; the running mean stays within 5 % after 133 h'
+  conditions: one spot of the roof, December
+  locator: 'p.9 (5.06 h ft2 F/Btu)'
+  suggested_tolerance: N/A
+  tolerance_reason: 85 % of it is the insulation, known only as a purchase limit
+- quantity: heat flow at the inside surface
+  definition: highest and lowest value of the measured curve after hour 9
+  value: [33, 14]
+  unit: W/m2
+  basis: measured
+  uncertainty: 'not stated; about 0.5 from reading'
+  conditions: four days
+  locator: 'Fig. 7, p.20 (solid curve; 10.6 and 4.6 Btu/(h ft2))'
+  suggested_tolerance: N/A
+  tolerance_reason: inside air temperature is missing
+fitted_by_authors: ['surface heat transfer coefficients, derived from the same temperatures (values not printed)']
+missing:
+- {input: inside air and surface temperatures against time, assumption: constant air temperature, range: N/A, effect_on_target: 'decides the transient: with it the calculated curve has no correlation with the measured one (0.0 to 0.1)'}
+- {input: real conductivity of the insulation, assumption: the purchase limit, range: N/A, effect_on_target: 'nearly in proportion on the mean resistance'}
+- {input: heat capacity of the concrete, assumption: '2.1 MJ/(m3 K), ours', range: N/A, effect_on_target: 'time lag'}
+sanity_check: 'Sum of the three layers 0.86 against 0.89 measured (+3.4 %): one addition passes. Own 1D transient with the digitised temperature difference, constant inside air and 6 to 10 W/(m2 K) at the inside surface: mean 19.9 against 21.1 W/m2, but rms error 5.4 to 6.1 W/m2, larger than the spread of the data (5.0).'
+risks: ['The hourly ratio is not a resistance in a transient; its mean depends on the averaging.', 'The spot was chosen because it looked warmer than the rest.']
+value: Would be a four-day measured transient through a layered wall if the temperature records were found; building data, not package data.
+effort: low

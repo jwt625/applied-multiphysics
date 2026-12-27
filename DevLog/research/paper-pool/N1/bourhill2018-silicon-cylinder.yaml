@@ -1,0 +1,61 @@
+id: bourhill2018-silicon-cylinder
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/dielectric-disk-cavity.yaml
+paper: {cache_id: bourhill2018-low-temperature, citation: 'J. Bourhill et al., Low-temperature properties of whispering-gallery modes in isotopically pure
+    silicon-28, arXiv:1810.12603', doi: 10.1103/physrevapplied.11.044044, access: open (arXiv), licence: N/A; no open licence stated on the copy read, pdf: 'local
+    copy only, not redistributed', pages_read: all as page images}
+summary: Silicon cylinder in a metal cavity at millikelvin temperature; frequencies of whispering-gallery modes.
+physics: [electromagnetic resonance]
+couplings: []
+dimension: 2D axisymmetric with azimuthal order
+study: eigenfrequency
+geometry_paragraph: A solid silicon cylinder with a 1 mm hole along its axis stands on a post inside a closed metal cavity and touches nothing else. The
+  gap around it is vacuum. The fields sit near the outer wall of the cylinder. The diameter is given with an error; the height printed in the text contradicts
+  the drawing and the crystal the sample was cut from; the cavity size is not printed.
+geometry:
+- {name: cylinder diameter, value: 14.455, unit: mm, kind: measured, locator: text, uncertainty: '0.010'}
+- {name: 'cylinder height, printed', value: 14.9, unit: mm, kind: measured, locator: text; four such pieces do not fit in the 55 mm crystal they were cut
+    from}
+- {name: 'cylinder height, from the drawing', value: 11.9, unit: mm, kind: figure_read, locator: 'Fig. 2, scaled by the diameter', uncertainty: '0.4'}
+- {name: hole, value: 1, unit: mm, kind: designed, locator: text}
+- {name: cavity inner diameter and height, value: 32 and 25, unit: mm, kind: figure_read, locator: 'Fig. 2, scaled by the diameter', uncertainty: '2'}
+materials:
+- part: cylinder
+  material: silicon-28
+  properties_given: {eps_r_literature: '11.450 +/- 0.012, quoted from another group'}
+  properties_needed: []
+  in_repo: silicon
+boundary_conditions:
+- {where: cavity wall, type: perfect conductor, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- quantity: whispering-gallery frequencies
+  definition: azimuthal order and family as named by the authors
+  points:
+  - ['WGH 7,1,1', 19.535]
+  - ['WGE 6,1,1', 19.416]
+  - ['WGH 6,1,1', 17.301]
+  - ['WGE 5,1,1', 17.184]
+  unit: '[mode, GHz]'
+  basis: measured
+  uncertainty: printed digits
+  conditions: about 4 K down to millikelvin
+  locator: Table I
+  suggested_tolerance: report only
+  tolerance_reason: height uncertain by 3 mm; a shift of 0.5 % or more
+fitted_by_authors: ['permittivity 11.488 +/- 0.024, from these four modes; not to be used as input']
+one_missing_item: cylinder height, printed inconsistently (text, table, drawing and mode spacing checked; the journal version or the authors can settle
+  it)
+missing:
+- {input: cylinder height, assumption: 11.9 mm, range: 11.5 to 14.9 mm, effect_on_target: 0.5 % or more}
+- {input: cavity size, assumption: 32 x 25 mm, range: +/- 2 mm, effect_on_target: to be run}
+simple_formula: {formula: none that includes the height, result: N/A, would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors, the permittivity found by the authors]
+sanity_check: The spacing of axial modes in Fig. 3 gives an effective height near 12.9 mm, which supports the drawing.
+risks: [misprint of the permittivity in the body text (14.488)]
+value: 'High once the height is confirmed: independent permittivity and four sharp modes.'
+effort: small
+filter_stage: passed the full-text stage (dimensions present); only scaling the drawing exposes it

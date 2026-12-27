@@ -1,0 +1,96 @@
+id: kakou2026-thz-diode-heating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/chip-hot-spots-jet-cooled.yaml
+paper: {cache_id: kakou2026-electrothermal-simulation, citation: 'N. L. A. Kakou, N. Zerounian, F. Aniel, R. Sommet, Electrothermal characterization and
+    simulation of GaAs Schottky diodes for terahertz (THz) applications, Therminic (2026)', doi: N/A, access: open (HAL), licence: CC BY 4.0, pdf: 'local
+    copy only, not redistributed', pages_read: all; layer drawing and photographs as page images}
+summary: A tiny gallium arsenide diode heats itself. Its temperature rise per watt is measured by reflected light and by an electrical method.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: static
+geometry_paragraph: Thin gallium arsenide and aluminium gallium arsenide layers lie on a thick semi-insulating gallium arsenide chip. Heat is made just
+  under a small metal anode, a rectangle with one rounded end. A gold bridge leaves the anode over an air gap. The active layers are etched away beyond
+  the device; how far they reach is not given.
+geometry:
+- {name: anode area, value: 74.14, unit: um2, kind: designed, locator: text}
+- {name: anode length and width, value: N/A, unit: um, kind: N/A, locator: not stated}
+- name: 'layers from the top: N, N+, AlGaAs, GaAs, AlGaAs, chip'
+  value: [0.35, 0.7, 0.05, 5, 0.4, 350]
+  unit: um
+  kind: designed
+  locator: layer table
+- {name: anode to cathode gap, value: 1.5, unit: um, kind: designed, locator: text}
+materials:
+- part: chip
+  material: semi-insulating GaAs
+  properties_given: {conductivity: 45 W/m/K x (T/300 K)^-1.25}
+  properties_needed: []
+  in_repo: gaas; use the values given
+- part: active layers
+  material: GaAs N and N+
+  properties_given: {conductivity: 40 (N) and 32 (N+) W/m/K x (T/300 K)^-1.25}
+  properties_needed: []
+  in_repo: use the values given
+- part: AlGaAs
+  material: AlGaAs
+  properties_given: {conductivity: 7 - 0.0139 (T - T0) W/m/K}
+  properties_needed: []
+  in_repo: false
+- part: bridge
+  material: gold
+  properties_given: {conductivity: 315 W/m/K}
+  properties_needed: []
+  in_repo: gold
+boundary_conditions:
+- {where: back of the chip, type: fixed temperature, value: 25, unit: C, source: paper, locator: text}
+- where: under the anode
+  type: heat over depth 0 to 16, 16 to 316, 316 to 350 nm
+  value: [38.3, 34.3, 27.4]
+  unit: '%'
+  source: paper
+  locator: text
+targets:
+- quantity: temperature rise per watt
+  definition: 'two methods; read at: anode metal for light, junction for the electrical method'
+  points:
+  - [reflected light, 1580]
+  - ['electrical, low', 1259]
+  - ['electrical, high', 1277]
+  input_columns: 1
+  unit: '[method, K/W]'
+  basis: measured
+  how_known_measured: both are named as measurements; the calculated value is given apart
+  coordinate_origin: anode metal for light, junction for the electrical method
+  uncertainty: the two methods differ by 24 %; the line of the first misses the start temperature by 9 K
+  conditions: back at 25 C
+  locator: text; Figs. 12 and 17
+  suggested_tolerance: report only
+  tolerance_reason: geometry not settled and methods differ
+fitted_by_authors: []
+one_missing_item: 'true size of the anode and reach of the etched layers. Fig. 1 shows both, but its scale is not usable: with the printed gap of 1.5 um
+  the drawn anode has clearly more than the printed 74.14 um2'
+missing:
+- {input: anode shape, assumption: area only, range: N/A, effect_on_target: up to 10 %}
+- {input: reach of the active layers, assumption: N/A, range: N/A, effect_on_target: changes spreading above the low-conductivity layer}
+simple_formula: {formula: disc on a half space, result: 1143 to 1235 K/W with the area given, would_pass: electrical method within 10 %; light method no,
+  note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Order of size is right for a disc of this area.
+risks: [two measurements disagree]
+value: Small heat source on real layers.
+effort: medium
+filter_stage: full-text stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: grade C confirmed; short check only
+  changed: [conductivity of the active layers falls with temperature like that of the chip (Table I), the drawing of the anode exists (Fig. 1) but contradicts
+      the printed area]
+  reread: 'text and Table III: 1580, 1259 and 1277 K/W right'
+  hand_estimate: 'disc on a half space: 1143 to 1235 K/W'
+  judgement_calls: ['The two measurements differ by 20 to 24 %, so even a complete geometry would leave a wide limit.']

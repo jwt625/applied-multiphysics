@@ -1,0 +1,39 @@
+id: lundh2019-gan-pulse-heating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["k against temperature (secondary)", "heat source from the device model, if it is to be predicted"], closest_sim: sims/interposer-thermal-3d.yaml, note: "Transient conduction with a given heat patch runs today; the patch size is not printed."}
+paper: {citation: "J. S. Lundh, Y. Song, B. Chatterjee, A. G. Baca, R. J. Kaplar, A. A. Allerman, A. M. Armstrong, H. Kim, S. Choi, Integrated optical probing of the thermal dynamics of wide bandgap power electronics, Proc. ASME InterPACK 2019, IPACK2019-6440", doi: 10.1115/IPACK2019-6440, access: open, licence: "ASME copyright line; laboratory report copy SAND2019-7777C on osti.gov", pdf: local, pages_read: "all text (11 pp.); p.7 as image"}
+summary: Temperature rise of a GaN-on-silicon transistor at seven places against pulse width at constant power.
+physics: [heat transfer]
+couplings: []
+dimension: 3D
+study: transient
+geometry:
+  - {name: gate width, value: 100, unit: um, kind: designed, locator: "Sec. 2.1, p.2"}
+  - {name: "gate length; overhang per side", value: [2, 1], unit: um, kind: designed, locator: "Sec. 2.1, p.2"}
+  - {name: "source-gate; drain-gate spacing", value: [3, 15], unit: um, kind: designed, locator: "Sec. 2.1, p.2"}
+  - {name: "GaN; silicon thickness", value: [4.3, 650], unit: um, kind: designed, locator: "Sec. 2.1, p.2"}
+  - {name: "AlN/AlGaN transition layer thickness", value: N/A, unit: um, kind: designed, locator: "drawn in Fig. 1(b), p.3, not dimensioned"}
+materials:
+  - {part: buffer, material: GaN, properties_given: {}, properties_needed: [k, rho, cp], in_repo: false}
+  - {part: substrate, material: "silicon (111)", properties_given: {}, properties_needed: [k, rho, cp], in_repo: true}
+boundary_conditions:
+  - {where: "channel, near the drain side of the gate", type: heat source, value: 6, unit: "W/mm, 0.6 W", source: paper, locator: "Sec. 3, p.6; extent not given"}
+  - {where: "below the silicon", type: N/A, value: N/A, unit: null, source: N/A, locator: "mounting not described"}
+  - {where: time, type: pulse train, value: 0.1, unit: duty cycle, source: paper, locator: "p.8"}
+targets:
+  - {quantity: temperature rise of the gate metal, definition: "thermoreflectance, end of pulse", points: [[1, 40], [1000, 127]], unit: "us, K", basis: measured, uncertainty: "+/-3 K reading; not stated", conditions: "6 W/mm, 28 V", locator: "p.6 text; Fig. 8(c), p.7 (figure_read)", suggested_tolerance: none, tolerance_reason: "see missing"}
+  - {quantity: temperature rise of a particle on the drain side, definition: "Raman thermometry", points: [[0.5, 30]], unit: "us, K", basis: measured, uncertainty: "not stated; neighbouring points scatter by about 10 K", conditions: same, locator: "p.8 text", suggested_tolerance: none, tolerance_reason: "see missing"}
+fitted_by_authors: ["none: there is no model in the paper"]
+missing:
+  - {input: width and place of the heat source, assumption: null, range: "0.3 to 15 um", effect_on_target: "18 to 64 K at 1 us with k 160; result range: hide in blind copies"}
+  - {input: "transition layer resistance; mounting", assumption: null, range: N/A, effect_on_target: "a bare silicon half space gives only 46 to 97 K for these widths against 127 K measured; result range: hide in blind copies"}
+  - {input: GaN k, assumption: 160, range: "130 to 200", effect_on_target: "-18 to +19 % at 1 us; result range: hide in blind copies"}
+sanity_check: "Uniform strip on a GaN half space, k 160, 1 us: 63.9, 49.5, 36.4 and 17.6 K for widths of 0.3, 1, 3 and 15 um. The measured 40 K lies inside, so the width would be fitted, not tested."
+formula_already_passes: null
+risks: ["the bias is given (28 V, 6 W/mm) but not the current, so an electro-thermal model that would give the heat source cannot be checked either"]
+value: "seven locations over three decades in time; would be strong with the layer stack and heat source, perhaps from the authors"
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

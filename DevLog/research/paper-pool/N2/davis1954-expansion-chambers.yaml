@@ -1,0 +1,76 @@
+id: davis1954-expansion-chambers
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [driven axisymmetric acoustics]
+  closest_sim: sims/acoustic-duct.yaml
+paper: {cache_id: davis1954-theoretical-mufflers, citation: 'D. D. Davis Jr., G. M. Stokes, D. Moore, G. L. Stevens Jr., Theoretical and experimental investigation
+    of mufflers with comments on engine-exhaust muffler design, NACA Report 1192 (1954)', doi: N/A, access: open (NASA), licence: N/A in the file; report
+    of a United States government laboratory, pdf: 'local copy only, not redistributed', pages_read: method and first muffler groups; Fig. 9 as page image;
+    the later mufflers were not all read}
+summary: Round expansion chambers of four diameters on a 3 in pipe. Loss of sound against frequency is measured with cold air.
+physics: [pressure acoustics]
+couplings: []
+dimension: axisymmetric
+study: frequency response
+geometry_paragraph: A steel pipe of 3 in diameter opens suddenly into a round chamber of the same axis, 24 in long, and closes again to the 3 in pipe. The
+  chamber is empty and nothing reaches into it. Sound comes from one side; the pipe behind ends without reflection.
+geometry:
+- {name: pipe diameter, value: 3, unit: in, kind: designed, locator: Fig. 9}
+- {name: chamber length, value: 24, unit: in, kind: designed, locator: Fig. 9}
+- name: chamber diameters
+  value: [6, 12, 18, 24]
+  unit: in
+  kind: designed
+  locator: Fig. 9
+- {name: wall, value: 0.049, unit: in, kind: designed, locator: text}
+materials:
+- part: air
+  material: air
+  properties_given: {speed of sound: about 1140 ft/s}
+  properties_needed: []
+  in_repo: air
+boundary_conditions:
+- {where: walls, type: sound-hard, value: N/A, unit: N/A, source: paper, locator: steel}
+- {where: inlet, type: plane wave, value: N/A, unit: N/A, source: paper, locator: method}
+- {where: outlet, type: no reflection, value: N/A, unit: N/A, source: paper, locator: method}
+targets:
+- quantity: peak attenuation
+  definition: 'first lobes; read at: attenuation between pipe before and behind the chamber'
+  points:
+  - [6, 7.5]
+  - [12, 20]
+  - [18, 25]
+  input_columns: 1
+  unit: '[chamber diameter in, dB]'
+  basis: measured
+  how_known_measured: circles are measured, lines are calculated
+  coordinate_origin: attenuation between pipe before and behind the chamber
+  uncertainty: reading 1 dB
+  conditions: 0 to 700 Hz
+  locator: Fig. 9(a), circles
+  suggested_tolerance: 2 dB
+  tolerance_reason: scatter of the circles
+- {quantity: frequency where the attenuation of the widest chamber breaks down, definition: 'sharp drop; read at: as above', points: between 650 and 700,
+  unit: Hz, basis: measured, how_known_measured: as above, coordinate_origin: as above, uncertainty: spacing of the measured points, conditions: as above,
+  locator: 'Fig. 9(a), circles', suggested_tolerance: one step between measured points, tolerance_reason: spacing of the points}
+fitted_by_authors: []
+missing:
+- {input: wall movement, assumption: none, range: N/A, effect_on_target: can limit the loss of the widest chamber}
+simple_formula: {formula: plane-wave formula for an expansion chamber; first radial mode 1.22 c/d, result: '6.5, 18.1 and 25.1 dB; 695 Hz', would_pass: 'yes,
+    except the shape of the drop', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Peak loss follows the area ratio 4, 16, 36.
+risks: [easy for a formula below 650 Hz]
+value: Good first case for driven axisymmetric acoustics; the same report holds many harder mufflers.
+effort: small once the solver exists
+filter_stage: engine check
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'short check: values right; still waits for driven axisymmetric acoustics; formula passes below 650 Hz'
+  changed: []
+  reread: 'Fig. 9a: 7.5, 20 and 25 dB within the scatter of the circles'
+  hand_estimate: 'plane-wave formula: 6.5, 18.1 and 25.1 dB'
+  judgement_calls: [The two-chamber mufflers in Fig. 11 would be a harder test later.]

@@ -1,0 +1,112 @@
+id: wood1989-thermal-strains
+grade: A
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/bimetal-strip.yaml
+paper: {cache_id: wood1989-thermal-strains, citation: 'J. D. Wood, M. Y. Tsai, D. Post, J. Morton, V. J. Parks, F. P. Gerstle Jr., Thermal strains in a
+    bimaterial joint: experimental and numerical analysis, SEM Spring Conference, SAND89-0815C (1989)', doi: N/A, access: open (OSTI), licence: N/A; the
+    copy says distribution unlimited; government use notice, pdf: 'local copy only, not redistributed', pages_read: 'all; 1, 4, 5 and 7 as page images'}
+summary: A steel plate and a brass plate joined along one edge are cooled by 240 F. Moire fringes on the face give the strain caused by the joint, near
+  the interface.
+physics: [linear elasticity, thermal expansion]
+couplings: [temperature -> stress]
+dimension: 3D (thin plate); plane stress is a first step away from the interface
+study: static
+geometry_paragraph: 'Two flat plates, each 4.40 in wide, 2.20 in high and 0.16 in thick, are joined edge to edge by a thin silver-solder film, steel above
+  and brass below; nothing covers the faces except a measuring grating of no stiffness. All outer edges and both faces are free. x runs along the interface
+  from the left edge, y goes up from the interface into the steel. Strains are read on the front face, along a line at one quarter of the width (1.10 in
+  from the left edge), as a function of distance from the interface. The strain is the stress-induced part: total strain minus free contraction of that
+  metal.'
+geometry:
+- {name: width along the interface (2a), value: 4.4, unit: in, kind: measured, locator: 'Fig. 1, p.1'}
+- {name: height of each plate, value: 2.2, unit: in, kind: measured, locator: 'Fig. 1, p.1'}
+- {name: thickness, value: 0.16, unit: in, kind: measured, locator: 'Fig. 1, p.1'}
+- {name: solder film, value: thin; thickness N/A, unit: in, kind: N/A, locator: p.1}
+- {name: measuring line, value: x = 0.5 a = 1.10 in from the free side edge, unit: in, kind: designed, locator: 'Fig. 5 inset, PDF p.7'}
+materials:
+- part: upper plate
+  material: steel
+  properties_given: {E: 29.5e6 psi, nu: 0.29, alpha: '6.9e-6 per F, measured on a free corner of the same specimen', locator: Fig. 1}
+  properties_needed: []
+  in_repo: no matching steel; use the values given
+- part: lower plate
+  material: brass
+  properties_given: {E: 15.9e6 psi, nu: 0.33, alpha: '10.8e-6 per F, measured on a free corner of the same specimen', locator: Fig. 1}
+  properties_needed: []
+  in_repo: use the values given
+boundary_conditions:
+- {where: whole body, type: uniform temperature change, value: -240, unit: F, source: paper, locator: Fig. 1 and p.1 (310 F to 70 F)}
+- {where: interface, type: perfect bond, value: N/A, unit: N/A, source: paper, locator: p.1}
+- {where: all other surfaces, type: free, value: N/A, unit: N/A, source: paper, locator: p.1}
+targets:
+- quantity: stress-induced strain along the interface direction, e_x
+  definition: front face, x = 1.10 in, against y/a (a = 2.20 in), at y/a = 0 and 0.268 in the steel, 0 and -0.277 in the brass
+  points:
+  - [steel, 0.0, -0.00039]
+  - [steel, 0.268, -0.00015]
+  - [brass, 0.0, 0.000595]
+  - [brass, -0.277, 0.00019]
+  unit: '[plate, y/a, strain]'
+  basis: measured
+  uncertainty: reading 0.2e-4; the two interface values differ by 9.85e-4 against 9.36e-4 from the expansion data, so 0.5e-4 closure
+  conditions: 70 F, grating made at 310 F
+  locator: Fig. 5, PDF p.7, read by eye
+  suggested_tolerance: 0.6e-4 absolute
+  tolerance_reason: closure error 0.5e-4 plus reading 0.2e-4, added as squares
+  input_columns: 2
+- quantity: shear strain at the interface
+  definition: front face, x = 1.10 in, y -> 0; the paper gives no sign convention, so report size and sign with your convention
+  points:
+  - [steel, -0.00025]
+  - [brass, -0.00046]
+  unit: '[plate, strain]'
+  basis: measured
+  uncertainty: reading 0.2e-4; fringe scatter not stated
+  conditions: as above
+  locator: Fig. 5, PDF p.7, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: sign convention and smoothing near the interface are not described well enough for a limit
+- quantity: peak strain across the interface, e_y
+  definition: front face, x = 1.10 in, value extrapolated to the interface
+  points:
+  - [steel, 0.00058]
+  - [brass, -0.00104]
+  unit: '[plate, strain]'
+  basis: measured
+  uncertainty: 0.5e-4 stated by the authors
+  conditions: as above
+  locator: Fig. 5, PDF p.7 and text, PDF p.6
+  suggested_tolerance: report only
+  tolerance_reason: the elastic solution is singular at the edge of the joint, so the value depends on the distance at which it is read
+fitted_by_authors: []
+missing:
+- {input: solder thickness, assumption: zero, range: 0 to 0.005 in (ours), effect_on_target: below 1 % on e_x; e_y near the joint changes more}
+main_run: [both plates in 3D with their full height; symmetry planes at half width and at half thickness are allowed, 'every point goes from 310 F to 70
+    F; no initial stress; linear elastic; perfect bond, solder left out', 'E, nu and expansion as printed for each plate; no temperature dependence', 'read
+    at x = 1.10 in on the free front face; stress-induced strain = total strain minus expansion times temperature change of that metal, each side taken
+    in its own metal', mesh refined at the interface and through the thickness; the value at y/a = 0 is the limit from inside each metal]
+identification: 'N/A: linear, stationary'
+report_only: [shear strain and strain across the interface, the same line at half thickness instead of on the face, 'plane stress in 2D, for comparison',
+  'a solder film of 0.005 in, if easy']
+simple_formula: {formula: two bonded beams of equal height with different expansion (strip theory), result: interface e_x -4.3e-4 (steel) and +5.1e-4 (brass)
+    against -3.9e-4 and +5.95e-4, would_pass: 'steel yes, brass no (0.85e-4 off, limit 0.6e-4)', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Units and strip theory agree in sign and size with Fig. 5; e_x difference across the joint equals the expansion mismatch within 5 %.
+risks: [free-edge peak close to the face needs a fine 3D mesh, heat-affected zone may change expansion near the joint (authors)]
+value: Measured strain field at a two-metal joint with every input printed; good test of 3D thermal stress and of the edge effect.
+effort: 'small: one 3D model'
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable as written; only locators corrected
+  changed: ['reading positions of e_x written in the definition, because the blind copy withholds the rows', 'locators of Fig. 5 (PDF p.7, was p.5) and
+      of the 0.5e-4 statement (PDF p.6, was p.4)']
+  reread: 'Fig. 5, in 1e-4: e_x steel -3.84 and -1.51, brass 6.08 and 1.83; shear -2.47 and -4.6; all within 0.2 of the record'
+  hand_estimate: strip theory gives interface e_x -4.3e-4 (steel) and 5.05e-4 (brass)
+  judgement_calls: ['The two interface values are not independent: the measured jump is 9.85e-4 to 9.92e-4, the expansion data allow 9.36e-4, so a perfect
+      model misses each by about 0.25e-4 to 0.28e-4.', The limit 0.6e-4 is 40 % of the small far value in the steel.]
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes, as proposed in the second
+    reading', limit: 'unchanged, 0.6e-4: closure 0.5e-4 between the jump of the strain and the expansion data, reading 0.2e-4'}

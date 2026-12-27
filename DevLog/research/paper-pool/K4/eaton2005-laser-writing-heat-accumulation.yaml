@@ -1,0 +1,55 @@
+id: eaton2005-laser-writing-heat-accumulation
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now, for one static pulse from a Gaussian initial field with constant properties; summing the pulses and tracking the isotherm are done outside the engine", "for a better model: temperature-dependent k and cp in transient heat"]
+  closest_sim: sims/semi-infinite-convection.yaml
+paper:
+  citation: "S. M. Eaton et al., Heat accumulation effects in femtosecond laser-written waveguides with variable repetition rate, Opt. Express 13(12), 4708-4716 (2005)"
+  doi: 10.1364/OPEX.13.004708
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "4708-4716 (text), 4713-4714 page images"
+summary: One static heat pulse inside glass is simulated and summed outside the engine over many pulses; the result is verified against the exact sum of spreading Gaussians, with the measured size of the modified zone as context.
+physics: [transient heat conduction with pulsed volumetric source]
+couplings: []
+dimension: axisymmetric
+study: transient, one static pulse; pulse number enters through superposition outside the engine
+geometry:
+  - {name: source 1/e radius, value: 1, unit: um, kind: designed, locator: "p.4712 (about 2 um diameter)"}
+  - {name: focus depth, value: 150, unit: um, kind: designed, locator: p.4709}
+  - {name: glass domain, value: effectively infinite, unit: N/A, kind: designed, locator: N/A}
+materials:
+  - {part: glass, material: Schott AF45, properties_given: "diffusivity 8.0e-3 cm2/s at room temperature and 5.5e-3 at 166 degC; density 2.72 g/cm3; working point 1225 degC (Table 1; p.4713)", properties_needed: [heat capacity], in_repo: false}
+boundary_conditions:
+  - {where: focus, type: "instant Gaussian heat pulses, E0 exp(-r^2/w0^2)", value: "520 nJ incident x absorbed fraction, every 1 us", unit: nJ, source: paper, locator: "p.4712, eq. 1"}
+  - {where: absorbed fraction, type: scalar, value: 0.50, unit: "1", source: paper, locator: "p.4713, about 50 percent from measured transmittance"}
+  - {where: initial and far field, type: temperature, value: 25, unit: degC, source: assumed, locator: N/A}
+  - {where: pulse count, type: scalar, value: "net fluence / 16.5 J/cm2 per pulse", unit: "1", source: paper, locator: p.4714}
+targets:
+  - {quantity: temperature from a train of static pulses, definition: "superposed single-pulse run against the exact sum of spreading Gaussians at equal inputs", value: "closed form, evaluate for the chosen inputs", unit: K, basis: derived, uncertainty: exact for constant properties, conditions: "1 MHz, spherical Gaussian source, constant properties", locator: "p.4712, eq. 1-2", suggested_tolerance: "set by a mesh and time-step study", tolerance_reason: verification only}
+  - quantity: radius of the heat-modified zone
+    definition: "largest radius that reaches 1225 degC, against radius seen in a transverse microscope image; that the visible edge is this isotherm is the authors' assumption (p.4712-4713)"
+    points: [[430, 5.5], [630, 6.0], [840, 7.0], [1270, 7.5], [1700, 8.0], [2550, 8.5], [12700, 10.0]]
+    unit: "net fluence J/cm2, radius um"
+    basis: measured
+    uncertainty: "not stated; values look rounded to 0.5 um; figure_read +-0.1 um"
+    conditions: "AF45, 1 MHz, scan 60 to 2 mm/s; the authors treat the scan as a static exposure of equal pulse count and found nearly identical radii (p.4712)"
+    locator: Fig. 4 p.4714
+    suggested_tolerance: context only
+    tolerance_reason: "input spread (absorption 0.40-0.50, heat capacity 700-1000, diffusivity 5.5e-3 to 8.0e-3) gives 3.7-5.4 um at 26 pulses (measured 5.5) and 5.5-11.4 um at 770 (measured 10)"
+  - {quantity: accumulation threshold, definition: repetition rate above which the zone grows beyond the focus, value: "about 200", unit: kHz, basis: measured, uncertainty: coarse, conditions: static and scanned exposure, locator: "p.4710-4714", suggested_tolerance: context only, tolerance_reason: qualitative onset}
+fitted_by_authors: ["absorbed fraction 40 percent chosen to match Fig. 4; use the independent 50 percent for a prediction"]
+missing:
+  - {input: AF45 heat capacity, assumption: "850 J/(kg K); look for the Schott AF45 data sheet", range: 700-1000, effect_on_target: "about -+12 percent on radius"}
+  - {input: diffusivity above 166 degC, assumption: "run both 8.0e-3 and 5.5e-3 cm2/s", range: 5.5e-3 to 8.0e-3, effect_on_target: "10-30 percent, largest at high pulse count"}
+  - {input: source elongation along the beam, assumption: spherical as in the paper, range: N/A, effect_on_target: small once the zone is well above 2 um}
+sanity_check: "Own closed-form sum of spreading Gaussians (50 percent absorbed, cp 850, D 5.5e-3 cm2/s) gives 5.3, 7.4 and 10.3 um for 33, 133 and 1000 pulses; measured 5.5-6.0, 8.0-8.5 and 10.0 um for 26-38, 103-154 and 770 pulses. With D 8.0e-3 the same sum gives 4.8, 6.2 and 7.9 um."
+risks:
+  - three uncertain inputs (absorption, cp, diffusivity) act on one curve; no pass band on the measured radius is defensible; the model runs low up to about 100 pulses with any allowed input
+  - "problem is linear with constant properties: one single-pulse run (initial field = Gaussian) plus superposition avoids hundreds of short time steps; the superposition is not an engine feature"
+value: Transient diffusion from a buried pulsed source with an exact solution for verification; the measured radius returns as a target once heat capacity and hot diffusivity are known.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B to C: heat capacity and diffusivity above 166 degC are unknown and, with absorption, move the radius at 770 pulses by -45 to +14 % against the former 20 % band. The case is static single pulses summed outside the engine, not a moving source; the measured radius is context, the gate is the exact sum. The working-point isotherm as visible edge is the authors' assumption.

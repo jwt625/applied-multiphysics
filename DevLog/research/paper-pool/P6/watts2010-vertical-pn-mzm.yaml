@@ -1,0 +1,41 @@
+id: watts2010-vertical-pn-mzm
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["drift-diffusion and carrier-to-index coupling (J1, J9)", "a 2D doping map as input; implant process simulation is out of scope"], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: "M. R. Watts et al., Low-Voltage, Compact, Depletion-Mode, Silicon Mach-Zehnder Modulator, IEEE J. Sel. Top. Quantum Electron. 16(1), 159-164 (2010)", doi: 10.1109/jstqe.2009.2035059, access: paywalled, licence: unknown, pdf: local, pages_read: "159-164 (all)"}
+summary: Phase shift and loss against bias of a silicon rib with a vertical PN junction, compared with interferometer measurements and the authors' finite-element model.
+physics: [drift-diffusion, optical mode]
+couplings: ["bias -> vertical depletion -> complex index -> mode phase and loss"]
+dimension: 2D
+study: parametric (reverse bias 0 to 7 V)
+geometry:
+  - {name: rib width, value: 0.56, unit: um, kind: designed, locator: "Figs. 2 and 3, pp.160-161"}
+  - {name: silicon thickness, value: 0.24, unit: um, kind: designed, locator: "Fig. 3, p.161 (starting film 250 nm)"}
+  - {name: slab thickness, value: 0.18, unit: um, kind: designed, locator: "Fig. 3, p.161"}
+  - {name: contact via separation, value: "2.8 (variant 3.8)", unit: um, kind: designed, locator: "pp.160, 162"}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: "p.161"}
+  - {name: cover oxide, value: 0.9, unit: um, kind: designed, locator: "p.161, stated as approximate"}
+materials:
+  - {part: junction, material: silicon, properties_given: {implants: As 4e13 cm^-2 at 380 keV; BF2 2.87e13 cm^-2 at 110 keV; four rotations at 7 deg tilt (p.161), carrier_level: about 1e18 cm^-3 (p.161), doping_basis: implant doses are nominal; the carrier level is simulated by the authors}, properties_needed: [mobility, eps_r, n_i, n at 1500 nm], in_repo: false}
+  - {part: contacts, material: silicon, properties_given: {implants: P 2e15 cm^-2 at 40 keV; BF2 1e15 cm^-2 at 35 keV (p.161), doping_basis: nominal implant doses}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: index law, material: silicon, properties_given: {electrons: "dn = -2.4e-22 N^1.1, dk = 4.9e-26 N^1.2", holes: "dn = -3.9e-18 P^0.8, dk = 2e-24 P^1.1, densities in cm^-3 (p.160)"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: contacts, type: reverse bias, value: "0 to 7", unit: V, source: paper, locator: "Fig. 6, p.162"}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: phase per length, definition: mean over four device lengths at 5 V, value: 1.53, unit: rad/mm, basis: measured, uncertainty: "about 5 % (1 and 2 mm curves give 1.61 and 1.44)", conditions: "1500 nm", locator: "p.162", suggested_tolerance: "25 %", tolerance_reason: doping map must be reconstructed}
+  - {quantity: phase of the 1 mm device, definition: relative to 0 V, points: [[1, 0.43], [2, 0.78], [3, 1.08], [4, 1.35], [5, 1.61], [6, 1.87], [7, 2.11]], unit: "V, rad", basis: measured, uncertainty: "figure_read +/- 0.04 rad", conditions: "1500 nm", locator: "Fig. 6, p.162", suggested_tolerance: "25 %", tolerance_reason: same}
+  - {quantity: phase of the 2 mm device, definition: relative to 0 V, points: [[1, 0.7], [2, 1.45], [3, 2.05], [4, 2.53], [5, 2.88], [5.5, 3.14], [7, 3.87]], unit: "V, rad", basis: measured, uncertainty: "figure_read +/- 0.06 rad", conditions: "1500 nm", locator: "Fig. 6, p.162", suggested_tolerance: "25 %", tolerance_reason: same}
+  - {quantity: propagation loss, definition: phase shifter loss at 0 and 5 V, points: [[0, 3.1], [5, 2.0]], unit: "V, dB/mm", basis: measured, uncertainty: N/A, conditions: "1500 nm", locator: "p.162", suggested_tolerance: "30 %", tolerance_reason: contact doping overlap}
+  - {quantity: "resistance, capacitance and phase in the authors' model", definition: "at 2.5 V: R, C; phase per length at 5 V", value: "6.7 kohm um, 0.83 fF/um, 1.4 rad/mm", unit: mixed, basis: paper_sim, uncertainty: N/A, conditions: process-simulated doping, locator: "pp.160-161", suggested_tolerance: "20 %", tolerance_reason: doping map read from a contour plot}
+fitted_by_authors: []
+missing:
+  - {input: two-dimensional net doping map, assumption: "step junction at mid height, 1e18 cm^-3 each side, or a map read from the 5e17 and 1e19 contours of Fig. 3", range: "0.5e18 to 1.5e18; junction height +/- 30 nm", effect_on_target: "the simple step gives a phase about 30 % too high, hence grade C. The process recipe or a map from the Sandia authors would close it."}
+  - {input: anneal temperature and time, assumption: N/A, range: N/A, effect_on_target: 'prevents an independent process simulation; with it, the printed ions, energies and doses (p.161) would supply the doping map'}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both; the paper prints its own law}
+sanity_check: "Step junction 1e18 on each side: depletion 50 to 124 nm for 0 to 5 V, phase about 2.0 rad/mm (measured 1.5 to 1.6) with an assumed vertical mode weight. Capacitance over the rib only is 0.61 fF/um at 2.5 V against 0.83 in their model. Loss about 2.5 dB/mm against 3.1 measured."
+risks: ["The 1 mm and 2 mm devices differ by about 10 % per length.", "Paper is paywalled."]
+value: "Vertical junction with depletion near the field maximum: tests 2D doping input and gives loss as well as phase."
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied: record confirmed. Implants labelled nominal and the carrier level simulated; anneal data are what is needed to recover the doping map. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged. Local PDF carries an IEEE Xplore licence stamp; do not redistribute."

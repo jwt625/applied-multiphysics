@@ -1,0 +1,47 @@
+id: liu2026m-sic-microdisk-breathing-mode
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["elastic values for 4H-SiC in materials/ (the entry holds N/A); the paper's isotropic values can be given as overrides", "gap for Q (anchor loss): no elastic absorbing layer", "optical spacing: index updated per azimuthal order (re-solve at each resonance wavelength): the axisymmetric optical module takes a fixed permittivity; with one index the spacing is wrong by about 2 %", "hexagonal elastic constants on axisymmetric meshes (isotropic only)"]
+  closest_sim: sims/gaas-microdisk-om.yaml
+paper:
+  citation: "Y. Liu, W. Sun, H. Abiri, P. X.-L. Feng, Q. Li, Ultracompact 4H-silicon carbide optomechanical resonator with fm Qm exceeding 10^13 Hz, CLEO 2026; read as arXiv 2505.07206v1 (2025)"
+  doi: 10.1364/cleo_si.2026.sm4b.2
+  access: open
+  licence: CC-BY-4.0 (arXiv version)
+  pdf: local
+  pages_read: "PDF pp. 1-10 of 13"
+summary: Radial breathing mode of an undercut SiC microdisk on an oxide pedestal and its optomechanical coupling to a whispering-gallery mode, compared with measured frequencies at three radii.
+physics: [linear elasticity, optical whispering-gallery modes]
+couplings: ["mechanical breathing mode -> moving boundary -> optical resonance"]
+dimension: axisymmetric
+study: eigen (disk radius)
+geometry:
+  - {name: disk radius, value: [4.3, 4.5, 4.7], unit: um, kind: designed, locator: "p.3 and Fig. 5, p.7"}
+  - {name: disk thickness, value: 600, unit: nm, kind: designed, locator: "p.3: 700 nm film less about 100 nm lost in etching"}
+  - {name: oxide pedestal height, value: 2, unit: um, kind: designed, locator: "Fig. 1 caption, p.2"}
+  - {name: undercut width, value: 3.4, unit: um, kind: measured, locator: "Fig. 1 caption, p.2 (approximate); close to 80 % of radius at 4.3 um, p.3"}
+materials:
+  - {part: disk, material: 4H-SiC, properties_given: {E: "535 GPa", nu: 0.183, rho: "3210 kg/m3", locator: "Fig. 1 caption, p.2"}, properties_needed: [n at 1550 nm], in_repo: "optics only; E, nu and density N/A"}
+  - {part: pedestal, material: SiO2, properties_given: {}, properties_needed: [E, nu, rho], in_repo: "yes; density only in fused-silica (N/A in sio2-thermal-oxide)"}
+boundary_conditions:
+  - {where: disk and pedestal side surfaces, type: traction free, value: 0, unit: Pa, source: assumed, locator: "operated in ambient air"}
+  - {where: pedestal base, type: fixed (real part of frequency only), value: 0, unit: m, source: assumed, locator: silicon substrate below}
+  - {where: optical domain, type: closed window far from the disk, value: N/A, unit: N/A, source: assumed, locator: engine has no open axisymmetric boundary}
+targets:
+  - {quantity: fundamental radial breathing frequency, definition: peak of the thermal-motion spectrum, points: [[4.3, 950.1], [4.5, 906], [4.7, 867]], unit: "[um, MHz]", basis: measured, uncertainty: "first point from text; others +/- 2 MHz (figure_read); radius error not stated", conditions: ambient air, locator: "p.5 (4.3 um); Fig. 5, p.7", suggested_tolerance: "ratios f(4.5)/f(4.3) and f(4.7)/f(4.3) within 0.7 %; absolute value 5 %, reported with isotropic and hexagonal constants", tolerance_reason: "ratios: reading +/- 2 MHz is 0.2 %, and an independent radius error of about 20 nm (assumed) is 0.5 %. Absolute: E +/- 5 % gives +/- 2.5 %, and hexagonal constants may give an in-plane velocity about 5 % lower (independent check's estimate, constants not sourced)"}
+  - {quantity: breathing frequency from the authors' model, definition: same mode at 4.3 um, value: 945.93, unit: MHz, basis: paper_sim, uncertainty: N/A, conditions: isotropic SiC as listed, locator: "p.5", suggested_tolerance: "0.5 %", tolerance_reason: "same inputs; a code comparison, not a validation"}
+  - {quantity: optical free spectral range, definition: spacing of the TE00 family, value: 4.2, unit: THz, basis: measured, uncertainty: "+/- 0.05 (last digit)", conditions: "4.5 um disk, 1520 to 1600 nm", locator: "p.4", suggested_tolerance: "3 %", tolerance_reason: two-digit value}
+  - {quantity: optomechanical coupling, definition: "frequency pull, effective mass and vacuum rate", points: [44, 71, 15], unit: "GHz/nm, pg, kHz", basis: paper_sim, uncertainty: "N/A; the 71 pg mass is quoted for a 4 um disk (p.3) and for a 4.3 um disk (p.6)", conditions: "4 um disk, TE00", locator: "p.3", suggested_tolerance: "10 %", tolerance_reason: rounded values}
+fitted_by_authors: ["Not stated whether E = 535 GPa was chosen to match; no source is given with the value. The change with radius does not depend on that choice."]
+missing:
+  - {input: source of E and hexagonal elastic constants, assumption: paper's isotropic set, range: "E +/- 5 %", effect_on_target: "+/- 2.5 % on all three frequencies together; ratios between radii unchanged"}
+  - {input: sidewall angle, assumption: vertical, range: "75 to 90 deg", effect_on_target: "at 75 deg the top and bottom radii differ by 0.16 um; about 2 % if the radius is defined at one face"}
+  - {input: final thickness per device, assumption: 600 nm, range: "+/- 50 nm", effect_on_target: under 1 % on the breathing mode; more on the optical spacing}
+sanity_check: "Thin free disk: plate velocity sqrt(535 GPa/(3210 x (1 - 0.183^2))) = 13130 m/s, root of x J0(x) = (1 - nu) J1(x) is 1.973, f = 1.973 v/(2 pi R) = 964.5, 921.6 and 882.4 MHz against 950, 906 and 867 measured, 1.5 to 1.8 % high with finite thickness and pedestal ignored."
+risks: ["Three radii differ by only 9 %, so the trend is close to 1/R.", "The proceedings paper with this DOI may give slightly different numbers from the arXiv version that was read."]
+value: "The one accepted case where mechanics, optics and their coupling are all available today on a single axisymmetric geometry; a measured counterpart to the existing calculation-only GaAs disk."
+effort: small
+notes:
+  - "2026-12-26: absolute tolerance 2 to 5 % (unsourced modulus) with a new 0.7 % tolerance on the radius ratios; hand-estimate arithmetic corrected; SiC marked optics only; index update per azimuthal order added to the engine gaps. Grade unchanged."

@@ -1,0 +1,129 @@
+id: colgan2023-wafer-scale-microchannel
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+    - "now: conduction model with the apparent heat transfer coefficient h_app and a linear coolant temperature along the flow"
+    - "chunk4: coolant energy equation with a prescribed velocity instead of a prescribed coolant temperature"
+    - "gap: laminar flow with conjugate heat transfer, needed to predict h_app and the pressure drop"
+  closest_sim: sims/interposer-thermal-3d.yaml
+paper:
+  citation: "E. G. Colgan et al., Fabrication and Performance of 300-mm Wafer-Scale Silicon Microchannel Cooler, IEEE Trans. Compon. Packag. Manuf. Technol. 13(4), 472 (2023)"
+  doi: 10.1109/tcpmt.2023.3266666
+  access: paywalled
+  licence: "IEEE copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "1-7 (Figs 1b, 7b, 8, 9, 10, 11 viewed at high zoom)"
+summary: Steady temperature rise at 8 sensor positions on one 25.1 x 30.6 mm chip site with two hot spots, cooled by a silicon microchannel wafer, compared with measured site-averaged sensor rises at three flow rates.
+physics: [heat conduction, laminar flow (full version only)]
+couplings: [conduction to coolant caloric rise, conjugate heat transfer (full version only)]
+dimension: 3D
+study: stationary, parametric in flow rate and power (32, 34, 38 L/min)
+geometry:
+  - {name: fin width, value: 75, unit: um, kind: designed, locator: "cooler design text and Fig 1"}
+  - {name: fin length (staggered fins), value: 836, unit: um, kind: designed, locator: "cooler design text"}
+  - {name: channel width, value: 150, unit: um, kind: designed, locator: "cooler design text"}
+  - {name: channel depth, value: 300, unit: um, kind: measured, locator: "text; wafer average, 290 at centre and 310 at 65 mm radius"}
+  - {name: silicon under channels, value: 475, unit: um, kind: designed, locator: "thermal resistance discussion (approximate)"}
+  - {name: PbSn solder layer thickness, value: 225, unit: um, kind: designed, locator: "thermal resistance discussion"}
+  - {name: thermal test wafer thickness, value: 775, unit: um, kind: designed, locator: "thermal resistance discussion"}
+  - {name: total SiO2 thickness, value: 2.7, unit: um, kind: designed, locator: "thermal resistance discussion (approximate)"}
+  - {name: manifold slit pitch along flow, value: 25.1, unit: mm, kind: designed, locator: "manifold description"}
+  - {name: manifold slit width, value: 1, unit: mm, kind: designed, locator: "manifold description (approximate)"}
+  - {name: chip site pitch (gap between chips included), value: "25.1 x 30.6", unit: mm, kind: designed, locator: "test wafer description, p.4; 74 sites; the paper calls it the active chip area, but the slit pitch and the 717 mm2 heater area only fit if the 0.6 mm gap is inside it, so do not add the gap"}
+  - {name: unpowered gap between chips, value: 0.6, unit: mm, kind: designed, locator: "test wafer description"}
+  - {name: fin-to-fin gap between neighbouring chip sites (not a channel), value: 2.5, unit: um, kind: designed, locator: "cooler design text, p.2"}
+  - {name: unpowered region near the chip centre, value: "4.2 x 4.2", unit: mm, kind: designed, locator: "p.4 and Fig 7b; lies next to sensor C and controls its reading"}
+  - {name: unpowered region at each chip corner, value: "1 x 1", unit: mm, kind: designed, locator: "p.4 and Fig 7b; about 2 x 2 mm where four chips meet (p.4)"}
+  - {name: hot-spot heater area, value: "2 x 96", unit: mm2, kind: designed, locator: "test wafer description"}
+  - {name: background heater area, value: 717, unit: mm2, kind: designed, locator: "test wafer description (approximate)"}
+  - {name: "hot-spot heater rectangles, x range; y range", value: {upper: "6.5 to 18.5; 4.0 to 12.1", lower: "6.5 to 18.5; 18.3 to 26.5"}, unit: mm, kind: figure_read, locator: "Fig 7b, p.4; origin at the upper left site corner, x along the flow, y down; +/-0.3 mm"}
+  - {name: "centre of the unpowered 4.2 x 4.2 region, x; y", value: "12.0; 15.2", unit: mm, kind: figure_read, locator: "Fig 7b, as above"}
+  - {name: "sensor centres, x; y", value: {NW: "0.7; 2.4", W: "0.6; 8.1", C: "14.8; 15.3", HS: "12.5; 22.5"}, unit: mm, kind: figure_read, locator: "Fig 7b, as above"}
+  - {name: stack order, value: "glass manifold / channel layer with fins / 475 um silicon / solder / 775 um test wafer with heaters and sensors on its far face", unit: N/A, kind: designed, locator: "p.4-5; Fig 3; Fig 4b"}
+  - {name: planes in the test wafer, value: "sensors in metal 1, background heater in metal 2, hot-spot heaters in metal 3", unit: N/A, kind: designed, locator: p.4}
+  - {name: fin direction, value: "long axis along the flow; neighbouring rows shifted by half a pitch", unit: N/A, kind: figure_read, locator: "p.1; Fig 1b"}
+  - {name: flow layout, value: "inlet and outlet slits on alternate chip edges, so the flow reverses from one chip column to the next", unit: N/A, kind: designed, locator: "p.2; Fig 9b, p.6"}
+  - {name: sensor size, value: "0.6 x 0.6", unit: mm, kind: designed, locator: "Fig 7b and text"}
+materials:
+  - {part: cooler and test wafer, material: silicon, properties_given: {area_resistance_C_mm2_per_W: "about 8 for 1250 um, implies about 150 to 156 W/m/K"}, properties_needed: [k], in_repo: true}
+  - {part: wafer attach, material: PbSn solder, properties_given: {area_resistance_C_mm2_per_W: "about 5.5 for 225 um, implies about 41 W/m/K"}, properties_needed: [k], in_repo: false}
+  - {part: dielectric, material: silicon dioxide, properties_given: {area_resistance_C_mm2_per_W: "about 2.1 for 2.7 um, implies about 1.3 W/m/K"}, properties_needed: [k], in_repo: true}
+  - {part: coolant, material: water, properties_given: {inlet_temperature: "20 C in the design simulations (p.3-4); not stated for the powered tests", average_channel_velocity: "1.18 m/s at 32 L/min (p.6)", regime: "laminar, Reynolds number below 100 in the authors model (p.6)"}, properties_needed: [density, heat capacity, k, viscosity], in_repo: true}
+boundary_conditions:
+  - {where: background heater, type: heat flux, value: "0.22 / 0.25 / 0.28 at 32 / 34 / 38 L/min", unit: W/mm2, source: paper, locator: "Figs 9 and 10; power uncertainty about 2 percent"}
+  - {where: hot-spot area, type: heat flux, value: "0.43 / 0.44 / 0.47 at 32 / 34 / 38 L/min, total flux with the background heater included; hot-spot heater increment about 0.21 / 0.19 / 0.19", unit: W/mm2, source: paper, locator: "Figs 9 and 10; text p.5 (total is about twice the surrounding flux). Check: 717 x 0.22 + 192 x 0.21 = 198 W against 199 W stated"}
+  - {where: channel floor plane, type: convection, value: "96000 / 98000 / 104000 at 32 / 34 / 38 L/min", unit: W/m2/K, source: paper, locator: "apparent h derived by the authors from the measured mean temperatures"}
+  - {where: coolant temperature along flow, type: external temperature field, value: "linear from inlet to outlet, total rise 6.2 at 32 L/min; not stated at 34 and 38 L/min (derived: 6.6 and 6.5 if all 74 sites are powered, 6.2 and 6.1 if the stated 6.2 is scaled with power per chip and flow)", unit: C, source: paper, locator: "caloric rise stated for 32 L/min only, p.6; the linear shape is assumed. A powered chip with an equal share of the flow gives 6.6 at 32 L/min (derived); 6.2 fits the 13.8 kW of the wafer, where some sites were unpowered"}
+  - {where: "front (heater) face of the test wafer outside the heat input, and wafer rim", type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - quantity: mean sensor rise above inlet, 32 L/min, 199 W per chip
+    definition: average over chip sites of sensor temperature minus inlet; outlet_side means the W edge lies at an outlet slit, inlet_side at an inlet slit; unpowered and other atypical sites are left out by the authors (p.5)
+    value: {outlet_side: {NW: 12.6, W: 13.1, C: 9.4, HS: 14.0}, inlet_side: {NW: 5.9, W: 6.2, C: 10.3, HS: 14.0}}
+    unit: C
+    basis: measured
+    uncertainty: "site-to-site standard deviation HS 1.3, W 0.7, NW 0.6 as stated (the W and NW values fit the inlet-side sensors); about 1.2 for C and for W and NW on the outlet side (figure_read from the histogram, Fig 9a); power 2 percent"
+    conditions: "13.8 kW total"
+    locator: "Fig 9b"
+    suggested_tolerance: "2.0 C for HS, C and the outlet-side W and NW sensors; 1.5 C for the inlet-side W and NW sensors; 1.0 C on the average over the sensors"
+    tolerance_reason: "measured site spread of 1.2 to 1.4 C for the sensors at 2.0 C, and 0.6 to 0.7 C for the inlet-side sensors, plus 2 percent power (about 0.3 C) and 0.5 mm position reading. The average is an energy check only, because h_app comes from the same mean. Differences between sensors: report only, their spread within a site is not given. Authors' flow model for comparison: 0.6 C low on average (outlet 11.1, 11.8, 8.8, 13.1; inlet 6.3, 6.4, 10.5, 12.9)"
+  - quantity: mean sensor rise above inlet, 34 and 38 L/min
+    definition: same as above, listed as 34 / 38 L/min
+    value: {outlet_side: {NW: [10.9, 11.5], W: [11.9, 12.4], C: [10.3, 11.0], HS: [14.8, 15.3]}, inlet_side: {NW: [6.2, 6.7], W: [7.1, 7.7], C: [11.4, 11.9], HS: [14.8, 15.3]}}
+    unit: C
+    basis: measured
+    uncertainty: "site-to-site standard deviation HS 1.4"
+    conditions: "212 and 234 W per chip; a different cooler from the 32 L/min data (p.6)"
+    locator: "Fig 10"
+    suggested_tolerance: "same as at 32 L/min"
+    tolerance_reason: "same as above; calibrate nothing between flow rates"
+  - quantity: "sensor rise above inlet, 34 and 38 L/min, authors' flow model"
+    definition: same as above, listed as 34 / 38 L/min
+    value: {outlet_side: {NW: [11.6, 12.2], W: [12.2, 12.7], C: [9.1, 9.7], HS: [13.2, 13.7]}, inlet_side: {NW: [6.8, 7.3], W: [6.9, 7.4], C: [10.9, 11.4], HS: [13.0, 13.5]}}
+    unit: C
+    basis: paper_sim
+    uncertainty: N/A
+    conditions: "212 and 234 W per chip; 0.4 and 0.5 C below the measurement on average, but 1.6 to 1.8 C low at HS"
+    locator: "Fig 10, lower half"
+    suggested_tolerance: "report only"
+    tolerance_reason: "secondary; code-to-code comparison"
+  - quantity: hot-spot area resistance against channel velocity
+    definition: "hot-spot rise above the inlet water divided by the total hot-spot flux, so the coolant rise is included (eq. 1, p.6)"
+    points: [[0.70, 45.5], [0.84, 38.3], [0.91, 38.3], [0.95, 38.4], [1.06, 35.6], [1.09, 35.5], [1.185, 34.4], [1.255, 33.4], [1.28, 33.2], [1.39, 33.8], [1.43, 32.2]]
+    unit: "m/s, C mm2/W"
+    basis: measured
+    uncertainty: "figure_read, 0.5 reading error; repeats at one velocity spread by up to 3"
+    conditions: "32 L/min corresponds to 1.18 m/s; repeated points averaged here"
+    locator: "Fig 11"
+    suggested_tolerance: "10 percent"
+    tolerance_reason: "scatter of repeats; needs a flow solver"
+  - quantity: pressure drop against flow rate
+    definition: cooler plus manifold, range over tested assemblies
+    points: [[7.6, 6, 9], [11.4, 9, 12], [15, 13, 16], [19, 17.5, 19.5], [22.7, 21.5, 25], [26.5, 26, 30], [30.3, 31, 35.5], [34, 36.5, 43], [38, 42.5, 52]]
+    unit: "L/min, kPa low, kPa high"
+    basis: measured
+    uncertainty: "figure_read, 1 kPa reading error"
+    conditions: "includes the external secondary manifold; authors simulate 45 kPa at 34 L/min"
+    locator: "Fig 8a"
+    suggested_tolerance: "25 percent, or use the measured curve as an upper bound on the channel-only value"
+    tolerance_reason: "manifold loss is not separated; needs a flow solver"
+fitted_by_authors:
+  - "h_app is computed from the same measured mean temperatures. With h_app as input the absolute mean is circular; the differences between sensors and the hot-spot excess remain predictions."
+missing:
+  - {input: "fin and slit detail near the manifold openings", assumption: "uniform h over the channel floor", range: "not bounded by the paper", effect_on_target: "mainly the NW and W sensors, which sit at the slits (C is near mid-chip); the authors' flow model is up to 1.5 C low there on the outlet side and up to 1.8 C low at the hot spot"}
+  - {input: "fin tip shape and row stagger", assumption: "pointed tips, rows shifted by half a pitch, read from Fig 1b", range: "tip shape not dimensioned", effect_on_target: "none on the conduction version; needed for the flow version. The authors quote Reynolds numbers below 100, while their stated velocity gives about 250 (estimate)"}
+  - {input: "exact heater and sensor coordinates", assumption: "coordinates listed under geometry, read from Fig 7b", range: "0.3 mm", effect_on_target: "not computed; largest for sensors near a hot-spot edge"}
+  - {input: "in-plane conduction inside the finned layer", assumption: "solid layer with reduced k, or none", range: "0 to 300 um of silicon at one third fill", effect_on_target: "small against 1250 um of solid silicon"}
+  - {input: "inlet water temperature in the powered tests", assumption: "20 C", range: "20 to 35 C (range of the sensor calibration, p.5)", effect_on_target: "only through water properties"}
+sanity_check: "Hot spot by 1D sum at 32 L/min: half caloric rise 3.1 + 0.43 x (15.6 + 1e6/96000) = 14.3 C against 14.0 measured. Without spreading the W sensor gives 5.7 at the inlet side and 11.9 at the outlet side, against 6.2 and 13.1. A developing laminar flow correlation gives h_app about 104000 and a channel-only drop near 23 kPa at 32 L/min, so the full flow problem is also consistent."
+risks:
+  - "Using h_app and then claiming agreement on the mean rise would be circular."
+  - "The coolers differ between the 32 L/min data and the 34 and 38 L/min data: do not read the three flow rates as one series."
+  - "Domain of the authors model (p.6): two chip sites, one inlet slit between them, outlet slits at the outer edges, every fin resolved."
+  - "The hot-spot flux already contains the background flux; adding the two gives 240 W per chip instead of 199 W."
+  - "k is a single number per material in the engine; the rise is under 20 C, so this is acceptable here."
+value: Only case with a stated layer stack, site statistics and several sensors per chip; tests 3D spreading from non-uniform power with a streamwise coolant temperature, and later the flow solver.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays B for the conduction version with given h. Hot-spot flux is the total local flux, not an extra; unpowered centre and corner regions added; site pitch includes the gap; Fig 10 model values added; NW and W, not C, are the sensors at the slits; tolerance 1.5 to 2.0 C only where the measured site spread is 1.2 to 1.4 C (inlet-side NW and W keep 1.5 C).
+# Note 2026-12-26 (corrections): heater and sensor coordinates read from Fig 7b; stack order added; the insulated face is the front (heater) face, not the back, which is soldered to the cooler; coolant rise of a powered chip, velocity, inlet temperature and definition of the hot-spot resistance added. Grade and tolerances unchanged.

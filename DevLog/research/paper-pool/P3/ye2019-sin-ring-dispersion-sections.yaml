@@ -1,0 +1,50 @@
+id: ye2019-sin-ring-dispersion-sections
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["group-velocity dispersion as a post-processing recipe from a wavelength sweep"]
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: "Z. Ye, K. Twayana, P. A. Andrekson, V. Torres-Company, High-Q Si3N4 microresonators based on a subtractive processing for Kerr nonlinear optics, Optics Express 27, 35719 (2019); read as arXiv 1909.10251"
+  doi: 10.1364/oe.27.035719
+  access: open
+  licence: arXiv non-exclusive distribution licence (preprint held)
+  pdf: local
+  pages_read: "PDF pp. 1-6 of 9"
+summary: Group-velocity dispersion of two silicon nitride cross-sections, one normal and one anomalous, compared with values measured from ring resonance positions.
+physics: [optical waveguide modes]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1520 to 1620 nm; two cross-sections)
+geometry:
+  - {name: section A height x width, value: "600 x 1850", unit: nm, kind: designed, locator: "p.4"}
+  - {name: section B height x width, value: "740 x 2000", unit: nm, kind: designed, locator: "p.4"}
+  - {name: sidewall angle, value: 85, unit: deg, kind: measured, locator: "p.3 (approximate)"}
+  - {name: lower oxide, value: 3, unit: um, kind: designed, locator: "p.2"}
+  - {name: upper oxide, value: "0.5 annealed plus about 2 PECVD", unit: um, kind: designed, locator: "p.4"}
+  - {name: ring radius, value: N/A, unit: um, kind: designed, locator: "not found for these rings; about 220 um follows from the mode spacing and a group index near 2.08"}
+materials:
+  - {part: core, material: LPCVD Si3N4, properties_given: {}, properties_needed: [n versus wavelength], in_repo: true}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [n versus wavelength], in_repo: true}
+boundary_conditions:
+  - {where: outer window, type: closed window in the oxide, value: N/A, unit: N/A, source: assumed, locator: well-confined mode}
+  - {where: mode, type: fundamental TE, value: N/A, unit: N/A, source: paper, locator: "p.4"}
+targets:
+  - {quantity: group-velocity dispersion of section A, definition: second derivative of propagation constant, value: 76, unit: ps2/km, basis: measured, uncertainty: "+/- 2", conditions: "1570 nm", locator: "p.4", suggested_tolerance: "context only", tolerance_reason: "depends on the unreported film index: two published fits differ by about 95 ps2/km in bulk (independent check's estimate, one fit to be sourced); authors' own simulation gives 90"}
+  - {quantity: group-velocity dispersion of section B, definition: as above, value: -67, unit: ps2/km, basis: measured, uncertainty: "+/- 1", conditions: "1570 nm", locator: "p.4", suggested_tolerance: "context only; the sign is not safe under an unsuitable film fit", tolerance_reason: "depends on the unreported film index: two published fits differ by about 95 ps2/km in bulk (independent check's estimate, one fit to be sourced); authors' own simulation gives -50"}
+  - {quantity: dispersion difference between sections, definition: A minus B, value: 143, unit: ps2/km, basis: derived, uncertainty: "+/- 2.5", conditions: "1570 nm", locator: "from the two values above", suggested_tolerance: "+/- 30 ps2/km (about 20 %)", tolerance_reason: "height error of 2 % is +/- 12 ps2/km per section, about +/- 17 for two separately deposited films; measured +/- 2.5; the rest allows for the unstated width plane. Material index error largely cancels; authors' simulation gives 140"}
+  - {quantity: "third-order term D3/2pi", definition: "cubic coefficient of the resonance positions", points: [["A", 2.8], ["B", 0.4]], unit: "[section, kHz]", basis: "measured", uncertainty: "not stated", conditions: "around 1570 nm", locator: "p.4", suggested_tolerance: "context only", tolerance_reason: "depends on the unreported film index"}
+fitted_by_authors: ["Dispersion is extracted by polynomial fit to measured resonance frequencies. Simulation inputs are not reported as adjusted."]
+missing:
+  - {input: film index versus wavelength, assumption: repo film fit, range: at least two published fits, effect_on_target: "N/A until computed; probably the reason for the 14 to 17 ps2/km gap in the authors' own comparison"}
+  - {input: ring bend, assumption: straight guide, range: "radius about 220 um", effect_on_target: expected to be small; can be checked with the bend option}
+  - {input: actual height and width, assumption: nominal, range: "height +/- 2 % (p.2)", effect_on_target: "about +/- 12 ps2/km, from 143 ps2/km between sections that differ by 140 nm in height; width also differs"}
+  - {input: "whether width is top or base width", assumption: "top width", range: "105 to 130 nm between top and base at 85 deg", effect_on_target: "N/A until computed"}
+  - {input: "index of the annealed TEOS oxide next to the core", assumption: "as thermal oxide", range: "higher than before annealing (p.4), value N/A", effect_on_target: "N/A until computed"}
+sanity_check: "Dispersion = -ng D2/(c D1^2) with D1/2pi = 105.2 GHz, D2/2pi = -0.75 MHz and ng 2.08 (our estimate) gives +75 ps2/km, matching the quoted 76."
+risks: ["Avoided crossings disturb the measured fit at a few wavelengths.", "Shares the unknown film index with riemensberger2012; this record is the base example of that family, and riemensberger2012 adds only the TM11 sign change with coating and the trend with radius."]
+value: "Two-point, sign-changing test of waveguide dispersion with stated measurement error; the difference isolates geometry from material data."
+effort: small
+notes:
+  - "2026-12-26: only the difference between sections is graded, tolerance 14 to 30 ps2/km (two independent 2 % height errors give 17); absolute values are context only because the film index is not reported. Base example of the pair with riemensberger2012. Grade unchanged."

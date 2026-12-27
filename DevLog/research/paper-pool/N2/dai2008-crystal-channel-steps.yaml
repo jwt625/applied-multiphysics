@@ -1,0 +1,100 @@
+id: dai2008-crystal-channel-steps
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/pec-post-scattering.yaml
+paper: {cache_id: dai2008-verification-quantized, citation: 'W. Dai, B. Wang, T. Koschny, C. M. Soukoulis, Experimental verification of the quantized conductance
+    of photonic crystal waveguides, arXiv 0807.1482 (2008)', doi: 10.48550/arxiv.0807.1482, access: open (arXiv), licence: N/A; no open licence stated on
+    the copy read, pdf: 'local copy only, not redistributed', pages_read: all; Figs. 2 and 7 as page images}
+summary: Microwaves pass through a channel between two blocks of alumina rods. Summed over all angles, the transmission rises in steps as the channel is
+  widened.
+physics: [electromagnetics]
+couplings: []
+dimension: 2D, field along the rods
+study: frequency domain scattering
+geometry_paragraph: Two equal blocks of square alumina rods on a square grid stand side by side with an empty channel between them; rods are upright and
+  parallel. Outside is open air with absorbers. A horn sends waves at the channel entrance from many angles, a second horn receives on the other side. In
+  the second set two metal blocks replace the crystal.
+geometry:
+- {name: rod side, value: 3.18, unit: mm, kind: measured, locator: text}
+- {name: grid period, value: 11, unit: mm, kind: measured, locator: text}
+- {name: rod height, value: 15, unit: cm, kind: measured, locator: text}
+- name: block size in periods
+  value: [25, 4]
+  unit: N/A
+  kind: designed
+  locator: text
+- {name: channel width, value: 'varied; first column of the targets, over the wavelength', unit: N/A, kind: measured, locator: Fig. 2}
+- {name: horn distance from the channel entrance, value: 30, unit: cm, kind: measured, locator: text}
+- {name: metal channel length, value: 8, unit: cm, kind: measured, locator: text}
+materials:
+- part: rods
+  material: alumina
+  properties_given: {relative permittivity: 9.8}
+  properties_needed: []
+  in_repo: use the value given
+boundary_conditions:
+- {where: frequency, type: fixed, value: 10, unit: GHz, source: paper, locator: text}
+- {where: outer edge, type: open, value: N/A, unit: N/A, source: paper, locator: absorbers}
+- {where: metal blocks, type: perfect conductor, value: N/A, unit: N/A, source: assumption, locator: metal}
+targets:
+- quantity: summed transmission, crystal channel
+  definition: 'plateau values; read at: width counted as defined in the paper between the two blocks; angles from the entrance centre'
+  points:
+  - [0.2, 0]
+  - [0.6, 1.0]
+  - [1.1, 2.0]
+  input_columns: 1
+  unit: '[channel width over wavelength, conductance in steps]'
+  basis: measured
+  how_known_measured: dots are labelled experiment, the line is calculated
+  coordinate_origin: width counted as defined in the paper between the two blocks; angles from the entrance centre
+  uncertainty: dots scatter by about 0.1
+  conditions: 10 GHz
+  locator: Fig. 2, dots
+  suggested_tolerance: report only
+  tolerance_reason: width not defined; scale of the summed transmission not stated
+- {quantity: channel width at which the first step is half done, definition: 'over the wavelength; read at: as above', points: 0.38, unit: N/A, basis: measured,
+  how_known_measured: as above, coordinate_origin: as above, uncertainty: '0.03, read by eye', conditions: as above, locator: 'Fig. 2, dots', suggested_tolerance: report
+    only, tolerance_reason: 'the ideal 2D calculation of the authors steps at about 0.27, so a 2D model cannot meet the measured value'}
+- quantity: summed transmission, metal channel
+  definition: 'plateau values; read at: as above'
+  points:
+  - [0.75, 1]
+  - [1.25, 2]
+  - [1.75, 3]
+  input_columns: 1
+  unit: '[channel width over wavelength, conductance in steps]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: as above
+  uncertainty: as above
+  conditions: as above
+  locator: Fig. 7, dots
+  suggested_tolerance: report only
+  tolerance_reason: a counting formula gives it
+fitted_by_authors: []
+one_missing_item: how the channel width is counted, from rod face to rod face or from cell edge to cell edge (text and drawing looked at); the two differ
+  by 7.82 mm, 0.26 wavelengths, as much as the effect
+missing:
+- {input: rods of limited height, assumption: infinite, range: N/A, effect_on_target: lowers the measured values at the steps}
+- {input: sum over angles, assumption: 'plane waves at many angles, as in the paper', range: N/A, effect_on_target: sets the scale of the steps}
+- {input: channel width reference, assumption: N/A, range: 'rod face to rod face, or 7.82 mm more', effect_on_target: shifts every step by 0.26 wavelengths}
+simple_formula: {formula: counting of modes in a metal channel, result: 'steps at 0.5, 1.0, 1.5 for metal: right; the crystal channel starts near 0.25,
+    which the formula does not give', would_pass: 'metal yes, crystal no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Plateaus of the crystal channel are one half wavelength apart, as in metal, with an offset by the depth to which the field enters the crystal.
+risks: [needs a script that sums many angles]
+value: A clear, scale-free measured effect.
+effort: 'medium: many angles and widths'
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'grade C, was B: the width of the channel is not defined and a 2D model cannot meet the graded step'
+  changed: [grade, limits set to report only]
+  reread: 'Figs. 2 and 7: plateaus right; half step at 0.385 (record 0.38)'
+  hand_estimate: mode counting is right for metal; our 2D expectation for the crystal is a step near 0.25 to 0.27, measured 0.38
+  judgement_calls: [The delay of the measured step is probably loss out of the plane; that needs a 3D model.]

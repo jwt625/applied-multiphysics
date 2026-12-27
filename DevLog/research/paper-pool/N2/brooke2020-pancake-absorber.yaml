@@ -1,0 +1,107 @@
+id: brooke2020-pancake-absorber
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/cylinder-cavity-axisym.yaml
+paper: {cache_id: brooke2020-acoustic-metamaterial, citation: 'D. C. Brooke, O. Umnova, P. Leclaire, T. Dupont, Acoustic metamaterial for low frequency
+    sound absorption in linear and nonlinear regimes, J. Sound Vib. 485, 115585 (2020)', doi: 10.1016/j.jsv.2020.115585, access: open, licence: CC BY 4.0,
+  pdf: 'local copy only, not redistributed', pages_read: all; drawing and Table 2 as page images}
+summary: A stack of aluminium rings with a small central hole forms a row of thin flat cavities along a narrow channel. The first absorption peak is measured
+  in a tube for eight stacks.
+physics: [pressure acoustics]
+couplings: []
+dimension: axisymmetric
+study: eigenfrequency
+geometry_paragraph: Flat aluminium plates with a central hole of 4 mm radius are stacked with thin spacer rings. Between two plates is an empty disc-shaped
+  cavity that opens only into the central channel. The stack fills the end of a round impedance tube of the same diameter against a rigid back, so sound
+  enters only through the central hole. The first plate faces the tube.
+geometry:
+- {name: hole radius, value: 4, unit: mm, kind: designed, locator: text}
+- {name: cavity outer radius, value: 50, unit: mm, kind: designed, locator: text}
+- name: 'samples: stack length, plate thickness, cavity thickness, number of pairs'
+  value:
+  - [31, 1, 1, 16]
+  - [30, 1, 3, 8]
+  - [35, 1, 6, 5]
+  - [60, 1, 1, 30]
+  - [58, 1, 3, 15]
+  - [63, 1, 6, 9]
+  - [33, 3, 1, 8]
+  - [60, 3, 1, 15]
+  unit: mm, mm, mm, N/A
+  kind: measured
+  locator: 'Table 2; the number of pairs is ours: length over (plate + cavity), rounded'
+- {name: tube radius, value: 50, unit: mm, kind: designed, locator: text, uncertainty: the text says inner radius 100 mm; only a diameter of 100 mm fits
+    the sample}
+materials:
+- part: air
+  material: air
+  properties_given: {}
+  properties_needed: [density and speed of sound at room temperature]
+  in_repo: air
+boundary_conditions:
+- {where: 'all plates, back and tube wall', type: sound-hard, value: N/A, unit: N/A, source: paper, locator: aluminium}
+- {where: tube, type: 'sound arrives as a plane wave; for resonances a short piece of the tube with zero pressure at its far end, see main_run', value: N/A,
+  unit: N/A, source: assumption, locator: ours}
+targets:
+- quantity: frequency of the first absorption peak
+  definition: 'low sound level; read at: front face of the first plate'
+  points:
+  - [31, 1, 1, 262]
+  - [30, 1, 3, 229]
+  - [35, 1, 6, 222]
+  - [60, 1, 1, 146]
+  - [58, 1, 3, 135]
+  - [63, 1, 6, 134]
+  - [33, 3, 1, 337]
+  - [60, 3, 1, 185]
+  input_columns: 3
+  unit: '[stack length, plate thickness, cavity thickness in mm, Hz]'
+  basis: measured
+  how_known_measured: the table has separate measured and model columns
+  coordinate_origin: front face of the first plate
+  uncertainty: 'sample of 58 mm: 135 Hz in the table, 131 Hz in the text; peaks are wide'
+  conditions: room temperature
+  locator: Table 2, measured column
+  suggested_tolerance: 6 % for cavities of 3 and 6 mm; 8 % for cavities of 1 mm
+  tolerance_reason: length to 1 mm and layer count 3 %, text and table differ by 3 % for one sample; friction lowers the frequency by 1 to 5 % by our estimate,
+    most in the 1 mm cavities
+fitted_by_authors: []
+missing:
+- {input: order and number of layers, assumption: 'plate first, cavity last; the number of pairs in the geometry', range: cavities of nominal thickness;
+    one more plate at the back, effect_on_target: up to 6 % for the 30 mm stack (ours); the authors say that real stacks differ from the nominal length}
+- {input: friction and heat loss, assumption: none, range: N/A, effect_on_target: 'lowers the frequency, most for 1 mm cavities'}
+main_run: ['axisymmetric; plates and cavities in turn from the tube side, first a plate, last a cavity against the rigid back', 'plate thickness as printed;
+    all cavities of a sample equal, so that the stack has exactly the printed length', 'tube: a piece of 50 mm length and 50 mm radius in front, zero pressure
+    at its far end; the first plate is flush with its start', 'no loss, air at 20 C', 'resonance of this closed system = absorption peak; at least 4 elements
+    across a 1 mm cavity near the hole, second order']
+identification: 'lowest mode: pressure of one sign along the whole channel, largest at the back'
+report_only: ['cavities of nominal thickness, stack length then as it comes', one more plate at the back, tube piece of 25 mm]
+simple_formula:
+  formula: chain of hole masses and cavity volumes (one dimension), our own evaluation without loss
+  result: +4.6, +1.1, -15.5, +3.1, -5.2, -17.5, -1.9, +11.6 % in the order of the table
+  would_pass: five of eight; fails for the 6 mm cavities, where the air flows apart inside the cavity, and for the last sample
+  note: Leave this field out of a blind copy.
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Twice the length gives 0.56 to 0.60 of the frequency, near the one half of a quarter-wave channel.
+risks: [wall friction in thin cavities]
+value: Eight sizes, all layers stated, a formula misses the thick cavities.
+effort: 'small: eight axisymmetric runs'
+filter_stage: passes every stage
+decisions_round_5:
+  date: '2026-12-26'
+  decided_by: second reader, before any run
+  usable: 'yes'
+  limit: 6 % kept for 3 and 6 mm cavities; 8 % for 1 mm cavities because friction, which the model leaves out, is largest there
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable; layer rule fixed and limits split
+  changed: ['the effect of one layer is up to about 6 %, not 3 %', number of layers written out per sample, text and table of the paper differ for the 58
+      mm sample (131 and 135 Hz); table kept]
+  reread: 'Table 2 and the drawing: right'
+  hand_estimate: 'chain model: five of eight pass'
+  judgement_calls: [The authors' own models are 9 to 11 % high for the last sample; our model may miss it as well., 'Frictionless model against a measured
+      peak with friction: expect high values.']

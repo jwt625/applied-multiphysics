@@ -1,0 +1,189 @@
+id: sanchezdehesa2010-cylinder-barrier
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/pec-post-scattering.yaml (same plane-wave and absorbing-layer setup, electromagnetic)
+paper: {cache_id: sanchezdehesa2010-noise-control, citation: 'J. Sanchez-Dehesa et al., Noise control by sonic crystal barriers made of recycled materials,
+    arXiv:1004.2570 (2010)', doi: 10.1121/1.3531815, access: open (arXiv), licence: N/A; no open licence stated on the copy read, pdf: 'local copy only,
+    not redistributed', pages_read: all; figures 5 and 8 as page images}
+summary: Three rows of nine hard cylinders in an anechoic room; reflected and transmitted sound power. Porous samples of the same paper are left for later.
+physics: [acoustics]
+couplings: []
+dimension: 2D
+study: frequency response with open boundary
+geometry_paragraph: Nine hard cylinders per row and three rows stand upright on a square grid in air. The rows are parallel to the wave front. Sample 1
+  has cylinders of 4 cm, sample 2 of 2 cm diameter, on the same grid. The loudspeaker is 4 m in front. All microphones lie on the line through the middle
+  cylinder of each row. For transmission one microphone stands behind the last row; the value is the squared pressure with the barrier divided by that without
+  it. For reflection two microphones 1.5 cm apart stand in front, the farther one 10 cm from the surface of the first row, and the reflected part follows
+  from the ratio of their signals.
+geometry:
+- {name: grid spacing, value: 11, unit: cm, kind: designed, locator: 'section IV, pp.11-14, Fig. 4'}
+- {name: cylinder height, value: 1, unit: m, kind: designed, locator: 'section IV, pp.11-14, Fig. 4'}
+- {name: rigid cylinder diameter, value: '4 (sample 1), 2 (sample 2)', unit: cm, kind: designed, locator: Table I}
+- {name: source distance, value: 4, unit: m, kind: designed, locator: 'section IV, pp.11-14, Fig. 4'}
+- {name: 'microphone distance: in front (farther one) from the surface of the first row, behind from the middle cylinder of the last row', value: 10, unit: cm,
+  kind: designed, locator: 'section IV, pp.11-14, Fig. 4'}
+- {name: spacing of the two front microphones, value: 1.5, unit: cm, kind: designed, locator: 'section IV, pp.11-14'}
+materials:
+- part: gas
+  material: air
+  properties_given: {}
+  properties_needed: [speed of sound]
+  in_repo: true
+boundary_conditions:
+- {where: rigid cylinders, type: hard wall, value: N/A, unit: N/A, source: paper, locator: 'section IV, pp.11-14, Fig. 4'}
+- {where: incoming wave, type: plane wave; true source is a loudspeaker at 4 m, value: N/A, unit: N/A, source: paper, locator: 'section IV, pp.11-14, Fig.
+    4'}
+- {where: outer region, type: open, value: N/A, unit: N/A, source: paper, locator: 'section IV, pp.11-14, Fig. 4'}
+targets:
+- quantity: mean reflected power in the upper band
+  definition: mean over frequency from 1.25 to 1.85 kHz, equal weight per Hz; reflected power by the two-microphone formula
+  points:
+  - [1, 0.49]
+  - [2, 0.1]
+  unit: '[sample, 1]'
+  basis: measured
+  uncertainty: 0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05
+    (sample 2) for barriers that cannot absorb, Table II
+  conditions: anechoic room, temperature not stated
+  locator: Figs. 5 and 6, dots
+  suggested_tolerance: 0.15 absolute (sample 1), 0.06 absolute (sample 2)
+  tolerance_reason: 0.14 and 0.05 are the false absorption of the method for hard cylinders (Table II), 0.02 is reading; added as squares and rounded up
+- quantity: mean transmitted power in the upper band
+  definition: mean over frequency from 1.25 to 1.85 kHz, equal weight per Hz; squared pressure at the rear microphone with the barrier over that without
+    it
+  points:
+  - [1, 0.39]
+  - [2, 0.88]
+  unit: '[sample, 1]'
+  basis: measured
+  uncertainty: 0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05
+    (sample 2) for barriers that cannot absorb, Table II
+  conditions: anechoic room, temperature not stated
+  locator: Figs. 5 and 6, dots
+  suggested_tolerance: 0.15 absolute (sample 1), 0.06 absolute (sample 2)
+  tolerance_reason: 0.14 and 0.05 are the false absorption of the method for hard cylinders (Table II), 0.02 is reading; added as squares and rounded up
+- quantity: mean reflected power in the lower band
+  definition: as the first target, 0.3 to 1.0 kHz
+  points:
+  - [1, 0.04]
+  - [2, 0.02]
+  unit: '[sample, 1]'
+  basis: measured
+  uncertainty: 0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05
+    (sample 2) for barriers that cannot absorb, Table II
+  conditions: anechoic room, temperature not stated
+  locator: Figs. 5 and 6, dots
+  suggested_tolerance: report only
+  tolerance_reason: close to zero for both samples
+- quantity: mean transmitted power in the lower band
+  definition: as the second target, 0.3 to 1.0 kHz
+  points:
+  - [1, 0.94]
+  - [2, 0.98]
+  unit: '[sample, 1]'
+  basis: measured
+  uncertainty: 0.02 from reading (dots found by image analysis, straight lines between them); the sum of both powers misses 1 by 0.14 (sample 1) and 0.05
+    (sample 2) for barriers that cannot absorb, Table II
+  conditions: anechoic room, temperature not stated
+  locator: Figs. 5 and 6, dots
+  suggested_tolerance: report only
+  tolerance_reason: close to one for both samples; the dots scatter by 0.10 to 0.13
+- quantity: mean absorbed power in the first stop band
+  definition: 1 - reflected - transmitted, mean over the band in which the reflected power is above half of its maximum
+  points:
+  - [1, 0.14]
+  - [2, 0.05]
+  unit: '[sample, 1]'
+  basis: measured
+  uncertainty: false absorption of the method
+  conditions: anechoic room, temperature not stated
+  locator: Table II
+  suggested_tolerance: report only
+  tolerance_reason: hard cylinders do not absorb; this shows the error of the method
+fitted_by_authors: []
+missing:
+- {input: speed of sound, assumption: 343 m/s, range: 340 to 346 m/s, effect_on_target: 1 % in frequency}
+- {input: wave shape, assumption: plane, range: source at 4 m, effect_on_target: to be run}
+main_run: ['2D, hard cylinders as holes with sound-hard walls; plane wave normal to the rows; absorbing layers on all sides', 'c = 343 m/s, density 1.2
+    kg/m3 (cancels)', 'front microphones 8.5 and 10 cm before the surface of the first row; rear microphone 10 cm behind the surface of the last row (second
+    reader: the paper says from the central cylinder, not whether from its axis or surface)', 'reflected power = |(H exp(-i k s) - 1)/(1 - H exp(i k s))|^2
+    with H = pressure at 10 cm over pressure at 8.5 cm (total field), s = 1.5 cm, k = 2 pi f/c, time factor exp(+i omega t)', transmitted power = |p with
+    barrier|^2/|p without|^2 at the rear microphone; for a plane wave the second is its amplitude squared, 'bands: 0.3 to 1.0 kHz and 1.25 to 1.85 kHz,
+    step 25 Hz or finer, trapezoid rule']
+identification: 'N/A: driven at given frequencies'
+report_only: [lower band and absorbed power, rear microphone 10 cm behind the axis of the last row, line source at 4 m instead of the plane wave, both spectra
+    from 0.3 to 2.5 kHz]
+simple_formula: {formula: Bragg condition f = c/(2 a), result: '1.56 kHz, inside the upper band; no value for the powers', would_pass: no value to compare,
+  note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Bragg frequency matches the reflected peak.
+risks: [finite height of 1 m is ignored in 2D, 'the two-microphone formula assumes plane waves; the model applies the same formula, so this error is the
+    same in both']
+value: First scattering case in the pool with several hard cylinders and measured power.
+effort: medium
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the listed corrections
+  changed: ['reflected power: (1600 Hz, 0.7) was called the largest value; the measured curve has a broad maximum of 0.71 at 1570 Hz and a larger spike
+      of 0.85 at 1770 Hz', 'transmitted power: (1550 Hz, 0.28) lies on the calculated line; the measured dots have minima 0.24 at 1350 Hz and 0.26 at 1630
+      Hz, about 0.3 at 1550 Hz', definition of both quantities and the microphone positions added, 'peak frequencies moved out of the first column, which
+      the blind copy keeps', 'locators of the set-up (section IV, was section II)']
+  reread: Table II values 0.27, 0.39, 0.43 agree
+  hand_estimate: Bragg condition gives 1.56 kHz for the middle of the stop band; no hand value for the height
+  judgement_calls: [Grade band means instead of single extremes of a noisy curve., 'Absorption: rigid sample 1 cannot absorb but shows 0.14 measured, so
+      the error of the method exceeds the 0.12 limit. The calculation of the authors gives 0.24, 0.29, 0.28.', 'The distance behind the barrier is ambiguous:
+      from the central cylinder or from the rear surface.']
+not_in_round_4:
+  targets:
+  - quantity: reflected power, sample 1
+    definition: broad maximum in the first stop band, value and frequency; from two microphones 1.5 cm apart with the transfer-function formula (Eq. 26),
+      not from the scattered field alone
+    points:
+    - [broad maximum, 1570, 0.71]
+    unit: '[feature, Hz, 1]'
+    basis: measured
+    uncertainty: reading 0.05 and 100 Hz; noisy curve, with a narrower spike of 0.85 at about 1770 Hz
+    conditions: valid below about 2.8 kHz (authors)
+    locator: Fig. 5, read by eye
+    suggested_tolerance: 0.15 absolute and 8 % in frequency
+    tolerance_reason: noise of the curve, finite barrier, distance of the microphones
+  - quantity: transmitted power, sample 1
+    definition: the two minima in the first stop band, value and frequency; squared pressure at one point behind the barrier, with divided by without barrier
+    points:
+    - [lower minimum, 1350, 0.24]
+    - [upper minimum, 1630, 0.26]
+    unit: '[feature, Hz, 1]'
+    basis: measured
+    uncertainty: reading 0.05
+    conditions: as above
+    locator: Fig. 5, dots, read by eye
+    suggested_tolerance: 0.15 absolute
+    tolerance_reason: as above
+  - quantity: absorbed power, samples 3, 4, 5
+    definition: mean in the gap band
+    points:
+    - [3, 0.27]
+    - [4, 0.39]
+    - [5, 0.43]
+    unit: '[sample, 1]'
+    basis: measured
+    uncertainty: not stated
+    conditions: as above
+    locator: Table II
+    suggested_tolerance: 0.12 absolute, once porous fluids run
+    tolerance_reason: spread between bands and samples
+  materials:
+  - part: shell
+    material: rubber crumb
+    properties_given: {flow_resistivity: 3318.6 rayl/m, tortuosity: 1.54, porosity: 0.541, shape_factors: '1.58 and 0.7, fitted on a separate 9.5 cm slab'}
+    properties_needed: []
+    in_repo: false
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes, hard cylinders only (samples
+    1 and 2)', bands: 'upper 1.25 to 1.85 kHz: from where the measured reflected power of sample 1 first exceeds half of its broad maximum to where it last
+    falls below it, rounded to 0.05 kHz; lower 0.3 to 1.0 kHz: flat part of both curves', values: 'mean over the measured dots of Figs. 5 and 6, digitised
+    by the second reader at 600 dpi', absorption: reported only, earlier_targets: single extremes and porous samples kept under not_in_round_4}

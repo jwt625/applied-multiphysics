@@ -1,0 +1,57 @@
+id: durand2016-clip-mosfet-zth
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['heat conduction for this target exists; creep, viscoelasticity and copper plasticity are missing for the lifetime part (gap)'], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'C. Durand, M. Klingler, M. Bigerelle, D. Coutellier, "Solder fatigue failures in a new designed power module under power cycling", Microelectronics Reliability 66, 122-133 (2016)', doi: 10.1016/j.microrel.2016.10.002, access: open repository copy, licence: 'HAL authorisation, no open licence; numbers only', pdf: local, pages_read: 'all 13 pages as page images (the copy has no text layer); page numbers below are those printed on the copy'}
+summary: Thermal impedance of a MOSFET soldered between a copper lead frame and a copper clip, 0.1 ms to 1 s after a power step.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: transient
+geometry:
+- {name: chip, value: [4.5, 3.12, 0.175], unit: mm, kind: designed, locator: 'p.2 (Fig. 2 draws about 0.2)'}
+- {name: molded MOSFET assembly, value: [13, 8, 3.2], unit: mm, kind: designed, locator: p.2}
+- {name: copper clip thickness, value: 300, unit: um, kind: designed, locator: Fig. 2}
+- {name: top solder thickness, value: 50, unit: um, kind: designed, locator: 'Fig. 2, marked approximate'}
+- {name: bottom solder thickness, value: 73 to 86, unit: um, kind: figure_read, locator: 'Fig. 6b-d by the scale bars; about 150 in Fig. 6a, another sample'}
+- {name: 'intermetallic layers, both sides of the top solder', value: 5, unit: um, kind: designed, locator: 'Fig. 2, marked approximate; the model of Fig. 3 also has one under the chip'}
+- {name: aluminium and nickel on the chip, value: '3 to 5 and about 1', unit: um, kind: designed, locator: Fig. 2}
+materials:
+- {part: solder, material: SAC, properties_given: {k: '60 W/(m K)', density: 7300 kg/m3, cp: '238 J/(kg K) (Table 1)'}, properties_needed: [], in_repo: true}
+- {part: intermetallic layers, material: copper-tin or nickel-tin, properties_given: {k: '34.1 W/(m K)', density: 8280 kg/m3, cp: '286 J/(kg K) (Table 3, p.3)'}, properties_needed: [], in_repo: false}
+- {part: chip, material: silicon, properties_given: {}, properties_needed: [k, density, cp], in_repo: true}
+- {part: clip and lead frame, material: copper, properties_given: {}, properties_needed: [k, density, cp], in_repo: true}
+- {part: mold, material: epoxy compound, properties_given: {}, properties_needed: [k, density, cp], in_repo: false}
+boundary_conditions:
+- {where: chip top, type: heat from the body diode, value: 'N/A; the target is per watt', unit: W, source: paper, locator: p.2}
+- {where: package bottom, type: mounted on a liquid-cooled heat sink, value: 'N/A, interface not described', unit: '-', source: paper, locator: p.2}
+targets:
+- quantity: thermal impedance before cycling
+  definition: rows of time (s) and temperature rise per watt (K/W)
+  value:
+  - [0.001, 0.15]
+  - [0.003, 0.225]
+  - [0.01, 0.35]
+  - [0.1, 0.95]
+  - [1.0, 3.0]
+  unit: s, K/W
+  basis: measured
+  uncertainty: 'not stated; reading about 0.01. The axis says normalized temperature rise in C; per watt is our reading, supported by the text (Zth)'
+  conditions: 'one module, before 110000 cycles of 120 K'
+  locator: 'Fig. 4, p.4 (blue curve, traced)'
+  suggested_tolerance: N/A
+  tolerance_reason: the clip contact area alone changes the first three values by more than any useful limit
+fitted_by_authors: ['life laws of Figs. 15 and 16, fitted to the same tests (R2 of 0.3)']
+missing:
+- {input: clip contact area on the chip, assumption: 'radius 1.5 to 1.8 mm on an equal-area chip of 2.11 mm radius', range: 'none to full', effect_on_target: 'at 1 ms: 0.095 (1.8 mm), 0.114 (1.5 mm), 0.159 K/W (no clip); at 10 ms: 0.257, 0.274, 0.326; result range: hide in blind copies'}
+- {input: lead frame thickness and outline, assumption: '1.0 mm, 4 mm radius', range: 0.63 to 1.27 mm, effect_on_target: '0.272 to 0.253 K/W at 10 ms; 0.97 to 0.67 at 0.1 s; result range: hide in blind copies'}
+- {input: heat sink and interface under the package, assumption: none, range: N/A, effect_on_target: 'sets everything from about 0.03 s on'}
+- {input: bottom solder thickness of the tested module, assumption: 80 um, range: 50 to 150 um, effect_on_target: '0.239 to 0.292 K/W at 10 ms; result range: hide in blind copies'}
+- {input: heated (active) area of the diode, assumption: whole chip, range: N/A, effect_on_target: 'nearly in proportion below 1 ms'}
+sanity_check: 'Own axisymmetric finite-volume script with the assumptions above: 0.095, 0.150, 0.257 K/W at 1, 3, 10 ms against 0.150, 0.225, 0.35 measured, that is 26 to 37 % low; without the clip +6, +4 and -6 %. The clip area decides the result, so agreement would prove nothing.'
+risks: ['The simulated chip in Fig. 8 has a radius of 2.7 mm, 1.6 times the real chip area.', 'The authors describe Eq. 1 as impedance deduced from the diode voltage during cycling; Fig. 4 is from a separate thermal transient tester.']
+value: Would test transient spreading in a double-side soldered chip if the clip and lead frame drawings were found; the first place to look is ref. 15 of the paper and the thesis of the first author (existence not checked).
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Fig. 4', 'changes']
+changes:
+- '2026-12-26: intermetallic layers and their stated properties added (Fig. 2, Table 3); they were left out of the sanity check. Grade unchanged. List of what a blind copy must leave out added.'

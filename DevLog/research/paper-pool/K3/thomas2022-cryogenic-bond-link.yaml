@@ -1,0 +1,46 @@
+id: thomas2022-cryogenic-bond-link
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/hybrid-bond-pad.yaml, note: "3D currents has no contact-resistance boundary condition; DC current solves run now, but no target is a clean test (see targets); represent each 20 nm barrier as a thicker layer with the same resistance-area product."}
+paper: {citation: "C. Thomas et al., Electrical and Morphological Characterizations of 3-D Interconnections for Quantum Computation, IEEE Trans. Compon. Packag. Manuf. Technol. 12(3), 462-468 (2022)", doi: 10.1109/TCPMT.2021.3104326, access: paywalled, licence: unknown, pdf: local, pages_read: "all (7 pp.), Table I and cross sections as images"}
+summary: DC resistance of one 20 um pitch interconnect link, SnAg microbump versus Cu hybrid bond, at 300, 4 and 0.5 K.
+physics: [electric currents]
+couplings: ["temperature-dependent resistivity (isothermal runs)"]
+dimension: 3D
+model_note: "DC only; the wide-pad to small-via current spreading needs 3D. Changed 2026-12-26 after an independent check: grade B to C, because the barrier resistance is unknown by more than the agreement claimed; copper below 200 K, Ti and TiN marked as not held; all targets now report only or context."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: "parametric (temperature 300, 4, 0.5 K; two technologies)"
+geometry:
+  - {name: interconnect pitch, value: 20, unit: um, kind: designed, locator: "p. 463"}
+  - {name: routing thickness and width, value: [0.85, 12], unit: um, kind: designed, locator: "p. 463"}
+  - {name: "routing length per die in one link", value: 10, unit: um, kind: designed, locator: "p. 464-466, link definition"}
+  - {name: "hybrid bond pad (side, thickness)", value: [5, 0.5], unit: um, kind: designed, locator: "p. 466"}
+  - {name: "vias per half link (count, diameter um, thickness um)", value: [16, 0.5, 0.5], unit: "1, um, um", kind: designed, locator: "p. 466"}
+  - {name: "barrier per damascene level (Ti, TiN)", value: [10, 10], unit: nm, kind: designed, locator: "p. 463-466, process description"}
+  - {name: "via layout and pitch", value: "4 x 4, pitch about 1.0", unit: um, kind: figure_read, locator: "Fig. 6, p. 466, +/-0.1 um; voids are visible at the bond interface"}
+  - {name: bonding misalignment upper bound, value: 0.5, unit: um, kind: measured, locator: "p. 466"}
+  - {name: microbump diameter, value: 10, unit: um, kind: designed, locator: "p. 463"}
+  - {name: "microbump stack, one side Cu/Ni/SnAg; other side Cu/Ni/Au", value: [[2, 2, 5], [3, 2, 0.1]], unit: um, kind: designed, locator: "p. 463"}
+materials:
+  - {part: routing, material: thin-film Cu, properties_given: {}, properties_needed: ["resistivity at 300, 4, 0.5 K; the repo table starts at 200 K. The microbump link minus Kelvin difference also holds Al pads and spreading, so it is not a pure copper value"], in_repo: false}
+  - {part: barrier, material: Ti/TiN, properties_given: {thickness: "10 + 10 nm"}, properties_needed: ["resistance-area product versus temperature; the repo has no Ti or TiN resistivity"], in_repo: false}
+  - {part: solder, material: SnAg, properties_given: {}, properties_needed: ["resistivity versus temperature, including intermetallics"], in_repo: false}
+  - {part: "pads of the microbump assembly", material: Al, properties_given: {}, properties_needed: ["resistivity at 300, 4, 0.5 K (repo has 20 C only)", "thickness and width (visible in Fig. 5, not stated)"], in_repo: false}
+boundary_conditions:
+  - {where: one end of the top routing, type: total current, value: 4, unit: uA, source: paper, locator: "p. 464 (chains)"}
+  - {where: other end of the bottom routing, type: ground, value: 0, unit: V, source: assumed, locator: equivalent to one chain period}
+targets:
+  - {quantity: hybrid-bond link resistance, definition: "chain resistance / number of links", points: [[300, 92.1], [4, 43.0], [0.5, 43.0]], unit: "K, mohm", basis: measured, uncertainty: "not tabulated", conditions: DC, locator: "Table I, p. 467", suggested_tolerance: "report only", tolerance_reason: "the 4 K point sets the barrier; at 300 K the table inputs alone, 43.0 + (52.7 - 13.4), give 82.3 mohm, 10.6 % low, with no via model at all, so passing 10 % would show little"}
+  - {quantity: SnAg link resistance, definition: same, points: [[300, 100.5], [4, 26.9], [0.5, 17.3]], unit: "K, mohm", basis: measured, uncertainty: not tabulated, conditions: DC, locator: "Table I", suggested_tolerance: "use as input for routing resistivity", tolerance_reason: "see fitted inputs below"}
+  - {quantity: SnAg single-bump Kelvin resistance, definition: "routing excluded", points: [[300, 47.8], [4, 13.5], [0.5, 11.7]], unit: "K, mohm", basis: measured, uncertainty: not tabulated, conditions: "up to 400 uA", locator: "Table I", suggested_tolerance: "use as input", tolerance_reason: "contact and intermetallic resistance are unknown"}
+  - {quantity: hybrid minus SnAg crossover, definition: "hybrid link is lower at 300 K and higher at 4 K", value: "sign change", unit: "1", basis: derived, uncertainty: small, conditions: "300 to 4 K", locator: "Table I", suggested_tolerance: "context only", tolerance_reason: "the SnAg values are inputs and the 4 K hybrid value sets the barrier, so the sign cannot fail"}
+  - {quantity: "hybrid-bond link resistance change, 300 K minus 4 K", definition: "difference of the two table values", value: 49.1, unit: mohm, basis: derived, uncertainty: "not tabulated", conditions: DC, locator: "Table I", suggested_tolerance: "report only while grade C", tolerance_reason: "the only part not fixed by the inputs; hand estimate about 45.7 mohm, 7 % low; the temperature dependence of the barrier is unknown"}
+fitted_by_authors: []
+missing:
+  - {input: routing resistivity, assumption: "SnAg link minus Kelvin as a lumped routing term, not as copper; then the SnAg data cannot also be a target", range: "2.7e-8 ohm m at 300 K, 0.68e-8 at 4 K if all of it were copper; the change, 2.0e-8, exceeds about 1.55e-8 to 1.7e-8 for pure copper, so Al pads and spreading are included", effect_on_target: "about 50 mohm of the 92 mohm at 300 K, so 10 % moves the target about 6 %"}
+  - {input: barrier resistance-area product, assumption: "four interfaces of about 2e-14 ohm m2", range: "1e-14 to 4e-14 ohm m2 (estimate)", effect_on_target: "about 13 to 51 mohm of the 92 mohm link at 300 K if it does not change with temperature; this sets grade C"}
+  - {input: "void fraction at the bond interface", assumption: "none", range: "voids visible in Fig. 6, not quantified", effect_on_target: "raises the bond resistance; not estimated"}
+sanity_check: "SnAg link minus Kelvin is 52.7 mohm at 300 K over 20 um x 12 um x 0.85 um, giving 2.7e-8 ohm m. The 4 K hybrid residual after routing is 29.6 mohm, equal to four via-array barriers at 2.3e-14 ohm m2. Scaling back gives about 91 mohm at 300 K against 92.1 measured."
+risks: ["the closure above uses the 4 K point to set the barrier value; only 300 K is then predicted", "0.5 K microbump values include superconducting SnAg and must not be modelled with normal resistivity"]
+value: "current spreading and thin resistive interfaces at a real bond, with temperature separating metal from barrier"
+effort: small

@@ -1,0 +1,47 @@
+id: yu2024-solenoid-balun-glass
+grade: B
+publication: {set: public, reason: 'Not shortened: every value taken from Table 1 sets the model or a target.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D driven EM with three ports and S-parameters"], closest_sim: null, note: "No target is runnable today. Available: DC resistance of the windings and static capacitance between them in 3D, neither of which was measured. The 3D emw solver has closed-cavity eigenmodes only, no ports; 3D driven EM is not in the chunk 4 plan."}
+paper: {citation: "J. Yu, I. Han, J. Yook, Demonstration of Integrated Solenoid Transformer Balun in Glass Substrate Utilizing TGVs, IMAPS Symposium 2024, pp. 00421-00424", doi: 10.4071/001c.129276, access: unknown, licence: unknown, pdf: local, pages_read: "pp. 2-4 as text, p. 2 (Fig. 2, Table 1) as an image"}
+summary: Three-port response of two interleaved solenoids wound through glass that form a 3.5 GHz balun.
+physics: [electromagnetic waves]
+couplings: [inductive and capacitive coupling between windings]
+dimension: 3D
+model_note: "3D driven EM is required (winding capacitance sets the centre frequency). Changed 2026-12-26 after an independent check: turn count, two further measured targets and three missing inputs added; glass marked as not held at frequency. The 8 % centre-frequency tolerance is kept, with the metal gap as its reason."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: frequency (about 1-6 GHz)
+geometry:
+  - {name: glass thickness, value: 400, unit: um, kind: designed, locator: "Table 1, p. 2"}
+  - {name: through-glass via diameter and pitch, value: [30, 80], unit: um, kind: designed, locator: "Table 1"}
+  - {name: metal 1 and metal 2 thickness, value: [15, 15], unit: um, kind: designed, locator: "Table 1"}
+  - {name: "build-up film, glass surface to metal 2", value: 20, unit: um, kind: designed, locator: "Table 1 and Fig. 2b; leaves 5 um between metals"}
+  - {name: line width, value: 55, unit: um, kind: designed, locator: "Table 1"}
+  - {name: winding length and width, value: [1180, 610], unit: um, kind: designed, locator: "Table 1"}
+  - {name: winding layout, value: "two interleaved solenoids, crossing order swapped top to bottom", unit: N/A, kind: figure_read, locator: "Fig. 2c-d"}
+  - {name: "bars per winding on one face", value: 7, unit: "1", kind: figure_read, locator: "Figs. 2c-d and 4c-d; 14 x 80 + 55 = 1175 um agrees with the 1180 um length"}
+materials:
+  - {part: substrate, material: "Boro-33 glass", properties_given: {}, properties_needed: ["eps_r and tan_delta at 3.5 GHz (the repo file has 1 MHz values only)"], in_repo: false}
+  - {part: film, material: "ABF GL-103", properties_given: {}, properties_needed: [eps_r, tan_delta], in_repo: false}
+  - {part: windings, material: copper, properties_given: {}, properties_needed: [conductivity], in_repo: true}
+boundary_conditions:
+  - {where: port 1, type: port, value: 50, unit: ohm, source: paper, locator: "p. 3"}
+  - {where: "ports 2 and 3", type: port, value: 25, unit: ohm, source: paper, locator: "p. 3 (measured at 50, renormalised)"}
+  - {where: centre tap and frame, type: ground, value: 0, unit: V, source: paper, locator: "Figs. 1b, 2a, 2d"}
+targets:
+  - {quantity: centre frequency, definition: "of the matched band", value: 3.48, unit: GHz, basis: measured, uncertainty: not stated, conditions: N/A, locator: "p. 4", suggested_tolerance: "8 %", tolerance_reason: "a 4 to 7 um gap between the metals changes the overlap capacitance by about +25 to -29 %, worth several percent in frequency; film permittivity adds 1-3 %. Tighten to 5 % if the gap is confirmed: the authors' own model is within about 1.5 % (Fig. 5)"}
+  - {quantity: "10 dB return-loss band", definition: edges, value: [2.4, 4.2], unit: GHz, basis: measured, uncertainty: "not stated; Fig. 5 reads 2.35-4.27 GHz", conditions: N/A, locator: "p. 4", suggested_tolerance: "10 %", tolerance_reason: same}
+  - {quantity: insertion loss at centre, definition: "excess over the ideal split", value: 0.45, unit: dB, basis: measured, uncertainty: not stated, conditions: "3.48 GHz", locator: "p. 4", suggested_tolerance: "0.2 dB", tolerance_reason: "lead and film loss"}
+  - {quantity: "in-band imbalance, magnitude / phase", definition: "maximum", value: [1.1, 3.2], unit: "dB, deg", basis: measured, uncertainty: upper bounds, conditions: "in band", locator: "p. 4", suggested_tolerance: "same bounds", tolerance_reason: bound statement}
+  - {quantity: maximum in-band insertion loss, definition: "excess over the ideal split", value: 1.15, unit: "dB or less", basis: measured, uncertainty: upper bound, conditions: "2.4-4.2 GHz", locator: "p. 4", suggested_tolerance: "model below 1.35 dB", tolerance_reason: "bound plus the 0.2 dB used at centre"}
+  - {quantity: common-mode rejection, definition: "at 3.5 GHz; minimum in band", value: [33.58, 23], unit: "dB; dB or more", basis: measured, uncertainty: "not stated; the second is a bound", conditions: "2.4-4.2 GHz", locator: "p. 4, Fig. 7", suggested_tolerance: "in band: model above 23 dB; at 3.5 GHz report only", tolerance_reason: "a value above 30 dB depends on very small asymmetries"}
+fitted_by_authors: []
+missing:
+  - {input: film permittivity, assumption: "3.3", range: "3.1-3.5 (estimate, need the datasheet)", effect_on_target: "about 1-3 % in centre frequency"}
+  - {input: "actual film thickness between metals", assumption: "5 um", range: "4-7 um", effect_on_target: "several percent in centre frequency; the main uncertainty"}
+  - {input: "frame clearance and lead lengths", assumption: "scaled from Fig. 2a", range: "+/-30 %", effect_on_target: "a few percent (estimate)"}
+  - {input: "laser via and pad diameters between the metals", assumption: "pad as wide as drawn in Fig. 2, via below the line width", range: N/A, effect_on_target: "adds capacitance at each crossing; not estimated"}
+  - {input: "glass permittivity and loss at 3.5 GHz", assumption: "4.6 and 0.0037, the 1 MHz values", range: "N/A at this frequency", effect_on_target: "smaller than the film for frequency (estimate); acts on loss"}
+sanity_check: "None done. Distributed coupled windings with no reliable short formula; the authors' own 3D model agrees with the measurement."
+risks: ["same group as the ferrite solenoid case, different device and physics"]
+value: "lumped-to-distributed 3D passive with tabulated dimensions and a three-port measurement"
+effort: large

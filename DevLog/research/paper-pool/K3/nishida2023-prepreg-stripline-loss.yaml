@@ -1,0 +1,40 @@
+id: nishida2023-prepreg-stripline-loss
+grade: C
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Table I for the rest. Left out: the prepreg values at 1 and 10 GHz; every target is at 50 GHz.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["conductor loss per length from 2D eddy currents (DevLog-068 J2; this part only is planned)", "dielectric loss and surface-roughness factor for a quasi-TEM line (not planned)"], closest_sim: sims/microstrip-thick.yaml}
+paper: {citation: "M. Nishida et al., High Frequency Characteristics of Fine Copper Lines on High Rigidity Dielectrics, IEEE ECTC 2023, pp. 72-77", doi: 10.1109/ECTC51909.2023.00021, access: paywalled, licence: unknown, pdf: local, pages_read: "all (6 pp.), Table II and Figs. 6, 15-17 as images"}
+summary: Insertion loss per length at 50 GHz of fine striplines on two prepregs and two copper roughness levels.
+physics: [electrostatics, eddy currents]
+couplings: [dielectric loss plus skin-effect loss plus roughness]
+dimension: 2D
+model_note: "A 2D cross-section is sufficient: lines are uniform and loss is taken from four lengths (10, 24, 34, 50 mm). Changed 2026-12-26 after an independent check: real line sections and differential widths added; the shiny-to-matt change is context only; planned engine work covers conductor loss only."
+already_modelled: "Not simulated in the atlas or this repo; the atlas uses its loss values only as support for an empirical loss-per-mm band. Related to, but different from, the existing build-up-film microstrip loss case."
+study: frequency (10 MHz-50 GHz)
+geometry:
+  - {name: "line width, single-ended, prepreg A / B", value: [19, 26], unit: um, kind: designed, locator: "p. 74"}
+  - {name: "line width, differential, prepreg A / B", value: [18, 22], unit: um, kind: designed, locator: "p. 75"}
+  - {name: copper thickness, value: 12, unit: um, kind: designed, locator: "p. 74"}
+  - {name: prepreg thickness each side, value: 30, unit: um, kind: designed, locator: "p. 73"}
+  - {name: ground spacing seen in section A, value: 47, unit: um, kind: figure_read, locator: "Fig. 16b, +/-4 um; conflicts with 72 um design"}
+  - {name: "line sections seen, width x height: A shiny / B shiny / B matt", value: [[16.3, 12.9], [19.5, 12.6], [21, 10.8]], unit: um, kind: figure_read, locator: "Fig. 17a-c, p. 77, +/-1 um; Fig. 16b reads nearer 19.5 x 7 um for A"}
+materials:
+  - {part: prepreg A, material: N/A (code only), properties_given: {eps_r: "3.7 at 50 GHz", tan_delta: "0.013 at 50 GHz", locator: "Table I; other frequencies there"}, properties_needed: [], in_repo: false}
+  - {part: prepreg B, material: N/A (code only), properties_given: {eps_r: "3.2 at 50 GHz", tan_delta: "0.0046 at 50 GHz", locator: "Table I; other frequencies there"}, properties_needed: [], in_repo: false}
+  - {part: line, material: copper, properties_given: {}, properties_needed: [conductivity, roughness on every face], in_repo: true}
+boundary_conditions:
+  - {where: upper and lower planes, type: ground, value: 0, unit: V, source: paper, locator: "stripline stack, p. 74"}
+  - {where: line, type: quasi-TEM excitation, value: 1, unit: V, source: assumed, locator: linear problem}
+targets:
+  - {quantity: "loss at 50 GHz, single-ended: A shiny / B shiny / B matt", definition: per length, value: [0.34, 0.23, 0.26], unit: dB/mm, basis: measured, uncertainty: "not stated; the curve for A reads about 0.32 in Fig. 15", conditions: "50 GHz", locator: "Table II", suggested_tolerance: "20 %", tolerance_reason: "roughness and true section"}
+  - {quantity: "loss change, shiny to matt foil (prepreg B)", definition: "one face, Ra 0.2 to 0.5 um", value: 0.03, unit: dB/mm, basis: derived, uncertainty: "+/-0.007 from rounding", conditions: "50 GHz", locator: "Table II", suggested_tolerance: "context only", tolerance_reason: "the line section changes with the foil side (about 19.5 x 12.6 to 21 x 10.8 um), so this is not a pure roughness test"}
+  - {quantity: "loss change, prepreg B to A", definition: shiny foil, value: 0.11, unit: dB/mm, basis: derived, uncertainty: "+/-0.007 from rounding", conditions: "50 GHz; line width differs too", locator: "Table II", suggested_tolerance: "30 %", tolerance_reason: "partly cancels roughness, best target here"}
+fitted_by_authors: []
+missing:
+  - {input: "fabricated ground spacing and line section", assumption: "design values; repeat with the section images", range: "47-72 um", effect_on_target: "conductor loss changes strongly (tens of percent); sets grade C. Ask the authors for the dimensioned section."}
+  - {input: "roughness of top and side faces", assumption: "same as the foil-replica face", range: "loss factor 1 to 2", effect_on_target: "conductor part 0.12-0.24 dB/mm; as large as the material effect"}
+  - {input: differential pair spacing, assumption: N/A, range: N/A, effect_on_target: "differential data excluded"}
+  - {input: "which design the sections in Fig. 17 show", assumption: "single-ended", range: "26 um single-ended or 22 um differential for B", effect_on_target: "decides whether the line is 25 % or 11 % narrower than designed"}
+sanity_check: "At 50 GHz dielectric loss is 0.114 (A) and 0.037 (B) dB/mm; smooth copper about 0.12. Sums 0.23 and 0.16 against 0.34 and 0.23, so a roughness factor of 1.6-1.9 is needed, above the 1.5 that a Hammerstad estimate gives."
+risks: ["an unconstrained roughness factor could be tuned to pass; fix it from the Ra values before comparing"]
+value: "separates dielectric from roughness loss at one geometry family"
+effort: medium

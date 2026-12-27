@@ -1,0 +1,53 @@
+id: milyutin2011-shear-resonator-pitch
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["driven piezoelectric admittance with loss (coupling, Q)", "elastic absorbing layer for the substrate"]
+  closest_sim: sims/ln-fbar-2d.yaml
+runs_now: "2D piezoelectric eigenmodes of a finite stack on a truncated substrate; gives a frequency once layer thicknesses are assumed, not Q or coupling"
+formula_check: "f = sqrt(c55/rho)/(2t) = 1.94 GHz for 1.55 um, 4.3 percent above the measured 1.86 GHz and closer than the authors' own model (2.074 GHz). The formula is as good as the data allow."
+unlock: driven piezoelectric admittance with an elastic absorbing layer
+important_input_missing: "thicknesses of the five SiO2/AlN reflector pairs and the c55 of the columnar film; they may be in the companion patent WO 2010/013197 or the 2010 IEEE paper bound into the thesis as page images, whose text could not be extracted"
+paper:
+  citation: "E. Milyutin, Theoretical and Experimental Study of Piezoelectric Modulated AlN Thin Films for Shear Mode BAW Resonators, EPFL thesis 5113 (2011); includes J. Appl. Phys. 104, 084508 (2008)"
+  doi: 10.5075/epfl-thesis-5113
+  access: open at EPFL
+  licence: N/A
+  pdf: local
+  pages_read: "PDF pages 1-14, 33-44, 67-83 read; 45-66 (no text layer) looked at as small images only; chapter 5 skimmed"
+summary: Thickness-shear resonance of a c-axis AlN film on a Bragg reflector, excited in-plane by interdigitated electrodes, for several finger pitches.
+physics: [linear elasticity, electrostatics]
+couplings: [piezoelectric]
+dimension: 2D
+study: frequency response (authors), eigenfrequency (possible now)
+geometry:
+  - {name: active AlN thickness, value: 1.55, unit: um, kind: measured, locator: PDF p.40 section photograph}
+  - {name: reflector, value: "5 pairs SiO2 and AlN, thicknesses not stated for this device", unit: N/A, kind: designed, locator: PDF p.35 and p.39}
+  - {name: Al electrode thickness, value: 150, unit: nm, kind: designed, locator: "PDF p.40; chromium adhesion layer, thickness not stated"}
+  - {name: finger width, value: 3, unit: um, kind: designed, locator: PDF p.40}
+  - {name: finger centre distance, value: 6 to 10, unit: um, kind: designed, locator: PDF p.40}
+materials:
+  - {part: active and reflector AlN, material: sputtered AlN, properties_given: "c11E 345, c12E 125, c13E 120, c55E 118 GPa; d31 -2.64, d33 5.53, d15 -4.07 pm/V; 3260 kg/m3; taken by the authors from Tsubouchi", properties_needed: [c55 of this film], in_repo: "stiffness and piezoelectric constants no; rows in M3/observations/aln.csv"}
+  - {part: reflector, material: SiO2, properties_given: "2200 kg/m3, nu 0.171, E 70 GPa", properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: electrodes, type: alternating potential between neighbouring fingers, value: N/A, unit: V, source: paper, locator: PDF p.39}
+  - {where: substrate, type: absorbing, value: N/A, unit: N/A, source: paper, locator: PDF p.39}
+targets:
+  - {quantity: resonance frequency, definition: main shear resonance in air, value: 1.86, unit: GHz, basis: measured, uncertainty: "1.8 to 1.9 GHz over the wafer (layer thickness)", conditions: finger distance 6 um, locator: PDF p.40 Fig. 8, suggested_tolerance: report only, tolerance_reason: "film c55, chromium and reflector thicknesses unknown; authors miss by 11 percent"}
+  - {quantity: frequency against finger distance, definition: resonance divided by its value at 6 um, points: [[6, 1.0], [7, 0.989], [9, 0.989], [10, 0.992]], unit: "um, 1", basis: derived, uncertainty: "figure_read, +-0.005", conditions: "from 1.86, 1.84, 1.84, 1.845 GHz", locator: PDF p.40 Fig. 7, suggested_tolerance: 0.02, tolerance_reason: "authors state a change below 2 percent, which includes thickness scatter over the wafer"}
+  - {quantity: quality factor, definition: from the admittance circle, value: 870, unit: "1", basis: measured, uncertainty: N/A, conditions: air, locator: PDF p.40 Fig. 8, suggested_tolerance: report only, tolerance_reason: material loss not given}
+  - {quantity: coupling coefficient k2, definition: from series and parallel resonance, value: 0.15, unit: percent, basis: measured, uncertainty: N/A, conditions: air, locator: PDF p.40, suggested_tolerance: report only, tolerance_reason: needs driven response}
+fitted_by_authors: []
+missing:
+  - {input: reflector layer thicknesses, assumption: quarter wave at the target frequency, range: N/A, effect_on_target: "shifts frequency by a few percent, estimate"}
+  - {input: c55 of the columnar film, assumption: 118 GPa, range: "95 to 118 GPa if it alone explains 2.074 against 1.86 GHz, derived", effect_on_target: '10 percent in frequency; result range: hide in blind copies'}
+  - {input: chromium and top oxide thickness, assumption: N/A, range: N/A, effect_on_target: "mass loading, up to about 1 percent, estimate; result range: hide in blind copies"}
+sanity_check: "sqrt(118e9/3260)/(2 x 1.55e-6) = 1.94 GHz."
+risks:
+  - "Q in silicone oil is 270 in the abstract and 260 in the text"
+value: A pitch-independence test of lateral-field excitation; weak as an absolute test.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

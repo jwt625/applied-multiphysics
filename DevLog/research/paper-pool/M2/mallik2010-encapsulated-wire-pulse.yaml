@@ -1,0 +1,38 @@
+id: mallik2010-encapsulated-wire-pulse
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["two-way electric-thermal coupling with resistivity against temperature, transient", "k and heat capacity against temperature, and heat of fusion for the last microseconds", "time-dependent terminal voltage"], closest_sim: sims/joule-wire.yaml, note: "Joule heating is sequential with fixed conductivity today, so the current fall that is the target cannot appear."}
+paper: {citation: "A. Mallik, R. Stout, Predicting fusing current for encapsulated wire bonds under transient loads, IMAPS 43rd Int. Symp. Microelectronics (2010), pp. 486-493", doi: 10.4071/isom-2010-WA4-Paper5, access: open, licence: "unknown (free publisher copy, no licence statement seen)", pdf: local, pages_read: "all text (8 pp.); p.488 and p.489 as images"}
+summary: Current through gold and copper bond wires in mould compound during a 100 us pulse, as heating raises their resistance almost to melting.
+physics: [electric currents, heat transfer]
+couplings: ["Joule heat -> temperature -> resistivity -> current"]
+dimension: axisymmetric
+study: transient
+geometry:
+  - {name: wire length, value: 6, unit: mm, kind: designed, locator: "Table 1, p.492; the text on p.489 also names 4 mm wires"}
+  - {name: wire diameter, value: 0.0508, unit: mm, kind: designed, locator: "Table 1, p.492"}
+  - {name: mould radius, value: 1, unit: mm, kind: figure_read, locator: "not printed; about 1 mm if Fig. 4, p.489, is to scale; heat penetrates under 20 um in 100 us (estimate)"}
+materials:
+  - {part: wire, material: "gold; copper", properties_given: {}, properties_needed: ["resistivity, heat capacity and k from 298 K to melting", "heat of fusion"], in_repo: "partly: gold resistivity table ends at 600 K, heat capacity is one value"}
+  - {part: mould, material: Sumitomo G600, properties_given: {}, properties_needed: [k, rho, cp], in_repo: false}
+boundary_conditions:
+  - {where: wire ends, type: temperature, value: 298, unit: K, source: paper, locator: "Sec. III, p.488"}
+  - {where: across the wire, type: "measured voltage against time, gold", points: [[4, 5.0], [8, 7.9], [12, 9.0], [20, 9.75], [40, 10.0], [100, 10.3]], unit: "us, V", source: paper, locator: "Fig. 5(a), p.489 (figure_read, +/-0.1 V)"}
+  - {where: across the wire, type: "measured voltage against time, copper", points: [[4, 4.8], [8, 7.5], [12, 9.0], [20, 10.3], [40, 11.0], [100, 11.27]], unit: "us, V", source: paper, locator: "Fig. 5(b), p.489 (figure_read, +/-0.1 V)"}
+targets:
+  - {quantity: "current, gold", definition: "at time t under the measured voltage", points: [[20, 63], [40, 44], [60, 35.5], [100, 27]], unit: "us, A", basis: measured, uncertainty: "+/-1.5 A reading", conditions: "single 100 us pulse at the highest supply voltage", locator: "Fig. 5(a), p.489", suggested_tolerance: "12 %", tolerance_reason: "mould k 0.7 to 2 W/(m K) moves the 100 us point by +/-6 %, wire diameter +/-2 % by 4 % (both estimates), reading 2 to 5 %"}
+  - {quantity: "current, copper", definition: same, points: [[40, 59], [60, 50], [100, 35]], unit: "us, A", basis: measured, uncertainty: "+/-1.5 A reading", conditions: same, locator: "Fig. 5(b), p.489", suggested_tolerance: "12 %", tolerance_reason: as for gold}
+  - {quantity: peak current, definition: "gold; copper", value: [89, 114], unit: A, basis: measured, uncertainty: "six samples fused at roughly the same current (p.488); Fig. 3 gives 86.4 A for gold", conditions: same, locator: "Table 1, p.492", suggested_tolerance: "8 %", tolerance_reason: "set by the rising edge of the voltage reading"}
+fitted_by_authors: ["none stated for gold and copper; circuit resistance and inductance were measured but are not printed, so the supply voltage cannot be the drive"]
+missing:
+  - {input: mould thermal properties, assumption: "k 0.7 to 1 W/(m K), volumetric heat capacity 1.7 to 2 MJ/(m^3 K)", range: "k 0.7 to 2", effect_on_target: "27.0 to 30.4 A for gold at 100 us, 42.7 to 45.6 A at 40 us; result range: hide in blind copies"}
+  - {input: "external resistance and inductance", assumption: "not needed when the measured wire voltage is the drive", range: N/A, effect_on_target: "none; wire inductance of a few nH gives under 0.1 V; result range: hide in blind copies"}
+  - {input: lead and bond resistance inside the measured voltage, assumption: zero, range: N/A, effect_on_target: "lowers the peak; a few percent at most, since the cold wire formula already gives the measured peak"}
+sanity_check: "Uniform wire with radial conduction into a mould of k 0.7: gold 63.0, 42.7, 34.5, 27.0 A and copper 60.1, 47.5, 37.0 A at the target times, peaks 90 and 115 A. Handbook resistivities were approximated by hand up to melting; replace them with sourced tables."
+formula_already_passes: "partly: a lumped adiabatic wire passes to 40 us but is 13 % (60 us) and 15 % (100 us) low for gold; adding mould conduction (small numerical model) passes"
+risks: ["the aluminium wire is left out: the authors' model is 9 % off in voltage and melts early, cause unknown", "voltage and current are read from the same plot"]
+value: "strongly nonlinear two-way coupling: resistance rises about sixfold in 100 us, with heat loss to the mould deciding the end value"
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: gold at 40 us 43 to 44 A (read again); mould radius about 1 mm from Fig. 4; 4 mm wires noted. Also: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

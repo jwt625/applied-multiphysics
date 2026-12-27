@@ -1,0 +1,37 @@
+id: savidis2014-3d-thermal-coupling
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["k against temperature (authors' worst-case model error is 38 % with constant k and 19 % with k(T), p.2086)"], closest_sim: sims/interposer-thermal-3d.yaml, note: "3D steady conduction runs today; the inputs do not allow a prediction."}
+paper: {citation: "I. Savidis, B. Vaisband, E. G. Friedman, Experimental analysis of thermal coupling in 3-D integrated circuits, IEEE Trans. VLSI Syst. 23(10), 2077-2089 (2015)", doi: 10.1109/TVLSI.2014.2357441, access: open, licence: "IEEE copyright; author's page copy", pdf: local, pages_read: "all text (13 pp.); p.2080 and p.2087 as images"}
+summary: Temperatures at six sensors in a two-die stack for single and paired on-chip heaters.
+physics: [heat transfer]
+couplings: ["Joule heat -> temperature"]
+dimension: 3D
+study: stationary, parametric (heater current)
+geometry:
+  - {name: die, value: [5, 5], unit: mm, kind: designed, locator: "p.2079"}
+  - {name: heater area, value: [200, 210], unit: um, kind: designed, locator: "p.2079"}
+  - {name: on-chip site distance, value: 1.3, unit: mm, kind: designed, locator: "p.2079"}
+  - {name: "upper stack; lower silicon", value: [30, 700], unit: um, kind: designed, locator: "Fig. 5, p.2080, both approximate"}
+  - {name: "single dielectric and thinned silicon thicknesses", value: N/A, unit: um, kind: designed, locator: "not printed"}
+materials:
+  - {part: dies, material: silicon, properties_given: {k: "190 at -53 C to 100 at 127 C, p.2078"}, properties_needed: [], in_repo: true}
+  - {part: dielectrics and metal layers, material: "SiO2, metals", properties_given: {}, properties_needed: ["effective k of the wiring layers"], in_repo: partly}
+boundary_conditions:
+  - {where: heater, type: power, value: "0.226 at 110 mA with the nominal 18.7 ohm", unit: W, source: "derived from p.2079", locator: "resistance when hot not reported"}
+  - {where: "circuit board, die sides and top", type: N/A, value: N/A, unit: null, source: N/A, locator: "board size, mounting and air flow not given"}
+targets:
+  - {quantity: "temperature at the heated lower-die site; lower-die site 1.3 mm away", definition: "four-point metal sensors", value: [100.9, 54.9], unit: degC, basis: measured, uncertainty: N/A, conditions: "110 mA in the lower-die heater, no fan, 27.6 and 28.1 degC without current", locator: "Table VIII, p.2087", suggested_tolerance: none, tolerance_reason: "see missing"}
+fitted_by_authors: ["not stated for their HotSpot model"]
+missing:
+  - {input: "path from die to ambient (board, mounting)", assumption: null, range: unbounded, effect_on_target: "sets about 27 K of the 73 K rise, the whole rise far from the heater; result range: hide in blind copies"}
+  - {input: "dielectric thickness and wiring k around heater and sensor", assumption: null, range: "several-fold", effect_on_target: "sets most of the remaining 46 K local rise; result range: hide in blind copies"}
+  - {input: heater resistance when hot, assumption: nominal, range: "+30 % or more at 100 K rise (estimate)", effect_on_target: "proportional"}
+sanity_check: "Superposition from the table: rises of 73.3 and 33.4 K for the two heaters alone sum to 106.7 K, but 133.1 K was measured with both (+25 %), and 152.1 against 103.9 K for offset heaters (+46 %). A linear model with nominal power cannot give this."
+formula_already_passes: null
+risks: ["both the far and the local rise are set by missing inputs, so differences between sensors do not rescue the case"]
+value: "rich data set (nine heater conditions); usable only with the board and layer thicknesses; the first author took his PhD in 2013 (University of Rochester, p.2089), so a thesis may hold them (not checked)"
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

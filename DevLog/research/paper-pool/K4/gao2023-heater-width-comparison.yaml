@@ -1,0 +1,50 @@
+id: gao2023-heater-width-comparison
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["time constants are read from core temperature: the thermo-optic coupling uses only the last time step"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "F. Gao, W. Xie, J. Y. S. Tan, C. Leong, C. Li, X. Luo, G.-Q. Lo, Comprehensive Investigation of Thermo-Optic Phase Shifters on a Multi-Layered SiN-on-SOI Platform, J. Lightwave Technol. 41(10), 3108 (2023)"
+  doi: 10.1109/JLT.2023.3241308
+  access: paywalled
+  licence: "restricted-use mark on the copy held; cite numbers only, do not redistribute"
+  pdf: local
+  pages_read: "3108-3114 (text), 3109 and 3112 page images"
+summary: "RESERVE: titanium nitride strips of three widths and three lengths over the same silicon waveguide; switching power and thermal time constant are measured for each."
+physics: [transient heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: 2D
+study: stationary and transient, swept over heater width
+geometry:
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: p.3109}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: p.3109}
+  - {name: gap waveguide to heater, value: 2, unit: um, kind: designed, locator: p.3109}
+  - {name: heater width, value: "2, 6, 10", unit: um, kind: designed, locator: p.3110}
+  - {name: heater length, value: "50, 200, 400", unit: um, kind: designed, locator: p.3110}
+materials:
+  - {part: waveguide and substrate, material: silicon, properties_given: "dn/dT about 1.8e-4 1/K", properties_needed: [k, rho, cp, n], in_repo: true}
+  - {part: claddings, material: silicon dioxide, properties_given: N/A, properties_needed: [k, rho, cp, n], in_repo: "n, dn/dT and k yes; rho and cp no (fused-silica is a stand-in)"}
+  - {part: heater, material: titanium nitride, properties_given: "about 12 ohm per square", properties_needed: [k], in_repo: "index only"}
+boundary_conditions:
+  - {where: heater, type: heat source, value: 0-90, unit: mW, source: paper, locator: Fig. 7a p.3112}
+  - {where: silicon substrate, type: temperature, value: 293, unit: K, source: assumed, locator: N/A}
+  - {where: top of cladding, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: power for a pi phase shift, definition: at 1550 nm, points: [[2, 16.65], [6, 18.85], [10, 26.0]], unit: "um, mW", basis: measured, uncertainty: not stated, conditions: design A, locator: p.3110, suggested_tolerance: "25 percent; ratio 10 um to 2 um within 15 percent", tolerance_reason: oxide above the heater not stated}
+  - {quantity: length independence, definition: "pi power at 50, 200, 400 um", points: [[50, 16.9], [200, 16.65], [400, 16.87]], unit: "um, mW", basis: measured, uncertainty: scatter 1.5 percent, conditions: 2 um wide heater, locator: p.3110, suggested_tolerance: "10 percent spread in a 3D model", tolerance_reason: end losses}
+  - {quantity: thermal time constant, definition: 10-90 percent rise time divided by 2.2, points: [[2, 7.08], [10, 10.92]], unit: "um, us", basis: derived, uncertainty: not stated, conditions: 1 kHz square wave, locator: p.3110, suggested_tolerance: 40 percent, tolerance_reason: optical response is not linear in temperature}
+  - {quantity: thermal time constant against length, definition: as above, points: [[50, 6.65], [200, 7.08], [400, 6.3]], unit: "um, us", basis: derived, uncertainty: not stated, conditions: 2 um wide heater, locator: p.3110, suggested_tolerance: 40 percent, tolerance_reason: as above}
+fitted_by_authors: []
+missing:
+  - {input: waveguide width, assumption: "N/A in the paper; 0.45-0.5 um", range: as given, effect_on_target: "a few percent through d(neff)/dT"}
+  - {input: oxide thickness above the heater, assumption: "N/A in the paper; 2 um", range: "0.5-4 um (assumed)", effect_on_target: "estimated up to about 15 percent on the narrow heater"}
+  - {input: cladding k, assumption: 1.3 W/(m K), range: "1.1-1.4 (assumed)", effect_on_target: "about +-12 percent, cancels in the width ratio"}
+sanity_check: "Needed temperature times length is 4.1e-3 K m. A line source 5.2 um above a perfect sink in unbounded oxide gives 25 mW; an insulating top reduces that towards the measured 17 mW."
+risks:
+  - "lateral crosstalk points (0.66, 0.22, 0.12, 0.09, 0.06 pi at 4, 6, 8, 10, 15 um) fall below the same line-source estimate (0.35, 0.24, 0.18, 0.09) beyond 4 um by up to a factor of 2; context only until understood"
+  - trenched and suspended designs have no stated trench or cavity size; do not use them
+value: Width trend and length independence on one foundry stack, a compact regression set.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): RESERVE; grade B kept: near duplicate of strip heaters in P4. Nitride heater k is not held; time constants against length added; restricted-use mark recorded.

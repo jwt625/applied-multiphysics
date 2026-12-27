@@ -1,0 +1,87 @@
+id: ma2026b-sin-stress-silicon-vs-sapphire
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+grade_reason: "The room-temperature difference in film stress agrees with thermal mismatch only for a chosen film modulus, and the paper's own heating curve contradicts the same model: the modulus it implies is about 0.4 of the one needed at room temperature, and the stress on silicon changes in the wrong direction. Film modulus, film expansion and equality of growth stress are all missing."
+engine:
+  readiness: now
+  missing:
+    - "none for the stress difference: linear isotropic thermo-elasticity with alpha (T - Tref) exists (packages/physics/src/elastic/index.ts, couplings/core.ts)"
+    - "limit: one constant alpha per cell, so a mean coefficient between growth and test temperature must be entered by hand; no temperature-dependent alpha integral, no anisotropic elasticity in this module"
+    - "limit: no growth (intrinsic) stress input, so absolute stress on either wafer cannot be computed; only the difference"
+  closest_sim: sims/die-warpage-3d.yaml
+paper:
+  citation: "Z. Ma, A. Chanana, Z. Yuan, K. Hoang, Y. Bao, D. Westly, K. Srinivasan, X. Lu, Direct growth of crack-free stoichiometric silicon nitride on sapphire for wide-band photonics, arXiv:2610.15754v1 (2026-10-11)"
+  doi: "10.1364/cleo_si.2026.sm4b.3 (conference version, taken from the local source metadata, not printed in the arXiv PDF; not verified on Crossref)"
+  access: open
+  licence: "arXiv non-exclusive distribution licence 1.0: cite and paraphrase only, do not redistribute text or figures"
+  pdf: local
+  pages_read: "arXiv PDF p.1-9 text; Figs. 1 to 5 as page images; Fig. 2 enlarged"
+summary: Difference in room-temperature stress between nitride films grown on silicon and on sapphire in one furnace run, compared with the thermal mismatch of the two substrates; the same films reheated to about 600 K.
+physics: [heat conduction (uniform temperature), linear elasticity]
+couplings: ["temperature -> thermal strain -> film stress"]
+dimension: "2D or 3D; for a thin film on a thick wafer the answer is the biaxial closed form"
+study: parametric (substrate material, temperature 293 to 597 K)
+geometry:
+  - {name: film thickness on silicon, value: [110, 185, 260, 325, 355], unit: nm, kind: figure_read, locator: "Fig. 2a, p.3, +/- 10 nm, read from the tick marks: the left edge of the plot is near 50 nm although 0 is printed there; text p.4 says crack-free up to 380 nm"}
+  - {name: film thickness on sapphire, value: [300, 600, 800, 1970], unit: nm, kind: figure_read, locator: "Fig. 2a, p.3, +/- 15 nm, read from the tick marks; text p.4 gives 1960 nm for the thickest"}
+  - {name: film thickness in the heating test, value: N/A, unit: nm, kind: measured, locator: "p.7 says one fixed thickness, not which"}
+  - {name: oxide under the film on silicon, value: 2.7, unit: um, kind: designed, locator: "p.4, wet oxide"}
+  - {name: silicon wafer thickness, value: N/A, unit: um, kind: designed, locator: "p.4 says only more than 100 times the oxide"}
+  - {name: sapphire wafer thickness and cut, value: N/A, unit: um, kind: designed, locator: "not stated; wafer diameter 100 mm, p.5"}
+materials:
+  - {part: film, material: "LPCVD Si3N4, stoichiometric", properties_given: {gas_ratio: "NH3 to SiH2Cl2 5:1 (p.4)", expansion_curve: "3.3 ppm/K at 295 K, 5.05 at 500 K, 6.6 at 1048 K (Fig. 2c, figure_read +/- 0.1); the cited source is a first-principles study of cubic Si3N4, not of an LPCVD film"}, properties_needed: [E, nu, alpha], in_repo: "false: si3n4-lpcvd.yaml has E, nu and alpha as N/A"}
+  - {part: substrate A, material: silicon, properties_given: {expansion_curve: "2.6 ppm/K at 295 K, 3.6 at 500 K, 4.3 at 1048 K (Fig. 2c, figure_read +/- 0.1)"}, properties_needed: ["alpha 293 to 1048 K", E, nu], in_repo: "E and nu yes; alpha only to 600 K in silicon.yaml, so not over the needed range"}
+  - {part: substrate B, material: sapphire, properties_given: {expansion_curve: "5.2 ppm/K at 295 K, 7.4 at 500 K, 9.1 at 1048 K (Fig. 2c, figure_read +/- 0.1); crystal direction not stated"}, properties_needed: ["alpha 293 to 1048 K", E, nu], in_repo: "false: sapphire.yaml has alpha only to 300 K and no elastic constants"}
+  - {part: oxide, material: SiO2, properties_given: {}, properties_needed: [E, nu, alpha], in_repo: "E, nu and a constant alpha (0.5 ppm/K); validity to 1048 K not stated. The oxide does not affect the film stress while the wafer dominates"}
+boundary_conditions:
+  - {where: film and wafer, type: growth temperature, value: 1048, unit: K, source: paper, locator: "p.4; Figs. 1c and 2c mark 1023 K"}
+  - {where: film and wafer, type: test temperature, value: "293 to 597 in steps of 19", unit: K, source: paper, locator: "Fig. 2b, p.3 (figure_read +/- 3 K)"}
+  - {where: wafer, type: free to bend and contract, value: N/A, unit: "-", source: assumed, locator: "stress is obtained from wafer curvature, p.4"}
+  - {where: film at growth, type: equal growth stress on both wafers, value: N/A, unit: MPa, source: assumed, locator: "same furnace run (p.4); the paper does not measure stress at growth temperature"}
+targets:
+  - quantity: room-temperature stress difference
+    definition: film stress on silicon minus film stress on sapphire, heating series
+    value: 884
+    unit: MPa
+    basis: derived
+    uncertainty: "1087 minus 203 MPa, each +/- 5 (figure_read); error bars are one standard deviation over six wafer angles, about 5 MPa here. Film-to-film spread is larger: 910 to 1075 on silicon and 185 to 230 on sapphire (Fig. 2a), so 680 to 890"
+    conditions: "293 K, grown at 1048 K"
+    locator: "Fig. 2b and 2a, p.3"
+    suggested_tolerance: "report only"
+    tolerance_reason: "Film spread alone is about +/- 13 %. An assumed biaxial modulus of 300 to 400 GPa gives 920 to 1225 MPa. A band wide enough to hold this (about +/- 40 %) still rejects the trivial answer (equal stress, zero difference) but no longer tests the model, because the modulus could be chosen to fit"
+  - quantity: change of the stress difference on heating
+    definition: (silicon minus sapphire) at temperature, minus the same at 293 K
+    points: [[293, 0], [388, -51], [483, -64], [597, -109]]
+    unit: "[K, MPa]"
+    basis: derived
+    uncertainty: "+/- 40 MPa from the scatter of neighbouring sapphire points; mean of the last four points is -115"
+    conditions: heating in the curvature tool
+    locator: "Fig. 2b, p.3 (figure_read)"
+    suggested_tolerance: "report only; expected to fail"
+    tolerance_reason: "Linear elasticity with the modulus needed at room temperature gives about -304 MPa at 597 K, nearly three times the measured change"
+  - quantity: stress on each wafer against temperature
+    definition: film stress from wafer curvature
+    points: {temperature_K: [293, 312, 331, 350, 369, 388, 407, 426, 445, 464, 483, 502, 521, 540, 559, 578, 597], silicon_MPa: [1087, 1100, 1100, 1116, 1120, 1136, 1137, 1128, 1150, 1145, 1155, 1156, 1170, 1117, 1134, 1157, 1130], sapphire_MPa: [203, 235, 237, 246, 277, 303, 260, 246, 279, 284, 335, 320, 427, 349, 414, 345, 355]}
+    unit: "K, MPa"
+    basis: measured
+    uncertainty: "reading +/- 5 MPa and +/- 3 K; printed bars 3 to 40 MPa"
+    conditions: one film thickness, not stated
+    locator: "Fig. 2b, p.3"
+    suggested_tolerance: "report only"
+    tolerance_reason: growth stress is not known
+fitted_by_authors: ["None. The authors make no quantitative stress model; the comparison with expansion curves is qualitative (p.4)."]
+missing:
+  - {input: biaxial modulus of this film, assumption: "330 GPa (assumed, as in the K4 check; not from the paper)", range: "300 to 400 GPa (assumed, unsourced)", effect_on_target: "proportional: 920 to 1225 MPa. Possible source: S. Habermehl, J. Vac. Sci. Technol. A 36, 021517 (2018), cited there as ref. 53, on silicon-rich films; not read"}
+  - {input: equality of the growth stress on oxide and on sapphire, assumption: equal, range: N/A, effect_on_target: "adds directly to the difference; not bounded by the paper"}
+  - {input: reason for the weak heating response, assumption: none, range: N/A, effect_on_target: "the heating data imply a biaxial modulus of 117 +/- 25 GPa against 288 GPa needed at room temperature. Candidates (speculation): wafer cooler than the stated temperature, relaxation or densification of the film, a curvature baseline that shifts with temperature. Would need the authors' raw curvature data"}
+  - {input: sapphire crystal cut, assumption: expansion curve as plotted, range: "+/- 5 % on alpha (assumed)", effect_on_target: "about +/- 9 % on the difference"}
+  - {input: film expansion coefficient, assumption: not needed for the difference, range: N/A, effect_on_target: "cancels in the difference; decides the sign of the trend on silicon"}
+sanity_check: "Integrating the plotted curves from 295 to 1048 K gives a substrate strain difference of 3.06e-3 (2.94e-3 from 1023 K). Times 330 GPa = 1011 MPa against 884 measured (+14 %). Same numbers over 293 to 597 K: strain 1.06e-3, so a change of -348 MPa against about -110 measured. On silicon alone the plotted film expansion predicts -125 MPa, while the measured stress rises by about 45. The estimate leaves out growth-stress differences, film relaxation, temperature-dependent modulus, crystal anisotropy and the oxide."
+risks:
+  - "The agreement at room temperature is not evidence for the model while the heating test fails; do not gate on the first and omit the second."
+  - "The paper gives two growth temperatures: 1048 K in the text (p.4, p.5) and 1023 K in Figs. 1c and 2c. The text on p.4 also says 1023 K for the start of cooling, and the Fig. 1 caption (p.2) gives a range of 1023 to 1123 K. Effect 4 % between 1023 and 1048 K."
+  - "Labelled preliminary and intended for peer review (p.1); values may change."
+value: "Same film on two substrates, with stress against temperature: would test mismatch stress without the unknown growth stress, if the film modulus and the heating data were settled."
+effort: small
+notes:
+  - "2026-12-26: film thicknesses re-read from the tick marks of Fig. 2a (they were 15 to 50 nm too low because the axis does not start at zero); growth temperatures listed in full. No target uses the thickness. Grade unchanged."

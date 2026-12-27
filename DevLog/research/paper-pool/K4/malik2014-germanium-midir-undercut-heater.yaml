@@ -1,0 +1,54 @@
+id: malik2014-germanium-midir-undercut-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["k(T) of silicon and germanium (relevant for the shortest heaters)"]
+  closest_sim: sims/waveguide-heater-3d.yaml
+paper:
+  citation: "A. Malik, S. Dwivedi, L. Van Landschoot, M. Muneeb, Y. Shimura, G. Lepage, J. Van Campenhout, W. Vanherle, T. Van Opstal, R. Loo, G. Roelkens, Ge-on-Si and Ge-on-SOI thermo-optic phase shifters for the mid-infrared, Opt. Express 22(23), 28479 (2014)"
+  doi: 10.1364/OE.22.028479
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "28479-28488 (text), 28482, 28485-28487 page images"
+summary: A side heater on a silicon island with and without the oxide beneath it; the rise in power for a full phase turn as the heater gets shorter, measured with the oxide in place, shows heat loss along the waveguide.
+physics: [heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: 3D
+study: stationary, swept over length
+geometry:
+  - {name: germanium waveguide, value: "2.2 x 2", unit: um, kind: designed, locator: p.28480}
+  - {name: germanium heater strip width, value: 4, unit: um, kind: designed, locator: p.28480}
+  - {name: metal on strip, value: "2 um x 100 nm", unit: N/A, kind: designed, locator: p.28480}
+  - {name: spacing waveguide to heater strip, value: 2, unit: um, kind: designed, locator: p.28480}
+  - {name: silicon layer, value: 3.22, unit: um, kind: designed, locator: p.28486}
+  - {name: buried oxide or air gap, value: 2, unit: um, kind: designed, locator: "p.28484, given for the optical loss model"}
+  - {name: silicon island width, value: "12-16", unit: um, kind: figure_read, locator: "Fig. 8a p.28485 and Fig. 10a p.28486"}
+  - {name: heater length, value: "70-700 in steps of 70", unit: um, kind: designed, locator: p.28482}
+materials:
+  - {part: waveguide and strip, material: germanium, properties_given: "dn/dT = 8.2443e-7 T + 1.7234e-4 1/K; 96 percent confinement", properties_needed: [k, n], in_repo: true}
+  - {part: island and substrate, material: silicon, properties_given: "k 130 W/(m K)", properties_needed: [], in_repo: true}
+  - {part: buried layer, material: silicon dioxide, properties_given: "k 1.4 W/(m K)", properties_needed: [], in_repo: true}
+  - {part: air gap and surroundings, material: air, properties_given: N/A, properties_needed: [k], in_repo: true}
+boundary_conditions:
+  - {where: metal strip, type: heat source, value: 0-240, unit: mW, source: paper, locator: "Figs. 10c, 11, 12c, 13"}
+  - {where: substrate bottom, type: temperature, value: 293, unit: K, source: assumed, locator: "scale minimum in Figs. 3, 10, 12"}
+  - {where: silicon layer beyond the trenches, type: continuous heat-spreading slab, value: N/A, unit: N/A, source: paper, locator: p.28486}
+targets:
+  - {quantity: "power for 2 pi relative to the 700 um device, oxide present", definition: P(L)/P(700 um) at 5 um wavelength TM, points: [[70, 2.42], [140, 1.42]], unit: "um, 1", basis: derived, uncertainty: "about 4 percent from +-3 mW readings", conditions: Ge-on-SOI with trenches, locator: Fig. 11 p.28486, suggested_tolerance: 20 percent, tolerance_reason: "reading 4 percent, spreading length +-10 percent (silicon and oxide k, layer thickness; assumed) moves the 70 um ratio by 11 percent, end condition at the slab for the rest; context values 1.07 at 210 and 1.02 at 280 um"}
+  - {quantity: "power for 2 pi, oxide present", definition: at 5 um wavelength TM, points: [[70, 237], [140, 139], [210, 105], [280, 100], [560, 98], [700, 98]], unit: "um, mW", basis: measured, uncertainty: "figure_read, +-3 mW", conditions: Ge-on-SOI with trenches, locator: Fig. 11 p.28486, suggested_tolerance: report only, tolerance_reason: "scales with island width, known only from micrographs"}
+  - {quantity: "power for 2 pi, oxide removed", definition: as above, points: [[70, 91], [210, 20], [280, 16]], unit: "um, mW", basis: measured, uncertainty: "figure_read, +-2 mW", conditions: suspended island, locator: Fig. 13 p.28487, suggested_tolerance: report only, tolerance_reason: "undercut beyond the trench ends is unknown and controls the result"}
+fitted_by_authors: []
+missing:
+  - {input: island width, assumption: 12 um, range: "12-16 um", effect_on_target: "about 25 to 30 percent over the range, same direction for both devices; none on the length ratios with oxide"}
+  - {input: buried oxide thickness as built, assumption: 2 um, range: "+-0.1 um (assumed)", effect_on_target: "5 percent, oxide device only"}
+  - {input: undercut length beyond the trench ends, assumption: none, range: "0-10 um (assumed)", effect_on_target: "suspended devices only: up to about 90 percent at 70 um and 30 percent at 210 um (estimate: 10 um at each end nearly doubles the mean rise at 70 um)"}
+sanity_check: "With oxide the spreading length sqrt(k t h / k_ox) = 26 um does not depend on island width; a fin clamped at its ends gives ratios 2.63, 1.46, 1.23, 1.14 at 70, 140, 210, 280 um against 2.42, 1.42, 1.07, 1.02. A 70 um suspended beam clamped at its ends would need about 194 mW against 91 measured. Full turn needs 57-60 K over 210 um. Suspended beam conducting to both ends (12 um island plus germanium) gives 3060 K/W, or 61 K at the measured 20 mW. With oxide, 700 um long: 18 K at 98 mW against 18 K needed; 210 um: about 45 K at 105 mW against 60 needed."
+risks:
+  - "suspended 140 um device (65 mW) is twice the authors' model; it is excluded with the whole suspended set, not picked out by its result; devices above 280 um sag and touch the substrate"
+  - "plain Ge-on-Si device (700 mW for 2 pi) is excluded: a hand estimate gives about half the needed temperature, so substrate and mounting matter"
+value: Three-dimensional length dependence of heat loss along the guide, at 5 um wavelength; the suspended set is context.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): targets are now only length ratios of the devices with oxide, gated at 70 and 140 um; 210 and 280 um are context because a model without end loss (ratio 1) would pass there; absolute powers and all suspended devices report only (island width; undercut beyond the trench ends).
+# Note 2026-12-26 (geometry recheck, not blind): the micrograph Fig. 8b shows trenches that end 12 to 20 um before the heater does, at both ends, and are 5 to 7 um wide (figure read, scaled with the 100 um pads; a bent device, not the 70 um one). The assumption of trenches as long as the heater does not hold there. Whether the quoted length is that of the heater or of the trench is not stated. Targets unchanged.

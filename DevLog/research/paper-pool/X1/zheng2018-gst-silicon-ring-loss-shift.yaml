@@ -1,0 +1,105 @@
+id: zheng2018-gst-silicon-ring-loss-shift
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+grade_reason: "The stated geometry and measured film index reproduce the crystalline loss but miss both index shifts, by a factor 2.2 to 2.4 as published and still by 1.3 to 1.4 after correcting the authors' shift formula. The authors name a changed index of the patterned film and non-conformal coverage as possible causes (p.1558); neither is shown. The loss agreement cannot be claimed as a prediction. Film profile on the side walls and index of the patterned film are missing."
+engine:
+  readiness: now
+  missing:
+    - "none for the straight-waveguide mode: complex index (settings.loss) and lossDbPerM in packages/physics/src/modes/index.ts"
+    - "outside scope: phase-change kinetics and laser heating (Figs. 5 and 6)"
+  closest_sim: sims/si-rib-waveguide.yaml
+paper:
+  citation: "J. Zheng, A. Khanolkar, P. Xu, S. Colburn, S. Deshmukh, J. Myers, J. Frantz, E. Pop, J. Hendrickson, J. Doylend, N. Boechler, A. Majumdar, GST-on-silicon hybrid nanophotonic integrated circuits: a non-volatile quasi-continuously reprogrammable platform, Optical Materials Express 8(6), 1551-1561 (2018)"
+  doi: "10.1364/OME.8.001551 (printed on p.1551; not verified on Crossref)"
+  access: open
+  licence: "OSA Open Access Publishing Agreement (p.1551), not a Creative Commons licence: cite and paraphrase only until the terms are checked"
+  pdf: local
+  pages_read: "journal p.1551-1561 text; Figs. 1 to 6; Figs. 1, 2, 3a and 4 as page images, 3a and 4 enlarged"
+summary: Loss and index change of a silicon rib mode covered by a 20 nm phase-change film in its amorphous and crystalline states, compared with ring linewidths and resonance shifts.
+physics: [optical waveguide modes with absorption]
+couplings: ["film phase -> complex index -> mode loss and phase"]
+dimension: 2D
+study: eigen, parametric (film state, wavelength 1525 to 1565 nm)
+geometry:
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "p.1554"}
+  - {name: etch depth, value: 190, unit: nm, kind: designed, locator: "p.1554; leaves a 30 nm slab"}
+  - {name: waveguide width, value: 500, unit: nm, kind: designed, locator: "p.1554"}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: "p.1554"}
+  - {name: phase-change film thickness, value: 20, unit: nm, kind: designed, locator: "p.1555"}
+  - {name: indium tin oxide cap, value: 11, unit: nm, kind: designed, locator: "p.1555"}
+  - {name: film plus cap thickness on the waveguide, value: 31, unit: nm, kind: measured, locator: "p.1555 and Fig. 1e, atomic force microscopy; roughness 2.2 nm rms"}
+  - {name: film profile, value: "conformal on top, side walls and slab", unit: "-", kind: designed, locator: "Fig. 1a inset and Fig. 1b, p.1554 (as drawn and simulated, not measured)"}
+  - {name: ring radius, value: 20, unit: um, kind: designed, locator: "p.1555"}
+  - {name: bus gap, value: 100, unit: nm, kind: designed, locator: "p.1555"}
+  - {name: film length along the ring, value: [0, 1, 2, 3, 4, 5, 10], unit: um, kind: designed, locator: "Figs. 3a and 4b, p.1556-1557; crystalline data only at 1 and 2 (0 for the shift)"}
+materials:
+  - {part: film amorphous, material: Ge2Sb2Te5 as deposited, properties_given: {complex_index: "3.89 - 0.02i, ellipsometry on a blanket film (p.1558); spectrum in Fig. 2a, p.1555"}, properties_needed: [n, kappa], in_repo: false}
+  - {part: film crystalline, material: "Ge2Sb2Te5 after 200 degC, 10 min, N2", properties_given: {complex_index: "6.63 - 1.09i, ellipsometry on a blanket film (p.1558); spectrum in Fig. 2a, p.1555"}, properties_needed: [n, kappa], in_repo: false}
+  - {part: cap, material: ITO, properties_given: {kappa: "below 0.002 from 480 to 1700 nm (p.1555)", n: N/A}, properties_needed: [n], in_repo: "false: ito-xy15s.yaml is a different, conducting film (n about 0.22, kappa about 1.4 near 1550 nm) and must not be used"}
+  - {part: waveguide, material: silicon, properties_given: {}, properties_needed: [n], in_repo: "true, n at 1.2 to 14 um"}
+  - {part: buried oxide, material: SiO2, properties_given: {}, properties_needed: [n], in_repo: "true, n at 0.21 to 6.7 um"}
+  - {part: top medium, material: air, properties_given: {}, properties_needed: [n], in_repo: "true, n at 0.23 to 1.69 um"}
+boundary_conditions:
+  - {where: outer window, type: distant wall or absorbing layer, value: N/A, unit: "-", source: assumed, locator: numerical choice}
+  - {where: above the cap, type: air, value: 1, unit: "-", source: assumed, locator: "no cladding step is described (p.1554-1555)"}
+  - {where: stage, type: temperature, value: 20, unit: degC, source: paper, locator: "p.1555"}
+  - {where: mode, type: fundamental quasi-TE, value: 1550, unit: nm, source: paper, locator: "p.1555, Fig. 1b"}
+targets:
+  - quantity: crystalline film loss
+    definition: slope of ring-derived loss against film length
+    value: 7.6
+    unit: dB/um
+    basis: measured
+    uncertainty: "+/- 1.0 (95 % interval of the linear fit); single devices about 6 to 7.2 dB at 1 um and 12.5 to 16.7 dB at 2 um (Fig. 4b, figure_read); single resonances scatter from about 4 to 13 dB/um (Fig. 4d, figure_read)"
+    conditions: "near 1550 nm; two film lengths only"
+    locator: "p.1557, Fig. 4b"
+    suggested_tolerance: "report only; +/- 20 % if the missing inputs are obtained"
+    tolerance_reason: "13 % from the fit and up to 0.5 dB of end loss, which the authors ignore in the crystalline state only and keep in the amorphous fit, p.1557 (up to about 7 % at 1 um). A bare waveguide gives zero. Not gated now because the same inputs fail the shift"
+  - quantity: resonance shift per film length
+    definition: slope of red shift against film length, relative to the ring before deposition
+    points: [[amorphous, 0.444, 0.007], [crystalline, 1.14, 0.12]]
+    unit: "[state, nm/um, 95 % interval in nm/um]"
+    basis: measured
+    uncertainty: "as listed; offset of about 0.2 nm at zero length"
+    conditions: "near 1550 nm"
+    locator: "p.1558, Fig. 4c"
+    suggested_tolerance: "report only"
+    tolerance_reason: "the authors' own model misses by 121 % and 142 %; with the group index in the formula the misfit is 29 % and 41 %"
+  - quantity: amorphous film loss
+    definition: slope of ring-derived loss against film length
+    value: 0.27
+    unit: dB/um
+    basis: measured
+    uncertainty: "+/- 0.04 (95 % interval)"
+    conditions: "near 1550 nm"
+    locator: "p.1557, Fig. 4b"
+    suggested_tolerance: "report only"
+    tolerance_reason: "authors model 0.08 and attribute the rest to scattering from roughness, which a mode solver does not contain"
+  - quantity: mode index with the blanket-film index
+    definition: complex effective index of the fundamental quasi-TE mode
+    points: [[amorphous, 2.62, 0.0024], [crystalline, 2.97, 0.22]]
+    unit: "[state, real part, minus imaginary part]"
+    basis: paper_sim
+    uncertainty: last printed digit
+    conditions: "1550 nm, conformal film"
+    locator: "Fig. 1 caption, p.1554"
+    suggested_tolerance: "0.02 on the real parts, 5 % on the crystalline imaginary part"
+    tolerance_reason: "code-to-code check only; printed rounding is 0.005 and 2.3 %, the rest covers the unstated cap index and silicon index"
+fitted_by_authors:
+  - "Losses and shifts are slopes of linear fits to the ring data; no model input is fitted for the simulated 7.7 dB/um."
+  - "Alternative film indices 2.58 - 0.12i and 4.68 - 1.92i (p.1558) are inferred from these same losses and shifts. They cannot be used to predict them."
+missing:
+  - {input: film thickness on the side walls, assumption: "20 nm, conformal", range: "0 to 20 nm", effect_on_target: "not bounded without a mode sweep; named by the authors as a possible cause of the shift error (p.1558). Source: cross-section micrograph from the authors"}
+  - {input: complex index of the patterned film, assumption: blanket-film value, range: "crystalline: 6.63 - 1.09i (blanket) to 4.68 - 1.92i (authors' inference)", effect_on_target: "both ends give about the same loss by construction but shifts differing by a factor 2.4, so loss alone does not identify the film"}
+  - {input: index of the cap, assumption: "N/A; lossless with a real index to be sourced", range: N/A, effect_on_target: "small on loss, some effect on the shift; not quantified"}
+  - {input: side-wall angle and measured width, assumption: "vertical, 500 nm", range: N/A, effect_on_target: not quantified}
+  - {input: group index of the ring, assumption: "4.17 from a free spectral range of 4.56 nm read in Fig. 3a (p.1556)", range: "4.13 to 4.21 (reading)", effect_on_target: "1 % on the converted shift"}
+sanity_check: "Loss from the paper's own mode index: 4.343 x 4 pi x 0.22 / 1.55 um = 7.7 dB/um against 7.6 measured; this only checks the paper's arithmetic, no independent hand estimate of the mode was made. Shift: for a partly covered ring, shift = wavelength x index change x L / (group index x circumference). The paper uses the bare mode index (2.43, back-calculated) in place of the group index (4.17), which inflates its model by 1.72. Corrected: 1550 x 0.193 / (4.17 x 125.7) = 0.57 nm/um amorphous (0.444 measured) and 1.61 crystalline (1.14 measured). Left out: end reflections, bending, side-wall profile."
+risks:
+  - "Gating the loss alone would pass a model known to be wrong in the real part."
+  - "Use the group index, not Eq. (2) of the paper, when converting an index change to a ring shift."
+  - "Crystalline slopes rest on films of 1 and 2 um; the 40 rings (p.1555) cover both states and all lengths."
+value: "Strongly absorbing thin film on a high-contrast rib; useful now as a code-to-code check of a lossy mode, and as an example where loss agrees while phase does not."
+effort: small
+notes:
+  - "2026-12-26: after X1/AUDIT.md: end loss is ignored in the crystalline state only; scatter of single resonances added; the changed film is a possible cause, not a conclusion. Grade unchanged."

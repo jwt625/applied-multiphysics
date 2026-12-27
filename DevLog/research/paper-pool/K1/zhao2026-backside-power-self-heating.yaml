@@ -1,0 +1,56 @@
+id: zhao2026-backside-power-self-heating
+grade: lead  # not a case until the stack data are obtained (the paper's references 6 and 15): stack to the carrier, thin-film k and heater height are all missing, and together they move the result more than the error bars
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/interposer-thermal-3d.yaml}
+paper:
+  citation: "P. Zhao et al., Integration and Characterization of Two Connection Schemes for Backside Power Delivery Network, IEEE ECTC (2026)"
+  doi: 10.1109/ectc51846.2026.00336
+  access: paywalled
+  licence: "IEEE copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "text of 1-6; pages 2 and 5 viewed"
+summary: Self-heating per unit power of a 5 um line heater near the backside of a thinned wafer, with and without 250 nm of remaining silicon, read from the resistance of the heater itself.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: stationary, parametric in remaining silicon thickness (0 and 250 nm)
+geometry:
+  - {name: heater length, value: 5, unit: um, kind: designed, locator: "thermal section"}
+  - {name: heater to sensor distance, value: 200, unit: nm, kind: designed, locator: "thermal section"}
+  - {name: remaining silicon, value: "about 250 or none", unit: nm, kind: measured, locator: "abstract and integration section"}
+  - {name: dielectric via height, value: "about 240 without rail and silicon, about 200 with buried rail", unit: nm, kind: measured, locator: "p.4, Figs 2b and 2c"}
+  - {name: buried rail and via width, value: 42, unit: nm, kind: measured, locator: "integration section"}
+  - {name: nanoscale silicon via width, value: 50, unit: nm, kind: measured, locator: "integration section"}
+  - {name: heater width, value: 190, unit: nm, kind: figure_read, locator: "Fig 4a, layout scaled with the 5 um heater length; reading error 20 nm"}
+  - {name: heater height, value: N/A, unit: nm, kind: designed, locator: "not given"}
+  - {name: dummy buried-rail lines, value: "7 on each side of the heater and sensor pair", unit: "1", kind: figure_read, locator: "Fig 4a; the text says dummy metal can be included"}
+  - {name: bonding dielectric thickness to carrier, value: N/A, unit: nm, kind: designed, locator: "not given"}
+materials:
+  - {part: remaining substrate and heater, material: silicon, properties_given: {}, properties_needed: [thin-film k], in_repo: false}  # bulk silicon k only
+  - {part: surrounding dielectric, material: silicon dioxide, properties_given: {}, properties_needed: [thin-film k], in_repo: false}  # held value is bulk fused silica
+  - {part: carrier, material: silicon, properties_given: {}, properties_needed: [k], in_repo: true}
+boundary_conditions:
+  - {where: line heater, type: heat source, value: 1, unit: mW, source: paper, locator: "result is normalised per mW"}
+  - {where: carrier underside, type: temperature, value: "ambient, result is a difference", unit: C, source: assumed, locator: N/A}
+targets:
+  - quantity: heating rate
+    definition: temperature rise of the heater itself per unit heater power, from its own resistance; the coupling to the neighbouring sensor was unstable and was dropped (p.5)
+    value: {no_silicon: 101, with_250_nm_silicon: 60}
+    unit: K/mW
+    basis: measured
+    uncertainty: "error bars 96 to 110 and 50 to 70; figure_read within 1"
+    conditions: "authors' model about 108 and 56; the abstract quotes 100 and 50"
+    locator: "Fig 5; device spread in Fig 4"
+    suggested_tolerance: "none while this is a lead"
+    tolerance_reason: "error bar of the silicon case is 17 percent, and three unknown inputs together move the result by more than that"
+fitted_by_authors: ["not stated; the model inputs are taken from their references 6 and 15"]
+missing:
+  - {input: dielectric stack to the carrier, assumption: "0.3 to 1 um of oxide (estimate)", range: "0.3 to 1 um", effect_on_target: "62 to 92 K/mW for a line source 0.19 um wide; ask for the authors' references 6 and 15"}
+  - {input: heater height, assumption: "flat strip", range: "not given", effect_on_target: "logarithmic; about 17 K/mW per factor of two in equivalent width"}
+  - {input: "dummy buried-rail lines beside the heater", assumption: "left out of the estimate", range: "present in Fig 4a", effect_on_target: "extra spreading, lowers the result; not computed"}
+  - {input: thin-film silicon and oxide k, assumption: "oxide 1.3 W/m/K; silicon reduced from bulk", range: "silicon 30 to 148 W/m/K (estimate)", effect_on_target: "controls the silicon case; not computed"}
+sanity_check: "Line source over a heat sink in oxide, ln(8h/w) / (2 pi k L) with k 1.3, L 5 um, w 0.19 um (Fig 4a): 62, 75 and 92 K/mW for h of 0.3, 0.5 and 1 um, all below the 101 measured. The order is right, but the unknown h spans more than the error bar."
+risks: ["Any value can be matched by choosing the oxide thickness; do not count a match of one scheme as validation."]
+value: Nanoscale self-heating with a measured on/off effect of a thin silicon spreader, a length scale no other thermal case covers.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): downgraded from C to a lead. The measured quantity is self-heating of the heater, not the sensor rise; the two via heights were swapped; heater width read as 190 nm and the line-source estimate redone; thin-film conductivities are not in the material library.

@@ -1,0 +1,63 @@
+id: takigawa2019-bonded-niobate-film
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/bimetal-strip.yaml
+paper: {cache_id: takigawa2019-residual-stress, citation: 'R. Takigawa, T. Tomimatsu, E. Higurashi, T. Asano, Residual stress in lithium niobate film layer
+    of LNOI/Si hybrid wafer fabricated using low-temperature bonding method, Micromachines 10, 136 (2019)', doi: 10.3390/mi10020136, access: open, licence: CC
+    BY 4.0, pdf: 'local copy only, not redistributed', pages_read: all; layer drawing and spectra as page images}
+summary: A thin lithium niobate film bonded at low temperature to a silicon wafer is under tension at room temperature. The stress is measured by Raman
+  shift.
+physics: [linear elasticity, thermal expansion]
+couplings: [temperature -> stress]
+dimension: axisymmetric or 1D
+study: static
+geometry_paragraph: 'From top to bottom: lithium niobate film, silicon oxide, silicon wafer, each bonded to the next over the whole wafer. The top face
+  is bare. The wafer lies free. The stress is read at the wafer centre, in the niobate next to the oxide.'
+geometry:
+- name: niobate, oxide, silicon thickness
+  value: [5, 1, 360]
+  unit: um
+  kind: measured
+  locator: layer drawing
+materials:
+- part: layers
+  material: LiNbO3, SiO2, Si
+  properties_given: {expansion: '13.4, 1.0 and 2.6 ppm/K', biaxial modulus: '213.6, 77 and 180.6 GPa', locator: Table 1}
+  properties_needed: []
+  in_repo: linbo3-congruent, sio2-thermal-oxide, silicon; use the values given
+boundary_conditions:
+- where: all layers
+  type: stress-free at the anneal, then cooled
+  value: [100, 25]
+  unit: C
+  source: paper
+  locator: text
+- {where: wafer, type: free, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- {quantity: in-plane stress in the niobate, definition: 'positive is tension; read at: wafer centre, far from edges, focus at the lower face of the film',
+  points: 155, unit: MPa, basis: measured, how_known_measured: from the measured line shift against bulk niobate; the calculated value is given apart, coordinate_origin: 'wafer
+    centre, far from edges, focus at the lower face of the film', uncertainty: not stated; follows from a line shift of 1.38 per cm, conditions: 25 C, locator: text
+    and Raman spectra, suggested_tolerance: 25 MPa, tolerance_reason: 'line position about 0.1 per cm (ours), stress constant, and expansion that depends
+    on direction'}
+fitted_by_authors: []
+missing:
+- {input: direction in the film plane, assumption: 'isotropic, with the values of Table 1', range: N/A, effect_on_target: up to 20 % between directions}
+simple_formula: {formula: expansion difference times biaxial modulus times temperature step, result: 173 MPa, would_pass: 'yes', note: Leave this field
+    out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Formula 12 % high.
+risks: [stress-free temperature assumed equal to the anneal]
+value: Contact-free thermal stress with every input, but one line of algebra.
+effort: small
+filter_stage: 'hand formula: simple case'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'input check: a hand formula reproduces every graded value; not for blind runs'
+  changed: []
+  reread: 'text: 155 MPa measured, 170 MPa calculated by the authors'
+  hand_estimate: 173 MPa, inside the limit of 25 MPa
+  judgement_calls: [The limit allows a formula that is 12 % high.]

@@ -1,0 +1,46 @@
+id: karimelahi2017-ring-contact-rc
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["small-signal admittance of a reverse-biased diode, for the resistance (not planned): almost no steady current flows", "drift-diffusion with bias (planned)", "carrier density to index and loss (planned)"], closest_sim: sims/si-rib-waveguide.yaml, note: "Capacitance alone: chunk4. The resistance alone could be approximated now with the electric-currents physics and hand-set conductivities and depletion edges; that would be the formula below in 2D."}
+paper: {citation: "S. Karimelahi, W. Rahman, M. Parvizi, N. Ben-Hamida, A. Sheikholeslami, Optical and electrical trade-offs of rib-to-contact distance in depletion-type ring modulators, Opt. Express 25(17), 20202-20215 (2017)", doi: 10.1364/OE.25.020202, access: open, licence: "OSA copyright line, no Creative Commons statement seen", pdf: local, pages_read: "all text (14 pp.); p.20205 and p.20208 as images"}
+summary: Series resistance and junction capacitance of silicon ring modulators against the distance from the rib to the heavily doped contact.
+physics: [semiconductor carrier transport, electromagnetic waves (mode analysis)]
+couplings: ["bias -> carrier density -> optical index and loss"]
+dimension: 2D
+study: parametric (contact distance, bias)
+geometry:
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "Sec. 2, p.20204"}
+  - {name: slab thickness, value: 90, unit: nm, kind: designed, locator: "Sec. 2, p.20204"}
+  - {name: rib width, value: 500, unit: nm, kind: designed, locator: "p.20205"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "p.20204"}
+  - {name: "rib edge to heavy doping, both sides", value: [200, 350, 550, 800], unit: nm, kind: designed, locator: "p.20205"}
+  - {name: junction offset from rib centre, value: 50, unit: nm, kind: designed, locator: "p.20204; Fig. 1 shows the p side wider"}
+  - {name: ring radius, value: 10, unit: um, kind: designed, locator: "p.20205"}
+  - {name: doped share of the circumference, value: 0.75, unit: "1", kind: designed, locator: "p.20204"}
+materials:
+  - {part: rib and slab, material: silicon, properties_given: {Nd: "3e17 cm^-3", Na: "5e17 cm^-3", contact_doping: "1e20 cm^-3, all p.20204"}, properties_needed: ["mobility against doping", "intrinsic density", "eps_r", "plasma dispersion"], in_repo: "eps_r yes; mobility rows are in materials/observations only"}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [eps_r, n], in_repo: true}
+boundary_conditions:
+  - {where: "n contact against p contact", type: ohmic contacts with reverse bias, value: "0 to 6; circuit values at 1", unit: V, source: paper, locator: "p.20205, p.20209"}
+  - {where: all other silicon surfaces, type: insulating, value: null, unit: null, source: assumed, locator: "no surface charge given"}
+targets:
+  - {quantity: series resistance of the junction, definition: "circuit fit to measured reflection (S11)", points: [[350, 125], [550, 154], [800, 208]], unit: "nm, ohm", basis: derived, uncertainty: "not stated; fit of a five-element circuit", conditions: "1 V reverse; temperature not stated for this test (25 C is given on p.20210 for the optical test)", locator: "Sec. 4, p.20209", suggested_tolerance: "25 %", tolerance_reason: "implant edges tens of nm off (p.20215) give 5 to 10 %, activation and mobility 10 to 15 % (estimate), metal contact not given"}
+  - {quantity: rise of the series resistance from 350 to 800 nm, definition: "difference of the first and last value above; a constant contact resistance cancels", value: 83, unit: ohm, basis: derived, uncertainty: "not stated", conditions: "1 V reverse", locator: "Sec. 4, p.20209", suggested_tolerance: "25 %", tolerance_reason: "as for the single values, without the contact"}
+  - {quantity: "series resistance; capacitance", definition: "the authors' own calculation, 350, 550, 800 nm; one capacitance", value: [110, 160, 211, 11.7], unit: "ohm, ohm, ohm, fF", basis: paper_sim, uncertainty: N/A, conditions: "1 V reverse", locator: "Sec. 4, p.20209", suggested_tolerance: "report only", tolerance_reason: "calculated"}
+  - {quantity: junction capacitance, definition: "same fit", value: 12, unit: fF, basis: derived, uncertainty: "1 fF spread over the three rings; the printed bandwidths of 75, 59 and 51 GHz with a 50 ohm source imply 12.1, 13.2 and 12.1 fF (derived)", conditions: "1 V reverse, 800 nm ring", locator: "Sec. 4, p.20209", suggested_tolerance: "25 %", tolerance_reason: "nominal doping (square-root dependence) and separation from the 2 fF pad and 10 fF oxide elements"}
+  - {quantity: effective index slope, definition: "from resonance shift, three rings", value: [1.88e-5, 1.95e-5, 2.38e-5], unit: 1/V, basis: derived, uncertainty: "26 % between rings that should be equal", conditions: "at 1 V reverse", locator: "Sec. 4, p.20209", suggested_tolerance: "report only", tolerance_reason: "hand estimate about twice the measured value; cause unknown"}
+  - {quantity: extra loss, definition: "relative to the 800 nm ring", points: [[550, 6.6]], unit: "nm, dB/cm", basis: derived, uncertainty: N/A, conditions: "0 V; rises above 300 dB/cm at 200 nm", locator: "p.20207 and Fig. 4(b), p.20208", suggested_tolerance: "report only", tolerance_reason: "the authors name lateral dopant diffusion as a cause; its length is not given and the loss depends on it exponentially"}
+fitted_by_authors: ["circuit elements are fitted to S11", "photon lifetimes and coupling are fitted to spectra; bandwidth curves then use the fitted values and are not targets"]
+missing:
+  - {input: "lateral spread of the 1e20 cm^-3 implant", assumption: abrupt, range: "tens of nm", effect_on_target: "5 to 10 % on resistance; several-fold on loss at 200 to 350 nm; result range: hide in blind copies"}
+  - {input: metal contact resistance, assumption: zero, range: N/A, effect_on_target: "adds a constant to all three resistances"}
+  - {input: laser wavelength, assumption: "about 1550 nm; not printed in the pages read", range: N/A, effect_on_target: "none on the electrical targets"}
+  - {input: surface charge, assumption: none, range: N/A, effect_on_target: "changes the 90 nm slab conductance; not quantified; result range: hide in blind copies"}
+sanity_check: "Slab and rib sheet resistances with Masetti mobilities (474 and 198 cm^2/(V s)), 47.1 um doped length and depletion of 115 nm: 109, 160 and 223 ohm against 125, 154 and 208 (-12, +4, +7 %). Parallel-plate junction 9.4 fF against 12 (-22 %), fringing field left out."
+formula_already_passes: "yes for all three resistances and, narrowly, the capacitance; no for the rise (114 against 83 ohm, +37 %; the authors' own calculation gives 101)"
+risks: ["nominal foundry doping only", "one capacitance, printed for one ring", "a constant contact resistance cannot explain the smaller measured rise"]
+value: "resistance against contact distance in a real rib diode; checks majority-carrier transport and depletion together"
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: readiness chunk4 to gap (the resistance needs a small-signal admittance; the capacitance alone stays chunk4); rise of the resistance added as a target; calculated values of the authors added, report only; 25 C moved to the optical test. Also: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

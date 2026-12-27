@@ -1,0 +1,36 @@
+id: sattari2022-sintered-dieattach
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["k against temperature for silicon (secondary)"], closest_sim: sims/interposer-thermal-3d.yaml, note: "Transient 3D conduction runs today; the copper plate is not dimensioned."}
+paper: {citation: "R. Sattari, D. Hu, X. Liu, H. van Zeijl, S. Vollebregt, G. Zhang, Transient thermal measurement on nano-metallic sintered die-attach joints using a thermal test chip, Appl. Therm. Eng. 221, 119503 (2023)", doi: 10.1016/j.applthermaleng.2022.119503, access: open, licence: "Elsevier copyright; repository copy for personal use (Dutch Taverne rule)", pdf: local, pages_read: "all text (14 pp.); p.5 of the article as image"}
+summary: Junction-to-case resistance of a silicon heater chip sintered to a copper plate, from two cooling curves.
+physics: [heat transfer]
+couplings: []
+dimension: 3D
+study: transient
+geometry:
+  - {name: chip, value: [8, 8, 0.525], unit: mm, kind: designed, locator: "Sec. 2.2 and 2.3, p.5"}
+  - {name: paste thickness as printed, value: 100, unit: um, kind: designed, locator: "Sec. 2.2, p.5; thickness after 10 MPa sintering not given"}
+  - {name: copper plate thickness and size, value: N/A, unit: mm, kind: designed, locator: "not printed; Fig. 7 is not dimensioned"}
+materials:
+  - {part: chip, material: silicon, properties_given: {}, properties_needed: [k, rho, cp], in_repo: true}
+  - {part: joint, material: "sintered silver; three sintered copper pastes", properties_given: {}, properties_needed: ["k, density and thickness after sintering"], in_repo: false}
+  - {part: plate, material: copper, properties_given: {}, properties_needed: [k, rho, cp], in_repo: true}
+  - {part: grease, material: MX-4, properties_given: {k: "8.5 W/(m K), p.6"}, properties_needed: [thickness], in_repo: false}
+boundary_conditions:
+  - {where: chip surface, type: power step off, value: 68, unit: W, source: paper, locator: "Sec. 3.3, p.8"}
+  - {where: plate bottom, type: "water-cooled block, with and without grease", value: N/A, unit: W/(m^2 K), source: paper, locator: "p.6"}
+targets:
+  - {quantity: junction-to-case resistance, definition: "separation of the two cooling curves", value: {silver: 0.144, copper_paste_C: 0.168}, unit: K/W, basis: measured, uncertainty: "second evaluation method gives 0.149 and 0.214", conditions: 68 W, locator: "Table 2, p.10", suggested_tolerance: none, tolerance_reason: "see missing"}
+fitted_by_authors: ["the two evaluation methods differ by 3 to 27 %"]
+missing:
+  - {input: copper plate thickness, assumption: null, range: "1 to 3 mm", effect_on_target: "about 0.04 K/W per mm without spreading, over a quarter of the target; result range: hide in blind copies"}
+  - {input: joint thickness and k, assumption: null, range: "k tens to hundreds of W/(m K)", effect_on_target: "about 0.016 K/W at 100 um and 100 W/(m K); differences between pastes are 0.006 to 0.024 K/W, so they cannot be predicted; result range: hide in blind copies"}
+sanity_check: "Silicon 0.055 K/W; the remaining 0.09 K/W is split between plate and joint, which the paper does not allow."
+formula_already_passes: null
+risks: ["authors state that the data are confidential (p.11)"]
+value: "a measured transient of a chip on copper; usable if the plate thickness is obtained from the authors"
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

@@ -1,0 +1,251 @@
+id: yong2021-suspended-sin-visible-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing:
+  - averaging a 3D temperature field along the waveguide into the 2D mode (the flat reference device PS2 runs now in 2D)
+  - "for the transient only: conversion of T(t) to interferometer transmission is a post-processing step
+    outside the engine (the thermo-optic coupling uses only the last heat step)"
+  closest_sim: sims/waveguide-heater-3d.yaml
+paper:
+  citation: Z. Yong et al., Power-efficient silicon nitride thermo-optic phase shifters for visible light, Opt. Express, arXiv:2111.07890
+    (2021)
+  doi: 10.1364/OE.448614
+  access: open
+  licence: "CC BY-NC-ND 4.0 (arXiv version)"
+  pdf: local
+  pages_read: arXiv p.1-16; Fig. 1 viewed as image
+summary: Switching power of a three-pass nitride waveguide heater, flat and on an undercut oxide bridge with anchors, at four visible
+  wavelengths, compared with five-die averages.
+physics:
+- heat
+- em-modes
+couplings:
+- joule power -> heat (3D bridge with anchors) -> optical mode
+dimension: 3D
+study: stationary, transient, parametric (wavelength; suspended or flat)
+geometry:
+- name: nitride thickness
+  value: 150
+  unit: nm
+  kind: designed
+  locator: p.3
+- name: nitride thickness
+  value: 130
+  unit: nm
+  kind: measured
+  locator: p.8
+- name: waveguide widths
+  value: 600, 650, 550
+  unit: nm
+  kind: designed
+  locator: Fig. 1b; measured about 100 nm narrower
+- name: waveguide spacing
+  value: 1.2
+  unit: um
+  kind: designed
+  locator: Fig. 1b
+- name: TiN heater
+  value: 4.2 um x 500 um x 150 nm
+  unit: '-'
+  kind: designed
+  locator: Fig. 1b, Table I
+- name: waveguide to heater
+  value: 1.86
+  unit: um
+  kind: measured
+  locator: p.8 (design 1.925)
+- name: oxide below waveguide
+  value: 3
+  unit: um
+  kind: designed
+  locator: Fig. 1b
+- name: bridge width
+  value: 8.2
+  unit: um
+  kind: designed
+  locator: Table I
+- name: trench
+  value: 46 long x 8 wide, 9 per row, 6 apart
+  unit: um
+  kind: designed
+  locator: Fig. 1a, p.3
+- name: undercut from trench edge
+  value: 8 lateral, 18 vertical
+  unit: um
+  kind: measured
+  locator: p.5, p.15
+- name: waveguide length under heater
+  value: 1.5
+  unit: mm
+  kind: designed
+  locator: Table I
+- name: oxide above heater
+  value: N/A
+  unit: um
+  kind: designed
+  locator: not stated
+materials:
+- part: core
+  material: PECVD SiN
+  properties_given:
+    dndT: 2.45e-5 1/K
+    locator: p.5
+  properties_needed:
+  - n at 445-561 nm (ref. 4)
+  - k
+  in_repo: "n and dndT only; k N/A"
+- part: cladding
+  material: SiO2
+  properties_given:
+    dndT: 0.95e-5 1/K
+    locator: p.5
+  properties_needed:
+  - k
+  - rho
+  - cp
+  in_repo: true
+- part: heater
+  material: TiN
+  properties_given:
+    sheet resistance: "10 ohm; whole heater 1050 ohm measured against 1190 modelled, does not enter P_pi in power"
+    locator: p.5
+  properties_needed:
+  - k
+  in_repo: "n and kappa only; k N/A, one k value as an alternative"
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed:
+  - k
+  in_repo: true
+boundary_conditions:
+- where: TiN heater
+  type: volume heat source
+  value: P/(4.2 um x 500 um x 150 nm)
+  unit: W/m3
+  source: paper
+  locator: p.5
+- where: substrate bottom
+  type: temperature
+  value: 300
+  unit: K
+  source: paper
+  locator: p.5
+- where: other outer surfaces
+  type: thermal insulation
+  value: N/A
+  unit: '-'
+  source: paper
+  locator: p.5
+- where: trench and undercut
+  type: air, conduction only
+  value: 0.026
+  unit: W/m/K
+  source: assumed
+  locator: convection choice not stated
+- where: "above the device"
+  type: "air, 2 mm, conduction"
+  value: "N/A"
+  unit: "-"
+  source: "paper"
+  locator: "p.5; about 5 % of the heat of the suspended device goes upward and about 15 % across the trenches
+    (independent check's estimates)"
+targets:
+- quantity: P_pi, suspended (PS1)
+  definition: power for pi
+  value: '445 nm: 0.78; 488: 0.93; 532: 1.09; 561: 1.20'
+  unit: mW
+  basis: measured
+  uncertainty: die spread up to about 0.1
+  conditions: average of 5 dies
+  locator: p.2, Fig. 5
+  suggested_tolerance: 20 %
+  tolerance_reason: paper model gives 0.91, 1.03, 1.17, 1.27; undercut shape and air conduction
+- quantity: P_pi, flat (PS2)
+  definition: same
+  value: 15.9, 18.4, 22.2, 23.0
+  unit: mW
+  basis: measured
+  uncertainty: N/A (die count not stated)
+  conditions: same wavelengths
+  locator: p.12
+  suggested_tolerance: 15 %
+  tolerance_reason: oxide k and top oxide assumed
+- quantity: ratio flat / suspended
+  definition: quotient
+  value: 20.4, 19.8, 20.4, 19.2
+  unit: '1'
+  basis: derived
+  uncertainty: about 10 %
+  conditions: same wavelengths
+  locator: from the two rows above
+  suggested_tolerance: 20 %
+  tolerance_reason: index and thermo-optic coefficient cancel, leaving pure heat flow
+- quantity: 10-90 % rise, fall
+  definition: "step response, 10-90 %; extracted from interferometer transmission, not temperature: compute T(t),
+    convert to phase, then to transmission over the stated drive swing, and take the time from that
+    curve"
+  value: PS1 570, 590; PS2 34.5, 33.5
+  unit: us
+  basis: measured
+  uncertainty: N/A
+  conditions: "square-wave drive -0.239 to about 0.50 V (p.10), about 0.24 pi swing (estimate), so nearly linear
+    in phase"
+  locator: p.10, p.12
+  suggested_tolerance: 25 %
+  tolerance_reason: "anchor and air heat paths; oxide heat capacity; the small swing keeps the difference between
+    transmission and temperature times inside this tolerance"
+- quantity: "average waveguide heating, suspended (PS1)"
+  definition: "mean temperature rise under the heater"
+  value: 8.9
+  unit: "K"
+  basis: "paper_sim"
+  uncertainty: "last digit"
+  conditions: "1.19 mW"
+  locator: "p.5"
+  suggested_tolerance: "15 %"
+  tolerance_reason: "code-to-code check of the 3D heat path, runs now as heat only; oxide k and top oxide not given"
+- quantity: "P_pi, suspended (PS1), authors' model"
+  definition: "power for pi"
+  value: "445 nm: 0.91; 488: 1.03; 532: 1.17; 561: 1.27"
+  unit: "mW"
+  basis: "paper_sim"
+  uncertainty: "last digit"
+  conditions: "same wavelengths"
+  locator: "p.2, Fig. 5"
+  suggested_tolerance: "15 %"
+  tolerance_reason: "as above"
+fitted_by_authors:
+- 'for PS3 only: 2 x 2 um silicon posts assumed to bring the model to the data, so PS3 is not used'
+missing:
+- input: oxide k
+  assumption: 1.38 W/m/K
+  range: 1.0 to 1.4
+  effect_on_target: P_pi nearly proportional for both devices; cancels in the ratio
+- input: TiN k and thickness
+  assumption: 28 W/m/K, 150 nm
+  range: 5 to 30 W/m/K
+  effect_on_target: affects heat flow along the bridge to the anchors; a few percent, to be swept
+- input: oxide above heater and metal wiring
+  assumption: 2 um, no wiring
+  range: 1 to 4 um
+  effect_on_target: about 5 to 10 % flat; adds along-bridge conduction when suspended
+- input: nitride index
+  assumption: measured data in the authors ref. 4
+  range: N/A
+  effect_on_target: about 5 % through confinement; same for both devices
+sanity_check: "Flat device: line-source superposition over the 4.2 um strip with an insulating top 2 um above
+  gives 0.21 K m/W; with 2.18e-5 1/K effective (paper: 1.94e-4 at 8.9 K) and three passes, P_pi at 445
+  nm = 445e-9/(2 x 2.18e-5 x 0.21 x 3) = 16 mW against 15.9 measured. An independent recomputation
+  gives 0.222 K m/W and 15.3 mW, still consistent."
+risks:
+- 'The three guides have different widths: solve three modes'
+- 'Mesh: 150 nm films on a 500 um bridge; use symmetry'
+value: Real 3D heat path with a measured flat twin, and four wavelengths on one structure.
+effort: medium
+notes:
+- "2026-12-26: 2 mm of air above the device added as a boundary condition from the paper; transient
+  defined in transmission with its drive swing; simulated values and licence added. Tolerances and
+  grade unchanged. Volume and pages still to be completed."

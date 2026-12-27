@@ -1,0 +1,86 @@
+id: lee2026-glass-package-diagonal-warpage
+grade: C  # missing input: the glass of the panel (grade, E, nu); ask the authors or Corning
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for linear elastic end states only: no plasticity, creep, viscoelasticity, layer activation or large deflection', 'viscoplastic solder (Anand) and thermal cycling, for the secondary fatigue strain only']
+  closest_sim: sims/die-warpage-3d.yaml
+paper: {citation: 'Y. Lee, K. Godbole, H. Park, K.-S. Moon, M. Bakir, S. K. Sitaraman, "Board-Level Reliability of 100 x 100 mm Large Glass Packages: Warpage and
+    Thermomechanical Reliability for AI/HPC Applications", IEEE Trans. Compon. Packag. Manuf. Technol. 16(2), 330, 2026', doi: 10.1109/TCPMT.2025.3614186, access: paywalled,
+  licence: 'IEEE copyright, all rights reserved, text and data mining and AI training named; cite numbers only', pdf: local, pages_read: 2-10}
+summary: Diagonal warpage of a 100 mm glass-core package carrying 14 large dies and 8 memory stacks bonded with adhesive, before board mounting, compared with moire
+  and contact profiles.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> plate bending]
+dimension: 3D
+study: stationary
+geometry:
+- name: glass core
+  value: [100, 100, 0.5]
+  unit: mm
+  kind: designed
+  locator: p.2-4
+- {name: 'polymer dielectric, each side', value: 50, unit: um, kind: designed, locator: p.4}
+- name: large die, 14 off
+  value: [18.5, 18.5, 0.75]
+  unit: mm
+  kind: designed
+  locator: p.2-3
+- {name: 'memory stack, 8 off', value: '10 x 10 mm, ten 50 um dies', unit: mm, kind: designed, locator: p.2-3}
+- {name: die layout, value: 'four columns; outer columns three large dies with memory pairs between, inner columns four large dies', unit: '-', kind: figure_read,
+  locator: 'Fig. 4, p.4 (photograph; positions readable to about 1 mm)'}
+- {name: measured diagonal span, value: 140, unit: mm, kind: measured, locator: p.8}
+materials:
+- part: core
+  material: Corning glass, grade not named
+  properties_given: {CTE: '3.4 ppm/K (p.2, stated twice)', authors_model_only: 'E 77 GPa, nu 0.22, CTE 3.8 ppm/K (Table II, p.6); these describe the model, not this panel, and equal the values the same group gives for an AGC glass in godbole2026'}
+  properties_needed: [glass grade, E, nu]
+  in_repo: false
+- part: dies
+  material: silicon
+  properties_given: {E: '131 GPa (Table II, p.6)', nu: '0.3', CTE: 2.8 ppm/K}
+  properties_needed: []
+  in_repo: true
+- part: dielectric
+  material: build-up film ABF GX-92 (p.2)
+  properties_given: {E: '2.4 GPa (Table II, p.6)', nu: '0.29', CTE: '60 ppm/K up to 81 C, 130 ppm/K from 121 C'}
+  properties_needed: []
+  in_repo: false
+- part: die adhesive
+  material: NAMICS U8419-73CF3 (vehicle); die-attach row of the table (model)
+  properties_given: {E: '1.8 GPa (Table II, p.6)', nu: '0.3', CTE: '60 ppm/K at or below -20 C, 129 ppm/K at or above 20 C'}
+  properties_needed: [modulus and CTE of the actual adhesive]
+  in_repo: false
+boundary_conditions:
+- {where: whole body, type: uniform temperature change, value: 'cure 150 (process), 160 (stress-free in the model), to room temperature', unit: C, source: paper,
+  locator: p.3 and p.4-6}
+- {where: package, type: free plate, value: N/A, unit: '-', source: paper, locator: p.8}
+- {where: package, type: measurement temperature, value: 25, unit: C, source: assumed, locator: stated only as room temperature}
+targets:
+- {quantity: warpage range, definition: range of a second-order fit to the mean of the two diagonal profiles, value: 0.393, unit: mm, basis: measured, uncertainty: 'about 0.1 mm at best: the two diagonals read about -1.13 and -1.49 mm at one end, a difference of 0.36 mm (figure_read), almost the target itself', conditions: 'room temperature, 500 um core, dies bonded with adhesive and no solder reflow of the dies. Edges bend away from the die side (Fig. 9; Fig. 10 is measured from the ball side), because the substrate shrinks more than the dies', locator: 'Fig. 10 and text, p.8', suggested_tolerance: 'none while grade C', tolerance_reason: 'glass CTE 3.4 or 3.8 ppm/K alone moves the estimate by 30 %, equal to the tolerance proposed before; the measured scatter is another 25 %'}
+- {quantity: 'warpage range, authors model', definition: 'vertical displacement over 140 mm, plane strain with layer birth', value: 0.398, unit: mm, basis: paper_sim,
+  uncertainty: N/A, conditions: as above, locator: 'Fig. 9, p.7-8', suggested_tolerance: 20 %, tolerance_reason: the authors model has copper pillars that the measured
+    part does not}
+- {quantity: inelastic strain per cycle, definition: volume mean over the critical board-level ball, value: 0.0106, unit: '1', basis: paper_sim, uncertainty: N/A,
+  conditions: '-40 to 125 C, 15 min dwell, 1 min ramp, on board', locator: 'Fig. 13, p.9', suggested_tolerance: N/A, tolerance_reason: secondary; needs viscoplastic
+    solder}
+- {quantity: thermal shock endurance, definition: 'cycles without a 20 % resistance rise, 24 daisy-chain loops', value: more than 2000, unit: cycles, basis: measured,
+  uncertainty: 'no failure, so only a lower bound', conditions: -40 to 125 C, locator: p.8-9, suggested_tolerance: one-sided, tolerance_reason: a bound cannot validate
+    a life model}
+fitted_by_authors: [none stated]
+missing:
+- {input: 'glass grade with E and nu', assumption: 'E 77 GPa and nu 0.22 from the model table, CTE 3.4 ppm/K', range: 'CTE 3.4 ppm/K for the panel; 3.8 ppm/K only as the code-to-code case', effect_on_target: '0.43 mm at 3.4 and 0.56 mm at 3.8 ppm/K (full coverage, 50 um bond line)'}
+- {input: adhesive modulus and CTE, assumption: die-attach row of the table, range: '1.8 to 9.4 GPa (die-attach and bump-underfill rows, Table II)', effect_on_target: not estimated}
+- {input: thermal history of the measured part, assumption: 'stress-free at 160 C', range: 'cure at 150 C (p.3); the sketch in Fig. 10 shows balls, and ball attach peaks at 255 C, not stated whether before the measurement', effect_on_target: '-9 % at 150 C; unknown if reflowed'}
+- {input: adhesive bond-line thickness, assumption: 50 um, range: 20 to 100 um, effect_on_target: about 8 % at 50 um in the laminate estimate; more if shear lag at die edges
+    matters}
+
+- {input: exact die positions, assumption: read from the photograph, range: 1 mm, effect_on_target: a few percent}
+sanity_check: 'Laminate at full die coverage (glass, both dielectrics, die), cooled 160 to 25 C, over a 70 mm half span with a 50 um bond line: 0.43 mm with glass CTE 3.4 ppm/K, 0.56 mm with 3.8 ppm/K (0.38 to 0.40 and 0.51 to 0.54 mm without the bond line), against 0.393 mm measured. This assumes silicon everywhere. The dies cover only 56 % of the package, and glass with equal film on both faces does not bend in the gaps, so a coverage-weighted value at 3.4 ppm/K is about 0.24 to 0.35 mm, below the measurement. The apparent agreement is not evidence.'
+risks: ['Stress-free temperature: stated, 160 C for the adhesive and 220 C for the rest; the vehicle was cured at 150 C.', 'Temperature dependence: tabulated steps
+    in CTE and modulus. The engine takes one reference temperature per elastic physics (a second thermal-expansion coupling is refused). For a linear elastic end state, several stress-free temperatures or a CTE step are exact with a per-material override alpha_eff = (free strain from the stress-free temperature of that layer to T_use) / (T_use - Tref), as in sims/hybrid-bond-pad.yaml.', 'Viscoelasticity: ignored by the authors for the polymers; the adhesive passes through its transition on cooling.',
+  The quoted individual diagonal extremes (-1.761 and -1.600 mm) are not on the same datum as the 0.393 mm range; only the fitted range is a usable target., The result
+    rests on a small CTE difference between glass and silicon., 'Prior work: not modelled in the packaging atlas (no entry in its validation results).']
+value: 'Large multi-die glass package with a small mismatch: tests thin-plate accuracy and sensitivity reporting rather than a dominant mismatch.'
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B to C. The panel is a Corning glass with 3.4 ppm/K; the 3.8 ppm/K, 77 GPa, 0.22 row belongs to the model of the authors, so E and nu of the real glass are missing. Diagonal difference of 0.36 mm, adhesive data, thermal history and die coverage added; the 30 % tolerance is withdrawn, not widened.

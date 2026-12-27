@@ -1,0 +1,60 @@
+id: shahin2025-ge-si-sacm-sims-charge
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [impact ionisation (with dead space), optical generation source, heterojunction band offsets]
+  closest_sim: null
+paper: {citation: 'A. Shahin et al., Design of a High-Speed Waveguide Ge/Si SACM Avalanche Photodiode, J. Lightwave Technol. 43(19), 9325-9332 (2025)', doi: 10.1109/jlt.2025.3594842, access: unknown (local copy is an IEEE Xplore download), licence: unknown, pdf: local, pages_read: 9326-9330}
+summary: Breakdown voltage, gain and bandwidth of a thin vertical Ge/Si avalanche diode whose charge-layer doping was measured by SIMS.
+physics: [electrostatics, drift-diffusion, impact ionisation]
+couplings: [bias -> field in Si and Ge -> ionisation -> gain and bandwidth]
+dimension: 1D (2D section optional)
+study: parametric (reverse bias 0 to 12 V)
+geometry:
+- {name: Ge thickness, value: 300, unit: nm, kind: designed, locator: p.9328}
+- {name: silicon multiplication thickness, value: 200, unit: nm, kind: designed, locator: p.9328}
+- {name: device length, value: 10, unit: um, kind: designed, locator: p.9328}
+- {name: silicon-on-insulator thickness, value: 220, unit: nm, kind: designed, locator: p.9326}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.9326}
+- {name: charge layer depth scale, value: 1e18 falling to 5e16 cm^-3 in about 30, unit: nm, kind: measured, locator: p.9328 and Fig. 4(a)}
+- {name: device width, value: 2, unit: um, kind: designed, locator: p.9326}
+materials:
+- {part: charge layer, material: silicon, properties_given: {boron: 'SIMS profile, Fig. 4(a), p.9328', doping_basis: measured (SIMS)}, properties_needed: [eps_r, n_i, mobility, ionisation coefficients], in_repo: false}
+- {part: multiplication layer, material: silicon, properties_given: {background: 1e16 cm^-3 used in the design calculation (p.9328), doping_basis: assumed by the authors in the design calculation, v_sat: 'electrons 1e5, holes 8e4 m/s (p.9327)'}, properties_needed: [ionisation coefficients], in_repo: false}
+- {part: absorber, material: germanium, properties_given: {v_sat: 6e4 m/s (p.9327)}, properties_needed: [eps_r, n_i, field-dependent velocity, absorption at 1550 nm], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 0 to 12, unit: V, source: paper, locator: 'Fig. 5, p.9329'}
+- {where: input, type: 'light, 1310 nm', value: -16, unit: dBm, source: paper, locator: p.9328}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+- {where: circuit, type: junction capacitance and series resistance from the authors TCAD, value: 6 and 145, unit: fF and ohm, source: paper, locator: pp.9326-9327}
+targets:
+- {quantity: breakdown voltage, definition: 'dark current reaches 10 uA, median of 15 dies', value: 11.8, unit: V, basis: measured, uncertainty: box plot spread about +/- 0.2 (our reading), conditions: room temperature, locator: p.9328, suggested_tolerance: 15 %, tolerance_reason: charge dose between 1.0e12 and 2.0e12 cm^-2 moves breakdown by about 1.6 V (14 %) by hand estimate; state the dose used}
+- quantity: responsivity
+  definition: median
+  points:
+  - [2, 0.75]
+  - [11.5, 7.5]
+  unit: V, A/W
+  basis: measured
+  uncertainty: +/- 0.05 and +/- 1 (stated)
+  conditions: 1310 nm
+  locator: p.9328
+  suggested_tolerance: 30 % on the ratio
+  tolerance_reason: gain rises steeply near breakdown
+- {quantity: bandwidth, definition: 3 dB opto-electrical, points: [[7, 10], [8, 21], [9, 44], [10, 49], [11, 29], [12, 7]], unit: 'V, GHz', basis: measured, uncertainty: figure_read +/- 1, conditions: '1310 nm, -16 dBm', locator: 'Fig. 6(b), p.9329', suggested_tolerance: 30 % up to 11 V; report only at 12 V, tolerance_reason: needs avalanche build-up time with dead space; 12 V lies above breakdown (11.8 V)}
+- {quantity: peak fields at 10 V, definition: in Si and Ge, value: 465 and 115, unit: kV/cm, basis: paper_sim, uncertainty: N/A, conditions: 10 V, locator: 'p.9328, Fig. 4(c)', suggested_tolerance: report only, tolerance_reason: 'the quoted fields need a dose of about 2.0e12 cm^-2, the SIMS trace integrates to about 1.0e12 to 1.5e12'}
+fitted_by_authors: ['Effective ionisation coefficients and carrier velocities are taken from the literature, not fitted.']
+missing:
+- {input: contact layers, assumption: 'n-type 1e19 cm^-3 in Si and p-type 1e19 cm^-3 in Ge, 50 nm deep', range: 1e18 to 1e20, effect_on_target: changes
+    the depleted thickness; about 0.3 V}
+- {input: charge dose, assumption: 'SIMS trace integrated, all active', range: 1.0e12 to 2.0e12 cm^-2 (SIMS trace of Fig. 4(a) against the quoted fields), effect_on_target: moves breakdown by about 1.6 V}
+- {input: actual layer thicknesses, assumption: nominal, range: +/- 5 %, effect_on_target: moves breakdown by about 5 %}
+sanity_check: An exponential fit to the SIMS trace (1e18 to 5e16 in 30 nm) integrates to 1.0e12 cm^-2, a field step of 155 kV/cm; with 115 kV/cm in Ge this
+  gives 312 kV/cm in Si, below the 465 quoted, so the plateau near the surface or a deeper tail must be read from the figure. The quoted fields integrate
+  to 12.8 V against 10 V applied plus built-in, so the field is lower in part of the Ge.
+risks: [Field targets depend on how the SIMS trace is digitised; report the integrated dose.]
+value: Rare case with a measured charge profile; breakdown, gain and bandwidth over the full bias range with 15-die statistics.
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Breakdown tolerance 10 to 15 %: the SIMS trace and the quoted fields give different doses, worth about 14 % in breakdown. Field target and 12 V bandwidth are report only. Device width, circuit values and velocities added (pp.9326-9327). Charge doping is measured. Access set to unknown. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade unchanged. Local PDF carries an IEEE Xplore licence stamp; do not redistribute."

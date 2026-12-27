@@ -1,0 +1,63 @@
+id: mueller2019-pdms-cavity-shrinkage
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["geometric nonlinearity (used by the authors, p.781) for the deepest and hottest cavities; strains of 1 to 2.35 percent dominate (p.782), so a linear model is used for depths up to 1.0 mm and is approximate at the 1.5 mm calibration depth", "mixed displacement-pressure element as a check at Poisson ratio 0.495-0.497"]
+  closest_sim: sims/tsv-stress-axisym.yaml
+paper:
+  citation: "A. Mueller, M. C. Wapler, U. Wallrabe, A quick and accurate method to determine the Poisson's ratio and the coefficient of thermal expansion of PDMS, Soft Matter 15, 779-784 (2019)"
+  doi: 10.1039/C8SM02105H
+  access: open
+  licence: CC-BY-NC 3.0
+  pdf: local
+  pages_read: "779-784 (text), 780-782 page images"
+summary: Silicone rubber cured hot in a metal well sinks at its free surface on cooling; with expansion and Poisson ratio set from two cavity depths, the simulated dip is compared with the measured dip at the two other depths, for six cure temperatures and two silicones.
+physics: [near-incompressible elasticity, thermal strain]
+couplings: [thermal expansion]
+dimension: axisymmetric
+study: stationary, parametric over depth and cure temperature
+geometry:
+  - {name: cavity diameter, value: 3, unit: mm, kind: designed, locator: p.781}
+  - {name: "cavity depth, measured from the metal top (the recess floor)", value: "0.5, 0.75, 1.0, 1.5", unit: mm, kind: designed, locator: "p.781, Fig. 2"}
+  - {name: cavity pitch, value: 5, unit: mm, kind: designed, locator: "Fig. 2 p.781"}
+  - {name: "silicone layer over the wells and over the metal between them", value: 0.5, unit: mm, kind: designed, locator: "Fig. 1 p.780 (silicone from z = 0 to -0.5 mm over well and metal), Fig. 2 and spacer t = 0.5 mm p.781, Fig. 6 inset p.782. The metal top lies 0.5 mm below the silicone surface; there is no metal rim at the surface"}
+  - {name: aluminium block, value: "about 10 radius x 9 deep in the model sketch", unit: mm, kind: figure_read, locator: "Fig. 6 inset p.782, +-1 mm"}
+materials:
+  - {part: fill, material: Sylgard 184, properties_given: "data-sheet expansion 340e-6 1/K; fitted 309.63e-6 (+-6.91e-6) at 25 degC with slope -0.65e-6 per K; fitted Poisson ratio 0.4950 +-0.0010", properties_needed: [Young's modulus (no effect in a rigid well)], in_repo: false}
+  - {part: fill, material: Sylgard 182, properties_given: "data-sheet expansion 325e-6 1/K; fitted 289.55e-6 (+-4.44e-6), slope -0.51e-6 per K; fitted Poisson ratio 0.4974 +-0.0006", properties_needed: [Young's modulus], in_repo: false}
+  - {part: mould, material: aluminium, properties_given: N/A, properties_needed: [E, nu, alpha], in_repo: true}
+boundary_conditions:
+  - {where: "silicone to aluminium, in the wells and on the metal between them", type: perfect bond, value: 0, unit: m, source: paper, locator: "p.782, no delamination seen"}
+  - {where: silicone top, type: free, value: 0, unit: Pa, source: paper, locator: p.780}
+  - {where: block bottom, type: roller, value: 0, unit: m, source: paper, locator: p.780}
+  - {where: whole body, type: temperature change, value: "from 60, 75, 90, 105, 120 or 135 to room temperature", unit: degC, source: paper, locator: Table 1 p.781}
+targets:
+  - quantity: maximum surface dip
+    definition: "lowest point of the silicone surface over a well, below the silicone surface between the wells (levelled there, p.781). That surface sinks too: it is a 0.5 mm layer on metal"
+    points:
+      depths_mm: [0.75, 1.0]
+      S182: {60: [30, 43], 75: [41, 59], 90: [51, 73], 105: [62.5, 89], 120: [72, 104], 135: [79.5, 118]}
+      S184: {60: [30, 43], 75: [41.5, 59.5], 90: [54, 76], 105: [65, 92], 120: [73, 105.5], 135: [80, N/A]}
+    unit: "um, by cure temperature in degC"
+    basis: measured
+    uncertainty: "figure_read +-1.5 um; error bars about 0.5-5 um over at least four cavities"
+    conditions: room temperature after cooling
+    locator: Fig. 5 p.782
+    suggested_tolerance: "5 percent, and the calibrated Poisson ratio must lie between 0.49 and 0.50"
+    tolerance_reason: "reading error +-1.5 um is 5 percent of the smallest dip and 1.5 percent of the largest; the Poisson range is from other work cited on p.782 (0.49, 0.499, 0.5 +-0.002). Both conditions are needed: a straight line between the calibration depths already meets the 5 percent"
+fitted_by_authors: ["expansion coefficient and Poisson ratio were both fitted to these dips at each temperature, so a pass with the fitted pair is circular; only held-out depths are a prediction", "not by the authors, in this case: expansion and Poisson ratio calibrated at each cure temperature on the 0.5 and 1.5 mm dips (um; 60, 75, 90, 105, 120, 135 degC): S182 17/68, 24/94, 30/118.5, 35/144, 41.5/174.5, 45.5/182; S184 18/68, 25/95.5, 31.5/122, 38.5/149.5, 41.5/171, 46.5/187 (Fig. 5 p.782); these points are excluded from the targets"]
+missing:
+  - {input: expansion at each cure temperature, assumption: calibrated on two depths, range: "S184 data sheet 340e-6 against 287e-6 to 238e-6 1/K required (19 to 43 percent high); S182 325e-6 against 272e-6 to 233e-6 (20 to 39 percent); from the fits on p.783", effect_on_target: "dip proportional to expansion, so data-sheet values cannot be used"}
+  - {input: room temperature, assumption: 25 degC, range: 20-25, effect_on_target: "up to 14 percent at 60 degC, 5 percent at 135 degC; absorbed by the calibrated expansion"}
+  - {input: polymerisation shrinkage, assumption: 0, range: "about 0.1 percent (paper)", effect_on_target: "a few percent, largest at 60 degC"}
+sanity_check: "Shallow limit H a dT (1+nu)/(1-nu) with the fitted S184 values: 34.9 um at 0.5 mm and 105 um at 1.5 mm for 120 degC, against 41.5 and 171 um measured. The ratio 1.2 to 1.6 is expected: the silicone surface between the wells is the reference, and the well edge lies 0.5 mm below the surface. Solved with the layer: 23 of 23 values within 5 percent, 10 of 12 Poisson ratios at the search end 0.4999 (second attempt, not blind)."
+risks:
+  - "tests little: a straight line in depth through the two calibration dips also puts all 23 values within 5 percent"
+  - "the S184, 1.0 mm, 135 degC bar is drawn at about 171 um, out of line with its neighbours (S182 gives 118); treated as a plotting error and excluded"
+  - low-order elements lock at this Poisson ratio and would give a false low dip
+  - largest strain is 10.8 percent at 1.5 mm and 135 degC (paper); the paper puts strain above 5 percent in under 3.8 percent of the volume change
+value: Tests volumetric locking and a bonded near-incompressible fill (underfill, gel, optical adhesive) with 23 held-out measured points.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): the 10 % gate with data-sheet expansion is removed: the dips need 287e-6 (60 degC) falling to 238e-6 1/K (135 degC) for S184 against 340e-6 in the data sheet, so a correct solver would fail. Expansion and Poisson ratio are now calibrated on the 0.5 and 1.5 mm depths, which are excluded from the targets; 0.75 and 1.0 mm are predicted.
+# Note 2026-12-26 (correction after the first run, see runs/mueller2019/DIAGNOSIS.md): the first version called the 0.5 mm layer a "spacer beside the cavities" and measured the dip from a "levelled rim". Fig. 1 p.780 and Fig. 2 p.781 show silicone over the wells and the metal. The blind run used the wrong geometry and scored 2 of 23; that stays the blind result. The blind copy still has the old geometry.

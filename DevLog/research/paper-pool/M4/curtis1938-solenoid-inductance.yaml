@@ -1,0 +1,39 @@
+id: curtis1938-solenoid-inductance
+grade: A
+publication: {set: public, reason: "US government publication; a few values are used.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/helmholtz-coil.yaml
+  note: "By code reading, not run: axisymmetric magnetostatics with a homogenised coil gives the inductance. Helix pitch and separate round wires are not modelled."
+paper: {citation: "H. L. Curtis, C. Moon, C. M. Sparks, A determination of the absolute ohm, using an improved self inductor, J. Res. NBS 21, 375-423 (1938), RP1137", doi: 10.6028/jres.021.023, access: open, licence: "N/A (US National Bureau of Standards)", pdf: local, pages_read: "abstract, sections 5, 7-10, others in part; pp. 398, 404, 422 as images"}
+summary: Inductance of a 1000-turn single-layer solenoid on a glass tube, known from dimensions measured to about 0.1 um and from an electrical bridge.
+physics: [magnetostatics]
+couplings: []
+dimension: 2D-axisym
+model_note: "One layer 0.72 mm thick, 1 m long, 1000 turns. Open boundary must be far away: the return flux carries about 15 % of the effect."
+already_modelled: "Not found in this repo."
+study: stationary
+geometry:
+  - {name: mean winding diameter, value: 347.68385, unit: mm, kind: measured, locator: "computation of the helix inductance, p. 404"}
+  - {name: bare copper wire diameter, value: 0.7201, unit: mm, kind: measured, locator: "same"}
+  - {name: pitch, value: 0.9999924, unit: mm, kind: measured, locator: "same"}
+  - {name: turns, value: 1000, unit: "1", kind: measured, locator: "same (between turns 50 and 1050)"}
+materials:
+  - {part: form, material: glass, properties_given: {mu_r: "0.99998"}, properties_needed: [], in_repo: true}
+  - {part: wire, material: copper, properties_given: {}, properties_needed: ["mu_r = 1"], in_repo: true}
+boundary_conditions:
+  - {where: winding, type: total turns times current, value: 1000, unit: A, source: assumed, locator: linear problem}
+  - {where: far boundary, type: magnetic insulation, value: 0, unit: "Wb/m", source: assumed, locator: check two box sizes}
+targets:
+  - {quantity: "inductance, electrical measurement", definition: "solenoid with leads minus substitution inductor, 103306.8 NBS international uH; times 1.00050 (ohm ratio of the National Physical Laboratory, given in the paper) = 103358 uH", value: 103.358, unit: mH, basis: measured, uncertainty: "mean deviation of single readings 0.6 to 0.7 uH (about 6 ppm); conversion 30 to 35 ppm", conditions: "24 Hz, 26 C", locator: "result table and p. 423", suggested_tolerance: "0.2 %", tolerance_reason: "homogenised layer instead of round wires"}
+  - {quantity: "inductance of the helix from dimensions", definition: "current sheet plus wire corrections", value: 103.356559, unit: mH, basis: derived, uncertainty: "0.9 ppm stated", conditions: "26 C", locator: "p. 404", suggested_tolerance: "0.2 %; 0.01 % after the wire correction", tolerance_reason: "same"}
+fitted_by_authors: ["the authors' own ohm ratio 1.000479 follows from equating the two values; it must not be used for conversion"]
+missing: []
+sanity_check: "Current sheet with the exact end factor 0.86733 gives 103.47976 mH, 0.12 % above; the paper's own first term is 103.479707. The paper's wire correction, -0.123 mH, closes the gap. A uniform layer 0.72 mm thick lowers the sheet value by about 0.14 % (estimate), close to the real wire. So a textbook formula already passes at 0.2 %."
+risks: ["low discrimination: tests accuracy, end effect and box size, nothing else"]
+value: "Coil inductance reference at the 1e-4 level that rests on a measurement."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: diameter 347.68386 to 347.68385 mm as printed on p. 404. An engine value was seen during the check: no longer blind. Also: list of what a blind copy must leave out added.'

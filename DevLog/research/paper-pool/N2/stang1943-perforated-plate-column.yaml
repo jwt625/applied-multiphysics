@@ -1,0 +1,196 @@
+id: stang1943-perforated-plate-column
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+paper: {cache_id: stang1943-perforated-cover, citation: 'A. H. Stang, M. Greenspan, Perforated cover plates for steel columns: compressive properties of
+    plates having ovaloid perforations and a width-to-thickness ratio of 53, J. Res. NBS 30, 15 (1943), RP1514', doi: 10.6028/jres.030.002, access: open
+    (NIST), licence: N/A in the file; report of a United States government laboratory, pdf: 'local copy only, not redistributed', pages_read: all; Fig.
+    1 and the stress plots as page images}
+summary: A wide steel plate with three long round-ended holes is stiffened along both edges by steel angles and compressed. Strain along the edge of the
+  middle hole gives the peak stress and its place, for three hole spacings.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress with regions of different thickness
+study: static
+geometry_paragraph: One flat plate, 20 in wide and 3/8 in thick, with three holes on its long axis; each hole is a 9 in straight part closed by two half
+  circles of 4.5 in radius. Along each long edge an 8 x 4 x 1/2 in angle lies with its 4 in leg on the plate; its 8 in leg stands at right angles to the
+  plate, just outside the plate edge. The bolt line is 1.5 in from the plate edge and 2.5 in from the heel of the angle, so the leg covers the outer 3 in
+  of the plate and its heel is 1 in beyond the edge. The four-angle column has angles on both faces, the two-angle column on one face only. Nothing covers
+  the hole or the plate between the angles. Both ends are finished flat and pressed between flat heads. Stress is read on the edge of the middle hole.
+geometry:
+- {name: plate length, value: 177, unit: in, kind: designed, locator: 'Fig. 1, p.17'}
+- {name: plate width, value: 20, unit: in, kind: designed, locator: Fig. 1}
+- {name: plate thickness, value: 0.375, unit: in, kind: designed, locator: Fig. 1}
+- name: hole length and width
+  value: [18, 9]
+  unit: in
+  kind: designed
+  locator: Fig. 1
+  uncertainty: width varies by about 0.1 in on some plates (p.16)
+- {name: hole end radius, value: 4.5, unit: in, kind: designed, locator: Fig. 1}
+- name: distance between hole centres, plates A, B, C
+  value: [30, 42, 54]
+  unit: in
+  kind: designed
+  locator: Fig. 1; middle hole at mid-length
+- name: angle
+  value: [8, 4, 0.5]
+  unit: in
+  kind: designed
+  locator: Fig. 1
+- name: bolt line from plate edge; from heel of angle
+  value: [1.5, 2.5]
+  unit: in
+  kind: designed
+  locator: Fig. 1
+- name: mean gross area of plate A, B, C
+  value: [7.6, 7.68, 7.61]
+  unit: in2
+  kind: measured
+  locator: Table 2, mean of three plates
+- name: mean net area of plate A, B, C
+  value: [4.22, 4.27, 4.21]
+  unit: in2
+  kind: measured
+  locator: Table 2, mean of three plates
+- {name: area of one angle, value: 5.74 to 5.81, unit: in2, kind: measured, locator: Table 2}
+materials:
+- part: plate and angles
+  material: structural steel
+  properties_given: {E: '29,400 to 29,700 ksi from coupons', nu: 0.276 to 0.283}
+  properties_needed: []
+  in_repo: structural-steel; use the values given
+boundary_conditions:
+- {where: one end, type: 'flat head, uniform axial displacement', value: N/A, unit: N/A, source: paper, locator: test set-up}
+- {where: other end, type: flat support, value: N/A, unit: N/A, source: paper, locator: test set-up}
+- {where: angle to plate, type: bolted; treat as bonded over the leg, value: N/A, unit: N/A, source: assumption, locator: Fig. 1}
+- {where: holes and side edges, type: free, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+targets:
+- quantity: largest stress on the edge of the middle hole, over load divided by gross area of plate and angles
+  definition: elastic range; negative is compression; the largest value anywhere on the hole edge; its place is a separate target
+  points:
+  - [30, 2, -2.16]
+  - [30, 4, -1.97]
+  - [42, 2, -2.37]
+  - [42, 4, -2.28]
+  - [54, 2, -2.55]
+  - [54, 4, -2.39]
+  input_columns: 2
+  unit: '[hole spacing in, number of angles, ratio]'
+  basis: measured
+  how_known_measured: the paper converts strains read on the hole edge into stress; no calculation of the hole stress is given for these rows
+  coordinate_origin: a ratio, no coordinate
+  uncertainty: mean of three like columns; scatter not printed in the table
+  conditions: room temperature, elastic load
+  locator: Table 5
+  suggested_tolerance: 6 %, four angles graded, two angles report only
+  tolerance_reason: hole width 0.1 in, modulus 1 %, angles drawn as flat strips; the two-angle column is one-sided
+- quantity: stress along the edge of the middle hole, over load divided by net area of plate and angles
+  definition: 'four angles; negative is compression; C is mid-length of the straight edge, A is the hole end on the plate axis; read at: C: middle of the
+    straight hole edge, 4.5 in from the start of the half circle; A: hole end, on the long axis of the plate'
+  points:
+  - ['30 in, C', -1.23]
+  - ['42 in, C', -1.47]
+  - ['54 in, C', -1.46]
+  - ['30 in, A', 0.55]
+  - ['42 in, A', 1.1]
+  - ['54 in, A', 1.2]
+  input_columns: 1
+  unit: '[spacing and place, ratio]'
+  basis: measured
+  how_known_measured: the captions say that the curves are averages for three like columns
+  coordinate_origin: 'C: middle of the straight hole edge, 4.5 in from the start of the half circle; A: hole end, on the long axis of the plate'
+  uncertainty: reading 0.05
+  conditions: as above
+  locator: Figs. 2 to 4, read by eye
+  suggested_tolerance: 0.15 absolute
+  tolerance_reason: reading 0.05, hole size, bolt slip
+- quantity: column stiffness as an apparent modulus on gross area
+  definition: 'load over gross area over mean strain; the gauge length is not stated in the paper: give it over the whole length and over one hole spacing
+    about the middle hole'
+  points:
+  - [30, 2, 24700]
+  - [30, 4, 26600]
+  - [42, 2, 25500]
+  - [42, 4, 26900]
+  - [54, 2, 25800]
+  - [54, 4, 27000]
+  input_columns: 2
+  unit: '[hole spacing in, number of angles, ksi]'
+  basis: measured
+  how_known_measured: measured shortening
+  coordinate_origin: gauge length not stated; the paper refers to an earlier report for the method
+  uncertainty: the unperforated column gives 29,300 ksi in both forms, so about 1 % against the coupons
+  conditions: elastic range
+  locator: Table 5
+  suggested_tolerance: report only
+  tolerance_reason: gauge length unknown; it moves the result by more than the spread between the rows
+- quantity: place of the largest stress on the edge of the middle hole
+  definition: four angles; distance along the hole edge from the point where the straight edge meets the half circle, positive towards the hole end on the
+    plate axis
+  points:
+  - [30, 0.53]
+  - [42, 0.75]
+  - [54, 0.6]
+  input_columns: 1
+  unit: '[hole spacing in, in]'
+  basis: measured
+  how_known_measured: peak of the measured curve
+  coordinate_origin: start of the half circle
+  uncertainty: reading 0.15 in; the curve is flat at the peak
+  conditions: as above
+  locator: Figs. 2 to 4, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: flat peak
+fitted_by_authors: []
+missing:
+- {input: angles in a flat model, assumption: 'equal strain in plate and leg (bonded), out-of-plane bending left out; see main_run for the thickness of
+    each strip', range: N/A, effect_on_target: to be tested; expected a few percent on the peak}
+- {input: bolts, assumption: bonded leg, range: bonded over the leg or only on the bolt line, effect_on_target: a few percent}
+- {input: ends of the column, assumption: 'uniform axial movement, sideways free', range: the column stood on a seat that could tilt a little, effect_on_target: none
+    at the middle hole (ours)}
+main_run: ['2D plane stress, quarter model (both middle lines are symmetry lines), full length 177 in, all three holes, one run per spacing', 'four angles:
+    the legs count as extra thickness. Measured from the plate edge, positive outwards: -3 to 0 in, 1.375 in thick (plate and two legs); 0 to 0.5 in, 1.0
+    in thick (two legs); 0.5 to 1.0 in, 16 in thick (two upright legs of 8 in, 0.5 in wide)', 'one E and nu for all steel: 29,500 ksi and 0.28, the middle
+    of the coupon values; the ratios do not depend on E', 'one thickness per physics in the engine: use the plate thickness 0.375 in and multiply E of each
+    strip by its thickness over 0.375 in; stress is then right only where the plate is alone, which is where it is read', 'load = axial force through a
+    cross-section, plate and angles; gross and net area from the sizes, with 5.75 in2 per angle', stress on the hole edge = tangential stress in the plate]
+identification: 'N/A: linear, stationary'
+report_only: ['two angles: same model with half the leg thickness, bending out of the plane left out', stiffness of the column, place of the largest stress,
+  angles joined on the bolt line only, hole width 9.1 in instead of 9 in]
+simple_formula: {formula: stress on net area; or hole in an infinite sheet, result: load over net area gives 1.22 or 1.12 on the gross scale against 2.0
+    to 2.6 measured; an infinite sheet knows neither the spacing nor the angles (not evaluated), would_pass: 'no', note: Leave this field out of a blind
+    copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Gross over net area of the whole column is 1.22 with two angles and 1.12 with four; the ratios on gross and on net area in the table differ
+  by just these factors. The apparent modulus rises with spacing, as it should.
+risks: [one-sided column can bend]
+value: Measured stress field with interacting holes and stiffeners; every size printed.
+effort: 'small: one 2D model, three spacings'
+filter_stage: passes every stage
+decisions_round_5:
+  date: '2026-12-26'
+  decided_by: second reader, before any run
+  usable: yes; four-angle rows graded
+  limit: unchanged for the two graded quantities; column stiffness changed to report only
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable; the graded values are right, one target moved to report only
+  changed: ['a definition said that the place of the peak was given in the next target; it was not, so the place was read and added (report only)', 'column
+      stiffness: the paper gives no gauge length, the record said whole length; now report only', strip thicknesses of the angles written out]
+  reread: 'Table 5 and Figs. 1 to 4 as images: all ratios agree; curve values within 0.05 of the record'
+  hand_estimate: 'ellipse in an infinite sheet, 1 + 2 a/b on the shape of the hole, gives 2.0 on net stress: within 6 % for 30 in only, 12 and 16 % low
+    for 42 and 54 in'
+  judgement_calls: ['The gauge length of the stiffness test is in an earlier report that we do not hold. Over one spacing the simple series estimate gives
+      0.675, 0.744, 0.789 for the plate share against 0.63, 0.68, 0.69 measured; over the full length it gives 0.80 for every spacing.', Bonded legs are
+      the stiff limit; real bolts slip. The bolt-line run shows how much this matters., 'The end seats could tilt a little (paper), so the measured columns
+      may carry some bending; the values are means of three.']
+  after_leak_check:
+    date: '2026-12-26'
+    by: second reader, each item checked again on the page image
+    changed: ['mean areas of plates B and C are the means of three plates in Table 2 (7.68 and 4.27, 7.61 and 4.21 in2); the old values were those of the
+        middle plate; not used by the model']

@@ -1,0 +1,44 @@
+id: huntley2019-glass-steel-seal-stress
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ['glass viscoelasticity (structural and stress relaxation)', steel plasticity or creep], closest_sim: sims/lame-cylinder.yaml}
+paper: {citation: 'E. Huntley, K. Strong, B. Elisberg, S. Meserole, T. Diebold, "Photoluminescence spectroscopy to determine residual stresses in glass-to-metal seals", SAND2019-15204R (2019)', doi: 10.2172/1592889, access: open report copy, licence: US Government rights; cite numbers only, pdf: local, pages_read: 'all text; 6-9 as page images'}
+summary: Residual hydrostatic stress across a glass bead sealed in a 304L steel shell, from the shift of the alumina fluorescence lines.
+physics: [thermal strain, linear elasticity, viscoelasticity, plasticity]
+couplings: [temperature -> thermal strain -> stress]
+dimension: 2D axisymmetric
+study: cooling from the stress-free temperature
+geometry:
+- {name: glass radius, value: 5.4, unit: mm, kind: measured, locator: 'p.5, interface at 5.4 mm from the centre; p.4 calls the glass 5.4 mm wide'}
+- {name: material removed by polishing, value: 0.127, unit: mm, kind: designed, locator: 'p.7, printed 0.005 in'}
+- {name: shell outer diameter, value: N/A, unit: mm, kind: designed, locator: 'not stated; about 16 mm by pixel ratio of an undimensioned drawing'}
+- {name: glass thickness before polishing, value: 4.0, unit: mm, kind: designed, locator: p.4}
+materials:
+- {part: seal, material: CGI-930 glass with 15 vol% alumina, properties_given: {}, properties_needed: ['E, nu, CTE, relaxation'], in_repo: false}
+- {part: shell, material: 304L stainless steel, properties_given: {}, properties_needed: ['E, nu, CTE, yield and hardening'], in_repo: false}
+boundary_conditions:
+- {where: whole seal, type: cooling to room temperature, value: 'stress-free at 600', unit: C, source: paper (assumed by the authors), locator: Fig. 1}
+targets:
+- quantity: hydrostatic stress in the glass
+  definition: from the line shift; rows of radius (mm) and stress (MPa)
+  value:
+  - [2.5, -50]
+  - [5.2, 0]
+  unit: mm, MPa
+  basis: measured
+  uncertainty: scatter of tens of MPa; whole scan can shift with laser power
+  conditions: polished section
+  locator: Fig. 6
+  suggested_tolerance: N/A
+  tolerance_reason: scatter is as large as the signal; about -280 MPa within 10 um of the steel
+fitted_by_authors: ['line shift coefficients 8.64 and 7.98 cm-1/GPa, against 7.6 in the literature they cite']
+missing:
+- {input: all elastic and thermal properties, assumption: N/A, range: N/A, effect_on_target: sets the level}
+- {input: shell size, assumption: N/A, range: N/A, effect_on_target: sets the constraint}
+sanity_check: 'Not possible: no property and no shell size is stated.'
+risks: ['The single-pin header in the same report disagrees with the model of the authors; poor polish is blamed.']
+value: 'Low until the properties are found; the models are named (potential energy clock for the glass, Bamman-Chiesa-Johnson for the steel) with references 12 and 15-17 of the report.'
+effort: high
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: list of what a blind copy must leave out added.'

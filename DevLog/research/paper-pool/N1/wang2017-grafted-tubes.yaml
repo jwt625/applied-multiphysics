@@ -1,0 +1,71 @@
+id: wang2017-grafted-tubes
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [frequency-driven acoustics in 3D; a single tube can run now through 3D modes of a closed guide]
+  closest_sim: sims/acoustic-duct.yaml
+paper: {cache_id: wang2017-longitudinal-near, citation: 'Y.-F. Wang, V. Laude, Longitudinal near-field coupling between acoustic resonators grafted onto
+    a waveguide, Crystals 7, 323 (2017); arXiv:1701.04654', doi: 10.3390/cryst7110323, access: open, licence: N/A on the copy read (arXiv); journal licence
+    not checked, pdf: 'local copy only, not redistributed', pages_read: all; figures 3 to 5 as page images}
+summary: Round tube with closed side tubes of two lengths; sound transmission against frequency.
+physics: [acoustics]
+couplings: []
+dimension: 3D
+study: frequency response
+geometry_paragraph: A long straight round pipe filled with air carries short closed pipes standing on its side wall. Each side pipe opens into the main
+  pipe at one end and has a hard cap at the other. Its length is measured from the main pipe wall to the cap. Side pipes stand in a row along the main pipe,
+  spaced centre to centre. The walls are hard. Transmission is the pressure at the far end divided by the pressure at the same place without side pipes.
+geometry:
+- {name: main pipe inner diameter, value: 10, unit: cm, kind: designed, locator: section 2; the stated 2009 Hz cut-off confirms that it is the inner diameter}
+- {name: main pipe length, value: 2, unit: m, kind: designed, locator: section 2}
+- {name: side pipe diameter, value: 5, unit: cm, kind: designed, locator: section 2}
+- {name: side pipe lengths, value: '4 (short), 24 (long)', unit: cm, kind: designed, locator: section 2}
+- {name: spacing, value: 8, unit: cm, kind: designed, locator: section 2}
+materials:
+- part: gas
+  material: air
+  properties_given: {c: 342 m/s, density: 1.2041 kg/m3}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: all walls and caps, type: hard, value: N/A, unit: N/A, source: paper, locator: section 2}
+- {where: ends, type: 'loudspeaker at one, microphone at the other', value: N/A, unit: N/A, source: paper, locator: section 2}
+targets:
+- quantity: frequency of the transmission minimum
+  definition: measured curve only
+  points:
+  - [one short tube, 1450]
+  - [one long tube, 1636.5]
+  unit: '[case, Hz]'
+  basis: measured
+  uncertainty: 'short tube 15 Hz, broad: -10 dB points at 1433 and 1500; long tube 3 Hz'
+  conditions: room temperature, c = 342 m/s
+  locator: Figs. 3 to 5, read by eye
+  suggested_tolerance: 1.5 % (short), 1 % (long)
+  tolerance_reason: width of the minimum and reading; 0.5 % for the unknown temperature of the run
+fitted_by_authors: ['loss factor, multiplied by 3 to match the depth of the minima']
+missing:
+- {input: losses, assumption: none, range: N/A, effect_on_target: 'depth only, not graded'}
+- {input: temperature, assumption: c = 342 m/s, range: +/- 2 m/s, effect_on_target: 0.6 %}
+simple_formula: {formula: closed quarter-wave tube with flanged end correction 0.82 r, result: 'about 1413 Hz for the short tube, 3 % off', would_pass: 'no',
+  note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, 'curves and mode frequencies
+    computed by the authors with a commercial package: not recorded here']
+sanity_check: Quarter-wave estimate lies 3 % below the reading.
+risks: [ends of the pipe reflect; the reference run removes only part of this]
+value: First 3D acoustic case with side branches.
+effort: medium
+filter_stage: 'full-text stage: ask whether the driven problem is 2D or 3D'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the listed correction
+  changed: ['short tube: 1450 Hz, the lowest measured level; 1465 was the centre between the -10 dB points, not the minimum that the definition asks for']
+  reread: long tube 1636 Hz (record 1636.5); dimensions agree with Fig. 1
+  hand_estimate: 'quarter-wave tube with end correction: 1413 Hz for the short tube, 2.6 % below 1450'
+  judgement_calls: ['Either grade the minimum (1450) or the centre of the band (1465): the two differ by 1 %, the limit is 1.5 %.', 'Further measured minima
+      for later: sequences 01011 at about 1429 and 1477 Hz, 10100 at 1636, 10001 at 1638. Curves computed by the authors with a commercial package are not
+      targets.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'later: not in round 4, driven
+    acoustics exists in 2D only (packages/physics/src/acoustics/index.ts)'}

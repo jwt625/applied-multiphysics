@@ -1,0 +1,111 @@
+id: lin2025-copper-damascene-tflt
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: [conductor loss per length and internal inductance (eddy currents), 'LiTaO3 eps_r (needed for index, impedance and loss) and r_eo (needed for
+      VpiL) are not in the repository', travelling-wave EO response step (gap)]
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'M. Lin et al., Copper damascene process-based high-performance thin-film lithium tantalate modulators, Nat. Commun. (2026), unedited
+    early version read', doi: 10.1038/s41467-026-69588-6, access: open, licence: CC-BY-NC-ND-4.0, pdf: local, pages_read: 'eo-modulator-atlas copy; p.2-14,
+    21; figures p.24-25 viewed'}
+summary: Microwave loss up to 67 GHz of a copper coplanar line on thin-film LiTaO3 predicted from a four-point resistivity, plus VpiL and EO response of
+  the same cross-section.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2. The x-cut film is stated on p.5'
+physics: ['electrostatics (C, C0 -> L, Z0, RF index)', eddy currents (line loss), em-modes]
+couplings: [resistivity -> eddy currents -> line loss -> EO response, electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: frequency (0.1-67 GHz line; 1-110 GHz EO)
+geometry:
+- {name: LT film thickness, value: 600, unit: nm, kind: designed, locator: p.5}
+- {name: etch depth, value: 320, unit: nm, kind: designed, locator: p.5}
+- {name: slab thickness, value: 280, unit: nm, kind: designed, locator: 'p.5, Fig. 2d inset'}
+- {name: waveguide width, value: 4, unit: um, kind: designed, locator: 'p.8, Fig. 3 caption'}
+- {name: electrode gap, value: 6, unit: um, kind: designed, locator: 'p.7, Fig. 2d inset'}
+- {name: signal width, value: 27, unit: um, kind: designed, locator: 'p.7, Fig. 2d inset'}
+- {name: copper thickness, value: 1.8, unit: um, kind: designed, locator: 'p.12, Fig. 2d inset'}
+- {name: 'oxide cladding, planarised flush with copper', value: 2.5, unit: um, kind: designed, locator: 'p.12 (as deposited, before polishing); flush in
+    Fig. 2d inset'}
+- {name: nitride passivation, value: 100, unit: nm, kind: designed, locator: p.13}
+- {name: buried oxide, value: 4.7, unit: um, kind: designed, locator: p.5}
+- {name: 'silicon, high resistivity', value: 525, unit: um, kind: designed, locator: p.5}
+- {name: line length, value: 16, unit: mm, kind: designed, locator: p.7}
+- name: modulator lengths
+  value: [6, 16]
+  unit: mm
+  kind: designed
+  locator: p.6, Fig. 3 caption
+materials:
+- part: film
+  material: litao3
+  properties_given: {}
+  properties_needed: ['eps_r tensor (clamped, for the line)', 'r_eo (unclamped, for 100 Hz)', 'n_o, n_e at 1550 nm are held']
+  in_repo: false
+- part: electrodes
+  material: copper
+  properties_given: {resistivity: '2.04 uOhm cm, four-point on a separate 1170 nm plated film, not on the 1.8 um line, p.7'}
+  properties_needed: ['none: use the measured value']
+  in_repo: true
+- part: cladding, buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [eps_r, loss tangent of PECVD oxide]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {type: 'high resistivity, p.5'}
+  properties_needed: [eps_r, resistivity or loss tangent]
+  in_repo: true
+- part: passivation
+  material: PECVD SiN
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: false
+boundary_conditions:
+- {where: signal conductor, type: terminal, value: 1, unit: V, source: assumed, locator: linear problem}
+- {where: ground conductors, type: ground, value: 0, unit: V, source: paper, locator: Fig. 3d inset; probes in Fig. 2d}
+- {where: outer box, type: zero-charge / magnetic insulation, value: 0, unit: C/m^2, source: assumed, locator: far truncation; no backside metal stated}
+- {where: line end, type: load resistor, value: 50, unit: ohm, source: paper, locator: Fig. 3d inset; probes in Fig. 2d}
+- {where: low-frequency Vpi drive, type: swept voltage, value: 100, unit: Hz, source: paper, locator: p.8}
+targets:
+- {quantity: line loss against frequency, definition: attenuation per length of the 16 mm line, value: '10 GHz: 2.0; 20: 2.7; 30: 3.35; 40: 3.9; 50: 4.5;
+    67: 5.3', unit: dB/cm, basis: measured, uncertainty: reading +-0.1; ripple +-0.15 above 55 GHz, conditions: copper 2.04 uOhm cm, locator: Fig. 2d, suggested_tolerance: 10
+    % at 10-30 GHz; above 30 GHz context only until tan d is fixed from an independent source, tolerance_reason: reading 3-5 %; tan d of 0-0.005 adds 0-9
+    % at 30 GHz (hand estimate); resistivity comes from a separate film; at 67 GHz tan d of 0.002-0.01 alone adds 5-25 %}
+- {quantity: loss with other metals, definition: 'same geometry, resistivity changed', value: 'at 67 GHz: 2.56 uOhm cm: 5.85; 2.21: 5.5; 1.68: 5.0', unit: dB/cm,
+  basis: paper_sim, uncertainty: reading +-0.05, conditions: 67 GHz, locator: Fig. 2d, suggested_tolerance: 3 %, tolerance_reason: code-to-code check of
+    skin and crowding}
+- {quantity: VpiL, definition: 'Vpi x 16 mm; 1.7 V in the text, 1.72 V in Fig. 3b, about 1.76 V between the marks of Fig. 3a', value: 2.7-2.8, unit: V cm,
+  basis: measured, uncertainty: Vpi varies < 5 % over nine wafer fields, conditions: '1550 nm band, 100 Hz', locator: 'p.8, Fig. 3a; spread p.11', suggested_tolerance: context
+    only until r_eo is sourced, tolerance_reason: 'VpiL is proportional to r33, which is not held; paper model gives 2.64'}
+- {quantity: EO 3 dB bandwidth, definition: EO S21, value: '16 mm: 40; 6 mm: 100', unit: GHz, basis: measured, uncertainty: ripple about +-0.3 dB, conditions: 50
+    ohm load, locator: 'p.9, Fig. 3d', suggested_tolerance: 15 %, tolerance_reason: 'flat curve: 0.3 dB moves the crossing by several GHz'}
+- {quantity: optical group index and line index, definition: microwave group index matched to an optical group index of 2.22 within +-0.03; not a measured
+    optical index, value: 2.22, unit: '1', basis: measured, uncertainty: +-0.03, conditions: wafer map, locator: p.11, suggested_tolerance: 2 %, tolerance_reason: tolerance
+    as printed}
+fitted_by_authors: [none for the loss curve; the simulated EO response uses the measured electrical response]
+missing:
+- {input: ground width, assumption: 100 um, range: 50-300 um, effect_on_target: < 2 % on loss (estimate)}
+- {input: sidewall angles of rib and copper, assumption: 70 and 85 deg, range: 60-90 deg, effect_on_target: copper corner angle moves crowding loss by a
+    few %}
+- {input: dielectric loss, assumption: '0 as lower bound; value N/A until sourced independently, never taken from the loss curve', range: 0-0.01, effect_on_target: 'adds
+    loss linear in f: about 0.134 dB/cm at 67 GHz per 0.001 of effective tan d (hand estimate)'}
+- {input: LT r_eo and eps_r, assumption: 'N/A until sourced; the 100 Hz drive needs unclamped r and eps, the line clamped eps', range: N/A, effect_on_target: r_eo
+    proportional on VpiL; eps_r sets index and impedance}
+- {input: Ti/Cu seed (10/100 nm), assumption: ignored, range: ignored or 10 nm Ti, effect_on_target: 'small: skin depth 0.28 um at 67 GHz'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 to 0.5 um (stepper: between the e-beam and photolithography
+    estimates), film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)', effect_on_target: not evaluated for this section; acts on
+    loss and VpiL through the gap}
+sanity_check: 'Surface resistance at 67 GHz is 0.0735 ohm/sq (skin depth 0.28 um). 5.3 dB/cm at 45 ohm (assumed) needs R of about 5.5 kohm/m, i.e. an effective
+  current width of 13 um against a 58 um signal perimeter: right order for edge crowding plus ground loss. A lossy matched line at 3.9 dB/cm x 16 mm gives
+  -2.9 dB at 40 GHz, as measured.'
+risks: ['Loss at 67 GHz follows f^0.5 only roughly: check 0.1-5 GHz too, where copper is thinner than the skin depth', 'Vpi falls below 1 Hz (1.2 V at 0.01
+    Hz, Fig. 3b): use the 1-100 Hz plateau', 'Data are on Zenodo (10.5281/zenodo.18148021); not held, fetch instead of digitising', 'sims/tfln-mzm-pushpull.yaml
+    overrides the library constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building
+    this record']
+value: 'Conductor loss with an independently measured resistivity, flush copper, and four resistivities on one geometry: the cleanest eddy-current target
+  in the pool.'
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A to B; LiTaO3 electro-optic and permittivity data are not in the repository, the r33 of 30.5 pm/V had no source and is now N/A, VpiL is context only until then; loss gated at 10-30 GHz only, tolerance 7 to 10 %; group index row is a match, not a measurement; x-cut is printed. Source repository named in pages_read.

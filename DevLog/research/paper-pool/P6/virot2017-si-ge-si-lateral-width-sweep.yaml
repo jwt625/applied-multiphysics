@@ -1,0 +1,46 @@
+id: virot2017-si-ge-si-lateral-width-sweep
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [optical generation source, small-signal AC or transient carrier response, heterojunction band offsets]
+  closest_sim: null
+paper: {citation: 'L. Virot et al., Integrated waveguide PIN photodiodes exploiting lateral Si/Ge/Si heterojunction, Opt. Express 25(16), 19487-19496 (2017)',
+  doi: 10.1364/oe.25.019487, access: open, licence: unknown, pdf: local, pages_read: 19489-19496 (all technical pages)}
+summary: Bandwidth of lateral Si/Ge/Si detectors for four Ge widths and up to five biases.
+physics: [drift-diffusion, optical mode absorption]
+couplings: [absorbed light -> photogeneration -> drift across Ge -> photocurrent bandwidth]
+dimension: 2D
+study: frequency (parametric in width and bias)
+geometry:
+- {name: Ge width, value: '0.3, 0.5, 0.8, 1.0', unit: um, kind: designed, locator: p.19492}
+- {name: Ge length, value: '5, 10, 20, 40', unit: um, kind: designed, locator: p.19489}
+- {name: Ge thickness, value: 0.26, unit: um, kind: measured, locator: 'p.19491, stated as approximate'}
+- {name: silicon thickness, value: 0.22, unit: um, kind: designed, locator: p.19490}
+- {name: silicon left under Ge, value: 0.06, unit: um, kind: measured, locator: 'p.19491, stated as approximate'}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.19490}
+materials:
+- {part: absorber, material: germanium, properties_given: {doping: undoped}, properties_needed: [eps_r, n_i, field-dependent velocity, absorption at 1550 nm], in_repo: false}
+- {part: contacts, material: silicon, properties_given: {doping: above 1e19 cm^-3 p and n (p.19491), doping_basis: 'nominal: only a lower bound is given'}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 0 to 4, unit: V, source: paper, locator: 'Table 2, p.19495'}
+- {where: input, type: 'light, 1550 nm', value: N/A, unit: mW, source: paper, locator: p.19492; power not stated}
+- {where: load, type: resistance, value: 50, unit: ohm, source: assumed, locator: standard for the lightwave analyser}
+targets:
+- {quantity: zero-bias bandwidth against Ge width, definition: '3 dB, mean over lengths', points: [[0.3, 4.8], [0.5, 2.5], [0.8, 1.3], [1.0, 0.95]], unit: 'um, GHz', basis: measured, uncertainty: spread over lengths 10 to 20 %, conditions: 0 V, locator: 'Table 2, p.19495', suggested_tolerance: report only, tolerance_reason: 'drift in the quoted field of about 1e4 V/cm gives roughly 20 and 75 GHz for 1.0 and 0.3 um, 0.95 and 4.8 measured; the difference is set by band offsets and interface that the paper does not give'}
+- {quantity: bandwidth of 1 um device, definition: '3 dB, 40 um long', points: [[1, 4.7], [2, 8], [3, 16.5], [4, 17.1]], unit: 'V, GHz', basis: measured, uncertainty: other lengths differ by up to a factor 2, conditions: 1550 nm, locator: 'Table 2, p.19495', suggested_tolerance: report only, tolerance_reason: 'at 4 V the bandwidth spans 7.9 to 17.1 GHz over length, which no transit or RC model gives'}
+- {quantity: bandwidth of 0.3 um device at 1 V, definition: '3 dB, mean of 5, 10, 20 um lengths', value: 35, unit: GHz, basis: measured, uncertainty: +/- 2 (spread), conditions: 1 V, locator: 'Table 2, p.19495', suggested_tolerance: report only, tolerance_reason: same missing heterojunction inputs}
+fitted_by_authors: []
+missing:
+- {input: Ge background doping, assumption: 1e16 cm^-3 p type, range: 1e15 to 5e16, effect_on_target: shifts the bias at which the full width is swept;
+    strongest for 1 um at 1 V}
+- {input: input power, assumption: 'low, no screening; -16 dBm is stated for the static measurement only (p.19493)', range: up to 1 mW, effect_on_target: screening lowers the 0 V points}
+- {input: interface states at Si/Ge, assumption: none, range: N/A, effect_on_target: could add a slow tail; not quantified by the paper}
+- {input: 'Si/Ge band offsets, interface charge and the weakly biased top 40 nm of Ge', assumption: none, range: N/A in the paper, effect_on_target: 'factor of about 15 to 20 at 0 V, hence grade C; band alignment and interface data from the authors would close it'}
+sanity_check: 0.45 v / W with 6e6 cm/s gives 27 GHz for 1 um against 7.9 to 17.1 measured at 4 V, and 90 GHz for 0.3 um against more than 50 (instrument
+  limit). Upper bound is respected; the measured value stays below the saturated limit.
+risks: [The last block of Table 2 is labelled 0.8 um but the text shows it is the 1.0 um device., Length-to-length scatter is large.]
+value: Zero-bias bandwidth against width is a clean trend set by heterojunction electrostatics, which no other case covers.
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: the zero-bias bandwidth is a factor of 15 to 20 below drift in the quoted field (p.19495) and the inputs that set it are not given; all targets are report only. Contact doping is a lower bound only. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false."

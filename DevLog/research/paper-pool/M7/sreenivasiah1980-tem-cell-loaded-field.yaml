@@ -1,0 +1,39 @@
+id: sreenivasiah1980-tem-cell-loaded-field
+grade: C
+publication: {set: public, reason: "Four values read from one curve, in our own words. US Government report; the manifest gives no licence.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["complex permittivity in electrostatics if the absorber is lossy at 30 MHz"]
+  closest_sim: sims/cpw-si-interposer.yaml
+  note: "By code reading, not run. Cross-section electrostatics with a dielectric layer on two walls; scale the field to unit power with the line impedance."
+paper: {citation: "I. Sreenivasiah and co-authors, Characterization of electrically small radiating sources by tests inside a transmission line cell, NBS Technical Note 1017 (1980)", doi: 10.6028/nbs.tn.1017, access: open, licence: N/A, pdf: local, pages_read: "all 72 PDF pages; pp. 57-59 (PDF pp. 65-67) as images"}
+summary: Vertical field above the septum of a 1.2 m square transmission-line cell lined with absorber, measured at unit input power.
+physics: [electrostatics]
+couplings: []
+dimension: 2D
+model_note: "At 30 MHz the cell is far below its first higher mode, so the section is quasi-static. The absorber is pyramidal and thicker near the ends of the cell; a uniform layer is an approximation."
+already_modelled: "Not found in the repo."
+study: stationary
+geometry:
+  - {name: cell cross-section, value: [120, 120], unit: cm, kind: designed, locator: "Fig. 5, p. 57 and inset of Fig. 7, p. 59"}
+  - {name: septum width, value: 99.2, unit: cm, kind: designed, locator: "Fig. 5, p. 57; Fig. 7, p. 59"}
+  - {name: septum thickness, value: N/A, unit: cm, kind: not given, locator: N/A}
+  - {name: absorber height in the test section, value: 5, unit: inch, kind: nominal product size, locator: "Fig. 6, p. 58 (EHP-CL type; 8 inch pieces around it)"}
+materials:
+  - {part: absorber, material: EHP-CL pyramidal foam, properties_given: {}, properties_needed: ["complex permittivity at 30 MHz"], in_repo: false}
+  - {part: rest, material: air, properties_given: {}, properties_needed: [eps_r], in_repo: true}
+boundary_conditions:
+  - {where: septum, type: potential, value: 7.07, unit: V, source: "derived: 1 W into 50 ohm", locator: N/A}
+  - {where: outer walls, type: potential, value: 0, unit: V, source: assumed, locator: N/A}
+targets:
+  - {quantity: "normalized vertical field above the septum centre at y = 20, 30, 40, 50 cm", definition: "field for unit power on the vertical centre line", value: [13.8, 11.85, 10.2, 8.9], unit: "V/m at 1 W", basis: measured, uncertainty: "figure_read +/-0.1; authors give none for this curve", conditions: "absorber-lined cell; below 15-20 cm and above 50 cm the curve is extrapolated", locator: "Fig. 7, p. 59 (PDF p. 67)", suggested_tolerance: "5 %", tolerance_reason: "must be smaller than the 8 to 11 % change caused by the absorber, otherwise the empty cell passes"}
+  - {quantity: "field in the lined cell divided by the field in the empty cell (authors' formula), same heights", definition: "ratio of the two dipole-moment columns at 20, 30, 40, 50 cm", value: [1.078, 1.010, 0.957, 0.889], unit: "1", basis: derived, uncertainty: "four printed digits; probe error not stated", conditions: "30 MHz", locator: "Table I, PDF p. 36", suggested_tolerance: "3 %", tolerance_reason: "the change itself is only 1 to 11 %"}
+fitted_by_authors: []
+missing:
+  - {input: "permittivity and loss of the absorber at 30 MHz", assumption: "none defensible from the paper", range: "maker data sheet or references 2, 3 and 5 of the report", effect_on_target: "the whole difference to the empty cell: +8 % at 20 cm, -11 % at 50 cm"}
+  - {input: "effective thickness of the pyramids", assumption: "uniform layer below 5 inch", range: "about half to full height (estimate)", effect_on_target: not computed}
+  - {input: septum thickness, assumption: thin, range: N/A, effect_on_target: "small on the centre line (judgement)"}
+sanity_check: "The curve readings give ratios 1.078, 1.013, 0.953, 0.894, within 0.6 % of those from Table I. Mean field sqrt(1 W x 50 ohm)/0.6 m = 11.8 V/m, inside the measured range. The authors' closed form for the empty cell gives about 12.8, 11.7, 10.7 and 9.95: it misses the measured slope, so a formula does not pass at 5 %."
+risks: ["the authors state that the line impedance did not change with the absorber, a further constraint on its permittivity", "the figure does not state its frequency; 30 MHz is that of the source used in the same section", "how the measured curve was scaled to unit power is not described for the lined cell", "dipole moments of Table I use this measured field and an unknown source drive: not a target"]
+value: "A measured field profile inside a line with a dielectric lining; becomes useful only with the absorber data."
+effort: small

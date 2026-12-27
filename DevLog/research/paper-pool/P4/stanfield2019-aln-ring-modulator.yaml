@@ -1,0 +1,256 @@
+id: stanfield2019-aln-ring-modulator
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+  - piezoelectric coupling in axisymmetric geometry (only plane strain and 3D exist)
+  - static deformation and stress -> optical resonance shift (the optomechanical coupling is eigen only)
+  - "readiness now covers only the mechanical eigenfrequency (isotropic axisymmetric eigenmodes); the
+    two gaps above block the voltage tuning"
+  closest_sim: sims/gaas-microdisk-om.yaml
+paper:
+  citation: P. R. Stanfield, A. J. Leenheer, C. P. Michael, R. Sims, M. Eichenfield, CMOS-compatible, piezo-optomechanically tunable
+    photonics for visible wavelengths and cryogenic temperatures, Opt. Express 27, 28588 (2019), arXiv:1908.09746
+  doi: 10.1364/OE.27.028588
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: arXiv p.1-12; Figs. 2 and 4 and Table 1 viewed as images
+summary: "Two parts with separate grades. Mechanical eigenfrequency of the undercut disk: grade B, runs now.
+  Optical frequency shift per volt of the nitride ring, clamped and undercut: grade C, engine gap.
+  Both compared with measurement."
+physics:
+- elastic
+- electrostatics
+- emw-axisym
+couplings:
+- voltage -> piezoelectric strain -> ring radius and index -> optical resonance
+dimension: axisymmetric
+study: eigen (mechanical), stationary (voltage), parametric (undercut 0 to 14.4 um)
+geometry:
+- name: disk radius R
+  value: 20.4
+  unit: um
+  kind: designed
+  locator: Table 1; one sentence on p.9 calls 20.4 the diameter, captions give 40.8 diameter
+- name: ring outer radius
+  value: 19.8
+  unit: um
+  kind: designed
+  locator: p.9
+- name: ring core
+  value: 800 x 285
+  unit: nm
+  kind: designed
+  locator: Fig. 7, Table 1
+- name: oxide over core
+  value: 0.46
+  unit: um
+  kind: designed
+  locator: Table 1 a
+- name: oxide under core
+  value: 0.75
+  unit: um
+  kind: designed
+  locator: Table 1 c
+- name: oxide inside / outside the core
+  value: 0.500 / 0.600
+  unit: um
+  kind: designed
+  locator: Table 1 d, e
+- name: top Al
+  value: 0.2
+  unit: um
+  kind: designed
+  locator: Table 1 f
+- name: AlN
+  value: 0.45
+  unit: um
+  kind: designed
+  locator: Table 1 g
+- name: bottom Al
+  value: 0.15
+  unit: um
+  kind: designed
+  locator: Table 1 h
+- name: oxide under Al
+  value: 0.36
+  unit: um
+  kind: designed
+  locator: Table 1 i
+- name: amorphous silicon release layer
+  value: 0.2
+  unit: um
+  kind: designed
+  locator: Table 1 j
+- name: undercut
+  value: 12.4
+  unit: um
+  kind: measured
+  locator: Fig. 9 caption
+- name: "central pillar diameter"
+  value: 8
+  unit: "um"
+  kind: "designed"
+  locator: "arXiv p.7"
+- name: "central via diameter"
+  value: 2
+  unit: "um"
+  kind: "designed"
+  locator: "arXiv p.7"
+materials:
+- part: actuator
+  material: AlN film
+  properties_given:
+    d33: 5 pm/V
+    d31: -2 pm/V
+    locator: p.3
+  properties_needed:
+  - stiffness or E, nu
+  - rho
+  - eps_r
+  in_repo: "n only"
+- part: electrodes
+  material: aluminium
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: true
+- part: cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  - n
+  - photoelastic p
+  in_repo: true
+- part: ring
+  material: Si3N4 film
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  - n at 780 nm
+  - photoelastic p (authors use the oxide values)
+  in_repo: false
+- part: release layer
+  material: amorphous silicon
+  properties_given: {}
+  properties_needed:
+  - E
+  - nu
+  - rho
+  in_repo: false
+boundary_conditions:
+- where: underside of the stack outside the undercut
+  type: fixed, or bonded to silicon and substrate
+  value: '0'
+  unit: m
+  source: paper
+  locator: Figs. 1a, 3
+- where: AlN faces
+  type: potential
+  value: 1 across 0.45 um
+  unit: V
+  source: paper
+  locator: p.5
+- where: undercut and free surfaces
+  type: free
+  value: N/A
+  unit: '-'
+  source: paper
+  locator: Fig. 3
+targets:
+- quantity: first mechanical eigenfrequency
+  definition: peak in the electro-optic response
+  value: clamped 204; undercut 7.26
+  unit: MHz
+  basis: measured
+  uncertainty: "undercut: the feature is a dip with neighbours near 8 MHz (Fig. 9c); clamped: broad peak with a
+    larger one near 278 MHz (Fig. 8c)"
+  conditions: room temperature
+  locator: p.9-10, Figs. 8c, 9c
+  suggested_tolerance: "undercut 15 % (grade B); clamped context only"
+  tolerance_reason: "undercut: film moduli about 5 % and 0.5 um of overhang 8 % on frequency. Clamped: peak assignment
+    uncertain and the layers below the release layer are not in the table"
+- quantity: optical frequency shift per volt
+  definition: slope of resonance frequency vs voltage
+  value: clamped 0.20; undercut 0.48
+  unit: GHz/V
+  basis: measured
+  uncertainty: wavemeter resolution 4 MHz; one device each
+  conditions: 765-781 nm
+  locator: p.9-10, Figs. 8e, 9e
+  suggested_tolerance: "context only (grade C)"
+  tolerance_reason: "the nitride photoelastic constant is unknown and was set equal to oxide because the total then
+    matches; zero to twice that value moves the shift from about double to near zero"
+- quantity: ratio undercut / clamped shift
+  definition: quotient
+  value: 2.4
+  unit: '1'
+  basis: derived
+  uncertainty: N/A
+  conditions: as above
+  locator: p.10
+  suggested_tolerance: "context only (grade C)"
+  tolerance_reason: "d31 cancels, but the photoelastic term does not; the paper model gives about 2.7"
+- quantity: ring displacement per volt
+  definition: radial, vertical
+  value: 'undercut 0: 28, 7; 12.4 um: 72, 117'
+  unit: pm/V
+  basis: paper_sim
+  uncertainty: reading error 2
+  conditions: 1 V
+  locator: Fig. 4a (figure read)
+  suggested_tolerance: 15 %
+  tolerance_reason: code-to-code check of the mechanics alone
+- quantity: "optical frequency shift per volt at 7 K"
+  definition: "slope of resonance frequency vs voltage"
+  value: 0.26
+  unit: "GHz/V"
+  basis: "measured"
+  uncertainty: "N/A"
+  conditions: "7 K, 20 V peak-to-peak slow saw wave"
+  locator: "arXiv p.14, Fig. 12"
+  suggested_tolerance: "context only (grade C)"
+  tolerance_reason: "same photoelastic unknown"
+fitted_by_authors:
+- 'photoelastic constants of the nitride set equal to oxide because the total then matches: the total shift is not a clean test of them'
+missing:
+- input: elastic constants and density of all films
+  assumption: repository or handbook values
+  range: AlN E about 280 to 350 GPa (estimate), oxide 70 to 75
+  effect_on_target: about 5 % on frequency, 10 % on displacement
+- input: photoelastic constants of Si3N4
+  assumption: oxide values
+  range: from zero to twice
+  effect_on_target: "reported to remove about half of the geometric shift: dominant for GHz/V; this is the input that
+    sets grade C for the optical part. Look for a measured value for this nitride film"
+- input: stress in the released stack
+  assumption: flat, zero stress
+  range: N/A
+  effect_on_target: small for bending frequency of a disk held at the centre
+- input: central metal via and pillar
+  assumption: fixed inner boundary
+  range: inner radius 8 um for the undercut device (R minus undercut)
+  effect_on_target: 'frequency goes as overhang^-2: 0.5 um changes it by 8 %'
+sanity_check: "Overhang as a cantilever: 0.16 x t/L^2 x sound speed = 0.16 x 1.3e-6/(12.4e-6)^2 x 6500 = 9 MHz
+  against 7.26. Geometric tuning: 28 pm/19.4 um x 385 THz x about 0.75 = 0.42 GHz/V, halved by the
+  photoelastic term as the paper reports, 0.2 GHz/V as measured. The factor 0.75 is the ratio of
+  effective to group index."
+risks:
+- The mechanical eigenfrequency target needs only elastic eigenmodes and can run first
+- Isotropic film approximation for c-axis AlN
+value: Complete layer table for a piezoelectric-mechanical-optical chain, two boundary conditions on the same stack.
+effort: large
+notes:
+- "2026-12-26: split into two grades: mechanical eigenfrequency B and ready now, GHz/V targets C
+  (photoelastic constant chosen to match). The grade field shows the mechanical part, the only part
+  with a graded target. Clamped 204 MHz made context only (peak assignment). 7 K value, pillar and via
+  added."

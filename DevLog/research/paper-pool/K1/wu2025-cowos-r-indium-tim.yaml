@@ -1,0 +1,95 @@
+id: wu2025-cowos-r-indium-tim
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["orthotropic k (interposer and substrate)", "contact resistance only as a meshed thin layer", "temperature-dependent k only as one value per material"]
+  closest_sim: sims/interposer-thermal-3d.yaml
+paper:
+  citation: "T.-Y. Wu et al., Integrated Package-to-System Thermal Solution Evolution for High-Performance 2.5D CoWoS-R Advanced Packaging Technology Development, IEEE ECTC (2025)"
+  doi: 10.1109/ectc51687.2025.00085
+  access: paywalled
+  licence: "IEEE copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "1-5"
+summary: Temperatures at 12 sensors on a four-die, 1866 W package with an indium interface and a liquid cold plate, compared with measurement after one interface resistance is set.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: stationary, parametric in interface material
+geometry:
+  - {name: main die area (4 dies), value: 332.8, unit: mm2, kind: designed, locator: "test vehicle and model tables"}
+  - {name: memory die area (8 dies), value: 121, unit: mm2, kind: designed, locator: "model table"}
+  - {name: interposer and interface area, value: 2685, unit: mm2, kind: designed, locator: "Table 3"}
+  - {name: substrate area, value: 5616, unit: mm2, kind: designed, locator: "Table 3"}
+  - {name: lid area, value: 5556, unit: mm2, kind: designed, locator: "Table 3"}
+  - {name: indium thickness, value: 200, unit: um, kind: designed, locator: "Table 3"}
+  - {name: heater unit, value: "5842 x 1796", unit: um, kind: designed, locator: "test vehicle section"}
+  - {name: sensor, value: "580 x 578", unit: um, kind: designed, locator: "test vehicle section; 20 sensors"}
+  - {name: die and lid thickness, value: N/A, unit: mm, kind: designed, locator: "not given"}
+materials:
+  - {part: dies, material: silicon, properties_given: {k_W_mK: "117.5 - 0.42 (T - 100), T in C (Table 3)"}, properties_needed: [], in_repo: true}
+  - {part: interface, material: indium, properties_given: {k_W_mK: "86 (Table 3)"}, properties_needed: [contact resistance], in_repo: false}
+  - {part: interposer and substrate, material: "copper and dielectric layers, homogenised", properties_given: {k_W_mK: "orthotropic, from the copper density of each layer; values not disclosed (Table 3)"}, properties_needed: [k in plane, k through thickness], in_repo: false}
+  - {part: second interface between lid and cold plate, material: not named, properties_given: {}, properties_needed: [k, thickness], in_repo: false}
+  - {part: lid, material: copper, properties_given: {k_W_mK: "390 (Table 3)"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: main dies, type: heat flux from power, value: 1866, unit: W, source: paper, locator: "Table 4; uniform, memory dies unpowered"}
+  - {where: lid top, type: convection, value: N/A, unit: W/m2/K, source: assumed, locator: "liquid cold plate at 20 C inlet and 4.5 L/min; only the total case-to-coolant resistance follows from the data"}
+targets:
+  - quantity: sensor temperatures
+    definition: "S8, S9, S12, S13 are the junctions next to the package centre; S2, S3, S18, S19 the middle of the outer edges; S1, S4, S17, S20 the outer corners of the four-die block (positions in Fig 2; the plot calls them die centre, edge and corner)"
+    value: {S8: 105, S9: 105, S12: 105, S13: 105, S2: 79, S3: 79, S18: 83, S19: 83, S1: 60, S4: 63, S17: 64, S20: 62}
+    unit: C
+    basis: measured
+    uncertainty: "figure_read, 1.5; measurement uncertainty not stated"
+    conditions: "1866 W, indium; authors' calibrated model lies within about 1 C at every sensor"
+    locator: "Fig 7"
+    suggested_tolerance: "10 percent of the rise above 20 C at edge and corner"
+    tolerance_reason: "unknown thicknesses change lateral spreading"
+  - quantity: maximum junction and case temperature
+    definition: "hottest sensor; case temperature Tc (sensor type and position not described here, the paper cites its reference 5)"
+    value: {junction: 104.9, case: 84.6}
+    unit: C
+    basis: measured
+    uncertainty: "not stated"
+    conditions: "1866 W"
+    locator: "Table 4"
+    suggested_tolerance: "use for calibration only"
+    tolerance_reason: "two free resistances and two temperatures"
+  - quantity: junction-to-case resistance by interface
+    definition: maximum junction minus case temperature, divided by power
+    value: {graphite: 0.0140, liquid_metal: 0.0120, indium: 0.0108}
+    unit: C/W
+    basis: measured
+    uncertainty: "0.0001 between the two indium entries (0.0108 and 0.0109)"
+    conditions: "1709, 1821 and 1866 W"
+    locator: "Tables 2 and 4"
+    suggested_tolerance: "10 percent"
+    tolerance_reason: "graphite and liquid-metal properties are not all given, so only indium can be set up"
+  - quantity: resistance change with indium thickness
+    definition: relative change from 200 to 25 um at fixed contact resistance
+    value: -9
+    unit: percent
+    basis: paper_sim
+    uncertainty: "rounded in the text"
+    conditions: "junction held at 105 C"
+    locator: "Fig 8 and text"
+    suggested_tolerance: "3 percentage points"
+    tolerance_reason: "simulation to simulation only"
+fitted_by_authors: ["interface contact resistance, tuned to this measurement; the value is given only in normalised form"]
+missing:
+  - {input: interface contact resistance, assumption: "about 4.3 mm2 K/W, derived from the normalised data (0.296 x 0.0108 C/W x 1331 mm2)", range: "0 to about 5 mm2 K/W", effect_on_target: "setting it to zero lowers the resistance by 29.6 percent in the authors' model (Fig 9). The value is the authors' fit to this measurement, so it cannot validate the absolute resistance; the target stays the sensor pattern"}
+  - {input: "orthotropic k of interposer and substrate", assumption: N/A, range: "not disclosed", effect_on_target: "sets the heat path to the board and part of the lateral spreading; not computed"}
+  - {input: "second interface material", assumption: "part of the calibrated case-to-coolant resistance", range: "not disclosed", effect_on_target: "changes the edge and corner temperatures; not computed"}
+  - {input: "socket and board path (Figs 5 and 6)", assumption: "insulated underside", range: "not disclosed", effect_on_target: "lowers the case-side heat flow; not computed"}
+  - {input: die and lid thickness, assumption: "0.775 mm die; 2 to 3 mm lid (estimates)", range: "0.5 to 0.8 mm; 1 to 4 mm", effect_on_target: "one-dimensional die share alone is about half of the target"}
+  - {input: cold-plate film coefficient and area, assumption: "uniform, calibrated on case temperature", range: N/A, effect_on_target: "sets the edge and corner temperatures together with lid thickness"}
+  - {input: die placement, assumption: "read from Fig 2, top view with known areas and all 20 sensor sites", range: "bounded by Fig 2", effect_on_target: "corner sensors"}
+sanity_check: "Internal check passes: (104.9 - 84.6) / 1866 = 0.0109 C/W. Over the 1331 mm2 of heated die this is 14.4 mm2 K/W, of which 200 um of indium is 2.3 and a 0.775 mm die about 6.5; the rest is lid spreading and contact."
+risks:
+  - "Already modelled in the sibling atlas: uncalibrated 0.00791 C/W against 0.0108, a 27 percent miss. After fitting a contact resistance of 4.3 mm2 K/W the value is within 3.4 percent, which is a fit and not a prediction."
+  - "Only the pattern across sensors is a remaining prediction."
+value: Kilowatt-class package with a measured centre, edge and corner pattern; shows how far one fitted interface value transfers.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays C. Orthotropic k, second interface and the socket and board path added as missing; contact resistance of about 4.3 mm2 K/W derived, but it is the authors' fit; die placement is bounded by Fig 2; sensor groups and case temperature described as in the paper; 1D die share 6.5, not 7.0 mm2 K/W.

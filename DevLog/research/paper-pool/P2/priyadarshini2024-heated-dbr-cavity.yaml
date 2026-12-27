@@ -1,0 +1,47 @@
+id: priyadarshini2024-heated-dbr-cavity
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D driven or open-cavity optics for the resonance itself; the 3D conduction and transient part runs now"], closest_sim: sims/waveguide-heater-3d.yaml}
+paper: {citation: "P. Priyadarshini, A. Goswami, A. Velamuri, B. K. Das, Distributed Bragg reflector based ASE noise removal pump wavelength filters for futuristic chip-scale quantum photonic circuits, Opt. Express 32(16), 27409 (2024)", doi: 10.1364/OE.530001, access: open, licence: unknown, pdf: local, pages_read: "1-20 (text); page images p.27422, p.27423, p.27427"}
+summary: Resonance and stop-band shift of a silicon rib Bragg cavity heated by a small titanium strip on the slab, with switching times.
+physics: [electric currents, heat transfer, electromagnetic waves]
+couplings: [Joule heating, thermo-optic]
+dimension: 3D
+study: stationary and transient
+geometry:
+  - {name: silicon thickness and rib etch, value: [220, 70], unit: nm, kind: designed, locator: "fabrication section; the paper calls h = 150 nm the rib height, but Fig. 2(c) draws it as the slab, which agrees with the 70 nm etch"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "device design section"}
+  - {name: grating period, value: 292, unit: nm, kind: measured, locator: "Fig. 11(b), p.27422"}
+  - {name: "periods, device 1", value: 61, unit: "1", kind: designed, locator: "Fig. 11 caption, p.27422"}
+  - {name: "largest and smallest tooth width", value: [1500, 98], unit: nm, kind: measured, locator: "Fig. 11(b), p.27422"}
+  - {name: "heater strip: two arms of length, width", value: [2.5, 1.0], unit: um, kind: designed, locator: "Fig. 10, p.27422"}
+  - {name: heater thickness, value: 100, unit: nm, kind: designed, locator: "fabrication section"}
+  - {name: heater to cavity distance, value: 3, unit: um, kind: measured, locator: "Fig. 11(d), p.27422 (design 2.5 um, Fig. 10)"}
+  - {name: "input rib width W0", value: 450, unit: "nm", kind: "designed", locator: "p.27412; about 437 nm measured, p.27421 and p.27423"}
+  - {name: "cavity length", value: 146, unit: "nm", kind: "designed", locator: "p.27419"}
+materials:
+  - {part: waveguide layer and substrate, material: silicon, properties_given: {}, properties_needed: [k of a thin film, cp, rho, n, dndT], in_repo: true}
+  - {part: buried layer, material: SiO2, properties_given: {}, properties_needed: [k, cp, rho], in_repo: true}
+  - {part: heater, material: titanium, properties_given: {}, properties_needed: [film resistivity, k], in_repo: true}
+  - {part: pads, material: aluminium, properties_given: {}, properties_needed: [resistivity], in_repo: true}
+boundary_conditions:
+  - {where: heater, type: total electrical power, value: 46.75, unit: mW, source: paper, locator: "Fig. 14, p.27427"}
+  - {where: substrate bottom, type: fixed temperature, value: "set point N/A; the chip sat on a temperature-controlled stage, stable to 0.002 degC", unit: K, source: "paper", locator: "p.27426"}
+  - {where: transient drive, type: "square wave, 2.5 V peak to peak, 10 kHz", value: null, unit: null, source: paper, locator: "Section 4.2"}
+targets:
+  - {quantity: resonance shift, definition: "1552.35 to 1556.67 nm", value: 4.32, unit: nm, basis: measured, uncertainty: "not stated", conditions: "46.75 mW; the series over power is in the next target", locator: "Section 4.2, Fig. 14(a), p.27427", suggested_tolerance: "context only until the heater power share is known", tolerance_reason: see missing}
+  - {quantity: ratio of stop-band shift to resonance shift, definition: "3.44 nm / 4.32 nm", value: 0.80, unit: "1", basis: derived, uncertainty: not stated, conditions: 46.75 mW, locator: "Section 4.2, Fig. 14(b)", suggested_tolerance: 0.15, tolerance_reason: "independent of power, but depends on the heated length including leads"}
+  - {quantity: rise and fall time, definition: "rise and fall of the photodiode signal with the laser set close to the resonance; not a temperature", value: [3.67, 0.6], unit: us, basis: measured, uncertainty: N/A, conditions: as the transient drive, locator: "Section 4.2", suggested_tolerance: "context only", tolerance_reason: "a Q near 17,000 is a 91 pm line, and the drive shifts it by several widths, so the photodiode records the line crossing the laser; laser detuning, drive offset and the time definition are not given"}
+  - {quantity: "resonance wavelength against heater power", definition: "transmission peak", value: {power_mW: [0, 3.74, 8.5, 20.26, 36.67, 46.75], wavelength_nm: [1552.35, 1552.6, 1553.0, 1554.0, 1555.6, 1556.65]}, unit: "nm", basis: "measured", uncertainty: "about +/-0.05 nm (figure_read)", conditions: "about 67, 70, 82, 89 and 92 pm/mW from zero power", locator: "Fig. 14(a), p.27427", suggested_tolerance: "context only", tolerance_reason: "as for the resonance shift"}
+fitted_by_authors: []
+missing:
+  - {input: share of the power released in the narrow strip, assumption: "none safe; most of the 1 kohm must sit in the tapered leads, contacts or a high film resistivity", range: "strip share N/A", effect_on_target: "scales the temperature directly; look in the authors' earlier heater paper (reference 28 of this paper) or ask for the film sheet resistance"}
+  - {input: upper cladding, assumption: air, range: "air or resist residue", effect_on_target: small on heat flow}
+  - {input: tooth-width apodization profile, assumption: N/A, range: N/A, effect_on_target: "resonance position and Q; not the thermal part"}
+  - {input: "laser detuning, drive offset and time definition of the transient", assumption: "N/A", range: "drive 0 to 2.5 V or +/-1.25 V; detuning N/A", effect_on_target: "decides the recorded rise and fall times"}
+sanity_check: "Bulk titanium (about 4.2e-7 ohm m) gives 4.2 ohm per square and 21 ohm for the 5 um strip, against about 1 kohm measured. A shift of 4.32 nm at an estimated 75 pm/K means about 58 K at the cavity."
+risks: ["slope printed as 96 pm/mW while 4.32/46.75 is 92", "heater power share can act as a hidden fit", "shift per mW rises with power (67 to 92 pm/mW) although the text calls it linear; a constant-property model cannot reproduce this"]
+value: Full chain from current to heat to resonance with a transient; worth completing if the lead geometry is found.
+effort: large
+notes:
+  - "2026-12-26: transient target made context only (optical read-out of a line sweeping past the laser); shift against power added; input width, cavity length and temperature-controlled stage added. Grade C confirmed."

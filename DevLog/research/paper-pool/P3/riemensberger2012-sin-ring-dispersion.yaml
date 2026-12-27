@@ -1,0 +1,50 @@
+id: riemensberger2012-sin-ring-dispersion
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["HfO2 material (index override possible)", "second difference of resonance frequencies as a post-processing recipe; needs relative eigenfrequency error near 1e-9 or a fit over many azimuthal orders", "index updated per azimuthal order (re-solve at each resonance wavelength): the axisymmetric optical module takes a fixed permittivity. Until then only the bent mode solver with a wavelength sweep runs now"]
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: "J. Riemensberger, K. Hartinger, T. Herr, V. Brasch, R. Holzwarth, T. J. Kippenberg, Dispersion engineering of thick high-Q silicon nitride ring-resonators via atomic layer deposition, Optics Express 20(25), 27661 (2012)"
+  doi: 10.1364/oe.20.027661
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "all 9 PDF pages"
+summary: Resonance spacing and its curvature for coated and uncoated silicon nitride rings of four radii, compared with comb-calibrated measurements for both polarisations.
+physics: [optical ring modes]
+couplings: []
+dimension: axisymmetric
+study: eigen (azimuthal order; coating thickness; ring radius)
+geometry:
+  - {name: core base width, value: 1700, unit: nm, kind: designed, locator: "Fig. 3-4 captions, p.7-8"}
+  - {name: core height, value: 750, unit: nm, kind: designed, locator: "p.3"}
+  - {name: sidewall angle, value: 78, unit: deg, kind: measured, locator: "p.3 (approximate)"}
+  - {name: conformal HfO2 thickness, value: [0, 55], unit: nm, kind: designed, locator: "p.6; also a HfO2 slab of the same thickness on the oxide floor on both sides of the core (Fig. 1)"}
+  - {name: ring radius, value: [24, 37, 50, 301], unit: um, kind: designed, locator: "p.5 and Fig. 4 caption, p.8"}
+  - {name: bottom oxide, value: 4, unit: um, kind: designed, locator: "p.3"}
+  - {name: top oxide, value: 3, unit: um, kind: designed, locator: "p.4"}
+materials:
+  - {part: core, material: LPCVD Si3N4, properties_given: {n: "1.99 (p.3)"}, properties_needed: [n versus wavelength], in_repo: true}
+  - {part: coating, material: HfO2, properties_given: {n: "2.03 (p.3)"}, properties_needed: [n versus wavelength], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [n versus wavelength], in_repo: true}
+boundary_conditions:
+  - {where: outer window, type: closed window several um away, value: N/A, unit: N/A, source: assumed, locator: "oxide 4 um below and 3 um above the core"}
+  - {where: ring, type: "azimuthal order m, TE11 and TM11", value: N/A, unit: "1", source: paper, locator: "p.5-6"}
+targets:
+  - {quantity: dispersion D2/2pi of the 301 um ring, definition: second difference of resonance frequency with azimuthal order, points: [["TE11", 0, 340], ["TE11", 55, 490], ["TM11", 0, -180], ["TM11", 55, 350]], unit: "[mode, nm HfO2, kHz]", basis: measured, uncertainty: "device-to-device spread of up to about +/- 250 kHz for TE11 (figure_read)", conditions: "at 1.58 um", locator: "p.6; Fig. 3, p.7", suggested_tolerance: "TM11 sign change with coating only; the four values are context", tolerance_reason: "the film index curves are unpublished and published fits differ by more than 30 ps2/km (about 150 kHz here); the TE11 change of 150 kHz lies inside the +/- 250 kHz device spread"}
+  - {quantity: free spectral range D1/2pi, definition: mode spacing of coated TM11, value: 75.04, unit: GHz, basis: measured, uncertainty: "+/- 0.01 (last digit)", conditions: "301 um, 55 nm HfO2, 186 to 194 THz", locator: "Fig. 2 caption, p.5", suggested_tolerance: "0.7 %", tolerance_reason: film index uncertain by about 0.01}
+  - {quantity: D2/2pi of small uncoated rings, definition: as above, points: [["TE11", 24, -3], ["TE11", 37, 17], ["TE11", 50, 9], ["TM11", 24, -81], ["TM11", 37, -30], ["TM11", 50, -8]], unit: "[mode, um, MHz]", basis: measured, uncertainty: "+/- 3 MHz (figure_read); devices of one radius scatter: TE11 37 um about 13 to 21, TM11 37 um about -25 to -36 MHz", conditions: "at 1.58 um (1.55 um in the caption is for the field maps)", locator: "Fig. 4c, p.8", suggested_tolerance: "qualitative: TM11 negative and growing in magnitude as the radius falls; values are context", tolerance_reason: "device scatter, and the authors' own simulation reads about -53 against -81 MHz (24 um) and -18 against -30 MHz (37 um)"}
+  - {quantity: D2/2pi of small coated rings, definition: as above, points: [["TE11", 24, -8], ["TE11", 37, 14], ["TE11", 50, 10], ["TM11", 24, 8], ["TM11", 37, 3], ["TM11", 50, 10]], unit: "[mode, um, MHz]", basis: measured, uncertainty: "about +/- 20 to 25 MHz error bars at 24 um, so the sign there is not established; +/- 3 MHz reading", conditions: "at 1.58 um, coated", locator: "Fig. 4f, p.8", suggested_tolerance: "context only", tolerance_reason: "error bars exceed the values at 24 um"}
+fitted_by_authors: ["None reported. The authors used their own ellipsometry for material dispersion and do not tabulate it."]
+missing:
+  - {input: ellipsometry index curves of Si3N4 and HfO2, assumption: "Si3N4 from the repo film fit; HfO2 constant 2.03, then a published film curve", range: "the paper does not tabulate them; two published Si3N4 fits differ in bulk by about 95 ps2/km at 1570 nm (one fit recalled by the independent check and extrapolated, to be sourced)", effect_on_target: "N/A until computed: must be run as a sensitivity; likely the largest term for the 301 um ring and minor for the bend-dominated 24 to 50 um rings. The TM11 change with coating is less affected because the core index is common. This is the input that sets grade C; look in the first author's thesis or ask the authors"}
+  - {input: top low-temperature oxide index, assumption: thermal oxide, range: "+/- 0.01", effect_on_target: small on D2; about 0.1 % on D1}
+  - {input: fabricated width and height, assumption: nominal, range: "+/- 30 nm width, +/- 10 nm height", effect_on_target: "roughly 10 kHz/nm in height for TM11 (reading of Fig. 3e-f, independent check); width N/A until computed"}
+sanity_check: "D1 only: group index = c/(2 pi x 301 um x 75.04 GHz) = 2.11, a normal value for a thick nitride core. No hand estimate for D2: it is a small difference between material and waveguide terms."
+risks: ["D2 is 5e-6 of the free spectral range, so mesh noise can swamp it; fit over many orders.", "Dispersive materials make the eigenproblem nonlinear and need iteration on wavelength."]
+value: "Extension of ye2019-sin-ring-dispersion-sections, which is the base example: adds only the TM11 sign change caused by a 55 nm coating and the trend with radius (TM11 from -0.18 MHz at 301 um to -81 MHz at 24 um). Not a separate gate, because both share the unknown film index."
+effort: medium
+notes:
+  - "2026-12-26: grade B to C: film index curves unpublished, error bars and the authors' own misfit exceed the old tolerances. Kept as an extension of ye2019: only the TM11 sign change and the radius trend are checked. Wavelength corrected to 1.58 um, coated error bars to +/- 20-25 MHz, HfO2 floor slab added."

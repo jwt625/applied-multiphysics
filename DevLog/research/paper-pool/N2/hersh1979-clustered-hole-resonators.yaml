@@ -1,0 +1,188 @@
+id: hersh1979-clustered-hole-resonators
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/cylinder-cavity.yaml
+paper: {cache_id: hersh1978-grazing-flow, citation: 'A. S. Hersh, B. Walker, Effect of grazing flow on the acoustic impedance of Helmholtz resonators consisting
+    of single and clustered orifices, NASA CR-3177 (1979)', doi: N/A, access: open (NASA), licence: N/A in the file; NASA contractor report, pdf: 'local
+    copy only, not redistributed', pages_read: 'method, Tables I and IV'}
+summary: The same cavity is closed by plates with 1, 4, 16, 36 or 64 holes of equal total area. Only the spacing of the holes changes the resonance within
+  a group.
+physics: [pressure acoustics]
+couplings: []
+dimension: 3D, quarter model
+study: eigenfrequency
+geometry_paragraph: One round rigid cavity, 50.8 mm wide and 38.1 mm deep, has a flat back and a 1.02 mm front plate, flush in a hard wall with open air
+  outside. The plate has N equal round holes; the open area is the same for all plates, 2 % of the plate. Four holes stand in one straight row through the
+  centre of the plate. For 16, 36 and 64 holes a centred square grid is assumed. Air connects only through the holes.
+geometry:
+- name: cavity diameter and depth
+  value: [50.8, 38.1]
+  unit: mm
+  kind: measured
+  locator: Table IV
+- {name: plate thickness, value: 1.02, unit: mm, kind: measured, locator: Table IV}
+- {name: hole pattern, value: '4 holes: one straight row, centred on the plate (drawing); 16, 36, 64 holes: square grid of 4 x 4, 6 x 6, 8 x 8, centred
+    (assumed; the paper does not say)', unit: N/A, kind: figure_read, locator: Fig. 29 and text for the row of four}
+- name: hole diameter and spacings used
+  value:
+  - [1 hole, 7.11, none]
+  - - 4 holes
+    - 3.56
+    - [2, 2.5, 3]
+  - - 16 holes
+    - 1.78
+    - [1.5, 2.5, 3.5, 5, 6]
+  - - 36 holes
+    - 1.19
+    - [1.5, 2, 2.5, 3.5, 5]
+  - - 64 holes
+    - 0.89
+    - [1.5, 2.5, 3.5, 5]
+  unit: '[holes, diameter mm, centre distance over diameter]'
+  kind: measured
+  locator: Table IV; Appendix D prints 1.18 mm for 36 holes
+materials:
+- part: air
+  material: air
+  properties_given:
+    air temperature per run in F, as [holes, spacing, F]:
+    - [1, 0, 62]
+    - [4, 2, 61]
+    - [4, 2.5, 66]
+    - [4, 3, 66]
+    - [16, 1.5, 61]
+    - [16, 2.5, 68]
+    - [16, 3.5, 67]
+    - [16, 5, 66]
+    - [16, 6, 67]
+    - [36, 1.5, 65]
+    - [36, 2, 69]
+    - [36, 2.5, 66]
+    - [36, 3.5, 66]
+    - [36, 5, 64]
+    - [64, 1.5, 67]
+    - [64, 2.5, 66]
+    - [64, 3.5, 64]
+    - [64, 5, 66]
+    note: Appendix D; pressure about 1 atm
+  properties_needed: [density and speed of sound]
+  in_repo: air
+boundary_conditions:
+- {where: cavity and plate, type: sound-hard, value: N/A, unit: N/A, source: paper, locator: metal parts}
+- {where: outside, type: half space; closed far away at zero pressure, value: N/A, unit: N/A, source: assumption, locator: flush mounting}
+targets:
+- quantity: resonance, 1 and 4 holes
+  definition: sound level 70 dB, no flow; spacing is centre to centre over diameter
+  points:
+  - [1, 7.11, 0, 484]
+  - [4, 3.56, 2, 555]
+  - [4, 3.56, 2.5, 563]
+  - [4, 3.56, 3, 594]
+  input_columns: 3
+  unit: '[number of holes, hole diameter mm, spacing over diameter, Hz]'
+  basis: measured
+  how_known_measured: source tuned until wall pressure and cavity pressure are 90 degrees apart
+  coordinate_origin: spacing is centre to centre
+  uncertainty: 'row of four turned by 90 degrees against the flow: 553 and 592 Hz instead of 555 and 594 (no flow in these cases)'
+  conditions: no flow, 61 to 69 F
+  locator: Table IV
+  suggested_tolerance: 6 %
+  tolerance_reason: friction in the holes is left out of a loss-free model and lowers the frequency; temperature 0.5 %
+- quantity: resonance over that of the closest spacing with the same number of holes
+  definition: sound level 70 dB, no flow; spacing is centre to centre over diameter; closest spacing is 1.5; both at their own temperature
+  points:
+  - [16, 2.5, 1.113]
+  - [16, 3.5, 1.213]
+  - [16, 5, 1.257]
+  - [16, 6, 1.255]
+  - [36, 2, 1.144]
+  - [36, 2.5, 1.178]
+  - [36, 3.5, 1.272]
+  - [36, 5, 1.274]
+  - [64, 2.5, 1.153]
+  - [64, 3.5, 1.231]
+  - [64, 5, 1.365]
+  input_columns: 2
+  unit: '[number of holes, spacing over diameter, ratio]'
+  basis: measured
+  how_known_measured: source tuned until wall pressure and cavity pressure are 90 degrees apart
+  coordinate_origin: spacing is centre to centre
+  uncertainty: 'row of four turned by 90 degrees against the flow: 553 and 592 Hz instead of 555 and 594 (no flow in these cases)'
+  conditions: no flow, 61 to 69 F
+  locator: Table IV
+  suggested_tolerance: 5 %
+  tolerance_reason: most of the friction cancels in the ratio; square pattern assumed
+- quantity: resonance, 16, 36 and 64 holes
+  definition: sound level 70 dB, no flow; spacing is centre to centre over diameter
+  points:
+  - [16, 1.78, 1.5, 564]
+  - [16, 1.78, 2.5, 628]
+  - [16, 1.78, 3.5, 684]
+  - [16, 1.78, 5, 709]
+  - [16, 1.78, 6, 708]
+  - [36, 1.19, 1.5, 563]
+  - [36, 1.19, 2, 644]
+  - [36, 1.19, 2.5, 663]
+  - [36, 1.19, 3.5, 716]
+  - [36, 1.19, 5, 717]
+  - [64, 0.89, 1.5, 567]
+  - [64, 0.89, 2.5, 654]
+  - [64, 0.89, 3.5, 698]
+  - [64, 0.89, 5, 774]
+  input_columns: 3
+  unit: '[number of holes, hole diameter mm, spacing over diameter, Hz]'
+  basis: measured
+  how_known_measured: source tuned until wall pressure and cavity pressure are 90 degrees apart
+  coordinate_origin: spacing is centre to centre
+  uncertainty: 'row of four turned by 90 degrees against the flow: 553 and 592 Hz instead of 555 and 594 (no flow in these cases)'
+  conditions: no flow, 61 to 69 F
+  locator: Table IV
+  suggested_tolerance: report only
+  tolerance_reason: friction in small holes is not small
+fitted_by_authors: []
+missing:
+- {input: 'pattern of 16, 36 and 64 holes', assumption: 'square grid, centred', range: N/A, effect_on_target: a few percent at wide spacing}
+- {input: friction in the holes, assumption: none, range: N/A, effect_on_target: 'lowers the frequency, by 1 to 5 % by our estimate, most for the smallest
+    holes'}
+main_run: ['3D, a stack of three layers along the axis: cavity (38.1 mm), plate (1.02 mm, air in the holes only), outside air', quarter model with two symmetry
+    planes through the axis; for four holes the row lies in one of the planes, 'outside: round air volume of 100 mm radius and 100 mm height on the plate,
+    plate plane hard, zero pressure on its top and side', 'no loss; one speed of sound in the run, then every frequency times the square root of absolute
+    temperature over that of the run', 'at least 4 elements across a hole and 2 through the plate, second order; refine once on the closest and the widest
+    spacing']
+identification: 'lowest mode: cavity pressure of one sign and nearly uniform, outside pressure small. A mode with most of its pressure outside belongs to
+  the outer air volume and is skipped'
+report_only: ['absolute values for 16, 36 and 64 holes', outer air volume of 70 mm, 'the four holes as a 2 x 2 square, for comparison']
+simple_formula:
+  formula: (a) equal holes that do not feel each other; (b) the same with the extra air mass of every neighbour hole, and a cavity wave
+  result: '(a) one frequency per group: ratio 1 for every spacing; (b) within about -4 to +7 % of all rows'
+  would_pass: (a) no; (b) yes, nearly all
+  note: Leave this field out of a blind copy.
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: At close spacing 4, 16, 36 and 64 holes tend to the same frequency, as a cluster acts like one larger hole.
+risks: [64 holes at the widest spacing fill most of the plate]
+value: 'Interaction of holes: independent holes fail, a sum over neighbours works. A clean test of the 3D model, not of new physics.'
+effort: 'medium: 18 small 3D runs'
+filter_stage: passes every stage
+decisions_round_5:
+  date: '2026-12-26'
+  decided_by: second reader, before any run
+  usable: yes, after the correction of the pattern of four
+  limit: 'unchanged: 6 % and 5 %'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after one large correction
+  changed: ['the four holes stand in one row, not in a square', '555 and 553 (594 and 592) Hz are not repeats: the row was turned against the flow direction',
+    air temperature given per run, 'ratios written as a target of their own, absolute values of 16 and more holes report only']
+  reread: 'Table IV, Appendix D and Figs. 29a, 29c: frequencies right'
+  hand_estimate: 'holes with the mass of their neighbours, in one row for N = 4, and a cavity wave: -2.5 to +7 % without friction, -4 to +2.5 % with a wall
+    layer. Independent holes: 635 to 1010 Hz, fail'
+  judgement_calls: [Square grid for 16 to 64 holes is ours; the paper gives only number and spacing., 'A formula with interaction passes, so this is a check
+      of the 3D acoustic model, not a hard case.']
+  after_leak_check:
+    date: '2026-12-26'
+    by: second reader, each item checked again on the page image
+    changed: ['air temperature of 64 holes at 3.5 diameters is printed: 64 F', temperature range of these runs is 61 to 69 F]

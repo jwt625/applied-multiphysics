@@ -1,0 +1,57 @@
+id: takagi1992-silica-directional-couplers
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-dc-supermodes.yaml}
+paper: {citation: "A. Takagi, K. Jinguji, M. Kawachi, Wavelength characteristics of (2x2) optical channel-type directional couplers with symmetric or nonsymmetric coupling structures, J. Lightwave Technol. 10(6), 735 (1992)", doi: 10.1109/50.143072, access: paywalled, licence: unknown, pdf: local, pages_read: "1-12 (text); page images p.740, p.742"}
+summary: Power coupling ratio of buried silica directional couplers from 1.0 to 1.7 um, for one symmetric coupler and for an asymmetric coupler at four lengths, computed from supermodes plus the S-bend approach and compared with measured points.
+physics: [electromagnetic waves (mode analysis)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength, gap along the S-bend, parallel length)
+geometry:
+  - {name: core width A, value: 8.0, unit: um, kind: designed, locator: "Fig. 1 caption, p.740"}
+  - {name: "core width B (asymmetric coupler, second guide)", value: 6.0, unit: um, kind: designed, locator: "Fig. 3(b) caption, p.740"}
+  - {name: core height H, value: 8.0, unit: um, kind: designed, locator: "Fig. 1 and Fig. 3 captions, p.740"}
+  - {name: edge-to-edge gap S, value: 3.0, unit: um, kind: designed, locator: "Fig. 1 caption and Fig. 3(b) caption, p.740"}
+  - {name: "parallel length L, symmetric coupler", value: 4.9, unit: mm, kind: designed, locator: "Fig. 1 caption, p.740"}
+  - {name: "parallel length L, asymmetric coupler", value: [0.6, 0.9, 1.2, 1.5], unit: mm, kind: designed, locator: "Fig. 3(b), p.740"}
+  - {name: S-bend radius R, value: 50, unit: mm, kind: designed, locator: "Fig. 1(a) and Fig. 2, p.740"}
+  - {name: "start of the analysed interaction, distance from the parallel section Ls", value: 1.2, unit: mm, kind: designed, locator: "Fig. 1 caption, p.740; definition in the analysis section"}
+  - {name: "width taper 8 um to 6 um, length", value: 2, unit: mm, kind: designed, locator: "Fig. 2, p.740"}
+materials:
+  - {part: core, material: doped silica, properties_given: {n: "1.455 (fabrication section)"}, properties_needed: [n(wavelength)], in_repo: false}
+  - {part: cladding and buffer, material: silica, properties_given: {n: "0.25 % below the core (fabrication section)"}, properties_needed: [n(wavelength)], in_repo: true}
+boundary_conditions:
+  - {where: outer window of the cross-section, type: PEC or PML far from the cores, value: null, unit: null, source: assumed, locator: "numerical truncation; core stated as buried"}
+  - {where: input guide, type: unit power in the fundamental mode of one guide, value: 1, unit: "1", source: paper, locator: "Fig. 1(a) (P0, P1, P2), p.740"}
+targets:
+  - quantity: coupling ratio of the symmetric coupler
+    definition: "P2/(P1+P2) against wavelength, L = 4.9 mm"
+    value: {wavelength_um: [1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.41, 1.45, 1.55, 1.6], ratio: [0.27, 0.05, 0.03, 0.28, 0.60, 0.88, 1.00, 0.89, 0.53, 0.24, 0.00, 0.13]}
+    unit: "1"
+    basis: measured
+    uncertainty: "figure_read, about +/-0.02 in ratio and +/-0.005 um; the paper gives no measurement error"
+    conditions: "white-light source, spectrum analyser; TE/TM difference stated as below 0.5 %"
+    locator: "Fig. 1(b), filled circles, p.740"
+    suggested_tolerance: "maximum and two nulls within 0.03 um; ratio within 0.15 on the slopes"
+    tolerance_reason: "0.1 um of unmeasured gap moves the slopes by up to 0.14 (independent check's estimate); reading +/-0.02. The null and maximum wavelengths agree with the drawn 3.0 um gap"
+  - quantity: coupling ratio of the asymmetric coupler
+    definition: "P2/(P1+P2) at wavelengths 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6 um"
+    value: {L_0.6mm: [0.16, 0.28, 0.43, 0.53, 0.64, 0.69, 0.69], L_0.9mm: [0.23, 0.36, 0.44, 0.53, 0.56, 0.50, 0.44], L_1.2mm: [0.18, 0.24, 0.28, 0.29, 0.25, 0.16, 0.03], L_1.5mm: [0.15, 0.20, 0.20, 0.15, 0.08, 0.02, 0.01]}
+    unit: "1"
+    basis: measured
+    uncertainty: "figure_read, about +/-0.02"
+    conditions: "S = 3.0 um, B = 6.0 um as drawn; the authors' calculated curves use S = 3.5 um"
+    locator: "Fig. 3(b), p.740"
+    suggested_tolerance: "context only (grade C): the gap of the fabricated couplers is not known"
+    tolerance_reason: "the authors calculated with a 3.5 um gap for couplers drawn at 3.0 um and blamed fabrication (p.740). From 3.0 to 3.5 um the symmetric ratio alone moves from 0.98 to 0.41 at 1.30 um (independent check's estimate)"
+fitted_by_authors: ["gap of the asymmetric coupler: calculation at 3.5 um set beside experiment at 3.0 um, difference attributed to fabrication error"]
+missing:
+  - {input: measured gap and core size, assumption: drawn values, range: "gap 3.0 to 3.5 um for the asymmetric couplers; +/-0.1 um for the symmetric one, whose null and maximum fit the drawn 3.0 um", effect_on_target: "kappa falls by roughly 20-25 % over that range; strongest input; not in the paper, a section image of the asymmetric couplers would be needed"}
+  - {input: index dispersion of core and cladding, assumption: "constant index difference 0.25 %; silica Sellmeier scaled to 1.455 at the stated point", range: "wavelength for which 1.455 holds is not stated", effect_on_target: "small, the response depends on the index difference"}
+sanity_check: "Effective-index method, core 1.455, cladding 0.25 % lower: kappa = 0.56, 0.82 and 1.07 per mm at 1.09, 1.30 and 1.55 um. Adding the S-bend (gap grows as z^2/R) gives effective lengths 5.5-5.7 mm and phases 0.97 pi, 1.46 pi and 1.93 pi, so ratios 0.01, 0.98 and 0.05 against measured nulls near 1.09 and 1.55 um and a maximum at 1.30 um. No fitted number for the symmetric coupler; the asymmetric couplers need the authors' changed gap."
+risks: ["asymmetric coupler includes 2 mm width tapers; treat as adiabatic", "gap error of the asymmetric devices is admitted by the authors", "the paper has two further tapered types with measured curves (Fig. 5, 6, 8, 9) that need position-dependent widths"]
+value: Weakly guiding, large-core coupler over 700 nm of wavelength; tests small index differences, mode orthogonality and the position-dependent coupling integral, which the existing silicon supermode case does not.
+effort: medium
+notes:
+  - "2026-12-26: grade A to B: the authors calculated with a 3.5 um gap for asymmetric couplers drawn at 3.0 um (Fig. 3 captions, p.740). Symmetric coupler is B with slope tolerance 0.10 to 0.15 (unmeasured gap); asymmetric couplers are C and context only."

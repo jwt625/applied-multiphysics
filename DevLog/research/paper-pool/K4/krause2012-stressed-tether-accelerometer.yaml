@@ -1,0 +1,45 @@
+id: krause2012-stressed-tether-accelerometer
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["initial (film) stress in the elastic study", "geometric (stress) stiffness in the elastic eigenproblem: stationary prestress step, then eigen step"]
+  closest_sim: N/A (elastic eigen without prestress)
+paper:
+  citation: "A. G. Krause, M. Winger, T. D. Blasius, Q. Lin, O. Painter, A high-resolution microchip optomechanical accelerometer, Nature Photonics 6, 768 (2012); read as arXiv 1203.5730"
+  doi: 10.1038/nphoton.2012.245
+  access: arXiv 1203.5730
+  licence: unknown
+  pdf: local
+  pages_read: "1-4 and appendices A-B (text of all 16), 2 page image"
+summary: A nitride plate hangs on four long, thin, highly stressed tethers; its in-plane resonance is set almost only by film stress.
+physics: [linear elasticity with prestress, eigenfrequency]
+couplings: [film stress to stiffness]
+dimension: 2D plane stress (3D shell or solid for out-of-plane modes)
+study: stationary prestress, then eigenfrequency
+geometry:
+  - {name: test mass, value: "150 x 60 x 0.4", unit: um, kind: designed, locator: Fig. 1 caption}
+  - {name: tether width x length, value: "0.15 x 560", unit: um, kind: designed, locator: Fig. 1 caption}
+  - {name: tether count, value: 4, unit: "1", kind: figure_read, locator: "Fig. 1c, two on each side at the plate corners"}
+materials:
+  - {part: plate and tethers, material: stoichiometric LPCVD silicon nitride, properties_given: "film stress 800 MPa", properties_needed: [E, nu, rho], in_repo: false}
+boundary_conditions:
+  - {where: whole film, type: initial in-plane stress, value: 800, unit: MPa, source: paper, locator: Appendix B}
+  - {where: tether outer ends, type: fixed, value: 0, unit: m, source: paper, locator: Fig. 1}
+targets:
+  - {quantity: fundamental in-plane frequency, definition: "plate moves in plane, normal to the tethers; select this mode, an out-of-plane mode lies next to it (Fig. 2b p.2)", value: 27.5, unit: kHz, basis: measured, uncertainty: not stated, conditions: vacuum, locator: Fig. 1 caption and p.2, suggested_tolerance: 8 percent, tolerance_reason: "tether width 3.3, Poisson ratio 3, density 3, stress 2.5 and plate mass 4 percent: 7 percent as squares"}
+fitted_by_authors: []
+missing:
+  - {input: tether width as made, assumption: 150 nm, range: "+-10 nm (assumed)", effect_on_target: "+-3.3 percent (square root of width)"}
+  - {input: Poisson ratio, assumption: 0.23, range: "0.20-0.28 (assumed)", effect_on_target: "released tether stress scales with 1-nu; about +-3 percent"}
+  - {input: density, assumption: 3100 kg/m3, range: "2900-3200 (assumed)", effect_on_target: "about +-2 to 3 percent"}
+  - {input: holes and photonic crystal edge in the plate, assumption: solid plate, range: "mass 10 to 11 ng", effect_on_target: "about +4 percent if removed"}
+  - {input: film stress accuracy, assumption: 800 MPa as stated, range: "+-5 percent (assumed)", effect_on_target: "+-2.5 percent"}
+sanity_check: "Released uniaxial stress 800 x (1-0.23) x (1 + 150/1120) = 699 MPa. Stiffness 4 x stress x area / length = 0.30 N/m. With the paper's 10 ng motional mass this gives 27.5 kHz, with a solid plate 26.5 kHz, or 25.9 kHz with a third of the tether mass added."
+risks:
+  - without stress stiffening the bending-only frequency is far too low, so the case is meaningless until the gap is closed
+  - devices with 12 and 42 tethers (46 and 83 kHz) have no stated dimensions; do not use them
+  - the 1e-11 kg mass is the authors' finite-element number, not a measurement
+value: A clean single-number test for prestressed eigenfrequency, checkable by hand, with no fitted input.
+effort: small once prestress exists
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B kept (gap); tether width error added; nitride mechanics are not held; the in-plane mode must be selected because an out-of-plane mode lies next to it (Fig. 2b).

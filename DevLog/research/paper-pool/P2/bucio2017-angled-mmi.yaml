@@ -1,0 +1,41 @@
+id: bucio2017-angled-mmi
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["a full 2D driven solve of the 2.5 mm long guide is large; the graded targets need the slab dispersion and modal phases only"], closest_sim: sims/mmi-1x2-splitter.yaml}
+paper: {citation: "T. Dominguez Bucio, A. Z. Khokhar, G. Z. Mashanovich, F. Y. Gardes, Athermal silicon nitride angled MMI wavelength division (de)multiplexers for the near-infrared, Opt. Express 25(22), 27310 (2017)", doi: 10.1364/OE.25.027310, access: open, licence: CC BY 4.0, pdf: local, pages_read: "1-11 (text); page images p.27317-27318"}
+summary: Channel spacing and width sensitivity of angled multimode-interference wavelength filters in silicon nitride, for two bands and films of different index.
+physics: [electromagnetic waves (mode analysis), uniform temperature]
+couplings: [thermo-optic]
+dimension: 2D
+study: parametric (wavelength, guide width, film index, temperature)
+geometry:
+  - {name: film thickness, value: 300, unit: nm, kind: designed, locator: "Section 2, p.27313"}
+  - {name: multimode guide width, value: "25; also -40, -20, +20, +40 nm", unit: um, kind: designed, locator: "Table 1 and Section 2, p.27312-27313"}
+  - {name: port width at the guide, value: 9, unit: um, kind: designed, locator: "Table 1, p.27312"}
+  - {name: "output positions, C band", value: [2486, 2453, 2421], unit: um, kind: designed, locator: "Table 1, p.27312"}
+  - {name: "output positions, O band", value: [3053, 3018, 2983], unit: um, kind: designed, locator: "Table 1, p.27312"}
+  - {name: "port angle, O and C band", value: [0.29, 0.31], unit: rad, kind: designed, locator: "Table 1, p.27312"}
+  - {name: "lower and upper oxide", value: [2, 1], unit: um, kind: designed, locator: "Section 2, p.27313"}
+materials:
+  - {part: core, material: "PECVD SiNx: stoichiometric, N-rich, Si-rich", properties_given: {n_1550nm: "1.96, 1.91, 2.54 (Table 2, p.27314)", n_1310nm: "2.00, 1.93, 2.57 (Table 2, p.27314)"}, properties_needed: [dndT of each film], in_repo: false}
+  - {part: cladding, material: "SiO2 below, PECVD SiOx above", properties_given: {}, properties_needed: [n, dndT], in_repo: true}
+boundary_conditions:
+  - {where: angled input port, type: "fundamental TE mode, tapered to 9 um", value: 1, unit: W/m, source: paper, locator: "Section 2, p.27312"}
+  - {where: guide side walls, type: "open to oxide (PML beyond)", value: null, unit: null, source: assumed, locator: "Section 2"}
+  - {where: chip, type: uniform temperature, value: "20 to 60", unit: degC, source: paper, locator: "Fig. 8, p.27318"}
+targets:
+  - {quantity: "channel spacing, C band", definition: mean wavelength step between outputs, value: {stoichiometric: 18, N_rich: 19}, unit: nm, basis: measured, uncertainty: "rounded to 1 nm", conditions: "20 degC; the Si-rich film reads 15 nm and is context only, because its output positions are not known", locator: "Table 3, p.27316", suggested_tolerance: 2.5 nm, tolerance_reason: "film index error 0.01-0.02 and rounding"}
+  - {quantity: "channel spacing, O band", definition: as above, value: {stoichiometric: 13, N_rich: 14}, unit: nm, basis: measured, uncertainty: "rounded to 1 nm", conditions: "20 degC; the Si-rich film reads 10 nm and is context only, because its output positions are not known", locator: "Table 3, p.27316", suggested_tolerance: 2.5 nm, tolerance_reason: as above}
+  - {quantity: width sensitivity, definition: d(lambda)/dW of the guide, value: {C_stoichiometric: 100, C_N_rich: 100, O_stoichiometric: 100, O_N_rich: 100}, unit: pm/nm, basis: measured, uncertainty: "about +/-15 in the C band (1 nm resolution over 80 nm); +/-20 in the O band, where the printed labels (90 and 120) disagree with the plotted points: read about 112 for stoichiometric and 81 to 87 for N-rich, so the labels look swapped", conditions: "width offsets -40 to +40 nm", locator: "Fig. 7, p.27317", suggested_tolerance: 20 %, tolerance_reason: "reading and 1 nm resolution over 80 nm; the O-band label conflict alone is +/-20 %"}
+  - {quantity: "thermal shift, stoichiometric film", definition: d(lambda)/dT, value: {C_band: 6, O_band: 11}, unit: pm/K, basis: measured, uncertainty: N/A, conditions: "20-60 degC", locator: "Fig. 8, p.27318", suggested_tolerance: "report only, not graded", tolerance_reason: "dn/dT of these films is not given and differs from the LPCVD library value"}
+  - {quantity: "centre shift from stoichiometric to N-rich film, C band", definition: "wavelength change of the same channel", value: [-24, -20], unit: "nm", basis: "measured", uncertainty: "Table 3 gives -24, Fig. 8(b) reads -20", conditions: "20 degC", locator: "Table 3, p.27316; Fig. 8(b), p.27318", suggested_tolerance: "context only", tolerance_reason: "0.01 of film index is about 5 nm; assumes the same output positions, which the size of the shift supports (independent check's estimate: -26.5 nm)"}
+fitted_by_authors: []
+missing:
+  - {input: film thermo-optic coefficients, assumption: "2.45e-5 1/K as for LPCVD nitride", range: "N/A for these films", effect_on_target: "library value gives about 17 pm/K, so the thermal target is for information"}
+  - {input: "whether the output positions were re-chosen per film", assumption: "unchanged between the stoichiometric and N-rich films; unknown for the Si-rich film, which is therefore not graded", range: "the paper made several lengths for calibration (p.27313) and says a higher index needs a longer device (p.27316)", effect_on_target: "with the Table 1 positions the rule gives about +331 nm for the Si-rich film against about +62 nm measured, so its positions must differ; its spacing, shift and the fitted slope are not usable"}
+sanity_check: "The imaging rule lambda ~ neff W^2 / L with slab TE index 1.653 and group index 1.871 gives a spacing of 1545 x 33/2453 x neff/ng = 18.4 nm (measured 18) and 2 lambda/W x neff/ng = 109 pm/nm (measured 100). With the film dispersion of Table 2 (2.00 to 1.96) the group index is about 2.05 and the spacings become 16.7 nm (C) and 12.0 nm (O), still inside 2.5 nm."
+risks: ["the printed shift with film index (about 1.1 nm per 0.01) is five times smaller than the same rule gives (5.6 nm); do not use it before the layout per film is known", "channel wavelength from the bare imaging rule is off by 9 %, so absolute position needs the full angled geometry", "Table 5 and Fig. 8 disagree for the Si-rich C-band thermal shift (44 and 46 pm/K)", "all dimensions are design values"]
+value: Long multimode device whose dispersion and width response are read directly; shows the case where a naive target from the same paper must be left out.
+effort: medium
+notes:
+  - "2026-12-26: Si-rich spacings removed from the graded values; O-band width sensitivity set to about 100 +/-20 for both films because the printed labels contradict the plotted points; N-rich shift added as context. Tolerances unchanged. Grade unchanged."

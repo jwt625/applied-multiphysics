@@ -1,0 +1,41 @@
+id: boes2019-ln-lateral-leakage
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["untested combination: no sim in the repository has an anisotropic index together with lateral absorbing layers"], closest_sim: sims/leaky-si-wire.yaml}
+paper: {citation: "A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Improved second harmonic performance in periodically poled LNOI waveguides through engineering of lateral leakage, Opt. Express 27(17), 23919 (2019)", doi: 10.1364/oe.27.023919, access: open, licence: "arXiv 1906.02383, non-exclusive distribution licence", pdf: local, pages_read: "all 9; figure pages viewed"}
+summary: Wavelength below which the TE mode of a nitride-loaded x-cut lithium niobate guide radiates into the TM slab mode, compared with the measured transmission edge.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1.46-1.58 um; LN thickness)
+geometry:
+  - {name: nitride ridge width, value: 2, unit: um, kind: designed, locator: "Sec. 2.2"}
+  - {name: nitride thickness, value: 400, unit: nm, kind: designed, locator: "Sec. 2.2"}
+  - {name: nitride etch depth, value: 380, unit: nm, kind: designed, locator: "Sec. 2.2 (20 nm left)"}
+  - {name: LN thickness, value: 700, unit: nm, kind: designed, locator: "Secs. 2.2 and 3.1"}
+  - {name: chip length, value: 5, unit: mm, kind: designed, locator: "Sec. 3.1, approximate"}
+materials:
+  - {part: film, material: "linbo3-congruent, X-cut, propagation along Y", properties_given: {n: "Zelmon 1997 (paper ref. 19)"}, properties_needed: ["n_o(lambda)", "n_e(lambda)"], in_repo: true}
+  - {part: "loading ridge, measured device", material: "sputtered SiN", properties_given: {}, properties_needed: ["n(lambda) of the deposited film"], in_repo: false}
+  - {part: "loading ridge, simulated onset only", material: "si3n4-lpcvd (Luke 2015, paper ref. 18)", properties_given: {}, properties_needed: ["n(lambda)"], in_repo: true}
+  - {part: claddings above and below, material: SiO2, properties_given: {}, properties_needed: ["n(lambda)"], in_repo: true}
+boundary_conditions:
+  - {where: both lateral sides, type: PML, value: N/A, unit: N/A, source: assumed, locator: N/A}
+  - {where: top and bottom in oxide, type: pec or PML far away, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: leakage onset wavelength, definition: "TE transmission falls sharply below it", value: 1485, unit: nm, basis: measured, uncertainty: "about 5 nm (stated as approximate)", conditions: "TE, 5 mm chip", locator: "Sec. 3.1, Fig. 6", suggested_tolerance: "40 nm", tolerance_reason: "quadrature of LN thickness +/-10 nm (22 nm, paper), nitride index +/-0.02 (16 nm), n_o and n_e +/-0.001 (9 and 8 nm) and the 5 nm reading of the edge gives 30 nm; their straight sum is 60 nm, and fabricated ridge width and nitride thickness are not evaluated"}
+  - {quantity: extra TE loss below onset, definition: "relative to the long-wavelength plateau", value: 9, unit: dB/cm, basis: measured, uncertainty: "N/A", conditions: "1.46 um to onset", locator: "Sec. 3.1", suggested_tolerance: "factor of 2", tolerance_reason: "no uncertainty stated; loss varies quickly with wavelength and width"}
+  - {quantity: TM transmission, definition: "no sharp step at the TE onset", value: "no step; the upper envelope falls by about 1 dB from 1485 to 1460 nm (figure_read)", unit: N/A, basis: measured, uncertainty: "N/A", conditions: "1.46-1.578 um", locator: "Fig. 6", suggested_tolerance: "qualitative: no sharp TM step at the TE onset", tolerance_reason: "1 dB over 5 mm is about 2 dB/cm, so a 0.5 dB/cm bound contradicts the figure"}
+  - {quantity: simulated onset, definition: "zero index difference between TE guided and TM slab modes", value: 1510, unit: nm, basis: paper_sim, uncertainty: "10 nm (rounding)", conditions: "700 nm LN", locator: "Sec. 3.1, Fig. 4(a)", suggested_tolerance: "15 nm", tolerance_reason: "Sellmeier choice"}
+  - {quantity: onset shift with LN thickness, definition: slope, value: 2.2, unit: nm/nm, basis: paper_sim, uncertainty: "N/A", conditions: "around 700 nm", locator: "Sec. 3.1", suggested_tolerance: "15 %", tolerance_reason: "rounding"}
+fitted_by_authors: ["A 690 nm film is offered after the fact to explain 1488 nm; it is not a measured thickness"]
+missing:
+  - {input: actual LN thickness, assumption: 700 nm, range: "690-710 nm", effect_on_target: "-22 to +22 nm (paper slope)"}
+  - {input: SiN index, assumption: "1.98 near 1550 nm: sputtered film of the earlier device (L. Chang et al., Optica 3(5), 531-535, 2016, doi 10.1364/optica.3.000531, p.532)", range: "+/-0.02 (our assumption)", effect_on_target: "about 8 nm of onset per 0.01 of index, so +/-16 nm (AUDIT.md hand estimate); Fig. 5 shows insensitivity to nitride thickness, not to index"}
+  - {input: buried oxide and substrate, assumption: "2 um oxide on LN, 1 um top oxide, as printed for the earlier waveguides that this device follows (L. Chang et al., Optica 3(5), 531-535, 2016, doi 10.1364/optica.3.000531, fabrication section)", range: N/A, effect_on_target: "small for the onset, which is a lateral effect"}
+  - {input: lithium niobate index, assumption: Zelmon 1997 bulk values, range: "+/-0.001 on n_o and n_e (our assumption); the paper names material index as a possible cause of its offset", effect_on_target: "+9 or -8 nm of onset per +0.001 on n_o or n_e (AUDIT.md hand estimate)"}
+sanity_check: "Effective-index hand estimate in AUDIT.md with the paper index models (nitride 1.996 at 1550 nm): onset 1511 nm against 1510 nm in the paper, and 22 nm of shift per 10 nm of film, equal to the paper. The 690 nm film that gives 1488 nm is the authors' explanation after the fact, not a check."
+risks: ["The leaking TE mode mixes with TM slab modes, so mode tracking across the onset needs care"]
+value: TE to TM radiation caused by birefringence; fails if the hybrid field, the tensor or the lateral PML is wrong.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): nitride index is a strong input, now 1.98 +/-0.02; lithium niobate index error added; onset tolerance 30 to 40 nm with its budget; TM bound of 0.5 dB/cm replaced by a no-step criterion (Fig. 6(a) re-read); measured film marked as not in the repository; circular sanity check replaced.

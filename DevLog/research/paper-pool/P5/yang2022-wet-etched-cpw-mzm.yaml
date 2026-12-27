@@ -1,0 +1,91 @@
+id: yang2022-wet-etched-cpw-mzm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['110 GHz roll-off: line loss is chunk4, the travelling-wave EO response step is a gap']
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'F. Yang et al., Monolithic thin film lithium niobate electro-optic modulator with over 110 GHz bandwidth, Chin. Opt. Lett. 20(2), 022502
+    (2022)', doi: 10.3788/col202220.022502, access: unknown, licence: unknown (publisher copyright), pdf: local, pages_read: eo-modulator-atlas copy; p.1-4;
+    p.2-4 viewed}
+summary: VpiL, RF index and impedance of one plain coplanar x-cut LN modulator with a shallow, nearly vertical rib.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode, 'electrostatics -> line C, L, Z0, RF index']
+dimension: 2D
+study: stationary
+geometry:
+- {name: LN film thickness, value: 600, unit: nm, kind: designed, locator: p.1-2}
+- {name: rib height, value: 200, unit: nm, kind: designed, locator: p.2}
+- {name: rib width, value: 1.3, unit: um, kind: designed, locator: p.2}
+- {name: sidewall angle, value: 'about 90, with a slope of about 20 at the foot of one side', unit: deg, kind: measured, locator: 'p.3, Fig. 4b'}
+- {name: electrode gap G, value: 7, unit: um, kind: designed, locator: p.2}
+- {name: signal width W, value: 20, unit: um, kind: designed, locator: p.2}
+- {name: Ti/Au thickness, value: 50/780, unit: nm, kind: designed, locator: p.2-3}
+- {name: oxide cladding, value: 1, unit: um, kind: designed, locator: p.2-3}
+- {name: buried oxide, value: 4.7, unit: um, kind: designed, locator: p.2}
+- {name: silicon, value: 525, unit: um, kind: designed, locator: p.2}
+- {name: electrode length L, value: 5, unit: mm, kind: designed, locator: p.2}
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: cladding (PECVD) and buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {eps_r: 'about 3.9, p.2'}
+  properties_needed: [n]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {eps_r: 'about 11.9, p.2'}
+  properties_needed: []
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor; sigma for loss]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 5 MHz triangle, p.4'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: p.4}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+- {where: line end (EO S21 only), type: load resistor, value: 50, unit: ohm, source: paper, locator: p.4}
+targets:
+- {quantity: VpiL, definition: Vpi 4.74 V x 5 mm, value: 2.37, unit: V cm, basis: measured, uncertainty: 'no error bar; equal, as printed, to the simulated
+    design value 2.37 V cm (p.2, Fig. 3d)', conditions: '1550 nm assumed for the Vpi trace, TE0, 5 MHz; the 1549.93 nm source on p.4 belongs to the transmission
+    test', locator: 'p.4, Fig. 5a', suggested_tolerance: 12 %, tolerance_reason: 'gap about 6 %, etch 2 %, constant set 5 %, r33 dispersion 5 % combine
+    to about 10 % (hand estimates); no measured scatter is printed, and the 6 % between two devices in xu2020, used as a stand-in, gives about 12 %'}
+- {quantity: RF index, definition: from S-parameters, value: '60-110 GHz: 2.22', unit: '1', basis: measured, uncertainty: 'reading +-0.02; text: within
+    2 % of 2.24', conditions: full line, locator: 'Fig. 4e, p.4', suggested_tolerance: 2 %, tolerance_reason: flat region}
+- {quantity: characteristic impedance, definition: from S-parameters, value: '20-50 GHz: 50', unit: ohm, basis: measured, uncertainty: +-4 ohm ripple, conditions: full
+    line, locator: Fig. 4e, suggested_tolerance: 8 %, tolerance_reason: ripple}
+- {quantity: EO roll-off, definition: EO S21 from 10 MHz, value: -2.5, unit: dB, basis: measured, uncertainty: ripple +-0.3 dB, conditions: '110 GHz, 50
+    ohm load', locator: 'p.4, Fig. 5b', suggested_tolerance: 0.7 dB, tolerance_reason: ripple and unknown pad loss}
+- {quantity: 'simulated index, impedance and loss at the design point', definition: 'colour maps at W 20 um, G 7 um', value: index 2.21; impedance 48; loss
+    0.6, unit: 1; ohm; dB/mm, basis: paper_sim, uncertainty: 'colour reading: +-0.01; +-2; +-0.07', conditions: 100 GHz, locator: Fig. 3a-c, suggested_tolerance: informative,
+  tolerance_reason: colour scale reading}
+fitted_by_authors: [none stated]
+missing:
+- {input: ground width, assumption: 100 um, range: 50-300 um, effect_on_target: small on index}
+- {input: one-sided foot slope, assumption: vertical walls; second run with a 20 deg foot, range: 0-300 nm wide, effect_on_target: 1-3 % on VpiL (estimate)}
+- {input: wavelength of the Vpi trace, assumption: 1550 nm, range: N/A; not printed, effect_on_target: VpiL rises at least in proportion to wavelength}
+- {input: LN Pockels and permittivity set, assumption: '5 MHz drive, among the acoustic resonances of a chip: run both sets and report the bracket, no lead;
+    line targets with the clamped set', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent);
+    always r and eps together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.5 um (photolithography), film and etch +-10 nm,
+    offset 0-0.3 um (estimates of the independent check)', effect_on_target: gap +-0.5 um about +-6 %; etch about 2 % per 10 nm (Fig. 3d); hand estimates}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: 'VpiL 2.37 V cm at a 7 um gap needs Gamma 0.76 with r33 30.8 pm/V: high but below the 0.9 limit; a shallow rib on a thick film keeps most
+  light in LN. A sibling-repository run got 2.59 V cm (+9 %) scalar and 2.634 V cm (+11 %) vector, with r33 30.9 and r51 32.6 pm/V and n_e of about 2.14,
+  not the library set.'
+risks: [The page prints the 4.74 V value with the symbol VpiL; the unit and Fig. 5a show it is Vpi, 'sims/tfln-mzm-pushpull.yaml overrides the library constants
+    (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library set: remove the override when building this record']
+value: 'Fully printed plain coplanar design with VpiL, index and impedance on one chip: a regression case for the whole TFLN chain.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A to B because all dimensions are nominal; VpiL tolerance 10 to 12 % with its budget; the wavelength of the Vpi trace is an assumption; constant set follows the 5 MHz drive. Source repository named in pages_read.

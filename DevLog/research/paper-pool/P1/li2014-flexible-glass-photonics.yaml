@@ -1,0 +1,42 @@
+id: li2014-flexible-glass-photonics
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["absolute resonance shift only: static strain to optical mode (photoelastic plus moving boundary) coupling. Normalised slopes and the null need only the bending strain at the device plane and run now"], closest_sim: sims/bimetal-strip.yaml}
+paper: {citation: "L. Li, H. Lin, S. Qiao, Y. Zou, S. Danto, K. Richardson, J. D. Musgraves, N. Lu, J. Hu, Integrated flexible chalcogenide glass photonic devices, Nat. Photonics (2014); arXiv 1307.5937 title: 3-D Integrated Flexible Glass Photonics", doi: 10.1038/nphoton.2014.138, access: open, licence: unknown, pdf: local, pages_read: "arXiv version with supplement, pp. 1-35 of 39"}
+summary: Bending a polyimide, silicone and SU-8 stack strains an embedded glass microdisk; the resonance shift per curvature is compared for five neutral-plane positions.
+physics: [elastic, em-axisym, em-modes]
+couplings: [bending to strain, strain to index (photoelastic) and length to resonance]
+dimension: 2D
+study: parametric (curvature 0-1.75 1/mm; SU-8 thickness above and below the device)
+geometry:
+  - {name: silicone thickness, value: 35, unit: um, kind: figure_read, locator: "Fig. 2(c), +/-1 um"}
+  - {name: polyimide thickness, value: 30.5, unit: um, kind: figure_read, locator: "Fig. 2(c), +/-1 um"}
+  - {name: "SU-8 above / below device, five samples", value: ["2.8/2.8", "2.8/11.2", "2.8/19.9", "11.4/13.1", "11.4/7.5"], unit: um, kind: measured, locator: "Fig. 3(a) legend"}
+  - {name: microdisk radius, value: 30, unit: um, kind: designed, locator: "device section"}
+  - {name: "waveguide width x height, interlayer coupler only", value: [0.9, 0.4], unit: um, kind: designed, locator: "p.13 of the arXiv version; not the bent microdisk device"}
+materials:
+  - {part: substrate, material: polyimide, properties_given: {E: "2.5 GPa", nu: 0.34}, properties_needed: [], in_repo: false}
+  - {part: adhesive, material: silicone, properties_given: {E: "1.5 MPa", nu: 0.49}, properties_needed: [], in_repo: false}
+  - {part: cladding, material: SU-8, properties_given: {E: "2 GPa", nu: 0.22}, properties_needed: [n], in_repo: false}
+  - {part: device, material: Ge23Sb7S70, properties_given: {n: 2.1}, properties_needed: [photoelastic constants], in_repo: false}
+boundary_conditions:
+  - {where: ends of the polyimide layer, type: prescribed rotation, value: "to give the measured curvature", unit: 1/mm, source: paper, locator: "modelling text, Table S2"}
+  - {where: out of plane, type: plane strain, value: N/A, unit: N/A, source: paper, locator: "modelling text"}
+  - {where: other surfaces, type: free, value: 0, unit: Pa, source: paper, locator: "modelling text"}
+targets:
+  - {quantity: "resonance shift, 2.8/2.8", definition: "shift against curvature", value: [[0.40, 0.20], [0.53, 0.28], [0.72, 0.42], [0.84, 0.50], [0.98, 0.57]], unit: "[1/mm, nm]", basis: measured, uncertainty: "0.03 nm (figure_read)", conditions: N/A, locator: "Fig. 3(a)", suggested_tolerance: "15 % on slopes normalised to the 2.8/19.9 sample", tolerance_reason: "layer thickness reading and curvature error"}
+  - {quantity: "resonance shift, 2.8/11.2", definition: as above, value: [[0.36, 0.22], [0.61, 0.40], [0.78, 0.55], [0.87, 0.61], [1.16, 0.79]], unit: "[1/mm, nm]", basis: measured, uncertainty: "0.03 nm (figure_read)", conditions: N/A, locator: "Fig. 3(a)", suggested_tolerance: as above, tolerance_reason: as above}
+  - {quantity: "resonance shift, 2.8/19.9", definition: as above, value: [[0.45, 0.46], [0.68, 0.68], [0.81, 0.86], [0.87, 0.95], [0.98, 1.05]], unit: "[1/mm, nm]", basis: measured, uncertainty: "0.03 nm (figure_read)", conditions: N/A, locator: "Fig. 3(a)", suggested_tolerance: "normalisation sample", tolerance_reason: "absolute scale is fitted by the authors"}
+  - {quantity: "resonance shift, 11.4/13.1", definition: as above, value: [[0.52, 0.14], [0.82, 0.19], [1.21, 0.26], [1.56, 0.31], [1.75, 0.36]], unit: "[1/mm, nm]", basis: measured, uncertainty: "0.03 nm (figure_read)", conditions: N/A, locator: "Fig. 3(a)", suggested_tolerance: "25 % on normalised slope", tolerance_reason: "device is closer to the neutral plane"}
+  - {quantity: "resonance shift, 11.4/7.5", definition: as above, value: "-0.05 to -0.08 nm for 0.39-1.18 1/mm", unit: nm, basis: measured, uncertainty: "0.03 nm (figure_read)", conditions: N/A, locator: "Fig. 3(a)", suggested_tolerance: "magnitude below 10 % of the 2.8/19.9 slope; sign not gated", tolerance_reason: "the device sits at 11.40 um and the neutral plane at 11.27 um (Eq. 1): 0.13 um, so small thickness or modulus errors flip the sign; the reading error is about 3 % of that slope"}
+  - {quantity: "strain at the SU-8 surface", definition: "bending strain at 1 mm radius", value: {finite_element: 0.87, analytic: 1.1}, unit: "%", basis: paper_sim, uncertainty: "0.05 (figure_read)", conditions: "18.9 um SU-8; the two curves are drawn separately", locator: "Fig. 2(c), red and black curves", suggested_tolerance: "15 % on the finite element value; the analytic value is context only", tolerance_reason: "reading error 6 %, silicone and polyimide thickness read to +/-1 um (about 3 % each), and model length and end condition not fully stated; the analytic curve, 26 % higher, still fails"}
+fitted_by_authors: ["glass strain-optic coefficient, from the same shift data (one common value)", "device position offset 0.836 um, from their finite element model"]
+missing:
+  - {input: photoelastic constants of Ge23Sb7S70, assumption: "one scalar, removed by normalising slopes", range: N/A, effect_on_target: "scales all slopes; no effect on ratios or sign"}
+  - {input: silicone and polyimide thickness in text, assumption: figure reading, range: "+/-1 um", effect_on_target: "moves the neutral plane; not evaluated numerically, largest on the 11.4/7.5 sample"}
+  - {input: microdisk thickness of the bent device, assumption: N/A, range: N/A, effect_on_target: "none on normalised slopes (device treated as a plane); needed for the absolute shift"}
+sanity_check: "Paper Eq. 1 evaluated by us with 30.5 um polyimide and plane-strain moduli 2.83 and 2.10 GPa: surface strain 1.13 % (figure about 1.1 %). Device strain times 1.2 nm per % (Fig. 3b) gives 1.2, 0.80, 0.73, 0.27, -0.017 nm mm for 2.8/19.9, 2.8/11.2, 2.8/2.8, 11.4/13.1, 11.4/7.5; theory slopes in the figure are 1.04, 0.67, 0.54, 0.23 and about -0.01 to -0.02."
+risks: ["Absolute shift is not a prediction; use ratios and sign only", "Silicone with nu 0.49 needs a locking-free element"]
+value: Soft-hard laminate bending (three orders of magnitude in modulus, split neutral plane) read out optically.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): surface strain gate moved from the analytic curve (1.1 %) to the finite element curve (0.87 %, Fig. 2(c)) at 15 %; sign gate on the near-null sample dropped; readiness split between normalised slopes and absolute shift; 0.9 x 0.4 um guide belongs to the coupler; disk thickness listed as missing.

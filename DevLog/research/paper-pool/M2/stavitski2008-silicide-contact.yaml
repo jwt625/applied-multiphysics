@@ -1,0 +1,18 @@
+id: stavitski2008-silicide-contact
+grade: "data: usable"
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["contact resistance condition between silicide and silicon"], closest_sim: null, note: "Input data for contacts, not a prediction case: the measured segment resistances behind the fit are not printed. With a contact-resistance condition these values feed silicon device and contact models."}
+paper: {citation: "N. Stavitski, M. J. H. van Dal, A. Lauwers, C. Vrancken, A. Y. Kovalgin, R. A. M. Wolters, Systematic TLM measurements of NiSi and PtSi specific contact resistance to n- and p-type Si in a broad doping range, IEEE Electron Device Lett. 29(4), 378-381 (2008)", doi: 10.1109/LED.2008.917934, access: open, licence: "IEEE copyright; institutional repository copy", pdf: local, pages_read: "all (4 pp.); p.379 and p.380 as images, Fig. 3 at 330 dpi"}
+summary: Specific contact resistance of nickel and platinum silicide on silicon against active doping.
+data_check:
+  value: "yes: text values for PtSi, plotted values for NiSi and PtSi"
+  material_form: "yes: 10 nm Ni or 13 nm Pt reacted to about 20 nm silicide, anneals stated (pp.379-380)"
+  method: "yes: transmission-line structures, 0.1 to 3 um segments, 2 and 8 um wide, Scott model fit, mean of 18 dies; active doping at 20 nm depth by spreading resistance"
+  locator: "yes"
+  not_stated: ["measurement temperature", "error bars", "bias"]
+rows: "interfaces/nickel-silicide--silicon.csv (6 rows), interfaces/platinum-silicide--silicon.csv (3 rows); the remaining points stay in Fig. 3"
+risks: ["the text pairs 1.5e-8 ohm cm^2 (PtSi, n type) with 1.9e20 cm^-3, but in Fig. 3(a) that value sits at about 1.5e20 cm^-3 and the 1.9e20 point is near 2.3e-9. The text's two orders of magnitude from 1.9e20 to 4.7e19 fit only that reading, so the row uses 1.5e20 cm^-3", "figure values are read on a scale of two decades per tick: about +/-25 %", "Fig. 3 shows two more dopings per type than the caption of Fig. 1 lists"]
+value: "contact resistance over six decades, needed for every silicon device case with metal contacts"
+effort: small
+changes:
+- '2026-12-26: doping of the first PtSi row set to 1.5e26 m^-3.'

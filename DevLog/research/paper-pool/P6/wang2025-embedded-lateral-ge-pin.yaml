@@ -1,0 +1,101 @@
+id: wang2025-embedded-lateral-ge-pin
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [optical generation source, small-signal AC or transient carrier response, heterojunction band offsets]
+  closest_sim: null
+paper: {citation: 'X. Wang et al., 100 GHz bandwidth ultra-thin germanium photodetectors with high responsivity on a 300 mm silicon photonics process, Optica
+    13(1), 67 (2026)', doi: 10.1364/optica.572859, access: open, licence: unknown, pdf: local, pages_read: 67-72 (main text); supplement not available}
+summary: Bandwidth against bias of a 100 nm thin lateral Ge pin detector recessed in silicon, with simulated thickness and width sweeps from the authors.
+physics: [drift-diffusion, optical mode absorption]
+couplings: [absorbed light -> photogeneration -> drift across the intrinsic region -> photocurrent bandwidth]
+dimension: 2D
+study: frequency (parametric in bias, Ge width, Ge thickness)
+geometry:
+- {name: Ge thickness, value: '100 designed, 90 to 110 made', unit: nm, kind: measured, locator: p.69}
+- {name: Ge width, value: '600 designed, about 700 made', unit: nm, kind: measured, locator: p.69}
+- {name: Ge length, value: 60, unit: um, kind: designed, locator: p.69}
+- {name: intrinsic width, value: 300, unit: nm, kind: designed, locator: p.69}
+- {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: p.70}
+- {name: slab thickness, value: 150, unit: nm, kind: designed, locator: p.68}
+- {name: rib width, value: 1000, unit: nm, kind: designed, locator: p.70}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.70}
+materials:
+- {part: absorber, material: germanium, properties_given: {}, properties_needed: [eps_r, n_i, field-dependent velocity, absorption at 1550 nm], in_repo: false}
+- {part: graded p and n regions, material: silicon and germanium, properties_given: {inner: 3e18 cm^-3, middle: 1e19 cm^-3, outer: 2e20 cm^-3 (p.70), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+- part: cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: '1, 2, 3', unit: V, source: paper, locator: p.70}
+- {where: input, type: 'light, 1550 nm, set by photocurrent', value: 0.27, unit: mA, source: paper, locator: p.70}
+- {where: load, type: resistance, value: 50, unit: ohm, source: assumed, locator: standard for the lightwave analyser}
+targets:
+- {quantity: frequency response, definition: 'relative response; rows are frequency in GHz, then dB at -1, -2, -3 V', points: [[20, -2.2, -1.5, -1.35], [40, -2.95, -2.0, -1.7], [70, -4.6, -3.3, -2.95], [100, -5.8, -4.0, -3.4]], unit: 'GHz, dB', basis: measured, uncertainty: figure_read +/- 0.4 dB including ripple, conditions: '1550 nm, 0.27 mA', locator: 'Fig. 3(c), p.70', suggested_tolerance: report only, tolerance_reason: 'solver parameters are in the supplement (tables S1 and S2), not available'}
+- {quantity: opto-electrical bandwidth, definition: 3 dB, points: [[1, 40], [2, 70], [3, 100]], unit: 'V, GHz', basis: measured, uncertainty: polynomial fit to noisy S21; +/- 10 (our estimate), conditions: '1550 nm, 0.27 mA', locator: p.70, suggested_tolerance: context only, tolerance_reason: 'crossing points on a flat plateau (Fig. 3(c)), the -3 V value from a polynomial fit; they exaggerate the bias dependence'}
+- quantity: bandwidth against Ge width
+  definition: 3 dB at 3 V
+  points:
+  - [200, 194]
+  - [300, 163]
+  - [400, 142]
+  - [500, 120]
+  - [600, 105]
+  - [700, 88]
+  - [800, 81]
+  unit: nm, GHz
+  basis: paper_sim
+  uncertainty: figure_read +/- 3
+  conditions: 100 nm thick
+  locator: Fig. 1(d), p.68
+  suggested_tolerance: 20 %
+  tolerance_reason: code comparison
+- quantity: bandwidth against Ge thickness
+  definition: 3 dB at 3 V
+  points:
+  - [100, 105]
+  - [150, 106]
+  - [200, 100]
+  - [250, 93]
+  - [300, 85]
+  - [350, 78]
+  - [400, 67]
+  unit: nm, GHz
+  basis: paper_sim
+  uncertainty: figure_read +/- 2
+  conditions: 600 nm wide
+  locator: Fig. 1(c), p.68
+  suggested_tolerance: 20 %
+  tolerance_reason: code comparison
+- quantity: junction capacitance
+  definition: embedded Ge device
+  points:
+  - [0, 19.7]
+  - [1, 15.4]
+  - [2, 13.5]
+  - [3, 12.5]
+  - [5, 11.6]
+  unit: V, fF
+  basis: paper_sim
+  uncertainty: figure_read +/- 0.3
+  conditions: 60 um long
+  locator: Fig. 1(b), p.68
+  suggested_tolerance: 20 %
+  tolerance_reason: code comparison
+fitted_by_authors: []
+missing:
+- {input: intrinsic width after anneal, assumption: 300 nm, range: 200 to 300 nm, effect_on_target: transit bandwidth scales inversely; partly offset by
+    capacitance. The paper simulates only +/- 3 GHz over 0 to 600 nm}
+- {input: series resistance, assumption: computed from doping and the 2 um wide doped silicon, range: +/- 30 %, effect_on_target: changes bandwidth by an
+    estimated 10 %}
+- {input: background doping of Ge, assumption: 1e16 cm^-3 p type, range: 1e15 to 5e16, effect_on_target: affects 1 V point most}
+- {input: simulation parameters (tables S1 and S2), assumption: N/A, range: N/A, effect_on_target: needed for the three published sweeps and for circuit values; hence grade C until the supplement (doi 10.1364/optica.572859) is obtained}
+sanity_check: 0.45 v / W with v = 6e6 to 7.5e6 cm/s and W = 300 nm gives 90 to 112 GHz against 100 measured at 3 V.
+risks: ['Requests: supplement of the paper (tables S1 and S2 with simulation parameters).']
+value: 'Three published sweeps allow code comparison once the supplement is held. It does not test low-field velocity: with a 300 nm intrinsic width the mean field at 1 V is already about 5e4 V/cm, near saturation.'
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C until the supplement is obtained. Response in dB at fixed frequencies (Fig. 3(c), read by eye) replaces the bandwidth gate; the 40, 70, 100 GHz values are context only. Claim about low-field velocity corrected. Doping labelled design. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Source folder in photonics-atlas/references is wang2025b."

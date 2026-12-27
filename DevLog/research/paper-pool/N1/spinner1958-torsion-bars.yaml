@@ -1,0 +1,111 @@
+id: spinner1958-torsion-bars
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/steel-bar-rectangular.yaml
+paper: {cache_id: spinner1958-comparison-theoretical, citation: 'S. Spinner, R. C. Valore Jr., Comparison of theoretical and empirical relations between
+    the shear modulus and torsional resonance frequencies for bars of rectangular cross section, J. Res. NBS 60(5), 459-464 (1958)', doi: 10.6028/jres.060.047,
+  access: open (NIST), licence: N/A in the file; report of a United States government laboratory, pdf: 'local copy only, not redistributed', pages_read: all;
+    tables 2 and 3 as page images}
+summary: Twelve steel bars of the same stock, length and width, with depth from square to a tenth of the width. First torsional resonance and its overtone.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry_paragraph: Each specimen is one solid steel bar with a rectangular section and nothing attached. Length and width are the same for all; the depth
+  is reduced from bar to bar, and is found from width divided by the listed width-to-depth ratio. The bar rests on foam at its nodes and is driven through
+  air, so all six faces are free. The quantity is the frequency of the first and second torsional resonance about the long axis.
+geometry:
+- {name: length, value: 15.202, unit: cm, kind: measured, locator: p.461, uncertainty: '0.001'}
+- {name: width, value: 3.143, unit: cm, kind: measured, locator: p.461; the square bar is 3.150 x 3.150, uncertainty: '0.001'}
+- {name: width / depth of the 12 bars, value: '1, 1.237, 1.650, 1.980, 2.198, 2.473, 2.827, 3.298, 3.957, 4.938, 6.586, 9.908', unit: N/A, kind: measured,
+  locator: Table 3}
+materials:
+- part: bar
+  material: steel, grade not stated
+  properties_given: {density: '7.814 g/cm3, spread 0.003'}
+  properties_needed: [shear modulus (calibrated on the square bar), Poisson ratio]
+  in_repo: structural-steel, for a first guess
+boundary_conditions:
+- {where: all faces, type: free, value: N/A, unit: N/A, source: paper, locator: p.461}
+targets:
+- quantity: first torsional resonance
+  definition: fundamental about the long axis; the square bar is the calibration input and is not listed
+  points:
+  - [1.237, 9584]
+  - [1.65, 8725]
+  - [1.98, 7958]
+  - [2.198, 7477]
+  - [2.473, 6920]
+  - [2.827, 6294]
+  - [3.298, 5589.1]
+  - [3.957, 4822.2]
+  - [4.938, 3981.4]
+  - [6.586, 3069.3]
+  - [9.908, 2091.3]
+  unit: '[width/depth, Hz]'
+  basis: measured
+  uncertainty: 1 part in 10000 (square) to 1 in 2000 (flattest); air against vacuum 1 in 6000
+  conditions: room temperature
+  locator: Table 2, p.461
+  suggested_tolerance: 0.15 % up to ratio 3; 0.35 % above
+  tolerance_reason: 'depth is known to 0.001 cm: 0.03 % for the square bar, 0.32 % for the flattest; plus 0.1 % for the calibration and the Poisson ratio'
+- quantity: second torsional resonance
+  definition: first overtone about the long axis
+  points:
+  - [1, 19585]
+  - [1.237, 19160]
+  - [1.65, 17465]
+  - [1.98, 15966]
+  - [2.198, 15025]
+  - [2.473, 13939]
+  - [2.827, 12709]
+  - [3.298, 11333]
+  - [3.957, 9789]
+  - [4.938, 8115]
+  - [6.586, 6268]
+  - [9.908, 4289.1]
+  unit: '[width/depth, Hz]'
+  basis: measured
+  uncertainty: as above
+  conditions: as above
+  locator: Table 2, p.461
+  suggested_tolerance: 0.2 % up to ratio 3; 0.4 % above
+  tolerance_reason: as above, with a larger effect of the Poisson ratio
+fitted_by_authors: ['shear modulus 822.1 kbar, from the authors'' own bars']
+missing:
+- {input: shear modulus, assumption: 'one value for all bars, set so that the square bar gives its measured first resonance', range: 'N/A: calibrated',
+  effect_on_target: none on the graded ratios}
+- {input: Poisson ratio, assumption: '0.285', range: 0.27 to 0.29, effect_on_target: to be run; expected below 0.1 % on the first mode}
+calibration_input: {what: 'measured first torsional resonance of the square bar (3.150 x 3.150 x 15.202 cm); an input, not a target', value: 9797, unit: Hz,
+  locator: 'Table 2, p.461'}
+main_run: ['3D bar, all faces free, one eighth with symmetry planes; depth = 3.143 cm divided by the listed ratio; square bar 3.150 x 3.150 cm', 'Poisson
+    ratio 0.285, density 7.814 g/cm3; find the shear modulus once from the calibration input (frequency goes with its square root), then use it for every
+    bar', E = 2 G (1 + nu)]
+identification: 'torsion turns the section about the long axis, with the turn angle depending on the position along the bar. First resonance: the angle
+  changes sign once along the bar, at mid-length. Second: twice. Choose by this shape, not by the place in the list; the flat bars also have plate-like
+  modes'
+report_only: [the shear modulus found, 'Poisson ratio 0.27 and 0.29, each with its own calibration']
+simple_formula: {formula: 'static torsion constant of a rectangle, f = sqrt(G J/(rho Ip))/(2 L)', result: 'first mode 0 to 0.87 % low, second mode up to
+    3.3 % low; a later empirical factor (Spinner and Tefft 1961) is within 0.11 % for the first mode but 0.99 % off for the second', would_pass: 'static
+    formula no; the empirical factor passes the first mode only, and was fitted to such data', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, the shear modulus found by the
+    authors]
+sanity_check: Square-bar formula gives 82.2 GPa against 822.1 kbar of the authors.
+risks: [one frequency is used up by calibration]
+value: 0.1 % class test of 3D elasticity, warping and end effects over a tenfold change of shape.
+effort: 'small: 12 small 3D models'
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the listed corrections
+  changed: ['locators of length, width and support (p.461, was p.460)']
+  reread: all values of Tables 2 and 3 agree with the page images
+  hand_estimate: 'static torsion formula with 82.21 GPa: square bar 9797.8 Hz; the other bars -0.86 to +0.04 % (first mode), -3.32 to +0.08 % (second)'
+  judgement_calls: ['The square-bar frequency is an input (calibration of the shear modulus). The blind copy withholds it, so the runner must be given that
+      one value by hand.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes, as proposed', calibration: the
+    first resonance of the square bar is given to the runner and is not graded; its second resonance stays graded}

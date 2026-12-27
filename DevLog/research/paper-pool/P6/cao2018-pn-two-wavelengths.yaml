@@ -1,0 +1,52 @@
+id: cao2018-pn-two-wavelengths
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["drift-diffusion and carrier-to-index coupling (J1, J9), with the index law at 1950 nm as well as 1550 nm"], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: 'W. Cao et al., High-speed silicon modulators for the 2 um wavelength band, Optica 5(9), 1055-1062 (2018)', doi: 10.1364/optica.5.001055, access: open, licence: CC BY 4.0, pdf: local, pages_read: 1055-1061}
+summary: Phase shift of a silicon PN phase shifter at 1950 nm and resonance shift of a ring with a second doping set, against reverse bias. Grade B covers the 1950 nm phase and the ring only; the measured 1550 nm phase is report only.
+physics: [drift-diffusion, optical mode]
+couplings: ["bias -> carrier depletion -> index at two wavelengths -> mode phase"]
+dimension: 2D
+study: parametric (reverse bias 0 to 10 V; wavelength)
+geometry:
+  - {name: "rib width, Mach-Zehnder", value: 550, unit: nm, kind: designed, locator: "p.1057"}
+  - {name: "rib width, ring", value: 600, unit: nm, kind: designed, locator: "p.1059"}
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "p.1057"}
+  - {name: slab thickness, value: 90, unit: nm, kind: designed, locator: "Fig. 2 caption and Fig. 3, p.1057"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: "p.1057"}
+  - {name: junction position, value: 0, unit: nm, kind: designed, locator: "rib centre, pp.1057-1059"}
+  - {name: "junction to heavy doping, Mach-Zehnder", value: "1.125 (n), 1.025 (p)", unit: um, kind: designed, locator: "p.1057"}
+  - {name: "junction to heavy doping, ring", value: 1.3, unit: um, kind: designed, locator: "p.1059"}
+  - {name: phase shifter length, value: 1.5, unit: mm, kind: designed, locator: "p.1059"}
+  - {name: ring radius, value: 10, unit: um, kind: designed, locator: "p.1059"}
+  - {name: junction coverage of the ring, value: 0.64, unit: "1", kind: designed, locator: "p.1059"}
+  - {name: silicon to metal distance, value: 600, unit: nm, kind: designed, locator: "p.1060"}
+materials:
+  - {part: Mach-Zehnder junction, material: silicon, properties_given: {N_D: 3e17 cm^-3, N_A: 8.5e17 cm^-3 (p.1057), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [mobility, n_i, eps_r, n at 1550 and 1950 nm], in_repo: false}
+  - {part: ring junction, material: silicon, properties_given: {N_D: 1.5e17 cm^-3, N_A: 3.5e17 cm^-3 (p.1059), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: contact regions, material: silicon, properties_given: {N: 1e20 cm^-3 (p.1057), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: index law at 2 um, material: silicon, properties_given: {dn: "-(1.91e-21 N^0.992 + 2.28e-18 P^0.841)", dalpha: "3.22e-20 N^1.149 + 6.21e-20 P^1.119 cm^-1 (eqs. 1 and 2, p.1056)"}, properties_needed: ["law at 1550 nm, Nedeljkovic 2011"], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: ["n at 1550 and 1950 nm"], in_repo: true}
+boundary_conditions:
+  - {where: junction contacts, type: ohmic contacts with reverse bias, value: "0 to 6 (Mach-Zehnder), 0 to 10 (ring)", unit: V, source: paper, locator: "Figs. 9 and 12, p.1060"}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: phase at 1550 nm, definition: '1.5 mm, one arm, relative to 0 V', points: [[2, 0.59], [4, 1.07], [6, 1.52]], unit: 'V, rad', basis: measured, uncertainty: figure_read +/- 0.03 rad, conditions: 1550 nm; the 550 nm rib is multimode at this wavelength (p.1057), locator: 'Fig. 9(a), p.1060', suggested_tolerance: report only, tolerance_reason: 'with the stated inputs the authors'' own model is about 21 % low at 4 V and 27 % low at 6 V, so an input is unknown'}
+  - {quantity: phase at 1950 nm, definition: '1.5 mm, one arm, relative to 0 V', points: [[2, 0.44], [4, 0.79], [6, 1.13]], unit: 'V, rad', basis: measured, uncertainty: figure_read +/- 0.03 rad, conditions: 1950 nm, locator: 'Fig. 9(b), p.1060', suggested_tolerance: 15 %, tolerance_reason: 'target doping known to about +/- 20 % gives about +/- 10 % in phase, plus figure reading of up to 7 %; the authors'' model agrees within about 6 % at 4 V'}
+  - {quantity: ring resonance shift, definition: relative to 0 V, points: [[2, 23], [4, 41], [6, 56], [8, 70], [10, 83]], unit: 'V, pm', basis: measured, uncertainty: figure_read +/- 2 pm, conditions: 1937 nm, locator: 'Fig. 12, p.1060', suggested_tolerance: 15 %, tolerance_reason: 'target doping (about +/- 10 % in shift), figure reading and coverage'}
+  - {quantity: ring shift in the authors' model, definition: same, points: [[2, 26], [4, 43], [6, 57], [8, 68], [10, 77]], unit: "V, pm", basis: paper_sim, uncertainty: "figure_read +/- 2 pm", conditions: "1937 nm, group index 3.669", locator: "Fig. 12, p.1060", suggested_tolerance: "10 %", tolerance_reason: code to code}
+  - {quantity: phase at 1550 nm in the authors' model, definition: '1.5 mm, one arm, relative to 0 V', points: [[2, 0.49], [4, 0.84], [6, 1.11]], unit: 'V, rad', basis: paper_sim, uncertainty: figure_read +/- 0.03 rad, conditions: 1550 nm, locator: 'Fig. 9(a), p.1060', suggested_tolerance: 10 %, tolerance_reason: code to code}
+  - {quantity: printed voltage-length product at 4 V, definition: 1550 and 1950 nm, value: 2.02 and 2.68, unit: V cm, basis: measured, uncertainty: about 13 % above the values that Fig. 9 gives (1.76 and 2.39), conditions: 4 V, locator: p.1059, suggested_tolerance: report only, tolerance_reason: text and figure disagree; the phase curves are used}
+fitted_by_authors: []
+missing:
+  - {input: doping as made, assumption: target values, range: "+/- 20 %", effect_on_target: "phase varies roughly with the square root of doping, so about +/- 10 %"}
+  - {input: slab thickness wording, assumption: "90 nm slab (130 nm etch)", range: "the text on p.1057 can also be read as a 90 nm etch", effect_on_target: "changes confinement; the Fig. 2 caption and Fig. 3 settle it"}
+  - {input: top oxide thickness, assumption: "0.6 um to metal", range: "0.6 um to infinite", effect_on_target: "none on phase, adds loss at 1950 nm"}
+  - {input: junction shape, assumption: straight at the rib centre, range: Fig. 3 shows a curved junction, effect_on_target: not quantified}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both at 1550 nm; at 1950 nm use the law printed in the paper}
+sanity_check: "The same one-dimensional estimate as for the other lateral junctions gives 0.63, 1.06 and 1.40 rad at 1550 nm for 2, 4 and 6 V (measured 0.59, 1.07, 1.52). At 1950 nm it gives 1.15 rad at 4 V against 0.79, and 59 pm for the ring against 41; the assumed mode weight is too high for the wider 1950 nm mode, which is what a mode solution must resolve."
+risks: [The measured 1550 nm curve is straighter than any abrupt-junction model., Insertion loss at 1950 nm is dominated by metal absorption in routing and is not a target., Printed voltage-length products disagree with Fig. 9 by about 13 %., 'Ring free spectral range of 16.7 nm implies a group index near 3.58, the simulated value is 3.669.', 'Request: the open data set named in the paper, DOI 10.5258/SOTON/D0467, should replace the figure readings; not downloaded.']
+value: 'Well specified lateral junction (doping, position, contact distance, coverage) at 1950 nm and in a ring. The wavelength pair does not separate the carrier model from the optical model: the measured 1950/1550 nm phase ratio is about 0.74, the authors model gives about 0.98.'
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. The 1550 nm measurement is now report only and the authors 1550 nm curve was added (Fig. 9(a), read by eye); conflict between printed and plotted efficiency, multimode rib, group index and open data set added; claim that the wavelength pair separates two models withdrawn. Tolerances at 1950 nm and for the ring unchanged. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade B for 1950 nm and the ring only."

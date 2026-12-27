@@ -1,0 +1,110 @@
+id: thibodeau1938-rigid-disk-in-rubber
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+paper: {cache_id: thibodeau1938-photoelastic-determination, citation: 'W. E. Thibodeau, L. A. Wood, Photoelastic determination of stresses around a circular
+    inclusion in rubber, J. Res. NBS 20, 393-409 (1938)', doi: 10.6028/jres.020.027, access: open (NIST), licence: N/A in the file; report of a United States
+    government laboratory, pdf: 'local copy only, not redistributed', pages_read: all; tables 2 to 4 as page images}
+summary: Rubber sheet with a rigid disk cemented in the middle, stretched by a weight; stress difference by photoelasticity.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress
+study: static
+geometry_paragraph: A soft rubber sheet has a round hole in the middle filled by a hard rubber disk of nearly the same thickness. The disk is cemented to
+  the sheet around its whole rim, so nothing slides. Wooden bars clamp the full width at top and bottom and a weight pulls the lower one down. The long
+  sides and both faces are free. Light goes through the sheet, so the value is the mean over the thickness. Distance r is counted from the centre of the
+  disk in the stretched sheet, along the axis of the load and across it, and divided by the disk radius a.
+geometry:
+- {name: sheet before stretching, value: 46.0 x 29.8 x 0.651, unit: cm, kind: measured, locator: pp.400-402}
+- {name: distance between clamps, value: '41.2 unloaded, 46.1 loaded', unit: cm, kind: measured, locator: pp.400-402}
+- {name: width and thickness under load, value: 28.3 and 0.611, unit: cm, kind: measured, locator: pp.400-402}
+- {name: disk diameter, value: 5.22, unit: cm, kind: measured, locator: pp.400-402}
+- {name: disk thickness, value: 0.62, unit: cm, kind: measured, locator: pp.400-402}
+materials:
+- part: sheet
+  material: soft rubber
+  properties_given: {nu: 0.5, E: not needed for ratios}
+  properties_needed: ['E, any value']
+  in_repo: false
+- part: disk
+  material: hard rubber
+  properties_given: {stiffness: taken as rigid by the authors}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: disk rim, type: bonded, value: N/A, unit: N/A, source: paper, locator: pp.400-402}
+- {where: clamps, type: uniform displacement; mean stress T on the reduced section, value: 1.58, unit: kg/cm2, source: paper, locator: pp.400-402}
+- {where: sides, type: free, value: N/A, unit: N/A, source: paper, locator: pp.400-402}
+targets:
+- quantity: principal stress difference over applied stress, across the load (x axis)
+  definition: (P - Q)/T = 0.593 times the compensator reading, r measured in the stretched sheet, T on the reduced section; first two printed points are
+    left out because the authors could not repeat them
+  points:
+  - [2.17, 1.037]
+  - [1.77, 1.055]
+  - [1.58, 1.028]
+  - [1.33, 0.889]
+  - [1.23, 0.821]
+  - [1.16, 0.619]
+  - [1.11, 0.495]
+  - [1.09, 0.415]
+  - [1.06, 0.317]
+  unit: '[r/a, 1]'
+  basis: measured
+  uncertainty: up to 5 % from the use of one mean thickness
+  conditions: 27.35 kg load
+  locator: Table 2
+  suggested_tolerance: 0.10 absolute
+  tolerance_reason: 5 % thickness, plus 12 % stretch in a small-strain model; to be checked in both coordinates
+- quantity: the same, along the load (y axis)
+  definition: as above
+  points:
+  - [3.58, 1.051]
+  - [3.02, 1.115]
+  - [2.56, 1.171]
+  - [2.12, 1.213]
+  - [1.85, 1.251]
+  - [1.54, 1.286]
+  - [1.35, 1.23]
+  - [1.19, 1.169]
+  - [1.095, 1.072]
+  - [1.06, 1.032]
+  unit: '[r/a, 1]'
+  basis: measured
+  uncertainty: as above
+  conditions: as above
+  locator: Table 3
+  suggested_tolerance: 0.10 absolute
+  tolerance_reason: as above
+fitted_by_authors: ['separate principal stresses use theoretical starting values: not graded']
+missing:
+- {input: strain level, assumption: small strain, range: 12 % stretch, effect_on_target: bounded by using original and stretched coordinates}
+- {input: Poisson ratio in the plane, assumption: 0.5 with free faces, range: N/A, effect_on_target: none}
+main_run: ['plane stress, small strain; sheet in its loaded size: width 28.3 cm, 46.1 cm between the clamps, disk radius 2.61 cm in the middle. The points
+    were read on the stretched sheet, so model coordinates and printed r/a are the same (second reader)', 'sheet nu 0.5; disk at least 1000 times stiffer
+    than the sheet, bonded around its rim', 'clamps: uniform displacement along the load, no sideways motion; long sides free', 'T = total clamp force over
+    width times thickness of the loaded sheet; divide by the T of the model, not by 1.58', principal stress difference in the sheet on both axes through
+    the centre of the disk]
+identification: 'N/A: linear, stationary'
+report_only: ['the same with the unloaded size (29.8 cm wide, 41.2 cm between the clamps)', largest value on each axis and its place]
+simple_formula: {formula: rigid disk in an infinite sheet, result: 'within about 6 % at most points, 0.10 off near the rim along the load', would_pass: nearly
+    everywhere, note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_4, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors, coordinates of the maxima]
+sanity_check: Infinite-sheet solution follows both curves.
+risks: [locking if plane strain is used by mistake]
+value: Bonded rigid inclusion; tests the interface stress.
+effort: small
+filter_stage: passes; a formula question would lower its rank
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable as written; locators and the coordinate made explicit
+  changed: ['locators (pp.400-402, was text)', stated that r is measured in the stretched sheet and T refers to the reduced section]
+  reread: 'every point recomputed from Tables 2 and 3: agrees'
+  hand_estimate: 'rigid disk in an infinite sheet: off by up to 0.066 across the load and 0.096 along it, against a limit of 0.10'
+  judgement_calls: ['The hand formula passes nearly everywhere, so this tests the input more than the solver.']
+decisions_round_4: {date: '2026-12-26', decided_by: 'coordinator; details by the second reader, before any run', usable: 'yes, as proposed', limit: 'unchanged,
+    0.10 absolute: 5 % from one mean thickness, plus the 12 % stretch in a small-strain model'}

@@ -1,0 +1,64 @@
+id: spinner1960-bar-flexure
+grade: A
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['steels are not in materials/: use per-case overrides']
+  closest_sim: sims/pzt4-cube.yaml (3D eigenmodes); eval/cases/c/SM-61.yaml (Timoshenko beam, no measurement)
+paper: {citation: 'S. Spinner, T. W. Reichard, W. E. Tefft, "A Comparison of Experimental and Theoretical Relations Between Young''s Modulus and the Flexural and Longitudinal Resonance Frequencies of Uniform Bars", J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960)', doi: 10.6028/jres.064a.014, access: open, licence: 'N/A in the file; US government work (National Bureau of Standards)', pdf: local, pages_read: 1-9 (tables and footnote 3 from page images)}
+summary: First bending resonance of free steel bars, round and rectangular, from slender to a length of two diameters, predicted from the modulus found in longitudinal vibration.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry:
+- {name: 'round, set I: length', value: [5.050, 5.639, 7.511, 10.117, 29.987], unit: cm, kind: measured, locator: 'Table 1, bars I-1, I-4, I-5, I-8, I-19; dimensions to 0.001 cm'}
+- {name: 'round, set I: diameter', value: 2.5378, unit: cm, kind: measured, locator: Table 1}
+- {name: 'round, set II: length x diameter', value: [[14.364, 3.1252], [7.315, 2.4460], [6.447, 1.8124]], unit: cm, kind: measured, locator: 'Table 2, bars II-1r, II-2ar, II-3br'}
+- {name: 'square, set I: length x edge', value: [[5.177, 1.796], [6.942, 1.796]], unit: cm, kind: measured, locator: 'Table 1, bars I-12b, I-12c'}
+- {name: 'rectangular, set II: length x width x depth', value: [[15.202, 3.1496, 3.1496], [7.882, 3.1433, 2.5405], [7.010, 3.1433, 2.5405], [7.546, 3.1433, 1.9055]], unit: cm, kind: measured, locator: 'Table 2, bars II-1, II-2a, II-2b, II-3a'}
+materials:
+- part: set I
+  material: steel SAE 1020, cold drawn
+  properties_given: {E: '208.4 GPa (Table 4, from longitudinal resonance of long bars)', G: 82.09 GPa, rho: '7.847 to 7.852 g/cm3 per bar (Table 1)', nu: '0.269 from E and G; 0.292 fitted to longitudinal dispersion'}
+  properties_needed: []
+  in_repo: false
+- part: set II
+  material: tool steel (trade name Stentor), hot rolled and annealed
+  properties_given: {E: '211.3 GPa (Table 4)', G: 82.21 GPa, rho: '7.812 to 7.819 g/cm3 per bar (Table 2)', nu: '0.285 from E and G; 0.292 fitted to longitudinal dispersion'}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: whole surface, type: free, value: 0, unit: Pa, source: paper, locator: p.148}
+targets:
+- quantity: first bending frequency, round bars
+  definition: 'rows [bar, density g/cm3, frequency]'
+  value: [[I-1, 7.849, 31310], [I-4, 7.850, 26401], [I-5, 7.851, 16605], [I-8, 7.847, 9939], [I-19, 7.852, 1271], [II-1r, 7.816, 6303], [II-2ar, 7.812, 17102], [II-3br, 7.812, 17141]]
+  unit: Hz
+  basis: measured
+  uncertainty: better than 1 in 4000 (stated)
+  conditions: room temperature, value not stated
+  locator: Tables 1 and 2
+  suggested_tolerance: 0.5 %
+  tolerance_reason: 'the three published Poisson ratios (0.269, 0.285, 0.292) move the shortest bar by 0.15 to 0.3 % in beam theory; frequency, size and density add under 0.1 %; set I may be textured'
+- quantity: first bending frequency, square and rectangular bars
+  definition: 'rows [bar and bending direction, density g/cm3, frequency]; edgewise bends in the width direction'
+  value: [[I-12b, 7.849, 26704], [I-12c, 7.849, 16415], [II-1, 7.817, 6411], [II-2a flatwise, 7.814, 16941], [II-2a edgewise, 7.814, 19203], [II-2b flatwise, 7.817, 20432], [II-2b edgewise, 7.817, 22934], [II-3a flatwise, 7.818, 14983], [II-3a edgewise, 7.818, 20495]]
+  unit: Hz
+  basis: measured
+  uncertainty: better than 1 in 4000 (stated)
+  conditions: as above
+  locator: Tables 1 and 2
+  suggested_tolerance: 0.5 %
+  tolerance_reason: as above
+fitted_by_authors: ['the empirical correction factors T are fitted to these frequencies: do not use them as a prediction', 'E comes from longitudinal, not bending, resonance']
+missing:
+- {input: Poisson ratio, assumption: 0.285, range: 0.269 to 0.292, effect_on_target: 'I-1: -0.39 to -0.53 % in beam theory with a shape-specific shear factor; result range: hide in blind copies'}
+- {input: elastic anisotropy from cold drawing (set I), assumption: isotropic, range: N/A, effect_on_target: 'unknown; set II is the cleaner set'}
+sanity_check: 'Recomputed here. Slender-beam formula: 1.8 % high for I-19, 46 % high for I-1. Formula of Pickett as printed in footnote 3, nu 0.292: rectangular and square bars within 0.44 %; round bars low by 0.06 % (I-19), 0.26 % (II-1r), 0.59 % (I-5; 0.53 % at nu 0.285), 0.65 % (II-2ar), 0.93 % (I-4) and 1.15 % (I-1). Timoshenko beam with a shear factor for each section shape: rectangular and square within 0.2 %, round bars low by 0.53 % at most (I-1).'
+risks: ['Pickett already passes every rectangular bar at 0.5 %; the round bars I-1, I-4, I-5 and II-2ar carry the information.', 'The authors leave the lower correction factor of round bars unexplained. The estimate above suggests that about half of it is the section shape, which the formula ignores; a 3D run would show the rest.', 'The text layer prints 25,704 Hz for I-12b; the page image and the tabulated T give 26,704.', 'Round bars have two equal bending modes.']
+value: Predicts bending from longitudinal data on the same steel, with a systematic round against rectangular difference that the standard formula misses.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'correction factors T and the modulus derived from bending (p.153)', 'the note on Poisson ratio 0.292 as a fit', 'changes']
+changes:
+- '2026-12-26: density of I-4 7.849 to 7.850 g/cm3; I-5 listed among the bars that miss 0.5 % by formula. The limit stays 0.5 %: the proposed 0.25 % rested on a simulation result. An engine value was seen during the check: no longer blind. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

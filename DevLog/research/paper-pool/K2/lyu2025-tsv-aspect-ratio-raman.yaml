@@ -1,0 +1,87 @@
+id: lyu2025-tsv-aspect-ratio-raman
+grade: rejected  # not a validation case: stress-free state of the copper and bending of the sample are both missing. Would become C with sample size, thickness and bow from the authors
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [copper plasticity and creep during the 400 C anneal (an elastic run is possible now but starts from an unknown stress-free state)]
+  closest_sim: sims/tsv-stress-3d.yaml
+paper: {citation: 'S. Lyu, T. Beechem, T. Wei (Purdue University), "Reliability and Microstructure Characterization of TSV at Different Aspect Ratios Using EBSD-Raman
+    Spectroscopy", IEEE ECTC 2025, pp. 380-385', doi: 10.1109/ECTC51687.2025.00071, access: paywalled, licence: 'IEEE copyright, no open licence seen; cite numbers only', pdf: local, pages_read: 1-6}
+summary: Surface stress in silicon between 3 um copper vias of three depths after a 400 C anneal, compared with Raman line scans.
+physics: [elasticity, plasticity, thermal strain]
+couplings: [temperature cycle -> stress -> Raman shift]
+dimension: 3D
+study: parametric (via depth 12, 21, 30 um)
+geometry:
+- {name: via diameter, value: 3, unit: um, kind: designed, locator: p.1-2}
+- {name: via pitch, value: 6, unit: um, kind: designed, locator: p.1-2}
+- name: aspect ratio
+  value: [4, 7, 10]
+  unit: '-'
+  kind: designed
+  locator: p.1-2
+- name: via depth
+  value: [12, 21, 30]
+  unit: um
+  kind: designed
+  locator: derived from aspect ratio and diameter
+- {name: liner, value: '150 nm oxide, 100 nm Ta, 300 nm Cu seed', unit: nm, kind: designed, locator: p.2}
+materials:
+- part: fill
+  material: copper
+  properties_given: {}
+  properties_needed: [E, nu, CTE, yield stress against temperature]
+  in_repo: false  # only elastic data and CTE of bulk copper are held
+- part: substrate
+  material: silicon
+  properties_given: {raman: '-3.6 cm-1/GPa, equal biaxial'}
+  properties_needed: [E, nu, CTE]
+  in_repo: true
+- part: liner
+  material: plasma oxide, tantalum
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: false  # thermal oxide only; tantalum film has no elastic data
+boundary_conditions:
+- {where: whole body, type: anneal then cool, value: 400 for 1 h, unit: C, source: paper, locator: p.2}
+- {where: whole body, type: stress-free temperature, value: N/A, unit: C, source: assumed, locator: not stated}
+- {where: top surface, type: 'free, copper flush after polishing', value: N/A, unit: '-', source: paper, locator: p.2}
+targets:
+- quantity: mean surface stress at the gap centre
+  definition: equal-biaxial stress from the Raman shift, by aspect ratio
+  value:
+  - [4, 85]
+  - [7, 33]
+  - [10, 19]
+  unit: MPa
+  basis: measured
+  uncertainty: '5 MPa reading error (figure_read); means of ten scans, scan spread up to +-50 MPa (about -20 to +85 MPa around a mean of 33 at aspect ratio 7); 14 MPa instrument resolution'
+  conditions: 532 nm, 0.9 aperture, 150 to 200 nm steps, bare silicon reference
+  locator: Fig. 6, p.4
+  suggested_tolerance: none, record rejected
+  tolerance_reason: scatter and unknown copper state
+- quantity: mean surface stress near the via edge
+  definition: as above
+  value:
+  - [4, 20]
+  - [7, 5]
+  - [10, -5]
+  unit: MPa
+  basis: measured
+  uncertainty: as above
+  conditions: as above
+  locator: Fig. 6, p.4
+  suggested_tolerance: none, record rejected
+  tolerance_reason: as above
+fitted_by_authors: [none; stress conversion coefficient taken from literature]
+missing:
+- {input: stress-free temperature / copper yield, assumption: 'sweep, elastic bound', range: 25 to 400 C, effect_on_target: sign and size both change; the main unknown}
+- {input: 'die size, wafer thickness, array extent and bow', assumption: none possible, range: N/A, effect_on_target: 'decisive: the authors attribute the trend with depth to global bending of the substrate (p.3), and the inputs for that are not given'}
+- {input: optical depth average, assumption: surface value, range: top 0.5 to 1 um, effect_on_target: smooths the edge stress}
+sanity_check: For an isolated via in plane strain the in-plane stress sum in silicon is exactly zero, so Raman sees only the free-surface, array and bending effects.
+  An elastic model has almost no depth dependence beyond a few diameters, while the data fall by about 4; elasticity alone is expected to miss the trend.
+risks: ['Stress-free temperature: not stated.', 'Temperature dependence: not given.', 'Viscoelasticity: none; copper creep matters. The authors exclude microstructure (the grain size after the anneal is the same for all depths, p.4-5) and attribute the trend to global bending; the inputs for that are not given.', 'Prior work: not modelled in the packaging
+    atlas (no entry in its validation results).']
+value: Raman data against via depth at fixed diameter and pitch; rejected as a validation case because the bending of the sample cannot be computed.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): rejected. The record had said that the authors link the trend to microstructure; they exclude it and point to substrate bending, for which no size, thickness or bow is given. Scan spread added; tantalum elastic data and copper yield are not in the material library.

@@ -1,0 +1,51 @@
+id: yang2014-cu-travelling-wave-mzm
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["drift-diffusion and carrier-to-index coupling (J1, J9)", "conductor loss of the line (J2 or J10)", "gap: transmission line loaded by the bias-dependent junction, and electro-optic response along it"], closest_sim: sims/cpw-si-interposer.yaml}
+paper: {citation: "Y. Yang et al., High-efficiency Si optical modulator using Cu travelling-wave electrode, Opt. Express 22(24), 29978-29985 (2014)", doi: 10.1364/oe.22.029978, access: open, licence: unknown, pdf: local, pages_read: "29978-29985 (all)"}
+summary: Phase shift of a silicon PN rib and the electrical and electro-optic bandwidth of its 3 mm coplanar line in copper or aluminium, compared against bias.
+physics: [drift-diffusion, optical mode, RF conductor loss, transmission line]
+couplings: ["bias -> carrier depletion -> index -> phase", "bias -> junction capacitance and resistance -> line loss and velocity -> bandwidth"]
+dimension: 2D
+study: parametric (bias 0 to 18 V) and frequency (to 40 GHz)
+geometry:
+  - {name: rib width, value: 500, unit: nm, kind: designed, locator: "p.29980"}
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "p.29980"}
+  - {name: slab thickness, value: 100, unit: nm, kind: measured, locator: "p.29980; confirmed by the micrograph, Fig. 3, p.29982"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: "p.29980"}
+  - {name: phase shifter length, value: 3, unit: mm, kind: designed, locator: "p.29980"}
+  - {name: signal conductor width, value: 10, unit: um, kind: designed, locator: "p.29981"}
+  - {name: signal to ground gap, value: 6.4, unit: um, kind: designed, locator: "p.29981"}
+  - {name: metal thickness, value: 2, unit: um, kind: designed, locator: "p.29981"}
+  - {name: oxide between substrate and line, value: 4, unit: um, kind: designed, locator: "p.29981"}
+  - {name: slots in the latticed copper, value: "3 x 8", unit: um, kind: designed, locator: "p.29981"}
+materials:
+  - {part: junction, material: silicon, properties_given: {N_A_and_N_D: about 4e17 cm^-3 (p.29980), compensated_rib_corners: about 3e16 cm^-3 (p.29980), doping_basis: 'authors'' estimate from the implant conditions (p.29982), not measured'}, properties_needed: [mobility, n_i, eps_r, n at 1550 nm], in_repo: false}
+  - {part: line, material: copper, properties_given: {resistivity: 1.72e-6 ohm cm used in their model (p.29981), sheet_resistance: '18.3 +/- 0.3 mohm/sq measured at 2 um (Table 1, p.29983)', conflict: '1.72e-6 ohm cm over 2 um is 8.6 mohm/sq, half of the measured 18.3'}, properties_needed: [], in_repo: true}
+  - {part: line variant, material: aluminium, properties_given: {resistivity: 2.63e-6 ohm cm (p.29981), sheet_resistance: '25.3 +/- 0.4 mohm/sq measured at 2 um (Table 1, p.29983)', conflict: '2.63e-6 ohm cm over 2 um is 13.2 mohm/sq, half of the measured 25.3'}, properties_needed: [], in_repo: true}
+  - {part: substrate, material: silicon, properties_given: {eps_r: 11.9, resistivity: "1000 ohm cm (p.29981)"}, properties_needed: [], in_repo: true}
+  - {part: contacts, material: Cu on doped Si, properties_given: {contact_resistivity: "N 178.4 +/- 3.3, P 232.9 +/- 4.5 ohm um^2 (Table 1, p.29983)"}, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: junction, type: applied reverse bias, value: "0 to 18", unit: V, source: paper, locator: "Fig. 5(a), p.29983 and Fig. 6(b), p.29984"}
+  - {where: far end of the line, type: resistive load, value: 50, unit: ohm, source: paper, locator: "p.29984"}
+  - {where: line input, type: port, value: 50, unit: ohm, source: assumed, locator: network analyser standard}
+targets:
+  - {quantity: phase shift, definition: '3 mm shifter, relative to 0 V', points: [[2, 97], [4, 146], [6, 175], [8, 213], [10, 250]], unit: 'V, deg', basis: measured, uncertainty: figure_read +/- 5 deg; the text states pi at 6.0 V, conditions: about 1550 nm, locator: 'Fig. 6(b), p.29984', suggested_tolerance: report only, tolerance_reason: 'measured 97 deg at 2 V lies above the abrupt upper bound (75 deg), and compensation lowers it further; doping, junction position and compensated extent are not known'}
+  - {quantity: electrical 6.4 dB bandwidth with copper, definition: 'frequency at which S21 is -6.4 dB, 3 mm', points: [[0, 11.6], [3, 17.8], [5, 21.1], [8, 23.9], [10, 26.0], [12, 28.1], [15, 31.0]], unit: 'V reverse, GHz', basis: measured, uncertainty: +/- 1 GHz (our estimate), conditions: latticed copper, locator: 'Fig. 5(a), p.29983', suggested_tolerance: report only, tolerance_reason: loaded line is an engine gap; heavy-doping distance and line resistance are unknown}
+  - {quantity: electro-optic 3 dB bandwidth, definition: 3 dB optical response, points: [[0, 9.8], [1, 17.3], [2, 23.6], [3, 28.7], [4, 33.3], [5, 37.0]], unit: 'V reverse, GHz', basis: measured, uncertainty: +/- 1 GHz (our estimate), conditions: 50 ohm terminated, locator: 'Fig. 7(a), p.29984', suggested_tolerance: report only, tolerance_reason: loaded line is an engine gap; heavy-doping distance and line resistance are unknown}
+  - {quantity: implant loss, definition: loss added by doping at 0 V, value: 1.3, unit: dB/mm, basis: measured, uncertainty: N/A, conditions: 0 V, locator: p.29984, suggested_tolerance: report only, tolerance_reason: includes heavy-doping overlap at an unknown distance}
+  - {quantity: unloaded line loss at 40 GHz, definition: S21 of 3 mm line without junction, value: '-1.4 copper, -2.15 aluminium', unit: dB, basis: paper_sim, uncertainty: figure_read +/- 0.1 dB, conditions: 50 ohm design, locator: 'Fig. 2(a), p.29981', suggested_tolerance: 10 %, tolerance_reason: 'full geometry given for the solid conductor; use the resistivity of the authors model, not the measured sheet resistance'}
+  - {quantity: insertion loss against bias, definition: loss of the 3 mm shifter, points: [[0, 9.68], [2, 9.37], [4, 9.27], [6, 9.19], [8, 9.01], [10, 9.02]], unit: 'V reverse, dB', basis: measured, uncertainty: figure_read +/- 0.03 dB, conditions: about 1550 nm, locator: 'Fig. 6(a) inset, p.29984', suggested_tolerance: report only, tolerance_reason: same unknown doping profile}
+fitted_by_authors: []
+missing:
+  - {input: junction position, assumption: rib centre, range: "+/- 0.05 um", effect_on_target: moderate on phase}
+  - {input: extent of the compensated corners, assumption: none in the base run, range: 0 to 0.1 um from each corner, effect_on_target: 'lowers phase and fringe capacitance; not given, hence grade C. The implant recipe or a process simulation from the authors would close it'}
+  - {input: distance of heavy doping from the rib, assumption: "0.8 um", range: "0.5 to 1.2 um", effect_on_target: "series resistance scales with it, so loaded line loss changes in proportion; phase is unaffected"}
+  - {input: conductor resistivity as made, assumption: measured sheet resistance, range: '8.6 to 18.3 mohm/sq (copper), 13.2 to 25.3 (aluminium)', effect_on_target: factor of about 2 on ohmic line loss}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: "Abrupt depletion with 4e17 on both sides gives 75, 167 and 235 deg at 2, 6 and 10 V against 97, 175 and 250 measured. Doping absorption alone is about 0.9 dB/mm against 1.3 measured. Zero-bias capacitance is about 0.30 fF/um without fringe."
+risks: [Doping is the authors' estimate from the implants., The slotted copper is not two-dimensional; use sheet resistance or the solid aluminium line first., Model resistivity and measured sheet resistance differ by a factor of about 2.]
+value: Phase, loss, electrical and optical bandwidth against bias on one device, plus a metal swap; useful as a trend case. The unloaded line is a code comparison.
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: the measured phase at 2 V lies above what the stated doping can give, and compensated extent, junction position and heavy-doping distance are not given; device targets are report only. Resistivity conflict and measured loss against bias (Fig. 6(a) inset, read by eye) added. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Source folder in photonics-atlas/references is yang2014b."

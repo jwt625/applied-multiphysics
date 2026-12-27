@@ -1,0 +1,52 @@
+id: maeder2022-lnoi-platinum-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["orthotropic k of lithium niobate (small effect)", "temperature-dependent heater resistance for the voltage targets"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "A. Maeder, F. Kaufmann, D. Pohl, J. Kellner, R. Grange, High-bandwidth thermo-optic phase shifters for lithium niobate-on-insulator photonic integrated circuits, Opt. Lett. 47(17), 4375 (2022)"
+  doi: 10.1364/OL.469358
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "4375-4378 (text), 4376 page image"
+summary: "RESERVE (first in line): a platinum strip beside a lithium niobate ridge heats it from the side; power for a pi phase shift is compared with measurements for four strip widths."
+physics: [heat conduction, electric conduction, waveguide modes]
+couplings: [joule-heating, thermo-optic]
+dimension: 2D
+study: stationary, swept over heater width
+geometry:
+  - {name: lithium niobate film, value: 600, unit: nm, kind: designed, locator: p.4376}
+  - {name: ridge height x width, value: "300 nm x 1 um", unit: N/A, kind: designed, locator: p.4376}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.4376}
+  - {name: silicon handle, value: 500, unit: um, kind: designed, locator: p.4376}
+  - {name: gap waveguide to heater, value: 2.3, unit: um, kind: designed, locator: p.4376}
+  - {name: heater width, value: "1.1, 3.1, 5.1, 7.1", unit: um, kind: designed, locator: p.4376}
+  - {name: heater thickness, value: 100, unit: nm, kind: designed, locator: p.4376}
+  - {name: heater length, value: "0.4-1.2", unit: mm, kind: designed, locator: p.4376}
+materials:
+  - {part: film, material: x-cut lithium niobate, properties_given: N/A, properties_needed: [k, "dn/dT (extraordinary)", n], in_repo: true}
+  - {part: buried oxide, material: silicon dioxide, properties_given: N/A, properties_needed: [k, n], in_repo: true}
+  - {part: handle, material: silicon, properties_given: N/A, properties_needed: [k], in_repo: true}
+  - {part: heater, material: platinum, properties_given: "resistance per device by colour scale only", properties_needed: [k], in_repo: false}
+boundary_conditions:
+  - {where: heater, type: heat source, value: "power swept 0-1 W", unit: W, source: paper, locator: Fig. 2c p.4376}
+  - {where: chip bottom, type: temperature, value: 22, unit: degC, source: paper, locator: p.4377}
+  - {where: top surface, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: power for a pi phase shift, definition: quasi-static at 100 Hz TE; range over five lengths, points: [[1.1, 303, 359], [3.1, 432, 474], [5.1, 551, 690], [7.1, 714, 862]], unit: "um, mW low, mW high", basis: measured, uncertainty: "figure_read, +-10 mW; lowest value 301 mW stated in text", conditions: heater lengths 0.4-1.2 mm, locator: Fig. 2d p.4376, suggested_tolerance: "30 percent; ratio of widest to narrowest within 20 percent", tolerance_reason: "the authors' own simulation is 5 to 30 percent low"}
+fitted_by_authors: []
+missing:
+  - {input: "warming of the other arm, 200 um away, at 100 Hz (p.4378)", assumption: none, range: N/A, effect_on_target: raises the measured power; size not estimated}
+  - {input: extraordinary dn/dT of the film, assumption: "3.34e-5 1/K at 300 K, held in linbo3-congruent", range: "3.0e-5 to 4.0e-5 (assumed)", effect_on_target: "+-15 percent, same factor for all widths"}
+  - {input: power lost in contacts and pads, assumption: none, range: "0-20 percent (assumed)", effect_on_target: raises measured power by the same share}
+  - {input: film k, assumption: 4.5 W/(m K), range: "4-5 (assumed)", effect_on_target: "about +-5 percent"}
+sanity_check: "A pi shift needs temperature x length = 0.023 K m. At 3.1 um width 432-474 mW then implies 49-54 K per W/mm at the waveguide. Resistance from Fig. 2d is 18.3 V squared over 432 mW = 775 ohm, so the authors' map (19 K for 18 V on 1.2 mm) means about 55 K per W/mm."
+risks:
+  - "Fig. 2c is labelled 767 mW for a 3.1 um x 1.2 mm heater, but Fig. 2d shows about 432 mW for that device: unresolved factor of about 1.8; keep in reserve until the authors or the supplement settle it"
+  - transient values (8.8 and 7.5 us) are close to the detector limit the paper mentions; not a target
+value: Lateral heat spreading in a film-on-oxide stack across four source widths; lithium niobate, not silicon.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): RESERVE, first in line; grade B kept. Fig. 2c (767 mW) and Fig. 2d (about 432 mW) disagree by about 1.8 times for one device, unexplained in the paper; held dn/dT used; sanity check redone with 775 ohm read from Fig. 2d; crosstalk to the other arm added.

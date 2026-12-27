@@ -1,0 +1,90 @@
+id: devoe1997-zno-cantilever
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-stack-overtones.yaml
+paper: {cache_id: devoe1997-piezoelectric-cantilever, citation: 'D. L. DeVoe, A. P. Pisano, Modeling and optimal design of piezoelectric cantilever microactuators,
+    J. Microelectromech. Syst. 6(3), 266-270 (1997)', doi: 10.1109/84.623116, access: local copy obtained by the owner, licence: 'N/A; copyright IEEE, no
+    redistribution', pdf: 'local copy only, not redistributed', pages_read: all; pages 268 and 269 as page images}
+summary: Four-layer cantilevers with three thicknesses of zinc oxide; tip deflection under a dc voltage.
+physics: [piezoelectricity, linear elasticity]
+couplings: [electric field -> strain]
+dimension: 3D or layered section
+study: static
+geometry_paragraph: A polysilicon beam is anchored at one end and otherwise free, over a gap left by etching. On top of it, bonded over the whole length,
+  lie silicon nitride, zinc oxide and platinum, in this order, all three of one width and slightly narrower than the polysilicon. The nitride is between
+  the polysilicon and the zinc oxide. The voltage is applied between the platinum and the polysilicon, so it acts across zinc oxide and nitride together.
+  The deflection is the out-of-plane movement measured as near as possible to the free end.
+geometry:
+- {name: length, value: 500, unit: um, kind: designed, locator: p.269}
+- {name: 'polysilicon, thickness x width', value: 1.7 x 30, unit: um, kind: designed, locator: Table I}
+- {name: silicon nitride, value: 0.2 x 26, unit: um, kind: designed, locator: Table I}
+- {name: zinc oxide, value: '0.5, 1.0 or 1.5 x 26', unit: um, kind: designed, locator: Table I}
+- {name: platinum, value: 0.2 x 26, unit: um, kind: designed, locator: Table I}
+materials:
+- part: beam
+  material: polysilicon
+  properties_given: {E: 162 GPa, nu: 0.23}
+  properties_needed: []
+  in_repo: false
+- part: seed layer
+  material: silicon nitride
+  properties_given: {E: 290 GPa, nu: 0.28}
+  properties_needed: [permittivity]
+  in_repo: true
+- part: film
+  material: ZnO, sputtered
+  properties_given: {E: 161 GPa, nu: 0.36}
+  properties_needed: [d31, permittivity]
+  in_repo: false
+- part: electrode
+  material: platinum
+  properties_given: {E: 250 GPa, nu: 0.25}
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- {where: one end, type: fixed, value: N/A, unit: N/A, source: paper, locator: Fig. 2}
+- {where: platinum to polysilicon, type: voltage, value: 2; or 3 V per um of zinc oxide, unit: V, source: paper, locator: p.269}
+targets:
+- quantity: tip deflection, 2 V
+  definition: against zinc oxide thickness
+  points:
+  - [0.5, 0.372]
+  - [1.0, 0.247]
+  - [1.5, 0.172]
+  unit: '[um, um]'
+  basis: measured
+  uncertainty: reading 0.004; no error bar in the paper
+  conditions: absolute value
+  locator: Fig. 4, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: only the ratios could be graded, and they depend on how the voltage divides
+- quantity: tip deflection, 3 V/um
+  definition: voltages 1.5, 3.0 and 4.5 V
+  points:
+  - [0.5, 0.272]
+  - [1.0, 0.364]
+  - [1.5, 0.329]
+  unit: '[um, um]'
+  basis: measured
+  uncertainty: reading 0.004
+  conditions: absolute value
+  locator: Fig. 4, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: as above; per volt, the 1.5 um beam moves 15 % less at 4.5 V than at 2 V
+fitted_by_authors: ['d31 = -2.3 pC/N in size, from these deflections']
+one_missing_item: an independent d31 of the zinc oxide film (text, Table I and Fig. 4 checked; the first author's thesis may have it)
+missing:
+- {input: d31 of the film, assumption: N/A, range: N/A, effect_on_target: proportional; absolute deflection cannot be tested}
+- {input: share of the voltage across the nitride, assumption: none (authors), range: '0 to about 39 % for 0.5 um and 17 % for 1.5 um, with typical permittivities
+    11 and 7 (ours)', effect_on_target: changes the ratio of thin to thick beams by up to 36 %}
+simple_formula: {formula: 'layered beam theory, wide-beam form, with the authors'' d31 and the full voltage on the zinc oxide', result: '0.378, 0.234, 0.154
+    um at 2 V against 0.372, 0.247, 0.172', would_pass: 'yes, but d31 was fitted to these points', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors, the d31 found by the authors]
+sanity_check: Our layered-beam sum reproduces the authors' curve.
+risks: ['the film may conduct at dc, which changes the voltage share']
+value: Low as a validation; the ratio test becomes possible when d31 or the voltage share is known.
+effort: small
+filter_stage: owner's download, no filter; the question "is an input fitted to the target" catches it

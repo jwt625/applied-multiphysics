@@ -1,0 +1,45 @@
+id: littlejohns2020-self-aligned-pn-foundry
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ['drift-diffusion and carrier-to-index coupling (J1, J9)']
+  closest_sim: sims/si-rib-waveguide.yaml
+paper: {citation: 'C. G. Littlejohns et al., CORNERSTONE''s Silicon Photonics Rapid Prototyping Platforms: Current Status and Future Outlook, Appl. Sci. 10, 8201 (2020)', doi: 10.3390/app10228201, access: open, licence: CC BY 4.0, pdf: local, pages_read: 5-9 (modulator and heater sections)}
+summary: Phase shift against reverse bias to 9 V of a self-aligned PN rib with four stated doping regions.
+physics: [drift-diffusion, optical mode]
+couplings: [bias -> carrier depletion -> index -> mode phase]
+dimension: 2D
+study: parametric (reverse bias 0 to 9 V)
+geometry:
+- {name: silicon thickness, value: 220 +/- 10, unit: nm, kind: designed, locator: 'Fig. 5(a), p.7'}
+- {name: slab thickness, value: 100 +/- 15, unit: nm, kind: designed, locator: 'Fig. 5(a), p.7'}
+- {name: n region width inside the rib, value: 110, unit: nm, kind: designed, locator: 'Fig. 5(a), p.7'}
+- {name: phase shifter length, value: 1.8, unit: mm, kind: designed, locator: p.7}
+- {name: top oxide, value: 1.0 +/- 0.1, unit: um, kind: designed, locator: 'Fig. 5(a), p.7'}
+- {name: rib width, value: N/A, unit: nm, kind: N/A, locator: see missing}
+materials:
+- {part: p slab (A) and p rib (B), material: silicon, properties_given: {N_A: 5.7e17 and 2.25e17 cm^-3 (p.7), doping_basis: origin not stated in the paper; treat as nominal}, properties_needed: [eps_r, n_i, mobility, n at 1550 nm], in_repo: false}
+- {part: n rib (C) and n slab (D), material: silicon, properties_given: {N_D: 1.65e18 and 1.12e18 cm^-3 (p.7), doping_basis: origin not stated in the paper; treat as nominal}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+boundary_conditions:
+- {where: p++ and n++ contacts, type: reverse bias, value: 0 to 9, unit: V, source: paper, locator: 'Fig. 6, p.8'}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: phase shift, definition: '1.8 mm, relative to 0 V', points: [[1, 0.41], [2, 0.75], [3, 1.05], [4, 1.33], [5, 1.6], [6, 1.86], [7, 2.12], [8, 2.44], [9, 2.69]], unit: 'V, rad', basis: measured, uncertainty: figure_read +/- 0.03, conditions: 1550 nm, locator: 'Fig. 6(a), p.8', suggested_tolerance: report only, tolerance_reason: 'rib width of this modulator, implant tilt profile and origin of the doping values are not given; the hand estimate is 28 % low at 9 V'}
+- {quantity: voltage-length product for pi, definition: DC, value: '1.35 at 1 V, 1.9 at 9 V', unit: V cm, basis: measured, uncertainty: N/A, conditions: 1550 nm, locator: p.7, suggested_tolerance: report only, tolerance_reason: 'same data as the phase curve, not a second target'}
+fitted_by_authors: []
+missing:
+- {input: rib width, assumption: '450 nm, the standard single-mode width of the platform (p.5)', range: 400 to 500 nm, effect_on_target: 'about +/- 15 % on phase; not given for this device, hence grade C. Ask the authors: reference 65 of the paper is Thomson et al. 2011, which describes a 400 nm rib with other doping and does not settle it'}
+- {input: doping transition, assumption: abrupt between regions, range: 0 to 40 nm per side, effect_on_target: lowers the low-voltage phase by an estimated
+    10 %}
+- {input: meaning of the 110 nm mark and of the typical cross-section, assumption: n region 110 nm inside the rib, range: N/A, effect_on_target: sets the junction position; the mark has an unexplained asterisk and Fig. 5 is labelled typical}
+- {input: profile after the tilted implant (45 then -7 degrees), assumption: 'vertical, abrupt boundaries', range: N/A, effect_on_target: not quantified}
+- {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: 'Two-layer abrupt hand model with a 450 nm rib: 0.46, 0.82, 1.12, 1.38, 1.62, 1.83, 2.02, 2.19, 2.35 rad for 1 to 9 V against the listed measurements:
+  within 13 % everywhere. Range over 400 to 500 nm ribs at 5 V is 1.42 to 1.82 rad.'
+risks: [The 110 nm mark in the figure carries an asterisk that the paper does not explain., 'Same device family as Thomson et al. 2011, with other doping
+    and dimensions.']
+value: 'Four separate doping regions and nine bias points up to 9 V: a dense curve for the depletion model.'
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: rib width, junction mark and origin of the doping are not given, so both targets are report only, and they are one data set. Title and licence corrected from the paper. Reference 65 was looked up and does not supply the missing width. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false."

@@ -1,0 +1,39 @@
+id: kitoh1995-silica-offset-bends
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["straight-to-bend mode overlap must be done outside the engine or as a new post-process"], closest_sim: sims/si-wire-bend.yaml}
+paper: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, Bending loss reduction in silica-based waveguides by using lateral offsets, J. Lightwave Technol. 13(4), 555-562 (1995)", doi: 10.1109/50.372465, access: paywalled, licence: unknown, pdf: local, pages_read: "pp. 555-561; Figs. 10-13 images viewed"}
+summary: Excess loss of S-bends in weakly guiding silica guides against bend radius and lateral junction offset, compared with measurements at 1.55 um.
+physics: [em-modes (bent)]
+couplings: []
+dimension: 2D
+study: parametric (radius 10-80 mm; junction offset 0-1 um; polarisation)
+geometry:
+  - {name: core width and height, value: [8, 8], unit: um, kind: designed, locator: "Sec. III-A"}
+  - {name: buffer thickness, value: 20, unit: um, kind: designed, locator: "Sec. III-A"}
+  - {name: over-cladding thickness, value: 30, unit: um, kind: designed, locator: "Sec. III-A"}
+  - {name: S-bend lateral shift, value: 100, unit: um, kind: designed, locator: "Sec. III-A"}
+  - {name: arc angle at 15 mm, value: 4.68, unit: deg, kind: designed, locator: "computed from the 100 um lateral shift, cos(angle) = 1 - H/(2R), two arcs per S-bend; the 3.31 deg printed in Sec. III-B corresponds to 50 um and is inconsistent with Sec. III-A"}
+  - {name: bend radius, value: "10-80", unit: mm, kind: designed, locator: "Sec. III-A"}
+  - {name: junction offset, value: "0-1.0 in steps of 0.1", unit: um, kind: designed, locator: "Sec. III-A"}
+materials:
+  - {part: core, material: GeO2-doped silica, properties_given: {relative_index_difference: "0.30 %"}, properties_needed: [], in_repo: false}
+  - {part: cladding, material: fused-silica, properties_given: {}, properties_needed: ["n(1.55 um)"], in_repo: true}
+boundary_conditions:
+  - {where: outer side of the bend, type: PML in cladding, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "excess loss, 15 mm, TM", definition: "S-bend minus straight guide, per S-bend", value: [[0, 0.435], [0.2, 0.285], [0.4, 0.195], [0.5, 0.178], [0.6, 0.178], [0.8, 0.22], [1.0, 0.32]], unit: "[um, dB]", basis: measured, uncertainty: "0.01 dB (figure_read)", conditions: "1.55 um; 12 in series", locator: "Fig. 10(a)", suggested_tolerance: "context only until the arc angle is resolved", tolerance_reason: "radiation per S-bend changes by a factor of 1.41 between the printed shift and the printed angle, 0.12 or 0.17 dB with the authors' 1.67 dB per 90 deg"}
+  - {quantity: "excess loss, 15 mm, TE", definition: as above, value: [[0, 0.34], [0.2, 0.19], [0.4, 0.10], [0.5, 0.09], [0.6, 0.093], [0.8, 0.145], [1.0, 0.255]], unit: "[um, dB]", basis: measured, uncertainty: "0.01 dB (figure_read)", conditions: as above, locator: "Fig. 10(a)", suggested_tolerance: "context only until the arc angle is resolved", tolerance_reason: as above}
+  - {quantity: "excess loss, 40 mm, TM", definition: as above, value: [[0, 0.05], [0.2, 0.015], [0.4, 0.04], [0.6, 0.135], [0.8, 0.295], [1.0, 0.51]], unit: "[um, dB]", basis: measured, uncertainty: "0.01 dB (figure_read)", conditions: as above, locator: "Fig. 10(a)", suggested_tolerance: "15 % above 0.6 um; 0.03 dB below", tolerance_reason: "pure junction overlap, radiation negligible"}
+  - {quantity: "excess loss without offset", definition: as above, value: {TM: [[10, 1.33], [15, 0.44], [20, 0.22], [30, 0.08]], TE: [[10, 0.95], [15, 0.34], [20, 0.20], [30, 0.06]]}, unit: "[mm, dB]", basis: measured, uncertainty: "0.02 dB (figure_read)", conditions: "1.55 um", locator: "Fig. 11(a)", suggested_tolerance: "30 mm: 30 %; 10-20 mm context only until the arc angle is resolved", tolerance_reason: "at 30 mm the reading error alone is 25-33 %; below 20 mm radiation is exponential in the index difference and proportional to the unresolved arc angle"}
+  - {quantity: optimum offset times radius, definition: "fit d = A / R", value: {TM_1550: 8.78, TE_1550: 8.26, TM_1310: 6.87, TE_1310: 6.87}, unit: um mm, basis: measured, uncertainty: "offset step 0.1 um", conditions: "10-80 mm", locator: "Table I", suggested_tolerance: "context only", tolerance_reason: "a fit to the curves above, not an independent measurement; the authors' own calculation gives 10.7 at 1.55 um and 8.35 at 1.31 um for both polarisations, 22-30 % above the measured values"}
+fitted_by_authors: ["A and B of the d = A/R and T = B/R^2 laws and the radiation constants C1, C2 are fits to these data"]
+missing:
+  - {input: fabricated index difference and core size, assumption: "0.30 %, 8 um", range: "+/-0.02 %, +/-0.3 um (our assumption)", effect_on_target: "small for the optimum offset (paper: 0.05 um for 0.05 % or 1 um), large for radiation at 15 mm and below"}
+  - {input: source of the TE to TM loss difference (film stress), assumption: isotropic, range: N/A, effect_on_target: "an isotropic model gives nearly equal losses, measured TE and TM differ by 0.09 dB at 15 mm"}
+  - {input: true lateral shift of the S-bend, assumption: "100 um (experiment section)", range: "50-100 um; 50 um is implied by the 3.31 deg in the theory section", effect_on_target: "none on the 40 mm target (junction overlap only); factor of 1.41 on radiation loss at 15 mm"}
+sanity_check: "Gaussian overlap, 1.55 um, without fitted values: the Marcuse formula for 8 um (equal-area circle) and 0.30 % gives a spot size of 5.6 um, and Eq. 6 then gives a mode shift of 0.21 um at 40 mm. For 1 um offset (twice that at the arc-to-arc junction): 4.34 / 31.4 x [2 x (1 - 0.21)^2 + (2 - 0.42)^2] = 0.52 dB, against 0.48-0.51 dB measured."
+risks: ["The doubled offset at the middle junction is our inference from the theory section and the check above; the experiment section does not repeat it"]
+value: Weak guidance, large radius and junction overlap; opposite regime to silicon wire bends.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): lateral shift is 100 um as printed for the devices; the arc angle at 15 mm is now computed from it (4.68 deg) because the printed 3.31 deg belongs to 50 um; targets at 10-20 mm are context only until this is resolved; sanity check no longer uses the fitted A. Not applied: gating TE A = 8.26 against 8.35, because Table I gives 8.35 for 1.31 um and 10.7 for 1.55 um.

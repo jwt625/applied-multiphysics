@@ -1,0 +1,103 @@
+id: haneda2024-tsv-proximity-piezoresistance
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for linear elastic end states only: no plasticity, creep, viscoelasticity, layer activation or large deflection', a piezoresistive material law; the shift can be formed afterwards from two stress components]
+  closest_sim: sims/tsv-stress-3d.yaml
+paper: {citation: 'M. Haneda, Y. Ikegami, K. Kotoo, K. Shimizu, Y. Kagawa, H. Iwamoto (Sony), "Wafer-On-Wafer-On-Wafer (WoWoW) Integration Having Large-scale High
+    Reliability Fine 1 um Pitch Face-To-Back (F2B) Cu-Cu Connections and Fine 6 um Pitch TSVs", IEEE ECTC 2024, p. 1342', doi: 10.1109/ECTC51529.2024.00218, access: paywalled,
+  licence: 'IEEE copyright, no open licence seen; cite numbers only', pdf: local, pages_read: 1-4}
+summary: Resistance change of p-type silicon resistors near a single copper through-silicon via, against distance and via diameter, from the thermal stress field
+  and silicon piezoresistance.
+physics: [linear elasticity, thermal strain, piezoresistance]
+couplings: [temperature -> thermal stress -> silicon resistivity]
+dimension: 3D
+study: parametric (distance 3 to 20 um, via diameter 1.8 to 3.3 um)
+geometry:
+- name: via diameter
+  value: [1.8, 2.2, 2.6, 3.3]
+  unit: um
+  kind: designed
+  locator: Fig. 10, p.4
+- {name: via taper, value: 'narrow end about 0.8 of the width below the flare; flared mouth about 1.6 times the narrow end', unit: '-', kind: figure_read, locator: 'Fig. 12a, p.4, no scale bar, reading error 0.05 to 0.1; vias are etched from the back, resistors lie on the front face (p.2)'}
+- {name: thinned silicon thickness, value: 3, unit: um, kind: designed, locator: p.2}
+- {name: via isolation film, value: 0.25, unit: um, kind: designed, locator: p.4}
+- name: resistor distance, centre to centre
+  value: [3, 4.5, 6, 7.5, 9, 10.5, 19.5]
+  unit: um
+  kind: figure_read
+  locator: Fig. 10, p.4 (text range 3 to 20 um)
+- {name: resistor length and width, value: N/A, unit: um, kind: designed, locator: not given}
+materials:
+- part: via
+  material: copper
+  properties_given: {}
+  properties_needed: [E, nu, CTE, yield stress]
+  in_repo: false  # E, nu and CTE of bulk copper are held; yield stress is not
+- part: substrate and resistor
+  material: silicon, p-type well
+  properties_given: {}
+  properties_needed: [E, nu, CTE, piezoresistance coefficients at the well doping]
+  in_repo: false  # E, nu and CTE are held; piezoresistance coefficients are not
+- part: isolation
+  material: oxide (type not stated)
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: true
+boundary_conditions:
+- {where: whole body, type: uniform temperature change from the stress-free state, value: N/A, unit: C, source: assumed, locator: process temperatures not given}
+- {where: silicon faces, type: bonded to interconnect and carrier wafers, value: N/A, unit: '-', source: paper, locator: 'Fig. 2-4, p.2'}
+- {where: resistor, type: current perpendicular to the via radius, value: N/A, unit: '-', source: paper, locator: 'Fig. 4, p.2'}
+targets:
+- quantity: resistivity shift at 3 um
+  definition: relative change against the far resistor, by via diameter
+  value:
+  - [1.8, -3.8]
+  - [2.2, -5.5]
+  - [2.6, -6.6]
+  - [3.3, -8.5]
+  unit: um, %
+  basis: measured
+  uncertainty: 0.2 % reading error (figure_read); device scatter about 1 % judged from far points
+  conditions: room temperature assumed, two-wafer or three-wafer stack
+  locator: Fig. 10, p.4
+  suggested_tolerance: 'sign and order only, until a 3D run with taper and finite silicon shows whether the ratios can be reached'
+  tolerance_reason: 'the elastic estimate gives a 3.3 to 1.8 um ratio of 3.4 against 2.2 measured, so a 25 % ratio gate already fails. Ratios are free of the unknown temperature step only if every diameter has the same stress-free state; small vias can yield differently'
+- quantity: resistivity shift against distance, 3.3 um via
+  definition: relative change
+  value:
+  - [3, -8.5]
+  - [4.5, -5.5]
+  - [6, -2.5]
+  - [7.5, -1.0]
+  - [9, -1.3]
+  - [10.5, -0.3]
+  - [19.5, 0.0]
+  unit: um, %
+  basis: measured
+  uncertainty: as above
+  conditions: as above
+  locator: Fig. 10, p.4
+  suggested_tolerance: 'sign and fall with distance only'
+  tolerance_reason: 'a 1/r^2 law gives 0.44 of the 3 um value at 4.5 um against 0.65 measured, outside the former 0.15; single points scatter by about 1 %'
+- {quantity: effect of the third wafer, definition: change of the shift when a further wafer is bonded, value: none resolved, unit: '%', basis: measured, uncertainty: about
+    1 %, conditions: 'one via size, two against three wafers; diameter not stated, values coincide with the 2.6 um series of Fig. 10', locator: 'Fig. 11, p.4', suggested_tolerance: below 1 %, tolerance_reason: null
+    result}
+fitted_by_authors: [amplitude of the 1/r^2 guide curves drawn through the data]
+missing:
+- {input: via taper and reference level of the diameter, assumption: straight wall, range: 'figure_read from Fig. 12a, narrow end about 0.8 of the body', effect_on_target: 'stress near the resistor scales with diameter squared, so up to about -35 % if the quoted diameter is the wide end'}
+- {input: stress-free temperature of the copper, assumption: '200 to 400 C, swept', range: drop of 175 to 375 K, effect_on_target: proportional; factor of about 2}
+- {input: well doping and crystal direction of the current, assumption: 'light doping, <110>: literature coefficients about 72 and -66 in 1e-11/Pa, to be sourced',
+  range: up to 30 % lower at high doping, effect_on_target: proportional; a <100> direction would nearly cancel the effect}
+- {input: resistor size, assumption: point value, range: 1 to 3 um, effect_on_target: averaging lowers the 3 um point most}
+- {input: exact stack above and below the 3 um silicon, assumption: oxide on both faces, range: free to bonded, effect_on_target: sets how fast the stress decays
+    beyond one silicon thickness}
+sanity_check: 'Lame field with a 275 K drop, plane stress, light-doping <110> coefficients: -3.8, -5.7, -7.9, -12.8 % at 3 um for the four diameters, against -3.8,
+  -5.5, -6.6, -8.5 %. The measured diameter exponent is about 1.3, below the ideal 2, which the finite silicon thickness and resistor size should explain.'
+risks: ['Stress-free temperature: not stated; amplitude is therefore not a test, only sign, ratios and decay.', 'Temperature dependence: not given.', 'Viscoelasticity:
+    not relevant; copper plasticity and creep during anneal are, and set the real stress-free state. The authors show large-grain copper before bonding.', 'Prior
+    work: not modelled in the packaging atlas (no entry in its validation results).']
+value: The only case that couples package stress to an electrical reading, and the only keep-out-zone data with four via diameters.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays C. Via taper added; ratio and shape tolerances withdrawn, because the elastic estimate of the record already failed them; targets are sign and order only. Copper yield and silicon piezoresistance are not in the material library.

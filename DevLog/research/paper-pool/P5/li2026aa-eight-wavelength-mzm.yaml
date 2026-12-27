@@ -1,0 +1,96 @@
+id: li2026aa-eight-wavelength-mzm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['EO bandwidth: line loss is chunk4, the travelling-wave EO response step is a gap']
+  closest_sim: sims/tfln-mzm-pushpull.yaml
+paper: {citation: 'Q. Li et al., Ultra-broadband near- to mid-infrared electro-optic modulator on thin-film lithium niobate, Nat. Commun. 17, 1138 (2026)',
+  doi: 10.1038/s41467-025-67902-2, access: open, licence: CC-BY-NC-ND-4.0, pdf: local, pages_read: eo-modulator-atlas copy; p.2-7; p.3-5 viewed}
+summary: One x-cut thin-film LN push-pull modulator measured at eight wavelengths from 1310 to 2000 nm; VpiL compared with a single cross-section model.
+convention: 'x-cut film, light along crystal y, TE0 (E along crystal z). GSG line: one arm in each gap, so the arms see opposite fields (push-pull) under
+  a single-ended drive. VpiL = Vpi x electrode length L of ONE arm, with Vpi the signal-to-ground voltage between adjacent transmission extremes; no extra
+  factor 2'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode, 'electrostatics -> line C, L, Z0, RF index']
+dimension: 2D
+study: parametric (wavelength)
+geometry:
+- {name: LN film thickness, value: 300, unit: nm, kind: designed, locator: p.2}
+- {name: etch depth, value: 180, unit: nm, kind: designed, locator: p.7}
+- {name: slab thickness, value: 120, unit: nm, kind: designed, locator: p.2}
+- {name: sidewall angle, value: 60, unit: deg, kind: designed, locator: p.2}
+- {name: 'rib top width, modulation region', value: 3.5, unit: um, kind: designed, locator: p.3}
+- {name: electrode gap G, value: 6, unit: um, kind: designed, locator: p.3}
+- {name: signal width, value: 25, unit: um, kind: designed, locator: p.3}
+- {name: ground width, value: 150, unit: um, kind: designed, locator: p.3}
+- {name: gold thickness, value: 1, unit: um, kind: designed, locator: p.3}
+- {name: SiO2 cladding, value: 2, unit: um, kind: designed, locator: 'p.3, p.7'}
+- {name: buried oxide, value: 4.7, unit: um, kind: designed, locator: p.2}
+- {name: electrode length L, value: 9, unit: mm, kind: designed, locator: 'p.5, Fig. 1b'}
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: cladding (PECVD) and buried oxide
+  material: sio2-thermal-oxide
+  properties_given: {n: 'about 1.45, p.2'}
+  properties_needed: [eps_r of PECVD oxide]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r]
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor; sigma for loss]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is 100 kHz triangle, p.5'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: p.5}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+- {where: line end (EO S21 only), type: load resistor, value: 38, unit: ohm, source: paper, locator: 'p.3, p.5'}
+targets:
+- {quantity: VpiL against wavelength, definition: Vpi x 9 mm, value: '1310: 1.92; 1450: 2.39; 1485: 2.48; 1550: 2.61; 1590: 2.74; 1653: 2.89; 1970: 3.90;
+    2000: 3.94 (nm: V cm)', unit: V cm, basis: measured, uncertainty: no error bars, conditions: 'TE0, 100 kHz', locator: 'p.5 text, Fig. 3b insets (Vpi
+    2.13, 2.66, 2.75, 2.90, 3.04, 3.21, 4.33, 4.38 V)', suggested_tolerance: 12 %; 1310 nm reported separately, tolerance_reason: 'gap 4-6 %, film and etch
+    3-4 %, constant set 5 %, r33 dispersion 5-9 % (hand estimates) combine to 9-12 %; no error bars'}
+- {quantity: VpiL ratio 2000 nm / 1550 nm, definition: ratio of two entries above, value: 1.51, unit: '1', basis: derived, uncertainty: N/A, conditions: same
+    device, locator: p.5, suggested_tolerance: 6 %, tolerance_reason: length and gap largely cancel; r33 dispersion between the two wavelengths does not
+    and is a few % (estimate); 1310 nm is not used because VpiL/lambda there is about 6 % below the trend of the other seven points}
+- {quantity: RF effective index, definition: quasi-TEM, value: 2.13, unit: '1', basis: paper_sim, uncertainty: N/A, conditions: 50 GHz, locator: 'p.3, Fig.
+    2g', suggested_tolerance: 3 %, tolerance_reason: quasi-static model lacks internal inductance; compare above 20 GHz}
+- {quantity: characteristic impedance, definition: quasi-TEM, value: 42, unit: ohm, basis: paper_sim, uncertainty: N/A, conditions: above 20 GHz, locator: 'p.3,
+    Fig. 2g inset', suggested_tolerance: 5 %, tolerance_reason: same}
+- {quantity: optical group index, definition: TE0, value: '1310: 2.18; 1550: 2.13; 2000: 2.04', unit: '1', basis: paper_sim, uncertainty: N/A, conditions: 3.5
+    um rib, locator: p.3, suggested_tolerance: 1 %, tolerance_reason: tests index dispersion only}
+- {quantity: EO 3 dB bandwidth, definition: EO S21 against the low-frequency level, value: 100, unit: GHz, basis: measured, uncertainty: approximate in
+    the paper, conditions: '1310, 1485, 1550 and 1590 nm, 38 ohm load', locator: 'p.5, Fig. 3b', suggested_tolerance: 20 %, tolerance_reason: 'needs line
+    loss, not in the paper text'}
+- {quantity: 'VpiL, author model', definition: push-pull VpiL at a 6 um gap, value: '1310: 2.0; 1550: 2.58; 2000: 4.0 (nm: V cm)', unit: V cm, basis: paper_sim,
+  uncertainty: reading +-0.05, conditions: 6 um gap, locator: Fig. 2f, suggested_tolerance: informative, tolerance_reason: constants of the author model
+    not printed}
+fitted_by_authors: [none stated for VpiL]
+missing:
+- {input: PECVD oxide permittivity, assumption: '3.9', range: 3.9-5.5, effect_on_target: raises RF index and lowers VpiL slightly}
+- {input: line loss, assumption: N/A in main text, range: N/A, effect_on_target: blocks the bandwidth target}
+- {input: LN Pockels and permittivity set, assumption: '100 kHz drive: unclamped as lead, clamped as the other bound; line index, impedance and loss with
+    the clamped set', range: 'clamped r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps
+    together', effect_on_target: 'unclamped lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 um (e-beam), film and etch +-10 nm, offset 0-0.3
+    um (estimates of the independent check)', effect_on_target: 'gap about 21 % per um at 6 um (slope of Fig. 2f), so about 4 % for 0.2 um; film and etch
+    3-4 % (estimate)'}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: 'Formula with r33 30.8 pm/V: Gamma 0.67 at 1310, 0.59 at 1550 and 0.51 at 2000 nm. Overlap falls as the mode grows, as it should.'
+risks: [100 kHz drive is in the band where charge relaxation can change the response of clad devices, The supplement with simulated against measured VpiL
+    is not held, 'sims/tfln-mzm-pushpull.yaml overrides the library constants (r33 30.9, r51 32.6, r13 9.6, r22 6.8 pm/V, eps 44/28), which is neither library
+    set: remove the override when building this record']
+value: 'Best-specified VpiL case: every cross-section dimension is printed and eight wavelengths share one geometry.'
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A to B because dimensions are nominal; tolerance 8 to 12 % with its budget; ratio target moved from 2000/1310 to 2000/1550 nm (1.51, 6 %); author model values added; set follows the 100 kHz drive. Source repository named in pages_read.

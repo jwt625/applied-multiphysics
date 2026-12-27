@@ -1,0 +1,41 @@
+id: samusenko2016-sion-coupler-850nm
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-dc-supermodes.yaml}
+paper: {citation: "A. Samusenko, D. Gandolfi, G. Pucker, T. Chalyan, R. Guider, M. Ghulinyan, L. Pavesi, A SiON microring resonator-based platform for biosensing at 850 nm, J. Lightwave Technol. 34(3), 969 (2016)", doi: 10.1109/JLT.2016.2516758, access: paywalled, licence: "other-oa per the source registry; check before reuse", pdf: local, pages_read: "1-6 and the sensing section (text); page images p.972-974"}
+summary: Splitting ratio against length of silicon oxynitride directional couplers at 850 nm for two film thicknesses and two widths, using the SEM-measured section, plus the ring response to a change of the liquid index.
+physics: [electromagnetic waves (mode analysis)]
+couplings: []
+dimension: 2D
+study: parametric (length, width, thickness, cladding index)
+geometry:
+  - {name: "core thickness, sample BS2 / BS3", value: [305, 350], unit: nm, kind: measured, locator: "Section III, p.972"}
+  - {name: nominal guide width, value: [900, 1000], unit: nm, kind: designed, locator: "Section II, p.970"}
+  - {name: "top width in the coupler, change from nominal", value: -16, unit: "%", kind: measured, locator: "Section III, p.972"}
+  - {name: residual film foot into the gap, value: 80, unit: nm, kind: measured, locator: "Section III, p.972 (height of the foot N/A)"}
+  - {name: "width of isolated guides, change from nominal", value: -6, unit: "%", kind: measured, locator: "Section III, p.972"}
+  - {name: nominal gap, value: 600, unit: nm, kind: designed, locator: "Section II.B, p.970"}
+  - {name: "lower oxide, upper TEOS oxide", value: [4, 1], unit: um, kind: designed, locator: "Section III, p.972"}
+  - {name: ring radius, value: 100, unit: um, kind: designed, locator: "Section II.C, p.971"}
+materials:
+  - {part: core, material: SiON, properties_given: {n: "1.66 +/-0.003, ellipsometry after anneal (p.972)"}, properties_needed: ["n(wavelength) for the ring target"], in_repo: false}
+  - {part: cladding, material: SiO2 (thermal and TEOS), properties_given: {n: "1.46 (p.970)"}, properties_needed: [], in_repo: true}
+  - {part: liquid over the ring, material: water, properties_given: {n: "1.33 (p.970)"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: window edges, type: PEC or PML far from the cores, value: null, unit: null, source: assumed, locator: numerical truncation}
+  - {where: one input guide, type: "fundamental TE mode, 850 nm", value: 1, unit: "1", source: paper, locator: "Section IV.C, p.973"}
+targets:
+  - {quantity: "50/50 coupling length, BS3", definition: "length for equal outputs", value: {w_900nm: 48, w_1000nm: 65}, unit: um, basis: derived, uncertainty: "not stated; from a sine-squared fit through 5-6 lengths", conditions: "TE, oxide clad", locator: "p.974 text", suggested_tolerance: "context only", tolerance_reason: "the authors force the fit through zero length (Eq. 4, p.974), which leaves out the approach bends; a free fit of the point data gives offsets of 16 to 28 um and lengths of 68 and 80 um (independent check)"}
+  - {quantity: "cross power ratio, BS3", definition: "P2/(P1+P2)", value: {w900_length_um: [50, 55, 60, 70, 75], w900_ratio: [0.58, 0.65, 0.70, 0.80, 0.84], w1000_length_um: [65, 70, 75, 80, 85, 90], w1000_ratio: [0.52, 0.55, 0.63, 0.65, 0.69, 0.76]}, unit: "1", basis: measured, uncertainty: +/-0.02 (figure_read), conditions: "TE, 850 nm", locator: "Fig. 7 lower panel, p.974", suggested_tolerance: 0.12, tolerance_reason: "authors state 10 % of width gives about 10 % of length; 12 % in length is about 0.12 in ratio. Only valid with the coupling in the approach bends integrated"}
+  - {quantity: "cross power ratio, BS2", definition: "P2/(P1+P2)", value: {w900_length_um: [50, 55, 60, 65, 70, 75], w900_ratio: [0.72, 0.77, 0.87, 0.90, 0.93, 0.94], w1000_length_um: [65, 70, 75, 80, 85, 90], w1000_ratio: [0.72, 0.76, 0.79, 0.83, 0.90, 0.92]}, unit: "1", basis: measured, uncertainty: +/-0.02 (figure_read), conditions: "TE, 850 nm", locator: "Fig. 7 upper panel, p.974", suggested_tolerance: 0.12, tolerance_reason: "authors state 10 % of width gives about 10 % of length; 12 % in length is about 0.12 in ratio. Only valid with the coupling in the approach bends integrated"}
+  - {quantity: ring wavelength shift per liquid index, definition: d(lambda)/dn of the water cladding, value: {BS2: 80, BS3: 68}, unit: nm/RIU, basis: measured, uncertainty: "below 1 % between rings on one chip (stated)", conditions: "TE, glucose solutions, 20 um window over the ring", locator: "sensing section and conclusions", suggested_tolerance: 15 %, tolerance_reason: "ring width after window etch is not measured; the thinner film must give the larger value"}
+fitted_by_authors: ["50/50 lengths from the sine-squared fit"]
+missing:
+  - {input: exact trapezoid (bottom width and foot height), assumption: "top width -16 %, bottom width as nominal, foot ignored, then with a thin foot", range: "bottom width -16 % to 0", effect_on_target: "about 10 % in length"}
+  - {input: coupling in the approach bends, assumption: "integrate the coupling along the 100 um radius bends (Fig. 3, p.971)", range: "about 10 um of equivalent length (independent check's estimate)", effect_on_target: "about 20 % of a 48 um coupler, more than the gate if left out; the measured points lie above the fit at short lengths"}
+sanity_check: "Effective-index method with 350 nm film, widths cut by 16 % and the gap opened by the same amount gives 50/50 lengths of 50.7 and 66.6 um against 48 and 65 um; with 305 nm film and the 900 nm guide 43.8 um (36 um in the first version was wrong). The bends are left out, so the agreement at 350 nm is partly coincidence. An index error of 0.003 changes the length by about 3 %."
+risks: ["the measured trapezoid may tempt tuning; fix one section for all four curves", "the 50/50 lengths are a forced fit; use the point data"]
+value: Low-contrast coupler at 850 nm with a measured section and film index, and a cladding-index sensitivity from the same guide.
+effort: small
+notes:
+  - "2026-12-26: approach-bend coupling corrected from a few to about 10 um; 50/50 lengths made context only, point data graded with bends included; estimate for the 305 nm film corrected from 36 to 43.8 um (recomputed). Tolerances unchanged. Grade unchanged."

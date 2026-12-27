@@ -1,0 +1,38 @@
+id: lischke2021-ge-fin-lateral-pin
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["Si/Ge heterojunction band offsets", "optical generation source and small-signal AC for the bandwidth", "a first C-V run as a homojunction needs only chunk 4 (J1)"], closest_sim: null}
+paper: {citation: 'S. Lischke et al., Ultra-fast germanium photodiode with 3-dB bandwidth of 265 GHz, Nat. Photonics 15, 925-931 (2021)', doi: 10.1038/s41566-021-00893-w, access: open, licence: CC BY 4.0, pdf: local, pages_read: 925-929 and Methods in part}
+summary: Capacitance and photocurrent bandwidth of two germanium fins of different width between doped silicon layers. Grade B covers -2 V only; other biases are report only.
+physics: [drift-diffusion, optical absorption]
+couplings: ["bias -> depletion of the fin -> capacitance", "photogeneration -> lateral drift -> bandwidth"]
+dimension: 2D
+study: parametric (bias 0 to -2 V, fin width) and frequency
+geometry:
+  - {name: "fin width, narrow device", value: "60 centre, 140 bottom, 100 nominal", unit: nm, kind: measured, locator: "p.926 (electron micrograph)"}
+  - {name: "fin width, wide device", value: "110 narrowest, 150 nominal", unit: nm, kind: measured, locator: "p.926"}
+  - {name: fin height, value: 400, unit: nm, kind: measured, locator: "p.926, stated as approximate"}
+  - {name: device length, value: 10, unit: um, kind: designed, locator: "p.926"}
+materials:
+  - {part: fin, material: Ge, properties_given: {eps_r: N/A, v_sat: 0.65e7 cm/s (p.928), doping: undoped}, properties_needed: [eps_r, mobility, n_i, band offset], in_repo: false}
+  - {part: n side, material: 'Si, phosphorus doped in situ', properties_given: {N_D: maximum 1e19 to 2e19 cm^-3 (Methods), doping_basis: 'maximum values from Methods, not a profile'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: p side, material: 'Si, boron doped in situ', properties_given: {N_A: about 1e20 cm^-3 (Methods), doping_basis: 'approximate value from Methods, not a profile'}, properties_needed: [n_i, mobility], in_repo: false}
+boundary_conditions:
+  - {where: silicon contacts, type: bias, value: "0 to -2", unit: V, source: paper, locator: "Fig. 2(e), p.927"}
+  - {where: external circuit, type: total series resistance, value: 59, unit: ohm, source: paper, locator: "Table 1, p.928 (50 ohm load included)"}
+  - {where: light, type: DC photocurrent, value: 1, unit: mA, source: paper, locator: "p.927, 1550 nm"}
+targets:
+  - {quantity: 'capacitance, narrow fin', definition: from S-parameters, points: [[0, 9.5], [-0.5, 7.4], [-1, 6.9], [-2, 6.5]], unit: 'V, fF', basis: measured, uncertainty: figure_read +/- 0.3 fF; spread of four chips about +/- 0.3 fF, conditions: 'includes about 0.6 fF parasitic, stated on p.928', locator: 'Fig. 2(e), p.927; text p.928', suggested_tolerance: 15 % at -2 V; report only at other biases, tolerance_reason: fin width known to 10 to 20 % (authors); the rise towards 0 V needs an unknown dopant tail (p.927)}
+  - {quantity: 'capacitance, wide fin', definition: from S-parameters, points: [[0, 8.4], [-0.5, 6.2], [-1, 5.7], [-2, 5.5]], unit: 'V, fF', basis: measured, uncertainty: same, conditions: includes about 0.4 fF parasitic, locator: 'Fig. 2(e), p.927; Table 1', suggested_tolerance: 15 % at -2 V; report only at other biases, tolerance_reason: fin width known to 10 to 20 % (authors); the rise towards 0 V needs an unknown dopant tail (p.927)}
+  - {quantity: 3 dB bandwidth at -2 V, definition: narrow and wide fin, value: 265 and 240, unit: GHz, basis: measured, uncertainty: +/- 15 GHz from ripple (our estimate), conditions: '1 mA, heterodyne measurement', locator: 'Fig. 2(a,b), p.927', suggested_tolerance: 20 %, tolerance_reason: 'fin width: 10 % moves the bandwidth by almost 20 GHz. Resistance and capacitance come from the same devices, so only the transit part is a prediction; the authors calculate 271 and 201 GHz'}
+fitted_by_authors: [Depletion widths in Table 1 are calculated from the capacitance; use the micrograph widths as input., 'Series resistance and capacitance were extracted from the same devices, so the RC part of the bandwidth is an input.']
+missing:
+  - {input: exact fin outline, assumption: "biconcave from the stated centre and bottom widths", range: "+/- 10 to 20 % in width (stated by the authors)", effect_on_target: "same fraction in capacitance; a 10 % narrower fin adds almost 20 GHz (p.928)"}
+  - {input: dopant tail in the Ge, assumption: abrupt, range: "0 to 20 nm per side (our bound)", effect_on_target: "raises zero-bias capacitance; the authors suspect such a tail"}
+  - {input: Ge background doping, assumption: "1e15 cm^-3 p type", range: "1e14 to 1e17", effect_on_target: negligible at -2 V for this width}
+sanity_check: "Plate capacitance with eps_r 16 for 400 nm x 10 um is 5.7 fF at 100 nm width; with 0.6 fF parasitic 6.3 fF against 6.5 measured. For 130 nm it is 4.4 + 0.4 = 4.8 fF against 5.5. Transit limit 0.45 v/d is 366 GHz at 80 nm and 225 GHz at 130 nm, as in Table 1."
+risks: ["The measured increase of capacitance towards 0 V needs the dopant tail, which is not known; gate on -2 V.", "Velocity overshoot may matter at this width."]
+value: "Shortest transit length in the set, with a measured cross-section, stated contact doping and separate capacitance, resistance and bandwidth."
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. Capacitance gate limited to -2 V; RC part of the bandwidth marked as an input. Tolerances unchanged. Doping levels are maximum values from Methods. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade B for -2 V only. Source folder in photonics-atlas/references is lischke2021a."

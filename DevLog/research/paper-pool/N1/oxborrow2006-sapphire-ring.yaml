@@ -1,0 +1,58 @@
+id: oxborrow2006-sapphire-ring
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [different permittivity along and across the axis in the axisymmetric cavity solver]
+  closest_sim: sims/dielectric-disk-cavity.yaml
+paper: {cache_id: oxborrow2006-traceable-finite, citation: 'M. Oxborrow, Traceable 2D finite-element simulation of the whispering-gallery modes of axisymmetric
+    electromagnetic resonators, arXiv:quant-ph/0611099', doi: 10.48550/arXiv.quant-ph/0611099, access: open (arXiv), licence: N/A; no open licence stated
+    on the copy read, pdf: 'local copy only, not redistributed', pages_read: '1, 7 to 10; 8 and 9 as page images'}
+summary: Sapphire ring in a copper can at 4.2 K; sixteen measured resonances between 7 and 11.5 GHz.
+physics: [electromagnetic resonance]
+couplings: []
+dimension: 2D axisymmetric with azimuthal order
+study: eigenfrequency
+geometry_paragraph: A thick sapphire ring with bevelled edges, crystal axis along its own axis, has a thin inner web of the same crystal at mid height.
+  The web is gripped by a copper post on the axis. The ring touches nothing else; around it is vacuum inside a closed copper can. The outer diameter and
+  the height are printed as approximate, the web thickness is printed, but the inner diameter of the ring, the bevel and the can are only drawn, without
+  a scale.
+geometry:
+- {name: ring outer diameter, value: 46.0, unit: mm, kind: measured, locator: 'Fig. 7 caption, marked approximate, room temperature'}
+- {name: ring height, value: 25.1, unit: mm, kind: measured, locator: 'Fig. 7 caption, marked approximate'}
+- {name: web thickness, value: 3, unit: mm, kind: measured, locator: Fig. 7 caption}
+- {name: ring inner diameter, value: N/A, unit: mm, kind: N/A, locator: 'drawn in Fig. 7b, no number'}
+materials:
+- part: ring
+  material: sapphire at 4.2 K
+  properties_given: {eps_across: '9.2725, from another paper', eps_along: '11.3486, from another paper', shrinkage: '7.21e-4 along, 5.99e-4 across the axis'}
+  properties_needed: []
+  in_repo: sapphire
+boundary_conditions:
+- {where: can and post, type: perfect conductor, value: N/A, unit: N/A, source: paper, locator: Fig. 7}
+targets:
+- quantity: whispering-gallery frequencies
+  definition: names as in the paper
+  points:
+  - ['S2, order 6', 6.954664]
+  - ['N1, order 11', 9.148385]
+  - ['S1, order 11', 9.901866]
+  - ['S1, order 13', 11.17728]
+  unit: '[mode, GHz]'
+  basis: measured
+  uncertainty: line width below 300 Hz
+  conditions: about 4.2 K
+  locator: Table II, p.9 (4 of 16 values)
+  suggested_tolerance: report only
+  tolerance_reason: the inner diameter is missing, and 0.1 mm on the outer diameter alone is 0.2 %
+fitted_by_authors: ['permittivities 9.285 and 11.366 +/- 0.010, from these sixteen modes; not to be used as input']
+one_missing_item: inner diameter of the ring, with bevel and can (caption, drawing, text and Table II checked)
+missing:
+- {input: 'ring inner diameter, bevel and can', assumption: N/A, range: N/A, effect_on_target: to be run}
+simple_formula: {formula: none for a ring with web, result: N/A, would_pass: 'no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors, the two permittivities found by the author]
+sanity_check: N/A
+risks: [the paper is about a commercial package; its computed values are not recorded here]
+value: High when the solver takes two permittivities and the drawing is available.
+effort: small
+filter_stage: 'full-text stage: the search saw a diameter and stopped'

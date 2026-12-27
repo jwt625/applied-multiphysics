@@ -1,0 +1,54 @@
+id: zhang2024-water-front-t-channel
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ['two-phase flow with a moving contact line and surface tension'], closest_sim: N/A}
+paper: {citation: 'H. Zhang, A. Lippert, R. Leonhardt, T. Tolle, L. Nagel, T. Maric, "Fluid wetting and penetration characteristics in T-shaped microchannels", Experiments in Fluids 65, 171 (2024)', doi: 10.1007/s00348-024-03906-w, access: 'open preprint, arXiv:2408.14083v2', licence: 'N/A in the manifest; numbers only', pdf: local, pages_read: 'all 21; 4, 8, 10, 12 and 13 as page images'}
+summary: How far a water front enters a narrow side channel while it passes along the main channel, four channel shapes, six flow rates.
+physics: [two-phase flow, surface tension, dynamic contact angle]
+couplings: []
+dimension: 3D
+study: transient
+geometry:
+- {name: main channel width, value: 1, unit: mm, kind: designed, locator: p.4}
+- {name: channel depth, value: 0.4, unit: mm, kind: designed, locator: p.4}
+- {name: side channel width, value: [0.3, 0.4], unit: mm, kind: designed, locator: Table 1}
+- {name: corner radius, value: [0.1, 0.2], unit: mm, kind: designed, locator: Table 1}
+- {name: main and side channel length, value: [58, 14], unit: mm, kind: designed, locator: 'Fig. 1, p.4'}
+- {name: path from the side channel to the image edge, value: 2.1, unit: mm, kind: figure_read, locator: 'Fig. 7, p.12, about +/- 0.1'}
+materials:
+- {part: liquid, material: water at 22 C, properties_given: {density: 998.03 kg/m3, viscosity: 1.000e-3 Pa s, surface_tension: 72.74e-3 N/m}, properties_needed: [], in_repo: false}
+- {part: walls, material: cyclo-olefin copolymer (Topas), properties_given: {static_contact_angle: 93 +/- 5 deg (p.5), dynamic_contact_angle: 'box plot over all runs, Fig. 5a, p.9'}, properties_needed: [contact angle in each run], in_repo: false}
+boundary_conditions:
+- {where: inlet, type: constant flow rate, value: [0.0002, 0.0004, 0.002, 0.003, 0.004, 0.006], unit: ml/s, source: paper, locator: 'Table 3, p.6'}
+- {where: both outlets, type: open, value: 'pressure not stated', unit: '-', source: paper, locator: p.5}
+targets:
+- quantity: penetration depth in the side channel
+  definition: 'distance from the bottom wall of the main channel to the front in the side channel, when the front in the main channel leaves the image; rows of side channel width (mm), corner radius (mm), depth (mm)'
+  value:
+  - [0.4, 0.1, 1.906]
+  - [0.4, 0.2, 1.956]
+  - [0.3, 0.1, 1.752]
+  - [0.3, 0.2, 1.827]
+  unit: mm
+  basis: measured
+  uncertainty: 'each printed depth belongs to one image. The plotted means of the repeats are about 1.89, 1.97, 1.76 and 1.78 (figure_read +/- 0.01, same order); bars up to about 0.05 here, 0.08 to 0.2 at 0.002 ml/s'
+  conditions: 0.004 ml/s, 22 C
+  locator: 'numbers printed in Fig. 6, p.10'
+  suggested_tolerance: N/A
+  tolerance_reason: '1 mm of each depth is the width of the main channel, an input; only the rest, 0.75 to 0.96 mm, is predicted, and the stated spread of the contact angle moves it by about a third'
+fitted_by_authors: ['two parameters of the contact angle law (1.13 nm, 225.73 kHz), fitted to contact angles from the same runs, not to the depth']
+missing:
+- {input: 'contact angle in each run to about 2 degrees; the paper states the static angle with its spread and pools the dynamic angles of all runs', assumption: '93 deg static with the fitted law', range: 88 to 98 deg, effect_on_target: '1.82 to 1.44 mm (0.4 mm wide) and 1.58 to 1.25 mm (0.3 mm wide) at 0.004 ml/s; 2.81 to 1.25 mm at 0.0002 ml/s; result range: hide in blind copies'}
+- {input: which of the two printed parameter sets of the contact angle law is right, assumption: 'caption: 1.13 nm, 225.73 kHz', range: 'legend of the same figure: 1.05 nm, 376 kHz (Fig. 5, p.9)', effect_on_target: 'about +0.1 mm (check of 2026-12-26, estimate); result range: hide in blind copies'}
+sanity_check: 'Balance of capillary pressures in both branches plus conservation of volume, own script: 1.60 and 1.38 mm at 93 deg, that is 16 to 25 % low. The formula ignores the corner radius.'
+risks:
+- 'All four depths lie within 6 % of their mean, so a constant passes a loose tolerance.'
+- 'The axis of Fig. 8 and the numbers printed in it are ten times larger than the value in Fig. 7 and the text (0.347 mm): do not use Fig. 8.'
+- 'Fig. 4a shows a larger share in the 0.3 mm channel, the text says the opposite: the two panels may be exchanged.'
+- 'Water creeps into the joint at low flow (p.11): use 0.002 ml/s and above.'
+- 'Above 0.002 ml/s the plotted means do not follow one trend: the 0.4 mm, 0.2 mm sample goes from about 1.92 to 2.06 mm while the authors'' fit falls (Fig. 6).'
+value: Complete geometry and open raw data (10.48328/tudatalib-1509, not held). Could rise to B if contact angles per run are in that data set.
+effort: high
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Figs. 6 to 10', 'changes']
+changes:
+- '2026-12-26: Stays C; the proposed B was not taken. Of each depth 1 mm is the known channel width, and the raise rested on a pressure-balance estimate against a limit that a constant also passes. The missing item is now the angle in each run, since the static angle and its spread are stated. Added: printed depths belong to single images, plotted means, two parameter sets in Fig. 5. List of what a blind copy must leave out added.'

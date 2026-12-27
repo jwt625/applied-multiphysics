@@ -1,0 +1,38 @@
+id: oehme2014-gesn-pin-rc-bandwidth
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: [Ge/GeSn/Si heterojunction band offsets, Ge and GeSn permittivity and transport data, optical generation source and small-signal AC carrier response], closest_sim: null}
+paper: {citation: "M. Oehme et al., GeSn-on-Si normal incidence photodetectors with bandwidths more than 40 GHz, Opt. Express 22(1), 839-846 (2014)", doi: 10.1364/oe.22.000839, access: open, licence: unknown, pdf: local, pages_read: "839-846 (all)"}
+summary: Bias-dependent depletion capacitance of Ge and GeSn pin mesas turned into an RC bandwidth and compared with the measured optical bandwidth.
+physics: [drift-diffusion, electrostatics]
+couplings: ["bias -> depletion width -> capacitance -> RC bandwidth"]
+dimension: axisymmetric
+study: parametric (bias 0 to -5 V, three background doping levels, mesa radius)
+geometry:
+  - {name: bottom p+ Ge, value: 400, unit: nm, kind: designed, locator: "p.841"}
+  - {name: intrinsic layer, value: 300, unit: nm, kind: designed, locator: "p.841"}
+  - {name: Ge spacer, value: 10, unit: nm, kind: designed, locator: "p.841"}
+  - {name: top n+ Ge/Si contact, value: 200, unit: nm, kind: designed, locator: "p.841"}
+  - {name: mesa radius, value: "5 to 80; targets at 5 and 20", unit: um, kind: designed, locator: "pp.839, 845"}
+materials:
+  - {part: intrinsic layer, material: 'Ge, Ge0.98Sn0.02, Ge0.958Sn0.042', properties_given: {eps_r: 16 (p.843), background_doping: 'below 1e16, about 1e16, about 1e17 cm^-3 for 0, 2 and 4.2 % Sn (pp.839, 844)', doping_basis: derived by the authors from the capacitance of the same structures (p.843)}, properties_needed: [band gap, n_i, mobility], in_repo: false}
+  - {part: contacts, material: Ge, properties_given: {N_A_bottom: 1e20 cm^-3, N_D_top: 1e20 cm^-3 (p.841), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+  - {part: substrate, material: silicon, properties_given: {resistivity: "above 1000 ohm cm (p.840)"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: junction, type: applied voltage, value: "0, -1, -5", unit: V, source: paper, locator: "Table 3, p.845"}
+  - {where: external circuit, type: resistive load, value: 50, unit: ohm, source: assumed, locator: "network analyser set-up, Fig. 2, p.842"}
+targets:
+  - {quantity: '3 dB bandwidth, 20 um radius', definition: 'optical response at 0, -1 and -5 V; rows are 0, 2 and 4.2 % Sn', points: [[3.5, 5.0, 5.0], [3.0, 5.0, 5.0], [1.6, 2.6, 5.0]], unit: GHz, basis: measured, uncertainty: +/- 0.3 GHz (our estimate), conditions: 1550 nm, locator: 'Table 3, p.845', suggested_tolerance: context only, tolerance_reason: 'doping and C(V) come from S-parameters of the same structures, so this bandwidth is RC arithmetic; samples 1 and 2 are nearly depleted at 0 V with the stated doping (about 5.4 GHz) but measured 3.5 and 3.0'}
+  - {quantity: "3 dB bandwidth, 5 um radius", definition: "at 0 and -1 V; rows are 2 and 4.2 % Sn", points: [[25, ">40"], [13, 24]], unit: GHz, basis: measured, uncertainty: N/A, conditions: "1550 nm; set-up limit 40 GHz", locator: "Table 3, p.845", suggested_tolerance: report only, tolerance_reason: transit time and pad parasitics matter at this size}
+  - {quantity: dark current density at -1 V, definition: "0, 2 and 4.2 % Sn", value: "70, 134, 892", unit: mA/cm2, basis: measured, uncertainty: N/A, conditions: room temperature, locator: "Table 2, p.843", suggested_tolerance: report only, tolerance_reason: set by unknown defect lifetime}
+fitted_by_authors: [Background doping was calculated from C(V) curves that were extracted from S-parameters of the same structures (p.843). Capacitance and the RC-limited bandwidth are therefore not independent of the doping.]
+missing:
+  - {input: dopant type of the background, assumption: "p type (unintentional doping in Ge)", range: p or n, effect_on_target: "moves the depletion edge, not the plate capacitance"}
+  - {input: series and pad parasitics, assumption: "0 ohm and 0 fF beyond the 50 ohm load", range: "0 to 10 ohm (our bound)", effect_on_target: "10 ohm lowers the 20 um bandwidth by about 17 %"}
+  - {input: background doping measured independently, assumption: values derived from the capacitance, range: N/A, effect_on_target: 'sets the bias dependence; without it the case is circular, hence grade C. SIMS or Hall data from the authors would close it'}
+sanity_check: "20 um mesa, fully depleted 0.31 um, eps_r 16: 574 fF, so 5.5 GHz into 50 ohm against 5.0 measured. With 1e17 doping at 0 V the depletion width is about 105 nm and the bandwidth 1.9 GHz against 1.6 measured."
+risks: ['Doping comes from the capacitance of the same devices, so the bandwidth is not a prediction.', GeSn band parameters are uncertain but have little effect on capacitance.]
+value: Shows the switch from partly to fully depleted operation as doping rises; context for a detector solver.
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C and readiness chunk4 to gap: heterojunctions and Ge/GeSn data are missing. Large-mesa bandwidth marked context only because the doping came from the capacitance of the same structures (p.843). Doping status stated for each layer."

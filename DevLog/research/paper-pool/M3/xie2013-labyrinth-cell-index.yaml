@@ -1,0 +1,54 @@
+id: xie2013-labyrinth-cell-index
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now, index retrieval from the S-parameters outside the engine", "thermoviscous loss in 1.5 mm channels is a gap; it matters for the imaginary part only"]
+  closest_sim: sims/acoustic-duct.yaml
+runs_now: "2D acoustics, frequency sweep, two ports, S11 and S21 with phase; retrieval in post-processing"
+formula_check: "Only with a path length taken from a simulation: n = (L - wavelength)/d with L = 122.5 mm reproduces the solver to 0.02. The paper does not give L. Independent of any simulation, the centre line of the drawn channels is about 126 mm long (estimate): it gives a zero at 2722 Hz and -1.75, -1.44, -1.15 at 2000, 2100, 2200 Hz, so an estimate by formula passes all graded values but the last."
+unlock: "nothing needed; a thermoviscous boundary condition would add the loss"
+paper:
+  citation: "Y. Xie, B.-I. Popa, L. Zigoneanu, S. A. Cummer, Measurement of a Broadband Negative Index with Space-Coiling Acoustic Metamaterials, Phys. Rev. Lett. 110, 175501 (2013)"
+  doi: 10.1103/PhysRevLett.110.175501
+  access: arXiv 1212.0237 (read version, slightly different title)
+  licence: N/A
+  pdf: local
+  pages_read: "all 4; Figs. 1 and 2 enlarged"
+summary: A printed cell with folded air channels fills a duct; its effective refractive index, retrieved from reflection and transmission, is negative from 2.0 to 2.8 kHz.
+physics: [pressure acoustics]
+couplings: []
+dimension: 2D
+study: frequency domain, 2000 to 3000 Hz
+geometry:
+  - {name: cell side, value: 26, unit: mm, kind: designed, locator: p.2 Fig. 1a}
+  - {name: "wall thickness, channel width", value: "1.0, 1.5", unit: mm, kind: designed, locator: p.2 Fig. 1a}
+  - {name: length of the outer walls, value: 21, unit: mm, kind: designed, locator: p.2 Fig. 1a}
+  - {name: "walls of the upper left quarter, [x0, x1, y0, y1], origin upper left, y down", value: "[2.5,23.5,0,1], [0,1,2.5,23.5], [2.5,3.5,0,11], [5,6,2.5,13.5], [7.5,8.5,0,11], [10,11,2.5,13.5], [0,11,12.5,13.5], [12.5,13.5,0,11]", unit: mm, kind: figure_read, locator: "p.2 Fig. 1a; all walls sit on a 2.5 mm grid"}
+  - {name: remaining walls, value: "rotate that set by 90, 180 and 270 degrees about the cell centre (13, 13) and join", unit: N/A, kind: figure_read, locator: p.2 Fig. 1a}
+  - {name: duct, value: one cell fills the cross-section, unit: N/A, kind: designed, locator: p.2}
+materials:
+  - {part: channels, material: air, properties_given: N/A, properties_needed: [speed of sound at room temperature], in_repo: true}
+  - {part: walls, material: printed thermoplastic, properties_given: N/A, properties_needed: [none if rigid], in_repo: not needed}
+boundary_conditions:
+  - {where: walls and duct sides, type: sound-hard, value: 0, unit: m/s, source: assumed, locator: rigid plastic p.2}
+  - {where: both duct ends, type: plane-wave port, value: N/A, unit: N/A, source: paper, locator: "p.2; 8 ft waveguide, microphones 25 in before and 9 in after the cell, pulses of about 5 periods"}
+targets:
+  - {quantity: frequency where the real index crosses zero, definition: first zero of the retrieved index above 2000 Hz, value: 2815, unit: Hz, basis: measured, uncertainty: "figure_read, +-20; pulses of about 5 periods, points at 50 Hz steps", conditions: N/A, locator: p.3 Fig. 2, suggested_tolerance: 5 percent, tolerance_reason: "wall tolerance of a 2013 plastic print (0.1 mm of 1.5 mm, estimate) and air temperature (0.9 percent per 5 K)"}
+  - {quantity: real part of the index, definition: retrieved with the cell side as thickness, points: [[2000, -1.87], [2100, -1.62], [2200, -1.58]], unit: "Hz, 1", basis: measured, uncertainty: "figure_read, +-0.04", conditions: N/A, locator: p.3 Fig. 2, suggested_tolerance: "+-0.35", tolerance_reason: "a 5 percent shift of the frequency axis changes the index by 0.33 at 2000 Hz"}
+  - {quantity: "real part of the index, middle of the band", definition: as above, points: [[2300, -1.51], [2400, -1.29], [2500, -0.89], [2600, -0.35], [2700, -0.17]], unit: "Hz, 1", basis: measured, uncertainty: "figure_read, +-0.04", conditions: N/A, locator: p.3 Fig. 2, suggested_tolerance: report only, tolerance_reason: "our lossless check is up to 0.5 off at 2300 to 2400 Hz, and no stated uncertainty covers it"}
+fitted_by_authors: []
+missing:
+  - {input: air temperature, assumption: "20 degC, 343 m/s", range: "+-5 K (assumed)", effect_on_target: "0.9 percent in frequency, 0.06 in index; result range: hide in blind copies"}
+  - {input: printed wall and channel size, assumption: as drawn, range: "+-0.1 mm (assumed)", effect_on_target: shifts the zero crossing by a few percent}
+  - {input: thermoviscous loss, assumption: none, range: "boundary layer about 0.045 mm", effect_on_target: "mainly the imaginary part, which the authors call unreliable"}
+sanity_check: "Own lossless finite-difference solution of the drawn cell (0.25 mm grid, 343 m/s, not the engine), with branch-free retrieval: index -1.87, -1.55, -1.27, -1.01, -0.77, -0.55, -0.34, -0.15, 0.00, 0.18, 0.33 from 2000 to 3000 Hz in 100 Hz steps; 0.5 mm grid within 0.04; energy balance 1.000."
+risks:
+  - "the simulated curve in the figure comes from a commercial code and is not a reference"
+  - "retrieval has branches 6.6 apart at 2000 Hz: take the one next to zero"
+  - "close to 2800 Hz the retrieved impedance is singular; take the crossing from a fit through neighbours"
+value: Phase of a transmission coefficient through a complicated 2D duct, against a measurement, with almost no material input.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'the simulated curve of Fig. 2', 'changes']
+changes:
+- '2026-12-26: path length of about 126 mm from the drawing and test conditions added; a path-length formula passes most of the graded values. An engine value was seen during the check: no longer blind. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

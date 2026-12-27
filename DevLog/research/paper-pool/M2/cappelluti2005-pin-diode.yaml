@@ -1,0 +1,35 @@
+id: cappelluti2005-pin-diode
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["transient drift-diffusion with trap rate equations", "Auger recombination and bandgap narrowing", "carrier-carrier scattering in the mobility", "external circuit with inductance and switch"], closest_sim: null, note: "The planned solver is steady, with one-level recombination and no Auger or bandgap narrowing."}
+paper: {citation: "F. Cappelluti, F. Bonani, M. Furno, G. Ghione, R. Carta, L. Bellemo, C. Bocchiola, L. Merlin, Physics-based mixed-mode reverse recovery modeling and optimization of Si PiN and MPS fast recovery diodes, Microelectronics J. 37, 190-196 (2006)", doi: 10.1016/j.mejo.2005.09.026, access: open, licence: "Elsevier copyright; institutional repository copy", pdf: local, pages_read: "all text (8 pp.); manuscript p.2, p.3, p.4 as images"}
+summary: Forward voltage and reverse recovery of platinum-doped silicon power diodes.
+physics: [semiconductor carrier transport]
+couplings: ["device -> switching circuit"]
+dimension: "1D (2D for the merged Schottky variant)"
+study: "stationary current-voltage; transient recovery"
+geometry:
+  - {name: epitaxial layer, value: 61, unit: um, kind: designed, locator: "Sec. 1, manuscript p.1"}
+  - {name: "anode; cathode junction depth", value: [6, 56], unit: um, kind: designed, locator: "Sec. 1"}
+  - {name: die area, value: 0.0645, unit: cm^2, kind: designed, locator: "Sec. 1"}
+materials:
+  - {part: diode, material: silicon, properties_given: {epi_doping: "2e14 cm^-3", emitter_doping: "about 1e19 cm^-3", trap_levels: "Table 1, manuscript p.2"}, properties_needed: ["doping profile shape", "lifetime without platinum", "Auger and bandgap-narrowing models"], in_repo: "no transport model in the curated entry"}
+boundary_conditions:
+  - {where: contacts, type: ohmic, value: "0.5 to 2", unit: V, source: paper, locator: "Fig. 1"}
+  - {where: circuit, type: "current ramp from 8 A at 200 A/us to 200 V", value: 50, unit: "nH stray inductance", source: paper, locator: "manuscript p.3; transistor model and other inductances not printed"}
+targets:
+  - {quantity: forward voltage at 8 A, definition: "diode without platinum, 25 and 150 C", value: [0.95, 0.81], unit: V, basis: measured, uncertainty: "+/-0.02 V reading", conditions: 124 A/cm^2, locator: "Fig. 1, manuscript p.2 (figure_read)", suggested_tolerance: none, tolerance_reason: "see missing"}
+  - {quantity: peak reverse current, definition: "platinum sample 1, 25 and 125 C", value: [-10, -14], unit: A, basis: measured, uncertainty: "+/-0.5 A reading", conditions: "8 A, 200 V, 200 A/us", locator: "Fig. 4(a), manuscript p.4 (figure_read)", suggested_tolerance: none, tolerance_reason: "trap density and circuit were adjusted by the authors"}
+fitted_by_authors: ["trap densities lowered from the measured 4e14 to 2.5e14 cm^-3 (sample 1) and 2e14 to 0.58e14 cm^-3 (sample 2) to match the forward curves", "circuit and transistor parameters adjusted to the observed slopes"]
+missing:
+  - {input: lifetime without platinum, assumption: null, range: "1 to 100 us (estimate)", effect_on_target: "tens of mV at 8 A, a large share of what separates one device model from another; result range: hide in blind copies"}
+  - {input: doping profile shapes, assumption: "Gaussian", range: N/A, effect_on_target: "emitter recombination and effective base width"}
+  - {input: "switch and circuit values", assumption: null, range: N/A, effect_on_target: "recovery peak and tail"}
+sanity_check: "null: no hand estimate is independent of the missing lifetime. The authors' own model misses the recovery charge of sample 2 by about 40 %."
+formula_already_passes: null
+risks: ["Table 1 heads both cross-section columns with the same symbol; the second is taken as the hole value", "Table 1 labels the 0.33 eV level of sample 2 HF2 although the text calls it HF1"]
+value: "names what a power-diode case needs; look for a paper with a spreading-resistance profile and lifetime measurement"
+effort: large
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

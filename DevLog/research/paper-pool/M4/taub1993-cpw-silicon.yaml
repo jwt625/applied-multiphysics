@@ -1,0 +1,48 @@
+id: taub1993-cpw-silicon
+grade: C
+publication: {set: public, reason: "Single values only, no figure and no table. The copy held carries an IEEE reprint notice.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["for the total loss: 2D conductor loss (planned eddy-current solver) added to substrate conduction loss"]
+  closest_sim: sims/cpw-si-interposer.yaml
+  note: "By code reading, not run. Effective permittivity: electrostatics twice, with and without silicon. The loss of the low-resistivity wafer minus that of the medium one needs only the electrostatic field energy in silicon and a hand formula. Total loss is not ready."
+paper: {citation: "S. R. Taub, P. G. Young, Attenuation and effective permittivity of coplanar waveguide on silicon substrates, 11th Annual Benjamin Franklin Symposium, 1993, pp. 8-11 (held inside NASA compilation 19940016031, printed pp. 57-60)", doi: N/A, access: open, licence: "N/A; IEEE 1993 reprint notice on the page", pdf: local, pages_read: "all 4 pp.; pp. 3-4 of the file as images"}
+summary: Effective permittivity and attenuation of 50 ohm gold coplanar lines on oxidised silicon from 5 to 40 GHz for wafers of different resistivity.
+physics: [electrostatics]
+couplings: []
+dimension: 2D
+model_note: "Quasi-static cross-section. Metal thickness must be meshed: it lowers the effective permittivity by about 3 % (estimate, first-order thickness correction)."
+already_modelled: "Same class as sims/cpw-si-interposer.yaml; no measured counterpart found in the repo."
+study: "stationary, one section for permittivity, one for the loss difference"
+geometry:
+  - {name: silicon thickness, value: 203.2, unit: um, kind: designed, locator: "p. 57 (8 mil)"}
+  - {name: deposited oxide thickness, value: 0.1, unit: um, kind: designed, locator: "p. 57"}
+  - {name: gold thickness, value: 2.5, unit: um, kind: designed, locator: "p. 57"}
+  - {name: "strip / slot width, permittivity line", value: [152.4, 76.2], unit: um, kind: designed, locator: "Fig. 3 label 6/3. The unit is not printed; Simons et al. (NASA TM-106058, Table 1) give the 4/2 line of this work in inches, which makes it mil"}
+  - {name: "strip / slot width, loss line", value: [101.6, 50.8], unit: um, kind: designed, locator: "text p. 57, same note"}
+  - {name: ground width, value: N/A, unit: um, kind: designed, locator: not given}
+materials:
+  - {part: substrate, material: silicon, properties_given: {resistivity: "wafer ranges 400-720, 2500-3300, 5000, 5000-10000 and above 30000 ohm cm"}, properties_needed: [eps_r], in_repo: true}
+  - {part: film, material: deposited SiO2, properties_given: {}, properties_needed: [eps_r], in_repo: true}
+  - {part: metal, material: evaporated gold, properties_given: {}, properties_needed: ["resistivity (total loss only)"], in_repo: true}
+boundary_conditions:
+  - {where: strip, type: potential, value: 1, unit: V, source: assumed, locator: N/A}
+  - {where: grounds, type: potential, value: 0, unit: V, source: assumed, locator: N/A}
+  - {where: wafer backside, type: open, value: N/A, unit: N/A, source: assumed, locator: "the paper does not describe the chuck"}
+targets:
+  - {quantity: "effective permittivity, 6/3 line", definition: "from the measured propagation constant (multi-line de-embedding: thru, open, four delay lines)", value: 5.92, unit: "1", basis: measured, uncertainty: "figure_read +/-0.02; authors give none", conditions: "10-20 GHz, wafers below 30000 ohm cm; the wafer above 30000 ohm cm reads 5.84", locator: "Fig. 3", suggested_tolerance: "3 %", tolerance_reason: "wafer-to-wafer spread 1.4 %, metal thickness, unknown chuck, permittivity of silicon not stated"}
+  - {quantity: "attenuation difference between the 400-720 and the 2500-3300 ohm cm wafer, 4/2 line", definition: "difference of two measured curves; conductor loss cancels", value: [0.48, 0.58], unit: "dB/cm", basis: derived, uncertainty: "figure_read +/-0.06; two values because the curve of the 2500-3300 ohm cm wafer is not the same in Fig. 1 (0.60) and Fig. 2 (0.505)", conditions: "10 GHz", locator: "Figs. 1 and 2, p. 59", suggested_tolerance: "report only", tolerance_reason: "resistivity is known only as a range and the wafer behind each curve is not certain"}
+  - {quantity: "attenuation, 4/2 line, 2500-3300 ohm cm", definition: total loss, value: 0.505, unit: "dB/cm", basis: measured, uncertainty: "figure_read +/-0.02; curve b of Fig. 1 reads 0.60; Simons et al. quote 0.62 for the same line and wafer class", conditions: "10 GHz", locator: "Fig. 2", suggested_tolerance: "report only", tolerance_reason: "the published values for this line run from 0.505 to 0.62"}
+fitted_by_authors: []
+missing:
+  - {input: "silicon permittivity used or measured", assumption: "11.65-11.7", range: "11.6-11.9", effect_on_target: "-0.4 to +1.6 %; result range: hide in blind copies"}
+  - {input: "exact resistivity of each wafer", assumption: "ends of the stated range", range: "400-720 ohm cm", effect_on_target: "loss difference 0.31 to 0.70 dB/cm (estimate); result range: hide in blind copies"}
+  - {input: "ground width and backside condition", assumption: "wide grounds, open backside", range: "metal chuck under the wafer", effect_on_target: "about +15 % on the permittivity for metal under the wafer (closed-form estimate, zero metal thickness): five times the 3 % tolerance, so grade C; result range: hide in blind copies"}
+  - {input: "gold film resistivity", assumption: bulk, range: "0 to +30 % (estimate)", effect_on_target: "total loss only"}
+sanity_check: "Conformal mapping with finite substrate and zero metal thickness gives 5.88 (11.65), 5.90 (11.7) and 5.99 (11.9) against 5.92: a one-line formula already passes. Substrate conduction loss of the 4/2 line: 0.44-0.79 dB/cm at 720-400 ohm cm and 0.10-0.13 at 3300-2500; the difference brackets both readings, so it tests little."
+risks: ["Fig. 1 has five curve labels and a caption for four, so the wafer behind each curve is not certain; curve b of Fig. 2 lies near curve d of Fig. 1, not near b", "the formula and the measurement agree partly because metal thickness (lower) and conductor internal inductance (higher) nearly cancel", "authors' own loss theory lies above the data"]
+value: "Measured permittivity and substrate loss of lines on high-resistivity silicon; the loss difference separates conduction in silicon from metal loss."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: grade B to C: p. 57 describes on-wafer probing and says nothing about what lies under the 203 um wafer, a missing input that outweighs the tolerance; the wafer labels of Fig. 1 contradict its caption. Loss of the 2500-3300 ohm cm wafer 0.55 to 0.505 dB/cm (Fig. 2), difference now 0.48 or 0.58; both loss targets report only. An engine value was seen during the check: no longer blind. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

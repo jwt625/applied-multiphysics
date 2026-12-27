@@ -1,0 +1,45 @@
+id: alasio2024-ge-si-vpin-bandwidth
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["Si/Ge heterojunction band offsets", "optical generation source from an absorbed mode", "small-signal AC or transient carrier response", "Fermi statistics and incomplete ionisation (used by the authors)"], closest_sim: null}
+paper: {citation: 'M. G. C. Alasio et al., TCAD-Assisted Progress on the Cisco Platform Toward Low-Bias 200 Gbit/s vertical-pin Ge-on-Si Waveguide Photodetectors, J. Lightwave Technol. 42(9), 3269-3276 (2024)', doi: 10.1109/jlt.2024.3352437, access: open, licence: CC BY 4.0, pdf: local, pages_read: 3269-3276 (all)}
+summary: Electro-optic cutoff frequency against bias of six vertical Ge-on-Si waveguide photodetectors with different widths, compared with measurement and with the authors' own 3D model.
+physics: [drift-diffusion, optical absorption]
+couplings: ["guided mode -> photogeneration -> carrier transport -> photocurrent bandwidth"]
+dimension: 3D
+study: frequency (parametric in bias 0 to -3 V and device width)
+geometry:
+  - {name: Ge height, value: 0.8, unit: um, kind: designed, locator: "Table II and Fig. 1, pp.3270-3271"}
+  - {name: Ge length, value: "15 (devices 1 to 5), 18.5 (device 6)", unit: um, kind: designed, locator: "Table II, p.3271"}
+  - {name: "Ge width, devices 1 to 6", value: "4.0, 4.0, 3.0, 3.0, 1.5, 1.0", unit: um, kind: designed, locator: "Table II, p.3271"}
+  - {name: "n+ implant width, devices 1 to 6", value: "3.5, 3.0, 2.5, 2.0, 1.3, 0.8", unit: um, kind: designed, locator: "Table II, p.3271"}
+  - {name: "metal width, devices 1 to 6", value: "1.5, 1.5, 2.0, 1.5, 1.0, 0.5", unit: um, kind: designed, locator: "Table II, p.3271"}
+  - {name: "input taper width, devices 1 to 6", value: "3.0, 2.0, 3.0, 2.0, 1.5, 0.8", unit: um, kind: designed, locator: "Table II, p.3271"}
+  - {name: n+ layer depth, value: 50, unit: nm, kind: designed, locator: "p.3270, stated as approximate"}
+materials:
+  - {part: absorber, material: Ge, properties_given: {v_sat: about 0.75e7 cm/s (p.3272)}, properties_needed: [field-dependent mobility, n_i, absorption at 1310 nm, lifetime], in_repo: false}
+  - {part: top contact layer, material: Ge, properties_given: {N_D: 1e19 cm^-3 (p.3270), doping_basis: nominal level of the authors model; origin not stated}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+  - {part: bottom contact, material: Si, properties_given: {N_A: 1e20 at the contacts falling to 1e19 cm^-3 under the Ge (p.3270), doping_basis: nominal level of the authors model; origin not stated}, properties_needed: [band offset to Ge], in_repo: false}
+boundary_conditions:
+  - {where: top contact, type: ohmic contact at reverse bias, value: "0, -0.8, -1.5, -3", unit: V, source: paper, locator: "Fig. 6, p.3274"}
+  - {where: external circuit, type: resistive load, value: 50, unit: ohm, source: paper, locator: "p.3271"}
+  - {where: input waveguide, type: optical power at 1310 nm, value: 200, unit: uW, source: paper, locator: "p.3271"}
+targets:
+  - {quantity: cutoff at -3 V, definition: '3 dB frequency, 20 log10 convention, pads de-embedded; device, low, high over 4 to 5 samples', points: [[1, 41, 43.5], [2, 36, 40], [3, 45, 50], [4, 40, 43], [5, 41, 50], [6, 42, 47]], unit: GHz, basis: measured, uncertainty: sample spread as listed; figure_read +/- 1 GHz, conditions: '1310 nm, 200 uW', locator: 'Fig. 6, p.3274', suggested_tolerance: 15 %, tolerance_reason: 'sample spread is about 10 %; gate on the bias dependence of each device, width dependence is comparable with the sample spread'}
+  - {quantity: cutoff at -1.5 V, definition: same, points: [[1, 40, 43], [2, 32, 36], [3, 41, 44], [4, 34, 36.5], [5, 40, 47.5], [6, 38, 42]], unit: GHz, basis: measured, uncertainty: as listed; figure_read +/- 1 GHz, conditions: same, locator: 'Fig. 6, p.3274', suggested_tolerance: 15 %, tolerance_reason: 'same; gate on the bias dependence of each device, width dependence is comparable with the sample spread'}
+  - {quantity: cutoff at -0.8 V, definition: same, points: [[1, 36, 38], [2, 26, 30.5], [3, 37, 40], [4, 31, 32.5], [5, 34, 42.5], [6, 33, 38]], unit: GHz, basis: measured, uncertainty: as listed; figure_read +/- 1 GHz, conditions: same, locator: 'Fig. 6, p.3274', suggested_tolerance: 20 %, tolerance_reason: 'lower field makes it sensitive to background doping; gate on the bias dependence of each device, width dependence is comparable with the sample spread'}
+  - {quantity: cutoff at 0 V, definition: same, points: [[1, 13.5, 16.5], [2, 8, 10], [3, 11.5, 13], [4, 6, 7], [5, 9, 12], [6, 6, 16]], unit: GHz, basis: measured, uncertainty: as listed; figure_read +/- 1 GHz, conditions: same, locator: 'Fig. 6, p.3274', suggested_tolerance: 30 %, tolerance_reason: 'built-in field only; gate on the bias dependence of each device, width dependence is comparable with the sample spread'}
+  - {quantity: cutoff of device 2 in the authors' model, definition: same, points: [[-3, 38], [-2, 36.5], [-1.5, 34], [-1, 30], [-0.8, 27.5], [0, 9.5]], unit: "V, GHz", basis: paper_sim, uncertainty: "figure_read +/- 0.5 GHz", conditions: same, locator: "Fig. 6, p.3274", suggested_tolerance: "10 %", tolerance_reason: code to code}
+  - {quantity: width and height sweeps in the authors' model, definition: 'cutoff frequency, not digitised', value: N/A, unit: GHz, basis: paper_sim, uncertainty: N/A, conditions: simulated Ge width and height, locator: 'Fig. 7, discussed on p.3273', suggested_tolerance: report only, tolerance_reason: curves must be digitised first}
+fitted_by_authors: ["Input power was calibrated (their ref. 47). No bandwidth parameter is reported as fitted."]
+missing:
+  - {input: silicon thickness and contact spacing, assumption: "220 nm silicon; contact spacing swept", range: "spacing 1 to 5 um beyond the Ge", effect_on_target: "adds series resistance; small while the RC limit stays far above the transit limit"}
+  - {input: Ge background doping, assumption: "1e15 cm^-3", range: "1e14 to 1e16", effect_on_target: "small at -3 V, larger at 0 V"}
+  - {input: defective layer at the Si/Ge interface, assumption: neglected, range: "their ref. 32 describes the treatment", effect_on_target: affects dark current more than bandwidth}
+  - {input: generation profile, assumption: 'absorbed power of a 3D or modal solution; Fig. 4 shows strong standing-wave interference, so uniform or exponential generation is only a bound', range: both limits, effect_on_target: not quantified in the paper; compute both limits}
+sanity_check: "Transit limit 0.45 v_sat / (0.75 um intrinsic) = 45 GHz; measured 36 to 50 GHz at -3 V. Plate capacitance of device 2 is about 11 fF, so a 50 ohm load alone gives about 280 GHz: the device is transit limited."
+risks: ["Needs new engine capability.", "Width dependence is weak compared with sample spread; bias dependence is the strong signal."]
+value: "Most complete detector description found: six geometries, four biases, 28 samples and a matching published 3D simulation."
+effort: large
+notes:
+  - "2026-12-26: Independent check applied. Generation assumption corrected (standing waves in Fig. 4, pp.3272-3273) and the unsupported few-GHz estimate removed; gates tied to bias dependence. Tolerances unchanged. Doping origin is not stated in the paper. Licence CC BY 4.0. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade unchanged."

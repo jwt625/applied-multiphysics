@@ -1,0 +1,39 @@
+id: huang2006-ge-sige-buffer-pin
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["graded SiGe/Ge heterojunctions", "optical generation source", "small-signal AC or transient carrier response"], closest_sim: null}
+paper: {citation: "Z. Huang et al., 21-GHz-Bandwidth Germanium-on-Silicon Photodiode Using Thin SiGe Buffer Layers, IEEE J. Sel. Top. Quantum Electron. 12(6), 1450-1454 (2006)", doi: 10.1109/jstqe.2006.884073, access: paywalled, licence: unknown, pdf: local, pages_read: "1450-1452"}
+summary: Bandwidth against bias of a back-illuminated germanium mesa diode at two wavelengths and two diameters.
+physics: [drift-diffusion, optical absorption]
+couplings: ["bias -> depletion of the Ge -> drift or diffusion of photocarriers -> bandwidth", "wavelength -> absorption depth -> which carrier crosses the layer"]
+dimension: axisymmetric
+study: frequency (parametric in bias, wavelength and diameter)
+geometry:
+  - {name: Ge thickness, value: "1.70 plus 0.05 seed", unit: um, kind: designed, locator: "p.1450"}
+  - {name: Si0.42Ge0.58 buffer, value: 0.28, unit: um, kind: designed, locator: "p.1450"}
+  - {name: Si0.58Ge0.42 buffer, value: 0.18, unit: um, kind: designed, locator: "p.1450"}
+  - {name: mesa diameter, value: "20 and 40", unit: um, kind: designed, locator: "p.1451"}
+  - {name: light spot diameter, value: 8, unit: um, kind: measured, locator: "p.1451"}
+materials:
+  - {part: absorber, material: Ge, properties_given: {background_doping: 'about 1e15 cm^-3 p type, 1e16 at the buffer interface (p.1451, from C-V)', doping_basis: 'measured: calculated by the authors from the capacitance-voltage curve of the same wafer (p.1451)'}, properties_needed: [absorption at 1310 and 1550 nm, field-dependent mobility, n_i], in_repo: false}
+  - {part: buffers, material: SiGe alloys, properties_given: {}, properties_needed: [band offsets, eps_r, mobility], in_repo: false}
+  - {part: substrate, material: n-type Si, properties_given: {resistivity: "0.008 to 0.02 ohm cm (p.1450)"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: top p contact and substrate, type: reverse bias, value: "1 to 10", unit: V, source: paper, locator: "Fig. 5(c), p.1452"}
+  - {where: substrate side, type: "incident light, 1310 or 1550 nm, 88 % transmitted", value: N/A, unit: W, source: paper, locator: "p.1451; small-signal, so power is not needed"}
+  - {where: external circuit, type: total resistance, value: 90, unit: ohm, source: paper, locator: "p.1452, 20 um device"}
+targets:
+  - {quantity: bandwidth against bias, definition: '3 dB, 20 um mesa, 1310 nm', points: [[1, 5], [2, 18.3], [3, 19.4], [5, 20.5], [10, 21.5]], unit: 'V reverse, GHz', basis: measured, uncertainty: 'figure_read +/- 0.5 GHz; 2, 5 and 10 V are stated in the text', conditions: 1310 nm, locator: 'Fig. 5(c) and text, pp.1451-1452', suggested_tolerance: 25 %; report only at 1 V, tolerance_reason: 'the SiGe buffer (0 to 0.46 um) adds up to about 20 % to the transit time, bounded by the capacitance width of 1.4 to 1.6 um, plus about 3 % reading; 1 V is the edge of full depletion'}
+  - {quantity: 'bandwidth, 40 um mesa', definition: 3 dB at 5 and 10 V, points: [[5, 18.5], [10, 19.5]], unit: 'V reverse, GHz', basis: measured, uncertainty: +/- 0.5 GHz (our estimate), conditions: 1310 nm, locator: p.1451, suggested_tolerance: 25 %, tolerance_reason: same buffer uncertainty; RC limit of 24 GHz stated}
+  - {quantity: bandwidth at 1550 nm, definition: 20 um mesa at 5 V, value: 17, unit: GHz, basis: measured, uncertainty: +/- 1 GHz from scatter; the text and conclusion differ on which bias gives 16 and 17, conditions: 1550 nm, locator: p.1452, suggested_tolerance: 25 %, tolerance_reason: same buffer uncertainty}
+  - {quantity: dark current, definition: "20 um mesa at 1, 5, 10 V", value: "0.57, 1.25, 2.41", unit: uA, basis: measured, uncertainty: N/A, conditions: room temperature, locator: "p.1451", suggested_tolerance: report only, tolerance_reason: set by unknown defects}
+fitted_by_authors: ["Background doping was calculated from the C-V curve of the same wafer, so C-V is an input here. Bandwidth is independent."]
+missing:
+  - {input: top p layer, assumption: "Al contact on the p-type Ge, modelled as an ohmic contact", range: "the process is in their ref. 6", effect_on_target: small once depleted}
+  - {input: SiGe buffer doping and trap charge, assumption: "n type from the substrate or fully depleted", range: both limits, effect_on_target: "adds 0 to 0.46 um to the drift length for one carrier type; the C-V width of 1.4 to 1.6 um says it is not depleted"}
+sanity_check: "0.45 v / 1.7 um gives 16 to 20 GHz for v = 0.6e7 to 0.75e7 cm/s, against 18 to 21.5 measured above 2 V. With 1e15 doping the depletion width is 0.9 um at 0 V, 1.6 um at 1 V and 2.1 um at 2 V, so full depletion between 1 and 2 V matches the jump from 5 to 18 GHz."
+risks: [Heterobuffers are full of dislocations., Paper is paywalled., The printed capacitance of about 18 fF conflicts with the 62 GHz RC limit at 90 ohm (needs about 28.5 fF) and with Fig. 3 (about 28 fF at 10 V for 20 um); do not use 18 fF.]
+value: "Shows the jump from diffusion-limited to drift-limited response as the layer depletes, and a wavelength change that shifts where carriers start."
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. Bandwidth tolerance 20 to 25 %: the unknown buffer depletion alone moves transit by about 20 %, bounded by the capacitance width. Conflict in the printed capacitance added. Doping comes from the capacitance curve of the wafer, independent of the bandwidth. Materials: germanium.yaml holds an index from 1.9 um, not permittivity, transport or absorption at 1310 or 1550 nm; silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; parts that need these are set to in_repo false. Grade unchanged. Source folder in photonics-atlas/references is huang2006a. Local PDF carries an IEEE Xplore licence stamp; do not redistribute."

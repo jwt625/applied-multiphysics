@@ -1,0 +1,95 @@
+id: mortada2017-zno-plate-wave
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-on-soi-surface-waves.yaml
+paper: {cache_id: mortada2017-optimization-acoustic, citation: 'O. Mortada, A. H. Zahr, J.-C. Orlianges, A. Crunteanu, M. Chatras, P. Blondy, Analysis and
+    optimization of acoustic wave micro-resonators integrating piezoelectric zinc oxide layers, J. Appl. Phys. 121 (7), 074504 (2017)', doi: 10.1063/1.4976063,
+  access: open (HAL), licence: HAL authorisation; no open licence stated, pdf: 'local copy only, not redistributed', pages_read: all; section drawing and
+    Table II as page images}
+summary: Free-hanging silicon plates with a zinc oxide film and gold fingers. The resonance of the lowest long plate wave is measured for three film thicknesses.
+physics: [linear elasticity, piezoelectricity]
+couplings: [stress <-> electric field]
+dimension: 2D, one half or one period
+study: eigenfrequency
+geometry_paragraph: A silicon plate hangs free above a cavity. Bonded on it, over the full area, are a molybdenum film that is not connected and a zinc
+  oxide film with its axis upright. Gold fingers lie on the zinc oxide only, with gaps of bare film between them. Neighbouring fingers have opposite voltage,
+  so one wavelength covers two fingers.
+geometry:
+- {name: silicon, value: 2, unit: um, kind: designed, locator: section drawing}
+- {name: molybdenum, value: 0.2, unit: um, kind: designed, locator: section drawing}
+- name: zinc oxide
+  value: [0.2, 0.6, 0.8]
+  unit: um
+  kind: designed
+  locator: Table II
+- {name: gold, value: 0.2, unit: um, kind: designed, locator: section drawing}
+- {name: finger pitch, value: 4, unit: um, kind: designed, locator: text}
+- {name: number of fingers, value: 80, unit: N/A, kind: designed, locator: text}
+- {name: finger width, value: N/A, unit: um, kind: N/A, locator: not stated}
+materials:
+- part: plate
+  material: silicon
+  properties_given: {}
+  properties_needed: [orientation]
+  in_repo: silicon
+- part: film
+  material: ZnO
+  properties_given: {}
+  properties_needed: ['stiffness, piezoelectric and dielectric constants']
+  in_repo: false
+- part: hidden metal
+  material: Mo
+  properties_given: {}
+  properties_needed: ['E, nu, density']
+  in_repo: false
+- part: fingers
+  material: gold
+  properties_given: {}
+  properties_needed: []
+  in_repo: gold
+boundary_conditions:
+- {where: top and bottom, type: free, value: N/A, unit: N/A, source: paper, locator: drawing}
+- {where: sides of the cell, type: symmetry, value: N/A, unit: N/A, source: assumption, locator: long finger row}
+- {where: molybdenum, type: floating, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- quantity: resonance
+  definition: 'measured on three devices; read at: whole device'
+  points:
+  - [0.2, 765]
+  - [0.6, 703]
+  - [0.8, 672]
+  input_columns: 1
+  unit: '[zinc oxide thickness um, MHz]'
+  basis: measured
+  how_known_measured: the table has separate measurement and calculation columns
+  coordinate_origin: whole device
+  uncertainty: not stated; quality factors 1600, 618 and 430
+  conditions: room temperature
+  locator: Table II, measurement column
+  suggested_tolerance: report only until the finger width is known
+  tolerance_reason: gold mass moves the frequency by more than the former limit of 4 %
+fitted_by_authors: []
+one_missing_item: width of the gold fingers (text, table and section drawing looked at); after that sourced constants of zinc oxide film, and which edge
+  of the stop band the measured peak is
+missing:
+- {input: finger width, assumption: '2 um, half the pitch', range: 1.6 to 2.4 um, effect_on_target: 'mass of gold: about 2 % (ours)'}
+- {input: silicon orientation, assumption: '(100), wave along <110>', range: N/A, effect_on_target: up to 8 % on the plate velocity}
+simple_formula: {formula: 'plate velocity averaged over the layers, over the wavelength', result: '872, 836 and 822 MHz: 14 to 22 % high', would_pass: 'no',
+  note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: More zinc oxide lowers the frequency, as its lower velocity and higher density require.
+risks: [two materials have to be added first]
+value: A layered plate wave where the simple average fails.
+effort: 'medium: two materials to add'
+filter_stage: 'full-text stage: finger width'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'grade C, was B: the answer hangs on inputs that are not given'
+  changed: [grade, limits set to report only]
+  reread: 'Table II, measured column: right'
+  hand_estimate: layered plate formula 14 to 22 % high without the gold; the gold film may account for part of it (not calculated)
+  judgement_calls: [Molybdenum is now in our library; zinc oxide is not., The calculated column of the paper comes from COMSOL and is not recorded.]

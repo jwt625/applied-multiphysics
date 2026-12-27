@@ -1,0 +1,194 @@
+id: raghunathan2010-athermal-polymer-clad
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: 'V. Raghunathan, W. N. Ye, J. Hu, T. Izuhara, J. Michel, L. Kimerling, Athermal operation of silicon waveguides: spectral,
+    second order and footprint dependencies, Opt. Express 18(17), 17631 (2010)'
+  doi: 10.1364/OE.18.017631
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: p.17631-17637; Figs. 1 and 2 viewed as images; Table 1
+summary: Resonance shift with temperature against wavelength for TM modes in amorphous-silicon waveguides with oxide or negative-coefficient
+  polymer cladding, compared with ring measurements.
+physics:
+- em-modes
+couplings:
+- uniform temperature -> index -> optical mode
+dimension: 2D
+study: eigen, parametric (wavelength 1495-1560 nm, temperature, cladding, core height)
+geometry:
+- name: core width
+  value: 700
+  unit: nm
+  kind: measured
+  locator: p.17635
+- name: core height
+  value: 216 and 206
+  unit: nm
+  kind: measured
+  locator: p.17635
+- name: ring bend radius
+  value: 20
+  unit: um
+  kind: designed
+  locator: p.17635 (bending loss reported negligible)
+- name: undercladding thickness
+  value: N/A
+  unit: um
+  kind: designed
+  locator: SiO2, thickness not stated
+- name: overcladding thickness
+  value: N/A
+  unit: um
+  kind: designed
+  locator: not stated
+materials:
+- part: core
+  material: amorphous silicon
+  properties_given:
+    n: 3.48 at 1550 nm
+    dndT: 2.3e-4 1/K
+    locator: Table 1
+  properties_needed:
+  - dispersion of n
+  in_repo: false
+- part: undercladding, reference overcladding
+  material: SiO2
+  properties_given:
+    n: 1.46
+    dndT: 0.1e-4 1/K
+    locator: Table 1
+  properties_needed:
+  - dispersion
+  in_repo: true
+- part: overcladding
+  material: fluoropolymer (EP)
+  properties_given:
+    n: 1.3793
+    dndT: -2.65e-4 1/K
+    locator: Table 1
+  properties_needed:
+  - dispersion
+  in_repo: false
+boundary_conditions:
+- where: whole cross-section
+  type: uniform temperature
+  value: 25 to 60
+  unit: degC
+  source: paper
+  locator: p.17636
+- where: outer window
+  type: far enough for the TM tail; PML or metal wall
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: numerical choice
+targets:
+- quantity: d lambda/dT, oxide clad, 216 nm
+  definition: slope of resonance wavelength
+  value: '1501 nm: 70; 1519: 66; 1529: 65.5; 1532: 65; 1551: 63'
+  unit: pm/K
+  basis: measured
+  uncertainty: linear fits over 8 temperatures, R2 at least 0.99; reading error 0.7
+  conditions: TM, 25 to 60 degC
+  locator: Fig. 2 (figure read); 63 in text
+  suggested_tolerance: 6 %
+  tolerance_reason: core coefficient and group index
+- quantity: d lambda/dT, polymer clad, 216 nm
+  definition: same
+  value: '1499 nm: 17; 1508: 16; 1520: 14; 1530: 11; 1546: 8; 1552: 7'
+  unit: pm/K
+  basis: measured
+  uncertainty: reading error 0.7
+  conditions: as above
+  locator: Fig. 2 (figure read); 7 in text
+  suggested_tolerance: "6 pm/K absolute, and the fall with wavelength over the measured band within 4 pm/K"
+  tolerance_reason: "5 % on each thermo-optic coefficient moves the slope by about 2.4 and 3.2 pm/K and core height adds
+    about 1.2 pm/K per nm, together 5 to 6 pm/K (independent check's estimate); these are common
+    offsets, so the change with wavelength is held tighter (4 pm/K, our estimate; measured fall 10 to 12
+    pm/K)"
+- quantity: d lambda/dT, polymer clad, 206 nm
+  definition: same
+  value: '1498 nm: 6.4; 1509: 4; 1521: 1.5; 1524: 0.5; 1541: -3; 1553: -6'
+  unit: pm/K
+  basis: measured
+  uncertainty: reading error 0.7; R2 at least 0.94 near zero
+  conditions: as above
+  locator: Fig. 2 (figure read); 0.5 in text
+  suggested_tolerance: "6 pm/K absolute, and the fall with wavelength over the measured band within 4 pm/K"
+  tolerance_reason: "5 % on each thermo-optic coefficient moves the slope by about 2.4 and 3.2 pm/K and core height adds
+    about 1.2 pm/K per nm, together 5 to 6 pm/K (independent check's estimate); these are common
+    offsets, so the change with wavelength is held tighter (4 pm/K, our estimate; measured fall 10 to 12
+    pm/K)"
+- quantity: change from 216 to 206 nm at about 1550 nm
+  definition: difference
+  value: about -12
+  unit: pm/K
+  basis: derived
+  uncertainty: about 1.5
+  conditions: polymer clad
+  locator: from the rows above
+  suggested_tolerance: 3 pm/K
+  tolerance_reason: common errors in the coefficients largely cancel
+- quantity: "d lambda/dT, authors' simulated lines"
+  definition: "simulated lines of Fig. 2, printed equations, L in nm"
+  value: "oxide clad 216 nm: -0.1859 L + 349.77; polymer 216 nm: -0.2393 L + 378.04; polymer 206 nm: -0.218 L
+    + 332.75"
+  unit: "pm/K"
+  basis: "paper_sim"
+  uncertainty: "N/A"
+  conditions: "TM, about 1495 to 1560 nm"
+  locator: "Fig. 2, p.17636"
+  suggested_tolerance: "4 pm/K"
+  tolerance_reason: "code-to-code check with Table 1; silicon dispersion used by the authors is not stated. The lines
+    follow the simulation, not the measured points (61.4 against 63 measured at 1551 nm)"
+- quantity: "TM mode at the athermal point"
+  definition: "effective index; core confinement"
+  value: "1.78; 0.58"
+  unit: "1"
+  basis: "paper_sim"
+  uncertainty: "last digit"
+  conditions: "silicon core, 1550 nm band"
+  locator: "p.17638"
+  suggested_tolerance: "0.02 on each"
+  tolerance_reason: "code-to-code check; core height for this row is not stated beside it"
+fitted_by_authors:
+- none stated; the origin of the Table 1 values is not given for every material, so tuning to the data cannot be excluded
+missing:
+- input: dispersion of amorphous silicon
+  assumption: crystalline-silicon slope, or none
+  range: N/A
+  effect_on_target: group index changes by a few percent, so the slopes scale by the same amount
+- input: undercladding thickness
+  assumption: 3 um
+  range: 2 um or more
+  effect_on_target: negligible if the mode does not reach the substrate; check for TM
+- input: sidewall angle
+  assumption: vertical
+  range: 80 to 90 deg
+  effect_on_target: a few pm/K for the polymer cases
+- input: "thermo-optic coefficients of the polymer and the amorphous silicon"
+  assumption: "Table 1 values"
+  range: "+/- 5 % (assumed)"
+  effect_on_target: "about 2.4 and 3.2 pm/K on the compensated slopes (independent check's estimate)"
+- input: "core height error"
+  assumption: "216 and 206 nm"
+  range: "+/- 1 to 2 nm (assumed)"
+  effect_on_target: "about 1.2 pm/K per nm (independent check's estimate)"
+sanity_check: With ng about 4 (estimate) 63 pm/K needs d neff/dT = 63e-12 x 4/1.55e-6 = 1.6e-4 1/K, i.e. about 70 % of the core value,
+  plausible for a TM mode in a 216 nm film. The compensated cases are not checkable by hand.
+risks:
+- 'TM polarization with strong field at the top face: mesh the top interface well'
+- 10 nm of height moves the answer by about 12 pm/K
+value: Sign change of the thermal shift from geometry alone; checks modal overlap weights rather than heat flow.
+effort: small
+notes:
+- "2026-12-26: polymer tolerance 4 to 6 pm/K, justified by the listed coefficient and height errors,
+  with the wavelength trend as the sharper test; simulated lines and mode values added as code checks.
+  The check called the printed equations fits of the data; they reproduce the simulated lines, so the
+  measured figure readings were kept. Grade unchanged."

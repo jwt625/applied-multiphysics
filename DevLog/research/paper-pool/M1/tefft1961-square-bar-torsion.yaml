@@ -1,0 +1,45 @@
+id: tefft1961-square-bar-torsion
+grade: A
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['no torsion label in the output: pick torsional modes among bending and longitudinal ones by mode shape or symmetry', 'SAE 1010 steel is not in materials/: use per-case overrides']
+  closest_sim: sims/gaas-microdisk-om.yaml (elastic eigenmodes, axisymmetric); sims/pzt4-cube.yaml (3D eigenmodes)
+paper: {citation: 'W. E. Tefft, S. Spinner, "Torsional Resonance Vibrations of Uniform Bars of Square Cross Section", J. Res. Natl. Bur. Stand. 65A(3), 167-171 (1961)', doi: 10.6028/jres.065a.020, access: open, licence: 'N/A in the file; US government work (National Bureau of Standards)', pdf: local, pages_read: 1-5 (Table 1 from the page image)}
+summary: Torsional resonance frequencies, up to the seventh, of five free square steel bars from slender to a cube.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry:
+- {name: edge of the square section t, value: 3.4950, unit: cm, kind: measured, locator: 'p.168, plus or minus 0.0003 cm'}
+- {name: 't/l of bars A, A1, A12, A2, A11', value: [0.12225, 0.17497, 0.21609, 0.42339, 1.00000], unit: '-', kind: measured, locator: Table 1}
+materials:
+- part: bar
+  material: steel SAE 1010
+  properties_given: {rho: 7.8541 g/cm3, G_over_rho: '104.117e9 (cm/s)^2, plus or minus 0.008e9, from two round bars of the same steel', G: 81.77 GPa}
+  properties_needed: [nu]
+  in_repo: false
+boundary_conditions:
+- {where: whole surface, type: free, value: 0, unit: Pa, source: paper, locator: p.168}
+targets:
+- quantity: torsional resonance frequency
+  definition: 'rows [t/l, f1, f2, ...]'
+  value: [[0.12225, 5182.0, 10362.7, 15542, 20719, 25892, 31058], [0.17497, 7417.9, 14832.0, 22241, 29637], [0.21609, 9161.5, 18315.6, 27456, 36573, 45653, 54700, 63621], [0.42339, 17937, 35785, 53430], [1.0, 41995]]
+  unit: Hz
+  basis: measured
+  uncertainty: about 1 part in 10^4 (stated)
+  conditions: 25.0 plus or minus 0.5 C
+  locator: Table 1
+  suggested_tolerance: 0.1 %
+  tolerance_reason: 'frequency, edge length and G/rho are each near 1 part in 10^4; the rest is room for the unstated Poisson ratio and for mesh error'
+fitted_by_authors: ['the correction polynomial for the shape factor is fitted to these same frequencies: do not use it as a prediction', 'G/rho comes from round bars and is independent of the square bars']
+missing:
+- {input: Poisson ratio, assumption: '0.285, with G held fixed', range: '0.27 to 0.29 (values for the other steels in the companion paper, 10.6028/jres.064a.014)', effect_on_target: 'zero for a uniform-twist bar; expected small for short bars, not calculated'}
+sanity_check: 'f_n = n/(2l)*sqrt(G/(rho*R)) with the static factor R = 1.18559, recomputed here: errors 0.016 % (A, n=1), 0.125 % (A, n=6), 0.80 % (A12, n=7), 0.07, 0.32, 0.78 % (A2, n=1 to 3), 0.95 % (cube). It passes at 0.1 % for low overtones of slender bars and fails for the rest. The paper also prints the correction of Davies, R/R0 = 1 + 0.00851 (n t/l)^2 (eq. 5, p.170): with it 15 of 21 values pass 0.1 %; A n=6 (0.103 %), A12 n=4 to 7 (0.12 to 0.22 %) and the cube (0.53 %) fail, and A2 n=3 is at the limit (0.0995 %).'
+risks: ['Only 6 of 21 frequencies test more than the formula of Davies.', 'The cube and the high overtones have many neighbouring modes; the wrong mode can match by chance.', 'Give G and nu, and set E = 2G(1 + nu).', 'P2 elements and a convergence run are needed at a 0.1 % limit.']
+value: Warping and lateral inertia of square bars measured to 1 part in 10^4; the static formula misses by up to 0.95 %, that of Davies by up to 0.53 %.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'R/R0, eq. 6 and its constants, Fig. 1', 'changes']
+changes:
+- '2026-12-26: formula of Davies added to the sanity check. An engine value was seen during the check: no longer blind. Also: list of what a blind copy must leave out added.'

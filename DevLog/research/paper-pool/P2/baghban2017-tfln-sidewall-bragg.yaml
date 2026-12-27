@@ -1,0 +1,43 @@
+id: baghban2017-tfln-sidewall-bragg
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/tfln-rib-air.yaml}
+paper: {citation: "M. A. Baghban, J. Schollhammer, C. Errando-Herranz, K. B. Gylfason, K. Gallo, Bragg gratings in thin-film LiNbO3 waveguides, Opt. Express 25(26), 32323 (2017)", doi: 10.1364/OE.25.032323, access: open, licence: unknown, pdf: local, pages_read: "1-10 (text); page images p.32325, p.32329-32330"}
+summary: Stop-band width, extinction and centre wavelength of sidewall-corrugated Bragg gratings in thin-film lithium niobate against corrugation, for rectangular and sinusoidal shapes.
+physics: [electromagnetic waves (mode analysis, anisotropic), electromagnetic waves (2D frequency domain)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength, corrugation 50-125 nm, shape, length)
+geometry:
+  - {name: LN film thickness, value: 300, unit: nm, kind: designed, locator: "Section 2.1, p.32325"}
+  - {name: etch depth, value: 270, unit: nm, kind: designed, locator: "Section 2.1, p.32325"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "Section 2.1, p.32325"}
+  - {name: sidewall angle, value: 45, unit: deg, kind: measured, locator: "Section 2.1, p.32326"}
+  - {name: grating period, value: 505, unit: nm, kind: designed, locator: "Section 2.2"}
+  - {name: grating length, value: [252.5, 505], unit: um, kind: designed, locator: "Fig. 5 and Fig. 6 captions, p.32329-32330"}
+  - {name: "mean width w0 (rectangular, sinusoidal)", value: [700, 760], unit: nm, kind: designed, locator: "Section 2.2"}
+  - {name: corrugation dw, value: [50, 75, 100, 125], unit: nm, kind: designed, locator: "Fig. 5, p.32329; local widths w0 + dw and w0 - dw in the model section"}
+materials:
+  - {part: waveguide, material: "congruent LiNbO3, Y-cut, propagation along X, TE field along Z", properties_given: {}, properties_needed: [no, ne], in_repo: true}
+  - {part: lower cladding, material: SiO2, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: upper cladding, material: air, properties_given: {}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: both grating ends, type: "port, fundamental TE mode", value: 1, unit: W/m, source: paper, locator: "Section 3 (TE operation)"}
+  - {where: window edges, type: PML or PEC, value: null, unit: null, source: assumed, locator: numerical truncation}
+targets:
+  - {quantity: "3 dB stop-band width, rectangular", definition: transmission FWHM, value: {dw_50nm: 10.8, dw_125nm: 23}, unit: nm, basis: measured, uncertainty: "about +/-1 nm (edge ripple in Fig. 5(c))", conditions: "L = 252.5 um", locator: "p.32329 text, Fig. 5(c)", suggested_tolerance: 20 %, tolerance_reason: "with the top width fixed beforehand; covers the edge reading (up to +/-1 nm, 9 % at 50 nm, rectangular) and unmeasured film and etch depth (+/-10 nm, effect not quantified). It does not cover the other width definition"}
+  - {quantity: "3 dB stop-band width, sinusoidal", definition: transmission FWHM, value: {dw_nm: [50, 75, 100, 125], L_252um: [3.0, 4.1, 5.5, 8.4], L_505um: [3.1, 4.8, 6.5, 9.2]}, unit: nm, basis: measured, uncertainty: "+/-0.2 nm (figure_read); 4.77 nm is stated for 505 um, 75 nm", conditions: null, locator: "Fig. 6, p.32330", suggested_tolerance: 25 %, tolerance_reason: "with the top width fixed beforehand; covers the edge reading (up to +/-1 nm, 9 % at 50 nm, rectangular) and unmeasured film and etch depth (+/-10 nm, effect not quantified). It does not cover the other width definition"}
+  - {quantity: "extinction, sinusoidal, 252.5 um", definition: depth of the transmission dip, value: {dw_nm: [50, 75, 100, 125], dB: [7.3, 12.2, 19.0, 24.2]}, unit: dB, basis: measured, uncertainty: +/-0.5 dB (figure_read), conditions: "longer or stronger gratings saturate near 27 dB", locator: "Fig. 6, p.32330", suggested_tolerance: 3 dB, tolerance_reason: "loss and polarization leakage are not modelled; use only below 25 dB"}
+  - {quantity: centre wavelength, definition: middle of the stop band, value: {rectangular: 1530, sinusoidal: 1550}, unit: nm, basis: measured, uncertainty: "+/-1 nm (figure_read), 50 nm corrugation", conditions: "moves to shorter wavelength as dw grows", locator: "Fig. 5(c,d), p.32329", suggested_tolerance: "20 nm absolute; rectangular-to-sinusoidal difference within 6 nm", tolerance_reason: "film thickness tolerance is not given; 0.01 in index is 10 nm"}
+fitted_by_authors: []
+missing:
+  - {input: whether w0 is the top or mid-height width, assumption: "w0 is the top width, fixed before any run: the chromium mask that defines the pattern sits on the top surface (Fig. 1(e,f), p.32325). Do not select the width definition from the results", range: "top or mid (270 nm difference at 45 deg)", effect_on_target: "large on both targets: about a factor 2 on band width (independent check's estimate for 50 nm corrugation: 26 nm for a 700 nm mean width, 12 nm for 970 nm, 10.8 nm measured) and tens of nm on the centre wavelength"}
+  - {input: measured film and etch thickness, assumption: nominal, range: "+/-10 nm", effect_on_target: "centre wavelength by several nm"}
+  - {input: waveguide loss inside the grating, assumption: "none: the plotted Bragg spectra are already corrected for grating-coupler response and propagation loss (p.32328); the 76 dB/cm comes from plain 760 nm guides", range: "50 to 100 dB/cm", effect_on_target: "about 2 dB over 252.5 um if it were wrongly added a second time; not on band width"}
+sanity_check: "2 neff period: centres at 1530 and 1550 nm need effective indices 1.515 and 1.535 for 700 and 760 nm guides; the wider guide is higher by 0.020, the right sign. Both lie between oxide (1.444) and bulk LN (ne about 2.14 at 1550 nm)."
+risks: ["the width definition can act as a hidden fit; it is fixed as the top width beforehand. Without that rule the grade is C", "strong corrugation is beyond first-order coupled-mode theory; use local modes or the 2D driven solve", "a 2D effective-index solve is poor for 45 deg walls; use local cross-section modes and a transfer matrix"]
+value: Anisotropic, slanted-wall waveguide with a Bragg band; eight measured band widths follow from one geometry.
+effort: medium
+notes:
+  - "2026-12-26: width definition fixed as the top width instead of being chosen from the centre wavelength; band-width effect corrected from moderate to about a factor 2; loss entry corrected (spectra already loss-corrected). Tolerances unchanged, reasons restated. Grade B only with the top width fixed beforehand."
+# Note 2026-12-26 (geometry recheck, not blind): the micrograph Fig. 2c (sinusoidal grating, named width 760 nm) shows a guide about 245 nm wide at the top and 881 nm at the foot, with a corrugation at the foot of about 67 instead of 125 nm. So the named width is not the made top width, as assumed above. The corrugation reading (peak to valley of one wall, both shapes) agrees with p.32328 and Fig. 5. Targets unchanged.

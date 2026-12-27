@@ -1,0 +1,157 @@
+id: levy1949-pin-loaded-hole
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/kirsch-plate.yaml
+paper: {cache_id: levy1949-stress-distribution, citation: 'S. Levy, F. C. Smith, Stress distribution near reinforced circular hole loaded by pin, J. Res.
+    NBS 42, 397 (1949), RP1979', doi: 10.6028/jres.042.034, access: open (NIST), licence: N/A in the file; report of a United States government laboratory,
+  pdf: 'local copy only, not redistributed', pages_read: all; Fig. 5 as page image}
+summary: A thin sandwich panel with a thickened ring around a hole is pulled by a pin in the hole. Strain gauges on both faces map the strain below, above
+  and beside the hole.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D plane stress, two thicknesses
+study: static
+geometry_paragraph: 'The panel is a sandwich: a balsa core with an aluminium face of 0.013 in bonded on each side, so 0.026 in of aluminium carries the
+  load. Around the hole a further aluminium sheet of 0.020 in is bonded on each face out to 5 in radius, making 0.066 in; inside that ring the core is spruce.
+  A steel fitting of 2 in radius with a 1.25 in pin fills the centre, and the part inside 2.5 in radius is taken as rigid. Small angles run along both long
+  edges. The pin pulls towards the near (upper) end; the far (lower) end is held. Gauges sit on the outer face of the aluminium, front and back.'
+geometry:
+- {name: panel width, value: 16, unit: in, kind: measured, locator: text and Fig. 5}
+- {name: panel length, value: 46, unit: in, kind: measured, locator: text; the hole centre is 19 in from the upper end}
+- name: aluminium thickness, sheet and ring
+  value: [0.026, 0.066]
+  unit: in
+  kind: designed
+  locator: text
+- {name: ring outer radius, value: 5, unit: in, kind: designed, locator: text}
+- {name: radius taken as rigid, value: 2.5, unit: in, kind: designed, locator: text}
+- {name: 'width of sheet with the same stiffness, edge angles included', value: 31.56, unit: in, kind: designed, locator: 'text: authors lump the angles
+    this way'}
+- name: edge angles, one on each face at both long edges
+  value: [0.75, 0.375, 0.125]
+  unit: in
+  kind: designed
+  locator: text; the 3/4 in leg lies on the sheet, flush with the edge; area of the four together 0.50 in2
+- name: gauge distances on the ring lines
+  value: [2.25, 3.8, 6.0]
+  unit: in
+  kind: measured
+  locator: Fig. 5
+- name: lower end
+  value: [5, 2]
+  unit: in
+  kind: measured
+  locator: 'text: clamped between steel plates over the last 5 in; doubler sheets of 0.125 in reach 2 in further'
+materials:
+- part: sheet and ring
+  material: aluminium alloy
+  properties_given: {E: 10.6e6 psi, nu: 0.3}
+  properties_needed: []
+  in_repo: aluminum; use the values given
+- part: core
+  material: balsa and spruce
+  properties_given: {}
+  properties_needed: [stiffness; neglected by the authors]
+  in_repo: false
+boundary_conditions:
+- {where: rigid centre, type: force along the panel towards the upper end, value: 10000, unit: lb, source: paper, locator: text}
+- {where: lower end, type: held; far enough to give plain tension, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: upper end, type: free, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: long edges, type: stiffened by the angles, value: N/A, unit: N/A, source: paper, locator: text}
+targets:
+- quantity: longitudinal strain on the axis of the panel
+  definition: 'mean of back and front gauge; read at: centre of the hole; y positive towards the upper end (direction of the pin force)'
+  points:
+  - [-6, 0.002143]
+  - [-3.8, 0.001046]
+  - [-2.25, 0.000458]
+  - [2.25, -0.000744]
+  - [3.8, -0.000767]
+  - [6, -0.000881]
+  input_columns: 1
+  unit: '[y in, strain]'
+  basis: measured
+  how_known_measured: printed at the gauge places of the tested panel; the calculated values are a separate set
+  coordinate_origin: centre of the hole; y positive towards the upper end (direction of the pin force)
+  uncertainty: back and front differ by 1 to 4 % at 3.8 and 6 in, by 17 to 31 % at 2.25 in
+  conditions: 10,000 lb
+  locator: Fig. 5; back / front pairs printed as numbers
+  suggested_tolerance: 8 % at 3.8 and 6 in; 2.25 in report only
+  tolerance_reason: back to front difference plus gauge factor; at 2.25 in the gauge is inside the fitting area
+- quantity: longitudinal strain on the line across the hole centre
+  definition: mean of the four gauges, both sides and both faces; distance from the hole centre across the panel; the outermost gauge sits on the leg of
+    the edge angle, about 7.5 in from the middle line
+  points:
+  - [3.8, 0.000294]
+  - [6, 0.00045]
+  - [7.5, 0.000539]
+  input_columns: 1
+  unit: '[distance from hole centre in, strain]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: centre of the hole, measured across the panel
+  uncertainty: the four gauges spread by 5 to 7 % about the mean
+  conditions: as above
+  locator: Fig. 5
+  suggested_tolerance: 10 %
+  tolerance_reason: left to right and back to front spread
+- quantity: longitudinal strain across the section 12 in below the hole centre
+  definition: mean of back and front; section 12 in below the hole centre; places from the middle line, negative is left, read from Fig. 5; the outermost
+    gauges sit on the leg of the edge angle
+  points:
+  - [-7.5, 0.000981]
+  - [-3.95, 0.001437]
+  - [0, 0.001628]
+  - [4.07, 0.001376]
+  - [7.5, 0.00095]
+  input_columns: 1
+  unit: '[place in, strain]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: middle line of the panel
+  uncertainty: back and front differ by up to 8 %
+  conditions: as above
+  locator: Fig. 5
+  suggested_tolerance: 8 %
+  tolerance_reason: back to front spread
+fitted_by_authors: []
+missing:
+- {input: share of the edge angles that acts, assumption: 'area 0.4046 in2 for all four, from the effective width of the authors: (31.56 - 16) in x 0.026
+    in', range: nominal area 0.50 in2, effect_on_target: changes the edge strains most}
+- {input: core, assumption: no stiffness, range: N/A, effect_on_target: below 1 % (ours)}
+main_run: ['2D plane stress, half model (middle line is a symmetry line); x across, y up, hole centre at the origin; panel from y = -27 to 19 in', 'thickness:
+    sheet 0.026 in; ring from 2.5 to 5 in radius 0.066 in; strip 7.25 to 8 in from the middle line 0.296 in (sheet and angle share)', 'one thickness per
+    physics in the engine: use 0.026 in and multiply E of ring and strip by their thickness over 0.026 in; strains are then right everywhere', 'circle of
+    2.5 in radius: moved up by a given amount, no sideways movement; lower end held at y = -22 in; upper end free; scale the result to 10,000 lb through
+    a cross-section below the hole', 'E = 10.6e6 psi, nu = 0.3, no core']
+identification: 'N/A: linear, stationary'
+report_only: ['2.25 in from the centre, inside the part taken as rigid', 'nominal angle area 0.50 in2: strip 0.359 in thick', held at y = -20 in instead
+    of -22 in]
+simple_formula: {formula: elastic ring solution of the authors for a wide sheet, result: largest strain within about 2 %; larger differences elsewhere,
+  would_pass: 'partly: peak yes, map no', note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Mean strain over the lower section from force over area is 11.5e-4; the measured section runs from 9.5e-4 to 16.3e-4, centre highest, as it
+  must so near the pin.
+risks: [load passes from steel to ring through a joint that is only described as rigid]
+value: Eleven gauge places around a loaded hole, with a reinforced zone.
+effort: small
+filter_stage: passes every stage
+decisions_round_5:
+  date: '2026-12-26'
+  decided_by: second reader, before any run
+  usable: 'yes'
+  limit: 'unchanged: 8 % at 3.8 and 6 in, 10 % across the hole, 8 % at the lower section'
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: usable after the gauge places were corrected
+  changed: ['edge gauges sit on the angle leg about 7.5 in from the middle line, not at the panel edge of 8 in', the two places between are 3.95 in (left)
+      and 4.07 in (right), sizes of the edge angles and the clamping of the lower end added]
+  reread: 'every printed strain in Fig. 5 and all means: right'
+  hand_estimate: 'force through the lower section from the measured strains is about 10.2 kip with an angle area of 0.4046 in2, for 10 kip applied; so this
+    area is used. Ring formula of the authors: peak within 2 %, larger differences elsewhere'
+  judgement_calls: ['Angle area: the effective width of the authors against the nominal size, 0.4046 or 0.50 in2.', Fig. 5 holds more rosette gauges at
+      45 degrees; not used.]

@@ -1,0 +1,41 @@
+id: gatkine2017-sin-awg
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["full star-coupler field solve is possible in 2D but large (200 um region); not needed for the graded targets"], closest_sim: sims/sin-strip.yaml}
+paper: {citation: "P. Gatkine, S. Veilleux, Y. Hu, J. Bland-Hawthorn, M. Dagenais, Arrayed waveguide grating spectrometers for astronomical applications: new results, Opt. Express 25(15), 17918 (2017)", doi: 10.1364/OE.25.017918, access: open, licence: unknown, pdf: local, pages_read: "1-11 (text); page image p.17927"}
+summary: Free spectral range, channel spacing and channel width of a 34-arm silicon nitride arrayed waveguide grating, from the computed arm mode, slab mode and stated layout.
+physics: [electromagnetic waves (mode analysis), electromagnetic waves (2D frequency domain, optional)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1450-1650 nm)
+geometry:
+  - {name: arm waveguide cross-section (width x thickness), value: [2.0, 0.1], unit: um, kind: designed, locator: "Table 1, p.17922"}
+  - {name: number of arms, value: 34, unit: "1", kind: designed, locator: "Table 1, p.17922"}
+  - {name: arm length increment, value: 172, unit: um, kind: designed, locator: "Table 1, p.17922"}
+  - {name: free propagation region length, value: 200, unit: um, kind: designed, locator: "Table 1, p.17922"}
+  - {name: arm pitch at the free propagation region, value: 6, unit: um, kind: designed, locator: "Table 1, p.17922"}
+  - {name: output waveguide pitch, value: 6, unit: um, kind: designed, locator: "Table 1, p.17922"}
+  - {name: taper width and length at the free propagation region, value: [6, 30], unit: um, kind: designed, locator: "Section 3.1, p.17923"}
+  - {name: lower and upper oxide thickness, value: [10, 6], unit: um, kind: designed, locator: "Section 3.2, p.17923-17924"}
+materials:
+  - {part: core, material: LPCVD Si3N4, properties_given: {n: "about 2.0 (Section 3.1, p.17921)"}, properties_needed: [n(wavelength)], in_repo: true}
+  - {part: cladding, material: "SiO2 (thermal below, PECVD above)", properties_given: {n: "about 1.45 (Section 3.1, p.17921)"}, properties_needed: [n(wavelength)], in_repo: true}
+boundary_conditions:
+  - {where: mode window edges, type: PEC or PML far from the core, value: null, unit: null, source: assumed, locator: numerical truncation}
+  - {where: input waveguide, type: fundamental TE mode, value: 1, unit: "1", source: paper, locator: "Section 4: results are for TE, p.17926"}
+targets:
+  - {quantity: free spectral range, definition: distance between adjacent orders in the same output channel, value: 9.0, unit: nm, basis: measured, uncertainty: "about +/-0.2 nm; 9.0 is a printed label, the plotted peaks read about 8.8 nm apart", conditions: "orders at 1559.6 and about 1568.4 nm", locator: "Fig. 6 panel 4, p.17927", suggested_tolerance: "0.25 nm", tolerance_reason: "label against peak reading differs by 0.2 nm; 10 % of film thickness moves the range by about 0.13 nm (independent check's estimate)"}
+  - {quantity: channel spacing, definition: wavelength step between neighbouring output guides, value: 1.6, unit: nm, basis: measured, uncertainty: "about +/-0.05 nm; 1.6 is a printed label", conditions: near 1562 nm, locator: "Fig. 6 panel 4, p.17927", suggested_tolerance: 0.1 nm, tolerance_reason: "layout is fixed; remaining error is in the two indices"}
+  - {quantity: channel width, definition: FWHM of one output channel, value: 1.2, unit: nm, basis: measured, uncertainty: 0.2 nm (stated), conditions: whole band, locator: "Section 4.1, p.17928", suggested_tolerance: 0.3 nm, tolerance_reason: "needs the taper-mouth field, which is an assumption unless the star coupler is solved"}
+  - {quantity: "effective index of the arm waveguide", definition: "fundamental TE and TM modes", value: {TE: 1.4659, TM: 1.4473}, unit: "1", basis: "paper_sim", uncertainty: "N/A", conditions: "2.0 x 0.1 um core", locator: "Fig. 1, p.17923", suggested_tolerance: "context only", tolerance_reason: "the material indices are given only as about 2.0 and about 1.45"}
+fitted_by_authors: []
+missing:
+  - {input: measured film thickness and arm width, assumption: design values, range: "thickness 5-10 % (their stated deposition control)", effect_on_target: "group index changes by about 1-2 %"}
+  - {input: position of the output guides and centre wavelength, assumption: compare differences only, range: N/A, effect_on_target: absolute wavelengths are not a target}
+  - {input: field at the 6 um taper mouth, assumption: first-order local mode, range: "10-20 % in mode width", effect_on_target: "channel width by a similar share"}
+sanity_check: "Effective-index method with 2.0 and 1.45: arm group index 1.563 gives lambda^2/(ng dL) = 9.09 nm at 1563.5 nm (measured 9.0). Dispersion uses the group order ng dL/lambda = 172 and slab index 1.494: 6 um over 200 um arm radius corresponds to 1.56 nm (measured 1.6). No fitted number."
+risks: ["dimensions are design values", "crosstalk (-14 to -16 dB) comes from random phase errors and is not predictable", "the first two targets test the mode solver and layout algebra, not a full device field"]
+value: Only wavelength demultiplexer in the topic with the full array layout stated; checks group index of a thin high-aspect core and slab dispersion through a device observable.
+effort: small
+notes:
+  - "2026-12-26: free spectral range tolerance tightened from 0.4 to 0.25 nm; 9.0 and 1.6 nm marked as printed labels; the paper's simulated indices added as context. Grade unchanged."

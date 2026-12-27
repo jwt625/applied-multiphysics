@@ -1,0 +1,50 @@
+id: guo1990-pzt5a-disc-radial-modes
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now as a 3D quarter disc; an axisymmetric piezoelectric eigenmode would make it cheap and remove the non-axisymmetric modes", "electrical impedance spectrum (driven piezoelectricity with loss) is not available, so only frequencies can be compared"]
+  closest_sim: sims/pzt4-cube.yaml
+runs_now: "3D piezoelectric eigenmodes of a quarter disc, rollers on the two cut planes, both electrodes at zero potential; keep the axisymmetric extensional modes"
+formula_check: "Thin-disc planar formula passes modes 1 to 4 within 1.2 percent and fails from mode 6: +5.6 percent at mode 6, +13 at mode 8, +23 at mode 10. Only modes 6 to 12 test a solver."
+unlock: axisymmetric piezoelectric eigenmodes; then driven piezoelectric admittance with loss for the impedance curves
+paper:
+  citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (title page October 1989; file name of the college copy says 1990)"
+  doi: N/A
+  access: free copy, Imperial College non-destructive evaluation group
+  licence: N/A
+  pdf: local
+  pages_read: "105-128, 156-157, 160, 226-227; tables on 126, 127, 128 and 227 on page images"
+summary: Short-circuit resonances of a free, thickness-poled PZT-5A disc 40.10 mm wide and 2.03 mm thick, measured from electrical impedance.
+physics: [linear elasticity, electrostatics]
+couplings: [piezoelectric]
+dimension: 3D (quarter) or 2D axisymmetric
+study: eigenfrequency
+geometry:
+  - {name: diameter, value: 40.10, unit: mm, kind: measured, locator: p.109}
+  - {name: thickness, value: 2.03, unit: mm, kind: measured, locator: p.109}
+  - {name: electrodes, value: full on both faces; thickness not stated, unit: N/A, kind: designed, locator: p.109}
+materials:
+  - {part: disc, material: PZT-5A (Vernitron), properties_given: "c11E 121, c12E 75.4, c13E 75.2, c33E 111, c44E 21.1, c66E 22.6 GPa; e31 -5.4, e33 15.8, e15 12.3 C/m2; clamped permittivity 916 (11) and 830 (33); 7750 kg/m3; handbook values, p.227 Table A.1", properties_needed: [], in_repo: "no; rows in M3/observations/pzt-5a.csv"}
+boundary_conditions:
+  - {where: all surfaces, type: traction free, value: 0, unit: Pa, source: paper, locator: p.105}
+  - {where: both electrodes, type: potential (short circuit), value: 0, unit: V, source: paper, locator: "p.105; resonance = impedance minimum"}
+targets:
+  - {quantity: "resonance, radial modes 6 to 12", definition: impedance minimum, points: [[6, 407.4], [7, 463.7], [8, 512.8], [9, 555.5], [10, 592.8], [11, 623.2], [12, 639.2]], unit: "mode number, kHz", basis: measured, uncertainty: N/A, conditions: N/A, locator: p.126 Table 4.1, suggested_tolerance: 4 percent, tolerance_reason: "thickness-direction speed measured on this disc is 1.1 percent below the handbook, on its sister disc 4 percent below (p.116); that is the batch scatter of the constants"}
+  - {quantity: "resonance, radial modes 1 to 5", definition: impedance minimum, points: [[1, 50.20], [2, 129.9], [3, 204.8], [4, 276.7], [5, 344.6]], unit: "mode number, kHz", basis: measured, uncertainty: N/A, conditions: N/A, locator: p.126 Table 4.1, suggested_tolerance: 4 percent, tolerance_reason: "as above; input test only, because the thin-disc formula passes"}
+  - {quantity: strongest thickness-extensional mode, definition: largest modal constant, value: 951.1, unit: kHz, basis: measured, uncertainty: N/A, conditions: "the author's model puts it at 964.9 (paper_sim, not a reference)", locator: p.126 Table 4.1, suggested_tolerance: 4 percent, tolerance_reason: as above; pick the mode by modal constant because neighbours lie within 2 percent}
+fitted_by_authors: ["none for the constants used in Table 4.1; the author later changes constants to improve other plots"]
+missing:
+  - {input: constants of this batch, assumption: handbook set of Table A.1, range: "the thesis cites up to 20 percent between batches for single constants", effect_on_target: "about half the relative change of the stiffness; measured speed suggests 1 to 4 percent in frequency; result range: hide in blind copies"}
+  - {input: electrode thickness and mass, assumption: none, range: N/A, effect_on_target: "small for a 2 mm disc, lowers all modes; result range: hide in blind copies"}
+  - {input: temperature and holder, assumption: "room temperature, free", range: N/A, effect_on_target: small}
+sanity_check: "f = x sqrt(c11p/rho)/(pi D) with c11p = c11E - c13E^2/c33E and x J0(x) = (1 - nu) J1(x): 49.6, 128.8, 204.7, 280.1, 355.3, 430.4 kHz for modes 1 to 6."
+risks:
+  - "a quarter model also returns modes with 2, 4, ... nodal diameters, close together in this band, so the nearest mode always fits. Accept a mode only by the axisymmetric share of its surface motion or by a net electrode charge, fixed before the run"
+  - "the sound speed of 4303 m/s was measured on this same disc: hide it, and do not use it as an input for the 951.1 kHz mode"
+  - "the author's own finite-element values are in the same table; do not use them as the measured reference"
+value: Twelve radial modes of one part, from the thin-disc limit to the region where only a coupled 3D model works.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', '4303 m/s, 962 and 964.9 kHz', 'changes']
+changes:
+- '2026-12-26: mode 12 (639.2 kHz, Table 4.1) added; rule for mode identification added; the sound speed of this disc barred as an input. An engine value was seen during the check: no longer blind. Also: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

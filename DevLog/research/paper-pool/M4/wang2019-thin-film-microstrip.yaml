@@ -1,0 +1,43 @@
+id: wang2019-thin-film-microstrip
+grade: C
+publication: {set: public, reason: "Four frequencies read from one plot.", moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ["resistance and inductance per length of thin conductors (planned)", "adding dielectric loss to them to give the propagation constant (not in the plan)"]
+  closest_sim: sims/microstrip-thick.yaml
+  note: "Capacitance runs now. The planned 2D eddy-current solver gives R and L per length. The last step, gamma = sqrt((R + jwL)(G + jwC)), is not planned and is a few lines."
+paper: {citation: "L. Wang, G. Xia, H. Yu, A method to determine broadband complex permittivity of thin film dielectric materials up to 60 GHz, arXiv 1908.00128, 2019", doi: N/A, access: open, licence: "N/A (arXiv)", pdf: local, pages_read: "all 5 pp.; pp. 3-5 as images"}
+summary: Phase constant and attenuation of a second polyimide microstrip, predicted from permittivity extracted on a first line with other dimensions, 10 to 60 GHz.
+physics: [electrostatics, eddy currents]
+couplings: ["conductor and dielectric loss combined in one line model"]
+dimension: 2D
+model_note: "Metal is only 1 um thick (1.5 to 4 skin depths), so surface-impedance shortcuts fail at 10 GHz. The first line, 38.3 um wide on 14.2 um, is where the permittivity was extracted and must not be used as a target."
+already_modelled: "Not found in this repo. Film data of the first line: hd4110-polyimide.csv in this folder."
+study: "frequency sweep, 10-60 GHz"
+geometry:
+  - {name: strip width, value: 25.5, unit: um, kind: designed, locator: "Fig. 8 caption"}
+  - {name: metal thickness, value: 1, unit: um, kind: designed, locator: "Fig. 8 caption"}
+  - {name: film thickness, value: 7.1, unit: um, kind: measured, locator: "p. 5"}
+  - {name: "ground thickness and width", value: N/A, unit: um, kind: designed, locator: not given}
+materials:
+  - {part: film, material: "polyimide HD-4110", properties_given: {eps_r: "3.23, 3.20, 3.16, 3.147 at 10, 20, 40, 60 GHz (Fig. 6, figure_read +/-0.005)", loss_tangent: "about 0.023, 0.0245, 0.024, 0.024 (Fig. 7, figure_read +/-0.001); not an independent input, see missing"}, properties_needed: [], in_repo: false}
+  - {part: metal, material: sputtered copper, properties_given: {conductivity: "5.8e7 S/m, assumed bulk"}, properties_needed: ["measured film conductivity"], in_repo: true}
+boundary_conditions:
+  - {where: strip, type: net current and potential, value: 1, unit: "A, V", source: assumed, locator: linear problem}
+  - {where: ground, type: return conductor, value: -1, unit: A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "square of the phase constant over that of vacuum", definition: "see risks: the axis label omits the square", value: [2.75, 2.70, 2.645, 2.617], unit: "1", basis: measured, uncertainty: "figure_read +/-0.01", conditions: "10, 20, 40, 60 GHz", locator: "Fig. 8, left axis", suggested_tolerance: "3 %", tolerance_reason: "film thickness, second film's own permittivity"}
+  - {quantity: attenuation, definition: from the measured propagation constant, value: [0.15, 0.21, 0.335, 0.445], unit: "dB/mm", basis: measured, uncertainty: "figure_read +/-0.01", conditions: "10, 20, 40, 60 GHz", locator: "Fig. 8, right axis", suggested_tolerance: "report only", tolerance_reason: "the film loss was extracted with a line model whose ground has no loss, so film loss and conductor loss are not separated"}
+fitted_by_authors: ["permittivity and loss of the film, on the first line, with HFSS values for the conductors; the second line was not used"]
+missing:
+  - {input: "film loss tangent free of the conductor model", assumption: none defensible, range: "the line resistance of the authors starts near 450 ohm/m (Fig. 5), which is the DC value of the 38.3 x 1 um strip alone (450 ohm/m at 5.8e7 S/m); loss in the ground was therefore counted as film loss", effect_on_target: "size not given by the paper; it enters the attenuation directly, so grade C"}
+  - {input: "sputtered copper conductivity", assumption: "5.8e7 S/m", range: "-30 to 0 % (estimate)", effect_on_target: "up to about +10 to +25 % of the loss (estimate), partly cancelled because the film loss was extracted with the same assumption; result range: hide in blind copies"}
+  - {input: "ground thickness", assumption: "1 um", range: "1 um to thick", effect_on_target: "matters at 10 GHz, small above 40 GHz (estimate); result range: hide in blind copies"}
+  - {input: "permittivity of the thinner film", assumption: "same as the first", range: N/A, effect_on_target: "about 0.9 % per 1 %; result range: hide in blind copies"}
+sanity_check: "A closed microstrip formula gives 2.62 (10 GHz) and 2.56 (60 GHz) without field in the metal, 5 and 2 % below the data; a rough internal-inductance term overshoots to 2.88 and 2.67. Rough loss: dielectric 0.03, 0.06, 0.13, 0.19 dB/mm plus conductor 0.15, 0.22, 0.33, 0.40 = 0.18, 0.29, 0.46, 0.59, 20 to 40 % above the data. A formula passes the phase within 5 % but not the loss."
+risks: ["The left axis is labelled as phase constant ratio, but its values fit only the square of that ratio (closed form 2.56-2.62 for the square, 1.60-1.62 for the ratio)", "one line pair, no spread stated"]
+value: "Thin-metal regime where internal inductance and current spreading matter, with a separate line as test."
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: grade B to C: Fig. 5 (p. 3) shows a line resistance without any ground loss, so the extracted film loss holds part of the conductor loss and is not an independent input. Attenuation report only; the phase target stays, and mostly repeats the film permittivity. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

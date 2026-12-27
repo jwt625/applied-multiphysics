@@ -1,0 +1,47 @@
+id: chuang2022-strip-warpage
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ['steps after molding need cure, viscoelasticity and solder creep', 'the molding step alone is linear thermo-elastic and could run now if the strip length were known']
+  closest_sim: sims/chip-warpage-2d.yaml
+paper: {citation: 'W.-C. Chuang, W.-L. Chen, "Study on the Strip Warpage Issues Encountered in the Flip-Chip Process", Materials 15, 323 (2022)', doi: 10.3390/ma15010323, access: open, licence: CC BY 4.0, pdf: local, pages_read: 1-16}
+summary: Long-side warpage of a molded strip of 119 flip-chip packages after each process step.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> bending]
+dimension: 3D
+study: stationary (molding step)
+geometry:
+- {name: package, value: [7, 7], unit: mm, kind: designed, locator: 'Table 1, p.5'}
+- {name: mold thickness, value: 450, unit: um, kind: designed, locator: 'Table 1, p.5'}
+- {name: die, value: [6.3, 6.34, 0.15], unit: mm, kind: designed, locator: 'Table 1, p.5'}
+- {name: substrate thickness, value: 180, unit: um, kind: derived, locator: 'from the 28.57 % share given in the text'}
+- {name: strip length, value: N/A, unit: mm, kind: N/A, locator: 'not stated; 119 units'}
+materials:
+- {part: mold, material: mold compound 1, properties_given: {E: 'Fig. 6a (18.7 GPa at 25 C)', nu: 0.3, CTE: 'Fig. 6b, glass transition about 165 C'}, properties_needed: [], in_repo: false}
+- {part: substrate, material: laminate, properties_given: {E: 'Fig. 5a (10.75 GPa at 25 C)', nu: 0.2, CTE: 'Fig. 5b (about 20 ppm/K)'}, properties_needed: [], in_repo: false}
+- {part: die, material: silicon, properties_given: {E: 131 GPa, nu: 0.27, CTE: 2.8 ppm/K}, properties_needed: [], in_repo: true}
+boundary_conditions:
+- {where: whole strip, type: uniform cooling from the stress-free molding temperature, value: 175 to 25, unit: C, source: paper, locator: p.9 and Table 6}
+targets:
+- quantity: long-side warpage after molding
+  definition: arch height at the middle of the long side at 25 C, compound on the convex side; ruler reading
+  value: 7
+  unit: mm
+  basis: measured
+  uncertainty: N/A
+  conditions: mold compound 1; short side reads 0
+  locator: 'Tables 2 and 9, pp.5 and 11 (measured columns only)'
+  suggested_tolerance: N/A
+  tolerance_reason: strip length missing
+fitted_by_authors: [none found]
+missing:
+- {input: strip length, assumption: 'at least 119 mm if the units form 17 x 7 without gaps', range: N/A, effect_on_target: 'warpage grows with the square of the length'}
+- {input: units per row and gaps, assumption: none, range: N/A, effect_on_target: sets the silicon share along the bending direction}
+sanity_check: 'Free strains from 175 to 25 C, from the plotted curves: substrate about 2950, mold 1 about 1540, silicon 420 ppm. The substrate shrinks more, which gives the reported direction.'
+risks: ['The simulated values of the paper come from COMSOL and are not recorded.', 'A warpage of several millimetres is many times the strip thickness: large-deflection behaviour is likely.', 'Ruler reading.']
+value: Would become a B with one number, the strip length.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: list of what a blind copy must leave out added.'

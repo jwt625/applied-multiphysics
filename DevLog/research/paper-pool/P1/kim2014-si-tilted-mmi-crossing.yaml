@@ -1,0 +1,38 @@
+id: kim2014-si-tilted-mmi-crossing
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["ports on tilted boundaries next to absorbing layers in the 2D wave solver (not checked by a run)", "3D driven electromagnetic waves for the measured structure"], closest_sim: sims/mmi-1x2-splitter.yaml}
+paper: {citation: "S.-H. Kim, G. Cong, H. Kawashima, T. Hasama, H. Ishikawa, Tilted MMI crossings based on silicon wire waveguide, Opt. Express 22(3), 2545-2552 (2014)", doi: 10.1364/oe.22.002545, access: open, licence: unknown, pdf: local, pages_read: "pp. 2545-2551; Figs. 3, 6 and 7 viewed"}
+summary: Loss and crosstalk of two crossing multimode sections at 110 degrees, compared with the authors' 2D calculation and with cutback and crosstalk measurements.
+physics: [emw-2d (effective index)]
+couplings: []
+dimension: 2D
+study: parametric (crossing angle 60-120 deg; wavelength 1500-1600 nm; section length)
+geometry:
+  - {name: input guide width, value: 0.45, unit: um, kind: designed, locator: "Fig. 2 caption"}
+  - {name: "multimode section, TE", value: [1.3, 6.2], unit: um, kind: designed, locator: "Sec. 2, width and length"}
+  - {name: "taper, TE", value: [1.0, 3], unit: um, kind: designed, locator: "Sec. 2, end width and length"}
+  - {name: crossing angle, value: 110, unit: deg, kind: designed, locator: "Sec. 2"}
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "Sec. 3"}
+  - {name: lower and upper oxide, value: [3.0, 2.5], unit: um, kind: designed, locator: "Sec. 3"}
+materials:
+  - {part: core (2D), material: silicon slab, properties_given: {n_eff_TE: 2.88, n_eff_TM: 2.07}, properties_needed: [], in_repo: true}
+  - {part: surroundings, material: SiO2, properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: four guide ends, type: modal port, value: 1, unit: W/m, source: assumed, locator: N/A}
+  - {where: elsewhere, type: PML, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: insertion loss TE, definition: "slope against number of crossings", value: 0.29, unit: dB, basis: measured, uncertainty: "0.10 (standard error of our refit of the four points in Fig. 6, which gives 0.30; none is stated)", conditions: "wavelength of the cutback not stated", locator: "Sec. 4, Fig. 6", suggested_tolerance: "0.2 dB", tolerance_reason: "two standard errors of the four-point cutback fit; a lossless crossing (0 dB) still fails"}
+  - {quantity: crosstalk TE, definition: "port 1 to port 2', upper bound over the C band", value: -38, unit: dB, basis: measured, uncertainty: "fringes smoothed by a polynomial fit (authors)", conditions: "1530-1565 nm", locator: "Sec. 4, Fig. 7(a)", suggested_tolerance: "below -33 dB", tolerance_reason: "level is close to scattering background"}
+  - {quantity: "calculated loss and crosstalk TE", definition: "2D time domain", value: {loss_1560nm: 0.24, crosstalk_1550nm: -44, crosstalk_1560nm: -50}, unit: dB, basis: paper_sim, uncertainty: "N/A", conditions: "110 deg, 6.2 um", locator: "Sec. 2, Fig. 3", suggested_tolerance: "0.05 dB on loss; 5 dB on crosstalk", tolerance_reason: "same 2D model"}
+  - {quantity: crosstalk TM, definition: "port 1 to port 2', upper bound over the C band", value: -48, unit: dB, basis: measured, uncertainty: "fringes smoothed by a polynomial fit (authors)", conditions: "TM crossing: section 1.5 um wide, 6.3 um long, taper 1.5 um, 105 deg", locator: "Sec. 2; Sec. 4, Fig. 7(b)", suggested_tolerance: "context only", tolerance_reason: "level is close to the scattering background and the taper length for TM is not stated"}
+fitted_by_authors: []
+missing:
+  - {input: cutback wavelength, assumption: 1550 nm, range: "1530-1565 nm", effect_on_target: "small; calculated loss is flat over the band"}
+  - {input: sidewall loss, assumption: zero, range: N/A, effect_on_target: "measured loss is an upper bound for the model"}
+  - {input: cladding index of the paper 2D model, assumption: 1.444, range: "1.44-1.45 (our assumption)", effect_on_target: "not evaluated"}
+sanity_check: "Self-image length from the paper formula: 2 x 2.88 x 1.3^2 / 1.55 = 6.28 um against the chosen 6.2 um."
+risks: ["Crosstalk at -40 dB needs very low port and absorber reflection"]
+value: The paper's own model is 2D with stated indices, so it is a direct check of the 2D wave solver that also has measurements.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): uncertainty of the measured loss added from a refit of Fig. 6 (0.10 dB), tolerance 0.15 to 0.2 dB on that basis; TM crossing added; cladding index of the 2D model listed as missing; figures viewed.

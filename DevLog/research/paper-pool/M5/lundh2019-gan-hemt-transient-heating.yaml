@@ -1,0 +1,73 @@
+id: lundh2019-gan-hemt-transient-heating
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for transient conduction with an assumed heat source', 'thermal conductivity as a function of temperature', 'thermal boundary resistance', 'carrier transport for the heat source under bias']
+  closest_sim: none; transient conduction in 3D
+paper: {citation: 'J. S. Lundh, Y. Song, B. Chatterjee, A. G. Baca, R. J. Kaplar, A. A. Allerman, A. M. Armstrong, H. Kim, S. Choi, "Integrated optical probing of the thermal dynamics of wide bandgap power electronics", InterPACK 2019, IPACK2019-6440, SAND2019-7777C', doi: 10.1115/IPACK2019-6440, access: open report copy, licence: 'ASME copyright, US Government rights in the report; cite numbers only', pdf: local, pages_read: 'all text; 7 and 8 as page images'}
+summary: Single-finger AlGaN/GaN transistor on silicon, pulsed at 6 W/mm; temperature of gate, channel, contacts and silicon against pulse width.
+physics: [transient heat conduction]
+couplings: [electric field and current -> heat source (not modelled)]
+dimension: 3D
+study: transient
+geometry:
+- {name: silicon thickness, value: 650, unit: um, kind: designed, locator: p.2}
+- {name: GaN buffer thickness, value: 4.3, unit: um, kind: designed, locator: p.2}
+- {name: barrier / cap / oxide, value: [20, 4, 20], unit: nm, kind: designed, locator: p.2}
+- {name: gate length, value: 2, unit: um, kind: designed, locator: 'p.2; 1 um overhang on each side'}
+- {name: source-gate and gate-drain spacing, value: [3, 15], unit: um, kind: designed, locator: p.2}
+- {name: gate width, value: 100, unit: um, kind: designed, locator: p.2}
+materials:
+- {part: substrate, material: silicon (111), properties_given: {}, properties_needed: ['k(T), cp, rho'], in_repo: true}
+- {part: buffer, material: GaN, properties_given: {}, properties_needed: ['k(T), cp, rho of this film'], in_repo: false}
+- {part: transition, material: AlN/AlGaN stack, properties_given: {}, properties_needed: [thickness, thermal resistance], in_repo: false}
+boundary_conditions:
+- {where: channel at the drain edge of the gate, type: pulsed heat, value: '0.6 (6 W/mm times 100 um)', unit: W, source: paper, locator: 'p.6-7; length of the heated strip not stated'}
+- {where: silicon back face, type: base plate, value: N/A, unit: C, source: assumed fixed temperature, locator: not stated}
+targets:
+- quantity: silicon temperature rise under the drain edge of the gate
+  definition: at the end of the pulse; rows of pulse width (us) and rise (K)
+  value:
+  - [2, 5]
+  - [4, 10]
+  - [10, 20]
+  - [20, 29]
+  - [40, 36]
+  - [200, 42]
+  - [1000, 40]
+  unit: us, K
+  basis: measured
+  uncertainty: 'not stated; scatter about 4 K; about 1 K from reading'
+  conditions: 6 W/mm, drain voltage 28 V, 10 % duty cycle, Raman
+  locator: Fig. 8c
+  suggested_tolerance: 'none until the source length and the averaging depth are known; 25 % at 1000 us for orientation'
+  tolerance_reason: the assumed source length alone moves the result from 45 to 71 K
+- quantity: gate temperature rise
+  definition: rows of pulse width (us) and rise (K)
+  value:
+  - [1, 43]
+  - [2, 68]
+  - [4, 89]
+  - [10, 106]
+  - [100, 122]
+  - [1000, 128]
+  unit: us, K
+  basis: measured
+  uncertainty: 'not stated; about 1 K from reading'
+  conditions: as above, thermoreflectance at 530 nm
+  locator: Fig. 8c
+  suggested_tolerance: N/A
+  tolerance_reason: the transition layer is unknown and carries much of the rise
+fitted_by_authors: [none; the paper has no model]
+missing:
+- {input: transition layer thickness and resistance, assumption: none possible from the paper, range: N/A, effect_on_target: 'sets the difference of about 85 K between gate and silicon together with GaN; result range: hide in blind copies'}
+- {input: length of the heated strip, assumption: N/A, range: 2 to 15 um (our estimate), effect_on_target: '71 to 45 K for silicon at 1000 us; result range: hide in blind copies'}
+- {input: die size and base plate contact, assumption: N/A, range: N/A, effect_on_target: a few kelvin at steady state (our estimate)}
+sanity_check: 'Uniform rectangle of 100 um by 8 um on a silicon half space (148 W/(m K), 0.6 W): 43 K at 10 us and 53 K at 1000 us; by 15 um: 35 and 45 K. Measured: 20 and 40 K. The steady level is plausible, the measured rise at 10 us is about half of the estimate and is not explained by the 0.2 us (our estimate) needed to cross the GaN.'
+risks: ['Raman averages over a depth and a lateral position that are not stated.', 'A second device pair (Fig. 9) is given in normalised form only.']
+value: Seven locations at one bias; useful once the same group publishes the stack resistance.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

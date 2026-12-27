@@ -1,0 +1,43 @@
+id: goppl2008-finger-capacitor-q
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["circuit post-processing is done outside the solver"], closest_sim: sims/two-spheres.yaml, note: "3D electrostatics with two terminals and ground gives the coupling capacitance; loaded quality factor from the authors' closed-form circuit, Eqs. 14 to 21. By code reading, not run; a 200 nm film or sheet electrodes on a 550 nm oxide makes a demanding 3D mesh under 2 GB."}
+paper: {citation: "M. Goppl et al., Coplanar waveguide resonators for circuit quantum electrodynamics, J. Appl. Phys. 104, 113904 (2008); read as arXiv:0807.4094v1", doi: 10.1063/1.3010859, access: open, licence: "unknown (no licence statement on the arXiv copy)", pdf: local, pages_read: "all text (8 pp.); p.2 and p.3 as images"}
+summary: Loaded quality factor of 2.3 GHz coplanar resonators against the number of finger pairs in the coupling capacitor, from a computed 3D capacitance.
+physics: [electrostatics]
+couplings: ["capacitance -> circuit quality factor"]
+dimension: 3D
+study: parametric (1 to 8 finger pairs)
+geometry:
+  - {name: finger length, value: 100, unit: um, kind: designed, locator: "Sec. II, p.2"}
+  - {name: finger width, value: 3.3, unit: um, kind: designed, locator: "Sec. II, p.2"}
+  - {name: finger separation, value: 3.3, unit: um, kind: designed, locator: "Sec. II, p.2"}
+  - {name: "line, oxide, metal and substrate", value: "as in goppl2008-cpw-resonator-frequency", unit: null, kind: designed, locator: "Sec. II"}
+  - {name: "resonator length, devices A to L", value: 28.449, unit: mm, kind: designed, locator: "Table I (2.3430 GHz) with Table II device I, p.3"}
+  - {name: "metal beyond the finger block, 4 pairs", value: "about 100 um taper", unit: null, kind: figure_read, locator: "Fig. 2, p.2, device E: on the resonator side the solid metal narrows from the block width to the 10 um line over about 100 um, and the ground gap narrows with it; on the other side metal and gap stay wide. No step"}
+  - {name: "distance from fingers to ground plane, and tapers", value: [67, 50, 33, 15], unit: um, kind: derived, locator: "for 8, 6, 4, 2 pairs. Close-ups in Fig. 2, p.2 exist only for 4 pairs (device E, about 33 um) and 1 pair (device H, about 6.6 um); both fit 0.66 times the width of the finger block, the ratio of the line itself (6.6/10). The values for 8, 6 and 2 pairs are inferred by that rule. Not a default: do not use the 6.6 um line gap"}
+materials:
+  - {part: substrate, material: silicon, properties_given: {eps_r: "11.6, p.3"}, properties_needed: [], in_repo: true}
+  - {part: oxide, material: thermal SiO2, properties_given: {eps_r: "3.78, p.3"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: resonator side of the capacitor, type: terminal, value: 1, unit: V, source: assumed, locator: linear problem}
+  - {where: feed line side, type: terminal, value: 0, unit: V, source: assumed, locator: linear problem}
+  - {where: ground planes, type: ground, value: 0, unit: V, source: paper, locator: "Fig. 1(a), p.2"}
+  - {where: feed line (circuit), type: load resistance, value: 50, unit: ohm, source: paper, locator: "Sec. IV, p.5"}
+targets:
+  - {quantity: loaded quality factor, definition: "f0 over full width at half maximum", points: [[8, 370], [6, 750], [4, 1700], [2, 9800]], unit: "finger pairs, 1", basis: measured, uncertainty: "two significant figures; not stated", conditions: "20 mK, equal couplers at both ends; other devices in Table II", locator: "Table II, p.3", suggested_tolerance: "25 %", tolerance_reason: "quality factor goes as capacitance to the power -2: 10 % in capacitance (ground distance, oxide, widths; estimate) gives 20 %, plus rounding and up to 12 % scatter of the authors' own prediction for these devices"}
+  - {quantity: coupling capacitance, definition: "authors' finite-element values, 8, 4 and 1 pairs", value: [56.4, 26.4, 3.98], unit: fF, basis: paper_sim, uncertainty: N/A, conditions: null, locator: "Table II, p.3", suggested_tolerance: "report only", tolerance_reason: "simulated"}
+fitted_by_authors: ["40 % of the finger length is added to the resonator length to match the frequencies, so frequency shifts of the finger devices are not targets", "internal quality factor 2.3e5 from the weakly coupled devices; it matters below 1 % to 4 % for 2 to 8 pairs"]
+missing:
+  - {input: "ground distance and taper at the fingers", assumption: "0.66 times the finger-block width, fixed before any run", range: "+/-30 % (estimate); photographed for 4 pairs and 1 pair only", effect_on_target: "a few percent on mutual capacitance, twice that on quality factor (estimate); using the line gap everywhere would change the ground capacitance much more"}
+  - {input: "end gap between finger tip and opposite pad", assumption: "3.3 um, as the separation", range: "2 to 5 um", effect_on_target: "small for 100 um fingers; result range: hide in blind copies"}
+  - {input: "line capacitance per length", assumption: "computed from the line section with the same model", range: "the authors' 1.27e-10 F/m does not fit the printed dimensions", effect_on_target: "enters the circuit formula directly"}
+sanity_check: "With the authors' own capacitances the circuit formula gives 398, 681, 1773 and 9281 for 8, 6, 4 and 2 pairs against 370, 750, 1700 and 9800: within 10 %. The one-pair device gives 5.8e4 against 7.5e4 (-23 %) and is left out for that reason, stated here before any run."
+formula_already_passes: "no: interdigital-capacitor formula for a uniform half space gives about 33 fF with the oxide permittivity and 86 fF with silicon for 8 pairs (16 fingers), a factor 2.6 bracket"
+risks: ["ground distance for 8, 6 and 2 pairs is inferred, not shown; freeze it before the run"]
+value: "3D capacitance with fine features over a thin layer, tested by a measured quantity that spans a factor 26"
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'simulated capacitances, measured frequencies and the 40 % length correction', '5.05, 5.22 and 59.7 ohm', 'Figs. 4, 6 and 7', 'changes']
+changes:
+- '2026-12-26: ground distance per device by the 0.66 rule (67, 50, 33, 15 um), marked as inferred except for 4 pairs; line capacitance to be computed; formula bracket 55/145 to 33/86 fF. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'
+- '2026-12-26 (geometry recheck, not blind): taper beside the fingers described from Fig. 2; the run used a 10 um deep bar and then a step to the line.'

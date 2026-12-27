@@ -1,0 +1,35 @@
+id: wessling2022-gan-microlens
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["driven axisymmetric Maxwell solve with azimuthal order 1 (plane-wave illumination), or 3D driven waves; a 2D cylindrical lens is not equivalent"], closest_sim: sims/cylinder-cavity-axisym.yaml}
+paper: {citation: "N. K. Wessling, B. Guilhabert, M. Toon, M. D. Dawson, M. J. Strain, Fabrication and transfer print based integration of free-standing GaN membrane micro-lenses onto semiconductor chips, Opt. Mater. Express (2022), arXiv 2208.05275", doi: 10.1364/OME.472999, access: open, licence: arXiv non-exclusive distribution, pdf: local, pages_read: "1-16 (text); page images p.5, p.7"}
+summary: Focal distance in air of three GaN micro-lenses on diamond, lit from the diamond side, where ray optics overestimates the focal length.
+physics: [electromagnetic waves (frequency domain)]
+couplings: []
+dimension: axisymmetric
+study: parametric (three lenses; wavelength 475-575 nm)
+geometry:
+  - {name: lens base diameter, value: [11, 7, 5.4], unit: um, kind: measured, locator: "Fig. 4(c), p.5 (AFM); Table 1 gives 5.5 for the third"}
+  - {name: lens height, value: [2.0, 1.9, 2.0], unit: um, kind: measured, locator: "Fig. 4(c), p.5"}
+  - {name: radius of curvature, value: [8.3, 3.8, 2.7], unit: um, kind: measured, locator: "Fig. 4(c), p.5; Table 1 rounds to 8, 4, 3"}
+  - {name: AlGaN/AlN mesa height, value: 2, unit: um, kind: figure_read, locator: "Fig. 4(c), p.5, about 2.0-2.2 um"}
+materials:
+  - {part: lens, material: GaN, properties_given: {n: "2.43 at 525 nm (Section 4)"}, properties_needed: [], in_repo: false}
+  - {part: mesa, material: "0.25 um AlN, then 1.7 um AlGaN graded from 75 to 25 % Al (p.4)", properties_given: {}, properties_needed: ["n of AlN", "n of AlGaN against Al content"], in_repo: false}
+  - {part: substrate, material: diamond, properties_given: {}, properties_needed: [n], in_repo: false}
+boundary_conditions:
+  - {where: diamond side, type: "plane wave, normal incidence, linear polarization", value: null, unit: null, source: paper, locator: "Section 4 and Fig. 6 caption, p.7"}
+  - {where: all outer boundaries, type: PML, value: null, unit: null, source: assumed, locator: open domain}
+targets:
+  - {quantity: focal distance in air, definition: "measured: distance from the lens tip to the brightest spot. The authors' simulation uses the apparent symmetry point of the focal spot (p.6). Report both the maximum and the centre of the axial profile, averaged over 475-575 nm", value: [4.5, 2.0, 1.5], unit: um, basis: measured, uncertainty: "+/-1.0 um (stated)", conditions: "525 +/-50 nm", locator: "Table 1; Fig. 6(b), p.7", suggested_tolerance: "1.0 um for lens 1 only; lenses 2 and 3 are context only", tolerance_reason: "stated error of +/-1.0 um. Plain ray optics gives 2.7 and 1.9 um for lenses 2 and 3, inside that error, so they cannot fail; lens 1 (5.8 against 4.5) separates the methods by only 0.3 um. The authors also say lens 3 has no clear focal signature (p.8)"}
+fitted_by_authors: []
+missing:
+  - {input: "mesa refractive indices", assumption: "0.25 um AlN and 1.7 um AlGaN graded from 75 to 25 % Al (p.4); the authors' model uses a uniform 38 % (p.6)", range: "about 2.1 to 2.4", effect_on_target: "weak: flat layers under a collimated beam"}
+  - {input: air gap under the membrane, assumption: none for the measured devices, range: "0 to 250 nm (test membranes)", effect_on_target: "transmission, not focal distance"}
+  - {input: "a sharper focus measurement (the missing input that sets grade C)", assumption: "N/A", range: "+/-1.0 um stated", effect_on_target: "the error bar cannot separate wave from ray optics; not in the paper, ask the authors for the axial scans"}
+sanity_check: "Ray optics R/(n-1) = 8.3/1.43 = 5.8, 2.7 and 1.9 um against measured 4.5, 2.0 and 1.5 um (+/-1.0): right order, high by 0.4-1.3 um. The authors' wave solution gives 4, 2 and 1 um."
+risks: ["22 to 67 % relative error bars: a loose test", "partially coherent, broadband light; spot width (0.7-0.8 um) is not a usable target", "diameter, height and radius over-determine a sphere: diameter and height give radii of 8.56, 4.17 and 2.82 um against the fitted 8.3, 3.8 and 2.7. Use fitted radius and height, let the diameter follow; a parabola fits the measured profile slightly better (p.6)"]
+value: Only micro-lens in the topic with measured profile and focus; a visible-wavelength 3D scattering problem.
+effort: large
+notes:
+  - "2026-12-26: grade B to C: the stated focus error cannot separate wave from ray optics except marginally for lens 1; lenses 2 and 3 are context only. Mesa layers taken from the paper; title corrected to the held copy. Volume and page of the journal version are still not recorded."

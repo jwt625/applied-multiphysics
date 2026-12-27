@@ -1,0 +1,49 @@
+id: cheng2021-flipchip-warpage
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [orthotropic elasticity, viscoelastic mold compound with cure shrinkage, layer activation along the assembly steps, temperature-dependent moduli through that history]
+  closest_sim: sims/die-warpage-3d.yaml
+paper: {citation: 'H.-C. Cheng, L.-C. Tai, Y.-C. Liu, "Theoretical and Experimental Investigation of Warpage Evolution of Flip Chip Package on Packaging during Fabrication", Materials 14, 4816 (2021)', doi: 10.3390/ma14174816, access: open, licence: CC BY 4.0, pdf: local, pages_read: 1-17}
+summary: Warpage from 30 to 260 C of a molded 14 mm flip-chip package with a coreless substrate and an interposer on copper-core solder balls.
+physics: [thermo-viscoelasticity]
+couplings: [temperature history -> strain -> warpage]
+dimension: 3D
+study: process history, then a temperature sweep
+geometry:
+- {name: package, value: [14, 14, 0.5], unit: mm, kind: designed, locator: 'package description, p.3'}
+- {name: chip, value: [9.36, 8.76, 0.07], unit: mm, kind: designed, locator: as above}
+- {name: substrate and interposer thickness, value: [100, 90], unit: um, kind: designed, locator: as above}
+- {name: copper pillars, value: '2500 of 40 x 70 um, 58 um high', unit: '-', kind: designed, locator: as above}
+- {name: copper-core balls, value: '550, diameter 190 um, 2 to 3 rows at the edge', unit: '-', kind: designed, locator: as above}
+materials:
+- {part: substrate, material: coreless laminate (effective), properties_given: {E: '27.3/25.6/20.0 GPa at 25 C (Table 5, to 260 C)', CTE: 12.6/12.1/6.2 ppm/K}, properties_needed: [], in_repo: false}
+- {part: interposer, material: core laminate (effective), properties_given: {E: '37.1/37.2/33.5 GPa at 25 C (Table 6, to 260 C)', CTE: 12.7/12.4/7.2 ppm/K}, properties_needed: [], in_repo: false}
+- {part: mold, material: epoxy mold compound, properties_given: {relaxation: Prony series in Table 1, shift: 'WLF 208.9 and 1092.0', cure_shrinkage: 0.09 %}, properties_needed: [layer thickness], in_repo: false}
+- {part: chip, material: silicon, properties_given: {}, properties_needed: ['E, nu and CTE used by the authors'], in_repo: true}
+boundary_conditions:
+- {where: whole body, type: process temperatures, value: '230, 150, 245, 175 per step; mold cure 175', unit: C, source: figure, locator: Fig. 3}
+targets:
+- quantity: warpage
+  definition: 'package warpage by shadow moire; rows [temperature C, warpage]'
+  value: [[30, 78.4], [260, 42.2]]
+  unit: um
+  basis: measured
+  uncertainty: 'sample spread 60 to 89 at 30 C and 32 to 49 at 260 C'
+  conditions: after full assembly
+  locator: 'Table 7, p.14, and Fig. 12'
+  suggested_tolerance: the sample spread
+  tolerance_reason: larger than the instrument error
+fitted_by_authors: [none found]
+missing:
+- {input: mold thickness and gap between substrate and interposer, assumption: none, range: '310 um from the stack total against 190 um balls and 128 um chip plus pillar', effect_on_target: 'large and unknown; the printed thicknesses do not add up'}
+- {input: ball layout, assumption: none, range: N/A, effect_on_target: not calculated}
+- {input: silicon properties, assumption: handbook, range: N/A, effect_on_target: small}
+sanity_check: 'None that is worth recording without the thickness. The authors own model gives 82.6 and 40.2 um.'
+risks: ['Their Fig. 14 shows that 10 % on the laminate CTE moves the warpage strongly.', 'Stress-free state depends on the step order; one reference temperature is not enough.']
+value: Good material tables under an open licence; use them as data, not yet as a case.
+effort: high
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: list of what a blind copy must leave out added.'

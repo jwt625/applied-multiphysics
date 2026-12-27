@@ -1,0 +1,46 @@
+id: sacher2014-dual-level-coupler
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["fibre-mode overlap must be written as a custom line integral; no built-in overlap with a tilted Gaussian, and the custom form has not been run"], closest_sim: sims/si-grating-coupler-2d.yaml}
+paper: {citation: "W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Wide bandwidth and high coupling efficiency Si3N4-on-SOI dual-level grating coupler, Opt. Express 22(9), 10938 (2014)", doi: 10.1364/OE.22.010938, access: open, licence: unknown, pdf: local, pages_read: "3-10 (text); page images p.10941, p.10945"}
+summary: Fibre coupling spectrum of an apodized grating with aligned silicon nitride and silicon teeth, every tooth dimension printed.
+physics: [electromagnetic waves (frequency domain)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1460-1580 nm)
+geometry:
+  - {name: nitride thickness, value: 400, unit: nm, kind: designed, locator: "Fig. 2(b) and p.10942"}
+  - {name: silicon tooth thickness, value: 65, unit: nm, kind: designed, locator: "Fig. 2(b) and p.10942"}
+  - {name: oxide between silicon and nitride teeth, value: 135, unit: nm, kind: designed, locator: "p.10942 text"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "Fig. 2(b); p.10942 text"}
+  - {name: "nitride tooth widths, from the waveguide outward", value: [950, 825, 700, 700, 725, 700, 700, 700, 675], unit: nm, kind: designed, locator: "Fig. 2(c), p.10941"}
+  - {name: "gaps next to those teeth, same order", value: [275, 550, 725, 725, 700, 700, 700, 700, 725], unit: nm, kind: designed, locator: "Fig. 2(c), p.10941"}
+  - {name: "offsets of the silicon teeth, same order", value: [50, 125, 225, 275, 325, 350, 350, 325, 350], unit: nm, kind: designed, locator: "Fig. 2(c), p.10941; offset = distance by which the waveguide-side edge of a silicon tooth lies beyond the waveguide-side edge of its nitride tooth, toward the waveguide (read from Fig. 2(c), drawn to scale; the text confirms that the silicon teeth lead, p.10943)"}
+  - {name: silicon tooth width under the nitride teeth, value: 400, unit: nm, kind: designed, locator: "Fig. 2(c), p.10941"}
+  - {name: "two extra silicon teeth under the waveguide: widths; spacings", value: [425, 200, 775, 875], unit: nm, kind: designed, locator: "Fig. 2(c), p.10941; edge to edge, 775 nm from the start of the unbroken nitride to the 425 nm tooth, then 875 nm on to the 200 nm tooth (read to scale)"}
+  - {name: "further periods equal to the outermost one", value: 5, unit: "1", kind: designed, locator: "p.10942 text"}
+materials:
+  - {part: upper teeth, material: Si3N4, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: lower teeth and substrate, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: surrounding, material: "SiO2 and index-matching fluid", properties_given: {}, properties_needed: [n], in_repo: true}
+boundary_conditions:
+  - {where: nitride waveguide, type: "port, fundamental TE mode (reciprocal launch)", value: 1, unit: W/m, source: assumed, locator: "paper launches from the fibre; reciprocal"}
+  - {where: line above the grating, type: "overlap with a Gaussian fibre mode tilted 21 deg", value: 21, unit: deg, source: paper, locator: "Fig. 2(c); p.10942 and p.10945 text"}
+  - {where: "top (matched fluid) and bottom (silicon)", type: PML, value: null, unit: null, source: assumed, locator: open half-spaces}
+targets:
+  - {quantity: peak coupling efficiency, definition: fibre to waveguide per coupler, value: -1.3, unit: dB, basis: measured, uncertainty: "ripple about 0.1 dB; routing loss not removed; square root of a two-coupler measurement (p.10945)", conditions: "TE, index-matching fluid", locator: "p.10945 text, Fig. 6", suggested_tolerance: "0.6 dB; simulation expected equal or better", tolerance_reason: "authors' 2D model gives -1.0 dB; roughness and lateral focusing are left out"}
+  - {quantity: peak wavelength, definition: maximum of the spectrum, value: 1536, unit: nm, basis: measured, uncertainty: about +/-3 nm (flat top), conditions: 21 deg, locator: "p.10945 text", suggested_tolerance: 12 nm, tolerance_reason: "0.01 in nitride index moves the peak by several nm"}
+  - {quantity: 1 dB bandwidth, definition: width at 1 dB below the peak, value: 80, unit: nm, basis: measured, uncertainty: about +/-3 nm, conditions: as above, locator: "p.10945 text, Fig. 6", suggested_tolerance: 10 nm, tolerance_reason: "50 nm tooth misalignment changes it by 8-12 nm in the paper's model"}
+fitted_by_authors: []
+missing:
+  - {input: "two of the eleven listed periods", assumption: "the two extra silicon teeth count as the first two; nine nitride periods are printed", range: N/A, effect_on_target: "small, the outer periods carry little power; 2 silicon-only, 9 listed and 5 repeated make the 16 periods"}
+  - {input: refractive indices used, assumption: "library Si, Si3N4 and SiO2", range: "nitride 1.96 to 2.00", effect_on_target: "peak wavelength by several nm"}
+  - {input: whether the 21 deg angle is in air or in the matched fluid, assumption: "in the fluid, as the fibre is polished and tilted at 21 deg", range: "14 to 21 deg in oxide", effect_on_target: "large on the peak wavelength; decides one reading only"}
+  - {input: fibre mode diameter and position, assumption: "10.4 um, position swept for the maximum", range: "10.0 to 10.8 um", effect_on_target: "small"}
+sanity_check: "Far from the waveguide the period is 1.40 um. First-order phase match in oxide with 21 deg: neff = 1536/1400 + 1.444 sin(21 deg) = 1.097 + 0.517 = 1.61, between oxide (1.444) and a full 400 nm nitride film, as expected for a tooth fraction near one half."
+risks: ["design dimensions only; tooth offsets may be off by up to 50 nm", "focusing (curved) teeth are replaced by straight ones"]
+value: Two-material, non-uniform grating with 16 periods at high efficiency; a strict test of radiation, substrate reflection and mode overlap together.
+effort: medium
+notes:
+  - "2026-12-26: reference edges of the tooth offsets and extra-tooth spacings defined; without them teeth could be placed wrongly by hundreds of nm. Overlap step noted. Grade unchanged."
+  - "2026-12-26: source folder in photonics-atlas/references is sacher2014b; the plain name may point to another paper."

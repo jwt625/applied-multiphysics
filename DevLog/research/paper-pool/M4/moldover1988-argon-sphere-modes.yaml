@@ -1,0 +1,36 @@
+id: moldover1988-argon-sphere-modes
+grade: A
+publication: {set: public, reason: "US government journal; five of 84 tabulated frequencies.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["half widths only: thermal boundary layer at the wall and bulk absorption"]
+  closest_sim: sims/box-acoustics.yaml
+  note: "By code reading, not run: axisymmetric or 3D acoustic eigenfrequencies. The module returns frequency only. The spherical boundary needs curved or fine elements: a faceted sphere of 1 % smaller volume shifts f by 0.3 %."
+paper: {citation: "M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, Measurement of the universal gas constant R using a spherical acoustic resonator, J. Res. NBS 93, 85-144 (1988)", doi: 10.6028/jres.093.010, access: open, licence: "public domain (US government)", pdf: local, pages_read: "sections 2, 3, 6, 8.2, 9 and Appendix 1; pp. 97-99, 118, 142 as images"}
+summary: Five radially symmetric resonances of argon in a steel sphere whose volume was found by weighing mercury.
+physics: [pressure acoustics]
+couplings: []
+dimension: 2D-axisym
+model_note: "Radial modes 2 to 6; the first radial solution is the constant pressure. Many other modes lie between them: match by field shape, not by order."
+already_modelled: "Room modes only; no sphere with measured data found."
+study: eigenfrequency
+geometry:
+  - {name: cavity volume, value: 2943.1524, unit: cm3, kind: measured, locator: "Table 6, mean of three fillings, spread 0.5 ppm (one standard deviation), at 273.16 K"}
+  - {name: equivalent radius, value: 88.9013, unit: mm, kind: measured, locator: "derived from the volume"}
+materials:
+  - {part: gas, material: argon, properties_given: {mass_over_heat_ratio: "23.96868 g/mol, from the argon comparison in the paper", pressure_dependence: "2.2502e-4 m2/s2 per Pa and 5.321e-11 per Pa2"}, properties_needed: ["sound speed, see sanity_check"], in_repo: false}
+boundary_conditions:
+  - {where: wall, type: sound hard, value: 0, unit: "m/s", source: assumed, locator: "wall motion and heat exchange shift f by up to about 0.02 % here"}
+targets:
+  - {quantity: resonance frequency, definition: "radial modes 2 to 6", value: [2476.0952, 4257.1896, 6009.1145, 7751.7880, 9490.3337], unit: Hz, basis: measured, uncertainty: "repeat readings agree within 0.005 Hz", conditions: "argon, 100.261 kPa, 273.1630 K", locator: "Appendix 1, p. 142", suggested_tolerance: "0.05 %", tolerance_reason: "left-out heat exchange at the wall, 0.009 to 0.018 %, plus mesh"}
+  - {quantity: "frequency ratio to mode 2, modes 3 and 6", definition: "independent of sound speed and size", value: [1.71932, 3.83278], unit: "1", basis: derived, uncertainty: "below 5e-6", conditions: same, locator: "same", suggested_tolerance: "0.02 %", tolerance_reason: "mode-dependent wall shift"}
+  - {quantity: "half width, modes 2 and 6", definition: "half width of the resonance", value: [0.4583, 0.9815], unit: Hz, basis: measured, uncertainty: "about 0.002 Hz", conditions: same, locator: "same", suggested_tolerance: "5 % (when the wall condition exists)", tolerance_reason: "gas conductivity 0.3 %, small openings"}
+fitted_by_authors: ["the sound speed at zero pressure and its pressure terms come from these frequencies. Zero-pressure value: use gamma R T / M with the present fixed gas constant instead. The first pressure term changes f by only 0.012 %"]
+missing: []
+sanity_check: "gamma R T / M gives 94756.10 m2/s2 (authors' fit 94756.18). Spherical Bessel roots then give frequencies 178, 134, 112, 100 and 91 ppm above the measured ones, the sign and size expected of heat exchange at the wall. A textbook formula already passes at 0.05 %. Boundary-layer heat loss alone gives half widths of 0.445 and 0.871 Hz against 0.458 and 0.982."
+risks: ["low discrimination for the eigenfrequency part; the half widths are the physics test"]
+value: "Acoustic eigenfrequencies against measurement at 1e-4, and a ready target for boundary-layer loss."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: values confirmed by the check, none changed. An engine value was seen during the check: no longer blind. Also: list of what a blind copy must leave out added.'

@@ -1,0 +1,87 @@
+id: wei2023-hot-spot-maps-array-cooler
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['flow is replaced by one stated heat transfer coefficient, measured on the same cooler with uniform power'], closest_sim: sims/interposer-thermal-3d.yaml}
+paper: {citation: 'T. Wei, "High efficiency polymer based direct multi-jet impingement cooling solution for high power devices", PhD thesis, KU Leuven (2020), arXiv:2310.11663 (2023)', doi: 10.48550/arXiv.2310.11663, access: open, licence: arXiv licence not checked; cite numbers only, pdf: local, pages_read: 'chapter 7 in full (179-206), 43-53, 134-138; Figs. 7.4 and 7.9 and Table 7.1 as page images'}
+summary: Two heater maps on an 8 mm thermal test chip under a uniform 8 by 8 jet cooler; temperature along the chip diagonal from on-chip diodes.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: stationary, one linear problem per heater map
+geometry:
+- {name: chip size, value: [8, 8, 0.2], unit: mm, kind: designed, locator: Table 2.5}
+- {name: heater cell, value: 0.24, unit: mm, kind: designed, locator: 'p.46; two meanders of 0.2 by 0.1 mm per cell, 832 heater cells in all'}
+- {name: cell grid, value: '33 by 33 cells, row and column 17 without heaters or sensors; the grid is 7.92 mm wide, centred on the chip with 0.04 mm margin (margin assumed). Centre of cell i at 0.04 + 0.24 (i - 0.5) mm from the edge', unit: '-', kind: figure_read, locator: Fig. 7.4}
+- name: heated cells, case 1
+  value: 'rows 2, 7, 27, 32: columns 2, 3, 6, 7, 10, 11, 23, 24, 27, 28, 31, 32; rows 3, 6, 28, 31: columns 2, 7, 10, 24, 27, 32 (1-based, from the top left corner)'
+  unit: '-'
+  kind: figure_read
+  locator: 'Fig. 7.4b, our own digitising. 72 cells, equal to the stated number; symmetric about both centre lines; 24 L-shaped sources of three cells. Error: a cell is either right or wrong; none found by count and symmetry'
+- name: heated cells, case 2
+  value: 'row 4: 25-29; row 5: 25-29; row 6: 5, 25, 26, 28, 29; row 7: 4-6, 25-29; row 8: 4, 5, 27-29; row 9: 4-6, 27-29; row 13: 7-12; row 14: 7-10, 12, 29, 30; row 15: 7-12, 28-30; rows 21, 22: 19-27; row 23: 19, 21, 22, 24-27; row 24: 4-6; row 25: 4, 5; row 26: 4-6; row 27: 4, 5; row 28: 4-6, 29, 30; row 29: 4-6, 28-30; row 30: 4, 5'
+  unit: '-'
+  kind: figure_read
+  locator: 'Fig. 7.4c, our own digitising: 104 cells, but the text states 127'
+- {name: sensor positions, value: 'cell centres on the diagonal, cells 1 to 32, 17 missing', unit: '-', kind: designed, locator: 'Fig. 7.9, p.46'}
+materials:
+- {part: chip, material: silicon, properties_given: {k: '149 W/(m K) in the text (p.51), 150 in Table 2.5'}, properties_needed: [], in_repo: true}
+boundary_conditions:
+- {where: heated cells of case 1 on the active face, type: heat flux, value: '4.1 in total over 72 cells of 0.0576 mm2 (stated 4.15 mm2, 98 W/cm2)', unit: W, source: paper, locator: p.184-185}
+- {where: heated cells of case 2 on the active face, type: heat flux, value: '5.5 in total (stated 127 cells, 7.32 mm2, 75 W/cm2)', unit: W, source: paper, locator: p.184-185}
+- {where: chip back face, type: convection to the coolant inlet temperature (10 C), value: 4.28e4, unit: W/(m^2 K), source: 'paper: 5.7e4 measured with uniform power (30 W) on the same cooler, 8 by 8 nozzles of 0.3 mm, 600 mL/min. That number is heat over the heater area, 8 x 8 mm x 75 % = 48 mm2 (eqs. 2.8 to 2.10, p.51); over the whole 64 mm2 back face the same heat and temperature give 0.75 x 5.7e4', locator: 'Table 7.1, p.196; p.51'}
+- {where: other faces, type: insulated, value: N/A, unit: '-', source: 'assumed; the thesis puts 2 to 5 % of the power through the package', locator: p.187}
+targets:
+- quantity: case 1, temperature rise at the outer heated diagonal cells
+  definition: mean of the diode readings at diagonal cells 2 and 32, above the coolant inlet
+  value: 3.6
+  unit: K
+  basis: measured
+  uncertainty: 'single readings 4.00 and 3.21, equivalent by symmetry (+/-11 %); figure_read +/-0.03; diode sensitivity 1.8 % (95 %)'
+  conditions: 4.1 W, 600 mL/min
+  locator: Fig. 7.9a, uniform array cooling
+  suggested_tolerance: 15 %
+  tolerance_reason: 'equivalent sites differ by 11 % from their mean; coefficient 2.6 % stated and up to 8 % from its definition; 2 to 5 % package loss'
+- quantity: case 1, temperature rise at the inner heated diagonal cells
+  definition: mean of the diode readings at diagonal cells 7 and 27, above the coolant inlet
+  value: 2.68
+  unit: K
+  basis: measured
+  uncertainty: 'single readings 2.68 and 2.67; figure_read +/-0.03'
+  conditions: as above
+  locator: Fig. 7.9a
+  suggested_tolerance: 15 %
+  tolerance_reason: 'as above; the same limit for both pairs, because the symmetry error of the test is only known from the outer pair'
+- quantity: case 1, whole diagonal profile
+  definition: 'rows [diagonal cell, temperature rise]'
+  value: [[1, 3.21], [2, 4.00], [3, 2.85], [4, 2.15], [5, 2.07], [6, 2.43], [7, 2.68], [8, 1.40], [9, 1.00], [10, 0.67], [16, 0.05], [18, 0.04], [26, 1.58], [27, 2.67], [28, 2.23], [29, 1.95], [30, 1.97], [31, 2.47], [32, 3.21]]
+  unit: K
+  basis: measured
+  uncertainty: figure_read +/-0.03 K
+  conditions: as above
+  locator: Fig. 7.9a
+  suggested_tolerance: 'shown, not graded'
+  tolerance_reason: 'a uniform coefficient cannot follow the jets between the sources'
+- quantity: case 2, diagonal profile
+  definition: 'rows [diagonal cell, temperature rise]'
+  value: [[6, 2.80], [9, 1.51], [12, 2.31], [13, 2.17], [16, 0.68], [21, 4.65], [22, 5.55], [23, 4.62], [27, 1.51], [29, 3.10], [31, 0.97]]
+  unit: K
+  basis: measured
+  uncertainty: figure_read +/-0.04 K
+  conditions: 5.5 W, 600 mL/min
+  locator: Fig. 7.9b
+  suggested_tolerance: 'shown, not graded'
+  tolerance_reason: 'the heater map is uncertain: 104 cells drawn, 127 stated'
+fitted_by_authors: [none for these profiles; the coefficient comes from the uniform-power test]
+missing:
+- {input: definition of the coefficient, assumption: 'heater area of 48 mm2 and silicon already subtracted (eqs. 2.8 to 2.10, p.51), so 4.28e4 over the whole back face. Chapter 7 does not repeat the definition', range: '5.7e4 if chapter 7 used the full chip area; 6.17e4 if chapter 7 used the average chip temperature without subtracting the silicon (p.182)', effect_on_target: '5.7e4 instead of 4.28e4 lowers the outer pair by 17 % and the inner pair by 15 %; 6.17e4 up to 8 % more; result range: hide in blind copies'}
+- {input: true heater map of case 2, assumption: the 104 cells drawn, range: '75 W/cm2 over 104 cells is 4.5 W; 5.5 W over them is 92 W/cm2', effect_on_target: '22 % in the flux of every source: not graded; result range: hide in blind copies'}
+- {input: local heat transfer coefficient, assumption: uniform, range: 'high under the jets, low between them; not given as numbers', effect_on_target: 'mainly between the sources'}
+- {input: heater layout inside a cell, assumption: uniform flux over 0.24 mm, range: 'two 0.2 by 0.1 mm meanders', effect_on_target: 'a few percent at the diode (estimate)'}
+sanity_check: 'One-dimensional formula: 98.9 W/cm2 over (1/4.28e4 + 0.2 mm/149) gives 24 K at a heated cell, about six times the reading, so lateral spreading is tested. Chip average 4.1 W/(64 mm2 x 4.28e4) = 1.50 K. An earlier estimate by formula (Fourier series, with 5.7e4) passes the largest peak and is borderline at the inner pair; it was seen before the limits were written down, the limits rest on the paper alone.'
+risks: ['The profile is not symmetric although map and cooler are: 4.00 against 3.21 K at the outer pair.', 'The second cooler of Fig. 7.9 (nozzles only at the sources) has an expected, not a measured coefficient of 11.1e4: not a target.', 'Axis labels in Fig. 7.4 correspond to 0.25 mm per cell, the text gives 0.24.']
+value: Same chip as the 4 by 4 spot record, with smaller sources and a coefficient printed by the author instead of derived by us.
+effort: low
+hide_in_blind_copies: ['Figs. 7.8, 7.9, 7.12, 7.13, 7.17 and 7.20', 'flow results of the author', 'all of targets except quantity, definition and conditions', missing.effect_on_target, sanity_check, risks]
+changes:
+- '2026-12-26: record added after the check of M5; chapter 7 read in full.'
+- '2026-12-26 (correction, not blind): the stated coefficient refers to the heater area of 48 mm2 (p.51), not to the 64 mm2 back face; 4.28e4 instead of 5.7e4 for the model. The run made before used 5.7e4. The correction makes the agreement worse: 4.58 against 3.6 K at the outer pair, 3.64 against 2.68 K at the inner pair.'

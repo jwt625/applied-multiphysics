@@ -1,0 +1,36 @@
+id: zhang2025-parylene-tsv-capacitance
+grade: rejected
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], note: "The solver could run this, but the case is rejected: liner thickness and permittivity both control the target and neither is known.", closest_sim: sims/coax-line.yaml}
+paper: {citation: "Z. Zhang et al., An Electrical Thermal Co-transmission (ETC) TSV Interconnect with Annular Cu Conductor and CNT Core for Improving the Thermal Management of Heterogeneous Chiplet Integration, IEEE IEDM 2025", doi: 10.1109/IEDM50572.2025.11353487, access: paywalled, licence: unknown, pdf: local, pages_read: "all (4 pp.), Figs. 4, 6, 8 as images"}
+summary: Capacitance of a through-silicon via with a thick polymer liner, against a measured C-V curve that is flat with bias.
+physics: [electrostatics]
+couplings: []
+dimension: axisymmetric
+model_note: "Electrostatic; no driven EM needed. Changed 2026-12-26 after an independent check: rejected as a validation case. The section image shows a liner of about 4 to 6.5 um where the text says about 3 um, the permittivity is not in the paper, and pads are not described as removed."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: stationary
+geometry:
+  - {name: via diameter, value: 55, unit: um, kind: designed, locator: "p. 1-2"}
+  - {name: via depth, value: 480, unit: um, kind: designed, locator: "p. 1-2"}
+  - {name: liner thickness, value: 3, unit: um, kind: measured, locator: "p. 1, text (approximate value); contradicted by the image, next entry"}
+  - {name: "liner thickness seen at mid-depth, near the ends", value: [4.1, 6.5], unit: um, kind: figure_read, locator: "Fig. 4b-d, +/-0.6 um, 20 um scale bar"}
+  - {name: annular copper thickness options, value: [5, 12, 17], unit: um, kind: designed, locator: "p. 2"}
+materials:
+  - {part: liner, material: parylene-F, properties_given: {}, properties_needed: [eps_r], in_repo: false}
+  - {part: substrate, material: silicon, properties_given: {}, properties_needed: ["treated as a grounded conductor"], in_repo: true}
+boundary_conditions:
+  - {where: outer copper surface, type: potential, value: 1, unit: V, source: assumed, locator: linear problem}
+  - {where: silicon surface of the liner, type: ground, value: 0, unit: V, source: assumed, locator: "flat C-V from -40 to 40 V shows no visible depletion, Fig. 8a"}
+targets:
+  - {quantity: single-via capacitance, definition: "plateau of the C-V curve", value: 0.5, unit: pF, basis: measured, uncertainty: "stated as approximate; +/-10 % assumed", conditions: "-40 to 40 V", locator: "p. 2, Fig. 8a", suggested_tolerance: "none, rejected", tolerance_reason: "liner thickness alone moves the target by far more than the 15 % once claimed"}
+  - {quantity: capacitance density, definition: "per via wall area", value: 0.677, unit: nF/cm2, basis: derived, uncertainty: "the reference area is not defined; 0.5 pF over 0.677 nF/cm2 is 7.39e-4 cm2, a 49 um diameter over 480 um, the inner liner surface", conditions: same, locator: "p. 2", suggested_tolerance: report only, tolerance_reason: "equals 0.50 pF on the inner liner surface, 0.56 pF on the outer"}
+fitted_by_authors: []
+missing:
+  - {input: liner eps_r, assumption: "none; the implied value is 2.16 for a 3 um liner, about 3.0 for 4.1 um and about 3.8 for 5 um", range: "N/A in the paper; polymers of this family are low-k", effect_on_target: "proportional"}
+  - {input: liner thickness profile along depth, assumption: "none", range: "3 um in the text, 4.1 um at mid-depth and about 6.5 um near the ends in Fig. 4", effect_on_target: "about 30 to 40 % between 3 and 5 um"}
+  - {input: "pads", assumption: "none", range: "about 100 um wide, not described as removed from the measurement", effect_on_target: "adds an unknown capacitance"}
+sanity_check: "Coaxial formula with radii 27.5 and 24.5 um and 480 um length: C = 0.231 pF x eps_r, so 0.5 pF needs eps_r 2.16."
+risks: ["rejected 2026-12-26: two controlling inputs, liner thickness and permittivity, are unknown", "close to a one-line formula, so it tests set-up more than physics", "do not use the reported 39.8 mohm resistance: bulk copper gives 5-12 mohm, so the measured chain contains other resistance"]
+value: "kept as a documented miss: shows how a thickness quoted to one digit, against the paper's own section image, removes a capacitance test"
+effort: small

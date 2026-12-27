@@ -1,0 +1,192 @@
+id: noma2024-fcbga-core-stiffener-matrix
+grade: C  # missing input: stress-free or underfill cure temperature; build-up film data are also missing. Ask the authors (Resonac)
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Table III for the rest. Left out: the 1.0 mm stiffeners of Table III (no target uses them) and the six readings at 245 C (never graded).', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for linear elastic end states only: no plasticity, creep, viscoelasticity, layer activation or large deflection', orthotropic laminate properties (isotropic layers are the stand-in), temperature-dependent modulus within one study (separate runs at each temperature
+      work)]
+  closest_sim: sims/die-warpage-3d.yaml
+paper: {citation: 'H. Noma et al. (Resonac), "Optimization of Core Material Properties for Large Flip-chip Ball Grid Array Substrate to Manage Both Warpage and Board
+    Level Reliability", IEEE ECTC 2024, p. 1613', doi: 10.1109/ECTC51529.2024.00265, access: paywalled, licence: 'IEEE copyright, no open licence seen; cite numbers only', pdf: local, pages_read: 1-6}
+summary: Package warpage of a 100 mm flip-chip substrate with four core laminates, with and without copper stiffeners of several sizes, compared with measurements
+  near room temperature and at 245 C.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> plate bending with a bonded frame]
+dimension: 3D
+study: parametric (core laminate, stiffener width and thickness, adhesive thickness, copper ratio, temperature)
+geometry:
+- name: chip
+  value: [50, 50, 0.725]
+  unit: mm
+  kind: designed
+  locator: Table I, p.2
+- {name: bump, value: '200 um pitch, 90 um diameter, 30 um Cu + 15 um SnAg', unit: um, kind: designed, locator: 'Table I, p.2'}
+- name: substrate
+  value: [100, 100, 1.8]
+  unit: mm
+  kind: designed
+  locator: Table I, p.2
+- {name: core thickness, value: 1.4, unit: mm, kind: designed, locator: 'Table I, p.2'}
+- {name: build-up, value: '8-2-8; selected inner layers at 100 % or 75 % copper, others 0 %', unit: '-', kind: designed, locator: 'Table I, p.2'}
+- {name: underfill fillet, value: 1.5, unit: mm, kind: designed, locator: p.2}
+- name: stiffener thickness
+  value: 2.5
+  unit: mm
+  kind: designed
+  locator: p.2; thinner stiffeners, not used by any target, are in Table III
+- name: stiffener width
+  value: [12, 16, 20]
+  unit: mm
+  kind: designed
+  locator: p.2
+- name: stiffener adhesive thickness
+  value: [70, 100, 150, 300]
+  unit: um
+  kind: designed
+  locator: p.2
+materials:
+- part: core A
+  material: laminate
+  properties_given: {CTE: '10.6 ppm/K, mean 20-220 C', E: '28 GPa at 25 C, 18 GPa at 220 C', Tg: '260 C (all Table II, p.3)'}
+  properties_needed: [nu, out-of-plane values]
+  in_repo: false
+- part: core B
+  material: laminate
+  properties_given: {CTE: 7.4 ppm/K, E: 33 / 24 GPa, Tg: '260 C (Table II, p.3)'}
+  properties_needed: [nu]
+  in_repo: false
+- part: core C
+  material: laminate
+  properties_given: {CTE: 6.6 ppm/K, E: 33 / 29 GPa, Tg: '280 C (Table II, p.3)'}
+  properties_needed: [nu]
+  in_repo: false
+- part: core D
+  material: laminate
+  properties_given: {CTE: 5.5 ppm/K, E: 31 / 23 GPa, Tg: '280 C (Table II, p.3)'}
+  properties_needed: [nu]
+  in_repo: false
+- part: stiffener
+  material: copper
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: true
+- part: chip
+  material: silicon
+  properties_given: {}
+  properties_needed: [E, nu, CTE]
+  in_repo: true
+- part: build-up film, underfill, solder mask
+  material: not named
+  properties_given: {}
+  properties_needed: [E, nu, CTE, Tg]
+  in_repo: false
+- part: stiffener adhesive
+  material: silicone
+  properties_given: {}
+  properties_needed: [E, nu]
+  in_repo: false
+boundary_conditions:
+- where: whole body
+  type: uniform temperature change to 25 or 30 C
+  value: [25, 30]
+  unit: C
+  source: paper
+  locator: Fig. 4-7, p.4-5
+- {where: whole body, type: stress-free temperature, value: 150, unit: C, source: assumed, locator: 'assumed cure temperature; the paper gives neither a stress-free nor a cure temperature'}
+- {where: package, type: free plate, value: N/A, unit: '-', source: paper, locator: p.3-4}
+targets:
+- quantity: warpage after underfill cure
+  definition: 'package warpage without stiffener, instrument not stated, range over samples, by core; centre high, chip side up'
+  value:
+    A: [930, 1110]
+    B: [610, 710]
+    C: [540, 620]
+    D: [400, 470]
+  unit: um
+  basis: measured
+  uncertainty: sample range plus 20 um reading error (figure_read)
+  conditions: 25 C
+  locator: Fig. 7, p.5 (text gives about 0.43 mm for D)
+  suggested_tolerance: 'order A > B > C > D only, while grade C'
+  tolerance_reason: 'sample spread is about 15 %, but the stress-free temperature alone moves the result by 56 % and the build-up data by up to 140 %, far above the 20 % proposed before'
+- quantity: warpage with 2.5 mm stiffener, core A
+  definition: by width 12, 16, 20 mm, 100 % copper layers
+  value:
+    30 C: [600, 600, 525]
+  unit: um
+  basis: measured
+  uncertainty: 20 um reading error (figure_read)
+  conditions: 'no-stiffener reference about 1040 um at 30 C. Same sign at both temperatures: centre high, chip side up, flat under the chip at 245 C (Fig. 5c)'
+  locator: Fig. 6, p.4-5
+  suggested_tolerance: '25 % at 30 C, usable only once the unstiffened case is settled; 245 C not gated'
+  tolerance_reason: 'a chip on a substrate of higher CTE, stress-free at 150 C, bends the other way at 245 C, yet the sign is the same; the shape of the bare package at 245 C is not known. Laminate modulus and soft adhesive are also unknown there'
+- quantity: warpage with 2.5 mm stiffener, core A
+  definition: same, 75 % copper layers
+  value:
+    30 C: [370, 315, 260]
+  unit: um
+  basis: measured
+  uncertainty: 20 um reading error (figure_read)
+  conditions: as above
+  locator: Fig. 6, p.4-5
+  suggested_tolerance: 'trend with width: falls at 30 C; 245 C not gated'
+  tolerance_reason: 'the 245 C trend is measured, but the bare package shape there is unknown'
+- quantity: warpage against adhesive thickness
+  definition: '70, 100, 300 um; core A (no 150 um point); stiffener size not stated'
+  value:
+  - [70, 615]
+  - [100, 565]
+  - [300, 595]
+  unit: um
+  basis: measured
+  uncertainty: 20 um reading error (figure_read)
+  conditions: 25 C
+  locator: Fig. 4, p.4
+  suggested_tolerance: 'weak dependence, below 10 %, for A and B only'
+  tolerance_reason: differences are near the reading error
+- quantity: warpage against adhesive thickness, core B
+  definition: '70, 100, 150, 300 um; stiffener size not stated'
+  value:
+  - [70, 480]
+  - [100, 500]
+  - [150, 475]
+  - [300, 515]
+  unit: um
+  basis: measured
+  uncertainty: 10 um reading error (figure_read)
+  conditions: 25 C
+  locator: Fig. 4, p.4
+  suggested_tolerance: weak dependence, below 10 %
+  tolerance_reason: differences are near the reading error
+- quantity: warpage against adhesive thickness, core D
+  definition: '70, 100, 150, 300 um; stiffener size not stated'
+  value:
+  - [70, 330]
+  - [100, 375]
+  - [150, 370]
+  - [300, 455]
+  unit: um
+  basis: measured
+  uncertainty: 10 um reading error (figure_read)
+  conditions: 25 C
+  locator: Fig. 4, p.4
+  suggested_tolerance: rises with thickness
+  tolerance_reason: the only core with a clear trend; the paper quotes about 20 % from 150 to 300 um
+fitted_by_authors: [none; the paper has no simulation of these values]
+missing:
+- {input: stress-free temperature, assumption: '150 C, an assumed cure temperature; no temperature is given for the cure', range: 150 to 220 C, effect_on_target: 'proportional to the temperature drop: +56 % at 220
+    C'}
+- {input: 'build-up film, underfill and solder mask properties', assumption: typical products already in the material library, range: E 5 to 13 GPa for the film,
+  effect_on_target: 'large: adding the stated build-up with 13 GPa, 20 ppm/K film and 15 um copper gives +140 % for D and +30 % for A at 150 C'}
+- {input: copper layer thickness, assumption: 15 um, range: 12 to 18 um, effect_on_target: 'part of the build-up effect above; with 3 um copper the A to D ratio is about 1.8 to 1.9, with 15 um about 1.5'}
+- {input: silicone adhesive modulus, assumption: N/A in the paper; treat as a sweep, range: 1 to 100 MPa, effect_on_target: small without stiffener; controls the
+    stiffened values and is the largest unknown there}
+sanity_check: 'Two-layer laminate (1.8 mm core properties, 0.725 mm silicon), cooled 150 to 25 C, curved under the chip and straight to the corner: 1085, 637, 526,
+  375 um for cores A-D, against 930-1110, 610-710, 540-620, 400-470 measured. From 220 C the same estimate gives 1693, 994, 821, 585 um, too large. The agreement is not evidence, because the estimate leaves out the build-up: with eight full 15 um copper layers and film (13 GPa, 20 ppm/K) in the 0.4 mm of build-up the laminate gives 1381, 1057, 982, 899 um at 150 C, twice the measurement for D, and an A to D ratio of 1.5 against 2.3 measured.'
+risks: ['Stress-free temperature: not stated; the unstiffened set of four cores can test one common value, but choosing it from the data makes it a fit, so fix it at a stated cure temperature first.', 'Stiffened low-CTE cores are not repeatable in sign: after stiffener attach B to D scatter between about +300 and -250 um (Fig. 7, copper ratio not stated).', 'Temperature dependence: core modulus at two temperatures, CTE only as a 20-220 C mean.', 'Viscoelasticity: not discussed; core
+    stays below its transition at 245 C but underfill and film do not.', 'Board-level life is given only as a Weibull plot without cycle numbers, so it is not a target.',
+  'Prior work: not modelled in the packaging atlas (no entry in its validation results).']
+value: 'Widest measured parameter matrix found: four core materials, five stiffener shapes, four adhesive thicknesses, two temperatures on one vehicle. Differs from
+  the existing 120 mm module case, which has one laminate.'
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B to C: the stress-free temperature (56 %) and the build-up data (up to 140 %) each exceed the former 20 % tolerance, which is withdrawn, not widened. Earlier hand agreement came from leaving out the build-up; 245 C values are no longer gated; cores B and D added to the adhesive data; moire removed, the paper does not name the instrument.

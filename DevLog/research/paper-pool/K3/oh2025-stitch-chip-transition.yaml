@@ -1,0 +1,51 @@
+id: oh2025-stitch-chip-transition
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D driven EM with ports and S-parameters"], closest_sim: null}
+paper: {citation: "S. Oh, Z. Zhang, G. Yan, P. K. Jo, M. S. Bakir, Heterogeneous Integration Enabled by 3-D Stitch-Chips, IEEE Trans. Compon. Packag. Manuf. Technol. 15(1), 113-122 (2025)", doi: 10.1109/TCPMT.2024.3507552, access: paywalled, licence: unknown, pdf: local, pages_read: "all (10 pp.), Table I and Figs. 3, 6, 12-14 as images"}
+summary: Chip-to-board transmission to 50 GHz through a pitch-changing coplanar bridge, gold bumps and through-silicon vias.
+physics: [electromagnetic waves, electric currents]
+couplings: []
+dimension: 3D
+model_note: "3D driven EM is required. A 2D section only checks the impedance of each coplanar line. Changed 2026-12-26 after an independent check: chip backside metal, board patch, bump offset, edge extension, via caps and board size added; insertion loss is report only and the wire-bond curve qualitative."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: frequency (20-50 GHz)
+geometry:
+  - {name: "dummy chip w, l, h", value: [1.4, 1.8, 0.3], unit: mm, kind: designed, locator: "Table I"}
+  - {name: "chip line signal, gap, ground, length", value: [100, 50, 300, 900], unit: um, kind: designed, locator: "Table I (an earlier comparison model uses 55 um gap)"}
+  - {name: "stitch-chip w, l, h", value: [1.8, 1.4, 0.5], unit: mm, kind: designed, locator: "Table I"}
+  - {name: "stitch-chip line, chip side: signal, gap, ground", value: [172, 28, 450], unit: um, kind: designed, locator: "Table I"}
+  - {name: "stitch-chip line, board side: signal, gap, ground", value: [227, 23, 480], unit: um, kind: designed, locator: "Table I"}
+  - {name: "stitch-chip line length, taper length", value: [900, 500], unit: um, kind: designed, locator: "Table I"}
+  - {name: "vias: pitch, height, diameter", value: [250, 300, 58], unit: um, kind: designed, locator: "Table I"}
+  - {name: "via chiplet w, l, h", value: [0.5, 1, 0.3], unit: mm, kind: designed, locator: "Table I"}
+  - {name: "gold bump diameter, height as built", value: [100, 20], unit: um, kind: measured, locator: "p. 120 (design 80, 50)"}
+  - {name: "board line signal, gap, ground, length", value: [240, 30, 800, 1000], unit: um, kind: designed, locator: "Table I"}
+  - {name: "board w, l, h", value: [8, 8, 0.5], unit: mm, kind: designed, locator: "Table I"}
+  - {name: "bump offset, edge extension", value: [50, 250], unit: um, kind: designed, locator: "Table I"}
+  - {name: "via cap diameter, height", value: [80, 30], unit: um, kind: designed, locator: "Table I"}
+  - {name: "chip backside metal", value: "full area, floating", unit: N/A, kind: designed, locator: "p. 117"}
+  - {name: "metal patch at the board centre", value: [1.8, 1.4], unit: mm, kind: designed, locator: "p. 117, same size as the dummy chip"}
+  - {name: "trace thickness in the comparison model", value: 5, unit: um, kind: designed, locator: "text with Fig. 3; copper, simulation model only, not stated for the built parts"}
+materials:
+  - {part: chip, material: "high-resistivity Si with 2 um oxide", properties_given: {}, properties_needed: [resistivity], in_repo: true}
+  - {part: "board and stitch-chip", material: fused silica, properties_given: {}, properties_needed: ["eps_r and tan_delta at 26-40 GHz (repo: eps_r at 100 MHz, no loss)"], in_repo: false}
+  - {part: vias, material: "copper with 500 nm oxide and 300 nm nitride liner", properties_given: {}, properties_needed: [], in_repo: true}
+  - {part: bumps, material: gold, properties_given: {}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: "chip end (200 um pitch) and board end (300 um pitch)", type: lumped port, value: 50, unit: ohm, source: paper, locator: "p. 117, p. 120; impedance value assumed"}
+  - {where: board underside, type: perfect electric conductor, value: 0, unit: "V/m", source: paper, locator: "p. 120"}
+targets:
+  - {quantity: insertion loss with stitch-chip, definition: "maximum over 26-40 GHz", value: 1.3, unit: dB, basis: measured, uncertainty: "upper bound; +/-0.1 dB figure reading", conditions: "Ka-band", locator: "p. 113, Fig. 14c", suggested_tolerance: "report only while grade C", tolerance_reason: "0.7 dB was about half of the target itself; the authors' own model is 0.63 dB too low"}
+  - {quantity: return loss with stitch-chip, definition: "minimum over the Ka-band", value: 16, unit: dB, basis: measured, uncertainty: lower bound, conditions: "Ka-band", locator: "p. 113, Fig. 14c", suggested_tolerance: "model below -14 dB", tolerance_reason: small reflections are tolerance-sensitive}
+  - {quantity: "S21, wire-bonded reference", definition: "points at 38 and 50 GHz", points: [[38, -5.0], [50, -6.2]], unit: "GHz, dB", basis: measured, uncertainty: "figure_read +/-0.3 dB", conditions: N/A, locator: "Fig. 14c", suggested_tolerance: "qualitative only", tolerance_reason: "forward and reverse transmission differ near 28 GHz, about -0.5 against -3 dB (Fig. 14c), which a passive reciprocal part cannot do; bond loop shape as built is not given"}
+  - {quantity: DC resistance of the signal path, definition: chip line to board line, value: 363.35, unit: mohm, basis: measured, uncertainty: not stated, conditions: room temperature, locator: "p. 120", suggested_tolerance: report only, tolerance_reason: "incomplete via fill and unstated metal thickness"}
+fitted_by_authors: ["bump diameter and height in the model were updated to the inspected values"]
+missing:
+  - {input: "via fill (voids seen in X-ray)", assumption: solid copper, range: "N/A", effect_on_target: "likely part of the 0.63 dB excess loss; sets grade C"}
+  - {input: "line metal thickness and as-built bond loops", assumption: "5 um copper, loop height 100 um and 25 um wire, all from the comparison model", range: "loop 70-200 um (estimate)", effect_on_target: "a dB or more on the wire-bond S21 at 50 GHz"}
+sanity_check: null
+sanity_check_reason: "The transition is a multi-section mismatch with no short formula; the paper's model reaches the measured shape but misses 0.63 dB."
+risks: ["loss level is process-limited, so return loss is the only pass or fail test; the contrast with the wire bond is qualitative"]
+value: "heterogeneous chip-to-board transition with full dimensions and a wire-bond control"
+effort: large

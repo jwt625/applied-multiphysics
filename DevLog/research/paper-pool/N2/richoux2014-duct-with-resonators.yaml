@@ -1,0 +1,76 @@
+id: richoux2014-duct-with-resonators
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ['periodic acoustic cell with a phase, or driven 3D acoustics']
+  closest_sim: sims/acoustic-duct.yaml
+paper: {cache_id: richoux2014-transparency-robust, citation: 'O. Richoux, V. Pagneux, A. Maurel, Transparency robust to disorder in a periodic array of
+    Helmholtz resonators, arXiv 1410.1871 (2014)', doi: 10.48550/arxiv.1410.1871, access: open (arXiv), licence: N/A; no open licence stated on the copy
+    read, pdf: 'local copy only, not redistributed', pages_read: all; transmission plot as page image}
+summary: Sixty equal side resonators sit along a duct. The bands in which sound does not pass are measured.
+physics: [pressure acoustics]
+couplings: []
+dimension: 3D, or 2D with equal areas
+study: band structure or frequency response
+geometry_paragraph: 'A long straight duct has a side resonator every 0.1 m: a short narrow neck opens from the duct wall into a closed cavity whose depth
+  can be set. All parts hold air; walls are rigid.'
+geometry:
+- {name: duct area, value: 0.002, unit: m2, kind: measured, locator: text}
+- {name: distance between resonators, value: 0.1, unit: m, kind: measured, locator: text}
+- {name: number of resonators, value: 60, unit: N/A, kind: measured, locator: text}
+- {name: neck area, value: 7.85e-05, unit: m2, kind: measured, locator: text}
+- {name: neck length, value: 2, unit: cm, kind: measured, locator: text}
+- {name: cavity area, value: 0.0014, unit: m2, kind: measured, locator: text}
+- name: cavity depths used
+  value: [0.165, 0.1]
+  unit: m
+  kind: measured
+  locator: text
+materials:
+- part: air
+  material: air
+  properties_given: {}
+  properties_needed: [speed of sound]
+  in_repo: air
+boundary_conditions:
+- {where: walls, type: sound-hard, value: N/A, unit: N/A, source: paper, locator: text}
+- {where: cell ends, type: periodic with a phase, value: N/A, unit: N/A, source: ours, locator: 60 cells}
+targets:
+- quantity: bands without transmission, cavity depth 0.165 m
+  definition: edges
+  points:
+  - [1, 275, 450]
+  - [2, 1100, 1170]
+  - [3, 1715, 1770]
+  - [4, 2090, 2145]
+  input_columns: 1
+  unit: '[order, lower Hz, upper Hz]'
+  basis: measured
+  how_known_measured: the caption separates measured from calculated lines
+  coordinate_origin: 'N/A: a frequency'
+  uncertainty: reading 15 Hz; scale converted with 343 m/s; the edges are those of the grey bands of the figure, and the measured line goes to zero there
+  conditions: ordered row
+  locator: 'Fig. 2: grey bands, kd/pi 0.16 to 0.26, 0.64 to 0.68, 1.00 to 1.03, 1.22 to 1.25'
+  suggested_tolerance: report only until the edges are read on the measured line
+  tolerance_reason: the grey bands may be calculated
+fitted_by_authors: []
+missing:
+- {input: neck end correction, assumption: comes from the 3D model, range: N/A, effect_on_target: a few percent on the first band}
+simple_formula: {formula: duct with point resonators, result: reproduces the bands (theory of the authors), would_pass: 'yes', note: Leave this field out
+    of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Third band includes 1715 Hz, where the spacing is half a wavelength.
+risks: []
+value: Case for periodic acoustics, not hard.
+effort: small once the solver exists
+filter_stage: engine check
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'short check: band edges corrected; still waits for periodic or driven 3D acoustics'
+  changed: ['edges read again: first band starts at about 275 Hz, not 300; third ends at about 1770 Hz, not 1800', 'limit set to report only: the grey bands
+      may be calculated, not measured']
+  reread: Fig. 2 as image
+  hand_estimate: 'duct with point resonators, theory of the authors: reproduces the bands'
+  judgement_calls: [Read the edges on the blue line before any graded run.]

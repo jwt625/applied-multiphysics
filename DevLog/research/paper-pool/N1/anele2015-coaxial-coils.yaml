@@ -1,0 +1,63 @@
+id: anele2015-coaxial-coils
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/helmholtz-coil.yaml
+paper: {cache_id: anele2015-computation-magnetic, citation: 'A. O. Anele et al., Computation and experimental measurements of the magnetic fields between
+    filamentary circular coils, Int. J. Radiation Physics and Chemistry 1(1) (2015), hal-01349073', doi: N/A, access: open (HAL), licence: HAL authorisation;
+    no open licence, pdf: 'local copy only, not redistributed', pages_read: all as page images}
+summary: Two equal coaxial coils at three spacings; axial field between them against radius or axis position.
+physics: [magnetostatics]
+couplings: []
+dimension: 2D axisymmetric
+study: static (80 kHz current, field in air)
+geometry_paragraph: Two flat circular coils of 30 turns and 5.2 cm radius share one axis and face each other across an air gap. Nothing else is present.
+  The text says the sensor moves along the symmetry axis in steps of 1 cm, but the model equation in the paper uses a point off the axis, and the measured
+  curve has two peaks that an on-axis scan of these coils cannot have. The line of measurement is therefore not known.
+geometry:
+- {name: coil radius, value: 5.2, unit: cm, kind: measured, locator: text}
+- {name: turns per coil, value: 30, unit: '1', kind: designed, locator: text}
+- {name: spacing, value: '5.2, 3, 1', unit: cm, kind: designed, locator: text}
+- {name: winding cross-section, value: N/A, unit: N/A, kind: N/A, locator: not given}
+materials:
+- part: surroundings
+  material: air
+  properties_given: {}
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: first coil, type: current, value: 0.55, unit: A rms, source: paper, locator: text}
+- {where: second coil, type: current; phase to the first coil not stated, value: 0.8, unit: A peak, source: paper, locator: text}
+targets:
+- quantity: axial magnetic field
+  definition: against distance from the centre; line of measurement unclear
+  points:
+  - [5.2, 0, 0.355]
+  - [5.2, 3, 0.475]
+  - [5.2, 9, 0.11]
+  - [3, 0, 0.485]
+  - [3, 1, 0.535]
+  - [1, 0, 0.71]
+  - [1, 9, 0.095]
+  unit: '[spacing cm, position cm, mT]'
+  basis: measured
+  uncertainty: reading 0.01 mT; instrument error not stated
+  conditions: 80 kHz
+  locator: Figs. 8, 10 and 12, read by eye
+  suggested_tolerance: report only
+  tolerance_reason: position of the sensor unknown
+fitted_by_authors: []
+one_missing_item: radial position of the sensor (text, equations and set-up figures checked; the authors' other papers on the same rig may have it)
+missing:
+- {input: radial position of the sensor, assumption: N/A, range: 0 to 5 cm, effect_on_target: changes the shape of the curve completely}
+- {input: winding cross-section, assumption: filament, range: N/A, effect_on_target: large for the 1 cm spacing}
+simple_formula: {formula: on-axis field of two loops, result: '5.2 cm spacing: 0.409 mT at the centre and 0.376 mT at 3 cm, against 0.355 and 0.475', would_pass: 'no',
+  note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: The two-loop formula disagrees in shape, which exposes the missing position.
+risks: [contradiction between text and data]
+value: Low until the position is known.
+effort: small
+filter_stage: only a hand formula at extraction catches it; full text looked complete

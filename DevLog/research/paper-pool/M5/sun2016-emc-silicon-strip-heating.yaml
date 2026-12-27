@@ -1,0 +1,65 @@
+id: sun2016-emc-silicon-strip-heating
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds from 25 to 100 C only, where the compound is glassy', 'linear viscoelasticity with time-temperature shift for the full curve (gap)']
+  closest_sim: sims/bimetal-strip.yaml
+paper: {citation: 'Y. Sun, "Characterization of non-linear polymer properties to predict process induced warpage and residual stress of electronic packages", PhD thesis, University of Maryland (2016)', doi: N/A, access: open repository copy, licence: 'copyright of the author; cite numbers only', pdf: local, pages_read: 'PDF 43-123 text in part, 82 and 90-108 as page images'}
+summary: Warpage of an epoxy molding compound on silicon strip while it is heated from 25 to 150 C, by shadow moire.
+physics: [linear elasticity, thermal strain, viscoelasticity for the full curve]
+couplings: [temperature -> thermal strain -> bending]
+dimension: 2D plane stress
+study: stationary at several temperatures; transient with viscoelasticity
+geometry:
+- {name: strip length, value: 30, unit: mm, kind: designed, locator: PDF p.102}
+- {name: strip width, value: 3, unit: mm, kind: designed, locator: PDF p.102}
+- {name: molding compound thickness, value: 0.4, unit: mm, kind: designed, locator: PDF p.102}
+- {name: silicon thickness, value: 0.4, unit: mm, kind: designed, locator: PDF p.102}
+materials:
+- {part: mold, material: epoxy molding compound (grade not found in the parts read), properties_given: {E_1s: '29.3 GPa at 25 C, 27.7 at 65 C, 24.5 at 105 C (Fig. 4.18, read)', CTE: '8 and 40 ppm/C, Tg 128 C (PDF p.103)', viscoelastic: Table 2 and Fig. 4.21}, properties_needed: [], in_repo: false}
+- {part: chip, material: silicon, properties_given: {E: 112 GPa (PDF p.103), nu: 0.28 (PDF p.103), CTE: 2.6 ppm/C (PDF p.103)}, properties_needed: [crystal direction], in_repo: true}
+boundary_conditions:
+- {where: whole strip, type: uniform temperature, value: '25 to 150 at 80 C/min', unit: C, source: paper, locator: PDF p.102-104}
+- {where: strip, type: free; remove rigid-body motion only, value: N/A, unit: '-', source: paper, locator: PDF p.102}
+targets:
+- quantity: warpage change between 25.5 and 102 C
+  definition: centre-to-end height over the 30 mm length, difference of two temperatures
+  value: 73
+  unit: um
+  basis: measured
+  uncertainty: 'fringe step 25 um; about 4 um from reading'
+  conditions: heating at 80 C/min
+  locator: Fig. 4.34 (heights printed there, 195 and 122 um), PDF p.103; Fig. 4.35 (temperatures 25.5 and 102 C read from the axis)
+  suggested_tolerance: 12 %
+  tolerance_reason: reading 5 %, silicon modulus 112 to 169 GPa 10 %
+- quantity: warpage against temperature
+  definition: same height, rows of temperature (C) and warpage (um)
+  value:
+  - [25, 195]
+  - [51, 172]
+  - [76.5, 148]
+  - [102, 122]
+  - [127, 87]
+  - [153, 34]
+  unit: C, um
+  basis: measured
+  uncertainty: about 3 um from reading
+  conditions: heating at 80 C/min
+  locator: Fig. 4.35
+  suggested_tolerance: 10 % below 100 C, 25 % at 126 C, once viscoelasticity exists
+  tolerance_reason: the steep part near Tg shifts with a few degrees
+fitted_by_authors: [none; properties come from separate creep tests]
+missing:
+- {input: reference temperature of the relaxation data, assumption: 'Table 2 is at 25 C (text p.91), the plotted shift factor (Fig. 4.21, p.92) is zero at 115 C: add 6.1 decades when the two are combined', range: N/A, effect_on_target: 'without the 6.1 decades the strip result is wrong by about a factor 2 (estimate); result range: hide in blind copies'}
+- {input: 'bulk modulus against temperature, Poisson ratio, cure shrinkage', assumption: 'Poisson ratio 0.21 below 100 C and 0.43 above 170 C (p.89); chemical shrinkage 0.20 % (p.69)', range: 'given in the thesis, not yet used here', effect_on_target: 'not calculated'}
+- {input: silicon direction, assumption: 112 GPa as the thesis, range: 112 to 169 GPa, effect_on_target: '0 to -10 % on the change, -18 % on the total; result range: hide in blind copies'}
+- {input: thermal history before the test, assumption: 'flat at 175 C, slow cooling', range: N/A, effect_on_target: 'about 10 % on the total warpage; little on the change; result range: hide in blind copies'}
+sanity_check: 'Two-layer beam formula for 25 to 100 C: 74.9 um with 112 GPa, 67.7 um with 169 GPa, against 74. For the real 25.5 to 102 C the formula rises by about 2 %. A formula passes: this is an input test. Our viscoelastic beam script (cooling from 175 C at 80 C/min, plotted shift factors) gives 206, 181, 155, 131, 107, 37 um for the six temperatures: +5 to +7 %, but +23 % at 126 C.'
+risks: ['The column headed G in the Prony table (Table 2) sums to 29.0 GPa, which is the Young modulus at 25 C; the shear modulus would be 12 GPa. Read it as E.', 'The printed shift function (Eq. 4.9) does not reproduce the plotted shift factors: -10.7 against -6.1 decades at 25 C, and -15.6 against +11.3 at 235 C. Use the plotted points.', 'A chip modulus of 112 GPa is unusual for silicon and is not explained.']
+value: Independent property tests and a measured strip in one source; the best case found here for a viscoelastic solver.
+effort: low now, high for the full curve
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: temperatures of the six points read again (about 25.5, 51, 76.5, 102, 127, 153 C); reference temperature of the relaxation data, Poisson ratios and cure shrinkage added. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'
+- '2026-12-26 (brought in line with the answer key, after the run): 74 to 73 um and 196 to 195 um, because Fig. 4.34 prints the heights; the first values were read from the plot in Fig. 4.35. The run was judged against 73. The sanity check above still compares with 74.'

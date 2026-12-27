@@ -1,0 +1,41 @@
+id: tolpygo2014-nb-microstrip-inductance
+grade: B
+publication: {set: public, reason: "One row of a table and three stated values are used.", moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ["planar 2D magnetics with a London term in several conductors and a prescribed net current in each"]
+  closest_sim: sims/microstrip-thick.yaml
+  note: "The plan (DevLog-068) names a London term in the axisymmetric or planar form its coax case needs. A microstrip needs the planar form and a return current equal and opposite to the line current: check that both are built. Electrostatic inductance (perfect conductor) runs now but leaves out field penetration, which is most of the wide-line value."
+paper: {citation: "S. K. Tolpygo et al., Inductance of circuit structures for MIT LL superconductor electronics fabrication process with 8 niobium layers, IEEE Trans. Appl. Supercond., 2015", doi: 10.1109/TASC.2014.2369213, access: open, licence: "N/A (arXiv 1408.5828)", pdf: local, pages_read: "all 5 pp.; p. 4 as image"}
+summary: Inductance per length of niobium microstrips over a niobium ground plane for widths from 0.5 to 4 um.
+physics: [magnetostatics, London superconductor]
+couplings: []
+dimension: 2D
+model_note: "Line of thickness 200 nm over a 200 nm ground plane; the sheet current must be free to crowd at the edges."
+already_modelled: "The repo has a superconducting coax reference case only, against another code, no measurement."
+study: "stationary, four widths"
+geometry:
+  - {name: line width, value: [0.5, 1.0, 2.0, 4.0], unit: um, kind: designed, locator: "Table II"}
+  - {name: "dielectric thickness, line to ground", value: 615, unit: nm, kind: designed, locator: "Table I"}
+  - {name: "line / ground thickness", value: [200, 200], unit: nm, kind: designed, locator: "Table I"}
+materials:
+  - {part: line and ground, material: niobium, properties_given: {penetration_depth: "90 nm for every layer, assumed. The authors state that neither it nor the thicknesses were fitted to these data"}, properties_needed: [], in_repo: false}
+  - {part: dielectric, material: SiO2, properties_given: {}, properties_needed: ["mu_r = 1"], in_repo: true}
+boundary_conditions:
+  - {where: line, type: net current, value: 1, unit: A, source: assumed, locator: linear problem}
+  - {where: ground plane, type: net current, value: -1, unit: A, source: assumed, locator: N/A}
+targets:
+  - {quantity: inductance per length, definition: "difference of interferometer arms of different length", value: [0.666, 0.442, 0.292, 0.170], unit: "pH/um", basis: measured, uncertainty: "+/-0.007, 0.002, 0.006, 0.003 on the mean; 1.5, 1.2, 0.7, 0.5 % die spread", conditions: "widths 0.5, 1, 2, 4 um; measured superconducting, temperature not stated here", locator: "Table II", suggested_tolerance: "4 % for 1 to 4 um, 8 % at 0.5 um", tolerance_reason: "authors give run-to-run +/-2 % above 0.7 um and +/-6 % for the narrowest, plus +/-20 nm on each thickness"}
+  - {quantity: "inductance per length, second reading of the same line type", definition: "plotted points for the line on layer 6 over ground 4", value: [0.591, 0.423, 0.282, 0.179], unit: "pH/um", basis: measured, uncertainty: "figure_read +/-0.01 at 0.5 um, about 3 % above; digitised independently of the check", conditions: "widths 0.5, 1, 2, 4 um", locator: "Fig. 5, p. 4", suggested_tolerance: "4 % for 1 to 4 um, 8 % at 0.5 um", tolerance_reason: "same as for Table II"}
+fitted_by_authors: []
+missing:
+  - {input: "real line width", assumption: design width, range: "not measured", effect_on_target: "about 4 % at 0.5 um per 30 nm (estimate), below 1 % at 2 um and above; result range: hide in blind copies"}
+  - {input: "real thicknesses", assumption: nominal, range: "+/-20 nm", effect_on_target: "about 2 to 2.5 % at 4 um (estimate); result range: hide in blind copies"}
+  - {input: "penetration depth of these films", assumption: "90 nm", range: "85-96 nm (range discussed by the group in 2021)", effect_on_target: "about -1 to +2 % at 4 um (estimate); result range: hide in blind copies"}
+sanity_check: "Plates without fringing, mu0 (d + 2 lambda)/w, give 0.25 at 4 um and 1.00 at 1 um against 0.170 and 0.442. The authors' later round-wire formula gives 0.61, 0.51, 0.43, 0.38, off by -8, +15, +48, +121 %. No single one-line formula passes the set. The authors compare their own solver with Fig. 5, not with Table II: within 2 % for wide and 5 to 7 % for narrow lines."
+risks: ["Fig. 5 differs from Table II by -11, -4.5, -3.5 and +5 % at 0.5, 1, 2, 4 um; the paper does not explain it, so a result can pass one set and miss the other: report both", "assumed penetration depth, although not fitted here; the 2021 paper of the group names these data as one origin of its 90 nm, so agreement here is no proof of the value"]
+value: "Direct test of a London cross-section solver over a factor of eight in width, in a regime where fringing and penetration both matter."
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: Fig. 5 added as a second target, read independently; note on which data the authors compare with. Grade stays B: the page shows no input that is missing by more than the stated tolerance (thickness and width are nominal, spread stated). Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

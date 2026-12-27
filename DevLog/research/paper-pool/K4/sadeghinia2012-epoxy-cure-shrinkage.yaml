@@ -1,0 +1,63 @@
+id: sadeghinia2012-epoxy-cure-shrinkage
+grade: A
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "autocatalytic cure state variable d(alpha)/dt = k0 exp(-Ea/RT) alpha^m (1-alpha)^n integrated at quadrature points, with reaction heat fed to the heat equation"
+    - cure-shrinkage eigenstrain proportional to alpha in the elastic physics
+    - "later: cure-dependent linear viscoelasticity (moduli and shift factors are given)"
+  closest_sim: sims/chip-warpage-2d.yaml
+paper:
+  citation: "M. Sadeghinia, K. M. B. Jansen, L. J. Ernst, Characterization and modeling the thermo-mechanical cure-dependent properties of epoxy molding compound, Int. J. Adhes. Adhes. 32, 82-88 (2012)"
+  doi: 10.1016/j.ijadhadh.2011.10.007
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: "82-88 (text), 84-85 page images"
+summary: Epoxy moulding compound cures at constant temperature; conversion against time and the volume loss on cure are compared with calorimeter and dilatometer data that were not used for the kinetic fit.
+physics: [cure reaction kinetics, heat release, thermal and cure strain]
+couplings: [reaction heat to temperature, temperature to reaction rate, cure to strain]
+dimension: 2D
+study: transient, parametric over cure temperature and filler content
+geometry:
+  - {name: sample, value: "small calorimeter or dilatometer sample, spatially uniform (zero-dimensional)", unit: N/A, kind: designed, locator: "sections 2.2-2.3"}
+materials:
+  - {part: unfilled, material: model epoxy, properties_given: "Ea 77.5e3 J/mol, k0 1.84e7 1/s, m 0.158, n 1.26 (Table 2); reaction heat 181.6-187.1 J/g; Tg0 21.4, Tg1 117.7 degC, lambda 0.567 (Table 3)", properties_needed: [], in_repo: false}
+  - {part: filled, material: "model epoxy, 64.5 wt percent silica", properties_given: "Ea 76.1e3 J/mol, k0 2.48e6 1/s, m 0.163, n 1.365; reaction heat 63.3-68 J/g; Tg0 15.5, Tg1 111.2 degC, lambda 0.652", properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: whole sample, type: temperature, value: "100 (unfilled), 120 (filled)", unit: degC, source: paper, locator: Fig. 2 p.84}
+  - {where: initial state, type: conversion, value: "0+ (use a^(1-m) as the unknown so the start is not stuck at zero)", unit: "1", source: assumed, locator: N/A}
+  - {where: dilatometer run, type: temperature ramp then hold, value: "5 per min to 120, hold, cool", unit: degC, source: paper, locator: Fig. 5 p.85}
+targets:
+  - quantity: conversion, unfilled at 100 degC
+    definition: 1 minus residual reaction heat over total heat
+    points: [[33, 0.29], [80, 0.62], [215, 0.89]]
+    unit: "min, 1"
+    basis: measured
+    uncertainty: "not stated; figure_read +-0.01; reaction heat repeats within 3 percent"
+    conditions: isothermal cure, rescan at 10 degC/min
+    locator: Fig. 2a p.84; times from Fig. 3 legend
+    suggested_tolerance: 0.05 absolute
+    tolerance_reason: calorimetry repeatability plus reading error
+  - quantity: conversion, filled at 120 degC
+    definition: as above
+    points: [[45, 0.29], [110, 0.63], [320, 0.91]]
+    unit: "min, 1"
+    basis: measured
+    uncertainty: "figure_read, +-5 min and +-0.01"
+    conditions: isothermal cure
+    locator: Fig. 2b p.84
+    suggested_tolerance: 0.06 absolute
+    tolerance_reason: "as above; expected misfit about 0.05 at 110 min (own integration), so this point is close to its limit"
+  - {quantity: volumetric cure shrinkage, definition: total volume change minus extrapolated thermal part at 120 degC, value: "3.4 unfilled, 2.1 filled", unit: percent, basis: measured, uncertainty: not stated, conditions: 120 degC, locator: Fig. 5 p.85, suggested_tolerance: "report only (unfilled value is an input)", tolerance_reason: "authors' inert-filler estimate is 1.7 against 2.1 percent"}
+fitted_by_authors: ["Ea, k0, m, n fitted to temperature-ramp calorimetry (5, 10, 15 K/min), not to the isothermal points used here", "Tg curve parameters fitted to the same Tg points; not a target"]
+missing:
+  - {input: residual conversion of the as-received material, assumption: 0, range: 0-0.03, effect_on_target: shifts the curve by a few minutes at 100 degC}
+sanity_check: "Own integration of the published rate law gives 0.29, 0.59, 0.89 (unfilled, 100 degC) and 0.29, 0.58, 0.89 (filled, 120 degC) at the measured times, and 60 percent conversion at 120 degC after 22.9 and 117 min, as the paper states."
+risks:
+  - spatially uniform, so grade A covers the reaction term only (conversion points) and no transport is tested; pair it with a thick-sample exotherm case when one is found
+  - thermal expansion exponents lost their minus signs in the text extraction; read Table 4 from the page before using them
+value: Only reaction-kinetics case; exact targets independent of the fit, and it supplies the inputs for cure-shrinkage warpage.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A kept, for the conversion points only; filled shrinkage is now report only (the authors' inert-filler estimate is already 19 % low); expected misfit at 110 min and the reaction-term-only scope stated.

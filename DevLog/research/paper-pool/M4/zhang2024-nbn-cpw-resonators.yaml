@@ -1,0 +1,42 @@
+id: zhang2024-nbn-cpw-resonators
+grade: B
+publication: {set: public, reason: "Four of twelve resonators and one of five films are used.", moves_to_public_when: null}
+engine:
+  readiness: chunk4
+  missing: ["planar 2D London magnetics (or a sheet with kinetic inductance) with the ground planes included"]
+  closest_sim: sims/cpw-sapphire.yaml
+  note: "Capacitance runs now. With a formula for the kinetic part the frequency can be computed now, but that tests only the capacitance. A 30 nm film needs either very thin elements or a sheet condition; the sheet condition is not in the plan."
+paper: {citation: "X. Zhang, Z. Zhu, N. P. Ong, J. R. Petta, Developing high-impedance superconducting resonators and on-chip filters for semiconductor quantum dot circuit quantum electrodynamics, arXiv 2306.16499v1; published as High-impedance superconducting resonators and on-chip filters for circuit quantum electrodynamics with semiconductor quantum dots, Phys. Rev. Applied 21, 014019 (2024)", doi: 10.1103/PhysRevApplied.21.014019, access: open, licence: "N/A (arXiv); published version not held", pdf: local, pages_read: "all; p. 3 as image"}
+summary: Resonance frequencies of quarter-wave coplanar resonators in a 30 nm niobium nitride film whose kinetic inductance is known from DC resistance and transition temperature.
+physics: [electrostatics, magnetostatics, London superconductor]
+couplings: ["per-length C and L combined in a quarter-wave formula"]
+dimension: 2D
+model_note: "Changing length only rescales 1/l; one length is enough and the others test the reading."
+already_modelled: "Not found in this repo."
+study: "stationary section, then f = 1 / (4 l sqrt(L C))"
+geometry:
+  - {name: centre width, value: 10, unit: um, kind: designed, locator: "text p. 2 and Fig. 2a label"}
+  - {name: gap, value: 6.2, unit: um, kind: designed, locator: "Fig. 2a and p. 3"}
+  - {name: film thickness, value: 30, unit: nm, kind: designed, locator: "Fig. 2 caption"}
+  - {name: "resonator length, numbers 1, 4, 8, 12", value: [2.155, 2.097, 2.026, 1.946], unit: mm, kind: figure_read, locator: "Fig. 2c, +/-0.004 mm"}
+  - {name: silicon thickness, value: N/A, unit: um, kind: designed, locator: "not given"}
+materials:
+  - {part: film, material: niobium nitride, properties_given: {sheet_kinetic_inductance: "19.3 pH/sq from DC sheet resistance 143.2 ohm/sq and transition 10.2 K (Table I)", penetration_depth: "not given; 19.3 pH/sq and 30 nm imply about 680 nm (derived)", fitted_value: "20.9 pH/sq, fitted to these same resonances: not an input"}, properties_needed: [], in_repo: false}
+  - {part: substrate, material: high-resistivity silicon, properties_given: {eps_r: 11.7}, properties_needed: ["value near 10 mK"], in_repo: true}
+boundary_conditions:
+  - {where: centre, type: "net current; potential", value: 1, unit: "A; V", source: assumed, locator: linear problem}
+  - {where: grounds, type: "return current; potential", value: [-1, 0], unit: "A; V", source: assumed, locator: N/A}
+targets:
+  - {quantity: resonance frequency, definition: "dip in transmission", value: [5.785, 5.94, 6.13, 6.39], unit: GHz, basis: measured, uncertainty: "figure_read +/-0.01; scatter about 0.5 % round a smooth line", conditions: "numbers 1, 4, 8, 12, about 10 mK", locator: "Fig. 2b and 2c", suggested_tolerance: "8 % with the DC value", tolerance_reason: "a 10 % error of the DC kinetic inductance gives 4 %, the coupler end and silicon permittivity 1 to 2 %"}
+fitted_by_authors: ["sheet kinetic inductance 20.9 pH/sq from these resonances, with a formula that counts only the centre strip"]
+missing:
+  - {input: "accuracy of the DC kinetic inductance", assumption: "19.3 pH/sq", range: "+/-10 % (estimate)", effect_on_target: "about -/+4 %; result range: hide in blind copies"}
+  - {input: "coupled section and open-end length", assumption: "plotted length is the electrical length", range: N/A, effect_on_target: "about 1 % (estimate); result range: hide in blind copies"}
+  - {input: "silicon permittivity near 10 mK", assumption: "11.7 as in the paper", range: "11.45-11.7", effect_on_target: "0 to +1 %; result range: hide in blind copies"}
+sanity_check: "Conformal mapping plus centre-strip kinetic inductance: 1.9 % high on average over all 12 (1.6 to 2.4) with the DC value, 1.4 % low with the fitted one. So a formula already passes. But it leaves out the kinetic inductance of the ground film: for this film the current spreads over about 15 um or more in the ground, which may add 10 to 15 % to L and lower f by 5 to 7 % (estimate). A full solver may then sit 3 to 5 % low."
+risks: ["agreement of the simple formula may come from two cancelling errors", "lengths only from a plot; ask the authors for the list"]
+value: "Superconducting line dominated by kinetic inductance, with an input from DC transport instead of a fit."
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', '20.9 pH/sq', 'changes']
+changes:
+- '2026-12-26: centre width and gap are design values, not measured ones. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

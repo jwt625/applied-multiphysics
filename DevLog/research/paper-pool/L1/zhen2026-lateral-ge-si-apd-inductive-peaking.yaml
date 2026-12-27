@@ -1,0 +1,44 @@
+id: zhen2026-lateral-ge-si-apd-inductive-peaking
+grade: rejected
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["Ge/Si band offsets", "impact ionisation", "optical generation source for carriers", "small-signal carrier transport", "3D inductor extraction"], closest_sim: null}
+paper: {citation: "Z. Zhen et al., High-Speed Waveguide Ge/Si Avalanche Photodetector with Loop-Enhanced Absorption and Inductive Peaking, Asia Communications and Photonics Conference (2026)", doi: 10.1109/ACP70761.2026.11823443, access: paywalled, licence: IEEE copyright, pdf: local, pages_read: "1-4 (text); p.1-3 as images"}
+rejection_reason: "No doping value is given for any region. Breakdown, gain, capacitance and bandwidth all depend on it, and the foundry implants are not public. Series resistance, capacitance, Ge width and the inductor layout are missing as well."
+summary: Lateral germanium-on-silicon avalanche photodiode from a foundry run, with a loop mirror and an on-chip inductor that extends the bandwidth.
+physics: [drift-diffusion, impact ionisation, electromagnetic waves, circuit]
+couplings: ["bias -> depletion -> capacitance -> resonance with the inductor"]
+dimension: 2D
+study: frequency (parametric in bias)
+one_line_formula: "Cannot be tested: 650 pH peaking near 45 GHz would need about 19 fF, but no capacitance is given to compare with."
+geometry:
+  - {name: silicon film, value: 220, unit: nm, kind: designed, locator: p.1}
+  - {name: Ge thickness, value: 500, unit: nm, kind: designed, locator: p.1}
+  - {name: Ge length, value: 11, unit: um, kind: designed, locator: p.1}
+  - {name: Ge width, value: N/A, unit: nm, kind: designed, locator: "not stated; Fig. 1b is a schematic without scale"}
+  - {name: "N, P and intrinsic region widths", value: "10, 427 and 23", unit: nm, kind: designed, locator: p.1}
+  - {name: inductor line length, value: about 358, unit: um, kind: designed, locator: "p.2; layout not given"}
+materials:
+  - {part: junction regions, material: Si, properties_given: {}, properties_needed: [doping of six regions, ionisation coefficients, mobility], in_repo: false}
+  - {part: absorber, material: Ge, properties_given: {}, properties_needed: [eps_r, mobility, absorption at 1550 nm], in_repo: false}
+boundary_conditions:
+  - {where: contacts, type: reverse bias, value: "0 to 14", unit: V, source: paper, locator: "Figs. 2 and 3"}
+  - {where: input waveguide, type: "light, 1550 nm", value: "-30.48 to -9.64", unit: dBm, source: paper, locator: "p.2; Fig. 2"}
+  - {where: electrode, type: series inductance, value: about 650, unit: pH, source: paper, locator: "p.2; not said whether measured or designed"}
+targets:
+  - {quantity: breakdown voltage, definition: "dark current reaches 95 uA", value: 14, unit: V reverse, basis: measured, uncertainty: N/A, conditions: N/A, locator: "p.2; Fig. 2a", suggested_tolerance: not usable, tolerance_reason: doping not given}
+  - {quantity: bandwidth against bias, definition: "3 dB, line response removed, smoothed", points: [[1, 10.1], [2, 13.2], [3, 51.3], [14, 53.4]], unit: 'V reverse, GHz', basis: measured, uncertainty: "ripple about +/- 1 dB (figure_read)", conditions: "four of the eight printed biases", locator: "p.2-3; Fig. 3", suggested_tolerance: not usable, tolerance_reason: "at 1 and 2 V the curves only dip to -3 to -4.5 dB and recover, so the jump from 13 to 51 GHz is partly an effect of the definition"}
+  - {quantity: responsivity, definition: at 1 V, value: 0.78, unit: A/W, basis: measured, uncertainty: N/A, conditions: "1550 nm, 3 dB coupler loss removed", locator: "abstract; p.3", suggested_tolerance: not usable, tolerance_reason: "Ge width, absorption and mirror reflectivity not given"}
+  - {quantity: peak gain, definition: "relative to 1 V", value: 61.8, unit: "1", basis: derived, uncertainty: N/A, conditions: "-30.48 dBm, 13.8 V", locator: p.2, suggested_tolerance: not usable, tolerance_reason: doping not given}
+fitted_by_authors: []
+missing:
+  - {input: doping of every region (main missing input), assumption: N/A, range: "N/A; foundry implants, not public", effect_on_target: "sets breakdown, gain, depletion and capacitance"}
+  - {input: junction capacitance and series resistance, assumption: N/A, range: N/A, effect_on_target: sets the resonance and the bandwidth}
+  - {input: Ge width and mirror reflectivity, assumption: N/A, range: N/A, effect_on_target: sets the responsivity}
+  - {input: inductor layout, assumption: N/A, range: N/A, effect_on_target: "the inductance cannot be checked"}
+sanity_check: "0.78 A/W at 1550 nm is 62 % quantum efficiency. 2.38 / 0.78 = 3.05 against the printed gain of 3.13; consistent."
+risks: ["The 10 nm N region is a mask-level value; diffusion will be wider."]
+value: "None as a case without the implant data."
+effort: large
+notes:
+  - "2026-12-26: random draw, checked by a second reader (L1/AUDIT.md). The held copy carries an IEEE Xplore licence line; do not redistribute. No notice on text and data mining found in it."
+  - "2026-12-26: after L1/AUDIT.md: its refs. 9 and 11 describe a vertical diode of another maker and cannot supply the doping. Still rejected."

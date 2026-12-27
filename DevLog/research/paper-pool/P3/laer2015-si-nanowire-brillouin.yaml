@@ -1,0 +1,57 @@
+id: laer2015-si-nanowire-brillouin
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+    - "readiness 'now' covers phonon frequency only, through the piezoelectric module, which accepts a stiffness tensor C with zero piezoelectric constants (read in code, not run); the plain elastic module is isotropic"
+    - "gap for Q versus pillar width: no elastic absorbing layer"
+    - "gap for coupling strength: photoelastic plus moving-boundary overlap exists for axisymmetric geometry only, not for a waveguide cross-section"
+  closest_sim: sims/ln-fbar-2d.yaml
+paper:
+  citation: "R. Van Laer, B. Kuyken, D. Van Thourhout, R. Baets, Interaction between light and highly confined hypersound in a silicon photonic nanowire, Nature Photonics 9, 199 (2015); read as arXiv 1407.4977v1"
+  doi: 10.1038/nphoton.2015.11
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "all 10 PDF pages"
+summary: Width-breathing mechanical mode of a silicon wire on a narrow oxide pillar and its overlap with the guided optical mode, compared with measured Brillouin frequency, quality factor and gain.
+physics: [anisotropic linear elasticity, optical waveguide modes]
+couplings: ["optical mode -> electrostriction and radiation pressure -> mechanical mode"]
+dimension: 2D
+study: eigen (waveguide width, pillar width)
+geometry:
+  - {name: wire width, value: 450, unit: nm, kind: measured, locator: "p.2, Fig. 1c; sweep 364 to 501 nm in Fig. 3b, p.4"}
+  - {name: wire height, value: 230, unit: nm, kind: measured, locator: "p.2, Fig. 1c"}
+  - {name: oxide pillar width, value: 15, unit: nm, kind: measured, locator: "p.2 (narrowest reliable pillar); 3.5 to 27.5 % of wire width in Fig. 4b, p.4"}
+  - {name: pillar shape, value: "curved cusp, 15 nm only at the wire, widening downwards to join the oxide about 260 nm below", unit: null, kind: figure_read, locator: "p.2, Fig. 1c, vertical scale from the 230 nm mark"}
+  - {name: wire sidewalls, value: 85, unit: deg, kind: figure_read, locator: "p.2, Fig. 1c, +-2 deg, wider at the bottom; 450 nm is the width near mid-height"}
+  - {name: wire axis, value: "<110>", unit: crystal direction, kind: designed, locator: "p.3 and Methods p.5"}
+materials:
+  - {part: wire, material: "Si", properties_given: {C11: "166 GPa", C12: "64 GPa", C44: "79 GPa", p11: -0.09, p12: 0.017, p44: -0.051, locator: "Methods, p.5"}, properties_needed: [rho, n at 1550 nm], in_repo: true}
+  - {part: pillar, material: SiO2, properties_given: {}, properties_needed: [E, nu, rho, n], in_repo: "yes; density only in fused-silica (N/A in sio2-thermal-oxide)"}
+boundary_conditions:
+  - {where: wire surfaces, type: traction free, value: 0, unit: Pa, source: paper, locator: "p.2 (acoustic confinement by air)"}
+  - {where: pillar base, type: "fixed for frequency; absorbing for Q", value: 0, unit: m, source: assumed, locator: "paper uses an artificial absorbing layer for Q, p.4"}
+  - {where: out of plane, type: "plane strain with zero phonon wavevector (forward scattering)", value: 0, unit: 1/m, source: paper, locator: "p.2"}
+  - {where: optical mode, type: quasi-TE fundamental at 1550 nm, value: 1550, unit: nm, source: paper, locator: "p.2-3"}
+targets:
+  - {quantity: phonon frequency versus wire width, definition: forward-Brillouin resonance, points: [[364, 11.6], [412, 10.3], [454, 9.2], [501, 8.4]], unit: "[nm, GHz]", basis: measured, uncertainty: "width +/- 10 nm (error bar); frequency +/- 0.1 GHz (figure_read)", conditions: "1550 nm quasi-TE, room temperature assumed", locator: "Fig. 3b, p.4; one point also in the text", suggested_tolerance: "3 % with width at mid height; report top- and bottom-width variants", tolerance_reason: "+/- 10 nm at 19.2 MHz/nm is +/- 0.19 GHz, 2 %; taking the width at one face instead changes the result by up to 8 %"}
+  - {quantity: mechanical Q versus pillar width, definition: resonance frequency over linewidth, points: [[3.5, 306], [6.5, 180], [15, 65], [27.5, 42]], unit: "[% of wire width, 1]", basis: measured, uncertainty: "+/- 10 % (figure_read)", conditions: "450 nm wide short wires", locator: "Fig. 4b, p.4", suggested_tolerance: "30 % for the three wider pillars; the 3.5 % point is context only", tolerance_reason: "pillar width is uncertain by about 1.5 % of the wire width, close to half of the narrowest pillar"}
+  - {quantity: non-resonant Brillouin coupling, definition: "2 gamma_SBS / Q_m", points: [[364, 15.5], [412, 14.8], [454, 10.5], [501, 10.8]], unit: "[nm, 1/(W m)]", basis: measured, uncertainty: "about +/- 1.2 (figure error bars)", conditions: "pillar neglected, rectangular section in the authors' model", locator: "Fig. 4c, p.4", suggested_tolerance: "25 % once the overlap feature exists", tolerance_reason: "error bars of 8 to 11 %, +/- 10 nm in width and tabulated photoelastic constants. The authors' own model reads about 18 to 19 against 15.5 at 364 nm"}
+  - {quantity: frequency sensitivity to width and height, definition: derivative at 450 x 230 nm, points: [19.2, 2.3], unit: MHz/nm, basis: paper_sim, uncertainty: N/A, conditions: anisotropic Si, locator: "p.3", suggested_tolerance: "10 %", tolerance_reason: "secondary, cross-check only: simulated by the authors, not measured"}
+fitted_by_authors: ["None for the frequency. Gain and Q come from fits of measured spectra; material constants are literature values."]
+missing:
+  - {input: pillar height and undercut shape, assumption: "straight pillar, height swept 50 to 200 nm", range: "50 to 200 nm", effect_on_target: "small on frequency (paper: inducing only minor shifts); matters for Q"}
+  - {input: sidewall angle value, assumption: vertical sidewalls, range: "80 to 90 deg; the authors modelled the exact micrograph shape but do not state the angle (p.3)", effect_on_target: "tied to where width is measured; at 80 deg top and bottom widths differ by 81 nm, so up to about 8 % if width is taken at one face; near zero if it is the mid-height width"}
+  - {input: width reference plane, assumption: mid-height, range: "within the stated +/- 10 nm", effect_on_target: "+/- 2 % in frequency"}
+sanity_check: "Fabry-Perot estimate f = v/(2w) with v = 8433 m/s (<100> longitudinal velocity): 11.6, 10.2, 9.3 and 8.4 GHz at 364, 412, 454 and 501 nm, against 11.6, 10.3, 9.2 and 8.4 GHz measured. The <110> bulk value would be 9127 m/s; plane-stress relaxation across the 230 nm height lowers it, so the full anisotropic model is what is being tested. The thin-plate formula f = sqrt(C/rho)/(2w), with C = C11r - C12^2/C11 and C11r = 194 GPa along <110>, gives 11.71, 10.35, 9.39 and 8.51 GHz, within 2.1 % of all four points."
+risks:
+  - "The simple Fabry-Perot formula already agrees, so frequency alone discriminates weakly: the 3 % limit cannot separate a solver from the thin-plate formula under sanity_check; the width trend and height sensitivity should be gated together."
+  - "Q and coupling need two features the engine does not have."
+value: "Measured frequency, loss and coupling for one simple cross-section: three separate gates (anisotropic elasticity, acoustic radiation loss, photoelastic plus boundary overlap)."
+effort: medium
+notes:
+  - "2026-12-26: width plane made a condition of the 3 % frequency tolerance; narrowest pillar excluded from the Q tolerance; coupling tolerance 20 to 25 % from the error bars. Grade B for frequency only."
+  - "2026-12-26: a measured value removed from the frequency locator; thin-plate formula added, which passes the 3 % limit at all four widths; slopes marked as a cross-check. Grade and tolerances unchanged."
+  - "2026-12-26 (geometry recheck, not blind): pillar shape and sidewall angle read from Fig. 1c; the run used a straight 15 nm pillar and vertical walls."

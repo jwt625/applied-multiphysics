@@ -1,0 +1,50 @@
+id: luo2018-ln-shg-phase-matching
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["LiNbO3 index near 780 nm away from 21 C: repo thermo-optic rows cover 1500 to 1600 nm and 632 nm only, so a temperature-dependent index fit must be added for the slope target", "gap for conversion efficiency: no second-harmonic overlap integral"]
+  closest_sim: sims/tfln-rib-air.yaml
+paper:
+  citation: "R. Luo, Y. He, H. Liang, M. Li, Q. Lin, Highly tunable efficient second-harmonic generation in a lithium niobate nanophotonic waveguide, Optica 5, 1006 (2018); read as arXiv 1804.03621v1"
+  doi: 10.1364/optica.5.001006
+  access: open
+  licence: arXiv non-exclusive distribution licence (preprint held)
+  pdf: local
+  pages_read: "all 6 PDF pages"
+summary: Pump wavelength at which a fundamental telecom mode and a higher-order visible mode have equal index in a lithium niobate rib, compared with measured second-harmonic peaks from 19 to 90 C.
+physics: [anisotropic optical waveguide modes, thermo-optic effect]
+couplings: ["temperature -> birefringent index -> phase matching"]
+dimension: 2D
+study: parametric (wavelength and temperature)
+geometry:
+  - {name: rib top width, value: 1200, unit: nm, kind: designed, locator: "Fig. 1 caption, p.3"}
+  - {name: rib etch height, value: 460, unit: nm, kind: designed, locator: "Fig. 1 caption, p.3"}
+  - {name: slab thickness, value: 100, unit: nm, kind: designed, locator: "Fig. 1 caption, p.3; film is about 560 nm, p.2"}
+  - {name: sidewall angle, value: 75, unit: deg, kind: designed, locator: "Fig. 1 caption, p.3"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: "p.2"}
+  - {name: waveguide length, value: 8, unit: mm, kind: designed, locator: "p.1"}
+materials:
+  - {part: rib and slab, material: "LiNbO3, Z-cut; congruent is assumed, the paper names only the supplier and the cut", properties_given: {dne_dT_visible: "about 4e-5 1/K", dno_dT_telecom: "about 0", d31: "4.3 pm/V", locator: "p.2"}, properties_needed: ["no and ne versus wavelength and temperature"], in_repo: true}
+  - {part: lower cladding, material: SiO2, properties_given: {}, properties_needed: ["n at 1560 and 780 nm"], in_repo: true}
+boundary_conditions:
+  - {where: top and sides, type: air cladding, value: 1, unit: index, source: paper, locator: "Fig. 1a, p.3"}
+  - {where: chip, type: uniform temperature, value: "18.7 to 90.0", unit: degC, source: paper, locator: "p.3"}
+  - {where: modes, type: "TE0 near 1560 nm and TM2 near 780 nm with equal index", value: N/A, unit: N/A, source: paper, locator: "p.2"}
+targets:
+  - {quantity: phase-matched pump wavelength, definition: peak of the second-harmonic spectrum, value: 1559, unit: nm, basis: measured, uncertainty: "+/- 0.5 nm", conditions: "18.7 C", locator: "p.3", suggested_tolerance: "+/- 25 nm", tolerance_reason: "authors' own model gives 1540 nm; nanometre-level geometry errors move it"}
+  - {quantity: wavelength versus temperature, definition: as above, points: [[18.7, 1559], [33.0, 1570.5], [48.2, 1582.5], [62.3, 1594.5], [77.1, 1606.5], [90.0, 1619]], unit: "[C, nm]", basis: measured, uncertainty: "+/- 0.5 nm (figure_read)", conditions: low pump power, locator: "Fig. 4b, p.5", suggested_tolerance: gate the slope below, tolerance_reason: offset is geometry-limited}
+  - {quantity: temperature slope, definition: linear fit of the points above, value: 0.84, unit: nm/K, basis: measured, uncertainty: "not stated; about +/- 0.01 from the points", conditions: "18.7 to 90 C", locator: "p.1 and p.3", suggested_tolerance: "context only for a pure thermo-optic model; expected bias about -18 %", tolerance_reason: "the authors attribute the difference between 0.69 modelled and 0.84 nm/K measured to the pyroelectric field and thermal expansion, which their model leaves out (p.3)"}
+  - {quantity: normalised conversion efficiency, definition: lossless phase-matched value, value: 22.2, unit: "%/(W cm2)", basis: paper_sim, uncertainty: N/A, conditions: "overlap 0.32, effective area 1.46 um2", locator: "p.2", suggested_tolerance: "10 %", tolerance_reason: secondary; needs the overlap feature}
+  - {quantity: "temperature slope of the authors' thermo-optic model", definition: "linear slope of the phase-matched wavelength", value: 0.69, unit: "nm/K", basis: "paper_sim", uncertainty: "+/- 0.005 (rounding)", conditions: "no pyroelectric or thermal expansion terms", locator: "p.2", suggested_tolerance: "10 %", tolerance_reason: "code check with the same index sources; interpolation of the thermo-optic values at 780 nm"}
+fitted_by_authors: ["None. Simulated and measured wavelengths differ by about 20 nm and were left so."]
+missing:
+  - {input: measured cross-section of the tested waveguide, assumption: "design values (paper calls the fabricated shape very close)", range: "+/- 10 nm in thickness and width", effect_on_target: "N/A until computed; probably the full 20 nm offset. Slope should be affected much less"}
+  - {input: temperature-dependent index formula used, assumption: "known: Zelmon 1997 (ref. 38) and Moretti 2005 (ref. 14), already the sources of linbo3-congruent.yaml", range: "thermo-optic values at 780 nm must be interpolated between 632 and 1523 nm", effect_on_target: "N/A until computed; enters the modelled slope"}
+  - {input: "pyroelectric-electro-optic and thermal expansion terms", assumption: "omitted", range: "0.15 nm/K according to the authors' comparison", effect_on_target: "about -18 % on the slope"}
+sanity_check: "Slope from the end points: (1619 - 1559)/(90.0 - 18.7) = 0.84 nm/K, consistent with the text. The absolute wavelength has no hand estimate: it is the crossing of two waveguide mode curves."
+risks: ["Absolute wavelength is a weak gate and the measured slope contains effects the model omits; the thermo-optic slope is a code check.", "TM2 near 780 nm hybridises with a nearby TE mode, so mode tracking matters."]
+value: "Tests anisotropic modes at two wavelengths an octave apart, high-order mode tracking and thermo-optic birefringence together."
+effort: small
+notes:
+  - "2026-12-26: cause of the slope misfit corrected to the authors' own explanation (pyroelectric field and thermal expansion); index sources identified; measured slope made context only and the modelled 0.69 nm/K added as a code check. Grade B, resting on the 1559 nm point within its stated +/- 25 nm."

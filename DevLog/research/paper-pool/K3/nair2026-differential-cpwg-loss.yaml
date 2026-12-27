@@ -1,0 +1,41 @@
+id: nair2026-differential-cpwg-loss
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["conductor loss per length from 2D eddy currents (DevLog-068 J2; this part only is planned)", "dielectric loss of a quasi-TEM line (not planned)"], closest_sim: sims/coplanar-rings.yaml}
+paper: {citation: "S. B. Nair Gourikutty et al., High-Density, Energy-Efficient CPO Platform with PIC-in-Mold Interposer Architecture for AI/ML Data Centers, IEEE ECTC 2026, pp. 48-54", doi: 10.1109/ECTC51846.2026.00016, access: paywalled, licence: unknown, pdf: local, pages_read: "p. 50 in full with Figs. 3-4 as an image; the rest as text search"}
+summary: Differential insertion loss to 65 GHz of three grounded coplanar pairs on fan-out and silicon-bridge wiring.
+physics: [electrostatics, eddy currents]
+couplings: [skin-effect loss plus dielectric loss]
+dimension: 2D
+model_note: "2D cross-section, odd mode, suffices for loss and impedance. Probe pads are in the data; 3D driven EM would only add those. Changed 2026-12-26 after an independent check: drawing labels confirmed, cover layer, model curves and the text-against-figure difference added; polyimide marked as not held at frequency; planned engine work covers conductor loss only."
+already_modelled: "Not found in the atlas EM simulations. The atlas bridge line at 56 GHz is a different paper and geometry."
+study: "frequency (DC to 65 GHz), three cross-sections"
+geometry:
+  - {name: "signal width, cases 1 / 2 / 3", value: [5, 8, 25], unit: um, kind: designed, locator: "Fig. 3a-c, p. 50"}
+  - {name: "spacing between the pair, 1 / 2 / 3", value: [7.5, 18, 21], unit: um, kind: designed, locator: "Fig. 3a-c (label placement confirmed by scaling the drawing)"}
+  - {name: "signal to coplanar ground gap, 1 / 2 / 3", value: [5, 10, 16], unit: um, kind: designed, locator: "Fig. 3a-c (confirmed the same way)"}
+  - {name: metal thickness, value: 2, unit: um, kind: designed, locator: "p. 50"}
+  - {name: "dielectric between metal levels, fan-out / bridge", value: [5, 4], unit: um, kind: designed, locator: "p. 50"}
+  - {name: "signal height over ground plane, bridge", value: 16, unit: um, kind: figure_read, locator: "Fig. 3c: top to bottom of a four-level stack, 3 x 4 + 2 x 2 um"}
+  - {name: length, value: 2, unit: mm, kind: designed, locator: "p. 50"}
+  - {name: "dielectric above the lines, 1 / 2 / 3", value: [5, 5, 3], unit: um, kind: figure_read, locator: "Fig. 3a-c, +/-1 um"}
+materials:
+  - {part: dielectric, material: polyimide, properties_given: {}, properties_needed: ["eps_r and tan_delta at 65 GHz (the repo file has 1 kHz values only)"], in_repo: false}
+  - {part: metal, material: copper, properties_given: {}, properties_needed: [conductivity, roughness], in_repo: true}
+boundary_conditions:
+  - {where: signal pair, type: differential excitation, value: 100, unit: ohm, source: paper, locator: "p. 50"}
+  - {where: coplanar and lower planes, type: ground, value: 0, unit: V, source: paper, locator: "Fig. 3"}
+targets:
+  - {quantity: "differential insertion loss at 65 GHz, 1 / 2 / 3", definition: "2 mm line with pads", value: [1.63, 1.37, 1.0], unit: dB, basis: measured, uncertainty: "0.1 dB; Fig. 4 reads about 1.75 / 1.46 / 1.0 dB where the text gives 1.63 / 1.37 / 1.0", conditions: "65 GHz", locator: "p. 50, Fig. 4", suggested_tolerance: "report only until the missing input is found", tolerance_reason: "hand estimate falls 0.3-0.5 dB short on every line"}
+  - {quantity: "low-frequency insertion loss, 1", definition: "extrapolated to DC", value: 0.35, unit: dB, basis: measured, uncertainty: "figure_read +/-0.05 dB", conditions: near DC, locator: "Fig. 4a", suggested_tolerance: "25 %", tolerance_reason: "series resistance only, includes pads"}
+  - {quantity: return loss, definition: "all three lines", value: 20, unit: "dB or better", basis: measured, uncertainty: bound, conditions: "to 65 GHz", locator: "p. 50", suggested_tolerance: "odd-mode impedance 45-55 ohm", tolerance_reason: "equivalent impedance statement"}
+  - {quantity: "authors' model with pads, insertion loss at 65 GHz, 1 / 2 / 3", definition: "HFSS, 2 mm line with pads", value: [1.77, 1.43, 1.03], unit: dB, basis: paper_sim, uncertainty: "figure_read +/-0.05 dB", conditions: "65 GHz", locator: "Fig. 4a-c, p. 50", suggested_tolerance: report only, tolerance_reason: "includes pads; its material values are not given"}
+fitted_by_authors: ["the authors correlate their own model to these data; no fitted value is given"]
+missing:
+  - {input: "polyimide eps_r and tan delta at 65 GHz", assumption: "3.1 and 0.007", range: "2.9-3.4; 0.003-0.015 (estimates, need a source)", effect_on_target: "0.06-0.3 dB of 1.63 dB"}
+  - {input: copper roughness, assumption: smooth, range: "loss factor 1.0-1.25", effect_on_target: "up to 0.3 dB"}
+  - {input: probe pad loss, assumption: "excluded", range: "N/A; an unexplained 0.3-0.5 dB per line is left by the estimate", effect_on_target: "largest relative effect on the 25 um line; the authors' model with pads fits the data, so pads are the likely gap"}
+sanity_check: "5 um line: DC resistance 3.4 ohm per 2 mm gives 0.29 dB against 0.35 read. At 65 GHz a single-ended coplanar formula gives conductor loss 1.22 / 0.74 / 0.38 dB plus 0.15 dB dielectric: 1.37 / 0.89 / 0.53 against 1.63 / 1.37 / 1.0 measured. The gap is why this is grade C: polyimide loss at frequency and the pad loss are the inputs to find (authors, or the polyimide datasheet)."
+risks: ["text and figure values of the measured loss differ by about 0.1 dB on lines 1 and 2"]
+value: "one stack family, three widths, differential mode: upgrades to B if polyimide loss and pad de-embedding are obtained"
+effort: medium

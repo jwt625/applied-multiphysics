@@ -1,0 +1,240 @@
+id: sysak2011-hybrid-laser-thermal-impedance
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: 'M. N. Sysak et al., Hybrid silicon laser technology: a thermal perspective, IEEE J. Sel. Top. Quantum Electron. 17(6),
+    1490 (2011)'
+  doi: 10.1109/JSTQE.2011.2109940
+  access: paywalled
+  licence: unknown
+  pdf: local
+  pages_read: p.1490-1496; Table I, Figs. 4-6, 10 and 12 viewed as images
+summary: Temperature rise of the active region per watt for an InP-on-silicon laser on buried oxide, with and without polysilicon heat
+  shunts, compared with wavelength-shift thermometry.
+physics:
+- heat
+couplings:
+- distributed joule and diode heat -> heat
+dimension: 2D
+study: stationary, parametric (shunt width and offset)
+geometry:
+- name: buried oxide
+  value: 1.0
+  unit: um
+  kind: designed
+  locator: Table I row 1
+- name: n-InP/InGaAsP layer
+  value: 100
+  unit: nm
+  kind: designed
+  locator: Table I row 2
+- name: contact metal thickness
+  value: 1.5
+  unit: um
+  kind: designed
+  locator: Table I row 3
+- name: current channel width
+  value: 4
+  unit: um
+  kind: designed
+  locator: Table I row 4
+- name: p-metal width
+  value: 8
+  unit: um
+  kind: designed
+  locator: Table I row 5
+- name: mesa width in the model
+  value: 12
+  unit: um
+  kind: designed
+  locator: Table I row 6
+- name: mesa width of the shunt devices
+  value: 24
+  unit: um
+  kind: designed
+  locator: p.1493
+- name: metal separation
+  value: 4
+  unit: um
+  kind: designed
+  locator: Table I row 7
+- name: p-InP cladding thickness
+  value: 2
+  unit: um
+  kind: designed
+  locator: Table I row 8
+- name: silicon rib etch depth
+  value: 0.5
+  unit: um
+  kind: designed
+  locator: Table I row 9
+- name: width across the etched channels
+  value: 8
+  unit: um
+  kind: designed
+  locator: "Table I row 10, Fig. 6; Table I names it a rib width, reinterpreted from Fig. 6"
+- name: silicon waveguide width
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.1493
+- name: active layer thickness
+  value: 0.1
+  unit: um
+  kind: designed
+  locator: p.1492
+- name: cavity length
+  value: 800
+  unit: um
+  kind: designed
+  locator: p.1492
+- name: total silicon film thickness
+  value: N/A
+  unit: um
+  kind: designed
+  locator: not stated
+materials:
+- part: oxide
+  material: SiO2
+  properties_given:
+    k: 1.3 W/m/K
+    locator: Table I
+  properties_needed: []
+  in_repo: true
+- part: n and p InP
+  material: InP
+  properties_given:
+    k: 68 W/m/K
+    locator: Table I
+  properties_needed: []
+  in_repo: "n only"
+- part: metal
+  material: gold
+  properties_given:
+    k: 300 W/m/K
+    locator: Table I
+  properties_needed: []
+  in_repo: true
+- part: silicon
+  material: silicon
+  properties_given:
+    k: 156 W/m/K
+    locator: Table I
+  properties_needed: []
+  in_repo: true
+- part: active region
+  material: quantum wells, average
+  properties_given:
+    k: 5 W/m/K
+    locator: Table I
+  properties_needed: []
+  in_repo: false
+- part: shunt
+  material: polysilicon
+  properties_given:
+    k: 34 to 60 W/m/K, inferred by the authors
+    locator: Fig. 12
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: p-cladding, active layer, n-layer, contacts
+  type: volume heat source
+  value: I^2 R with 0.4, 0.3, 9, 0.1 and 0.03 ohm, plus diode drop x I; 1.54 W total
+  unit: W
+  source: paper
+  locator: Fig. 5, p.1492
+- where: substrate bottom
+  type: temperature
+  value: stage temperature
+  unit: K
+  source: assumed
+  locator: not stated
+- where: other outer surfaces
+  type: thermal insulation
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: not stated
+targets:
+- quantity: thermal impedance, no shunt
+  definition: (d lambda/dP)/(d lambda/dT), 800 um cavity
+  value: 41.2; average 41.5
+  unit: degC/W
+  basis: measured
+  uncertainty: N/A for the average; shunt data carry +/- 1.5 to 4
+  conditions: pulsed d lambda/dT 0.0655 nm/degC, continuous-wave power sweep
+  locator: p.1491, p.1494
+  suggested_tolerance: 15 %
+  tolerance_reason: silicon thickness and substrate condition are assumed; paper model 43.5
+- quantity: thermal impedance with shunts, 5 um offset
+  definition: same
+  value: 'shunt width 2: 35.3; 5: 34.4; 7: 33.3 (text 33.5)'
+  unit: degC/W
+  basis: measured
+  uncertainty: bars about +/- 2; reading error 0.3
+  conditions: as above
+  locator: Fig. 10 (figure read)
+  suggested_tolerance: report only
+  tolerance_reason: polysilicon k was inferred from these data
+- quantity: thermal impedance, 5 um wide shunt vs offset
+  definition: same
+  value: 'offset 5: 34.4; 7: 35.9; 10: 38.1'
+  unit: degC/W
+  basis: measured
+  uncertainty: bars +/- 4, 1.6, 1.4
+  conditions: as above
+  locator: Fig. 12 (figure read)
+  suggested_tolerance: 'trend: rises with offset'
+  tolerance_reason: as above
+- quantity: "thermal impedance with shunts, 7 and 10 um offset"
+  definition: "same"
+  value: "offset 7: width 2: 36.5, 5: 35.9, 7: 34.9; offset 10: width 5: 38.1, 10: 37.3"
+  unit: "degC/W"
+  basis: "measured"
+  uncertainty: "reading error 0.3; bars about +/- 1.4 to 2.5"
+  conditions: "as above"
+  locator: "Fig. 10, p.1494 (figure read)"
+  suggested_tolerance: "context only"
+  tolerance_reason: "polysilicon k was inferred from these data"
+fitted_by_authors:
+- 'polysilicon k (34 to 60 W/m/K) from the shunt data: those data cannot validate it'
+missing:
+- input: total silicon film thickness (key missing input)
+  assumption: N/A; look in the companion fabrication papers cited as refs. 8 and 9
+  range: 0.5 to 1 um
+  effect_on_target: lateral spreading resistance goes as t^-0.5, about +/- 15 to 20 % on the part above the oxide; more than the 5 %
+    agreement claimed
+- input: substrate thickness and heat-sink condition
+  assumption: fixed temperature
+  range: 100 to 700 um
+  effect_on_target: substrate spreading is roughly 10 degC/W of the total, varying by a few degC/W
+- input: mesa width, 12 um in Table I but 24 um in text
+  assumption: run both
+  range: 12, 24 um
+  effect_on_target: N/A until run
+- input: diode voltage and bias point
+  assumption: use total 1.54 W
+  range: N/A
+  effect_on_target: changes only the split between layers
+- input: "lateral extent of the n-contacts and of the domain"
+  assumption: "N/A"
+  range: "N/A"
+  effect_on_target: "sets the spreading path beside the mesa"
+- input: "k of the proton-implanted InP and the channel fill"
+  assumption: "implanted InP as InP, channels air (both assumed)"
+  range: "N/A"
+  effect_on_target: "changes the parallel path through the mesa; to be swept"
+sanity_check: 'Fin model: silicon 0.7 um thick on 1 um oxide has input resistance 1/(2 sqrt(156 x 0.7e-6 x 1.3e6)) = 0.042 K m/W, i.e.
+  52 degC/W for 800 um before the parallel path through InP and gold; right size against 41.2, not a check of a few percent.'
+risks:
+- Impedance uses total electrical power; confirm whether emitted light is subtracted
+- Stack in Fig. 6 is not to scale
+value: Only integrated-laser self-heating case with a tabulated stack, a measured baseline and a heat-path modification.
+effort: small
+notes:
+- "2026-12-26: remaining Fig. 10 points, two missing inputs and the reinterpreted Table I row added.
+  Grade C confirmed (silicon film thickness)."

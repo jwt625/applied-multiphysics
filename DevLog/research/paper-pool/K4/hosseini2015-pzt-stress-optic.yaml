@@ -1,0 +1,71 @@
+id: hosseini2015-pzt-stress-optic
+grade: duplicate
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "stress-optic (photoelastic) coupling from the elastic or piezoelectric solution into the 2D mode solver; today only temperature and electric field feed em-modes, and the photoelastic code serves the axisymmetric optomechanics path only"
+    - prescribed in-plane film stress (e31,f times field) as an elastic load, if the full piezo tensor of the film is not used
+  closest_sim: sims/tfln-mzm-eo.yaml
+paper:
+  citation: "N. Hosseini et al., Stress-optic modulator in TriPleX platform using a piezoelectric lead zirconate titanate (PZT) thin film, Opt. Express 23(11), 14018-14026 (2015)"
+  doi: 10.1364/OE.23.014018
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "14018-14026 (text), 14020, 14021, 14023, 14025 page images"
+summary: "DUPLICATE of P4/hosseini2015-pzt-stress-optic.yaml (main record), 2026-12-26: a voltage on a piezoelectric film squeezes the glass around a thin nitride waveguide and shifts its index; the simulated shift is compared with interferometer data for four electrode widths."
+physics: [piezoelectricity, plane-strain elasticity, photoelasticity, waveguide modes]
+couplings: [piezoelectric, stress-optic]
+dimension: 2D
+study: stationary, parametric over electrode width
+geometry:
+  - {name: core width x thickness, value: "4.4 um x 25 nm", unit: mixed, kind: designed, locator: p.14020}
+  - {name: SiO2 above and below core, value: 8, unit: um, kind: designed, locator: p.14020}
+  - {name: bottom electrode Ti/Pt, value: 10/100, unit: nm, kind: designed, locator: p.14020}
+  - {name: PZT thickness, value: 2, unit: um, kind: designed, locator: "p.14020 (variation under 2 percent)"}
+  - {name: top electrode Pt/Au, value: 100/500, unit: nm, kind: designed, locator: p.14020}
+  - {name: top electrode width, value: "10, 20, 30, 40", unit: um, kind: designed, locator: Fig. 4 p.14023}
+  - {name: electrode length, value: 10, unit: mm, kind: designed, locator: p.14023}
+materials:
+  - {part: film, material: PZT, properties_given: "E 95 GPa; e31,f about 20 above 6 V/um, 8 at zero field (Fig. 4; printed as C/N, must be C/m2)", properties_needed: [Poisson ratio], in_repo: false}
+  - {part: core, material: Si3N4, properties_given: "E 160 GPa", properties_needed: [nu, n at 640 nm, photoelastic constants], in_repo: "n only"}
+  - {part: cladding, material: SiO2, properties_given: "E 70 GPa", properties_needed: [nu, n at 640 nm, photoelastic constants p11 and p12], in_repo: "n and nu; no photoelastic constants"}
+  - {part: substrate, material: silicon, properties_given: "E 130 GPa", properties_needed: [nu], in_repo: true}
+boundary_conditions:
+  - {where: PZT under the top electrode, type: vertical electric field, value: "2.5-10", unit: V/um, source: paper, locator: Fig. 4 p.14023}
+  - {where: wafer bottom, type: fixed or roller, value: 0, unit: m, source: assumed, locator: N/A}
+  - {where: top surface, type: free, value: 0, unit: Pa, source: assumed, locator: N/A}
+targets:
+  - quantity: index change per field
+    definition: slope of effective index change against field above 2.5 V/um, one arm driven
+    points: [[10, 2.9], [20, 4.93], [30, 5.18], [40, 4.95]]
+    unit: "electrode width um, 1e-6 per (V/um)"
+    basis: measured
+    uncertainty: "not stated; figure_read +-0.05"
+    conditions: 640 nm, TM
+    locator: Fig. 6 p.14025
+    suggested_tolerance: "25 percent absolute; 8 percent for values divided by the 30 um value"
+    tolerance_reason: photoelastic and e31,f uncertainty scale all widths together
+  - quantity: half-wave voltage times length
+    definition: voltage for pi shift times active length
+    points: [[10, 22], [20, 13], [30, 12.3], [40, 13]]
+    unit: "um, V cm"
+    basis: measured
+    uncertainty: "figure_read +-0.2"
+    conditions: as above
+    locator: Fig. 6 p.14025
+    suggested_tolerance: as above
+    tolerance_reason: same data in another form; count once
+fitted_by_authors: ["slope extracted by fitting the interferometer curve above 2.5 V/um; e31,f was measured on a separate 1 um film"]
+missing:
+  - {input: photoelastic constants used, assumption: literature fused-silica values, range: "+-10 percent (to be sourced)", effect_on_target: proportional}
+  - {input: "e31,f of the 2 um film", assumption: 20 C/m2 from the 1 um film, range: "+-15 percent (assumed)", effect_on_target: proportional}
+  - {input: Poisson ratios, assumption: literature, range: usual, effect_on_target: under 10 percent (estimate)}
+sanity_check: "V_pi L = lambda t/(2 slope): 640 nm x 2 um/(2 x 5.18e-6 um/V) = 12.4 V cm, against 12.3 read from the plot, so the two targets agree. Film stress e31,f E = 20 x 1e7 V/m = 200 MPa at 10 V/um; the paper's map shows roughly 10 MPa at the core, which with a glass stress-optic coefficient of a few 1e-12 1/Pa gives a few 1e-5, as measured (5e-5 at 10 V/um)."
+risks:
+  - response is not linear below 2.5 V/um; no cause given
+  - optimum near 30 um is broad, so the 20-40 um points discriminate weakly; the 10 um point is the strong one
+value: Four-physics chain with a non-trivial optimum in electrode width; the width dependence is free of the poorly known constants.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): DUPLICATE, file kept. Same paper and targets as P4/hosseini2015-pzt-stress-optic.yaml, which is the main record; do not count this one. The grade line is the scout's and no longer applies.

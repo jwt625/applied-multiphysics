@@ -1,0 +1,123 @@
+id: godbole2026-glass-core-sequential-rdl-warpage
+grade: B
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Tables II, III and IV for the rest. Left out: the copper tangent modulus, layers 2 to 5 of the 5 um / 9 um model and the crack energies, none of them graded.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['readiness now holds for the linear elastic bound only', 'copper plasticity is a gap: reheating to 180 C takes elastic copper to about 260 MPa against the stated yield of 172 MPa', 'layer activation during build-up (linear superposition replaces it for the elastic part only)', energy release rate for interface-near cracks (secondary target only)]
+  closest_sim: sims/chip-warpage-2d.yaml
+paper: {citation: 'K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, "Study of SeWaRe Failure in a Glass-Core Substrate with Redistribution Layers",
+    IEEE ECTC 2026, pp. 610-617', doi: 10.1109/ECTC51846.2026.00103, access: paywalled, licence: 'IEEE copyright, no open licence seen; cite numbers only', pdf: local, pages_read: 1-8}
+summary: Room-temperature warpage of a 100 mm square glass core after each of five single-sided build-up dielectric layers, compared with shadow moire.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> plate bending]
+dimension: 3D
+study: parametric (number of build-up layers, 1 to 5)
+geometry:
+- name: glass panel
+  value: [100, 100]
+  unit: mm
+  kind: designed
+  locator: p.2-3
+- {name: 'glass thickness, warpage vehicle', value: 1.1, unit: mm, kind: designed, locator: p.2-3}
+- {name: dielectric thickness per layer, value: 15, unit: um, kind: designed, locator: p.2-3}
+- {name: copper thickness per layer, value: 7, unit: um, kind: designed, locator: p.2-3 (plated range 5-7 um)}
+- {name: thickness range used by the authors, value: 'dielectric 9 to 15, copper 5 to 7', unit: um, kind: designed, locator: 'p.4 and Table III, given as the extremes for plating and lamination variation'}
+- {name: layer order, value: 'dielectric first, then alternating; dielectric layer n lies on n-1 copper layers; six pairs in total, about 90 um dielectric and 42 um copper', unit: '-', kind: designed, locator: p.3}
+- {name: seed layer, value: 50 nm Ti + 200 nm Cu, unit: nm, kind: designed, locator: p.2-3}
+- {name: build-up side, value: one side only, unit: '-', kind: designed, locator: p.2-3}
+materials:
+- part: core
+  material: AGC EN-A1 glass
+  properties_given: {E: '77 GPa (Table II, p.4)', nu: '0.22 (Table II, p.4)', CTE: '3.8 ppm/K (Table II, p.4)'}
+  properties_needed: []
+  in_repo: false
+- part: dielectric
+  material: ABF GL-102
+  properties_given: {E: '13 GPa (Table II, p.4)', nu: '0.29 (Table II, p.4)', CTE: '20 ppm/K below 150 C, 49 ppm/K above (Table II, p.4)'}
+  properties_needed: [modulus against temperature]
+  in_repo: true  # E, nu and CTE are held; modulus against temperature is not
+- part: redistribution metal
+  material: copper
+  properties_given: {E: '121.3 GPa (Table II, p.4)', nu: '0.3 (Table II, p.4)', CTE: '17.1 ppm/K (Table II, p.4)', yield_stress: '172.38 MPa (Table II, p.4)'}  # the tangent modulus is in Table II; no graded target uses it
+  properties_needed: []
+  in_repo: true
+boundary_conditions:
+- {where: whole body, type: uniform temperature change to room temperature, value: 'stress-free 180 (dielectric), 66.5 (copper)', unit: C, source: paper, locator: p.3-4;
+    the copper value is taken by the authors from an earlier paper}
+- {where: panel, type: free plate; remove rigid-body motion only, value: N/A, unit: '-', source: paper, locator: p.3-4 (authors use half symmetry with one fixed corner
+    node)}
+- {where: panel, type: measurement temperature, value: 25, unit: C, source: assumed, locator: stated only as room temperature}
+targets:
+- quantity: warpage
+  definition: maximum minus minimum of the moire height map over the panel, after dielectric layers 1 to 5
+  value:
+  - [1, 88.0]
+  - [2, 238.0]
+  - [3, 566.4]
+  - [4, 638.0]
+  - [5, 773.6]
+  unit: um
+  basis: measured
+  uncertainty: 'not stated; one map per step, no repeat; the third layer onward contains trapped air bubbles'
+  conditions: 'room temperature, after each dielectric cure; concave towards the build-up (Fig. 1, Fig. 3)'
+  locator: Table I, p.3
+  suggested_tolerance: '35 % at layers 1, 2, 4 and 5; growth with every layer; layer 3 is shown but not gated (air bubbles). Report the 9 um / 5 um and the copper-at-yield bounds with the result'
+  tolerance_reason: 'input spread, not measurement error (the paper states none): layer thickness -40 % at layer 1 to -33 % at layer 5, copper at yield up to +29 % at layer 5, dielectric stress-free temperature 150 C -40 % to -26 %. 35 % covers about one of these at a time, not their sum, so a pass is weak evidence'
+- quantity: warpage, authors model
+  definition: same quantity, 2D plane strain, 7 um copper and 15 um dielectric
+  value:
+  - [1, 146.36]
+  - [2, 393.82]
+  - [3, 626.84]
+  - [4, 845.72]
+  - [5, 1050.9]
+  unit: um
+  basis: paper_sim
+  uncertainty: N/A
+  conditions: elastic-plastic copper, layer birth
+  locator: Table III
+  suggested_tolerance: 10 % for a plane-strain model over the half diagonal
+  tolerance_reason: 'code-to-code check; an elastic plane-strain laminate gives 143, 376, 593, 796, 983 um, within 7 %'
+- quantity: warpage, authors model
+  definition: same quantity, 5 um copper and 9 um dielectric
+  value:
+  - [1, 86.999]
+  unit: um
+  basis: paper_sim
+  uncertainty: N/A
+  conditions: as above
+  locator: Table III, which also has layers 2 to 5
+  suggested_tolerance: layer 1 only, 10 %
+  tolerance_reason: 'code-to-code check; an elastic plane-strain laminate gives 86, 239, 385, 524, 656 um, 18 to 26 % low from layer 2 on. Layers 2 to 5 need elastic-plastic copper and the activation order of the authors'
+- quantity: energy release rate
+  definition: authors values for a 10 um deep crack with crack size 0.5, 50, 100 um
+  value: N/A  # in Table IV; not graded
+  unit: J/m2
+  basis: paper_sim
+  uncertainty: N/A
+  conditions: dicing-edge crack in the glass near the build-up
+  locator: Table IV
+  suggested_tolerance: N/A
+  tolerance_reason: secondary; needs a fracture post-processor
+fitted_by_authors: [none for warpage; copper stress-free temperature carried over from earlier work by the group]
+missing:
+- {input: actual layer thickness, assumption: 15 um dielectric and 7 um copper, range: '9 to 15 um and 5 to 7 um (p.4)', effect_on_target: '-40 % at layer 1, -33 % at layer 5 (70, 195, 314, 426, 533 um in the laminate estimate)'}
+- {input: copper stress after reheating, assumption: 'elastic, 96 MPa at 25 C', range: 96 to 172 MPa, effect_on_target: '0 to +29 % at layer 5 (117, 372, 608, 827, 1028 um with buried copper at yield)'}
+- {input: bare-glass flatness, assumption: flat, range: N/A, effect_on_target: 'adds an unknown offset, most important at the 88 um of layer 1'}
+- {input: copper coverage and pattern per layer, assumption: full sheet, range: 0.6 to 1.0 of the area, effect_on_target: 'copper carries roughly 25 % of the bending
+    from layer 2 on, so 0.6 coverage lowers layers 2-5 by about 10 %'}
+- {input: room temperature, assumption: 25 C, range: 20 to 27 C, effect_on_target: 'about 3 % for the dielectric part, up to 15 % for the copper part'}
+- {input: panel support and orientation during the moire measurement, assumption: free plate without gravity, range: not stated in the paper, effect_on_target: 'not evaluated; largest at the small warpage of layer 1'}
+- {input: glass density for the gravity sag, assumption: gravity left out, range: not in Table II, effect_on_target: goes with the support}
+- {input: dielectric viscoelasticity and cure shrinkage, assumption: 'elastic, stress-free at 180 C', range: stress-free 150 to 180 C, effect_on_target: '-40 % at layer 1, -26 % at layer 5 (total) at the lower end, because the CTE above 150 C is large'}
+sanity_check: 'Linear laminate (biaxial, each layer cooled from its own stress-free temperature relative to the glass, sag kappa*L^2/2 with L = 70.7 mm): 117, 307,
+  483, 646, 796 um for layers 1-5 against 88, 238, 566, 638, 774 measured (+33, +29, -15, +1, +3 %). The same laminate in plane strain gives 143 um for layer 1 against
+  146.4 um in the authors model.'
+risks: ['Stress-free temperature: stated per material (180 C and 66.5 C). The engine takes one reference temperature per elastic physics (a second thermal-expansion coupling is refused). For a linear elastic end state, several stress-free temperatures or a CTE step are exact with a per-material override alpha_eff = (free strain from the stress-free temperature of that layer to T_use) / (T_use - Tref), as in sims/hybrid-bond-pad.yaml.', 'Temperature dependence: only a CTE step at 150 C for the dielectric;
+    moduli constant.', 'Viscoelasticity: ignored by the authors; reaching 180 C is above the glass transition of the dielectric.', 'Deflection reaches 0.7 of the
+    plate thickness, so a mild geometric nonlinearity and a cylindrical shape are possible.', A plane-strain model overpredicts by about 1/0.81 against a square plate.,
+  'Prior work: not modelled in the packaging atlas (no entry in its validation results).']
+value: The only case with a layer-by-layer measured build-up on glass and a full material table; tests superposition of several stress-free states. The laminate formula under sanity_check already passes the gate, so this tests the inputs, not a solver.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade stays B, only at 35 % and only for the elastic bound. Added the layer thickness spread, the copper yield spread and the unknown flatness of the bare glass; layer 3 is not gated; the 5 um / 9 um model comparison is limited to layer 1; readiness names copper plasticity as a gap.
+# Note 2026-12-26 (corrections): panel support, orientation and glass density listed as missing; stated that a laminate formula alone passes. Grade, targets and tolerances unchanged; the record stays shortened.

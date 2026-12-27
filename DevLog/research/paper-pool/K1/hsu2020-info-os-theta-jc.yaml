@@ -1,0 +1,97 @@
+id: hsu2020-info-os-theta-jc
+grade: rejected  # not a validation case, kept as a documented miss: contact resistance, lid, cold-plate film and die thickness are all undisclosed, and the stated inputs miss by 27 to 46 percent
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Tables 3 and 5 for the rest. Left out: the authors'' model values of Table 3 and three of the four interface materials of Table 5 (A, C, D) with the model values; the record is rejected, so no test uses them.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["contact resistance only as a meshed thin layer"], closest_sim: sims/interposer-thermal-3d.yaml}
+paper:
+  citation: "C.-H. Hsu et al., Thermal Characteristics of Integrated Fan-Out on Substrate (InFO_oS) Packaging Technology, IEEE ITherm (2020)"
+  doi: 10.1109/itherm45881.2020.9190542
+  access: paywalled
+  licence: "IEEE copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "1-7"
+summary: Junction-to-case resistance of a lidded two-die package against thermal interface thickness, interface material and power split between the dies, compared with cold-plate measurements.
+physics: [heat conduction]
+couplings: []
+dimension: 3D
+study: stationary, parametric in interface thickness, interface conductivity and power split
+geometry:
+  - {name: die size (two dies), value: "21.78 x 16.25", unit: mm, kind: designed, locator: "Table 1; the text has 16.26"}
+  - {name: fan-out size, value: "22.78 x 34.00", unit: mm, kind: designed, locator: "Table 1"}
+  - {name: interface thickness, value: "60 and 140", unit: um, kind: designed, locator: "Tables 1 and 3; the text p.2 gives a bond-line range of 30 to 120 um, which excludes the tested 140 um"}
+  - {name: solder bump pitch, value: 130, unit: um, kind: designed, locator: "Table 1"}
+  - {name: package size, value: "62.5 x 62.5", unit: mm, kind: designed, locator: "Table 1"}
+  - {name: die thickness, value: N/A, unit: um, kind: designed, locator: "not given"}
+  - {name: lid thickness, value: N/A, unit: mm, kind: designed, locator: "not given"}
+materials:
+  - {part: interface A / B, material: gel, properties_given: {k_W_mK: "3.2 / 6.0 (Table 2)"}, properties_needed: [contact resistance], in_repo: false}
+  - {part: interface C / D, material: film, properties_given: {k_W_mK: "25 / 30 (Tables 4 and 5); Table 2 lists film C as 30, conflict not resolved"}, properties_needed: [contact resistance], in_repo: false}
+  - {part: dies, material: silicon, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: lid, material: "metal, not named", properties_given: {}, properties_needed: [k], in_repo: false}
+boundary_conditions:
+  - {where: die active faces, type: heat flux from power, value: "100 + 100 or 200 + 0", unit: W, source: paper, locator: "Table 6"}
+  - {where: lid top, type: cold plate, value: N/A, unit: W/m2/K, source: assumed, locator: "JEDEC cold-plate method; film coefficient not given"}
+  - {where: board side, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - quantity: junction-to-case resistance against interface thickness (6 W/m/K gel)
+    definition: maximum junction minus lid-centre temperature, divided by total power
+    value: {"140_um": 0.065, "60_um": 0.031}
+    unit: C/W
+    basis: measured
+    uncertainty: "not stated; the same 60 um build appears as 0.031 and 0.034, so about 10 percent"
+    conditions: "authors' model values are in Table 3"
+    locator: "Tables 3 and 5"
+    suggested_tolerance: "none, record rejected"
+    tolerance_reason: "bulk conduction explains only about half of the difference between the two thicknesses"
+  - quantity: junction-to-case resistance against interface material at 60 um
+    definition: same
+    value: {B: 0.034}  # A, C and D are in Table 5 of the paper
+    unit: C/W
+    basis: measured
+    uncertainty: "about 10 percent from the repeated build"
+    conditions: "authors' model values are in Table 5"
+    locator: "Table 5"
+    suggested_tolerance: "none, record rejected"
+    tolerance_reason: "limited by unknown contact resistance; the authors' own model misses films C and D by about 19 percent"
+  - quantity: ratio of junction-to-case resistance, one die heated over both heated
+    definition: value at 200 + 0 W divided by value at 100 + 100 W
+    value: 2.1
+    unit: "1"
+    basis: measured
+    uncertainty: "figure_read, 0.03"
+    conditions: "authors' model about 2.05"
+    locator: "Table 6 and Fig 12"
+    suggested_tolerance: "none, not a predictive target"
+    tolerance_reason: "the ratio depends on the undisclosed cooling side: the authors' Table 8 with a vapour-chamber heat sink gives (88.5 - 72.0)/200 = 0.0825 against (84.5 - 76.2)/250 = 0.0332, a ratio near 2.5, about 20 percent above the cold-plate value"
+  - quantity: temperature difference between dies at 200 + 0 W
+    definition: heated die minus idle die
+    value: 13.7
+    unit: C
+    basis: derived
+    uncertainty: "figure_read, 0.5; the paper does not say if this line is measured or simulated"
+    conditions: "200 W on one die"
+    locator: "Fig 12"
+    suggested_tolerance: "report only"
+    tolerance_reason: "basis unclear"
+  - quantity: "junction and case temperature with a vapour-chamber heat sink, authors' model"
+    definition: "die 1, die 2, case at 55 C ambient"
+    value: {"125_and_125_W": [84.5, 84.5, 76.2], "200_and_200_W": [102.1, 102.2, 88.9], "200_and_0_W": [88.5, 68.6, 72.0], "250_and_0_W": [96.9, 72.0, 76.2]}
+    unit: C
+    basis: paper_sim
+    uncertainty: N/A
+    conditions: "4 of the 14 cases in the table"
+    locator: "Tables 7 and 8, pp.5-6"
+    suggested_tolerance: "none"
+    tolerance_reason: "heat sink not described well enough to repeat"
+fitted_by_authors: ["not stated; the model setup gives no contact resistance"]
+missing:
+  - {input: interface contact resistance, assumption: zero, range: "not bounded by the paper; the authors name the interface between film and lid as a contributor (p.4)", effect_on_target: "dominant: the earlier uncalibrated model gave 0.0227 against 0.031 to 0.034"}
+  - {input: die thickness, assumption: "full wafer thickness", range: "0.3 to 0.78 mm (estimate)", effect_on_target: "about 0.004 C/W in one dimension"}
+  - {input: lid thickness and material, assumption: "copper, 1 to 2 mm (estimate)", range: "1 to 3 mm", effect_on_target: "changes spreading and the lid-centre reference"}
+  - {input: cold-plate film coefficient, assumption: "sweep", range: "not bounded by the paper", effect_on_target: "small on uniform power, about 20 percent on the split-power ratio"}
+sanity_check: "One-dimensional interface resistance over both dies (708 mm2) at 6 W/m/K: 80 um of extra thickness adds 0.0188 C/W, measured 0.034 (or 0.031 with the other repeat). Bulk conduction explains only about half of the measured slope, so an effective conductivity near 3.3 W/m/K is needed. Fail with the stated conductivity."
+risks:
+  - "Already modelled in the sibling atlas: with stated inputs only interface A passed; B at 60 um, B at 140 um, C and D missed by 27 to 46 percent. An effective conductivity of 3.32 W/m/K was then fitted to the thickness slope only. The power-split ratio was listed there as a target but no result was found."
+  - "Coverage of the interface is 90 to 98 percent, not enough to close the gap."
+value: Documents a known miss caused by contact resistance; not a validation case.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): rejected, kept as a documented miss. The power-split ratio is not independent of the cooling side (Table 8 gives about 2.5 against 2.05 to 2.1), so its 5 percent gate is removed; conflicts in film conductivity and bond-line range recorded; Table 8 added as authors' model values.

@@ -1,0 +1,172 @@
+id: sun2022-aln-plate-resonator
+grade: B
+publication:
+  set: public
+  reason: Facts and numbers only, in our own fields, with the paper cited.
+  moves_to_public_when: null
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/aln-on-soi-surface-waves.yaml
+paper:
+  cache_id: sun2022-high-quality
+  citation: H. Sun, S. Lv, A. Zhang, C. Song, X. Sun, F. Tan, L. Liang, Y. Zhu, J. Zhao, High quality-factor and spectrum-clean AlN Lamb-wave resonators
+    with optimized lateral reflection boundary conditions and transducer design, Micromachines 13, 779 (2022)
+  doi: 10.3390/mi13050779
+  access: open
+  licence: CC BY 4.0
+  pdf: local copy only, not redistributed
+  pages_read: all; Figs. 1, 3, 5 and 7 as page images
+summary: A free plate of aluminium nitride with metal fingers above and a metal sheet below rings when a voltage drives it. Three plates differ only in
+  the bare margin beside the fingers.
+physics: [linear elasticity, electrostatics, piezoelectricity]
+couplings: [strain <-> electric field]
+dimension: 2D plane strain, cross-section of the fingers
+study: eigenfrequency
+geometry_paragraph: A thin aluminium nitride plate hangs free in air. Six equal aluminium fingers lie side by side on its top face. A molybdenum sheet covers
+  the bottom face under the whole finger area, no further. Left and right of that area the plate goes on as a bare margin of equal width on both sides and
+  then ends in a free edge. Every second finger carries the signal; the others and the bottom sheet are grounded. The fingers are long against their pitch,
+  so a cross-section is enough. Anchors at the finger ends are left out.
+geometry:
+- {name: aluminium nitride thickness, value: 1, unit: um, kind: designed, locator: 'section 2, p.2; Fig. 5c'}
+- {name: 'finger thickness, aluminium', value: 200, unit: nm, kind: designed, locator: 'section 2, p.2'}
+- {name: 'bottom sheet thickness, molybdenum', value: 200, unit: nm, kind: designed, locator: 'section 2, p.2; Fig. 5c'}
+- {name: 'finger pitch, centre to centre', value: 12, unit: um, kind: designed, locator: Table 1}
+- {name: finger width, value: 8.5, unit: um, kind: designed, locator: Table 1; two more devices have 7.5 and 10 um}
+- {name: number of fingers, value: 6, unit: N/A, kind: designed, locator: Table 1}
+- {name: 'width of the bottom sheet, centred under the fingers', value: 72, unit: um, kind: designed, locator: Table 1}
+- name: bare margin on each side, three devices
+  value: [3, 6, 12]
+  unit: um
+  kind: designed
+  locator: p.2-3; the plate is 72 um plus two margins wide
+- {name: finger length, value: 192, unit: um, kind: designed, locator: Table 1}
+materials:
+- part: plate
+  material: aluminium nitride film, axis normal to the plate
+  properties_given: {}
+  properties_needed: ['stiffness, piezoelectric constants, permittivity, density']
+  in_repo: materials/observations/aln.csv; values under main_run
+- part: bottom sheet
+  material: molybdenum film
+  properties_given: {}
+  properties_needed: ['E, nu, density']
+  in_repo: materials/observations/molybdenum.csv; values under main_run
+- part: fingers
+  material: aluminium
+  properties_given: {}
+  properties_needed: ['E, nu, density']
+  in_repo: aluminum
+boundary_conditions:
+- {where: all outer faces, type: free, value: N/A, unit: N/A, source: paper, locator: Fig. 1}
+- {where: fingers and bottom sheet, type: 'all grounded: the series resonance is the resonance with shorted electrodes', value: 0, unit: V, source: ours,
+  locator: definition of the series resonance}
+- {where: bare faces of the plate, type: no charge, value: N/A, unit: N/A, source: assumption, locator: the field in air is left out}
+targets:
+- quantity: series resonance of the main mode
+  definition: frequency of the largest admittance; bottom sheet grounded
+  points:
+  - [3, 374.8]
+  - [6, 349.5]
+  - [12, 401.2]
+  input_columns: 1
+  unit: '[margin um, MHz]'
+  basis: measured
+  how_known_measured: network analyser; the calculated values are stated apart and are not recorded here
+  coordinate_origin: 'N/A: a frequency'
+  uncertainty: text to 0.1 MHz; Fig. 7 shows the first two about 1.5 MHz lower
+  conditions: room temperature, air
+  locator: text p.7 and Fig. 7
+  suggested_tolerance: 5 %
+  tolerance_reason: 'stiffness of the film: the sets in our library move the result by about 4 % either way; molybdenum film constants'
+- quantity: series resonance over that of the device with 12 um margin
+  definition: as above, same electrodes
+  points:
+  - [3, 0.934]
+  - [6, 0.871]
+  input_columns: 1
+  unit: '[margin um, ratio]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: N/A
+  uncertainty: 0.004 from the difference between text and figure
+  conditions: as above
+  locator: from the values above
+  suggested_tolerance: 2 %
+  tolerance_reason: film constants and thickness cancel; margin width to about 0.5 um
+- quantity: series resonance over that of the device with 8.5 um fingers
+  definition: margin 12 um
+  points:
+  - [7.5, 1.003]
+  - [10, 0.991]
+  input_columns: 1
+  unit: '[finger width um, ratio]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: N/A
+  uncertainty: scatter between equal devices is not stated
+  conditions: as above
+  locator: Fig. 9 and text
+  suggested_tolerance: report only
+  tolerance_reason: the effect is below 1 %, scatter unknown
+- quantity: next strong resonance above the main one
+  definition: second largest admittance peak named in the text
+  points:
+  - [3, 427.7]
+  - [6, 449.3]
+  input_columns: 1
+  unit: '[margin um, MHz]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: N/A
+  uncertainty: the first is a small peak in Fig. 7
+  conditions: as above
+  locator: text p.7 and Fig. 7
+  suggested_tolerance: report only
+  tolerance_reason: which mode it is follows only from the calculation of the authors
+fitted_by_authors: []
+missing:
+- {input: film constants of aluminium nitride, assumption: set under main_run, range: 'the two other complete sets of the library: tsubouchi1985 (C11 345,
+    C13 120, C33 395, C44 118 GPa) and the bulk crystal quoted from Sotnikov 2010 (402.5, 101, 387.6, 122.9 GPa)', effect_on_target: '-6 to +2 % on the
+    frequency, below 0.2 % on the ratios (our estimate)'}
+- {input: molybdenum film, assumption: 'dense metal: E 322 GPa, nu 0.296, 10,200 kg/m3', range: 'E 160 GPa and 9,200 kg/m3, as measured on some sputtered
+    films of this thickness', effect_on_target: 'a few percent on the frequency, less on the ratios'}
+- {input: 'thin nitride seed layer under the molybdenum, named in the paper (p.6), thickness not given', assumption: left out, range: N/A, effect_on_target: 'N/A:
+    thickness not given'}
+- {input: sloped edge of the bottom sheet, assumption: upright, range: N/A, effect_on_target: small}
+main_run: ['2D plane strain, full width, one run per margin; axis of the nitride along the plate normal', 'nitride: C11 392, C13 106, C33 385, C44 112 GPa
+    (thin film, Carlotti 2017 as quoted in urban2021), C12 125 GPa (tsubouchi1985; has no effect in plane strain), e31 -0.54, e33 1.52, e15 -0.3 C/m2 (thin
+    film, quoted in urban2021), relative permittivity 9.04 across and 10.73 along the axis (tsubouchi1985), density 3260 kg/m3', 'molybdenum: E 322.2 GPa,
+    nu 0.296 (Katahara 1979 as quoted in gong2024), 10,200 kg/m3; aluminium from the library', electric field in the nitride only; metal as electrodes with
+    stiffness and mass, 'at least 3 second-order elements through the nitride, 2 through each metal']
+identification: 'all modes from 150 to 800 MHz. For each: stretch of every finger = sideways displacement of the nitride top at its right edge minus that
+  at its left edge; add the six with alternating sign; modes scaled to equal kinetic energy as the engine does. The main mode is the one with the largest
+  absolute sum. Freeze this rule before the first solve'
+report_only: [devices with 7.5 and 10 um fingers, second largest sum and its frequency, bottom sheet floating instead of grounded (terminal without charge)]
+simple_formula:
+  formula: 'stretching wave in a layered strip, half waves over the full width: plated part and bare margins with their own wave speeds'
+  result: '344, 323 and 384 MHz: 4 to 8 % low; ratios 0.897 and 0.842 against 0.934 and 0.871'
+  would_pass: one of five graded values
+  note: Leave this field out of a blind copy.
+hide_in_blind_copies: [second_reading, decisions_round_5, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: The frequency does not follow the margin in one direction, because the number of half waves over the width changes between 6 and 12 um.
+risks: [several modes lie close together; the rule must pick the driven one, film constants are not those of this film]
+value: Piezoelectric plate with every size in print; the margin moves the frequency by 15 %.
+effort: 'small: three 2D runs'
+filter_stage: passes every stage; the authors use COMSOL, none of its values is recorded
+decisions_round_5:
+  date: '2026-12-26'
+  decided_by: second reader, before any run
+  usable: 'yes'
+  limit: 5 % and 2 %, set when the record was written; this record has had one reader only
+second_reading:
+  by: reader of the leak check
+  date: '2026-12-26'
+  verdict: usable; sizes and graded values right
+  changed: []
+  judgement_calls: []
+  after_leak_check:
+    date: '2026-12-26'
+    by: second reader, each item checked again on the page image
+    changed: ['every second finger carries the signal, the others are grounded (p.2)', a nitride seed layer under the molybdenum is named in the paper without
+        a thickness (p.6)]

@@ -1,0 +1,41 @@
+id: tarter2012-stacked-test-chip
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["orthotropic k for the homogenised board", "natural convection (coefficients would have to be given)"], closest_sim: sims/interposer-thermal-3d.yaml, note: "Conduction with convection coefficients runs today; the coefficients are not printed."}
+paper: {citation: "T. Tarter, B. Siegal, Stacked chip thermal model validation using thermal test chips, IMAPS 45th Int. Symp. Microelectronics (2012), pp. 873-881", doi: 10.4071/isom-2012-WP35, access: open, licence: "unknown (free publisher copy, no licence statement seen)", pdf: local, pages_read: "all text (9 pp.); p.875 and p.877 as images"}
+summary: Junction temperatures of one and two stacked test chips in a ball-grid package in still air.
+physics: [heat transfer]
+couplings: []
+dimension: 3D
+study: stationary
+geometry:
+  - {name: "bottom chip; top chip", value: [5.08, 2.54], unit: mm, kind: designed, locator: "Table 2, p.874"}
+  - {name: chip thickness, value: 300, unit: um, kind: designed, locator: "p.876"}
+  - {name: die attach thickness, value: 63.5, unit: um, kind: designed, locator: "2.5 mil, Table 4, p.876"}
+  - {name: "package; board side", value: [12.7, 100], unit: mm, kind: designed, locator: "Table 1, p.874; p.876"}
+  - {name: package substrate thickness and copper, value: N/A, unit: null, kind: designed, locator: "not printed"}
+  - {name: "board: thickness; plane side; thermal vias", value: [0.032, 0.16, 16], unit: "in, in, 1", kind: designed, locator: "p.876; two sparse 2 oz copper layers, 4 x 4 vias, 0.16 x 0.16 in planes top and bottom"}
+materials:
+  - {part: top die attach, material: Hysol e-60nc, properties_given: {k: "2 W/(m K), p.877"}, properties_needed: [], in_repo: false}
+  - {part: bottom die attach, material: Hysol JM700, properties_given: {k: "2.7 W/(m K), p.877"}, properties_needed: [], in_repo: false}
+  - {part: chips, material: silicon, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: board and substrate, material: FR-4 with vias, properties_given: {}, properties_needed: ["k in and through plane"], in_repo: false}
+boundary_conditions:
+  - {where: chip surfaces, type: power, value: "about 1 in total, about half in each chip", unit: W, source: paper, locator: "p.875"}
+  - {where: exposed surfaces, type: convection, value: N/A, unit: W/(m^2 K), source: paper, locator: "p.877, used but not printed"}
+targets:
+  - {quantity: junction to ambient resistance, definition: "single chip", value: 54.7, unit: K/W, basis: measured, uncertainty: N/A, conditions: "still-air chamber, 1000 s", locator: "Table 3, p.876", suggested_tolerance: none, tolerance_reason: "set by missing convection, substrate and board data"}
+  - {quantity: top minus bottom chip temperature, definition: "centre diodes, two-chip package", value: 2.58, unit: K, basis: measured, uncertainty: "not stated; difference of two diodes calibrated separately", conditions: "about 0.5 W in the top chip", locator: "Table 3, p.876", suggested_tolerance: "report only", tolerance_reason: "power is ambiguous and diode error unknown"}
+fitted_by_authors: ["not stated; convection coefficients are called standard"]
+missing:
+  - {input: "convection coefficients, substrate stack, board k", assumption: null, range: unbounded here, effect_on_target: "sets most of the 54.7 K/W; result range: hide in blind copies"}
+  - {input: exact power, assumption: 1 W, range: "0.89 to 1.12 W: the paper's own pairs (69.1 or 69.71 with 66.8 K/W) imply either", effect_on_target: "+/-12 % on the difference; result range: hide in blind copies"}
+  - {input: bond line as built, assumption: nominal, range: "+/-20 % (estimate)", effect_on_target: "+/-19 % on the difference; result range: hide in blind copies"}
+sanity_check: "Top attach 4.92 K/W plus silicon 0.31 K/W at 0.5 W gives 2.6 K against 2.58 K: one line, and only the nominal attach data are tested."
+formula_already_passes: "yes for the difference; none possible for the absolute values"
+risks: ["Tables 3 and 5 disagree on the top-chip value (69.1 and 69.71 K/W)"]
+value: "low; a clean version of this test needs the attach thickness measured"
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: printed board data added; convection and package substrate are still absent, grade unchanged. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

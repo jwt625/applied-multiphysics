@@ -1,0 +1,38 @@
+id: kiyat2004-soi-rib-polarization-coupler
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["coupling along the S-bends needs a gap sweep and a hand integration (or 3D propagation)"], closest_sim: sims/si-dc-supermodes.yaml}
+paper: {citation: "I. Kiyat, A. Aydinli, N. Dagli, A compact silicon-on-insulator polarization splitter, IEEE Photon. Technol. Lett. 17(1), 100-102 (2005)", doi: 10.1109/lpt.2004.838133, access: paywalled, licence: unknown, pdf: local, pages_read: "all 3; pages 2 and 3 images viewed"}
+summary: TE and TM supermodes of two coupled silicon ribs give different beat lengths; predicted port powers are compared with measured splitting at two gaps.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (gap 0.5-2 um; polarisation; coupler length)
+geometry:
+  - {name: rib width, value: 1, unit: um, kind: designed, locator: "Sec. II"}
+  - {name: silicon thickness, value: 1.0, unit: um, kind: designed, locator: "Sec. III; +/-20 nm is a wafer specification"}
+  - {name: slab thickness, value: 0.6, unit: um, kind: designed, locator: "Sec. II"}
+  - {name: gap, value: [0.7, 1.4], unit: um, kind: designed, locator: "Sec. II"}
+  - {name: "coupler length, 0.7 um gap", value: [100, 120], unit: um, kind: designed, locator: "Fig. 4(a)"}
+  - {name: "coupler length, 1.4 um gap", value: [2450, 2500, 2550], unit: um, kind: designed, locator: "Fig. 4(b)"}
+  - {name: S-bend length and final separation, value: [3000, 50], unit: um, kind: designed, locator: "Fig. 3 caption"}
+materials:
+  - {part: rib and slab, material: silicon, properties_given: {}, properties_needed: [n], in_repo: true}
+  - {part: buried oxide and thin top cladding, material: SiO2, properties_given: {}, properties_needed: [n, thickness], in_repo: true}
+boundary_conditions:
+  - {where: outer window, type: pec far from the ribs, value: N/A, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: "power at the input-side port, 0.7 um", definition: "normalised to the sum of both ports", value: {TE: [[100, 0.63], [120, 0.86]], TM: [[100, 0.06], [120, 0.015]]}, unit: "[um, 1]", basis: measured, uncertainty: "0.02 (figure_read)", conditions: "1550 nm", locator: "Fig. 4(a)", suggested_tolerance: "0.15", tolerance_reason: "a gap error of +/-0.02 um moves TE power by about 0.1 (slope of Fig. 2, our estimate) and the hand model already differs by 0.08-0.15; valid only if a sensitivity run on etch depth and gap confirms it"}
+  - {quantity: "power at the input-side port, 1.4 um", definition: as above, value: {TE: [[2450, 0.99], [2500, 0.95], [2550, 0.97]], TM: [[2450, 0.097], [2500, 0.09], [2550, 0.13]]}, unit: "[um, 1]", basis: measured, uncertainty: "0.02 (figure_read)", conditions: "1550 nm; the TM value at 2450 um is from the printed 9.7 dB extinction, the marker reads 0.12", locator: "Fig. 4(b); Sec. III text", suggested_tolerance: "not a gate", tolerance_reason: "about 2 TE beats accumulate, so a few percent in gap or etch changes the result"}
+  - {quantity: supermode indices at 0.7 um gap, definition: "even and odd", value: {TE: [3.3695, 3.3638], TM: [3.3512, 3.3483]}, unit: "1", basis: paper_sim, uncertainty: "0.0005 (figure_read)", conditions: "1550 nm", locator: "Fig. 2; the TM splitting of 0.0029 follows from the plotted coupling-length ratio, about 1.96 at 0.7 um", suggested_tolerance: "15 % on each splitting", tolerance_reason: "reading error"}
+  - {quantity: gap where the TM beat length is twice the TE one, definition: "ratio of coupling lengths equals 2", value: {text: 0.8, figure: 0.72}, unit: um, basis: paper_sim, uncertainty: "0.08 between text and figure; 0.02 reading", conditions: "1550 nm, straight coupler", locator: "Sec. II, Fig. 2", suggested_tolerance: "between 0.68 and 0.84 um", tolerance_reason: "both printed values, each with 0.04 um for reading and rounding"}
+fitted_by_authors: []
+missing:
+  - {input: S-bend shape, assumption: "cosine or two equal arcs", range: both, effect_on_target: "adds about 130 um of equivalent length at 0.7 um gap (our estimate, derived with a TM splitting of 0.0032; 0.0029 would give about 157 um for TM). TE and TM coupling decay differently with gap, so a gap sweep and an integral are needed for each polarisation; the choice of shape was not evaluated"}
+  - {input: top oxide thickness, assumption: "thick oxide; also run air", range: "called thin, no value", effect_on_target: "not evaluated; expected small at these mode sizes"}
+  - {input: etch depth and gap error, assumption: nominal, range: "+/-20 nm each (our assumption); not stated", effect_on_target: "gap: TE splitting changes by about 5 % per 0.02 um (slope of Fig. 2), about 0.1 in TE power at 100 um; 0.05 um would move it by up to 0.3; etch depth not evaluated, sensitivity run needed"}
+sanity_check: "Fig. 2 at 0.7 um gives coupling lengths 1.55 / (2 x 0.0057) = 136 um (TE) and 1.55 / (2 x 0.0029) = 267 um (TM). Taking 130 um of equivalent S-bend length for TE (our estimate, see missing), TE power is cos^2(90 deg x 250 / 136) = 0.94 at 120 um and cos^2(90 deg x 230 / 136) = 0.78 at 100 um, against 0.86 and 0.63 measured: agreement is 0.08-0.15."
+risks: ["Related to scout P2 coupler cases; kept here for the polarisation target", "The existing supermode case uses silicon wires, not ribs"]
+value: Birefringent coupling in micron-size ribs with both polarisations measured on the same devices.
+effort: medium
+# Note 2026-12-26 (after the independent check in AUDIT.md): sanity check used 240 um against the 120 um device and is redone (agreement 0.08-0.15, not 0.01); etch and gap error added; TM splitting 0.0032 to 0.0029 and the text-figure conflict on the gap (0.8 against 0.72 um) corrected from Fig. 2; TM power at 2450 um 0.12 to 0.097 from the printed extinction; silicon thickness is a specification, not a measurement.

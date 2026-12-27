@@ -1,0 +1,49 @@
+id: kielb1985-twisted-cantilever-plates
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["twisted solid: no twist, sweep, loft, coordinate map or external mesh import in the geometry package"]
+  closest_sim: N/A
+runs_now: "only the untwisted plates (a box, 3D elastic eigenmodes)"
+formula_check: "Untwisted first bending: 3.516 sqrt(1 - nu^2) = 3.32 against 3.320 measured (thin). No one-line formula gives the change with twist."
+unlock: a twist option on the extrude feature (or a coordinate map applied to the mesh nodes); the elastic eigenmode solver exists
+paper:
+  citation: "R. E. Kielb, A. W. Leissa, J. C. MacBain, K. S. Carney, Joint Research Effort on Vibrations of Twisted Plates, Phase I: Final Results, NASA RP-1150 (1985)"
+  doi: N/A
+  access: NASA technical reports server
+  licence: "US government work, public use permitted"
+  pdf: local
+  pages_read: "1-8, experimental rows of Table III; 12, 34, 35, 36, 39, 46, 47 on page images"
+summary: Measured natural frequencies of cantilever plates machined with 0 to 60 degrees of twist, by two laboratories, as a check of blade vibration models.
+physics: [linear elasticity]
+couplings: []
+dimension: 3D
+study: eigenfrequency
+geometry:
+  - {name: width b, value: 50.8, unit: mm, kind: designed, locator: p.7}
+  - {name: length to width a/b, value: "3 (gate); 1 (see risks)", unit: "1", kind: designed, locator: p.7}
+  - {name: width to thickness b/h, value: "20 and 5", unit: "1", kind: designed, locator: p.7}
+  - {name: twist from root to tip, value: "0, 15, 30, 45, 60", unit: deg, kind: designed, locator: p.7}
+materials:
+  - {part: plate, material: aluminium 7075-T6, properties_given: "modulus was measured, but no value, density or Poisson ratio is printed on the pages read", properties_needed: [nu], in_repo: "no 7075; only the ratio is needed because results are dimensionless"}
+boundary_conditions:
+  - {where: root face, type: fixed, value: 0, unit: mm, source: paper, locator: "p.7, special steel fixture"}
+targets:
+  - {quantity: "first torsion mode, a/b 3, b/h 20", definition: "frequency at twist divided by frequency at zero twist, same laboratory", points: [[15, 1.056], [30, 1.202], [45, 1.444], [60, 1.649]], unit: "deg, 1", basis: derived, uncertainty: "0.7 percent from 0.5 percent repeatability on each frequency", conditions: "from 19.58, 20.68, 23.53, 28.27, 32.29", locator: Table III experimental rows, suggested_tolerance: 3 percent, tolerance_reason: "repeatability 0.7 percent on a ratio, laboratories within 0.6 percent, and a fixture compliance that may change with twist"}
+  - {quantity: "second torsion mode, a/b 3, b/h 20", definition: as above, points: [[15, 1.027], [30, 1.147], [45, 1.325], [60, 1.506]], unit: "deg, 1", basis: derived, uncertainty: 0.7 percent, conditions: "from 62.43, 64.14, 71.61, 82.70, 94.02", locator: Table III experimental rows, suggested_tolerance: 3 percent, tolerance_reason: as above}
+  - {quantity: "second bending mode, a/b 3, b/h 20", definition: as above, points: [[15, 0.948], [30, 0.869], [45, 0.770], [60, 0.679]], unit: "deg, 1", basis: derived, uncertainty: 0.7 percent, conditions: "from 20.76, 19.68, 18.03, 15.99, 14.09", locator: Table III experimental rows, suggested_tolerance: report only, tolerance_reason: "the averages of the selected finite-element results in the report drift 6.5 percent from this ratio at 60 deg; cause unknown, fixture compliance suspected"}
+  - {quantity: "frequency parameter, first bending, a/b 3, b/h 20", definition: "omega a^2 sqrt(rho h/D), D = E h^3/(12 (1 - nu^2))", points: [[0, 3.320], [15, 3.310], [30, 3.279], [45, 3.318], [60, 3.224]], unit: "deg, 1", basis: measured, uncertainty: 0.5 percent repeatability, conditions: "second laboratory 3.335, 3.303, 3.358, 3.225 at 15 to 60 deg", locator: Table III experimental rows, suggested_tolerance: report only, tolerance_reason: fixture compliance lowers absolute values by an unknown amount}
+fitted_by_authors: []
+missing:
+  - {input: Poisson ratio, assumption: 0.33, range: 0.32 to 0.34, effect_on_target: "0.4 percent in the parameter through D, less in the ratios; result range: hide in blind copies"}
+  - {input: stiffness of the clamp, assumption: rigid, range: N/A, effect_on_target: "large for short thick plates: theory lies 63 percent above the first edgewise mode there; result range: hide in blind copies"}
+sanity_check: "3.516 sqrt(1 - 0.33^2) = 3.319."
+risks:
+  - "a/b = 1 and all edgewise modes show fixture compliance: report only"
+  - "the two laboratories disagree by up to 13 percent on the third bending mode: not a target"
+value: The change of mode order and frequency with pretwist is a clean geometric effect that needs only one material number.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: values confirmed by the check, none changed; still waits for a twist option in the geometry. Also: 2 result range(s) under missing marked; list of what a blind copy must leave out added.'

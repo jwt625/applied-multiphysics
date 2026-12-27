@@ -1,0 +1,43 @@
+id: xu2021-blazed-vertical-coupler
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["fibre-mode overlap must be written as a custom line integral; no built-in overlap with a tilted Gaussian, and the custom form has not been run; the period slope does not need it"], closest_sim: sims/si-grating-coupler-2d.yaml}
+paper: {citation: "J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021)", doi: 10.1364/OE.448328, access: open, licence: unknown, pdf: local, pages_read: "1-12 (text); page images p.43000, p.43003, p.43007-43009"}
+summary: "Centre wavelength of a normal-incidence silicon grating coupler with two unequal ridges per period and its change with period; peak loss, bandwidth and the ridge-width trend are kept as context."
+physics: [electromagnetic waves (frequency domain)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1510-1600 nm, period, ridge width)
+geometry:
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "fabrication section, Fig. 5 text"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "Fig. 3 caption"}
+  - {name: etch depth, value: 77, unit: nm, kind: measured, locator: "AFM result, Fig. 6; Fig. 8 caption p.43008"}
+  - {name: period T, value: "588; 568 to 608 in 10 nm steps", unit: nm, kind: designed, locator: "Fig. 8 caption, Fig. 9(b), p.43008-43009"}
+  - {name: sub-period, value: 294, unit: nm, kind: designed, locator: "Fig. 1(d), p.43000 (half of T)"}
+  - {name: "narrow ridge width W1", value: "57; 47 to 67 in 5 nm steps", unit: nm, kind: designed, locator: "Fig. 8 caption, Fig. 9(a); ridge by the text (p.43001), Fig. 1(d) and the section image Fig. 7(b)"}
+  - {name: "wide ridge width W2", value: 225, unit: nm, kind: designed, locator: "Fig. 8 caption, p.43008"}
+materials:
+  - {part: waveguide and substrate, material: silicon, properties_given: {n: 3.48}, properties_needed: [n(wavelength)], in_repo: true}
+  - {part: buried layer, material: SiO2, properties_given: {n: 1.48}, properties_needed: [n(wavelength)], in_repo: true}
+boundary_conditions:
+  - {where: waveguide end, type: "port, fundamental TE slab mode (reciprocal launch)", value: 1, unit: W/m, source: assumed, locator: "paper launches from the fibre; reciprocity makes the efficiencies equal"}
+  - {where: plane above the grating, type: "overlap with a normally incident Gaussian fibre mode, evaluated as a line integral", value: 0, unit: deg, source: paper, locator: "Fig. 1(d), Fig. 8(a)"}
+  - {where: top and bottom, type: PML, value: null, unit: null, source: assumed, locator: open half-spaces}
+targets:
+  - {quantity: centre wavelength against period, definition: middle of the coupling band, value: {period_nm: [568, 608], wavelength_nm: [1511, 1591]}, unit: nm, basis: measured, uncertainty: "+/-2 nm (figure_read ends of the plotted line); about 20 nm per 10 nm stated", conditions: "W1 57, W2 225 nm", locator: "Fig. 9(d), p.43009; p.43008 text", suggested_tolerance: "slope 2.0 within 0.15; absolute within 15 nm", tolerance_reason: "slope follows from phase matching; reading of the line ends gives about +/-0.07 in slope. Absolute value: 5 nm of etch depth is about 5 nm, and the paper's own centre for the nominal device ranges from 1548.5 to 1554 nm by definition used"}
+  - {quantity: 3 dB bandwidth, definition: width of the coupling band, value: 70, unit: nm, basis: measured, uncertainty: "1514 to 1583 nm marked", conditions: best device, locator: "Fig. 8(b), p.43008", suggested_tolerance: "context only until the normalisation is settled", tolerance_reason: "measured through two couplers (Fig. 8(a), p.43008); if the plotted curve is the full path, the bandwidth of one coupler is larger. The authors' 2D model gives about 100 nm"}
+  - {quantity: peak coupling, definition: "called coupling efficiency in Table 2; measured fibre to chip to fibre through two couplers, normalisation not stated", value: -3.69, unit: dB, basis: measured, uncertainty: "about 0.2 dB ripple", conditions: "1550.53 nm", locator: "p.43007 text", suggested_tolerance: "context only until the normalisation is settled", tolerance_reason: "-3.69 dB per coupler, or about -1.85 dB if it is the full path; the authors' 2D model gives -1.78 dB"}
+fitted_by_authors: []
+missing:
+  - {input: "which trench absorbs the change when W1 is swept", assumption: "W1 and W2 are ridge widths (p.43001, Fig. 1(d), Fig. 7(b)); hold the 294 nm sub-period fixed", range: "either neighbouring trench", effect_on_target: "on the W1 trend only, size N/A; not on the period slope"}
+  - {input: number of periods, assumption: "about 10 um of grating, as in the field plot of Fig. 2", range: "17 to 25 periods", effect_on_target: "bandwidth by about its inverse; centre unaffected"}
+  - {input: fibre mode diameter and height, assumption: 10.4 um at contact, range: "9 to 10.4 um", effect_on_target: "small effect on the peak only (not quantified)"}
+  - {input: depth of the narrow trenches, assumption: 77 nm, range: "incomplete per the authors, value N/A", effect_on_target: "shifts the centre to longer wavelength and lowers the peak"}
+  - {input: "normalisation of the measured transmission", assumption: "per coupler", range: "-3.69 or about -1.85 dB per coupler", effect_on_target: "decides peak and bandwidth; ask the authors"}
+sanity_check: "Normal incidence needs mean effective index = lambda/T = 1550/588 = 2.636. Slab TE index is 2.831 at 220 nm and 2.461 at 143 nm; weighting by 48 % ridge gives 2.638 (1551 nm). d(lambda)/dT = neff^2/ng with slab ng about 3.7 gives 1.88 against 2.0 measured. The same average predicts about +0.26 nm/nm for a wider ridge W1, opposite to the measured -0.96. W1 is a ridge, so the trend is unexplained; strong scattering is a possible cause, not a proven one."
+risks: ["oxide index 1.48 in the paper is unusually high; the usual value is near 1.444", "W1 trend is not a target: measured -0.96 +/-0.1 nm/nm (figure_read, 1565.5 nm at 46 nm to 1542.5 nm at 70 nm, T = 588 nm, Fig. 9(c), p.43009), authors' 2D model about -0.85, simple estimate +0.26. Reconsider only after a run with W1 as a ridge gives the negative sign; do not switch W1 to a trench to obtain agreement", "dimensions are design values except the etch depth; the narrow trenches are under-etched (p.43007)"]
+value: "Asymmetric unit cell at normal incidence with a measured period slope; the existing grating case covers one symmetric tilted design against a simulated curve."
+effort: medium
+notes:
+  - "2026-12-26: W1 confirmed as a ridge; the W1 trend is removed from the targets and kept under risks, because the confirmed geometry does not explain its sign. Peak and bandwidth are context only (two-coupler normalisation not stated). Grade B for the period slope only."
+  - "2026-12-26: source folder in photonics-atlas/references is xu2021c; the plain name may point to another paper."

@@ -1,0 +1,33 @@
+id: kukkadapu2026-voicecoil-force
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["permanent-magnet domain (remanence)", "force output on a coil"], closest_sim: sims/helmholtz-coil.yaml, note: "Runnable through an equivalent: the magnet is a thin current sheet of magnetisation times length, and force is current times the position derivative of the flux linkage, taken outside the solver. A magnet domain and a force output would remove both steps. By code reading, not run."}
+paper: {citation: "K. A. Kukkadapu et al., Experimental characterisation of a combined LVDT position sensor and voice-coil actuator for gravitational wave detectors, JINST 21, P07008 (2026); read as arXiv:2603.06209v2", doi: 10.1088/1748-0221/21/07/P07008, access: open, licence: "CC BY according to the download list; not printed on the pages read", pdf: local, pages_read: "all text (22 pp.); p.3, p.18 as images"}
+summary: Force between a permanent magnet and two opposed coils against axial position, relative to the force in the middle.
+physics: [magnetostatics]
+couplings: ["magnetic field -> force"]
+dimension: axisymmetric
+study: parametric (axial position)
+geometry:
+  - {name: "coils and magnet", value: "as in kukkadapu2026-lvdt-nonlinearity", unit: null, kind: designed, locator: "Table 1, p.5 and Fig. 1, p.3"}
+materials:
+  - {part: magnet, material: NdFeB N40, properties_given: {coercivity: "969969 A/m, nominal library value, p.17"}, properties_needed: ["remanence and recoil permeability, for the absolute force only"], in_repo: false}
+boundary_conditions:
+  - {where: secondary coils, type: "coil current, opposed", value: 59.6, unit: mA, source: paper, locator: "p.16; 0.1 Hz"}
+  - {where: outer boundary, type: "A = 0", value: 300, unit: mm, source: paper, locator: "p.4"}
+targets:
+  - {quantity: relative force, definition: "mean of the two sides over the force in the middle", points: [[7.5, 0.92], [9.5, 0.88], [12.5, 0.79]], unit: "mm, 1", basis: measured, uncertainty: "+/-0.02 to 0.03 (statistical 0.3 to 3.4 % per point, reading 0.003 N/A); balance factor cancels", conditions: "0.1 Hz", locator: "Fig. 13, p.18 (figure_read)", suggested_tolerance: "0.03 absolute", tolerance_reason: "statistical scatter of two points; a constant force fails at all three"}
+  - {quantity: force per ampere in the middle, definition: normalised force, value: 0.661, unit: N/A, basis: measured, uncertainty: "+/-0.015", conditions: null, locator: "Sec. 6, p.17", suggested_tolerance: "report only", tolerance_reason: "our estimate from the printed dimensions is 22 to 42 % higher, see risks"}
+  - {quantity: force per ampere in the middle, definition: "authors' FEMM value", value: 0.665, unit: N/A, basis: paper_sim, uncertainty: N/A, conditions: "1 A DC", locator: "Sec. 6, p.17", suggested_tolerance: "report only", tolerance_reason: simulated}
+fitted_by_authors: ["balance factor 1.171 +/- 0.016 from reference masses, independent of the force"]
+missing:
+  - {input: turns of the secondary coils, assumption: "not needed for the relative force", range: "468 at bare-wire pitch, 406 at the 0.233 mm pitch of insulated wire (estimate)", effect_on_target: "proportional on the absolute force, none on the relative force"}
+  - {input: transverse offset, assumption: zero, range: "1 mm tested by the authors", effect_on_target: "0.02 to 14.5 % on single points (p.17); result range: hide in blind copies"}
+sanity_check: "Filament sum with a magnet current sheet: 0.92, 0.874, 0.788 at 7.5, 9.5, 12.5 mm against 0.92, 0.88, 0.79. Absolute: 0.94 N/A for 468 turns, 0.81 for 406; 338 turns would be needed for 0.665."
+formula_already_passes: "yes: the filament sum passes the relative force within 0.01"
+risks: ["absolute force and printed dimensions disagree. 0.94 over the square root of 2 is 0.664, so a peak-against-rms convention is one possible cause; this is speculation, not stated in the paper. Ask the authors for turns and convention"]
+value: "force on a coil from a permanent magnet, a quantity the library does not have yet"
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

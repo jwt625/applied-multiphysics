@@ -1,0 +1,51 @@
+id: gundlapalli2022-si-lateral-pin-breakdown
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: [impact ionisation, optical generation source, small-signal AC or transient carrier response]
+  closest_sim: sims/si-rib-waveguide.yaml
+paper: {citation: 'P. Gundlapalli et al., Visible-light integrated PIN avalanche photodetectors with high responsivity and bandwidth, J. Lightwave Technol.
+    41(8), 2443-2450 (2023)', doi: 10.1109/jlt.2022.3231638, access: open, licence: cc-by-nc-nd, pdf: local, pages_read: 2444-2449}
+summary: Breakdown voltage of a lateral p-i-n+ diode in thin silicon against intrinsic width and position.
+physics: [drift-diffusion, impact ionisation, optical absorption]
+couplings: [bias -> field across the intrinsic region -> ionisation -> breakdown and gain]
+dimension: 2D
+study: parametric (four widths, four positions, 0 to 26 V)
+geometry:
+- {name: intrinsic width, value: '200, 300, 400, 600', unit: nm, kind: designed, locator: p.2444}
+- {name: intrinsic centre beyond the rib edge, value: '200, 300, 400, 600', unit: nm, kind: designed, locator: p.2444 and Fig. 1(c)}
+- {name: rib width, value: 900, unit: nm, kind: designed, locator: p.2444}
+- {name: slab height, value: 180, unit: nm, kind: designed, locator: p.2444}
+- {name: rib height above slab, value: 70, unit: nm, kind: designed, locator: p.2444}
+- {name: distance between heavy contacts, value: 3, unit: um, kind: designed, locator: 'Fig. 1(c), p.2444'}
+- {name: length, value: 16, unit: um, kind: designed, locator: p.2444}
+- {name: oxide below and above, value: 2 and 3, unit: um, kind: designed, locator: 'Fig. 1(c), p.2444'}
+materials:
+- {part: p region with rib, material: silicon, properties_given: {N_A: 2e17 cm^-3 target (p.2444), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [eps_r, n_i, mobility, ionisation coefficients, absorption at 685 nm], in_repo: false}
+- {part: n+ region, material: silicon, properties_given: {N_D: 1e19 cm^-3 target (p.2444), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [eps_r, n_i, mobility], in_repo: false}
+- {part: intrinsic region, material: silicon, properties_given: {}, properties_needed: [background doping], in_repo: false}
+boundary_conditions:
+- {where: p++ and n++ contacts, type: reverse bias, value: 0 to 26, unit: V, source: paper, locator: 'Fig. 3, p.2446'}
+- {where: rib input, type: light at 685 nm, value: -49, unit: dBm, source: paper, locator: 'Fig. 3, p.2446'}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: breakdown voltage against intrinsic width, definition: 'dark current reaches 0.1 mA, centre 200 nm beyond the rib edge', points: [[200, 15.7], [300, 16.9], [400, 20.2], [600, 26]], unit: 'nm, V', basis: measured, uncertainty: 'figure_read +/- 0.3; last point at the axis limit, +/- 0.5', conditions: dark, locator: 'Fig. 3, p.2446; criterion p.2444', suggested_tolerance: 15 % up to 400 nm; report only at 600 nm, tolerance_reason: 'ionisation set, doping tails, and 1.5 to 2 V (about 10 %) spread between displacements at the same width; the 600 nm point lies at the axis limit'}
+- {quantity: 'breakdown voltage, displaced junction', definition: 'same criterion, centre 600 nm beyond the rib edge', points: [[200, 14.2], [300, 15.8], [400, 18.2]], unit: 'nm, V', basis: measured, uncertainty: figure_read +/- 0.3, conditions: dark, locator: 'Fig. 3, p.2446', suggested_tolerance: 15 %, tolerance_reason: 'ionisation set, doping tails and about 10 % spread between displacements at the same width'}
+- {quantity: bandwidth, definition: '3 dB relative to 1 GHz, 200 nm width and position', value: 11, unit: GHz, basis: measured, uncertainty: N/A, conditions: '18
+    V, -7.4 dBm', locator: p.2447, suggested_tolerance: report only, tolerance_reason: avalanche build-up}
+fitted_by_authors: []
+missing:
+- {input: doping tails into the intrinsic region, assumption: abrupt, range: 0 to 50 nm per side, effect_on_target: lowers breakdown by an estimated 1 to
+    3 V}
+- {input: intrinsic background, assumption: 1e15 cm^-3, range: 1e14 to 1e16, effect_on_target: below 0.5 V}
+- {input: ionisation coefficients, assumption: published bulk silicon set, range: two common sets, effect_on_target: about 5 %}
+- {input: current against criterion, assumption: ionisation integral equal to one, range: N/A, effect_on_target: the measured current criterion lies up
+    to 1 V above it}
+sanity_check: 'One-dimensional ionisation integral with bulk coefficients and the stated doping, nothing adjusted: 13.9, 16.5, 19.2 and 24.6 V against 15.7,
+  16.9, 20.2 and 26 V measured.'
+risks: [Doping values are targets., Dark current near breakdown is defect dependent; gate on voltage only., A one-dimensional model cannot show the 1.5 to 2 V difference between displacements.]
+value: 'Level and slope of breakdown against width both follow a parameter-free estimate: the best acceptance test found for an impact ionisation model.'
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. The 600 nm point is report only; spread between displacements added to the tolerance reason. Tolerance unchanged. Doping labelled target. Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Grade unchanged."

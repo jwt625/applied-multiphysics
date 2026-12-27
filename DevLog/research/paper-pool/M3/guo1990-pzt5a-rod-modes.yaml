@@ -1,0 +1,46 @@
+id: guo1990-pzt5a-rod-modes
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now as a 3D quarter rod; axisymmetric piezoelectric eigenmode would make it cheap"]
+  closest_sim: sims/pzt4-cube.yaml
+runs_now: "3D piezoelectric eigenmodes of a quarter rod, rollers on the cut planes, both end faces at zero potential"
+formula_check: "One-dimensional length-extensional formula passes mode 1 (136.7 against 134.0 kHz, +2.0 percent). Modes 3 to 6 have no simple formula."
+unlock: axisymmetric piezoelectric eigenmodes
+paper:
+  citation: "N. Guo, The Vibration Characteristics of Piezoelectric Discs, PhD thesis, Imperial College, University of London (title page October 1989; file name of the college copy says 1990)"
+  doi: N/A
+  access: free copy, Imperial College non-destructive evaluation group
+  licence: N/A
+  pdf: local
+  pages_read: "105-128, 156-157, 160, 226-227"
+summary: Short-circuit resonances of a free PZT-5A rod 5.00 mm wide and 10.07 mm long, poled along its length.
+physics: [linear elasticity, electrostatics]
+couplings: [piezoelectric]
+dimension: 3D (quarter) or 2D axisymmetric
+study: eigenfrequency
+geometry:
+  - {name: diameter, value: 5.00, unit: mm, kind: measured, locator: p.117}
+  - {name: length, value: 10.07, unit: mm, kind: measured, locator: p.117}
+materials:
+  - {part: rod, material: PZT-5A (Vernitron), properties_given: "handbook set, p.227 Table A.1; see guo1990-pzt5a-disc-radial-modes", properties_needed: [], in_repo: "no; rows in M3/observations/pzt-5a.csv"}
+boundary_conditions:
+  - {where: all surfaces, type: traction free, value: 0, unit: Pa, source: paper, locator: p.105}
+  - {where: both end faces, type: potential (short circuit), value: 0, unit: V, source: paper, locator: p.105}
+targets:
+  - {quantity: "resonance, modes 1, 3, 4, 5, 6", definition: impedance minimum, points: [[1, 134.0], [3, 405.0], [4, 478.6], [5, 547.1], [6, 590.4]], unit: "mode number, kHz", basis: measured, uncertainty: N/A, conditions: "mode 2 was too weak to be seen; the 353.5 kHz printed for it is the author's own model (paper_sim), not a measurement", locator: p.127 Table 4.3, suggested_tolerance: 4 percent, tolerance_reason: "batch scatter of the constants, from the 1 to 4 percent deviation of the thickness speed measured on two other discs of the same material (p.116)"}
+fitted_by_authors: []
+missing:
+  - {input: constants of this batch, assumption: handbook set of Table A.1, range: "1 to 4 percent in speed on sister discs", effect_on_target: same percentage in frequency}
+  - {input: electrode thickness, assumption: none, range: N/A, effect_on_target: small}
+sanity_check: "f = v x/(pi L), tan(x) = x/k33^2, v from 1/s33E and k33 = 0.70: 136.7 kHz."
+risks:
+  - "mode 3 of the author's model is 3.9 percent below the measurement, so the 4 percent gate is tight there; that misfit was not used to set the gate"
+  - "shunt capacitance (up to 330 pF against 13 pF of the rod) spoiled the impedance curve; the author states that the resonances are not affected (p.118)"
+  - "count modes by order only after checking that they are axisymmetric; mode 2 is not measured"
+value: Length and radial modes couple strongly at this aspect ratio, which a one-dimensional transducer model cannot give.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'predicted column of Table 4.3, 353.5 kHz, and which mode was not seen', 'changes']
+changes:
+- '2026-12-26: 353.5 kHz labelled as a model value; shunt capacitance added to the risks. An engine value was seen during the check: no longer blind. Also: list of what a blind copy must leave out added.'

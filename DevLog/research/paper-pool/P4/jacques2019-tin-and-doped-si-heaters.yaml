@@ -1,0 +1,340 @@
+id: jacques2019-tin-and-doped-si-heaters
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["for the transient only: conversion of T(t) to interferometer transmission is a post-processing step outside the engine (the thermo-optic coupling uses only the last heat step)"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: M. Jacques, A. Samani, E. El-Fiky, D. Patel, Z. Xing, D. V. Plant, Optimization of thermo-optic phase-shifter design and
+    mitigation of thermal crosstalk on the SOI platform, Opt. Express 27(8), 10456 (2019)
+  doi: 10.1364/OE.27.010456
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: all text; Figs. 8 and 9 viewed as images; Table 3 (p.10469)
+summary: Switching power, time constant and victim phase for a metal heater above, and doped-silicon heaters beside, the same silicon
+  waveguide, compared with measurement.
+physics:
+- heat
+- em-modes
+couplings:
+- joule power -> heat -> optical mode
+- heat -> neighbouring waveguide phase
+dimension: 2D
+study: stationary, transient, parametric (arm pitch, victim gap)
+geometry:
+- name: buried oxide
+  value: 2
+  unit: um
+  kind: designed
+  locator: p.10458; Fig. 4
+- name: strip core
+  value: 500 x 220
+  unit: nm
+  kind: designed
+  locator: Fig. 4
+- name: TiN height above strip
+  value: 2
+  unit: um
+  kind: designed
+  locator: Fig. 4
+- name: TiN width, fabricated
+  value: 7.5
+  unit: um
+  kind: designed
+  locator: Fig. 4
+- name: N++ strip width, each
+  value: 1.0
+  unit: um
+  kind: designed
+  locator: Fig. 4
+- name: "intrinsic slab between the two N++ strips, total, including the rib"
+  value: 2.1
+  unit: um
+  kind: designed
+  locator: "Fig. 4 (WSlab), p.10463: 0.5 rib + 2 x 0.8 buffer; the rib is drawn inside it"
+- name: rib width
+  value: 0.5
+  unit: um
+  kind: designed
+  locator: Fig. 4
+- name: slab height
+  value: 90
+  unit: nm
+  kind: designed
+  locator: Fig. 4
+- name: heater length
+  value: 320
+  unit: um
+  kind: designed
+  locator: p.10459
+- name: arm pitch
+  value: 50, 100, 150, 200
+  unit: um
+  kind: designed
+  locator: p.10465
+- name: victim gap
+  value: 5, 15, 45, 135
+  unit: um
+  kind: designed
+  locator: "p.10465; called a gap in the text and a pitch in the Fig. 5 caption, so edge-to-edge or
+    centre-to-centre is not settled; matters at 5 um"
+- name: simulation window
+  value: 40 x 18
+  unit: um
+  kind: designed
+  locator: p.10460
+- name: "slab buffer between rib and N++, each side"
+  value: 0.8
+  unit: "um"
+  kind: "designed"
+  locator: "p.10459, p.10462"
+- name: N++ strip thickness
+  value: 0.09
+  unit: um
+  kind: designed
+  locator: "the strips are the 90 nm slab, Fig. 4"
+- name: heater wiring
+  value: "TiN is one strip; N++ is 6 resistors in parallel"
+  unit: "-"
+  kind: designed
+  locator: p.10462
+- name: "heater resistance below 4 V, TiN and N++"
+  value: 0.54, 1.02
+  unit: kohm
+  kind: measured
+  locator: p.10463
+materials:
+- part: substrate
+  material: silicon
+  properties_given:
+    k: 148 W/m/K
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    locator: Table 3
+  properties_needed: []
+  in_repo: true
+- part: core and slab
+  material: silicon film
+  properties_given:
+    k: 90 W/m/K (220 nm), 55 W/m/K (90 nm)
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    n: 3.476
+    dndT: 1.8e-4 1/K
+    locator: Table 3 (p.10469)
+  properties_needed: []
+  in_repo: true
+- part: doped strips
+  material: N++ silicon
+  properties_given:
+    k: 25 W/m/K
+    sigma: 1e5 S/m
+    n: 3.072
+    kappa: 0.137
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    locator: Table 3
+  properties_needed: []
+  in_repo: false
+- part: metal heater
+  material: TiN
+  properties_given:
+    k: 28 W/m/K
+    rho: 5240 kg/m3
+    cp: 598 J/kg/K
+    sigma: 2.3e6 S/m
+    locator: Table 3
+  properties_needed: []
+  in_repo: "n and kappa only; k and resistivity N/A, one k value as an alternative"
+- part: oxide
+  material: SiO2
+  properties_given:
+    k: 1.38 W/m/K
+    rho: 2203 kg/m3
+    cp: 709 J/kg/K
+    dndT: "1.0e-5 1/K, neglected in the paper model (p.10460)"
+    locator: Table 3
+  properties_needed:
+  - n (table prints 1.55, probably a misprint)
+  in_repo: true
+boundary_conditions:
+- where: heater
+  type: volume heat source
+  value: P/(L x area)
+  unit: W/m3
+  source: paper
+  locator: p.10459-10460
+- where: domain bottom in silicon
+  type: temperature
+  value: 300
+  unit: K
+  source: paper
+  locator: p.10460
+- where: oxide-air surface
+  type: convection
+  value: 10
+  unit: W/m2/K
+  source: paper
+  locator: p.10460
+- where: sides
+  type: thermal insulation
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: not stated
+targets:
+- quantity: P_pi, TiN
+  definition: power for pi, arm pitch 200 um
+  value: 29.2
+  unit: mW
+  basis: measured
+  uncertainty: linear-fit value; no device statistics
+  conditions: 1550 nm
+  locator: p.10465, Fig. 8
+  suggested_tolerance: 15 %
+  tolerance_reason: heater thickness and top oxide withheld; paper model is 3.0 mW high
+- quantity: P_pi, N++
+  definition: same
+  value: 22.8
+  unit: mW
+  basis: measured
+  uncertainty: three fits elsewhere in the paper give 23.2 +/- 0.7, 22.7 +/- 1.1, 22.1 +/- 1.4
+  conditions: as above
+  locator: p.10465, Fig. 8
+  suggested_tolerance: 15 %
+  tolerance_reason: paper model is 2.7 mW high
+- quantity: increase of P_pi when arm pitch goes 200 -> 50 um
+  definition: difference
+  value: "TiN 2.3; N++ 0.5 to 0.6"
+  unit: mW
+  basis: measured
+  uncertainty: "N/A; N++ is 0.5 from the text values (22.8 to 23.3) and 0.6 in the caption"
+  conditions: as above
+  locator: Fig. 8 caption
+  suggested_tolerance: factor 2
+  tolerance_reason: small difference of two large numbers
+- quantity: victim phase, TiN
+  definition: "differential phase between the two arms of the victim, an unbalanced interferometer heated on both
+    arms; not the phase of a single guide. Aggressor at 50 mW"
+  value: 'gap 5: 1.09; 15: 0.26; 45: 0.18; 135: 0.105'
+  unit: rad
+  basis: measured
+  uncertainty: reading error 0.01
+  conditions: oxide in the gap
+  locator: Fig. 9a (figure read)
+  suggested_tolerance: "40 % at 5 and 15 um; 45 and 135 um context only"
+  tolerance_reason: "far field depends on die thickness, mounting and the victim arm spacing, which is not given"
+- quantity: victim phase, N++
+  definition: "differential phase between the two arms of the victim, an unbalanced interferometer heated on both
+    arms; not the phase of a single guide. Aggressor at 50 mW"
+  value: 'oxide gap 5: 0.96; 15: 0.295; 45: 0.245; 135: 0.095; deep trench 0.31, 0.103, 0.080, 0.070'
+  unit: rad
+  basis: measured
+  uncertainty: reading error 0.01 (oxide), 0.004 (trench)
+  conditions: at 50 mW
+  locator: Fig. 9b, 9d (figure read)
+  suggested_tolerance: "40 % at 5 and 15 um; trench factor of about 3 at 5 um; 45 and 135 um context only"
+  tolerance_reason: "trench depth into silicon and victim arm spacing not given"
+- quantity: 1/e time constant
+  definition: "rise, fall, 1/e; extracted from interferometer transmission, not temperature: compute T(t), convert
+    to phase, then to transmission over the stated drive swing, and take the time from that curve"
+  value: TiN 3.7, 7.2; N++ 2.2, 2.0
+  unit: us
+  basis: measured
+  uncertainty: N/A; TiN asymmetry is not explained by a linear model
+  conditions: "5 kHz square wave between the first two transmission extrema (p.10466); detector coupled to the
+    oscilloscope through a capacitor (p.10463)"
+  locator: p.10466, Fig. 10
+  suggested_tolerance: context only
+  tolerance_reason: "the measured response overshoots: Fig. 10(b); Fig. 10(a) peaks by about 1.5 dB near 13 kHz (TiN)
+    and 1.8 dB near 17 kHz (N++) (figure_read), which heat flow alone cannot do; the authors name inductive traces.
+    Paper model: 5.8 us for N++ (2.0 um total width); for TiN about 10.9 us at the fabricated width of 7.5 um
+    (Fig. 2b, figure_read) and 10.2 us for the nominal 2.0 um strip (p.10460)"
+- quantity: 3 dB bandwidth
+  definition: "optical response against drive frequency"
+  value: TiN 33; N++ 85
+  unit: kHz
+  basis: measured
+  uncertainty: N/A
+  conditions: "sine-wave drive"
+  locator: p.10466, Fig. 10a
+  suggested_tolerance: context only
+  tolerance_reason: "same overshoot as in the time constant"
+- quantity: "P_pi, nominal TiN design"
+  definition: "power for pi, TiN strip 2.0 um wide"
+  value: 23.9
+  unit: mW
+  basis: paper_sim
+  uncertainty: N/A
+  conditions: "1550 nm"
+  locator: "p.10460"
+  suggested_tolerance: report only
+  tolerance_reason: "not the fabricated heater (7.5 um)"
+- quantity: "victim phase reduction by the deep trench, N++"
+  definition: "phase with oxide gap minus phase with trench"
+  value: "gap 5: 0.31; 15: 0.11; 45: 0.08; 135: 0.02"
+  unit: "rad"
+  basis: "measured"
+  uncertainty: "N/A"
+  conditions: "aggressor at about 23 mW"
+  locator: "p.10466"
+  suggested_tolerance: "context only"
+  tolerance_reason: "trench depth and victim arm spacing not given"
+- quantity: "P_pi, authors' fitted simulations"
+  definition: "power for pi"
+  value: "TiN 32.2; N++ 25.5"
+  unit: "mW"
+  basis: "paper_sim"
+  uncertainty: "N/A"
+  conditions: "1550 nm"
+  locator: "p.10465, Fig. 8 (3.0 and 2.7 mW above measurement)"
+  suggested_tolerance: "10 %"
+  tolerance_reason: "code-to-code check with Table 3; TiN thickness and top oxide not given"
+fitted_by_authors:
+- none stated
+missing:
+- input: TiN thickness
+  assumption: 120 nm (another foundry value)
+  range: "34 to 200 nm; withheld in Table 3. 0.54 kohm with 2.3e6 S/m over 7.5 x 320 um gives 34 nm (estimate),
+    while Fig. 1(a) draws about 0.17 um"
+  effect_on_target: under 3 % on P_pi, since the film carries little heat sideways (estimated for 50 to 200 nm)
+- input: oxide above the heater
+  assumption: 1 um
+  range: "0.5 to 3 um; withheld in Table 3; Fig. 1(a) draws at least about 0.44 um"
+  effect_on_target: "on P_pi: size not verified (an earlier 5 to 10 % had no source)"
+- input: deep trench depth into the substrate
+  assumption: N/A; sweep
+  range: 10 to 100 um
+  effect_on_target: strong on trench victim phase at 15 um and beyond
+- input: die thickness and mounting
+  assumption: 725 um silicon on a 300 K chuck
+  range: 300 to 750 um
+  effect_on_target: strong on victim phase at 45 and 135 um; on P_pi not verified (an earlier "negligible" had no source)
+- input: "spacing of the two victim arms"
+  assumption: "N/A"
+  range: "N/A"
+  effect_on_target: "strong on the victim phase at 45 and 135 um; those points are context only"
+- input: "metal routing above and beside the heater"
+  assumption: "neglected"
+  range: "N/A"
+  effect_on_target: "not described in the paper; spreads heat, to be estimated"
+sanity_check: "TiN: line-source superposition with an insulating top 0.5 um above the heater, averaged over a 7.5
+  um strip, gives 0.174 K m/W at the core. P_pi = 1.55e-6/(2 x 1.8e-4 x 0.174) = 25 mW against 29.2
+  measured and 32.2 in the paper model. That uses 0.5 um of oxide above the heater; with the 1 um
+  assumed under missing it is about 27 mW (independent check's estimate)."
+risks:
+- 'The 40 um window cannot hold the 45 and 135 um victims: a wider domain with real die thickness is needed'
+- Do not grade on any response time or bandwidth; the measured response overshoots
+value: Two heater types on one process, plus crosstalk from 5 to 135 um with and without trench.
+effort: medium
+notes:
+- "2026-12-26: blocker fixed: 2.1 um is the total intrinsic slab between the N++ strips including the
+  0.5 um rib, so the buffer is 0.8 um per side. Victim phase defined as differential, far points
+  context only; transient defined in transmission; simulated P_pi values added. Grade B after this
+  fix."
+- "2026-12-26: response times and bandwidths are context only, because the measured response overshoots
+  (Fig. 10) and thermal diffusion cannot. The simulated 10.2 us belongs to the 2.0 um wide TiN strip, about 10.9 us to the
+  fabricated 7.5 um one. N++ thickness, film density and heat capacity, resistances and the 2.0 um design
+  added; two unsupported effects on P_pi withdrawn. Grade and P_pi tolerances unchanged."

@@ -1,0 +1,44 @@
+id: pantouvaki2016-ring-doping-pair
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: chunk4, missing: ["drift-diffusion and carrier-to-index coupling (J1, J9)", "gap: small-signal AC for the electro-optic bandwidth"], closest_sim: sims/si-wire-bend.yaml}
+paper: {citation: "M. Pantouvaki et al., Active Components for 50 Gb/s NRZ-OOK Optical Interconnects in a Silicon Photonics Platform, J. Lightwave Technol. 35(4), 631-638 (2017)", doi: 10.1109/jlt.2016.2604839, access: paywalled, licence: unknown, pdf: local, pages_read: "631-638 (modulator sections in full, detector sections in part)"}
+summary: Resonance tuning and junction capacitance of two silicon ring modulators that differ in junction doping.
+physics: [drift-diffusion, optical mode]
+couplings: ["bias -> carrier depletion -> index -> ring resonance"]
+dimension: 2D
+study: parametric (junction doping, bias 0.5 to -1 V)
+geometry:
+  - {name: ring radius, value: 5, unit: um, kind: designed, locator: "p.633"}
+  - {name: rib width, value: 500, unit: nm, kind: designed, locator: "p.633"}
+  - {name: silicon thickness, value: 220, unit: nm, kind: designed, locator: "pp.632-633"}
+  - {name: slab thickness, value: 70, unit: nm, kind: designed, locator: "p.632 and p.633 (150 nm etch)"}
+  - {name: bus gap, value: "230 (low doping), 150 (high doping)", unit: nm, kind: designed, locator: "p.634"}
+materials:
+  - {part: ring junction, material: silicon, properties_given: {N: nominal 2e18 or 5e18 cm^-3 (p.633), doping_basis: nominal (p.633); separate p and n levels not given}, properties_needed: [mobility, eps_r, n_i, n at 1550 nm], in_repo: false}
+  - {part: slab, material: silicon, properties_given: {N: 4.5e19 cm^-3 (p.633), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: contacts, material: silicon, properties_given: {N: 3e20 cm^-3 (p.633), doping_basis: 'nominal: design or target value, not measured'}, properties_needed: [n_i, mobility], in_repo: false}
+  - {part: cladding, material: SiO2, properties_given: {}, properties_needed: [n at 1550 nm], in_repo: true}
+boundary_conditions:
+  - {where: junction contacts, type: applied voltage, value: "0.5 to -1", unit: V, source: paper, locator: "Table I, p.634"}
+  - {where: temperature, type: uniform, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+  - {quantity: tuning ratio high to low doping, definition: 'ratio of wafer means, 43 over 30.6 pm/V', value: 1.41, unit: '1', basis: derived, uncertainty: about 8 % from wafer spread (1 sigma 2.2 and 1.7 pm/V); centre die 1.50, conditions: same swing, locator: p.634, suggested_tolerance: report only, tolerance_reason: 'a ratio alone is a weak test of scaling, and separate p and n levels are not given'}
+  - {quantity: junction capacitance ratio at 0 V, definition: 22.7 fF over 15 fF, value: 1.51, unit: '1', basis: derived, uncertainty: 'circuit fit to S11, about 10 % (our estimate)', conditions: 0 V, locator: 'Table II, p.635', suggested_tolerance: report only, tolerance_reason: 'circuit fit; a 50 nm grading moves the ratio by about 14 % (1.58 to 1.36, hand estimate), and the grading is unknown'}
+  - {quantity: tuning of the low-doped ring, definition: resonance shift per volt between 0.5 and -1 V, value: 30.6, unit: pm/V, basis: measured, uncertainty: 1 sigma 1.7 over the wafer; centre die 30.1, conditions: 2e18 junction, locator: p.634 and Table I, suggested_tolerance: report only, tolerance_reason: doped fraction of the ring is known only through the paper's own capacitance (0.6 to 1.0)}
+  - {quantity: tuning of the high-doped ring, definition: same, value: 43, unit: pm/V, basis: measured, uncertainty: 1 sigma 2.2 over the wafer; centre die 45.1, conditions: 5e18 junction, locator: p.634 and Table I, suggested_tolerance: report only, tolerance_reason: doped fraction of the ring is known only through the paper's own capacitance (0.6 to 1.0)}
+  - {quantity: junction capacitance of the separate Mach-Zehnder shifter, definition: "100 kHz C-V", points: [[0, 0.378], [2, 0.275]], unit: "V reverse, fF/um", basis: measured, uncertainty: N/A, conditions: "junction doping only given as 0.5e18 to 5e18", locator: "p.632", suggested_tolerance: report only, tolerance_reason: doping range too wide for a gate}
+  - {quantity: efficiency and loss of the separate Mach-Zehnder shifter, definition: voltage-length product for pi; propagation loss, value: 1.39 V cm; 14.7 dB/cm, unit: mixed, basis: measured, uncertainty: 0.03 V cm standard deviation, conditions: '450 nm rib, 70 nm slab, junction doping only given as 0.5e18 to 5e18', locator: p.632, suggested_tolerance: report only, tolerance_reason: doping range too wide for a gate}
+fitted_by_authors: ["Capacitances and resistances in Table II were fitted to the electrical reflection. They are not independent of the circuit."]
+missing:
+  - {input: fraction of the ring that is doped, assumption: '0.75, from measured over calculated capacitance', range: 0.6 to 1.0, effect_on_target: 'absolute tuning and capacitance scale with it; 0.75 comes from the capacitance of the same device, so that capacitance is an input, not a target. The layout or the authors would close it; hence grade C'}
+  - {input: junction position and grading, assumption: "centre, abrupt", range: "+/- 50 nm; up to 50 nm grading", effect_on_target: "grading reduces tuning more in the 5e18 ring, whose zero-bias depletion width is only a few tens of nm"}
+  - {input: spacing of the 4.5e19 slab doping, assumption: outside the rib, range: N/A, effect_on_target: affects resistance and Q only}
+  - {input: separate p and n doping levels, assumption: equal on both sides, range: N/A, effect_on_target: not quantified}
+  - {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both}
+sanity_check: "Abrupt depletion gives 0.64 and 0.98 fF/um, that is 20 and 31 fF for the full 31.4 um ring, against 15 and 22.7 fitted. Tuning of a fully doped ring is 51 and 71 pm/V; times 0.75 this is 38 and 53 against 30.1 and 45.1. Ratios: 1.41 against 1.50 for tuning, 1.54 against 1.51 for capacitance."
+risks: ["Boltzmann statistics and the missing bandgap narrowing are marginal at 5e18.", "The 0.75 fraction comes from the paper's own capacitance, so absolute capacitance is not an independent target.", "Paper is paywalled."]
+value: 'Same ring with two doping levels and wafer statistics: a trend check of how tuning scales with doping.'
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C: doped arc and separate p and n levels are not given and the arc estimate is circular with the capacitance. Tuning ratio changed from the centre die (1.50) to the wafer means (1.41); Mach-Zehnder shifter values added (p.632). Materials: silicon.yaml holds permittivity and index above 1.20 um, not intrinsic density, mobility, ionisation coefficients or a plasma-dispersion law; those parts set to in_repo false. Local PDF carries an IEEE Xplore licence stamp; do not redistribute."

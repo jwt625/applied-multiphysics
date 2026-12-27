@@ -1,0 +1,48 @@
+id: vijaykumar2022-vialess-glass-interconnect
+grade: B
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Table II for the rest. Left out: the band edges that are never graded: those set by the measurement range and two context-only edges.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D driven EM with ports and S-parameters", "radiation boundary or PML in 3D"], closest_sim: null, note: "Nothing among the targets is runnable today. Available: static capacitance of a patch pair in 3D and the impedance of the feed cross-section in 2D, which are set-up checks only. The 3D emw solver finds closed-cavity eigenmodes, without ports, radiation or a driven solve; 3D driven EM is not in the chunk 4 plan."}
+paper: {citation: "L. N. Vijay Kumar et al., Demonstration and Comparison of Vertical Via-less Interconnects in Laminated Glass Panels from 40-170 GHz, IEEE ECTC 2022, pp. 2281-2286", doi: 10.1109/ECTC51906.2022.00360, access: paywalled, licence: unknown, pdf: local, pages_read: "all (6 pp.), Figs. 6-14 and Tables I-II as images"}
+summary: Capacitively coupled patch transitions through a glass panel, with bandwidth and insertion loss for four patch sizes and two build-up dielectrics.
+physics: [electromagnetic waves]
+couplings: []
+dimension: 3D
+model_note: "3D driven EM is required; no useful 2D reduction. Changed 2026-12-26 after an independent check: feed sizes assigned by patch size and band, loss tolerance narrowed, two band edges made context, missing glass data added. The proposed widening of the lower 300 um edge to 12 % was not applied: it rests on the misfit of the authors' model, not on a measured uncertainty."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: "frequency (40-170 GHz), parametric in patch size"
+geometry:
+  - {name: glass thickness, value: 100, unit: um, kind: designed, locator: "Section II"}
+  - {name: build-up dielectric each side, value: 15, unit: um, kind: designed, locator: "Section II"}
+  - {name: copper thickness, value: "5 +/- 0.5", unit: um, kind: measured, locator: "Section III; Section II says 6 um"}
+  - {name: patch side, value: [70, 110, 160, 300], unit: um, kind: designed, locator: "Tables I and II"}
+  - {name: "overall size, both stacks, same patch order", value: [[0.69, 0.77], [0.69, 0.81], [0.98, 0.86], [0.98, 1.00]], unit: mm, kind: designed, locator: "Tables I and II, identical"}
+  - {name: "feed of the 160 and 300 um patches (40-110 GHz): gap, line width, taper, feed length", value: [35, 200, 200, 150], unit: um, kind: designed, locator: "Fig. 6c, photographed on the JSR stack; assumed the same on ABF"}
+  - {name: "feed of the 70 and 110 um patches (110-170 GHz): gap, line width, taper, feed length", value: [15, 100, 200, 150], unit: um, kind: designed, locator: "Fig. 7c, photographed on the ABF stack; assumed the same on JSR"}
+  - {name: front-to-back alignment bound, value: 15, unit: um, kind: measured, locator: "Section III"}
+materials:
+  - {part: core plus films, material: "ABF / EN-A1 glass / ABF laminate, average of the whole stack", properties_given: {eps_r: "4.72 (+2.1 % over 60-170 GHz)", tan_delta: "0.004-0.015"}, properties_needed: [], in_repo: false}
+  - {part: film, material: "JSR photo-imageable dielectric", properties_given: {eps_r: "2.9 at 40 GHz", tan_delta: "0.004 at 40 GHz"}, properties_needed: [], in_repo: false}
+  - {part: film, material: "ABF GL102", properties_given: {}, properties_needed: ["eps_r if modelled apart from the laminate average (N/A in the repo file)"], in_repo: false}
+  - {part: "bare glass core, needed for the JSR stack", material: "EN-A1 glass", properties_given: {}, properties_needed: [eps_r, tan_delta], in_repo: false}
+  - {part: metal, material: copper, properties_given: {}, properties_needed: [conductivity, roughness], in_repo: true}
+boundary_conditions:
+  - {where: both feed lines, type: coplanar port, value: 50, unit: ohm, source: assumed, locator: "probe calibration then two-length de-embedding, Section IV"}
+  - {where: surroundings, type: open, value: N/A, unit: N/A, source: assumed, locator: "panel on foam, eps_r 1.03, 3.18 mm per layer (3 layers up to 110 GHz), above a metal chuck; p. 2284"}
+targets:
+  - {quantity: "insertion loss, ABF, patch 70 / 110 / 160 / 300 um", definition: "single transition after de-embedding, as tabulated; the paper does not say at which frequency or whether band-averaged", value: [1.86, 1.35, 0.96, 0.83], unit: dB, basis: measured, uncertainty: not stated, conditions: "in band", locator: "Table I", suggested_tolerance: "0.25 dB", tolerance_reason: "narrowed from 0.4 dB: the authors' own model misses by at most 0.14 dB, the loss tangent range is worth under about 0.2 dB, and the whole trend over patch size is only about 1 dB; the evaluation frequency is not defined"}
+  - {quantity: "insertion loss, JSR, same order", definition: same, value: [1.79, 1.40, 1.02, 0.78], unit: dB, basis: measured, uncertainty: not stated, conditions: "in band", locator: "Table II", suggested_tolerance: "0.25 dB", tolerance_reason: "narrowed from 0.4 dB: the authors' own model misses by at most 0.14 dB, the loss tangent range is worth under about 0.2 dB, and the whole trend over patch size is only about 1 dB; the evaluation frequency is not defined"}
+  - {quantity: "10 dB return-loss band, ABF", definition: "low and high edge", value: [[128.9, band limit], [band limit, not graded], [not graded, band limit], [43.5, 82.8]], unit: GHz, basis: measured, uncertainty: "edges at 110 and 170 are limits of the measurement bands", conditions: N/A, locator: "Table I", suggested_tolerance: "7 % on 128.9, 43.5 and 82.8 GHz; the rest is context", tolerance_reason: "110 and 170 GHz are limits of the measurement bands. The high edge of the 110 um patch and the low edge of the 160 um patch are context only (values in Table I): the authors blame their de-embedding for the reduced band, and the measured 160 um transmission touches 0 dB near 72 GHz (Fig. 10). The authors' own model puts the lower 300 um edge near 47 GHz (Fig. 9), 8 % high, so a miss there is not by itself a solver error"}
+  - {quantity: "10 dB return-loss band, JSR", definition: same, value: [[130.3, band limit], [band limit, 143.3], [72.4, band limit], [41.9, 84.9]], unit: GHz, basis: measured, uncertainty: same, conditions: N/A, locator: "Table II", suggested_tolerance: "7 % on edges that are not band limits", tolerance_reason: "ripple in the measured return loss; the authors' own model misses the lower 300 um edge by about 12 % (47 against 41.9 GHz), which is not a reason to widen the band"}
+  - {quantity: "simulated insertion loss, ABF; JSR", definition: same order, value: [[1.88, 1.31, 0.92, 0.74], [1.74, 1.27, 0.88, 0.72]], unit: dB, basis: paper_sim, uncertainty: N/A, conditions: N/A, locator: "Tables I-II", suggested_tolerance: "0.2 dB", tolerance_reason: code-to-code}
+fitted_by_authors: []
+missing:
+  - {input: loss tangent within the quoted range, assumption: "linear in frequency across the range", range: "0.004-0.015", effect_on_target: "under about 0.2 dB for a sub-millimetre path (estimate)"}
+  - {input: "actual misalignment", assumption: zero, range: "0-15 um", effect_on_target: "small per the paper's own offset simulation, Fig. 14"}
+  - {input: copper roughness, assumption: smooth, range: "loss factor 1-2", effect_on_target: "second order; path is under 1 mm"}
+  - {input: "bare glass permittivity and loss for the JSR stack", assumption: "N/A; 4.72 is the average of the film-glass-film laminate and must not be used for the glass alone", range: "N/A, needs the glass datasheet or the reference cited in Section II", effect_on_target: "shifts all JSR band edges; not estimated. Use the ABF stack first"}
+  - {input: "copper thickness", assumption: "5 um", range: "4.5-6 um", effect_on_target: "small (estimate)"}
+  - {input: "line neck and ground cut-outs round the patch", assumption: "scaled from the photographs in Figs. 6 and 7", range: N/A, effect_on_target: "acts on the match; not estimated"}
+sanity_check: "No closed form. The band centre falls from about 150 to 63 GHz as the patch grows from 70 to 300 um, slower than inverse size, consistent with a feed-loaded coupled patch."
+risks: ["the 110 um ABF measurement departs from simulation above 135 GHz (Fig. 11); the JSR curve is cleaner but needs the bare glass permittivity", "de-embedding assumes symmetric transitions"]
+value: "best 3D driven EM benchmark found: eight measured devices, full dimensions, geometry-controlled response"
+effort: large

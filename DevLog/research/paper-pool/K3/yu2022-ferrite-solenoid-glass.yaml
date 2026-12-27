@@ -1,0 +1,51 @@
+id: yu2022-ferrite-solenoid-glass
+grade: B
+publication: {set: public, reason: 'Shortened: keeps the values the test needs and cites Table I for the rest. Left out: the glass permittivity, which neither the inductance nor the DC resistance uses; every other value of Table I sets the geometry.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["3D magnetostatics (curl-curl with source current and mu_r); the existing magnetostatics physics is axisymmetric only"]
+  closest_sim: sims/helmholtz-coil.yaml
+  note: "Runnable now, by code reading (not run): the DC resistance with 3D currents; type 1 is a real target, type 2 is report only. Neither inductance is runnable: magnetostatics exists for axisymmetric geometry only, and a rectangular open core has no fair axisymmetric equivalent. 3D magnetostatics is not in the chunk 4 plan."
+paper: {citation: "J. Yu, I. Han, D. Kim, J. Yook, Demonstration of Substrate Embedded Ni-Zn Ferrite Core Solenoid Inductors Using a Photosensitive Glass Substrate, IEEE ECTC 2022, pp. 296-300", doi: 10.1109/ECTC51906.2022.00055, access: paywalled, licence: unknown, pdf: local, pages_read: "all (5 pp.), Table I and Figs. 5-10 as images"}
+summary: Low-frequency inductance and DC resistance of two solenoids wound with through-glass vias around a ferrite core buried in glass, compared with VNA and four-wire measurements.
+physics: [magnetostatics, electric currents]
+couplings: ["none required; optional DC current density -> magnetic source field"]
+dimension: 3D
+model_note: "No driven EM needed: 2 MHz target, structure under 2 mm. A 2D section is not enough because the short open core is limited by demagnetisation. Changed 2026-12-26 after an independent check: type 2 DC resistance made report only, ratio conflict and leads added. The proposed widening of the type 1 inductance from 10 to 15 % was not applied: it rests on the misfit of the authors' model, and no measured uncertainty supports it."
+already_modelled: "Not found in the atlas EM simulations or validation results, nor in this repo."
+study: stationary (two coil types)
+geometry:
+  - {name: glass thickness, value: 300, unit: um, kind: designed, locator: "Table I, p. 3"}
+  - {name: "solenoid inner width, type 1 / 2", value: [1400, 1000], unit: um, kind: designed, locator: "Table I"}
+  - {name: "line width, type 1 / 2", value: [100, 40], unit: um, kind: designed, locator: "Table I"}
+  - {name: "line spacing, type 1 / 2", value: [50, 20], unit: um, kind: designed, locator: "Table I"}
+  - {name: copper thickness, value: 20, unit: um, kind: designed, locator: "Table I"}
+  - {name: "through-glass via diameter, type 1 / 2", value: [80, 25], unit: um, kind: designed, locator: "Table I"}
+  - {name: "ferrite length, type 1 / 2", value: [1600, 920], unit: um, kind: designed, locator: "Table I (the text gives a different type 2 core, 840 x 740 um)"}
+  - {name: "ferrite width, type 1 / 2", value: [1200, 740], unit: um, kind: designed, locator: "Table I"}
+  - {name: ferrite thickness, value: 220, unit: um, kind: designed, locator: "Table I"}
+  - {name: "turns, type 1 / 2", value: [9, 12], unit: "1", kind: designed, locator: "Table I"}
+materials:
+  - {part: core, material: "Laird 28 NiZn ferrite", properties_given: {mu_r_initial: "650 (p. 3)", resistivity: "1e5 ohm cm (p. 3)", mu_spectrum: "Fig. 5, mu' about 560 near 2 MHz, figure_read +/-10 %"}, properties_needed: [], in_repo: false}
+  - {part: windings and vias, material: copper, properties_given: {}, properties_needed: [resistivity], in_repo: true}
+  - {part: substrate, material: photosensitive glass, properties_given: {}, properties_needed: [], in_repo: false}
+  - {part: core gap fill, material: "ABF GX-92", properties_given: {}, properties_needed: ["mu_r = 1 (non-magnetic)"], in_repo: false}
+boundary_conditions:
+  - {where: coil terminals, type: total current, value: 1, unit: A, source: assumed, locator: "linear problem, L independent of current; probe signal is small"}
+  - {where: outer air box, type: magnetic insulation, value: 0, unit: "Wb/m", source: assumed, locator: "place far enough for a domain-size check"}
+targets:
+  - {quantity: "inductance, type 1", definition: "from S-parameters at 2 MHz", value: 209, unit: nH, basis: measured, uncertainty: "not stated; part count not stated", conditions: "2 MHz, small signal", locator: "p. 4 and Fig. 10", suggested_tolerance: "10 %", tolerance_reason: "copper and core position tolerance, probe and pad inductance not described. The authors' own model gives 235 nH, 12 % high, so a comparable model may miss; that is a result to report, not a reason to widen"}
+  - {quantity: "inductance, type 2", definition: same, value: 252, unit: nH, basis: measured, uncertainty: not stated, conditions: "2 MHz", locator: "p. 4 and Fig. 10", suggested_tolerance: "15 %", tolerance_reason: "core size conflict between table and text"}
+  - {quantity: "DC resistance, type 1 / 2", definition: four-wire, value: [240, 663], unit: mohm, basis: measured, uncertainty: not stated, conditions: room temperature, locator: "p. 4", suggested_tolerance: "type 1: 10 %; type 2: report only", tolerance_reason: "type 1: copper resistivity 0 to +10 %, leads about 3 %. Type 2: about a third of the hand estimate sits in 25 um vias whose real diameter is not measured; it is 18 % high"}
+  - {quantity: "HFSS inductance with core, type 1 / 2", definition: low-frequency plateau, value: [235, 265], unit: nH, basis: paper_sim, uncertainty: "figure_read +/-10 nH", conditions: "1-10 MHz", locator: "Fig. 10", suggested_tolerance: "8 %", tolerance_reason: reading error}
+  - {quantity: "HFSS inductance without core, type 1 / 2", definition: same, value: [30, 60], unit: nH, basis: paper_sim, uncertainty: "figure_read +/-10 nH", conditions: "1-10 MHz", locator: "Fig. 10", suggested_tolerance: "30 %", tolerance_reason: reading error}
+fitted_by_authors: ["an arbitrary ferromagnetic linewidth in HFSS; it matters only above about 100 MHz, outside these targets"]
+missing:
+  - {input: "type 2 core size", assumption: "Table I value, repeat with the text value", range: "920 x 740 or 840 x 740 um", effect_on_target: "type 2 inductance only; to be computed, use type 1 as primary"}
+  - {input: "gap between ferrite and windings vertically", assumption: "core centred in the glass, 40 um each side", range: "0-80 um on one side", effect_on_target: "a few percent expected (estimate)"}
+  - {input: "coil lead and pad geometry", assumption: excluded, range: "N/A", effect_on_target: "adds an unknown few nH (estimate) and about 3 to 4 mohm per lead (estimate of the check); leads are visible in Figs. 6 and 7"}
+  - {input: "copper resistivity and via fill", assumption: "bulk 1.72e-8 ohm m, solid vias", range: "+0 to +10 %", effect_on_target: "proportional in DC resistance"}
+sanity_check: "Type 1 DC resistance: lines about 224 + vias 18 = 243 mohm against 240 measured. Type 2: 531 + 252 = 783 against 663, 18 % high; a larger real via diameter is the likely cause. Inductance type 1: air-core about 27 nH; an open-core demagnetising factor near 0.12 gives effective permeability about 8 and 160-190 nH against 209, so L is limited by core shape and barely depends on mu_r."
+risks: ["single reported value per type, no spread", "S-parameter extraction at 2 MHz with ohmic series resistance has its own error", "the text says the core raises inductance 4 to 6 times, while Fig. 10 gives about 7 for type 1 (209 over about 30 nH, figure_read)"]
+value: "3D magnetostatics with a high-permeability open core, a power-delivery component, with two geometries and a with/without-core comparison"
+effort: large

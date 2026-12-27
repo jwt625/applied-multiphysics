@@ -1,0 +1,50 @@
+id: griffith2012-locos-oxidation-waveguide
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ["oxidant diffusion with surface reaction (Deal-Grove form)", "moving silicon/oxide boundary with volume expansion", "viscous or viscoelastic oxide flow under a bending nitride mask", "remeshing"]
+  closest_sim: N/A
+paper:
+  citation: "A. Griffith, J. Cardenas, C. B. Poitras, M. Lipson, High quality factor and high confinement silicon resonators using etchless process, Opt. Express 20(19), 21341 (2012)"
+  doi: 10.1364/OE.20.021341
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "21341-21345 (text), 21343-21344 page images"
+summary: A silicon waveguide is shaped only by thermal oxidation under a nitride mask; the simulated final cross-section is compared with electron micrographs.
+physics: [species diffusion, surface reaction, moving boundary, viscous flow]
+couplings: [reaction to geometry change, stress to flow]
+dimension: 2D
+study: transient (three oxidation steps)
+geometry:
+  - {name: silicon layer, value: 500, unit: nm, kind: designed, locator: p.21342}
+  - {name: buried oxide, value: 3, unit: um, kind: designed, locator: p.21342}
+  - {name: nitride mask thickness, value: 200, unit: nm, kind: designed, locator: p.21342}
+  - {name: nitride mask width, value: 1, unit: um, kind: designed, locator: p.21342}
+  - {name: mask gap in the coupler, value: 300, unit: nm, kind: designed, locator: p.21344}
+materials:
+  - {part: silicon, material: silicon, properties_given: N/A, properties_needed: [oxidation rate constants], in_repo: "partly (no rate constants)"}
+  - {part: grown oxide, material: thermal silicon dioxide, properties_given: N/A, properties_needed: [viscosity at 1200 C, oxidant diffusivity], in_repo: "partly"}
+  - {part: mask, material: LPCVD silicon nitride, properties_given: N/A, properties_needed: [E or viscosity at 1200 C], in_repo: "partly"}
+boundary_conditions:
+  - {where: exposed surface, type: oxidising ambient, value: "1200 C: 20 min dry, 85 min wet, 20 min dry", unit: "degC, min", source: paper, locator: p.21342}
+  - {where: under nitride, type: no oxidant flux, value: 0, unit: N/A, source: assumed, locator: N/A}
+targets:
+  - {quantity: core top width, definition: silicon width under the mask, value: 300, unit: nm, basis: measured, uncertainty: "not stated; micrograph, assume +-20 nm", conditions: after full oxidation, locator: Fig. 2a p.21343, suggested_tolerance: "+-60 nm", tolerance_reason: lateral oxidation depends on oxide and nitride mechanics}
+  - {quantity: core height, definition: silicon height at the centre, value: 500, unit: nm, basis: measured, uncertainty: as above, conditions: as above, locator: Fig. 2a p.21343, suggested_tolerance: "+-30 nm", tolerance_reason: almost no oxidation under the mask}
+  - {quantity: silicon left in the coupler gap, definition: slab thickness between two masks 300 nm apart, value: 140, unit: nm, basis: measured, uncertainty: as above, conditions: as above, locator: Fig. 3b p.21344, suggested_tolerance: "+-50 nm", tolerance_reason: oxidant supply through a narrow slot}
+  - {quantity: field silicon, definition: silicon thickness far from the mask, value: "consumed, or a thin remnant", unit: nm, basis: measured, uncertainty: qualitative, conditions: as above, locator: Fig. 2a p.21343, suggested_tolerance: below 80 nm, tolerance_reason: rate constants and ambient pressure}
+fitted_by_authors: []
+missing:
+  - {input: oxidation rate constants, assumption: published Deal-Grove constants at 1200 C, range: "+-10 percent (assumed)", effect_on_target: "about +-45 nm on consumed silicon, as large as the +-50 nm band on the gap slab; main reason for grade C, needs sourced constants"}
+  - {input: steam partial pressure, assumption: near 1 atm, range: "0.85-1 atm (assumed)", effect_on_target: "up to about 7 percent less oxide"}
+  - {input: oxide viscosity and nitride stiffness at 1200 C, assumption: literature values, range: "order of magnitude", effect_on_target: "changes sidewall shape and core width by tens of nm, comparable to the +-60 nm band on the core width"}
+  - {input: pad oxide, assumption: none (not mentioned), range: "0-20 nm", effect_on_target: small to moderate undercut increase}
+sanity_check: "One-dimensional Deal-Grove with general-knowledge constants at 1200 C gives about 1.0 um of oxide and 0.44 um of silicon consumed out of 0.50 um: consistent with the near-complete field consumption seen."
+risks:
+  - later 2 um deposited oxide hides the mask edge in the micrograph
+  - the quoted mode indices 3.0 and 2.9 are simulated; context only
+value: The only reaction, diffusion and moving-boundary case with a fully stated recipe and a measured final shape.
+effort: large
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade B to C (gap): rate constants, steam pressure and hot nitride and oxide mechanics each move the shape by about the tolerance; sourced rate constants are needed to return to B.

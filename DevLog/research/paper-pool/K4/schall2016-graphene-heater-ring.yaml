@@ -1,0 +1,52 @@
+id: schall2016-graphene-heater-ring
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["em-modes rejects axisymmetric meshes: use axisymmetric heat for the mean core temperature, d(neff)/dT from a separate planar mode run, and take the product outside the engine", "time constants are read from core temperature: the thermo-optic coupling uses only the last time step"]
+  closest_sim: sims/waveguide-heater-3d.yaml
+paper:
+  citation: "D. Schall, M. Mohsin, A. A. Sagade, M. Otto, B. Chmielak, S. Suckow, A. L. Giesecke, D. Neumaier, H. Kurz, Infrared transparent graphene heater for silicon photonic integrated circuits, Opt. Express 24(8), 7871 (2016)"
+  doi: 10.1364/OE.24.007871
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: "7871-7878 (text and figures)"
+summary: "RESERVE: a graphene sheet heater 240 nm above a small silicon ring; steady tuning per milliwatt and switching times are compared with measurements."
+physics: [heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: 2D axisymmetric (3D if contacts are included)
+study: stationary and transient
+geometry:
+  - {name: silicon rib width x height, value: "350 x 220", unit: nm, kind: designed, locator: p.7873}
+  - {name: slab thickness, value: 40, unit: nm, kind: derived, locator: "p.7874, 180 nm etch of 220 nm"}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.7873}
+  - {name: ring diameter, value: 18, unit: um, kind: designed, locator: p.7874}
+  - {name: cladding above waveguide, value: "40 HSQ + 200 alumina", unit: nm, kind: designed, locator: p.7874}
+  - {name: graphene heater width, value: 3.5, unit: um, kind: designed, locator: p.7874}
+materials:
+  - {part: ring, material: silicon, properties_given: "dn/dT 1.8e-4 1/K (p.7874; a 1550 nm value, used here near 1350 nm)", properties_needed: [k, rho, cp, n], in_repo: true}
+  - {part: buried oxide, material: silicon dioxide, properties_given: N/A, properties_needed: [k, rho, cp, n], in_repo: "n, dn/dT and k yes; rho and cp no (fused-silica is a stand-in)"}
+  - {part: cladding, material: cured HSQ and ALD alumina, properties_given: N/A, properties_needed: [k, rho, cp, n], in_repo: false}
+  - {part: heater, material: graphene, properties_given: "device resistance 4-6 kohm", properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: graphene ring, type: heat flux, value: "1 mW total, 0-15 mW measured", unit: mW, source: paper, locator: p.7874-7875}
+  - {where: silicon substrate bottom, type: temperature, value: 293, unit: K, source: assumed, locator: N/A}
+  - {where: top surface, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: resonance shift per power, definition: slope of a linear fit, value: 0.33, unit: nm/mW, basis: measured, uncertainty: not stated, conditions: resonance near 1350 nm, locator: p.7874-7875, suggested_tolerance: 25 percent, tolerance_reason: heat lost at the contacts and film conductivity}
+  - {quantity: power per free spectral range, definition: power for 7.2 nm, value: 22, unit: mW, basis: derived, uncertainty: not stated, conditions: as above, locator: abstract, suggested_tolerance: same information as the slope, tolerance_reason: not independent}
+  - {quantity: rise and fall time, definition: 10-90 percent, value: "3.0 and 3.6", unit: us, basis: measured, uncertainty: not stated, conditions: 60 kHz square wave, locator: p.7875-7876, suggested_tolerance: 40 percent, tolerance_reason: optical readout is nonlinear on a resonance flank}
+fitted_by_authors: []
+missing:
+  - {input: HSQ and alumina conductivity, assumption: "0.6-1.0 and 1.5-2 W/(m K)", range: assumed, effect_on_target: "about +-5 percent; the buried oxide dominates"}
+  - {input: share of heat produced or lost at the metal contacts, assumption: none, range: "0-20 percent (assumed)", effect_on_target: "can only lower the measured slope, by the same share, while the estimate is already low"}
+  - {input: substrate temperature rise, assumption: none, range: small, effect_on_target: a few percent}
+sanity_check: "Group index from ring size and 7.2 nm spacing is about 4.2. A strip-on-oxide estimate gives 5.4 K/mW at the heater and up to 0.30 nm/mW, against 0.33 measured. Oxide diffusion time is about 2 us, consistent with 3 us."
+risks:
+  - the estimate leaves little room for a cooler core, so the real slope may come out 10-20 percent low
+  - heater covers a wider area than the ring; do not lump it onto the waveguide
+value: Heat source with no thickness and a side-by-side steady and transient target on one small device.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): RESERVE; grade B kept: sound, but the same physics as the other heaters above a cladding. Sign of the contact-loss bias and the wavelength of the dn/dT value stated.
+# Note 2026-12-26 (geometry recheck, not blind): the rise and fall times were taken with a 60 kHz square wave and a detector with a lower cutoff of 10 kHz (p.7875), so they are not those of a step response. The paper has a second measured shift: 0.89 to 0.90 nm at 4 V and 4.8 kohm (3.33 mW), 0.27 nm/mW against 0.33 from the fit. The power is the total electrical power, with graphene leads of about 3 to 4 um (Fig. 1a). In that figure the optical ring lies about 0.45 um outside the middle of the heater ring. Targets unchanged.

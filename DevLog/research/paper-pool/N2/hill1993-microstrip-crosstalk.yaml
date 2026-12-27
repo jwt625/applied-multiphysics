@@ -1,0 +1,98 @@
+id: hill1993-microstrip-crosstalk
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/coplanar-rings.yaml
+paper: {cache_id: johnk1993-crosstalk-between, citation: 'D. A. Hill, K. H. Cavcey, R. T. Johnk, Crosstalk between microstrip transmission lines, NISTIR
+    5015 (1993)', doi: 10.6028/nist.ir.5015, access: open (NIST), licence: N/A in the file; report of a United States government laboratory, pdf: 'local
+    copy only, not redistributed', pages_read: all; section drawing and measured plots as page images}
+summary: Two parallel microstrip lines on a thin board. The signal that reaches both ends of the quiet line is measured against frequency.
+physics: [electrostatics]
+couplings: []
+dimension: 2D section, then line equations
+study: static
+geometry_paragraph: Two equal flat copper strips lie side by side on a dielectric board whose whole lower face is a ground plane. Air is above; nothing
+  covers the strips. Both lines have the same length and all four ends are closed by 50 ohm.
+geometry:
+- {name: board thickness, value: 1.55, unit: mm, kind: measured, locator: text}
+- {name: strip width, value: 4.8, unit: mm, kind: measured, locator: text}
+- {name: gap between strips, value: 4.8, unit: mm, kind: measured, locator: text}
+- {name: coupled length, value: 19.6, unit: cm, kind: measured, locator: text}
+- {name: strip thickness, value: N/A, unit: um, kind: N/A, locator: not stated}
+materials:
+- part: board
+  material: PTFE laminate
+  properties_given: {relative permittivity: 2.2}
+  properties_needed: []
+  in_repo: use the value given
+boundary_conditions:
+- {where: ground, type: zero voltage, value: 0, unit: V, source: paper, locator: text}
+- {where: strips, type: 'even and odd voltage, with and without the board', value: N/A, unit: N/A, source: ours, locator: gives capacitance and inductance}
+- {where: line ends, type: load, value: 50, unit: ohm, source: paper, locator: text}
+targets:
+- quantity: signal at the near end of the quiet line
+  definition: 'over the input signal; read at: near end is the end beside the source'
+  points:
+  - [50 MHz, -39]
+  - ['first maximum, 200 to 300 MHz', -28]
+  input_columns: 1
+  unit: '[place on the curve, dB]'
+  basis: measured
+  how_known_measured: filled dots are measured, lines are theory
+  coordinate_origin: near end is the end beside the source
+  uncertainty: reading 1 dB
+  conditions: 50 ohm at every end
+  locator: Fig. 5
+  suggested_tolerance: 2 dB
+  tolerance_reason: reading and connectors
+- quantity: signal at the far end of the quiet line
+  definition: 'over the input signal; read at: far end is the end beside the load'
+  points:
+  - [50, -47]
+  - [100, -41]
+  input_columns: 1
+  unit: '[MHz, dB]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: far end is the end beside the load
+  uncertainty: reading 1 dB
+  conditions: as above
+  locator: Fig. 6
+  suggested_tolerance: 2 dB
+  tolerance_reason: as above
+- quantity: frequencies of the first two minima at the near end
+  definition: 'half and full wave; read at: as above'
+  points:
+  - [1, 550]
+  - [2, 1100]
+  input_columns: 1
+  unit: '[order, MHz]'
+  basis: measured
+  how_known_measured: as above
+  coordinate_origin: as above
+  uncertainty: reading 25 MHz
+  conditions: as above
+  locator: Fig. 5
+  suggested_tolerance: 5 %
+  tolerance_reason: reading
+fitted_by_authors: []
+missing:
+- {input: strip thickness, assumption: zero, range: 0 to 35 um, effect_on_target: below 2 % on capacitance (ours)}
+simple_formula: {formula: 'published closed forms for even and odd impedance, then line equations', result: -29.7 dB at the first maximum, would_pass: 'yes',
+  note: Leave this field out of a blind copy.}
+hide_in_blind_copies: [decisions_round_5, second_reading, simple_formula, sanity_check, targets.points, fitted_by_authors]
+sanity_check: Far-end signal rises 6 dB per octave, as short coupled lines do.
+risks: []
+value: Board-level check with everything but the metal thickness stated; low difficulty.
+effort: small
+filter_stage: passes every stage
+second_reading:
+  by: independent second reader
+  date: '2026-12-26'
+  verdict: 'input check: a hand formula reproduces every graded value; not for blind runs'
+  changed: []
+  reread: 'Figs. 5 and 6: all dots right'
+  hand_estimate: 'closed formulas for coupled strips: -29.7 dB against -28 dB'
+  judgement_calls: []

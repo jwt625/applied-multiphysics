@@ -1,0 +1,56 @@
+id: sun2025-sic-ring-heater
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["em-modes rejects axisymmetric meshes: use axisymmetric heat for the mean core temperature, d(neff)/dT from a separate planar mode run, and take the product outside the engine", "time constants are read from core temperature: the thermo-optic coupling uses only the last time step", "orthotropic k of 4H silicon carbide (in-plane value dominates)"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: "W. Sun, R. Wang, J. Li, H. Zhang, Z. Jia, Q. Li, Integrated microheater on the 4H-silicon-carbide-on-insulator platform and its applications (2025), read as arXiv preprint"
+  doi: "N/A (preprint arXiv:2506.15035)"
+  access: arXiv 2506.15035
+  licence: cc-by-nc-nd-4.0
+  pdf: local
+  pages_read: "1-5 (text), 3 page image"
+summary: A thin silicon carbide slab left around a ring spreads heat sideways and halves the tuning efficiency; measured tuning for two ring radii and a step response test the model.
+physics: [transient heat conduction, waveguide modes]
+couplings: [thermo-optic]
+dimension: 2D axisymmetric
+study: stationary and transient
+geometry:
+  - {name: silicon carbide layer, value: 700, unit: nm, kind: designed, locator: p.2}
+  - {name: slab left after etch, value: 100, unit: nm, kind: designed, locator: p.2}
+  - {name: buried oxide, value: 2, unit: um, kind: designed, locator: p.2}
+  - {name: oxide between ring and heater, value: 1, unit: um, kind: designed, locator: p.2-3}
+  - {name: ring radius, value: "36 and 18", unit: um, kind: designed, locator: p.1-2}
+  - {name: waveguide width, value: 1.5, unit: um, kind: designed, locator: "p.4, 36 um ring in the tuning test (2 um in the filter device, p.6)"}
+  - {name: "waveguide width, 18 um ring", value: 2, unit: um, kind: designed, locator: p.6}
+  - {name: "line spacing, 36 and 18 um rings", value: "475 and 963", unit: GHz, kind: measured, locator: "p.6; both rings 2 um wide"}
+  - {name: heater width, value: 2.2, unit: um, kind: figure_read, locator: "Fig. 2a p.3, +-0.3 um"}
+  - {name: heater thickness, value: 100, unit: nm, kind: designed, locator: p.3}
+materials:
+  - {part: ring and slab, material: 4H silicon carbide, properties_given: "n about 2.6, dn/dT about 4.5e-5 1/K", properties_needed: [k, rho, cp], in_repo: "index only"}
+  - {part: claddings, material: thermal and PECVD silicon dioxide, properties_given: N/A, properties_needed: [k, rho, cp, n], in_repo: "thermal oxide only: n, dn/dT and k; rho and cp no (fused-silica is a stand-in)"}
+  - {part: heater, material: nichrome, properties_given: N/A, properties_needed: [], in_repo: false}
+boundary_conditions:
+  - {where: heater, type: heat source, value: 0-200, unit: mW, source: paper, locator: Fig. 2d p.3}
+  - {where: silicon substrate, type: temperature, value: 293, unit: K, source: assumed, locator: N/A}
+  - {where: top, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+targets:
+  - {quantity: "tuning rate, 36 um ring", definition: resonance shift per electrical power, value: 11.7, unit: pm/mW, basis: measured, uncertainty: not stated, conditions: "TM00, linear to 200 mW", locator: Fig. 2d p.3, suggested_tolerance: 20 percent, tolerance_reason: "film k 13, dn/dT 11 and wire loss up to 15 percent, 23 as squares at the extremes"}
+  - {quantity: "tuning rate, 18 um ring", definition: as above, value: 21.6, unit: pm/mW, basis: measured, uncertainty: not stated, conditions: filter ring, locator: "p.2, p.7", suggested_tolerance: 20 percent, tolerance_reason: as above}
+  - {quantity: thermal time constant, definition: exponential fit to the step response, value: 7, unit: us, basis: measured, uncertainty: "not stated (the paper says around)", conditions: 36 um ring, locator: Fig. 2e p.3, suggested_tolerance: 35 percent, tolerance_reason: heater wiring and optical readout}
+fitted_by_authors: []
+missing:
+  - {input: in-plane k of the bonded carbide film, assumption: 370 W/(m K), range: "250 (assumed) to 471 (bulk 4H-SiC in plane, semi-insulating, best fit +-8.5 %; Qian, Jiang, Yang 2017, Table 1, doi 10.1016/j.mtphys.2017.12.005)", effect_on_target: "about +-13 percent: 11.8 to 9.1 pm/mW (36 um) and 23.6 to 18.1 (18 um) over the range"}
+  - {input: dn/dT, assumption: 4.5e-5 1/K, range: "4.0e-5 to 5.0e-5 (assumed)", effect_on_target: "+-11 percent"}
+  - {input: heater resistance share in the gold wires, assumption: all power in the heater, range: "0-15 percent lost (assumed)", effect_on_target: lowers the measured rate}
+sanity_check: "Slab spreading length sqrt(370 x 0.1 x 2 / 1.4) um = 7.3 um, so the ring looks 16 um wide: conductance 2 pi x 1.4 x 16/2 = 70 W/(m K) per radius. Group index c/(2 pi R x spacing) = 2.79 (36 um) and 2.75 (18 um), so 1550 nm x 4.5e-5 / 2.79 = 25.0 pm/K and the rates are about 9.9 and 20 pm/mW against 11.7 and 21.6 measured."
+risks:
+  - "the paper divides by the core index 2.6 (26.8 pm/K); use the group index from the stated line spacings, which lowers the rate by about 7 percent"
+  - assuming the substrate is an ideal sink adds an error of a few percent
+value: Thin conductive slab as a lateral fin, two radii, steady and transient, with a non-silicon core.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): carbide is held for index only; group index from the stated line spacings (2.79 and 2.75) replaces the core index; 18 um ring width is stated (2 um, p.6), so its tolerance is 20 % like the 36 um ring; effect of carbide k raised to about +-13 %.
+# Note 2026-12-26 (geometry recheck, not blind): the stated 7 us does not match the paper itself: an exponential through the curve of Fig. 2e gives 5.3 to 5.6 us (figure read), and the quoted bandwidth of 40 kHz equals 4.0 us by 1/(2 pi f). Target unchanged.
+# Note 2026-12-26 (after the run, brought in line with its input): upper end of the film conductivity range 450 to 471 W/(m K), checked in the table of the source; bulk is taken as the upper bound for the film. The run covered this range. The effect stated beside it was estimated for 250 to 450. Targets unchanged.

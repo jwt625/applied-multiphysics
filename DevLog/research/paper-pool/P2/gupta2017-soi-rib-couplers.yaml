@@ -1,0 +1,39 @@
+id: gupta2017-soi-rib-couplers
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-dc-supermodes.yaml}
+paper: {citation: "R. K. Gupta, S. Chandran, B. K. Das, Wavelength-independent directional couplers for integrated silicon photonics, J. Lightwave Technol. 35(22), 4916 (2017)", doi: 10.1109/JLT.2017.2759162, access: paywalled, licence: unknown, pdf: local, pages_read: "1-8 (text); page images p.4917, p.4920"}
+summary: Power exchange against length and wavelength in two silicon rib directional couplers, from the supermode index difference and its dispersion.
+physics: [electromagnetic waves (mode analysis)]
+couplings: []
+dimension: 2D
+study: parametric (wavelength 1525-1625 nm, coupler length)
+geometry:
+  - {name: silicon thickness H, value: 220, unit: nm, kind: designed, locator: "p.4920 text"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "p.4920 text"}
+  - {name: "coupler D1: rib width, slab height, gap", value: [550, 130, 150], unit: nm, kind: designed, locator: "Fig. 12 caption, p.4920"}
+  - {name: "coupler D2: rib width, slab height, gap", value: [350, 160, 150], unit: nm, kind: designed, locator: "Fig. 12 caption, p.4920"}
+  - {name: "SEM rib width and gap", value: [360, 150], unit: nm, kind: measured, locator: "Fig. 11(b), p.4920; the paper does not say which device was imaged; nearest to D2, use 360 nm for D2 as a variant"}
+  - {name: long coupler length, value: 500, unit: um, kind: designed, locator: "p.4920 text"}
+  - {name: S-bend radius, value: 180, unit: um, kind: designed, locator: "p.4920 text"}
+materials:
+  - {part: rib and slab, material: silicon, properties_given: {}, properties_needed: [n(wavelength)], in_repo: true}
+  - {part: lower cladding, material: SiO2, properties_given: {}, properties_needed: [n(wavelength)], in_repo: true}
+boundary_conditions:
+  - {where: window edges, type: "PEC or PML; slab continues to the sides", value: null, unit: null, source: assumed, locator: "Fig. 1(b), p.4917"}
+  - {where: one input guide, type: fundamental TE-like mode, value: 1, unit: "1", source: paper, locator: "Fig. 1(a), p.4917"}
+targets:
+  - {quantity: "cross-port fraction of D2 against length", definition: Pc/(Pc+Pb), value: {length_um: [0, 4, 5, 8, 10, 12, 15, 16, 20, 25, 30], fraction: [0.03, 0.34, 0.49, 0.90, 0.93, 0.86, 0.49, 0.25, 0.03, 0.48, 0.98]}, unit: "1", basis: measured, uncertainty: "2-5 % (stated, fibre coupling) plus 0.02 reading", conditions: 1550 nm, locator: "Fig. 13(f), p.4920", suggested_tolerance: "beat period 20 um within 2.5 um", tolerance_reason: "10 nm in slab height or gap is estimated to change the index difference by up to about 10 %; 5 nm of slab height moves the beat period by about 0.5 um (independent check's estimate)"}
+  - {quantity: "fringe spacing of D1", definition: free spectral range at 500 um, value: 34, unit: nm, basis: measured, uncertainty: about +/-1 nm, conditions: around 1550 nm, locator: "Fig. 12(a), p.4920", suggested_tolerance: 4 nm, tolerance_reason: "authors' own model differs by 6 % in group index difference; 5 nm of slab height moves it by about 1.6 nm (independent check's estimate)"}
+  - {quantity: "half fringe of D2", definition: distance between the two equal-power wavelengths at 500 um, value: 59, unit: nm, basis: measured, uncertainty: about +/-2 nm, conditions: "1528 to 1587 nm", locator: "Fig. 12(b), p.4920", suggested_tolerance: "context only; report that the magnitude of the group index difference is below about 0.06", tolerance_reason: "the group index difference is near zero: -0.013 nominal, +0.009 and -0.035 for +5 and -5 nm of slab height, -0.025 for +10 nm of width (independent check's estimate), so the fringe can change by factors"}
+fitted_by_authors: []
+missing:
+  - {input: upper cladding, assumption: air as drawn, range: "air, or a thin resist (HSQ) residue", effect_on_target: "changes the coupling length; run both and report"}
+  - {input: measured slab height, assumption: design 160 and 130 nm, range: "+/-10 nm", effect_on_target: "sets the sign and size of the near-zero group index difference of D2; about 0.5 um of beat period and 1.6 nm of the D1 fringe per 5 nm"}
+  - {input: coupling in the S-bends, assumption: "integrate over the bend; the zero-length device shows almost no net transfer, which the authors read as whole transfers", range: N/A, effect_on_target: "phase offset only; the beat period is unaffected"}
+sanity_check: "Beat period 20 um at 1550 nm means an index difference of 0.0775. Fringe formula lambda^2/(L dng) gives dng = 0.141 for 34 nm (paper 0.142) but 0.041 for 118 nm, not the 0.036 printed; compare the measured wavelengths, not the printed group index difference."
+risks: ["printed group index difference of D2 does not follow from its own fringe spacing by the stated formula", "TE-like supermodes sit close to slab modes for the 160 nm slab; mode sorting needed"]
+value: Rib couplers with a continuous slab, tested by length and by dispersion; D1 and D2 differ in fringe spacing by a factor of 3.5.
+effort: small
+notes:
+  - "2026-12-26: half fringe of D2 changed from graded (12 nm) to context only; sensitivities added; SEM width noted as not assigned to a device. Grade B for the D1 fringe and the D2 beat period."

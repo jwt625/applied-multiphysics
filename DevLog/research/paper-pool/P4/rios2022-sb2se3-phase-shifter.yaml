@@ -1,0 +1,158 @@
+id: rios2022-sb2se3-phase-shifter
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing:
+  - 'for the switching part only: phase-change kinetics and temperature-dependent doped-silicon conduction'
+  closest_sim: sims/sin-strip.yaml
+paper:
+  citation: C. Rios, Q. Du, Y. Zhang et al., Ultra-compact nonvolatile phase shifter based on electrically reprogrammable transparent
+    phase change materials, PhotoniX (2022), arXiv:2105.06010
+  doi: 10.1186/s43074-022-00070-4
+  access: open
+  licence: CC BY 4.0
+  pdf: local
+  pages_read: arXiv version p.2-13; Figs. 1 and 3 viewed as images
+summary: Mode-index difference of a silicon rib covered by amorphous or crystalline Sb2Se3, compared with the phase shift measured in
+  ring resonators for two film lengths.
+physics:
+- em-modes
+couplings:
+- material state -> optical mode
+dimension: 2D
+study: eigen, parametric (amorphous or crystalline, film thickness, wavelength)
+geometry:
+- name: rib width
+  value: 500
+  unit: nm
+  kind: designed
+  locator: methods, p.12
+- name: silicon thickness
+  value: 220
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: etch depth
+  value: 110
+  unit: nm
+  kind: designed
+  locator: p.2, half etch
+- name: Sb2Se3 thickness
+  value: 30
+  unit: nm
+  kind: designed
+  locator: p.2
+- name: Al2O3 cap
+  value: 15
+  unit: nm
+  kind: designed
+  locator: p.12
+- name: film length
+  value: 3, 6
+  unit: um
+  kind: designed
+  locator: "Fig. 3; ring radius is 120 um in the caption and 100 um in the drawing, which does not enter the
+    phase per length"
+- name: buried oxide
+  value: N/A
+  unit: um
+  kind: designed
+  locator: not stated in the main text
+materials:
+- part: phase-change film
+  material: Sb2Se3
+  properties_given:
+    n crystalline: "4.05 (figure read, +/- 0.05); amorphous about 3.27 (figure read)"
+    index contrast: '0.77'
+    locator: Fig. 1d, p.2
+  properties_needed:
+  - film uniformity
+  in_repo: false
+- part: rib
+  material: silicon, n-doped 4e18 cm-3
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+- part: cap
+  material: Al2O3
+  properties_given: {}
+  properties_needed:
+  - n of the ALD film
+  in_repo: false
+- part: undercladding
+  material: SiO2
+  properties_given: {}
+  properties_needed:
+  - n
+  in_repo: true
+boundary_conditions:
+- where: optical window
+  type: PML or distant wall; air above the cap
+  value: N/A
+  unit: '-'
+  source: assumed
+  locator: top medium inferred from the process description
+targets:
+- quantity: phase change per film length
+  definition: ring shift over free spectral range, crystalline to amorphous
+  value: '3 um: 0.28 pi (0.093 pi/um); 6 um: 0.47 pi (0.078 pi/um)'
+  unit: rad
+  basis: measured
+  uncertainty: spread between lengths 17 %; ten-cycle repeatability is good
+  conditions: about 1564 nm
+  locator: Fig. 3b, 3f
+  suggested_tolerance: "25 % on both lengths"
+  tolerance_reason: "unknown sidewall coverage up to about 20 % and film thickness +/- 3 nm about 10 % combine to about
+    22 %; the two measured lengths themselves differ by 17 %"
+- quantity: mode indices
+  definition: fundamental TE
+  value: amorphous 2.692; crystalline 2.763; difference 0.071
+  unit: '1'
+  basis: paper_sim
+  uncertainty: last digit
+  conditions: "1565 nm; conformal film over the rib sidewalls, as drawn in Fig. 1d"
+  locator: Fig. 1d
+  suggested_tolerance: 0.01 on each, 0.004 on the difference
+  tolerance_reason: code-to-code check
+fitted_by_authors:
+- none for the optical part
+missing:
+- input: film coverage on the rib sidewalls
+  assumption: "run conformal (as drawn in Fig. 1d, required for the mode-index check) and top-and-slab only
+    (thermal evaporation) for the device"
+  range: 0 to 30 nm on the sidewalls
+  effect_on_target: adds to the index difference; up to about 20 %, to be swept
+- input: film thickness
+  assumption: 30 nm
+  range: +/- 3 nm
+  effect_on_target: about 10 %
+- input: top medium
+  assumption: air over 15 nm Al2O3
+  range: air or oxide
+  effect_on_target: a few percent
+- input: switched fraction
+  assumption: full
+  range: 80 to 100 %
+  effect_on_target: proportional; the likely cause of the 6 um shortfall
+- input: "buried oxide thickness"
+  assumption: "2 um (assumed)"
+  range: "N/A; not stated in the main text"
+  effect_on_target: "small on the difference"
+- input: "index shift of silicon from 4e18 cm-3 n-doping"
+  assumption: "neglected"
+  range: "N/A"
+  effect_on_target: "small on the difference, since both states share it"
+sanity_check: Phase = 2 x 0.071 x 3/1.565 = 0.27 pi for 3 um (0.28 measured) and 0.54 pi for 6 um (0.47 measured).
+risks:
+- 'Pulse voltages and temperatures (21 V, 400 ns; simulated peak near the 893 K melting point) are not usable as targets: heater geometry
+  detail and conduction model are in the supplement'
+value: Only phase-change case with index data, geometry and a low-loss film whose phase can be compared directly.
+effort: small
+notes:
+- "2026-12-26: tolerance 15 to 25 % on the 3 um device, justified by the sidewall and thickness
+  effects already listed; at 15 % the grade would be C. Code check set to the conformal film of Fig.
+  1d; amorphous index added. Volume and article number still to be completed."
+- "2026-12-26: source folder in photonics-atlas/references is ros2022; the plain name may point to
+  another paper."

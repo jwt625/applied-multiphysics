@@ -1,0 +1,87 @@
+id: wang2018-racetrack-and-mzi
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['resonator tuning needs a small post-expression (single-arm dn/dV, coverage, n_g)', photon-lifetime bandwidth is a formula check]
+  closest_sim: sims/tfln-mzm-eo.yaml
+paper: {citation: 'C. Wang et al., Nanophotonic lithium niobate electro-optic modulators, Opt. Express 26(2), 1547 (2018)', doi: 10.1364/oe.26.001547, access: open,
+  licence: journal OA licence; preprint 1701.06470 (version read) arXiv non-exclusive, pdf: local, pages_read: eo-modulator-atlas copy; preprint p.1-5;
+    p.2-3 viewed}
+summary: DC tuning in pm/V of an x-cut LN racetrack and Vpi of a 2 mm interferometer with the same waveguide cross-section.
+convention: 'x-cut, light along crystal y in the straights, TE. Interferometer: opposite fields in the two arms (push-pull), VpiL = 9 V x 2 mm. Racetrack:
+  the two straights are wired so that their index changes ADD; tuning uses single-arm dn/dV, not the push-pull value'
+physics: [electrostatics, em-modes]
+couplings: [electrostatics -> electro-optic (Pockels) -> optical mode]
+dimension: 2D
+study: stationary
+geometry:
+- {name: rib top width, value: 900, unit: nm, kind: designed, locator: p.3}
+- {name: rib height, value: 400, unit: nm, kind: designed, locator: p.3}
+- {name: slab thickness, value: 300, unit: nm, kind: designed, locator: p.3}
+- {name: electrode gap, value: 3.5, unit: um, kind: designed, locator: p.3; about 3.2 um in the Fig. 2 drawing}
+- {name: interferometer electrode length, value: 2, unit: mm, kind: designed, locator: 'p.3, Fig. 3c; the interferometers pictured in Fig. 2b carry a 1
+    mm label'}
+- {name: racetrack electrode length per straight, value: 280, unit: um, kind: figure_read, locator: 'Fig. 2a scale bar, +-10 um'}
+- {name: racetrack straight length, value: 340, unit: um, kind: figure_read, locator: 'Fig. 2a scale bar, +-15 um'}
+- {name: racetrack bend radius, value: 46, unit: um, kind: figure_read, locator: 'Fig. 2a scale bar, +-4 um'}
+- {name: 'metal thickness, drawn', value: 0.4, unit: um, kind: figure_read, locator: 'Fig. 2, drawing with scale bar'}
+- {name: 'sidewall angle, drawn', value: 60, unit: deg, kind: figure_read, locator: 'Fig. 2, drawing, approximate'}
+materials:
+- part: film (rib + slab)
+  material: linbo3-congruent
+  properties_given: {eps_r (z): 'about 28, p.3'}
+  properties_needed: ['n_o, n_e at the wavelength', 'eps_r tensor (clamped or unclamped, by drive frequency)', 'r_eo r33, r13, r51, r22 (clamped or unclamped)']
+  in_repo: true
+- part: cladding and lower oxide
+  material: sio2-thermal-oxide
+  properties_given: {}
+  properties_needed: [n, eps_r]
+  in_repo: true
+- part: electrodes
+  material: gold
+  properties_given: {}
+  properties_needed: [ideal conductor]
+  in_repo: true
+- part: substrate
+  material: silicon
+  properties_given: {}
+  properties_needed: [eps_r; handle material not stated]
+  in_repo: true
+boundary_conditions:
+- {where: signal electrode boundary, type: terminal, value: 1, unit: V, source: assumed, locator: 'linear problem; paper drive is slow DC sweep, p.3, Fig.
+    3'}
+- {where: both ground electrodes, type: ground, value: 0, unit: V, source: paper, locator: 'p.3, Fig. 3'}
+- {where: outer box, type: zero-charge, value: 0, unit: C/m^2, source: assumed, locator: far truncation}
+- {where: optical window, type: 'PEC walls around one arm, metal absent or as conductor', value: null, unit: '1', source: assumed, locator: as in sims/tfln-mzm-pushpull.yaml}
+targets:
+- {quantity: racetrack tuning, definition: d lambda_res / dV, value: 7.0, unit: pm/V, basis: measured, uncertainty: error bars smaller than the markers;
+    Fig. 3b reads 7.1, conditions: 'near 1576 nm, 0-15 V', locator: 'p.3 text, Fig. 3a-b', suggested_tolerance: context only, tolerance_reason: 'coverage
+    and group index are not printed; coverage is read from an image; not to be gated together with Vpi, which has the same dn/dV'}
+- {quantity: interferometer Vpi, definition: on-off voltage, value: 9, unit: V, basis: measured, uncertainty: one digit given; Fig. 3c reads about 9.1,
+  conditions: '2 mm, telecom band', locator: 'p.3, Fig. 3c', suggested_tolerance: 10 %, tolerance_reason: rounding alone is about 5 %}
+- {quantity: ratio tuning x VpiL, definition: 7.0 pm/V x 1.8 V cm, value: 12.6, unit: pm cm, basis: derived, uncertainty: about 15 %, conditions: same cross-section,
+  locator: p.3, suggested_tolerance: 'context only: factor-of-two bookkeeping check', tolerance_reason: 'depends only on coverage, wavelength and group
+    index; our own estimate is 15.7 pm cm, 24 % high, so a correct run would miss a 15 % gate, and no measured uncertainty justifies a wider one'}
+- {quantity: racetrack EO bandwidth, definition: 3 dB, value: 'Q 5700: 40; Q 8000: 30; Q 18000: 11', unit: GHz, basis: measured, uncertainty: N/A, conditions: about
+    1576 nm, locator: 'p.4, Fig. 4b', suggested_tolerance: 20 %, tolerance_reason: 'formula check f = c / (lambda Q): 33, 24 and 11 GHz'}
+fitted_by_authors: [none stated]
+missing:
+- {input: oxide thicknesses, assumption: '2 um below, 1 um above', range: 1-4.7 um below, effect_on_target: few % on VpiL}
+- {input: electrode thickness and width, assumption: 0.4 um (drawn); 20 um, range: 0.3-1 um, effect_on_target: few %}
+- {input: sidewall angle, assumption: 60 deg (drawn), range: 55-75 deg, effect_on_target: few %}
+- {input: resonator group index, assumption: from the mode solver, range: 2.25-2.35, effect_on_target: proportional to 1/n_g}
+- {input: LN Pockels and permittivity set, assumption: 'slow DC sweep: unclamped; charge screening unknown, clamped as the other bound', range: 'clamped
+    r33 30.8 pm/V, eps 44.3/27.9; unclamped r33 32.2 pm/V, eps 85.2/28.7 (materials/linbo3-congruent); always r and eps together', effect_on_target: 'unclamped
+    lowers VpiL by about 5-6 % (hand estimate); set chosen from the drive frequency, never by fit'}
+- {input: 'fabricated gap, film, etch depth and rib centring', assumption: design values, range: 'gap +-0.2 to 0.5 um (electrode lithography not established),
+    film and etch +-10 nm, offset 0-0.3 um (estimates of the independent check)', effect_on_target: 'not evaluated for this section; gap enters about in
+    proportion, 0.2 um of 3.5 um is about 6 %'}
+- {input: r33 dispersion in the infrared, assumption: 'none: visible-wavelength library values', range: r33 28 to 30.8 pm/V (28 is the clamped 3390 nm library
+    value), effect_on_target: 0 to +10 % on VpiL (estimate); acts against the unclamped set}
+sanity_check: '1.8 V cm gives 2.19e-5 per volt per arm; coverage 562/970 = 0.58; n_g 2.3 (assumed) at 1576 nm gives 8.7 pm/V against 7.0 measured, 24 %
+  high: inside image-reading and Vpi rounding only if both lean one way.'
+risks: [True DC response of clad LN can be screened by charge (see holzgrafe2023 record), Bend sections contribute a small tuning of unknown sign]
+value: The only record that ties pm/V and VpiL of one cross-section; catches factor-2 errors in the push-pull convention.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): tuning and the tuning x VpiL product are context only, Vpi is the single gate; the 35 % window proposed there was not adopted; drawn metal thickness and wall angle added. Source repository named in pages_read.

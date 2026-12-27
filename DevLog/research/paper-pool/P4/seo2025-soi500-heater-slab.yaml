@@ -1,0 +1,282 @@
+id: seo2025-soi500-heater-slab
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["for the transient only: conversion of T(t) to interferometer transmission is a post-processing step outside the engine (the thermo-optic coupling uses only the last heat step)"]
+  closest_sim: sims/waveguide-heater-to.yaml
+paper:
+  citation: J. Seo, J. Lee, M. Kim, M.-S. Kwon, Efficient thermo-optic phase shifters for photonic integrated circuits based on 500-nm-thick
+    silicon on insulator, Opt. Express 33(19), 39947 (2025)
+  doi: 10.1364/OE.574838
+  access: open
+  licence: unknown
+  pdf: local
+  pages_read: p.39947-39956 (PDF 1-10), Table 1, Fig. 1 and Fig. 8 viewed as images
+summary: Pi-phase heater power, neighbour crosstalk and switching time of a 500 nm silicon rib phase shifter with a cut slab versus
+  a full slab, compared with six-device averages.
+physics:
+- heat
+- em-modes
+couplings:
+- joule power -> heat -> optical mode
+- heat -> neighbouring waveguide phase
+dimension: 2D
+study: stationary, transient, parametric (slab layout, spacing D)
+geometry:
+- name: silicon thickness
+  value: 500
+  unit: nm
+  kind: designed
+  locator: Table 1; section 2.1
+- name: buried oxide thickness
+  value: 1
+  unit: um
+  kind: designed
+  locator: section 3, p.39952
+- name: rib width
+  value: 800
+  unit: nm
+  kind: designed
+  locator: Fig. 1a
+- name: slab thickness
+  value: 270
+  unit: nm
+  kind: designed
+  locator: Fig. 1a (230 nm etch)
+- name: etch depth
+  value: 247
+  unit: nm
+  kind: measured
+  locator: section 3, p.39952; gives slab 253 nm
+- name: slab width, type 1
+  value: 4
+  unit: um
+  kind: designed
+  locator: section 2.2, p.39952
+- name: gap to remaining silicon, type 1
+  value: 10
+  unit: um
+  kind: designed
+  locator: p.39949
+- name: slab width, type 2
+  value: 20.8
+  unit: um
+  kind: designed
+  locator: p.39952 (gap 0)
+- name: heater width
+  value: 7
+  unit: um
+  kind: designed
+  locator: p.39952
+- name: heater thickness
+  value: 200
+  unit: nm
+  kind: designed
+  locator: p.39949
+- name: oxide between silicon and heater
+  value: 1
+  unit: um
+  kind: designed
+  locator: p.39949
+- name: oxide over heater
+  value: 300
+  unit: nm
+  kind: designed
+  locator: p.39949
+- name: heater length
+  value: 210, 240, 270
+  unit: um
+  kind: designed
+  locator: p.39952
+- name: arm spacing d
+  value: 200
+  unit: um
+  kind: designed
+  locator: p.39952
+- name: aggressor-victim spacing D
+  value: 100, 150, 200
+  unit: um
+  kind: designed
+  locator: Fig. 8
+materials:
+- part: substrate
+  material: silicon
+  properties_given:
+    k: 148 W/m/K
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    locator: Table 1
+  properties_needed:
+  - n
+  - dndT
+  in_repo: true
+- part: rib and slab
+  material: silicon film 500 nm
+  properties_given:
+    k: 110 W/m/K
+    rho: 2330 kg/m3
+    cp: 711 J/kg/K
+    locator: Table 1
+  properties_needed:
+  - n
+  - dndT
+  in_repo: true
+- part: oxide
+  material: SiO2
+  properties_given:
+    k: 1.38 W/m/K
+    rho: 2203 kg/m3
+    cp: 709 J/kg/K
+    locator: Table 1
+  properties_needed:
+  - n
+  - dndT
+  in_repo: true
+- part: heater
+  material: TiW (10/90 by weight)
+  properties_given:
+    k: 11.9 W/m/K (Wiedemann-Franz estimate)
+    rho: 19250 kg/m3
+    cp: 134 J/kg/K
+    sigma: 1.64e6 S/m
+    locator: Table 1
+  properties_needed: []
+  in_repo: false
+boundary_conditions:
+- where: heater cross-section
+  type: volume heat source
+  value: P/(L x 7 um x 200 nm)
+  unit: W/m3
+  source: paper
+  locator: p.39950
+- where: substrate bottom
+  type: temperature
+  value: 300
+  unit: K
+  source: paper
+  locator: p.39950
+- where: oxide top
+  type: convection
+  value: 10
+  unit: W/m2/K
+  source: paper
+  locator: p.39950
+- where: sides
+  type: "temperature, at the 700 x 350 um (steady) and 70 x 100 um (transient) domain edge"
+  value: 300
+  unit: "K"
+  source: "paper"
+  locator: "p.39950: domain boundaries held at 300 K, convection on top; controls far-field crosstalk"
+targets:
+- quantity: P_pi type 1
+  definition: heater power between transmission extremes / pi phase
+  value: 'L=210: 58.2 +/- 2.49; 240: 54.7 +/- 2.68; 270: 54.6 +/- 2.15'
+  unit: mW
+  basis: measured
+  uncertainty: standard spread of 6 devices per length
+  conditions: 1550 nm, room temperature
+  locator: Table 2
+  suggested_tolerance: 20 % (expect the 2D value to be low)
+  tolerance_reason: the paper model gives 48.6 mW; heat lost to probes at the heater ends is outside a 2D model
+- quantity: P_pi type 2
+  definition: same, full slab
+  value: 82.5 +/- 4.64; 78.6 +/- 2.24; 77.5 +/- 1.09
+  unit: mW
+  basis: measured
+  uncertainty: spread of 6 devices per length
+  conditions: as above
+  locator: Table 2
+  suggested_tolerance: 20 % (expect low)
+  tolerance_reason: paper model 69.6 mW
+- quantity: ratio P_pi type 2 / type 1
+  definition: quotient at equal L
+  value: 1.42, 1.44, 1.42
+  unit: '1'
+  basis: derived
+  uncertainty: about 5 % from the two spreads
+  conditions: L = 210, 240, 270 um
+  locator: from Table 2
+  suggested_tolerance: 6 %
+  tolerance_reason: probe loss largely cancels; best single test
+- quantity: crosstalk phase, type 1, L=240
+  definition: "differential phase of the victim interferometer with 2 P_pi in the aggressor"
+  value: 'D=100: 0.044; 150: 0.022; 200: 0.012'
+  unit: pi rad
+  basis: measured
+  uncertainty: reading error 0.001; spread between lengths up to 0.014
+  conditions: aggressor at 2 P_pi, 1550 nm
+  locator: Fig. 8c; 200 um value in text
+  suggested_tolerance: "context only"
+  tolerance_reason: "the paper model gives 0.029 pi at 200 um against 0.012 pi measured; length-to-length scatter and
+    the substrate boundary dominate"
+- quantity: crosstalk phase, type 2, L=240
+  definition: "differential phase of the victim interferometer with 2 P_pi in the aggressor"
+  value: 'D=100: 0.050; 150: 0.032; 200: 0.022'
+  unit: pi rad
+  basis: measured
+  uncertainty: reading error 0.001
+  conditions: as above
+  locator: Fig. 8d; 200 um value in text
+  suggested_tolerance: "context only"
+  tolerance_reason: "the paper model gives 0.041 pi at 200 um against 0.022 pi measured; length-to-length scatter and
+    the substrate boundary dominate"
+- quantity: "rise and fall time, L=240"
+  definition: "definition not stated in the paper, 10-90 % assumed; extracted from interferometer transmission,
+    not temperature: compute T(t), convert to phase, then to transmission over the stated drive swing,
+    and take the time from that curve"
+  value: 'type 1: 7.09 +/- 1.15 and 6.93 +/- 1.07; type 2: 6.67 +/- 0.796 and 7.22 +/- 1.36'
+  unit: us
+  basis: measured
+  uncertainty: spread of 6 devices
+  conditions: 0.1 Hz square wave, 0 to V_pi
+  locator: Table 3
+  suggested_tolerance: "context only"
+  tolerance_reason: "definition not stated; the paper compares optical times directly with simulated temperature times
+    (Fig. 9), and its transient domain was reduced after larger domains gave long times"
+- quantity: "authors' simulated values"
+  definition: "P_pi; crosstalk at 200 um; switching time, type 1 and type 2"
+  value: "P_pi 48.6 and 69.6 mW; crosstalk 0.029 and 0.041 pi; time 7.81 and 7.11 us"
+  unit: "-"
+  basis: "paper_sim"
+  uncertainty: "last digit"
+  conditions: "1550 nm"
+  locator: "p.39950-39956"
+  suggested_tolerance: "5 % on P_pi; the others context only"
+  tolerance_reason: "code-to-code check with Table 1; thermo-optic coefficients not stated, about 3 %"
+fitted_by_authors:
+- none for the thermal model; TiW k is estimated from its conductivity, not fitted
+- "transient domain size: 70 x 100 um was adopted after the 700 x 350 um domain gave times the authors
+  call inaccurate (p.39956), so the transient is not an independent test"
+missing:
+- input: Si and SiO2 thermo-optic coefficients used by the authors
+  assumption: repository silicon and thermal-oxide values
+  range: Si 1.8e-4 to 1.9e-4 1/K
+  effect_on_target: about 3 % on P_pi
+- input: k of the deposited oxide
+  assumption: 1.38 W/m/K as in the paper
+  range: 1.0 to 1.4
+  effect_on_target: "P_pi falls roughly in proportion for the oxide above the silicon; bounded near 15 %; an unverified
+    assumption, one of three that keep this record at B"
+- input: heat loss into probes
+  assumption: neglected
+  range: N/A
+  effect_on_target: raises measured P_pi; the paper attributes 5 to 7 mW to it
+- input: packaging or chuck resistance
+  assumption: ideal 300 K at the domain bottom
+  range: N/A
+  effect_on_target: matters only for crosstalk at large D
+sanity_check: Heater-to-substrate conductance per length 1.38 x (7/2.5 + about 1.5 for fringing) = 5.9 W/m/K; a nearly isothermal 4
+  um slab midway sits at about half the heater rise, 0.085 K m/W. P_pi = 1.55e-6/(2 x 1.86e-4 x 0.085) = 49 mW, against 54.7 measured
+  and 48.6 in the paper model.
+risks:
+- 'Substrate far field: use the stated domain size, otherwise crosstalk changes'
+- 'Etch depth differs from design: run both slab values'
+- "Transient and crosstalk rows must not decide a pass; the type 2 / type 1 ratio is the strongest
+  target"
+value: Complete material table, two layouts that differ only in the silicon slab, crosstalk and transient on the same devices.
+effort: small
+notes:
+- "2026-12-26: grade A to B: thermo-optic coefficients, oxide k (up to 15 %) and probe loss (5 to 7 mW
+  of about 55) are assumptions that move P_pi. Side boundaries corrected to 300 K from the paper;
+  crosstalk and transient made context only. P_pi and ratio tolerances unchanged."

@@ -1,0 +1,43 @@
+id: fatema2026-ingaas-inp-sacm-cv
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: [III-V heterojunction band offsets, position-dependent permittivity across III-V layers with drift-diffusion (J1), InP permittivity; InGaAs and InGaAsP material files], closest_sim: null}
+paper: {citation: 'T. Fatema et al., Heterogeneously integrated waveguide-coupled InGaAs/InP SACM avalanche photodiodes on silicon nitride for 1550 nm,
+    Opt. Express 34(5), 8787 (2026)', doi: 10.1364/oe.587067, access: open, licence: unknown, pdf: local, pages_read: 8788-8793}
+summary: Capacitance against bias and area of an InGaAs/InP avalanche diode, with a step where the depletion region crosses the charge layer.
+physics: [electrostatics, drift-diffusion]
+couplings: ['bias -> depletion of multiplication, charge and absorber layers -> capacitance']
+dimension: 1D
+study: parametric (reverse bias 0 to 25 V, six areas)
+geometry:
+- {name: absorber thickness, value: 1000, unit: nm, kind: designed, locator: p.8789}
+- {name: charge layer thickness, value: 70, unit: nm, kind: designed, locator: p.8789}
+- {name: multiplication thickness, value: 400, unit: nm, kind: designed, locator: p.8789}
+- {name: device areas, value: '50x80, 50x100, 50x120, 70x100, 60x150, 80x150', unit: um, kind: designed, locator: 'Fig. 5(a), p.8791'}
+materials:
+- {part: absorber, material: In0.53Ga0.47As, properties_given: {doping: 1.5e15 cm^-3 (from fit), doping_basis: 'fitted by the authors to the measured punch-through voltage (p.8789), not measured'}, properties_needed: [eps_r, n_i], in_repo: false}
+- {part: charge layer, material: InP, properties_given: {doping: 1.6e17 cm^-3 (from fit), doping_basis: 'fitted by the authors to the measured punch-through voltage (p.8789), not measured'}, properties_needed: [eps_r], in_repo: false}
+- {part: multiplication layer, material: InP, properties_given: {doping: 1e15 cm^-3 (assumed by the authors), doping_basis: assumed by the authors}, properties_needed: [eps_r], in_repo: false}
+- {part: grading layer, material: InGaAsP, properties_given: {doping: 1.5e15 cm^-3 (from fit), doping_basis: 'fitted by the authors to the measured punch-through voltage (p.8789), not measured'}, properties_needed: [eps_r, thickness], in_repo: false}
+boundary_conditions:
+- {where: contacts, type: reverse bias, value: 0 to 25, unit: V, source: paper, locator: 'Fig. 5(a), p.8791'}
+- {where: small signal, type: frequency, value: 1, unit: MHz, source: paper, locator: p.8791}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: capacitance beyond punch-through, definition: at 20 V against area, points: [[4000, 312], [5000, 385], [6000, 458], [7000, 535], [9000, 705], [12000, 935]], unit: 'um^2, fF', basis: measured, uncertainty: figure_read +/- 8, conditions: 1 MHz, locator: 'Fig. 5(b), p.8791', suggested_tolerance: 8 %, tolerance_reason: 'permittivity and grading-layer thickness; mainly a thickness sum, so a weak test'}
+- {quantity: depletion width, definition: from the slope of capacitance against area, value: 1440, unit: nm, basis: derived, uncertainty: N/A, conditions: 20 V, locator: p.8790, suggested_tolerance: context only, tolerance_reason: thickness sum obtained from the same capacitance}
+- {quantity: capacitance before punch-through, definition: '80x150 um device at 0 V; the figure reads 2720 fF at 10 V, not a target', points: [[0, 3400]], unit: 'V, fF', basis: measured, uncertainty: figure_read +/- 40, conditions: 1 MHz, locator: 'Fig. 5(a), p.8791', suggested_tolerance: 15 %, tolerance_reason: 'charge-layer edge. The 10 V point is excluded: the stated charge layer punches through near 9 V by hand estimate, against 17 V measured'}
+- {quantity: punch-through voltage, definition: step in capacitance and photocurrent, value: 17, unit: V, basis: measured, uncertainty: +/- 0.5, conditions: room temperature, locator: 'p.8790, Fig. 5(a)', suggested_tolerance: context only, tolerance_reason: the authors fitted the doping to this value}
+fitted_by_authors: ['Charge, grading and absorber doping were chosen by the authors to match the measured punch-through voltage; capacitance values were
+    not fitted.']
+missing:
+- {input: grading layer thickness, assumption: 30 nm, range: 0 to 100 nm, effect_on_target: changes the 20 V capacitance by up to 6 %}
+- {input: charge-layer dose, assumption: 1.6e17 cm^-3 over 70 nm, range: up to 2.5 times, effect_on_target: 'sets the punch-through voltage; the stated dose gives about 9 V, not 17 V. The dose as grown is not given, hence grade C; growth or SIMS data from the authors would close it'}
+sanity_check: Parallel plate over 1.47 um with eps_r 12.5 gives 301, 376, 452, 527, 678, 903 fF against 312, 385, 458, 535, 705, 935 read. Over 0.4 um it
+  gives 3320 fF at 0 V against 3400. A one-dimensional estimate with the stated doping gives a punch-through near 9 V, not 17 V, so the stated doping or
+  thickness is not self-consistent and that target must not be gated.
+risks: [Text quotes 400 fF for 50x100 um while the figure reads 385.]
+value: Two capacitance plateaus and area scaling in a multilayer stack; little test of the carrier model.
+effort: small
+notes:
+  - "2026-12-26: Independent check applied. Grade B to C and readiness chunk4 to gap. The 10 V capacitance is no longer a target because the stated charge layer is already punched through there; depletion width and punch-through voltage are context only (doping was fitted to the punch-through). InP permittivity is not held (inp.yaml has an index only). Tolerances of the two plateaus unchanged."

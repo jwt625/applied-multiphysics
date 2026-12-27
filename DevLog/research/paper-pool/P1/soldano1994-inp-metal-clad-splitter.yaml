@@ -1,0 +1,45 @@
+id: soldano1994-inp-metal-clad-splitter
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: "L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, Mach-Zehnder interferometer polarization splitter in InGaAsP/InP, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994)", doi: 10.1109/68.275500, access: paywalled, licence: unknown, pdf: local, pages_read: "all 4; figure pages viewed"}
+summary: Extra loss and polarisation-dependent index shift caused by an oxide, titanium and gold stack on an InP ridge, compared with measured loss and splitter length.
+physics: [em-modes]
+couplings: []
+dimension: 2D
+study: parametric (polarisation; oxide thickness; with and without metal; wavelength)
+geometry:
+  - {name: InGaAsP film, value: 580, unit: nm, kind: designed, locator: "Fig. 2"}
+  - {name: InP ridge width, value: 2, unit: um, kind: designed, locator: "Fig. 2"}
+  - {name: InP ridge height, value: 300, unit: nm, kind: designed, locator: "Fig. 2"}
+  - {name: oxide on the metal-clad arm, value: 120, unit: nm, kind: designed, locator: "Fig. 2"}
+  - {name: titanium, value: 5, unit: nm, kind: designed, locator: "Fig. 2"}
+  - {name: gold, value: 40, unit: nm, kind: designed, locator: "Fig. 2"}
+  - {name: metal-clad length sweep, value: "1.5-2.0", unit: mm, kind: designed, locator: "Fig. 4"}
+materials:
+  - {part: substrate and ridge, material: inp, properties_given: {n_1550nm: 3.17}, properties_needed: [], in_repo: true}
+  - {part: film, material: InGaAsP, properties_given: {n_1550nm: 3.39}, properties_needed: [], in_repo: false}
+  - {part: buffer, material: SiO2, properties_given: {n_1550nm: 1.444}, properties_needed: [], in_repo: true}
+  - {part: adhesion layer, material: titanium, properties_given: {n_1550nm: "3.70 - j 4.50"}, properties_needed: [], in_repo: false}
+  - {part: metal, material: gold, properties_given: {n_1550nm: "0.18 - j 10.2"}, properties_needed: [], in_repo: true}
+boundary_conditions:
+  - {where: outer window, type: pec far from the ridge, value: N/A, unit: N/A, source: assumed, locator: N/A}
+  - {where: above, type: air, value: 1, unit: "1", source: paper, locator: "Fig. 2"}
+targets:
+  - {quantity: excess loss TE, definition: "metal-clad (3.3) minus reference (1.2) guide", value: 2.1, unit: dB/cm, basis: derived, uncertainty: "0.4 (0.3 on each)", conditions: "wavelength of the loss measurement not stated", locator: "Sec. V text", suggested_tolerance: "factor of 1.5", tolerance_reason: "titanium +/-2 nm 33 %, oxide +/-10 % 25-33 %, measurement 19 %: 45-50 % in quadrature; without titanium the loss falls by 80 % and fails"}
+  - {quantity: excess loss TM, definition: "metal-clad (3.7) minus reference (2.8) guide", value: 0.9, unit: dB/cm, basis: derived, uncertainty: "0.4", conditions: "wavelength of the loss measurement not stated", locator: "Sec. V text", suggested_tolerance: "context only", tolerance_reason: "measurement 44 %, titanium 39 % and oxide 28-40 % combine to about 70 %, which leaves almost nothing to fail"}
+  - {quantity: length of best TM extinction, definition: "arm phase difference equals pi", value: 1.76, unit: mm, basis: measured, uncertainty: "0.15; the optimum is flat from about 1.6 to 1.85 mm (figure_read)", conditions: "1507 nm", locator: "Fig. 4; Sec. V text", suggested_tolerance: "10 %", tolerance_reason: "main gate: flat optimum +/-7 % and oxide +/-10 % (+/-7 %) in quadrature"}
+  - {quantity: index shift TM, definition: "metal-clad minus reference effective index", value: 4.3e-4, unit: "1", basis: paper_sim, uncertainty: "N/A", conditions: "120 nm oxide; TE shift is zero there", locator: "design section", suggested_tolerance: "15 %", tolerance_reason: "the paper used the effective index method"}
+  - {quantity: calculated excess loss, definition: as above, value: {TE: 1.8, TM: 0.8}, unit: dB/cm, basis: paper_sim, uncertainty: "0.05 (rounding; printed in the text)", conditions: "120 nm oxide, indices at 1550 nm", locator: "design section", suggested_tolerance: "20 %", tolerance_reason: as above}
+fitted_by_authors: []
+missing:
+  - {input: titanium index of a 5 nm film, assumption: "value given for 1550 nm, used near 1507 nm", range: N/A, effect_on_target: "not evaluated; the layer supplies about 80 % of the TE loss (AUDIT.md hand estimate)"}
+  - {input: ridge sidewall and lateral metal coverage, assumption: "stack on the ridge top as drawn", range: N/A, effect_on_target: "expected small for a 2 um ridge; check"}
+  - {input: titanium thickness, assumption: "5 nm (printed as approximate)", range: "3-7 nm (our assumption)", effect_on_target: "TE loss -33/+34 %, TM loss -37/+39 %, TM index shift under 1 %; no titanium: -80 and -87 % (AUDIT.md hand estimate)"}
+  - {input: oxide thickness, assumption: 120 nm, range: "+/-10 % (the paper quotes a 5 dB extinction penalty for this deviation, p. 405)", effect_on_target: "TE loss +33/-25 %, TM loss +40/-28 %, half-wave length about +/-7 % (AUDIT.md hand estimate)"}
+  - {input: gold index, assumption: "paper value 0.18 - j 10.2", range: "library value about 0.53 - j 10.8", effect_on_target: "TE loss +23 %, TM loss +11 %, TM index shift under 1 % with the library value (AUDIT.md hand estimate); use the paper value"}
+sanity_check: "Planar multilayer estimate in AUDIT.md with the paper indices at 1507 nm: excess loss 1.86 (TE) and 0.78 (TM) dB/cm and TM index shift 4.16e-4, against 1.8, 0.8 and 4.3e-4 calculated in the paper; the shift gives a half-wave length of 1.507 um / (2 x 4.16e-4) = 1.81 mm against 1.76 mm measured."
+risks: ["An index shift of 4e-4 needs a convergence study with a 5 nm layer present"]
+value: Lossy multilayer cladding on III-V, real and imaginary index shift and both polarisations in one cross-section.
+effort: small
+# Note 2026-12-26 (after the independent check in AUDIT.md): grade A to B because the loss is set by the 5 nm titanium layer and the oxide thickness; both and the gold constants added to missing with sensitivities; TE loss tolerance 0.6 dB/cm to a factor of 1.5, TM loss context only, half-wave length stays the main gate at 10 %; titanium has no optical data in the repository; circular sanity check replaced. The paper quotes +/-10 % oxide deviation (p. 405), not 5-10 %.

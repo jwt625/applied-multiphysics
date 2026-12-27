@@ -1,0 +1,39 @@
+id: marshall2010-oxide-cantilever-length
+grade: C
+publication: {set: public, reason: "CC0 journal of a US government agency.", moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: []
+  closest_sim: sims/gaas-microdisk-om.yaml
+  note: "By code reading, not run: 3D elastic eigenfrequencies of a plate with an undercut anchor. The input, not the solver, is missing."
+paper: {citation: "J. C. Marshall, R. A. Allen, C. D. McGray, J. Geist, MEMS Young's modulus and step height measurements with round robin results, J. Res. NIST 115, 303-342 (2010)", doi: 10.6028/jres.115.023, access: open, licence: CC0, pdf: local, pages_read: "main text; p. 322 as image"}
+summary: Resonance of oxide cantilevers of three lengths; the apparent modulus rises with length because the support is not a rigid clamp.
+physics: [solid mechanics]
+couplings: []
+dimension: 3D
+model_note: "The modulus was computed from these same frequencies, so an absolute frequency is no test. Only frequency ratios between lengths are."
+already_modelled: "Not found in this repo."
+study: "eigenfrequency, three lengths"
+geometry:
+  - {name: cantilever length, value: [200, 300, 400], unit: um, kind: designed, locator: "round robin description"}
+  - {name: cantilever width, value: 28, unit: um, kind: designed, locator: "same"}
+  - {name: thickness, value: 2.743, unit: um, kind: measured, locator: "same, one sigma 0.058"}
+  - {name: undercut of the support, value: N/A, unit: um, kind: designed, locator: "described as a possible cause, not measured"}
+materials:
+  - {part: beam, material: "stacked CMOS oxides", properties_given: {density: "2.2 g/cm3, assumed, one sigma 0.05", effective_modulus: "59.8, 65.4, 67.5 GPa at 200, 300, 400 um, from the same frequencies"}, properties_needed: ["modulus from another method (cancels in the ratio)"], in_repo: true}
+boundary_conditions:
+  - {where: beam root, type: "fixed on silicon, free over the undercut", value: 0, unit: m, source: assumed, locator: N/A}
+targets:
+  - {quantity: "frequency ratio 200 / 400 um", definition: "from the tabulated moduli; equals 4 sqrt(E200/E400)", value: 3.765, unit: "1", basis: derived, uncertainty: "about 1 % (95 %), from limits of 1.4 and 1.1 % on the moduli", conditions: "16 repeats per length, one chip; the eight-participant data give 3.772", locator: "Table 5, Fig. 6", suggested_tolerance: "1.5 %", tolerance_reason: "stated limits"}
+  - {quantity: "frequency ratio 300 / 400 um", definition: "same", value: 1.750, unit: "1", basis: derived, uncertainty: "about 0.6 % (95 %)", conditions: "same; the eight-participant data give 1.747", locator: "Table 5, Fig. 6", suggested_tolerance: "1 %", tolerance_reason: "stated limits"}
+fitted_by_authors: ["effective modulus for each length, with a formula that assumes no undercut (p. 314)"]
+missing:
+  - {input: "undercut and shape of the etched support", assumption: none defensible, range: "0 to about 16 um (design distance between marker and etch opening in NIST SP 260-177; the undercut itself is not given)", effect_on_target: "0 to more than 6 % of the first ratio: larger than the tolerance, so grade C. Ask the authors, or look for section images of the RM 8096 chip; result range: hide in blind copies"}
+  - {input: "debris in the root corners", assumption: none, range: N/A, effect_on_target: "named by the authors as a possible cause"}
+sanity_check: "Rigid clamp: 4.000 and 1.778, 6.2 and 1.6 % too high, so the plain formula fails. One added length of 12.7 um chosen to meet the first ratio gives 1.742 for the second, 0.5 % off."
+risks: ["with the undercut as a free number only one ratio is left as a test, and a two-line formula passes it"]
+value: "Would test support compliance of a released film, a common micro-resonator error, once the undercut is known."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: note that the modulus formula of the authors assumes no undercut; grade unchanged. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

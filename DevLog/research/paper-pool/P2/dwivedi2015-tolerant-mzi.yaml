@@ -1,0 +1,42 @@
+id: dwivedi2015-tolerant-mzi
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: [], closest_sim: sims/si-strip-te0-ng.yaml}
+paper: {citation: "S. Dwivedi, H. D'heer, W. Bogaerts, Maximizing fabrication and thermal tolerances of all-silicon FIR wavelength filters, IEEE Photon. Technol. Lett. 27(8), 871 (2015)", doi: 10.1109/LPT.2015.2398464, access: paywalled, licence: unknown, pdf: local, pages_read: "1-4 (text); page images p.872-873"}
+summary: Shift of interferometer fringes with waveguide width and with temperature for two silicon Mach-Zehnder filters, one TE/TE and one TE/TM, from mode indices and their derivatives.
+physics: [electromagnetic waves (mode analysis), uniform temperature]
+couplings: [thermo-optic]
+dimension: 2D
+study: parametric (wavelength, width offset, temperature)
+geometry:
+  - {name: silicon thickness, value: 215, unit: nm, kind: measured, locator: "p.873 text"}
+  - {name: buried oxide thickness, value: 2, unit: um, kind: designed, locator: "p.872 text"}
+  - {name: "device 1 arm widths", value: [598, 408], unit: nm, kind: measured, locator: "p.873 text, +/-5 nm; Fig. 3 p.872"}
+  - {name: "device 1 arm lengths (wide, narrow)", value: [172, 45], unit: um, kind: designed, locator: "p.872 text"}
+  - {name: "device 2 arm widths (TM, TE)", value: [502, 534], unit: nm, kind: measured, locator: "p.873 text, +/-5 nm; Fig. 5"}
+  - {name: "device 2 arm lengths (TM, TE)", value: [180, 87], unit: um, kind: designed, locator: "p.873 text"}
+materials:
+  - {part: core, material: silicon, properties_given: {dndT: "1.86e-4 1/K (p.871)"}, properties_needed: [n(wavelength)], in_repo: true}
+  - {part: lower cladding, material: SiO2, properties_given: {}, properties_needed: [n(wavelength), dndT], in_repo: true}
+  - {part: upper cladding, material: "air or SiO2 (Fig. 1(b) shows both labels)", properties_given: {}, properties_needed: [n, dndT], in_repo: true}
+boundary_conditions:
+  - {where: whole cross-section, type: uniform temperature, value: "20, 30, 40 (device 1); 30, 40, 50 (device 2)", unit: degC, source: paper, locator: "Fig. 4 and Fig. 6, p.873"}
+  - {where: both arms, type: equal width offset, value: "-10, 0, +10", unit: nm, source: paper, locator: "Fig. 4 and Fig. 6, p.873"}
+targets:
+  - {quantity: "free spectral range, device 1", definition: fringe spacing, value: 4.8, unit: nm, basis: "measured", uncertainty: "about +/-0.05 nm (figure_read: seven fringes from 1533.8 to 1567.4 nm in Fig. 4(a)); the text says around 5 nm", conditions: 20 degC, locator: "p.873 text, Fig. 4(a)", suggested_tolerance: "0.25 nm", tolerance_reason: "5 % allowance (estimate) for the +/-5 nm arm widths and the open cladding; the reading error is far smaller"}
+  - {quantity: "thermal shift, device 1", definition: d(lambda)/dT of a fringe, value: 80, unit: pm/K, basis: measured, uncertainty: "about +/-3 pm/K (figure_read error bars)", conditions: "1530-1570 nm", locator: "p.873 text, Fig. 4(d)", suggested_tolerance: 5 pm/K, tolerance_reason: "spread of dn/dT sources (1.8e-4 to 1.9e-4 1/K) is 5 %"}
+  - {quantity: "width sensitivity, device 1", definition: d(lambda)/dw with equal offsets in both arms, value: 48, unit: pm/nm, basis: measured, uncertainty: "standard deviation 15 pm/nm (stated); mean of eight points is figure_read", conditions: "four devices, offsets 5 and 10 nm", locator: "p.873 text, Fig. 4(b)", suggested_tolerance: 20 pm/nm, tolerance_reason: "stated standard deviation 15 pm/nm; small difference of two large terms (single guide about 1000 pm/nm). The cladding alone moves it by about 40 pm/nm (92 in air, 132 in oxide, independent check's estimate; compare the difference only), so the cladding must be fixed first"}
+  - {quantity: "width sensitivity, device 2", definition: d(lambda)/dw at each fringe, value: {wavelength_nm: [1504, 1512.5, 1522, 1532, 1544, 1557], pm_per_nm: [76, 48, 15, -15, -70, -155]}, unit: pm/nm, basis: measured, uncertainty: "+/-10 (error bars, figure_read)", conditions: 30 degC, locator: "Fig. 6(c), p.873", suggested_tolerance: "context only until the cladding is fixed by the rule in missing; then 30 pm/nm and zero crossing within 10 nm of 1526 nm", tolerance_reason: "authors' own model differs by up to 20 pm/nm"}
+  - {quantity: "thermal shift, device 2", definition: d(lambda)/dT at each fringe, value: {wavelength_nm: [1504, 1512.5, 1522, 1532, 1543.5, 1556.5], pm_per_K: [9, 5, -1, -11, -26, -43]}, unit: pm/K, basis: measured, uncertainty: "+/-3 (error bars, figure_read)", conditions: "30, 40, 50 degC", locator: "Fig. 6(d), p.873", suggested_tolerance: "context only until the cladding is fixed by the rule in missing; then 6 pm/K below 1535 nm and 15 pm/K above", tolerance_reason: "+/-3 pm/K reading; the 15 pm/K long-wave value is taken from the authors' own model error (10-15 pm/K), not from a measured uncertainty"}
+fitted_by_authors: []
+missing:
+  - {input: upper cladding, assumption: "decide before looking at any target: solve the 450 x 220 nm mode in air and in oxide and keep the cladding that gives the paper's own index (about 2.365 at 30 degC) and 73.6 pm/K in Fig. 1(e), p.872", range: air or SiO2, effect_on_target: "large for the TM arm (zero-crossing wavelength of device 2) and about 40 pm/nm on the device 1 width sensitivity"}
+  - {input: sidewall angle, assumption: vertical, range: "80 to 90 deg", effect_on_target: "changes mean width; below the 5 nm width error if the SEM width is the mean"}
+  - {input: width of the connecting bends and splitter arms, assumption: equal in both arms and cancelling, range: N/A, effect_on_target: small}
+sanity_check: "Device 1: lambda^2/(ng1 L1 - ng2 L2) with assumed typical group indices 4.1 and 4.3 gives 2.4025/(705-194) um = 4.7 nm against about 5 nm. These two indices are estimates, not from the paper."
+risks: ["derivative targets need tight eigenvalue convergence (1e-5 in index)", "splitter-rotator dispersion of device 2 is neglected"]
+value: Differential thermo-optic and geometric sensitivities including sign changes and a TM arm; a wrong polarization treatment or dn/dT weighting cannot hide.
+effort: small
+notes:
+  - "2026-12-26: cladding rule added, based on the paper's Fig. 1(e); device 2 targets are context only (grade C) until that rule has selected the cladding, device 1 stays B; fringe spacing changed from the rounded 5 to 4.8 nm read over seven fringes, with a tighter tolerance."
+  - "2026-12-26: source folder in photonics-atlas/references is dwivedi2015a; the plain name may point to another paper."

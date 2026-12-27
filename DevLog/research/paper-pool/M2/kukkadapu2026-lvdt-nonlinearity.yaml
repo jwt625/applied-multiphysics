@@ -1,0 +1,41 @@
+id: kukkadapu2026-lvdt-nonlinearity
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ["eddy currents in the magnet (axisymmetric; the coming solver is planned as planar A_z, check that it covers r-z)"], closest_sim: sims/helmholtz-coil.yaml, note: "Axisymmetric magnetostatics returns the inductance matrix of the three coils; the output is the difference of the two mutual inductances against position. Position sweep and circuit outside the solver. By code reading, not run."}
+paper: {citation: "K. A. Kukkadapu, P. Li, H. Van Haevermaet, A. N. Koushik, W. Beaumont, N. van Remortel, Experimental characterisation of a combined LVDT position sensor and voice-coil actuator for gravitational wave detectors, JINST 21, P07008 (2026); read as arXiv:2603.06209v2", doi: 10.1088/1748-0221/21/07/P07008, access: open, licence: "CC BY according to the download list; not printed on the pages read", pdf: local, pages_read: "all text (22 pp.); p.3, p.9, p.10, p.18 as images"}
+summary: Output of a moving-primary differential transformer against position, and its departure from a straight line.
+physics: [magnetostatics]
+couplings: ["mutual inductance -> induced voltage"]
+dimension: axisymmetric
+study: parametric (axial position of the primary coil)
+geometry:
+  - {name: secondary coil centre distance, value: 54.5, unit: mm, kind: designed, locator: "Table 1, printed p.5; 27.25 mm from the middle to each coil centre in Fig. 1, p.3"}
+  - {name: secondary inner radius, value: 35.0, unit: mm, kind: designed, locator: "Table 1; Fig. 1 draws 70 mm to the inner face"}
+  - {name: secondary height and layers, value: [13.5, 7], unit: "mm, 1", kind: designed, locator: "Table 1"}
+  - {name: primary outer radius, value: 11.0, unit: mm, kind: designed, locator: "Table 1; Fig. 1 draws 22 mm over the outer faces"}
+  - {name: primary height and layers, value: [24.0, 6], unit: "mm, 1", kind: designed, locator: "Table 1"}
+  - {name: magnet radius and height, value: [5.0, 40.0], unit: mm, kind: designed, locator: "Table 1"}
+  - {name: wire, value: "32 AWG", unit: null, kind: designed, locator: "Table 1; 0.202 mm bare copper, standard gauge"}
+materials:
+  - {part: coils, material: copper, properties_given: {primary_resistance: "24.5 ohm, p.5"}, properties_needed: [], in_repo: true}
+  - {part: magnet, material: NdFeB N40, properties_given: {}, properties_needed: ["relative permeability about 1.05", "conductivity, for the eddy-current check"], in_repo: false}
+boundary_conditions:
+  - {where: outer boundary, type: "A = 0", value: 300, unit: mm, source: paper, locator: "p.4"}
+  - {where: primary, type: coil current, value: 20, unit: mA, source: paper, locator: "p.4; linear problem"}
+targets:
+  - {quantity: departure from the line, definition: "|fit - data| / |data| in percent, line fitted within +/-1 mm", points: [[-5, 0.66], [-4, 0.43], [4, 0.43], [5, 0.69]], unit: "mm, percent", basis: measured, uncertainty: "+/-0.03 reading; amplifier gain cancels", conditions: "10 kHz, 0.1 V drive, amplified channel", locator: "Fig. 5 right, p.10 (figure_read)", suggested_tolerance: "0.2 percentage points", tolerance_reason: "radius and distance conventions move it by up to 0.06, centre offset of 10 um and 0.13 % drive scatter by about 0.1 (estimate)"}
+  - {quantity: response, definition: "mean slope over 1 to 3 mm each side, per volt of drive", value: 0.01204, unit: "V/(mm V)", basis: measured, uncertainty: "+0.4 / -0.5 %", conditions: "10 kHz, 9 V, before amplification", locator: "Sec. 5.1, p.12", suggested_tolerance: "report only", tolerance_reason: "turn counts are not printed. The value depends on the turns ratio only (see missing), so a limit is possible, but it must be set from input errors before a run"}
+  - {quantity: response, definition: "authors' FEMM value", value: 0.01189, unit: "V/(mm V)", basis: paper_sim, uncertainty: "+0.7 / -0.4 %", conditions: "20 mA", locator: "Sec. 5.1, p.12", suggested_tolerance: "report only", tolerance_reason: simulated}
+fitted_by_authors: ["the gain factor 73.18 of the amplified channel is the ratio of two measured slopes; do not use the amplified slope"]
+missing:
+  - {input: turns per coil, assumption: "height over wire pitch times layers: about 713 and 468 for bare-wire pitch", range: "338 to 468 on the secondary (see the voice-coil record); 24.5 ohm and 32 AWG give about 700 on the primary (estimate, handbook wire), which supports the bare-wire pitch", effect_on_target: "none on the departure from the line. The drive is a voltage and the coil is inductive, so the response follows the turns ratio, 468/713 = 0.656 when both coils share a wire pitch; result range: hide in blind copies"}
+  - {input: eddy currents in the magnet, assumption: neglected, range: "skin depth about 6 mm at 10 kHz against 5 mm radius (conductivity 0.67 MS/m assumed)", effect_on_target: "about 1 % on the response (estimate), less on its shape; result range: hide in blind copies"}
+  - {input: "was the magnet in place during the sensor test", assumption: yes, range: "yes or no", effect_on_target: "under about 1 %; result range: hide in blind copies"}
+sanity_check: "Sum over circular filaments with the Fig. 1 radii: departure 0.75 % at 5 mm and 0.47 % at 4 mm against 0.66 to 0.69 % and 0.43 %. Response 0.0128 V/(mm V), 6.5 % above measured and 8 % above FEMM; it does not depend on wire pitch when both coils share it."
+formula_already_passes: "yes: the filament sum (elliptic integrals, not one line) passes the shape target"
+risks: ["shape target tests geometry and field accuracy only: the solver must resolve 0.1 % of the signal"]
+value: "measured mutual inductance against position; needs 0.1 % field accuracy, stricter than most measured targets"
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_already_passes', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: response depends on the turns ratio and not on the turn counts; primary turns supported by the printed resistance. Response stays report only. An engine value was seen during the check: no longer blind. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

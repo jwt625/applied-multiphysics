@@ -1,0 +1,57 @@
+id: phinney2009-thermal-actuator-pressure
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ["now with constant conductivities and the legs as a heat source; temperature-dependent conductivity of silicon and gas is a gap", "rarefied gas (pressure jump at the walls) between 0.5 and 200 Torr is a gap"]
+  closest_sim: sims/hot-arm-actuator.yaml
+runs_now: "3D steady conduction of legs, shuttle, gas gap and substrate at 0.05 Torr (no gas) and 630 Torr (gas as a conducting solid)"
+formula_check: "Not at the needed accuracy: conductivity calibrated on the 0.05 Torr case with P = 2 k A dT/L per leg half, plus a slab-and-fringe estimate of the gas path, gives about 40 mW against 49.3 mW measured at 630 Torr. The fringe factor is a guess, so that estimate decides nothing. A one-dimensional fin with a microstrip fringe width and nitrogen at 0.030 to 0.036 W/(m K) gives a power ratio of 4.7 to 7.4, and always passes peak and position: an estimate by formula passes, and the ratio mostly tests the assumed gas conductivity."
+unlock: temperature-dependent conductivity in heat conduction, then a temperature-jump wall condition for low pressure
+paper:
+  citation: "L. M. Phinney, D. S. Epp, M. S. Baker, J. R. Serrano, A. D. Gorby, Thermomechanical Measurements on Thermal Microactuators, Sandia report SAND2009-0521 (2009)"
+  doi: 10.2172/976937
+  access: OSTI
+  licence: "approved for public release; no licence stated"
+  pdf: "local; folder is named baker2009-thermal-microactuators, but the first author is Phinney"
+  pages_read: "all 39; 11, 12, 14 on page images"
+summary: Power and temperature profile of a bent-beam polysilicon actuator at the same mean leg temperature, from vacuum to 630 Torr of nitrogen.
+physics: [steady heat conduction, electric currents]
+couplings: [Joule heating]
+dimension: 3D
+study: stationary
+geometry:
+  - {name: leg length (each side of the shuttle), value: 300, unit: um, kind: designed, locator: p.12 Table 1 P123}
+  - {name: "leg section, flange and web width", value: "4.0 and 2.0", unit: um, kind: designed, locator: p.12 Table 1}
+  - {name: "layer thicknesses t1, t2, t3", value: "2.5, 2.0, 2.25", unit: um, kind: designed, locator: p.12 Table 1}
+  - {name: gap to the substrate, value: 2.0, unit: um, kind: designed, locator: p.12 Table 1}
+  - {name: leg offset at the shuttle, value: 3.5, unit: um, kind: designed, locator: p.12 Table 1}
+  - {name: shuttle, value: "10 x 100, height t1 + t2 + t3", unit: um, kind: designed, locator: "p.10; Table 1, p.12"}
+  - {name: number of legs, value: 2 on each side, unit: "1", kind: designed, locator: p.10}
+  - {name: layers on the substrate, value: "polysilicon 0.300, nitride 0.800, oxide 0.630", unit: um, kind: designed, locator: p.10}
+materials:
+  - {part: legs and shuttle, material: doped polysilicon (SUMMiT V), properties_given: N/A, properties_needed: [k], in_repo: "no; k from the 0.05 Torr case"}
+  - {part: gas, material: nitrogen, properties_given: N/A, properties_needed: [k at 300 to 560 K], in_repo: "no; air is a stand-in"}
+boundary_conditions:
+  - {where: legs and shuttle, type: "total heat at 0.05 Torr, used to calibrate the conductivity", value: 8.245, unit: mW, source: paper, locator: p.22 Table 3}
+  - {where: legs and shuttle, type: "at 630 Torr: heat adjusted until the mean leg temperature equals that of the 0.05 Torr case; this heat is the target, not an input", value: N/A, unit: mW, source: paper, locator: "p.22 Table 3; the test held the resistance constant"}
+  - {where: substrate, type: temperature, value: 300 to 310, unit: K, source: paper, locator: p.18}
+targets:
+  - {quantity: heat needed at 630 Torr for the same mean leg temperature, definition: "voltage times current at a total resistance of about 342 ohm, divided by the 0.05 Torr value", value: 5.97, unit: "1", basis: derived, uncertainty: "0.1 percent between the two 630 Torr runs; gap and width tolerances dominate", conditions: "49.258 mW over 8.245 mW", locator: p.22 Table 3, suggested_tolerance: 20 percent, tolerance_reason: "+-10 K of 200 to 260 K in temperature, the leg edge bias of 0.10 to 0.15 um per side used by the authors, and gas conductivity varying by about 1.7 between 300 and 560 K (estimate)"}
+  - {quantity: peak temperature at 630 Torr, definition: highest Raman temperature on a leg, value: 231, unit: degC, basis: measured, uncertainty: 11, conditions: "287 degC at 0.05 Torr with the same resistance", locator: p.22 Table 3, suggested_tolerance: 20 K, tolerance_reason: "two Raman readings of 11 K each, one in the calibration case"}
+  - {quantity: position of the peak at 630 Torr, definition: distance from the anchor along the leg, value: 210, unit: um, basis: measured, uncertainty: "300 um at the shuttle in vacuum; step of the scan not stated", conditions: N/A, locator: p.22 Table 3, suggested_tolerance: 25 um, tolerance_reason: "flat maximum: 11 K hides a shift of this order (estimate)"}
+fitted_by_authors: ["leg edge bias of 0.10 to 0.15 um per side in their own thermal model"]
+missing:
+  - {input: polysilicon conductivity, assumption: one constant fitted at 0.05 Torr, range: "about 53 W/(m K) by the hand formula", effect_on_target: "removed by the calibration to first order; its fall with temperature remains"}
+  - {input: gas conductivity against temperature, assumption: one value at the mean gas temperature, range: "about +-25 percent over the profile, estimate", effect_on_target: "up to 15 percent of the 630 Torr power; result range: hide in blind copies"}
+  - {input: true gap and leg widths, assumption: nominal with 0.1 um edge bias, range: "gap tolerance not stated", effect_on_target: 'gas share of the power goes roughly as 1/gap; result range: hide in blind copies'}
+  - {input: distance between the two legs of one side, assumption: "about 80 um, scaled on the 300 um legs of Fig. 2, p.11", range: "80 to 86 um (reading)", effect_on_target: "small, because the gap is 2 um; result range: hide in blind copies"}
+sanity_check: "Leg area 23 um2, 2.06 mW per leg half, dT = P L/(2 k A) = 255 K gives k = 53 W/(m K)."
+risks:
+  - "resistance, not temperature, was held constant: mean leg temperature is 186 and 183 degC in the two cases"
+  - "vacuum value may still hold a small gas share at 0.05 Torr"
+value: Measured split between leg and gas conduction in a real micromachined part, with one calibration and one prediction.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'formula_check', 'sanity_check', 'risks', 'value', 'measured heat at 630 Torr and every value of Table 3 except the 0.05 Torr calibration', 'changes']
+changes:
+- '2026-12-26: heat at 630 Torr removed from the inputs because its ratio to the calibration heat is the target; leg distance 60 to 80 um; three locators to p.10; note that a one-dimensional fin passes. Also: 3 result range(s) under missing marked; list of what a blind copy must leave out added.'

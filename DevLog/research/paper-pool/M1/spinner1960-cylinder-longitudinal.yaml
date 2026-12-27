@@ -1,0 +1,43 @@
+id: spinner1960-cylinder-longitudinal
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: now
+  missing: ['steels are not in materials/: use per-case overrides']
+  closest_sim: sims/gaas-microdisk-om.yaml (elastic eigenmodes, axisymmetric)
+paper: {citation: 'S. Spinner, T. W. Reichard, W. E. Tefft, J. Res. Natl. Bur. Stand. 64A(2), 147-155 (1960)', doi: 10.6028/jres.064a.014, access: open, licence: 'N/A in the file; US government work (National Bureau of Standards)', pdf: local, pages_read: 1-9}
+summary: Longitudinal overtones of free steel cylinders, where lateral inertia lowers the sound speed by up to 2.6 %.
+physics: [linear elasticity]
+couplings: []
+dimension: 2D axisymmetric
+study: eigenfrequency
+geometry:
+- {name: 'II-1r: length x diameter', value: [14.364, 3.1252], unit: cm, kind: measured, locator: Table 2}
+- {name: 'I-20: length x diameter', value: [30.201, 2.5378], unit: cm, kind: measured, locator: Table 1}
+- {name: 'I-1: length x diameter', value: [5.050, 2.5378], unit: cm, kind: measured, locator: Table 1}
+materials:
+- {part: II-1r, material: 'tool steel, annealed', properties_given: {E: 211.3 GPa, rho: 7.816 g/cm3, nu: '0.285 from E and G; 0.292 fitted'}, properties_needed: [], in_repo: false}
+- {part: 'I-20, I-1', material: 'steel SAE 1020, cold drawn', properties_given: {E: 208.4 GPa, rho: '7.853 and 7.849 g/cm3', nu: '0.269 from E and G; 0.292 fitted'}, properties_needed: [], in_repo: false}
+boundary_conditions:
+- {where: whole surface, type: free, value: 0, unit: Pa, source: paper, locator: p.148}
+targets:
+- quantity: longitudinal resonance frequencies
+  definition: 'rows [bar, f1, f2, ...]. I-20 f1 is an input, not a prediction: the sound speed of set I (5152 m/s, p.150) comes from the first frequencies of I-19 to I-22. Report it only; f2 to f5 of I-20 test the overtone ratios'
+  value: [[II-1r, 18057, 35823, 52884], [I-20, 8525, 17027, 25491, 33898, 42218], [I-1, 50253]]
+  unit: Hz
+  basis: measured
+  uncertainty: better than 1 in 4000 (stated)
+  conditions: room temperature, value not stated
+  locator: Tables 1, 2 and 3
+  suggested_tolerance: '0.15 %, and ratios f2/f1 and f3/f1 of II-1r'
+  tolerance_reason: 'frequency error plus size and density; the ratios do not depend on E or density'
+fitted_by_authors: ['E is taken from the first longitudinal frequency of the longest bars: I-19 to I-22 for set I, II-4r1 and II-4r2 (5199 m/s) for set II, so II-1r and I-1 are independent', 'nu = 0.292 is fitted to the same dispersion: use 0.285 (set II) from E and G for a prediction']
+missing:
+- {input: Poisson ratio, assumption: 0.285 (set II), range: 0.269 to 0.292, effect_on_target: 'the dispersion term scales with nu squared: 0.285 against 0.292 is 5 % of 2.6 %, about 0.1 % on f3 of II-1r; result range: hide in blind copies'}
+sanity_check: 'Recomputed with nu 0.292. Plain rod: 0.23, 1.05, 2.67 % high for II-1r. Rayleigh correction: -0.02, 0.04, 0.41 % for II-1r (f3 0.52 % at the recommended 0.285), 0.07 % at most for I-20, 0.17 % for I-1.'
+risks: ['The one-line Rayleigh formula passes everything except f3 of II-1r and, narrowly, I-1.', 'E and nu come from the same kind of measurement, hence grade B.', 'Table 3 has what looks like a misprint in one velocity ratio of bar I-21; that bar is not used.']
+value: Cheap axisymmetric eigenmode check that shares its inputs with the bending record.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Poisson ratio 0.292 (fitted to this dispersion)', 'changes']
+changes:
+- '2026-12-26: I-20 f1 marked as an input; origin of both sound speeds stated; formula error of II-1r f3 0.37 to 0.41 % (eq. 3 as printed), 0.52 % at 0.285. An engine value was seen during the check: no longer blind. Also: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

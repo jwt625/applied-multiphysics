@@ -1,0 +1,45 @@
+id: fan2012-drop-impact
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing: ['driven structural dynamics: transient or modal superposition, base acceleration, damping (strain history)', 'the two eigenfrequencies need only the existing eigenmode study']
+  closest_sim: sims/pzt4-cube.yaml (3D eigenmodes)
+paper: {citation: 'X. Fan, A. S. Ranouta, H. S. Dhiman, "Effects of Package Level Structure and Material Properties on Solder Joint Reliability Under Impact Loading", IEEE Trans. Compon. Packag. Manuf. Technol. 3(1), 52-60 (2013)', doi: 10.1109/tcpmt.2012.2217744, access: author-hosted copy, licence: 'N/A; IEEE copyright, numbers only', pdf: local, pages_read: 1-9}
+summary: Resonances and strain of a standard drop-test board under a 1500 g, 0.5 ms shock.
+physics: [structural dynamics]
+couplings: []
+dimension: 3D
+study: eigenfrequency, then transient
+geometry:
+- {name: board, value: [132, 77, 1], unit: mm, kind: designed, locator: Sec. III and Fig. 3}
+- {name: screw holes, value: 'radius 1.5 mm, 3.0 and 13.5 mm from the edges', unit: '-', kind: designed, locator: Fig. 3}
+- {name: components, value: 15 sites, unit: '-', kind: designed, locator: Fig. 3}
+materials:
+- {part: board, material: '8-layer glass-epoxy board', properties_given: {}, properties_needed: [E, nu, density], in_repo: false}
+- {part: components, material: N/A, properties_given: {}, properties_needed: [mass and stiffness], in_repo: false}
+boundary_conditions:
+- {where: four screws, type: 'half-sine base acceleration, 0.5 ms', value: 1500, unit: g, source: paper, locator: Sec. III}
+targets:
+- quantity: first and second resonance
+  definition: from the measured strain signal
+  value: [230, 650]
+  unit: Hz
+  basis: measured
+  uncertainty: 'the paper says about'
+  conditions: board on four screws
+  locator: 'Sec. III, p.54'
+  suggested_tolerance: '10 % on the ratio 2.83'
+  tolerance_reason: rounded values; the ratio does not depend on modulus or density of a uniform board
+fitted_by_authors: ['damping 0.07, chosen to match the bare-board strain']
+missing:
+- {input: 'board modulus, Poisson ratio and density', assumption: none, range: N/A, effect_on_target: 'the frequencies scale with the root of modulus over density'}
+- {input: component mass, assumption: none, range: N/A, effect_on_target: not calculated}
+- {input: strain gauge positions, assumption: none, range: N/A, effect_on_target: 'strain histories (Figs. 8 and 9) cannot be compared; result range: hide in blind copies'}
+sanity_check: 'Measured ratio 2.83 against 2.97 from the authors own model (220 and 654 Hz). No independent estimate was made.'
+risks: ['Solder stresses in the tables are simulated only.', 'Two table columns of solder stress look swapped between Tables I and II.']
+value: The strain histories would test driven dynamics once the board data are found; the two theses behind the paper (Lamar University) are the likely source.
+effort: high
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

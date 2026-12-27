@@ -1,0 +1,42 @@
+id: bigl2017-copper-on-silicon-curvature
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['fatigue, grain growth and copper plasticity for the main subject of the paper (gap)'], closest_sim: sims/bimetal-strip.yaml}
+paper: {citation: 'S. Bigl, S. Wurster, M. J. Cordill, D. Kiener, "Substrate-influenced thermo-mechanical fatigue of copper metallizations: limits of Stoney equation", Materials 10, 1287 (2017)', doi: 10.3390/ma10111287, access: open, licence: CC BY 4.0, pdf: local, pages_read: 'all text; 5 and 6 as page images'}
+summary: Curvature change of 5 um copper on 725 and 400 um silicon while heated to 50 C.
+physics: [linear elasticity, thermal strain]
+couplings: [temperature -> thermal strain -> bending]
+dimension: 3D or axisymmetric
+study: stationary
+geometry:
+- {name: copper thickness, value: 5, unit: um, kind: designed, locator: p.5}
+- {name: silicon thickness, value: [725, 400], unit: um, kind: designed, locator: p.5}
+- {name: sample size, value: [10, 10], unit: mm, kind: designed, locator: p.5}
+materials:
+- {part: film, material: electrodeposited copper, properties_given: {M_biaxial: 168 GPa (p.5)}, properties_needed: [], in_repo: true}
+- {part: substrate, material: silicon (100), properties_given: {M_biaxial: 180.5 GPa (p.5), delta_CTE: 14 ppm/K to copper (p.5)}, properties_needed: [], in_repo: true}
+boundary_conditions:
+- {where: whole sample, type: uniform temperature, value: 'about 22 to 50', unit: C, source: paper, locator: Fig. 3a}
+targets:
+- quantity: curvature change at 50 C
+  definition: rows of silicon thickness (um) and curvature (1/m)
+  value:
+  - [725, -0.026]
+  - [400, -0.122]
+  unit: um, 1/m
+  basis: measured
+  uncertainty: 'not stated; about 0.001 from reading'
+  conditions: elastic range, first heating
+  locator: Fig. 3a
+  suggested_tolerance: N/A
+  tolerance_reason: the measurement contradicts linear elasticity, see the check
+fitted_by_authors: [none]
+missing:
+- {input: cause of the excess curvature, assumption: N/A, range: N/A, effect_on_target: 'factors 1.26 and 1.8; result range: hide in blind copies'}
+sanity_check: 'Stoney with the stated inputs: -0.021 and -0.068 1/m, that is 1.26 and 1.8 times below the measurement. For a film of 1 % of the substrate thickness the exact two-layer solution stays within a few percent of Stoney, so any correct solver misses by the same factors.'
+risks: ['The authors explain the gap with a second curvature relation that is half of Stoney; that is not standard thin-film mechanics, and it fits only the 400 um sample.', 'Do not tune inputs to make this pass.']
+value: None as a gate; kept so that nobody extracts it again.
+effort: low
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'missing.effect_on_target', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'changes']
+changes:
+- '2026-12-26: 1 result range(s) under missing marked; list of what a blind copy must leave out added.'

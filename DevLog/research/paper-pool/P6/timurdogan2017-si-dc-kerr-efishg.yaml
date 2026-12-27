@@ -1,0 +1,55 @@
+id: timurdogan2017-si-dc-kerr-efishg
+grade: B
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: now, missing: ['gap, Kerr phase only: quadratic field-to-index coupling (squared static field in the mode solver index), not in DevLog-068', 'planned, plasma part of the phase only: drift-diffusion (J1, J9)', 'material data: silicon index at 1.08 to 1.20 um (silicon.yaml starts at 1.20 um)'], closest_sim: sims/si-rib-waveguide.yaml}
+paper: {citation: 'E. Timurdogan, C. V. Poulton, M. J. Byrd, M. R. Watts, Electric field-induced second-order nonlinear optical effects in silicon waveguides,
+    Nat. Photonics 11, 200 (2017)', doi: 10.1038/nphoton.2017.14, access: open (arXiv 1603.04515 version read), licence: cc-by-nc-sa-4.0 (arXiv), pdf: local,
+  pages_read: arXiv pages 4-18}
+summary: Second-harmonic wavelengths of silicon waveguides with periodic junctions, from quasi-phase matching of two guided modes. Grade B covers these six wavelengths only; the DC Kerr index change against bias is report only.
+physics: [electrostatics, drift-diffusion, optical mode, nonlinear optics]
+couplings: [bias -> static field -> third-order susceptibility -> index, bias -> depletion -> index, waveguide width and junction period -> quasi-phase
+    matching wavelength]
+dimension: 2D
+study: parametric (0 to 12 V; six width and period pairs)
+geometry:
+- {name: 'rib width, phase shifter', value: 500, unit: nm, kind: designed, locator: 'Fig. 1(a), arXiv p.15'}
+- {name: rib height, value: 220, unit: nm, kind: designed, locator: arXiv p.13}
+- {name: slab height, value: 100, unit: nm, kind: designed, locator: arXiv p.13}
+- {name: intrinsic width, value: 200 + 58 sqrt(V + 0.5), unit: 'nm, V in volts', kind: paper_sim, locator: 'arXiv p.5, fit to a process and device simulation'}
+- {name: phase shifter lengths, value: 3 and 4, unit: mm, kind: designed, locator: arXiv p.6}
+- {name: harmonic waveguide width and period pairs, value: '0.8/1.44, 1.2/1.58, 1.0/1.46, 1.2/1.62, 1.0/1.56, 1.2/1.72', unit: um/um, kind: designed, locator: 'arXiv
+    p.8 and Fig. 4(d), p.18'}
+- {name: buried oxide, value: 2, unit: um, kind: designed, locator: arXiv p.13}
+materials:
+- {part: p and n, material: silicon, properties_given: {doping: 1e18 cm^-3 target (arXiv p.13), doping_basis: 'nominal: target value; the intrinsic width law is a process and device simulation'}, properties_needed: [eps_r, n_i, mobility, n from 1.05 to 2.45 um], in_repo: false}
+- {part: intrinsic core, material: silicon, properties_given: {chi3_xxxx: '2.45e-19 m^2/V^2 near 1.55 um, from literature (arXiv p.5)'}, properties_needed: [n from 1.05 to 2.45 um], in_repo: false}
+- part: cladding
+  material: SiO2
+  properties_given: {}
+  properties_needed: [n from 1.05 to 2.45 um]
+  in_repo: true
+boundary_conditions:
+- {where: p+ and n+ contacts, type: reverse bias, value: '0 to 12 (phase), 0 to 21 (harmonic)', unit: V, source: paper, locator: 'Fig. 1(e), p.15; Fig.
+    4, p.18'}
+- {where: harmonic waveguide, type: pump power, value: 19, unit: mW, source: paper, locator: 'Fig. 4(d) caption, p.18'}
+- {where: device, type: uniform temperature, value: 300, unit: K, source: assumed, locator: N/A}
+targets:
+- {quantity: effective index change, definition: 'relative to 0 V, both lengths agree', points: [[2, 0.6], [4, 1.1], [6, 1.65], [8, 2.2], [10, 2.75], [12, 3.35]], unit: 'V, 1e-4', basis: measured, uncertainty: figure_read +/- 0.07, conditions: near 1580 nm, locator: 'Fig. 1(e), arXiv p.15', suggested_tolerance: report only, tolerance_reason: 'needs the simulated intrinsic width law; 50 nm in width moves the Kerr part by 20 to 30 %, and the coupling is an engine gap'}
+- {quantity: second-harmonic wavelength, definition: 'peak for width/period 0.8/1.44, 1.2/1.58, 1.0/1.46, 1.2/1.62, 1.0/1.56, 1.2/1.72 um', value: '1145.4, 1079, 1106, 1145.5, 1175, 1210', unit: nm, basis: measured, uncertainty: figure_read +/- 1.5 (first value +/- 0.1), conditions: field about 25 V/um, locator: 'Fig. 4(b) and 4(d), arXiv p.18', suggested_tolerance: 1.5 %, tolerance_reason: '1.5 % is about 17 nm, or about 0.01 in the index difference n(2w) - n(w); the effect of the assumed +/- 10 nm in height and width is not quantified and must be bounded before gating'}
+- {quantity: voltage-length product for pi, definition: 'DC, one arm', value: 2.4 printed; 2.88 and 2.85 from the nulls at 7.2 V (4 mm) and 9.5 V (3 mm), unit: V cm, basis: measured, uncertainty: N/A, conditions: near 1580 nm, locator: 'arXiv p.6; Fig. 1(d), arXiv p.15', suggested_tolerance: context only, tolerance_reason: printed value disagrees with the plotted nulls by about 20 %}
+- {quantity: mode indices in the authors' model, definition: fundamental TE at 2.29 and 1.145 um, value: 2.245 and 3.043, unit: '1', basis: paper_sim, uncertainty: N/A, conditions: difference 0.798; wavelength over period needs 0.795, locator: arXiv p.8, suggested_tolerance: '0.01', tolerance_reason: code comparison of the two mode solves}
+fitted_by_authors: ['The effective second-order susceptibility of 41 pm/V was obtained by overlaying the model on the harmonic power, so it is not a target.']
+missing:
+- {input: intrinsic width law, assumption: as published, range: +/- 50 nm, effect_on_target: changes the Kerr part by an estimated 20 to 30 %}
+- {input: waveguide dimensions, assumption: nominal, range: +/- 10 nm in height and width, effect_on_target: shifts the harmonic wavelength; to be bounded
+    in the run}
+- {input: silicon index from 1.08 to 1.20 um, assumption: sourced override; five of the six harmonic wavelengths lie below the 1.20 um start of silicon.yaml, range: published silicon data, effect_on_target: enters the phase matching directly; do not extrapolate the stored fit without a check}
+- {input: carrier-to-index law, assumption: Nedeljkovic 2011, range: Nedeljkovic 2011 and the Soref law, effect_on_target: not quantified; run and report both for the plasma part of the phase}
+sanity_check: 'With the published width law, a uniform field at 12 V gives a Kerr index of about 2.9e-4 and the authors show 1.2e-4 for depletion, total
+  4.1e-4 against 3.35e-4 measured (authors: 3.6e-4). An abrupt fixed 200 nm region gives 8.9e-4, so the width law is essential. Phase matching was checked
+  only against the propagation constants quoted in the paper.'
+risks: ['The width law is a simulation result of the authors, so the electrical part is prescribed rather than predicted.', 'Phase matching needs only the existing mode solver: two mode solves per wavelength (packages/physics/src/modes, as in sims/si-rib-waveguide.yaml) and a root search on n(2w) - n(w) = second-harmonic wavelength over period outside the engine. Checked in the code, not run.']
+value: Six measured phase matching wavelengths that depend on rib width, height, period and dispersion and not on doping; also the only case with a quadratic electro-optic effect.
+effort: medium
+notes:
+  - "2026-12-26: Independent check applied. Can the second-harmonic wavelengths run now: yes with the existing mode solver, once a sourced silicon index below 1.20 um is supplied as an override; only the 1210 nm point is covered by the material file. Not run. Readiness set to now for that part; the Kerr phase is a gap and its curve is report only. Printed efficiency of 2.4 V cm conflicts with Fig. 1(d) and is context only. Tolerance on the wavelengths unchanged. Doping labelled target. Grade B for the second-harmonic wavelengths only."

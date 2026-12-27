@@ -1,0 +1,46 @@
+id: paradkar2025-flip-chip-input-coil
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ['3D magnetostatics with thin superconducting films; the magnetostatic solver is axisymmetric only'], closest_sim: sims/coplanar-rings.yaml, note: 'By code reading, not run. Two coaxial rings in the axisymmetric solver would be a rough stand-in for the flip-chip pair.'}
+paper: {citation: 'Paradkar and co-authors, "Efficient flip-chip and on-chip-based modulation of flux-tunable superconducting resonators", arXiv:2512.23119v1 (2025)', doi: 10.48550/arxiv.2512.23119, access: open preprint, licence: 'N/A in the manifest; numbers only', pdf: local, pages_read: 'text of pp. 1 to 6, 14 to 16 and 20 to 22; 2 and 15 as page images'}
+summary: Mutual inductance between a square input coil and a square loop with two Josephson junctions, on a facing chip or on the same chip.
+physics: [magnetostatics, thin superconductors]
+couplings: []
+dimension: 3D
+study: stationary
+geometry:
+- {name: 'flip-chip: coil width, loop width', value: [215, 200], unit: um, kind: designed, locator: p.3}
+- {name: 'flip-chip: distance between the chips', value: 50, unit: um, kind: 'stated as approximate', locator: p.3}
+- {name: 'on-chip: coil width, loop width', value: [125, 100], unit: um, kind: designed, locator: p.3}
+- {name: 'on-chip: coil trace, loop trace', value: [3.2, 3.4], unit: um, kind: figure_read, locator: 'Fig. 1f by its scale bar, +/- 0.4'}
+- {name: 'flip-chip: coil trace, loop trace', value: [6, 4], unit: um, kind: figure_read, locator: 'inset of Fig. 1d by its scale bar, +/- 1.5'}
+- {name: aluminium film thickness, value: 150, unit: nm, kind: designed, locator: p.3}
+materials:
+- {part: loop and ground plane, material: aluminium, properties_given: {}, properties_needed: [penetration depth], in_repo: true}
+- {part: flip-chip coil, material: niobium nitride, properties_given: {}, properties_needed: [penetration depth, thickness], in_repo: false}
+boundary_conditions:
+- {where: input coil, type: total current, value: 'N/A: source current known to the authors, share reaching the coil not described', unit: A, source: paper, locator: 'Fig. 8, p.15; p.16'}
+targets:
+- quantity: mutual inductance
+  definition: 'one flux quantum divided by the coil current for one period of the resonance frequency; flip-chip, then on-chip'
+  value: [116, 67]
+  unit: pH
+  basis: measured, scaled by a coil current that is not documented
+  uncertainty: not stated
+  conditions: 20 mK
+  locator: 'Table III, p.22; currents 17.8 and 30.8 uA per flux quantum in Table I, p.20'
+  suggested_tolerance: N/A
+  tolerance_reason: the scale of the current is not documented
+fitted_by_authors: ['junction and loop parameters of Table I, fitted to the same modulation curves']
+missing:
+- {input: 'current that reaches the input coil', assumption: none, range: 'The coil lines hold attenuators of 60 dB in total, drawn as resistor networks to ground. P.16 says that they reduce the coil current. No resistor values, division ratio or correction is given.', effect_on_target: 'in direct proportion; cannot be bounded from the paper'}
+- {input: ground plane opening and coil leads, assumption: read from Fig. 1, range: N/A, effect_on_target: not computed}
+- {input: distance between the chips, assumption: 50 um, range: 'approximate, no error given', effect_on_target: 'flip-chip only, not computed'}
+- {input: penetration depths, assumption: none, range: N/A, effect_on_target: not computed}
+sanity_check: 'The authors'' own values are far above the measurement: 153 (formula) and 169 pH (finite elements) against 116, and 121 and 116 pH against 67. They name screening by the loop as the reason; no value for it is given.'
+risks: ['By the scale bars of Fig. 1 both coils and loops are 7 to 10 % smaller than the stated widths (own reading).', 'Self-inductances of 567 and 348 pH and the efficiencies derived from them are simulated, not measured.']
+value: Would test mutual inductance between chips at a known spacing. To ask the authors for the division ratio of the attenuators, and whether the currents of Table I are already corrected.
+effort: medium
+hide_in_blind_copies: ['targets: all but quantity, definition, unit and conditions', 'fitted_by_authors', 'sanity_check', 'risks', 'value', 'Tables I and III, currents per flux quantum and efficiencies', 'changes']
+changes:
+- '2026-12-26: new record, C (was rejected). The real missing item is the current that reaches the coil, not the trace widths, which can be read in Fig. 1. List of what a blind copy must leave out added.'
