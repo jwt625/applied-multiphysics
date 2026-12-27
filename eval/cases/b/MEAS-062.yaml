@@ -1,0 +1,326 @@
+# Fibre coupler with narrow and wide silicon ridges for a vertical fibre: middle of the band for two periods and its change, one paper, one shared model.
+# Fibre places and wavelengths are those found by the scan of the original run; the band edges come from the same straight lines between readings 2 nm apart.
+schema: amp-eval/0
+id: MEAS-062
+class: b
+title: "Silicon grating coupler for a vertical fibre: measured band against period"
+status: unvalidated
+untestable_reason: null
+physics: [optics-scattering]
+dimension: 2D
+units: SI
+source:
+  citation: J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021), doi 10.1364/OE.448328
+  doi: 10.1364/OE.448328
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/OE.448328, licence: none stated}
+  note: Middles read from the ends of a plotted line.
+geometry:
+  kind: analytic
+  spec: {film_nm: 220, trench_nm: 77, period_nm: [568, 588, 608], ridges_nm: [57, 225], oxide_below_um: 2, periods: 20, note: "Figs. 1d, 5, 6 and 8"}
+  symmetry: side view, endless across
+materials:
+  silicon:
+    index_1550: 3.48
+    source: paper; change with wavelength from the library
+  oxide:
+    index: library (Malitson 1965)
+    source: assumed
+bcs: [{selection: left end, type: "port, fundamental TE mode, 1 W/m"}, {selection: right end, type: port without input}, {selection: above and below, type: absorbing layer}]
+initial: null
+study: {type: frequency, wavelength_nm: [1476, 1630]}
+spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 588, lambda0: 1.538, x_fib: "xg0 + 3.38[um]"}, study: s}
+references:
+  - id: c568_1476
+    metric_id: c568_1476
+    quantity: Coupling to the fibre at 1476 nm, period 568 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: &a1 {kind: expr, expr: u^2 + v^2, terms: {u: {kind: result, node: Fs_re}, v: {kind: result, node: Fs_im}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 568, lambda0: 1.476, x_fib: "xg0 + 3.23[um]"}, study: s}
+  - id: c568_1478
+    metric_id: c568_1478
+    quantity: Coupling to the fibre at 1478 nm, period 568 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 568, lambda0: 1.478, x_fib: "xg0 + 3.23[um]"}, study: s}
+  - id: c568_1518
+    metric_id: c568_1518
+    quantity: Coupling to the fibre at 1518 nm, period 568 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 568, lambda0: 1.518, x_fib: "xg0 + 3.23[um]"}, study: s}
+  - id: c568_1554
+    metric_id: c568_1554
+    quantity: Coupling to the fibre at 1554 nm, period 568 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 568, lambda0: 1.554, x_fib: "xg0 + 3.23[um]"}, study: s}
+  - id: c568_1556
+    metric_id: c568_1556
+    quantity: Coupling to the fibre at 1556 nm, period 568 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 568, lambda0: 1.556, x_fib: "xg0 + 3.23[um]"}, study: s}
+  - id: c588_1508
+    metric_id: c588_1508
+    quantity: Coupling to the fibre at 1508 nm, period 588 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 588, lambda0: 1.508, x_fib: "xg0 + 3.38[um]"}, study: s}
+  - id: c588_1510
+    metric_id: c588_1510
+    quantity: Coupling to the fibre at 1510 nm, period 588 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 588, lambda0: 1.51, x_fib: "xg0 + 3.38[um]"}, study: s}
+  - id: c588_1538
+    metric_id: c588_1538
+    quantity: Coupling to the fibre at 1538 nm, period 588 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 588, lambda0: 1.538, x_fib: "xg0 + 3.38[um]"}, study: s}
+  - id: c588_1594
+    metric_id: c588_1594
+    quantity: Coupling to the fibre at 1594 nm, period 588 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 588, lambda0: 1.594, x_fib: "xg0 + 3.38[um]"}, study: s}
+  - id: c588_1596
+    metric_id: c588_1596
+    quantity: Coupling to the fibre at 1596 nm, period 588 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 588, lambda0: 1.596, x_fib: "xg0 + 3.38[um]"}, study: s}
+  - id: c608_1542
+    metric_id: c608_1542
+    quantity: Coupling to the fibre at 1542 nm, period 608 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 608, lambda0: 1.542, x_fib: "xg0 + 3.98[um]"}, study: s}
+  - id: c608_1544
+    metric_id: c608_1544
+    quantity: Coupling to the fibre at 1544 nm, period 608 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 608, lambda0: 1.544, x_fib: "xg0 + 3.98[um]"}, study: s}
+  - id: c608_1564
+    metric_id: c608_1564
+    quantity: Coupling to the fibre at 1564 nm, period 608 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 608, lambda0: 1.564, x_fib: "xg0 + 3.98[um]"}, study: s}
+  - id: c608_1628
+    metric_id: c608_1628
+    quantity: Coupling to the fibre at 1628 nm, period 608 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 608, lambda0: 1.628, x_fib: "xg0 + 3.98[um]"}, study: s}
+  - id: c608_1630
+    metric_id: c608_1630
+    quantity: Coupling to the fibre at 1630 nm, period 608 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-blazed-vertical-grating.yaml, params: {T: 608, lambda0: 1.63, x_fib: "xg0 + 3.98[um]"}, study: s}
+  - id: centre_568
+    metric_id: centre_568
+    quantity: Middle of the 3 dB band, period 568 nm
+    definition: middle of the band 3 dB below the maximum, fibre kept in place
+    value: 1511
+    unit: nm
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the ends of a plotted line, +/-2 nm
+    provenance: {citation: "J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021), doi 10.1364/OE.448328", locator: "Fig. 9d, p.43009", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1476 + 2*(4.342944819032518*log(pm/pa) - 3)/(4.342944819032518*log(pb/pa))) + (1554 + 2*(4.342944819032518*log(pm/pc) - 3)/(4.342944819032518*log(pd/pc))))/2*1[nm]", targets: {pa: c568_1476, pb: c568_1478, pm: c568_1518, pc: c568_1554, pd: c568_1556}}
+    note: The simple formula passes too (+0.27 %).
+  - id: centre_608
+    metric_id: centre_608
+    quantity: Middle of the 3 dB band, period 608 nm
+    definition: middle of the band 3 dB below the maximum, fibre kept in place
+    value: 1591
+    unit: nm
+    tolerance: {abs: 15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the ends of a plotted line, +/-2 nm
+    provenance: {citation: "J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021), doi 10.1364/OE.448328", locator: "Fig. 9d, p.43009", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1542 + 2*(4.342944819032518*log(rm/ra) - 3)/(4.342944819032518*log(rb/ra))) + (1628 + 2*(4.342944819032518*log(rm/rc) - 3)/(4.342944819032518*log(rd/rc))))/2*1[nm]", targets: {ra: c608_1542, rb: c608_1544, rm: c608_1564, rc: c608_1628, rd: c608_1630}}
+    note: The simple formula passes too (-0.09 %).
+  - id: slope
+    metric_id: slope
+    quantity: Change of the middle of the band per change of the period
+    definition: difference of both middles over the 40 nm between the periods
+    value: 2
+    unit: "1"
+    tolerance: {abs: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: from the two readings
+    provenance: {citation: "J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021), doi 10.1364/OE.448328", locator: "Fig. 9d, p.43009", accessed: 2026-12-26}
+    extract: {kind: combine, expr: (((1542 + 2*(4.342944819032518*log(rm/ra) - 3)/(4.342944819032518*log(rb/ra))) + (1628 + 2*(4.342944819032518*log(rm/rc) - 3)/(4.342944819032518*log(rd/rc))))/2 - ((1476 + 2*(4.342944819032518*log(pm/pa) - 3)/(4.342944819032518*log(pb/pa))) + (1554 + 2*(4.342944819032518*log(pm/pc) - 3)/(4.342944819032518*log(pd/pc))))/2)/40, targets: {pa: c568_1476, pb: c568_1478, pm: c568_1518, pc: c568_1554, pd: c568_1556, ra: c608_1542, rb: c608_1544, rm: c608_1564, rc: c608_1628, rd: c608_1630}}
+    note: The simple formula passes (-6.88 %).
+  - id: centre_588
+    metric_id: centre_588
+    quantity: Middle of the 3 dB band, period 588 nm
+    unit: nm
+    value: null
+    tolerance: {rule: {type: range, range: [1400, 1700]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: combine, expr: "((1508 + 2*(4.342944819032518*log(qm/qa) - 3)/(4.342944819032518*log(qb/qa))) + (1594 + 2*(4.342944819032518*log(qm/qc) - 3)/(4.342944819032518*log(qd/qc))))/2*1[nm]", targets: &a2 {qa: c588_1508, qb: c588_1510, qm: c588_1538, qc: c588_1594, qd: c588_1596}}
+    note: Not graded.
+  - id: width_588
+    metric_id: width_588
+    quantity: Width of the 3 dB band, period 588 nm
+    unit: nm
+    value: null
+    tolerance: {rule: {type: range, range: [10, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: combine, expr: "((1594 + 2*(4.342944819032518*log(qm/qc) - 3)/(4.342944819032518*log(qd/qc))) - (1508 + 2*(4.342944819032518*log(qm/qa) - 3)/(4.342944819032518*log(qb/qa))))*1[nm]", targets: *a2}
+    note: "Not graded: the paper gives 70 nm, perhaps through two couplers in series."
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.7]
+  note: Finest of three meshes, as in the original run. The middle one changes the middles by less than 0.07 nm.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: number of periods
+    assumption: 20; 17 or 25 change the slope by about 1 %
+  - input: depth of the narrow trenches
+    assumption: 77 nm like the others; the paper says they are not fully etched but gives no depth
+  - input: fibre mode diameter
+    assumption: 10.4 um
+assumptions:
+  - Light goes from the guide to the fibre; the coupling is the same in the other direction.
+  - Sharp walls, ridge widths the same for every period, perfect match across the guide.
+notes:
+  - "The original run looked for the best fibre place at every wavelength from 1400 to 1700 nm: 3.23, 3.38 and 3.98 um behind the start of the grating for 568, 588 and 608 nm. Here only the five wavelengths needed for each period are solved again."
+  - The coupling is read here with a formula for a beam with its waist on the reading line, in the original run with plane waves; the results differ by less than 0.1 %.
+  - "Power balance of a closed box around the grating in the original run: 1.000 at 588 nm."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: One guided wave per period, with the slab index averaged over ridges and trenches, is within the limit for all three values.
+  known_issue: "This paper tests the inputs more than the solver: the simple formula passes all three limits, the model two. The change of the band with the period misses: 1.76 nm per nm against 2.0 (limit 0.15). The two middles are off by +4.8 and -4.6 nm, in opposite directions, so no shift common to both explains it. None of the inputs varied raises the slope by more than 1 %. Not tested: narrow trenches that are less deep, and ridge widths that change with the period. Cause open. The section image of the paper was not available before the run. No published value was remembered."
+  unc: {centre_568: 2, centre_608: 2}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

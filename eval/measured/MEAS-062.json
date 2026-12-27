@@ -1,0 +1,70 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-062",
+  "sims": [
+    "silicon-blazed-vertical-grating"
+  ],
+  "title": "Silicon grating coupler for a vertical fibre: measured band against period",
+  "citation": "J. Xu, S. Yang, L. Wu, L. Xu, Y. Li, R. Liao, M. Qu, X. Quan, et al., Design and fabrication of a high-performance binary blazed grating coupler for perfectly perpendicular coupling, Opt. Express 29(26), 42999 (2021), doi 10.1364/OE.448328",
+  "doi": "10.1364/OE.448328",
+  "run": {
+    "date": "2026-12-26T18:40:03-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-062",
+    "harness": "@amp/eval@0.0.0+5b9b7e0"
+  },
+  "targets": [
+    {
+      "id": "centre_568",
+      "label": "Middle of the 3 dB band, period 568 nm",
+      "sim": "silicon-blazed-vertical-grating",
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 1511,
+      "measured_unc": 2,
+      "reference": "measured",
+      "simulated": 1515.8240705227845,
+      "error_rel": 0.0031926343631929156,
+      "limit": "15 nm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+0.27 %)."
+    },
+    {
+      "id": "centre_608",
+      "label": "Middle of the 3 dB band, period 608 nm",
+      "sim": "silicon-blazed-vertical-grating",
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 1591,
+      "measured_unc": 2,
+      "reference": "measured",
+      "simulated": 1586.3932461340733,
+      "error_rel": -0.0028955084009596155,
+      "limit": "15 nm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-0.09 %)."
+    },
+    {
+      "id": "slope",
+      "label": "Change of the middle of the band per change of the period",
+      "sim": "silicon-blazed-vertical-grating",
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 2,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 1.7642293902822188,
+      "error_rel": -0.1178853048588906,
+      "limit": "0.15",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula passes (-6.88 %)."
+    }
+  ],
+  "simple_formula": "One guided wave per period, with the slab index averaged over ridges and trenches, is within the limit for all three values.",
+  "known_issue": "This paper tests the inputs more than the solver: the simple formula passes all three limits, the model two. The change of the band with the period misses: 1.76 nm per nm against 2.0 (limit 0.15). The two middles are off by +4.8 and -4.6 nm, in opposite directions, so no shift common to both explains it. None of the inputs varied raises the slope by more than 1 %. Not tested: narrow trenches that are less deep, and ridge widths that change with the period. Cause open. The section image of the paper was not available before the run. No published value was remembered."
+}

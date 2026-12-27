@@ -1,0 +1,201 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-054",
+  "sims": [
+    "sound-barrier-cylinder-rows"
+  ],
+  "title": "Sound barrier of three rows of cylinders: measured reflected and transmitted power",
+  "citation": "J. Sanchez-Dehesa, V. M. Garcia-Chocano, D. Torrent, F. Cervera, S. Cabrera, F. Simon, Noise control by sonic crystal barriers made of recycled materials, arXiv:1004.2570 (2010), doi 10.1121/1.3531815",
+  "doi": "10.1121/1.3531815",
+  "run": {
+    "date": "2026-12-26T17:56:56-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-054",
+    "harness": "@amp/eval@0.0.0+f4e4a5e"
+  },
+  "targets": [
+    {
+      "id": "R_upper_1",
+      "label": "Mean reflected power, 1.25 to 1.85 kHz, sample 1 (4 cm)",
+      "sim": "sound-barrier-cylinder-rows",
+      "params": {
+        "D": 4
+      },
+      "study": "band",
+      "unit": "1",
+      "measured": 0.49,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": 0.5898454972888342,
+      "error_rel": 0.2037663209976208,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+29.15 %)."
+    },
+    {
+      "id": "R_upper_2",
+      "label": "Mean reflected power, 1.25 to 1.85 kHz, sample 2 (2 cm)",
+      "sim": "sound-barrier-cylinder-rows",
+      "params": {
+        "D": 2
+      },
+      "study": "band",
+      "unit": "1",
+      "measured": 0.1,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": 0.08558807219923652,
+      "error_rel": -0.14411927800763488,
+      "limit": "0.06",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-12.55 %)."
+    },
+    {
+      "id": "T_upper_1",
+      "label": "Mean transmitted power, 1.25 to 1.85 kHz, sample 1 (4 cm)",
+      "sim": "sound-barrier-cylinder-rows",
+      "params": {
+        "D": 4
+      },
+      "study": "band",
+      "unit": "1",
+      "measured": 0.39,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": 0.4013161966185496,
+      "error_rel": 0.029015888765511796,
+      "limit": "0.15",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (-5.86 %)."
+    },
+    {
+      "id": "T_upper_2",
+      "label": "Mean transmitted power, 1.25 to 1.85 kHz, sample 2 (2 cm)",
+      "sim": "sound-barrier-cylinder-rows",
+      "params": {
+        "D": 2
+      },
+      "study": "band",
+      "unit": "1",
+      "measured": 0.88,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": 0.9173987705835575,
+      "error_rel": 0.04249860293586074,
+      "limit": "0.06",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula passes too (+3.70 %)."
+    },
+    {
+      "id": "A_peak_1",
+      "label": "Mean absorbed power around the largest reflection, sample 1 (4 cm)",
+      "sim": "sound-barrier-cylinder-rows",
+      "params": {
+        "D": 4
+      },
+      "study": "band",
+      "unit": "1",
+      "measured": 0.14,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -0.003882657583307969,
+      "error_rel": -1.0277332684521998,
+      "limit": "0.15",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: hard walls and air without loss cannot absorb, so the model gives about 0. The measured value shows the error of the method."
+    },
+    {
+      "id": "A_peak_2",
+      "label": "Mean absorbed power around the largest reflection, sample 2 (2 cm)",
+      "sim": "sound-barrier-cylinder-rows",
+      "params": {
+        "D": 2
+      },
+      "study": "band",
+      "unit": "1",
+      "measured": 0.05,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": -0.005369206292069606,
+      "error_rel": -1.1073841258413921,
+      "limit": "0.06",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: hard walls and air without loss cannot absorb, so the model gives about 0. The measured value shows the error of the method."
+    },
+    {
+      "id": "R_lower_1",
+      "label": "Mean reflected power, 0.3 to 1.0 kHz, sample 1 (4 cm)",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.04,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": null,
+      "error_rel": null,
+      "limit": "0.15",
+      "gated": false,
+      "status": "pending",
+      "note": "Not graded: too close to zero for both samples. The model has no frequency list for this band. The original run gave 0.0256."
+    },
+    {
+      "id": "R_lower_2",
+      "label": "Mean reflected power, 0.3 to 1.0 kHz, sample 2 (2 cm)",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.02,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": null,
+      "error_rel": null,
+      "limit": "0.06",
+      "gated": false,
+      "status": "pending",
+      "note": "Not graded: too close to zero for both samples. The model has no frequency list for this band. The original run gave 0.0018."
+    },
+    {
+      "id": "T_lower_1",
+      "label": "Mean transmitted power, 0.3 to 1.0 kHz, sample 1 (4 cm)",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.94,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": null,
+      "error_rel": null,
+      "limit": "0.15",
+      "gated": false,
+      "status": "pending",
+      "note": "Not graded: too close to one for both samples. The model has no frequency list for this band. The original run gave 0.978."
+    },
+    {
+      "id": "T_lower_2",
+      "label": "Mean transmitted power, 0.3 to 1.0 kHz, sample 2 (2 cm)",
+      "sim": null,
+      "params": {},
+      "study": null,
+      "unit": "1",
+      "measured": 0.98,
+      "measured_unc": 0.02,
+      "reference": "measured",
+      "simulated": null,
+      "error_rel": null,
+      "limit": "0.06",
+      "gated": false,
+      "status": "pending",
+      "note": "Not graded: too close to one for both samples. The model has no frequency list for this band. The original run gave 0.999."
+    }
+  ],
+  "simple_formula": "Three endless rows, each cylinder with its two lowest waves, are within the limit for all four values too.",
+  "known_issue": "This paper tests the inputs more than the solver: the limits are wide, and the simple estimate also gives all four barrier values within them. The model has no loss, so it gives no absorbed power, while the paper measured 0.14 and 0.05. Hard cylinders cannot absorb; with a source at 4 m instead of the plane wave the model shows 0.07 and 0.01, so spreading of the sound may explain part of it. The cause of the rest is open. Not strictly blind: before the run a listing command also matched the files with the measured values. The part that was shown ended before any of them, and the rest was not opened. No published value was remembered."
+}

@@ -1,0 +1,412 @@
+# Channel through an array of hard cylinders, with and without a side pocket, one paper, two model files with the same mesh.
+# The numbers in the peak formulas are the exact pressure of the line source alone (Pa) at the same place and frequency; only their ratios enter.
+schema: amp-eval/0
+id: MEAS-055
+class: b
+title: "Channel with a side pocket in an array of cylinders: measured attenuation peaks and pressure profile"
+status: unvalidated
+untestable_reason: null
+physics: [acoustics]
+dimension: 2D
+units: SI
+source:
+  citation: V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049
+  doi: 10.1088/1367-2630/14/2/023049
+  open_access: true
+  open_copy: {url: https://arxiv.org/abs/1107.4525, licence: none stated}
+  note: Read as arXiv 1107.4525. Peaks and pressures read from the figures by eye.
+geometry:
+  kind: analytic
+  spec: {array: "7 x 7, middle row left out", radius_cm: 9, spacing_cm: 19, source_distance_m: 1, pocket: fourth cylinder of the row above the channel removed, note: pp.4-5 and Fig. 6}
+  symmetry: none; whole array
+materials:
+  air:
+    c_m_s: 340
+    rho_kg_m3: 1.29
+    source: paper
+bcs: [{selection: cylinders, type: hard wall}, {selection: "line source, 1 cm radius", type: normal velocity 1 m/s}, {selection: outer region, type: absorbing layer}]
+initial: null
+study: {type: frequency}
+spec: &a1 {sim: sims/cylinder-array-straight-channel.yaml, study: s}
+references:
+  - id: peak1_a
+    metric_id: peak1_a
+    quantity: Pressure at the end of the channel, reduced frequency 0.3825
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.3825}, study: s}
+  - id: peak1_b
+    metric_id: peak1_b
+    quantity: Pressure at the end of the channel, reduced frequency 0.383
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.383}, study: s}
+  - id: peak1_c
+    metric_id: peak1_c
+    quantity: Pressure at the end of the channel, reduced frequency 0.3835
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.3835}, study: s}
+  - id: X1
+    metric_id: X1
+    quantity: Extra attenuation peak 1 of the pocket
+    definition: reduced frequency f a/c with c = 340 m/s; sharp peak that the pocket adds, numbered by rising frequency
+    value: 0.398
+    unit: "1"
+    tolerance: {rel: 0.053, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.003
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 6a, left panel", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 0.383 + 0.00025*log(12.53734*c/(12.55255*a))/log(12.53734*12.55255*b^2/(12.54495^2*a*c)), targets: {a: peak1_a, b: peak1_b, c: peak1_c}}
+    note: The simple formula misses (+19.35 %).
+  - id: peak2_a
+    metric_id: peak2_a
+    quantity: Pressure at the end of the channel, reduced frequency 0.417
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.417}, study: s}
+  - id: peak2_b
+    metric_id: peak2_b
+    quantity: Pressure at the end of the channel, reduced frequency 0.4175
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.4175}, study: s}
+  - id: peak2_c
+    metric_id: peak2_c
+    quantity: Pressure at the end of the channel, reduced frequency 0.418
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.418}, study: s}
+  - id: X2
+    metric_id: X2
+    quantity: Extra attenuation peak 2 of the pocket
+    definition: reduced frequency f a/c with c = 340 m/s; sharp peak that the pocket adds, numbered by rising frequency
+    value: 0.441
+    unit: "1"
+    tolerance: {rel: 0.053, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.005
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 6a, left panel", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 0.4175 + 0.00025*log(13.04955*c/(13.06402*a))/log(13.04955*13.06402*b^2/(13.05679^2*a*c)), targets: {a: peak2_a, b: peak2_b, c: peak2_c}}
+    note: "Not graded: a weak peak, about 4 dB in the measurement. It would be just inside the limit of the other peaks. The simple formula misses (+10.47 %)."
+  - id: peak3_a
+    metric_id: peak3_a
+    quantity: Pressure at the end of the channel, reduced frequency 0.5355
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.5355}, study: s}
+  - id: peak3_b
+    metric_id: peak3_b
+    quantity: Pressure at the end of the channel, reduced frequency 0.536
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.536}, study: s}
+  - id: peak3_c
+    metric_id: peak3_c
+    quantity: Pressure at the end of the channel, reduced frequency 0.5365
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.5365}, study: s}
+  - id: X3
+    metric_id: X3
+    quantity: Extra attenuation peak 3 of the pocket
+    definition: reduced frequency f a/c with c = 340 m/s; sharp peak that the pocket adds, numbered by rising frequency
+    value: 0.539
+    unit: "1"
+    tolerance: {rel: 0.053, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.003
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 6a, left panel", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 0.536 + 0.00025*log(14.61515*c/(14.62716*a))/log(14.61515*14.62716*b^2/(14.62116^2*a*c)), targets: {a: peak3_a, b: peak3_b, c: peak3_c}}
+    note: The simple formula passes too (-0.96 %).
+  - id: peak4_a
+    metric_id: peak4_a
+    quantity: Pressure at the end of the channel, reduced frequency 0.599
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.599}, study: s}
+  - id: peak4_b
+    metric_id: peak4_b
+    quantity: Pressure at the end of the channel, reduced frequency 0.5995
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.5995}, study: s}
+  - id: peak4_c
+    metric_id: peak4_c
+    quantity: Pressure at the end of the channel, reduced frequency 0.6
+    unit: Pa
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: p_end_s}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/cylinder-array-channel-pocket.yaml, params: {nu: 0.6}, study: s}
+  - id: X4
+    metric_id: X4
+    quantity: Extra attenuation peak 4 of the pocket
+    definition: reduced frequency f a/c with c = 340 m/s; sharp peak that the pocket adds, numbered by rising frequency
+    value: 0.598
+    unit: "1"
+    tolerance: {rel: 0.053, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.003
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 6a, left panel", accessed: 2026-12-26}
+    extract: {kind: combine, expr: 0.5995 + 0.00025*log(15.3533*c/(15.36444*a))/log(15.3533*15.36444*b^2/(15.35887^2*a*c)), targets: {a: peak4_a, b: peak4_b, c: peak4_c}}
+    note: The simple formula misses (+13.78 %).
+  - id: B1
+    metric_id: B1
+    quantity: Centre of the first stop band
+    definition: reduced frequency f a/c with c = 340 m/s; largest attenuation of the straight channel from 0.35 to 0.57
+    value: 0.485
+    unit: "1"
+    tolerance: {rel: 0.066, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 6a, left panel", accessed: 2026-12-26}
+    extract: {kind: expr, expr: 0.488 + 0.001*log(13.99301*c/(14.04501*a))/log(13.99301*14.04501*b^2/(14.01903^2*a*c)), terms: {a: {kind: result, node: p_end_tops, step: 0}, b: {kind: result, node: p_end_tops, step: 1}, c: {kind: result, node: p_end_tops, step: 2}}}
+    note: The simple formula passes too (+3.09 %).
+    spec: {sim: sims/cylinder-array-straight-channel.yaml, study: tops}
+  - id: B2
+    metric_id: B2
+    quantity: Centre of the second stop band
+    definition: reduced frequency f a/c with c = 340 m/s; largest attenuation of the straight channel from 0.57 to 0.79
+    value: 0.72
+    unit: "1"
+    tolerance: {rel: 0.059, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 6a, left panel", accessed: 2026-12-26}
+    extract: {kind: expr, expr: 0.6795 + 0.00025*log(16.20015*c/(16.21025*a))/log(16.20015*16.21025*b^2/(16.2052^2*a*c)), terms: {a: {kind: result, node: p_end_tops, step: 3}, b: {kind: result, node: p_end_tops, step: 4}, c: {kind: result, node: p_end_tops, step: 5}}}
+    note: "Weak pass: three maxima are almost equally high, and a slightly different radius or reading point makes another one the largest. The simple formula misses (+10.85 %)."
+    spec: {sim: sims/cylinder-array-straight-channel.yaml, study: tops}
+  - id: P3
+    metric_id: P3
+    quantity: Pressure peak 3 over peak 2
+    definition: pressure maxima on the axis of the straight channel at reduced frequency 0.484, numbered from the source side
+    value: 0.65
+    unit: "1"
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05 where peak 2 is 1.3
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (m3 + (h3 - l3)^2/(8*(2*m3 - l3 - h3)))/(m2 + (h2 - l2)^2/(8*(2*m2 - l2 - h2))), terms: {l3: {kind: result, node: p_line_tops, index: 3}, m3: {kind: result, node: p_line_tops, index: 4}, h3: {kind: result, node: p_line_tops, index: 5}, l2: {kind: result, node: p_line_tops, index: 0}, m2: {kind: result, node: p_line_tops, index: 1}, h2: {kind: result, node: p_line_tops, index: 2}}}
+    note: The simple formula passes too (+4.49 %).
+    spec: *a1
+  - id: P4
+    metric_id: P4
+    quantity: Pressure peak 4 over peak 2
+    definition: pressure maxima on the axis of the straight channel at reduced frequency 0.484, numbered from the source side
+    value: 0.5
+    unit: "1"
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05 where peak 2 is 1.3
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (m4 + (h4 - l4)^2/(8*(2*m4 - l4 - h4)))/(m2 + (h2 - l2)^2/(8*(2*m2 - l2 - h2))), terms: {l4: {kind: result, node: p_line_tops, index: 6}, m4: {kind: result, node: p_line_tops, index: 7}, h4: {kind: result, node: p_line_tops, index: 8}, l2: {kind: result, node: p_line_tops, index: 0}, m2: {kind: result, node: p_line_tops, index: 1}, h2: {kind: result, node: p_line_tops, index: 2}}}
+    note: The simple formula passes too (-7.74 %).
+    spec: *a1
+  - id: P5
+    metric_id: P5
+    quantity: Pressure peak 5 over peak 2
+    definition: pressure maxima on the axis of the straight channel at reduced frequency 0.484, numbered from the source side
+    value: 0.34
+    unit: "1"
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.05 where peak 2 is 1.3
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: (m5 + (h5 - l5)^2/(8*(2*m5 - l5 - h5)))/(m2 + (h2 - l2)^2/(8*(2*m2 - l2 - h2))), terms: {l5: {kind: result, node: p_line_tops, index: 9}, m5: {kind: result, node: p_line_tops, index: 10}, h5: {kind: result, node: p_line_tops, index: 11}, l2: {kind: result, node: p_line_tops, index: 0}, m2: {kind: result, node: p_line_tops, index: 1}, h2: {kind: result, node: p_line_tops, index: 2}}}
+    note: The simple formula passes (-7.85 %).
+    spec: *a1
+  - id: Q2
+    metric_id: Q2
+    quantity: Place x/a of pressure peak 2
+    definition: x = 0 at the centre of the first cylinders, a = 19 cm
+    value: 1.7
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: 1.78 + 0.005*(h2 - l2)/(2*m2 - l2 - h2), terms: {l2: {kind: result, node: p_line_tops, index: 0}, m2: {kind: result, node: p_line_tops, index: 1}, h2: {kind: result, node: p_line_tops, index: 2}}}
+    note: "Not graded: the limit of 0.2 is ours."
+    spec: *a1
+  - id: Q3
+    metric_id: Q3
+    quantity: Place x/a of pressure peak 3
+    definition: x = 0 at the centre of the first cylinders, a = 19 cm
+    value: 2.75
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: 2.78 + 0.005*(h3 - l3)/(2*m3 - l3 - h3), terms: {l3: {kind: result, node: p_line_tops, index: 3}, m3: {kind: result, node: p_line_tops, index: 4}, h3: {kind: result, node: p_line_tops, index: 5}}}
+    note: "Not graded: the limit of 0.2 is ours."
+    spec: *a1
+  - id: Q4
+    metric_id: Q4
+    quantity: Place x/a of pressure peak 4
+    definition: x = 0 at the centre of the first cylinders, a = 19 cm
+    value: 3.8
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: 3.78 + 0.005*(h4 - l4)/(2*m4 - l4 - h4), terms: {l4: {kind: result, node: p_line_tops, index: 6}, m4: {kind: result, node: p_line_tops, index: 7}, h4: {kind: result, node: p_line_tops, index: 8}}}
+    note: "Not graded: the limit of 0.2 is ours."
+    spec: *a1
+  - id: Q5
+    metric_id: Q5
+    quantity: Place x/a of pressure peak 5
+    definition: x = 0 at the centre of the first cylinders, a = 19 cm
+    value: 4.76
+    unit: "1"
+    tolerance: {abs: 0.2, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure
+    provenance: {citation: "V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, Theoretical and experimental evidence of level repulsion states and evanescent modes in sonic crystal stubbed waveguides, New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049", locator: "Fig. 5a, circles", accessed: 2026-12-26}
+    extract: {kind: expr, expr: 4.8 + 0.005*(h5 - l5)/(2*m5 - l5 - h5), terms: {l5: {kind: result, node: p_line_tops, index: 9}, m5: {kind: result, node: p_line_tops, index: 10}, h5: {kind: result, node: p_line_tops, index: 11}}}
+    note: "Not graded: the limit of 0.2 is ours."
+    spec: *a1
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finest of three meshes, as in the original run. The coarser ones change the peaks by less than 0.02 % and the pressure ratios by less than 0.002.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: place where the attenuation is read
+    assumption: on the axis, half a spacing behind the last cylinders; the paper says only at the end of the channel
+  - input: source shape
+    assumption: line source of 1 cm radius on the axis of the channel
+  - input: cylinder radius
+    assumption: 9.00 cm as stated; the stated filling needs 9.08 cm
+assumptions:
+  - Endless height, hard walls, no loss in the air or at the walls.
+  - Place of the pocket read from a drawing.
+notes:
+  - The original run searched the whole range from 0.35 to 0.79 with several hundred frequencies. Here only the three frequencies around each maximum are solved again, with the same parabola through them.
+  - The original run found four sharp extra peaks and paired them by number, not by the nearest value.
+  - A separate calculation with cylindrical waves around all cylinders gives the same four peaks and the same three pressure ratios.
+  - "The first band centre depends on the source: a plane wave gives 0.452, outside the limit."
+  - The limits of the peaks and bands include 4.5 %, the difference between the calculation of the authors and their own measurement of the first extra peak.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: "Hand formulas are within the limit for five of the eight graded values: one of three extra peaks, the first band and all three pressure ratios."
+  known_issue: "All three pressure ratios are too high, and the last one misses (+19.3 %, limit 15 %). The miss hangs on the measured peak 2, by which the other peaks are divided and which is high; why it is high is open. Loss in the air and at the walls is far too small to explain it. The second stop band is a weak pass: with a radius of 9.08 cm instead of 9.00 cm, or read half a spacing farther out, the largest attenuation moves from 0.680 to 0.75. Not strictly blind: before the run a listing command also matched the files with the measured values. The part that was shown ended before any of them, and the rest was not opened. No published value was remembered."
+  later_findings:
+    - date: 2026-12-26
+      text: The array, the distances and the definition of the peaks were checked against the paper again, with the measured values known; no fault was found, and a separate scattering calculation gives the same ratios. The calculation of the authors gives about 0.40 for the last ratio, as the model does. Divided by peak 1 instead of peak 2 (figure read again), the last peak is off by +5 % and peak 2 by -12 %. Losses change the ratio by 0.4 %; 16 % would be needed. The measured pressure does not fall as low between the peaks as the model, so something is in the measured field that the model lacks. Source and microphone both off the axis would bring the ratio inside the limit (+10 %), but the paper does not state this. Cause open.
+    - date: 2026-12-26
+      text: "The second stop band is a plateau of 32 to 34 dB from 0.68 to 0.75, so its largest value can be at any point of it. The middle of the band above 15 dB does not depend on this: 0.716 in the model, about 0.71 measured (read from the figure). Found with the measured values known; the graded result is unchanged."
+  unc: {X1: 0.003, X2: 0.005, X3: 0.003, X4: 0.003, B1: 0.01, B2: 0.01}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

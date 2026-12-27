@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { buildRecord, limitText, type CliRun, type MeasuredCase, type MeasuredRecord } from '../scripts/measured-record.ts';
+import { buildRecord, limitText, readPaperRun, type CliRun, type MeasuredCase, type MeasuredRecord } from '../scripts/measured-record.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const ref = (id: string, more: object = {}) => ({ id, metric_id: id, quantity: `label ${id}`, value: 10, unit: 'GHz', tolerance: { rel: 0.03 }, form: 'paper_measured', ...more });
@@ -56,6 +56,17 @@ test('later findings: copied with their date, absent when there are none, values
   assert.throws(() => buildRecord(later([{ date: '2026-12-26', text: ' ' }]), run()), /ISO date/);
 });
 
+test('values of a paper run fill what the harness cannot compute, with their verdict, and must match the case', () => {
+  const c = { ...CASE, 'x-measured': { ...CASE['x-measured'], paper_run: { folder: 'runs/p/attempt-1', sim: 'm' } } } as MeasuredCase;
+  const row = { id: 'q', reference: 10, simulated: 12, gated: true, status: 'fail' };
+  const r = buildRecord(c, run(), [row]), q = r.targets.find((t) => t.id === 'q')!;
+  assert.deepEqual([q.sim, q.params, q.simulated, q.status], ['m', {}, 12, 'fail']);
+  assert.ok(Math.abs(q.error_rel! - 0.2) < 1e-12);
+  assert.match(r.run.command, /--case MEAS-900; graded values: node .* runs\/p\/setup\.yaml run$/);
+  assert.throws(() => buildRecord(c, run(), [{ ...row, reference: 11 }]), /no matching value/);
+  assert.throws(() => buildRecord(c, run(), []), /no values in/);
+});
+
 test('every measured case has a record that matches its case file', () => {
   const dir = join(ROOT, 'eval/cases/b');
   const ids = readdirSync(dir).filter((f) => /^MEAS-.*\.yaml$/.test(f)).map((f) => basename(f, '.yaml'));
@@ -66,8 +77,9 @@ test('every measured case has a record that matches its case file', () => {
     // same targets, reference values, limits and models as the case; the stored values and verdicts are fed back in
     const again = buildRecord(c, {
       meta: { started_at: r.run.date, harness: r.run.harness },
-      results: [{ case: id, status: 'fail', targets: c.references.map((x) => { const t = x.id ?? x.metric_id!, s = r.targets.find((y) => y.id === t); return { target: t, status: s?.status ?? 'info', value: s ? s.simulated : 0 }; }) }],
-    });
+      results: [{ case: id, status: 'fail', targets: c.references.map((x) => { const t = x.id ?? x.metric_id!, s = r.targets.find((y) => y.id === t); if (c['x-measured']?.paper_run && (x.spec as { status?: string } | undefined)?.status === 'pending') return { target: t, status: 'pending', value: null };
+        return { target: t, status: s?.status ?? 'info', value: s ? s.simulated : 0 }; }) }],
+    }, readPaperRun(c));
     assert.deepEqual(again, r, id);
     for (const s of r.sims) {
       const p = join(ROOT, `sims/${s}.yaml`);

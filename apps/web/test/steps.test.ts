@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { orderMsg, RunSteps, SweepSteps, type Step } from '../src/lib/state/steps.ts';
+import { orderMsg, RunSteps, stateText, SweepSteps, type Step } from '../src/lib/state/steps.ts';
 
 const T = '2026-01-01T00:00:00.000Z';
 const NAMES: Record<string, string> = { ec: 'Electric currents', ht: 'Heat transfer', ewg: 'Waveguide modes', es: 'Electrostatics', solid: 'Solid mechanics' };
@@ -90,7 +90,25 @@ test('a sweep counts its points; each point has one state', () => {
 	assert.deepEqual([r.steps[1]!.state, r.steps[1]!.note], ['failed', 'no value']);
 	r.finish(true);
 	assert.deepEqual(r.steps.map((s) => s.state), ['cancelled', 'failed', 'done', 'skipped']);
-	assert.equal(r.steps[0]!.note, '2 of 3 points finished, 1 without a result');
+	assert.equal(r.steps[0]!.note, '1 of 3 points solved, 1 failed, 1 skipped');
+});
+
+test('a finished sweep says in its state that points have no result', () => {
+	const end = (kinds: Array<'result' | 'error'>) => {
+		const r = new SweepSteps(() => {}, (p) => p, kinds.map((_, i) => `d = ${i} mm`));
+		kinds.forEach((kind, i) => r.point(i, { kind }));
+		r.finish();
+		return [r.steps[0]!.state, stateText(r.steps[0]!), r.steps[0]!.note];
+	};
+	assert.deepEqual(end(['result', 'error', 'result']), ['partial', '1 failed', '2 of 3 points solved, 1 failed']);
+	assert.deepEqual(end(['result', 'result']), ['done', 'done', '2 of 2 points solved']);
+	assert.deepEqual(end(['error', 'error']), ['failed', 'failed', '0 of 2 points solved, 2 failed']);
+	const stop = new SweepSteps(() => {}, (p) => p, ['a', 'b', 'c', 'd']);
+	for (const i of [0, 1]) stop.event(i, 'parse', 1, undefined, T);
+	stop.point(0, { kind: 'result' });
+	for (const i of [1, 2, 3]) stop.point(i, { kind: 'cancelled' });
+	stop.finish(true);
+	assert.equal(stop.steps[0]!.note, '1 of 4 points solved, 1 cancelled, 2 skipped');
 });
 
 test('the visible names carry no stage id of the engine; the ids are in the hover text', () => {

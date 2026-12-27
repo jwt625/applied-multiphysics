@@ -2,13 +2,16 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// One material: its properties as sections, the parameter sets of its models, sources, downloads and the simulation
 	// models that use it. The values are fetched when the page opens (/data/materials/<id>.json).
-	import { onMount } from 'svelte';
+	import { flushSync, onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import FoldTitle from '../ui/FoldTitle.svelte';
+	import { foldInPlace } from '../ui/hold';
 	import InfoPop from '../ui/InfoPop.svelte';
 	import PropertySection from './PropertySection.svelte';
 	import Swatch from './Swatch.svelte';
 	import TreeButton from './TreeButton.svelte';
 	import { labelOf } from './labels';
+	import { foldKey, side } from './side.svelte';
 	import { licenceUrl, slug } from './licences';
 	import type { MaterialData, MaterialSummary, Row, Status } from './types';
 	import { details, num, STATUS_TIP, uncText, unitOf, unitText, valueText } from './view';
@@ -27,7 +30,8 @@
 			if (!r.ok) throw new Error(`HTTP ${r.status}`);
 			d = (await r.json()) as MaterialData;
 			// a link to a property points to a section that exists only now
-			requestAnimationFrame(() => { if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); });
+			const at = decodeURIComponent(location.hash.slice(1));
+			if (at) requestAnimationFrame(() => { flushSync(() => side.folds.set(foldKey(m.id, at), false)); document.getElementById(at)?.scrollIntoView(); });
 		} catch (e) { failed = (e as Error).message; }
 	}
 	onMount(() => { void load(); });
@@ -45,6 +49,9 @@
 		for (const r of d?.rows ?? []) if (!r.twin) for (const s of r.source) n.set(s, (n.get(s) ?? 0) + 1);
 		return Object.entries(d?.sources ?? {}).filter(([k]) => n.has(k)).map(([k, s]) => ({ ...s, k, n: n.get(k)! })).sort((a, b) => a.short.localeCompare(b.short, 'en'));
 	});
+	let view = $state<HTMLElement>();
+	const folded = $derived((anchor: string) => side.folds.is(foldKey(m.id, anchor)));
+	const fold = (anchor: string) => (title: HTMLElement) => foldInPlace(view!, title, () => side.folds.set(foldKey(m.id, anchor), !folded(anchor)));
 	const setTip = (r: Row) => details(d!, byProp.get(r.prop)!, r).filter(([k]) => k !== 'Value').map(([k, v]) => `${k}: ${v}`).join('\n');
 	const bare = (u: string) => u.replace(/^https?:\/\/(doi\.org\/)?/, '');
 	function toggleKind(k: string) { kinds = kinds.includes(k) ? kinds.filter((x) => x !== k) : [...kinds, k]; }
@@ -52,7 +59,7 @@
 
 	<div class="bar">
 		<TreeButton />
-		<h1>{m.name}</h1>
+		<h1 class="title">{m.name}</h1>
 		{#if m.about}<InfoPop label="About this material"><p class="about">{m.about}</p></InfoPop>{/if}
 		<span class="gap"></span>
 		<span class="dim mono cnt">{m.values} values, {m.sources} sources</span>
@@ -66,7 +73,7 @@
 		<a class="btn" href={file('csv')} download data-sveltekit-reload data-tip="All values of this material as CSV, with sources and licences">CSV</a>
 		<a class="btn" href={file('yaml')} download data-sveltekit-reload data-tip="All values of this material as YAML, with sources and licences">YAML</a>
 	</div>
-		<div class="content">
+		<div class="content" bind:this={view}>
 			{#if failed}<div class="msg">The values could not be loaded ({failed}). <button onclick={load}>Try again</button></div>
 			{:else if !d}<div class="msg dim">Loading {m.values} values</div>
 				<!-- targets of the links in the tree until the values are here -->
@@ -79,11 +86,12 @@
 					<span class="gap"></span>
 					{#each STATUSES as s (s)}<span class="st" data-tip={STATUS_TIP[s]}><Swatch color="#c3c2b7" status={s} line />{s}</span>{/each}
 				</div>
-				{#each sections as s (s.p.id)}<PropertySection {d} p={s.p} rows={s.rows} {colorBy} />{/each}
+				{#each sections as s (s.p.id)}<PropertySection {d} p={s.p} rows={s.rows} {colorBy} folded={folded(`p-${s.p.id}`)} onfold={fold(`p-${s.p.id}`)} />{/each}
 
 				{#each families as x (x.id)}
 					<section id={x.id}>
-						<h2>{x.f}<span class="u">model parameters</span></h2>
+						<FoldTitle name={x.f} unit="model parameters" line open={!folded(x.id)} controls="v-{x.id}" onfold={fold(x.id)} />
+						<div id="v-{x.id}" hidden={folded(x.id)}>
 						{#each x.sets as s (s.i)}
 							{@const q = d.sources[s.source]}
 							<details open={x.sets.length === 1}>
@@ -94,11 +102,13 @@
 								{#if q}<div class="cite dim">{q.citation}{#if q.url}{' '}<a href={q.url} target="_blank" rel="noopener noreferrer">{bare(q.url)}</a>{/if}</div>{/if}
 							</details>
 						{/each}
+						</div>
 					</section>
 				{/each}
 
 				<section id="sources">
-					<h2>Sources and licences<a class="all" href={resolve('/materials/sources')} data-sveltekit-reload>all materials</a></h2>
+					<FoldTitle name="Sources and licences" line open={!folded('sources')} controls="v-sources" onfold={fold('sources')}><a class="all" href={resolve('/materials/sources')} data-sveltekit-reload>all materials</a></FoldTitle>
+					<div id="v-sources" hidden={folded('sources')}>
 					<div class="scroll"><table class="lines">
 						<thead><tr><th>Source</th><th>Citation</th><th class="num">Values</th><th>Licence</th></tr></thead>
 						<tbody>
@@ -107,13 +117,13 @@
 						</tbody>
 					</table></div>
 					{#if d.missing.length}<p class="miss"><span class="dim">No value found:</span> {#each d.missing as x, i (i)}{i ? ', ' : ''}<span data-tip={x.why}>{x.name.toLowerCase()}</span>{/each}</p>{/if}
+					</div>
 				</section>
 			{/if}
 		</div>
 
 <style>
 	.bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 5px 12px; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
-	h1 { margin: 0; font-size: 14px; font-weight: 600; min-width: 0; }
 	.about { margin: 0; }
 	h4 { margin: 0 0 2px; font-size: 11px; }
 	ul { margin: 0; padding-left: 14px; }
@@ -126,10 +136,8 @@
 	.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 12px; font-size: 11px; }
 	.opts button { font-size: 11px; padding: 0 6px; }
 	.st { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); }
-	section { padding: 0 12px 14px; }
-	h2 { margin: 0 0 6px; padding: 4px 0; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
-	.u, .all { font-size: 11px; font-weight: normal; color: var(--ink-3); margin-left: 8px; }
-	.all { color: var(--accent); }
+	section { padding: 0 12px 28px; }
+	.all { font-size: 11px; font-weight: normal; color: var(--accent); }
 	details { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 	summary { cursor: pointer; padding: 2px 0; font-size: 12px; }
 	summary:hover { background: var(--hover); }

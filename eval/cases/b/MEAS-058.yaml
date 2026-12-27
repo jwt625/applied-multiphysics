@@ -1,0 +1,219 @@
+# Sideways leakage of the TE mode of a nitride ridge on lithium niobate: onset and loss, one paper, one shared model.
+# Wavelengths, start values and mode numbers are those found by the search of the original run; the mode numbers belong to the mesh of this case.
+schema: amp-eval/0
+id: MEAS-058
+class: b
+title: "Nitride ridge on lithium niobate: measured onset of sideways leakage"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Opt. Express 27(17), 23919 (2019), doi 10.1364/oe.27.023919
+  doi: 10.1364/oe.27.023919
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/oe.27.023919, licence: none stated}
+  note: Measured on a chip of 5 mm length. No uncertainty is stated for the loss.
+geometry:
+  kind: analytic
+  spec: {ridge_width_um: 2, ridge_height_nm: 380, nitride_beside_nm: 20, film_nm: 700, note: sections 2.2 and 3.1}
+  symmetry: half of the cross-section
+materials:
+  film:
+    index: library (Zelmon 1997), x-cut, light along y
+    source: assumed
+  nitride:
+    index: 1.98
+    source: assumed; not in the paper
+  oxide:
+    index: library (Malitson 1965)
+    source: assumed
+bcs: [{selection: side, type: absorbing layer}, {selection: mirror plane, type: metal wall}]
+initial: null
+study: {type: eigen, wavelength_nm: [1508, 1633]}
+spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.55, n_shift: 2.02177}, study: te_modes}
+references:
+  - id: n_1550
+    metric_id: n_1550
+    quantity: Index of the TE mode at 1550 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.9, 2.1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_3}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.55, n_shift: 2.02177}, study: te_modes}
+  - id: n_1525
+    metric_id: n_1525
+    quantity: Index of the TE mode at 1525 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.9, 2.1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.525, n_shift: 2.02491}, study: te_modes}
+  - id: loss_0
+    metric_id: loss_0
+    quantity: TE loss at the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [0, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.532987337, n_shift: 2.02391}, study: te_modes}
+  - id: loss_5
+    metric_id: loss_5
+    quantity: TE loss 5 nm below the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [0, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.527987337, n_shift: 2.02454}, study: te_modes}
+  - id: loss_10
+    metric_id: loss_10
+    quantity: TE loss 10 nm below the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [0, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.522987337, n_shift: 2.02517}, study: te_modes}
+  - id: loss_15
+    metric_id: loss_15
+    quantity: TE loss 15 nm below the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [0, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.517987337, n_shift: 2.0258}, study: te_modes}
+  - id: loss_20
+    metric_id: loss_20
+    quantity: TE loss 20 nm below the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [0, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.512987337, n_shift: 2.02643}, study: te_modes}
+  - id: loss_25
+    metric_id: loss_25
+    quantity: TE loss 25 nm below the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [0, 200]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_8}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.507987337, n_shift: 2.02706}, study: te_modes}
+  - id: loss_far
+    metric_id: loss_far
+    quantity: TE loss 100 nm above the simulated onset
+    unit: dB/cm
+    value: null
+    tolerance: {rule: {type: range, range: [-0.01, 0.01]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-loaded-ln-leakage.yaml, params: {lambda0: 1.632987337, n_shift: 2.01139}, study: te_modes}
+  - id: onset
+    metric_id: onset
+    quantity: Onset of the leakage of the TE mode
+    definition: wavelength below which the TE light leaks sideways; in the model, where the index of the TE mode equals that of the TM slab mode beside the ridge
+    value: 1485
+    unit: nm
+    tolerance: {abs: 40, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, stated as approximate, about 5 nm
+    provenance: {citation: "A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Opt. Express 27(17), 23919 (2019), doi 10.1364/oe.27.023919", locator: section 3.1 and Fig. 6, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(1525 + 25*(2.02506945 - b)/((a - 2.01913529) - (b - 2.02506945)))*1[nm]", targets: {a: n_1550, b: n_1525}}
+    note: The indices of the slab mode at 1525 and 1550 nm (2.02506945 and 2.01913529) come from the exact equations of the layers.
+  - id: extra_loss
+    metric_id: extra_loss
+    quantity: Extra TE loss, mean over the 25 nm below the onset
+    definition: mean over the 25 nm below the onset minus the loss on the guided side
+    value: 9
+    unit: dB/cm
+    tolerance: {rule: {type: range, range: [4.5, 18]}, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text
+    provenance: {citation: "A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Opt. Express 27(17), 23919 (2019), doi 10.1364/oe.27.023919", locator: section 3.1, accessed: 2026-12-26}
+    extract: {kind: combine, expr: (a/2 + b + c + d + e + f/2)/5 - g, targets: {a: loss_0, b: loss_5, c: loss_10, d: loss_15, e: loss_20, f: loss_25, g: loss_far}}
+    note: "Limit: a factor of 2."
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finer of two meshes, as in the original run. The coarser one changes the onset by 0.35 nm and the loss by 2 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: nitride index
+    assumption: 1.98; 0.02 more gives 12 nm less
+  - input: film thickness
+    assumption: 700 nm; 10 nm less gives 15 nm less
+  - input: made ridge width and nitride left beside the ridge
+    assumption: as designed, 2.0 um and 20 nm; not varied before the comparison
+assumptions:
+  - Vertical ridge walls, no scattering or absorption.
+  - Oxide 2 um below and 1 um above, metal walls outside.
+notes:
+  - The original run followed the mode by the overlap of its field from 1750 to 1300 nm in 25 nm steps and found one crossing. Here only the two wavelengths next to the crossing and the seven of the loss are solved again.
+  - Next to the onset the mode is a mixture of both polarisations, so the crossing depends somewhat on how the mode is followed.
+  - Set up twice before the measured values were opened, because one check of the inputs lost the mode; the main result did not change.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  known_issue: "Both graded values miss. The onset is 48 nm too long (limit 40 nm) and the loss next to it is 5.6 times the measured one. Ridge width and the nitride left beside the ridge were not varied before the comparison, and the made values are not in the paper. Cause open. Not strictly blind: it was remembered that the light leaks into the TM slab mode; no wavelength and no loss value was remembered."
+  simple_formula: null
+  later_findings:
+    - date: 2026-12-26
+      text: "Checked against the paper again, with the measured values known: no fault found in the geometry or the solver. The loss falls steeply with the ridge width: 16 dB/cm at 2.2 um and 6.7 dB/cm at 2.4 um, against 50 dB/cm at 2.0 um on the same mesh. With 5 nm instead of 20 nm of nitride left beside the ridge the onset is 1501 nm."
+    - date: 2026-12-26
+      text: "Not a pass: a ridge of 2.2 um, a film of 690 nm and a nitride index of 1.996 together give 1488 nm and 11.5 dB/cm, close to the measured 1485 nm and 9 dB/cm. These three changes were picked with the measured values known. They show that the inputs can explain both values, not that they did. The graded result is unchanged."
+  unc: {onset: 5}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

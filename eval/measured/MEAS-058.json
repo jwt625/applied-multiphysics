@@ -1,0 +1,63 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-058",
+  "sims": [
+    "nitride-loaded-ln-leakage"
+  ],
+  "title": "Nitride ridge on lithium niobate: measured onset of sideways leakage",
+  "citation": "A. Boes, L. Chang, M. Knoerzer, T. G. Nguyen, J. D. Peters, J. E. Bowers, A. Mitchell, Opt. Express 27(17), 23919 (2019), doi 10.1364/oe.27.023919",
+  "doi": "10.1364/oe.27.023919",
+  "run": {
+    "date": "2026-12-26T18:10:48-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-058",
+    "harness": "@amp/eval@0.0.0+f4e4a5e"
+  },
+  "targets": [
+    {
+      "id": "onset",
+      "label": "Onset of the leakage of the TE mode",
+      "sim": "nitride-loaded-ln-leakage",
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 1485,
+      "measured_unc": 5,
+      "reference": "measured",
+      "simulated": 1532.9873259214648,
+      "error_rel": 0.032314697590212015,
+      "limit": "40 nm",
+      "gated": true,
+      "status": "fail",
+      "note": "The indices of the slab mode at 1525 and 1550 nm (2.02506945 and 2.01913529) come from the exact equations of the layers."
+    },
+    {
+      "id": "extra_loss",
+      "label": "Extra TE loss, mean over the 25 nm below the onset",
+      "sim": "nitride-loaded-ln-leakage",
+      "params": {},
+      "study": null,
+      "unit": "dB/cm",
+      "measured": 9,
+      "measured_unc": null,
+      "reference": "measured",
+      "simulated": 50.770309029402625,
+      "error_rel": 4.641145447711403,
+      "limit": "4.5 to 18 dB/cm",
+      "gated": true,
+      "status": "fail",
+      "note": "Limit: a factor of 2."
+    }
+  ],
+  "simple_formula": null,
+  "known_issue": "Both graded values miss. The onset is 48 nm too long (limit 40 nm) and the loss next to it is 5.6 times the measured one. Ridge width and the nitride left beside the ridge were not varied before the comparison, and the made values are not in the paper. Cause open. Not strictly blind: it was remembered that the light leaks into the TM slab mode; no wavelength and no loss value was remembered.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "Checked against the paper again, with the measured values known: no fault found in the geometry or the solver. The loss falls steeply with the ridge width: 16 dB/cm at 2.2 um and 6.7 dB/cm at 2.4 um, against 50 dB/cm at 2.0 um on the same mesh. With 5 nm instead of 20 nm of nitride left beside the ridge the onset is 1501 nm."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "Not a pass: a ridge of 2.2 um, a film of 690 nm and a nitride index of 1.996 together give 1488 nm and 11.5 dB/cm, close to the measured 1485 nm and 9 dB/cm. These three changes were picked with the measured values known. They show that the inputs can explain both values, not that they did. The graded result is unchanged."
+    }
+  ]
+}

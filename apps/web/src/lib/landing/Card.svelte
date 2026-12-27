@@ -6,9 +6,10 @@
 	import { resolve } from '$app/paths';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import { resultTag, type CatalogEntry } from '../library/catalog';
+	import { cardAnchor } from '../library/groups';
 	import { abovePlate, defaultView, previewUrl, VIEWS, type PreviewEntry, type View } from './previews';
 
-	let { id, entry, preview, eager = false }: { id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
+	let { id, entry, preview, eager = false, marked = false }: { /** the tree has just led here */ marked?: boolean; id: string; entry: CatalogEntry | null; preview: PreviewEntry | null; eager?: boolean } = $props();
 
 	const first = $derived(defaultView(preview));
 	let view = $state<View | null>(null);
@@ -19,7 +20,7 @@
 	const viewTip = (v: (typeof VIEWS)[number]) => preview?.files[v.id] ? v.tip : `${v.tip}: ${preview?.missing?.[v.id] ?? 'no image'}`;
 </script>
 
-<div class="card" role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
+<div class="card" id={cardAnchor(id)} class:marked role="group" aria-label={entry?.title ?? id} onpointerleave={() => (view = null)}>
 	<a class="hit" {href} data-sveltekit-reload data-model={entry ? id : undefined} data-tip={entry ? undefined : `sims/${id}.yaml (no catalog entry)`}>
 		<div class="pv" class:above={abovePlate(id, preview, shown)}>
 			{#if file}
@@ -51,6 +52,9 @@
 <style>
 	.card { position: relative; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
 	.card:hover { border-color: #4a4a44; }
+	.card.marked { background: var(--active); border-color: var(--active); }
+	.card { transition: background-color 0.4s; }
+	@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 	.hit { display: flex; flex-direction: column; height: 100%; color: var(--ink); }
 	.pv { position: relative; aspect-ratio: 4 / 3; background: var(--bg); border-bottom: 1px solid var(--line); overflow: hidden; }
 	.pv img { display: block; width: 100%; height: 100%; object-fit: cover; }

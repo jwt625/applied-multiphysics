@@ -4,7 +4,7 @@
 // (in-flight runs get C6 cancel, pending points never start, workers terminated), worker errors, pool size rule.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WorkerPool, poolSize, type WorkerLike } from '../src/lib/engine/pool.ts';
+import { freshPerPoint, WorkerPool, poolSize, type WorkerLike } from '../src/lib/engine/pool.ts';
 
 type Msg = { type: string; id: string; specText?: string };
 
@@ -89,4 +89,32 @@ test('pool: size rule', () => {
 	assert.equal(poolSize(10, 12, 4), 2);
 	assert.equal(poolSize(0, 12, 16), 1);
 	assert.equal(poolSize(10, 1), 1);
+});
+
+test('pool: without keep, a solution is let go once its point was handed over', async () => {
+	const xs = [3, 13, 1, 2];
+	const seen: unknown[] = [];
+	const out = await new WorkerPool(() => new MockWorker(), 2).run(xs.map((x) => ({ specText: String(x), options: {} })), (_, o) => seen.push(o), false);
+	assert.deepEqual(values(seen as never), [9, 'error:thirteen', 1, 4]);
+	assert.deepEqual(out.map((o) => Object.keys(o).sort()), xs.map(() => ['kind', 'ms']));
+	assert.deepEqual(out.map((o) => o.kind), ['result', 'error', 'result', 'result']);
+});
+
+test('pool: a fresh worker per point on devices of 2 GB or less gives the same outcomes and leaves one worker per slot', async () => {
+	assert.deepEqual([undefined, 0.5, 1, 2, 4, 8].map((g) => freshPerPoint(g)), [false, true, true, true, false, false]);
+	const xs = [5, 1, 9, 13, 0, 7];
+	const jobs = xs.map((x) => ({ specText: String(x), options: {} }));
+	for (const size of [1, 2]) {
+		const mk: MockWorker[] = [];
+		const pool = new WorkerPool(() => { const w = new MockWorker(); mk.push(w); return w; }, size, undefined, true);
+		const order: number[] = [];
+		const out = await pool.run(jobs, (i) => order.push(i));
+		assert.deepEqual(values(out as never), [25, 1, 81, 'error:thirteen', 0, 49]);
+		assert.deepEqual(order, xs.map((_, i) => i));
+		assert.equal(mk.length, xs.length);
+		assert.ok(mk.every((w) => w.received.filter((m) => m.type === 'run').length === 1));
+		assert.equal(mk.filter((w) => !w.terminated).length, size);
+		pool.dispose();
+		assert.ok(mk.every((w) => w.terminated));
+	}
 });

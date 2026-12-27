@@ -41,6 +41,19 @@ export function poolSize(jobs: number, hardwareConcurrency?: number, deviceMemor
 	return Math.max(1, n);
 }
 
+/**
+ * A fresh worker for every sweep point on a device that reports 2 GB of memory or less (Chrome's `deviceMemory`): the
+ * solver memory of earlier points stays with a worker until its garbage collection runs, which made a 16-point sweep
+ * peak about 200 MB higher. Other devices keep their workers, which saves the start of the engine at each point.
+ */
+export function freshPerPoint(deviceMemoryGB?: number): boolean {
+	const mem = deviceMemoryGB ?? (globalThis as { navigator?: { deviceMemory?: number } }).navigator?.deviceMemory;
+	return typeof mem === 'number' && mem > 0 && mem <= 2;
+}
+
+/** How a point ended, without its solution. */
+export type Ended = Pick<RunOutcome, 'kind' | 'ms'>;
+
 interface Slot {
 	w: WorkerLike;
 	job: number;
@@ -57,10 +70,13 @@ export class WorkerPool {
 	private slots: Slot[] = [];
 	private idle: WorkerLike[] = [];
 	private live: WorkerLike[] = [];
-	private batch: { jobs: PoolJob[]; out: (RunOutcome | undefined)[]; next: number; emitted: number; onPoint?: (i: number, o: RunOutcome) => void; done: (o: RunOutcome[]) => void; t0: number } | null = null;
+	private batch: { jobs: PoolJob[]; out: (RunOutcome | Ended | undefined)[]; keep: boolean; next: number; emitted: number; onPoint?: (i: number, o: RunOutcome) => void; done: (o: Ended[]) => void; t0: number } | null = null;
 	readonly size: number;
+	/** each point gets a new worker (freshPerPoint) */
+	private readonly fresh: boolean;
 
-	constructor(factory: WorkerFactory, size: number, now: () => string = () => new Date().toISOString()) {
+	constructor(factory: WorkerFactory, size: number, now: () => string = () => new Date().toISOString(), fresh = false) {
+		this.fresh = fresh;
 		this.factory = factory;
 		this.size = Math.max(1, Math.floor(size));
 		this.now = now;
@@ -72,12 +88,15 @@ export class WorkerPool {
 
 	/**
 	 * Run all jobs; resolves with the outcomes in job order. onPoint(i, outcome) is called in job order (outcome i
-	 * after outcomes 0 .. i-1). A running batch is cancelled first.
+	 * after outcomes 0 .. i-1). A running batch is cancelled first. `keep` false: a solution is let go once onPoint has
+	 * it, and the result says only how each point ended (a long sweep would otherwise hold every solution to its end).
 	 */
-	run(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void): Promise<RunOutcome[]> {
+	run(jobs: PoolJob[], onPoint: ((i: number, o: RunOutcome) => void) | undefined, keep: false): Promise<Ended[]>;
+	run(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void): Promise<RunOutcome[]>;
+	run(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, keep = true): Promise<Ended[]> {
 		this.cancel();
 		return new Promise((done) => {
-			this.batch = { jobs, out: new Array(jobs.length), next: 0, emitted: 0, ...(onPoint ? { onPoint } : {}), done, t0: performance.now() };
+			this.batch = { jobs, out: new Array(jobs.length), keep, next: 0, emitted: 0, ...(onPoint ? { onPoint } : {}), done, t0: performance.now() };
 			if (!jobs.length) return this.finish(this.batch);
 			const n = Math.min(this.size, jobs.length);
 			while (this.live.length < n) this.spawn();
@@ -103,7 +122,7 @@ export class WorkerPool {
 		if (ws.length) setTimeout(() => { for (const w of ws) w.terminate(); }, 500);
 		for (let i = 0; i < b.jobs.length; i++) if (!b.out[i]) b.out[i] = { kind: 'cancelled', ms };
 		this.emit(b);
-		b.done(b.out as RunOutcome[]);
+		b.done(b.out as Ended[]);
 	}
 
 	/** Terminate every worker. */
@@ -164,7 +183,18 @@ export class WorkerPool {
 		if (!b) return;
 		b.out[s.job] = o;
 		b.jobs[s.job]!.handlers?.done?.(o);
-		if (this.live.includes(s.w)) { this.idle.push(s.w); this.dispatch(s.w); }
+		if (this.live.includes(s.w)) {
+			let w = s.w;
+			if (this.fresh && b.next < b.jobs.length) {
+				this.live = this.live.filter((x) => x !== w);
+				w.onmessage = null;
+				w.onerror = null;
+				w.terminate();
+				this.spawn();
+				w = this.idle[this.idle.length - 1]!;
+			} else this.idle.push(w);
+			this.dispatch(w);
+		}
 		this.emit(b);
 		if (b.emitted === b.jobs.length) this.finish(b);
 	}
@@ -173,7 +203,9 @@ export class WorkerPool {
 	private emit(b: NonNullable<WorkerPool['batch']>): void {
 		while (b.emitted < b.jobs.length && b.out[b.emitted]) {
 			const i = b.emitted++;
-			b.onPoint?.(i, b.out[i]!);
+			const o = b.out[i] as RunOutcome;
+			if (!b.keep) b.out[i] = { kind: o.kind, ms: o.ms };
+			b.onPoint?.(i, o);
 		}
 	}
 
@@ -181,6 +213,6 @@ export class WorkerPool {
 	private finish(b: WorkerPool['batch']): void {
 		if (!b || this.batch !== b) return;
 		this.batch = null;
-		b.done(b.out as RunOutcome[]);
+		b.done(b.out as Ended[]);
 	}
 }

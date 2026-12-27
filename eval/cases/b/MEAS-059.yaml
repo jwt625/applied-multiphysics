@@ -1,0 +1,338 @@
+# Loss of silica S-bends with sideways offsets at the junctions, one paper. The harness solves only the radiation of the arcs; the losses come from the finished run of the paper, because the junctions need an output that the harness does not have yet.
+schema: amp-eval/0
+id: MEAS-059
+class: b
+title: "Silica S-bends with offset junctions: measured excess loss"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465
+  doi: 10.1109/50.372465
+  open_access: false
+  note: Values read from Figs. 10a and 11a.
+geometry:
+  kind: analytic
+  spec: {core_um: [8, 8], index_difference_percent: 0.3, radius_mm: [10, 15, 20, 30, 40], lateral_shift_um: 100, offset_um: [0, 1], note: section III-A}
+  symmetry: upper half of the cross-section
+materials:
+  cladding:
+    index: 1.4444182
+    source: fused silica at 1.55 um, assumed
+  core:
+    index_over_cladding: 1.003
+    source: paper
+bcs: [{selection: outer side, type: absorbing layer}, {selection: mirror plane, type: "free for TE, metal wall for TM"}]
+initial: null
+study: {type: eigen, wavelength_nm: 1550}
+spec: {sim: sims/silica-offset-bend.yaml, params: {R: 10}, study: tm_bend}
+references:
+  - id: radiation_10
+    metric_id: radiation_10
+    quantity: Radiation loss of both arcs of the S-bend, radius 10 mm, TM
+    unit: dB
+    value: null
+    tolerance: {rule: {type: range, range: [0, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: q*a, terms: {q: {kind: scalar, name: bendLossDbPer90_7}, a: {value: 0.127377066, unit: "1"}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silica-offset-bend.yaml, params: {R: 10}, study: tm_bend}
+  - id: radiation_15
+    metric_id: radiation_15
+    quantity: Radiation loss of both arcs of the S-bend, radius 15 mm, TM
+    unit: dB
+    value: null
+    tolerance: {rule: {type: range, range: [0, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: q*a, terms: {q: {kind: scalar, name: bendLossDbPer90_7}, a: {value: 0.103988473, unit: "1"}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silica-offset-bend.yaml, params: {R: 15}, study: tm_bend}
+  - id: radiation_20
+    metric_id: radiation_20
+    quantity: Radiation loss of both arcs of the S-bend, radius 20 mm, TM
+    unit: dB
+    value: null
+    tolerance: {rule: {type: range, range: [0, 2]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: q*a, terms: {q: {kind: scalar, name: bendLossDbPer90_7}, a: {value: 0.0900503988, unit: "1"}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silica-offset-bend.yaml, params: {R: 20}, study: tm_bend}
+  - id: loss_TM_40_0
+    metric_id: loss_TM_40_0
+    quantity: Excess loss per S-bend, 40 mm, offset 0 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.05
+    unit: dB
+    tolerance: {abs: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_40_0}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (-26.07 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_40_200
+    metric_id: loss_TM_40_200
+    quantity: Excess loss per S-bend, 40 mm, offset 0.2 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.015
+    unit: dB
+    tolerance: {abs: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_40_200}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (-99.33 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_40_400
+    metric_id: loss_TM_40_400
+    quantity: Excess loss per S-bend, 40 mm, offset 0.4 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.04
+    unit: dB
+    tolerance: {abs: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_40_400}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (-25.83 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_40_600
+    metric_id: loss_TM_40_600
+    quantity: Excess loss per S-bend, 40 mm, offset 0.6 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.135
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_40_600}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (-6.91 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_40_800
+    metric_id: loss_TM_40_800
+    quantity: Excess loss per S-bend, 40 mm, offset 0.8 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.295
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_40_800}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (-2.34 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_40_1000
+    metric_id: loss_TM_40_1000
+    quantity: Excess loss per S-bend, 40 mm, offset 1.0 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.51
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_40_1000}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (+1.36 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_30_0
+    metric_id: loss_TM_30_0
+    quantity: Excess loss per S-bend, 30 mm, no offset, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.08
+    unit: dB
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.02 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 11a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_30_0}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes too (-17.85 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TE_30_0
+    metric_id: loss_TE_30_0
+    quantity: Excess loss per S-bend, 30 mm, no offset, TE
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.06
+    unit: dB
+    tolerance: {rel: 0.3, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.02 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 11a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TE_30_0}
+    note: Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula passes (+9.53 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_10_0
+    metric_id: loss_TM_10_0
+    quantity: Excess loss per S-bend, 10 mm, no offset, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 1.33
+    unit: dB
+    tolerance: {rel: 0.3, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.02 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 11a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_10_0}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-55.53 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_15_0
+    metric_id: loss_TM_15_0
+    quantity: Excess loss per S-bend, 15 mm, no offset, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.44
+    unit: dB
+    tolerance: {rel: 0.3, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.02 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 11a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_15_0}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-40.26 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_20_0
+    metric_id: loss_TM_20_0
+    quantity: Excess loss per S-bend, 20 mm, no offset, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.22
+    unit: dB
+    tolerance: {rel: 0.3, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.02 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 11a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_20_0}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-32.79 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_15_200
+    metric_id: loss_TM_15_200
+    quantity: Excess loss per S-bend, 15 mm, offset 0.2 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.285
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_15_200}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-61.68 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_15_400
+    metric_id: loss_TM_15_400
+    quantity: Excess loss per S-bend, 15 mm, offset 0.4 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.195
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_15_400}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-88.74 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_15_600
+    metric_id: loss_TM_15_600
+    quantity: Excess loss per S-bend, 15 mm, offset 0.6 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.178
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_15_600}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-99.35 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_15_800
+    metric_id: loss_TM_15_800
+    quantity: Excess loss per S-bend, 15 mm, offset 0.8 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.22
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_15_800}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-78.73 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+  - id: loss_TM_15_1000
+    metric_id: loss_TM_15_1000
+    quantity: Excess loss per S-bend, 15 mm, offset 1.0 um, TM
+    definition: loss of one S-bend minus a straight guide of the same length; twelve S-bends in series
+    value: 0.32
+    unit: dB
+    tolerance: {rel: 0.15, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure, +/-0.01 dB
+    provenance: {citation: "T. Kitoh, N. Takato, M. Yasu, M. Kawachi, J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465", locator: Fig. 10a, accessed: 2026-12-26}
+    extract: {kind: scalar, name: loss_TM_15_1000}
+    note: Not graded. Computed on the command line from the modes of several solves; Compute here does not give this value. The simple formula misses (-50.36 %).
+    spec: {status: pending, reason: "The app has no output yet for the overlap of the modes of two solves, shifted sideways."}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.5]
+  note: Finest of three meshes, as in the original run.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: journal article; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: film stress
+    assumption: none; TE and TM get the same index difference
+assumptions:
+  - "Loss of an S-bend: radiation of both arcs plus three junctions, the middle one with twice the offset; powers added without phase."
+  - Silicon wafer and air above the films left out.
+notes:
+  - An index difference of 0.28 or 0.32 % instead of 0.30 % changes the 40 mm loss without offset by +28 or -19 %.
+  - The radiation of the arcs, solved here, is 0.52, 0.051 and 0.0047 dB per S-bend at 10, 15 and 20 mm. At 30 and 40 mm it does not matter.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: A Gaussian mode moved outward by the bend is within the limit for all eight graded values. The graded part checks the inputs more than the solver. At 10 and 15 mm, not graded, the estimate is 40 to nearly 100 % low and the model stays within 34 %.
+  paper_run:
+    folder: DevLog/research/paper-pool/runs/kitoh1995/attempt-1
+    sim: silica-offset-bend
+  known_issue: "All losses in this table were computed on the command line. The app cannot yet combine the modes of two solves, which the junctions need; Compute here solves only the modes and the radiation of the arcs. One of eight graded values misses: the TE loss at 30 mm without offset, 0.0894 dB against 0.06 dB (+49 %, limit 30 %). The paper measures less for TE than for TM, the model gives the same for both. Cause open. Before the run it was known that an offset lowers the loss; no value was known."
+  later_findings:
+    - date: 2026-12-26
+      text: "Checked against the paper again, with the measured values known: all definitions agree. Read again, the 30 mm values are 0.056 dB (TE) and 0.087 dB (TM). The same gap is at 40 mm without offset, 0.036 dB (TE) against 0.052 dB (TM), where the model gives 0.050. A larger index difference for TE, 0.32 %, would bring the 30 mm value inside the limit (0.072 dB) but raise the loss at 1.0 um offset, where the paper also measures less for TE. A constant part of 0.015 to 0.035 dB per bend, for example from the straight guide used for comparison, would fit both ends; this was not checked in the paper. The graded result is unchanged."
+  unc: {loss_TM_40_0: 0.01, loss_TM_40_200: 0.01, loss_TM_40_400: 0.01, loss_TM_40_600: 0.01, loss_TM_40_800: 0.01, loss_TM_40_1000: 0.01, loss_TM_30_0: 0.02, loss_TE_30_0: 0.02, loss_TM_10_0: 0.02, loss_TM_15_0: 0.02, loss_TM_20_0: 0.02, loss_TM_15_200: 0.01, loss_TM_15_400: 0.01, loss_TM_15_600: 0.01, loss_TM_15_800: 0.01, loss_TM_15_1000: 0.01}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

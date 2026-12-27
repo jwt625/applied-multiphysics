@@ -1,0 +1,96 @@
+# InGaAsP/InP ridge waveguide with and without an oxide, titanium and gold stack on the ridge: loss and mode index of the
+# fundamental TE and TM mode. The metal changes the TM index more than the TE index, which splits the polarisations in a
+# Mach-Zehnder interferometer.
+# Geometry and complex indices from L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen,
+# "Mach-Zehnder interferometer polarization splitter in InGaAsP/InP", IEEE Photon. Technol. Lett. 6(3), 402-405 (1994),
+# doi 10.1109/68.275500, Fig. 2. Half section: x = 0 is the mirror plane, a metal wall for TE and a free wall for TM.
+# `metal` switches the stack: 1 = oxide, titanium, gold; 0 = the same regions filled with air (reference guide), same mesh.
+# Assumed: the stack lies on the top of the ridge only; indices of the paper for 1550 nm also at 1507 nm.
+schema: amp-spec/0
+id: inp-ridge-metal-clad
+title: InP ridge waveguide with a gold-clad top
+description: 'InGaAsP film 580 nm on InP with an InP ridge 2 um x 300 nm; oxide 120 nm, titanium 5 nm and gold 40 nm on the ridge, or bare in air. Mode index and loss of the fundamental TE and TM mode at 1507 nm.'
+params:
+  w_ridge: {value: 2, unit: um, description: ridge width}
+  t_ridge: {value: 300, unit: nm, description: ridge height}
+  t_film: {value: 580, unit: nm, description: InGaAsP film}
+  t_ox: {value: 120, unit: nm, description: oxide on the ridge}
+  t_ti: {value: 5, unit: nm, description: titanium}
+  t_au: {value: 40, unit: nm, description: gold}
+  metal: {value: 1, unit: '1', description: '1 with the stack, 0 bare ridge'}
+  n_au: {value: 0.18, unit: '1', description: index of gold}
+  k_au: {value: 10.2, unit: '1', description: extinction of gold}
+  lambda0: {value: 1.507, unit: um, description: vacuum wavelength}
+  Wx: {value: 9, unit: um, description: half width of the window}
+  Wb: {value: 3, unit: um, description: InP below the film}
+  Wt: {value: 1.5, unit: um, description: height of the window above the film}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: [Wx, Wb], center: [Wx/2, -Wb/2]}}
+    - {id: film, type: rect, settings: {size: [Wx, t_film], center: [Wx/2, t_film/2]}}
+    - {id: ridge, type: rect, settings: {size: [w_ridge/2, t_ridge], center: [w_ridge/4, t_film + t_ridge/2]}}
+    - {id: oxide, type: rect, settings: {size: [w_ridge/2, t_ox], center: [w_ridge/4, t_film + t_ridge + t_ox/2]}}
+    - {id: ti, type: rect, settings: {size: [w_ridge/2, t_ti], center: [w_ridge/4, t_film + t_ridge + t_ox + t_ti/2]}}
+    - {id: au, type: rect, settings: {size: [w_ridge/2, t_au], center: [w_ridge/4, t_film + t_ridge + t_ox + t_ti + t_au/2]}}
+    - {id: up, type: rect, settings: {size: [Wx, Wt], center: [Wx/2, t_film + Wt/2]}}
+    - {id: air, type: difference, settings: {base: up, tools: [ridge, oxide, ti, au], keepTools: true}}
+materials:
+  - {id: InP, override: {n: 3.17}, select: ['dom:sub', 'dom:ridge']}
+  - {id: InGaAsP, override: {n: 3.39}, select: ['dom:film']}
+  - {id: SiO2, override: {n: '1 + metal*0.444'}, select: ['dom:oxide']}
+  - {id: Ti, override: {n: '1 + metal*2.70', kappa: 'metal*4.50'}, select: ['dom:ti']}
+  - {id: Au, override: {n: '1 + metal*(n_au - 1)', kappa: 'metal*k_au'}, select: ['dom:au']}
+  - {id: Air, override: {n: 1}, select: ['dom:air']}
+physics:
+  - id: te
+    type: em-modes
+    select: ['dom:sub', 'dom:film', 'dom:ridge', 'dom:oxide', 'dom:ti', 'dom:au', 'dom:air']
+    settings: {order: 2, loss: true}
+    bcs:
+      - {id: walls_te, type: pec, select: ['bnd:sub.bottom', 'bnd:sub.right', 'bnd:film.right', 'bnd:up.right', 'bnd:up.top']}
+      - {id: mirror, type: pec, select: ['bnd:sub.left', 'bnd:film.left', 'bnd:ridge.left', 'bnd:oxide.left', 'bnd:ti.left', 'bnd:au.left', 'bnd:up.left']}
+  - id: tm
+    type: em-modes
+    select: ['dom:sub', 'dom:film', 'dom:ridge', 'dom:oxide', 'dom:ti', 'dom:au', 'dom:air']
+    settings: {order: 2, loss: true}
+    bcs: [{id: walls_tm, type: pec, select: ['bnd:sub.bottom', 'bnd:sub.right', 'bnd:film.right', 'bnd:up.right', 'bnd:up.top']}]
+mesh:
+  size: {hmax: 0.5 um, grading: 0.5}
+  refine:
+    - {select: ['dom:film'], h: 0.15 um}
+    - {select: ['dom:ridge'], h: 0.1 um}
+    - {select: ['dom:oxide'], h: 0.04 um}
+    - {select: ['dom:au'], h: 0.02 um}
+    - {select: ['dom:ti'], h: t_ti/3}
+    - {select: ['bnd:ridge.right'], h: 0.04 um}
+studies:
+  - {id: te_modes, type: mode, physics: [te], settings: {wavelength: lambda0, nModes: 4}}
+  - {id: tm_modes, type: mode, physics: [tm], settings: {wavelength: lambda0, nModes: 4}}
+results:
+  datasets:
+    - {id: sol_te, type: solution, data: te_modes}
+    - {id: sol_tm, type: solution, data: tm_modes}
+  evaluations:
+    - {id: ev_te, data: sol_te, items: [{id: n_te, type: global, expr: te.neff_0, unit: '1', label: 'Mode index, TE'}, {id: a_te, type: global, expr: te.lossDbPerM_0, unit: dB/m, label: 'Loss, TE'}]}
+    - {id: ev_tm, data: sol_tm, items: [{id: n_tm, type: global, expr: tm.neff_0, unit: '1', label: 'Mode index, TM'}, {id: a_tm, type: global, expr: tm.lossDbPerM_0, unit: dB/m, label: 'Loss, TM'}]}
+  tables:
+    - {id: tbl_te, from: ev_te}
+    - {id: tbl_tm, from: ev_tm}
+  plots:
+    - {id: E_te, type: plot2d, data: sol_te, items: [{id: E_te_surf, type: surface, steps: 0, expr: te.normE, unit: V/m}]}
+    - {id: E_tm, type: plot2d, data: sol_tm, items: [{id: E_tm_surf, type: surface, steps: 0, expr: tm.normE, unit: V/m}]}
+provenance:
+  values:
+    params.w_ridge: {basis: paper_model_input, source: 'Soldano 1994, Fig. 2', date: '2026-12-26'}
+    params.t_ridge: {basis: paper_model_input, source: 'Soldano 1994, Fig. 2', date: '2026-12-26'}
+    params.t_film: {basis: paper_model_input, source: 'Soldano 1994, Fig. 2', date: '2026-12-26'}
+    params.t_ox: {basis: paper_model_input, source: 'Soldano 1994, Fig. 2', date: '2026-12-26'}
+    params.t_ti: {basis: paper_model_input, source: 'Soldano 1994, Fig. 2 (approximate there)', date: '2026-12-26'}
+    params.t_au: {basis: paper_model_input, source: 'Soldano 1994, Fig. 2', date: '2026-12-26'}
+    params.n_au: {basis: paper_model_input, source: 'Soldano 1994, 1550 nm value', date: '2026-12-26'}
+    params.k_au: {basis: paper_model_input, source: 'Soldano 1994, 1550 nm value', date: '2026-12-26'}
+    params.lambda0: {basis: paper_model_input, source: 'Soldano 1994, wavelength of the extinction measurement', date: '2026-12-26'}
+    materials.InP.override.n: {basis: paper_model_input, source: 'Soldano 1994, 1550 nm value', date: '2026-12-26'}
+    materials.InGaAsP.override.n: {basis: paper_model_input, source: 'Soldano 1994, 1550 nm value', date: '2026-12-26'}
+# eval: [MEAS-057]

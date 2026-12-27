@@ -24,6 +24,8 @@
 			if (described?.getAttribute('aria-describedby') === 'amp-tip') described.removeAttribute('aria-describedby');
 			described = null;
 		};
+		/** tips shown so far */
+		let shown = 0;
 		const show = (a: Element) => {
 			const t = a.getAttribute('data-tip') ?? '';
 			if (!t) return;
@@ -33,6 +35,7 @@
 			above = r.bottom + 64 > window.innerHeight;
 			anchorTop = r.top;
 			text = t;
+			shown++;
 		};
 		const over = (e: PointerEvent) => {
 			const a = (e.target as Element | null)?.closest?.('[data-tip]') ?? null;
@@ -50,9 +53,11 @@
 			if (!t.hasAttribute('aria-describedby')) { t.setAttribute('aria-describedby', 'amp-tip'); described = t; }
 		};
 		const hide = () => { clear(); cur = null; };
+		// the focus also leaves an element while the page removes it; no state may change at that moment
+		const out = () => { const n = shown; queueMicrotask(() => { if (n === shown) hide(); }); };
 		const down = () => { keyboard = false; hide(); };
 		const key = () => { keyboard = true; hide(); };
-		const on: Array<[string, (e: never) => void]> = [['pointerover', over], ['pointerdown', down], ['keydown', key], ['focusin', focus], ['focusout', hide]];
+		const on: Array<[string, (e: never) => void]> = [['pointerover', over], ['pointerdown', down], ['keydown', key], ['focusin', focus], ['focusout', out]];
 		for (const [k, f] of on) document.addEventListener(k, f as EventListener);
 		return () => { hide(); for (const [k, f] of on) document.removeEventListener(k, f as EventListener); };
 	});

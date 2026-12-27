@@ -74,6 +74,16 @@ const M: Record<string, { category: Category; tags: string[]; title?: string; ti
 	'nitride-loaded-ln-mzm-unclamped': { category: 'multiphysics', title: 'SiN-loaded LiNbO3 modulator, unclamped constants', tags: ['electro-optic', 'half-wave voltage', 'lithium niobate', 'silicon nitride', 'modulator'] },
 	'aluminium-plate-in-plane-modes': { category: 'structural', title: 'Free aluminium plate, in-plane resonances', tags: ['eigenfrequency', 'plane stress', 'aluminium', 'fitted constants'] },
 	'layered-cantilever-bending': { category: 'structural', title: 'Layered Si cantilever, bending resonances', tags: ['MEMS', 'cantilever', 'eigenfrequency', 'aluminium nitride'] },
+	'sound-barrier-cylinder-rows': { category: 'acoustics', title: 'Sound barrier of hard cylinders', tags: ['pressure acoustics', 'sonic crystal', 'plane wave', 'PML'], time: 'one frequency (study s) takes a few seconds; the study band solves 13 frequencies in 30 to 45 s and needs about 2 GB of memory' },
+	'cylinder-array-channel-pocket': { category: 'acoustics', title: 'Cylinder array, channel with a side pocket', tags: ['pressure acoustics', 'sonic crystal', 'line source', 'PML'], time: 'one frequency (study s) takes a few seconds; the study band solves 23 frequencies in 30 to 45 s and needs about 2 GB of memory' },
+	'cylinder-array-straight-channel': { category: 'acoustics', title: 'Cylinder array, straight channel', tags: ['pressure acoustics', 'sonic crystal', 'line source', 'PML'], time: 'one frequency (study s) takes a few seconds; the study band solves 23 frequencies in 30 to 45 s and needs about 2 GB of memory' },
+	'silicon-strip-titania-coating': { category: 'optics', title: 'Si strip coated with titanium oxide', tags: ['mode solver', 'thermal drift', 'silicon photonics', '1550 nm'] },
+	'inp-ridge-metal-clad': { category: 'optics', title: 'InP ridge with a gold-clad top', tags: ['mode solver', 'loss', 'InP', 'polarisation splitter'] },
+	'nitride-loaded-ln-leakage': { category: 'optics', title: 'SiN ridge on LiNbO3, sideways leakage', tags: ['lithium niobate', 'silicon nitride', 'leakage loss', 'PML', 'mode solver'] },
+	'silica-offset-bend': { category: 'optics', title: 'Silica waveguide in a wide bend', tags: ['bend loss', 'silica', 'PML', 'mode solver'] },
+	'nitride-grating-antenna': { category: 'optics', title: 'SiN grating antenna, beam angle', tags: ['grating', 'beam steering', 'silicon nitride', 'PML', '1550 nm'], time: 'one wavelength (study s) takes a few seconds; the study sweep solves 21 wavelengths and needs about 3 to 4.5 GB of memory' },
+	'nitride-on-silicon-dual-grating': { category: 'optics', title: 'Two-layer grating coupler, SiN above Si', tags: ['grating', 'fibre coupling', 'silicon nitride', 'PML'], time: 'one wavelength (study s) takes a few seconds; the study sweep solves 21 wavelengths and needs about 3 to 4.5 GB of memory' },
+	'silicon-blazed-vertical-grating': { category: 'optics', title: 'Si grating coupler for a vertical fibre', tags: ['grating', 'fibre coupling', 'silicon photonics', 'PML'], time: 'one wavelength (study s) takes a few seconds; the study sweep solves 31 wavelengths and needs about 3 to 4.5 GB of memory' },
 };
 
 /** In the order above; a model without a line here is not in the catalog (test/measured.test.ts names it). */

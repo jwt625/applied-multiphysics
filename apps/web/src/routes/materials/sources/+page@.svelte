@@ -14,14 +14,14 @@
 <div class="page">
 	<TopBar page="materials" />
 	<main>
-		<h1>Sources and licences</h1>
+		<h1 class="title">Sources and licences</h1>
 		{#if data.licences}
 			{#each data.licences.intro as p, i (i)}<p>{@render text(p)}</p>{/each}
 			<table>
 				<tbody>{#each data.licences.groups as g, i (i)}<tr>{#each g as c, j (j)}{#if i === 0}<th class:num={j === 1 || j === 2}>{c}</th>{:else}<td class:num={j === 1 || j === 2}>{#if j === 0 && section(c)}<a href="#{section(c)}">{c}</a>{:else}{c}{/if}</td>{/if}{/each}</tr>{/each}</tbody>
 			</table>
 			{#each data.licences.sections as s (s.id)}
-				<h2 id={s.id}>{s.title}</h2>
+				<h2 class="sect" id={s.id}>{s.title}</h2>
 				{#each s.text as p, i (i)}<p>{@render text(p)}</p>{/each}
 				<div class="scroll"><table>
 					<thead><tr><th>Source</th><th>Material</th><th class="num">Values</th>{#if s.head.length > 4}<th>Licence or notice</th>{/if}</tr></thead>
@@ -39,8 +39,8 @@
 <style>
 	.page { height: 100%; overflow-y: auto; }
 	main { padding: 8px 12px 32px; max-width: 1280px; }
-	h1 { font-size: 14px; margin: 6px 0; }
-	h2 { font-size: 12px; margin: 20px 0 4px; }
+	main > .title { margin: 6px 0; }
+	main > .sect { margin: 28px 0 4px; }
 	p { margin: 4px 0; color: var(--ink-2); max-width: 900px; }
 	.scroll { overflow-x: auto; }
 	table { border-collapse: collapse; margin-top: 6px; }

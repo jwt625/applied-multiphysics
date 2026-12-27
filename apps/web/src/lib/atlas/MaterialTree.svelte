@@ -1,15 +1,20 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// Tree of the Materials pages: all, groups, materials, and under the open material its properties. One selection:
-	// a group filters the table, a material opens its page, a property jumps to its section.
+	// Tree of the Materials pages: all, groups, materials, and under the material of the page its properties by kind.
+	// One selection: a group filters the table, a material opens its page, a property jumps to its section. Every item
+	// with children opens and folds by its name (ui/fold.ts) and by its sign; a fold leaves the page as it is. The
+	// properties are known for the material of the page only, so the sign of another material opens its page.
 	// The links are not draggable: a splitter move that passes over them would start a link drag and end.
+	import { flushSync } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { GROUP_ICONS, GROUPS, labelOf } from './labels';
 	import Icon from '../icons/Icon.svelte';
+	import type { IconName } from '../icons/map';
+	import { clickItem, plainClick } from '../ui/fold';
 	import { slug } from './licences';
-	import { side } from './side.svelte';
+	import { foldKey, side } from './side.svelte';
 	import type { MaterialSummary, TreeNode } from './types';
 
 	let { nodes }: { nodes: TreeNode[] } = $props();
@@ -26,6 +31,16 @@
 	let toggled = $state<Record<string, boolean>>({});
 	/** the group of the selection starts open, also in the built page */
 	const isOpen = $derived((g: string) => toggled[g] ?? (g === picked || (!!mat && slug(mat.group) === g)));
+	const matKey = (id: string) => `m ${id}`, kindKey = (kind: string) => `k ${mat?.id} ${kind}`;
+	const matOpen = $derived((id: string) => mat?.id === id && (toggled[matKey(id)] ?? true));
+	const kindOpen = $derived((kind: string) => toggled[kindKey(kind)] ?? true);
+	/** click on the name of an item with children; the link leads there when it has to */
+	function click(e: MouseEvent, key: string, open: boolean, here: boolean) {
+		if (!plainClick(e)) return;
+		const next = clickItem(open, here);
+		toggled[key] = next.open;
+		if (!next.go) e.preventDefault();
+	}
 	let tree = $state<HTMLElement>();
 
 	afterNavigate((nav) => {
@@ -33,6 +48,7 @@
 		const g = mat ? slug(mat.group) : picked;
 		if (nav.type !== 'enter' && nav.from?.url.pathname === nav.to?.url.pathname) return;
 		if (g) toggled[g] = true;
+		if (mat) toggled[matKey(mat.id)] = true;
 		requestAnimationFrame(reveal);
 	});
 	/** scrolls the tree only, and only when the selected row is out of sight */
@@ -42,14 +58,21 @@
 		const r = on.getBoundingClientRect(), t = tree.getBoundingClientRect();
 		if (r.top < t.top || r.bottom > t.bottom - 60) tree.scrollTop += r.top - t.top - 60;
 	}
-	$effect(() => { if (side.over) requestAnimationFrame(reveal); });
+	$effect(() => { if (side.over || !side.panes.shut.tree) requestAnimationFrame(reveal); });
 	/** search and the other filters stay when the group changes */
 	function href(g: string): string {
 		const p = new URLSearchParams(mat ? '' : query);
 		if (g) p.set('group', g); else p.delete('group');
 		return resolve('/materials') + (p.size ? `?${p.toString().replace(/%2C/g, ',')}` : '');
 	}
+	/** on a phone the panel covers the page: it closes when there is nothing further to choose */
 	const close = () => { side.over = false; };
+	/** a folded section of the page opens before the link goes to it */
+	function leaf(e: MouseEvent, anchor: string) {
+		if (!plainClick(e)) return;
+		flushSync(() => side.folds.set(foldKey(mat!.id, anchor), false));
+		close();
+	}
 </script>
 
 <nav class="tree" aria-label="Materials" bind:this={tree}>
@@ -57,28 +80,36 @@
 	{#each groups as g (g.id)}
 		<div class="fam">
 			<button class="tw" onclick={() => (toggled[g.id] = !isOpen(g.id))} aria-expanded={isOpen(g.id)} aria-label="{g.label}, materials">{isOpen(g.id) ? '-' : '+'}</button>
-			<a draggable="false" class="node" class:on={picked === g.id} aria-current={picked === g.id ? 'page' : undefined} href={href(g.id)} onclick={() => { toggled[g.id] = true; close(); }} data-tip={g.items.map((m) => m.name).join('\n')}><span class="cl">{g.label}</span><span class="num">{g.items.length}</span></a>
+			<a draggable="false" class="node" class:on={picked === g.id} aria-current={picked === g.id ? 'page' : undefined} href={href(g.id)} aria-expanded={isOpen(g.id)} onclick={(e) => click(e, g.id, isOpen(g.id), picked === g.id)} data-tip={g.items.map((m) => m.name).join('\n')}><span class="cl">{g.label}</span><span class="num">{g.items.length}</span></a>
 		</div>
 		{#if isOpen(g.id)}
 			{#each g.items as m (m.id)}
-				<a draggable="false" class="node sub" class:on={mat?.id === m.id} aria-current={mat?.id === m.id ? 'page' : undefined} href={resolve('/materials/[id]', { id: m.id })} onclick={close} data-tip="{m.name}: {m.values} values"><span class="cl">{m.name}</span><span class="num">{m.values}</span></a>
-				{#if mat?.id === m.id}
+				{@const here = mat?.id === m.id}
+				{@const open = matOpen(m.id)}
+				<div class="fam l1">
+					{#if here}<button class="tw" onclick={() => (toggled[matKey(m.id)] = !open)} aria-expanded={open} aria-label="{m.name}, properties">{open ? '-' : '+'}</button>{:else}<a draggable="false" class="tw" tabindex="-1" aria-hidden="true" href={resolve('/materials/[id]', { id: m.id })}>+</a>{/if}
+					<a draggable="false" class="node sub" class:on={here} aria-current={here ? 'page' : undefined} aria-expanded={open} href={resolve('/materials/[id]', { id: m.id })} onclick={(e) => click(e, matKey(m.id), open, here)} data-tip="{m.name}: {m.values} values"><span class="cl">{m.name}</span><span class="num">{m.values}</span></a>
+				</div>
+				{#if open && mat}
 					{#each sections as x (x.g)}
-						{@const icon = GROUP_ICONS[x.g]}
-						<div class="lab">{#if icon}<Icon name={icon} />{/if}{x.g}</div>
-						{#each x.items as p (p.id)}<a draggable="false" class="node leaf" href="#p-{p.id}" onclick={close} data-tip={p.name}><span class="cl">{p.name}</span><span class="num">{p.n}</span></a>{/each}
+						{@render kind(x.g, x.items.map((p) => ({ href: `#p-${p.id}`, name: p.name, n: p.n })))}
 					{/each}
-					{#if mat.families.length}
-						<div class="lab">Model parameters</div>
-						{#each mat.families as f (f.id)}<a draggable="false" class="node leaf" href="#{f.id}" onclick={close} data-tip={f.name}><span class="cl">{f.name}</span><span class="num">{f.n}</span></a>{/each}
-					{/if}
-					<div class="lab">Origin</div>
-					<a draggable="false" class="node leaf" href="#sources" onclick={close}><span class="cl">Sources and licences</span><span class="num">{mat.sources}</span></a>
+					{#if mat.families.length}{@render kind('Model parameters', mat.families.map((f) => ({ href: `#${f.id}`, name: f.name, n: f.n })))}{/if}
+					{@render kind('Origin', [{ href: '#sources', name: 'Sources and licences', n: mat.sources }])}
 				{/if}
 			{/each}
 		{/if}
 	{/each}
 </nav>
+
+<!-- properties of one kind; the kind itself has no place on the page, so its name only opens and folds -->
+{#snippet kind(name: string, items: Array<{ href: string; name: string; n: number }>)}
+	{@const icon = (GROUP_ICONS as Readonly<Record<string, IconName | undefined>>)[name]}
+	<button class="lab" aria-expanded={kindOpen(name)} onclick={() => (toggled[kindKey(name)] = !kindOpen(name))}><span class="sg">{kindOpen(name) ? '-' : '+'}</span>{#if icon}<Icon name={icon} />{/if}{name}</button>
+	{#if kindOpen(name)}
+		{#each items as p (p.href)}<a draggable="false" class="node leaf" href={p.href} onclick={(e) => leaf(e, p.href.slice(1))} data-tip={p.name}><span class="cl">{p.name}</span><span class="num">{p.n}</span></a>{/each}
+	{/if}
+{/snippet}
 
 <style>
 	.tree { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: 4px; display: flex; flex-direction: column; gap: 1px; }
@@ -88,14 +119,17 @@
 	.node:hover, .tw:hover:not(:disabled) { background: var(--hover); text-decoration: none; }
 	.top { flex: none; padding-left: 22px; }
 	.node.on { background: var(--sel); }
-	.sub, .leaf { flex: none; height: 20px; color: var(--ink-2); }
-	.sub { padding-left: 26px; }
+	a.tw { display: flex; align-items: center; justify-content: center; }
+	.sub, .leaf { height: 20px; color: var(--ink-2); }
+	.l1 { padding-left: 14px; }
 	.sub.on { color: var(--ink); }
-	.leaf { padding-left: 38px; }
-	.lab { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 8px 1px 38px; font-size: 10px; color: var(--ink-3); }
+	.leaf { flex: none; padding-left: 50px; }
+	.lab { flex: none; display: flex; align-items: center; gap: 6px; height: 20px; margin-top: 4px; padding: 0 8px 0 28px; border: 0; background: transparent; font-size: 10px; color: var(--ink-3); }
+	.lab:hover:not(:disabled) { background: var(--hover); }
+	.sg { width: 14px; margin-right: -4px; font-size: 12px; text-align: center; flex: none; }
 	.lab :global(.ico) { width: 14px; justify-content: center; color: var(--ink-2); }
 	.lab :global(.ico svg) { height: 14px; width: auto; }
 	.cl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.num { flex: none; font-variant-numeric: tabular-nums; }
-	@media (max-width: 760px) { .node, .tw { height: 32px; } .tw { width: 28px; } .top { padding-left: 36px; } .sub { padding-left: 40px; } .leaf, .lab { padding-left: 52px; } }
+	@media (max-width: 760px) { .node, .tw, .lab { height: 32px; } .tw { width: 28px; } .top { padding-left: 36px; } .l1 { padding-left: 16px; } .leaf { padding-left: 64px; } .lab { padding-left: 44px; } }
 </style>

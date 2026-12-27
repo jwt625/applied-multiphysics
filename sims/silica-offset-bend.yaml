@@ -1,0 +1,77 @@
+# Weakly guiding silica waveguide (8 x 8 um, index difference 0.30 %) in a wide bend: radiation loss and outward shift of
+# the fundamental mode. An S-bend of two opposite arcs loses light by radiation and at its three junctions; moving each
+# arc toward its own centre of curvature lines up the shifted modes again.
+# Geometry from T. Kitoh, N. Takato, M. Yasu, M. Kawachi, "Bending loss reduction in silica-based waveguides by using
+# lateral offsets", J. Lightwave Technol. 13(4), 555-562 (1995), doi 10.1109/50.372465, Sec. III-A (core, buffer 20 um,
+# radii 10 to 80 mm, lateral shift of the S-bend 100 um).
+# Upper half of the section: y = 0 is the mirror plane at mid-height of the core, a free wall for the field in the chip
+# plane (TE) and a metal wall for the field across it (TM). Outer side of the bend at +x, absorbing layer there.
+# Assumed: index of fused silica for the cladding; no film stress; 20 um of cladding above and below the core (the paper
+# has 30 um above, a change that is checked separately).
+schema: amp-spec/0
+id: silica-offset-bend
+title: Silica waveguide in a wide bend
+description: 'Silica core 8 x 8 um, index 0.30 % above the cladding, bent with a radius of 10 to 40 mm at 1.55 um. Mode index, radiation loss and field of the bent mode, which moves toward the outer side.'
+params:
+  R: {value: 40, unit: mm, description: bend radius}
+  w_core: {value: 8, unit: um, description: core width}
+  h_core: {value: 8, unit: um, description: core height}
+  delta: {value: 0.003, unit: '1', description: relative index difference}
+  H_s: {value: 100, unit: um, description: 'lateral shift of the S-bend, sets the arc length'}
+  Hc: {value: 20, unit: um, description: cladding above the core}
+  Xi: {value: 30, unit: um, description: window on the inner side}
+  Xo: {value: 70, unit: um, description: window on the outer side}
+  Wp: {value: 20, unit: um, description: absorbing layer}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  n_clad: {value: 1.4444182, unit: '1', description: 'index of the cladding, fused silica at 1.55 um'}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: rect, settings: {size: [w_core, h_core/2], center: [0 um, h_core/4]}}
+    - {id: win, type: rect, settings: {size: [Xi + Xo, h_core/2 + Hc], center: [(Xo - Xi)/2, (h_core/2 + Hc)/2]}}
+    - {id: clad, type: difference, settings: {base: win, tools: [core], keepTools: true}}
+    - {id: p_out, type: rect, settings: {size: [Wp, h_core/2 + Hc], center: [Xo + Wp/2, (h_core/2 + Hc)/2]}}
+materials:
+  - {id: Core, override: {n: 'n_clad*(1 + delta)'}, select: ['dom:core']}
+  - {id: Clad, override: {n: n_clad}, select: ['dom:clad', 'dom:p_out']}
+physics:
+  - id: te
+    type: em-modes
+    select: ['dom:core', 'dom:clad', 'dom:p_out']
+    settings: {order: 2, bend: {radius: R, x0: 0 um, model: metric}, pml: [{select: ['dom:p_out'], strength: 4, power: 2}]}
+    bcs: [{id: walls_te, type: pec, select: ['bnd:win.left', 'bnd:win.top', 'bnd:p_out.top', 'bnd:p_out.right']}]
+  - id: tm
+    type: em-modes
+    select: ['dom:core', 'dom:clad', 'dom:p_out']
+    settings: {order: 2, bend: {radius: R, x0: 0 um, model: metric}, pml: [{select: ['dom:p_out'], strength: 4, power: 2}]}
+    bcs: [{id: walls_tm, type: pec, select: ['bnd:win.left', 'bnd:win.top', 'bnd:p_out.top', 'bnd:p_out.right', 'bnd:core.bottom', 'bnd:win.bottom', 'bnd:p_out.bottom']}]
+mesh:
+  size: {hmax: 3 um, grading: 0.3}
+  refine:
+    - {select: ['dom:core'], h: 1.2 um}
+studies:
+  - {id: te_bend, type: mode, physics: [te], settings: {wavelength: lambda0, nModes: 8, neffShift: 'n_clad*(1 + 0.6*delta)'}}
+  - {id: tm_bend, type: mode, physics: [tm], settings: {wavelength: lambda0, nModes: 8, neffShift: 'n_clad*(1 + 0.6*delta)'}}
+results:
+  datasets:
+    - {id: sol_te, type: solution, data: te_bend}
+    - {id: sol_tm, type: solution, data: tm_bend}
+  evaluations:
+    - {id: ev_te, data: sol_te, items: [{id: n_te, type: global, expr: te.neff_0, unit: '1', label: 'Mode index, first mode of the list, TE'}]}
+    - {id: ev_tm, data: sol_tm, items: [{id: n_tm, type: global, expr: tm.neff_0, unit: '1', label: 'Mode index, first mode of the list, TM'}]}
+  tables:
+    - {id: tbl_te, from: ev_te}
+    - {id: tbl_tm, from: ev_tm}
+  plots:
+    - {id: E_tm, type: plot2d, data: sol_tm, items: [{id: E_tm_surf, type: surface, expr: tm.normE, unit: V/m}]}
+    - {id: E_te, type: plot2d, data: sol_te, items: [{id: E_te_surf, type: surface, expr: te.normE, unit: V/m}]}
+provenance:
+  values:
+    params.w_core: {basis: paper_model_input, source: 'Kitoh 1995, Sec. III-A', date: '2026-12-26'}
+    params.h_core: {basis: paper_model_input, source: 'Kitoh 1995, Sec. III-A', date: '2026-12-26'}
+    params.delta: {basis: paper_model_input, source: 'Kitoh 1995, relative index difference 0.30 %', date: '2026-12-26'}
+    params.H_s: {basis: paper_model_input, source: 'Kitoh 1995, Sec. III-A', date: '2026-12-26'}
+    params.Hc: {basis: paper_model_input, source: 'Kitoh 1995, Sec. III-A: buffer 20 um below', date: '2026-12-26'}
+    params.R: {basis: paper_model_input, source: 'Kitoh 1995, Sec. III-A (10 to 80 mm)', date: '2026-12-26'}
+    params.n_clad: {basis: derived, source: 'Malitson 1965 (materials/fused-silica.yaml) at 1.55 um, vacuum', date: '2026-12-26'}
+# eval: [MEAS-059]

@@ -1,0 +1,665 @@
+# Drift of silicon rings under a titanium oxide coating with temperature, nine widths and polarisations, one paper, one shared model.
+# The mode numbers belong to the mesh of this case; they were chosen by the highest index of the wanted polarisation outside the absorbing layers.
+schema: amp-eval/0
+id: MEAS-056
+class: b
+title: "Silicon rings with titanium oxide coating: measured drift with temperature"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557
+  doi: 10.1364/OE.21.026557
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/OE.21.026557, licence: none stated}
+  note: Measured points read from Fig. 3a. The lines in that figure are a calculation of the authors and are not used.
+geometry:
+  kind: analytic
+  spec: {strip_width_nm: [150, 200, 250, 350, 450], strip_height_nm: 220, coating_nm: 200, note: p.26560 and Fig. 3a}
+  symmetry: half of the cross-section
+materials:
+  silicon:
+    index: Li 1980
+    dn_dT_per_K: 0.00018
+    source: paper for the slope
+  oxide:
+    index: Malitson 1965
+    dn_dT_per_K: 0.00001
+    source: paper for the slope
+  coating:
+    index: 2.35
+    dn_dT_per_K: -0.0001
+    source: paper
+bcs: [{selection: side, type: absorbing layer}, {selection: mirror plane, type: "metal wall for TE, free for TM"}]
+initial: null
+study: {type: eigen, wavelengths_nm: [1540, 1550, 1560], temperatures_C: [20, 30]}
+spec: {sim: sims/silicon-strip-titania-coating.yaml, params: &a1 {w_si: 450, n_shift: 2.76}, study: te_modes}
+references:
+  - id: n_te_150
+    metric_id: n_te_150
+    quantity: Mode index, TE, 150 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.23}, study: te_modes}
+  - id: nT_te_150
+    metric_id: nT_te_150
+    quantity: Mode index, TE, 150 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.23, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: te_modes}
+  - id: na_te_150
+    metric_id: na_te_150
+    quantity: Mode index at 1540 nm, TE, 150 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.23, lambda0: 1.54}, study: te_modes}
+  - id: nb_te_150
+    metric_id: nb_te_150
+    quantity: Mode index at 1560 nm, TE, 150 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.23, lambda0: 1.56}, study: te_modes}
+  - id: drift_te_150
+    metric_id: drift_te_150
+    quantity: Drift of the resonance, TE, 150 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: -0.028
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_te_150, t: nT_te_150, a: na_te_150, b: nb_te_150}}
+    note: The simple formula passes too (+3.71 %).
+  - id: n_te_200
+    metric_id: n_te_200
+    quantity: Mode index, TE, 200 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.34}, study: te_modes}
+  - id: nT_te_200
+    metric_id: nT_te_200
+    quantity: Mode index, TE, 200 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.34, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: te_modes}
+  - id: na_te_200
+    metric_id: na_te_200
+    quantity: Mode index at 1540 nm, TE, 200 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.34, lambda0: 1.54}, study: te_modes}
+  - id: nb_te_200
+    metric_id: nb_te_200
+    quantity: Mode index at 1560 nm, TE, 200 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.34, lambda0: 1.56}, study: te_modes}
+  - id: drift_te_200
+    metric_id: drift_te_200
+    quantity: Drift of the resonance, TE, 200 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.021
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_te_200, t: nT_te_200, a: na_te_200, b: nb_te_200}}
+    note: The simple formula passes (-141.86 %).
+  - id: n_te_250
+    metric_id: n_te_250
+    quantity: Mode index, TE, 250 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.45}, study: te_modes}
+  - id: nT_te_250
+    metric_id: nT_te_250
+    quantity: Mode index, TE, 250 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.45, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: te_modes}
+  - id: na_te_250
+    metric_id: na_te_250
+    quantity: Mode index at 1540 nm, TE, 250 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.45, lambda0: 1.54}, study: te_modes}
+  - id: nb_te_250
+    metric_id: nb_te_250
+    quantity: Mode index at 1560 nm, TE, 250 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.45, lambda0: 1.56}, study: te_modes}
+  - id: drift_te_250
+    metric_id: drift_te_250
+    quantity: Drift of the resonance, TE, 250 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.046
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_te_250, t: nT_te_250, a: na_te_250, b: nb_te_250}}
+    note: The simple formula misses (-80.48 %).
+  - id: n_te_450
+    metric_id: n_te_450
+    quantity: Mode index, TE, 450 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: *a1, study: te_modes}
+  - id: nT_te_450
+    metric_id: nT_te_450
+    quantity: Mode index, TE, 450 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.76, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: te_modes}
+  - id: na_te_450
+    metric_id: na_te_450
+    quantity: Mode index at 1540 nm, TE, 450 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.76, lambda0: 1.54}, study: te_modes}
+  - id: nb_te_450
+    metric_id: nb_te_450
+    quantity: Mode index at 1560 nm, TE, 450 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_1}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.76, lambda0: 1.56}, study: te_modes}
+  - id: drift_te_450
+    metric_id: drift_te_450
+    quantity: Drift of the resonance, TE, 450 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.088
+    unit: nm/K
+    tolerance: {abs: 0.02, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_te_450, t: nT_te_450, a: na_te_450, b: nb_te_450}}
+    note: The simple formula misses (-45.58 %).
+  - id: n_tm_150
+    metric_id: n_tm_150
+    quantity: Mode index, TM, 150 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.07}, study: tm_modes}
+  - id: nT_tm_150
+    metric_id: nT_tm_150
+    quantity: Mode index, TM, 150 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.07, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: tm_modes}
+  - id: na_tm_150
+    metric_id: na_tm_150
+    quantity: Mode index at 1540 nm, TM, 150 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.07, lambda0: 1.54}, study: tm_modes}
+  - id: nb_tm_150
+    metric_id: nb_tm_150
+    quantity: Mode index at 1560 nm, TM, 150 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 150, n_shift: 2.07, lambda0: 1.56}, study: tm_modes}
+  - id: drift_tm_150
+    metric_id: drift_tm_150
+    quantity: Drift of the resonance, TM, 150 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: -0.001
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_tm_150, t: nT_tm_150, a: na_tm_150, b: nb_tm_150}}
+    note: "Not graded: the spread of the inputs and the bars is as large as the whole range of the TM values. The simple formula passes (+38.00 %)."
+  - id: n_tm_200
+    metric_id: n_tm_200
+    quantity: Mode index, TM, 200 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.15}, study: tm_modes}
+  - id: nT_tm_200
+    metric_id: nT_tm_200
+    quantity: Mode index, TM, 200 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.15, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: tm_modes}
+  - id: na_tm_200
+    metric_id: na_tm_200
+    quantity: Mode index at 1540 nm, TM, 200 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.15, lambda0: 1.54}, study: tm_modes}
+  - id: nb_tm_200
+    metric_id: nb_tm_200
+    quantity: Mode index at 1560 nm, TM, 200 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 200, n_shift: 2.15, lambda0: 1.56}, study: tm_modes}
+  - id: drift_tm_200
+    metric_id: drift_tm_200
+    quantity: Drift of the resonance, TM, 200 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.018
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_tm_200, t: nT_tm_200, a: na_tm_200, b: nb_tm_200}}
+    note: "Not graded: the spread of the inputs and the bars is as large as the whole range of the TM values. The simple formula passes (-59.78 %)."
+  - id: n_tm_250
+    metric_id: n_tm_250
+    quantity: Mode index, TM, 250 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.21}, study: tm_modes}
+  - id: nT_tm_250
+    metric_id: nT_tm_250
+    quantity: Mode index, TM, 250 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.21, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: tm_modes}
+  - id: na_tm_250
+    metric_id: na_tm_250
+    quantity: Mode index at 1540 nm, TM, 250 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.21, lambda0: 1.54}, study: tm_modes}
+  - id: nb_tm_250
+    metric_id: nb_tm_250
+    quantity: Mode index at 1560 nm, TM, 250 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 250, n_shift: 2.21, lambda0: 1.56}, study: tm_modes}
+  - id: drift_tm_250
+    metric_id: drift_tm_250
+    quantity: Drift of the resonance, TM, 250 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.026
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_tm_250, t: nT_tm_250, a: na_tm_250, b: nb_tm_250}}
+    note: "Not graded: the spread of the inputs and the bars is as large as the whole range of the TM values. The simple formula passes (-50.81 %)."
+  - id: n_tm_350
+    metric_id: n_tm_350
+    quantity: Mode index, TM, 350 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 350, n_shift: 2.31}, study: tm_modes}
+  - id: nT_tm_350
+    metric_id: nT_tm_350
+    quantity: Mode index, TM, 350 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 350, n_shift: 2.31, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: tm_modes}
+  - id: na_tm_350
+    metric_id: na_tm_350
+    quantity: Mode index at 1540 nm, TM, 350 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 350, n_shift: 2.31, lambda0: 1.54}, study: tm_modes}
+  - id: nb_tm_350
+    metric_id: nb_tm_350
+    quantity: Mode index at 1560 nm, TM, 350 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 350, n_shift: 2.31, lambda0: 1.56}, study: tm_modes}
+  - id: drift_tm_350
+    metric_id: drift_tm_350
+    quantity: Drift of the resonance, TM, 350 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.044
+    unit: nm/K
+    tolerance: {abs: 0.03, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_tm_350, t: nT_tm_350, a: na_tm_350, b: nb_tm_350}}
+    note: "Not graded: the spread of the inputs and the bars is as large as the whole range of the TM values. The simple formula passes (-55.64 %)."
+  - id: n_tm_450
+    metric_id: n_tm_450
+    quantity: Mode index, TM, 450 nm, 20 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.38}, study: tm_modes}
+  - id: nT_tm_450
+    metric_id: nT_tm_450
+    quantity: Mode index, TM, 450 nm, 30 C
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.38, dT_si: 10, dT_ox: 10, dT_coat: 10}, study: tm_modes}
+  - id: na_tm_450
+    metric_id: na_tm_450
+    quantity: Mode index at 1540 nm, TM, 450 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.38, lambda0: 1.54}, study: tm_modes}
+  - id: nb_tm_450
+    metric_id: nb_tm_450
+    quantity: Mode index at 1560 nm, TM, 450 nm
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [1.4, 3.5]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/silicon-strip-titania-coating.yaml, params: {w_si: 450, n_shift: 2.38, lambda0: 1.56}, study: tm_modes}
+  - id: drift_tm_450
+    metric_id: drift_tm_450
+    quantity: Drift of the resonance, TM, 450 nm wide
+    definition: wavelength over group index, times change of the mode index per kelvin, from 20 to 30 C at 1550 nm; with sign
+    value: 0.045
+    unit: nm/K
+    tolerance: {abs: 0.01, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from the figure; the uncertainty is the plotted bar
+    provenance: {citation: "B. Guha, J. Cardenas, M. Lipson, Opt. Express 21(22), 26557 (2013), doi 10.1364/OE.21.026557", locator: "Fig. 3a, p.26561, measured points", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1550[nm]*(t - n)/10[K]/(n - 1550[nm]*(b - a)/20[nm])", targets: {n: n_tm_450, t: nT_tm_450, a: na_tm_450, b: nb_tm_450}}
+    note: The simple formula misses (-48.69 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finest of three meshes, as in the original run. The coarser ones change no value by more than 0.00002 nm/K.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: index slope of the coating on the ring
+    assumption: -1e-4 per K; -0.7e-4 to -1.5e-4 were tried
+  - input: stress and thermal expansion
+    assumption: left out
+assumptions:
+  - Coating 200 nm thick on top, on the side walls and beside the strip; no dispersion of the coating.
+  - Nominal widths, straight guide, uniform temperature.
+notes:
+  - Set up four times before the measured values were opened, because checks of the inputs stopped on modes that are not guided; the graded values and limits stayed the same.
+  - Without any drift of the coating the model gives 0.061 nm/K (TE) and 0.043 nm/K (TM) at 450 nm.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: The effective-index estimate is within the limit for 2 of 5 and misses in the same way; it differs from the model by 0.01 nm/K or less.
+  known_issue: "Four of five miss: from 200 nm width on, the measured drift is 0.02 to 0.04 nm/K higher than simulated. The high measured drift is not explained. The paper also contradicts itself: its own curves in Fig. 1 and Fig. 3a do not agree with each other at the stated coating thickness of 200 nm, and they do not follow its printed formula. Not strictly blind: before the run it was remembered from the abstract that this coating makes the resonances nearly independent of temperature; no drift value was remembered."
+  later_findings:
+    - date: 2026-12-26
+      text: "Checked against the paper again, with the measured values known: no fault found in the geometry or the solver. The calculated curves of the authors differ between their two figures: at 350 nm TE Fig. 1a gives 0.050 nm/K and Fig. 3a gives 0.064 (read from the figures), both for a 200 nm coating. The curves of Fig. 3a fit Fig. 1 at about 120 to 150 nm. Fig. 1 follows wavelength over mode index, not the printed wavelength over group index, so the agreement between their curves and their points does not support the inputs."
+    - date: 2026-12-26
+      text: "The measured excess does not come from the coating: a conventional silicon ring of the authors drifts by 0.091 nm/K, where a 450 x 220 nm strip gives 0.075 to 0.077 with thermal expansion; the size of that ring is not printed. The coated 450 nm guide is measured at 0.088, more than the model gives without any coating (0.073 to 0.075). No stated input closes the gap. Cause open; the graded result is unchanged."
+  unc: {drift_te_150: 0.003, drift_te_200: 0.007, drift_te_250: 0.01, drift_te_450: 0.006, drift_tm_150: 0.006, drift_tm_200: 0.004, drift_tm_250: 0.006, drift_tm_350: 0.018, drift_tm_450: 0.003}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

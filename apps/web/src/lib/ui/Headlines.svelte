@@ -10,7 +10,7 @@
 	import { unitLabel } from '../gfx/units';
 	import { headlineSplit } from '../state/study-results';
 
-	let { s, big = false, boxed = false }: { s: Session; big?: boolean; boxed?: boolean } = $props();
+	let { s }: { s: Session } = $props();
 	let list = $state.raw<Headline[]>([]);
 	let hTok = 0;
 	$effect(() => {
@@ -31,7 +31,7 @@
 </script>
 
 {#if list.length}
-	<div class="hl" class:big class:boxed class:dim={!!mark}>
+	<div class="hl" class:dim={!!mark}>
 		{#each shown as h}
 			<div class="row" data-tip={`${h.tip}${mark ? `\n${mark}: computed for ${mark === 'stale' ? 'an earlier version of the model' : 'a coarse preview mesh'}` : ''}${caseNote ? `\n${caseNote}` : ''}`}>
 				<span class="k">{h.label}</span>
@@ -46,17 +46,13 @@
 {/if}
 
 <style>
-	.hl { display: flex; flex-direction: column; gap: 2px; }
-	.boxed { position: absolute; left: 6px; bottom: 26px; background: rgba(13, 13, 13, 0.85); border: 1px solid var(--line); padding: 4px 8px; }
+	/* a row under the drawing: it never covers the axes, however the view is moved */
+	.hl { flex: none; max-height: 30%; overflow: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 3px 8px; background: var(--surface); border-top: 1px solid var(--line); }
 	.row { display: flex; align-items: baseline; gap: 6px; }
-	.k { color: var(--ink-2); font-size: 11px; min-width: 64px; }
+	.k { color: var(--ink-2); font-size: 11px; }
 	.v { font-size: 14px; color: var(--ink); }
 	.u { font-size: 11px; color: var(--ink-2); }
-	.big .v { font-size: 22px; }
-	.big .k { font-size: 12px; }
 	.dim .v { color: var(--ink-3); }
 	.na { font-size: 11px; color: var(--ink-3); }
 	.oth { font-size: 10px; color: var(--ink-3); }
-	/* bottom-left above the mesh line: the graphics toolbar wraps at the top (audit S5); phones: above the colorbar strip */
-	@media (max-width: 760px) { .boxed { bottom: 78px; } }
 </style>

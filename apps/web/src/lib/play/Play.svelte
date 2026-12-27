@@ -6,7 +6,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { resultUnits, units } from '@amp/spec';
-	import { loadSimText } from '../sims';
+	import { loadSimText, PLAY_SPEC } from '../sims';
 	import { loadPhysics, moduleList } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
 	import { Session } from '../workbench/session.svelte';
@@ -35,9 +35,8 @@
 	let { simId, share = '' }: { simId: string; share?: string } = $props();
 	// Pass 2 item 5: the cavity Play view solves the meridional section (emw-axisym, m = 0, 1, 2) and draws the
 	// modes revolved in 3D; the 3D Nedelec solver stays available with ?solver=3d
-	const AXISYM: Record<string, string> = { 'cylinder-cavity': 'cylinder-cavity-axisym' };
 	let solver3d = $state(false);
-	const specId = $derived(!solver3d && AXISYM[simId] ? AXISYM[simId]! : simId);
+	const specId = $derived(!solver3d && PLAY_SPEC[simId] ? PLAY_SPEC[simId]! : simId);
 	let agentOpen = $state(false);
 	let agentMounted = $state(false);
 	const panes = playPanes();
@@ -195,7 +194,7 @@
 	<div class="fail">Failed to open {simId}: {failed}</div>
 {:else}
 	<div class="play">
-		<TopBar page="play" sim={simId}>
+		<TopBar page="play" sim={specId} edits={() => ({ code: s?.model.sharePatch().length ? s.model.shareCode() : '', self: shareLink() })}>
 			<span class="t">{title}</span>
 			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip="Compute at full resolution">Compute</button>
 			<span class="gap"></span>
@@ -239,7 +238,7 @@
 				<label class="case" data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}`}><input type="checkbox" checked={s.useCase} onchange={(e) => { if (s) { s.useCase = (e.currentTarget as HTMLInputElement).checked; s.requestCompute(); } }} /> Fill missing values</label>
 				<div class="dim small">{s.caseFilled.length ? `values used from the reference case: ${s.caseFilled.join(', ')}` : 'materials from the model'}</div>
 			{/if}
-			{#if AXISYM[simId]}
+			{#if PLAY_SPEC[simId]}
 				<h2 class="ghead">Solver</h2>
 				<div class="seg">
 					<a class="btn" class:on={!solver3d} href={resolve('/play/[sim]', { sim: simId })} data-sveltekit-reload data-tip="Meridional (r, z) section, azimuthal orders m = 0, 1, 2 (emw-axisym); modes drawn revolved in 3D">Axisymmetric</a>

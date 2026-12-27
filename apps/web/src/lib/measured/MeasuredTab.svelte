@@ -42,6 +42,10 @@
 	const hasTable = $derived(!!(s.model.data as { results?: { evaluations?: unknown[] } } | null)?.results?.evaluations?.length);
 	const firstStudy = $derived((s.model.data as { studies?: Array<{ id?: string }> } | null)?.studies?.[0]?.id ?? null);
 
+	/** a click on the row changes the model, so the shown result no longer belongs to it */
+	const outdates = (t: MeasuredTarget) => { const e = edits.get(t); return !!s.solution && !s.staleSolution && !!e && !e.reason && e.patch.length > 0; };
+	const warns = $derived(all.some(outdates));
+
 	async function setRow(t: MeasuredTarget) {
 		const e = edits.get(t);
 		if (!e || e.reason) return;
@@ -51,7 +55,7 @@
 	}
 	function rowTip(t: MeasuredTarget): string {
 		const e = edits.get(t), p = paramsText(t);
-		const act = e?.reason ? `No condition to set: ${e.reason}` : isAt(t) ? 'The model is at this condition. Compute solves it' : `Click: set the model to this condition${p ? ` (${p})` : ''}, then Compute${hasTable ? '; its results are then in the Table tab' : ''}`;
+		const act = e?.reason ? `No condition to set: ${e.reason}` : isAt(t) ? 'The model is at this condition. Compute solves it' : `Click: set the model to this condition${p ? ` (${p})` : ''}, then Compute${hasTable ? '; its results are then in the Table tab' : ''}${outdates(t) ? '. The shown result is out of date until then' : ''}`;
 		return [...(t.note ? [t.note] : []), act].join('\n');
 	}
 </script>
@@ -62,6 +66,7 @@
 		{#each bad as b (b.case)}<div class="m"><span class="crit">The result record cannot be read, so no comparison is shown.</span> <span class="dim" data-tip={b.problems.join('\n')}>{b.problems[0]}{b.problems.length > 1 ? ` (+${b.problems.length - 1})` : ''}</span></div>{/each}
 		{#if !good.length && !bad.length}<div class="m dim">No result record for this model yet: nothing has been compared with the measured values.</div>{/if}
 		{#if time}<div class="m"><span class="dim">Time:</span> {time}</div>{/if}
+		{#if warns}<div class="m"><span class="tag warn">Before you click a row</span> It changes the model: the shown result is then out of date until the next Compute.</div>{/if}
 		{#each good as g (g.rec.case)}
 			{@const sum = summarize([g.rec])[simId]!}
 			{@const url = doiUrl(g.rec.doi)}

@@ -28,10 +28,15 @@
 		{ k: 'models', label: 'Models', tip: 'Simulation models that use the material' },
 	];
 
+	/** text typed before the page started; null = started */
+	let early: string | null = '';
 	afterNavigate(() => {
 		const u = fromQuery(new URLSearchParams(location.search), materials, defs);
 		// a space at the end of the search is not in the URL and must not vanish while typing
 		f = { ...u, query: u.query === f.query.trim() ? f.query : u.query };
+		const typed = early;
+		early = null;
+		if (typed) set({ ...f, query: typed }, true);
 	});
 	/** a new choice is a step for the back button, typing is not */
 	function set(next: Filters, replace = false) {
@@ -55,7 +60,7 @@
 
 <div class="bar">
 	<TreeButton />
-	<input bind:this={search} value={f.query} oninput={(e) => set({ ...f, query: e.currentTarget.value }, true)} type="search" placeholder="Search" spellcheck="false" aria-label="Search materials" data-tip="Every word must match name, group, property, process or model. / focuses, Esc clears" />
+	<input bind:this={search} bind:value={() => f.query, (q) => { if (early === null) set({ ...f, query: q }, true); else early = q; }} type="search" placeholder="Search" spellcheck="false" aria-label="Search materials" data-tip="Every word must match name, group, property, process or model. / focuses, Esc clears" />
 	<FilterBar {defs} {counts} query={f.query} bind:filters={() => f.facets, (v: Facets) => set({ ...f, facets: v })} shown={shown.length} total={inGroup.length} countTip={`Materials shown / in this selection\n${sum('values')} values, ${sum('points')} curve points shown`} onclear={clear} />
 	<span class="gap"></span>
 	<a class="src" href={resolve('/materials/sources')} data-sveltekit-reload>Sources and licences</a>

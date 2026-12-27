@@ -20,6 +20,7 @@ import { loadCaseFor, type CaseInfo } from '../cases';
 import { caseConvergence, levelValues, type AccState, type AccuracyDef, type LevelRecord } from '../post/accuracy';
 import { scopeOf } from '../engine/spec-adapter';
 import { fmt } from '../gfx/ticks';
+import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
 import { evalGroups, evalsOfTable, SweepEvalQueue, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
 
@@ -81,10 +82,11 @@ export function parametricOf(data: unknown, id?: string): { index: number; id: s
 }
 
 /** Studies of the data: id, type, physics (study picker). */
-export function studiesOf(data: unknown): Array<{ id: string; type: string; physics: string[]; inner?: string }> {
-	const st = (data as { studies?: Array<{ id?: unknown; type?: unknown; physics?: unknown; settings?: { study?: unknown } }> } | null)?.studies ?? [];
+export function studiesOf(data: unknown): Array<{ id: string; label?: string; type: string; physics: string[]; inner?: string }> {
+	const st = (data as { studies?: Array<{ id?: unknown; label?: unknown; type?: unknown; physics?: unknown; settings?: { study?: unknown } }> } | null)?.studies ?? [];
 	return st.filter((x) => typeof x?.id === 'string').map((x) => ({
 		id: x.id as string, type: String(x.type ?? ''), physics: Array.isArray(x.physics) ? x.physics.filter((p): p is string => typeof p === 'string') : [],
+		...(typeof x.label === 'string' ? { label: x.label } : {}),
 		...(typeof x.settings?.study === 'string' ? { inner: x.settings.study } : {})
 	}));
 }
@@ -488,18 +490,26 @@ export class Session {
 		const tok = ++this.sweepToken;
 		const spec = this.model.specHash;
 		const t0 = performance.now();
-		if (!this.model.parsed?.ok) { this.sweep = null; this.active = -1; return this.handle({ kind: 'error', message: 'the model does not validate; see Messages', ms: 0 }, 'compute', spec, 1); }
+		// not startable: the steps of the run before give way to a failed one
+		const refuse = (message: string) => {
+			this.sweep = null;
+			this.active = -1;
+			appLog.newRun();
+			new RunSteps(appLog.show, this.physName).finish({ kind: 'error' });
+			return this.handle({ kind: 'error', message, ms: 0 }, 'compute', spec, 1);
+		};
+		if (!this.model.parsed?.ok) return refuse('the model does not validate; see Messages');
 		const base = this.snapshot();
 		let axes: SweepAxis[];
 		try { axes = this.sweepAxes(par); }
-		catch (e) { this.sweep = null; this.active = -1; return this.handle({ kind: 'error', message: `parametric study ${par.id}: ${(e as Error).message}`, ms: 0 }, 'compute', spec, 1); }
+		catch (e) { return refuse(`parametric study ${par.id}: ${(e as Error).message}`); }
 		const total = axes.reduce((n, a) => n * a.values.length, 1);
 		const points: SweepPoint[] = [];
 		for (let i = 0; i < total; i++) {
 			const values: Record<string, number> = {};
 			let r = i;
 			for (let k = axes.length - 1; k >= 0; k--) { const n = axes[k]!.values.length; values[axes[k]!.param] = axes[k]!.values[r % n]!; r = Math.floor(r / n); }
-			const label = axes.map((a) => `${a.param} = ${fmt(values[a.param]!, 4)}${a.unit && a.unit !== '1' ? ` ${a.unit}` : ''}`).join(', ');
+			const label = axes.map((a) => `${a.param} = ${fmt(values[a.param]!, 4)}${unitLabel(a.unit) ? ` ${unitLabel(a.unit)}` : ''}`).join(', ');
 			points.push({ index: i, values, label, status: 'pending', message: '', solution: null, mesh: null, quality: null, meshMs: null, meshSource: '', params: null, ms: 0, scalars: null, evals: null, evalFailed: null, evalState: null, dof: 0, held: false });
 		}
 		this.pinned = false;
@@ -559,7 +569,9 @@ export class Session {
 			const p = points[idx[k]!]!, tag = `sweep ${p.index + 1}/${total}`;
 			if (tok !== this.sweepToken || o.kind === 'cancelled') { if (p.status === 'pending' || p.status === 'solving') p.status = 'cancelled'; put(); return; }
 			p.ms = o.ms;
+			// the point holds its mesh from here on (SWEEP_HELD); this list would keep every mesh to the end of the sweep
 			const L = lms[p.index];
+			lms[p.index] = null;
 			if (L) { p.mesh = L.m; p.quality = L.q; p.meshMs = L.ms; p.meshSource = L.src; p.held = true; }
 			p.params = parseSpecText(texts[p.index]!, this.model.reg).params;
 			if (o.kind === 'result') { p.status = 'solved'; p.solution = o.solution; p.scalars = o.solution.scalars; p.dof = o.solution.stats.dof; solved++; if (L) this.queueEval(tok, p.index, o.solution, L.m); }

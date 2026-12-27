@@ -16,7 +16,7 @@ const { LISTED_ENTRIES } = await import('../src/lib/library/catalog.ts');
 const { facetCounts, facetsOf, fromQuery, matches, noFacets, sorted, toQuery } = await import('../src/lib/atlas/filter.ts');
 const { CSV_COLUMNS, LICENCE, toCsv, toYaml } = await import('../src/lib/atlas/export.ts');
 const { licenceUrl, parseLicences } = await import('../src/lib/atlas/licences.ts');
-const { axesFor, details, drawn, valueText, wantsLog } = await import('../src/lib/atlas/view.ts');
+const { axesFor, commonOf, details, drawn, tipOf, valueText, wantsLog } = await import('../src/lib/atlas/view.ts');
 const { labelOfValue, NO_RECORDS, parseRecords } = await import('../src/lib/atlas/records.ts');
 const { clean } = await import('../src/lib/atlas/words.ts');
 const { INTERNAL, internal, needles, scan } = await import('../scripts/private-check.ts');
@@ -196,6 +196,37 @@ test('the shipped materials: every table read, units shown, plain words, only mo
 		for (const t of text) { assert.doesNotMatch(t ?? '', inner, s.id); assert.doesNotMatch(t ?? '', INTERNAL, s.id); }
 		for (const t of [toCsv(data), toYaml(data), JSON.stringify(data)]) assert.equal(INTERNAL.exec(t)?.[0], undefined, s.id);
 	}
+});
+
+test('tooltips of every plot: at most five short lines, nothing that is the same at every point, all of it also in the row', () => {
+	let plots = 0, points = 0;
+	for (const { summary: m, data } of atlas.materials) for (const p of data.props) {
+		const rows = data.rows.filter((r) => r.prop === p.id), comps = [...new Set(rows.map((r) => r.comp))];
+		for (const pick of comps.length > 1 ? [null, ...comps] : [null]) {
+			const mine = pick === null ? rows : rows.filter((r) => r.comp === pick);
+			for (const axis of axesFor(p, mine)) {
+				const series = drawn(p, mine, axis), common = commonOf(data, series, axis), name = `${m.id} ${p.id} ${axis}`;
+				plots++;
+				const seen = new Map<string, number>(), all: string[][] = [];
+				for (const s of series) for (const i of s.constant ? [-1] : s.x.keys()) {
+					const t = tipOf(data, p, s, i < 0 ? null : [s.x[i]!, s.y[i]!], axis, common), text = [...t.lines.map(([k, v]) => `${k} ${v}`), ...(t.source ? [t.source] : [])];
+					points++;
+					assert.ok(t.lines.length + (t.source || t.used ? 1 : 0) <= 5, `${name}: ${text.join(' / ')}`);
+					assert.ok(t.lines.every(([k, v]) => k && v && v.length <= 40) && t.source.length <= 40, `${name}: ${text.join(' / ')}`);
+					assert.doesNotMatch(text.join(' '), /undefined|NaN|\bum\b/, name);
+					if (!s.constant) { all.push(text.slice(2)); for (const x of new Set(text.slice(2))) seen.set(x, (seen.get(x) ?? 0) + 1); }
+					// the conditions and the source are in the details of the row
+					if (i > 0) continue;
+					const more = details(data, p, s.row).map(([, v]) => v).join(' | ');
+					for (const k of ['T', 'wavelength', 'frequency'] as const) { const v = t.lines.slice(2).find(([n]) => n === { T: 'T', wavelength: 'λ', frequency: 'f' }[k])?.[1]; if (v) assert.ok(more.includes(v.split(', ')[0]!), `${name}: ${v}`); }
+					assert.ok(!s.row.comp || more.includes(s.row.comp));
+					assert.ok(s.row.source.every((q) => more.includes(data.sources[q]!.citation)), name);
+				}
+				if (all.length > 1) for (const [x, n] of seen) assert.ok(n < all.length, `${name}: "${x}" at every point`);
+			}
+		}
+	}
+	assert.ok(plots > 150 && points > 50_000, `${plots} plots, ${points} points`);
 });
 
 test('silicon: the simulation curve carries the label of its source in the table, and says what is converted from air', () => {

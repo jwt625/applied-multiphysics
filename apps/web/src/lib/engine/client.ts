@@ -5,7 +5,7 @@
 // (runSweep, pool.ts; DevLog-054).
 import type { Mesh, Solution } from '@amp/spec/types';
 import { nowIso, type FromRunner, type RunOptions } from './protocol.ts';
-import { POOL_MAX, WorkerPool, poolSize, type PoolJob } from './pool.ts';
+import { freshPerPoint, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob } from './pool.ts';
 
 /**
  * Idle time after a sweep before the pool's workers are terminated (each holds its own engine, mesh and factor). A
@@ -99,7 +99,7 @@ export class EngineClient {
 	 * sequence as a serial loop over `run`, identical solutions). A running single run or sweep is cancelled first;
 	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial).
 	 */
-	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number): Promise<RunOutcome[]> {
+	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number): Promise<Ended[]> {
 		this.cancel();
 		this.clearPoolIdle();
 		// the pool size follows the device rule (or the workers toggle), not the job count: WorkerPool.run starts at most
@@ -107,10 +107,10 @@ export class EngineClient {
 		const n = workers ?? poolSize(POOL_MAX);
 		if (!this.pool || this.pool.size !== n) {
 			this.pool?.dispose();
-			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso);
+			this.pool = new WorkerPool(() => new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module', name: 'amp-runner-pool' }), n, nowIso, freshPerPoint());
 		}
 		const pool = this.pool;
-		return pool.run(jobs, onPoint).then((out) => {
+		return pool.run(jobs, onPoint, false).then((out) => {
 			// idle workers are released POOL_IDLE_MS after the sweep (unless another sweep started meanwhile)
 			if (this.pool === pool && !pool.busy) {
 				this.clearPoolIdle();

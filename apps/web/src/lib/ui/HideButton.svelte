@@ -6,7 +6,7 @@
 	const text = $derived(`${shut ? 'Show' : 'Hide'} ${name}`);
 </script>
 
-<button class="hide at-{at}" aria-label={text} aria-expanded={!shut} data-tip={text} onclick={ontoggle}><Icon name={at === 'bottom' ? 'panel-bottom' : 'panel-left'} /></button>
+<button class="hide at-{at}" data-panel={name} aria-label={text} aria-expanded={!shut} data-tip={text} onclick={ontoggle}><Icon name={at === 'bottom' ? 'panel-bottom' : 'panel-left'} /></button>
 
 <style>
 	button.hide { width: 24px; height: 23px; padding: 0; border: 0; margin-left: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--ink-2); }

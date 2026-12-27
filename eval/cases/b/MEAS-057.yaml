@@ -1,0 +1,144 @@
+# Metal-clad InP ridge guide of a polarisation splitter: loss and phase length, one paper, one shared model.
+schema: amp-eval/0
+id: MEAS-057
+class: b
+title: "Metal-clad InP ridge guide: measured loss and phase length"
+status: unvalidated
+untestable_reason: null
+physics: [optics-modes]
+dimension: 2D
+units: SI
+source:
+  citation: L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994), doi 10.1109/68.275500
+  doi: 10.1109/68.275500
+  open_access: false
+  note: Excess losses are differences of two measured losses. The wavelength of the loss measurement is not stated; 1507 nm is assumed.
+geometry:
+  kind: analytic
+  spec: {ridge_width_um: 2, ridge_height_nm: 300, film_nm: 580, oxide_nm: 120, titanium_nm: 5, gold_nm: 40, note: Fig. 2}
+  symmetry: half of the cross-section
+materials:
+  InP:
+    index: 3.17
+    source: paper
+  InGaAsP:
+    index: 3.39
+    source: paper
+  oxide:
+    index: 1.444
+    source: paper
+  titanium:
+    index: 3.7
+    extinction: 4.5
+    source: paper
+  gold:
+    index: 0.18
+    extinction: 10.2
+    source: paper
+bcs: [{selection: outer walls, type: metal wall}, {selection: mirror plane, type: "metal wall for TE, free for TM"}]
+initial: null
+study: {type: eigen, wavelength_nm: 1507}
+spec: {sim: sims/inp-ridge-metal-clad.yaml, study: te_modes}
+references:
+  - id: n_tm_clad
+    metric_id: n_tm_clad
+    quantity: Mode index, TM, metal-clad guide
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [3.17, 3.39]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/inp-ridge-metal-clad.yaml, study: tm_modes}
+  - id: n_tm_bare
+    metric_id: n_tm_bare
+    quantity: Mode index, TM, reference guide
+    unit: "1"
+    value: null
+    tolerance: {rule: {type: range, range: [3.17, 3.39]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: scalar, name: neff_0}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/inp-ridge-metal-clad.yaml, study: tm_modes, params: {metal: 0}}
+  - id: loss_te
+    metric_id: loss_te
+    quantity: Excess loss of the metal-clad guide, TE
+    definition: loss of the metal-clad guide minus loss of the bare guide
+    value: 2.1
+    unit: dB/cm
+    tolerance: {rule: {type: range, range: [1.4, 3.15]}, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text; difference of two measured losses, +/-0.3 dB/cm each
+    provenance: {citation: "L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994), doi 10.1109/68.275500", locator: "section V, text", accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Limit: a factor of 1.5. The simple formula passes too (-11.41 %)."
+    spec: {sim: sims/inp-ridge-metal-clad.yaml, study: te_modes}
+  - id: loss_tm
+    metric_id: loss_tm
+    quantity: Excess loss of the metal-clad guide, TM
+    definition: loss of the metal-clad guide minus loss of the bare guide
+    value: 0.9
+    unit: dB/cm
+    tolerance: {rule: {type: range, range: [0.6, 1.35]}, after: finest}
+    gate: false
+    basis: P
+    form: paper_measured
+    extraction: text; difference of two measured losses, +/-0.3 dB/cm each
+    provenance: {citation: "L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994), doi 10.1109/68.275500", locator: "section V, text", accessed: 2026-12-26}
+    extract: {kind: scalar, name: lossDbPerM_0}
+    note: "Not graded: titanium and oxide thickness and the measurement leave too much freedom. The simple formula passes (-13.29 %)."
+    spec: {sim: sims/inp-ridge-metal-clad.yaml, study: tm_modes}
+  - id: length_tm
+    metric_id: length_tm
+    quantity: Length for a phase difference of pi between the arms, TM
+    definition: wavelength over twice the index difference between the metal-clad and the bare arm, at 1507 nm
+    value: 1.76
+    unit: mm
+    tolerance: {rel: 0.1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text and figure; the optimum is flat from about 1.6 to 1.85 mm
+    provenance: {citation: "L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994), doi 10.1109/68.275500", locator: Fig. 4 and section V, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "1507[nm]/(2*sqrt((c - b)^2))", targets: {c: n_tm_clad, b: n_tm_bare}}
+    note: The simple formula passes (+2.87 %).
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Middle one of three meshes, to save memory. The finest one, used in the original run, changes the values by less than 0.02 %.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: journal article; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: made thickness of the layers
+    assumption: as designed; 10 % less oxide shortens the length by 6.5 % and raises the losses by 34 to 40 %
+  - input: indices at 1507 nm
+    assumption: the printed ones for 1550 nm
+assumptions:
+  - Metal on the ridge top only, vertical ridge walls.
+  - The bare guide has no loss in the model, so the excess loss is the loss of the metal-clad guide.
+notes:
+  - Titanium 2 nm thinner or thicker changes the loss by about a third.
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: "The same layers infinitely wide, without any ridge, are within the limit for both graded values (-11.4 and +2.9 %) and come closer than the model. This agreement is luck: the ridge, which they leave out, lowers the index difference by 15 %."
+  known_issue: "The length for a phase difference of pi misses: 21 % too long (limit 10 %). The computed TE loss is a third below the measured one, inside the factor of 1.5. The made layer thicknesses are not in the paper; whether they are the cause is open."
+  later_findings:
+    - date: 2026-12-26
+      text: "Checked against the paper again, with the measured values known: layers and definitions agree, and a separate finite-difference calculation gives the same length (2.12 mm) and TM loss (0.67 dB/cm). The length depends steeply on the InP cap and the film: with a cap of 275 nm instead of 300 nm that calculation gives 1.74 mm (measured 1.76), and with cap and oxide each 5 % thinner 1.82 mm. The paper gives no tolerance and no measured thickness, so this is a possible cause only. The graded result is unchanged."
+  unc: {loss_te: 0.4, loss_tm: 0.4, length_tm: 0.15}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

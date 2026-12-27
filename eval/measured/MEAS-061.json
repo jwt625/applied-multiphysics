@@ -1,0 +1,70 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-061",
+  "sims": [
+    "nitride-on-silicon-dual-grating"
+  ],
+  "title": "Two-layer grating coupler, nitride above silicon: measured coupling to a tilted fibre",
+  "citation": "W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014), doi 10.1364/OE.22.010938",
+  "doi": "10.1364/OE.22.010938",
+  "run": {
+    "date": "2026-12-26T18:36:08-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-061",
+    "harness": "@amp/eval@0.0.0+4ee67b5"
+  },
+  "targets": [
+    {
+      "id": "peak",
+      "label": "Highest coupling per coupler",
+      "sim": "nitride-on-silicon-dual-grating",
+      "params": {},
+      "study": null,
+      "unit": "dB",
+      "measured": -1.3,
+      "measured_unc": 0.1,
+      "reference": "measured",
+      "simulated": -1.020705808777017,
+      "error_rel": 0.21484168555614072,
+      "limit": "0.6 dB",
+      "gated": true,
+      "status": "pass",
+      "note": "Half of a measurement through two couplers, in dB; the loss of the guide between them is not taken out."
+    },
+    {
+      "id": "wavelength",
+      "label": "Wavelength of the peak",
+      "sim": "nitride-on-silicon-dual-grating",
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 1536,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 1529.8378901989922,
+      "error_rel": -0.0040117902350311025,
+      "limit": "12 nm",
+      "gated": true,
+      "status": "pass",
+      "note": "The simple formula misses (-1.78 %)."
+    },
+    {
+      "id": "width",
+      "label": "Width of the band 1 dB below the peak",
+      "sim": "nitride-on-silicon-dual-grating",
+      "params": {},
+      "study": null,
+      "unit": "nm",
+      "measured": 80,
+      "measured_unc": 3,
+      "reference": "measured",
+      "simulated": 79.79185152813898,
+      "error_rel": -0.0026018558982627837,
+      "limit": "10 nm",
+      "gated": true,
+      "status": "pass",
+      "note": "The close match is partly luck: the measured value is uncertain by 3 nm."
+    }
+  ],
+  "simple_formula": "Only for the wavelength: the outermost period with a slab index of mean layers gives 1509 nm, a miss (measured 1536 nm, limit 12 nm).",
+  "known_issue": "Not strictly blind: three values from the abstract were remembered before the run, about -1.3 dB, 1536 nm and a width of about 80 nm. They were not used for any choice. All three results are within the limits. The model couples 0.28 dB more than measured; which of its simplifications causes this was not tested. The paper does not say whether the 21 degrees are in the fluid or in air. In air, which is 14 degrees in the fluid, the peak would lie at 1729 nm, so the measurement fits 21 degrees in the fluid; this comparison was made after the measured values were opened."
+}

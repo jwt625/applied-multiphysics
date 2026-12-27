@@ -1,0 +1,410 @@
+# Silicon nitride grating antenna: beam angle, steering, maxima and minima of the light sent upward, two devices of one paper, one shared model.
+# Wavelengths and directions next to each maximum are those found by the scan of the original run; the same parabola through three points is used here.
+schema: amp-eval/0
+id: MEAS-060
+class: b
+title: "Silicon nitride grating antenna: measured beam angle, steering and maxima against wavelength"
+status: unvalidated
+untestable_reason: null
+physics: [optics-scattering]
+dimension: 2D
+units: SI
+source:
+  citation: C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304
+  doi: 10.1364/OE.383304
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/OE.383304, licence: none stated}
+  note: Measured on an array of 32 guides, 500 um long. The power curve is a fit through 11 points per device.
+geometry:
+  kind: analytic
+  spec: {period_um: 1, groove_nm: 87, nitride_nm: {A: 630, B: 610}, oxide_below_um: {A: 5.3, B: 15}, oxide_above_um: 2.5, periods: 60, note: section 3 and Fig. 3; the devices have 500 periods}
+  symmetry: side view, endless across
+materials:
+  nitride:
+    index_1550: 1.94
+    source: the slab value that the authors use for the 2 um wide guide; change with wavelength from the library
+  oxide:
+    index_1550: 1.44
+    source: paper; change with wavelength from the library
+  silicon:
+    index: library (Li 1980)
+    source: assumed
+bcs: [{selection: left end, type: "port, fundamental TE mode, 1 W/m"}, {selection: right end, type: port without input}, {selection: above and below, type: absorbing layer}]
+initial: null
+study: {type: frequency, wavelength_nm: [1490, 1672]}
+spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.55, s_far: 0.22281167, ds_far: 0.00530504}, study: s}
+references:
+  - id: angle_A1530
+    metric_id: angle_A1530
+    quantity: Beam angle at 1530 nm, device A
+    unit: deg
+    value: null
+    tolerance: {rule: {type: range, range: [0, 30]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "atan2(0.24543081 + 0.002610965*((1 - 0.24020888^2)*(al^2 + bl^2) - (1 - 0.25065274^2)*(ah^2 + bh^2))/((1 - 0.24020888^2)*(al^2 + bl^2) - 2*(1 - 0.24543081^2)*(am^2 + bm^2) + (1 - 0.25065274^2)*(ah^2 + bh^2)), sqrt(1 - (0.24543081 + 0.002610965*((1 - 0.24020888^2)*(al^2 + bl^2) - (1 - 0.25065274^2)*(ah^2 + bh^2))/((1 - 0.24020888^2)*(al^2 + bl^2) - 2*(1 - 0.24543081^2)*(am^2 + bm^2) + (1 - 0.25065274^2)*(ah^2 + bh^2)))^2))", terms: {al: {kind: result, node: far_lo_re}, bl: {kind: result, node: far_lo_im}, am: {kind: result, node: far_mid_re}, bm: {kind: result, node: far_mid_im}, ah: {kind: result, node: far_hi_re}, bh: {kind: result, node: far_hi_im}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.53, s_far: 0.24543081, ds_far: 0.00522193}, study: s}
+  - id: angle_A1630
+    metric_id: angle_A1630
+    quantity: Beam angle at 1630 nm, device A
+    unit: deg
+    value: null
+    tolerance: {rule: {type: range, range: [0, 30]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "atan2(0.13370474 + 0.002785515*((1 - 0.12813371^2)*(al^2 + bl^2) - (1 - 0.13927577^2)*(ah^2 + bh^2))/((1 - 0.12813371^2)*(al^2 + bl^2) - 2*(1 - 0.13370474^2)*(am^2 + bm^2) + (1 - 0.13927577^2)*(ah^2 + bh^2)), sqrt(1 - (0.13370474 + 0.002785515*((1 - 0.12813371^2)*(al^2 + bl^2) - (1 - 0.13927577^2)*(ah^2 + bh^2))/((1 - 0.12813371^2)*(al^2 + bl^2) - 2*(1 - 0.13370474^2)*(am^2 + bm^2) + (1 - 0.13927577^2)*(ah^2 + bh^2)))^2))", terms: {al: {kind: result, node: far_lo_re}, bl: {kind: result, node: far_lo_im}, am: {kind: result, node: far_mid_re}, bm: {kind: result, node: far_mid_im}, ah: {kind: result, node: far_hi_re}, bh: {kind: result, node: far_hi_im}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.63, s_far: 0.13370474, ds_far: 0.00557103}, study: s}
+  - id: angle_B1530
+    metric_id: angle_B1530
+    quantity: Beam angle at 1530 nm, device B
+    unit: deg
+    value: null
+    tolerance: {rule: {type: range, range: [0, 30]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "atan2(0.24020888 + 0.002610965*((1 - 0.23498695^2)*(al^2 + bl^2) - (1 - 0.24543081^2)*(ah^2 + bh^2))/((1 - 0.23498695^2)*(al^2 + bl^2) - 2*(1 - 0.24020888^2)*(am^2 + bm^2) + (1 - 0.24543081^2)*(ah^2 + bh^2)), sqrt(1 - (0.24020888 + 0.002610965*((1 - 0.23498695^2)*(al^2 + bl^2) - (1 - 0.24543081^2)*(ah^2 + bh^2))/((1 - 0.23498695^2)*(al^2 + bl^2) - 2*(1 - 0.24020888^2)*(am^2 + bm^2) + (1 - 0.24543081^2)*(ah^2 + bh^2)))^2))", terms: {al: {kind: result, node: far_lo_re}, bl: {kind: result, node: far_lo_im}, am: {kind: result, node: far_mid_re}, bm: {kind: result, node: far_mid_im}, ah: {kind: result, node: far_hi_re}, bh: {kind: result, node: far_hi_im}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.53, s_far: 0.24020888, ds_far: 0.00522193}, study: s}
+  - id: angle_B1630
+    metric_id: angle_B1630
+    quantity: Beam angle at 1630 nm, device B
+    unit: deg
+    value: null
+    tolerance: {rule: {type: range, range: [0, 30]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: expr, expr: "atan2(0.1281337 + 0.002785515*((1 - 0.12256267^2)*(al^2 + bl^2) - (1 - 0.13370473^2)*(ah^2 + bh^2))/((1 - 0.12256267^2)*(al^2 + bl^2) - 2*(1 - 0.1281337^2)*(am^2 + bm^2) + (1 - 0.13370473^2)*(ah^2 + bh^2)), sqrt(1 - (0.1281337 + 0.002785515*((1 - 0.12256267^2)*(al^2 + bl^2) - (1 - 0.13370473^2)*(ah^2 + bh^2))/((1 - 0.12256267^2)*(al^2 + bl^2) - 2*(1 - 0.1281337^2)*(am^2 + bm^2) + (1 - 0.13370473^2)*(ah^2 + bh^2)))^2))", terms: {al: {kind: result, node: far_lo_re}, bl: {kind: result, node: far_lo_im}, am: {kind: result, node: far_mid_re}, bm: {kind: result, node: far_mid_im}, ah: {kind: result, node: far_hi_re}, bh: {kind: result, node: far_hi_im}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.63, s_far: 0.1281337, ds_far: 0.00557103}, study: s}
+  - id: up_A_1490
+    metric_id: up_A_1490
+    quantity: Light sent upward at 1490 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.49}, study: s}
+  - id: up_A_1492
+    metric_id: up_A_1492
+    quantity: Light sent upward at 1492 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.492}, study: s}
+  - id: up_A_1494
+    metric_id: up_A_1494
+    quantity: Light sent upward at 1494 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.494}, study: s}
+  - id: up_A_1574
+    metric_id: up_A_1574
+    quantity: Light sent upward at 1574 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.574}, study: s}
+  - id: up_A_1576
+    metric_id: up_A_1576
+    quantity: Light sent upward at 1576 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.576}, study: s}
+  - id: up_A_1578
+    metric_id: up_A_1578
+    quantity: Light sent upward at 1578 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.578}, study: s}
+  - id: up_A_1668
+    metric_id: up_A_1668
+    quantity: Light sent upward at 1668 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.668}, study: s}
+  - id: up_A_1670
+    metric_id: up_A_1670
+    quantity: Light sent upward at 1670 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.67}, study: s}
+  - id: up_A_1672
+    metric_id: up_A_1672
+    quantity: Light sent upward at 1672 nm, device A, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.672}, study: s}
+  - id: up_B_1542
+    metric_id: up_B_1542
+    quantity: Light sent upward at 1542 nm, device B, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.542}, study: s}
+  - id: up_B_1544
+    metric_id: up_B_1544
+    quantity: Light sent upward at 1544 nm, device B, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.544}, study: s}
+  - id: up_B_1546
+    metric_id: up_B_1546
+    quantity: Light sent upward at 1546 nm, device B, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.546}, study: s}
+  - id: up_B_1606
+    metric_id: up_B_1606
+    quantity: Light sent upward at 1606 nm, device B, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.606}, study: s}
+  - id: up_B_1608
+    metric_id: up_B_1608
+    quantity: Light sent upward at 1608 nm, device B, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.608}, study: s}
+  - id: up_B_1610
+    metric_id: up_B_1610
+    quantity: Light sent upward at 1610 nm, device B, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: sign, sign: 1}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its sign.
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {t_sin: 610, t_box: 15, lambda0: 1.61}, study: s}
+  - id: angle_A
+    metric_id: angle_A
+    quantity: Beam angle at 1550 nm, device A
+    definition: direction of the most power per angle, from the chip normal in air
+    value: 12.5
+    unit: deg
+    tolerance: {abs: 1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text; no uncertainty stated
+    provenance: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304", locator: "p.3275, Fig. 4c", accessed: 2026-12-26}
+    extract: {kind: expr, expr: "atan2(0.22281167 + 0.00265252*((1 - 0.21750663^2)*(al^2 + bl^2) - (1 - 0.22811671^2)*(ah^2 + bh^2))/((1 - 0.21750663^2)*(al^2 + bl^2) - 2*(1 - 0.22281167^2)*(am^2 + bm^2) + (1 - 0.22811671^2)*(ah^2 + bh^2)), sqrt(1 - (0.22281167 + 0.00265252*((1 - 0.21750663^2)*(al^2 + bl^2) - (1 - 0.22811671^2)*(ah^2 + bh^2))/((1 - 0.21750663^2)*(al^2 + bl^2) - 2*(1 - 0.22281167^2)*(am^2 + bm^2) + (1 - 0.22811671^2)*(ah^2 + bh^2)))^2))", terms: {al: {kind: result, node: far_lo_re}, bl: {kind: result, node: far_lo_im}, am: {kind: result, node: far_mid_re}, bm: {kind: result, node: far_mid_im}, ah: {kind: result, node: far_hi_re}, bh: {kind: result, node: far_hi_im}}}
+    note: The paper does not name the device; device A is assumed. The simple formula passes too (+4.62 %).
+    spec: {sim: sims/nitride-grating-antenna.yaml, params: {ho: 0.18, lambda0: 1.55, s_far: 0.22281167, ds_far: 0.00530504}, study: s}
+  - id: steer_A
+    metric_id: steer_A
+    quantity: Steering from 1630 to 1530 nm, device A
+    definition: beam angle at 1530 nm minus that at 1630 nm
+    value: 7.4
+    unit: deg
+    tolerance: {abs: 1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-0.2 deg
+    provenance: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304", locator: "p.3275, Fig. 5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: angle_A1530, b: angle_A1630}}
+    note: The simple formula passes too (-11.47 %).
+  - id: steer_B
+    metric_id: steer_B
+    quantity: Steering from 1630 to 1530 nm, device B
+    definition: beam angle at 1530 nm minus that at 1630 nm
+    value: 7.4
+    unit: deg
+    tolerance: {abs: 1, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-0.2 deg
+    provenance: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304", locator: "p.3275, Fig. 5", accessed: 2026-12-26}
+    extract: {kind: combine, expr: a - b, targets: {a: angle_B1530, b: angle_B1630}}
+    note: The simple formula passes too (-11.39 %).
+  - id: dip_A
+    metric_id: dip_A
+    quantity: Distance from maximum to minimum, device A
+    definition: wavelength distance between neighbouring maximum and minimum of the light sent upward; the band from 1530 to 1630 nm holds one minimum and no maximum in the model, so the nearest maximum outside is used
+    value: 65
+    unit: nm
+    tolerance: {abs: 7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from a curve through points every 10 nm, about +/-5 nm
+    provenance: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304", locator: "Fig. 6, p.3276", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1576 + (bl - bh)/(bl - 2*bm + bh)) - (1492 + (al - ah)/(al - 2*am + ah)))*1[nm]", targets: {al: up_A_1490, am: up_A_1492, ah: up_A_1494, bl: up_A_1574, bm: up_A_1576, bh: up_A_1578}}
+    note: The simple formula misses (+29.23 %).
+  - id: dip_B
+    metric_id: dip_B
+    quantity: Distance from maximum to minimum, device B
+    definition: mean wavelength distance between neighbouring maxima and minima of the light sent upward in the band from 1530 to 1630 nm; the model has a minimum, a maximum and a minimum there, so it is half the distance of the two minima
+    value: 28
+    unit: nm
+    tolerance: {abs: 7, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: read from a curve through points every 10 nm, about +/-5 nm
+    provenance: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304", locator: "Fig. 6, p.3276", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1608 + (bl - bh)/(bl - 2*bm + bh)) - (1544 + (al - ah)/(al - 2*am + ah)))/2*1[nm]", targets: {al: up_B_1542, am: up_B_1544, ah: up_B_1546, bl: up_B_1606, bm: up_B_1608, bh: up_B_1610}}
+    note: The simple formula passes too (+17.86 %).
+  - id: max_A
+    metric_id: max_A
+    quantity: Wavelength of the highest maximum, device A, derived
+    definition: highest maximum of the light sent upward; the model has none inside the measured band, so the nearest one outside is used
+    value: 1535
+    unit: nm
+    tolerance: {abs: 20, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-5 nm; found by the authors after taking out the losses of the input
+    provenance: {citation: "C.-S. Im, B. Bhandari, K.-P. Lee, S.-M. Kim, M.-C. Oh, S.-S. Lee, Silicon nitride optical phased array based on a grating antenna enabling wavelength-tuned beam steering, Opt. Express 28(3), 3270 (2020), doi 10.1364/OE.383304", locator: "p.3277, Fig. 8a", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "(1492 + (al - ah)/(al - 2*am + ah))*1[nm]", targets: {al: up_A_1490, am: up_A_1492, ah: up_A_1494}}
+    note: "Derived, not measured directly: the authors took the losses of the input out of their measured curve. The simple formula passes (-1.30 %)."
+  - id: max_A_upper
+    metric_id: max_A_upper
+    quantity: Next maximum above the measured band, device A
+    unit: nm
+    value: null
+    tolerance: {rule: {type: range, range: [1630, 1700]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: combine, expr: "(1670 + (al - ah)/(al - 2*am + ah))*1[nm]", targets: {al: up_A_1668, am: up_A_1670, ah: up_A_1672}}
+    note: Intermediate value; the only check is its range.
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [1]
+  note: Finer of two meshes, as in the original run. The coarser one changes the angles by 0.02 degrees and the maxima by less than 0.4 nm.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: unetched part of the period
+    assumption: 0.5 as drawn; 0.4 to 0.6 change the angle by about 1 %
+  - input: index of the 2 um wide guide
+    assumption: 1.94 as in the paper; 1.97, the value of the nitride itself, raises the angle at 1550 nm to 14.5 degrees, outside the limit
+  - input: device of the angle at 1550 nm
+    assumption: device A
+assumptions:
+  - 60 periods instead of 500; 100 periods change the graded values by less than 2 %.
+  - "Side view only: the spread across the 32 guides is left out."
+  - Flat oxide surface; the paper shows a ridge above each guide.
+notes:
+  - The original run scanned 1480 to 1680 nm. Here only the three wavelengths around each maximum or minimum are solved again.
+  - Set up twice before the measured values were opened, because the oxide mesh of device A was too coarse; inputs, limits and rules did not change.
+  - "Power balance of a closed box around the grating in the original run: 1.002 (device A) and 1.005 (device B)."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: Slab index, grating equation and interference of two beams are within the limit for five of the six values.
+  known_issue: "This paper tests the inputs more than the solver: the simple formula passes five of six limits, the model four of six. Both misses are of device A. The distance from maximum to minimum is 84 nm against 65 nm, and the simple formula gives 84 nm too. The highest maximum lies outside the measured band: the model has one at 1491 nm and one at 1670 nm, almost equally far from the band, and both miss the 1535 nm that the authors derived from their measurement. Which one counts can change with small changes of mesh or inputs. The steering is 0.7 to 0.8 degrees too small for both devices, within the limit. Cause of the misses open. For device A two mesh checks were slightly exceeded, far below the graded limits: the angle still moved by 0.021 degrees (0.02 allowed) and the power balance by 0.004 (0.002 allowed). No published value was remembered before the run."
+  unc: {steer_A: 0.2, steer_B: 0.2, dip_A: 5, dip_B: 5, max_A: 5}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

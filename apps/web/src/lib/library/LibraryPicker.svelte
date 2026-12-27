@@ -1,10 +1,12 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// Example library picker (lane W3, DevLog-021 s.3): the sims grouped by category, with search, the filters of the
+	// Example library picker (lane W3, DevLog-021 s.3): the sims grouped by category (the rows of the categories fold), with search, the filters of the
 	// landing page (FilterBar.svelte) and the hover card per row (HoverCard.svelte). Popover mode: a
 	// trigger button that opens the panel under it; inline mode: the panel only. Picking calls `onpick(id)`; the host
 	// loads the model (e.g. Workbench goModel). Not mounted by this lane.
+	import { tick, untrack } from 'svelte';
 	import { SIM_IDS } from '../sims';
+	import { foldInPlace } from '../ui/hold';
 	import PhysicsIcons from '../icons/PhysicsIcons.svelte';
 	import HoverCard from './HoverCard.svelte';
 	import { CATALOG, CATEGORIES, libraryFor, resultTag, type CatalogEntry } from './catalog';
@@ -36,7 +38,12 @@
 	let keyRow = $state.raw<HTMLElement | null>(null);
 	let query = $state('');
 	let filters = $state.raw<FilterState>(noFilters());
-	let active = $state(0);
+	/** id of the row the keys are on */
+	let active = $state('');
+	/** open categories, as the visitor left them while the page is open; under a search or filter all are open, and a
+	 *  category folded then stays so until the search or filter changes */
+	let opened = $state<Record<string, boolean>>({});
+	let during = $state<Record<string, boolean>>({});
 	let root = $state<HTMLDivElement>();
 	let search = $state<HTMLInputElement>();
 	let listEl = $state<HTMLDivElement>();
@@ -55,13 +62,29 @@
 	const groups = $derived(CATEGORIES.map((c) => ({ ...c, items: shown.filter((e) => e.category === c.id) })));
 	// uncatalogued files carry no metadata: hidden by any filter, matched by id against the search words
 	const others = $derived(anyFilter(filters) ? [] : lib.uncatalogued.filter((id) => query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => id.toLowerCase().includes(w))));
-	/** flat pick order (keyboard): grouped entries, then the uncatalogued ids */
-	const order = $derived([...groups.flatMap((g) => g.items.map((e) => e.id)), ...others]);
+	const catOpen = $derived((id: string) => (narrowed ? !during[id] : !!opened[id]));
+	const set = (id: string, open: boolean) => { if (narrowed) during[id] = !open; else opened[id] = open; };
+	/** the row of the category keeps its place, also while it stands at the top of a scrolled list */
+	function fold(id: string, row: HTMLElement) { foldInPlace(listEl!, row, () => set(id, !catOpen(id))); }
+	/** ids the arrow keys go through: the entries of the open categories, then the uncatalogued ones */
+	const order = $derived([...groups.flatMap((g) => (catOpen(g.id) ? g.items.map((e) => e.id) : [])), ...(catOpen('other') ? others : [])]);
+	const found = $derived(shown.length + others.length);
 	const cur = $derived(lib.entries.find((e) => e.id === current) ?? CATALOG.find((e) => e.id === current)); // helpers are not listed, but have a title
 	const isOpen = $derived(inline || open);
 
-	$effect(() => { void order.length; active = Math.min(active, Math.max(0, order.length - 1)); });
-	$effect(() => { if (open && !inline) queueMicrotask(() => search?.focus()); });
+	$effect(() => { void query; void filters; during = {}; });
+	// under a search or filter the keys start at the first match
+	$effect(() => { void query; void filters; active = narrowed ? (untrack(() => order[0]) ?? '') : untrack(() => current); });
+	// opened: the category of the open model is open, its row in the middle of the list
+	$effect(() => {
+		if (!open || inline) return;
+		untrack(() => { const c = cur?.category ?? (others.includes(current) ? 'other' : ''); if (c) opened[c] = true; active = narrowed ? (order[0] ?? '') : current; });
+		void tick().then(() => {
+			search?.focus();
+			const row = listEl?.querySelector('.it.cur')?.getBoundingClientRect(), list = listEl?.getBoundingClientRect();
+			if (row && list && !untrack(() => narrowed)) listEl!.scrollTop += row.top - list.top - (list.height - row.height) / 2;
+		});
+	});
 	$effect(() => {
 		if (!open || inline) return;
 		const away = (e: PointerEvent) => { if (root && !root.contains(e.target as Node)) open = false; };
@@ -75,14 +98,21 @@
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
 			if (!order.length) return;
-			active = (active + (e.key === 'ArrowDown' ? 1 : order.length - 1)) % order.length;
-			const row = listEl?.querySelector<HTMLElement>(`[data-id="${CSS.escape(order[active]!)}"]`) ?? null;
+			const at = order.indexOf(active), n = order.length;
+			active = order[e.key === 'ArrowDown' ? (at + 1) % n : at < 0 ? n - 1 : (at + n - 1) % n]!;
+			const row = listEl?.querySelector<HTMLElement>(`[data-id="${CSS.escape(active)}"]`) ?? null;
 			row?.scrollIntoView({ block: 'nearest' });
 			// after the scroll event, which closes the card
 			requestAnimationFrame(() => requestAnimationFrame(() => (keyRow = row)));
-		} else if (e.key === 'Enter' && order[active]) { e.preventDefault(); pick(order[active]!); }
+		} else if (e.key === 'Enter') {
+			// Enter on a category or on another button of the panel belongs to that button
+			const b = (e.target as HTMLElement).closest<HTMLElement>('button'), id = b ? b.dataset.id : order.includes(active) ? active : undefined;
+			if (!id) return;
+			e.preventDefault();
+			// the open model is not loaded again by Enter alone
+			if (id === current && !inline) open = false; else pick(id);
+		}
 	}
-	const idx = (id: string) => order.indexOf(id);
 </script>
 
 <div class="lib" class:inline bind:this={root}>
@@ -98,16 +128,16 @@
 				<input bind:this={search} bind:value={query} placeholder="Search" aria-label="Search examples" spellcheck="false" data-tip="Every word must match id, title, category, physics, example type or tag. Up / Down to move, Enter to open, Esc to close" />
 			</div>
 			<div class="row2">
-				<FilterBar entries={lib.entries} bind:query bind:filters shown={shown.length + others.length} total={lib.entries.length + lib.uncatalogued.length} onclear={() => search?.focus()} />
+				<FilterBar entries={lib.entries} bind:query bind:filters shown={found} total={lib.entries.length + lib.uncatalogued.length} onclear={() => search?.focus()} />
 			</div>
 			<div class="list" bind:this={listEl} role="listbox" aria-label="Models">
 				{#each groups as g (g.id)}
 					{#if g.items.length || !narrowed}
-						<div class="grp">
-						<div class="gh" class:empty={!g.items.length} data-tip={g.tip}>{g.label}<span class="gn">{g.items.length}</span></div>
-						{#each g.items as e (e.id)}
+						<div class="grp" role="group" aria-label={g.label}>
+						{@render head(g.id, g.label, g.tip, g.items.length)}
+						{#each catOpen(g.id) ? g.items : [] as e (e.id)}
 							{@const res = resultTag(e)}
-							<button class="it" class:act={idx(e.id) === active} class:cur={e.id === current} data-id={e.id} role="option" aria-selected={e.id === current} onclick={() => pick(e.id)} onpointermove={() => { active = idx(e.id); keyRow = null; }} data-model={e.id} data-card="side">
+							<button class="it" class:act={e.id === active} class:cur={e.id === current} data-id={e.id} role="option" aria-selected={e.id === current} onclick={() => pick(e.id)} onpointermove={() => { active = e.id; keyRow = null; }} data-model={e.id} data-card="side">
 								<span class="id">{e.id}</span>
 								<span class="ti">{e.title}</span>
 								<span class="ph"><PhysicsIcons physics={e.physics} couplings={e.couplings} /></span>
@@ -120,20 +150,25 @@
 					{/if}
 				{/each}
 				{#if others.length}
-					<div class="grp">
-					<div class="gh" data-tip="sims files without a catalog entry yet">Other<span class="gn">{others.length}</span></div>
-					{#each others as id (id)}
-						<button class="it" class:act={idx(id) === active} class:cur={id === current} data-id={id} role="option" aria-selected={id === current} onclick={() => pick(id)} onpointermove={() => (active = idx(id))} data-tip={`sims/${id}.yaml (no catalog entry)`}>
+					<div class="grp" role="group" aria-label="Other">
+					{@render head('other', 'Other', 'sims files without a catalog entry yet', others.length)}
+					{#each catOpen('other') ? others : [] as id (id)}
+						<button class="it" class:act={id === active} class:cur={id === current} data-id={id} role="option" aria-selected={id === current} onclick={() => pick(id)} onpointermove={() => (active = id)} data-tip={`sims/${id}.yaml (no catalog entry)`}>
 							<span class="id">{id}</span><span class="ti na">no catalog entry</span><span class="ph"></span><span class="dm"></span><span class="cs"></span><span class="fl"></span>
 						</button>
 					{/each}
 					</div>
 				{/if}
-				{#if !order.length}<div class="none">No model matches.</div>{/if}
+				{#if !found}<div class="none">No model matches.</div>{/if}
 			</div>
 		</div>
 	{/if}
 </div>
+
+{#snippet head(id: string, label: string, tip: string, n: number)}
+	<button class="gh" class:empty={!n} data-category={id} aria-expanded={catOpen(id)} onclick={(e) => fold(id, e.currentTarget)} data-tip={tip}><span class="sg" aria-hidden="true">{catOpen(id) ? '-' : '+'}</span>{label}<span class="gn">{n}</span></button>
+{/snippet}
+
 <HoverCard entries={lib.entries} anchor={isOpen ? keyRow : null} />
 
 <style>
@@ -152,7 +187,9 @@
 	.row1, .row2 { display: flex; align-items: center; gap: 4px; padding: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 	.row1 input { flex: 1 1 200px; min-width: 0; padding: 0 6px; }
 	.list { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
-	.gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 600; border-bottom: 1px solid var(--line); }
+	.gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; width: 100%; height: 20px; padding: 0 6px; background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 600; text-align: left; border: 0; border-bottom: 1px solid var(--line); }
+	.gh:hover:not(:disabled) { color: var(--ink); }
+	.sg { width: 8px; flex: none; text-align: center; font-weight: normal; }
 	.gh.empty { color: var(--na); }
 	.gn { color: var(--ink-3); font-family: var(--mono); }
 	.it { display: grid; grid-template-columns: 168px minmax(0, 1fr) 84px 44px 126px 22px; align-items: center; gap: 6px; width: 100%; height: var(--row, 20px); padding: 0 6px; background: transparent; border: 0; text-align: left; cursor: pointer; }
@@ -168,6 +205,8 @@
 	.fl i { font-style: normal; font-size: 10px; line-height: 12px; padding: 0 2px; border: 1px solid var(--line); color: var(--ink-3); }
 	.none { padding: 8px; }
 	@media (max-width: 640px) {
-		.it { grid-template-columns: minmax(0, 1fr) 84px 40px 126px; }
+		/* title, physics, dimension, outcome: the id and the marks have no room */
+		.it { grid-template-columns: minmax(0, 1fr) auto 42px 118px; }
+		.it[data-model] > .id, .it > .fl { display: none; }
 	}
 </style>

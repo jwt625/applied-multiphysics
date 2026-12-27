@@ -26,6 +26,9 @@
 	--active: #2462b5;
 	--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	/* titles above the 12 px text: page, section */
+	--page-title: 22px;
+	--section-title: 18px;
 	--row: 20px;
 	/* control height: 24 px in headers and toolbars; panels set 20 px (.compact), table rows use 16 px */
 	--ctl: 24px;
@@ -74,7 +77,8 @@ button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); 
 .tabrow > button:hover:not(:disabled) { background: var(--hover); }
 .tabrow > button.on, .tabrow > button.on:hover:not(:disabled) { background: var(--sel); color: var(--ink); }
 
-/* a panel beside the view: 24 px head (PaneHead.svelte), then its content; hidden, a 24 px strip with the head upright */
+/* a panel beside the view: 24 px head (PaneHead.svelte), then its content; hidden, a 24 px strip with the head upright.
+   Several panels at one side share one strip (PanelStrip.svelte) */
 .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
 .pane > .pb { position: relative; flex: 1; min-height: 0; overflow: auto; }
 .phead { display: flex; align-items: center; flex: none; height: 24px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
@@ -83,11 +87,18 @@ button.on, button.on:hover:not(:disabled), .btn.on { background: var(--active); 
 @media (min-width: 761px) {
 	.pane.pane.shut { flex: 0 0 24px; width: 24px; }
 	.pane.shut > :not(.phead) { display: none; }
-	.phead.up { flex: 1; flex-direction: column; border-bottom: 0; }
+	.phead.up { position: relative; flex: 1; flex-direction: column; border-bottom: 0; }
 	.phead.up > button { order: -1; margin: 0; }
 	.phead.up > button:not(.hide) { display: none; }
+	/* the whole strip opens the panel */
+	.phead.up > .hide::after { content: ''; position: absolute; inset: 0; }
 	.phead.up .nm, .phead.up .nm.alt { display: block; padding: 8px 0; writing-mode: vertical-rl; }
 }
+/* title of a section of a page, with its count or unit beside it */
+.sect { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: var(--section-title); line-height: 24px; font-weight: 600; color: var(--ink); min-width: 0; }
+.sect .n, .sect .u { font: 11px var(--mono); color: var(--ink-3); }
+h2.sect.line { margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+h1.title { margin: 0; font-size: var(--page-title); line-height: 26px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 /* heading of a group in a panel */
 .ghead { margin: 8px 0 0; font-size: 11px; font-weight: 600; color: var(--ink-2); }
 

@@ -1,0 +1,76 @@
+{
+  "schema": "amp-measured/0",
+  "case": "MEAS-057",
+  "sims": [
+    "inp-ridge-metal-clad"
+  ],
+  "title": "Metal-clad InP ridge guide: measured loss and phase length",
+  "citation": "L. B. Soldano, A. H. de Vreede, M. K. Smit, B. H. Verbeek, E. G. Metaal, F. H. Groen, IEEE Photon. Technol. Lett. 6(3), 402-405 (1994), doi 10.1109/68.275500",
+  "doi": "10.1109/68.275500",
+  "run": {
+    "date": "2026-12-26T18:10:04-08:00",
+    "command": "node packages/eval/src/cli.ts --case MEAS-057",
+    "harness": "@amp/eval@0.0.0+f4e4a5e"
+  },
+  "targets": [
+    {
+      "id": "loss_te",
+      "label": "Excess loss of the metal-clad guide, TE",
+      "sim": "inp-ridge-metal-clad",
+      "params": {},
+      "study": "te_modes",
+      "unit": "dB/cm",
+      "measured": 2.1,
+      "measured_unc": 0.4,
+      "reference": "measured",
+      "simulated": 1.4125219410756085,
+      "error_rel": -0.32737050424971026,
+      "limit": "1.4 to 3.15 dB/cm",
+      "gated": true,
+      "status": "pass",
+      "note": "Limit: a factor of 1.5. The simple formula passes too (-11.41 %)."
+    },
+    {
+      "id": "loss_tm",
+      "label": "Excess loss of the metal-clad guide, TM",
+      "sim": "inp-ridge-metal-clad",
+      "params": {},
+      "study": "tm_modes",
+      "unit": "dB/cm",
+      "measured": 0.9,
+      "measured_unc": 0.4,
+      "reference": "measured",
+      "simulated": 0.6674717139642985,
+      "error_rel": -0.2583647622618906,
+      "limit": "0.6 to 1.35 dB/cm",
+      "gated": false,
+      "status": "info",
+      "note": "Not graded: titanium and oxide thickness and the measurement leave too much freedom. The simple formula passes (-13.29 %)."
+    },
+    {
+      "id": "length_tm",
+      "label": "Length for a phase difference of pi between the arms, TM",
+      "sim": "inp-ridge-metal-clad",
+      "params": {},
+      "study": null,
+      "unit": "mm",
+      "measured": 1.76,
+      "measured_unc": 0.15,
+      "reference": "measured",
+      "simulated": 2.1275243851032655,
+      "error_rel": 0.2088206733541281,
+      "limit": "10 %",
+      "gated": true,
+      "status": "fail",
+      "note": "The simple formula passes (+2.87 %)."
+    }
+  ],
+  "simple_formula": "The same layers infinitely wide, without any ridge, are within the limit for both graded values (-11.4 and +2.9 %) and come closer than the model. This agreement is luck: the ridge, which they leave out, lowers the index difference by 15 %.",
+  "known_issue": "The length for a phase difference of pi misses: 21 % too long (limit 10 %). The computed TE loss is a third below the measured one, inside the factor of 1.5. The made layer thicknesses are not in the paper; whether they are the cause is open.",
+  "later_findings": [
+    {
+      "date": "2026-12-26",
+      "text": "Checked against the paper again, with the measured values known: layers and definitions agree, and a separate finite-difference calculation gives the same length (2.12 mm) and TM loss (0.67 dB/cm). The length depends steeply on the InP cap and the film: with a cap of 275 nm instead of 300 nm that calculation gives 1.74 mm (measured 1.76), and with cap and oxide each 5 % thinner 1.82 mm. The paper gives no tolerance and no measured thickness, so this is a possible cause only. The graded result is unchanged."
+    }
+  ]
+}

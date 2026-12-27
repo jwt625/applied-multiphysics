@@ -6,6 +6,9 @@
 // Text comes from the case file: label = quantity, note = note, and the top-level block
 //   x-measured: {simple_formula: ..., known_issue: ..., unc: {<target id>: <half width in the target unit>}, later_findings: [{date, text}]}
 // later_findings (optional): what was learned after the measured values were known. It never changes a value or a verdict, and it is only written when present.
+//   paper_run: {folder: <attempt folder of the finished run of the paper>, sim: <model id>}
+// paper_run (optional): a value that the harness cannot compute (pending) comes, with its verdict, from the comparison.json of that
+// folder. Reference and gate must agree with the case file; the run command in the record then names both sources.
 // Intermediate targets (no reference value and not graded) are left out. A run with an error or a timeout writes nothing.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -19,7 +22,9 @@ type Num = number | null;
 interface SimRef { sim: string; params?: Record<string, number | string>; study?: string }
 interface Tol { rel?: number; abs?: number; rule?: { type: string; range?: [number, number]; sign?: number } }
 interface Ref { id?: string; metric_id?: string; quantity: string; value?: unknown; unit: string; tolerance: Tol; gate?: boolean; form: string; note?: string; spec?: unknown; extract?: { kind: string; targets?: Record<string, string> } }
-export interface MeasuredCase { id: string; title: string; source?: { citation: string; doi?: string | null }; spec: unknown; references: Ref[]; 'x-measured'?: { simple_formula?: string | null; known_issue?: string | null; unc?: Record<string, number>; later_findings?: LaterFinding[] } }
+export interface MeasuredCase { id: string; title: string; source?: { citation: string; doi?: string | null }; spec: unknown; references: Ref[]; 'x-measured'?: { simple_formula?: string | null; known_issue?: string | null; unc?: Record<string, number>; later_findings?: LaterFinding[]; paper_run?: PaperRun } }
+export interface PaperRun { folder: string; sim: string }
+export interface PaperRow { id: string; reference: Num; simulated: Num; gated: boolean; status: string }
 export interface LaterFinding { date: string; text: string }
 interface RunTarget { target: string; status: string; value?: unknown; reason?: string }
 export interface CliRun { meta: { started_at: string; harness: string }; results: Array<{ case: string; status: string; reason?: string; targets: RunTarget[] }> }
@@ -69,13 +74,14 @@ function modelOf(c: MeasuredCase, r: Ref, sims: Set<string>): { sim: string | nu
   return { sim: used.size === 1 ? [...used][0]! : null, params: {}, study: null };
 }
 
-export function buildRecord(c: MeasuredCase, run: CliRun): MeasuredRecord {
+export function buildRecord(c: MeasuredCase, run: CliRun, paperRows: PaperRow[] = []): MeasuredRecord {
   const res = run.results.find((x) => x.case === c.id);
   if (!res) throw new Error(`${c.id}: not in the run`);
   const bad = res.targets.filter((t) => !['pass', 'fail', 'info', 'pending'].includes(t.status));
   if (['error', 'timeout'].includes(res.status) || bad.length) throw new Error(`${c.id}: run ended with ${bad.map((t) => `${t.target}=${t.status}`).join(' ') || res.status}${res.reason ? ` (${res.reason})` : ''}`);
   if (!c.source?.citation) throw new Error(`${c.id}: source.citation missing`);
   const x = c['x-measured'] ?? {};
+  if (x.paper_run && !paperRows.length) throw new Error(`${c.id}: no values in ${x.paper_run.folder}`);
   for (const l of x.later_findings ?? []) if (!/^\d{4}-\d{2}-\d{2}$/.test(l?.date) || typeof l.text !== 'string' || !l.text.trim()) throw new Error(`${c.id}: x-measured.later_findings needs an ISO date and a text`);
   const sims = new Set<string>();
   const targets: MeasuredTarget[] = [];
@@ -87,8 +93,13 @@ export function buildRecord(c: MeasuredCase, run: CliRun): MeasuredRecord {
     if (measured === null && !gated) continue;
     const t = res.targets.find((y) => y.target === id);
     if (!t) throw new Error(`${c.id}: target '${id}' not in the run`);
-    const simulated = num(t.value);
-    const status = t.status as MeasuredTarget['status'];
+    let simulated = num(t.value);
+    let status = t.status as MeasuredTarget['status'];
+    if (x.paper_run && status === 'pending') {
+      const p = paperRows.find((y) => y.id === id);
+      if (!p || p.simulated === null || p.reference !== measured || p.gated !== gated || !['pass', 'fail', 'info'].includes(p.status)) throw new Error(`${c.id} ${id}: the paper run has no matching value`);
+      simulated = p.simulated; status = p.status as MeasuredTarget['status']; m.sim = x.paper_run.sim; sims.add(m.sim);
+    }
     if (simulated === null && status !== 'pending') throw new Error(`${c.id} ${id}: ${status} without a value`);
     targets.push({
       id, label: r.quantity, ...m, unit: r.unit, measured, measured_unc: x.unc?.[id] ?? null,
@@ -99,10 +110,16 @@ export function buildRecord(c: MeasuredCase, run: CliRun): MeasuredRecord {
   }
   return {
     schema: 'amp-measured/0', case: c.id, sims: [...sims].sort(), title: c.title, citation: c.source.citation, doi: c.source.doi ?? null,
-    run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}`, harness: run.meta.harness },
+    run: { date: run.meta.started_at, command: `node packages/eval/src/cli.ts --case ${c.id}${x.paper_run ? `; graded values: node packages/eval/src/repro/cli.ts ${x.paper_run.folder.replace(/\/attempt-\d+$/, '')}/setup.yaml run` : ''}`, harness: run.meta.harness },
     targets, simple_formula: x.simple_formula ?? null, known_issue: x.known_issue ?? null,
     ...(x.later_findings?.length ? { later_findings: x.later_findings.map(({ date, text }) => ({ date, text })) } : {}),
   };
+}
+
+/** Rows of the comparison that x-measured.paper_run names; [] when the case has none. */
+export function readPaperRun(c: MeasuredCase): PaperRow[] {
+  const f = c['x-measured']?.paper_run?.folder;
+  return f ? (JSON.parse(readFileSync(join(ROOT, f, 'comparison.json'), 'utf8')) as { rows: PaperRow[] }).rows : [];
 }
 
 async function runCli(id: string): Promise<CliRun> {
@@ -125,7 +142,7 @@ async function cli(argv: string[]): Promise<number> {
   for (const id of ids) {
     try {
       const c = parse(readFileSync(join(dir, `${id}.yaml`), 'utf8')) as MeasuredCase;
-      const rec = buildRecord(c, saved ?? await runCli(id));
+      const rec = buildRecord(c, saved ?? await runCli(id), readPaperRun(c));
       writeFileSync(join(out, `${id}.json`), JSON.stringify(rec, null, 2) + '\n');
       const k = (s: string): number => rec.targets.filter((t) => t.status === s).length;
       process.stdout.write(`eval/measured/${id}.json  ${k('pass')} pass, ${k('fail')} miss, ${k('info')} info, ${k('pending')} pending\n`);

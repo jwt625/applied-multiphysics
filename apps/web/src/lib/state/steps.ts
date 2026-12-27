@@ -2,13 +2,15 @@
 // Steps of a run as the Progress tab shows them. The engine only reports stages while it works: it does not close a
 // stage, some physics report nothing, and some fractions are fixed marks. So the state of a step is set here:
 // - a step is done when a later one begins or the run delivers its result; failed when the run ends in it; skipped
-//   when the run ends before it; cancelled when the user stops it
+//   when the run ends before it; cancelled when the user stops it; a sweep is partial when some points have no result
 // - a fraction is shown only when the engine counts something: the same stage came again with a larger fraction
 // - the names are plain words; the stage as the engine calls it is in `tip`
 import type { RunOutcome } from '../engine/client';
 
-export type StepState = 'waiting' | 'running' | 'done' | 'failed' | 'skipped' | 'cancelled';
-export interface Step { key: string; label: string; state: StepState; /** 0..1, null = not known */ frac: number | null; note: string; tip: string; ts: string }
+export type StepState = 'waiting' | 'running' | 'done' | 'failed' | 'skipped' | 'cancelled' | 'partial';
+/** state as the tab shows it; for a partial sweep the number of points that failed */
+export const stateText = (s: Step): string => (s.state === 'partial' ? `${s.failed} failed` : s.state);
+export interface Step { key: string; label: string; state: StepState; /** 0..1, null = not known */ frac: number | null; note: string; tip: string; ts: string; /** a sweep: points that failed */ failed?: number }
 
 const STAGE: Readonly<Record<string, string>> = { model: 'setting up', assemble: 'assembling', factor: 'factorizing', solve: 'solving', done: '' };
 const words = (stage: string, rest: string) => [Object.hasOwn(STAGE, stage) ? STAGE[stage]! : stage, rest].filter(Boolean).join(', ');
@@ -127,7 +129,9 @@ export class SweepSteps {
 	private count(): void {
 		const n = this.steps.length - 1, s = this.steps[0]!;
 		s.frac = s.state === 'running' && n ? this.ended / n : null;
-		s.note = `${this.ended} of ${n} points finished${this.failed ? `, ${this.failed} without a result` : ''}`;
+		const of = (x: StepState) => this.steps.slice(1).filter((p) => p.state === x).length;
+		s.failed = this.failed;
+		s.note = [`${of('done')} of ${n} points solved`, ...(['failed', 'cancelled', 'skipped'] as const).filter(of).map((x) => `${of(x)} ${x}`)].join(', ');
 		this.show(this);
 	}
 	event(i: number, stage: string, frac: number, msg: string | undefined, ts: string): void {
@@ -141,7 +145,7 @@ export class SweepSteps {
 	point(i: number, o: Pick<RunOutcome, 'kind'> & { message?: string; reasons?: string[] }): void {
 		const s = this.steps[i + 1]!;
 		if (s.state !== 'waiting' && s.state !== 'running') return;
-		if (o.kind === 'cancelled') { s.state = s.state === 'running' ? 'cancelled' : 'skipped'; s.frac = null; this.show(this); return; }
+		if (o.kind === 'cancelled') { s.state = s.state === 'running' ? 'cancelled' : 'skipped'; s.frac = null; this.count(); return; }
 		this.ended++;
 		s.frac = null;
 		s.state = o.kind === 'result' ? 'done' : 'failed';
@@ -152,7 +156,7 @@ export class SweepSteps {
 	}
 	finish(cancelled = false): void {
 		for (const s of this.steps.slice(1)) if (s.state === 'running') { s.state = 'cancelled'; s.frac = null; } else if (s.state === 'waiting') s.state = 'skipped';
-		this.steps[0]!.state = cancelled ? 'cancelled' : this.ended && this.failed === this.ended ? 'failed' : 'done';
+		this.steps[0]!.state = cancelled ? 'cancelled' : this.ended && this.failed === this.ended ? 'failed' : this.failed ? 'partial' : 'done';
 		this.count();
 	}
 }

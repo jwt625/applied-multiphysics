@@ -1,0 +1,240 @@
+# Fibre coupler with nitride teeth above silicon teeth: highest coupling, its wavelength and the width of the band, one paper, one shared model.
+# Fibre place and wavelengths are those found by the scan of the original run; the band edges come from the same straight lines between readings 2 nm apart.
+schema: amp-eval/0
+id: MEAS-061
+class: b
+title: "Two-layer grating coupler, nitride above silicon: measured coupling to a tilted fibre"
+status: unvalidated
+untestable_reason: null
+physics: [optics-scattering]
+dimension: 2D
+units: SI
+source:
+  citation: W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014), doi 10.1364/OE.22.010938
+  doi: 10.1364/OE.22.010938
+  open_access: true
+  open_copy: {url: https://doi.org/10.1364/OE.22.010938, licence: none stated}
+  note: Measured through two couplers with index-matching fluid.
+geometry:
+  kind: analytic
+  spec: {nitride_nm: 400, silicon_teeth_nm: 65, gap_nm: 135, oxide_below_um: 2, periods: 14, fibre_tilt_deg: 21, note: Fig. 2 and p.10942; tooth widths and shifts one by one}
+  symmetry: side view, endless across
+materials:
+  nitride:
+    index: library (Luke 2015)
+    source: assumed; not in the paper
+  silicon:
+    index: library (Li 1980)
+    source: assumed; not in the paper
+  oxide_and_fluid:
+    index: library (Malitson 1965)
+    source: assumed; not in the paper
+bcs: [{selection: left end, type: "port, fundamental TE mode, 1 W/m"}, {selection: right end, type: port without input}, {selection: above and below, type: absorbing layer}]
+initial: null
+study: {type: frequency, wavelength_nm: [1490, 1572]}
+spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.53, x_fib: "xg0 + 3.82[um]"}, study: s}
+references:
+  - id: c_1490
+    metric_id: c_1490
+    quantity: Coupling to the fibre at 1490 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: &a1 {kind: expr, expr: u^2 + v^2, terms: {u: {kind: result, node: Fs_re}, v: {kind: result, node: Fs_im}}}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.49, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1492
+    metric_id: c_1492
+    quantity: Coupling to the fibre at 1492 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.492, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1518
+    metric_id: c_1518
+    quantity: Coupling to the fibre at 1518 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.518, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1520
+    metric_id: c_1520
+    quantity: Coupling to the fibre at 1520 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.52, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1530
+    metric_id: c_1530
+    quantity: Coupling to the fibre at 1530 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.53, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1542
+    metric_id: c_1542
+    quantity: Coupling to the fibre at 1542 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.542, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1544
+    metric_id: c_1544
+    quantity: Coupling to the fibre at 1544 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.544, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1570
+    metric_id: c_1570
+    quantity: Coupling to the fibre at 1570 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.57, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: c_1572
+    metric_id: c_1572
+    quantity: Coupling to the fibre at 1572 nm, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: *a1
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.572, x_fib: "xg0 + 3.82[um]"}, study: s}
+  - id: peak
+    metric_id: peak
+    quantity: Highest coupling per coupler
+    definition: fibre to guide, one coupler, best wavelength and best fibre place
+    value: -1.3
+    unit: dB
+    tolerance: {abs: 0.6, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text; ripple about 0.1 dB
+    provenance: {citation: "W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014), doi 10.1364/OE.22.010938", locator: "p.10945, Fig. 6", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "4.342944819032518*log(m/1[W/m])", targets: {m: c_1530}}
+    note: Half of a measurement through two couplers, in dB; the loss of the guide between them is not taken out.
+  - id: wavelength
+    metric_id: wavelength
+    quantity: Wavelength of the peak
+    definition: middle of the band within 0.1 dB of the maximum, fibre kept in place
+    value: 1536
+    unit: nm
+    tolerance: {abs: 12, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-3 nm, flat top
+    provenance: {citation: "W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014), doi 10.1364/OE.22.010938", locator: p.10945, accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1518 + 2*(4.342944819032518*log(m/a) - 0.1)/(4.342944819032518*log(b/a))) + (1542 + 2*(4.342944819032518*log(m/c) - 0.1)/(4.342944819032518*log(d/c))))/2*1[nm]", targets: {m: c_1530, a: c_1518, b: c_1520, c: c_1542, d: c_1544}}
+    note: The simple formula misses (-1.78 %).
+  - id: width
+    metric_id: width
+    quantity: Width of the band 1 dB below the peak
+    definition: width 1 dB below the maximum, fibre kept in place
+    value: 80
+    unit: nm
+    tolerance: {abs: 10, after: finest}
+    basis: P
+    form: paper_measured
+    extraction: text, about +/-3 nm
+    provenance: {citation: "W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014), doi 10.1364/OE.22.010938", locator: "p.10945, Fig. 6", accessed: 2026-12-26}
+    extract: {kind: combine, expr: "((1570 + 2*(4.342944819032518*log(m/c) - 1)/(4.342944819032518*log(d/c))) - (1490 + 2*(4.342944819032518*log(m/a) - 1)/(4.342944819032518*log(b/a))))*1[nm]", targets: {m: c_1530, a: c_1490, b: c_1492, c: c_1570, d: c_1572}}
+    note: "The close match is partly luck: the measured value is uncertain by 3 nm."
+  - id: up
+    metric_id: up
+    quantity: Light sent upward at the best wavelength, 1 W/m launched
+    unit: W/m
+    value: null
+    tolerance: {rule: {type: range, range: [0, 1]}}
+    gate: false
+    basis: D
+    form: solver_ref
+    provenance: {citation: computed here; no reference value, locator: N/A, accessed: null}
+    extract: {kind: result, node: P_up}
+    note: Intermediate value; the only check is its range.
+    spec: {sim: sims/nitride-on-silicon-dual-grating.yaml, params: {lambda0: 1.53, x_fib: "xg0 + 3.82[um]"}, study: s}
+reference_results: []
+convergence:
+  levels_min: 1
+  method: none
+  h_factors: [0.7]
+  note: Finest of three meshes, as in the original run. The middle one changes the coupling by 0.0014 dB, the wavelength by 0.06 nm and the width by 0.002 nm.
+speed: {budget_s: {browser: null, native: null}, report: [dofs, wall_s_by_stage, error_vs_ref], reference_timings: [], budget_basis: not set}
+dataset: null
+rights:
+  source_license: not stated; numbers cited only
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures]
+hero: {suitable: false, why: comparison with published measurements}
+missing:
+  - input: refractive indices
+    assumption: library values; a nitride index of 1.96 moves the peak by 14 nm to shorter wavelengths
+  - input: whether 21 degrees is meant in the fluid or in air
+    assumption: in the fluid
+  - input: fibre mode diameter
+    assumption: 10.4 um
+assumptions:
+  - Light goes from the guide to the fibre; the coupling is the same in the other direction.
+  - Sharp walls, designed sizes, no loss, perfect match across the guide. All of these raise the coupling.
+notes:
+  - The original run looked for the best fibre place at every wavelength from 1400 to 1700 nm and found 3.82 um behind the start of the grating. Here only the nine wavelengths needed for the results are solved again.
+  - The coupling is read here with a formula for a beam with its waist on the reading line, in the original run with plane waves. On the same solution the formula gives 0.002 dB more at the peak and 0.7 % more light at the lower end of the band, so the width comes out 0.18 nm (0.22 %) smaller. No verdict depends on it.
+  - "Power balance of a closed box around the grating in the original run: 0.999."
+  - Setup and limits were fixed before the first run on 2026-12-26 and are unchanged. Nothing was tuned.
+x-measured:
+  simple_formula: "Only for the wavelength: the outermost period with a slab index of mean layers gives 1509 nm, a miss (measured 1536 nm, limit 12 nm)."
+  known_issue: "Not strictly blind: three values from the abstract were remembered before the run, about -1.3 dB, 1536 nm and a width of about 80 nm. They were not used for any choice. All three results are within the limits. The model couples 0.28 dB more than measured; which of its simplifications causes this was not tested. The paper does not say whether the 21 degrees are in the fluid or in air. In air, which is 14 degrees in the fluid, the peak would lie at 1729 nm, so the measurement fits 21 degrees in the fluid; this comparison was made after the measured values were opened."
+  unc: {peak: 0.1, wavelength: 3, width: 3}
+tags: [measured-paper, solver-test]
+created: 2026-12-26
+updated: 2026-12-26

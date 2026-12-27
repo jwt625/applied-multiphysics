@@ -2,26 +2,36 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// The one page header: mark and name (link to the examples), the page's own tools, then the links to the other parts,
 	// the open part filled. `sim`: the open model, kept when Workbench and Play lead to each other. The tools wrap under
-	// the first row in narrow windows. Plain markup: works on pages without script.
+	// the first row in narrow windows. Plain markup: works on pages without script. `edits`: the visitor's changes go along
+	// when Workbench and Play lead to each other, and into the address of this page, so Back finds them too.
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { DEFAULT_SIM, HEROES } from '../sims';
+	import { DEFAULT_SIM, HEROES, playOf } from '../sims';
 	import Brand from './Brand.svelte';
 	import GitHubMark from './GitHubMark.svelte';
-	let { page, sim, line = '', children }: { page: 'examples' | 'workbench' | 'play' | 'materials'; sim?: string; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
-	const playSim = $derived(sim && HEROES.includes(sim) ? sim : (HEROES[0] ?? DEFAULT_SIM));
+	let { page, sim, line = '', edits, children }: { page: 'examples' | 'workbench' | 'play' | 'materials'; /** the model file that is open */ sim?: string; /** share code of the changes ('' = none) and the link of this page that holds them */ edits?: () => { code: string; self: string }; /** one dim line after the name */ line?: string; /** tools of the page */ children?: Snippet } = $props();
+	const same = $derived(sim ? playOf(sim) : null);
+	const play = $derived(same ?? { sim: HEROES[0] ?? DEFAULT_SIM, query: '' });
 	const links = $derived([
 		{ id: 'workbench', label: 'Workbench', href: `${resolve('/workbench')}?sim=${encodeURIComponent(sim ?? DEFAULT_SIM)}`, tip: page === 'play' && sim ? 'Open this model in the workbench' : 'Build, solve and edit a model' },
-		{ id: 'play', label: 'Play', href: resolve('/play/[sim]', { sim: playSim }), tip: page === 'workbench' ? (playSim === sim ? 'Open this model in Play, with sliders and handles' : `This model has no Play view: opens another one (${HEROES.length} have it)`) : 'Models with sliders and handles' },
+		{ id: 'play', label: 'Play', href: `${resolve('/play/[sim]', { sim: play.sim })}${play.query}`, tip: page === 'workbench' ? (same ? 'Open this model in Play, with sliders and handles' : `This model has no Play view: opens another one (${HEROES.length} have it)`) : 'Models with sliders and handles' },
 		{ id: 'materials', label: 'Materials', href: resolve('/materials'), tip: 'Published material properties with their sources' },
 	]);
+	/** the address is set when the link is used: a share code per change of a slider would cost a comparison of the model each */
+	function take(e: Event, id: string, href: string) {
+		if (!edits) return;
+		const { code, self } = edits();
+		if (code && ((page === 'workbench' && id === 'play' && same) || (page === 'play' && id === 'workbench'))) (e.currentTarget as HTMLAnchorElement).href = `${href}#d=${code}`;
+		else if (id) (e.currentTarget as HTMLAnchorElement).href = href;
+		if (e.type === 'click') history.replaceState(history.state, '', self);
+	}
 </script>
 
 <header class="top" class:tooled={!!children}>
-	<a class="brand" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
+	<a class="brand" href={resolve('/')} data-sveltekit-reload={page === 'examples' ? undefined : true} aria-current={page === 'examples' ? 'page' : undefined} onclick={(e) => take(e, '', '')} data-tip="All examples"><Brand name="applied-multiphysics" /></a>
 	{#if children}<div class="tools">{@render children()}</div>{:else}<span class="line dim">{line}</span>{/if}
 	<nav aria-label="Site">
-		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
+		{#each links as l (l.id)}<a class="btn" class:on={l.id === page} aria-current={l.id === page ? 'page' : undefined} href={l.href} onpointerdown={(e) => take(e, l.id, l.href)} onclick={(e) => take(e, l.id, l.href)} data-sveltekit-reload={l.id === 'materials' && page === 'materials' ? undefined : true} data-tip={l.id === page ? undefined : l.tip}>{l.label}</a>{/each}
 		<a class="btn" href="https://github.com/jwt625/applied-multiphysics" rel="noopener" aria-label="GitHub" data-tip="GitHub: source (GPL-3.0-or-later)"><GitHubMark /></a>
 	</nav>
 </header>
@@ -37,13 +47,13 @@
 		.tooled { flex-wrap: wrap; }
 		.tooled nav { margin-left: auto; }
 		.tooled .tools { order: 1; flex: 1 1 100%; flex-wrap: wrap; }
-		.tools > :global(.lib) { max-width: 70%; }
+		.tools > :global(.lib) { flex: 1000 1 100px; max-width: max-content; }
+		.tools > :global(button) { padding: 0 6px; }
 	}
 	@media (max-width: 760px) {
 		.top { padding: 4px 8px; column-gap: 4px; }
 		.brand, nav { font-size: 11px; }
 		.line { visibility: hidden; }
-		.tools > :global(button) { padding: 0 6px; }
 		nav { gap: 1px; }
 		nav .btn { padding: 0 4px; font-size: 11px; }
 	}

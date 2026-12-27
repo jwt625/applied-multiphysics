@@ -14,7 +14,7 @@
 	// conditions through state/edit-ops.ts (one op each; refusals shown under the tree and in the Log); the Graphics
 	// step is bound here so the Modes table selects a mode; after a solve of another study the plot group of that study
 	// is shown (state/study-results.ts).
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { specJsonSchema, validateSpec } from '@amp/spec';
 	import { SIM_IDS, loadSimText } from '../sims';
 	import { loadPhysics } from '../engine/physics';
@@ -36,7 +36,7 @@
 	import ShareButton from '../ui/ShareButton.svelte';
 	import TopBar from '../ui/TopBar.svelte';
 	import PaneHead from '../ui/PaneHead.svelte';
-	import { Panes, STRIP } from '../ui/panes.svelte';
+	import { Panes, panelWidth, refocus, STRIP } from '../ui/panes.svelte';
 	import AgentPanel from '../agent/AgentPanel.svelte';
 	import { makeNavHost, resolvePointer, type CameraRequest, type NavResult, type SyncNavHost, type ViewMode } from '../state/nav.svelte';
 	import PaneSplitter from '../ui/PaneSplitter.svelte';
@@ -45,7 +45,12 @@
 	import { FOCUS, MIRROR } from '../play/heroes';
 	import Tip from '../ui/Tip.svelte';
 	import LibraryPicker from '../library/LibraryPicker.svelte';
-	import { CATALOG, LISTED_ENTRIES, listedIds, withMeasured } from '../library/catalog';
+	import { CATALOG, LISTED_ENTRIES, listedIds, withMeasured, libraryFor } from '../library/catalog';
+	import { exampleGroups } from '../library/groups';
+	import { examples } from '../library/side.svelte';
+	import ExampleTree from '../library/ExampleTree.svelte';
+	import PanelStrip from '../ui/PanelStrip.svelte';
+	import SidePanel from '../ui/SidePanel.svelte';
 	import { pairedCases } from '../cases';
 	import { isMeasuredCase, loadRecord, type Loaded } from '../measured/files';
 	import { stepOfTarget, type MeasuredSummary, type MeasuredTarget } from '../measured/record';
@@ -82,23 +87,43 @@
 	const GW = 240, GH = 160;
 	const panes = new Panes<Pane>('amp-web-panes', { tree: 220, settings: 340, agent: 300, bottom: 170 }, MIN);
 	const shut = panes.shut;
+	/** px; in a narrower window three panels leave no room for the graphics: Settings start hidden */
+	const SETTINGS_FROM = 1000;
+	/** phones show one pane at a time (the 760 px rules below) */
+	const phone = () => window.matchMedia('(max-width: 760px)').matches;
+	let agentOpen = $state(false);
 	/** px of the column splitters: 3 each, none beside a hidden pane */
 	const SPL = () => 3 * (Number(!panes.shut.tree) + Number(!panes.shut.settings) + Number(agentOpen));
 	let mainW = $state(0);
 	let wbH = $state(0);
 	let topH = $state(33);
+	/** px from which the open examples panel moves the others aside when they fit; else it lies over them */
+	const BESIDE_FROM = 1200;
+	/** hidden side panels, in the one strip at the left edge */
+	const flip = (k: 'tree' | 'settings', name: string) => { panes.toggle(k); refocus(name); };
+	const hiddenPanels = $derived([
+		...(examples.over ? [] : [{ name: 'Examples', show: () => { examples.over = true; refocus('Examples'); } }]),
+		...(panes.shut.tree ? [{ name: 'Model Builder', show: () => flip('tree', 'Model Builder') }] : []),
+		...(panes.shut.settings ? [{ name: 'Settings', show: () => flip('settings', 'Settings') }] : []),
+	]);
+	const stripW = $derived(hiddenPanels.length ? STRIP : 0);
+	/** px the examples panel can take with every other pane at its smallest */
+	const exRoom = $derived((mainW || 1440) - SPL() - 3 - (panes.shut.tree || panes.shut.settings ? STRIP : 0) - (panes.shut.tree ? 0 : MIN.tree) - (panes.shut.settings ? 0 : MIN.settings) - (agentOpen ? MIN.agent : 0) - GW);
+	const exBeside = $derived((mainW || 1440) >= BESIDE_FROM && exRoom >= examples.panes.min.tree);
+	/** px of the open examples panel with its splitter; 0 while it lies over the others */
+	const exW = $derived(examples.over && exBeside ? panelWidth(examples, exRoom) + 3 : 0);
 	/** largest size of a pane that leaves the others at their current size and the graphics pane at GW x GH */
 	function maxOf(k: Pane): number {
 		if (k === 'bottom') return Math.max(MIN.bottom, (wbH || 900) - topH - 3 - GH);
 		const others = (['tree', 'settings', 'agent'] as const).filter((x) => x !== k && (x !== 'agent' || agentOpen)).reduce((a, x) => a + eff[x], 0);
-		return Math.max(MIN[k], (mainW || 1440) - others - SPL() - GW);
+		return Math.max(MIN[k], (mainW || 1440) - others - stripW - exW - SPL() - GW);
 	}
 	/** sizes as drawn: the stored ones clamped to the window (the stored values are kept for a larger window) */
 	const eff = $derived.by(() => {
-		const W = (mainW || 1440) - SPL(), H = wbH || 900;
-		const sizes = panes.size, least = panes.shut.settings ? STRIP : MIN.settings;
-		const tree = panes.shut.tree ? STRIP : Math.max(MIN.tree, Math.min(sizes.tree, W - GW - least - (agentOpen ? MIN.agent : 0)));
-		const settings = panes.shut.settings ? STRIP : Math.max(MIN.settings, Math.min(sizes.settings, W - GW - tree - (agentOpen ? MIN.agent : 0)));
+		const W = (mainW || 1440) - stripW - exW - SPL(), H = wbH || 900;
+		const sizes = panes.size, least = panes.shut.settings ? 0 : MIN.settings;
+		const tree = panes.shut.tree ? 0 : Math.max(MIN.tree, Math.min(sizes.tree, W - GW - least - (agentOpen ? MIN.agent : 0)));
+		const settings = panes.shut.settings ? 0 : Math.max(MIN.settings, Math.min(sizes.settings, W - GW - tree - (agentOpen ? MIN.agent : 0)));
 		const agent = Math.max(MIN.agent, Math.min(sizes.agent, W - GW - tree - settings));
 		const bottom = panes.shut.bottom ? STRIP : Math.max(MIN.bottom, Math.min(sizes.bottom, H - topH - 3 - GH));
 		return { tree, settings, agent, bottom };
@@ -110,7 +135,6 @@
 	// hero models: symmetry mirroring and the region of interest of the Play view (taken once per model; DevLog-015)
 	let roi = $state<[number, number, number, number] | null>(null);
 	$effect(() => { const p = s?.model.parsed?.params; if (!roi && p && FOCUS[simId]) roi = FOCUS[simId]!(p); });
-	let agentOpen = $state(false);
 	/** RESULT_NAMES of @amp/physics (field and scalar names per physics type) for the add-menu templates before a solve */
 	let resultNames = $state.raw<Record<string, { fields: string[]; scalars: string[] }> | undefined>(undefined);
 	/** plot groups shown (DevLog-027): a 2D group drawn by Graphics (null = quick view), a 1D group in the 1D view */
@@ -163,7 +187,8 @@
 		}, (tool) => `${tool} is not available`);
 	}
 	onMount(() => {
-		panes.restore();
+		examples.restore();
+		panes.restore(window.innerWidth < SETTINGS_FROM ? ['settings'] : []);
 		let alive = true;
 		void (async () => {
 			try {
@@ -215,8 +240,10 @@
 		const ids = st?.type === 'parametric' ? (studies.find((x) => x.id === st.inner)?.physics ?? []) : (st?.physics ?? []);
 		return ids.map((id) => d?.physics?.find((p) => p.id === id)?.type ?? id);
 	});
-	function studyTip(x: { id: string; type: string; physics: string[]; inner?: string }): string {
-		return `${x.id}: ${x.type}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
+	/** text of a study in the picker, cut to 40 characters; the hover text has all of it */
+	const brief = (label: string) => (label.length > 40 ? `${label.slice(0, 39).trimEnd()}…` : label);
+	function studyTip(x: ReturnType<typeof studiesOf>[number]): string {
+		return `${x.id}: ${x.label ? `${x.label}; ` : ''}${x.type}${x.inner ? ` over ${x.inner}` : ''}${x.physics.length ? `, physics ${x.physics.join(' + ')}` : ''}`;
 	}
 	const node = $derived(findNode(tree, selected) ?? tree[1] ?? null);
 
@@ -263,6 +290,16 @@
 		if ('step' in modeAsk) return modeAsk.seq === s!.solvedSeq && modeAsk.step < st.values.length ? modeAsk.step : null;
 		return stepOfTarget(modeAsk.target, st);
 	});
+
+	/** keyboard way past the panels: the Measured tab with its first row in focus */
+	async function goMeasured() {
+		bottomTab = 'measured';
+		if (panes.shut.bottom) panes.toggle('bottom', false);
+		mobilePane = 'bottom';
+		agentOpen = agentOpen && !phone();
+		await tick();
+		(document.querySelector<HTMLElement>('.bottom tbody tr[tabindex="0"]') ?? document.querySelector<HTMLElement>('.bottom [role=tab][aria-selected=true]'))?.focus();
+	}
 
 	/** tree selection: settings of the node, and the view mode / highlight it implies (state/tree-view.ts); a plot group
 	 *  (or item) is shown in the graphics pane; a cut-line dataset gets its end handles */
@@ -414,19 +451,20 @@
 {#if failed}
 	<div class="fail">Failed to open {simId}: {failed}</div>
 {:else}
-	<div class="wb" bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {eff.agent}px">
-		<div bind:clientHeight={topH}><TopBar page="workbench" sim={simId}>
+	<div class="wb" class:chat={agentOpen} bind:clientHeight={wbH} style="--tw: {eff.tree}px; --sw: {eff.settings}px; --bh: {eff.bottom}px; --cw: {eff.agent}px">
+		<div bind:clientHeight={topH}><TopBar page="workbench" sim={simId} edits={() => ({ code: s?.model.sharePatch().length ? s.model.shareCode() : '', self: shareLink() })}>
 			<LibraryPicker current={simId} onpick={goModel} available={LIB_IDS} entries={LIB_ENTRIES} />
 			{#if studyPhys.length > 1}<span class="phys" data-tip="Physics solved by the chosen study (couplings set the solve order)">{studyPhys.join(' + ')}</span>{/if}
 			{#if s && studies.length > 1}
 				<select class="study" value={runStudyId ?? ''} onchange={(e) => { if (s) s.study = (e.currentTarget as HTMLSelectElement).value; }} data-tip={`Study that Compute solves (results of the other studies show as not evaluated):\n${studies.map((x) => `${x.id === runStudyId ? '> ' : '  '}${studyTip(x)}`).join('\n')}${s.solution ? `\nshown solution: ${s.solvedStudy ?? studies[0]?.id ?? 'N/A'}` : ''}`}>
-					{#each studies as x (x.id)}<option value={x.id}>{x.id}</option>{/each}
+					{#each studies as x (x.id)}<option value={x.id} title={x.label}>{x.id}: {brief(x.label ?? x.type)}</option>{/each}
 				</select>
 			{/if}
 			<span class="brk"></span>
 			<button disabled={!s || s.status === 'solving'} onclick={() => s?.buildMesh()} data-tip="Build the mesh (geometry and mesh edits re-mesh automatically)">Mesh</button>
-			<button disabled={!s || s.status === 'solving'} onclick={() => s?.requestCompute()} data-tip={`Mesh and run the physics of study ${runStudyId ?? 'N/A'}${solveTime ? `\n${solveTime}` : ''}`}>Compute</button>
+			<button disabled={!s || s.status === 'solving'} onclick={() => { if (phone()) agentOpen = false; s?.requestCompute(); }} data-tip={`Mesh and run the physics of study ${runStudyId ?? 'N/A'}${solveTime ? `\n${solveTime}` : ''}`}>Compute</button>
 			<button disabled={!s || (s.status !== 'solving' && s.status !== 'meshing')} onclick={() => s?.cancel()} data-tip="Cancel the run">Cancel</button>
+			{#if records !== undefined}<button class="skip" onclick={goMeasured}>Go to the measured results</button>{/if}
 			{#if s?.caseInfo && records === undefined}
 				<label class="case" data-tip={`Fill missing values from the reference case, with their sources:\n${s.caseInfo.materials}\n${s.caseFilled.length ? `last run used: ${s.caseFilled.join(', ')}` : 'last run used none of them (materials from the model)'}`}><input type="checkbox" bind:checked={s.useCase} /> Fill missing values{s.caseFilled.length ? ` (${s.caseFilled.length} used)` : ''}</label>
 			{/if}
@@ -438,18 +476,20 @@
 			{#if highlight.length}<button onclick={() => (highlight = [])} data-tip={`Clear the highlight: ${highlight.join(' ')}`}>Clear highlight</button>{/if}
 			<span class="st" class:warn={s?.status === 'unavailable'} class:crit={s?.status === 'error'}>{statusText}</span>
 			<div class="mob">
-				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records === undefined ? 'Messages' : 'Measured']] as const as [p, l] (p)}<button class:on={mobilePane === p} aria-pressed={mobilePane === p} onclick={() => (mobilePane = p)}>{l}</button>{/each}
+				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records === undefined ? 'Messages' : 'Measured']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; agentOpen = false; }}>{l}</button>{/each}
 			</div>
 		</TopBar></div>
-		<div class="main" bind:clientWidth={mainW}>
+		<div class="main" bind:clientWidth={mainW} style:--left="{stripW}px">
+			<PanelStrip items={hiddenPanels} />
+			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>
 			<section class="pane tree" class:shut={shut.tree} class:mshow={mobilePane === 'tree'} aria-label="Model Builder">
-				<PaneHead name="Model Builder" shut={shut.tree} ontoggle={() => panes.toggle('tree')} />
+				<PaneHead name="Model Builder" ontoggle={() => flip('tree', 'Model Builder')} />
 					<div class="pb">{#if s}<Tree nodes={tree} selected={node?.pointer ?? ''} onselect={treeSelect} unavailable={s.status === 'unavailable'} menu={menuFor} onadd={addEntry} onaction={treeAction} active={activePtr} deletes={deleteSet} onrename={renameNode} />{/if}</div>
 				{#if treeMsg}<div class="tmsg" class:crit={treeMsg.bad} role={treeMsg.bad ? 'alert' : 'status'} data-tip={treeMsg.text}>{treeMsg.text}</div>{/if}
 			</section>
 			{#if !shut.tree}<PaneSplitter dir="col" label="Resize Model Builder" size={eff.tree} min={MIN.tree} max={maxOf('tree')} onsize={(px) => panes.set('tree', px, maxOf('tree'))} onreset={() => panes.reset('tree')} onend={panes.save} />{/if}
 			<section class="pane settings" class:shut={shut.settings} class:mshow={mobilePane === 'settings'} aria-label="Settings">
-				<PaneHead name="Settings" shut={shut.settings} ontoggle={() => panes.toggle('settings')}>
+				<PaneHead name="Settings" ontoggle={() => flip('settings', 'Settings')}>
 					<button class:on={settingsTab === 'form'} onclick={() => (settingsTab = 'form')}>Settings</button>
 					<button class:on={settingsTab === 'yaml'} onclick={() => (settingsTab = 'yaml')} data-tip="Edit the YAML text; applied as one operation by splice">YAML</button>
 				</PaneHead>
@@ -464,11 +504,13 @@
 					{#if s}
 						<div class="gview" class:split={show1d && show2d}>
 							<div class="g2" class:hide={!show2d}>
+								<div class="gv">
 								<Graphics {s} bind:mode bind:step={gstep} {stepPick} {fitKey} highlight={hiShown} focus={roi} mirror={MIRROR[simId] ?? null} {probes} onprobe={() => (bottomTab = 'table')}
 									plot={g2id} onplot={(id) => { plot2d = id; if (id) { const ps = (s?.model.data as { results?: { plots?: Array<{ id?: unknown }> } } | null)?.results?.plots ?? []; const i = ps.findIndex((g) => g?.id === id); if (i >= 0) selected = `/results/plots/${i}`; } }}
 									{editLine} tools oncreated={(r) => { selected = r.pointer; editId = r.dataset; if (r.group) { plot1d = r.group; split = true; } }} ondragms={(ms) => (dragMs = ms)} />
-								{#if mode === 'results' && hv}<Headlines s={hv} boxed />{/if}
 								{#if g1 && !show1d}<button class="g1btn" data-tip={`Show the 1D plot group ${g1}`} onclick={() => (pane = '1d')}>1D: {g1}</button>{/if}
+								</div>
+								{#if hv}<Headlines s={hv} />{/if}
 							</div>
 							{#if show1d && g1}
 								<div class="g1">
@@ -506,15 +548,18 @@
 	.gap { width: 8px; flex: none; }
 	/* phones: the model on its own row, the actions under it */
 	.brk { display: none; }
+	/* shown while it has the keyboard focus */
+	.skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 	.case { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
-	.st { flex: 1 1 0; min-width: 0; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	/* room for the longest state; in a narrow window the model name gives way */
+	.st { flex: 1 1 100px; min-width: 100px; margin-left: 8px; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.mob { display: none; margin-left: auto; }
-	.main { display: flex; min-height: 0; }
+	.main { position: relative; display: flex; min-height: 0; }
 	.tree { flex: 0 0 var(--tw); }
 	.settings { flex: 0 0 var(--sw); }
 	.agent { flex: 0 0 var(--cw); }
 	.agent.hidden { display: none; }
-	.shut { border-right: 1px solid var(--line); }
+	@media (min-width: 761px) { .main > .pane.shut { display: none; } }
 	.edge { height: 1px; background: var(--line); }
 	.tmsg { font-size: 11px; padding: 2px 6px; border-top: 1px solid var(--line); color: var(--ink-2); max-height: 64px; overflow: auto; }
 	.tmsg.crit { color: var(--crit); }
@@ -523,6 +568,8 @@
 	.gview { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
 	.gview.split { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 	.g2, .g1 { position: relative; min-height: 0; overflow: hidden; }
+	.g2 { display: flex; flex-direction: column; }
+	.gv { position: relative; flex: 1 1 0; min-height: 0; }
 	.g2.hide { display: none; }
 	.g1 { display: grid; grid-template-rows: 24px minmax(0, 1fr); background: var(--bg); }
 	.gview.split .g1 { border-top: 1px solid var(--line); }
@@ -532,16 +579,15 @@
 	.loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 	.bottom { position: relative; min-height: 0; }
 	/* the icons of the model picker say it too */
-	@media (max-width: 1100px) { .phys { display: none; } }
+	@media (max-width: 1100px) { .phys, .gap { display: none; } }
 	@media (max-width: 760px) {
 		.wb { grid-template-rows: auto minmax(0, 1fr) 0 0; }
-		.case, .agentb { display: none; }
+		.case { display: none; }
 		.brk { display: block; flex: 0 0 100%; }
-		.gap { display: none; }
 		.mob { display: flex; margin-left: 0; width: 100%; }
 		.mob button { flex: 1; }
 		.st { display: none; }
-		.main > :global(.sp) { display: none; }
+		.main > :global(.sp), .main > :global(.slot), .main > :global(.folded) { display: none; }
 		.tree, .settings, .agent, .graphics { display: none; flex: 1 1 0; border-right: 0; }
 		.pane.mshow { display: flex; }
 		.graphics.mshow { display: block; }
@@ -550,5 +596,9 @@
 		.bottom.mshow { display: block; grid-row: 2; grid-column: 1; }
 		.wb:has(.bottom.mshow) .main { display: none; }
 		.wb > :global(.sp), .edge { display: none; }
+		/* the open Agent takes the place of the pane; the pane buttons close it */
+		.wb.chat .main { display: flex; }
+		.wb.chat .main > .pane:not(.agent), .wb.chat .graphics, .wb.chat .bottom { display: none; }
+		.wb.chat .agent { display: flex; }
 	}
 </style>
