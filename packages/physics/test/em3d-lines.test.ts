@@ -65,7 +65,7 @@ test('S for a stated impedance: filled coaxial line with loss, plates, and a ste
   }
   // two plates 0.5 mm apart, 1 mm wide, magnetic walls at the sides: eta H / W; the mode field points along + axis
   const plates = await runSpec(stackSpec({ features: [rect('g', [0, 1.5], [0, 1])], layers: [['l', 0.25, ['g']], ['u', 0.25, ['g']]], hmax: 0.4, f: 50e9,
-    bcs: [{ id: 'w', type: 'pec', select: ['bnd:g.l.bottom', 'bnd:g.u.top'] }, ...['left', 'right'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', select: ['l', 'u'].map((l) => `bnd:g.${e}.${l}`), settings: { mode: 'numeric', Z0: '50 ohm', ...(i ? { voltageFrom: ['1.5 mm', '0.5 mm', '0.5 mm'], voltageTo: ['1.5 mm', '0.5 mm', '0 mm'] } : {}) } }))] }));
+    bcs: [{ id: 'w', type: 'pec', select: ['bnd:g.l.bottom', 'bnd:g.u.top'] }, ...['left', 'right'].map((e, i) => ({ id: `p${i + 1}`, type: 'port', select: ['l', 'u'].map((l) => `bnd:g.${e}.${l}`), settings: { mode: 'numeric', Z0: '50 ohm', ...(i ? { voltagePath: ['1.5 mm', '0.5 mm', '0.5 mm', '1.5 mm', '0.5 mm', '0 mm'] } : {}) } }))] }));
   const [p11, p21] = lineS([ETA0 / 2, 0], [0, ((2 * Math.PI * 50e9) / C0) * 1.5e-3], 50);
   assert.ok(Math.abs(plates.v('Zline_1_0_re') - ETA0 / 2) < 1e-3 && Math.abs(plates.v('Zline_2_0_re') - ETA0 / 2) < 1e-3);
   near(S(plates, 'S11'), p11, 1e-4, 'plates S11'); near(S(plates, 'S21'), [-p21[0], -p21[1]], 1e-4, 'plates S21, the stated path of port 2 runs the other way');

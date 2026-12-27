@@ -19,7 +19,7 @@ import { FarField, incident, layerGeometry, layerTensors, pattern, planeWaveSour
 export const DRIVEN_BC_TYPES = ['pec', 'pmc', 'impedance', 'port', 'scattering', 'pml', 'plane-wave'] as const;
 export const DRIVEN_NORMALIZATION = 'peak amplitudes, time convention exp(+j omega t) (instantaneous field = Re(E exp(j omega t))); an excited port sends its power (default 1 W) into the model, a plane wave has its stated amplitude';
 
-type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown; voltageFrom?: unknown; voltageTo?: unknown };
+type PortSettings = { mode?: 'rectangular' | 'coaxial' | 'numeric' | 'lumped'; nModes?: number; excite?: boolean; excitedMode?: number; power?: unknown; phase?: unknown; shift?: unknown; neff?: number; direction?: 'x' | 'y' | 'z' | 'radial'; Z0?: unknown; voltagePath?: unknown };
 const ps = (b: BcLike): PortSettings => (b.settings ?? {}) as PortSettings;
 
 /** Reasons why a model cannot be solved in a frequency study, as sentences. */
@@ -38,8 +38,7 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
     if (s.mode === 'lumped' && s.direction === undefined) out.push(`port '${b.id}': a lumped port needs the direction of its voltage (x, y, z or radial)`);
     if (s.mode !== 'lumped' && s.direction !== undefined) out.push(`port '${b.id}': direction belongs to a lumped port`);
     if ((s.mode ?? 'rectangular') === 'rectangular' && s.Z0 !== undefined) out.push(`port '${b.id}': a rectangular guide has no line impedance; Z0 belongs to a coaxial, numeric or lumped port`);
-    if ((s.voltageFrom === undefined) !== (s.voltageTo === undefined)) out.push(`port '${b.id}': a voltage path needs both voltageFrom and voltageTo`);
-    if (s.voltageFrom !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltageFrom and voltageTo belong to a numeric port`);
+    if (s.voltagePath !== undefined && s.mode !== 'numeric') out.push(`port '${b.id}': voltagePath belongs to a numeric port`);
     if (s.mode === 'lumped' && (s.nModes !== undefined || s.shift !== undefined)) out.push(`port '${b.id}': nModes and shift do not apply to a lumped port`);
     if (s.mode === 'coaxial' && (s.nModes ?? 1) > 1) out.push(`port '${b.id}': a coaxial port has the TEM mode only; use mode: numeric for more`);
     if ((s.excitedMode ?? 0) >= (s.nModes ?? 1)) out.push(`port '${b.id}': excitedMode ${s.excitedMode} is not among its ${s.nModes ?? 1} mode(s) (counted from 0)`);
@@ -50,6 +49,8 @@ export function drivenReadiness(spec: Spec, physicsId: string): string[] {
   out.push(...specReadiness(spec, physicsId, { props: [] }));
   return out;
 }
+
+const voltagePath = (v: number[]): LinePath => ({ from: v.slice(0, 3), to: v.slice(3) });
 
 /** Frequencies of the study, Hz. */
 function frequencies(spec: Spec, study: StudyNode): number[] {
@@ -146,7 +147,7 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       const x = ps(b), fc = facetsOf(b), mode = x.mode ?? 'rectangular';
       if (mode === 'lumped') return lumpedPort(s, b.id, fc, x.direction === 'radial' ? 'radial' : [0, 1, 2].map((d) => (d === 'xyz'.indexOf(x.direction!) ? 1 : 0)), q(spec, x.Z0, `${b.id}.Z0`), wmu, wall);
       const F = portFrame(s, b.id, fc);
-      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltageFrom !== undefined ? ({ from: qVec(spec, x.voltageFrom, `${b.id}.voltageFrom`), to: qVec(spec, x.voltageTo, `${b.id}.voltageTo`) } satisfies LinePath) : undefined);
+      if (mode === 'numeric') return numericPort(s, b.id, F, md, k0, wmu, x.nModes ?? 1, wall, x.neff, ctx.signal, x.voltagePath !== undefined ? voltagePath(qVec(spec, x.voltagePath, `${b.id}.voltagePath`)) : undefined);
       const m = portMedium(s, b.id, fc, md, mode);
       return mode === 'coaxial' ? coaxialPort(s, b.id, F, m, k0, wmu, wall) : rectangularPort(s, b.id, F, m, k0, wmu, x.nModes ?? 1, wall);
     });

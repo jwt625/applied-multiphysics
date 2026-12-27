@@ -347,7 +347,7 @@ function orient(s: DrivenSolver, id: string, F: PortFrame, xs: CVec[], local: (d
     // the conductor with the largest voltage to the largest one
     let best = -1; for (const z of C.slice(1)) { const w = way(z.nodes, new Set(C[0]!.nodes)); if (!w) continue; const v = cabs(volt(xs[0]!, w)); if (v > best * (1 + 1e-6)) { best = v; route = w; } }
     if (route && C.length === 2 && C[0]!.size < 1.0001 * C[1]!.size) { const d = C[1]!.c.map((x, i) => C[0]!.c[i]! - x), big = d.reduce((m, x, i) => (Math.abs(x) > Math.abs(d[m]!) * 1.0001 ? i : m), 0); if (d[big]! < 0) route.reverse(); }
-    if (C.length > 2) notes.push(`port '${id}': its section has ${C.length} separate conductors; the sign and the line impedance of its modes are those of the voltage between two of them. State voltageFrom and voltageTo to choose which`);
+    if (C.length > 2) notes.push(`port '${id}': its section has ${C.length} separate conductors; the sign and the line impedance of its modes are those of the voltage between two of them. State voltagePath to choose them`);
   }
   // a guide mode has no net voltage between the conductors: it follows the second rule
   const volts = xs.map((x): Cx => (route ? volt(x, route) : [0, 0])), nb = E.nb;

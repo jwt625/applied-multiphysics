@@ -651,7 +651,9 @@ export function waveMaterialReasons(spec: Spec, physicsId: string, study: StudyN
     const says = (p: string, o: { T?: number; lambda?: number }): string | null => { try { L.getProperty(id, p, o); return null; } catch (e) { return (e as Error).message.replace(/ \(have [^)]*\)/, '').replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/: pass \{T\} in SI \(K\)/, ': state a temperature T of the material')
       .replace(/\d+\.\d{5,}/g, (x) => String(Number(Number(x).toPrecision(6)))).slice(0, 200); } };
     const eps = says('eps_r', t); if (eps === null) continue;
-    for (const f of fs.length ? [Math.min(...fs), Math.max(...fs)] : []) {
+    // at optical frequencies the index of the file is asked for with its own message
+    const low = fs.filter((x) => x < OPTICAL_HZ);
+    for (const f of low.length ? [Math.min(...low), Math.max(...low)] : []) {
       const n = says('n', { ...t, lambda: C0 / f }); if (n === null) continue;
       out.push(`material '${m.id}' (${ref}) has no permittivity at ${Number((f / 1e9).toPrecision(6))} GHz: ${eps}; ${n}. Override eps_r (or n) with its source`); break;
     }
